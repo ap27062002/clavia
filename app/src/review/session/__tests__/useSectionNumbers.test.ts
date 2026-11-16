@@ -81,3 +81,30 @@ describe('an added missing clause', () => {
     expect(shown.map((row) => row.section)).toEqual(['8', undefined])
   })
 })
+
+describe('a clause found only by its quotes (in two places)', () => {
+  it('shows every section its quotes are in, once each, in document order: "8.3, 8.5"', async () => {
+    const host = {
+      available: true,
+      sectionNumbers: async (texts: (string | undefined)[]) =>
+        texts.map((text) => (text?.startsWith('If any') ? '8.5' : text?.startsWith('This Agreement is the entire') ? '8.3' : text?.startsWith('Each party waives') ? '8.5' : undefined)),
+    } as unknown as DocumentHost
+    const clauses = [
+      {
+        id: 'general',
+        title: 'General Provisions',
+        position: 'unacceptable',
+        quotes: ['If any provision is held invalid.', 'This Agreement is the entire agreement.', 'Each party waives nothing.', 'Not in the document.'],
+      },
+      { id: 'audit', title: 'Audit', position: 'missing', quotes: ['If any provision is held invalid.'] },
+    ] as unknown as ReviewedClause[]
+    function QuotesProbe() {
+      shown = useSectionNumbers(host, clauses, false)
+      return null
+    }
+    await act(async () => root.render(createElement(QuotesProbe)))
+    expect(shown.map((row) => row.section)).toEqual(['8.3, 8.5', undefined])
+    // Go to takes the first quote: the one in 8.3, though the reasons listed 8.5's first
+    expect(shown[0]?.quotes?.[0]).toBe('This Agreement is the entire agreement.')
+  });
+});

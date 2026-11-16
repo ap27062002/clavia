@@ -1,0 +1,20 @@
+[
+ {
+  "id": "rule-differs:legal-document.run-playbook.r.a-clause-shows-its-section-number.split-clause-no-number",
+  "kind": "rule-differs",
+  "book_id": "legal-document.run-playbook.r.a-clause-shows-its-section-number",
+  "part": "part-4-requests",
+  "target_says": "a clause missing from the document, or one whose place is not found, shall show no number, with no case for a clause the document holds in two places",
+  "code_does": "a clause the document holds in two places (the Mutual NDA's \"General Provisions\", 8.3 Entire Agreement and 8.5 Severability, with 8.4 Assignment between) sends no clauseText from the run's analysis, so before this fix the card showed no number and opening the row made Word search for the clause's title, text the document does not carry (Sujal Aggarwal, QA, real Word on the web, 16 Nov 2026). The code (c0473b72) now numbers such a clause from its reasons' quoted words, kept only when word for word in the document, one number per section in document order, joined \", \" (\"8.3, 8.5\"), and Go to opens Word at the first quote",
+  "source": "fe:review/session/useSectionNumbers.ts \"a clause found by several quotes takes each number once, in document order\"",
+  "severity": "normal",
+  "slice": "slice.split-clause-section-numbers",
+  "feature": "feat.request-doc-playbook-ask.scope.missing-clause-card",
+  "level": "edge",
+  "status": "confirmed",
+  "reason": "book error: the book's rule has no case for a clause the document holds in two places, so its \"whose place is not found\" wording reads as if a split clause is the same as a missing one, which left the card showing no number and Go to searching the clause's title. Missed by write-prd's action-page-writer card, which wrote the rule from the one-clause-one-place case only; and by write-proofs, since the rule carries no proof row that runs it against a split clause. Fixed in the book by chg.2026-11-16.split-clause-section-numbers: the rule's status moves back to unknown, with a new question (q.legal-document-split-clause-section-number) asking Apoorva Ankit to confirm Sujal's built behaviour (recommended option); stop-repeat todo.726529",
+  "found_by": "dev-loop split-clause-section-numbers",
+  "hint": "",
+  "keep_near": ""
+ }
+]

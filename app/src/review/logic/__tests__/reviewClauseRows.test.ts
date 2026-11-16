@@ -161,3 +161,37 @@ describe('the tracked changes', () => {
     expect(spansSide(spans, 'proposed')).toBe('Liability is capped at the fees paid in the prior twelve months.');
   });
 });
+
+// QA, 16 Nov (Mutual NDA): "General Provisions" is 8.3 and 8.5 with 8.4 between, so the run sends no
+// wording; its reasons' quotes are kept, to number it ("8.3, 8.5") and go to it
+describe('a clause the run sends no wording for', () => {
+  const split = {
+    ...row(1),
+    heading: 'General Provisions',
+    position: 'preferred',
+    text: '',
+    original: '',
+    segments: [],
+    reasoning: [
+      { text: 'Entire agreement is standard.', quote: 'This Agreement is the entire agreement between the parties.' },
+      { text: 'Severability is present.', quote: 'If any provision is held invalid, the rest remains in effect.' },
+      { text: 'A point with no quote.' },
+    ],
+  } as unknown as ReviewClauseRow;
+
+  it('keeps its quotes, and they reach the list', () => {
+    const clause = toReviewClauseFromRow(split)!;
+    expect(clause.clauseText).toBeUndefined();
+    expect(clause.quotes).toEqual([
+      'This Agreement is the entire agreement between the parties.',
+      'If any provision is held invalid, the rest remains in effect.',
+    ]);
+    expect(toReview('pb', 'Playbook', [clause]).clauses[0]?.quotes).toEqual(clause.quotes);
+  });
+
+  it('a clause with its own wording carries no quotes', () => {
+    const clause = toReviewClauseFromRow(row(1))!;
+    expect(clause.clauseText).toBeTruthy();
+    expect(clause.quotes).toBeUndefined();
+  });
+});

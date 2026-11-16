@@ -209,6 +209,8 @@ export function toReviewClauseFromRow(row: ReviewClauseRow, documentText?: strin
     title,
     position,
     ...(clauseText ? { clauseText } : {}),
+    // no wording of its own (a clause in two places, 8.3 and 8.5): its quotes number it and Go to finds it
+    ...(!clauseText && position !== 'missing' && quotesOf(row).length ? { quotes: quotesOf(row) } : {}),
     ...(playbookClauseKey ? { playbookClauseKey } : {}),
     ...(summary ? { summary } : {}),
     ...(reasons.length ? { reasons } : {}),

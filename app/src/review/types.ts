@@ -88,6 +88,11 @@ export interface ReviewedClause {
   recommendation?: string
   /** The section number the document shows for this clause ("9.2"), drawn before its title (LB-644). */
   section?: string
+  /**
+   * A clause with no wording of its own, as one the document holds in two places (8.3 and 8.5): the
+   * words its reasons quote from the document, by which it is numbered and gone to.
+   */
+  quotes?: string[]
 }
 
 /** One document reviewed against one playbook. */

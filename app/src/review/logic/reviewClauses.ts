@@ -39,6 +39,8 @@ export interface ReviewClause {
   title: string
   position: ClausePosition
   clauseText?: string
+  /** With no clauseText: the words its reasons quote from the document (see ReviewedClause.quotes). */
+  quotes?: string[]
   /** The OBJ_lb_playbook_clause key the review row was graded against (`playbook_clause`). */
   playbookClauseKey?: string
   /** Why the clause landed where it did, and the points behind it. */
@@ -135,6 +137,7 @@ export function toReviewedClause(clause: ReviewClause): ReviewedClause {
     title,
     position,
     ...(clauseText ? { clauseText } : {}),
+    ...(!clauseText && clause.quotes?.length ? { quotes: clause.quotes } : {}),
     ...(detail ? { detail } : {}),
     ...(recommendation ? { recommendation } : {}),
   }

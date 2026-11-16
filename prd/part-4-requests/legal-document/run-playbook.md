@@ -285,7 +285,7 @@ sources:
 ```
 
 #### legal-document.run-playbook.r.a-clause-shows-its-section-number · Each clause in the review list shows its section number
-**While** a run's list is on show, **the system shall** show before each clause's title the section number the document shows for that clause (for example 9.2), as Word numbers it or as it is typed at the start of the clause or of its heading; a clause missing from the document, or one whose place is not found, **shall** show no number. In a request document's side pane no number shows until the live doc carries Word's numbering (f.2026-11-06-the-live-doc-drops-numbering-and-tracked-changes). For now only the review list shows it, not Clavia's chat replies.
+**While** a run's list is on show, **the system shall** show before each clause's title the section number the document shows for that clause (for example 9.2), as Word numbers it or as it is typed at the start of the clause or of its heading; a clause with no wording of its own, because the document holds it in more than one place (for example 8.3 and 8.5, with another clause between), **shall** show each of its places' numbers once, in document order, joined by ", " (for example "8.3, 8.5"), read from the quoted words its reasons keep (kept only when word for word in the document); a clause missing from the document altogether, or one whose place cannot be found this way either, **shall** show no number. In a request document's side pane no number shows until the live doc carries Word's numbering (f.2026-11-06-the-live-doc-drops-numbering-and-tracked-changes). For now only the review list shows it, not Clavia's chat replies.
 
 ```rule
 id: legal-document.run-playbook.r.a-clause-shows-its-section-number
@@ -293,10 +293,10 @@ ears: state
 uses: []
 cases: []
 states: []
-status: decided
-decision: dec.2026-10-27.pm-is-the-reference
-questions: [q.legal-document-run-playbook-section-number]
-examples: [legal-document.run-playbook.x.ana-sees-section-numbers]
+status: unknown
+decision: none
+questions: [q.legal-document-run-playbook-section-number, q.legal-document-split-clause-section-number]
+examples: [legal-document.run-playbook.x.ana-sees-section-numbers, legal-document.run-playbook.x.a-split-clause-shows-each-section]
 proofs: []
 sources:
   - pm:answers.md "Section numbers should always be included in the summary"
@@ -527,6 +527,17 @@ proof: none
 ```
 
 ```example
+id: legal-document.run-playbook.x.a-split-clause-shows-each-section
+rules: [legal-document.run-playbook.r.a-clause-shows-its-section-number]
+given: Ana runs the Mutual NDA playbook; its "General Provisions" clause is split across the document as 8.3 Entire Agreement and 8.5 Severability, with 8.4 Assignment between them, so the run's analysis sends no clauseText for it, only reasons quoting words from 8.3 and 8.5
+when: the run finishes
+then:
+  - the General Provisions row reads "8.3, 8.5" before its title
+  - opening the row moves Word to the 8.3 quote, the first in document order
+proof: none
+```
+
+```example
 id: legal-document.run-playbook.x.the-run-names-the-place
 rules: [legal-document.run-playbook.r.a-run-names-a-place-for-each-missing-clause]
 case: n/a: the main path, not a case
@@ -739,6 +750,19 @@ level: edge
 who: [product]
 status: answered
 answer: the recommended option — pm:answers.md "before the clause title, missing clause should show no numbers and for now summary". Atlas LB-644, raised for Cority, 2026-11-13: "Section numbers should always be included in the summary." Taken by Sujal Aggarwal, in chat, on 2026-11-13.
+```
+
+```question
+id: q.legal-document-split-clause-section-number
+blocks: [legal-document.run-playbook.r.a-clause-shows-its-section-number]
+ask: A playbook clause can be split across the document (QA, 16 Nov, Mutual NDA: "General Provisions" is 8.3 Entire Agreement and 8.5 Severability, with 8.4 Assignment between, so the run's analysis sends no wording for it). Before this fix the card showed no number and Go to searched the clause's title, which is not text the document carries. What should the card show, and where should Go to open Word?
+options: [number it from its reasons' quoted words (each kept by the run only when word for word in the document), one number per section in document order, joined ", " ("8.3, 8.5"), and Go to opens Word at the first quote (recommended, as built 16 Nov); keep it as a clause with no number, and leave Go to searching the title]
+recommended: number it from its reasons' quoted words, one number per section in document order, joined ", " ("8.3, 8.5"), and Go to opens Word at the first quote
+default_if_no_answer: number it from its reasons' quoted words, one number per section in document order, joined ", " ("8.3, 8.5"), and Go to opens Word at the first quote
+door: two-way
+level: edge
+who: the PM, Apoorva Ankit
+status: open
 ```
 
 ```question
