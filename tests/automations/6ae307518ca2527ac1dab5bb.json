@@ -1,7 +1,7 @@
 {
   "automation": "6ae307518ca2527ac1dab5bb",
   "name": "Legal Intake | Create Request (gated)",
-  "note": "Inputs copy the app's own call (app/src/data/intakeActions.ts useCreateRequest, app/src/clavia/intake/RequestForm.tsx). Records are named 'QA ${run} <row> ...' and removed by Legal Intake | QA test records (test only), 6ae34f098ca2527ac107ac01. Proved by code read, not by a row: the route step failing (the same undo branch r6 reaches, entered from Route Request's ok false or a failed call), and the counter being moved back (a compare-and-set on nextNumber == number + 1; rows run 4 at a time, so the counter is not stable enough to assert).",
+  "note": "Inputs copy the app's own call (app/src/data/intakeActions.ts useCreateRequest, app/src/clavia/intake/RequestForm.tsx). Records are named 'QA ${run} <row> ...' and removed by Legal Intake | QA test records (test only), 6ae34f098ca2527ac107ac01. Proved by code read, not by a row: the route step failing (the same undo branch r6 reaches, entered from Route Request's ok false or a failed call), and the counter being moved back (a compare-and-set on nextNumber == number + 1; rows run 4 at a time, so the counter is not stable enough to assert). LB-867: rows r12-r14 need the signed-in runner to be on the Legal team (platform team 6ae6e719bb03e47586493e1c, or legal_intake_settings legalAccess.legalTeamId); rows r1-r11 need a runner who is NOT, because a legal caller is never routed. Run each set as the matching user.",
   "rows": [
     {
       "id": "r1-routed-on-the-server",
@@ -805,6 +805,221 @@
             "route": {
               "exists": false
             }
+          }
+        }
+      ]
+    },
+    {
+      "id": "r12-legal-raiser-holds-it",
+      "rule": "legal-intake-settings.legal-intake-create-request.r.a-request-legal-raises-is-theirs-at-once",
+      "ticket": "LB-867",
+      "why": "a caller on the Legal team gets their own request as it is stored: Route Request is not called, route names the raiser, the row stores the raiser as owner",
+      "steps": [
+        {
+          "input": {
+            "type": "NDA",
+            "source": "form",
+            "paper": "ours",
+            "counterpartyName": "QA Counterparty Ltd",
+            "title": "QA ${run} r12 mutual NDA"
+          },
+          "expect": {
+            "error": "",
+            "number": {
+              "contains": "RQ-"
+            },
+            "route.matched": false,
+            "route.fell": false,
+            "route.assignee": {
+              "exists": true
+            },
+            "route.assigneeName": {
+              "exists": true
+            },
+            "route.ruleName": ""
+          },
+          "save": {
+            "id": "id",
+            "me": "route.assignee",
+            "meName": "route.assigneeName"
+          }
+        },
+        {
+          "read": {
+            "object": "legal_request",
+            "id": "${id}"
+          },
+          "expect": {
+            "assignee": "${me}",
+            "assigneeName": "${meName}",
+            "status": "new"
+          }
+        }
+      ],
+      "cleanup": [
+        {
+          "call": "6ae34f098ca2527ac107ac01",
+          "input": {
+            "op": "cleanup",
+            "prefix": "QA ${run} r12 "
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "read": {
+            "object": "legal_request",
+            "id": "${id}"
+          },
+          "expect": {
+            "missing": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "r13-legal-raiser-files-for-somebody-else",
+      "rule": "legal-intake-settings.legal-intake-create-request.r.a-request-legal-raises-is-theirs-at-once",
+      "ticket": "LB-867",
+      "why": "a legal caller filing for a business person holds the request; the business person stays the submitter",
+      "steps": [
+        {
+          "input": {
+            "type": "NDA",
+            "source": "form",
+            "paper": "ours",
+            "counterpartyName": "QA Counterparty Ltd",
+            "title": "QA ${run} r13 mutual NDA",
+            "submitterName": "QA Business ${run}",
+            "submitterEmail": "qa.business.${run}@example.com"
+          },
+          "expect": {
+            "error": "",
+            "route.matched": false,
+            "route.assignee": {
+              "exists": true
+            },
+            "route.fell": false,
+            "route.ruleName": "",
+            "route.assigneeName": {
+              "exists": true
+            }
+          },
+          "save": {
+            "id": "id",
+            "me": "route.assignee"
+          }
+        },
+        {
+          "read": {
+            "object": "legal_request",
+            "id": "${id}"
+          },
+          "expect": {
+            "assignee": "${me}",
+            "submitter.name": "QA Business ${run}"
+          }
+        }
+      ],
+      "cleanup": [
+        {
+          "call": "6ae34f098ca2527ac107ac01",
+          "input": {
+            "op": "cleanup",
+            "prefix": "QA ${run} r13 "
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "read": {
+            "object": "legal_request",
+            "id": "${id}"
+          },
+          "expect": {
+            "missing": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "r14-legal-raised-is-not-routed",
+      "rule": "legal-intake-settings.legal-intake-create-request.r.what-else-a-legal-raised-request-gets-from-routing",
+      "ticket": "LB-867",
+      "why": "no routing rule runs over a request legal raised: no rule name, no due date, no triaged mark, and the thread holds only the submit line",
+      "steps": [
+        {
+          "input": {
+            "type": "NDA",
+            "source": "form",
+            "paper": "ours",
+            "counterpartyName": "QA Counterparty Ltd",
+            "title": "QA ${run} r14 mutual NDA"
+          },
+          "expect": {
+            "error": "",
+            "route.matched": false,
+            "route.ruleName": "",
+            "route.fell": false
+          },
+          "save": {
+            "id": "id"
+          }
+        },
+        {
+          "read": {
+            "object": "legal_request",
+            "id": "${id}"
+          },
+          "expect": {
+            "ruleName": {
+              "one_of": [
+                "",
+                null
+              ]
+            },
+            "due": {
+              "exists": false
+            },
+            "triaged": {
+              "exists": false
+            }
+          }
+        },
+        {
+          "call": "6adca357a9322f77ca4a339d",
+          "input": {
+            "id": "${id}"
+          },
+          "expect": {
+            "ok": true,
+            "activity": {
+              "length": 1
+            },
+            "activity.0.ev": "submit"
+          }
+        }
+      ],
+      "cleanup": [
+        {
+          "call": "6ae34f098ca2527ac107ac01",
+          "input": {
+            "op": "cleanup",
+            "prefix": "QA ${run} r14 "
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "read": {
+            "object": "legal_request",
+            "id": "${id}"
+          },
+          "expect": {
+            "missing": true
           }
         }
       ]
