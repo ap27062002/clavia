@@ -1,0 +1,14 @@
+{
+  "slice": "slice.lb-862-signed-document-card",
+  "decision": "short",
+  "reasons": [
+    "a ticket for two already-decided book rules with no code yet (Atlas LB-862), not from a gap row",
+    "severity normal: UI only, no stored data shape, no message to a real person, nobody part way through anything",
+    "no automation is changed; the fix is app/src only",
+    "chg.md hits no door word",
+    "chg.md's change block names no field or thing: no stored shape is added, changed or removed",
+    "no open PM question blocks what is built: the filed/filing/not-filed half that does wait on one (q.legal-document-how-the-signed-card-finds-its-filing-state) is left out of this change entirely, not built behind an open door"
+  ],
+  "gap_row_ids": [],
+  "gap_row_count": 0
+}

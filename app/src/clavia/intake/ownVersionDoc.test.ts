@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest'
 
 import { ownDocCall } from '@/data/intakeActions'
 
+import { makesOwnDocOnOpen } from './documentPane'
 import { needsOwnDoc, ownDocKey, ownDocLine, ownDocRunner, storedPlace, type OwnDocState } from './ownVersionDoc'
+import { versionLocked } from './versionDoc'
 
 // PM ruling 2 of 2026-11-09 (PR #496): every version is editable, the versions stored before every
 // version was editable included. Before the first edit or open for editing of a version with no doc
@@ -41,6 +43,20 @@ describe('which version the page makes its own doc', () => {
   it('not the version sent for signature: it stays read only (PM ruling 5)', () => {
     const sent = { ...nda, versions: nda.versions.map((v) => ({ ...v, locked: v.n === 1 })) }
     expect(needsOwnDoc(sent, 0, { legal: true })).toBe(false)
+  })
+  // LB-862 (legal-document.r.a-draft-under-a-signed-document-says-it-is-not-the-signed-one): once
+  // the document is signed, a draft under it is never typed into, so none is made editable on
+  // open — even a draft whose own reading says it was not the version sent
+  it('not any version of a signed document, a draft under it included', () => {
+    const signed = { ...nda, signing: 'signed', versions: nda.versions.map((v) => ({ ...v, locked: v.n === 3 })) }
+    expect(needsOwnDoc(signed, 0, { legal: true })).toBe(false)
+    expect(makesOwnDocOnOpen(needsOwnDoc(signed, 0, { legal: true }), true)).toBe(false)
+    expect(versionLocked(signed, 0)).toBe(true)
+    expect(versionLocked(signed, 1)).toBe(true)
+    // out for signature, only the version sent is locked (PM ruling 5): v1 stays editable
+    const out = { ...signed, signing: 'out' }
+    expect(versionLocked(out, 0)).toBe(false)
+    expect(makesOwnDocOnOpen(needsOwnDoc(out, 0, { legal: true }), true)).toBe(true)
   })
   it('not again once tried: Try again asks again', () => {
     expect(needsOwnDoc(nda, 0, { legal: true, state: { error: 'no words' } })).toBe(false)

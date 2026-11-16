@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import type { IntakeDocument } from '@/clavia/data/intake'
 
-import { readDocuments, wordLabel } from './requestDocuments'
+import { readDocuments, showsSignedCard, SIGNED_NO_WORD, wordLabel, wordOffForSigned } from './requestDocuments'
 
 // LB-561 and the PM's 9 Nov rulings (PR #496): Open in Word opens the exact version on show as its
 // own working file, comparisons included (ruling 3), a version stored before first given its own
@@ -67,5 +67,27 @@ describe('reading the versions’ own docs and Word sessions', () => {
       ],
     )
     expect(d.versions.map((v) => v.docMarks)).toEqual([true, undefined])
+  })
+})
+
+// LB-862 (legal-document.r.a-signed-document-shows-a-card-not-a-preview, legal-document.r.a-
+// draft-under-a-signed-document-says-it-is-not-the-signed-one): the signed version shows a card,
+// never the Word previewer, and Open in Word is off on every version of a signed document.
+describe('a signed document: the card on show, and Open in Word off everywhere', () => {
+  it('shows the card only for the version on show that is the signed copy — the newest, once signed', () => {
+    const signed: Pick<IntakeDocument, 'signing'> = { signing: 'signed' }
+    const out: Pick<IntakeDocument, 'signing'> = { signing: 'out' }
+    expect(showsSignedCard(signed, true)).toBe(true)
+    // an earlier draft under the same signed document: still the Word preview, not the card
+    expect(showsSignedCard(signed, false)).toBe(false)
+    expect(showsSignedCard(out, true)).toBe(false)
+    expect(showsSignedCard({}, true)).toBe(false)
+  })
+
+  it('turns Open in Word off on a signed document, any version — a draft underneath it included', () => {
+    expect(wordOffForSigned({ signing: 'signed' })).toBe(true)
+    expect(wordOffForSigned({ signing: 'out' })).toBe(false)
+    expect(wordOffForSigned({})).toBe(false)
+    expect(SIGNED_NO_WORD).toBe('A signed document cannot be edited.')
   })
 })

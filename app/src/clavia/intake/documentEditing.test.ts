@@ -31,11 +31,14 @@ const signedIn = { loading: false, userId: 'u1', name: 'Asha', roleIds: ['legal'
 const doc = { id: 'd1', artifactId: 'a1', locked: false, versions: [{ url: 'https://x/v1.docx', file: 'v1.docx' }] }
 vi.mock('@/clavia/intake/requestDocuments', () => ({
   NO_WORD_FOR_REDLINE: '',
+  SIGNED_NO_WORD: 'A signed document cannot be edited.',
   pdfComparison: () => false,
   readDocuments: () => [doc],
   shortTitle: () => 'NDA',
+  showsSignedCard: () => false,
   useDocumentFiles: () => ({ download: () => undefined, openWord: () => undefined, busy: false }),
   wordLabel: () => 'Open in Word',
+  wordOffForSigned: () => false,
 }))
 vi.mock('@/data', () => ({
   ENTITY: { legalActivity: 'legal_activity' },

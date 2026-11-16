@@ -8,9 +8,17 @@
 // While a Word file is on its way (its revision read, or one being made because the version has none
 // of its own), the pane waits on "Opening the document…" rather than showing the plain words first
 // and the styled page seconds later; past WORD_WAIT_MS the words show meanwhile, under a line.
+//
+// The version on show is never drawn as Word when it is the signed copy: signing comes back as a
+// PDF, which broke the previewer (f.2026-11-15-the-panel-breaks-on-a-signed-pdf). That version
+// shows SignedDocumentCard instead (legal-document.r.a-signed-document-shows-a-card-not-a-preview,
+// LB-862), checked after every hook below so they stay in the same order when a document moves
+// to signed without this view remounting (its key names the version, not the signing state).
 import { useEffect, useState, type ReactNode } from 'react'
 import type { IntakeDocument } from '@/clavia/data/intake'
-import type { LiveVersion } from '@/clavia/intake/requestDocuments'
+import type { LegalEnvelope } from '@/data/intakeRecords'
+import { SignedDocumentPanel } from '@/clavia/intake/SignedDocumentCard'
+import { showsSignedCard, type LiveVersion } from '@/clavia/intake/requestDocuments'
 import { docxChoice, forgetMade, liveDocOf, paneBody, slowAfter, UPDATING_LINE, useVersionDocx, WHILE_MADE_LINE, wordsWhileMade, type DocxChoice } from '@/clavia/intake/versionDocx'
 import { versionInWord } from '@/clavia/intake/wordSessions'
 import { DocxView, isDocxFailure, type DocxViewState } from '@/clavia/shared/docxView/DocxView'
@@ -27,6 +35,12 @@ export default function VersionDocxView({
   fallback,
   onState,
   choice: picked,
+  envelope,
+  legal = false,
+  counterparty,
+  request,
+  onDownload,
+  downloadBusy,
 }: {
   /** the file the page already picked for this version (`viewPane`), so it is not picked twice */
   choice?: DocxChoice
@@ -44,6 +58,16 @@ export default function VersionDocxView({
   /** what is shown when the version has no Word file, none made yet, or the file cannot be drawn (its stored text, or why there is none) */
   fallback: ReactNode
   onState?: (state: DocxViewState['k']) => void
+  /** the document's envelope (envelopeCard.ts envelopeForDoc), read for the signed card alone */
+  envelope?: LegalEnvelope
+  /** legal sees where the signed copy is filed, and Open in Repository; anyone else the plain card */
+  legal?: boolean
+  /** the request's counterparty and number, for the signed card's "filed under" and its filing steps */
+  counterparty?: string | null
+  request?: string
+  /** Download PDF, on the signed card alone */
+  onDownload?: () => void
+  downloadBusy?: boolean
 }) {
   const choice = picked ?? docxChoice({ doc, ver, latest, withEdits })
   const wordLive = versionInWord(doc.wordSessions ?? [], ver.n ?? ver.position ?? 1)
@@ -56,6 +80,11 @@ export default function VersionDocxView({
   const [slow, setSlow] = useState(false)
   const waitingForMade = paneBody(view) === 'wait' && !view.checking
   useEffect(() => (waitingForMade ? slowAfter(() => setSlow(true)) : undefined), [waitingForMade])
+  // only here, with DOCUMENT_EDITING off: with it on, RequestPage never mounts this view and the signed
+  // version shows no card (not built, the book's LB-862 note on legal-document.r.a-signed-document-shows-a-card-not-a-preview)
+  if (showsSignedCard(doc, latest)) {
+    return <SignedDocumentPanel documentId={doc.id} title={title ?? 'document'} envelope={envelope} legal={legal} counterparty={counterparty} request={request} onDownload={onDownload ?? (() => undefined)} downloadBusy={downloadBusy} />
+  }
   if (choice.k === 'none') return <>{fallback}</>
   const body = paneBody(view, slow)
   const words = wordsWhileMade({ body, slow, url: view.url, drawn })

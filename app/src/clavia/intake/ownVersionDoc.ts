@@ -19,6 +19,8 @@ interface DocLike {
   id: string
   artifactId?: string
   locked?: boolean
+  /** signed: no version of it is made editable (versionLocked, LB-862) */
+  signing?: string
   versions: readonly { n?: number; artifactId?: string; locked?: boolean; position?: number }[]
 }
 

@@ -19,13 +19,14 @@ import { toast } from 'sonner'
 import { useArtifactStore } from '@/clavia/artifact/artifactStore'
 import { CLOSE_D, CONTRACT_D, EXPAND_D, Ic } from '@/clavia/artifact/components/icons'
 import { isComparisonDoc, isRedlineVersion } from '@/clavia/intake/CompareDialog'
+import { envelopeForDoc } from '@/clavia/intake/envelopeCard'
 import EmailWithOutlook from '@/clavia/intake/EmailWithOutlook'
 // the editor loads only with DOCUMENT_EDITING on (./editorParts)
 import { LiveDocEditor, preloadEditorParts } from '@/clavia/intake/editorParts'
 import VersionDocxView from '@/clavia/intake/VersionDocxView'
 import { DOCUMENT_EDITING } from '@/clavia/intake/documentEditing'
 import { makesOwnDocOnOpen } from '@/clavia/intake/documentPane'
-import { NO_WORD_FOR_REDLINE, pdfComparison, readDocuments, shortTitle, useDocumentFiles, wordLabel, type LiveVersion } from '@/clavia/intake/requestDocuments'
+import { NO_WORD_FOR_REDLINE, pdfComparison, readDocuments, shortTitle, showsSignedCard, SIGNED_NO_WORD, useDocumentFiles, wordLabel, wordOffForSigned, type LiveVersion } from '@/clavia/intake/requestDocuments'
 import { versionLocked } from '@/clavia/intake/versionDoc'
 import { needsOwnDoc, ownDocLine, useVersionDocs } from '@/clavia/intake/ownVersionDoc'
 import EmptyState from '@/clavia/shared/EmptyState'
@@ -130,6 +131,13 @@ export default function RequestDocumentArtifact({ documentId, requestNumber }: {
           // read again after Clavia's next proposal or Word's sync: the newest words are looked at again
           again={docRows}
           title={title}
+          // the signed card alone (LB-862): who signed it, Download PDF, and for legal where it is filed
+          envelope={envelopeForDoc(r?.envelopes, doc.id)}
+          onDownload={() => download(doc, ver)}
+          downloadBusy={busy}
+          legal={legal}
+          counterparty={cpName}
+          request={r?.request_key}
           fallback={
             // no Word file to draw (a version with no .docx and no live doc): the request page shows
             // its stored text, so the panel says so and goes there
@@ -205,8 +213,15 @@ export default function RequestDocumentArtifact({ documentId, requestNumber }: {
           )}
           {doc && ver && (
             <>
-              <Tip label="Download">
-                <button className="rqp-tool rqp-tool--icon" type="button" aria-label="Download" disabled={busy} onClick={() => download(doc, ver)}>
+              {/* the newest version is the one on show here: a signed one is its PDF (LB-862) */}
+              <Tip label={showsSignedCard(doc, true) ? 'Download signed PDF' : 'Download'}>
+                <button
+                  className="rqp-tool rqp-tool--icon"
+                  type="button"
+                  aria-label={showsSignedCard(doc, true) ? 'Download signed PDF' : 'Download'}
+                  disabled={busy}
+                  onClick={() => download(doc, ver)}
+                >
                   <Ic d={DOWN_D} />
                 </button>
               </Tip>
@@ -220,10 +235,16 @@ export default function RequestDocumentArtifact({ documentId, requestNumber }: {
               )}
               {/* legal only (legal-document.open-in-editor.r.who-may) */}
               {legal && (
-                <Tip label={pdfComparison(ver) ? NO_WORD_FOR_REDLINE : wordLabel(doc, ver)}>
-                  <button className="rqp-tool rqp-tool--word" type="button" aria-label={wordLabel(doc, ver)} disabled={busy || pdfComparison(ver)} onClick={() => openWord(doc, ver)}>
+                <Tip label={wordOffForSigned(doc) ? SIGNED_NO_WORD : pdfComparison(ver) ? NO_WORD_FOR_REDLINE : wordLabel(doc, ver)}>
+                  <button
+                    className="rqp-tool rqp-tool--word"
+                    type="button"
+                    aria-label={wordOffForSigned(doc) ? 'Open in Word' : wordLabel(doc, ver)}
+                    disabled={busy || pdfComparison(ver) || wordOffForSigned(doc)}
+                    onClick={() => openWord(doc, ver)}
+                  >
                     <img src={word} alt="" />
-                    <span className="rqp-tool-t">{wordLabel(doc, ver)}</span>
+                    <span className="rqp-tool-t">{wordOffForSigned(doc) ? 'Open in Word' : wordLabel(doc, ver)}</span>
                   </button>
                 </Tip>
               )}

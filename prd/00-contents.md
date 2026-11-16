@@ -142,7 +142,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Change one field of a request](part-4-requests/legal-activity/legal-intake-update-field.md) | legal-activity.legal-intake-update-field | action | draft | 26 | 0 | 7 |
 | [Legal comment](part-4-requests/legal-comment/00-about.md) | legal-comment | thing | draft | 23 | 0 | 31 |
 | [Sync a comment with Word or Google Docs](part-4-requests/legal-comment/sync-comment.md) | legal-comment.sync-comment | action | draft | 20 | 6 | 19 |
-| [Legal document](part-4-requests/legal-document/00-about.md) | legal-document | thing | draft | 14 | 0 | 16 |
+| [Legal document](part-4-requests/legal-document/00-about.md) | legal-document | thing | draft | 14 | 0 | 17 |
 | [Accept or reject the tracked changes in a request's document](part-4-requests/legal-document/accept-reject-change.md) | legal-document.accept-reject-change | action | draft | 6 | 0 | 4 |
 | [Add a document to a request, or a new version to a document, and only a Word .docx](part-4-requests/legal-document/add.md) | legal-document.add | action | draft | 13 | 1 | 11 |
 | [Apply a suggested wording to a clause of a request's document](part-4-requests/legal-document/apply-suggestion.md) | legal-document.apply-suggestion | action | draft | 19 | 1 | 17 |
@@ -525,6 +525,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [A document's ⋯ menu has one void, Void and Edit; Void signature request leaves it](decisions/dec.2026-11-16.void-and-edit-is-the-one-void.md) | dec.2026-11-16.void-and-edit-is-the-one-void | decision | agreed | 0 | 0 | 0 |
 | [Each person changes only their own profile, and only a legal admin changes the company name](decisions/dec.2026-11-16.who-may-change-settings-general.md) | dec.2026-11-16.who-may-change-settings-general | decision | agreed | 0 | 0 | 0 |
 | [The workspace's legal skills stay with Clavia and show as shared, read-only](decisions/dec.2026-11-16.workspace-skills-stay-and-show-as-shared.md) | dec.2026-11-16.workspace-skills-stay-and-show-as-shared | decision | agreed | 0 | 0 | 0 |
+| [The signed card shows where its copy is filed, looked up by the DocuSign envelope id, with no new stored data](decisions/dec.2026-11-17.the-signed-card-looks-up-its-filing.md) | dec.2026-11-17.the-signed-card-looks-up-its-filing | decision | agreed | 0 | 0 | 0 |
 
 ## conventions
 

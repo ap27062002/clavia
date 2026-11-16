@@ -236,8 +236,38 @@ alone. Where the signed copy is filed is the import part-6-vault already writes
 (legal-repository-import.add-signed-in-clavia); **signed but not filed is a state that import does
 not have**, and whether it is held on the row or worked out when the panel looks for a Repository
 record and finds none is the developers' — which also decides whether Try again retries the import
-or makes a fresh call. Nothing is built: the panel previews the docx and breaks on a signed PDF
-(f.2026-11-15-the-panel-breaks-on-a-signed-pdf).
+or makes a fresh call.
+
+**LB-862: what is built.** The card shows in place of the broken preview, saying that everyone
+signed, through which service, and who signed and when (envelopeCard.ts `envelopeForDoc`;
+`app/src/clavia/intake/SignedDocumentCard.tsx`). For legal it also shows where the copy is filed,
+as q.legal-document-how-the-signed-card-finds-its-filing-state was answered: pm:answers.md "should open that in repository".
+The card asks the read-only automation `Legal Repository | Filing` with the envelope's DocuSign
+envelope id, and draws this document's filing in one of three states. Filed: "Signed and filed",
+the Repository, the file and the envelope, with Open in Repository, which opens the Repository
+record. Filing: the app's working card with the design's four steps, read again every few seconds
+for a capped time. Not filed: everyone signed, the signed copy is safe on the request, and the
+reason, with Download signed PDF. The lookup adds no stored data: the automation reads the import
+rows Clavia already writes (legal-repository-import.add-signed-in-clavia). Download PDF saves the
+stored signed PDF through the link `Legal Document | Word Comments` answers, never a Word file
+made at the click (legal-document.download). Anyone outside legal, a refused or failed read, and a
+document with no filing see the plain card: who signed and when, with Download PDF, and no
+Repository on it.
+
+**Not built yet** (f.2026-11-17-signed-card-filing-leftovers):
+- Try again on the not-filed card: the Repository has no call that files a signed copy again.
+- Words of their own for a filing whose Repository record is gone: it shows the not-filed card.
+- Where it is filed when the request has no counterparty: the filed sentence stops at "in the
+  Repository", because the filing answer carries no counterparty. Vinay Khatri, the developer,
+  chose to ship it so on 17 Nov.
+- An envelope with no DocuSign id (Clavia e-sign, Adobe Acrobat Sign): there is nothing to look up,
+  so it shows the plain card.
+- The signed card while DOCUMENT_EDITING is on: it shows only in the view-only pane, with editing
+  off.
+
+A draft version under a signed document keeps previewing, with Open in Word off on any version of a
+signed document (legal-document.r.a-draft-under-a-signed-document-says-it-is-not-the-signed-one,
+below).
 
 ```example
 id: legal-document.x.the-signed-pdf-shows-a-card
@@ -300,7 +330,7 @@ door: two-way
 level: main
 who: the PM, Apoorva Ankit
 status: answered
-answer: the card — pm:request-2026-11-15-the-signed-document-panel.md "this artifact right screen shows a generic state as in this artifact", with the four states her artifact gives. Apoorva Ankit, 2026-11-15. A draft version picked afterwards still previews, under a banner saying it is not the signed copy
+answer: the card — pm:request-2026-11-15-the-signed-document-panel.md "this artifact right screen shows a generic state as in this artifact", with the four states Apoorva's artifact gives. Apoorva Ankit, 2026-11-15. A draft version picked afterwards still previews, under a banner saying it is not the signed copy
 ```
 
 ```question
@@ -313,7 +343,22 @@ default_if_no_answer: on the card, as a second download beside the signed PDF
 door: two-way
 level: main
 who: the PM, Apoorva Ankit
-status: open
+status: answered
+answer: the Repository record, not the card. Apoorva's word, on LB-862 (Atlas e_91d5cf78939848f2bb316218): "repository record". It already reads this way: the certificate stays off SignedDocumentCard, on the document's ⋯ menu (envelopeCard.ts `docSigningMenu`'s Download certificate), unchanged by LB-862. Apoorva Ankit, 16 Nov.
+```
+
+```question
+id: q.legal-document-how-the-signed-card-finds-its-filing-state
+blocks: [legal-document.r.a-signed-document-shows-a-card-not-a-preview]
+ask: LB-862 (Atlas e_91d5cf78939848f2bb316218): the card should show Filed, Filing or Not filed, with a button to open the copy in the Repository. Sujal Aggarwal's question of 16 Nov (comment e_6afb21e85d90531144c6b8ee): should the page look the document up by its DocuSign id, with no new stored data, or should the request keep a "filed" flag, which changes stored data, or should these states be left out for now? It followed Vinay Khatri's first asking, which Apoorva Ankit did not understand: pm:answers.md "ye nhi smjha @vinay_khatri"
+options: [the page looks the document up by its DocuSign envelope id, with no new stored data | the request keeps a filed flag, written when the import finishes (a stored data change) | leave the filing states out for now]
+recommended: the page looks the document up by its DocuSign envelope id, with no new stored data
+default_if_no_answer: wait
+door: one-way
+level: main
+who: the PM, Apoorva Ankit
+status: answered
+answer: show the filing states, and open the filed copy in the Repository — pm:answers.md "should open that in repository" (Apoorva Ankit, 16 Nov, LB-862 comments e_6afb228af370ac581d02d658 and e_6afb22945d90531144c6bfc7). Apoorva named no way to find the filing; Vinay Khatri, the developer, built the recommended lookup (dec.2026-11-17.the-signed-card-looks-up-its-filing). The door is one-way only for the filed-flag option; the option taken changes no stored data shape
 ```
 
 #### legal-document.r.a-document-and-each-version-is-a-docx-file · A document and each version of it is a Word .docx file

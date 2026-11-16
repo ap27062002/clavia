@@ -45,8 +45,14 @@ export function versionDocOf(doc: Pick<DocLike, 'artifactId' | 'versions'>, inde
  * signature or signed, or under a document-level lock that names it, `versionLockedOf`), so
  * sending v3 leaves v1 and v2 editable. A version read with no reading of its own (a document
  * built by hand, an older reader) falls back to the document's one flag and signing state.
+ *
+ * Once the document is signed every version is read only, the drafts under it too: a signed
+ * document is never edited, a change is a new document (legal-request.r.a-signed-document-stays-
+ * locked-for-good, legal-document.r.a-draft-under-a-signed-document-says-it-is-not-the-signed-one,
+ * LB-862). So no editor types into a draft of it and no editable copy is made for one.
  */
 export function versionLocked(doc: Pick<DocLike, 'locked' | 'versions'> & { signing?: string }, index: number): boolean {
+  if (doc.signing === 'signed') return true
   const own = doc.versions[index]?.locked
   return typeof own === 'boolean' ? own : doc.locked === true || doc.signing === 'out' || doc.signing === 'signed'
 }
@@ -88,7 +94,7 @@ export function paneVersion(doc: Pick<DocLike, 'artifactId' | 'versions'>, at: n
  * (data/liveDoc `editBlockedBy`). Every version takes writes, older ones too (PM ruling 2); only the
  * version sent for signature is locked (PM ruling 5).
  */
-export function paneWriteBlocked(doc: Pick<DocLike, 'locked' | 'versions'>, on: PaneVersion): string | null {
+export function paneWriteBlocked(doc: Pick<DocLike, 'locked' | 'versions' | 'signing'>, on: PaneVersion): string | null {
   return editBlockedBy({ legal: true, artifactId: on.artifactId, locked: versionLocked(doc, on.index) })
 }
 

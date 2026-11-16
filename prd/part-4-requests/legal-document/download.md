@@ -158,7 +158,7 @@ examples: [legal-document.download.x.a-deleted-document-shows-the-reason]
 proofs: []
 sources:
   - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_35.json "return no + [error: 'no such document']"
-  - fe:clavia/intake/requestDocuments.ts "toast.error(result.error || 'Could not make the Word file. Try again.')"
+  - fe:clavia/intake/requestDocuments.ts "result.error || 'Could not make the Word file. Try again.'"
 ```
 
 #### legal-document.download.r.one-copy-at-a-time · One copy at a time per page
@@ -176,7 +176,7 @@ examples: [legal-document.download.x.a-double-click-makes-one-copy]
 proofs: []
 sources:
   - fe:clavia/intake/requestDocuments.ts "const download = (d: IntakeDocument, v: LiveVersion) => void gate.run(() => wordFile(d, v))"
-  - fe:clavia/intake/RequestPage.tsx "disabled={wordBusy} onClick={() => download(doc, ver)}"
+  - fe:clavia/intake/RequestPage.tsx "onClick={() => download(doc, ver)}"
 ```
 
 #### legal-document.download.r.an-edited-older-version-leaves-as-it-stands · An edited older version leaves the app as it stands now

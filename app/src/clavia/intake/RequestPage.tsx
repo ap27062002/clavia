@@ -32,6 +32,7 @@ import { DocxPreview, LiveDocEditor, SnapshotView, preloadEditorParts, useEditor
 import { useBlankMarks } from '@/clavia/intake/docBlanks'
 import ClaviaDialog from '@/clavia/shared/ClaviaDialog'
 import VersionDocxView from '@/clavia/intake/VersionDocxView'
+import { SignedDraftLine } from '@/clavia/intake/SignedDocumentCard'
 import { anchorableFor, makesOwnDocOnOpen, viewPane, wantsWords } from '@/clavia/intake/documentPane'
 import { DOCUMENT_EDITING } from '@/clavia/intake/documentEditing'
 import { useDismissedWordTags } from '@/clavia/intake/wordTagPrompt'
@@ -200,7 +201,7 @@ import {
 import { DOCX_ACCEPT, splitDocx } from '@/data/docxOnly'
 import { VersionText } from './VersionText'
 import { isDocxFailure } from '@/clavia/shared/docxView/DocxView'
-import { NO_WORD_FOR_REDLINE, pdfComparison, readDocuments, shortTitle, titleOf, useDocumentFiles, wordLabel, type LiveVersion } from './requestDocuments'
+import { NO_WORD_FOR_REDLINE, pdfComparison, readDocuments, shortTitle, showsSignedCard, SIGNED_NO_WORD, titleOf, useDocumentFiles, wordLabel, wordOffForSigned, type LiveVersion } from './requestDocuments'
 import { versionInWord, wordLines } from './wordSessions'
 import word from '@/clavia/icons/brand/word.svg'
 import outlook from '@/clavia/icons/brand/outlook.svg'
@@ -2901,14 +2902,22 @@ export default function RequestPage() {
         )}
       </div>
     ) : null
-  // the line over an older version: what it is, Show as uploaded / with edits, and Back to the latest (LB-590)
+  // the line over an older version: what it is, Show as uploaded / with edits, and Back to the latest (LB-590).
+  // Under a signed document (LB-862, legal-document.r.a-draft-under-a-signed-document-says-it-is-
+  // not-the-signed-one) it is the design's banner instead: "This is draft v1, not the signed
+  // version.", with "The signed copy is in the Repository." once it is filed, and Open signed copy
+  // goes to the card that is, not just "the latest"
   const oldLine =
     doc && ver ? (
       <div className="rqp-old">
         {/* the same words as any older version: the header's pill already says "edited in place · read only", and
             Download, Open in Word and Compare use these typed words too (Compare, Export and Word Comments,
             LB-590 follow-up); Show as uploaded is the file as it came in */}
-        <span>{lookingAt(at + 1, ver.name)}</span>
+        {doc.signing === 'signed' ? (
+          <SignedDraftLine n={at + 1} documentId={doc.id} envelope={envelopeForDoc(r.envelopes, doc.id)} legal={legal} />
+        ) : (
+          <span>{lookingAt(at + 1, ver.name)}</span>
+        )}
         {/* the typed words and the file as uploaded are one version, read two ways (LB-590) */}
         {DOCUMENT_EDITING && ver.edits && snapDoc && (
           <button className="mx-link" type="button" onClick={() => setAsUploadedAt(snapEdits ? verKey : null)}>
@@ -2917,7 +2926,11 @@ export default function RequestPage() {
         )}
         {/* a new history entry, as other version moves are: Back returns to this version */}
         <button className="mx-link" type="button" onClick={() => moveTo({ v: undefined })}>
-          Back to v{latestI + 1}
+          {doc.signing === 'signed' ? (
+            'Open signed copy'
+          ) : (
+            <>Back to v{latestI + 1}</>
+          )}
         </button>
       </div>
     ) : null
@@ -3623,8 +3636,15 @@ export default function RequestPage() {
                   </button>
                 </Tip>
                 )}
-                <Tip label="Download">
-                  <button className="rqp-tool rqp-tool--icon" type="button" aria-label="Download" disabled={wordBusy} onClick={() => download(doc, ver)}>
+                {/* the signed copy is its PDF: the design's tooltip says so (LB-862) */}
+                <Tip label={showsSignedCard(doc, at === latestI) ? 'Download signed PDF' : 'Download'}>
+                  <button
+                    className="rqp-tool rqp-tool--icon"
+                    type="button"
+                    aria-label={showsSignedCard(doc, at === latestI) ? 'Download signed PDF' : 'Download'}
+                    disabled={wordBusy}
+                    onClick={() => download(doc, ver)}
+                  >
                     <span>
                       <S d={DOWN_D} w={1.3} size={15} />
                     </span>
@@ -3643,10 +3663,16 @@ export default function RequestPage() {
                 {/* Legal only: Word's file is one shared copy holding every thread, so it is kept
                     to legal (Legal Document | SharePoint refuses the rest) */}
                 {legal && (
-                  <Tip label={pdfComparison(ver) ? NO_WORD_FOR_REDLINE : wordLabel(doc, ver)}>
-                    <button className="rqp-tool rqp-tool--word" type="button" aria-label={wordLabel(doc, ver)} disabled={wordBusy || pdfComparison(ver)} onClick={() => openWord(doc, ver)}>
+                  <Tip label={wordOffForSigned(doc) ? SIGNED_NO_WORD : pdfComparison(ver) ? NO_WORD_FOR_REDLINE : wordLabel(doc, ver)}>
+                    <button
+                      className="rqp-tool rqp-tool--word"
+                      type="button"
+                      aria-label={wordOffForSigned(doc) ? 'Open in Word' : wordLabel(doc, ver)}
+                      disabled={wordBusy || pdfComparison(ver) || wordOffForSigned(doc)}
+                      onClick={() => openWord(doc, ver)}
+                    >
                       <img src={word} alt="" />
-                      <span className="rqp-tool-t">{wordLabel(doc, ver)}</span>
+                      <span className="rqp-tool-t">{wordOffForSigned(doc) ? 'Open in Word' : wordLabel(doc, ver)}</span>
                     </button>
                   </Tip>
                 )}
@@ -3691,6 +3717,8 @@ export default function RequestPage() {
                   />
                 ) : DOCUMENT_EDITING ? (
                 <>
+                {/* no signed card here: it shows only with DOCUMENT_EDITING off, in VersionDocxView (the
+                    book's LB-862 not-built note, legal-document.r.a-signed-document-shows-a-card-not-a-preview) */}
                 {/* why the version on show is read only, any version (LB-561): above the page, or, in the
                     read-only editor, under its toolbar with the other bars. Above the looking-at line of an older one */}
                 {!(readsLive && verDoc) && readOnlyLine}
@@ -3791,6 +3819,13 @@ export default function RequestPage() {
                   again={docRows}
                   title={shortTitle(doc, cpName)}
                   onState={(k) => setDocxFailedAt(isDocxFailure(k) ? paneKey : null)}
+                  // the signed card alone (LB-862): who signed it, Download PDF, and for legal where it is filed
+                  envelope={envelopeForDoc(r.envelopes, doc.id)}
+                  onDownload={() => download(doc, ver)}
+                  downloadBusy={wordBusy}
+                  legal={legal}
+                  counterparty={cpName}
+                  request={r.request_key}
                   fallback={
                     // its stored text, tracked changes always shown (2026-11-12)
                     <VersionText ver={ver} blocks={verBlocks} loading={fallbackWords.loading} tracked pageRef={pageRef} />

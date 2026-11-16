@@ -2847,6 +2847,28 @@ body[data-bare] .br-pane { display: none; }
 .rqp-scroll.is-frame > .rqp-page { flex: 1; min-height: 0; overflow-y: auto; }
 .docx-view--note { align-items: center; justify-content: flex-start; gap: 8px; padding-top: 24px; }
 .docx-preview-note { font-size: 13px; color: var(--text-faint); text-align: center; margin: 24px 0; }
+/* The signed-document card (LB-862, legal-document.r.a-signed-document-shows-a-card-not-a-preview):
+   replaces the Word previewer for the version on show once it is the signed copy, a PDF docx-preview
+   cannot draw. Quiet on purpose — a thin border, no shadow, signing is good news not an alert
+   (prototype/handoff/signed-state). */
+.rqp-signed-card { width: min(100%, 420px); margin: 48px auto; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 22px 22px 18px; display: grid; gap: 14px; }
+.rqp-signed-head { display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 2px 12px; align-items: start; }
+.rqp-signed-seal { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: #E8F3EC; color: #2F7A4C; }
+.rqp-signed-line { grid-column: 2; margin: 0; color: var(--text-soft); font-size: 13.5px; line-height: 1.4; }
+.rqp-signed-signers { list-style: none; margin: 0; padding: 14px 0 0; display: grid; gap: 8px; border-top: 1px solid var(--line); }
+.rqp-signed-signers li { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 13.5px; color: var(--text); }
+.rqp-signed-who { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rqp-signed-at { flex: none; display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; color: #2F7A4C; white-space: nowrap; }
+.rqp-signed-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.rqp-signed-seal.is-bad { background: var(--destructive-subtle); color: var(--destructive-subtle-foreground); }
+/* filed / not filed (LB-862, "should open that in repository"): the design's title over the line,
+   the facts (filed in, file, envelope) and the reason, set in under the seal as the design sets them */
+.rqp-signed-title { grid-column: 2; margin: 0; padding-top: 5px; font-size: 15.5px; line-height: 1.35; font-weight: 600; color: var(--text); }
+.rqp-signed-facts { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 5px 14px; margin: 0 0 0 44px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 12.5px; color: var(--text-soft); }
+.rqp-signed-facts dt { margin: 0; }
+.rqp-signed-facts dd { margin: 0; color: var(--text); overflow-wrap: anywhere; }
+.rqp-signed-facts code { font-size: 11.5px; }
+.rqp-signed-note { margin: 0 0 0 44px; font-size: 13px; color: var(--destructive-subtle-foreground); }
 .docx-preview-warn { font-size: 13px; color: var(--text); background: #f9eeda; border-radius: 6px; padding: 8px 12px; margin: 0 auto 16px; max-width: 720px; }
 .artifact-shell[data-commenting="true"] .slide,
 .artifact-shell[data-commenting="true"] .pc-card,

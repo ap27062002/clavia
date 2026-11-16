@@ -1327,3 +1327,21 @@ export const ORGANIZATION_CONNECTION_STATUS = {
   overridable: [],
 } as const
 // <<< callable 6afb01241a8e6965e9e8573d
+
+// >>> callable 6afb4bfae4f41d16074228e3
+export const LEGAL_REPOSITORY_FILING = {
+  id: "e_6afb4c1d88908e1b3b8a9eab",
+  context: {"appName": "callables", "resourceName": "callables_call_automation", "resourceVersion": 10232},
+  automationId: "6afb4bfae4f41d16074228e3",
+  storedInputs: {
+  "automationId": "6afb4bfae4f41d16074228e3",
+  "version": "-1",
+  "runtimeConnections": {},
+  "parameters": {
+    "envelopeId": "{{envelopeId}}"
+  },
+  "synchronous": true
+},
+  overridable: ["envelopeId"],
+} as const
+// <<< callable 6afb4bfae4f41d16074228e3

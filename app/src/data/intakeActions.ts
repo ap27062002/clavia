@@ -1283,8 +1283,11 @@ export interface WordFileResult {
   url?: string
   /** how many threads are in it */
   threads?: number
-  /** nothing was made: a signed copy, or a version with no file and no text */
+  /** nothing was made: a version with no file and no text, or a signed copy with no stored source */
   skipped?: string
+  /** the file behind `url`: for a signed copy (LB-862) the stored PDF itself, so the saved file is
+   *  named by its own type (`application/pdf`), never as a .docx */
+  file?: { name?: string; mimeType?: string; fileFormat?: string; size?: number; source?: string; sourceType?: string }
 }
 
 /**

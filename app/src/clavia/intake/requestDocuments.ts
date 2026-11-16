@@ -20,6 +20,7 @@ import {
   useWordFile,
   type DocumentVersionRow,
   type RequestDocumentRow,
+  type WordFileResult,
 } from '@/data'
 import { safeFileName, saveBlob, saveFromUrl } from '@/lib/saveFile'
 import { openWaitingTab, type WaitingTab } from '@/lib/waitingTab'
@@ -46,6 +47,15 @@ export const wordLabel = (d: IntakeDocument, v?: LiveVersion) =>
 /** A comparison saved as a PDF, before comparisons were Word files (LB-194): no Word file behind it */
 export const pdfComparison = (v: DocVersion) => isRedlineVersion(v) && !/\.docx$/i.test(v.file ?? '')
 export const NO_WORD_FOR_REDLINE = 'Saved as a PDF before comparisons were Word files. Compare again to open it in Word.'
+/** Open in Word is off on a signed document, any version: a change means a new document, never an
+ *  edit of a signed one (legal-request.r.a-signed-document-stays-locked-for-good,
+ *  legal-document.r.a-draft-under-a-signed-document-says-it-is-not-the-signed-one). LB-862. */
+export const wordOffForSigned = (d: Pick<IntakeDocument, 'signing'>) => d.signing === 'signed'
+export const SIGNED_NO_WORD = 'A signed document cannot be edited.'
+/** The version on show is the signed copy, always the newest once the document is signed
+ *  (envelopeCard.ts signedVersion): the panel shows SignedDocumentCard instead of trying to draw
+ *  it as Word — it is a PDF (legal-document.r.a-signed-document-shows-a-card-not-a-preview, LB-862). */
+export const showsSignedCard = (d: Pick<IntakeDocument, 'signing'>, latest: boolean) => d.signing === 'signed' && latest
 /** Points the tab opened at the click to `url`; a new tab when it was blocked. */
 const sendTab = (tab: WaitingTab, url: string) => {
   if (!tab.go(url)) window.open(url, '_blank', 'noopener,noreferrer')
@@ -131,6 +141,43 @@ export function readDocuments(docs: RequestDocumentRow[], versions: DocumentVers
   })
 }
 
+/** The document files Download names, by the extension each is saved with. */
+const KNOWN_EXTENSIONS = ['pdf', 'docx', 'doc', 'rtf', 'odt', 'txt'] as const
+const MIME_EXTENSIONS: Record<string, string> = {
+  'application/pdf': 'pdf',
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document': 'docx',
+  'application/msword': 'doc',
+  'application/rtf': 'rtf',
+  'text/rtf': 'rtf',
+  'application/vnd.oasis.opendocument.text': 'odt',
+  'text/plain': 'txt',
+}
+const known = (ext: string | undefined) => (ext && (KNOWN_EXTENSIONS as readonly string[]).includes(ext) ? ext : undefined)
+
+/**
+ * The extension a made file is saved with: its type's (`mimeType`, then `fileFormat`), else its
+ * own name's when that is a document's ("MSA.v2" or "terms.inc" is a name, not a type), else Word's.
+ */
+export function extensionOf(file: WordFileResult['file']): string {
+  const ext =
+    known(MIME_EXTENSIONS[(file?.mimeType ?? '').split(';')[0].trim().toLowerCase()]) ??
+    known((file?.fileFormat ?? '').trim().toLowerCase().replace(/^\./, '')) ??
+    known(file?.name?.match(/\.([a-z0-9]+)$/i)?.[1]?.toLowerCase())
+  return `.${ext ?? 'docx'}`
+}
+
+/**
+ * The name Download saves a version under: the document's own name and the number on screen
+ * ("MSA v2.docx"), with the extension of the file that came back — a signed copy is the stored
+ * PDF (Word Comments `write` answers its `file`, LB-862), so it lands as "MSA v2.pdf", never as
+ * a .docx that is a PDF inside.
+ */
+export const downloadName = (d: IntakeDocument, n: number, o: { comparison?: boolean; file?: WordFileResult['file'] } = {}) =>
+  `${safeFileName(titleOf(d), o.comparison ? 'Comparison' : 'Document')} v${n}${extensionOf(o.file)}`
+
+/** Why a signed copy's Download failed: it is the stored PDF, never a Word file made (LB-862). */
+export const SIGNED_DOWNLOAD_FAILED = 'Could not download the signed PDF.'
+
 /**
  * Download's body (also Open in Word's with no SharePoint): the version as a Word file made at the
  * click (Legal Document | Word Comments op write), saved under the document's own name.
@@ -155,23 +202,27 @@ export async function saveWordFile(
   }
   // the number on screen names the file; the stored position is what the automation reads
   const n = index + 1
-  const name = `${safeFileName(titleOf(d), fromDoc ? 'Comparison' : 'Document')} v${n}.docx`
-  const toastId = toast.loading(fromDoc ? 'Making the comparison’s Word file…' : 'Making the Word file…')
+  // a signed copy is not made, it is the stored PDF (LB-862): no "Making the Word file…" for it
+  // the signed copy is the version the signed card shows, never any PDF: an unsigned PDF is still made
+  const signed = showsSignedCard(d, index === d.versions.length - 1)
+  const toastId = signed ? undefined : toast.loading(fromDoc ? 'Making the comparison’s Word file…' : 'Making the Word file…')
+  const dismiss = () => void (toastId !== undefined && toast.dismiss(toastId))
   try {
     const result = await writeWordFile({ documentId: d.id, version: v.position ?? n })
     if (result.ok && result.url) {
-      if (await saveFromUrl(result.url, name)) toast.success(`“${name}” is downloading`, { id: toastId })
-      else toast.dismiss(toastId)
+      const name = downloadName(d, n, { comparison: fromDoc, file: result.file })
+      if (await saveFromUrl(result.url, name)) toast.success(`“${name}” is downloading`, toastId === undefined ? undefined : { id: toastId })
+      else dismiss()
       return
     }
-    toast.dismiss(toastId)
+    dismiss()
     if (result.ok && result.skipped) return fromDoc ? await storedComparison('there is nothing to make it from') : await storedCopy(d, v)
     if (fromDoc) return await storedComparison(result.error || 'it could not be made')
-    toast.error(result.error || 'Could not make the Word file. Try again.')
+    toast.error(signed ? SIGNED_DOWNLOAD_FAILED : result.error || 'Could not make the Word file. Try again.')
   } catch (failure) {
-    toast.dismiss(toastId)
+    dismiss()
     if (fromDoc) return await storedComparison(failureMessage(failure, 'it could not be made'))
-    toast.error(failureMessage(failure, 'Could not make the Word file. Try again.'))
+    toast.error(signed ? SIGNED_DOWNLOAD_FAILED : failureMessage(failure, 'Could not make the Word file. Try again.'))
   }
 }
 
@@ -217,8 +268,9 @@ export function useDocumentFiles(
 
   /**
    * Download: the version as a Word file with the comments the person clicking may read
-   * (Legal Document | Word Comments `op: "write"`), made for them at the click. A signed copy, or
-   * a version with nothing to make a file from, answers `skipped` and is saved as stored. A
+   * (Legal Document | Word Comments `op: "write"`), made for them at the click. A signed copy
+   * answers its stored PDF's link and `file` (LB-862), saved as a .pdf; one with no stored source,
+   * or a version with nothing to make a file from, answers `skipped` and is saved as stored. A
    * comparison is saved as stored unless it is made from its doc (`docMarks`, LB-837): `saveWordFile`.
    *
    * The file is fetched and saved under the document's own name: the link's own name carries
