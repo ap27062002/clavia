@@ -19,17 +19,24 @@ import { sdkBlockPlugin } from './sdkImportMapBlock'
  * build). Without it the SDK bundles exactly as before — which is what a downloaded app, a
  * standalone `bun run build`, and the kill switch all rely on.
  *
- * `copilot` and `copilot.css` are NEVER externalized: that entry is 7.87 MB in a single chunk, and
- * a bundling consumer tree-shakes it where a CDN consumer cannot. It stays compiled in.
+ * `copilot` is NEVER externalized: that entry is 7.87 MB in a single chunk, and a bundling consumer
+ * tree-shakes it where a CDN consumer cannot. It stays compiled in, and so does `copilot.css` —
+ * except where a module imports it beside an entry the pointer says is drawn with it (the session
+ * chat). The page is sent that stylesheet beside the import map, so the app's
+ * own copy there would only load its older rules over the newer ones.
  */
 
 const SDK = '@unifyapps/app-builder-sdk'
 const PEER_PREFIX = 'virtual:ua-peer/'
+const STYLESHEET = `${SDK}/copilot.css`
+const STYLESHEET_ON_THE_PAGE = '\0ua-sdk-stylesheet-on-the-page'
 
 export interface SdkConfig {
   // the bare specifiers this sdk leaves unresolved; a chunk is emitted for each
   peers: string[]
   entries: Record<string, string>
+  // what each entry needs from the page: its peers, and the stylesheet it is drawn with
+  needs?: Record<string, { peers: string[]; stylesheet?: string }>
 }
 
 /** A filesystem-safe rollup entry name for a peer specifier: `react/jsx-runtime` → `react-jsx-runtime`. */
@@ -70,6 +77,10 @@ async function peerSource(specifier: string): Promise<string> {
   return `${lines.join('\n')}\n`
 }
 
+function escapeRegExp(text: string): string {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+}
+
 function readConfig(path: string): SdkConfig | null {
   try {
     const config = JSON.parse(readFileSync(path, 'utf8')) as SdkConfig
@@ -106,16 +117,36 @@ export function uaSdkRuntime(configPath: string | undefined): Plugin[] {
     return delivered.has(name) ? name : null
   }
 
+  // the delivered entries drawn with the sdk stylesheet, as app code imports them
+  const styled = Object.keys(config.entries)
+    .filter((name) => config.needs?.[name]?.stylesheet !== undefined)
+    .map((name) => (name === 'index' ? SDK : `${SDK}/${name}`))
+  // a real import of one, static or `import()`, as the code reads once TypeScript is gone
+  const styledImport =
+    styled.length === 0
+      ? null
+      : new RegExp(`(?:\\bfrom|\\bimport)\\s*\\(?\\s*['"\`](?:${styled.map(escapeRegExp).join('|')})['"\`]`)
+  // modules that import one, noted as they are read so the stylesheet import beside it can go
+  const besideStyledEntry = new Set<string>()
+  // every delivered specifier the build leaves external, for the import map
+  const externalized = new Set<string>()
+
   return [
     {
       name: 'ua-sdk-runtime',
       enforce: 'pre',
+      // a dev server compiles the SDK in whole, stylesheet included
+      apply: 'build',
 
       config() {
         return {
           build: {
             rollupOptions: {
-              external: (id: string) => entryFor(id) !== null,
+              external: (id: string) => {
+                if (entryFor(id) === null) return false
+                externalized.add(id)
+                return true
+              },
               // Keep component names through minification, in the code-builder preview only.
               //
               // React's component stack is the most useful line in a crash report — it names
@@ -167,15 +198,30 @@ export function uaSdkRuntime(configPath: string | undefined): Plugin[] {
         return { ...options, input }
       },
 
-      resolveId(id) {
-        return id.startsWith(PEER_PREFIX) ? `\0${id}` : null
+      resolveId(id, importer) {
+        if (id.startsWith(PEER_PREFIX)) return `\0${id}`
+        if (id === STYLESHEET && importer !== undefined && besideStyledEntry.has(importer)) {
+          return STYLESHEET_ON_THE_PAGE
+        }
+        return null
       },
 
       load(id) {
+        if (id === STYLESHEET_ON_THE_PAGE) return 'export {}'
         if (!id.startsWith(`\0${PEER_PREFIX}`)) return null
         return peerSource(id.slice(PEER_PREFIX.length + 1))
       },
     },
-    sdkBlockPlugin(config, entryFor, peers),
+    {
+      name: 'ua-sdk-styled-imports',
+      apply: 'build',
+      // runs after vite compiles TypeScript away, so a module that only imports types from the
+      // chat keeps its stylesheet: no link would be written for it, the chat never being loaded
+      transform(code, id) {
+        if (styledImport?.test(code)) besideStyledEntry.add(id)
+        return null
+      },
+    },
+    sdkBlockPlugin(config, entryFor, peers, externalized),
   ]
 }

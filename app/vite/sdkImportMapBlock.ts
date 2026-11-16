@@ -2,8 +2,8 @@ import type { Plugin } from 'vite'
 import { peerEntryName, type SdkConfig } from './uaSdkRuntime'
 
 /**
- * Writes the `<!-- ua:sdk -->` block into the built `index.html`: a working import map, and
- * nothing else.
+ * Writes the `<!-- ua:sdk -->` block into the built `index.html`: a working import map, and a link
+ * to the stylesheet its delivered entries are drawn with, which an import map cannot carry.
  *
  * There is no second half describing this app for a server to check against. Whatever a deploy
  * serves is what every app gets, so there is nothing to negotiate — a server either has a fresher
@@ -18,6 +18,7 @@ export function sdkBlockPlugin(
   config: SdkConfig,
   entryFor: (id: string) => string | null,
   peers: string[],
+  externalized: ReadonlySet<string>,
 ): Plugin {
   let base = '/'
 
@@ -37,21 +38,18 @@ export function sdkBlockPlugin(
         if (html === null) return
 
         const imports: Record<string, string> = {}
+        const stylesheets = new Set<string>()
 
-        for (const chunk of Object.values(bundle)) {
-          if (chunk.type !== 'chunk') continue
-          // `dynamicImports` as well as `imports`: rollup's `external` predicate is applied to
-          // BOTH, so `await import('@unifyapps/app-builder-sdk/…')` is externalized to a bare
-          // specifier exactly like a static import — but it lands in a different list. Scanning
-          // only the static one emits a map with no key for it, and the failure surfaces as an
-          // unresolved specifier at the moment the user reaches that route, not at build time.
-          // Matches `assertExternals` in www (unify-apps/www#28614), which reads both for the
-          // same reason.
-          for (const specifier of [...chunk.imports, ...chunk.dynamicImports]) {
-            const entry = entryFor(specifier)
-            if (entry === null) continue
-            imports[specifier] = config.entries[entry] as string
-          }
+        // Every delivered specifier the build left external, static and dynamic alike. Read off the
+        // resolver rather than the chunks: Vite 8's bundler lists no external a chunk imports
+        // DYNAMICALLY (measured 2026-11-05), so `await import('@unifyapps/app-builder-sdk/…')` —
+        // the way an app loads the chat — would get no key and fail as an unresolved specifier
+        // when the user reaches that route, not at build time.
+        for (const specifier of externalized) {
+          const entry = entryFor(specifier) as string
+          imports[specifier] = config.entries[entry] as string
+          const stylesheet = config.needs?.[entry]?.stylesheet
+          if (stylesheet !== undefined) stylesheets.add(stylesheet)
         }
 
         if (Object.keys(imports).length === 0) return // this app imports no delivered entry
@@ -72,6 +70,7 @@ export function sdkBlockPlugin(
         const block = [
           '<!-- ua:sdk -->',
           `<script type="importmap">${JSON.stringify({ imports })}</script>`,
+          ...[...stylesheets].map((href) => `<link rel="stylesheet" href="${href}">`),
           '<!-- /ua:sdk -->',
         ].join('')
 
