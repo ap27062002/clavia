@@ -1,0 +1,29 @@
+{
+ "slice": "slice.lb-884-switcher-search",
+ "book": "prd",
+ "inventory": "prd-work/inventory.json",
+ "made_at": "2026-11-16T09:25:40Z",
+ "seeds": [
+  "legal-repository-document.r.what-the-switcher-lists"
+ ],
+ "rows": [
+  {
+   "id": "legal-repository-document",
+   "kind": "thing",
+   "page": "part-6-vault/legal-repository-document/00-about.md",
+   "why": [
+    "thing of legal-repository-document.r.what-the-switcher-lists"
+   ]
+  },
+  {
+   "id": "legal-repository-document.r.what-the-switcher-lists",
+   "kind": "rule",
+   "page": "part-6-vault/legal-repository-document/00-about.md",
+   "why": [
+    "seed"
+   ]
+  }
+ ],
+ "code": [],
+ "json_paths": []
+}

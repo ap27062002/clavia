@@ -34,6 +34,7 @@ import {
   mergeRowsPage,
   orBlank,
   shownFields,
+  switcherParams,
   todayIso,
   useRepositoryDocument,
   useRepositoryDownload,
@@ -104,10 +105,10 @@ export function subtitleParts(d: Pick<RepositoryDocument, 'counterparty' | 'stat
  * the list is already there the moment the name is clicked rather than "Loading…" for a few
  * seconds; open, the page and search the person is on. Never more than 25 at once
  * (legal-repository-document.r.what-the-switcher-lists). */
-export function switcherAsk(open: boolean, search: string, offset: number): RepositorySwitcherParams {
-  return open
-    ? { mode: 'switcher', search: search.trim(), offset, limit: REPOSITORY_PAGE_SIZE }
-    : { mode: 'switcher', search: '', offset: 0, limit: REPOSITORY_PAGE_SIZE }
+export function switcherAsk(open: boolean, search: string, offset: number, today: string): RepositorySwitcherParams {
+  // the main list's own ask, so the search matches name, counterparty and type as the main
+  // list's does (legal-repository-document.r.switcher-search-matches-like-the-main-list, LB-884)
+  return open ? switcherParams(search, offset, today) : switcherParams('', 0, today)
 }
 
 const CloseIc = () => (
@@ -319,7 +320,7 @@ function CustomDateField({ f, busy, readOnly, highlighted, onSave, onHighlight }
 
 /** The document switcher (screen.repository-details.switcher): search every document, A to Z,
  * 25 at a time, picking one opens it in place. */
-function DocumentSwitcher({ current, onOpen }: { current: RepositoryDocument; onOpen: (row: RepositoryRow) => void }) {
+function DocumentSwitcher({ current, today, onOpen }: { current: RepositoryDocument; today: string; onOpen: (row: RepositoryRow) => void }) {
   const { anchor, toggle, close } = useMenuAnchor()
   const [search, setSearch] = useState('')
   const [offset, setOffset] = useState(0)
@@ -328,7 +329,7 @@ function DocumentSwitcher({ current, onOpen }: { current: RepositoryDocument; on
   // twice (as CounterpartyField's own `merged` guards its `names`)
   const [merged, setMerged] = useState<unknown>(undefined)
 
-  const read = useRepositorySwitcher(switcherAsk(!!anchor, search, offset))
+  const read = useRepositorySwitcher(switcherAsk(!!anchor, search, offset, today))
 
   const open = (e: React.SyntheticEvent<HTMLElement>) => {
     setSearch('')
@@ -819,6 +820,7 @@ function DocumentPage() {
           <div className="rqp-bar-l">
             <DocumentSwitcher
               current={d}
+              today={today}
               onOpen={(row) => navigate(`/repository/${row.id}`, { state: { from } })}
             />
           </div>

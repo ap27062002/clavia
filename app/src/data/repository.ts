@@ -145,13 +145,14 @@ export interface RepositoryListParams {
   limit: number
 }
 
-/** The document switcher: a search over every document, A to Z. */
-export interface RepositorySwitcherParams {
-  mode: 'switcher'
-  search: string
-  offset: number
-  limit: number
-}
+/**
+ * The document switcher: a search over every document, A to Z. It asks List exactly as the main
+ * list does, with no filter, no grouping and Name A to Z, so its search is the main list's own
+ * match on the server, never a copy of it
+ * (legal-repository-document.r.switcher-search-matches-like-the-main-list, LB-884). List's own
+ * `switcher` mode matched the name alone, so a counterparty or a type found nothing.
+ */
+export type RepositorySwitcherParams = RepositoryListParams
 
 // ─── What List answers ─────────────────────────────────────────────────────────────
 
@@ -593,6 +594,14 @@ export function listParams(
   }
 }
 
+/** The switcher's order: Name, A to Z (legal-repository-document.r.what-the-switcher-lists). */
+export const SWITCHER_SORT: RepositorySort = { field: 'name', dir: 'asc' }
+
+/** The switcher's List call: the main list's own ask with no filter, no grouping, Name A to Z. */
+export function switcherParams(search: string, offset: number, today: string): RepositorySwitcherParams {
+  return listParams({ filters: NO_FILTERS, q: search, sort: SWITCHER_SORT, group: '' }, today, { offset })
+}
+
 /**
  * The words on a chip: its name alone, or its name, a colon, the first value and " +N" for the
  * rest (legal-repository-document.r.chips-or-within-and-and-across).
@@ -919,7 +928,7 @@ function useLiveSwitcher(params: RepositorySwitcherParams | null): RepositoryRea
 }
 const useNoSwitcher = (_params: RepositorySwitcherParams | null): RepositoryRead<RepositoryList> => UNAVAILABLE
 
-/** The document switcher's own page (`mode: 'switcher'`), 25 documents at a time, A to Z. */
+/** The document switcher's own page (the main list's ask, see `switcherParams`), 25 documents at a time, A to Z. */
 export const useRepositorySwitcher: (params: RepositorySwitcherParams | null) => RepositoryRead<RepositoryList> = REPOSITORY_LIST
   ? useLiveSwitcher
   : useNoSwitcher

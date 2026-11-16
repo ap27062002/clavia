@@ -7,7 +7,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 - Inventory: `prd-work/inventory.json`
 - Made: 2026-11-02T21:26:38Z
 
-**419 confirmed, 0 still to check, 457 dropped.**
+**420 confirmed, 0 still to check, 457 dropped.**
 
 ## Counts
 
@@ -15,14 +15,14 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 |---|---|
 | privacy | 5 |
 | part-way | 1 |
-| normal | 413 |
+| normal | 414 |
 
 | kind | rows |
 |---|---|
 | missing-action | 41 |
 | marked-not-built | 14 |
 | missing-screen-control | 63 |
-| rule-differs | 266 |
+| rule-differs | 267 |
 | privacy | 1 |
 | access | 17 |
 | stale-code | 9 |
@@ -104,6 +104,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | slice.lb-868-sign-in-fixes | 2 |
 | slice.lb-875-repository-delete-empty-count | 2 |
 | slice.lb-882-repository-error-state-wording | 1 |
+| slice.lb-884-switcher-search | 1 |
 | slice.lb-886-range-calendar-month-year | 1 |
 | slice.lb-888-end-date-filter-options | 1 |
 | slice.lb-889-apply-leaves-their-changes-as-they-are | 1 |
@@ -283,7 +284,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | part-1-chat | 38 |
 | part-2-playbooks | 73 |
 | part-4-requests | 164 |
-| part-6-vault | 86 |
+| part-6-vault | 87 |
 | part-9-settings | 9 |
 | screens | 49 |
 
@@ -303,7 +304,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 |---|---|---|---|---|---|---|
 | rule-differs:legal-request.r.a-fully-signed-request-moves-itself | rule-differs | legal-request.r.a-fully-signed-request-moves-itself | [decided] When every document is signed, the request moves itself to Signed and leaves the dashboard: When the last document on a request that needs signing is signed, the system shall move the request to Signed itself, with nobody pressing anything. | The highest saved signing run (Signing v18) never moves the status to done: on the last signature it keeps the S-30 branch (status picks only signature, waiting or negotiation) and writes the Activity line 'everything on this request is signed: mark it completed when you are ready'. LB-838 says the live tenant already moves it; if so, the repo export of that version is missing and is owed in the slice's PR. | be:entities/WORKFLOW_DEFINITION/6addd56ffabd1f57db884308_18.json "String k = outN == n ? 'signature'" | slice.legal-request-signed-moves-itself |
 
-## Confirmed: normal (413)
+## Confirmed: normal (414)
 
 | id | kind | book id | target says | code does | source | slice |
 |---|---|---|---|---|---|---|
@@ -654,6 +655,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | rule-differs:legal-repository-document.r.the-list-loads-as-the-intake-list-does.group-switch | rule-differs | legal-repository-document.r.the-list-loads-as-the-intake-list-does | the Repository list shows its loading and error states the way the Intake list does (legal-repository-document.r.the-list-loads-as-the-intake-list-does; feat.repository-list.scope.same-as-intake), and a new read keeps the rows last shown while it is out, faded (LB-850's own keepHeldGroups/stale pattern) | a sort, a filter or a search kept the groups (or rows) already on screen, faded, until the new read answered, but picking a different Group by (Counterparty to Type, or into grouping from none) unmounted the table at once and showed the list's own loading spinner for 2 to 3 seconds; `keepHeldGroups` (repositoryView.ts) required `heldGroup === group`, so a changed grouping was deliberately excluded from the held view | fe:clavia/repository/repositoryView.ts "A new grouping, a refusal or a failure still shows its own state." | slice.repository-list-group-switch-keeps-rows |
 | rule-differs:legal-repository-document.r.the-list-loads-as-the-intake-list-does.name-column-balloons | rule-differs | legal-repository-document.r.the-list-loads-as-the-intake-list-does | the Repository list's columns fit as the Intake list's do: each as wide as its content, the space left shared out evenly, with no one column crowding the others (legal-repository-document.r.the-list-loads-as-the-intake-list-does; Atlas LB-853, Hitansh Chandra 16 Nov: "the Name column is taking a lot of space in the list view, and there is lot of column gap between Name and Type, please check the design and accordingly have suitable column widths") | useFitColumns (shared/fitColumns.ts, ported from the prototype's pbFit) measures every row's intrinsic width and sizes the Name column to the widest one it finds; one document with an unusually long name set the Name column's width for the whole table (up to 400px, cell content only 150-170px), crowding Type, Status and the columns after it; RepositoryListScreen's Name cell now carries a 340px cap read by that same measurement | fe:clavia/repository/repository.css ".rp-card .rp-c-name.pb-td-name" | slice.repository-list-name-column-cap |
 | rule-differs:legal-repository-document.r.what-the-switcher-lists.open-document-tick | rule-differs | legal-repository-document.r.what-the-switcher-lists | the switcher keeps the open document in its list, with a tick at the end of its row (pm:answers.md "Option A, just a tick mark at the end of selected document would suffice."; Atlas LB-858) | the switcher listed the open document with no visible mark on its row | fe:clavia/repository/RepositoryDocumentPage.tsx "just a tick mark at the end of selected document would suffice" | slice.repository-details-switcher-tick |
+| rule-differs:legal-repository-document.r.what-the-switcher-lists.search-matches-name-only | rule-differs | legal-repository-document.r.what-the-switcher-lists | The switcher lists added documents, 25 at a time, with its search run on the server; and its search matches a document's name, counterparty or type, like the main list's search (legal-repository-document.r.switcher-search-matches-like-the-main-list, decided on the repository QA book branch) | the switcher called Legal Repository \| List in its own `mode: 'switcher'`, whose server match is the document name alone, so typing a counterparty ("birch" for "Data Processing Addendum · Birch Labs") or a type said "No documents match" while the main list's search (`okQ`: name, counterparty or type label) finds it (Atlas LB-884, QA request 2026-11-16) | be:entities/WORKFLOW_DEFINITION/6af6f0d52b51f02afcc9084b_8.json "rows.findAll { !q \|\| it.name.toLowerCase().contains(q) }" | slice.lb-884-switcher-search |
 | rule-differs:legal-repository-document.set-counterparty.r.add-counterparty-adds-a-name.empty-state-is-a-link-not-a-set-placeholder | rule-differs | legal-repository-document.set-counterparty.r.add-counterparty-adds-a-name | "Add counterparty" opens an empty box, and Save adds the name at the end — the same free-form box every custom text field opens; an editable field with no value yet reads as a greyed placeholder a person clicks to fill in, as every other Document Field does (Type, End date, Renewal) | on main, a document with no counterparty names yet showed only the blue "Add counterparty" link (RepositoryCounterparties.tsx's AddName, unconditional) — not the greyed "Set" placeholder every other empty Document Field uses (FieldText's own default, FieldPicker's cell variant), so an empty Counterparty read differently from every other empty field on the same page | pm:answers.md "It should currently be like other fields -> Set placeholder (greyed out), on clicking a free form like how its currently can appear where they can edit and add counterparty" | slice.lb-893-counterparty-set-placeholder |
 | rule-differs:legal-repository-document.set-end-date.r.clear-empties-the-end-date.list-reads-again | rule-differs | legal-repository-document.set-end-date.r.clear-empties-the-end-date | a cleared End date shows under No end date of its own; read back, the person goes back to the list and the row shows End date "—" and the End date chip counts it under No end date of its own (legal-repository-document.set-end-date.x.a-wrong-end-date-is-cleared); a picked day reads the same way back on the list (legal-repository-document.set-end-date.x.a-dpa-gets-its-end-date) | after a save the details page reads only its own document again; the list's answers stay in the query cache for 30 seconds (the SDK's staleTime), so going back within that time shows the old End date, status and End date chip counts until a new sort, filter or grouping asks again (Atlas LB-845, LB-846, LB-847) | fe:clavia/repository/RepositoryDocumentPage.tsx "void doc.refetch()" | slice.repository-end-date-list-and-menu |
 | rule-differs:legal-repository-import.add-from-connection.t.sharepoint.add-from-head | rule-differs | legal-repository-import.add-from-connection.t.sharepoint | legal-repository-import.add-from-connection.t.sharepoint / .t.google-drive: "SharePoint, under Add from" / "Google Drive, under Add from"; prd/screens/part-6-vault.md screen.repository-upload-menu.sharepoint / .google-drive: "the Upload menu, under the label Add from" | the Upload menu listed a connected drive under a plain rule separator, with the bare label ("SharePoint" or "Google Drive"), disabled, no "Add from" heading and no brand logo | fe:clavia/repository/RepositoryListScreen.tsx "items.push({ rule: true })" | slice.repository-look-matches-prototype |

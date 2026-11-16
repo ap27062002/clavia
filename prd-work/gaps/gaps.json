@@ -13541,6 +13541,24 @@
    "keep_near": ""
   },
   {
+   "id": "rule-differs:legal-repository-document.r.what-the-switcher-lists.search-matches-name-only",
+   "kind": "rule-differs",
+   "book_id": "legal-repository-document.r.what-the-switcher-lists",
+   "part": "part-6-vault",
+   "target_says": "The switcher lists added documents, 25 at a time, with its search run on the server; and its search matches a document's name, counterparty or type, like the main list's search (legal-repository-document.r.switcher-search-matches-like-the-main-list, decided on the repository QA book branch)",
+   "code_does": "the switcher called Legal Repository | List in its own `mode: 'switcher'`, whose server match is the document name alone, so typing a counterparty (\"birch\" for \"Data Processing Addendum · Birch Labs\") or a type said \"No documents match\" while the main list's search (`okQ`: name, counterparty or type label) finds it (Atlas LB-884, QA request 2026-11-16)",
+   "source": "be:entities/WORKFLOW_DEFINITION/6af6f0d52b51f02afcc9084b_8.json \"rows.findAll { !q || it.name.toLowerCase().contains(q) }\"",
+   "severity": "normal",
+   "slice": "slice.lb-884-switcher-search",
+   "feature": "feat.repository-details.scope.switcher",
+   "level": "",
+   "status": "confirmed",
+   "reason": "code error: the book found it. The QA request of 2026-11-16 was written into the book first as legal-repository-document.r.switcher-search-matches-like-the-main-list (decided, dec.2026-11-16.switcher-search-matches-like-the-main-list, on book/repository-qa-871-887-888); the code's switcher branch never used the main list's matcher. Fixed in the frontend: the switcher asks List exactly as the main list does (`switcherParams`, built with `listParams`, mode list, no filter, no grouping, Name A to Z), so it uses the main list's own match on the server.",
+   "found_by": "dev-loop LB-884",
+   "hint": "",
+   "keep_near": ""
+  },
+  {
    "id": "rule-differs:legal-repository-document.set-counterparty.r.add-counterparty-adds-a-name.empty-state-is-a-link-not-a-set-placeholder",
    "kind": "rule-differs",
    "book_id": "legal-repository-document.set-counterparty.r.add-counterparty-adds-a-name",

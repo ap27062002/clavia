@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { RepositoryDocument, RepositoryField } from '@/data/repository'
+import { NO_FILTERS, listParams, type RepositoryDocument, type RepositoryField } from '@/data/repository'
 import { clampSplit, dateToDay, dayToDate, fieldUpdateMessage, highlightTargetFor, splitPercentFor, subtitleParts, switcherAsk } from './RepositoryDocumentPage'
 
 const field = (sourceSentence: string, value: string): RepositoryField => ({
@@ -76,14 +76,38 @@ describe('the line under the title reads "<Counterparty> · <Status>"', () => {
 
 // legal-repository-document.r.what-the-switcher-lists: 25 at a time, searched on the server (LB-858)
 describe('the switcher reads its first page ahead, and never more than 25 at once', () => {
+  const T = '2026-11-16'
   it('closed: the first page with no search, so the list is there when the name is clicked', () => {
-    expect(switcherAsk(false, 'dpa', 50)).toEqual({ mode: 'switcher', search: '', offset: 0, limit: 25 })
+    expect(switcherAsk(false, 'dpa', 50, T)).toMatchObject({ search: '', offset: 0, limit: 25 })
   })
   it('open with nothing typed: the very same ask, so the page read ahead is the one shown', () => {
-    expect(switcherAsk(true, '', 0)).toEqual(switcherAsk(false, '', 0))
+    expect(switcherAsk(true, '', 0, T)).toEqual(switcherAsk(false, '', 0, T))
   })
   it('open: the typed search (trimmed) and the page scrolled to', () => {
-    expect(switcherAsk(true, ' dpa ', 25)).toEqual({ mode: 'switcher', search: 'dpa', offset: 25, limit: 25 })
+    expect(switcherAsk(true, ' dpa ', 25, T)).toMatchObject({ search: 'dpa', offset: 25, limit: 25 })
+  })
+})
+
+// legal-repository-document.r.switcher-search-matches-like-the-main-list (LB-884): the switcher
+// asks List exactly as the main list's search does, so "birch" finds a document by its
+// counterparty and a type word finds it by its type — the one match, on the server, never a copy
+describe("the switcher's search is the main list's own search", () => {
+  const T = '2026-11-16'
+  it('asks the main list (mode list), never the name-only switcher mode', () => {
+    expect(switcherAsk(true, 'birch', 0, T).mode).toBe('list')
+    expect(switcherAsk(false, '', 0, T).mode).toBe('list')
+  })
+  it('is the very ask the main list sends for the same words with no filter, no grouping, Name A to Z', () => {
+    const main = listParams({ filters: NO_FILTERS, q: ' birch labs ', sort: { field: 'name', dir: 'asc' }, group: '' }, T, { offset: 25 })
+    expect(switcherAsk(true, ' birch labs ', 25, T)).toEqual(main)
+  })
+  it('no filter and no grouping narrow it, so every added document can be found; A to Z by name', () => {
+    expect(switcherAsk(true, 'dpa', 0, T)).toMatchObject({ filters: NO_FILTERS, groupBy: '', sort: { field: 'name', dir: 'asc' }, today: T })
+    expect(switcherAsk(true, 'dpa', 0, T)).not.toHaveProperty('group')
+  })
+  it('sends the words as typed (trimmed), so case and word order are left to the main search', () => {
+    expect(switcherAsk(true, 'Birch', 0, T).search).toBe('Birch')
+    expect(switcherAsk(true, '  Labs Birch ', 0, T).search).toBe('Labs Birch')
   })
 })
 
