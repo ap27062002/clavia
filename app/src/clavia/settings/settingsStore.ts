@@ -1,7 +1,8 @@
 import { create } from 'zustand'
 
-/** The settings modal's tabs, in the order the side nav shows them (LB-780). */
-export const SETTINGS_TABS = ['general', 'usage', 'memory', 'connectors', 'skills', 'get-app'] as const
+/** The settings modal's tabs, in the order the side nav shows them (LB-780). Usage and Memory
+ *  were dropped (LB-629). */
+export const SETTINGS_TABS = ['general', 'connectors', 'skills', 'get-app'] as const
 export type SettingsTab = (typeof SETTINGS_TABS)[number]
 
 interface SettingsModalStore {

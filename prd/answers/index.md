@@ -203,9 +203,16 @@ Thing page: [part-7-contracts/obj-lb-document-version/00-about.md](../part-7-con
 
 - [Finish a web review and save the reviewed text as a new version](obj-lb-document-version-finish-review.md) (`obj-lb-document-version.finish-review`)
 
+## ai-agent-user-setting
+
+Thing page: [part-9-settings/ai-agent-user-setting/00-about.md](../part-9-settings/ai-agent-user-setting/00-about.md)
+
+- [Save my full name, what Clavia calls me, or my instructions](ai-agent-user-setting-save-profile-field.md) (`ai-agent-user-setting.save-profile-field`)
+
 ## legal-intake-settings
 
 Thing page: [part-9-settings/legal-intake-settings/00-about.md](../part-9-settings/legal-intake-settings/00-about.md)
 
 - [Submit a request](legal-intake-settings-legal-intake-create-request.md) (`legal-intake-settings.legal-intake-create-request`)
+- [Change the company name in Settings › General](legal-intake-settings-save-company.md) (`legal-intake-settings.save-company`)
 

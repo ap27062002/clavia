@@ -1,0 +1,17 @@
+---
+finder: reference
+slice: slice.lb-629-settings-general
+status: done
+---
+
+# Hard parts found by reading: reference
+
+The reference is the PM team (`product-book.json` reference.aliases: pm). Read: `pm:answers.md` (every row on Settings, the company name, the profile and legal admins) and `pm:request-2026-11-16-settings-general.md`. There are no reference product docs (`folders.reference_docs` is null).
+
+| id | hard part | why it is hard for this change | evidence |
+|---|---|---|---|
+| reference.1 | Who may rename the company rests on the PM's 2026-11-03 answer, which the 2026-11-14 answer said it took over ("set once per environment by the team, no screen edits it now"); the 2026-11-16 words only say the box is disabled for non-admins | the change turns an environment constant into a screen-editable value; the 11-16 answer re-reads the 11-03 one rather than saying the 11-14 "do not expose it" is withdrawn, so a permissions one-way door stands on an inference | pm:answers.md "I do not want to expose it in settings" · pm:answers.md "That a legal admin edits it is the PM's answer of 2026-11-03" · pm:request-2026-11-16-settings-general.md "the company name field should not be even editable" |
+| reference.2 | The company name is what DocuSign's email to real signers comes from ("standard email from our company name"), so an admin's edit on this screen changes messages sent to people outside the company | messages to real people are a one-way door; the PM placed the editor as "a later step that should not block the v1 rollout", and nothing in the answers says an edit mid-signing is fine or that a blank name is allowed for envelopes | pm:answers.md "DocuSign's standard email from our company name" · pm:answers.md "a later step that should not block the v1 rollout" |
+| reference.3 | The PM asked for the profile to be written "so the backend agent can pick from there", after a test showed Clavia's chat reads neither the alias nor the instructions; nothing in the answers says when or how the agent reads them | the change ships a box whose words promise an effect no PM answer has defined, and the open question on whether instructions may override a playbook is a legal one-way door | pm:request-2026-11-16-settings-general.md "So the backend agent can pick from there." · pm:answers.md "I'll be at least writing whatever data that we feel in the settings record" |
+| reference.4 | The PM's pick of store is the enterprise chat app's own record, which that app also reads and writes; the PM's check was of names only ("full name used here is same as the username"), not of what that app does with the instructions or which limits it applies | a Legal Brain user's instructions and alias change the enterprise chat app's behaviour too, and a value that app saved past Legal Brain's limits is refused when edited here; the PM did not weigh either | pm:request-2026-11-16-settings-general.md "I guess full name used here is same as the username" · pm:answers.md "the enterprise chat app's own record ai_agent_user_setting, one row per person whose id is their user id, made on the first save" |
+| reference.5 | The 2026-11-14 ticket words ask for the company name "from the tenant it is hosted on"; the change instead makes it a value any legal admin types, with no link to the tenant | each environment is a different company; a typed name can drift from the tenant's real legal name with nothing to catch it, and the answers name no check | pm:answers.md "Pick the company name from the tenant it is hosted on and reflect that" |

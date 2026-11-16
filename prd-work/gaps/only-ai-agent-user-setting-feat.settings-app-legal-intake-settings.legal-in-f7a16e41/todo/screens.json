@@ -1,0 +1,53 @@
+[
+ {
+  "id": "missing-screen-control:screen.settings.general-language",
+  "kind": "missing-screen-control",
+  "book_id": "screen.settings.general-language",
+  "part": "screens",
+  "target_says": "control \"App language, a list showing English\" on General, under Preferences calls no action: gone: Harshal Kotti took the row out on 2026-11-16 (Atlas LB-629), with the Preferences section",
+  "code_does": "the inventory has no screen control screen.settings.general-language, and its words are not in the screen's code file",
+  "source": "",
+  "severity": "normal",
+  "slice": "slice.settings-general-language",
+  "feature": "",
+  "level": "",
+  "status": "candidate",
+  "reason": "",
+  "found_by": "find.py",
+  "hint": ""
+ },
+ {
+  "id": "missing-screen-control:screen.settings.general-workspace-name",
+  "kind": "missing-screen-control",
+  "book_id": "screen.settings.general-workspace-name",
+  "part": "screens",
+  "target_says": "control \"Workspace name, an empty box\" on General, under Workspace calls no action: gone: Harshal Kotti took the box out on 2026-11-16 (Atlas LB-629); nothing used the name",
+  "code_does": "the inventory has no screen control screen.settings.general-workspace-name, and its words are not in the screen's code file",
+  "source": "",
+  "severity": "normal",
+  "slice": "slice.settings-general-workspace-name",
+  "feature": "",
+  "level": "",
+  "status": "candidate",
+  "reason": "",
+  "found_by": "find.py",
+  "hint": ""
+ },
+ {
+  "id": "rule-differs:screen.settings.where-actions-sit",
+  "kind": "rule-differs",
+  "book_id": "screen.settings",
+  "part": "screens",
+  "target_says": "Where each thing sits, as a person sees it: This screen: a modal over the page the person was on, opened by screen.rail.account-settings or by an old `/settings` address, which opens it over Home. On the left a side list titled Settings with four tabs, General, Connectors, Skills and Get App & Extension, each with its icon; beside it the open tab, with a close button at its top right. It opens on General. Until Atlas LB-629 the list had six tabs, with Usage and Memory; until Atlas LB-780 Settings was its own page at `/settings`; Close (the aria-label), a cross: the top right of the open tab; Connect: Connectors, on the rows Outlook, SharePoint and DocuSign; Microsoft SharePoint Graph, with Access SharePoint data via Microsoft Graph. under it and a tick, Connected (the aria-label): Connectors, the first row under Connect with apps; Avatar, and the first letter of the full name in the Full Name box, or of the session's name while that box is empty, in a circle: General, under Profile; What should Clavia call you?, a box holding the saved name, or the platform username when none is saved; Enter preferred name when empty: General, under Profile, below Full Name; it saves when left with a change, and is off while the profile row is read; Company name, a box holding the company name the environment's settings row holds; Enter company name when empty. Greyed and disabled, with a not-allowed pointer, for anyone who is not a legal admin: General, under Workspace, the one row there; it saves when a legal admin leaves it with a change; Full Name, a box holding the saved full name, or the platform username when none is saved; Enter  full name when empty: General, under Profile; it saves when left with a change, and is off while the profile row is read; Instructions for Clavia, with Clavia will keep these instructions in mind across all chats under it, and a box holding the saved instructions: General, at the foot of Profile; it saves when left with a change, and is off while the profile row is read. No chat reads the instructions yet, so the line under the label promises more than happens (ai-agent-user-setting.save-profile-field.t.instructions-promise); App language, a list showing English: General, under Preferences; Workspace name, an empty box: General, under Workspace; Install, on the Add-In card: Get App & Extension, the only card since Atlas LB-629; Install, on the Chrome Extension card: Get App & Extension, the first card; Download for MacOS, on the Desktop App card: Get App & Extension, the second card; Tell Clavia what to change or remove, an empty box: Memory, at the foot of the tab; Send message (the aria-label), an arrow that points up: the right end of screen.settings.memory-ask; Generate memory from chats, a switch that starts on: Memory, the first row; No memories yet: Memory, below Start Import; Start Import: Memory, beside Import memory from other AI providers; + Add Skill: Skills, at the top right, beside the search; Skills with a count of 0; a table with Skill, Last Updated and Author, and No skills yet in it: Skills, the whole tab under its title; Search skills (the aria-label), a magnifier: Skills, at the top right; General, Connectors, Skills, Get App & Extension, each with its icon: the side list on the left of screen.settings; the open tab is marked; Your usage, and No usage yet under it: Usage, the whole tab.",
+  "code_does": "not read yet: find.py cannot see where a screen puts things",
+  "source": "fe:clavia/settings/SettingsModal.tsx \"export default function SettingsModal({ name }: { name: string }) {\" · fe:clavia/settings/settingsStore.ts \"open: (tab = 'general') => set({ tab })\" · fe:App.tsx \"element={<OpenSettings />}\"",
+  "severity": "normal",
+  "slice": "slice.settings-close",
+  "feature": "",
+  "level": "",
+  "status": "candidate",
+  "reason": "",
+  "found_by": "find.py",
+  "hint": ""
+ }
+]

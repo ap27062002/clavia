@@ -29,7 +29,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | page | id | kind | status | rules | open | questions |
 |---|---|---|---|---|---|---|
 | [Actors](part-0-front/actors.md) | book.actors | front | draft | 0 | 0 | 0 |
-| [Features](part-0-front/features.md) | book.features | front | draft | 0 | 0 | 26 |
+| [Features](part-0-front/features.md) | book.features | front | draft | 0 | 0 | 27 |
 | [Glossary](part-0-front/glossary.md) | book.glossary | front | draft | 0 | 0 | 0 |
 | [Goals, duties and cost](part-0-front/goals-duties-cost.md) | book.goals-duties-cost | front | draft | 0 | 0 | 2 |
 | [What Legal Brain is](part-0-front/overview.md) | book.overview | front | draft | 0 | 0 | 0 |
@@ -231,10 +231,13 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 
 | page | id | kind | status | rules | open | questions |
 |---|---|---|---|---|---|---|
-| [The app's settings](part-9-settings/feature-settings-app.md) | feat.settings-app | feature | draft | 0 | 0 | 3 |
+| [The app's settings](part-9-settings/feature-settings-app.md) | feat.settings-app | feature | draft | 0 | 0 | 5 |
 | [Intake settings](part-9-settings/feature-settings-intake.md) | feat.settings-intake | feature | draft | 0 | 0 | 0 |
+| [A person's profile (the enterprise chat app's user setting)](part-9-settings/ai-agent-user-setting/00-about.md) | ai-agent-user-setting | thing | draft | 3 | 1 | 3 |
+| [Save my full name, what Clavia calls me, or my instructions](part-9-settings/ai-agent-user-setting/save-profile-field.md) | ai-agent-user-setting.save-profile-field | action | draft | 5 | 1 | 1 |
 | [Intake settings](part-9-settings/legal-intake-settings/00-about.md) | legal-intake-settings | thing | draft | 1 | 0 | 4 |
 | [Submit a request](part-9-settings/legal-intake-settings/legal-intake-create-request.md) | legal-intake-settings.legal-intake-create-request | action | draft | 22 | 1 | 7 |
+| [Change the company name in Settings › General](part-9-settings/legal-intake-settings/save-company.md) | legal-intake-settings.save-company | action | draft | 6 | 1 | 0 |
 
 ## screens
 
@@ -499,8 +502,10 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Apply never accepts another author's tracked changes; they stay marked, so Undo puts the clause back exactly](decisions/dec.2026-11-16.apply-leaves-their-changes-as-they-are.md) | dec.2026-11-16.apply-leaves-their-changes-as-they-are | decision | agreed | 0 | 0 | 0 |
 | [The Due filter has a No due date option, last](decisions/dec.2026-11-16.intake-due-filter-has-no-due-date-last.md) | dec.2026-11-16.intake-due-filter-has-no-due-date-last | decision | agreed | 0 | 0 | 0 |
 | [Intake search finds a request by every word typed, in any order, in the number or the title](decisions/dec.2026-11-16.intake-search-every-word-any-order.md) | dec.2026-11-16.intake-search-every-word-any-order | decision | agreed | 0 | 0 | 0 |
+| [A person's profile is kept on the enterprise chat app's own record, one row per person](decisions/dec.2026-11-16.the-profile-is-kept-on-the-enterprise-chat-record.md) | dec.2026-11-16.the-profile-is-kept-on-the-enterprise-chat-record | decision | agreed | 0 | 0 | 0 |
 | [On Update password, Submit names each password rule not met](decisions/dec.2026-11-16.update-password-names-unmet-rules.md) | dec.2026-11-16.update-password-names-unmet-rules | decision | agreed | 0 | 0 | 0 |
 | [A document's ⋯ menu has one void, Void and Edit; Void signature request leaves it](decisions/dec.2026-11-16.void-and-edit-is-the-one-void.md) | dec.2026-11-16.void-and-edit-is-the-one-void | decision | agreed | 0 | 0 | 0 |
+| [Each person changes only their own profile, and only a legal admin changes the company name](decisions/dec.2026-11-16.who-may-change-settings-general.md) | dec.2026-11-16.who-may-change-settings-general | decision | agreed | 0 | 0 | 0 |
 
 ## conventions
 

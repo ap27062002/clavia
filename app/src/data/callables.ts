@@ -1272,3 +1272,22 @@ export const LEGAL_REPOSITORY_SHARE = {
   overridable: ["documentId", "op", "userIds", "userId", "access"],
 } as const
 // <<< callable 6af9b6f1a8d78841dab06c2b
+// >>> callable 6afa18a6e8190f4d6232ac95
+export const SAVE_SETTINGS = {
+  id: "e_6afa1bd3b60d057e626a5459",
+  context: {"appName": "callables", "resourceName": "callables_call_automation", "resourceVersion": 3233},
+  automationId: "6afa18a6e8190f4d6232ac95",
+  storedInputs: {
+  "automationId": "6afa18a6e8190f4d6232ac95",
+  "version": "-1",
+  "runtimeConnections": {},
+  "parameters": {
+    "field": "{{field}}",
+    "value": "{{value}}"
+  },
+  "synchronous": true
+},
+  overridable: ["field", "value"],
+} as const
+// <<< callable 6afa18a6e8190f4d6232ac95
+

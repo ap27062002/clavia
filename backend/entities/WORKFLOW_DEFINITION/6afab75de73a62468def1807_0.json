@@ -1,0 +1,563 @@
+{
+  "schemaVersion": 1,
+  "key": "WORKFLOW_DEFINITION:6afab75de73a62468def1807",
+  "entityType": "WORKFLOW_DEFINITION",
+  "id": "6afab75de73a62468def1807",
+  "version": 0,
+  "cachedAt": "2026-11-16T08:35:22.297Z",
+  "source": "solution-refresh",
+  "ref": {
+    "id": "6afab75de73a62468def1807",
+    "type": "WORKFLOW_DEFINITION",
+    "state": "COMPLETED"
+  },
+  "entity": {
+    "appsUsed": [],
+    "createdTime": 1794815837840,
+    "deleted": false,
+    "deployedVersion": 1,
+    "deploymentState": {
+      "deployedAt": 1794815860855,
+      "deployedBy": 51870,
+      "deployedDefinitionId": "6afab77489647348e90942b0",
+      "deploymentNotes": "LB-629: Settings › General saves the signed-in person's own profile.",
+      "status": "DEPLOYED",
+      "version": 1,
+      "workflowVersion": 0
+    },
+    "description": "Saves one field of the signed-in person's own profile (ai_agent_user_setting, the enterprise chat's record, id = their user id) from Settings › General: fullName, alias (what Clavia calls them) or instructions. Makes the record on the first save, as the enterprise chat's upsertUserProfileDetails does. Nobody can write another person's profile (LB-629).",
+    "edges": [
+      {
+        "fromNodeId": "n_cs9n7",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_8eq4b",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_8eq4b",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_wo9u2",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_8eq4b",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_lo6hl",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_wo9u2",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_lo6hl",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_lo6hl",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_7v0m1",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_lo6hl",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_zj79r",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_7v0m1",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_zj79r",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_zj79r",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_7olim",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_7olim",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_hlypu",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_7olim",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_erbcs",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_hlypu",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_erbcs",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_erbcs",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_0ftgl",
+        "type": "next"
+      }
+    ],
+    "id": "6afab75de73a62468def1807",
+    "lastModifiedBy": 51870,
+    "lastPlatformUpdateBy": 51870,
+    "lastPlatformUpdateOn": 1794815860856,
+    "lcName": "legal intake | save profile",
+    "modifiedTime": 1794815860856,
+    "name": "Legal Intake | Save Profile",
+    "nodes": [
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_from_automation"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "kfuz8-1",
+        "id": "n_cs9n7",
+        "index": 1,
+        "inputs": {
+          "result": {
+            "type": "object",
+            "properties": {
+              "success": {
+                "type": "boolean"
+              },
+              "message": {
+                "type": "string"
+              },
+              "field": {
+                "type": "string"
+              },
+              "value": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "success",
+              "message",
+              "field",
+              "value"
+            ]
+          },
+          "setup": {
+            "type": "object",
+            "properties": {
+              "field": {
+                "type": "string",
+                "enum": [
+                  "fullName",
+                  "alias",
+                  "instructions"
+                ]
+              },
+              "value": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "field",
+              "value"
+            ]
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Trigger from automation",
+        "trigger": {
+          "type": "CALLABLE"
+        },
+        "type": "START"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "kfuz8-1",
+        "id": "n_8eq4b",
+        "index": 2,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ __RUN__.outputs.isAnonymousUser }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": true
+              }
+            },
+            {
+              "property": "{{ __RUN__.outputs.userId }}",
+              "filter": {
+                "operator": "MISSING"
+              }
+            },
+            {
+              "property": "{{ __RUN__.outputs.userId }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": 0
+              }
+            },
+            {
+              "property": "{{ __RUN__.outputs.userId }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": -1
+              }
+            }
+          ],
+          "operator": "OR"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Refuse a guest or a run with no real signed-in user",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_8eq4b@kfuz8-1@y",
+        "id": "n_wo9u2",
+        "index": 3,
+        "inputs": {
+          "result": {
+            "success": false,
+            "message": "Not signed in. Nothing was saved.",
+            "field": "=\"\"",
+            "value": "=\"\""
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "kfuz8-1",
+        "id": "n_lo6hl",
+        "index": 4,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_cs9n7.outputs.field }}",
+              "filter": {
+                "operator": "NOT_EQUAL",
+                "value": "fullName"
+              }
+            },
+            {
+              "property": "{{ n_cs9n7.outputs.field }}",
+              "filter": {
+                "operator": "NOT_EQUAL",
+                "value": "alias"
+              }
+            },
+            {
+              "property": "{{ n_cs9n7.outputs.field }}",
+              "filter": {
+                "operator": "NOT_EQUAL",
+                "value": "instructions"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Refuse a field this automation does not save",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_lo6hl@kfuz8-1@y",
+        "id": "n_7v0m1",
+        "index": 5,
+        "inputs": {
+          "result": {
+            "success": false,
+            "message": "That profile field cannot be saved here. Nothing was saved.",
+            "field": "=\"\"",
+            "value": "=\"\""
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "kfuz8-1",
+        "id": "n_zj79r",
+        "index": 6,
+        "inputs": {
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "value": {
+                "type": "string"
+              },
+              "tooLong": {
+                "type": "string"
+              },
+              "userId": {
+                "type": "string"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "code": "def value = { String n -> binding.hasVariable(n) ? binding.getVariable(n) : null }\nString field = value('field') == null ? '' : value('field').toString()\nString raw = value('raw') == null ? '' : value('raw').toString()\nString v = field == 'instructions' ? raw : raw.trim()\nint limit = field == 'instructions' ? 8000 : 120\nreturn [value: v, tooLong: v.length() > limit ? 'yes' : 'no', userId: value('userId') == null ? '' : value('userId').toString()]",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "field": "{{ n_cs9n7.outputs.field }}",
+            "raw": "{{ n_cs9n7.outputs.value }}",
+            "userId": "{{ __RUN__.outputs.userId }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Names are trimmed; instructions are kept as written. Each has a size limit.",
+        "title": "Execute Groovy code",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "kfuz8-1",
+        "id": "n_7olim",
+        "index": 7,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_zj79r.outputs.result.tooLong }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "yes"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Too long?",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_7olim@kfuz8-1@y",
+        "id": "n_hlypu",
+        "index": 8,
+        "inputs": {
+          "result": {
+            "success": false,
+            "message": "That is too long: a name can be at most 120 characters, the instructions at most 8000. Nothing was saved.",
+            "field": "{{ n_cs9n7.outputs.field }}",
+            "value": "=\"\""
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_upsert_record",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "kfuz8-1",
+        "id": "n_erbcs",
+        "index": 9,
+        "inputs": {
+          "writeThroughSessionVariables": false,
+          "object_type": "ai_agent_user_setting",
+          "skipIfBlank": false,
+          "updateFields": [
+            {
+              "fieldName": "properties.{{ n_cs9n7.outputs.field }}",
+              "actionType": "SET",
+              "setValue": "{{ n_zj79r.outputs.result.value }}"
+            },
+            {
+              "fieldName": "properties.userId",
+              "actionType": "SET",
+              "setValue": "{{ n_zj79r.outputs.result.userId }}"
+            }
+          ],
+          "id": "{{ n_zj79r.outputs.result.userId }}",
+          "skipSchemaValidation": true,
+          "unsetIfNull": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Make or update the person's own record: its id is their user id",
+        "title": "Upsert Record",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "kfuz8-1",
+        "id": "n_0ftgl",
+        "index": 10,
+        "inputs": {
+          "result": {
+            "success": true,
+            "message": "Saved.",
+            "field": "{{ n_cs9n7.outputs.field }}",
+            "value": "{{ n_zj79r.outputs.result.value }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Respond to automation",
+        "type": "STOP"
+      }
+    ],
+    "ownerUserId": 51870,
+    "settings": {
+      "enableNodeLevelLogging": true,
+      "enableRunLogging": true,
+      "enableVariableLogging": true,
+      "route": {
+        "default": false,
+        "tierName": "global"
+      }
+    },
+    "standard": false,
+    "tags": [
+      "AI Generated",
+      "UnifyApps Headless"
+    ],
+    "version": 0,
+    "entityType": "WORKFLOW_DEFINITION"
+  }
+}

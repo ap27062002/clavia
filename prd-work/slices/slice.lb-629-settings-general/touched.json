@@ -1,0 +1,927 @@
+{
+ "slice": "slice.lb-629-settings-general",
+ "book": "prd",
+ "inventory": "prd-work/inventory.json",
+ "made_at": "2026-11-16T10:07:28Z",
+ "seeds": [
+  "ai-agent-user-setting",
+  "ai-agent-user-setting.save-profile-field",
+  "legal-intake-settings.save-company",
+  "legal-intake-settings.f.company",
+  "legal-request.r.the-requester-view-names-the-company",
+  "screen.settings"
+ ],
+ "rows": [
+  {
+   "id": "ai-agent-user-setting",
+   "kind": "thing",
+   "page": "part-9-settings/ai-agent-user-setting/00-about.md",
+   "why": [
+    "seed",
+    "thing of a seed"
+   ]
+  },
+  {
+   "id": "ai-agent-user-setting.history.none",
+   "kind": "history",
+   "page": "part-9-settings/ai-agent-user-setting/00-about.md",
+   "why": [
+    "history rule of ai-agent-user-setting",
+    "history row written by ai-agent-user-setting.save-profile-field"
+   ]
+  },
+  {
+   "id": "ai-agent-user-setting.keep.until-the-pm-says",
+   "kind": "keep",
+   "page": "part-9-settings/ai-agent-user-setting/00-about.md",
+   "why": [
+    "keep rule of ai-agent-user-setting"
+   ]
+  },
+  {
+   "id": "ai-agent-user-setting.save-profile-field",
+   "kind": "action",
+   "page": "part-9-settings/ai-agent-user-setting/save-profile-field.md",
+   "why": [
+    "seed",
+    "seed action"
+   ]
+  },
+  {
+   "id": "ai-agent-user-setting.save-profile-field.k.call-fails",
+   "kind": "case",
+   "page": "part-9-settings/ai-agent-user-setting/save-profile-field.md",
+   "why": [
+    "row of ai-agent-user-setting.save-profile-field"
+   ]
+  },
+  {
+   "id": "ai-agent-user-setting.save-profile-field.k.changed-while-open",
+   "kind": "case",
+   "page": "part-9-settings/ai-agent-user-setting/save-profile-field.md",
+   "why": [
+    "row of ai-agent-user-setting.save-profile-field"
+   ]
+  },
+  {
+   "id": "ai-agent-user-setting.save-profile-field.k.copy",
+   "kind": "case",
+   "page": "part-9-settings/ai-agent-user-setting/save-profile-field.md",
+   "why": [
+    "row of ai-agent-user-setting.save-profile-field"
+   ]
+  },
+  {
+   "id": "ai-agent-user-setting.save-profile-field.k.deleted-link",
+   "kind": "case",
+   "page": "part-9-settings/ai-agent-user-setting/save-profile-field.md",
+   "why": [
+    "row of ai-agent-user-setting.save-profile-field"
+   ]
+  },
+  {
+   "id": "ai-agent-user-setting.save-profile-field.k.empty-input",
+   "kind": "case",
+   "page": "part-9-settings/ai-agent-user-setting/save-profile-field.md",
+   "why": [
+    "row of ai-agent-user-setting.save-profile-field"
+   ]
+  },
+  {
+   "id": "ai-agent-user-setting.save-profile-field.k.input-while-busy",
+   "kind": "case",
+   "page": "part-9-settings/ai-agent-user-setting/save-profile-field.md",
+   "why": [
+    "row of ai-agent-user-setting.save-profile-field"
+   ]
+  },
+  {
+   "id": "ai-agent-user-setting.save-profile-field.k.outside",
+   "kind": "case",
+   "page": "part-9-settings/ai-agent-user-setting/save-profile-field.md",
+   "why": [
+    "row of ai-agent-user-setting.save-profile-field"
+   ]
+  },
+  {
+   "id": "ai-agent-user-setting.save-profile-field.k.same-time",
+   "kind": "case",
+   "page": "part-9-settings/ai-agent-user-setting/save-profile-field.md",
+   "why": [
+    "row of ai-agent-user-setting.save-profile-field"
+   ]
+  },
+  {
+   "id": "ai-agent-user-setting.save-profile-field.k.server-check",
+   "kind": "case",
+   "page": "part-9-settings/ai-agent-user-setting/save-profile-field.md",
+   "why": [
+    "row of ai-agent-user-setting.save-profile-field"
+   ]
+  },
+  {
+   "id": "ai-agent-user-setting.save-profile-field.k.time",
+   "kind": "case",
+   "page": "part-9-settings/ai-agent-user-setting/save-profile-field.md",
+   "why": [
+    "row of ai-agent-user-setting.save-profile-field"
+   ]
+  },
+  {
+   "id": "ai-agent-user-setting.save-profile-field.k.who-may",
+   "kind": "case",
+   "page": "part-9-settings/ai-agent-user-setting/save-profile-field.md",
+   "why": [
+    "row of ai-agent-user-setting.save-profile-field"
+   ]
+  },
+  {
+   "id": "ai-agent-user-setting.save-profile-field.r.a-changed-box-saves-on-leaving",
+   "kind": "rule",
+   "page": "part-9-settings/ai-agent-user-setting/save-profile-field.md",
+   "why": [
+    "row of ai-agent-user-setting.save-profile-field"
+   ]
+  },
+  {
+   "id": "ai-agent-user-setting.save-profile-field.r.a-failed-save-says-so",
+   "kind": "rule",
+   "page": "part-9-settings/ai-agent-user-setting/save-profile-field.md",
+   "why": [
+    "row of ai-agent-user-setting.save-profile-field"
+   ]
+  },
+  {
+   "id": "ai-agent-user-setting.save-profile-field.r.an-unknown-field-is-refused",
+   "kind": "rule",
+   "page": "part-9-settings/ai-agent-user-setting/save-profile-field.md",
+   "why": [
+    "row of ai-agent-user-setting.save-profile-field"
+   ]
+  },
+  {
+   "id": "ai-agent-user-setting.save-profile-field.r.names-trimmed-instructions-as-typed",
+   "kind": "rule",
+   "page": "part-9-settings/ai-agent-user-setting/save-profile-field.md",
+   "why": [
+    "row of ai-agent-user-setting.save-profile-field"
+   ]
+  },
+  {
+   "id": "ai-agent-user-setting.save-profile-field.r.only-your-own-row",
+   "kind": "rule",
+   "page": "part-9-settings/ai-agent-user-setting/save-profile-field.md",
+   "why": [
+    "row of ai-agent-user-setting.save-profile-field"
+   ]
+  },
+  {
+   "id": "ai-agent-user-setting.save-profile-field.t.failed",
+   "kind": "screen-text",
+   "page": "part-9-settings/ai-agent-user-setting/save-profile-field.md",
+   "why": [
+    "row of ai-agent-user-setting.save-profile-field"
+   ]
+  },
+  {
+   "id": "ai-agent-user-setting.save-profile-field.t.instructions-promise",
+   "kind": "screen-text",
+   "page": "part-9-settings/ai-agent-user-setting/save-profile-field.md",
+   "why": [
+    "row of ai-agent-user-setting.save-profile-field"
+   ]
+  },
+  {
+   "id": "legal-intake-settings",
+   "kind": "thing",
+   "page": "part-9-settings/legal-intake-settings/00-about.md",
+   "why": [
+    "thing of a seed",
+    "thing of legal-intake-settings.f.company"
+   ]
+  },
+  {
+   "id": "legal-intake-settings.f.company",
+   "kind": "field",
+   "page": "part-9-settings/legal-intake-settings/00-about.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-intake-settings.history.none",
+   "kind": "history",
+   "page": "part-9-settings/legal-intake-settings/00-about.md",
+   "why": [
+    "history rule of legal-intake-settings"
+   ]
+  },
+  {
+   "id": "legal-intake-settings.keep.with-the-workspace",
+   "kind": "keep",
+   "page": "part-9-settings/legal-intake-settings/00-about.md",
+   "why": [
+    "keep rule of legal-intake-settings"
+   ]
+  },
+  {
+   "id": "legal-intake-settings.save-company",
+   "kind": "action",
+   "page": "part-9-settings/legal-intake-settings/save-company.md",
+   "why": [
+    "seed",
+    "seed action"
+   ]
+  },
+  {
+   "id": "legal-intake-settings.save-company.k.call-fails",
+   "kind": "case",
+   "page": "part-9-settings/legal-intake-settings/save-company.md",
+   "why": [
+    "row of legal-intake-settings.save-company"
+   ]
+  },
+  {
+   "id": "legal-intake-settings.save-company.k.changed-while-open",
+   "kind": "case",
+   "page": "part-9-settings/legal-intake-settings/save-company.md",
+   "why": [
+    "row of legal-intake-settings.save-company"
+   ]
+  },
+  {
+   "id": "legal-intake-settings.save-company.k.copy",
+   "kind": "case",
+   "page": "part-9-settings/legal-intake-settings/save-company.md",
+   "why": [
+    "row of legal-intake-settings.save-company"
+   ]
+  },
+  {
+   "id": "legal-intake-settings.save-company.k.deleted-link",
+   "kind": "case",
+   "page": "part-9-settings/legal-intake-settings/save-company.md",
+   "why": [
+    "row of legal-intake-settings.save-company"
+   ]
+  },
+  {
+   "id": "legal-intake-settings.save-company.k.empty-input",
+   "kind": "case",
+   "page": "part-9-settings/legal-intake-settings/save-company.md",
+   "why": [
+    "row of legal-intake-settings.save-company"
+   ]
+  },
+  {
+   "id": "legal-intake-settings.save-company.k.outside",
+   "kind": "case",
+   "page": "part-9-settings/legal-intake-settings/save-company.md",
+   "why": [
+    "row of legal-intake-settings.save-company"
+   ]
+  },
+  {
+   "id": "legal-intake-settings.save-company.k.same-time",
+   "kind": "case",
+   "page": "part-9-settings/legal-intake-settings/save-company.md",
+   "why": [
+    "row of legal-intake-settings.save-company"
+   ]
+  },
+  {
+   "id": "legal-intake-settings.save-company.k.server-check",
+   "kind": "case",
+   "page": "part-9-settings/legal-intake-settings/save-company.md",
+   "why": [
+    "row of legal-intake-settings.save-company"
+   ]
+  },
+  {
+   "id": "legal-intake-settings.save-company.k.time",
+   "kind": "case",
+   "page": "part-9-settings/legal-intake-settings/save-company.md",
+   "why": [
+    "row of legal-intake-settings.save-company"
+   ]
+  },
+  {
+   "id": "legal-intake-settings.save-company.k.who-may",
+   "kind": "case",
+   "page": "part-9-settings/legal-intake-settings/save-company.md",
+   "why": [
+    "row of legal-intake-settings.save-company"
+   ]
+  },
+  {
+   "id": "legal-intake-settings.save-company.r.a-blank-name-is-saved-blank",
+   "kind": "rule",
+   "page": "part-9-settings/legal-intake-settings/save-company.md",
+   "why": [
+    "row of legal-intake-settings.save-company"
+   ]
+  },
+  {
+   "id": "legal-intake-settings.save-company.r.a-failed-save-says-so",
+   "kind": "rule",
+   "page": "part-9-settings/legal-intake-settings/save-company.md",
+   "why": [
+    "row of legal-intake-settings.save-company"
+   ]
+  },
+  {
+   "id": "legal-intake-settings.save-company.r.a-legal-admin-saves-the-company",
+   "kind": "rule",
+   "page": "part-9-settings/legal-intake-settings/save-company.md",
+   "why": [
+    "row of legal-intake-settings.save-company"
+   ]
+  },
+  {
+   "id": "legal-intake-settings.save-company.r.no-settings-row-refuses",
+   "kind": "rule",
+   "page": "part-9-settings/legal-intake-settings/save-company.md",
+   "why": [
+    "row of legal-intake-settings.save-company"
+   ]
+  },
+  {
+   "id": "legal-intake-settings.save-company.r.only-a-legal-admin",
+   "kind": "rule",
+   "page": "part-9-settings/legal-intake-settings/save-company.md",
+   "why": [
+    "row of legal-intake-settings.save-company"
+   ]
+  },
+  {
+   "id": "legal-intake-settings.save-company.r.trimmed-and-at-most-120",
+   "kind": "rule",
+   "page": "part-9-settings/legal-intake-settings/save-company.md",
+   "why": [
+    "row of legal-intake-settings.save-company"
+   ]
+  },
+  {
+   "id": "legal-intake-settings.save-company.t.refused",
+   "kind": "screen-text",
+   "page": "part-9-settings/legal-intake-settings/save-company.md",
+   "why": [
+    "row of legal-intake-settings.save-company"
+   ]
+  },
+  {
+   "id": "legal-intake-settings.save-company.t.too-long",
+   "kind": "screen-text",
+   "page": "part-9-settings/legal-intake-settings/save-company.md",
+   "why": [
+    "row of legal-intake-settings.save-company"
+   ]
+  },
+  {
+   "id": "legal-request",
+   "kind": "thing",
+   "page": "part-4-requests/legal-request/00-about.md",
+   "why": [
+    "thing of legal-request.r.the-requester-view-names-the-company"
+   ]
+  },
+  {
+   "id": "legal-request.r.the-requester-view-names-the-company",
+   "kind": "rule",
+   "page": "part-4-requests/legal-request/00-about.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "screen.settings",
+   "kind": "screen",
+   "page": "screens/part-9-settings.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "screen.settings.general-call-me",
+   "kind": "control",
+   "page": "screens/part-9-settings.md",
+   "why": [
+    "control calls ai-agent-user-setting.save-profile-field"
+   ]
+  },
+  {
+   "id": "screen.settings.general-company-name",
+   "kind": "control",
+   "page": "screens/part-9-settings.md",
+   "why": [
+    "control calls legal-intake-settings.save-company"
+   ]
+  },
+  {
+   "id": "screen.settings.general-full-name",
+   "kind": "control",
+   "page": "screens/part-9-settings.md",
+   "why": [
+    "control calls ai-agent-user-setting.save-profile-field"
+   ]
+  },
+  {
+   "id": "screen.settings.general-instructions",
+   "kind": "control",
+   "page": "screens/part-9-settings.md",
+   "why": [
+    "control calls ai-agent-user-setting.save-profile-field"
+   ]
+  }
+ ],
+ "code": [
+  {
+   "file": "be:entities/ENTITY_TYPE/legal_intake_settings_2.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 2,
+   "highest": 2
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_7.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 7,
+   "highest": 7
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6adca357a9322f77ca4a339d_7.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 7,
+   "highest": 7
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6adca4087922217b4163b707_0.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 0,
+   "highest": 0
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_12.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 12,
+   "highest": 12
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6adcef0b3eb44e40e00be9a4_6.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 6,
+   "highest": 6
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_30.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 30,
+   "highest": 30
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_18.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 18,
+   "highest": 18
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_27.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 27,
+   "highest": 27
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6add049d4c0e205463f2d4de_10.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 10,
+   "highest": 10
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6add049ef14ba609d4f9200e_2.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 2,
+   "highest": 2
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6add049f4c0e205463f2d4f5_4.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 4,
+   "highest": 4
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6addd56ffabd1f57db884308_18.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 18,
+   "highest": 18
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6adde3a9fabd1f57db8a6177_0.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 0,
+   "highest": 0
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6adf4d01dc9159704c386e3d_0.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 0,
+   "highest": 0
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6adf4d0a923f9d23880fb640_0.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 0,
+   "highest": 0
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae307518ca2527ac1dab5bb_7.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 7,
+   "highest": 7
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae30f909f98372f255c3544_3.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 3,
+   "highest": 3
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae3110f56c6807dc1e6dbdf_4.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 4,
+   "highest": 4
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae34f098ca2527ac107ac01_5.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 5,
+   "highest": 5
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae4fdc7b8d22b2196987ba9_10.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 10,
+   "highest": 10
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae500e33687116aedcd57db_5.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 5,
+   "highest": 5
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae5ad4f6db84f2d75f8c4c9_12.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 12,
+   "highest": 12
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae5ad503687116aeda74a8d_5.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 5,
+   "highest": 5
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_35.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 35,
+   "highest": 35
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae5fdc8bd879d1920878b09_26.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 26,
+   "highest": 26
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae5fdca6c50a7193cb0ca5a_4.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 4,
+   "highest": 4
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae66c7b659a54485dfe7843_9.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 9,
+   "highest": 9
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae729e13687116aed75546c_5.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 5,
+   "highest": 5
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae729e1659a54485df3983a_3.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 3,
+   "highest": 3
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae729e16db84f2d754854ee_4.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 4,
+   "highest": 4
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae729e2bd879d1920d2a8e5_0.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 0,
+   "highest": 0
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae729e36db84f2d754854f0_0.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 0,
+   "highest": 0
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae729e36db84f2d754854f6_1.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 1,
+   "highest": 1
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae868b4fbdd550a9a51b0ff_0.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 0,
+   "highest": 0
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6aeb73e2056184234463c9aa_4.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 4,
+   "highest": 4
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6aed5648ad938653b0173d49_9.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 9,
+   "highest": 9
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6aed7e12a3092015b2a682ee_0.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 0,
+   "highest": 0
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6aed86143cbd706b6910fa8f_0.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 0,
+   "highest": 0
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6aedb32703a4380110785a44_1.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 1,
+   "highest": 1
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af2b44dbee3263b44ea6eed_7.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 7,
+   "highest": 7
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af2bb475a29e6a9be4f9408_7.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 7,
+   "highest": 7
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af2f21a5fccb60184f194bb_4.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 4,
+   "highest": 4
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af6f0d52b51f02afcc9084b_8.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 8,
+   "highest": 8
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af6f0d72b51f02afcc908f1_8.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 8,
+   "highest": 8
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af6f0d8f3a78544d06d12fe_8.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 8,
+   "highest": 8
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af6f0ddf3a78544d06d13b3_8.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 8,
+   "highest": 8
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af6f0e72b51f02afcc90e53_7.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 7,
+   "highest": 7
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af6f0e9f3a78544d06d173a_10.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 10,
+   "highest": 10
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af6f0ea2b51f02afcc91098_11.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 11,
+   "highest": 11
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6afa18a6e8190f4d6232ac95_1.json",
+   "why": [
+    "names table ai_agent_user_setting, legal_intake_settings"
+   ],
+   "version": 1,
+   "highest": 1
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6afab75de73a62468def1807_0.json",
+   "why": [
+    "names table ai_agent_user_setting"
+   ],
+   "version": 0,
+   "highest": 0
+  },
+  {
+   "file": "fe:clavia/intake/common.tsx",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:data/bindings.ts",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:data/intakeRecords.ts",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:data/saveSettings.ts",
+   "why": [
+    "names table ai_agent_user_setting, legal_intake_settings"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:data/userProfile.ts",
+   "why": [
+    "names table ai_agent_user_setting"
+   ],
+   "version": null,
+   "highest": null
+  }
+ ],
+ "json_paths": [
+  {
+   "holder": "legal-intake-settings",
+   "path": "legalAccess.adminRoleIds[]",
+   "points_to": "unknown",
+   "source": "be:entities/ENTITY_TYPE/legal_intake_settings_2.json \"adminRoleIds\""
+  },
+  {
+   "holder": "legal-intake-settings",
+   "path": "legalAccess.applicationId",
+   "points_to": "unknown",
+   "source": "be:entities/ENTITY_TYPE/legal_intake_settings_2.json \"applicationId\""
+  },
+  {
+   "holder": "legal-intake-settings",
+   "path": "legalAccess.legalRoleIds[]",
+   "points_to": "unknown",
+   "source": "be:entities/ENTITY_TYPE/legal_intake_settings_2.json \"legalRoleIds\""
+  },
+  {
+   "holder": "legal-intake-settings",
+   "path": "legalAccess.legalTeamId",
+   "points_to": "unknown",
+   "source": "be:entities/ENTITY_TYPE/legal_intake_settings_2.json \"legalTeamId\""
+  },
+  {
+   "holder": "legal-intake-settings",
+   "path": "legalAccess.teamAdminRoleId",
+   "points_to": "unknown",
+   "source": "be:entities/ENTITY_TYPE/legal_intake_settings_2.json \"teamAdminRoleId\""
+  }
+ ]
+}

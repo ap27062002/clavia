@@ -1,9 +1,13 @@
-// The six tabs of the settings modal (LB-780, feat.settings-app), drawn as the enterprise chat
-// app draws them. Phase 1 is the screens only: nothing here is saved yet, and the buttons with
-// no backend in Legal Brain (Start Import, Connect, Add Skill, Install, Download) do nothing.
-// The book's open questions (q.settings-app-*) decide what each one does.
+// The four tabs of the settings modal (LB-780, feat.settings-app), drawn as the enterprise chat
+// app draws them. General saves (LB-629): the profile on the person's own row, the company name
+// for a legal admin. The buttons with no backend in Legal Brain (Connect, Add Skill, Install) do
+// nothing yet; the book's open questions (q.settings-app-*) decide what each one does.
 import { useState, type ReactNode } from 'react'
 import { useCompanyName } from '@/data/intakeRecords'
+import { useSaveProfileField, useUserProfile } from '@/data/userProfile'
+import { useSaveSettingsField } from '@/data/saveSettings'
+import { isLegalAdmin } from '@/data/members'
+import { useSignedInUser } from '@/data/signedInUser'
 import { SIGNED_IN_UNKNOWN } from '@/data/signedInName'
 
 const CDN = 'https://assets.unifyapps.com/images'
@@ -43,26 +47,64 @@ function Row({ label, htmlFor, children }: { label: string; htmlFor?: string; ch
   )
 }
 
-function TextBox({ id, value, placeholder, onChange }: { id: string; value: string; placeholder: string; onChange: (v: string) => void }) {
+function TextBox({
+  id,
+  value,
+  placeholder,
+  disabled,
+  onChange,
+  onBlur,
+}: {
+  id: string
+  value: string
+  placeholder: string
+  disabled?: boolean
+  onChange: (v: string) => void
+  onBlur?: () => void
+}) {
   return (
     <div className="sm-in">
-      <input id={id} type="text" value={value} placeholder={placeholder} onChange={(e) => onChange(e.target.value)} />
+      <input id={id} type="text" value={value} placeholder={placeholder} disabled={disabled} onChange={(e) => onChange(e.target.value)} onBlur={onBlur} />
     </div>
   )
 }
 
 const initial = (name: string) => name.trim().charAt(0).toUpperCase()
 
+/**
+ * One profile box: it shows the stored value until the person types, and saves when they leave
+ * it with a change, as the enterprise chat does. A failed save keeps what they typed and says so.
+ */
+function useSavedBox<F extends string>(field: F, stored: string, save: (field: F, value: string) => Promise<unknown>) {
+  const [draft, setDraft] = useState<string | null>(null)
+  const [failed, setFailed] = useState<string | null>(null)
+  const value = draft ?? stored
+  const commit = () => {
+    if (draft === null || draft === stored) return setDraft(null)
+    setFailed(null)
+    const sent = draft
+    save(field, sent).then(
+      // what was typed while the save ran stays, and is saved when the box is left again
+      () => setDraft((now) => (now === sent ? null : now)),
+      (e: unknown) => setFailed(e instanceof Error && e.message ? e.message : 'Your change was not saved. Try again.'),
+    )
+  }
+  return { value, failed, onChange: setDraft, onBlur: commit }
+}
+
 export function GeneralTab({ name }: { name: string }) {
   const company = useCompanyName()
-  // the boxes start from the session's name, and from the company name, once each has loaded
+  const { profile, loading } = useUserProfile()
+  const save = useSaveProfileField()
+  const fullName = useSavedBox('fullName', profile.fullName, save)
+  const callMe = useSavedBox('alias', profile.alias, save)
+  const notes = useSavedBox('instructions', profile.instructions, save)
+  const failed = fullName.failed || callMe.failed || notes.failed
+  // the company name is the environment's own (LB-629): a legal admin changes it here, as the PM
+  // answered on 2026-11-03; everyone else reads it
+  const admin = isLegalAdmin(useSignedInUser())
+  const companyBox = useSavedBox('company', company, useSaveSettingsField())
   const known = name === SIGNED_IN_UNKNOWN ? '' : name
-  const [fullName, setFullName] = useState<string | null>(null)
-  const [callMe, setCallMe] = useState<string | null>(null)
-  const [notes, setNotes] = useState('')
-  const [workspace, setWorkspace] = useState('')
-  // the company name is the environment's own (LB-629)
-  const [companyDraft, setCompanyDraft] = useState<string | null>(null)
 
   return (
     <div className="sm-general">
@@ -72,15 +114,15 @@ export function GeneralTab({ name }: { name: string }) {
           <div className="sm-row">
             <span className="sm-row-l">Avatar</span>
             <span className="sm-avatar" aria-hidden="true">
-              {initial(known)}
+              {initial(fullName.value || known)}
             </span>
           </div>
           <div className="sm-rows">
             <Row label="Full Name" htmlFor="sm-full-name">
-              <TextBox id="sm-full-name" value={fullName ?? known} placeholder="Enter  full name" onChange={setFullName} />
+              <TextBox id="sm-full-name" placeholder="Enter  full name" disabled={loading} {...fullName} />
             </Row>
             <Row label="What should Clavia call you?" htmlFor="sm-call-me">
-              <TextBox id="sm-call-me" value={callMe ?? known} placeholder="Enter preferred name" onChange={setCallMe} />
+              <TextBox id="sm-call-me" placeholder="Enter preferred name" disabled={loading} {...callMe} />
             </Row>
             <hr className="sm-hr" />
           </div>
@@ -97,99 +139,36 @@ export function GeneralTab({ name }: { name: string }) {
             <div className="sm-area">
               <textarea
                 id="sm-notes"
-                value={notes}
+                value={notes.value}
+                disabled={loading}
                 placeholder={'Keep the instructions brief. \neg: “maintain a professional tone” , “Always provide numerical data while stating facts”'}
-                onChange={(e) => setNotes(e.target.value)}
+                onChange={(e) => notes.onChange(e.target.value)}
+                onBlur={notes.onBlur}
               />
             </div>
           </div>
+          {failed && (
+            <p className="sm-error" role="alert">
+              {failed}
+            </p>
+          )}
         </div>
       </section>
 
-      <section className="sm-sec sm-sec--rows">
-        <h2 className="sm-sec-t is-strong">Preferences</h2>
-        <Row label="App language" htmlFor="sm-language">
-          <div className="sm-in sm-select">
-            <select id="sm-language" defaultValue="en">
-              <option value="en">English</option>
-            </select>
-            <Svg d="m6 8.5 6 7 6-7" />
-          </div>
-        </Row>
-      </section>
-
-      {/* the PM's phase-1 page puts the workspace and company names here (feat.settings-app.scope.general) */}
+      {/* the company name, saved by Legal Intake | Save Settings (LB-629) */}
       <section className="sm-sec sm-sec--rows">
         <h2 className="sm-sec-t is-strong">Workspace</h2>
         <div className="sm-rows">
-          <Row label="Workspace name" htmlFor="sm-workspace">
-            <TextBox id="sm-workspace" value={workspace} placeholder="Enter workspace name" onChange={setWorkspace} />
-          </Row>
           <Row label="Company name" htmlFor="sm-company">
-            <TextBox id="sm-company" value={companyDraft ?? company} placeholder="Enter company name" onChange={setCompanyDraft} />
+            <TextBox id="sm-company" placeholder="Enter company name" disabled={!admin} {...companyBox} />
           </Row>
+          {companyBox.failed && (
+            <p className="sm-error" role="alert">
+              {companyBox.failed}
+            </p>
+          )}
         </div>
       </section>
-    </div>
-  )
-}
-
-export function UsageTab() {
-  return (
-    <div className="sm-usage">
-      <TabTitle title="Your usage" />
-      <p className="sm-empty">No usage yet</p>
-    </div>
-  )
-}
-
-export function MemoryTab() {
-  const [remember, setRemember] = useState(true)
-  return (
-    <div className="sm-memory">
-      <TabTitle title="Memory" help />
-      <div className="sm-opt">
-        <div className="sm-opt-t">
-          <p className="sm-opt-n" id="sm-remember-l">
-            Generate memory from chats
-          </p>
-          <p className="sm-sub">Allow Clavia to remember relevant context from your chats. This setting controls memory for both chats and projects</p>
-        </div>
-        <button
-          type="button"
-          role="switch"
-          className="sm-switch"
-          aria-checked={remember}
-          aria-labelledby="sm-remember-l"
-          onClick={() => setRemember((on) => !on)}
-        >
-          <span />
-        </button>
-      </div>
-      <hr className="sm-hr" />
-      <div className="sm-opt">
-        <div className="sm-opt-t">
-          <p className="sm-opt-n">Import memory from other AI providers</p>
-          <p className="sm-sub">
-            Bring relevant context and data from another AI provider to Clavia. We'll provide a prompt you can use to fetch the memory from your other
-            account
-          </p>
-        </div>
-        <button type="button" className="sm-btn">
-          Start Import
-        </button>
-      </div>
-      <div className="sm-memory-list">
-        <p className="sm-empty">No memories yet</p>
-      </div>
-      <div className="sm-ask">
-        <div className="sm-ask-box">
-          <input type="text" aria-label="Tell Clavia what to change or remove" placeholder="Tell Clavia what to change or remove" />
-          <button type="button" className="sm-ask-go" aria-label="Send message" disabled>
-            <Svg d="M12 19V5m0 0-7 7m7-7 7 7" />
-          </button>
-        </div>
-      </div>
     </div>
   )
 }
@@ -276,19 +255,8 @@ export function SkillsTab() {
   )
 }
 
+// only the Office add-in: the Chrome extension and the desktop app were dropped (LB-629)
 const APPS: { name: string; says: string; action: string; art: string }[] = [
-  {
-    name: 'Chrome Extension',
-    says: "Opens beside any page you're on, so you can ask about what's in front of you without copying it somewhere else.",
-    action: 'Install',
-    art: 'chrome-extension-download-card',
-  },
-  {
-    name: 'Desktop App',
-    says: 'A window of its own, outside the browser — so routines and chats stay open without competing with your tabs.',
-    action: 'Download for MacOS',
-    art: 'desktop-app-download-card',
-  },
   {
     name: 'Add-In',
     says: 'Analyze data, build presentations, and draft documents — right where you work',
