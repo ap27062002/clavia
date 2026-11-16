@@ -65,68 +65,94 @@ function failedResult(toolCallId: string, name: string) {
   }
 }
 
+// One watchdog for the window, shared by every chat that mounts (B4.x tool hang, 16 Nov): the Ask
+// tab unmounts when the pane switches to Playbook, and its stop used to drop every call still
+// waiting, so a call that never answered was never answered for. A call now stays watched through
+// an unmount, and the listeners stay while any chat is mounted.
+const pending = new Map<string, Pending>()
+const retryTimers = new Map<string, number>()
+const timeoutTimers = new Map<string, number>()
+let users = 0
+
+const clear = (id: string) => {
+  const retry = retryTimers.get(id)
+  if (retry !== undefined) window.clearTimeout(retry)
+  const timeout = timeoutTimers.get(id)
+  if (timeout !== undefined) window.clearTimeout(timeout)
+  retryTimers.delete(id)
+  timeoutTimers.delete(id)
+  pending.delete(id)
+}
+
+const onInvoke = (event: Event) => {
+  const e = (event as CustomEvent<Envelope<InvokeData>>).detail
+  if (e?.source !== SOURCE) return
+  const id = e.data?.toolCallId
+  const name = e.data?.name
+  if (!id || !name) return
+  const watched = pending.get(id)
+  if (watched) {
+    // a call already being watched: this watchdog's own retry landing back here, or a copilot
+    // mounted again replaying a call still in flight. The answer goes to the copilot that asked
+    // last: one sent to the copilot that went away is never read, and the turn hung (B4.x).
+    if (e.copilotId && e.copilotId !== watched.copilotId) watched.copilotId = e.copilotId
+    return
+  }
+  pending.set(id, { copilotId: e.copilotId, name, input: e.data?.input, retried: false })
+  retryTimers.set(
+    id,
+    window.setTimeout(() => {
+      const entry = pending.get(id)
+      if (!entry || entry.retried) return
+      entry.retried = true
+      dispatch(EVENT_INVOKE, entry.copilotId, { toolCallId: id, name: entry.name, input: entry.input })
+    }, RETRY_AFTER_MS),
+  )
+  timeoutTimers.set(
+    id,
+    window.setTimeout(() => {
+      const entry = pending.get(id)
+      if (!entry) return
+      dispatch(EVENT_RESULT, entry.copilotId, failedResult(id, entry.name))
+      clear(id)
+    }, TIMEOUT_MS),
+  )
+}
+
+const onResult = (event: Event) => {
+  const e = (event as CustomEvent<Envelope<ResultData>>).detail
+  if (e?.source !== SOURCE) return
+  const id = e.data?.toolCallId
+  if (id) clear(id)
+}
+
 /**
- * Starts the watchdog; returns its stop. Call it once while a copilot that speaks the clientTools
- * protocol is mounted (the Word pane, or the request document's Ask Clavia tab). Harmless when
- * every tool answers normally: it only ever acts on a call nothing has answered in time.
+ * Starts the watchdog for one mounted chat; returns its stop. Call it while a copilot that speaks
+ * the clientTools protocol is mounted (the Word pane, or the request document's Ask Clavia tab).
+ * Harmless when every tool answers normally: it only ever acts on a call nothing has answered in
+ * time. A stop never drops a call still waiting: the chat may mount again and replay it.
  */
 export function startClientToolWatchdog(): () => void {
-  const pending = new Map<string, Pending>()
-  const retryTimers = new Map<string, number>()
-  const timeoutTimers = new Map<string, number>()
-
-  const clear = (id: string) => {
-    const retry = retryTimers.get(id)
-    if (retry !== undefined) window.clearTimeout(retry)
-    const timeout = timeoutTimers.get(id)
-    if (timeout !== undefined) window.clearTimeout(timeout)
-    retryTimers.delete(id)
-    timeoutTimers.delete(id)
-    pending.delete(id)
+  if (users === 0) {
+    window.addEventListener(EVENT_INVOKE, onInvoke)
+    window.addEventListener(EVENT_RESULT, onResult)
   }
-
-  const onInvoke = (event: Event) => {
-    const e = (event as CustomEvent<Envelope<InvokeData>>).detail
-    if (e?.source !== SOURCE) return
-    const id = e.data?.toolCallId
-    const name = e.data?.name
-    if (!id || !name) return
-    // a call already being watched: this is this watchdog's own retry dispatch landing back here,
-    // or a replayed invoke for a call still in flight. Either way it is already timed.
-    if (pending.has(id)) return
-    pending.set(id, { copilotId: e.copilotId, name, input: e.data?.input, retried: false })
-    retryTimers.set(
-      id,
-      window.setTimeout(() => {
-        const entry = pending.get(id)
-        if (!entry || entry.retried) return
-        entry.retried = true
-        dispatch(EVENT_INVOKE, entry.copilotId, { toolCallId: id, name: entry.name, input: entry.input })
-      }, RETRY_AFTER_MS),
-    )
-    timeoutTimers.set(
-      id,
-      window.setTimeout(() => {
-        const entry = pending.get(id)
-        if (!entry) return
-        dispatch(EVENT_RESULT, entry.copilotId, failedResult(id, entry.name))
-        clear(id)
-      }, TIMEOUT_MS),
-    )
-  }
-
-  const onResult = (event: Event) => {
-    const e = (event as CustomEvent<Envelope<ResultData>>).detail
-    if (e?.source !== SOURCE) return
-    const id = e.data?.toolCallId
-    if (id) clear(id)
-  }
-
-  window.addEventListener(EVENT_INVOKE, onInvoke)
-  window.addEventListener(EVENT_RESULT, onResult)
+  users++
+  let stopped = false
   return () => {
+    if (stopped) return
+    stopped = true
+    users--
+    if (users > 0) return
     window.removeEventListener(EVENT_INVOKE, onInvoke)
     window.removeEventListener(EVENT_RESULT, onResult)
-    for (const id of Array.from(pending.keys())) clear(id)
   }
+}
+
+/** For tests: forgets every call and stops listening, as a fresh window. */
+export function resetClientToolWatchdog() {
+  for (const id of Array.from(pending.keys())) clear(id)
+  window.removeEventListener(EVENT_INVOKE, onInvoke)
+  window.removeEventListener(EVENT_RESULT, onResult)
+  users = 0
 }

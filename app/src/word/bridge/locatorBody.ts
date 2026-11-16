@@ -2,6 +2,12 @@ export interface Needle {
   key: string;
   /** the clause's own wording; a title alone is too short to score */
   source: string;
+  /**
+   * The share of the clause's words a paragraph must hold to count as found. Unset, about a third
+   * will do. A clause chip asks for more (B5.5): with its clause deleted, a paragraph sharing a
+   * third of its words, about something else, was selected in its place.
+   */
+  minShare?: number;
 }
 
 /**
@@ -89,7 +95,8 @@ export function getLocatorBody(needles: Needle[], selectKey: string | null): str
     '    var fit = hit / Math.max(1, entry.w.length || entry.wd.length);\n' +
     '    if (!best || hit > best.hit || (hit === best.hit && fit > best.fit)) best = { i: entry.i, hit: hit, fit: fit };\n' +
     '  });\n' +
-    '  if (!best || best.hit < Math.min(5, Math.ceil(C.length * 0.3))) { results.push({ key: needle.key, status: "not-found" }); return; }\n' +
+    '  var needed = Math.max(Math.min(5, Math.ceil(C.length * 0.3)), needle.minShare ? Math.ceil(C.length * needle.minShare) : 0);\n' +
+    '  if (!best || best.hit < needed) { results.push({ key: needle.key, status: "not-found" }); return; }\n' +
     '  var first = best.i, last = best.i, covered = best.hit;\n' +
     '  var grow = function (dir) {\n' +
     '    var cursor = (dir < 0 ? first : last) + dir, skipped = 0;\n' +

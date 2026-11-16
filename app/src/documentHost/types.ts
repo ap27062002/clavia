@@ -75,8 +75,11 @@ export interface DocumentHost {
   readText: () => Promise<HostResult>
   /** The document's pending revisions, for an analysis that weighs what the other side changed. */
   trackedChanges: () => Promise<HostResult>
-  /** Brings this text into view and marks it. */
-  goto: (text: string) => Promise<HostResult>
+  /**
+   * Brings this text into view and marks it. `strict`: only a place holding most of the words
+   * counts, for a clause chip whose clause may be gone since (B5.5).
+   */
+  goto: (text: string, options?: { strict?: boolean }) => Promise<HostResult>
   /** Calls back with the selected text each time the selection changes; returns the stop. */
   onSelection: (onChange: (text: string) => void) => () => void
   /** Writes a clause's chosen wording into the document (tracked, untracked, with a comment). */

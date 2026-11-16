@@ -1,5 +1,5 @@
 import { getLocatorBody } from './locatorBody';
-import type { BridgeResult, PlaybookBridge } from './types';
+import type { BridgeResult, GotoOptions, PlaybookBridge } from './types';
 import { runOfficeJs, waitForWord } from './wordTools';
 
 function documentText() {
@@ -76,9 +76,13 @@ function refused(error: string): Promise<BridgeResult> {
   return Promise.resolve({ ok: false, error, data: null });
 }
 
-async function goto(text: string) {
+// what `strict` asks a paragraph to hold of the words looked for: most of them (B5.5)
+const STRICT_SHARE = 0.6;
+
+async function goto(text: string, options: GotoOptions = {}) {
   if (!text) return refused('no text to look for');
-  const result = await runOfficeJs(getLocatorBody([{ key: 'goto', source: text }], 'goto'));
+  const needle = { key: 'goto', source: text, ...(options.strict ? { minShare: STRICT_SHARE } : {}) };
+  const result = await runOfficeJs(getLocatorBody([needle], 'goto'));
   if (!result.ok) return result;
   const hit = (result.data as { status?: string }[] | null)?.[0];
   if (hit?.status === 'located') return { ok: true, error: null, data: hit };

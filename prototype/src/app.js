@@ -13048,13 +13048,14 @@ async function boot() {
      drew (login.js) takes the whole window until somebody is through,
      and the app behind it is built only then. */
   if (typeof loginNeeded === 'function' && loginNeeded()) {
-    document.body.append(loginPage(() => bootApp()));
+    document.body.append(loginPage(() => bootApp(wall, asView)));
     return;
   }
-  bootApp();
+  bootApp(wall, asView);
 }
 
-function bootApp() {
+/* `wall` and `asView` are boot()'s: passed in, since bootApp runs after it returns. */
+function bootApp(wall, asView) {
   mountNav();
   mountFolds();
   const boot = location.hash.slice(1);
