@@ -1396,7 +1396,7 @@ function EndDateMenu({
   const toggle = (w: EndWindow) =>
     onChange({ ...value, windows: value.windows.includes(w) ? value.windows.filter((x) => x !== w) : [...value.windows, w] })
   return (
-    <Popover anchor={anchor} onClose={onClose} className="mx-fpop is-one rp-endpop" label="End date">
+    <Popover anchor={anchor} onClose={onClose} className={`mx-fpop is-one rp-endpop${view === 'calendar' ? ' is-cal' : ''}`} label="End date">
       {view === 'list' ? (
         loading ? (
           <div className="mx-fpop-secs">

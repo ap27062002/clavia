@@ -90,7 +90,9 @@
 .rp-grp-wait { display: flex; align-items: center; gap: 10px; padding: 10px 46px; font-size: 13px; color: var(--text-faint); }
 
 /* ── the End date range calendar, in place of the option list ── */
-.rp-endpop { width: 268px; }
+/* the option list keeps the chip menu's 232px (.mx-fpop.is-one); the calendar takes the width of
+   Intake's own date picker (.cv-cal, 268px), as screen.repository-end-date-calendar builds it (LB-888) */
+.mx-fpop.rp-endpop.is-cal { width: 268px; }
 .rp-cal { padding: 10px; }
 .cv-cal-d.rp-in { background: var(--tint); border-radius: 0; }
 .rp-cal-line { margin: 8px 2px 0; font-size: 12.5px; color: var(--text-soft); }
