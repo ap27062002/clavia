@@ -7,11 +7,13 @@
 // theirs to chat on: the agent never writes into a playbook its owner did not give it. Clone is
 // drawn only where it can run, and never for someone without a Legal role (`mayClonePlaybook`:
 // obj-lb-playbook.lb-playbook-duplicate.r.only-legal-may-copy).
-import type { ReactNode } from 'react'
+import { useEffect, type ReactNode } from 'react'
 
 import { canEdit, canSee, isLegalAdmin, mayClonePlaybook, OWNER_ONLY_CHAT, usePlaybook, useSignedInUser } from '@/data'
 import { usePlaybookChatRights } from '@/data/chatShare'
 import ArtifactBlocked from '@/clavia/playbooks/ArtifactBlocked'
+import { useArtifactStore } from '@/clavia/artifact/artifactStore'
+import { playbookDockedBeside } from '@/clavia/railStore'
 import PageLoader from '@/clavia/shared/PageLoader'
 import { useClonePlaybook } from '@/clavia/playbooks/useClonePlaybook'
 
@@ -20,13 +22,24 @@ export default function PlaybookChatGate({ playbookKey, children }: { playbookKe
   const me = useSignedInUser()
   const { clone, cloning } = useClonePlaybook()
   const chat = usePlaybookChatRights(row?.chat_id, me.userId)
-  if (loading || me.loading || chat.loading) return <PageLoader label="Opening this chat…" />
+  const ready = !loading && !me.loading && !chat.loading
   // a playbook not stored yet is one Build with AI is still making: the person making it owns it;
   // anyone the playbook's chat is shared with opens it, a Commenter to read and comment only
-  if (!row || canEdit(row, me.userId, chat.rights) || chat.rights) return <>{children}</>
+  const opens = !row || canEdit(row, me.userId, chat.rights) || !!(chat.rights && (chat.rights.canSend || chat.rights.canComment))
+  const seen = !!row && canSee(row, { userId: me.userId, admin: isLegalAdmin(me), chat: chat.rights })
+  const refused = ready && !opens && !seen
+  // refused here, the playbook docked beside this chat goes too: its own panel would say
+  // "You need access" a second time beside this one
+  useEffect(() => {
+    if (!refused) return
+    const store = useArtifactStore.getState()
+    if (playbookDockedBeside(store.open, playbookKey)) store.close()
+  }, [refused, playbookKey])
+  if (!ready) return <PageLoader label="Opening this chat…" />
+  if (opens) return <>{children}</>
   // an Admin on the Legal team sees the playbook, but may not open its chat unless they may
   // also edit it (obj-lb-playbook.r.an-admin-reads-drafts-too): the "owner's alone" message below
-  if (!canSee(row, { userId: me.userId, admin: isLegalAdmin(me), chat: chat.rights })) return <ArtifactBlocked kind="access" />
+  if (refused) return <ArtifactBlocked kind="access" />
   return (
     <div className="pb-blocked" role="alert">
       <h2 className="pb-blocked-t">This chat is the owner's</h2>

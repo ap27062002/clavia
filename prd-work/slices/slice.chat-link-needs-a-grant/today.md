@@ -65,3 +65,21 @@ own app-wide role makes an owner always present. The step that should have caugh
 write-proofs, with a proof row for a chat opened by its address alone, by someone it was never
 shared with and by someone whose share was removed, run as that person. No such row existed;
 only the Share dialog's own writes were proved. Found by a person (the coordinator, on QA).
+
+## Follow-up (17 Nov, after QA): the playbook chat route
+
+Found by Sujal on QA after #774, as a person removed from the chat, on `/chat/pb-ses-<key>?case=<id>`:
+
+- the playbook showed in the side panel for a moment, then "You need access" replaced it:
+  `PlaybookArtifact` blocked only once the chat rights had loaded (`!chat.loading`), and drew the
+  playbook while they loaded;
+- "You need access" showed twice: `PlaybookChatGate` refused the chat, and the playbook the route
+  docks beside it (`ThreadScreen`'s `openArtifact(playbookArtifact(pbId))`) refused it again.
+
+Fixed: the panel shows "Opening the playbook…" until the person and their chat rights are known;
+the gate closes the docked playbook when it refuses, so one message shows. An Admin who may see the
+playbook but not use its chat keeps it beside "This chat is the owner's".
+
+Why missed: the #774 browser test opened only `/chat/c/<id>`, read the page text after ~10 s, and
+matched words — it never opened the playbook chat route, never looked at the first second, and never
+looked at the whole page for a second message.
