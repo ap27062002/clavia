@@ -10,6 +10,10 @@ import { MARK } from './wordMarkup'
 /** Stand-ins for a note's own mark: private-use characters no document text is drawn with. */
 export const FOOTNOTE_MARK = '\uE000'
 export const ENDNOTE_MARK = '\uE001'
+/** on the box holding a footnote's own number at the page's foot (fillNoteMarks) */
+export const NOTE_NUMBER_ATTR = 'data-lbx-note-number'
+/** on a footnote moved to the page after its reference's (paginate.ts), as Word continues one */
+export const CARRIED_NOTE_ATTR = 'data-lbx-carried'
 
 export interface NoteNumbering {
   format: string
@@ -59,13 +63,25 @@ export function fillNoteMarks(root: HTMLElement, className: string, footnotes: N
     let filled = false
     ;[...ol.children].forEach((li, i) => {
       const walker = li.ownerDocument.createTreeWalker(li, NodeFilter.SHOW_TEXT)
-      while (walker.nextNode()) {
-        const text = walker.currentNode as Text
+      const texts: Text[] = []
+      while (walker.nextNode()) texts.push(walker.currentNode as Text)
+      for (const text of texts) {
         if (!text.data.includes(FOOTNOTE_MARK) && !text.data.includes(ENDNOTE_MARK)) continue
         const note = formatNoteNumber(start + i, footnotes.format)
         // endnotes are numbered on through the document in digits, as their references are drawn
-        text.data = text.data.replaceAll(FOOTNOTE_MARK, note).replaceAll(ENDNOTE_MARK, String(start + i))
+        text.data = text.data.replaceAll(ENDNOTE_MARK, String(start + i))
         filled = true
+        // a footnote's number in a box of its own, so it can be numbered again once the pages are cut (drawnMarks.ts)
+        const at = text.data.indexOf(FOOTNOTE_MARK)
+        if (at < 0) continue
+        const mark = text.splitText(at)
+        mark.splitText(1)
+        const box = li.ownerDocument.createElement('span')
+        box.setAttribute(NOTE_NUMBER_ATTR, '')
+        box.textContent = note
+        mark.replaceWith(box)
+        // any further mark in the same text (none in a file Word wrote) is filled as it was
+        if (box.nextSibling?.nodeType === 3) (box.nextSibling as Text).data = (box.nextSibling as Text).data.replaceAll(FOOTNOTE_MARK, note)
       }
     })
     if (filled) ol.classList.add('lbx-notes')

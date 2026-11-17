@@ -102,6 +102,8 @@ describe('the rest of the drawn page', () => {
     fillNoteMarks(root, 'docx', { format: 'decimal', start: 1, restartEachPage: false })
     expect([...root.querySelectorAll('li')].map((li) => li.textContent)).toEqual(['[5] Cluster', '[6] Standard'])
     expect(root.querySelector('ol')!.classList.contains('lbx-notes')).toBe(true)
+    // each number in a box of its own, to be numbered again once the pages are cut
+    expect([...root.querySelectorAll('[data-lbx-note-number]')].map((b) => b.textContent)).toEqual(['5', '6'])
   })
 
   it('gives a numbered paragraph its first words’ font and size, for its number', () => {

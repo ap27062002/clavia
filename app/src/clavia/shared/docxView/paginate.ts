@@ -2,8 +2,9 @@
 // where Word saved a break (a rendered-page mark, a page or section break), so a file saved without
 // those marks, or with stale ones, drew whole chapters as one tall page and every "Page X of Y" was
 // wrong. This is an approximation, not Word's layout engine: pages are cut between paragraphs and
-// between table rows (a table's heading rows repeated), a paragraph set to keep with the next stays
-// with it, and a paragraph is never split across pages.
+// between table rows (a table's heading rows repeated), a row taller than a page between the blocks
+// of its cells, a paragraph set to keep with the next stays with it, and a paragraph is never split
+// across pages. Each footnote goes to the page its reference lands on, counted in that page's room.
 //
 // Measuring needs layout, and the viewer's frame runs no script. So the drawn tree is laid out in
 // a hidden frame of our own first, one that also runs no script (sandbox without allow-scripts) and
@@ -11,8 +12,9 @@
 // viewer's frame. Nothing about what the viewer's frame may do changes.
 
 import { sectionsOfPages } from './drawnMarks'
+import { CARRIED_NOTE_ATTR } from './noteMarks'
 import { pageNumbers } from './pageNumbers'
-import type { SectionNumbering } from './wordMarkup'
+import { MARK, type SectionNumbering } from './wordMarkup'
 
 /** One thing that can start a page: a paragraph or table of the page's body, or one table row. */
 export interface Unit {
@@ -31,6 +33,15 @@ export interface Unit {
   mergeBottom?: number
   /** an empty paragraph (or a section's end mark): never the only thing a new page would hold */
   empty?: boolean
+  /** the heights of the footnotes referenced in it, in order: they take room on its page */
+  notes?: number[]
+}
+
+/** Where the pages begin (cuts), and how many of the notes, in order, each page shows up to. */
+export interface Plan {
+  cuts: number[]
+  /** for each page, the index after its last footnote: the notes in between are the page's */
+  notesUntil: number[]
 }
 
 /**
@@ -41,8 +52,31 @@ export interface Unit {
  * cell taller than a page is cut between its rows, as Word cuts it. Linear in the number of units.
  */
 export function planBreaks(units: Unit[], limit: number): number[] {
+  return planPages(units, limit).cuts
+}
+
+/**
+ * planBreaks, with each unit's footnotes counted in the room of the page it lands on, and the list's
+ * own spacing (`noteGap`) once on a page that has notes. Notes are counted in pieces (a note's
+ * paragraphs): a unit stays on its page when it and its first note's first piece fit, its notes'
+ * other pieces then going on to the next page, ahead of that page's own, as Word continues a
+ * footnote. A page carried more than it can show shows one piece still, so every note ends
+ * somewhere; the pieces left past the last page go on to pages of notes alone (`notesUntil` is then
+ * longer than the pages). Linear in the number of units and pieces.
+ */
+export function planPages(units: Unit[], limit: number, noteGap = 0): Plan {
   const cuts: number[] = []
-  if (units.length === 0) return cuts
+  const notesUntil: number[] = []
+  if (units.length === 0) return { cuts, notesUntil }
+  // the pieces in order, each unit's first piece's index, and their running sums
+  const firstNote: number[] = []
+  const sums = [0]
+  for (const unit of units) {
+    firstNote.push(sums.length - 1)
+    for (const h of unit.notes ?? []) sums.push(sums[sums.length - 1] + h)
+  }
+  const total = sums.length - 1
+  const noteRoom = (from: number, to: number) => (to > from ? sums[to] - sums[from] + noteGap : 0)
   const headings = headingHeights(units)
   // the empty paragraphs at the body's end hang off its last page, as Word lets them
   let solid = units.length - 1
@@ -50,8 +84,20 @@ export function planBreaks(units: Unit[], limit: number): number[] {
   let first = 0
   let top = units[0].top
   let extra = 0
+  // the first piece this page shows: the ones before it went on earlier pages
+  let shown = 0
+  /** Closes the page, its body `body` px long, showing the pieces up to `upTo` that fit under it. */
+  const close = (body: number, upTo: number) => {
+    let fits = shown
+    while (fits < upTo && body + noteRoom(shown, fits + 1) <= limit) fits++
+    // pieces carried onto this page that none of fit: one is shown still, or they would go on forever
+    if (fits === shown && shown < firstNote[first]) fits++
+    notesUntil.push(fits)
+    shown = fits
+  }
   for (let u = first + 1; u <= solid; u++) {
-    if (units[u].bottom - top + extra <= limit) continue
+    const own = units[u].notes?.length ? 1 : 0
+    if (units[u].bottom - top + extra + noteRoom(shown, firstNote[u] + own) <= limit) continue
     let c = u
     const table = units[c].table
     if (table !== undefined) {
@@ -65,13 +111,130 @@ export function planBreaks(units: Unit[], limit: number): number[] {
     // the paragraphs before that keep with the next go along
     while (c > first && units[c - 1].keepNext && units[c - 1].table === undefined) c--
     if (c <= first) c = u
+    close(units[c - 1].bottom - top + extra, firstNote[c])
     cuts.push(c)
     first = c
     top = units[c].top
     const starts = units[c].table
     extra = starts !== undefined && units[c].row ? (headings.get(starts) ?? 0) : 0
   }
-  return cuts
+  if (total === 0) {
+    notesUntil.push(0)
+    return { cuts, notesUntil }
+  }
+  // the last page, then pages of the notes left alone, each showing what fits (one piece at least)
+  let fits = shown
+  const body = units[solid].bottom - top + extra
+  while (fits < total && body + noteRoom(shown, fits + 1) <= limit) fits++
+  notesUntil.push(fits)
+  shown = fits
+  while (shown < total) {
+    fits = shown + 1
+    while (fits < total && noteRoom(shown, fits + 1) <= limit) fits++
+    notesUntil.push(fits)
+    shown = fits
+  }
+  return { cuts, notesUntil }
+}
+
+/** A measured box: its top and bottom down the page, in px. */
+export interface Box {
+  top: number
+  bottom: number
+  /** a block with nothing drawn in it: never the first thing a cut moves */
+  empty?: boolean
+}
+
+/** One place a row taller than a page can be cut: at `at`, the next page then starting at `top`. */
+export interface Slice extends Box {
+  at: number
+}
+
+const EPS = 0.5
+
+/**
+ * The places a row taller than a page can be cut, from the boxes of the blocks in its cells (the
+ * blocks of nested tables' cells among them): at each block's top, the blocks reaching past it
+ * going to the next page whole, so that page starts at the first of them. The first slice is the
+ * whole row, cut before it. A place that would move the whole row is left out. Pure; linear after
+ * sorting.
+ */
+export function rowSlices(leaves: Box[], rowTop: number, rowBottom: number): Slice[] {
+  const sorted = [...leaves].sort((a, b) => a.top - b.top || a.bottom - b.bottom)
+  const out: Slice[] = [{ top: rowTop, bottom: rowBottom, at: rowTop }]
+  // a cut above every block's foot keeps nothing of the row: the row moves whole there instead
+  const keeps = sorted.reduce((least, l) => Math.min(least, l.bottom), Number.POSITIVE_INFINITY)
+  let p = 0
+  let last = rowTop
+  for (const { top: y, empty } of sorted) {
+    // a cut moving only empty paragraphs would start a page of nothing (wb-smallworks p107)
+    if (empty || y <= last + EPS || y < keeps - EPS) continue
+    last = y
+    // the first block, by its top, still reaching past y: once past, a block never reaches past a later y
+    while (p < sorted.length && sorted[p].bottom <= y + EPS) p++
+    const start = p < sorted.length && sorted[p].top < y ? sorted[p].top : y
+    if (start <= rowTop + EPS) continue
+    out[out.length - 1].bottom = y
+    out.push({ top: start, bottom: rowBottom, at: y })
+  }
+  return out
+}
+
+/** Whether cutting a row at `y` leaves anything of it above: else it moves whole, never leaving an empty row behind. */
+function keepsSome(tr: Element, y: number, boxes: Map<Element, Box>): boolean {
+  for (const cell of tr.children) {
+    const first = [...cell.children].find((c) => boxes.has(c))
+    if (!first) continue
+    const box = boxes.get(first)!
+    if (box.bottom <= y + EPS) return true
+    if (first.tagName !== 'TABLE' || box.top >= y - EPS) continue
+    const row = rowsOf(first)[0]
+    const rowBox = row && boxes.get(row)
+    if (rowBox && (rowBox.bottom <= y + EPS || (rowBox.top < y - EPS && keepsSome(row, y, boxes)))) return true
+  }
+  return false
+}
+
+/**
+ * Cuts a row at `y`: each cell's blocks that reach past `y` move, whole, into the same cell of a
+ * copy of the row placed after it (the cell drawn as it is: its borders, fill and width), and a
+ * nested table across `y` is cut between its rows, or inside its row across `y` in turn. Gives the
+ * copy. `boxes` holds the blocks' and nested rows' measured places.
+ */
+export function splitRow(tr: HTMLElement, y: number, boxes: Map<Element, Box>): HTMLElement {
+  const rest = tr.cloneNode(false) as HTMLElement
+  rest.removeAttribute('id')
+  for (const cell of tr.children) {
+    const copy = rest.appendChild(cell.cloneNode(false)) as HTMLElement
+    copy.removeAttribute('id')
+    let at: Element | undefined
+    for (const child of cell.children) {
+      const box = boxes.get(child)
+      if (box && box.bottom > y + EPS) {
+        at = child
+        break
+      }
+    }
+    if (!at) continue
+    let from: ChildNode | null = startOf(at as HTMLElement)
+    if (at.tagName === 'TABLE' && boxes.get(at)!.top < y - EPS) {
+      const rows = rowsOf(at) as HTMLElement[]
+      const across = rows.find((r) => (boxes.get(r)?.bottom ?? Number.POSITIVE_INFINITY) > y + EPS)
+      if (across) {
+        const box = boxes.get(across)
+        const goesOn = box && box.top < y - EPS && keepsSome(across, y, boxes) ? splitRow(across, y, boxes) : across
+        // its first row going whole takes the whole table; else the table goes on in a copy (no heading rows: Word repeats none in a nested table)
+        if (goesOn !== rows[0]) from = splitTable(at as HTMLElement, goesOn, 0)
+      }
+    }
+    while (from) {
+      const next: ChildNode | null = from.nextSibling
+      copy.appendChild(from)
+      from = next
+    }
+  }
+  tr.after(rest)
+  return rest
 }
 
 /** Each table's heading rows' height, repeated on each page it runs onto: one pass. */
@@ -96,6 +259,9 @@ export interface Cut {
   /** the row's index in its table, and the cells merged down into it from above (mergeOrigins) */
   rowIndex?: number
   standIns?: StandIn[]
+  /** set when the row itself is broken across the pages: where (splitRow), from its blocks' measured boxes */
+  splitAt?: number
+  boxes?: Map<Element, Box>
 }
 
 /** A cell docx-preview hid in a row because a cell above is merged down over it (w:vMerge). */
@@ -199,21 +365,34 @@ function startOf(el: HTMLElement): ChildNode {
 }
 const isBlock = (el: Element) => /^(P|TABLE|DIV|ARTICLE|OL|UL|SECTION|H[1-6])$/.test(el.tagName)
 
+/** A page's note lists, and which footnote pieces each part of it shows (Plan.notesUntil). */
+export interface PageNotes {
+  footnotes?: HTMLElement
+  /** the footnotes' pieces in order: each note's paragraphs, or the note itself when it has none */
+  pieces?: Element[]
+  until?: number[]
+  /** each piece's reference's part: a piece on a later part is carried on (CARRIED_NOTE_ATTR) */
+  owners?: number[]
+  endnotes?: HTMLElement
+}
+
 /**
  * Cuts one drawn page at each of `cuts` (in page order): each part after a cut becomes a page of
  * its own, after this one, with the same size and margins, and the header and footer `bands` gives
  * for it (the part's number, from 1), or this page's own. A table cut between rows
- * goes on with its heading rows repeated. The page's footnotes stay on its first part.
+ * goes on with its heading rows repeated; a row cut inside goes on in a copy of it. Each part shows
+ * the footnotes `notes` gives it, the endnotes go to the last; without them, the notes stay on the first.
  */
-export function splitPage(page: HTMLElement, cuts: Cut[], bands: Bands | ((part: number) => Bands) = bandsOf(page)): HTMLElement[] {
+export function splitPage(page: HTMLElement, cuts: Cut[], bands: Bands | ((part: number) => Bands) = bandsOf(page), notes?: PageNotes): HTMLElement[] {
   const made: HTMLElement[] = []
   // from the last cut back, so each earlier cut finds its part still whole
   for (let k = cuts.length - 1; k >= 0; k--) {
     const cut = cuts[k]
     // the part after cut k is part k + 1 of the page
     const { header, footer } = typeof bands === 'function' ? bands(k + 1) : bands
-    const first = cut.row ? splitTable(cut.el, cut.row, cut.headerRows ?? 0) : cut.el
-    if (cut.row && cut.standIns && cut.rowIndex !== undefined) keepMergedColumns(cut.rowIndex, cut.standIns)
+    const row = cut.row && cut.splitAt !== undefined && cut.boxes ? splitRow(cut.row, cut.splitAt, cut.boxes) : cut.row
+    const first = row ? splitTable(cut.el, row, cut.headerRows ?? 0) : cut.el
+    if (cut.row && cut.splitAt === undefined && cut.standIns && cut.rowIndex !== undefined) keepMergedColumns(cut.rowIndex, cut.standIns)
     const article = first.parentElement
     if (!article || article.parentElement !== page) continue
     const next = page.cloneNode(false) as HTMLElement
@@ -239,7 +418,80 @@ export function splitPage(page: HTMLElement, cuts: Cut[], bands: Bands | ((part:
     page.after(next)
     made.unshift(next)
   }
+  if (notes) made.push(...placeNotes([page, ...made], notes))
   return made
+}
+
+/**
+ * Each part's footnote pieces in a copy of the page's list, before its footer: a note cut between
+ * parts goes on in a copy of it, its number not shown again. The pieces past the last part go on
+ * pages of notes alone after it (given back). The endnotes go to the last part.
+ */
+function placeNotes(parts: HTMLElement[], { footnotes, pieces, until, owners, endnotes }: PageNotes): HTMLElement[] {
+  const before = (part: HTMLElement) => [...part.children].find((c) => c.tagName === 'FOOTER') ?? null
+  const added: HTMLElement[] = []
+  if (footnotes && pieces && until && until.length >= parts.length) {
+    // pages of notes alone: the last part's size, header and footer, an empty body
+    const last = parts[parts.length - 1]
+    while (parts.length < until.length) {
+      const alone = last.cloneNode(false) as HTMLElement
+      const article = [...last.children].filter((c) => c.tagName === 'ARTICLE').pop()
+      for (const child of last.children) if (child.tagName === 'HEADER') alone.appendChild(child.cloneNode(true))
+      if (article) alone.appendChild(article.cloneNode(false))
+      for (const child of last.children) if (child.tagName === 'FOOTER') alone.appendChild(child.cloneNode(true))
+      parts[parts.length - 1].after(alone)
+      parts.push(alone)
+      added.push(alone)
+    }
+    const notesOf = pieces.map((piece) => (piece.tagName === 'LI' ? piece : piece.parentElement!))
+    const begun = new Set<Element>()
+    let part = 0
+    let list: HTMLElement | undefined
+    let into: Element | undefined
+    let from: Element | undefined
+    pieces.forEach((piece, i) => {
+      while (part < until.length - 1 && i >= until[part]) {
+        part++
+        list = undefined
+      }
+      const note = notesOf[i]
+      const goesOn = begun.has(note)
+      begun.add(note)
+      if (part === 0) return
+      if (!list) {
+        list = footnotes.cloneNode(false) as HTMLElement
+        parts[part].insertBefore(list, before(parts[part]))
+        into = undefined
+      }
+      const carried = owners !== undefined && owners[i] < part
+      if (piece === note) {
+        if (carried) note.setAttribute(CARRIED_NOTE_ATTR, '')
+        list.appendChild(note)
+        into = undefined
+        return
+      }
+      if (!into || from !== note) {
+        into = list.appendChild(note.cloneNode(false)) as Element
+        into.removeAttribute('id')
+        from = note
+        if (carried) into.setAttribute(CARRIED_NOTE_ATTR, '')
+        // the rest of a note begun on the page before: Word shows its number once
+        if (goesOn) (into as HTMLElement).style.listStyle = 'none'
+      }
+      // with the text and empty marks just before it
+      const lead: ChildNode[] = []
+      for (let at = piece.previousSibling; at && at.nodeType !== 1; at = at.previousSibling) lead.unshift(at)
+      for (const node of lead) into.appendChild(node)
+      into.appendChild(piece)
+    })
+    // a note whose pieces all went on to later parts
+    const whole = new Set(pieces)
+    for (const note of new Set(notesOf)) if (note.parentElement === footnotes && !whole.has(note) && note.children.length === 0) note.remove()
+    if (footnotes.children.length === 0) footnotes.remove()
+  }
+  const last = parts[parts.length - 1]
+  if (endnotes && parts.length > 1) last.insertBefore(endnotes, before(last))
+  return added
 }
 
 /** A page's header and footer, as drawn. */
@@ -493,7 +745,6 @@ export const MAX_REPEATED_CHARS = 40_000_000
  */
 export const OVERRUN = 1.3
 
-
 export interface PaginateResult {
   /** pages before and after; equal when nothing was cut or the pages were left as they were */
   before: number
@@ -506,6 +757,84 @@ export interface PaginateResult {
 interface PagePlan {
   page: HTMLElement
   cuts: Cut[]
+  notes: PageNotes
+  /** each table's columns as measured, in px: a table cut keeps them (freezeColumns) */
+  columns: Map<Element, Columns>
+}
+
+/** A table's width and its columns' widths, as laid out on the measured page. */
+export interface Columns {
+  width: number
+  cols: number[]
+}
+
+/**
+ * The table's measured columns, from its colgroup, or undefined when it has none, or when it was laid
+ * out wider than the box it sits in (one row's long unbroken run widened it): frozen, every part of
+ * it would run past the page's edge and be clipped, so its parts are left to lay themselves out.
+ */
+function tableColumns(table: Element, win: Window): Columns | undefined {
+  const cols: number[] = []
+  for (const child of table.children) {
+    if (child.tagName !== 'COLGROUP') continue
+    for (const col of child.children) if (col.tagName === 'COL') cols.push(col.getBoundingClientRect().width)
+  }
+  if (cols.length === 0 || cols.some((w) => !(w > 0))) return undefined
+  const width = table.getBoundingClientRect().width
+  if (!fitsIn(width, roomFor(table, win))) return undefined
+  return { width, cols }
+}
+
+/**
+ * How wide a table may be laid out from where it starts: to the page's edge for a table of the body
+ * (Word lets one run into the margin, the page clips past its edge), to its cell's padding for a
+ * nested one.
+ */
+function roomFor(table: Element, win: Window): number {
+  const box = table.parentElement
+  if (!box) return 0
+  const left = table.getBoundingClientRect().left
+  if (box.tagName === 'ARTICLE') return (box.parentElement ?? box).getBoundingClientRect().right - left
+  const style = win.getComputedStyle(box)
+  return box.getBoundingClientRect().right - (Number.parseFloat(style.paddingRight) || 0) - (Number.parseFloat(style.borderRightWidth) || 0) - left
+}
+
+/** A table's grid as the file gives it (its colgroup's widths in pt), in px, or undefined. Pure. */
+export function gridColumns(widths: string[]): Columns | undefined {
+  const cols = widths.map((w) => pt(w))
+  if (cols.length === 0 || cols.some((w) => !(w > 0))) return undefined
+  return { width: cols.reduce((a, b) => a + b, 0), cols }
+}
+
+/** The page's tables laid out wider than their box, with no picture, whose own grid fits it, with that grid. Reads only. */
+function tooWideTables(page: HTMLElement, win: Window): [HTMLElement, Columns][] {
+  const out: [HTMLElement, Columns][] = []
+  for (const table of page.querySelectorAll<HTMLElement>(':scope > article table')) {
+    const room = roomFor(table, win)
+    if (fitsIn(table.getBoundingClientRect().width, room)) continue
+    // a picture may be what widened it: held to the grid, it would run past the page's edge instead
+    if (table.querySelector('img, svg, object, canvas, iframe')) continue
+    const cols = [...table.children].filter((c) => c.tagName === 'COLGROUP').flatMap((g) => [...g.children].filter((c) => c.tagName === 'COL')) as HTMLElement[]
+    const grid = gridColumns(cols.map((c) => c.style.width))
+    if (grid && fitsIn(grid.width, room)) out.push([table, grid])
+  }
+  return out
+}
+
+/** Whether a table laid out `width` px wide fits the `room` px of the box it sits in (a pixel's rounding allowed). Pure. */
+export const fitsIn = (width: number, room: number) => width <= room + 1
+
+/**
+ * Sets a table to the columns it was measured with, before it is cut: each part of it then lays its
+ * rows out as on the measured page. Laid out on their own, a table's parts choose new widths from
+ * the rows each holds (wb-sbd2021: a part 1,162px wide on a 612px page, its rows three times taller).
+ */
+export function freezeColumns(table: HTMLElement, { width, cols }: Columns): void {
+  const all = [...table.children].filter((c) => c.tagName === 'COLGROUP').flatMap((g) => [...g.children].filter((c) => c.tagName === 'COL')) as HTMLElement[]
+  if (all.length !== cols.length) return
+  all.forEach((col, i) => (col.style.width = `${cols[i]}px`))
+  table.style.tableLayout = 'fixed'
+  table.style.width = `${width}px`
 }
 
 interface Measured {
@@ -516,6 +845,8 @@ interface Measured {
   /** the body's room on the page, and how long it is drawn, in px */
   limit: number
   length: number
+  /** the note lists at the page's foot, in px: they take room on the page too */
+  notes: number
 }
 
 /** An article's place down the page: from `start` to `end`, and where a point measured in it falls. */
@@ -597,7 +928,9 @@ function measurePage(page: HTMLElement, win: Window): Measured | undefined {
   const bodyTop = frames[0].start
   const limit = foot - bodyTop
   if (!(limit > 0)) return undefined
-  return { page, articles, frames, limit, length: frames[frames.length - 1].end - bodyTop }
+  let notes = 0
+  for (const list of page.children) if (list.tagName === 'OL') notes += outerHeight(list, win)
+  return { page, articles, frames, limit, length: frames[frames.length - 1].end - bodyTop, notes }
 }
 
 /**
@@ -618,10 +951,62 @@ export function drawnScale(ratios: number[]): number {
 // Template Funding Agreement's sections, each a page of several, read as a scale of 2.3)
 const MAX_SCALE = 1.8
 
+const outerHeight = (el: Element, win: Window) => {
+  const style = win.getComputedStyle(el)
+  return el.getBoundingClientRect().height + (Number.parseFloat(style.marginTop) || 0) + (Number.parseFloat(style.marginBottom) || 0)
+}
+
+const MAX_NESTING = 16
+
+/** Whether a block draws nothing: no words, no picture, no rule. */
+const isEmpty = (el: Element) => !el.textContent?.trim() && !el.querySelector('img, svg, iframe, object, canvas, hr')
+
+/** Whether a row can be cut inside: no cell of it merged down (a row merged into from above is not cut either). */
+const sliceable = (tr: Element) => [...tr.children].every((cell) => (cell as HTMLTableCellElement).rowSpan <= 1)
+
+/**
+ * The boxes of the blocks in a row's cells, going into each nested table that can be cut between
+ * its rows (its rows' boxes kept too): the leaves rowSlices cuts between. Without recursion.
+ */
+function cellLeaves(tr: HTMLElement, at: (y: number) => number, boxes: Map<Element, Box>, columns: Map<Element, Columns>, win: Window): Box[] {
+  const leaves: Box[] = []
+  const stack: [Element, number][] = [[tr, 0]]
+  const boxOf = (el: Element) => {
+    const r = el.getBoundingClientRect()
+    const box = { top: at(r.top), bottom: at(r.bottom) }
+    boxes.set(el, box)
+    return box
+  }
+  while (stack.length) {
+    const [row, depth] = stack.pop()!
+    for (const cell of row.children) {
+      for (const child of cell.children) {
+        if (child.getBoundingClientRect().height === 0) continue
+        const box = boxOf(child)
+        // a table nested deeper than any real file's is a block: splitRow follows the boxes, so it stays shallow too
+        const rows = child.tagName === 'TABLE' && depth < MAX_NESTING ? rowsOf(child) : []
+        if (rows.length > 0 && rows.every(sliceable) && fitsIn(child.getBoundingClientRect().width, roomFor(child, win))) {
+          const measured = tableColumns(child, win)
+          if (measured) columns.set(child, measured)
+          for (const nested of rows) {
+            boxOf(nested)
+            stack.push([nested, depth + 1])
+          }
+        } else leaves.push(isEmpty(child) ? { ...box, empty: true } : box)
+      }
+    }
+  }
+  return leaves
+}
+
 /** Plans the cuts of one measured page, at `room` px of body each, or undefined when it has none. */
 function planPage({ page, articles, frames }: Measured, room: number, win: Window, budget: { units: number }): PagePlan | undefined {
   const units: Unit[] = []
   const owners: Cut[] = []
+  // the unit each block and row begins, and the places a row taller than a page is cut
+  const unitOf = new Map<Element, number>()
+  const sliced = new Map<Element, { base: number; slices: Slice[]; boxes: Map<Element, Box> }>()
+  const columns = new Map<Element, Columns>()
   let tables = 0
   for (const [a, article] of articles.entries()) {
     const at = frames[a].at
@@ -636,38 +1021,141 @@ function planPage({ page, articles, frames }: Measured, room: number, win: Windo
         const joined = joinedRows(rows)
         const origins = joined.size > 0 ? mergeOrigins(rows) : undefined
         const rects = rows.map((tr) => tr.getBoundingClientRect())
+        const measured = rows.length > 1 ? tableColumns(child, win) : undefined
+        if (measured) columns.set(child, measured)
+        // a table laid out past the page's edge is cut only between its rows, as before: its parts would be clipped anyway
+        const fits = fitsIn(child.getBoundingClientRect().width, roomFor(child, win))
+        const headings = headerRows > 0 ? rects[headerRows - 1].bottom - rects[0].top : 0
         rows.forEach((tr, i) => {
           const until = joined.get(i)
-          units.push({
+          const unit: Unit = {
             top: at(rects[i].top),
             bottom: at(rects[i].bottom),
             keepNext: false,
             table,
             row: i,
             header: i < headerRows,
+            // an empty row (a form's blank line) never starts a page alone at the body's end
+            empty: isEmpty(tr),
             joined: until !== undefined,
             mergeBottom: until !== undefined ? at(rects[until].bottom) : undefined,
-          })
-          owners.push(i === 0 ? { el: child } : { el: child, row: tr, headerRows, rowIndex: i, standIns: origins?.get(i) })
+          }
+          const owner: Cut = i === 0 ? { el: child } : { el: child, row: tr, headerRows, rowIndex: i, standIns: origins?.get(i) }
+          unitOf.set(tr, units.length)
+          // a row is cut between its cells' blocks where the page ends, as Word breaks a row across pages:
+          // one that may not break (w:cantSplit) only when it is taller than a page (its heading rows above it)
+          const tall = rects[i].height + headings > room
+          if (fits && i >= headerRows && until === undefined && rects[i].height > 0 && (tall || !tr.hasAttribute(CANT_SPLIT_ATTR)) && sliceable(tr)) {
+            const boxes = new Map<Element, Box>()
+            const leaves = cellLeaves(tr, at, boxes, columns, win)
+            budget.units -= leaves.length
+            const slices = rowSlices(leaves, unit.top, unit.bottom)
+            if (slices.length > 1) {
+              sliced.set(tr, { base: units.length, slices, boxes })
+              slices.forEach((slice, k) => {
+                units.push({ ...unit, top: slice.top, bottom: slice.bottom })
+                owners.push(k === 0 ? owner : { el: child, row: tr, headerRows, rowIndex: i, splitAt: slice.at, boxes })
+              })
+              return
+            }
+          }
+          units.push(unit)
+          owners.push(owner)
         })
         if (rows.length > 0) continue
       }
       // with its margins: a page's first and last block keep theirs inside the article
       const margins = win.getComputedStyle(child)
+      unitOf.set(child, units.length)
       units.push({
         top: at(rect.top - (Number.parseFloat(margins.marginTop) || 0)),
         bottom: at(rect.bottom + (Number.parseFloat(margins.marginBottom) || 0)),
         keepNext: child.classList.contains(KEEP_NEXT_CLASS),
-        empty: !child.textContent?.trim() && !child.querySelector('img, svg, table, iframe, object, canvas, hr'),
+        empty: isEmpty(child),
       })
       owners.push({ el: child })
     }
   }
   budget.units -= units.length
   if (budget.units < 0) return undefined
-  const cuts = planBreaks(units, room)
-  if (cuts.length === 0) return undefined
-  return { page, cuts: cuts.map((c) => owners[c]) }
+  const { notes, noteUnits, noteGap } = pageNotes(page, articles, units, unitOf, sliced)
+  const plan = planPages(units, room, noteGap)
+  if (plan.cuts.length === 0) return undefined
+  if (notes.footnotes) {
+    notes.until = plan.notesUntil
+    // each note's reference's part: how many cuts come at or before its unit
+    let part = 0
+    notes.owners = noteUnits.map((u) => {
+      while (part < plan.cuts.length && plan.cuts[part] <= u) part++
+      return part
+    })
+  }
+  return { page, cuts: plan.cuts.map((c) => owners[c]), notes, columns }
+}
+
+/**
+ * The page's footnote list, each footnote's height set on the unit its reference is in, in order,
+ * and the list's own spacing; and its endnote list. When the references and the notes do not line
+ * up one to one (a reference in a header), the notes are left where they are.
+ */
+function pageNotes(
+  page: HTMLElement,
+  articles: HTMLElement[],
+  units: Unit[],
+  unitOf: Map<Element, number>,
+  sliced: Map<Element, { base: number; slices: Slice[]; boxes: Map<Element, Box> }>,
+): { notes: PageNotes; noteUnits: number[]; noteGap: number } {
+  const lists = [...page.children].filter((c): c is HTMLElement => c.tagName === 'OL')
+  const refs = articles.flatMap((a) => [...a.querySelectorAll(`span[id="${MARK}n"]`)])
+  if (refs.length === 0) return { notes: { endnotes: lists[0] }, noteUnits: [], noteGap: 0 }
+  const list = lists[0]
+  if (!list || list.children.length !== refs.length) return { notes: {}, noteUnits: [], noteGap: 0 }
+  const noteUnits: number[] = []
+  for (const ref of refs) {
+    const u = unitOfRef(ref, unitOf, sliced)
+    if (u === undefined) return { notes: {}, noteUnits: [], noteGap: 0 }
+    // in the notes' order: a reference in a cell beside a later one goes with the later
+    noteUnits.push(Math.max(u, noteUnits[noteUnits.length - 1] ?? 0))
+  }
+  // each note in pieces, its paragraphs, so a long one can go on to the next page between them
+  const pieces: Element[] = []
+  const pieceUnits: number[] = []
+  ;[...list.children].forEach((li, i) => {
+    const parts = li.children.length > 0 ? [...li.children] : [li]
+    for (const piece of parts) {
+      pieces.push(piece)
+      pieceUnits.push(noteUnits[i])
+    }
+  })
+  const rects = pieces.map((piece) => piece.getBoundingClientRect())
+  const end = list.lastElementChild!.getBoundingClientRect().bottom
+  rects.forEach((r, k) => {
+    const unit = units[pieceUnits[k]]
+    ;(unit.notes ??= []).push(Math.max(0, (k + 1 < rects.length ? rects[k + 1].top : Math.max(end, r.bottom)) - r.top))
+  })
+  // the list's own border and padding only: its top margin folds into the body's last margin, and
+  // its bottom margin lies in the page's foot, as Word's notes end at the bottom margin
+  const noteGap = Math.max(0, list.getBoundingClientRect().height - (end - list.firstElementChild!.getBoundingClientRect().top))
+  return { notes: { footnotes: list, pieces, endnotes: lists[1] }, noteUnits: pieceUnits, noteGap }
+}
+
+/** The unit a footnote reference is in: its block's, its row's, or the slice of a cut row its block goes with. */
+function unitOfRef(ref: Element, unitOf: Map<Element, number>, sliced: Map<Element, { base: number; slices: Slice[]; boxes: Map<Element, Box> }>): number | undefined {
+  for (let el = ref.parentElement; el && el.tagName !== 'ARTICLE'; el = el.parentElement) {
+    const cut = sliced.get(el)
+    if (cut) {
+      let leaf: Element | null = ref.parentElement
+      while (leaf && leaf !== el && !cut.boxes.has(leaf)) leaf = leaf.parentElement
+      const bottom = leaf && leaf !== el ? cut.boxes.get(leaf)!.bottom : cut.slices[0].bottom
+      // the last place to cut that this block still reaches past: it moves with that slice
+      let k = 0
+      while (k + 1 < cut.slices.length && cut.slices[k + 1].at < bottom - EPS) k++
+      return cut.base + k
+    }
+    const u = unitOf.get(el)
+    if (u !== undefined) return u
+  }
+  return undefined
 }
 
 /** The rows Word repeats at the top of each page: the table's first rows marked w:tblHeader. */
@@ -704,9 +1192,19 @@ function joinedRows(rows: HTMLElement[]): Map<number, number> {
  * it as off (it wants a w:val), so the flag is read here. One pass. Pure.
  */
 export function headingRowFlags(documentXml: string): boolean[] {
+  return rowFlags(documentXml, 'tblHeader')
+}
+
+/** Whether each table row of the body may not break across pages (w:cantSplit), as headingRowFlags. Pure. */
+export function cantSplitFlags(documentXml: string): boolean[] {
+  return rowFlags(documentXml, 'cantSplit')
+}
+
+function rowFlags(documentXml: string, flag: 'tblHeader' | 'cantSplit'): boolean[] {
   const out: boolean[] = []
   let open = -1
-  for (const m of documentXml.matchAll(/<w:tr[\s>]|<w:tc[\s>]|<w:tblHeader\b([^>]*)>/g)) {
+  const pattern = flag === 'tblHeader' ? /<w:tr[\s>]|<w:tc[\s>]|<w:tblHeader\b([^>]*)>/g : /<w:tr[\s>]|<w:tc[\s>]|<w:cantSplit\b([^>]*)>/g
+  for (const m of documentXml.matchAll(pattern)) {
     if (m[0].startsWith('<w:tr')) open = out.push(false) - 1
     else if (m[0].startsWith('<w:tc')) open = -1
     else if (open >= 0 && !/w:val="(?:0|false|off)"/.test(m[1] ?? '')) out[open] = true
@@ -717,7 +1215,8 @@ export function headingRowFlags(documentXml: string): boolean[] {
 /**
  * Marks the heading rows of the body's tables in the parsed tree, as markKeepNext marks paragraphs:
  * from the file's own flags (headingRowFlags) when its rows and the parsed rows are as many, else
- * from docx-preview's reading of them.
+ * from docx-preview's reading of them. Also marks the rows that may not break across pages
+ * (w:cantSplit): every row when the file's rows do not line up, as a row was never broken before.
  */
 export function markHeadingRows(document: unknown, documentXml = ''): void {
   const rows: ParsedTreeNode[] = []
@@ -730,8 +1229,12 @@ export function markHeadingRows(document: unknown, documentXml = ''): void {
   }
   const flags = headingRowFlags(documentXml)
   const fromFile = flags.length === rows.length
+  const keep = cantSplitFlags(documentXml)
+  const keepFromFile = keep.length === rows.length
+  const add = (row: ParsedTreeNode, name: string) => (row.className = row.className ? `${row.className} ${name}` : name)
   rows.forEach((row, i) => {
-    if (fromFile ? flags[i] : row.isHeader) row.className = row.className ? `${row.className} ${HEADING_ROW_CLASS}` : HEADING_ROW_CLASS
+    if (fromFile ? flags[i] : row.isHeader) add(row, HEADING_ROW_CLASS)
+    if (!keepFromFile || keep[i]) add(row, CANT_SPLIT_CLASS)
   })
 }
 interface ParsedTreeNode {
@@ -742,13 +1245,22 @@ interface ParsedTreeNode {
 }
 /** the class markHeadingRows puts on a heading row; swapped for HEADING_ROW_ATTR before measuring */
 export const HEADING_ROW_CLASS = 'lbx-heading-row'
+/** the class markHeadingRows puts on a row that may not break across pages; swapped for CANT_SPLIT_ATTR */
+export const CANT_SPLIT_CLASS = 'lbx-cant-split'
+/** on a table row that may not break across pages (w:cantSplit) unless it is taller than a page */
+export const CANT_SPLIT_ATTR = 'data-lbx-cant-split'
 
 /** Swaps the parse-time classes for attributes the cut reads, or drops them at the end. */
 function settleMarks(root: ParentNode, keep: boolean) {
-  for (const row of root.querySelectorAll(`tr.${HEADING_ROW_CLASS}`)) {
-    row.classList.remove(HEADING_ROW_CLASS)
-    if (!row.classList.length) row.removeAttribute('class')
-    if (keep) row.setAttribute(HEADING_ROW_ATTR, '')
+  for (const [name, attr] of [
+    [HEADING_ROW_CLASS, HEADING_ROW_ATTR],
+    [CANT_SPLIT_CLASS, CANT_SPLIT_ATTR],
+  ]) {
+    for (const row of root.querySelectorAll(`tr.${name}`)) {
+      row.classList.remove(name)
+      if (!row.classList.length) row.removeAttribute('class')
+      if (keep) row.setAttribute(attr, '')
+    }
   }
 }
 function dropMarks(root: ParentNode) {
@@ -757,7 +1269,10 @@ function dropMarks(root: ParentNode) {
     el.classList.remove(KEEP_NEXT_CLASS)
     if (!el.classList.length) el.removeAttribute('class')
   }
-  for (const el of root.querySelectorAll(`[${HEADING_ROW_ATTR}]`)) el.removeAttribute(HEADING_ROW_ATTR)
+  for (const el of root.querySelectorAll(`[${HEADING_ROW_ATTR}], [${CANT_SPLIT_ATTR}]`)) {
+    el.removeAttribute(HEADING_ROW_ATTR)
+    el.removeAttribute(CANT_SPLIT_ATTR)
+  }
 }
 
 /** A hidden frame of ours to lay the drawn tree out in: no script, the viewer's CSP, our styles. */
@@ -949,13 +1464,23 @@ export async function paginate(
     // every read first, every write after: one layout for the whole file
     const measured = pagesOf(doc.body).map((page) => measurePage(page, win))
     // every page but the last ends at a break Word saved (or a section's end)
-    const scale = drawnScale(measured.slice(0, -1).flatMap((m) => (m ? [m.length / m.limit] : [])))
+    const scale = drawnScale(measured.slice(0, -1).flatMap((m) => (m ? [(m.length + m.notes) / m.limit] : [])))
     const budget = { units: MAX_UNITS }
+    // a page to cut whose table was laid out wider than its box (a long unbroken run in one cell): set
+    // to Word's own grid and measured again, so its parts are cut as they will be drawn, inside the page
+    const over = (m: Measured | undefined) => m !== undefined && m.length + m.notes > m.limit * scale * OVERRUN
+    const regrid = measured.map((m) => (over(m) ? tooWideTables(m!.page, win) : []))
+    if (regrid.some((tables) => tables.length > 0)) {
+      for (const tables of regrid) for (const [table, grid] of tables) freezeColumns(table, grid)
+      regrid.forEach((tables, i) => {
+        if (tables.length > 0) measured[i] = measurePage(measured[i]!.page, win)
+      })
+    }
     const plans: (PagePlan & { index: number })[] = []
     let after = measured.length
     for (const [index, m] of measured.entries()) {
       // within its share past the foot, a page is Word's own page drawn a little long: left as it is
-      if (!m || m.length <= m.limit * scale * OVERRUN) continue
+      if (!m || m.length + m.notes <= m.limit * scale * OVERRUN) continue
       const plan = planPage(m, m.limit * scale, win, budget)
       if (budget.units < 0) return done(root, 'too much to measure')
       if (!plan) continue
@@ -977,7 +1502,20 @@ export async function paginate(
     if (after > MAX_PAGES) return done(root, 'too many pages once cut')
     const made = new Set<HTMLElement>()
     // without the parsed file, a cut page shows the header and footer of the page it was cut from
-    for (const plan of plans) for (const page of splitPage(plan.page, plan.cuts, parsed ? {} : bandsOf(plan.page))) made.add(page)
+    for (const plan of plans) {
+      // each table cut keeps the columns it was measured with, and so does each table nested in a row cut inside
+      for (const cut of plan.cuts) {
+        if (!cut.row) continue
+        const own = plan.columns.get(cut.el)
+        if (own) freezeColumns(cut.el, own)
+        if (cut.splitAt === undefined) continue
+        for (const nested of cut.row.querySelectorAll('table')) {
+          const measured = plan.columns.get(nested)
+          if (measured) freezeColumns(nested as HTMLElement, measured)
+        }
+      }
+      for (const page of splitPage(plan.page, plan.cuts, parsed ? {} : bandsOf(plan.page), plan.notes)) made.add(page)
+    }
     signal?.throwIfAborted()
     // each page's header and footer by the number it shows, once the pages are cut
     const bands = await chooseBands(pagesOf(doc.body), made, new BandChooser(doc, parsed as Record<string, unknown> | undefined, draw), numbering, Boolean(parsed))
@@ -1002,3 +1540,7 @@ export async function paginate(
     frame?.remove()
   }
 }
+
+
+
+

@@ -2,7 +2,7 @@
 // the staging tree docx-preview drew, before it is serialized into the frame; every mark is
 // removed at the end. Checked in a real browser (the test environment has no DOM).
 import { markChangeAuthors, onDate } from './changeAuthors'
-import { formatNoteNumber, type NoteNumbering } from './noteMarks'
+import { CARRIED_NOTE_ATTR, formatNoteNumber, NOTE_NUMBER_ATTR, type NoteNumbering } from './noteMarks'
 import { formatPageNumber, pageNumbers } from './pageNumbers'
 import type { PreparedDocx } from './prepareDocx'
 import { MARK } from './wordMarkup'
@@ -105,18 +105,48 @@ const WORD_NOTES: NoteNumbering = { format: 'decimal', start: 1, restartEachPage
  */
 function numberFootnotes(pages: HTMLElement[], notes: NoteNumbering) {
   let count = notes.start - 1
+  // the numbers of references whose notes went on to a later page (paginate.ts), in order
+  let waiting: string[] = []
   for (const page of pages) {
     if (notes.restartEachPage) count = notes.start - 1
     const refs = marks(page, 'n').filter((m) => m.id === `${MARK}n` && m.closest('article'))
-    if (refs.length === 0) continue
+    const list = page.querySelector(':scope > ol')
+    // the notes heading the list carried on from the page before (paginate.ts) come before this page's own
+    const carried = list ? list.querySelectorAll(`:scope > li[${CARRIED_NOTE_ATTR}]`).length : 0
+    if (refs.length === 0 && carried === 0) continue
     const first = count + 1
+    const numbers: string[] = []
     for (const ref of refs) {
       const sup = [...(nextDrawn(ref)?.querySelectorAll('sup') ?? [])].pop()
       count++
-      if (sup) sup.textContent = formatNoteNumber(count, notes.format)
+      numbers.push(formatNoteNumber(count, notes.format))
+      if (sup) sup.textContent = numbers[numbers.length - 1]
     }
-    page.querySelector(':scope > ol')?.setAttribute('start', String(first))
+    list?.setAttribute('start', String(first - carried))
+    waiting = list ? numberNotes(list, waiting, numbers) : [...waiting, ...numbers]
   }
+}
+
+/**
+ * Writes each note's own number, as its reference shows it: a note carried on from a page before
+ * takes the next waiting number, a note of this page the next of `own`, and the rest of a note
+ * begun before shows none. Gives the numbers still waiting. A list that does not line up with the
+ * references (a reference in a header) is left as it was numbered.
+ */
+function numberNotes(list: Element, waiting: string[], own: string[]): string[] {
+  const items = [...list.children] as HTMLElement[]
+  const goesOn = (li: HTMLElement) => li.style.listStyle === 'none'
+  const carried = items.filter((li) => li.hasAttribute(CARRIED_NOTE_ATTR) && !goesOn(li))
+  const mine = items.filter((li) => !li.hasAttribute(CARRIED_NOTE_ATTR))
+  if (carried.length > waiting.length || mine.length > own.length) return []
+  carried.forEach((li, i) => setNoteNumber(li, waiting[i]))
+  mine.forEach((li, i) => setNoteNumber(li, own[i]))
+  return [...waiting.slice(carried.length), ...own.slice(mine.length)]
+}
+
+function setNoteNumber(li: Element, number: string) {
+  const box = li.querySelector(`[${NOTE_NUMBER_ATTR}]`)
+  if (box) box.textContent = number
 }
 
 /** Each formatting change, and each row inserted or deleted whole, marked with who made it. */

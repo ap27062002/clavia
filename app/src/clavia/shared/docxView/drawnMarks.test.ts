@@ -69,6 +69,28 @@ describe('finishDrawnMarks: footnotes, formatting, rows and header authors', () 
     expect([...root.querySelectorAll('section > ol')].map((o) => o.getAttribute('start'))).toEqual(['1', '3'])
   })
 
+  it('starts a page’s list at its first note when a note carried on from the page before heads it', () => {
+    const ref = `${mark('n')}<span><sup>1</sup></span>`
+    const carried = '<li data-lbx-carried="">y</li>'
+    const root = draw(page(`<p>${mark('s0')}a${ref}b${ref}</p>`, '', '<ol><li>x</li></ol>') + page(`<p>c${ref}</p>`, '', `<ol>${carried}</ol>`) + page('<p>d</p>', '', '<ol><li data-lbx-carried="">z</li></ol>'))
+    expect([...root.querySelectorAll('article sup')].map((s) => s.textContent)).toEqual(['1', '2', '3'])
+    expect([...root.querySelectorAll('section > ol')].map((o) => o.getAttribute('start'))).toEqual(['1', '2', '3'])
+  })
+
+  it('numbers each note as its reference after a cut, a note carried on keeping its own page’s number (restart each page)', () => {
+    // zz-fnrestart: after a cut, page 2's references read 1 to 6 and its notes 7 to 12
+    const ref = `${mark('n')}<span><sup>9</sup></span>`
+    const note = (text: string, carried = false) => `<li${carried ? ' data-lbx-carried=""' : ''}><p><span data-lbx-note-number="">9</span> ${text}</p></li>`
+    const root = draw(page(`<p>${mark('s0')}a${ref}b${ref}</p>`, '', `<ol>${note('x')}</ol>`) + page(`<p>c${ref}</p>`, '', `<ol>${note('y', true)}${note('z')}</ol>`), {
+      footnotes: { format: 'decimal', start: 1, restartEachPage: true },
+    })
+    expect([...root.querySelectorAll('article sup')].map((s) => s.textContent)).toEqual(['1', '2', '1'])
+    expect([...root.querySelectorAll('li')].map((li) => li.textContent)).toEqual(['1 x', '2 y', '1 z'])
+    // numbered on through the file: the same notes read 1, 2, 3
+    const on = draw(page(`<p>${mark('s0')}a${ref}b${ref}</p>`, '', `<ol>${note('x')}</ol>`) + page(`<p>c${ref}</p>`, '', `<ol>${note('y', true)}${note('z')}</ol>`))
+    expect([...on.querySelectorAll('li')].map((li) => li.textContent)).toEqual(['1 x', '2 y', '3 z'])
+  })
+
   it('marks a run, a paragraph and rows with who and when, by data attribute, never a class', () => {
     const who = { author: 'Priya Shah', date: '2026-11-10T09:15:00Z' }
     const root = draw(
