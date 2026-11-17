@@ -15,7 +15,7 @@ Each line names where its words come from. The action's own page is [part-2-play
 - **Who may:** Lawyer (`actor.lawyer`), Legal admin (`actor.legal-admin`).
 - **Started from:** "Publish, Publish Changes, Publishing… while it runs" on Publish Playbook (the foot of the dialog); the Published kind on Playbook history rows.
 - **Where the code starts it:** `screen.publish-playbook-dialog.publish-changes-publish`.
-- **Its own rules:** 16 (5 decided, 10 today, 1 unknown).
+- **Its own rules:** 17 (6 decided, 1 removed, 10 today).
 - **Linked things it reaches:** 3 rows. **People part way through:** 0 rows.
 - **At a glance:** obj-lb-playbook-version.l.author → keep; obj-lb-playbook-version.l.playbook → keep; obj-lb-playbook-version.l.snapshot-clauses → copy. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
 
@@ -49,8 +49,14 @@ gap is a findings row.
 
 #### obj-lb-playbook-version.lb-playbook-publish.r.only-the-owner-publishes · Only the playbook's owner may publish it; editors change the draft
 **If** anyone but the playbook's owner asks to publish it, **then the system shall** refuse, write nothing, and say "Only the owner of this playbook can publish it. Nothing was written."; the Publish button is drawn for the owner alone.
-- Status: unknown; open: q.playbook-sharing-who-publishes.
+- Status: removed; answered: q.playbook-sharing-who-publishes.
 - Example obj-lb-playbook-version.lb-playbook-publish.x.ben-may-not-publish: Given Ana owns "Vendor MSA"; Ben is a Senior on the Legal team who may see it. When Ben opens "Vendor MSA", and then calls the publish automation directly for it. Then Ben sees no Publish button; the direct call is refused with Only the owner of this playbook can publish it. Nothing was written.; no version row is written.
+
+#### obj-lb-playbook-version.lb-playbook-publish.r.the-owner-or-a-legal-admin-publishes · The owner, or an Admin on the Legal team, publishes a playbook
+**When** the person pressing Publish is the playbook's owner or an Admin on the Legal team, **the system shall** publish it; **if** they are neither, **then it shall** refuse, write nothing, and say so, so the Publish button is drawn for the owner and for every Admin and for nobody else.
+- Status: decided; answered: q.playbook-sharing-who-publishes.
+- Uses the test [obj-lb-playbook.c.may-see](../part-2-playbooks/obj-lb-playbook/00-about.md) (may see this playbook): the person is signed in, and one of these holds: they own it; they may edit it (obj-lb-playbook.c.may-edit), in every state; the chat kept on the playbook (`chat_id`) is shared with them in any role, a Commenter included, in every state (dec.2026-11-13.a-chat-commenter-reads-the-playbook-only); they are an Admin on the Legal team; or the playbook is published and its audience takes them in (`workspace` takes in everyone signed in, `restricted` takes in the people in `shared_with`). A draft and an archived playbook are seen by the owner, by anyone who may edit it, by anyone the playbook's chat is shared with, and by an Admin. The audience only adds viewers and never takes an editor away. An Admin on the Legal team may edit every playbook too, so the Admin case adds an editor and never a reader (obj-lb-playbook.r.a-legal-admin-does-everything-on-every-playbook, decided 2026-11-17). The server checks it (decided). Today the screens check it without the Admin case, and the server checks nothing
+- Example obj-lb-playbook-version.lb-playbook-publish.x.an-admin-publishes-anothers-playbook: Given Ana, a Senior on the Legal team, owns the draft "Vendor MSA" and is on holiday; Priya is an Admin on the Legal team and is not an editor of it; Ben may edit it, because its chat is shared with him as a Contributor, and he is a Junior. When Priya presses Publish, and then Ben tries to. Then Priya's publish goes through: a version is written and the playbook is set live at it; Ben is refused and nothing is written: editing the draft is not publishing it; read back: the playbook reads Published at the new version for Ana, Priya and Ben alike, and the version list holds the one version Priya published.
 
 #### obj-lb-playbook-version.lb-playbook-publish.r.no-publish-while-sharing-is-off · Nobody can publish while the app's sharing is turned off
 **While** the app's sharing setting is off (obj-lb-playbook.c.sharing-is-on), **the system shall** draw no Publish button on a playbook, so nothing is published.
@@ -161,7 +167,7 @@ History types it writes, and the triggers that listen to them:
 - **part-done**: [obj-lb-playbook-version.lb-playbook-publish.r.the-playbook-is-set-live-by-its-key](../part-2-playbooks/obj-lb-playbook-version/lb-playbook-publish.md) · The last step finds the playbook row by its key (today).
 - **same-time**: [obj-lb-playbook-version.r.numbers-are-unique-per-playbook](../part-2-playbooks/obj-lb-playbook-version/00-about.md) · Two versions of one playbook never share a number (today).
 - **time**: n/a, a publish takes effect at once; nothing waits or runs on a clock.
-- **who-may**: [obj-lb-playbook-version.lb-playbook-publish.r.only-the-owner-publishes](../part-2-playbooks/obj-lb-playbook-version/lb-playbook-publish.md) · Only the playbook's owner may publish it; editors change the draft (unknown; open: q.playbook-sharing-who-publishes).
+- **who-may**: [obj-lb-playbook-version.lb-playbook-publish.r.only-the-owner-publishes](../part-2-playbooks/obj-lb-playbook-version/lb-playbook-publish.md) · Only the playbook's owner may publish it; editors change the draft (removed; answered: q.playbook-sharing-who-publishes).
 
 ## 8. Where the screen says something else
 
@@ -184,7 +190,7 @@ History types it writes, and the triggers that listen to them:
 - [q.obj-lb-playbook-version-publish-refuses-empty](../part-2-playbooks/obj-lb-playbook-version/lb-playbook-publish.md) (one-way door, answered): Today a playbook publishes with blank clauses, and with no clauses at all. Should publish refuse a clause with no Starting Position? If no answer: wait.
 - [q.obj-lb-playbook-version-who-publishes](../part-2-playbooks/obj-lb-playbook-version/lb-playbook-publish.md) (one-way door, answered): Anyone who may open a playbook's chat may edit it. May those editors also publish it, or only the owner? If no answer: wait.
 - [q.playbook-publish-and-share](../part-2-playbooks/obj-lb-playbook/set-audience.md) (one-way door, answered): Is who can view a playbook chosen in the Publish dialog, or in a separate Share dialog? Is there an Unpublish? If no answer: wait.
-- [q.playbook-sharing-who-publishes](../part-2-playbooks/obj-lb-playbook/set-audience.md) (one-way door, open): Who may publish a playbook and pick who can view it? Today's decision: the owner alone. Editors change the draft, and only the owner presses Publish, so one person signs off what reviews use. If no answer: wait.
+- [q.playbook-sharing-who-publishes](../part-2-playbooks/obj-lb-playbook/set-audience.md) (one-way door, answered): Who may publish a playbook? Today's code: the owner alone. Editors change the draft, and only the owner presses Publish, so one person signs off what reviews use. If no answer: wait.
 - [q.obj-lb-playbook-version-publish-empty-details](../part-2-playbooks/obj-lb-playbook-version/lb-playbook-publish.md) (two-way door, answered): Two small points the Starting Position answer left. Do words of only spaces count as a Starting Position? Is a refused clause named by its title or its key? If no answer: count only spaces as none, and name each clause by its title (recommended).
 
 See also: [the obj-lb-playbook-version page](../part-2-playbooks/obj-lb-playbook-version/00-about.md), [points at me](../generated/points-at-me.md), [all answer pages](index.md).

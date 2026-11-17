@@ -5,7 +5,7 @@ thing: obj-lb-playbook
 verb: archive
 title: Archive a playbook on purpose, so reviews stop using it
 feature: feat.playbooks-archive-and-delete.scope.archive-archive
-who_may: [actor.lawyer, actor.legal-admin]
+who_may: [actor.legal-admin]
 started_from: [screen.playbook-artifact.archive]
 started_by: []
 touches: [obj-lb-playbook-clause.l.playbook, obj-lb-playbook-version.l.playbook, legal-request.l.playbook, canvas.l.playbook, chat-thread.l.playbook, obj-lb-contract-review-clause.l.playbook-clause]
@@ -24,9 +24,10 @@ old_ids: []
 <!-- made by build.py: end -->
 
 ## 1. What it does
-Archive sits in the playbook's title menu, for the owner and, since 2026-11-09, for an Admin on
-the Legal team on any playbook
-(obj-lb-playbook.lb-playbook-archive-archive.r.the-owner-or-a-legal-admin-archives). The playbook's
+Archive sits in the playbook's title menu. Until 2026-11-09 it was the owner's; from then it was the
+owner's and an Admin's on any playbook; and since 2026-11-17 it is an Admin's alone, its owner
+included among those refused
+(obj-lb-playbook.lb-playbook-archive-archive.r.only-a-legal-admin-archives). The playbook's
 status becomes archived, and nothing else on it changes. Reviews stop using it, and it can be
 restored to a draft (obj-lb-playbook.lb-playbook-archive-unarchive).
 
@@ -115,7 +116,7 @@ ears: complex
 uses: [obj-lb-playbook.f.owner-user-id]
 cases: [who-may]
 states: []
-status: decided
+status: removed
 decision: dec.2026-10-27.pm-is-the-reference
 questions: [q.obj-lb-playbook-a-legal-admin-deletes-and-archives-completely]
 examples: [obj-lb-playbook.lb-playbook-archive-archive.x.ben-cannot-archive, obj-lb-playbook.lb-playbook-archive-archive.x.an-admin-archives-anothers-playbook]
@@ -125,10 +126,52 @@ sources:
   - pm:answers.md "an Admin on the Legal team has them on every playbook"
 ```
 
-The PM ruled on 2026-11-09: a Legal Admin may archive any playbook beside the owner. **Today it is
-not so**: the deployed automation refuses everyone but the owner (the gap
-`f.playbook-delete-still-conditioned-and-owner-only`), and the title menu offers Archive to the
-owner alone (`f.playbook-row-menu-delete-owner-only`).
+**Withdrawn on 2026-11-17.** Putting a playbook away became one circle's work rather than two: the
+PM gave the archive to the Admins and took it off the owners (pm:request-2026-11-17-playbook-roles-and-teams.md) — so the owner's half
+she had given it to both eight days earlier, and now only the second of
+them keeps it: obj-lb-playbook.lb-playbook-archive-archive.r.only-a-legal-admin-archives. The rule
+below is what the book said for those eight days, and is left here for anyone reading back.
+
+#### obj-lb-playbook.lb-playbook-archive-archive.r.only-a-legal-admin-archives · Only an Admin on the Legal team archives a playbook, never its owner
+**When** an Admin on the Legal team asks to archive a playbook, **the system shall** archive it, whoever owns it; **if** anybody else asks, its owner included, **then it shall** refuse and write nothing, so putting a playbook away is one circle's and the owner of a playbook cannot put their own away.
+
+```rule
+id: obj-lb-playbook.lb-playbook-archive-archive.r.only-a-legal-admin-archives
+ears: complex
+uses: [obj-lb-playbook.f.owner-user-id]
+cases: [who-may]
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: [q.obj-lb-playbook-archive-and-delete-are-an-admins-alone]
+examples: [obj-lb-playbook.lb-playbook-archive-archive.x.an-owner-cannot-archive-their-own]
+proofs: []
+sources:
+  - pm:answers.md "archiving and deleting a playbook belong to an Admin on the Legal team alone, and not to the owner"
+  - pm:request-2026-11-17-playbook-roles-and-teams.md "archive or delete only a legal admin can do"
+```
+
+**What is deployed is now the opposite of what is owed.** The automation refuses everyone but the
+owner (`f.playbook-delete-still-conditioned-and-owner-only`) and the title menu offers Archive to the
+owner alone (`f.playbook-row-menu-delete-owner-only`). Both have to be turned around, not extended:
+the Admin is let in and the owner is shut out. An Admin who also owns a playbook archives it as an
+Admin, not as its owner, so nothing about them changes.
+
+```example
+id: obj-lb-playbook.lb-playbook-archive-archive.x.an-owner-cannot-archive-their-own
+rules: [obj-lb-playbook.lb-playbook-archive-archive.r.only-a-legal-admin-archives]
+case: who-may
+states: [obj-lb-playbook.s.live]
+given:
+  - Ana, a Senior on the Legal team, owns the published playbook "Vendor MSA" and wants it out of the way
+  - Priya is an Admin on the Legal team
+when: Ana chooses Archive in its title menu, and then asks Priya to do it
+then:
+  - Ana is refused and nothing is written, because she owns it and is not an Admin
+  - Priya's archive goes through and the playbook reads Archived
+  - read back: new reviews can no longer pick "Vendor MSA", and Ana still sees it in her list as Archived
+proof: none
+```
 
 #### obj-lb-playbook.lb-playbook-archive-archive.r.only-the-owner-archives · Only the owner may archive a playbook
 **If** someone other than its owner asks to archive a playbook, **then the system shall** refuse it, with nothing written. (This held until the ruling of 2026-11-09 gave a Legal Admin the archive on every playbook: obj-lb-playbook.lb-playbook-archive-archive.r.the-owner-or-a-legal-admin-archives.)

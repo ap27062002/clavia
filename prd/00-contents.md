@@ -73,20 +73,20 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Publish a playbook and choose who sees it](part-2-playbooks/feature-playbooks-publish.md) | feat.playbooks-publish | feature | draft | 0 | 0 | 0 |
 | [Playbook history rows](part-2-playbooks/kinds-playbook-history.md) | kind.playbook-history | kinds | draft | 0 | 0 | 0 |
 | [The agent's playbook](part-2-playbooks/e-playbook/00-about.md) | e-playbook | thing | draft | 2 | 0 | 0 |
-| [Playbook](part-2-playbooks/obj-lb-playbook/00-about.md) | obj-lb-playbook | thing | draft | 25 | 1 | 26 |
+| [Playbook](part-2-playbooks/obj-lb-playbook/00-about.md) | obj-lb-playbook | thing | draft | 26 | 1 | 30 |
 | [Hand a playbook to a new owner](part-2-playbooks/obj-lb-playbook/change-owner.md) | obj-lb-playbook.change-owner | action | draft | 7 | 0 | 4 |
 | [Build a playbook by hand](part-2-playbooks/obj-lb-playbook/create.md) | obj-lb-playbook.create | action | draft | 5 | 0 | 3 |
 | [Write when a playbook should be used (its description)](part-2-playbooks/obj-lb-playbook/edit-description.md) | obj-lb-playbook.edit-description | action | draft | 3 | 0 | 0 |
-| [Archive a playbook on purpose, so reviews stop using it](part-2-playbooks/obj-lb-playbook/lb-playbook-archive-archive.md) | obj-lb-playbook.lb-playbook-archive-archive | action | draft | 7 | 0 | 3 |
-| [Delete a playbook, completely and without condition](part-2-playbooks/obj-lb-playbook/lb-playbook-archive-delete.md) | obj-lb-playbook.lb-playbook-archive-delete | action | draft | 15 | 0 | 9 |
+| [Archive a playbook on purpose, so reviews stop using it](part-2-playbooks/obj-lb-playbook/lb-playbook-archive-archive.md) | obj-lb-playbook.lb-playbook-archive-archive | action | draft | 8 | 0 | 3 |
+| [Delete a playbook, completely and without condition](part-2-playbooks/obj-lb-playbook/lb-playbook-archive-delete.md) | obj-lb-playbook.lb-playbook-archive-delete | action | draft | 16 | 0 | 9 |
 | [Restore an archived playbook to drafts](part-2-playbooks/obj-lb-playbook/lb-playbook-archive-unarchive.md) | obj-lb-playbook.lb-playbook-archive-unarchive | action | draft | 6 | 0 | 1 |
 | [Copy a playbook (Duplicate, or Clone)](part-2-playbooks/obj-lb-playbook/lb-playbook-duplicate.md) | obj-lb-playbook.lb-playbook-duplicate | action | draft | 15 | 0 | 5 |
 | [Bring the agent's playbook into ours, after a chat reply](part-2-playbooks/obj-lb-playbook/lb-playbook-import-from-eb.md) | obj-lb-playbook.lb-playbook-import-from-eb | action | draft | 13 | 1 | 5 |
 | [Stamp a playbook's last change whenever one of its clauses changes](part-2-playbooks/obj-lb-playbook/lb-playbook-on-clause-change.md) | obj-lb-playbook.lb-playbook-on-clause-change | action | draft | 4 | 0 | 1 |
 | [Restore an older version's clauses into the draft](part-2-playbooks/obj-lb-playbook/lb-playbook-restore-version.md) | obj-lb-playbook.lb-playbook-restore-version | action | draft | 10 | 0 | 6 |
 | [Rename a playbook](part-2-playbooks/obj-lb-playbook/rename.md) | obj-lb-playbook.rename | action | draft | 7 | 0 | 2 |
-| [Keep the id of a playbook's chat on the playbook](part-2-playbooks/obj-lb-playbook/save-chat-id.md) | obj-lb-playbook.save-chat-id | action | draft | 5 | 0 | 2 |
-| [Choose who can view a published playbook](part-2-playbooks/obj-lb-playbook/set-audience.md) | obj-lb-playbook.set-audience | action | draft | 6 | 3 | 5 |
+| [Keep the id of a playbook's chat on the playbook](part-2-playbooks/obj-lb-playbook/save-chat-id.md) | obj-lb-playbook.save-chat-id | action | draft | 4 | 0 | 2 |
+| [Choose who can view a published playbook](part-2-playbooks/obj-lb-playbook/set-audience.md) | obj-lb-playbook.set-audience | action | draft | 6 | 3 | 6 |
 | [Give a playbook its link name at the first publish](part-2-playbooks/obj-lb-playbook/set-link-name.md) | obj-lb-playbook.set-link-name | action | draft | 4 | 0 | 1 |
 | [Playbook clause](part-2-playbooks/obj-lb-playbook-clause/00-about.md) | obj-lb-playbook-clause | thing | draft | 12 | 1 | 4 |
 | [Add a clause or a section to a playbook](part-2-playbooks/obj-lb-playbook-clause/add.md) | obj-lb-playbook-clause.add | action | draft | 3 | 0 | 0 |
@@ -95,7 +95,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Rename a section of a playbook](part-2-playbooks/obj-lb-playbook-clause/rename-section.md) | obj-lb-playbook-clause.rename-section | action | draft | 3 | 0 | 1 |
 | [Move a clause or a section to a new place](part-2-playbooks/obj-lb-playbook-clause/reorder.md) | obj-lb-playbook-clause.reorder | action | draft | 4 | 0 | 0 |
 | [Playbook version](part-2-playbooks/obj-lb-playbook-version/00-about.md) | obj-lb-playbook-version | thing | draft | 7 | 0 | 2 |
-| [Publish a playbook as a new version](part-2-playbooks/obj-lb-playbook-version/lb-playbook-publish.md) | obj-lb-playbook-version.lb-playbook-publish | action | draft | 16 | 1 | 5 |
+| [Publish a playbook as a new version](part-2-playbooks/obj-lb-playbook-version/lb-playbook-publish.md) | obj-lb-playbook-version.lb-playbook-publish | action | draft | 17 | 0 | 5 |
 
 ## part-3-templates
 
@@ -164,7 +164,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Draft and hand a document email to Outlook](part-4-requests/legal-email/create.md) | legal-email.create | action | draft | 15 | 0 | 12 |
 | [Log a counterparty's reply on the request's thread](part-4-requests/legal-email/log-reply.md) | legal-email.log-reply | action | draft | 3 | 0 | 3 |
 | [Mark an email sent once Outlook's own Sent Items shows it went](part-4-requests/legal-email/mark-sent.md) | legal-email.mark-sent | action | draft | 3 | 0 | 3 |
-| [Legal request](part-4-requests/legal-request/00-about.md) | legal-request | thing | draft | 59 | 2 | 67 |
+| [Legal request](part-4-requests/legal-request/00-about.md) | legal-request | thing | draft | 61 | 3 | 69 |
 | [Delete a request for good](part-4-requests/legal-request/delete.md) | legal-request.delete | action | draft | 7 | 0 | 2 |
 | [Make and fill the assistant's draft request in a chat](part-4-requests/legal-request/legal-intake-update-draft.md) | legal-request.legal-intake-update-draft | action | draft | 16 | 0 | 8 |
 | [Request](part-4-requests/obj-lb-request/00-about.md) | obj-lb-request | thing | removed | 4 | 0 | 11 |

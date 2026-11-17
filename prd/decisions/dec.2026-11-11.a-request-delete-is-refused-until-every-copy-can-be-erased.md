@@ -7,7 +7,7 @@ status: agreed
 
 # A request delete is refused while a document's per-version copy cannot be fully erased
 
-**Superseded on 2026-11-14** by dec.2026-11-14.a-delete-goes-ahead-and-the-copies-wait-for-a-platform-purge: Apoorva Ankit (relayed by Sujal Aggarwal) chose that a delete goes ahead and the copies stay in the platform until it supports a doc delete. Kept as the record of what was decided on 2026-11-11.
+**Superseded on 2026-11-14**, by the same ruling that superseded its sibling: dec.2026-11-14.a-delete-goes-ahead-and-the-copies-wait-for-a-platform-purge, which dec.2026-11-11.a-delete-is-refused-until-every-copy-can-be-erased sets out in full. This decision is left standing so that a reader coming to it knows what the book said for those three days.
 
 ## 1. Question
 The PM chose that deleting a document is refused while one of its versions' editable copies cannot be fully erased (his "9B", dec.2026-11-11.a-delete-is-refused-until-every-copy-can-be-erased). Deleting a request also deletes every document on it with all its versions, but that path had no such refusal. When a request's documents have per-version editable copies that cannot be fully erased, what does deleting the request do?

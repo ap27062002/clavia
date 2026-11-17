@@ -48,7 +48,7 @@ on `LB | playbook.edit` (obj-lb-playbook.r.every-write-checks-the-editor).
 
 #### obj-lb-playbook.set-audience.r.only-the-owner-sets-who-can-view · Only the owner sets who can view a playbook and its link name
 **If** anyone but the playbook's owner asks to set who can view it or its link name, **then the system shall** refuse and write nothing; editors change the draft, and only the owner presses Publish.
-- Status: unknown; open: q.playbook-sharing-who-publishes.
+- Status: unknown; open: q.obj-lb-playbook-who-sets-the-audience.
 - Example obj-lb-playbook.set-audience.x.ben-cannot-set-who-can-view: Given Ana owns the draft "Vendor MSA"; Ben may open its chat, so he may edit it. When Ben opens "Vendor MSA", and then calls the audience write directly. Then Ben sees no Publish button; the direct call is refused, and nothing is written.
 
 #### obj-lb-playbook.set-audience.r.the-apps-settings-decide-the-choices · The app's own settings decide which choices are offered
@@ -105,7 +105,7 @@ None: no history rule names this action.
 - **part-done**: [obj-lb-playbook.set-audience.r.a-failed-publish-takes-the-audience-back](../part-2-playbooks/obj-lb-playbook/set-audience.md) · A publish that fails never changes who can view it (decided; answered: q.obj-lb-playbook-server-keeps-todays-details).
 - **same-time**: [obj-lb-playbook.r.the-browser-writes-the-row-itself](../part-2-playbooks/obj-lb-playbook/00-about.md) · Until LB-765, the browser wrote who can view a playbook, its link name and its agent link itself (removed).
 - **time**: n/a, the audience takes effect when the publish lands.
-- **who-may**: [obj-lb-playbook.set-audience.r.only-the-owner-sets-who-can-view](../part-2-playbooks/obj-lb-playbook/set-audience.md) · Only the owner sets who can view a playbook and its link name (unknown; open: q.playbook-sharing-who-publishes).
+- **who-may**: [obj-lb-playbook.set-audience.r.only-the-owner-sets-who-can-view](../part-2-playbooks/obj-lb-playbook/set-audience.md) · Only the owner sets who can view a playbook and its link name (unknown; open: q.obj-lb-playbook-who-sets-the-audience).
 
 ## 8. Where the screen says something else
 
@@ -120,11 +120,12 @@ None: no history rule names this action.
 ## 10. Open questions on the way
 
 - [q.obj-lb-playbook-version-publish-history-row](../part-2-playbooks/obj-lb-playbook-version/lb-playbook-publish.md) (one-way door, answered): Should each publish write a history row, and what may it copy? If no answer: wait.
+- [q.obj-lb-playbook-who-sets-the-audience](../part-2-playbooks/obj-lb-playbook/set-audience.md) (one-way door, open): Who may pick who can view a playbook, and set its link name? This was asked together with who may publish, and on 2026-11-17 only the publishing half was answered: an Admin on the Legal team may publish any playbook. Whether the same Admin may change who a playbook is shared with was not said. Today's code: the owner alone. If no answer: wait.
 - [q.playbook-audience-options](../part-2-playbooks/obj-lb-playbook/set-audience.md) (one-way door, answered): Which audiences does Publish offer, and which is the default? If no answer: wait.
 - [q.playbook-publish-and-share](../part-2-playbooks/obj-lb-playbook/set-audience.md) (one-way door, answered): Is who can view a playbook chosen in the Publish dialog, or in a separate Share dialog? Is there an Unpublish? If no answer: wait.
 - [q.playbook-sharing-view-choices](../part-2-playbooks/obj-lb-playbook/set-audience.md) (one-way door, open): Which "who can view" choices should a playbook offer? Today's decision: Restricted (only the people the owner adds) or Everyone at the workspace, when the app has a workspace group. There is no public "anyone with the link". A first publish starts as Restricted. If no answer: wait.
 - [q.playbook-sharing-where-chosen](../part-2-playbooks/obj-lb-playbook/set-audience.md) (one-way door, answered): Where is "who can view" chosen? Today's decision: only in the Publish dialog, so a change of viewers always goes through Publish. Today's code still has a separate Share dialog on the list that changes viewers with no publish. If no answer: wait.
-- [q.playbook-sharing-who-publishes](../part-2-playbooks/obj-lb-playbook/set-audience.md) (one-way door, open): Who may publish a playbook and pick who can view it? Today's decision: the owner alone. Editors change the draft, and only the owner presses Publish, so one person signs off what reviews use. If no answer: wait.
+- [q.playbook-sharing-who-publishes](../part-2-playbooks/obj-lb-playbook/set-audience.md) (one-way door, answered): Who may publish a playbook? Today's code: the owner alone. Editors change the draft, and only the owner presses Publish, so one person signs off what reviews use. If no answer: wait.
 - [q.obj-lb-playbook-server-keeps-todays-details](../part-2-playbooks/obj-lb-playbook/00-about.md) (two-way door, answered): When the playbook and clause writes move into checked automations, does the server do the same small things the browser does today (names, cuts, Undo, what is kept), or only the checks? If no answer: keep today's details: only the checks are new (recommended).
 
 See also: [the obj-lb-playbook page](../part-2-playbooks/obj-lb-playbook/00-about.md), [points at me](../generated/points-at-me.md), [all answer pages](index.md).

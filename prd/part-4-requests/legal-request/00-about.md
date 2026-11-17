@@ -500,6 +500,79 @@ sources:
 
 **An extension of the 2026-10-31 answer, not a reversal.** `pm:answers.md:110` said who is on a request; this adds the role layer above it and widens it in the two directions the PM named today, nothing more. A Legal reader's view stays ungated per document — one who sees a request sees its documents, which legal-request.r.who-may-read-a-request already says in its own sentence ("every document on it"), so no new per-document rule is written here. **Nothing in the code has any of this:** the platform's stored roles are `admin` and `lawyer`, no store holds a Senior, a Junior or a reportee, and mapping these roles onto the stored ones (or onto the spec's §14.4 teams) is the developers' once the model is settled — the PM deliberately did not say it, so this book does not either. Decided; only the team side is in code: since LB-442 the request page sends anyone not on the Legal team to the requester view (fe:clavia/intake/RequestPage.tsx "THE TEAM PICKS THE VIEW (LB-442"); the role layer has no code.
 
+#### legal-request.r.a-person-is-one-team-and-one-role · A person is on one team and holds one role inside it; there is no "Legal role" beside those
+**The system shall** know each person as one team — Legal or Non-Legal — and one role inside it — Admin, Senior or Junior — and **shall** decide every gate from that pair and from nothing else, so no gate asks whether a person "holds a Legal role" as though Legal were a fourth role beside the three.
+
+```rule
+id: legal-request.r.a-person-is-one-team-and-one-role
+ears: ubiquitous
+uses: []
+cases: [who-may]
+states: []
+status: decided
+decision: dec.2026-11-01.teams-and-roles-decide-visibility
+questions: [q.legal-request-a-person-is-one-team-and-one-role]
+examples: [legal-request.x.the-same-person-read-two-ways]
+proofs: []
+sources:
+  - pm:answers.md "Legal and Non-Legal are teams, not roles"
+  - pm:request-2026-11-17-playbook-roles-and-teams.md "there is no legal role some features hsve legal role as well as some have non leal role there legal and non legal teams"
+```
+
+**The app holds both today, and they do not agree.** There is a Legal **team** (`LEGAL_TEAM_ID`), and
+there is also a platform app **role** named Legal (`6ae6e7c2bb03e47586493e1f`), and the two are
+separate memberships: the code's own words are
+`fe:data/members.ts "and a user can hold it off the team"`
+So which of the two a gate reads decides who gets in, and the gates are split:
+
+- **the team** (`onLegalTeam`, `isLegalAdmin` = the team plus the Admin role) decides which view a
+  request draws, and who may move a status, complete a request, set a due date, assign, email and
+  send for signature;
+- **the app role** (`isLegalUser`, `LEGAL_ROLE_IDS`, which counts Legal *or* either Admin role)
+  decides Open in Word (legal-document.open-in-editor), a document's delete
+  (legal-document.delete.r.only-legal-may-delete), creating a playbook
+  (obj-lb-playbook.c.may-create) and the contract Review screen's controls.
+
+So a person on no team at all, holding the app's Legal role, may delete a document and open it in
+Word while reading the request through the requester's view; and a Senior on the Legal team without
+that role may not. Under this rule that cannot stand, but which way each gate moves is the PM's and
+not a reading: asked as q.legal-request-whether-the-role-gated-actions-move-to-the-team.
+
+#### legal-request.r.which-gates-read-the-team-and-which-the-app-role · Which of the four app-role gates move to the team is not settled
+**While** Open in Word, a document's Delete, New Playbook and the contract Review screen read the platform's Legal app role rather than Legal-team membership, **the system shall** behave as q.legal-request-whether-the-role-gated-actions-move-to-the-team is answered, because legal-request.r.a-person-is-one-team-and-one-role settles that the pair decides every gate and does not settle what each of these four does with the role it reads today.
+
+```rule
+id: legal-request.r.which-gates-read-the-team-and-which-the-app-role
+ears: state
+uses: []
+cases: [who-may]
+states: []
+status: unknown
+decision: none
+questions: [q.legal-request-whether-the-role-gated-actions-move-to-the-team]
+examples: [legal-request.x.the-same-person-read-two-ways]
+proofs: []
+sources:
+  - fe:data/members.ts "and a user can hold it off the team"
+```
+
+```example
+id: legal-request.x.the-same-person-read-two-ways
+rules: [legal-request.r.a-person-is-one-team-and-one-role, legal-request.r.which-gates-read-the-team-and-which-the-app-role]
+case: who-may
+states: []
+given:
+  - Dev was given the app's Legal role when he joined, and has never been put on the Legal team
+  - Ana is a Senior on the Legal team and holds no app role at all
+when: each of them opens RQ-1052 and its main document
+then:
+  - under this rule Dev is Non-Legal: he is on no team, so no gate opens for him and he reads the requester's view
+  - under this rule Ana is legal in every gate, because she is on the Legal team
+  - today the app answers the other way round in four places: Dev gets Open in Word, the document's Delete, New Playbook and the Review screen's controls, and Ana gets none of them
+  - read back: nothing is written by either of them; the difference shows only in which controls each is drawn
+proof: none
+```
+
 #### legal-request.r.a-junior-reports-to-one-named-senior · Each junior has one named senior, and that line is what "their reportees" means — built later in the flow
 **The system shall** hold, for each Junior, one named Senior they report to, and that reporting line shall be the whole meaning of "their reportees" in legal-request.r.roles-widen-who-may-read — not every senior of the team seeing every junior of the team.
 
@@ -1078,6 +1151,33 @@ Almost every write to a request puts a row on its activity thread, which is its 
 
 ## 14. Open questions
 
+
+```question
+id: q.legal-request-a-person-is-one-team-and-one-role
+blocks: [legal-request.r.a-person-is-one-team-and-one-role]
+ask: Is "Legal" a role a person holds, or the team they are on? The book has said both: a Teams × Roles matrix in one place, and "holds a Legal role" in others, as though Legal were a fourth role beside Admin, Senior and Junior.
+options: [a team: two teams, Legal and Non-Legal, with Admin, Senior and Junior inside each, and every gate decided from that pair; a role: Legal is a role a person holds, as several pages have it; both, because the platform really does carry a Legal app role beside the Legal team]
+recommended: a team: two teams, Legal and Non-Legal, with Admin, Senior and Junior inside each, and every gate decided from that pair
+default_if_no_answer: a team: two teams, Legal and Non-Legal, with Admin, Senior and Junior inside each, and every gate decided from that pair
+door: two-way
+level: main
+who: the PM, Apoorva Ankit
+status: answered
+answer: the first option — pm:answers.md "Legal and Non-Legal are teams, not roles". She said it twice, on 2026-11-17: first of Playbooks, pm:request-2026-11-17-playbook-roles-and-teams.md "there is no legal role some features hsve legal role as well as some have non leal role there legal and non legal teams", and again when the Intake permissions were read back to her. So the grid is six kinds of person and nothing else, and the actors in [actors.md](../../part-0-front/actors.md) are shorthands for cells of it
+```
+
+```question
+id: q.legal-request-whether-the-role-gated-actions-move-to-the-team
+blocks: [legal-request.r.a-person-is-one-team-and-one-role]
+ask: Four gates read the app's Legal role rather than the Legal team: Open in Word, a document's Delete, New Playbook, and the contract Review screen's controls. A person can hold that role without being on the team, and somebody on the team can lack it. Should all four move to the team, so a person's team and role decide everything?
+options: [all four move to the team, in any role, so the team is the only test anywhere; all four move to the team, but each keeps a role floor to be named per action; they stay on the app role, and the app role is kept as a second membership the Settings page manages]
+recommended: all four move to the team, in any role, so the team is the only test anywhere
+default_if_no_answer: wait
+door: one-way
+level: main
+who: the PM, Apoorva Ankit
+status: open
+```
 ```question
 id: q.legal-request-the-counterpartys-person-stays-contact
 blocks: [legal-request.f.contact]

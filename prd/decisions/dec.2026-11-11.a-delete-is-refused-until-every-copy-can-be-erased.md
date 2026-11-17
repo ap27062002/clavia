@@ -7,7 +7,7 @@ status: agreed
 
 # A document delete is refused until every version's editable copy can be fully erased
 
-**Superseded on 2026-11-14** by dec.2026-11-14.a-delete-goes-ahead-and-the-copies-wait-for-a-platform-purge: Apoorva Ankit (relayed by Sujal Aggarwal) chose that a delete goes ahead and the copies stay in the platform until it supports a doc delete. Kept as the record of what was decided on 2026-11-11.
+**Superseded on 2026-11-14** by dec.2026-11-14.a-delete-goes-ahead-and-the-copies-wait-for-a-platform-purge: Apoorva Ankit (relayed by Sujal Aggarwal) chose that a delete goes ahead and the copies stay in the platform until it supports a doc delete. What stands below is the 11 November ruling itself, unedited, so the three days it governed can be read back.
 
 ## 1. Question
 Once every version is editable, deleting a document must erase every version's own editable doc (dec.2026-11-10.older-version-edits-are-logged-and-delete-erases-every-copy). Whether the platform can erase a doc at all is not proven (o.06: the app's door to the platform's docs takes GET, POST and PUT only). If a version's editable copy cannot be fully erased, what does the delete do?

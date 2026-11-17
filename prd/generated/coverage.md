@@ -9,7 +9,7 @@ status: generated
 
 Made by `build.py`. Do not edit by hand.
 
-Things: 26. Actions: 104. Rules: 1122 (decided 643, removed 164, today 251, unknown 64). Ripple rows: 122. Part-way rows: 23. Questions: 722.
+Things: 26. Actions: 104. Rules: 1127 (decided 644, removed 168, today 251, unknown 64). Ripple rows: 122. Part-way rows: 23. Questions: 729.
 
 ## Per part
 
@@ -17,9 +17,9 @@ Things: 26. Actions: 104. Rules: 1122 (decided 643, removed 164, today 251, unkn
 |---|---|---|---|
 | part-0-front | 0 | 0 | 29 |
 | part-1-chat | 122 | 2 | 24 |
-| part-2-playbooks | 190 | 9 | 88 |
+| part-2-playbooks | 193 | 8 | 93 |
 | part-3-templates | 12 | 0 | 9 |
-| part-4-requests | 494 | 18 | 394 |
+| part-4-requests | 496 | 19 | 396 |
 | part-6-vault | 213 | 17 | 125 |
 | part-7-contracts | 18 | 14 | 7 |
 | part-9-settings | 60 | 5 | 36 |
@@ -49,20 +49,20 @@ Things: 26. Actions: 104. Rules: 1122 (decided 643, removed 164, today 251, unkn
 | part-1-chat/chat-thread/start.md | 4 | 0 | 0 |
 | part-1-chat/chat-turn/00-about.md | 5 | 0 | 2 |
 | part-2-playbooks/e-playbook/00-about.md | 2 | 0 | 0 |
-| part-2-playbooks/obj-lb-playbook/00-about.md | 25 | 1 | 26 |
+| part-2-playbooks/obj-lb-playbook/00-about.md | 26 | 1 | 30 |
 | part-2-playbooks/obj-lb-playbook/change-owner.md | 7 | 0 | 4 |
 | part-2-playbooks/obj-lb-playbook/create.md | 5 | 0 | 3 |
 | part-2-playbooks/obj-lb-playbook/edit-description.md | 3 | 0 | 0 |
-| part-2-playbooks/obj-lb-playbook/lb-playbook-archive-archive.md | 7 | 0 | 3 |
-| part-2-playbooks/obj-lb-playbook/lb-playbook-archive-delete.md | 15 | 0 | 9 |
+| part-2-playbooks/obj-lb-playbook/lb-playbook-archive-archive.md | 8 | 0 | 3 |
+| part-2-playbooks/obj-lb-playbook/lb-playbook-archive-delete.md | 16 | 0 | 9 |
 | part-2-playbooks/obj-lb-playbook/lb-playbook-archive-unarchive.md | 6 | 0 | 1 |
 | part-2-playbooks/obj-lb-playbook/lb-playbook-duplicate.md | 15 | 0 | 5 |
 | part-2-playbooks/obj-lb-playbook/lb-playbook-import-from-eb.md | 13 | 1 | 5 |
 | part-2-playbooks/obj-lb-playbook/lb-playbook-on-clause-change.md | 4 | 0 | 1 |
 | part-2-playbooks/obj-lb-playbook/lb-playbook-restore-version.md | 10 | 0 | 6 |
 | part-2-playbooks/obj-lb-playbook/rename.md | 7 | 0 | 2 |
-| part-2-playbooks/obj-lb-playbook/save-chat-id.md | 5 | 0 | 2 |
-| part-2-playbooks/obj-lb-playbook/set-audience.md | 6 | 3 | 5 |
+| part-2-playbooks/obj-lb-playbook/save-chat-id.md | 4 | 0 | 2 |
+| part-2-playbooks/obj-lb-playbook/set-audience.md | 6 | 3 | 6 |
 | part-2-playbooks/obj-lb-playbook/set-link-name.md | 4 | 0 | 1 |
 | part-2-playbooks/obj-lb-playbook-clause/00-about.md | 12 | 1 | 4 |
 | part-2-playbooks/obj-lb-playbook-clause/add.md | 3 | 0 | 0 |
@@ -71,7 +71,7 @@ Things: 26. Actions: 104. Rules: 1122 (decided 643, removed 164, today 251, unkn
 | part-2-playbooks/obj-lb-playbook-clause/rename-section.md | 3 | 0 | 1 |
 | part-2-playbooks/obj-lb-playbook-clause/reorder.md | 4 | 0 | 0 |
 | part-2-playbooks/obj-lb-playbook-version/00-about.md | 7 | 0 | 2 |
-| part-2-playbooks/obj-lb-playbook-version/lb-playbook-publish.md | 16 | 1 | 5 |
+| part-2-playbooks/obj-lb-playbook-version/lb-playbook-publish.md | 17 | 0 | 5 |
 | part-3-templates/legal-template/00-about.md | 0 | 0 | 4 |
 | part-3-templates/legal-template/create.md | 3 | 0 | 1 |
 | part-3-templates/legal-template/open-in-editor.md | 4 | 0 | 1 |
@@ -109,7 +109,7 @@ Things: 26. Actions: 104. Rules: 1122 (decided 643, removed 164, today 251, unkn
 | part-4-requests/legal-email/create.md | 15 | 0 | 12 |
 | part-4-requests/legal-email/log-reply.md | 3 | 0 | 3 |
 | part-4-requests/legal-email/mark-sent.md | 3 | 0 | 3 |
-| part-4-requests/legal-request/00-about.md | 59 | 2 | 67 |
+| part-4-requests/legal-request/00-about.md | 61 | 3 | 69 |
 | part-4-requests/legal-request/delete.md | 7 | 0 | 2 |
 | part-4-requests/legal-request/legal-intake-update-draft.md | 16 | 0 | 8 |
 | part-4-requests/obj-lb-request/00-about.md | 4 | 0 | 11 |

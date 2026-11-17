@@ -73,7 +73,7 @@ cases: [who-may]
 states: []
 status: unknown
 decision: none
-questions: [q.playbook-sharing-who-publishes]
+questions: [q.obj-lb-playbook-who-sets-the-audience]
 examples: [obj-lb-playbook.set-audience.x.ben-cannot-set-who-can-view]
 proofs: []
 sources:
@@ -288,15 +288,28 @@ answer: none
 
 ```question
 id: q.playbook-sharing-who-publishes
-blocks: [obj-lb-playbook.set-audience.r.only-the-owner-sets-who-can-view, obj-lb-playbook-version.lb-playbook-publish.r.only-the-owner-publishes]
-ask: Who may publish a playbook and pick who can view it? Today's decision: the owner alone. Editors change the draft, and only the owner presses Publish, so one person signs off what reviews use.
+blocks: [obj-lb-playbook-version.lb-playbook-publish.r.the-owner-or-a-legal-admin-publishes]
+ask: Who may publish a playbook? Today's code: the owner alone. Editors change the draft, and only the owner presses Publish, so one person signs off what reviews use.
 options: [as decided: the owner alone (recommended); the owner and a Legal Admin; any editor of the playbook]
 recommended: as decided: the owner alone (recommended)
 default_if_no_answer: wait
 door: one-way
 who: the PM team
+status: answered
+answer: the second option, not the recommended one — the owner and a Legal Admin. The PM ruled on 2026-11-17 that an Admin on the Legal team does everything on every playbook, pm:request-2026-11-17-playbook-roles-and-teams.md "all playbooks are shown to legal admins can publish as well", carried as pm:answers.md "an Admin on the Legal team may do every action on every playbook, their own and anybody else's". An editor who is not the owner and not an Admin still may not publish, which is the part of the earlier answer she left standing; she confirmed the Senior row of the access table whole, pm:request-2026-11-17-playbook-roles-and-teams.md "legal seniors are correct". This question asked about picking the audience as well; she spoke only of publishing, so that half is now q.obj-lb-playbook-who-sets-the-audience and is still open
+```
+
+```question
+id: q.obj-lb-playbook-who-sets-the-audience
+blocks: [obj-lb-playbook.set-audience.r.only-the-owner-sets-who-can-view]
+ask: Who may pick who can view a playbook, and set its link name? This was asked together with who may publish, and on 2026-11-17 only the publishing half was answered: an Admin on the Legal team may publish any playbook. Whether the same Admin may change who a playbook is shared with was not said. Today's code: the owner alone.
+options: [the owner and a Legal Admin, matching who may publish it; the owner alone, so an Admin may publish a playbook but never change who it is shared with; any editor of the playbook]
+recommended: the owner and a Legal Admin, matching who may publish it
+default_if_no_answer: wait
+door: one-way
+level: main
+who: the PM, Apoorva Ankit
 status: open
-answer: none
 ```
 
 ```question

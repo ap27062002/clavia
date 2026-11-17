@@ -93,7 +93,7 @@ ears: unwanted
 uses: [obj-lb-playbook.f.owner-user-id]
 cases: [who-may]
 states: []
-status: unknown
+status: removed
 decision: none
 questions: [q.playbook-sharing-who-publishes]
 examples: [obj-lb-playbook-version.lb-playbook-publish.x.ben-may-not-publish]
@@ -105,8 +105,59 @@ sources:
   - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "{mine && sharingOn(sharing) && !archived && !viewingOld && ("
 ```
 
-An editor who is not the owner may change the clauses (obj-lb-playbook.r.editors-are-the-owner-and-chat-openers)
-but may not publish them. The code does this today; the PM confirmed it. Being an Admin adds no right to publish another person's playbook.
+**Withdrawn on 2026-11-17 as far as the Admin goes.** The PM ruled that an Admin on the Legal team
+"can publish as well" (pm:request-2026-11-17-playbook-roles-and-teams.md), so being an Admin now
+does add the right to publish another person's playbook, which this rule denied. The owner's half of
+it stands and is carried on, with the Admin beside them, by
+obj-lb-playbook-version.lb-playbook-publish.r.the-owner-or-a-legal-admin-publishes. The rule is kept
+here as the record of what the code does and what was answered before.
+
+An editor who is not the owner may still change the clauses
+(obj-lb-playbook.r.editors-are-the-owner-and-chat-openers) and may not publish them, unless they are
+an Admin on the Legal team.
+
+#### obj-lb-playbook-version.lb-playbook-publish.r.the-owner-or-a-legal-admin-publishes · The owner, or an Admin on the Legal team, publishes a playbook
+**When** the person pressing Publish is the playbook's owner or an Admin on the Legal team, **the system shall** publish it; **if** they are neither, **then it shall** refuse, write nothing, and say so, so the Publish button is drawn for the owner and for every Admin and for nobody else.
+
+```rule
+id: obj-lb-playbook-version.lb-playbook-publish.r.the-owner-or-a-legal-admin-publishes
+ears: complex
+uses: [obj-lb-playbook.f.owner-user-id, obj-lb-playbook.c.may-see]
+cases: [who-may]
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: [q.playbook-sharing-who-publishes]
+examples: [obj-lb-playbook-version.lb-playbook-publish.x.an-admin-publishes-anothers-playbook]
+proofs: []
+sources:
+  - pm:answers.md "an Admin on the Legal team may do every action on every playbook, their own and anybody else's"
+  - pm:request-2026-11-17-playbook-roles-and-teams.md "all playbooks are shown to legal admins can publish as well"
+```
+
+**An editor is still not a publisher.** Only two kinds of person press Publish: the owner, and an
+Admin. Somebody who may edit the playbook because its chat is shared with them changes the draft and
+cannot set it live, which is the part of the earlier answer the PM left standing — and she confirmed
+the Senior row of the access table whole: "legal seniors are correct". **Today the deployed
+automation refuses everyone but the owner**, with the message this page quotes, and the screens draw
+Publish on `isOwner` alone, so the Admin case is work owed.
+
+```example
+id: obj-lb-playbook-version.lb-playbook-publish.x.an-admin-publishes-anothers-playbook
+rules: [obj-lb-playbook-version.lb-playbook-publish.r.the-owner-or-a-legal-admin-publishes]
+case: who-may
+states: []
+given:
+  - Ana, a Senior on the Legal team, owns the draft "Vendor MSA" and is on holiday
+  - Priya is an Admin on the Legal team and is not an editor of it
+  - Ben may edit it, because its chat is shared with him as a Contributor, and he is a Junior
+when: Priya presses Publish, and then Ben tries to
+then:
+  - Priya's publish goes through: a version is written and the playbook is set live at it
+  - Ben is refused and nothing is written: editing the draft is not publishing it
+  - read back: the playbook reads Published at the new version for Ana, Priya and Ben alike, and the version list holds the one version Priya published
+proof: none
+```
 
 #### obj-lb-playbook-version.lb-playbook-publish.r.no-publish-while-sharing-is-off · Nobody can publish while the app's sharing is turned off
 **While** the app's sharing setting is off (obj-lb-playbook.c.sharing-is-on), **the system shall** draw no Publish button on a playbook, so nothing is published.
