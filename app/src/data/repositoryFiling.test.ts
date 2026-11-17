@@ -14,14 +14,14 @@ import {
 import { CHECK_STEPS, SEND_FAILED, STATUS_POLL_MS } from './repositoryImport'
 
 // LB-862 (legal-document.r.a-signed-document-shows-a-card-not-a-preview): Legal Repository |
-// Filing (6afb4bfae4f41d16074228e3) answers where each signed document of one DocuSign envelope was filed.
+// Filing (6afb456e3f798f3a6f5f5042) answers where each signed document of one DocuSign envelope was filed.
 describe('the filing call', () => {
   it('names the envelope by its DocuSign id, with no op', () => {
     expect(filingParams('199d23a9-dad9-85f0-81b9-a724acb510e6')).toEqual({ envelopeId: '199d23a9-dad9-85f0-81b9-a724acb510e6' })
   })
 
   it('asks Legal Repository | Filing through its own dataSource', () => {
-    expect(REPOSITORY_FILING.automationId).toBe('6afb4bfae4f41d16074228e3')
+    expect(REPOSITORY_FILING.automationId).toBe('6afb456e3f798f3a6f5f5042')
     expect(REPOSITORY_FILING.overridable).toEqual(['envelopeId'])
   })
 

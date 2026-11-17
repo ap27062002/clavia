@@ -2955,7 +2955,7 @@ export default function RequestPage() {
   // goes to the card that is, not just "the latest"
   const oldLine =
     doc && ver ? (
-      <div className="rqp-old">
+      <div className={doc.signing === 'signed' ? 'rqp-old is-signed' : 'rqp-old'}>
         {/* the same words as any older version: the header's pill already says "edited in place · read only", and
             Download, Open in Word and Compare use these typed words too (Compare, Export and Word Comments,
             LB-590 follow-up); Show as uploaded is the file as it came in */}
@@ -2971,7 +2971,8 @@ export default function RequestPage() {
           </button>
         )}
         {/* a new history entry, as other version moves are: Back returns to this version */}
-        <button className="mx-link" type="button" onClick={() => moveTo({ v: undefined })}>
+        {/* under a signed document, the design's banner button (outlined), not a link */}
+        <button className={doc.signing === 'signed' ? 'pb-btn rqp-old-btn' : 'mx-link'} type="button" onClick={() => moveTo({ v: undefined })}>
           {doc.signing === 'signed' ? (
             'Open signed copy'
           ) : (

@@ -24,16 +24,22 @@
 //              signed PDF. The design's Try again is not built: the Repository has no call that
 //              files a signed copy again (a PM question, left open on LB-862);
 //   no filing, a refusal (not legal: the Repository is legal's) or a failed read: the plain card
-//              — who signed and when, and Download PDF — with no Repository on it.
+//              — who signed and when, the file and envelope it knows, and Download PDF — with no
+//              Repository on it.
+// Every state is drawn in the design's one shell (LB-862 "the UI is not matching"): the seal beside
+// the title, the sentence under it, then the facts and the actions set in under the title. The
+// design lists no signers in any state (its sentence says who signed and when), so neither does the card.
+import { Fragment, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { Download, Folder, Info } from 'lucide-react'
 import type { LegalEnvelope } from '@/data/intakeRecords'
 import { repositoryDocumentPath, type RepositoryRead } from '@/data/repository'
 import { filingReason, filingStepAt, useSignedFiling, type FilingAnswer } from '@/data/repositoryFiling'
 import { WorkingCard } from '@/clavia/shared/WorkingCard'
 
 const SEAL_D = 'M12 2.8l2.1 1.5 2.6-.1.8 2.5 2.1 1.5-.8 2.5.8 2.5-2.1 1.5-.8 2.5-2.6-.1L12 21.2l-2.1-1.5-2.6.1-.8-2.5-2.1-1.5.8-2.5-.8-2.5 2.1-1.5.8-2.5 2.6.1z M8.6 12.2l2.3 2.2 4.6-4.8'
-const TICK_D = 'M3 7.4l2.4 2.3L11 4.3'
-const WARN_D = 'M12 4.2l8.4 14.6H3.6z M12 10v3.8 M12 16.4h.01'
+// the design's own warn mark for not filed: a ring with a stroke and a dot
+const WARN_D = 'M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0 M12 7.5v5.5 M12 16.5h.01'
 
 const DAY = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short' })
 
@@ -104,7 +110,7 @@ export function signedCardState(read: Pick<RepositoryRead<FilingAnswer>, 'data' 
 
 const Seal = ({ bad }: { bad?: boolean }) => (
   <span className={bad ? 'rqp-signed-seal is-bad' : 'rqp-signed-seal'} aria-hidden="true">
-    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+    <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth={bad ? 1.8 : 1.7} strokeLinecap="round" strokeLinejoin="round">
       <path d={bad ? WARN_D : SEAL_D} />
     </svg>
   </span>
@@ -114,6 +120,7 @@ export default function SignedDocumentCard({
   envelope,
   state = PLAIN,
   counterparty,
+  fileName,
   onDownload,
   onOpenRepository,
   downloadBusy,
@@ -122,6 +129,8 @@ export default function SignedDocumentCard({
   envelope: LegalEnvelope | undefined
   /** the request's counterparty, the filed card's "filed under"; left out when unknown */
   counterparty?: string | null
+  /** the name Download saves the signed copy under, the plain card's File fact; left out when unknown */
+  fileName?: string
   /** filed or not filed, from `signedCardState`; plain when not given (filing is `SignedDocumentPanel`'s working card) */
   state?: Exclude<SignedCardState, { k: 'filing' }>
   /** Download PDF (q.legal-document-where-the-certificate-sits-on-the-signed-card answered: certificate stays off the card) */
@@ -130,7 +139,8 @@ export default function SignedDocumentCard({
   onOpenRepository?: (repositoryDocumentId: string) => void
   downloadBusy?: boolean
 }) {
-  // not filed: the design's own words, then the reason and Download signed PDF (no Try again, see the top).
+  // not filed: the design's own words, then the reason and Download signed PDF (no Try again, see the top),
+  // drawn as the design draws the button beside Try again: outlined, with the download mark.
   // The live region is the head (title and sentence) alone, so a reader is told the state, not the buttons
   if (state.k === 'not-filed') {
     return (
@@ -142,7 +152,8 @@ export default function SignedDocumentCard({
         </div>
         <p className="rqp-signed-note">{/[.!?]$/.test(state.reason) ? state.reason : `${state.reason}.`}</p>
         <div className="rqp-signed-actions">
-          <button type="button" className="pb-btn" disabled={downloadBusy} onClick={onDownload}>
+          <button type="button" className="pb-btn rqp-signed-btn" disabled={downloadBusy} onClick={onDownload}>
+            <Download size={16} strokeWidth={1.7} aria-hidden="true" />
             Download signed PDF
           </button>
         </div>
@@ -150,62 +161,54 @@ export default function SignedDocumentCard({
     )
   }
   const filed = state.k === 'filed' ? state : null
-  const signers = (envelope?.signers ?? []).filter((s) => s.state === 'signed')
   const dsId = envelope?.docusign?.envelopeId
+  // the design's facts: where it is filed, the file, and the envelope it came from, for anyone who
+  // needs to trace it. The filing answer names no folder and no page count, so Filed in is the
+  // Repository alone and File is its name alone. The plain card never claims where the copy is:
+  // it gives the file and the envelope it knows
+  const file = filed ? filed.documentName : fileName?.trim()
+  const facts: [string, ReactNode][] = []
+  if (filed) facts.push(['Filed in', 'Repository'])
+  if (file) facts.push(['File', file])
+  if (dsId) facts.push(['Envelope', <code key="envelope">{dsId}</code>])
+  // Open in Repository is the main action and Download PDF the link beside it; with no Repository
+  // to open, Download PDF is the main action
+  const open = filed && onOpenRepository ? filed : null
   return (
     <div className="rqp-signed-card">
       <div className="rqp-signed-head" role="status">
         <Seal />
+        {/* the plain card has no title: its words wait on the PM ("keep what it is today in the design"), so the sentence stands in its place */}
         {filed && <p className="rqp-signed-title">Signed and filed</p>}
-        <p className="rqp-signed-line">{filed ? filedSentence(envelope, counterparty) : signedSentence(envelope)}</p>
+        <p className={filed ? 'rqp-signed-line' : 'rqp-signed-line is-lead'}>{filed ? filedSentence(envelope, counterparty) : signedSentence(envelope)}</p>
       </div>
-      {signers.length > 0 && (
-        <ul className="rqp-signed-signers">
-          {signers.map((s, i) => (
-            <li key={i}>
-              <span className="rqp-signed-who">{s.who || 'Not named'}</span>
-              <span className="rqp-signed-at">
-                <svg viewBox="0 0 14 14" width="11" height="11" aria-hidden="true">
-                  <path d={TICK_D} fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
-                {s.at ? DAY.format(new Date(s.at)) : 'Signed'}
-              </span>
-            </li>
-          ))}
-        </ul>
-      )}
-      {/* the design's facts: where it is filed, the file, and the envelope it came from, for anyone who
-          needs to trace it. The filing answer names no folder and no page count, so Filed in is the
-          Repository alone and File is its name alone */}
-      {filed && (
+      {facts.length > 0 && (
         <dl className="rqp-signed-facts">
-          <dt>Filed in</dt>
-          <dd>Repository</dd>
-          {filed.documentName && (
-            <>
-              <dt>File</dt>
-              <dd>{filed.documentName}</dd>
-            </>
-          )}
-          {dsId && (
-            <>
-              <dt>Envelope</dt>
-              <dd>
-                <code>{dsId}</code>
-              </dd>
-            </>
-          )}
+          {facts.map(([k, v]) => (
+            <Fragment key={k}>
+              <dt>{k}</dt>
+              <dd>{v}</dd>
+            </Fragment>
+          ))}
         </dl>
       )}
       <div className="rqp-signed-actions">
-        {filed && onOpenRepository && (
-          <button type="button" className="pb-btn pb-btn--primary" onClick={() => onOpenRepository(filed.repositoryDocumentId)}>
-            Open in Repository
+        {open ? (
+          <>
+            <button type="button" className="pb-btn pb-btn--primary rqp-signed-btn" onClick={() => onOpenRepository?.(open.repositoryDocumentId)}>
+              <Folder size={15} strokeWidth={1.7} aria-hidden="true" />
+              Open in Repository
+            </button>
+            <button type="button" className="mx-link rqp-signed-link" disabled={downloadBusy} onClick={onDownload}>
+              Download PDF
+            </button>
+          </>
+        ) : (
+          <button type="button" className="pb-btn pb-btn--primary rqp-signed-btn" disabled={downloadBusy} onClick={onDownload}>
+            <Download size={16} strokeWidth={1.7} aria-hidden="true" />
+            Download PDF
           </button>
         )}
-        <button type="button" className="pb-btn" disabled={downloadBusy} onClick={onDownload}>
-          Download PDF
-        </button>
       </div>
     </div>
   )
@@ -225,6 +228,7 @@ export function SignedDocumentPanel({
   legal,
   counterparty,
   request,
+  fileName,
   onDownload,
   downloadBusy,
 }: {
@@ -237,6 +241,8 @@ export function SignedDocumentPanel({
   counterparty?: string | null
   /** the request's number (RQ-1644), for the working card's "Linking it to …" */
   request?: string
+  /** the name Download saves the signed copy under, for the plain card's File fact */
+  fileName?: string
   onDownload: () => void
   downloadBusy?: boolean
 }) {
@@ -261,6 +267,7 @@ export function SignedDocumentPanel({
       envelope={envelope}
       state={state}
       counterparty={counterparty}
+      fileName={fileName}
       onDownload={onDownload}
       onOpenRepository={(id) => navigate(repositoryDocumentPath(id))}
       downloadBusy={downloadBusy}
@@ -282,5 +289,11 @@ export const signedDraftLine = (n: number, filed: boolean) =>
 export function SignedDraftLine({ n, documentId, envelope, legal }: { n: number; documentId: string; envelope: LegalEnvelope | undefined; legal: boolean }) {
   const dsId = legal ? envelope?.docusign?.envelopeId?.trim() || undefined : undefined
   const read = useSignedFiling(dsId, documentId)
-  return <span>{signedDraftLine(n, signedCardState(dsId ? read : undefined, documentId).k === 'filed')}</span>
+  // the design's banner: the info mark before the words (its colours are the `.rqp-old.is-signed` line's)
+  return (
+    <span className="rqp-old-signed">
+      <Info size={16} strokeWidth={1.8} aria-hidden="true" />
+      <span>{signedDraftLine(n, signedCardState(dsId ? read : undefined, documentId).k === 'filed')}</span>
+    </span>
+  )
 }

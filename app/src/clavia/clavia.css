@@ -2854,21 +2854,21 @@ body[data-bare] .br-pane { display: none; }
 .rqp-signed-card { width: min(100%, 420px); margin: 48px auto; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 22px 22px 18px; display: grid; gap: 14px; }
 .rqp-signed-head { display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 2px 12px; align-items: start; }
 .rqp-signed-seal { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: #E8F3EC; color: #2F7A4C; }
-.rqp-signed-line { grid-column: 2; margin: 0; color: var(--text-soft); font-size: 13.5px; line-height: 1.4; }
-.rqp-signed-signers { list-style: none; margin: 0; padding: 14px 0 0; display: grid; gap: 8px; border-top: 1px solid var(--line); }
-.rqp-signed-signers li { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 13.5px; color: var(--text); }
-.rqp-signed-who { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.rqp-signed-at { flex: none; display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; color: #2F7A4C; white-space: nowrap; }
-.rqp-signed-actions { display: flex; gap: 8px; flex-wrap: wrap; }
-.rqp-signed-seal.is-bad { background: var(--destructive-subtle); color: var(--destructive-subtle-foreground); }
-/* filed / not filed (LB-862, "should open that in repository"): the design's title over the line,
-   the facts (filed in, file, envelope) and the reason, set in under the seal as the design sets them */
+.rqp-signed-seal.is-bad { background: #F8E8E5; color: #B4483C; }
 .rqp-signed-title { grid-column: 2; margin: 0; padding-top: 5px; font-size: 15.5px; line-height: 1.35; font-weight: 600; color: var(--text); }
-.rqp-signed-facts { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 5px 14px; margin: 0 0 0 44px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 12.5px; color: var(--text-soft); }
-.rqp-signed-facts dt { margin: 0; }
-.rqp-signed-facts dd { margin: 0; color: var(--text); overflow-wrap: anywhere; }
-.rqp-signed-facts code { font-size: 11.5px; }
-.rqp-signed-note { margin: 0 0 0 44px; font-size: 13px; color: var(--destructive-subtle-foreground); }
+.rqp-signed-line { grid-column: 2; margin: 0; color: var(--text-soft); font-size: 13.5px; line-height: 1.55; }
+/* the plain card has no title yet (a PM question): its sentence sits where the title would, level with the seal */
+.rqp-signed-line.is-lead { padding-top: 5px; }
+/* the facts, the reason and the actions are set in under the title (the seal's 32px and its 12px gap), as the design sets them */
+.rqp-signed-facts { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 5px 14px; margin: 0 0 0 44px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 12.5px; line-height: 1.55; color: var(--text-soft); }
+.rqp-signed-facts dt, .rqp-signed-facts dd { margin: 0; }
+.rqp-signed-facts dd { overflow-wrap: anywhere; }
+.rqp-signed-facts code { font-family: var(--mono); font-size: 11.5px; overflow-wrap: anywhere; }
+.rqp-signed-note { margin: 0 0 0 44px; font-size: 13px; line-height: 1.55; color: #B4483C; }
+.rqp-signed-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-left: 44px; }
+.rqp-signed-btn { display: inline-flex; align-items: center; gap: 7px; padding: 0 11px; white-space: nowrap; }
+.mx-link.rqp-signed-link { padding: 6px 11px; font-size: 13px; font-weight: 500; text-decoration-color: currentColor; white-space: nowrap; }
+.mx-link.rqp-signed-link:disabled { opacity: .45; cursor: default; }
 .docx-preview-warn { font-size: 13px; color: var(--text); background: #f9eeda; border-radius: 6px; padding: 8px 12px; margin: 0 auto 16px; max-width: 720px; }
 .artifact-shell[data-commenting="true"] .slide,
 .artifact-shell[data-commenting="true"] .pc-card,
@@ -3101,6 +3101,12 @@ body[data-bare] .br-pane { display: none; }
 /* the line's words take the room and wrap; its links stay whole, side by side */
 .rqp-old > span { flex: 1 1 auto; min-width: 0; }
 .rqp-old > .mx-link { flex: none; white-space: nowrap; }
+/* a draft under a signed document: the design's banner (Viewing a draft) — a pale blue line with
+   the info mark, and Open signed copy as an outlined button (LB-862) */
+.rqp-old.is-signed { background: #E6EEF6; color: var(--text); font-size: 13.5px; padding: 9px 12px; gap: 10px; flex-wrap: wrap; }
+.rqp-old-signed { display: flex; align-items: center; gap: 8px; }
+.rqp-old-signed > svg { flex: none; color: #2F5D8A; }
+.rqp-old > .rqp-old-btn { flex: none; padding: 0 13px; white-space: nowrap; }
 /* editing in place (LB-76): a line above the page only for a clash, a refusal, or why it is read only */
 .rqp-live-bar { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 12px; max-width: 720px; margin: 0 auto 10px; padding: 6px 14px; border-radius: 10px; background: var(--surface); box-shadow: 0 0 0 1px var(--line); font-size: 12.5px; color: var(--text-soft); }
 .rqp-live-bar > span { flex: 1; }

@@ -1,8 +1,10 @@
 // LB-862: the signed-document card, on its own. A read-only presentational component (no
 // platform SDK), so it is safe to render here with a made-up envelope.
 import type { Meta, StoryObj } from '@storybook/react'
+import { Info } from 'lucide-react'
 import type { LegalEnvelope } from '@/data/intakeRecords'
-import SignedDocumentCard from './SignedDocumentCard'
+import { WorkingCard } from '@/clavia/shared/WorkingCard'
+import SignedDocumentCard, { filingSteps, signedDraftLine } from './SignedDocumentCard'
 
 const meta: Meta = { title: 'Intake/Signed document card' }
 export default meta
@@ -57,6 +59,41 @@ export const NotFiled: StoryObj = {
   render: () => (
     <div style={{ maxWidth: 460, padding: 24 }}>
       <SignedDocumentCard envelope={envelope()} state={{ k: 'not-filed', reason: 'Could not be read' }} onDownload={() => undefined} />
+    </div>
+  ),
+}
+
+export const PlainWithFacts: StoryObj = {
+  name: 'No filing read (the plain card, with the file and envelope it knows)',
+  render: () => (
+    <div style={{ maxWidth: 460, padding: 24 }}>
+      <SignedDocumentCard envelope={envelope({ docusign: { envelopeId: '3F2A-91C7-4D0B-8E21' } })} fileName="Mutual NDA v6.pdf" onDownload={() => undefined} />
+    </div>
+  ),
+}
+
+export const Filing: StoryObj = {
+  name: 'Filing (the working card)',
+  render: () => (
+    <div className="rqart-wc" style={{ maxWidth: 520 }}>
+      <WorkingCard title="Filing the signed Mutual NDA" sub="From DocuSign · envelope 3F2A-91C7" steps={filingSteps(2, 'RQ-1644')} at={2} />
+    </div>
+  ),
+}
+
+// the line RequestPage draws over a draft of a signed document (SignedDraftLine, without its
+// Repository read, which needs the platform)
+export const DraftBanner: StoryObj = {
+  name: 'Viewing a draft (the banner)',
+  render: () => (
+    <div className="rqp-old is-signed" style={{ maxWidth: 560 }}>
+      <span className="rqp-old-signed">
+        <Info size={16} strokeWidth={1.8} aria-hidden="true" />
+        <span>{signedDraftLine(1, true)}</span>
+      </span>
+      <button className="pb-btn rqp-old-btn" type="button">
+        Open signed copy
+      </button>
     </div>
   ),
 }

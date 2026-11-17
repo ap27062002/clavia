@@ -67,6 +67,7 @@ async function draw(o: { legal?: boolean; envelope?: LegalEnvelope; counterparty
     legal: o.legal ?? true,
     counterparty: o.counterparty === undefined ? 'Northwind Ltd' : o.counterparty,
     request: 'RQ-1644',
+    fileName: 'Mutual NDA v6.pdf',
     onDownload,
   })
   await act(async () => {
@@ -102,6 +103,12 @@ describe('the signed card, by where its copy is filed', () => {
       ['Envelope', DS],
     ])
     expect(buttons()).toEqual(['Open in Repository', 'Download PDF'])
+    // the design's actions: Open in Repository the main button, Download PDF the link beside it
+    const [open, dl] = [...host.querySelectorAll('.rqp-signed-actions button')]
+    expect(open.className).toContain('pb-btn--primary')
+    expect(dl.className).toContain('mx-link')
+    // the design lists no signers: its sentence says who signed and when
+    expect(host.querySelector('.rqp-signed-signers')).toBeNull()
     await press('Download PDF')
     expect(onDownload).toHaveBeenCalledTimes(1)
     await press('Open in Repository')
@@ -152,6 +159,14 @@ describe('the signed card, by where its copy is filed', () => {
     expect(filing.asked.every((id) => id === undefined)).toBe(true)
     expect(host.querySelector('.rqp-signed-title')).toBeNull()
     expect(buttons()).toEqual(['Download PDF'])
+    // the design's shell, with no title: the sentence, the facts it knows (no Filed in), Download PDF the main button
+    expect(host.querySelector('.rqp-signed-line.is-lead')?.textContent).toBe('Signed by everyone through DocuSign on 15 Nov.')
+    expect(facts()).toEqual([
+      ['File', 'Mutual NDA v6.pdf'],
+      ['Envelope', DS],
+    ])
+    expect(host.querySelector('.rqp-signed-actions button')?.className).toContain('pb-btn--primary')
+    expect(host.querySelector('.rqp-signed-signers')).toBeNull()
   })
 
   it('refused, or no DocuSign envelope to ask by: the plain card', async () => {

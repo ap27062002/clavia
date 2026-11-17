@@ -18,7 +18,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import type { IntakeDocument } from '@/clavia/data/intake'
 import type { LegalEnvelope } from '@/data/intakeRecords'
 import { SignedDocumentPanel } from '@/clavia/intake/SignedDocumentCard'
-import { showsSignedCard, type LiveVersion } from '@/clavia/intake/requestDocuments'
+import { downloadName, showsSignedCard, type LiveVersion } from '@/clavia/intake/requestDocuments'
 import { docxChoice, forgetMade, liveDocOf, paneBody, slowAfter, UPDATING_LINE, useVersionDocx, WHILE_MADE_LINE, wordsWhileMade, type DocxChoice } from '@/clavia/intake/versionDocx'
 import { versionInWord } from '@/clavia/intake/wordSessions'
 import { DocxView, isDocxFailure, type DocxViewState } from '@/clavia/shared/docxView/DocxView'
@@ -83,7 +83,9 @@ export default function VersionDocxView({
   // only here, with DOCUMENT_EDITING off: with it on, RequestPage never mounts this view and the signed
   // version shows no card (not built, the book's LB-862 note on legal-document.r.a-signed-document-shows-a-card-not-a-preview)
   if (showsSignedCard(doc, latest)) {
-    return <SignedDocumentPanel documentId={doc.id} title={title ?? 'document'} envelope={envelope} legal={legal} counterparty={counterparty} request={request} onDownload={onDownload ?? (() => undefined)} downloadBusy={downloadBusy} />
+    // the plain card's File fact: the name Download saves the signed copy under, always a PDF ("signed copy is a pdf")
+    const fileName = downloadName(doc, doc.versions.length, { file: { mimeType: 'application/pdf' } })
+    return <SignedDocumentPanel documentId={doc.id} title={title ?? 'document'} envelope={envelope} legal={legal} counterparty={counterparty} request={request} fileName={fileName} onDownload={onDownload ?? (() => undefined)} downloadBusy={downloadBusy} />
   }
   if (choice.k === 'none') return <>{fallback}</>
   const body = paneBody(view, slow)

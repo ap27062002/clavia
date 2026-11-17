@@ -1,5 +1,5 @@
 // Where a signed copy was filed (LB-862, the signed card): `Legal Repository | Filing`
-// (automation 6afb4bfae4f41d16074228e3). Clavia files each signed document of a DocuSign envelope
+// (automation 6afb456e3f798f3a6f5f5042). Clavia files each signed document of a DocuSign envelope
 // in the Repository on its own (legal-repository-import.add-signed-in-clavia); this one call asks
 // what became of them, for the signed card (legal-document.r.a-signed-document-shows-a-card-not-a-preview).
 //
@@ -17,9 +17,10 @@
 // at all, for a refusal, a failed call and no filing alike (SignedDocumentCard `signedCardState`).
 //
 // THE BINDING. An app calls an automation only through a dataSource made for it (`create_datasource`,
-// automation-integration skill), which writes its block into ./callables.ts (`LEGAL_REPOSITORY_FILING`,
-// made on QA). Where the automation or its dataSource is missing (it is on QA alone for now), the
-// call fails and the card is the plain one: no toast, no retry.
+// automation-integration skill), which writes its block into ./callables.ts (`LEGAL_REPOSITORY_FILING`).
+// The block is UAT's, like every other binding: the UAT→QA changeset carries the automation to QA
+// with the same id. Where the automation or its dataSource is missing, the call fails and the card
+// is the plain one: no toast, no retry.
 //
 // IT STOPS ASKING. A filing is read again every few seconds while it runs, and never for ever: not
 // after a failed read, and not once it has run for `FILING_POLL_CAP_MS`. A filing that runs that
@@ -33,7 +34,7 @@ import { LEGAL_REPOSITORY_FILING } from './callables'
 import { callRequest, readOf, refusalOf, responseOf, type RepositoryRead } from './repository'
 import { CHECK_STEPS, SEND_FAILED, STATUS_POLL_MS, type ImportParsed } from './repositoryImport'
 
-/** `Legal Repository | Filing` (6afb4bfae4f41d16074228e3). */
+/** `Legal Repository | Filing` (6afb456e3f798f3a6f5f5042). */
 export const REPOSITORY_FILING: CallableBinding = LEGAL_REPOSITORY_FILING
 
 /** added: filed; in-process: being filed; not-added: refused; gone: its Repository record is gone. */
