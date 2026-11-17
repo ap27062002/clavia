@@ -60,7 +60,7 @@ const ALTERNATE = /<(\/?)mc:(AlternateContent|Choice|Fallback)\b[^>]*?(\/?)>/g
  * on every World Bank template (loop2 bug hunt). One forward scan; a Choice inside a Fallback is cut
  * too, and markup that never closes a Choice drops what follows it, as nothing after it is drawn.
  */
-function withFallbacksOnly(body: string): string {
+export function withFallbacksOnly(body: string): string {
   if (!body.includes('<mc:AlternateContent')) return body
   let out = ''
   let from = 0

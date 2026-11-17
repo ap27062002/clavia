@@ -24,6 +24,13 @@ import { collectSplitContinuationLeads, markSplitContinuations, SPLIT_CONTINUATI
 import { hoistRunFontSizes } from './styleOverrides'
 import { DOC_STYLES_MARKER, orderNumberingBeforeStyles } from './styleSheetOrder'
 import { footnoteNumberSups } from './noteMarks'
+import { alignBidiParagraphs, rtlTableCss } from './bidiLayout'
+import { markColumnBreaks, settleColumnBreaks } from './columnBreaks'
+import { frameWidth, openLayoutFrame } from './layoutFrame'
+import { alignDisplayMath, displayMathAlignments } from './displayMath'
+import { drawLineNumbers, markSuppressedLineNumbers } from './lineNumbers'
+import { drawSectionBorders, readSectionDecor } from './sectionDecor'
+import { drawableObjects, undrawnObjectText, withUndrawnText } from './wordObjects'
 import { breakBeforeSections, dropEmptyPages, finishBandLayout, finishWordLayout, fixParsedTree, moveLeadingPageBreaks } from './wordFidelity'
 
 export const CLASS_NAME = 'docx'
@@ -203,6 +210,14 @@ export function finishSrcDoc(srcDoc: string): string {
   return `<!doctype html>${parsed.documentElement.outerHTML}`
 }
 
+/** The body as docx-preview is to read it: wordObjects.ts drawableObjects, lineNumbers.ts marks. */
+async function drawableBody(zip: JSZip, fileXml: string): Promise<string> {
+  const read = async (path: string) => await zip.file(path)?.async('string')
+  const xml = await drawableObjects(fileXml, read, (path) => zip.file(path) !== null)
+  if (!xml.includes('<w:lnNumType')) return xml
+  return markSuppressedLineNumbers(xml, (await zip.file('word/styles.xml')?.async('string')) ?? '')
+}
+
 export async function renderDocxToHtml(buffer: ArrayBuffer, signal?: AbortSignal): Promise<DocxRender> {
   throwIfAborted(signal)
   const { parseAsync, renderDocument } = await import('docx-preview')
@@ -215,7 +230,8 @@ export async function renderDocxToHtml(buffer: ArrayBuffer, signal?: AbortSignal
 
   throwIfAborted(signal)
   // moves, simple fields and doubled page breaks rewritten, page numbers and changes marked (LB-506)
-  const prepared = await prepareDocx(zip, fileXml, buffer)
+  // embedded objects' pictures, right-to-left tables, unnumbered lines' marks (wordObjects.ts, lineNumbers.ts)
+  const prepared = await prepareDocx(zip, await drawableBody(zip, fileXml), buffer)
   const documentXml = prepared.documentXml
   // read after prepareDocx: a list's own whole level is folded into its numbering there
   const numberingXml = await zip.file('word/numbering.xml')?.async('string')
@@ -232,6 +248,9 @@ export async function renderDocxToHtml(buffer: ArrayBuffer, signal?: AbortSignal
   const splitLeads = collectSplitContinuationLeads(parsed)
   // tab stops, list counters, first-page headers… (wordFidelity.ts)
   const layout = await fixParsedTree(parsed, zip, CLASS_NAME)
+  // right-to-left paragraphs' sides, column breaks (bidiLayout.ts, columnBreaks.ts)
+  alignBidiParagraphs(parsed)
+  const columnBreaks = markColumnBreaks(parsed)
   throwIfAborted(signal)
   // what the page cut needs to find in the drawn tree (paginate.ts)
   markKeepNext(parsed)
@@ -254,6 +273,9 @@ export async function renderDocxToHtml(buffer: ArrayBuffer, signal?: AbortSignal
     markDarkFills(staging)
     markChangeAuthors(staging, trackedChanges(documentXml), CLASS_NAME)
     finishHeaderArt(staging)
+    // column breaks, kept only where the laid-out columns fit their page (columnBreaks.ts)
+    if (columnBreaks.marks) await settleColumnBreaks(staging, CLASS_NAME, async (html) => await openLayoutFrame(html, `${await frameFontCss(html)}\n${FRAME_STYLE}${rtlTableCss(CLASS_NAME)}`, CSP, frameWidth(staging, CLASS_NAME)))
+    alignDisplayMath(staging, displayMathAlignments(fileXml))
 
     // In this order (PR #615):
     //   1. the marks finished once, kept: footnote numbers the text check counts
@@ -274,7 +296,7 @@ export async function renderDocxToHtml(buffer: ArrayBuffer, signal?: AbortSignal
     const drawn = staging.innerHTML
     const fonts = await frameFontCss(drawn)
     const hyphens = autoHyphenation(settingsXml) ? '' : `body .${CLASS_NAME}{hyphens:manual}`
-    const frameCss = `${fonts}\n${FRAME_STYLE}${hyphens}`
+    const frameCss = `${fonts}\n${FRAME_STYLE}${rtlTableCss(CLASS_NAME)}\n${hyphens}`
     throwIfAborted(signal)
     const draw = {
       options: OPTIONS,
@@ -286,10 +308,18 @@ export async function renderDocxToHtml(buffer: ArrayBuffer, signal?: AbortSignal
     }
     staging = (await paginate(staging, drawn, { className: CLASS_NAME, css: frameCss, csp: CSP, signal, document: parsed, draw, numbering: prepared.sections })).tree
     throwIfAborted(signal)
+    // page borders and line numbers, on the cut pages, while the section marks still show where
+    // each section begins (sectionDecor.ts, lineNumbers.ts)
+    const decor = readSectionDecor(fileXml, settingsXml)
+    drawSectionBorders(staging, decor, CLASS_NAME)
+    await drawLineNumbers(staging, decor, { className: CLASS_NAME, css: frameCss, csp: CSP })
+    throwIfAborted(signal)
     // page numbers, footnote numbers, formatting changes and header/footer authors; marks removed
     finishDrawnMarks(staging, prepared, CLASS_NAME)
     sealStyles(staging)
 
+    // a chart's or SmartArt's words are not drawn: counted by the check, so the note says so (wordObjects.ts)
+    const undrawn = await undrawnObjectText(fileXml, async (path) => await zip.file(path)?.async('string'))
     throwIfAborted(signal)
     const body = staging.innerHTML
     const widths = measurePageWidths(staging)
@@ -299,7 +329,7 @@ export async function renderDocxToHtml(buffer: ArrayBuffer, signal?: AbortSignal
       ),
       naturalWidth: widths.natural,
       widestWidth: widths.widest,
-      check,
+      check: withUndrawnText(check, undrawn),
     }
   } finally {
     releaseCommentHighlight()
