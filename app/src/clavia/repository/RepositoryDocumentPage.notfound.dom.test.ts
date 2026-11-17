@@ -73,7 +73,13 @@ describe('an id that never named a document reads differently from one that was 
 
   it('a document that really was deleted still says so', async () => {
     await renderAt('/repository/gone')
-    expect(host.textContent).toContain('This document was deleted')
+    expect(host.querySelector('.cv-empty-t')!.textContent).toBe('This document was deleted')
     expect(host.textContent).not.toContain('Document not found')
+  })
+
+  it('a deleted document says it once, never as both the title and the line under it', async () => {
+    await renderAt('/repository/gone')
+    expect(host.querySelector('.cv-empty-s')).toBeNull()
+    expect(host.textContent!.split('This document was deleted').length - 1).toBe(1)
   })
 })

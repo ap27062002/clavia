@@ -647,11 +647,13 @@ function DocumentPage() {
       </div>
     )
 
+  // the title alone: Get's deleted answer only ever says "This document was deleted.", so showing
+  // it as the line under the same title repeated the sentence (LB-876)
   if (doc.data?.deleted)
     return (
       <div className="pb mx mx-page">
         <RepositoryBack to={back} />
-        <EmptyState size="page" icon="doc" title="This document was deleted" line={doc.data.message || 'This document was deleted.'} />
+        <EmptyState size="page" icon="doc" title="This document was deleted" />
       </div>
     )
 
