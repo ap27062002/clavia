@@ -54,6 +54,8 @@ Seeds: chat-turn.f.text (the gap row's book id).
 - t.03: with a reason picked, Submit saves (`saveFeedback`, 200), the dialog closes, "Thanks for the feedback!"
   shows and the icon fills. Copy writes the reply's words (plain and HTML) to the clipboard.
 
+- t.04 (follow-up, after #766): the list is first inserted with the popper's placeholder style (`position: fixed; top: 0; left: 0`) and only then moved under its field; on a slower page a frame paints in between, so the list flashes at the top. It is now hidden until the popper sets `data-popper-placement`.
+
 ## 5. Not in this slice
 - The first open waits about 0.65 s: the SDK loads its form code on the first click, then fetches the schema.
   Needs an SDK change.

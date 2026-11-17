@@ -6797,6 +6797,11 @@ body > .cc-panel {
    list opens under its field */
 .view:has(.cv-copilot .MuiModalDialog-root),
 .cv-copilot:has(.MuiModalDialog-root) { overflow: visible !important; }
+/* the list is first drawn at the column's top left and moved under its field only when the popper
+   has measured it (it then sets data-popper-placement); hidden until then, so it never flashes at the top */
+.cv-copilot:has(.MuiModalDialog-root) > .base-Popper-root.MuiAutocomplete-listbox:not([data-popper-placement]) {
+  visibility: hidden !important;
+}
 .cv-copilot .MuiModalDialog-root .MuiSelect-root:focus-within,
 .cv-copilot .MuiModalDialog-root .MuiTextarea-root:focus-within,
 .cv-copilot .MuiModalDialog-root .MuiInput-root:focus-within { border-color: var(--text-faint) !important; box-shadow: none !important; }
