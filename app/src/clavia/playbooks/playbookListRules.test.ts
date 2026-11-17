@@ -40,7 +40,7 @@ describe("a row's menu (obj-lb-playbook.r.the-list-row-menu-holds-copy-link-and-
   // "Legal" is the server's create and copy test: the Legal app role (see playbookTitleMenu.test.ts)
   const LEGAL: Viewer = { userId: ME, teamIds: [], roleIds: ['6ae6e7c2bb03e47586493e1f'] }
   const NON_LEGAL: Viewer = { userId: ME, teamIds: ['some-other-team'], roleIds: [] }
-  const ALL = ['View', 'Edit with Chat', 'Rename', 'Share', 'Duplicate', 'Copy Link', 'Download', 'Delete']
+  const ALL = ['View', 'Edit with Chat', 'Rename', 'Share', 'Duplicate', 'Archive', 'Copy Link', 'Download', 'Delete']
   type Row = RowMenuState['row']
   const row = (r: Partial<Row>): Row => ({ ownerUserId: ME, status: 'draft', published_version: undefined, ...r })
   const noop = () => {}
@@ -77,11 +77,12 @@ describe("a row's menu (obj-lb-playbook.r.the-list-row-menu-holds-copy-link-and-
     expect(labels({ row: row({ ownerUserId: OTHER, status: 'draft' }) })).toEqual(['View', 'Copy Link', 'Download'])
   })
   it('offers no Duplicate to someone with no Legal role, on their own playbook or another', () => {
-    expect(labels({ row: row({}), me: NON_LEGAL })).toEqual(['View', 'Edit with Chat', 'Rename', 'Share', 'Copy Link', 'Download', 'Delete'])
+    // ownership alone still gives Archive and Delete (`mayDeletePlaybook` reads no role)
+    expect(labels({ row: row({}), me: NON_LEGAL })).toEqual(['View', 'Edit with Chat', 'Rename', 'Share', 'Archive', 'Copy Link', 'Download', 'Delete'])
     expect(labels({ row: row({ ownerUserId: OTHER, status: 'live', published_version: 1 }), me: NON_LEGAL })).toEqual(['View', 'Copy Link', 'Download'])
   })
-  it('leaves Edit with Chat, Rename and Share off an archived playbook, which reads only', () => {
-    expect(labels({ row: row({ status: 'archived', published_version: 2 }) })).toEqual(['View', 'Duplicate', 'Copy Link', 'Download', 'Delete'])
+  it('leaves Edit with Chat, Rename and Share off an archived playbook, which reads only, but keeps Restore for its owner', () => {
+    expect(labels({ row: row({ status: 'archived', published_version: 2 }) })).toEqual(['View', 'Duplicate', 'Restore', 'Copy Link', 'Download', 'Delete'])
     expect(labels({ row: row({ ownerUserId: OTHER, status: 'archived', published_version: 2 }) })).toEqual(['View', 'Duplicate', 'Copy Link', 'Download'])
   })
   const ADMIN: Viewer = { userId: ME, teamIds: ['6ae6e719bb03e47586493e1c'], roleIds: ['6ae6e7c2bb03e47586493e1f', '6ae6e7c19bb47a32e2e9219a'] }
@@ -104,12 +105,22 @@ describe("a row's menu (obj-lb-playbook.r.the-list-row-menu-holds-copy-link-and-
     expect(labels({ row: row({ ownerUserId: OTHER, status: 'archived', published_version: 1 }), me: ADMIN })).toContain('Restore')
     expect(labels({ row: row({ ownerUserId: OTHER, status: 'archived', published_version: 1 }), me: ADMIN })).not.toContain('Archive')
   })
-  it('never gives Archive/Restore on the viewer\'s own row from the list (unchanged: that stays on the playbook\'s own page)', () => {
-    expect(labels({ row: row({}), me: ADMIN })).not.toContain('Archive')
-    expect(labels({ row: row({ status: 'archived' }), me: ADMIN })).not.toContain('Restore')
+  // LB-912: the owner's own row menu offers Archive/Restore too, consistent with the title menu
+  // and with an Admin's row — found by Sujal reviewing #768, which only added it for an Admin on
+  // someone else's row
+  it("gives the owner Archive (or Restore) on their own row too, same as a legal admin's own row", () => {
+    expect(labels({ row: row({}), me: ADMIN })).toContain('Archive')
+    expect(labels({ row: row({ status: 'archived' }), me: ADMIN })).toContain('Restore')
+    expect(labels({ row: row({}), me: LEGAL })).toContain('Archive')
+    expect(labels({ row: row({ status: 'archived' }), me: LEGAL })).toContain('Restore')
   })
-  it('gives Archive to nobody but a legal admin on a row they do not own', () => {
+  it('gives Archive to nobody but the owner or a legal admin', () => {
     expect(labels({ row: row({ ownerUserId: OTHER, status: 'draft' }) })).not.toContain('Archive')
+  })
+  it('gives no Archive/Restore to a chat Contributor who does not own the row and is not an admin', () => {
+    const CONTRIBUTOR: PlaybookChatRights = { canSend: true, canComment: true }
+    expect(labels({ row: row({ ownerUserId: OTHER, status: 'draft' }), chat: CONTRIBUTOR })).not.toContain('Archive')
+    expect(labels({ row: row({ ownerUserId: OTHER, status: 'archived', published_version: 1 }), chat: CONTRIBUTOR })).not.toContain('Restore')
   })
   // obj-lb-playbook.c.may-edit: Edit with Chat on a row the person does not own, when their own
   // grant on its chat is Admin or Contributor — never a Commenter, and never merely a Legal
@@ -143,12 +154,12 @@ describe("a row's menu (obj-lb-playbook.r.the-list-row-menu-holds-copy-link-and-
     menu.forEach((m, i) => void m.onSelect({ id: String(i) }))
     expect(picked.view).toHaveBeenCalledWith({ id: '0' })
     expect(picked.rename).toHaveBeenCalledWith({ id: '2' })
-    expect(picked['copy-link']).toHaveBeenCalledWith({ id: '5' })
-    expect(picked.delete).toHaveBeenCalledWith({ id: '7' })
-    // the owner's own row never offers Archive or Restore from the list (they stay off the
-    // playbook's own page); every item the row DOES offer still runs exactly once
+    // owner's own draft row now offers Archive too (LB-912), after Duplicate and before Copy Link
+    expect(picked.archive).toHaveBeenCalledWith({ id: '5' })
+    expect(picked['copy-link']).toHaveBeenCalledWith({ id: '6' })
+    expect(picked.delete).toHaveBeenCalledWith({ id: '8' })
+    // every item the row offers runs exactly once; Restore never shows on a non-archived row
     for (const k of items) expect(picked[k]).toHaveBeenCalledTimes(1)
-    expect(picked.archive).not.toHaveBeenCalled()
     expect(picked.restore).not.toHaveBeenCalled()
   })
 })

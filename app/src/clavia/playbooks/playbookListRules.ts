@@ -54,26 +54,28 @@ export interface RowMenuState {
  *   (obj-lb-playbook.set-audience.r.only-the-owner-sets-who-can-view).
  * - Duplicate: where Clone can run (`mayClonePlaybook`): a Legal role, and another's playbook only
  *   once it was published (obj-lb-playbook.lb-playbook-duplicate.r.only-legal-may-copy).
- * - Archive (or Restore on an archived row): a Legal Admin who is not the owner, the same test as
- *   Delete and the title menu's own non-owner branch (obj-lb-playbook.r.an-admin-reads-drafts-too:
- *   "beyond Delete, Archive, Restore and Change owner, no owner's control"). The owner's own row
- *   keeps Archive/Restore on the playbook's own page, as today.
+ * - Archive (or Restore on an archived row): the owner's own row, and a Legal Admin on any row,
+ *   the same test as Delete and the title menu's own branches
+ *   (obj-lb-playbook.r.an-admin-reads-drafts-too: "beyond Delete, Archive, Restore and Change
+ *   owner, no owner's control"). The title menu already offers the owner Archive/Restore on the
+ *   playbook's own page; the list row menu matches it instead of only offering it to an Admin on
+ *   someone else's row (found on review of #768, LB-912).
  * - Delete: the owner, or a legal admin on any playbook, archived or not, as in the title menu
  *   (`mayDeletePlaybook`).
  */
 export function rowMenuItems(s: RowMenuState): RowMenuItem[] {
   const mine = isOwner(s.row, s.me.userId)
   const archived = s.row.status === 'archived'
-  // a Legal Admin who is not the owner still archives or restores (obj-lb-playbook.r.an-admin-reads-drafts-too),
-  // the same test as Delete; nobody else gets either from the list without owning it
-  const adminArchiver = !mine && mayDeletePlaybook(s.row, s.me)
+  // the owner archives or restores their own row, and a Legal Admin does the same on any row
+  // (obj-lb-playbook.r.an-admin-reads-drafts-too), the same test as Delete
+  const archiver = mayDeletePlaybook(s.row, s.me)
   return [
     'view' as const,
     ...(canEdit(s.row, s.me.userId, s.chat) && !archived ? (['edit-with-chat'] as const) : []),
     ...(mine && !archived ? (['rename'] as const) : []),
     ...(mine && !archived && s.sharing ? (['share'] as const) : []),
     ...(mayClonePlaybook(s.row, s.me) ? (['duplicate'] as const) : []),
-    ...(adminArchiver ? ([archived ? 'restore' : 'archive'] as const) : []),
+    ...(archiver ? ([archived ? 'restore' : 'archive'] as const) : []),
     'copy-link' as const,
     'download' as const,
     ...(mayDeletePlaybook(s.row, s.me) ? (['delete'] as const) : []),

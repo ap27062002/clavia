@@ -1,0 +1,15 @@
+{
+  "rows": [
+    {
+      "id": "found:playbooks-list-row-menu-owner-archive-restore",
+      "slice": "slice.obj-lb-playbook-list-row-menu-owner-archive",
+      "kind": "rule-differs",
+      "book_id": "obj-lb-playbook.r.the-list-row-menu-holds-copy-link-and-download",
+      "severity": "normal",
+      "status": "confirmed",
+      "what": "The Playbooks list row menu offered Archive (or Restore) to a Legal Admin on a row they do not own (LB-912, PR #768), but not to the owner on their own row, though the title menu already offers the owner Archive/Restore there and the rule's own words say every item is shown to whoever the same action lets in where the playbook itself offers it.",
+      "found_by": "Sujal Aggarwal, reviewing #768",
+      "ticket": "LB-912"
+    }
+  ]
+}

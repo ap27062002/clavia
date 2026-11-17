@@ -575,7 +575,7 @@ proof: none
 ```
 
 #### obj-lb-playbook.r.the-list-row-menu-holds-copy-link-and-download · A list row's menu holds every option, with Copy Link and Download
-**The system shall** give a row of the Playbooks list a menu of View, Edit with Chat, Rename, Share, Duplicate, Archive (or Restore), Copy Link, Download and, below a rule, Delete, and shall show each item only to whoever the same action lets in where the playbook itself offers it: View, Copy Link and Download to everyone who sees the row; Edit with Chat to an editor — the owner, or an Admin/Contributor on the playbook's chat (obj-lb-playbook.c.may-edit) — and Rename and Share to the owner, none of them on an archived playbook, and Share only while sharing is on; Duplicate where a copy can run (obj-lb-playbook.lb-playbook-duplicate.r.only-legal-may-copy); Archive (or Restore on an archived row) to an Admin on the Legal team who is not the owner, the same test as Delete (obj-lb-playbook.r.an-admin-reads-drafts-too, found missing from the list and fixed 17 Nov, LB-912); and Delete to the owner and to an Admin on the Legal team (obj-lb-playbook.lb-playbook-archive-delete.r.the-owner-or-a-legal-admin-deletes).
+**The system shall** give a row of the Playbooks list a menu of View, Edit with Chat, Rename, Share, Duplicate, Archive (or Restore), Copy Link, Download and, below a rule, Delete, and shall show each item only to whoever the same action lets in where the playbook itself offers it: View, Copy Link and Download to everyone who sees the row; Edit with Chat to an editor — the owner, or an Admin/Contributor on the playbook's chat (obj-lb-playbook.c.may-edit) — and Rename and Share to the owner, none of them on an archived playbook, and Share only while sharing is on; Duplicate where a copy can run (obj-lb-playbook.lb-playbook-duplicate.r.only-legal-may-copy); Archive (or Restore on an archived row) to the owner on their own row, and to an Admin on the Legal team on any row, the same test as Delete (obj-lb-playbook.r.an-admin-reads-drafts-too, found missing from the list for an Admin and fixed 17 Nov, LB-912; found missing for the owner's own row on review of that fix and added the same day); and Delete to the owner and to an Admin on the Legal team (obj-lb-playbook.lb-playbook-archive-delete.r.the-owner-or-a-legal-admin-deletes).
 
 ```rule
 id: obj-lb-playbook.r.the-list-row-menu-holds-copy-link-and-download
@@ -587,7 +587,7 @@ status: decided
 decision: dec.2026-11-04.playbook-row-menu-all-options
 questions: [q.playbook-list-row-menu]
 examples: [obj-lb-playbook.x.the-row-menu, obj-lb-playbook.x.the-row-menu-on-anothers-playbook, obj-lb-playbook.x.an-admin-archives-from-the-list, obj-lb-playbook.x.a-chat-contributor-edits-with-chat-from-the-list]
-proofs: [proof.playbook-list-row-menu-admin-archive-restore, proof.playbook-list-row-menu-chat-contributor-edits]
+proofs: [proof.playbook-list-row-menu-admin-archive-restore, proof.playbook-list-row-menu-chat-contributor-edits, proof.playbook-list-row-menu-owner-archive-restore]
 sources:
   - pm:answers.md "view , edit with chat , rename , duplicate , share and delete"
   - pm:request-2026-11-04-playbook-row-menu-all-options.md "we want all options"
@@ -613,9 +613,16 @@ viewer does not own carried no Archive (or Restore), even for a Legal Admin, and
 with Chat for anyone the playbook's chat is shared with as an Admin or a Contributor — both already
 decided, on obj-lb-playbook.r.an-admin-reads-drafts-too and obj-lb-playbook.c.may-edit respectively,
 and already offered on the playbook's own page and title menu; the list's own row menu alone had
-not caught up. A code error, not a book error: the row menu simply never read either right. Archive
-and Restore stay off the viewer's OWN row from the list, as before: they are on that playbook's own
-page.
+not caught up. A code error, not a book error: the row menu simply never read either right.
+
+Found again the same day on Sujal Aggarwal's review of that fix (LB-912, second pass): the row menu
+still carried no Archive (or Restore) on the viewer's OWN row, though the title menu already offers
+it there (screen.playbook-artifact.archive, screen.playbook-artifact.restore-to-drafts) and the rule
+above already says "whoever the same action lets in where the playbook itself offers it". A second
+code error, the same shape as the first: the row menu's `rowMenuItems` kept Archive/Restore behind an
+explicit "not the owner" check instead of the owner-or-admin test every other owner item in this menu
+uses. Fixed the same day: the row menu now offers Archive (or Restore) to the owner on their own row
+too, the same `mayDeletePlaybook` test Delete already uses on this menu.
 
 ```example
 id: obj-lb-playbook.x.the-row-menu
@@ -626,7 +633,7 @@ given:
   - Ana holds the Legal role and owns the published playbook "Vendor MSA"; sharing is on
 when: Ana opens the menu on its row in the Playbooks list
 then:
-  - the menu shows View, Edit with Chat, Rename, Share, Duplicate, Copy Link, Download and, below a rule, Delete
+  - the menu shows View, Edit with Chat, Rename, Share, Duplicate, Archive, Copy Link, Download and, below a rule, Delete
 proof: none
 ```
 
@@ -641,7 +648,7 @@ given:
 when: Ben opens the menu on the row of "Vendor MSA", and Ana opens the menu on the row of "Old NDA"
 then:
   - Ben's menu shows View, Duplicate, Copy Link and Download, and nothing else
-  - Ana's menu on "Old NDA" has no Edit with Chat, Rename or Share; Delete is there
+  - Ana's menu on "Old NDA" has no Edit with Chat, Rename or Share; Restore and Delete are there
 proof: none
 ```
 

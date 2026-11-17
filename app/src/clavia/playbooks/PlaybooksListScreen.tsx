@@ -297,8 +297,8 @@ export default function PlaybooksListScreen() {
     confirmDelete.ask(row.name, () =>
       deletePlaybook({ key: row.playbook_key, name: row.name, archive, refresh, row: playbookRow(row.playbook_key) }),
     )
-  // Archive (or Restore on an archived row), for a Legal Admin on a row they do not own
-  // (rowMenuItems: obj-lb-playbook.r.an-admin-reads-drafts-too). No confirm, same as the title
+  // Archive (or Restore on an archived row), for the owner's own row and for a Legal Admin on any
+  // row (rowMenuItems: obj-lb-playbook.r.an-admin-reads-drafts-too). No confirm, same as the title
   // menu's own Archive/Restore: the automation runs at once and the toast says what happened.
   const archiveOrRestoreRow = async (row: Row, action: 'archive' | 'unarchive') => {
     try {
