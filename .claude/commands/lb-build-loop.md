@@ -1,0 +1,76 @@
+---
+description: The one build engine of the Legal Brain loops. Given an LB ticket and what to change, it makes the ticket's worktree and local server, starts the slice, writes the book and code change, verifies it in the browser, reviews it, opens the PR and merges it when every gate passes. Never writes to Atlas; it returns a result for the caller to close out. Called by lb-ticket-loop, lb-sweep-loop (worker and finish modes) and lb-triage-loop; run it directly only to build a change already decided, as /lb-build-loop LB-n "<what to change>".
+argument-hint: <LB-n> "<what to change>" [--worker | --finish <PR>] [--qa] [--no-merge]
+---
+
+# lb-build-loop: from "what to change" to a merged PR
+
+One engine, so every loop builds the same way and a lesson learned once (lb-improve-loop) fixes all of them.
+`legal-brain.md` (next to this file) holds the facts, the rules that never bend, and the 7 merge gates.
+
+## What the caller gives
+
+- `LB-<n>`: the ticket (needed for the branch, the slice and the PR title).
+- **The brief**: what to change, at which layer, and why: the verdict line from lb-ticket-loop, or lb-triage-loop's report
+  (root cause, evidence, brothers to fix too). lb-build-loop does not re-decide whether the ticket is solvable; if the
+  build shows the brief is wrong (the cause is elsewhere, a one-way door appears), it stops and returns that.
+- Mode:
+  - default (**full**): every stage below, browser included.
+  - `--worker`: stages 1 to 4 and a **draft** PR. No dev server, no browser, no merge. Used by lb-sweep-loop's
+    parallel workers, which run beside each other.
+  - `--finish <PR>`: stages 5 to 7 on a PR a worker opened. Used by lb-sweep-loop's lead, one at a time.
+- `--qa`: the local server talks to the QA tenant. `--no-merge`: stop at a green, verified PR.
+
+**Never ask permission between stages.** Stop only for a one-way door (return it to the caller as `needs-pm`) or a
+sign-in the cookie cannot give (ask the runner once, with the address; in `--worker`/unattended runs, return
+`ready` instead of waiting).
+
+## Stages
+
+**1. Worktree.** `bash .claude/lb-loops/scripts/wt.sh LB-<n> [--qa]` → `WT`, `PORT`, `BRANCH`, `LAUNCH`.
+Only that worktree from now on. Read code on this fresh `origin/main` copy, never on an older local branch.
+
+**2. Slice first, before any code.** From `WT`, dev-loop's `pick` for this ticket: `size_slice.py` decides short
+(S1 check-today + `write_short_slice.py`) or full (S1 to S5); `full` wins a tie; never add a gap row by hand. A line
+stopping on an open PM question ends the build: return `needs-pm` with the question.
+
+**3. Build.**
+- Book error in the brief: change the book first (write-prd), `build.py` + changed-pages `check.py` clean.
+- Code, in the style around it. List every caller before touching shared code (`grep -rn`); fix at the root.
+  Search before writing a new helper; write `searched: <pattern>` in the PR notes. Pure logic gets a vitest test.
+  Fix the brief's brothers too when they are small; list the rest for the caller.
+- Backend (orbit automation or object), from `WT/backend/`: bind the solution, test rows first
+  (`run_tests.py --mode draft`, gap rows must fail on today's code), hand to the UnifyApps Headless builder
+  (`ua:automation-agent` / `ua:fde-agent`), deploy by `ua-change` rules, `sync_items.py --only ...`, link to the
+  solution, export in the PR. In `--worker` mode only a **short** slice may deploy; a full one writes its plan and
+  returns `needs-backend`.
+
+**4. Local checks and PR.** `cd app && npx tsc --noEmit -p tsconfig.app.json` and `npx vitest run <touched folders>`.
+Self-review `git diff origin/main...HEAD`. Commit, push, open the PR as a **draft** with legal-brain.md's body
+("Browser verification: pending" until stage 5). `--worker` stops here and returns.
+
+**5. Browser.** `preview_start {name: "<LAUNCH>"}`; sign in with dev-loop's
+`sign_in_browser.py --to http://localhost:<PORT><page>`, then open `http://localhost:8765/` once. Landing on `/login`
+means the cookie expired (ask once, or return `ready` when unattended). Check every point of gate 4 at 1440x900
+first; measure, do not eyeball; screenshot the fixed state; compare with the prototype screen when looks matter.
+A failure goes back to stage 3 (in `--finish`, back to the worker with `SendMessage`); after 2 failed rounds return
+`failed` with the evidence. Stop the dev server when done unless the runner is using it.
+
+**6. Review.** The `code-review` skill at high effort on the PR (a fresh `Agent`, `model: "opus"`, in `--finish`).
+Fix every real finding, re-run tsc/vitest, re-check in the browser what the fixes touched, push.
+
+**7. Merge.** `bash .claude/lb-loops/scripts/sync_main.sh <WT>` (exit 3: resolve the real conflict by reading
+both sides, run again). Push. `gh pr checks <n> --watch` in the background. When all 7 gates hold and `--no-merge`
+was not given: mark ready, `gh pr merge <n> --squash` (never `--admin`), post the browser check as a PR comment.
+
+## What it returns (the caller closes out with it)
+
+```
+result: merged | ready | draft | needs-pm | needs-backend | failed
+ticket: LB-<n>   PR: <link>   slice: <id> (short|full)   book ids: <ids>
+changed: <file:line list>   backend: <entity, id, why> | none   QA move: owed | not needed
+checked: <address, steps, what was seen>   (worker: the exact steps and states for the lead to check)
+tests: tsc <ok>, vitest <n passed>
+left: <brothers not fixed, questions and for whom, test data made>
+```
+`ready` = verified and green but not merged (sign-in down, `--no-merge`). `draft` = a worker's PR waiting for `--finish`.
