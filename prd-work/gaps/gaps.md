@@ -7,7 +7,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 - Inventory: `prd-work/inventory.json`
 - Made: 2026-11-02T21:26:38Z
 
-**438 confirmed, 0 still to check, 457 dropped.**
+**440 confirmed, 0 still to check, 457 dropped.**
 
 ## Counts
 
@@ -15,14 +15,14 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 |---|---|
 | privacy | 7 |
 | part-way | 1 |
-| normal | 430 |
+| normal | 432 |
 
 | kind | rows |
 |---|---|
 | missing-action | 41 |
 | marked-not-built | 14 |
 | missing-screen-control | 64 |
-| rule-differs | 281 |
+| rule-differs | 283 |
 | privacy | 1 |
 | access | 19 |
 | stale-code | 9 |
@@ -118,6 +118,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | slice.lb-889-apply-leaves-their-changes-as-they-are | 1 |
 | slice.lb-892-divider-overlap-clamp | 1 |
 | slice.lb-893-counterparty-set-placeholder | 1 |
+| slice.lb-893-one-counterparty-name | 2 |
 | slice.lb-894-drop-renewal-document-field | 1 |
 | slice.lb-895-896-missing-clause-at-its-place | 2 |
 | slice.lb-897-a-lost-run-answer-keeps-the-list | 1 |
@@ -298,7 +299,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | part-1-chat | 40 |
 | part-2-playbooks | 74 |
 | part-4-requests | 175 |
-| part-6-vault | 89 |
+| part-6-vault | 91 |
 | part-9-settings | 11 |
 | screens | 49 |
 
@@ -320,7 +321,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 |---|---|---|---|---|---|---|
 | rule-differs:legal-request.r.a-fully-signed-request-moves-itself | rule-differs | legal-request.r.a-fully-signed-request-moves-itself | [decided] When every document is signed, the request moves itself to Signed and leaves the dashboard: When the last document on a request that needs signing is signed, the system shall move the request to Signed itself, with nobody pressing anything. | The highest saved signing run (Signing v18) never moves the status to done: on the last signature it keeps the S-30 branch (status picks only signature, waiting or negotiation) and writes the Activity line 'everything on this request is signed: mark it completed when you are ready'. LB-838 says the live tenant already moves it; if so, the repo export of that version is missing and is owed in the slice's PR. | be:entities/WORKFLOW_DEFINITION/6addd56ffabd1f57db884308_18.json "String k = outN == n ? 'signature'" | slice.legal-request-signed-moves-itself |
 
-## Confirmed: normal (430)
+## Confirmed: normal (432)
 
 | id | kind | book id | target says | code does | source | slice |
 |---|---|---|---|---|---|---|
@@ -687,6 +688,8 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | rule-differs:legal-repository-document.r.what-the-switcher-lists.open-document-tick | rule-differs | legal-repository-document.r.what-the-switcher-lists | the switcher keeps the open document in its list, with a tick at the end of its row (pm:answers.md "Option A, just a tick mark at the end of selected document would suffice."; Atlas LB-858) | the switcher listed the open document with no visible mark on its row | fe:clavia/repository/RepositoryDocumentPage.tsx "just a tick mark at the end of selected document would suffice" | slice.repository-details-switcher-tick |
 | rule-differs:legal-repository-document.r.what-the-switcher-lists.search-matches-name-only | rule-differs | legal-repository-document.r.what-the-switcher-lists | The switcher lists added documents, 25 at a time, with its search run on the server; and its search matches a document's name, counterparty or type, like the main list's search (legal-repository-document.r.switcher-search-matches-like-the-main-list, decided on the repository QA book branch) | the switcher called Legal Repository \| List in its own `mode: 'switcher'`, whose server match is the document name alone, so typing a counterparty ("birch" for "Data Processing Addendum · Birch Labs") or a type said "No documents match" while the main list's search (`okQ`: name, counterparty or type label) finds it (Atlas LB-884, QA request 2026-11-16) | be:entities/WORKFLOW_DEFINITION/6af6f0d52b51f02afcc9084b_8.json "rows.findAll { !q \|\| it.name.toLowerCase().contains(q) }" | slice.lb-884-switcher-search |
 | rule-differs:legal-repository-document.set-counterparty.r.add-counterparty-adds-a-name.empty-state-is-a-link-not-a-set-placeholder | rule-differs | legal-repository-document.set-counterparty.r.add-counterparty-adds-a-name | "Add counterparty" opens an empty box, and Save adds the name at the end — the same free-form box every custom text field opens; an editable field with no value yet reads as a greyed placeholder a person clicks to fill in, as every other Document Field does (Type, End date, Renewal) | on main, a document with no counterparty names yet showed only the blue "Add counterparty" link (RepositoryCounterparties.tsx's AddName, unconditional) — not the greyed "Set" placeholder every other empty Document Field uses (FieldText's own default, FieldPicker's cell variant), so an empty Counterparty read differently from every other empty field on the same page | pm:answers.md "It should currently be like other fields -> Set placeholder (greyed out), on clicking a free form like how its currently can appear where they can edit and add counterparty" | slice.lb-893-counterparty-set-placeholder |
+| rule-differs:legal-repository-document.set-counterparty.r.an-empty-counterparty-reads-set.set-is-cut | rule-differs | legal-repository-document.set-counterparty.r.an-empty-counterparty-reads-set | an empty Counterparty reads the greyed "Set" in full, in the same light text and at the same width as an empty End date (pm:request-2026-11-17-lb-893-one-counterparty-name.md "in light text, the same width and style as an empty End date.") | the empty Counterparty's Set button sits in the .rp-cpns column, narrower than End date's (about 29 px against 35 px on QA), so the word is cut to "S…" | pm:answers.md "the same width and style as an empty End date" | slice.lb-893-one-counterparty-name |
+| rule-differs:legal-repository-document.set-counterparty.r.no-second-name-is-added-by-hand.add-counterparty-still-shows | rule-differs | legal-repository-document.set-counterparty.r.no-second-name-is-added-by-hand | while a document holds one counterparty name or more, its details page shows no "Add counterparty" and no other way to add a name; names already held are kept, each with its box and × (pm:answers.md "no Add counterparty at all: a Legal user keeps one counterparty name by hand on a document"; Atlas LB-893) | AddName renders the blue "Add counterparty" link under the names whenever the document holds one name or more, and its Save adds a second name at the end | pm:answers.md "we should not see the Add Counterparty button at all" | slice.lb-893-one-counterparty-name |
 | rule-differs:legal-repository-document.set-end-date.r.clear-empties-the-end-date.list-reads-again | rule-differs | legal-repository-document.set-end-date.r.clear-empties-the-end-date | a cleared End date shows under No end date of its own; read back, the person goes back to the list and the row shows End date "—" and the End date chip counts it under No end date of its own (legal-repository-document.set-end-date.x.a-wrong-end-date-is-cleared); a picked day reads the same way back on the list (legal-repository-document.set-end-date.x.a-dpa-gets-its-end-date) | after a save the details page reads only its own document again; the list's answers stay in the query cache for 30 seconds (the SDK's staleTime), so going back within that time shows the old End date, status and End date chip counts until a new sort, filter or grouping asks again (Atlas LB-845, LB-846, LB-847) | fe:clavia/repository/RepositoryDocumentPage.tsx "void doc.refetch()" | slice.repository-end-date-list-and-menu |
 | rule-differs:legal-repository-import.add-from-connection.t.sharepoint.add-from-head | rule-differs | legal-repository-import.add-from-connection.t.sharepoint | legal-repository-import.add-from-connection.t.sharepoint / .t.google-drive: "SharePoint, under Add from" / "Google Drive, under Add from"; prd/screens/part-6-vault.md screen.repository-upload-menu.sharepoint / .google-drive: "the Upload menu, under the label Add from" | the Upload menu listed a connected drive under a plain rule separator, with the bare label ("SharePoint" or "Google Drive"), disabled, no "Add from" heading and no brand logo | fe:clavia/repository/RepositoryListScreen.tsx "items.push({ rule: true })" | slice.repository-look-matches-prototype |
 | rule-differs:legal-repository-import.add-from-device.r.leaving-while-files-are-sent | rule-differs | legal-repository-import.add-from-device.r.leaving-while-files-are-sent | the rule names no group size for add-files; each part sent through the uploader is imported (add-files) as soon as it is sent, so a person who leaves part way loses only the files not yet sent (Atlas LB-811) | on main, files are grouped into parts of SEND_PART (3) before each add-files call, so a part of up to 3 files is added in one call; the backend's 14 Nov fix (Atlas LB-811, backend PR unify-apps/uacode#61393) wants one add-files call per file, made as each file finishes uploading, the first call starting the batch and every later call joining it with `batch` | fe:data/repositoryImport.ts "export const SEND_PART = 3" | slice.repository-import-add-files-per-file |

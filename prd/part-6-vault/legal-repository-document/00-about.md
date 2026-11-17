@@ -91,7 +91,7 @@ one of eight fixed values, not a template, so it has none either.
 Made by the script into [generated/points-at-me.md](../../generated/points-at-me.md). Not written here.
 
 <!-- made by build.py: start. Do not edit by hand. -->
-**What happens when someone acts on it:** [Make a Repository document from a file that passed its checks](../../answers/legal-repository-document-add.md), [Delete a document, with Undo while the message shows](../../answers/legal-repository-document-delete.md), [Download one document](../../answers/legal-repository-document-download.md), [Download a whole group as one .zip](../../answers/legal-repository-document-download-group.md), [Erase a document when its 7 years of keeping end](../../answers/legal-repository-document-erase-after-retention.md), [Edit, add or remove a document's counterparty names](../../answers/legal-repository-document-set-counterparty.md), [Change a document's End date](../../answers/legal-repository-document-set-end-date.md), [Change a document's Renewal](../../answers/legal-repository-document-set-renewal.md), [Mark a document terminated, or undo it](../../answers/legal-repository-document-set-terminated.md), [Change a document's type](../../answers/legal-repository-document-set-type.md), [Share a document: add or remove Viewers, set General access, copy its link](../../answers/legal-repository-document-share.md).
+**What happens when someone acts on it:** [Make a Repository document from a file that passed its checks](../../answers/legal-repository-document-add.md), [Delete a document, with Undo while the message shows](../../answers/legal-repository-document-delete.md), [Download one document](../../answers/legal-repository-document-download.md), [Download a whole group as one .zip](../../answers/legal-repository-document-download-group.md), [Erase a document when its 7 years of keeping end](../../answers/legal-repository-document-erase-after-retention.md), [Set, edit or remove a document's counterparty name](../../answers/legal-repository-document-set-counterparty.md), [Change a document's End date](../../answers/legal-repository-document-set-end-date.md), [Change a document's Renewal](../../answers/legal-repository-document-set-renewal.md), [Mark a document terminated, or undo it](../../answers/legal-repository-document-set-terminated.md), [Change a document's type](../../answers/legal-repository-document-set-type.md), [Share a document: add or remove Viewers, set General access, copy its link](../../answers/legal-repository-document-share.md).
 
 **Links that store my id.** Each row is defined on the holder's page, with its answers when I am deleted, archived or merged.
 
@@ -1907,7 +1907,7 @@ proof: none
 ```
 
 #### legal-repository-document.r.nine-document-fields-in-order · The details page shows nine Document Fields, in a fixed order
-**The system shall** show, under "Document Fields", always these nine, in this order: Counterparty, Type, Status, End date, Renewal, Signed date, Last renewal, Last updated, Source, one line each with the label on the left, except that Counterparty shows each of the document's names on its own line, each with its own ×, and an "Add counterparty" link under them; under the title it shall show "<Counterparty> · <Status>", and a terminated document's Status shall read "Terminated · <date>".
+**The system shall** show, under "Document Fields", always these nine, in this order: Counterparty, Type, Status, End date, Renewal, Signed date, Last renewal, Last updated, Source, one line each with the label on the left, except that Counterparty shows each of the document's names on its own line, each with its own ×, and, with no name, the greyed "Set"; under the title it shall show "<Counterparty> · <Status>", and a terminated document's Status shall read "Terminated · <date>".
 
 ```rule
 id: legal-repository-document.r.nine-document-fields-in-order
@@ -1916,7 +1916,7 @@ uses: []
 cases: [empty-input]
 states: [legal-repository-document.s.terminated]
 status: decided
-decision: dec.2026-11-15.counterparty-is-free-text-on-each-document
+decision: dec.2026-11-17.one-counterparty-name-by-hand
 questions: []
 examples: [legal-repository-document.x.a-terminated-subtitle]
 proofs: []
@@ -1925,8 +1925,10 @@ sources:
   - pm:request-2026-11-12-repository.md "<Counterparty> · <Status>"
   - pm:request-2026-11-12-repository.md "Each field is one line: label on the left, value on the right."
   - pm:request-2026-11-15-repository-counterparty-free-text.md "Each name is an editable text field with a remove ×, plus an 'Add counterparty' link."
+  - pm:answers.md "no Add counterparty at all: a Legal user keeps one counterparty name by hand on a document"
 ```
 
+Since 2026-11-17 there is no "Add counterparty" (dec.2026-11-17.one-counterparty-name-by-hand).
 Counterparty, Type, Status, End date and Renewal are edited by the five set actions (Counterparty's
 names one at a time, as custom text is, see legal-repository-document.set-counterparty); Signed date,
 Last renewal, Last updated and Source are read-only (the request's §11.4 table).

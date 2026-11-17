@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest'
 import type { MenuEntry } from '@/clavia/chat/PopMenu'
 import type { RepositoryRow, RepositoryShareAnswer } from '@/data/repository'
 import { rowMenuItems } from './repositoryRowMenu'
-import { addName, removeName, replaceName } from './RepositoryCounterparties'
+import { removeName, replaceName } from './RepositoryCounterparties'
 import { afterChange, everyoneLabel, inviteIds, peopleCount } from './RepositoryShareDialog'
 
 const row = (over: Partial<RepositoryRow> = {}): RepositoryRow => ({
@@ -49,10 +49,6 @@ describe("a row's ⋯ menu (screen.repository-list.row-more)", () => {
 describe('the counterparty boxes (legal-repository-document.set-counterparty)', () => {
   it('a saved box replaces that one name and keeps the others in order', () => {
     expect(replaceName(['Acme Corp', 'Beta LLC'], 0, 'Acme GmbH')).toEqual(['Acme GmbH', 'Beta LLC'])
-  })
-  it('Add counterparty adds the name at the end', () => {
-    expect(addName(['Acme Corp'], 'Beta LLC')).toEqual(['Acme Corp', 'Beta LLC'])
-    expect(addName([], 'Acme Corp')).toEqual(['Acme Corp'])
   })
   it('the × takes that name off, and the last one leaves none', () => {
     expect(removeName(['Acme Corp', 'Beta LLC'], 1)).toEqual(['Acme Corp'])

@@ -197,7 +197,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Download a whole group as one .zip](part-6-vault/legal-repository-document/download-group.md) | legal-repository-document.download-group | action | draft | 4 | 1 | 4 |
 | [Download one document](part-6-vault/legal-repository-document/download.md) | legal-repository-document.download | action | draft | 1 | 0 | 0 |
 | [Erase a document when its 7 years of keeping end](part-6-vault/legal-repository-document/erase-after-retention.md) | legal-repository-document.erase-after-retention | action | draft | 11 | 3 | 5 |
-| [Edit, add or remove a document's counterparty names](part-6-vault/legal-repository-document/set-counterparty.md) | legal-repository-document.set-counterparty | action | draft | 6 | 0 | 4 |
+| [Set, edit or remove a document's counterparty name](part-6-vault/legal-repository-document/set-counterparty.md) | legal-repository-document.set-counterparty | action | draft | 8 | 0 | 5 |
 | [Change a document's End date](part-6-vault/legal-repository-document/set-end-date.md) | legal-repository-document.set-end-date | action | draft | 4 | 0 | 1 |
 | [Change a document's Renewal](part-6-vault/legal-repository-document/set-renewal.md) | legal-repository-document.set-renewal | action | draft | 1 | 1 | 1 |
 | [Mark a document terminated, or undo it](part-6-vault/legal-repository-document/set-terminated.md) | legal-repository-document.set-terminated | action | draft | 2 | 0 | 1 |
@@ -528,6 +528,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [The workspace's legal skills stay with Clavia and show as shared, read-only](decisions/dec.2026-11-16.workspace-skills-stay-and-show-as-shared.md) | dec.2026-11-16.workspace-skills-stay-and-show-as-shared | decision | agreed | 0 | 0 | 0 |
 | [A batch's document deleted after the batch ends is reachable today; only a delete before the end waits on the one-by-one build](decisions/dec.2026-11-17.a-deleted-batch-file-is-reachable-today.md) | dec.2026-11-17.a-deleted-batch-file-is-reachable-today | decision | agreed | 0 | 0 | 0 |
 | [Expired goes by the End date alone](decisions/dec.2026-11-17.expired-goes-by-the-end-date-alone.md) | dec.2026-11-17.expired-goes-by-the-end-date-alone | decision | agreed | 0 | 0 | 0 |
+| [A Legal user keeps one counterparty name by hand; an empty Counterparty reads "Set"](decisions/dec.2026-11-17.one-counterparty-name-by-hand.md) | dec.2026-11-17.one-counterparty-name-by-hand | decision | agreed | 0 | 0 | 0 |
 | [Without an Outlook connection of the person's own, Email with Outlook stays on and a click offers Connect in a snackbar](decisions/dec.2026-11-17.outlook-not-connected-snackbar.md) | dec.2026-11-17.outlook-not-connected-snackbar | decision | agreed | 0 | 0 | 0 |
 | [The signed card shows where its copy is filed, looked up by the DocuSign envelope id, with no new stored data](decisions/dec.2026-11-17.the-signed-card-looks-up-its-filing.md) | dec.2026-11-17.the-signed-card-looks-up-its-filing | decision | agreed | 0 | 0 | 0 |
 | [The upload card counts from its latest status read, so a file whose document was deleted drops out at the next read](decisions/dec.2026-11-17.the-upload-card-counts-from-its-latest-read.md) | dec.2026-11-17.the-upload-card-counts-from-its-latest-read | decision | agreed | 0 | 0 | 0 |

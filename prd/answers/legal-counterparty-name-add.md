@@ -13,7 +13,7 @@ Each line names where its words come from. The action's own page is [part-6-vaul
 ## In short
 
 - **Who may:** Lawyer (`actor.lawyer`), Legal admin (`actor.legal-admin`), Requester (`actor.requester`), Clavia (`actor.clavia`).
-- **Started from:** the action Make a Repository document from a file that passed its checks; the action Edit, add or remove a document's counterparty names; the action Change one field of a request; the action Submit a request.
+- **Started from:** the action Make a Repository document from a file that passed its checks; the action Set, edit or remove a document's counterparty name; the action Change one field of a request; the action Submit a request.
 - **Its own rules:** 6 (6 removed).
 - **Linked things it reaches:** 0 rows. **People part way through:** 0 rows.
 

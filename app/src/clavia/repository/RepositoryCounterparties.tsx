@@ -1,8 +1,9 @@
 // The details page's Counterparty line (screen.repository-details.counterparty-name,
 // legal-repository-document.set-counterparty): each of the document's names on its own line, as
 // a small button that opens a box with the name, Cancel and Save, as a custom text field does; a ×
-// takes that name off at once; "Add counterparty" opens an empty box whose Save adds a name at the
-// end. The names are free text on this document only (dec.2026-11-15.counterparty-is-free-text-on-each-document):
+// takes that name off at once. With no name, a greyed "Set" opens an empty box whose Save sets the
+// one name. There is no "Add counterparty": a document has one counterparty for now (LB-893), and
+// one that already holds several keeps showing each, with its box and ×. The names are free text on this document only (dec.2026-11-15.counterparty-is-free-text-on-each-document):
 // no list to pick from. Every change saves the whole list, in order, through Update's op
 // `counterparties`; an empty list is allowed (legal-repository-document.set-counterparty.r.the-cross-removes-that-name).
 // A Viewer sees the names as plain words (legal-repository-document.r.viewer-and-editor).
@@ -16,10 +17,6 @@ export function replaceName(names: readonly string[], i: number, next: string): 
 /** The list after one name's ×. */
 export function removeName(names: readonly string[], i: number): string[] {
   return names.filter((_, j) => j !== i)
-}
-/** The list after "Add counterparty": the new name last. */
-export function addName(names: readonly string[], next: string): string[] {
-  return [...names, next]
 }
 
 const X = (
@@ -47,28 +44,17 @@ function NameLine({ name, busy, onSave, onRemove }: { name: string; busy?: boole
 }
 
 /**
- * "Add counterparty": an empty box; Save adds the name at the end.
- *
- * With no name yet, this reads as a greyed "Set" placeholder, like every other empty Document
- * Field (LB-893: "It should currently be like other fields -> Set placeholder (greyed out), on
- * clicking a free form ... where they can edit and add counterparty") — the same button look as
- * `FieldText`'s own empty state, not the blue "Add counterparty" link, which only makes sense
- * once there is at least one name to add another one beside.
+ * An empty Counterparty: a greyed "Set", like every other empty Document Field (`FieldText`'s own
+ * empty state), opening an empty box whose Save sets the one name (LB-893).
  */
-function AddName({ empty, busy, onAdd }: { empty?: boolean; busy?: boolean; onAdd: (next: string) => void }) {
+function SetName({ busy, onSet }: { busy?: boolean; onSet: (next: string) => void }) {
   const { anchor, toggle, close } = useMenuAnchor()
   return (
     <>
-      {empty ? (
-        <button className="pb-st mx-st mx-st-btn mx-st-text" type="button" disabled={busy} onClick={toggle}>
-          <span className="rqv-none">Set</span>
-        </button>
-      ) : (
-        <button className="mx-link rp-cpn-add" type="button" disabled={busy} onClick={toggle}>
-          Add counterparty
-        </button>
-      )}
-      {anchor && <TextMenu anchor={anchor} value="" label="Counterparty" placeholder="Type a name" busy={busy} onClose={close} onSave={onAdd} />}
+      <button className="pb-st mx-st mx-st-btn mx-st-text" type="button" disabled={busy} onClick={toggle}>
+        <span className="rqv-none">Set</span>
+      </button>
+      {anchor && <TextMenu anchor={anchor} value="" label="Counterparty" placeholder="Type a name" busy={busy} onClose={close} onSave={onSet} />}
     </>
   )
 }
@@ -81,7 +67,7 @@ export function CounterpartyNames({
 }: {
   names: readonly string[]
   busy?: boolean
-  /** a Viewer: plain words, no box, no ×, no Add counterparty */
+  /** a Viewer: plain words, no box, no ×, no Set */
   readOnly?: boolean
   onSave: (next: string[]) => void
 }) {
@@ -97,13 +83,14 @@ export function CounterpartyNames({
     ) : (
       <span className="rqv-none">—</span>
     )
+  // straight in the value cell, not inside the `.rp-cpns` column, so its box is End date's (LB-893)
+  if (!names.length) return <SetName busy={busy} onSet={(v) => onSave([v])} />
   return (
     <span className="rp-cpns">
       {names.map((n, i) => (
         // by place, not by name: one name may be typed twice on one document
         <NameLine key={i} name={n} busy={busy} onSave={(v) => onSave(replaceName(names, i, v))} onRemove={() => onSave(removeName(names, i))} />
       ))}
-      <AddName empty={names.length === 0} busy={busy} onAdd={(v) => onSave(addName(names, v))} />
     </span>
   )
 }

@@ -3,7 +3,8 @@
 // the same way every other empty Document Field does — not the blue "Add counterparty" link,
 // which the PM (Hitansh Chandra) called out as the wrong look for an empty value. Clicking it
 // opens the same free-form box the field always had, so the first name is typed and saved the
-// same way a later one is. A Viewer (readOnly) keeps the plain "—" with no action at all.
+// same way a later one is. There is never an "Add counterparty" (Hitansh Chandra, 17 Nov: "we
+// should not see the Add Counterparty button at all"). A Viewer (readOnly) keeps the plain "—" with no action at all.
 import { act, createElement } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -32,7 +33,7 @@ afterEach(async () => {
   document.body.innerHTML = ''
 })
 
-describe('an editable Counterparty with no names (LB-893)', () => {
+describe('an editable Counterparty: one name, a greyed Set when empty (LB-893)', () => {
   it('reads as a greyed "Set" placeholder, not the "Add counterparty" link', async () => {
     await render()
     expect(host.textContent).toBe('Set')
@@ -58,10 +59,23 @@ describe('an editable Counterparty with no names (LB-893)', () => {
     expect(onSave).toHaveBeenCalledWith(['Acme Co'])
   })
 
-  it('once there is at least one name, "Add counterparty" is back for the next one', async () => {
+  it('with one name, or several already saved, there is no "Add counterparty" and no "Set"', async () => {
     await render({ names: ['Acme Co'] })
-    expect(host.querySelector('.rp-cpn-add')).not.toBeNull()
-    expect(host.querySelector('.rqv-none')).toBeNull()
+    for (const names of [['Acme Co'], ['Acme Co', 'Beta LLC']]) {
+      await act(async () => root.render(createElement(CounterpartyNames, { names, onSave })))
+      expect(host.textContent).not.toMatch(/Add counterparty/)
+      expect(host.querySelector('.rp-cpn-add')).toBeNull()
+      expect(host.querySelector('.rqv-none')).toBeNull()
+      expect(host.querySelectorAll('.rp-cpn-name')).toHaveLength(names.length)
+    }
+  })
+
+  it('the × on the only name leaves the greyed "Set" again', async () => {
+    await render({ names: ['Acme Co'] })
+    await act(async () => host.querySelector<HTMLButtonElement>('.rp-cpn-x')!.click())
+    expect(onSave).toHaveBeenCalledWith([])
+    await act(async () => root.render(createElement(CounterpartyNames, { names: [], onSave })))
+    expect(host.textContent).toBe('Set')
   })
 
   it('a Viewer sees plain words, never a placeholder action, however many names there are', async () => {

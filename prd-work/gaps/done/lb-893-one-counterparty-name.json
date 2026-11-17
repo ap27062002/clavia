@@ -1,0 +1,38 @@
+[
+ {
+  "id": "rule-differs:legal-repository-document.set-counterparty.r.no-second-name-is-added-by-hand.add-counterparty-still-shows",
+  "kind": "rule-differs",
+  "book_id": "legal-repository-document.set-counterparty.r.no-second-name-is-added-by-hand",
+  "part": "part-6-vault",
+  "target_says": "while a document holds one counterparty name or more, its details page shows no \"Add counterparty\" and no other way to add a name; names already held are kept, each with its box and × (pm:answers.md \"no Add counterparty at all: a Legal user keeps one counterparty name by hand on a document\"; Atlas LB-893)",
+  "code_does": "AddName renders the blue \"Add counterparty\" link under the names whenever the document holds one name or more, and its Save adds a second name at the end",
+  "source": "pm:answers.md \"we should not see the Add Counterparty button at all\"",
+  "severity": "normal",
+  "slice": "slice.lb-893-one-counterparty-name",
+  "feature": "feat.repository-details.scope.document-fields",
+  "level": "main",
+  "status": "confirmed",
+  "reason": "LB-893: read on origin/main ade96e28; book error: the book had Add counterparty (removed on 2026-11-17 by the PM's answer); the code follows the old book",
+  "found_by": "dev-loop LB-893",
+  "hint": "Atlas LB-893",
+  "keep_near": ""
+ },
+ {
+  "id": "rule-differs:legal-repository-document.set-counterparty.r.an-empty-counterparty-reads-set.set-is-cut",
+  "kind": "rule-differs",
+  "book_id": "legal-repository-document.set-counterparty.r.an-empty-counterparty-reads-set",
+  "part": "part-6-vault",
+  "target_says": "an empty Counterparty reads the greyed \"Set\" in full, in the same light text and at the same width as an empty End date (pm:request-2026-11-17-lb-893-one-counterparty-name.md \"in light text, the same width and style as an empty End date.\")",
+  "code_does": "the empty Counterparty's Set button sits in the .rp-cpns column, narrower than End date's (about 29 px against 35 px on QA), so the word is cut to \"S…\"",
+  "source": "pm:answers.md \"the same width and style as an empty End date\"",
+  "severity": "normal",
+  "slice": "slice.lb-893-one-counterparty-name",
+  "feature": "feat.repository-details.scope.document-fields",
+  "level": "main",
+  "status": "confirmed",
+  "reason": "LB-893: QA re-test 16 Nov by Hitansh Chandra found \"S…\"; read on origin/main ade96e28",
+  "found_by": "dev-loop LB-893",
+  "hint": "Atlas LB-893",
+  "keep_near": ""
+ }
+]

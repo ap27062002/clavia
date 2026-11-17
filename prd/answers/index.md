@@ -163,7 +163,7 @@ Thing page: [part-6-vault/legal-repository-document/00-about.md](../part-6-vault
 - [Download one document](legal-repository-document-download.md) (`legal-repository-document.download`)
 - [Download a whole group as one .zip](legal-repository-document-download-group.md) (`legal-repository-document.download-group`)
 - [Erase a document when its 7 years of keeping end](legal-repository-document-erase-after-retention.md) (`legal-repository-document.erase-after-retention`)
-- [Edit, add or remove a document's counterparty names](legal-repository-document-set-counterparty.md) (`legal-repository-document.set-counterparty`)
+- [Set, edit or remove a document's counterparty name](legal-repository-document-set-counterparty.md) (`legal-repository-document.set-counterparty`)
 - [Change a document's End date](legal-repository-document-set-end-date.md) (`legal-repository-document.set-end-date`)
 - [Change a document's Renewal](legal-repository-document-set-renewal.md) (`legal-repository-document.set-renewal`)
 - [Mark a document terminated, or undo it](legal-repository-document-set-terminated.md) (`legal-repository-document.set-terminated`)

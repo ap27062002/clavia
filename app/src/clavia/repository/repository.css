@@ -204,10 +204,6 @@
 .rqp.rp-doc .rqv .rqd-v > span:not([class]),
 .rqp.rp-doc .rqv .rqd-v .mx-cell-t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rqp.rp-doc .rqv .rqd-v .rp-st-undo { flex: none; }
-/* Counterparty's button sits inside `.rp-cpns`, which is only as wide as the button's outer box —
-   its -6px left margin included — so a plain max-width of 100% held it 6px short and cut "Set" to
-   "S…" with room to spare */
-.rqp.rp-doc .rqv .rqd-v .rp-cpns > .mx-st-btn { max-width: calc(100% + 6px); }
 
 /* the left pane, top to bottom (prototype repository.css `.rp-title`, `.rp-fields`): the title,
    "<Counterparty> · <Status>" under it, then a clear gap before Document Fields (LB-857) */

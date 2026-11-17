@@ -1,0 +1,198 @@
+{
+ "slice": "slice.lb-893-one-counterparty-name",
+ "book": "prd",
+ "inventory": "prd-work/inventory.json",
+ "made_at": "2026-11-17T16:16:30Z",
+ "seeds": [
+  "legal-repository-document.set-counterparty.r.an-empty-counterparty-reads-set",
+  "legal-repository-document.set-counterparty.r.no-second-name-is-added-by-hand",
+  "legal-repository-document.set-counterparty.r.an-empty-counterparty-reads-set",
+  "legal-repository-document.set-counterparty.r.no-second-name-is-added-by-hand"
+ ],
+ "rows": [
+  {
+   "id": "dec.2026-11-17.one-counterparty-name-by-hand",
+   "kind": "decision",
+   "page": "decisions/dec.2026-11-17.one-counterparty-name-by-hand.md",
+   "why": [
+    "named by legal-repository-document.set-counterparty.r.an-empty-counterparty-reads-set",
+    "named by legal-repository-document.set-counterparty.r.no-second-name-is-added-by-hand"
+   ]
+  },
+  {
+   "id": "legal-repository-document",
+   "kind": "thing",
+   "page": "part-6-vault/legal-repository-document/00-about.md",
+   "why": [
+    "thing of legal-repository-document.set-counterparty.r.an-empty-counterparty-reads-set",
+    "thing of legal-repository-document.set-counterparty.r.no-second-name-is-added-by-hand"
+   ]
+  },
+  {
+   "id": "legal-repository-document.f.counterparty",
+   "kind": "field",
+   "page": "part-6-vault/legal-repository-document/00-about.md",
+   "why": [
+    "named by legal-repository-document.set-counterparty.r.an-empty-counterparty-reads-set",
+    "named by legal-repository-document.set-counterparty.r.no-second-name-is-added-by-hand"
+   ]
+  },
+  {
+   "id": "legal-repository-document.f.last-updated",
+   "kind": "field",
+   "page": "part-6-vault/legal-repository-document/00-about.md",
+   "why": [
+    "named by legal-repository-document.set-counterparty.r.an-empty-counterparty-reads-set"
+   ]
+  },
+  {
+   "id": "legal-repository-document.set-counterparty",
+   "kind": "action",
+   "page": "part-6-vault/legal-repository-document/set-counterparty.md",
+   "why": [
+    "action of legal-repository-document.set-counterparty.r.an-empty-counterparty-reads-set",
+    "action of legal-repository-document.set-counterparty.r.no-second-name-is-added-by-hand"
+   ]
+  },
+  {
+   "id": "legal-repository-document.set-counterparty.r.an-empty-counterparty-reads-set",
+   "kind": "rule",
+   "page": "part-6-vault/legal-repository-document/set-counterparty.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-repository-document.set-counterparty.r.no-second-name-is-added-by-hand",
+   "kind": "rule",
+   "page": "part-6-vault/legal-repository-document/set-counterparty.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-repository-document.set-counterparty.t.set",
+   "kind": "screen-text",
+   "page": "part-6-vault/legal-repository-document/set-counterparty.md",
+   "why": [
+    "names legal-repository-document.set-counterparty.r.an-empty-counterparty-reads-set"
+   ]
+  },
+  {
+   "id": "legal-repository-document.set-counterparty.t.set-link",
+   "kind": "screen-text",
+   "page": "part-6-vault/legal-repository-document/set-counterparty.md",
+   "why": [
+    "names legal-repository-document.set-counterparty.r.an-empty-counterparty-reads-set"
+   ]
+  },
+  {
+   "id": "legal-repository-document.set-counterparty.x.no-add-beside-acme-corp",
+   "kind": "example",
+   "page": "part-6-vault/legal-repository-document/set-counterparty.md",
+   "why": [
+    "named by legal-repository-document.set-counterparty.r.no-second-name-is-added-by-hand"
+   ]
+  },
+  {
+   "id": "legal-repository-document.set-counterparty.x.orbit-ltd-is-set",
+   "kind": "example",
+   "page": "part-6-vault/legal-repository-document/set-counterparty.md",
+   "why": [
+    "named by legal-repository-document.set-counterparty.r.an-empty-counterparty-reads-set"
+   ]
+  },
+  {
+   "id": "q.legal-repository-document-one-counterparty-name",
+   "kind": "question",
+   "page": "part-6-vault/legal-repository-document/set-counterparty.md",
+   "why": [
+    "named by legal-repository-document.set-counterparty.r.an-empty-counterparty-reads-set",
+    "named by legal-repository-document.set-counterparty.r.no-second-name-is-added-by-hand"
+   ]
+  }
+ ],
+ "code": [
+  {
+   "file": "be:entities/ENTITY_TYPE/legal_repository_document_3.json",
+   "why": [
+    "names table legal_repository_document, legal_repository_import"
+   ],
+   "version": 3,
+   "highest": 3
+  },
+  {
+   "file": "be:entities/ENTITY_TYPE/legal_repository_import_3.json",
+   "why": [
+    "names table legal_repository_document, legal_repository_import"
+   ],
+   "version": 3,
+   "highest": 3
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af6f0d52b51f02afcc9084b_8.json",
+   "why": [
+    "names table legal_repository_document, legal_repository_import"
+   ],
+   "version": 8,
+   "highest": 8
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af6f0d72b51f02afcc908f1_8.json",
+   "why": [
+    "names table legal_repository_document"
+   ],
+   "version": 8,
+   "highest": 8
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af6f0d8f3a78544d06d12fe_8.json",
+   "why": [
+    "names table legal_repository_document"
+   ],
+   "version": 8,
+   "highest": 8
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af6f0ddf3a78544d06d13b3_11.json",
+   "why": [
+    "names table legal_repository_document, legal_repository_import"
+   ],
+   "version": 11,
+   "highest": 11
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af6f0e72b51f02afcc90e53_7.json",
+   "why": [
+    "names table legal_repository_document"
+   ],
+   "version": 7,
+   "highest": 7
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af6f0e9f3a78544d06d173a_13.json",
+   "why": [
+    "names table legal_repository_document, legal_repository_import"
+   ],
+   "version": 13,
+   "highest": 13
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af6f0ea2b51f02afcc91098_14.json",
+   "why": [
+    "names table legal_repository_document, legal_repository_import"
+   ],
+   "version": 14,
+   "highest": 14
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af6f0ec2b51f02afcc911ad_7.json",
+   "why": [
+    "names table legal_repository_document, legal_repository_import"
+   ],
+   "version": 7,
+   "highest": 7
+  }
+ ],
+ "json_paths": []
+}

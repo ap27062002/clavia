@@ -64,7 +64,7 @@ Nothing on another thing reaches it.
 | started by | runs | full answer |
 |---|---|---|
 | the action Make a Repository document from a file that passed its checks (`legal-repository-document.add`) | legal-counterparty-name.add | [open](../../answers/legal-counterparty-name-add.md) |
-| the action Edit, add or remove a document's counterparty names (`legal-repository-document.set-counterparty`) | legal-counterparty-name.add | [open](../../answers/legal-counterparty-name-add.md) |
+| the action Set, edit or remove a document's counterparty name (`legal-repository-document.set-counterparty`) | legal-counterparty-name.add | [open](../../answers/legal-counterparty-name-add.md) |
 | the action Change one field of a request (`legal-activity.legal-intake-update-field`) | legal-counterparty-name.add | [open](../../answers/legal-counterparty-name-add.md) |
 | the action Submit a request (`legal-intake-settings.legal-intake-create-request`) | legal-counterparty-name.add | [open](../../answers/legal-counterparty-name-add.md) |
 
