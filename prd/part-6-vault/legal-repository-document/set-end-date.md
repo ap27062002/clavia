@@ -47,7 +47,7 @@ legal-repository-document.f.erase-not-before; a later day or Clear that ends it 
 ## 2. Rules
 
 #### legal-repository-document.set-end-date.r.a-picked-day-is-the-end-date · A day picked in the calendar becomes the End date
-**When** a Legal user picks a day other than the current End date in a document's End date calendar, **the system shall** store it as the End date, close the calendar, and work the status and Last renewal out again from it, so a passed End date with Renewal not Auto reads Expired and a future one reads Active; picking the day it already holds does nothing.
+**When** a Legal user picks a day other than the current End date in a document's End date calendar, **the system shall** store it as the End date, close the calendar, and work the status and Last renewal out again from it, so a passed End date reads Expired, whatever Renewal says, and a future one reads Active; picking the day it already holds does nothing.
 
 ```rule
 id: legal-repository-document.set-end-date.r.a-picked-day-is-the-end-date
@@ -56,14 +56,14 @@ uses: [legal-repository-document.f.end-date, legal-repository-document.c.is-expi
 cases: [time]
 states: [legal-repository-document.s.active, legal-repository-document.s.expired, legal-repository-document.s.past-retention]
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-11-17.expired-goes-by-the-end-date-alone
 questions: []
 examples: [legal-repository-document.set-end-date.x.a-dpa-gets-its-end-date, legal-repository-document.set-end-date.x.a-later-end-date-brings-it-back]
 proofs: []
 sources:
   - pm:request-2026-11-12-repository.md "Picking a day saves at once and shows"
   - pm:request-2026-11-12-repository.md "End date set to <date> by <person>."
-  - pm:request-2026-11-12-repository.md "Changing Renewal or End date can change the status, because Expired depends on both."
+  - pm:answers.md "Let expired go by end date alone for now (manually set possible by admin and assignees)"
   - pm:request-2026-11-12-repository.md "A person can still set Terminated or an End date by hand."
   - pm:request-2026-11-12-repository.md "No, nothing happens"
 ```
@@ -157,7 +157,7 @@ given:
 when: on 12 Nov 2026, Raj, a Legal Junior, opens its End date calendar and picks 30 Sep 2026
 then:
   - the message reads "End date set to 30 Sep 2026 by Raj Mehta."
-  - its status now reads Expired, since the End date has passed and Renewal is None
+  - its status now reads Expired, since the End date has passed
   - read back: Raj goes back to the list; the row shows End date 30 Sep 2026 and Status Expired, and the End date chip counts it under Already passed, not under No end date of its own
 proof: none
 ```

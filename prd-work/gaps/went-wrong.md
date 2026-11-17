@@ -70,3 +70,4 @@ slice: gaps
 | write-prd | - | none |
 | write-prd | K43 | todo.669189 |
 | write-prd | Way 3 step 2, K65 | todo.668400 |
+| write-prd | check K68 / write-prd Way 3 | todo.893016 |

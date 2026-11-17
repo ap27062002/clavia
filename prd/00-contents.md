@@ -191,7 +191,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Repository document types](part-6-vault/kinds-legal-repository-type.md) | kind.legal-repository-type | kinds | draft | 0 | 0 | 0 |
 | [Counterparty name](part-6-vault/legal-counterparty-name/00-about.md) | legal-counterparty-name | thing | removed | 5 | 0 | 2 |
 | [Put a new counterparty name in the stored list](part-6-vault/legal-counterparty-name/add.md) | legal-counterparty-name.add | action | removed | 6 | 0 | 5 |
-| [Repository document](part-6-vault/legal-repository-document/00-about.md) | legal-repository-document | thing | draft | 62 | 3 | 40 |
+| [Repository document](part-6-vault/legal-repository-document/00-about.md) | legal-repository-document | thing | draft | 62 | 3 | 43 |
 | [Make a Repository document from a file that passed its checks](part-6-vault/legal-repository-document/add.md) | legal-repository-document.add | action | draft | 13 | 2 | 7 |
 | [Delete a document, with Undo while the message shows](part-6-vault/legal-repository-document/delete.md) | legal-repository-document.delete | action | draft | 10 | 0 | 6 |
 | [Download a whole group as one .zip](part-6-vault/legal-repository-document/download-group.md) | legal-repository-document.download-group | action | draft | 4 | 1 | 4 |
@@ -199,7 +199,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Erase a document when its 7 years of keeping end](part-6-vault/legal-repository-document/erase-after-retention.md) | legal-repository-document.erase-after-retention | action | draft | 11 | 3 | 5 |
 | [Edit, add or remove a document's counterparty names](part-6-vault/legal-repository-document/set-counterparty.md) | legal-repository-document.set-counterparty | action | draft | 6 | 0 | 4 |
 | [Change a document's End date](part-6-vault/legal-repository-document/set-end-date.md) | legal-repository-document.set-end-date | action | draft | 4 | 0 | 1 |
-| [Change a document's Renewal](part-6-vault/legal-repository-document/set-renewal.md) | legal-repository-document.set-renewal | action | draft | 1 | 0 | 1 |
+| [Change a document's Renewal](part-6-vault/legal-repository-document/set-renewal.md) | legal-repository-document.set-renewal | action | draft | 1 | 1 | 1 |
 | [Mark a document terminated, or undo it](part-6-vault/legal-repository-document/set-terminated.md) | legal-repository-document.set-terminated | action | draft | 2 | 0 | 1 |
 | [Change a document's type](part-6-vault/legal-repository-document/set-type.md) | legal-repository-document.set-type | action | draft | 2 | 0 | 0 |
 | [Share a document: add or remove Viewers, set General access, copy its link](part-6-vault/legal-repository-document/share.md) | legal-repository-document.share | action | draft | 6 | 0 | 0 |
@@ -526,6 +526,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [A document's ⋯ menu has one void, Void and Edit; Void signature request leaves it](decisions/dec.2026-11-16.void-and-edit-is-the-one-void.md) | dec.2026-11-16.void-and-edit-is-the-one-void | decision | agreed | 0 | 0 | 0 |
 | [Each person changes only their own profile, and only a legal admin changes the company name](decisions/dec.2026-11-16.who-may-change-settings-general.md) | dec.2026-11-16.who-may-change-settings-general | decision | agreed | 0 | 0 | 0 |
 | [The workspace's legal skills stay with Clavia and show as shared, read-only](decisions/dec.2026-11-16.workspace-skills-stay-and-show-as-shared.md) | dec.2026-11-16.workspace-skills-stay-and-show-as-shared | decision | agreed | 0 | 0 | 0 |
+| [Expired goes by the End date alone](decisions/dec.2026-11-17.expired-goes-by-the-end-date-alone.md) | dec.2026-11-17.expired-goes-by-the-end-date-alone | decision | agreed | 0 | 0 | 0 |
 | [Without an Outlook connection of the person's own, Email with Outlook stays on and a click offers Connect in a snackbar](decisions/dec.2026-11-17.outlook-not-connected-snackbar.md) | dec.2026-11-17.outlook-not-connected-snackbar | decision | agreed | 0 | 0 | 0 |
 | [The signed card shows where its copy is filed, looked up by the DocuSign envelope id, with no new stored data](decisions/dec.2026-11-17.the-signed-card-looks-up-its-filing.md) | dec.2026-11-17.the-signed-card-looks-up-its-filing | decision | agreed | 0 | 0 | 0 |
 | [An upload adds each file as it passes, shows no In process rows, and retries from the file or the footer's Retry](decisions/dec.2026-11-17.upload-adds-files-one-by-one.md) | dec.2026-11-17.upload-adds-files-one-by-one | decision | agreed | 0 | 0 | 0 |
