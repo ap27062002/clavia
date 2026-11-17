@@ -71,7 +71,7 @@ export function DocxView({
 }) {
   const [state, setState] = useState<DocxViewState>({ k: 'loading' })
   const [retry, setRetry] = useState(0)
-  const { containerRef, frameStyle, fitted } = useFitToWidth(state.k === 'drawn' ? state.render.naturalWidth : undefined)
+  const { containerRef, frameStyle, fitted } = useFitToWidth(state.k === 'drawn' ? state.render.naturalWidth : undefined, state.k === 'drawn' ? state.render.widestWidth : undefined)
   // the drawing the frame has loaded (its load event): it shows only then, styled and fitted (frameReveal.ts)
   const [loaded, setLoaded] = useState<string | null>(null)
   const srcDoc = state.k === 'drawn' ? state.render.srcDoc : null

@@ -14,6 +14,13 @@
 // - A list can replace a whole level (a w:lvl inside w:lvlOverride: "Part %1:" for one list of an
 //   "Article %1" numbering); docx-preview read only the abstract levels. Each such list is given
 //   its own copy of the abstract numbering before docx-preview reads it (foldLevelOverrides).
+// - A numbering can take its levels from a numbering style (w:numStyleLink names the style; the
+//   numbering that defines it carries w:styleLink with the same name). docx-preview reads only a
+//   numbering's own levels, so such a list drew no number and no indent (loop3 bug hunt:
+//   n01-legalnum). The defining numbering's levels are copied in first (resolveStyleLinks).
+// - A style may name its list (w:numId) and not its level (w:ilvl). Word takes the level whose
+//   w:pStyle names the style, else the first; docx-preview handled the first case only and drew no
+//   number for the second ("docx-num-4-undefined"). The first level is written in (withListLevels).
 import {
   indexLevels,
   indexStyles,
@@ -47,6 +54,53 @@ const NUM = /<w:num\b[^>]*\bw:numId="([^"]+)"[^>]*>([\s\S]*?)<\/w:num>/g
 const ABSTRACT = /<w:abstractNum\b[^>]*\bw:abstractNumId="([^"]+)"[^>]*>([\s\S]*?)<\/w:abstractNum>/g
 // a whole level: `<w:lvl ` (never <w:lvlText …/> and the like), to its own close
 const LEVEL = /<w:lvl\s[^>]*?\bw:ilvl="(\d+)"[^>]*>[\s\S]*?<\/w:lvl>/g
+
+/**
+ * The numbering part with each abstract numbering that takes its levels from a numbering style
+ * (w:numStyleLink) given the levels of the abstract numbering that defines that style (w:styleLink
+ * of the same name), for each level it does not define itself. The link stays. A part with no
+ * such link, or a link no numbering defines, is returned as it is. Runs before foldLevelOverrides,
+ * so a list overriding a level of a linked numbering copies the resolved levels.
+ */
+export function resolveStyleLinks(numberingXml: string): string {
+  if (!numberingXml.includes('<w:numStyleLink')) return numberingXml
+  const defining = new Map<string, string[]>()
+  for (const a of numberingXml.matchAll(ABSTRACT)) {
+    const style = /<w:styleLink\b[^>]*\bw:val="([^"]+)"/.exec(a[2])?.[1]
+    if (style !== undefined && !defining.has(style)) defining.set(style, [...a[2].matchAll(LEVEL)].map((l) => l[0]))
+  }
+  const out = numberingXml.replace(ABSTRACT, (whole: string, _id: string, body: string) => {
+    const style = /<w:numStyleLink\b[^>]*\bw:val="([^"]+)"/.exec(body)?.[1]
+    const levels = style === undefined ? undefined : defining.get(style)
+    if (!levels) return whole
+    const own = new Set([...body.matchAll(LEVEL)].map((l) => l[1]))
+    const added = levels.filter((lvl) => !own.has(/\bw:ilvl="(\d+)"/.exec(lvl)?.[1] ?? ''))
+    if (added.length === 0) return whole
+    const close = whole.lastIndexOf('</w:abstractNum>')
+    return whole.slice(0, close) + added.join('') + whole.slice(close)
+  })
+  return out
+}
+
+/**
+ * The styles part with each style whose w:numPr names a list (w:numId) but no level (w:ilvl) given
+ * the first level, as Word reads it, unless a list level names the style (a w:lvl's w:pStyle):
+ * Word, and docx-preview, take that level's number then. A w:numId of 0 (no list) and any other
+ * style are left as they are.
+ */
+export function withListLevels(stylesXml: string, numberingXml = ''): string {
+  if (!stylesXml.includes('<w:numPr>')) return stylesXml
+  const named = new Set([...numberingXml.matchAll(/<w:pStyle\b[^>]*?\bw:val="([^"]+)"/g)].map((m) => m[1]))
+  return stylesXml.replace(/<w:style\b[^>]*>(?:(?!<\/w:style>)[\s\S])*<\/w:style>/g, (style: string) => {
+    const id = /\bw:styleId="([^"]+)"/.exec(style)?.[1]
+    if (id === undefined || named.has(id)) return style
+    return style.replace(/<w:numPr>((?:(?!<\/w:numPr>)[\s\S])*?)<\/w:numPr>/, (whole: string, inner: string) =>
+      // numId 0 takes numbering away: it names no list to be at a level of
+      /<w:numId\b/.test(inner) && !/<w:numId\b[^>]*?\bw:val="0"/.test(inner) && !/<w:ilvl\b/.test(inner) ? `<w:numPr><w:ilvl w:val="0"/>${inner}</w:numPr>` : whole,
+    )
+  })
+}
+
 const abstractIdOf = (num: string) => /<w:abstractNumId\b[^>]*\bw:val="([^"]+)"/.exec(num)?.[1]
 
 /**

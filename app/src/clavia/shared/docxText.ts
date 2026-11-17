@@ -10,10 +10,13 @@
 //     endnote references as their running number;
 //   - <w:delText> (deleted tracked text) and field instructions (<w:instrText>) left out,
 //     because neither is drawn;
+//   - with `formFieldsDrawn`, each legacy check box and drop-down as the box or entry the view
+//     draws for it (drawFormFields), so a view that draws them counts them on both sides;
 //   - of each mc:AlternateContent (a text box written as Word's shape and again as an older copy),
 //     only the mc:Fallback, the one docx-preview draws (withFallbacksOnly).
 // Line and page breaks draw no text, so they add nothing here either.
 
+import { drawFormFields } from './docxView/formFields'
 import { formatNoteNumber, type NoteNumbering } from './docxView/noteMarks'
 
 const ENTITIES: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" }
@@ -75,13 +78,18 @@ function withFallbacksOnly(body: string): string {
 
 /**
  * The body text of a document.xml, as docx-preview draws it. With `movesDrawn`, words moved away
- * (w:moveFrom) are left out: the view draws them struck through, as a deletion (LB-506).
+ * (w:moveFrom) are left out: the view draws them struck through, as a deletion (LB-506). With
+ * `formFieldsDrawn`, legacy check boxes and drop-downs count as the view draws them (formFields.ts).
  */
-export function docxBodyText(documentXml: string, { movesDrawn = false, footnotes: notes }: { movesDrawn?: boolean; footnotes?: NoteNumbering } = {}): string {
+export function docxBodyText(
+  documentXml: string,
+  { movesDrawn = false, formFieldsDrawn = false, footnotes: notes }: { movesDrawn?: boolean; formFieldsDrawn?: boolean; footnotes?: NoteNumbering } = {},
+): string {
   // a paragraph's tab STOPS (<w:tabs><w:tab w:pos=…/></w:tabs>) are not tab characters: left out
   let body = (documentXml.match(/<w:body>([\s\S]*)<\/w:body>/)?.[1] ?? '').replace(/<w:tabs>[\s\S]*?<\/w:tabs>/g, '')
   body = withFallbacksOnly(withoutEquations(body))
   if (movesDrawn) body = body.replace(/<w:moveFrom\b[^>]*?(?:\/>|>[\s\S]*?<\/w:moveFrom>)/g, '')
+  if (formFieldsDrawn) body = drawFormFields(body)
   let out = ''
   let footnotes = 0
   let endnotes = 0

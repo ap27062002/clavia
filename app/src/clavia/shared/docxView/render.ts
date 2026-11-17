@@ -35,6 +35,9 @@ export const CSP = "default-src 'none'; img-src data:; style-src 'unsafe-inline'
 
 // The platform's frame styles, one entry per rule (renderDocxHtml.ts FRAME_STYLE), then ours:
 // - pages on the app's paper: a soft shadow and a gap between pages instead of the library's grey
+// - pages centred only while they fit (safe center): the frame is scaled from the most common page
+//   width (measurePageWidths), and a wider page (a landscape section) starts at the left edge,
+//   where it can be scrolled sideways, instead of being cut off on both sides
 // - a shaded cell whose fill is dark draws Word's automatic-colour words light (#477)
 // - people's tracked changes in the app's red/green, not the platform's blue (LB-581, pm:answers.md
 //   "inserted words green and underlined, deleted words red and struck through")
@@ -42,7 +45,7 @@ export const CSP = "default-src 'none'; img-src data:; style-src 'unsafe-inline'
 //   green bar in the margin; a row inserted whole green, deleted whole red, as Word marks them
 export const FRAME_STYLE = `
 html,body{margin:0;padding:0;background:transparent}
-body .${CLASS_NAME}-wrapper{background:transparent;padding:12px 12px 24px}
+body .${CLASS_NAME}-wrapper{background:transparent;padding:12px 12px 24px;align-items:safe center}
 body .${CLASS_NAME}-wrapper>section.${CLASS_NAME}{box-shadow:0 1px 2px rgba(20,20,19,.08),0 12px 28px -18px rgba(20,20,19,.3);margin-bottom:24px}
 body .${CLASS_NAME}-wrapper>section.${CLASS_NAME}:last-child{margin-bottom:0}
 .${CLASS_NAME} ins{text-decoration:underline;text-decoration-color:rgba(31,110,70,.45);text-underline-offset:3px;color:#1F6E46;background:#E8F2EC;border-radius:2px}
@@ -88,18 +91,39 @@ export const OPTIONS = {
 
 export interface DocxRender {
   srcDoc: string
-  /** Undefined when the page width cannot be read; the frame is then not scaled. */
+  /** The most common page width: the frame is scaled from it. Undefined when no page width can be read; the frame is then not scaled. */
   naturalWidth: number | undefined
+  /** The widest page's width: shown whole when the panel has room, else scrolled to inside the frame. */
+  widestWidth: number | undefined
   /** whether the drawn body text is the file's, character for character */
   check: TextCheck
 }
 
-function measureNaturalWidth(staging: HTMLElement): number | undefined {
-  const width = staging.querySelector<HTMLElement>(`section.${CLASS_NAME}`)?.style.width
-  if (!width?.endsWith('pt')) return undefined
-  const points = Number.parseFloat(width)
-  if (!Number.isFinite(points) || points <= 0) return undefined
-  return Math.round(points * PT_TO_PX) + WRAPPER_GUTTER_PX * 2
+/**
+ * The frame's natural width and its widest page's, each plus the wrapper's gutters. The natural
+ * width is the MOST COMMON page width (a tie goes to the first page's): the frame is scaled from it,
+ * so one landscape section does not shrink every portrait page (review of #770; Word keeps the
+ * portrait scale and draws the wide page wider). A wider page is drawn at the same scale and scrolls
+ * sideways inside the frame (FRAME_STYLE's safe center keeps its left edge reachable); before, the
+ * first page alone was read and a later wider page was cut off on both sides (loop3 bug hunt:
+ * n16-orient, uk-msc-sched). Both undefined when no page's width can be read.
+ */
+export function measurePageWidths(staging: HTMLElement): { natural: number | undefined; widest: number | undefined } {
+  const counts = new Map<number, number>()
+  for (const page of staging.querySelectorAll<HTMLElement>(`section.${CLASS_NAME}`)) {
+    const width = page.style.width
+    if (!width.endsWith('pt')) continue
+    const points = Number.parseFloat(width)
+    if (!Number.isFinite(points) || points <= 0) continue
+    const px = Math.round(points * PT_TO_PX) + WRAPPER_GUTTER_PX * 2
+    counts.set(px, (counts.get(px) ?? 0) + 1)
+  }
+  if (counts.size === 0) return { natural: undefined, widest: undefined }
+  let natural = 0
+  let most = 0
+  // a Map keeps first-seen order, so a tie keeps the earlier page's width
+  for (const [px, n] of counts) if (n > most) [natural, most] = [px, n]
+  return { natural, widest: Math.max(...counts.keys()) }
 }
 
 function releaseCommentHighlight() {
@@ -240,7 +264,7 @@ export async function renderDocxToHtml(buffer: ArrayBuffer, signal?: AbortSignal
     finishDrawnMarks(staging, prepared, CLASS_NAME, { keepMarks: true })
     // against the FILE's own text: words moved away are drawn as deleted, so they are left out (LB-506)
     const notes = prepared.footnotes
-    const check = compareDocxText(docxBodyText(fileXml, { movesDrawn: true, footnotes: notes }), drawnBodyText(staging, { footnoteNumbers: !notes?.restartEachPage }))
+    const check = compareDocxText(docxBodyText(fileXml, { movesDrawn: true, formFieldsDrawn: prepared.marked, footnotes: notes }), drawnBodyText(staging, { footnoteNumbers: !notes?.restartEachPage }))
     // after the check: tabs drawn at their stops no longer hold the em space the check counts
     finishWordLayout(staging, layout, CLASS_NAME)
 
@@ -268,11 +292,13 @@ export async function renderDocxToHtml(buffer: ArrayBuffer, signal?: AbortSignal
 
     throwIfAborted(signal)
     const body = staging.innerHTML
+    const widths = measurePageWidths(staging)
     return {
       srcDoc: finishSrcDoc(
         `<!doctype html><html><head><meta http-equiv="Content-Security-Policy" content="${CSP}"><style>${frameCss}</style></head><body>${body}</body></html>`,
       ),
-      naturalWidth: measureNaturalWidth(staging),
+      naturalWidth: widths.natural,
+      widestWidth: widths.widest,
       check,
     }
   } finally {

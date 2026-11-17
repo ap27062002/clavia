@@ -4,7 +4,9 @@ import type JSZip from 'jszip'
 import { trackedChanges, type TrackedChange } from './changeAuthors'
 import { footnoteNumbering, markNoteRefs, type NoteNumbering } from './noteMarks'
 import { markPositionalTabs } from './tabStops'
-import { foldLevelOverrides } from './numberCounters'
+import { foldLevelOverrides, resolveStyleLinks, withListLevels } from './numberCounters'
+import { withDefaultFontSize } from './docDefaults'
+import { drawFormFields } from './formFields'
 import {
   convertMoves,
   expandSimpleFields,
@@ -74,13 +76,22 @@ export async function prepareDocx(zip: JSZip, documentXml: string, original: Arr
   const body = prepareBody(documentXml, stylesXml)
   if (!body) return { marked: false, buffer: original, documentXml, sections: [], formatMarks: [], partChanges: [] }
   const formatMarks = [...body.formatMarks]
-  // positional tabs drawn (tabStops.ts): in the copy docx-preview reads, not in the text checked
-  zip.file('word/document.xml', markPositionalTabs(body.xml), STORED)
+  // positional tabs drawn (tabStops.ts), legacy check boxes and drop-downs shown (formFields.ts):
+  // in the copy docx-preview reads; the text check counts the form fields too (formFieldsDrawn)
+  zip.file('word/document.xml', markPositionalTabs(drawFormFields(body.xml)), STORED)
 
-  // a list that replaces a whole level gets its own copy of its numbering (numberCounters.ts)
+  // a list that takes its levels from a numbering style is given them, and a list that replaces a
+  // whole level gets its own copy of its numbering (numberCounters.ts)
   const numberingXml = await zip.file('word/numbering.xml')?.async('string')
+
+  // a file that sets no font size is drawn at Word's 10pt, not the browser's 16px (docDefaults.ts),
+  // and a list style that names no level, and that no level names, is at the first (numberCounters.ts)
+  if (stylesXml) {
+    const sized = withListLevels(withDefaultFontSize(stylesXml), numberingXml)
+    if (sized !== stylesXml) zip.file('word/styles.xml', sized, STORED)
+  }
   if (numberingXml) {
-    const folded = foldLevelOverrides(numberingXml)
+    const folded = foldLevelOverrides(resolveStyleLinks(numberingXml))
     if (folded !== numberingXml) zip.file('word/numbering.xml', folded, STORED)
   }
 
@@ -99,7 +110,7 @@ export async function prepareDocx(zip: JSZip, documentXml: string, original: Arr
     try {
       let part = markPageFields(convertMoves(expandSimpleFields(unwrapContentControls(stripOwnMarks(xml)))))
       const partFormats = markFormatChanges(part, formatMarks.length)
-      part = markPositionalTabs(markPart(partFormats.xml, partChanges.length))
+      part = markPositionalTabs(drawFormFields(markPart(partFormats.xml, partChanges.length)))
       formatMarks.push(...partFormats.marks)
       partChanges.push(trackedChanges(part))
       zip.file(name, part, STORED)
