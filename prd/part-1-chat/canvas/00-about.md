@@ -201,7 +201,7 @@ sources:
   - fe:clavia/artifact/artifactStore.ts "openArtifact: (artifact: ArtifactState, opts: { route: string;"
   - fe:clavia/screens/PlaybooksScreen.tsx "if (playbookId && !gone) openArtifact(playbookArtifact(playbookId)"
   - fe:clavia/chat/ThreadScreen.tsx "if (state) openArtifact(state, { route: pathname })"
-  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "!canSee(row, me.userId, chat.rights, isLegalAdmin(me))"
+  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "!canSee(row, { userId: me.userId, admin: isLegalAdmin(me), chat: chat.rights })"
   - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "const owner = !!row && canEdit(row, me.userId, chat.rights) && !open.published"
   - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "const current = open.vi ?? (owner ? last : (pb.published ?? last))"
 ```

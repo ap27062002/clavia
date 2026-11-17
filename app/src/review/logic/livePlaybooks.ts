@@ -34,7 +34,12 @@ export function visiblePlaybooks(
   me: string | undefined,
   sharing: boolean,
 ): StoredPlaybookRow[] {
-  return rows.filter((row) => row.status === 'live' && (sharing ? canSee(row, me) : isOwner(row, me)))
+  // the picker's own effective rights, by design: an Admin's or a chat-sharer's extra reach
+  // does not widen which PUBLISHED playbook a review may pick, only which one they may see
+  // elsewhere in the app, so this stays `admin: false, chat: undefined` on purpose, not an
+  // oversight the required `PlaybookViewer` would otherwise catch
+  const viewer = (userId: string | undefined) => ({ userId, admin: false, chat: undefined })
+  return rows.filter((row) => row.status === 'live' && (sharing ? canSee(row, viewer(me)) : isOwner(row, me)))
 }
 
 const text = (value: unknown) => (typeof value === 'string' ? value.trim() : '')

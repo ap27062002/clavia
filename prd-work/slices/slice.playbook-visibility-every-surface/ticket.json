@@ -1,0 +1,27 @@
+{
+  "kind": "build",
+  "title": "An Admin can't open a restricted playbook by its link",
+  "why": "A Legal Admin opening someone else's restricted playbook by its link is told they need access.",
+  "now": "On QA, a Legal Admin sees a restricted playbook in the list, but its link page says they need access.",
+  "details": [
+    "The who-may-see function took two rights, chat and admin, as optional. One earlier change added the admin right and updated most of its callers, but left two still passing neither right: the link page, and part of the list",
+    "Fix: that function now takes one required viewer value, so a caller that drops a right fails to build",
+    "The link page and the list now read the Admin flag and the chat rights the same way the playbook page already did",
+    "The Word add-in's own picker is left unchanged on purpose",
+    "See the pull request for the full list of callers"
+  ],
+  "done_when": [
+    "an Admin opens someone else's restricted, published playbook by its link and sees it, read only",
+    "a person the playbook's chat is shared with sees a draft they do not own on the list and on its own page",
+    "an outsider with neither right still sees the no-access page",
+    "the new proof rows for who may see a playbook pass"
+  ],
+  "change": [
+    "who may see a playbook now takes one required viewer value instead of two rights that could be left out"
+  ],
+  "book": ["obj-lb-playbook.r.who-may-see-a-playbook", "obj-lb-playbook.r.an-admin-reads-drafts-too", "obj-lb-playbook.c.may-see"],
+  "part": "part-2-playbooks",
+  "severity": "privacy",
+  "type": "Bug",
+  "dev_category": "UI"
+}

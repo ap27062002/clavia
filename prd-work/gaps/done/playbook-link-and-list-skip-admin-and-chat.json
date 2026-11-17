@@ -1,0 +1,18 @@
+[
+ {
+  "id": "bug:playbook-link-and-list-skip-admin-and-chat",
+  "kind": "access",
+  "book_id": "obj-lb-playbook.r.who-may-see-a-playbook",
+  "part": "part-2-playbooks",
+  "target_says": "obj-lb-playbook.r.who-may-see-a-playbook (decided): a playbook is shown, in the list, on its page, on its link page and to any direct call, only to a person who may see it (obj-lb-playbook.c.may-see) -- the owner, an editor, anyone the chat is shared with in any role, an Admin on the Legal team, or the published audience.",
+  "code_does": "canSee took chat and admin as OPTIONAL trailing arguments (LB-766, PR #638). Two of its five callers never passed them: linkPageState (the link page, PlaybookDetailsPage.tsx) passed neither, and PlaybooksListScreen.tsx passed admin but not chat. So a Legal Admin opening another person's published, restricted playbook by its link read \"You need access to this artifact\", and a draft shared through its chat with someone else did not show for them on the list, even though the playbook page and the chat gate already let both in.",
+  "source": "fe:data/playbookAccess.ts \"export function canSee(row: Access, me: string | undefined, chat?: PlaybookChatRights, admin?: boolean)\"",
+  "severity": "privacy",
+  "slice": "slice.playbook-visibility-every-surface",
+  "feature": "feat.playbooks-publish.scope.server-enforces",
+  "status": "confirmed",
+  "reason": "",
+  "found_by": "coordinator, verified on QA 17 Nov",
+  "hint": "app/src/data/playbookAccess.ts canSee, linkPageState; app/src/clavia/playbooks/PlaybookDetailsPage.tsx; app/src/clavia/playbooks/PlaybooksListScreen.tsx. Why missed: optional trailing rights params on canSee let a caller compile while leaving a right out, and no proof row exercised the link page or the list against an Admin/chat-sharer together; fixed by making the viewer object required (PlaybookViewer) so a caller leaving a right out fails to compile, and by adding proof rows for both surfaces."
+ }
+]

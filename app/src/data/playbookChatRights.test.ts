@@ -8,6 +8,7 @@ import { CHAT_ROLES, chatRightsOf } from './chatShare'
 const draft = { ownerUserId: '1', status: 'draft', audience: undefined, shared_with: [] } as Parameters<typeof canSee>[0]
 const contributor = { canSend: true, canComment: true }
 const commenter = { canSend: false, canComment: true }
+const viewer = (userId: string, chat?: typeof contributor) => ({ userId, admin: false, chat })
 
 describe('canEdit with the playbook chat', () => {
   it('lets the owner edit, as before', () => {
@@ -24,11 +25,11 @@ describe('canEdit with the playbook chat', () => {
 
 describe('canSee with the playbook chat', () => {
   it('shows a draft to anyone the chat is shared with, Commenter included', () => {
-    expect(canSee(draft, '2', contributor)).toBe(true)
-    expect(canSee(draft, '2', commenter)).toBe(true)
+    expect(canSee(draft, viewer('2', contributor))).toBe(true)
+    expect(canSee(draft, viewer('2', commenter))).toBe(true)
   })
   it('keeps a draft from anyone else, as before', () => {
-    expect(canSee(draft, '2')).toBe(false)
+    expect(canSee(draft, viewer('2'))).toBe(false)
   })
 })
 

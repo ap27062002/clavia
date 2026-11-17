@@ -30,6 +30,13 @@ import { clonedName } from '@/clavia/playbooks/useClonePlaybook'
 const ME = '116306'
 const OTHER = '116363'
 
+/** The viewer object every `canSee` call must hand in: id, admin flag, chat rights. */
+const viewer = (userId: string | undefined, opts?: { admin?: boolean; chat?: { canSend: boolean; canComment: boolean } }) => ({
+  userId,
+  admin: opts?.admin ?? false,
+  chat: opts?.chat,
+})
+
 describe('who owns a playbook', () => {
   it('is the user who created the row, and nobody owns a row with no stamp', () => {
     expect(isOwner({ ownerUserId: ME }, ME)).toBe(true)
@@ -49,25 +56,25 @@ describe('who owns a playbook', () => {
 
 describe('who may see a playbook', () => {
   it('the owner always, whatever its status', () => {
-    for (const status of ['draft', 'live', 'archived'] as const) expect(canSee({ ownerUserId: ME, status }, ME)).toBe(true)
+    for (const status of ['draft', 'live', 'archived'] as const) expect(canSee({ ownerUserId: ME, status }, viewer(ME))).toBe(true)
   })
   it("never someone else's draft or archive", () => {
-    expect(canSee({ ownerUserId: OTHER, status: 'draft' }, ME)).toBe(false)
-    expect(canSee({ ownerUserId: OTHER, status: 'archived', audience: 'workspace' }, ME)).toBe(false)
+    expect(canSee({ ownerUserId: OTHER, status: 'draft' }, viewer(ME))).toBe(false)
+    expect(canSee({ ownerUserId: OTHER, status: 'archived', audience: 'workspace' }, viewer(ME))).toBe(false)
   })
   it('a published playbook: everyone at the workspace, the default for one published before', () => {
-    expect(canSee({ ownerUserId: OTHER, status: 'live', audience: 'workspace' }, ME)).toBe(true)
-    expect(canSee({ ownerUserId: OTHER, status: 'live' }, ME)).toBe(true)
+    expect(canSee({ ownerUserId: OTHER, status: 'live', audience: 'workspace' }, viewer(ME))).toBe(true)
+    expect(canSee({ ownerUserId: OTHER, status: 'live' }, viewer(ME))).toBe(true)
     expect(audienceOf({ ownerUserId: OTHER, status: 'live' })).toBe('workspace')
     expect(audienceOf({ ownerUserId: OTHER, status: 'draft', audience: 'workspace' })).toBeUndefined()
   })
   it('restricted: only the people on its list', () => {
     const row = { ownerUserId: OTHER, status: 'live' as const, audience: 'restricted' as const, shared_with: ['116052'] }
-    expect(canSee(row, ME)).toBe(false)
-    expect(canSee({ ...row, shared_with: [ME] }, ME)).toBe(true)
+    expect(canSee(row, viewer(ME))).toBe(false)
+    expect(canSee({ ...row, shared_with: [ME] }, viewer(ME))).toBe(true)
   })
   it('nobody who is not signed in', () => {
-    expect(canSee({ ownerUserId: OTHER, status: 'live' }, undefined)).toBe(false)
+    expect(canSee({ ownerUserId: OTHER, status: 'live' }, viewer(undefined))).toBe(false)
   })
 })
 
@@ -76,20 +83,48 @@ describe('who may see a playbook', () => {
 describe('an Admin on the Legal team sees every playbook', () => {
   it("sees someone else's draft, live and archived playbook with the admin flag", () => {
     for (const status of ['draft', 'live', 'archived'] as const) {
-      expect(canSee({ ownerUserId: OTHER, status }, ME, undefined, true)).toBe(true)
+      expect(canSee({ ownerUserId: OTHER, status }, viewer(ME, { admin: true }))).toBe(true)
     }
   })
   it('sees a restricted playbook even when not on its shared_with list, with the admin flag', () => {
     const row = { ownerUserId: OTHER, status: 'live' as const, audience: 'restricted' as const, shared_with: ['116052'] }
-    expect(canSee(row, ME, undefined, true)).toBe(true)
-    expect(canSee(row, ME, undefined, false)).toBe(false)
+    expect(canSee(row, viewer(ME, { admin: true }))).toBe(true)
+    expect(canSee(row, viewer(ME, { admin: false }))).toBe(false)
+  })
+  // the published, restricted playbook from the bug report: an Admin sees it on the list, its
+  // page, its link page and any direct call, even though the audience's own list leaves them out
+  it('sees a published, restricted playbook with the admin flag, whoever its audience names', () => {
+    const row = { ownerUserId: OTHER, status: 'live' as const, audience: 'restricted' as const, shared_with: ['116052'] }
+    expect(canSee(row, viewer(ME, { admin: true }))).toBe(true)
   })
   it('still needs someone signed in: the admin flag alone does not let an anonymous caller in', () => {
-    expect(canSee({ ownerUserId: OTHER, status: 'draft' }, undefined, undefined, true)).toBe(false)
+    expect(canSee({ ownerUserId: OTHER, status: 'draft' }, viewer(undefined, { admin: true }))).toBe(false)
   })
   it('a non-admin, non-owner, non-chat caller still sees nothing of a draft or archive', () => {
-    expect(canSee({ ownerUserId: OTHER, status: 'draft' }, ME, undefined, false)).toBe(false)
-    expect(canSee({ ownerUserId: OTHER, status: 'archived' }, ME)).toBe(false)
+    expect(canSee({ ownerUserId: OTHER, status: 'draft' }, viewer(ME, { admin: false }))).toBe(false)
+    expect(canSee({ ownerUserId: OTHER, status: 'archived' }, viewer(ME))).toBe(false)
+  })
+})
+
+// obj-lb-playbook.c.may-see: anyone the playbook's chat is shared with, in any role including
+// Commenter, sees a published playbook even when the audience's own list leaves them out
+describe('a chat sharer sees a playbook the audience alone would hide', () => {
+  it('sees a draft owned by someone else, as a Contributor or a Commenter', () => {
+    const draft = { ownerUserId: OTHER, status: 'draft' as const }
+    expect(canSee(draft, viewer(ME, { chat: { canSend: true, canComment: true } }))).toBe(true)
+    expect(canSee(draft, viewer(ME, { chat: { canSend: false, canComment: true } }))).toBe(true)
+  })
+  it('sees a published, restricted playbook they are not named in', () => {
+    const restricted = { ownerUserId: OTHER, status: 'live' as const, audience: 'restricted' as const, shared_with: ['116052'] }
+    expect(canSee(restricted, viewer(ME, { chat: { canSend: false, canComment: true } }))).toBe(true)
+    expect(canSee(restricted, viewer(ME))).toBe(false)
+  })
+  // LB-912, round 2: a removed chat share leaves the case record's own row in place with an
+  // empty roleIds, rather than deleting it; that still resolves to a PlaybookChatRights object
+  // (every field false), which must read as "not shared" — not as "a chat object was passed"
+  it('does not see a draft from a chat object whose rights are all false (access removed)', () => {
+    const draft = { ownerUserId: OTHER, status: 'draft' as const }
+    expect(canSee(draft, viewer(ME, { chat: { canSend: false, canComment: false } }))).toBe(false)
   })
 })
 
@@ -236,18 +271,30 @@ describe('the link keeps the path the app is mounted under', () => {
 describe("a playbook's link page", () => {
   const live = { ownerUserId: 'o', status: 'live' as const, audience: 'restricted' as const, shared_with: ['v'] }
   it('waits while the playbook or the person is still being read', () => {
-    expect(linkPageState({ ready: false, row: live, me: 'v' })).toBe('loading')
+    expect(linkPageState({ ready: false, row: live, viewer: viewer('v') })).toBe('loading')
   })
   it('is broken when no playbook holds the name, or the one that does is not published (the owner included)', () => {
-    expect(linkPageState({ ready: true, row: undefined, me: 'v' })).toBe('broken')
-    expect(linkPageState({ ready: true, row: { ...live, status: 'draft' }, me: 'o' })).toBe('broken')
+    expect(linkPageState({ ready: true, row: undefined, viewer: viewer('v') })).toBe('broken')
+    expect(linkPageState({ ready: true, row: { ...live, status: 'draft' }, viewer: viewer('o') })).toBe('broken')
   })
   it('says so to someone it is not shared with', () => {
-    expect(linkPageState({ ready: true, row: live, me: 'x' })).toBe('access')
+    expect(linkPageState({ ready: true, row: live, viewer: viewer('x') })).toBe('access')
   })
   it('shows the playbook to its owner and to the people it is shared with', () => {
-    expect(linkPageState({ ready: true, row: live, me: 'o' })).toBe('shown')
-    expect(linkPageState({ ready: true, row: live, me: 'v' })).toBe('shown')
+    expect(linkPageState({ ready: true, row: live, viewer: viewer('o') })).toBe('shown')
+    expect(linkPageState({ ready: true, row: live, viewer: viewer('v') })).toBe('shown')
+  })
+  // the bug: a Legal Admin opening another's published, restricted playbook by its link used
+  // to read "you need access" because the link page checked neither the admin flag nor the
+  // chat — the two rights the list and the page itself already checked
+  it('shows a restricted playbook to an Admin not on its shared_with list', () => {
+    expect(linkPageState({ ready: true, row: live, viewer: viewer('x', { admin: true }) })).toBe('shown')
+  })
+  it('shows a restricted playbook to anyone its chat is shared with, Commenter included', () => {
+    expect(linkPageState({ ready: true, row: live, viewer: viewer('x', { chat: { canSend: false, canComment: true } }) })).toBe('shown')
+  })
+  it('an outsider with neither right still sees "you need access"', () => {
+    expect(linkPageState({ ready: true, row: live, viewer: viewer('x') })).toBe('access')
   })
 })
 
@@ -277,7 +324,7 @@ describe('an owner stamp the platform returns as a number', () => {
   })
 
   it('does not throw, and a workspace playbook stays visible to everyone signed in', () => {
-    expect(() => canSee(numeric, '42')).not.toThrow()
-    expect(canSee(numeric, '42')).toBe(true)
+    expect(() => canSee(numeric, viewer('42'))).not.toThrow()
+    expect(canSee(numeric, viewer('42'))).toBe(true)
   })
 })

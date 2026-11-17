@@ -1,0 +1,15 @@
+{
+  "slice": "slice.playbook-visibility-every-surface",
+  "decision": "full",
+  "reasons": [
+    "1 confirmed gap row(s), within 1 to 3",
+    "severity ['privacy'] is not all 'normal'",
+    "gap row kind ['access'] changes who may reach a record",
+    "inventory.json not read (caller count not checked); pass --inventory",
+    "chg.md not read yet (door-word check not run); re-run with --chg once S1 has written it"
+  ],
+  "gap_row_ids": [
+    "bug:playbook-link-and-list-skip-admin-and-chat"
+  ],
+  "gap_row_count": 1
+}

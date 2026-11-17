@@ -39,22 +39,37 @@ export function audienceOf(row: Access): Audience | undefined {
 }
 
 /**
+ * The signed-in person, as every `canSee` caller must hand it in: their id, whether they hold
+ * the Legal Admin flag, and their rights on the playbook's chat (`undefined` when the chat is
+ * not theirs to open, or the playbook keeps none). No field is optional — LB-766 (PR #638) added
+ * `admin` and left two of five callers passing none, so a Legal Admin's own published, restricted
+ * playbook, and a draft shared through its chat, read as "you need access" on the link page and
+ * the list. Naming the whole object, with nothing optional, makes a caller that leaves a right
+ * out fail to compile instead of failing to show the playbook.
+ */
+export type PlaybookViewer = { userId: string | undefined; admin: boolean; chat: PlaybookChatRights | undefined }
+
+/**
  * May this person see the playbook? The owner always; an Admin on the Legal team always, draft
  * and archived included (`admin`, obj-lb-playbook.r.an-admin-reads-drafts-too); anybody the
  * playbook's chat is shared with, in every state; anybody else only once it is published, and
  * then only if the audience takes them in. A draft and an archived playbook with none of these
  * are the owner's alone.
  */
-export function canSee(row: Access, me: string | undefined, chat?: PlaybookChatRights, admin?: boolean): boolean {
-  if (!clean(me)) return false
-  if (isOwner(row, me)) return true
+export function canSee(row: Access, viewer: PlaybookViewer): boolean {
+  if (!clean(viewer.userId)) return false
+  if (isOwner(row, viewer.userId)) return true
   // an Admin on the Legal team sees every playbook, whoever it is shared with (obj-lb-playbook.r.an-admin-reads-drafts-too)
-  if (admin) return true
-  // anyone the playbook's chat is shared with sees the playbook (obj-lb-playbook.c.may-see, LB-637)
-  if (chat) return true
+  if (viewer.admin) return true
+  // anyone the playbook's chat is shared with sees the playbook (obj-lb-playbook.c.may-see, LB-637).
+  // Checked by what the rights actually grant, never the mere presence of a `chat` object: a
+  // removed share leaves the case record's own row in place with an empty `roleIds` (found on QA
+  // 17 Nov, LB-912, round 2), which still computes to a `PlaybookChatRights` object (every field
+  // false) — a bare `if (viewer.chat)` would read that object as "shared with them" forever.
+  if (viewer.chat && (viewer.chat.canSend || viewer.chat.canComment)) return true
   const audience = audienceOf(row)
   if (audience === 'workspace') return true
-  if (audience === 'restricted') return (row.shared_with ?? []).map(clean).includes(clean(me))
+  if (audience === 'restricted') return (row.shared_with ?? []).map(clean).includes(clean(viewer.userId))
   return false
 }
 
@@ -273,11 +288,11 @@ export const detailsPath = (uniqueName: string) =>
 export function linkPageState(args: {
   ready: boolean
   row: Access | undefined
-  me: string | undefined
+  viewer: PlaybookViewer
 }): 'loading' | 'broken' | 'access' | 'shown' {
   if (!args.ready) return 'loading'
   if (!args.row || args.row.status !== 'live') return 'broken'
-  return canSee(args.row, args.me) ? 'shown' : 'access'
+  return canSee(args.row, args.viewer) ? 'shown' : 'access'
 }
 
 /**

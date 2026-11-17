@@ -2,7 +2,16 @@
 // testable without rendering the list.
 import type { ListMenuItem } from '@/clavia/shared/ListPage'
 import { failureMessage } from '@/data/callable'
-import { canEdit, copyPlaybookListLink, copyPlaybookPageLink, isOwner, mayClonePlaybook, mayDeletePlaybook, type Viewer } from '@/data/playbookAccess'
+import {
+  canEdit,
+  copyPlaybookListLink,
+  copyPlaybookPageLink,
+  isOwner,
+  mayClonePlaybook,
+  mayDeletePlaybook,
+  type PlaybookChatRights,
+  type Viewer,
+} from '@/data/playbookAccess'
 import type { PlaybookRow } from '@/data/playbooks'
 
 /**
@@ -15,7 +24,7 @@ export const inStatusView = (view: string, status: string | undefined) => {
 }
 
 /** The items a Playbooks list row's menu can hold, in the order it shows them. */
-export type RowMenuItem = 'view' | 'edit-with-chat' | 'rename' | 'share' | 'duplicate' | 'copy-link' | 'download' | 'delete'
+export type RowMenuItem = 'view' | 'edit-with-chat' | 'rename' | 'share' | 'duplicate' | 'archive' | 'restore' | 'copy-link' | 'download' | 'delete'
 
 export interface RowMenuState {
   row: Pick<PlaybookRow, 'ownerUserId' | 'published_version' | 'status'>
@@ -23,6 +32,14 @@ export interface RowMenuState {
   me: Viewer
   /** the app's sharing setting (`sharingOn`) */
   sharing: boolean
+  /**
+   * This person's own rights on the row's chat (`chat_id`), for Edit with Chat on a playbook
+   * they do not own (obj-lb-playbook.c.may-edit: chat Admin or Contributor, never a Commenter,
+   * and never merely a Legal Admin — an Admin who is not also a chat editor still only reads,
+   * obj-lb-playbook.r.an-admin-reads-drafts-too). Absent for the owner's own row, where it is
+   * never read (`canEdit` is true from ownership alone).
+   */
+  chat?: PlaybookChatRights
 }
 
 /**
@@ -31,23 +48,32 @@ export interface RowMenuState {
  * Download kept beside them. Each is shown to whoever the same action lets in where the playbook
  * itself offers it, and to nobody else:
  * - View, Copy Link and Download: everyone who sees the row.
- * - Edit with Chat: an editor (`canEdit`), not on an archived playbook, which reads only (PB-10).
+ * - Edit with Chat: an editor (`canEdit`) — the owner, or an Admin/Contributor on the playbook's
+ *   chat — not on an archived playbook, which reads only (PB-10).
  * - Rename and Share: the owner, not on an archived playbook; Share only while sharing is on
  *   (obj-lb-playbook.set-audience.r.only-the-owner-sets-who-can-view).
  * - Duplicate: where Clone can run (`mayClonePlaybook`): a Legal role, and another's playbook only
  *   once it was published (obj-lb-playbook.lb-playbook-duplicate.r.only-legal-may-copy).
+ * - Archive (or Restore on an archived row): a Legal Admin who is not the owner, the same test as
+ *   Delete and the title menu's own non-owner branch (obj-lb-playbook.r.an-admin-reads-drafts-too:
+ *   "beyond Delete, Archive, Restore and Change owner, no owner's control"). The owner's own row
+ *   keeps Archive/Restore on the playbook's own page, as today.
  * - Delete: the owner, or a legal admin on any playbook, archived or not, as in the title menu
  *   (`mayDeletePlaybook`).
  */
 export function rowMenuItems(s: RowMenuState): RowMenuItem[] {
   const mine = isOwner(s.row, s.me.userId)
   const archived = s.row.status === 'archived'
+  // a Legal Admin who is not the owner still archives or restores (obj-lb-playbook.r.an-admin-reads-drafts-too),
+  // the same test as Delete; nobody else gets either from the list without owning it
+  const adminArchiver = !mine && mayDeletePlaybook(s.row, s.me)
   return [
     'view' as const,
-    ...(canEdit(s.row, s.me.userId) && !archived ? (['edit-with-chat'] as const) : []),
+    ...(canEdit(s.row, s.me.userId, s.chat) && !archived ? (['edit-with-chat'] as const) : []),
     ...(mine && !archived ? (['rename'] as const) : []),
     ...(mine && !archived && s.sharing ? (['share'] as const) : []),
     ...(mayClonePlaybook(s.row, s.me) ? (['duplicate'] as const) : []),
+    ...(adminArchiver ? ([archived ? 'restore' : 'archive'] as const) : []),
     'copy-link' as const,
     'download' as const,
     ...(mayDeletePlaybook(s.row, s.me) ? (['delete'] as const) : []),
@@ -60,6 +86,8 @@ const ITEM: Record<RowMenuItem, Omit<ListMenuItem<unknown>, 'onSelect'>> = {
   rename: { label: 'Rename', icon: 'retitle' },
   share: { label: 'Share', icon: 'share' },
   duplicate: { label: 'Duplicate', icon: 'copy' },
+  archive: { label: 'Archive', icon: 'archive' },
+  restore: { label: 'Restore', icon: 'retry' },
   'copy-link': { label: 'Copy Link', icon: 'copy' },
   download: { label: 'Download', icon: 'download' },
   // the destructive one last, below a rule, as the prototype's pbMenu has it

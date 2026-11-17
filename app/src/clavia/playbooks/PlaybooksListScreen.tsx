@@ -52,6 +52,7 @@ import {
   type PlaybookRow,
   type PlaybookStatus,
 } from '@/data'
+import { SOME_CHAT_RIGHTS, usePlaybooksChatAccess } from '@/data/chatShare'
 import PopMenu from '@/clavia/chat/PopMenu'
 import ListPage, { type ListColumn, type ListTab } from '@/clavia/shared/ListPage'
 import { DocStatus, NameCell, OwnerCell } from '@/clavia/shared/cells'
@@ -62,6 +63,7 @@ import { useConfirmDeletePlaybook } from '@/clavia/playbooks/ConfirmDeletePlaybo
 import { pbThreadId } from '@/clavia/playbooks/playbookChat'
 import { clonedName } from '@/clavia/playbooks/useClonePlaybook'
 import { RenamePlaybookDialog, SharePlaybookDialog } from '@/clavia/playbooks/playbookRowDialogs'
+import { archiveWords, NOT_CHANGED, unarchiveWords } from '@/clavia/playbooks/playbookTitleMenu'
 import {
   clauseCell,
   copyRowLink,
@@ -139,12 +141,29 @@ export default function PlaybooksListScreen() {
   const sharing = sharingOn(useSharingConfig())
   // an Admin on the Legal team sees every playbook, draft and archived too (obj-lb-playbook.r.an-admin-reads-drafts-too)
   const admin = isLegalAdmin(me)
+  // anyone the playbook's chat is shared with sees it too (obj-lb-playbook.c.may-see, LB-637),
+  // and an Admin/Contributor on it may also Edit with Chat on the row menu
+  // (obj-lb-playbook.c.may-edit): the chat is read for every row this person does not own that
+  // keeps one, since either rule can need it; a row's own owner never does, so this is never
+  // one request per row of the list — one request per distinct chat among the rows that are not
+  // this person's own (`usePlaybooksChatAccess`)
+  const needsChatCheck = useMemo(
+    () => (sharing ? [...new Set(every.filter((p) => !!p.chat_id && !isOwner(p, me.userId)).map((p) => p.chat_id!))] : []),
+    [every, sharing, me.userId],
+  )
+  const { hasChat, rightsFor } = usePlaybooksChatAccess(needsChatCheck, me.userId)
   const playbooks = useMemo(
     () =>
       me.loading
         ? []
-        : every.filter((p) => !hidden.has(p.playbook_key) && (sharing ? canSee(p, me.userId, undefined, admin) : isOwner(p, me.userId))),
-    [every, hidden, me.loading, me.userId, sharing, admin],
+        : every.filter(
+            (p) =>
+              !hidden.has(p.playbook_key) &&
+              (sharing
+                ? canSee(p, { userId: me.userId, admin, chat: hasChat(p.chat_id) ? SOME_CHAT_RIGHTS : undefined })
+                : isOwner(p, me.userId)),
+          ),
+    [every, hidden, me.loading, me.userId, sharing, admin, hasChat],
   )
   // the owner and the last editor are the platform's own stamps on the row, by user id
   const { lookup } = useUserNames(playbooks.map((p) => p.ownerUserId))
@@ -278,6 +297,19 @@ export default function PlaybooksListScreen() {
     confirmDelete.ask(row.name, () =>
       deletePlaybook({ key: row.playbook_key, name: row.name, archive, refresh, row: playbookRow(row.playbook_key) }),
     )
+  // Archive (or Restore on an archived row), for a Legal Admin on a row they do not own
+  // (rowMenuItems: obj-lb-playbook.r.an-admin-reads-drafts-too). No confirm, same as the title
+  // menu's own Archive/Restore: the automation runs at once and the toast says what happened.
+  const archiveOrRestoreRow = async (row: Row, action: 'archive' | 'unarchive') => {
+    try {
+      const result = await archive({ playbookKey: row.playbook_key, action })
+      const said = action === 'archive' ? archiveWords(result, row.name) : unarchiveWords(result)
+      toast(said.words)
+      if (said.ok) await refresh(ENTITY.playbook)
+    } catch (failure) {
+      toast(rowFailureWords(failure, NOT_CHANGED))
+    }
+  }
   // Copy Link: the row's link on the clipboard, and what happened
   const copyLink = (row: Row) => copyRowLink(row, (words) => toast(words))
   const rowActions = {
@@ -286,6 +318,8 @@ export default function PlaybooksListScreen() {
     rename: setRenaming,
     share: (row: Row) => setSharingKey(row.playbook_key),
     duplicate: duplicateRow,
+    archive: (row: Row) => void archiveOrRestoreRow(row, 'archive'),
+    restore: (row: Row) => void archiveOrRestoreRow(row, 'unarchive'),
     'copy-link': copyLink,
     download: setDownloading,
     delete: deleteRow,
@@ -394,7 +428,13 @@ export default function PlaybooksListScreen() {
         ) : undefined
       }
       // each item only for whoever may run it (obj-lb-playbook.r.the-list-row-menu-holds-copy-link-and-download)
-      rowMenu={(row) => playbookRowMenu<Row>(rowMenuItems({ row, me, sharing }), rowActions, duplicating ? { duplicate: DUPLICATING } : {})}
+      rowMenu={(row) =>
+        playbookRowMenu<Row>(
+          rowMenuItems({ row, me, sharing, chat: isOwner(row, me.userId) ? undefined : rightsFor(row.chat_id, row.ownerUserId) }),
+          rowActions,
+          duplicating ? { duplicate: DUPLICATING } : {},
+        )
+      }
     >
       {mayCreate && <NewPlaybookDialog anchor={newAt} onClose={() => setNewAt(null)} />}
       {renaming && <RenamePlaybookDialog row={renaming} onClose={() => setRenaming(null)} />}

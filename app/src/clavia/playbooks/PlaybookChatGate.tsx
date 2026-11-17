@@ -26,7 +26,7 @@ export default function PlaybookChatGate({ playbookKey, children }: { playbookKe
   if (!row || canEdit(row, me.userId, chat.rights) || chat.rights) return <>{children}</>
   // an Admin on the Legal team sees the playbook, but may not open its chat unless they may
   // also edit it (obj-lb-playbook.r.an-admin-reads-drafts-too): the "owner's alone" message below
-  if (!canSee(row, me.userId, chat.rights, isLegalAdmin(me))) return <ArtifactBlocked kind="access" />
+  if (!canSee(row, { userId: me.userId, admin: isLegalAdmin(me), chat: chat.rights })) return <ArtifactBlocked kind="access" />
   return (
     <div className="pb-blocked" role="alert">
       <h2 className="pb-blocked-t">This chat is the owner's</h2>

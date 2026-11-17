@@ -738,7 +738,7 @@ export default function PlaybookArtifactLive({ entityId: playbookKey }: { entity
   // a playbook this person may not see is not shown, however they got here (the app's
   // rule: see `@/data/playbookAccess`); an Admin on the Legal team sees every playbook
   // (obj-lb-playbook.r.an-admin-reads-drafts-too)
-  if (playbook && row && !me.loading && !chat.loading && !canSee(row, me.userId, chat.rights, isLegalAdmin(me))) {
+  if (playbook && row && !me.loading && !chat.loading && !canSee(row, { userId: me.userId, admin: isLegalAdmin(me), chat: chat.rights })) {
     return <ArtifactBlocked kind="access" />
   }
   if (playbook && me.loading) {

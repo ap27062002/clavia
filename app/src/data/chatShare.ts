@@ -19,8 +19,8 @@
 // that should be left. Anyone missing from the second is REMOVED. So every builder below returns
 // the full surviving list, never a patch — a builder that forgot someone would revoke them.
 import { useMemo } from 'react'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useExecuteWorkflowNode } from '@unifyapps/app-builder-sdk/hooks/workflow'
+import { useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query'
+import { getExecuteWorkflowNodeQueryOptions, useExecuteWorkflowNode } from '@unifyapps/app-builder-sdk/hooks/workflow'
 
 import { appHeaders } from './appHeaders'
 import type { PlaybookChatRights } from './playbookAccess'
@@ -257,8 +257,9 @@ const both = (a: ChatCapabilities, b: ChatCapabilities): ChatCapabilities => ({
 
 /**
  * The grants on the case record itself (`includeRoleMappings`), named by id the way the playbook
- * automations read them: `u_<user>_service_hub_case_<case>`, `g__service_hub_case_<case>`. A row
- * that already carries its principal is taken as it is. Read only when the share lookup fails.
+ * automations read them: `u_<user>_service_hub_case_<case>`, `g__service_hub_case_<case>`. Read
+ * whenever the share lookup (ROLE_MAPPING) cannot be trusted for this person: it failed, or it
+ * came back with nobody listed at all (see `caseAccessOf`).
  */
 export function recordGrantsOf(rows: unknown, caseId: string | undefined): RoleMapping[] | undefined {
   if (!Array.isArray(rows)) return undefined
@@ -266,6 +267,9 @@ export function recordGrantsOf(rows: unknown, caseId: string | undefined): RoleM
   return rows.flatMap((row): RoleMapping[] => {
     const m = row as { id?: unknown; principalType?: unknown; principalId?: unknown; roleIds?: unknown; userId?: unknown }
     const roleIds = Array.isArray(m.roleIds) ? m.roleIds.map(String) : []
+    // Remove access leaves the row in place with an empty roleIds, rather than deleting it
+    // (found on QA 17 Nov, LB-912, round 2); a row that grants no role is not a grant
+    if (!roleIds.length) return []
     if (typeof m.principalType === 'string') return [{ principalType: m.principalType, principalId: m.principalId == null ? '' : String(m.principalId), roleIds }]
     const id = typeof m.id === 'string' ? m.id : ''
     const cut = id.indexOf('_')
@@ -292,6 +296,15 @@ export interface OwnGrants {
  * when neither the share lookup nor the record's own grants can be read, someone else may read and
  * comment only. Until the record has been read, or
  * while `me` is unknown, the merged rights stand alone, so nothing flickers for the owner.
+ *
+ * The ROLE_MAPPING lookup (`grants.mappings`) only lists anyone for a person who may share the
+ * chat (an Admin, in practice the owner); everyone else's lookup answers HTTP 200 with an empty
+ * list, no error — found on QA 17 Nov, LB-912: a Contributor's own lookup for a chat they do not
+ * own came back `{"objects":[]}`, which this code used to read as "holds no grant", so a
+ * Contributor opened the chat read-only and did not even see the playbook on the Playbooks list.
+ * An empty list is therefore treated the same as a failed one: fall back to the case record's own
+ * `roleMappings` (`recordGrantsOf`), which the platform always scopes to what this person may
+ * know about themselves, their own row included, whoever is asking.
  */
 export function caseAccessOf(answer: unknown, me?: string, grants?: OwnGrants, caseId?: string): { ownerId?: string; permissions?: string[] } & ChatCapabilities {
   const r = (answer as { response?: { ownerUserId?: unknown; currentUserPermissions?: unknown; roleMappings?: unknown } } | undefined)?.response
@@ -300,14 +313,14 @@ export function caseAccessOf(answer: unknown, me?: string, grants?: OwnGrants, c
   const ownerId = typeof owner === 'number' || typeof owner === 'string' ? String(owner) : undefined
   const merged = capabilitiesOf(r ? (permissions ?? []) : undefined)
   if (!r || !me || !grants || (ownerId != null && ownerId === String(me))) return { ownerId, permissions, ...merged }
-  // the share lookup refused (it may answer only someone who may share): the record's own grants
-  const fromRecord = grants.failed ? recordGrantsOf(r.roleMappings, caseId) : undefined
+  // the lookup is unusable for this person — it failed, or it came back listing nobody at all —
+  // so the record's own grants (scoped to this person) decide instead of an empty "nobody"
+  const lookupUnusable = grants.failed || grants.mappings.length === 0
+  const fromRecord = lookupUnusable ? recordGrantsOf(r.roleMappings, caseId) : undefined
   const own = grants.loading
     ? COMMENT_ONLY
-    : grants.failed
-      ? fromRecord
-        ? grantCapabilitiesOf(fromRecord, me, ownerId)
-        : COMMENT_ONLY
+    : lookupUnusable
+      ? (fromRecord ? grantCapabilitiesOf(fromRecord, me, ownerId) : COMMENT_ONLY)
       : grantCapabilitiesOf(grants.mappings, me, ownerId)
   return { ownerId, permissions, ...both(merged, own) }
 }
@@ -343,16 +356,82 @@ async function post(path: string, body: unknown) {
   return text ? JSON.parse(text) : undefined
 }
 
-/** One chat's grants, read when the dialog or the button needs them. */
-export function useChatRoleMappings(caseId: string) {
-  const { data, isLoading, error } = useQuery({
+/** The lookup for one chat's grants, shared by `useChatRoleMappings` and the list's bulk read below. */
+function roleMappingQueryOptions(caseId: string) {
+  return {
     queryKey: mappingKey(caseId),
     queryFn: async () => roleMappingsOf(await post('/api/lookup?ByQuery=ROLE_MAPPING', roleMappingRequest(caseId)), caseId),
-    enabled: !!caseId,
-  })
+  }
+}
+
+/** One chat's grants, read when the dialog or the button needs them. */
+export function useChatRoleMappings(caseId: string) {
+  const { data, isLoading, error } = useQuery({ ...roleMappingQueryOptions(caseId), enabled: !!caseId })
   return { mappings: data ?? NO_MAPPINGS, loading: isLoading, error }
 }
 const NO_MAPPINGS: RoleMapping[] = []
+
+/**
+ * Does this reader hold any grant at all on the chat's own mappings — their own `u` row, or
+ * anyone with the link (`g`)? Enough for `canSee` ("the playbook's chat is shared with them, in
+ * any role, Commenter included"): unlike `usePlaybookChatRights`, it needs no read of the chat's
+ * owner, so the list below can ask it with one lookup per chat instead of two.
+ */
+export function hasChatGrant(mappings: readonly RoleMapping[], me: string | undefined): boolean {
+  const who = me == null ? '' : String(me)
+  // a row with no roles grants nothing — a removed share can leave such a row in place rather
+  // than deleting it (LB-912, round 2), so presence of the row alone is never enough
+  return mappings.some((m) => !!m.roleIds?.length && ((m.principalType === 'u' && !!who && String(m.principalId) === who) || m.principalType === 'g'))
+}
+
+/** A placeholder `PlaybookChatRights` for a row where all `canSee` needs is "some chat right",
+ *  not what it is — `hasChatGrant` already answered that; the fields here are never read. */
+export const SOME_CHAT_RIGHTS: PlaybookChatRights = { canSend: false, canComment: true }
+
+/**
+ * Chat rights for every row of the Playbooks list that needs them: a row this person does not
+ * own, with a chat kept on it. Serves two rules from the same one fetch per chat:
+ * - `canSee` (obj-lb-playbook.r.who-may-see-a-playbook, `hasChat`): a row the list's own audience
+ *   and admin checks cannot already decide, and whose chat is shared with this person, now also
+ *   shows for them (a draft someone else owns, shared through its chat).
+ * - `canEdit` (obj-lb-playbook.c.may-edit, `rightsFor`): Edit with Chat on a row this person does
+ *   not own, when their own grant on its chat is Admin or Contributor — never a Commenter, and
+ *   never merely a Legal Admin, who is not a chat editor (obj-lb-playbook.r.an-admin-reads-drafts-too).
+ *
+ * Reads the CASE RECORD (`caseAccessRequest`), not the ROLE_MAPPING lookup: the lookup only lists
+ * anyone for someone who may share the chat (in practice, its owner), so for every other person
+ * it answers HTTP 200 with nobody listed — found on QA 17 Nov, LB-912, the same miss fixed in
+ * `caseAccessOf`. The case record's own `roleMappings` is scoped to what this person may know
+ * about themselves, their own row included, whoever is asking (`recordGrantsOf`).
+ *
+ * The record read only takes one chat at a time, so this fires one request per DISTINCT chat
+ * among the rows named — never one per list row, and the caller is expected to name only the
+ * rows a cheaper check (ownership, `canSee` without chat) could not already decide. On a list of
+ * mostly-own or mostly-published rows with no chats started, that is zero requests; the worst
+ * case is one request per distinct chat still undecided — the same count the ROLE_MAPPING lookup
+ * this replaces would have made, just reading data this person can actually see.
+ */
+export function usePlaybooksChatAccess(
+  chatIdsToCheck: readonly string[],
+  me: string | undefined,
+): { hasChat: (chatId: string | undefined) => boolean; rightsFor: (chatId: string | undefined, ownerId: string | undefined) => PlaybookChatRights; loading: boolean } {
+  const ids = useMemo(() => [...new Set(chatIdsToCheck.map((id) => id.trim()).filter(Boolean))], [chatIdsToCheck])
+  const results = useQueries({
+    queries: ids.map((id) => getExecuteWorkflowNodeQueryOptions(caseAccessRequest(id), { query: { retry: false } })),
+  })
+  return useMemo(() => {
+    const byId = new Map<string, readonly RoleMapping[]>()
+    ids.forEach((id, i) => {
+      const record = (results[i]?.data as { response?: { roleMappings?: unknown } } | undefined)?.response
+      byId.set(id, recordGrantsOf(record?.roleMappings, id) ?? NO_MAPPINGS)
+    })
+    return {
+      hasChat: (chatId) => (chatId ? hasChatGrant(byId.get(chatId.trim()) ?? NO_MAPPINGS, me) : false),
+      rightsFor: (chatId, ownerId) => chatRightsOf(chatId ? byId.get(chatId.trim()) ?? NO_MAPPINGS : NO_MAPPINGS, me, ownerId),
+      loading: results.some((r) => r.isLoading),
+    }
+  }, [ids, results, me])
+}
 
 /**
  * Sends one write. A change to someone already listed (a role, a removal, the level) shows at
@@ -399,6 +478,15 @@ export function chatRightsOf(mappings: readonly RoleMapping[], me: string | unde
  * The signed-in person's rights on the chat kept on a playbook (`chat_id`, LB-637), for
  * `canEdit` and `canSee`. `rights` is absent while reading, when the playbook keeps no chat,
  * and when the chat is not theirs to open; `loading` holds the gate until it is known.
+ *
+ * Reads `useCaseAccess`'s own `canSend`/`canComment` rather than recomputing them from the raw
+ * ROLE_MAPPING lookup: that lookup only lists anyone for someone who may share the chat, so a
+ * Contributor's own lookup for a chat they do not own came back empty (LB-912, found on QA
+ * 17 Nov), and this function used to read that straight into "no grant" — a Contributor opened
+ * the chat read-only, with no composer. `useCaseAccess`/`caseAccessOf` already falls back to the
+ * case record's own grants when the lookup lists nobody; this function just carries that through.
+ * `me` is no longer read here (`useCaseAccess` reads the signed-in person itself), kept for every
+ * caller's existing shape.
  */
 export function usePlaybookChatRights(chatId: string | undefined, me: string | undefined): { rights: PlaybookChatRights | undefined; loading: boolean } {
   const id = chatId?.trim() || undefined
@@ -408,7 +496,5 @@ export function usePlaybookChatRights(chatId: string | undefined, me: string | u
   if (access.loading || grants.loading) return { rights: undefined, loading: true }
   // a chat they cannot open, or a read the platform refused: no rights from it
   if (access.denied || access.refused || !access.ownerId || !access.permissions) return { rights: undefined, loading: false }
-  // the grants could not be read: they open the chat, and edit nothing
-  if (grants.error) return { rights: { canSend: false, canComment: false }, loading: false }
-  return { rights: chatRightsOf(grants.mappings, me, access.ownerId), loading: false }
+  return { rights: { canSend: access.canSend, canComment: access.canComment }, loading: false }
 }

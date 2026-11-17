@@ -163,7 +163,7 @@ Made by the script into [generated/points-at-me.md](../../generated/points-at-me
 ## 8. Conditions
 | id | name | test, in plain words | source |
 |---|---|---|---|
-| obj-lb-playbook.c.may-see | may see this playbook | the person is signed in, and one of these holds: they own it; they may edit it (obj-lb-playbook.c.may-edit), in every state; the chat kept on the playbook (`chat_id`) is shared with them in any role, a Commenter included, in every state (dec.2026-11-13.a-chat-commenter-reads-the-playbook-only); they are an Admin on the Legal team; or the playbook is published and its audience takes them in (`workspace` takes in everyone signed in, `restricted` takes in the people in `shared_with`). A draft and an archived playbook are seen by the owner, by anyone who may edit it, by anyone the playbook's chat is shared with, and by an Admin. The audience only adds viewers and never takes an editor away. An Admin who is not an editor reads only (obj-lb-playbook.r.an-admin-reads-drafts-too). The server checks it (decided). Today the screens check it without the Admin case, and the server checks nothing | fe:data/playbookAccess.ts "export function canSee(row: Access, me: string" · fe:data/playbookAccess.ts "if (chat) return true" · pm:answers.md "they should be able to view the playbook" · pm:answers.md "so an admin sees every playbook whoever it is shared with" · pm:answers.md "an admin sees every playbook, draft or live, read only unless they are also an editor" · pm:answers.md "anyone who may edit a playbook also sees it while it is a draft and while it is archived" · pm:answers.md "anyone who may edit a playbook sees it in every state, draft, published and archived" · pm:answers.md "the server enforces who may see a playbook" |
+| obj-lb-playbook.c.may-see | may see this playbook | the person is signed in, and one of these holds: they own it; they may edit it (obj-lb-playbook.c.may-edit), in every state; the chat kept on the playbook (`chat_id`) is shared with them in any role, a Commenter included, in every state (dec.2026-11-13.a-chat-commenter-reads-the-playbook-only); they are an Admin on the Legal team; or the playbook is published and its audience takes them in (`workspace` takes in everyone signed in, `restricted` takes in the people in `shared_with`). A draft and an archived playbook are seen by the owner, by anyone who may edit it, by anyone the playbook's chat is shared with, and by an Admin. The audience only adds viewers and never takes an editor away. An Admin who is not an editor reads only (obj-lb-playbook.r.an-admin-reads-drafts-too). The server checks it (decided). Today the screens check it without the Admin case, and the server checks nothing | fe:data/playbookAccess.ts "export function canSee(row: Access, viewer: PlaybookViewer)" · fe:data/playbookAccess.ts "if (viewer.chat && (viewer.chat.canSend \|\| viewer.chat.canComment)) return true" · pm:answers.md "they should be able to view the playbook" · pm:answers.md "so an admin sees every playbook whoever it is shared with" · pm:answers.md "an admin sees every playbook, draft or live, read only unless they are also an editor" · pm:answers.md "anyone who may edit a playbook also sees it while it is a draft and while it is archived" · pm:answers.md "anyone who may edit a playbook sees it in every state, draft, published and archived" · pm:answers.md "the server enforces who may see a playbook" |
 | obj-lb-playbook.c.may-edit | may edit this playbook | the person owns it, or holds the Admin or the Contributor role on the chat kept on the playbook (`chat_id`), read from their own role row on that chat, else the link's row (decided: dec.2026-11-13.a-chat-commenter-reads-the-playbook-only). A Commenter on that chat may not edit; they see it (obj-lb-playbook.c.may-see) and comment. A chat named in an address never counts. The screens check it; the server checks it in the edit, import and restore automations on QA only, and UAT's copies still let the owner alone (Atlas LB-637) | fe:data/playbookAccess.ts "export type PlaybookChatRights = { canSend: boolean; canComment: boolean }" · fe:data/chatShare.ts "return { canSend: works, canComment: works" · pm:answers.md "besides its owner, anyone who can open the chat behind a playbook may edit it" · pm:answers.md "commentor should not be able to edit the playbook" |
 | obj-lb-playbook.c.may-create | may create a playbook | the person holds a Legal role: Admin, Senior or Junior. A Non-Legal person may not. Today the app creates through the create automation, which refuses anyone else; a direct write of the row is still open to anyone signed in. The Playbooks list draws New Playbook only for a person the create automation lets in: the Legal app role or a workspace Admin role (`mayCreatePlaybook`) | pm:answers.md "any Legal role (Admin, Senior, Junior) may create a playbook" |
 | obj-lb-playbook.c.sharing-is-on | sharing is on | the app's sharing setting is not turned off. It is read live from Settings, `legal_intake_settings.playbookSharing` (the row's one `default` key), by the screens and, since Atlas LB-768 (Pranshu Lakhotia, QA, 15 Nov), by the agent's own tools too (`Clavia \| Read playbooks`, `Ask Clavia \| Get playbook by name`), so one switch governs both. A key the stored row does not hold counts as on, the same defaults `sharingConfig.ts` names (`SHARING`); those same defaults stand in while the Settings read is loading or has failed, so sharing never flickers off for a read that has not landed. While it is off, nobody publishes, the list shows only your own, and "Everyone at …" is offered only when a workspace group is set | fe:data/intakeRecords.ts "export function mergeSharingConfig(" · fe:data/intakeRecords.ts "playbookSharing?: SharingConfig" · fe:data/sharingConfig.ts "export const sharingOn = (config: SharingConfig = SHARING) => config.enableArtifactSharing !== false" · fe:data/sharingConfig.ts "export const SHARING: SharingConfig = {" |
@@ -345,8 +345,8 @@ states: [obj-lb-playbook.s.draft, obj-lb-playbook.s.live, obj-lb-playbook.s.arch
 status: decided
 decision: dec.2026-11-14.playbook-sharing-who-else-sees
 questions: [q.playbook-sharing-who-else-sees]
-examples: [obj-lb-playbook.x.a-restricted-playbook-is-not-listed, obj-lb-playbook.x.an-admin-sees-a-restricted-playbook]
-proofs: []
+examples: [obj-lb-playbook.x.a-restricted-playbook-is-not-listed, obj-lb-playbook.x.an-admin-sees-a-restricted-playbook, obj-lb-playbook.x.an-admin-opens-a-restricted-playbooks-link, obj-lb-playbook.x.a-chat-sharer-sees-a-draft-on-the-list-and-its-link]
+proofs: [proof.playbook-admin-opens-a-restricted-playbooks-link, proof.playbook-outsider-is-refused-the-same-link, proof.playbook-chat-sharer-sees-a-draft-on-list-and-link]
 sources:
   - pm:answers.md "publishing grants a viewer permission on the platform, the list returns only what this person may see, and the app's role stops letting every user read every playbook"
   - pm:answers.md "every playbook also grants the admin group access, so an admin sees every playbook whoever it is shared with"
@@ -390,8 +390,37 @@ then:
 proof: none
 ```
 
+```example
+id: obj-lb-playbook.x.an-admin-opens-a-restricted-playbooks-link
+rules: [obj-lb-playbook.r.who-may-see-a-playbook, obj-lb-playbook.r.an-admin-reads-drafts-too]
+case: who-may
+states: [obj-lb-playbook.s.live]
+given:
+  - Ana published "Vendor MSA" to Restricted, shared with Ben only, at the link vendor-msa-r1
+  - Priya is an Admin on the Legal team, named on neither its chat nor its shared_with list
+when: Priya opens Vendor MSA's link page at /playbooks/vendor-msa-r1/details
+then:
+  - the link page shows Vendor MSA, read-only
+proof: none
+```
+
+```example
+id: obj-lb-playbook.x.a-chat-sharer-sees-a-draft-on-the-list-and-its-link
+rules: [obj-lb-playbook.r.who-may-see-a-playbook]
+case: who-may
+states: [obj-lb-playbook.s.draft, obj-lb-playbook.s.live]
+given:
+  - Ana owns the draft "Vendor MSA" and shares its chat with Cal as a Commenter
+  - Cal is not an Admin, not Ana, and not on any shared_with list for Vendor MSA
+when: Cal opens the Playbooks list, then opens Vendor MSA from it
+then:
+  - Vendor MSA is in Cal's list, under Shared with you
+  - Cal's own open of it shows the playbook, read and comment only
+proof: none
+```
+
 #### obj-lb-playbook.r.the-screens-hide-and-the-server-returns-everything · Today the screens hide what a person may not see, and the server returns every playbook
-**The system shall**, today, return every playbook row to anyone signed in, because the app's role grants every user every record, and shall leave it to the list, the playbook page, the link page and the Word add-in to hide a row that fails the screens' own test. Since LB-766 the list and the playbook page carry the Admin case (obj-lb-playbook.r.an-admin-reads-drafts-too); the link page and the Word add-in still do not, so an Admin gets no more than anyone else there.
+**The system shall**, today, return every playbook row to anyone signed in, because the app's role grants every user every record, and shall leave it to the list, the playbook page, the link page and the Word add-in to hide a row that fails the screens' own test. Since LB-766 the list, the playbook page and the chat gate carry the Admin case (obj-lb-playbook.r.an-admin-reads-drafts-too); a bug found 17 Nov on QA left the link page (`linkPageState`) and the list's row filter checking neither the Admin flag nor a shared chat (two of `canSee`'s five callers had been left with the caller's third and fourth arguments out since LB-766, PR #638), so an Admin or a chat sharer still read "you need access" there even though the page and the chat gate already let them in. Fixed the same day: `canSee` now takes one required viewer object instead of two optional trailing arguments, so a caller leaving a right out fails to compile; the link page reads the Admin flag and the playbook's chat rights the same way the page does, and the list reads chat rights for the rows its own owner/admin/audience checks cannot already decide. The Word add-in's review picker (`livePlaybooks.ts`) still checks neither the Admin flag nor a shared chat, left as it stood on purpose: whether a review may pick a PUBLISHED playbook the person can only see because they are an Admin or a chat sharer is unchanged behaviour, not part of this fix.
 
 ```rule
 id: obj-lb-playbook.r.the-screens-hide-and-the-server-returns-everything
@@ -406,9 +435,9 @@ examples: [obj-lb-playbook.x.a-direct-read-gets-a-restricted-playbook]
 proofs: [proof.playbook-today-a-direct-read-returns-a-restricted-playbook]
 sources:
   - fe:data/playbookAccess.ts "THIS IS THE APP'S RULE, NOT THE PLATFORM'S. The app's role grants every user every"
-  - fe:clavia/playbooks/PlaybooksListScreen.tsx "sharing ? canSee(p, me.userId, undefined, admin) : isOwner(p, me.userId)"
-  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "!canSee(row, me.userId, chat.rights, isLegalAdmin(me))"
-  - fe:review/logic/livePlaybooks.ts "return rows.filter((row) => row.status === 'live' && (sharing ? canSee(row, me) : isOwner(row, me)))"
+  - fe:clavia/playbooks/PlaybooksListScreen.tsx "canSee(p, { userId: me.userId, admin, chat: hasChat(p.chat_id) ? SOME_CHAT_RIGHTS : undefined })"
+  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "!canSee(row, { userId: me.userId, admin: isLegalAdmin(me), chat: chat.rights })"
+  - fe:review/logic/livePlaybooks.ts "return rows.filter((row) => row.status === 'live' && (sharing ? canSee(row, viewer(me)) : isOwner(row, me)))"
 ```
 
 This is the gap pm:answers.md:98 names: "Today the screens only hide a restricted playbook and a direct
@@ -441,8 +470,8 @@ states: []
 status: decided
 decision: dec.2026-11-13.a-chat-commenter-reads-the-playbook-only
 questions: [q.playbook-publish-who-edits, q.obj-lb-playbook-chat-commenter-edits]
-examples: [obj-lb-playbook.x.a-viewer-clones-instead, obj-lb-playbook.x.a-chat-commenter-reads-only]
-proofs: [proof.playbook-chat-contributor-edits-commenter-reads, proof.playbook-chat-commenter-edit-is-refused-by-the-server, proof.playbook-chat-admin-and-link-roles-decide-who-edits, proof.playbook-a-chat-named-in-the-address-gives-no-edit]
+examples: [obj-lb-playbook.x.a-viewer-clones-instead, obj-lb-playbook.x.a-chat-commenter-reads-only, obj-lb-playbook.x.a-chat-contributor-edits-with-chat-from-the-list]
+proofs: [proof.playbook-chat-contributor-edits-commenter-reads, proof.playbook-chat-commenter-edit-is-refused-by-the-server, proof.playbook-chat-admin-and-link-roles-decide-who-edits, proof.playbook-a-chat-named-in-the-address-gives-no-edit, proof.playbook-list-row-menu-chat-contributor-edits]
 sources:
   - pm:answers.md "besides its owner, anyone who can open the chat behind a playbook may edit it, as its useCanEditArtifact does"
   - pm:answers.md "commentor should not be able to edit the playbook, but they should be able to view the playbook"
@@ -495,6 +524,20 @@ then:
 proof: proof.playbook-chat-contributor-edits-commenter-reads
 ```
 
+```example
+id: obj-lb-playbook.x.a-chat-contributor-edits-with-chat-from-the-list
+rules: [obj-lb-playbook.r.editors-are-the-owner-and-chat-openers, obj-lb-playbook.r.the-list-row-menu-holds-copy-link-and-download]
+case: who-may
+states: [obj-lb-playbook.s.draft]
+given:
+  - Ana owns the draft "Vendor MSA" and shares its chat with Ben as a Contributor and Cara as a Commenter
+when: Ben and Cara each open the Playbooks list and its row menu for "Vendor MSA", without opening the playbook
+then:
+  - Ben's row menu offers Edit with Chat
+  - Cara's row menu has no Edit with Chat; only View, Copy Link and Download
+proof: proof.playbook-list-row-menu-chat-contributor-edits
+```
+
 #### obj-lb-playbook.r.the-owner-is-who-created-it · The owner is the platform user who made the row
 **The system shall** make the platform user who was signed in when a playbook row was made its owner, stamped by the platform and not chosen by the caller; a copy belongs to the person who made the copy.
 
@@ -532,7 +575,7 @@ proof: none
 ```
 
 #### obj-lb-playbook.r.the-list-row-menu-holds-copy-link-and-download · A list row's menu holds every option, with Copy Link and Download
-**The system shall** give a row of the Playbooks list a menu of View, Edit with Chat, Rename, Share, Duplicate, Copy Link, Download and, below a rule, Delete, and shall show each item only to whoever the same action lets in where the playbook itself offers it: View, Copy Link and Download to everyone who sees the row; Edit with Chat to an editor and Rename and Share to the owner, none of them on an archived playbook, and Share only while sharing is on; Duplicate where a copy can run (obj-lb-playbook.lb-playbook-duplicate.r.only-legal-may-copy); and Delete to the owner and to an Admin on the Legal team (obj-lb-playbook.lb-playbook-archive-delete.r.the-owner-or-a-legal-admin-deletes).
+**The system shall** give a row of the Playbooks list a menu of View, Edit with Chat, Rename, Share, Duplicate, Archive (or Restore), Copy Link, Download and, below a rule, Delete, and shall show each item only to whoever the same action lets in where the playbook itself offers it: View, Copy Link and Download to everyone who sees the row; Edit with Chat to an editor — the owner, or an Admin/Contributor on the playbook's chat (obj-lb-playbook.c.may-edit) — and Rename and Share to the owner, none of them on an archived playbook, and Share only while sharing is on; Duplicate where a copy can run (obj-lb-playbook.lb-playbook-duplicate.r.only-legal-may-copy); Archive (or Restore on an archived row) to an Admin on the Legal team who is not the owner, the same test as Delete (obj-lb-playbook.r.an-admin-reads-drafts-too, found missing from the list and fixed 17 Nov, LB-912); and Delete to the owner and to an Admin on the Legal team (obj-lb-playbook.lb-playbook-archive-delete.r.the-owner-or-a-legal-admin-deletes).
 
 ```rule
 id: obj-lb-playbook.r.the-list-row-menu-holds-copy-link-and-download
@@ -543,13 +586,13 @@ states: [obj-lb-playbook.s.draft, obj-lb-playbook.s.live, obj-lb-playbook.s.arch
 status: decided
 decision: dec.2026-11-04.playbook-row-menu-all-options
 questions: [q.playbook-list-row-menu]
-examples: [obj-lb-playbook.x.the-row-menu, obj-lb-playbook.x.the-row-menu-on-anothers-playbook]
-proofs: []
+examples: [obj-lb-playbook.x.the-row-menu, obj-lb-playbook.x.the-row-menu-on-anothers-playbook, obj-lb-playbook.x.an-admin-archives-from-the-list, obj-lb-playbook.x.a-chat-contributor-edits-with-chat-from-the-list]
+proofs: [proof.playbook-list-row-menu-admin-archive-restore, proof.playbook-list-row-menu-chat-contributor-edits]
 sources:
   - pm:answers.md "view , edit with chat , rename , duplicate , share and delete"
   - pm:request-2026-11-04-playbook-row-menu-all-options.md "we want all options"
   - fe:clavia/playbooks/playbookListRules.ts "export function rowMenuItems(s: RowMenuState): RowMenuItem[] {"
-  - fe:clavia/playbooks/PlaybooksListScreen.tsx "rowMenu={(row) => playbookRowMenu<Row>(rowMenuItems({ row, me, sharing }), rowActions, duplicating ? { duplicate: DUPLICATING } : {})}"
+  - fe:clavia/playbooks/PlaybooksListScreen.tsx "rowMenuItems({ row, me, sharing, chat: isOwner(row, me.userId) ? undefined : rightsFor(row.chat_id, row.ownerUserId) })"
 ```
 
 Built for LB-212, which reverses LB-309: the prototype's six items are back on the row
@@ -564,6 +607,15 @@ the playbook, as View does (fe:clavia/playbooks/PlaybooksListScreen.tsx "onOpen=
 Link copies is obj-lb-playbook.r.a-row-copy-link-copies-the-link-page-once-published; which version
 Download gives is obj-lb-playbook.r.a-row-download-gives-a-non-owner-the-published-version; what Share
 writes is obj-lb-playbook.set-audience.
+
+Found missing on QA on 17 Nov, and fixed the same day (LB-912): the row menu for a playbook the
+viewer does not own carried no Archive (or Restore), even for a Legal Admin, and carried no Edit
+with Chat for anyone the playbook's chat is shared with as an Admin or a Contributor — both already
+decided, on obj-lb-playbook.r.an-admin-reads-drafts-too and obj-lb-playbook.c.may-edit respectively,
+and already offered on the playbook's own page and title menu; the list's own row menu alone had
+not caught up. A code error, not a book error: the row menu simply never read either right. Archive
+and Restore stay off the viewer's OWN row from the list, as before: they are on that playbook's own
+page.
 
 ```example
 id: obj-lb-playbook.x.the-row-menu
@@ -1030,8 +1082,8 @@ states: [obj-lb-playbook.s.draft, obj-lb-playbook.s.live, obj-lb-playbook.s.arch
 status: decided
 decision: dec.2026-11-02.who-may-see-and-change-a-playbook
 questions: [q.playbook-admins-see-all-drafts-too]
-examples: [obj-lb-playbook.x.priya-reads-a-draft]
-proofs: []
+examples: [obj-lb-playbook.x.priya-reads-a-draft, obj-lb-playbook.x.an-admin-opens-a-restricted-playbooks-link, obj-lb-playbook.x.an-admin-archives-from-the-list]
+proofs: [proof.playbook-admin-opens-a-restricted-playbooks-link, proof.playbook-list-row-menu-admin-archive-restore]
 sources:
   - pm:answers.md "yes, drafts too: an admin sees every playbook, draft or live, read only unless they are also an editor"
 ```
@@ -1041,7 +1093,8 @@ Since 2026-11-09 an Admin may also delete, archive and restore any playbook
 (obj-lb-playbook.change-owner.r.the-owner-or-an-admin-hands-it-over); everything else of the
 owner's stays the owner's. Since LB-766, `canSee` and the title menu carry the Admin case on the
 list and the playbook page (obj-lb-playbook.r.the-screens-hide-and-the-server-returns-everything);
-Change owner is not built yet (`ours: no-code-yet`).
+the link page carries it too since the 17 Nov fix (same rule). Change owner is not built yet
+(`ours: no-code-yet`).
 
 ```example
 id: obj-lb-playbook.x.priya-reads-a-draft
@@ -1056,6 +1109,21 @@ then:
   - "Vendor MSA" is in Priya's list
   - Priya reads it, with no field to type in, and its title menu offers no Publish, Rename or Share
   - Delete and Archive are hers even so (decided 2026-11-09), fixed LB-766
+proof: none
+```
+
+```example
+id: obj-lb-playbook.x.an-admin-archives-from-the-list
+rules: [obj-lb-playbook.r.an-admin-reads-drafts-too, obj-lb-playbook.r.the-list-row-menu-holds-copy-link-and-download]
+case: who-may
+states: [obj-lb-playbook.s.draft, obj-lb-playbook.s.archived]
+given:
+  - Ana owns the draft "Vendor MSA", never published
+  - Priya is an Admin on the Legal team and may not open its chat
+when: Priya opens the Playbooks list and opens Vendor MSA's row menu, without opening the playbook itself
+then:
+  - the row menu offers Archive and Delete; no Edit with Chat, Rename or Share
+  - picking Archive runs the same archive automation the title menu's Archive does, and the row then offers Restore in its place
 proof: none
 ```
 

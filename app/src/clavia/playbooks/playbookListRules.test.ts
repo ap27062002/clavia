@@ -15,7 +15,7 @@ import {
   runOnce,
   type RowMenuState,
 } from './playbookListRules'
-import type { Viewer } from '@/data/playbookAccess'
+import type { PlaybookChatRights, Viewer } from '@/data/playbookAccess'
 import { appBase } from '@/lib/appBase'
 
 describe('the status views of the Playbooks list', () => {
@@ -44,7 +44,18 @@ describe("a row's menu (obj-lb-playbook.r.the-list-row-menu-holds-copy-link-and-
   type Row = RowMenuState['row']
   const row = (r: Partial<Row>): Row => ({ ownerUserId: ME, status: 'draft', published_version: undefined, ...r })
   const noop = () => {}
-  const actions = { view: noop, 'edit-with-chat': noop, rename: noop, share: noop, duplicate: noop, 'copy-link': noop, download: noop, delete: noop }
+  const actions = {
+    view: noop,
+    'edit-with-chat': noop,
+    rename: noop,
+    share: noop,
+    duplicate: noop,
+    archive: noop,
+    restore: noop,
+    'copy-link': noop,
+    download: noop,
+    delete: noop,
+  }
   const labels = (s: Partial<RowMenuState> & { row: Row }) =>
     playbookRowMenu(rowMenuItems({ me: LEGAL, sharing: true, ...s }), actions).map((m) => m.label)
 
@@ -73,16 +84,51 @@ describe("a row's menu (obj-lb-playbook.r.the-list-row-menu-holds-copy-link-and-
     expect(labels({ row: row({ status: 'archived', published_version: 2 }) })).toEqual(['View', 'Duplicate', 'Copy Link', 'Download', 'Delete'])
     expect(labels({ row: row({ ownerUserId: OTHER, status: 'archived', published_version: 2 }) })).toEqual(['View', 'Duplicate', 'Copy Link', 'Download'])
   })
+  const ADMIN: Viewer = { userId: ME, teamIds: ['6ae6e719bb03e47586493e1c'], roleIds: ['6ae6e7c2bb03e47586493e1f', '6ae6e7c19bb47a32e2e9219a'] }
   // obj-lb-playbook.lb-playbook-archive-delete.r.the-owner-or-a-legal-admin-deletes (LB-642)
   it("gives a legal admin Delete on someone else's playbook, published, draft or archived", () => {
-    const ADMIN: Viewer = { userId: ME, teamIds: ['6ae6e719bb03e47586493e1c'], roleIds: ['6ae6e7c2bb03e47586493e1f', '6ae6e7c19bb47a32e2e9219a'] }
-    expect(labels({ row: row({ ownerUserId: OTHER, status: 'live', published_version: 3 }), me: ADMIN })).toEqual(['View', 'Duplicate', 'Copy Link', 'Download', 'Delete'])
+    expect(labels({ row: row({ ownerUserId: OTHER, status: 'live', published_version: 3 }), me: ADMIN })).toEqual(['View', 'Duplicate', 'Archive', 'Copy Link', 'Download', 'Delete'])
     expect(labels({ row: row({ ownerUserId: OTHER, status: 'archived', published_version: 2 }), me: ADMIN })).toContain('Delete')
   })
   it('gives no Delete on another\'s playbook to the Admin role off the Legal team, or the Legal team without the Admin role', () => {
     const live = row({ ownerUserId: OTHER, status: 'live', published_version: 3 })
     expect(labels({ row: live, me: { userId: ME, teamIds: [], roleIds: ['6ae6e7c19bb47a32e2e9219a'] } })).not.toContain('Delete')
     expect(labels({ row: live, me: { userId: ME, teamIds: ['6ae6e719bb03e47586493e1c'], roleIds: ['6ae6e7c2bb03e47586493e1f'] } })).not.toContain('Delete')
+  })
+  // obj-lb-playbook.r.an-admin-reads-drafts-too: "beyond Delete, Archive, Restore and Change
+  // owner, no owner's control" — the row menu offers Archive (or Restore) wherever it offers
+  // Delete for a non-owner, found missing from the list on QA (hk, a Legal Admin, on apoorva's draft)
+  it("gives a legal admin Archive on someone else's draft or published playbook, and Restore on an archived one", () => {
+    expect(labels({ row: row({ ownerUserId: OTHER, status: 'draft' }), me: ADMIN })).toEqual(['View', 'Archive', 'Copy Link', 'Download', 'Delete'])
+    expect(labels({ row: row({ ownerUserId: OTHER, status: 'live', published_version: 1 }), me: ADMIN })).toContain('Archive')
+    expect(labels({ row: row({ ownerUserId: OTHER, status: 'archived', published_version: 1 }), me: ADMIN })).toContain('Restore')
+    expect(labels({ row: row({ ownerUserId: OTHER, status: 'archived', published_version: 1 }), me: ADMIN })).not.toContain('Archive')
+  })
+  it('never gives Archive/Restore on the viewer\'s own row from the list (unchanged: that stays on the playbook\'s own page)', () => {
+    expect(labels({ row: row({}), me: ADMIN })).not.toContain('Archive')
+    expect(labels({ row: row({ status: 'archived' }), me: ADMIN })).not.toContain('Restore')
+  })
+  it('gives Archive to nobody but a legal admin on a row they do not own', () => {
+    expect(labels({ row: row({ ownerUserId: OTHER, status: 'draft' }) })).not.toContain('Archive')
+  })
+  // obj-lb-playbook.c.may-edit: Edit with Chat on a row the person does not own, when their own
+  // grant on its chat is Admin or Contributor — never a Commenter, and never merely a Legal
+  // Admin who is not also a chat editor (obj-lb-playbook.r.an-admin-reads-drafts-too)
+  describe('Edit with Chat on a row this person does not own', () => {
+    const CONTRIBUTOR: PlaybookChatRights = { canSend: true, canComment: true }
+    const COMMENTER: PlaybookChatRights = { canSend: false, canComment: true }
+    it('shows for a Contributor (or an Admin) on the row\'s chat', () => {
+      expect(labels({ row: row({ ownerUserId: OTHER, status: 'draft' }), chat: CONTRIBUTOR })).toContain('Edit with Chat')
+    })
+    it('does not show for a Commenter on the row\'s chat', () => {
+      expect(labels({ row: row({ ownerUserId: OTHER, status: 'draft' }), chat: COMMENTER })).not.toContain('Edit with Chat')
+    })
+    it('does not show for a Legal Admin who is not also a chat editor', () => {
+      expect(labels({ row: row({ ownerUserId: OTHER, status: 'draft' }), me: ADMIN })).not.toContain('Edit with Chat')
+    })
+    it('does not show for an outsider who only sees the row because it is published', () => {
+      expect(labels({ row: row({ ownerUserId: OTHER, status: 'live', published_version: 1 }) })).not.toContain('Edit with Chat')
+    })
   })
   it('leaves Share off while the app turns sharing off', () => {
     expect(labels({ row: row({}), sharing: false })).not.toContain('Share')
@@ -92,13 +138,18 @@ describe("a row's menu (obj-lb-playbook.r.the-list-row-menu-holds-copy-link-and-
   })
   it('runs the action of the item picked, with its row', () => {
     const picked = Object.fromEntries(Object.keys(actions).map((k) => [k, vi.fn()])) as unknown as Record<keyof typeof actions, ReturnType<typeof vi.fn>>
-    const menu = playbookRowMenu<{ id: string }>(rowMenuItems({ row: row({}), me: LEGAL, sharing: true }), picked)
+    const items = rowMenuItems({ row: row({}), me: LEGAL, sharing: true })
+    const menu = playbookRowMenu<{ id: string }>(items, picked)
     menu.forEach((m, i) => void m.onSelect({ id: String(i) }))
     expect(picked.view).toHaveBeenCalledWith({ id: '0' })
     expect(picked.rename).toHaveBeenCalledWith({ id: '2' })
     expect(picked['copy-link']).toHaveBeenCalledWith({ id: '5' })
     expect(picked.delete).toHaveBeenCalledWith({ id: '7' })
-    for (const fn of Object.values(picked)) expect(fn).toHaveBeenCalledTimes(1)
+    // the owner's own row never offers Archive or Restore from the list (they stay off the
+    // playbook's own page); every item the row DOES offer still runs exactly once
+    for (const k of items) expect(picked[k]).toHaveBeenCalledTimes(1)
+    expect(picked.archive).not.toHaveBeenCalled()
+    expect(picked.restore).not.toHaveBeenCalled()
   })
 })
 

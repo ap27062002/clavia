@@ -7,13 +7,13 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 - Inventory: `prd-work/inventory.json`
 - Made: 2026-11-02T21:26:38Z
 
-**431 confirmed, 0 still to check, 457 dropped.**
+**432 confirmed, 0 still to check, 457 dropped.**
 
 ## Counts
 
 | severity | rows |
 |---|---|
-| privacy | 5 |
+| privacy | 6 |
 | part-way | 1 |
 | normal | 425 |
 
@@ -24,7 +24,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | missing-screen-control | 64 |
 | rule-differs | 276 |
 | privacy | 1 |
-| access | 17 |
+| access | 18 |
 | stale-code | 9 |
 | missing-automation-file | 1 |
 | sibling-differs | 8 |
@@ -239,6 +239,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | slice.playbook-details-page-loading | 6 |
 | slice.playbook-details-page-read-failure | 3 |
 | slice.playbook-view-fallback-numbers | 1 |
+| slice.playbook-visibility-every-surface | 1 |
 | slice.rail-opens-folded | 1 |
 | slice.rail-sign-out-and-phase-menu | 2 |
 | slice.repeated-wording-picks-first-match | 1 |
@@ -292,16 +293,17 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | part | rows |
 |---|---|
 | part-1-chat | 39 |
-| part-2-playbooks | 73 |
+| part-2-playbooks | 74 |
 | part-4-requests | 170 |
 | part-6-vault | 89 |
 | part-9-settings | 11 |
 | screens | 49 |
 
-## Confirmed: privacy (5)
+## Confirmed: privacy (6)
 
 | id | kind | book id | target says | code does | source | slice |
 |---|---|---|---|---|---|---|
+| bug:playbook-link-and-list-skip-admin-and-chat | access | obj-lb-playbook.r.who-may-see-a-playbook | obj-lb-playbook.r.who-may-see-a-playbook (decided): a playbook is shown, in the list, on its page, on its link page and to any direct call, only to a person who may see it (obj-lb-playbook.c.may-see) -- the owner, an editor, anyone the chat is shared with in any role, an Admin on the Legal team, or the published audience. | canSee took chat and admin as OPTIONAL trailing arguments (LB-766, PR #638). Two of its five callers never passed them: linkPageState (the link page, PlaybookDetailsPage.tsx) passed neither, and PlaybooksListScreen.tsx passed admin but not chat. So a Legal Admin opening another person's published, restricted playbook by its link read "You need access to this artifact", and a draft shared through its chat with someone else did not show for them on the list, even though the playbook page and the chat gate already let both in. | fe:data/playbookAccess.ts "export function canSee(row: Access, me: string \| undefined, chat?: PlaybookChatRights, admin?: boolean)" | slice.playbook-visibility-every-surface |
 | rule-differs:obj-lb-playbook-version.lb-playbook-publish.t.banner | access | obj-lb-playbook-version.lb-playbook-publish.t.banner | screen text: "Published. Anyone signed in to your workspace can view this artifact. Everything else stays private.". Real effect: the version is live, but today the server shows every playbook to anyone who asks round the screens (obj-lb-playbook.r.the-screens-hide-and-the-server-returns-everything; decided: obj-lb-playbook.r.who-may-see-a-playbook) | After a Restricted publish the banner says only the owner, or the owner and the people added, can view it, and everything else stays private. The app's role lets every signed-in user read every playbook and clause row, and only the screens hide them, so a direct read gets a restricted playbook. | fe:data/playbookAccess.ts "Only you can view this artifact." | slice.obj-lb-playbook-version-lb-playbook-publish |
 | seed:legal-request-no-read-of-a | access | legal-request.r.a-read-asks-who-is-reading | legal-request.r.a-read-asks-who-is-reading (decided, dec.2026-11-01.reads-go-through-gated-automations): a read of a legal object asks who is reading, and a crafted read gets nothing. | The app still ships the five general storage data sources (FETCH, FETCH_ONE, CREATE, UPDATE, DELETE). Each lets the caller name the object type and the whole filter or payload, with includeCurrentUserPermissions false. So any signed-in user can send the call by hand and read or write every legal_request, legal_activity (internal notes too) and legal_document row, around the gated automations. | fe:data/bindings.ts "export const FETCH = {" | slice.legal-request-read-gate |
 | seed:legal-document-the-download-run-gives-dec-2026-11 | privacy | legal-document.download.r.the-copy-holds-only-threads-the-person-may-read | q.legal-document-download-assignee-reads-all, answered no under dec.2026-11-01.teams-and-roles-decide-visibility: a Non-Legal reader, assignee or not, gets only the threads they are tagged in. | Word Comments v23 treats the request assignee or delegate like legal, so a non-legal assignee downloads a Word copy with every thread on the version. | be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_23.json "boolean limited = !(legal \|\| handles)" | slice.legal-document-download |

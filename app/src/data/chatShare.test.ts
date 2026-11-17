@@ -14,14 +14,17 @@ import {
   caseAccessOf,
   capabilitiesOf,
   grantCapabilitiesOf,
+  hasChatGrant,
   recordGrantsOf,
   peopleGrants,
   roleMappingRequest,
   roleMappingsOf,
   shareFaceOf,
   shareRequest,
+  SOME_CHAT_RIGHTS,
   type RoleMapping,
 } from './chatShare'
+import { canSee, isOwner } from './playbookAccess'
 
 const CASE = 'e_case'
 const [ADMIN, CONTRIB, COMMENT] = CHAT_ROLES.map((r) => r.id)
@@ -215,5 +218,114 @@ describe('what a person may do in a chat shared with them (LB-621)', () => {
     expect(caseAccessOf(withRows, '201', refused, CASE)).toMatchObject({ canSend: false, canComment: true })
     // a team or global row is never a person's own grant
     expect(recordGrantsOf(withRows.response.roleMappings, CASE)).toHaveLength(2)
+  })
+
+  // LB-912, found on QA 17 Nov: the ROLE_MAPPING lookup only lists anyone for someone who may
+  // share the chat (its owner, in practice); for everyone else it answers 200 with an empty
+  // list, no error — and this used to read straight as "holds no grant" (a Contributor opened
+  // the chat read-only, with no composer, and did not even see its playbook on the list).
+  // An empty, SUCCEEDED lookup must be treated the same as a refused one: the record decides.
+  describe('an empty (but not refused) lookup is treated the same as a refused one (LB-912)', () => {
+    const withRow = (roleId: string, principalId = '202') => ({
+      response: {
+        ownerUserId: 116306,
+        currentUserPermissions: ['VIEW', 'CREATE', 'EDIT', 'COMMENT'],
+        roleMappings: [{ id: `u_${principalId}_service_hub_case_${CASE}`, roleIds: [roleId] }],
+      },
+    })
+    const emptyButOk = { mappings: [], loading: false, failed: false }
+
+    it('a Contributor found only in the record works on it, same as a readable lookup would show', () => {
+      expect(caseAccessOf(withRow(CONTRIB), '202', emptyButOk, CASE)).toMatchObject({ canSend: true, canComment: true, canEdit: true, canDelete: false, canShare: false })
+    })
+
+    it('a Commenter found only in the record still reads and comments, not nothing', () => {
+      expect(caseAccessOf(withRow(COMMENT, '201'), '201', emptyButOk, CASE)).toMatchObject({ canSend: false, canComment: true, canEdit: false })
+    })
+
+    it('nobody else gets a grant from an empty lookup: no row for them in the record either is nothing', () => {
+      expect(caseAccessOf(withRow(CONTRIB), '999', emptyButOk, CASE)).toMatchObject({ canSend: false, canComment: false, canEdit: false })
+    })
+
+    it("the owner is unaffected: they keep every right the record's own permissions give, lookup or no lookup", () => {
+      expect(caseAccessOf(withRow(CONTRIB), '116306', emptyButOk, CASE)).toMatchObject({ canSend: true, canComment: true, canEdit: true })
+    })
+
+    it('a lookup that DOES list people (an Admin reading it) is still used directly, not the record', () => {
+      // same fixture as "an Admin may do everything the owner may, Share included" above,
+      // restated here to make the contrast with the empty-lookup cases explicit
+      const admin = { response: { ownerUserId: 116306, currentUserPermissions: ['ALL'] } }
+      const boss: RoleMapping = { principalType: 'u', principalId: '203', roleIds: [ADMIN] }
+      expect(caseAccessOf(admin, '203', { mappings: [boss], loading: false, failed: false })).toMatchObject({ canSend: true, canShare: true })
+    })
+  })
+})
+
+// obj-lb-playbook.c.may-see, LB-637: the Playbooks list's `usePlaybooksChatAccess` asks only
+// "does this chat have ANY grant for me" (`hasChatGrant`), never what that grant lets them do —
+// `usePlaybookChatRights` (owner + grants) answers that, for the page and the chat itself.
+describe('hasChatGrant, for the list', () => {
+  it('is true for a named person, in any role, Commenter included', () => {
+    expect(hasChatGrant([hk2], '201')).toBe(true)
+    expect(hasChatGrant([saumya], '202')).toBe(true)
+  })
+  it('is true for anyone once the chat is open to the link', () => {
+    expect(hasChatGrant([link], '999')).toBe(true)
+  })
+  it('is false for someone named nowhere in the chat’s own mappings', () => {
+    expect(hasChatGrant([hk2, saumya], '999')).toBe(false)
+    expect(hasChatGrant([], '201')).toBe(false)
+  })
+  it('is false for an unnamed person with no link grant open', () => {
+    expect(hasChatGrant([hk2, saumya], undefined)).toBe(false)
+  })
+  // LB-912, round 2: Remove access leaves the person's row in place with an empty roleIds,
+  // rather than deleting it — the row's mere presence must not read as a grant
+  it('is false for a row that names the person but grants no role (access removed)', () => {
+    const removed: RoleMapping = { principalType: 'u', principalId: '201', roleIds: [] }
+    expect(hasChatGrant([removed], '201')).toBe(false)
+  })
+  it('is false for a link row with no role left on it', () => {
+    const emptyLink: RoleMapping = { principalType: 'g', principalId: '', roleIds: [] }
+    expect(hasChatGrant([emptyLink], '999')).toBe(false)
+  })
+})
+
+describe('recordGrantsOf drops a row that grants no role (LB-912, round 2)', () => {
+  it('leaves out a named row whose roleIds is empty, by id or by principalType', () => {
+    const byId = [{ id: `u_518614_service_hub_case_${CASE}`, roleIds: [] }]
+    expect(recordGrantsOf(byId, CASE)).toEqual([])
+    const byType = [{ principalType: 'u', principalId: '518614', roleIds: [] }]
+    expect(recordGrantsOf(byType, CASE)).toEqual([])
+  })
+  it('still keeps a row with a role, beside one with none', () => {
+    const rows = [
+      { id: `u_518614_service_hub_case_${CASE}`, roleIds: [] },
+      { id: `u_202_service_hub_case_${CASE}`, roleIds: [CONTRIB] },
+    ]
+    expect(recordGrantsOf(rows, CASE)).toEqual([{ principalType: 'u', principalId: '202', roleIds: [CONTRIB] }])
+  })
+})
+
+// obj-lb-playbook.r.who-may-see-a-playbook: the list shows a draft someone else owns once its
+// chat is shared with the reader, the same right `canSee` already grants the page and the chat
+// gate — composed here exactly as `PlaybooksListScreen` composes them (`hasChatGrant` then
+// `canSee` with `SOME_CHAT_RIGHTS`), without rendering the screen itself.
+describe('the list shows a chat-shared draft to the person it is shared with', () => {
+  const draft = { ownerUserId: '1', status: 'draft' as const }
+  it('hidden from the sharer before the chat grant is known', () => {
+    expect(canSee(draft, { userId: '201', admin: false, chat: undefined })).toBe(false)
+  })
+  it('shown once the chat lookup says they hold a grant on it, Commenter included', () => {
+    const chat = hasChatGrant([hk2], '201') ? SOME_CHAT_RIGHTS : undefined
+    expect(canSee(draft, { userId: '201', admin: false, chat })).toBe(true)
+  })
+  it('stays hidden from someone the chat was never shared with', () => {
+    const chat = hasChatGrant([hk2], '999') ? SOME_CHAT_RIGHTS : undefined
+    expect(canSee(draft, { userId: '999', admin: false, chat })).toBe(false)
+  })
+  it('the owner needs no chat grant at all', () => {
+    expect(isOwner(draft, '1')).toBe(true)
+    expect(canSee(draft, { userId: '1', admin: false, chat: undefined })).toBe(true)
   })
 })

@@ -11,7 +11,8 @@ import { useArtifactStore } from '@/clavia/artifact/artifactStore'
 import ArtifactViewer from '@/clavia/artifact/ArtifactViewer'
 import { playbookArtifact } from '@/clavia/artifact/getArtifactState'
 import ArtifactBlocked from '@/clavia/playbooks/ArtifactBlocked'
-import { linkPageState, usePlaybookByUniqueName, useSignedInUser } from '@/data'
+import { isLegalAdmin, linkPageState, usePlaybookByUniqueName, useSignedInUser } from '@/data'
+import { usePlaybookChatRights } from '@/data/chatShare'
 
 export default function PlaybookDetailsPage() {
   const { name } = useParams()
@@ -22,7 +23,15 @@ export default function PlaybookDetailsPage() {
   const openArtifact = useArtifactStore((s) => s.openArtifact)
   const me = useSignedInUser()
   const { playbook: row, loading } = usePlaybookByUniqueName(name)
-  const state = linkPageState({ ready: !loading && !me.loading, row, me: me.userId })
+  // an Admin sees any playbook by its link, and anyone the playbook's chat is shared with sees
+  // it too (obj-lb-playbook.r.who-may-see-a-playbook) — the same two rights the page and the
+  // list check, LB bug: the link page used to check neither
+  const chat = usePlaybookChatRights(row?.chat_id, me.userId)
+  const state = linkPageState({
+    ready: !loading && !me.loading && !chat.loading,
+    row,
+    viewer: { userId: me.userId, admin: isLegalAdmin(me), chat: chat.rights },
+  })
   const key = state === 'shown' ? row?.playbook_key : undefined
   useEffect(() => {
     if (key) openArtifact(playbookArtifact(key), { route: pathname, full: true, published: true, page: true, fromList })
