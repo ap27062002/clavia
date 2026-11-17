@@ -27,6 +27,11 @@ export const NOTHING_JUDGED = 'The analysis could not judge this document agains
  * list was swapped for "Couldn't run the playbook: <html>…" (LB-897). A run the server failed or
  * refused answers with another status and a body, and the app's own errors are plain `Error`s:
  * neither is lost.
+ *
+ * The platform can also stop waiting before the run ends, and answer in words: "rpc call to
+ * service WorkflowService and method executeWorkflowNode timedout". The run goes on and still
+ * writes its review (yoda-dev, 17 Nov: the pane failed while the run finished in 3m54s), so that
+ * answer is lost too.
  */
 export function isLostAnswer(error: unknown): boolean {
   const failure = error as { name?: string; status?: number; payload?: unknown; message?: unknown } | null
@@ -34,6 +39,7 @@ export function isLostAnswer(error: unknown): boolean {
   if (typeof failure.status === 'number' && GATEWAY_STATUSES.has(failure.status)) return true
   // a gateway's own page with no status on the error: its words say which gateway answer it is
   if (isGatewayPage(failure.payload) || isGatewayPage(failure.message)) return true
+  if (isCallTimeout(failure)) return true
   if (failure.payload) return false
   if (typeof failure.status === 'number') return false
   return error instanceof TypeError || failure.name === 'TimeoutError'
@@ -43,6 +49,15 @@ const isGatewayPage = (text: unknown) =>
   typeof text === 'string' && /^\s*</.test(text) && /\b50[234]\b|gateway/i.test(text)
 
 const GATEWAY_STATUSES = new Set([502, 503, 504])
+
+// the platform's own words when it stops waiting for the run, wherever the error carries them
+const CALL_TIMEOUT = /\brpc call\b.*\btimed ?out\b|\bDEADLINE_EXCEEDED\b/i
+
+function isCallTimeout(failure: { payload?: unknown; message?: unknown }): boolean {
+  const payload = failure.payload as { message?: unknown; errorMessage?: unknown; rootCauseMessage?: unknown } | null
+  const words = [failure.message, failure.payload, payload?.message, payload?.errorMessage, payload?.rootCauseMessage]
+  return words.some((text) => typeof text === 'string' && CALL_TIMEOUT.test(text))
+}
 
 /** The two ways a run gets its clauses. */
 export interface RunSteps {

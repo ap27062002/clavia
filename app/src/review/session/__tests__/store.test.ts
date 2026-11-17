@@ -158,6 +158,32 @@ describe('a run whose answer is lost', () => {
     expect(isLostAnswer({ status: 500, payload: '<html><body>Internal error</body></html>' })).toBe(false)
   })
 
+  // yoda-dev, 17 Nov: the platform stopped waiting at about 4 minutes while the run went on
+  it('takes the platform giving up on the call as lost, never as the run failing', () => {
+    const words = 'rpc call to service WorkflowService and method executeWorkflowNode timedout'
+    expect(isLostAnswer({ status: 500, payload: { message: words } })).toBe(true)
+    expect(isLostAnswer({ status: 500, payload: { errorMessage: words } })).toBe(true)
+    expect(isLostAnswer({ payload: { rootCauseMessage: words } })).toBe(true)
+    expect(isLostAnswer({ status: 500, payload: words })).toBe(true)
+    expect(isLostAnswer(new Error(words))).toBe(true)
+    expect(isLostAnswer({ status: 504, payload: { message: 'DEADLINE_EXCEEDED' } })).toBe(true)
+    // a run that failed for another reason, even one that names a time, is still a failure
+    expect(isLostAnswer({ status: 500, payload: { message: 'Workflow execution failed' } })).toBe(false)
+    expect(isLostAnswer({ status: 400, payload: { message: 'The clause timed out of review scope' } })).toBe(false)
+  })
+
+  it('keeps the clauses shown and looks for the review after the platform gives up on the call', async () => {
+    const words = 'rpc call to service WorkflowService and method executeWorkflowNode timedout'
+    const timeout = () => Promise.reject(Object.assign(new Error(words), { status: 500, payload: { message: words } }))
+    const findWritten = vi.fn<() => Promise<ReviewClause[] | undefined>>().mockResolvedValue([term])
+    const failed = vi.fn(() => 'failed')
+    const run = runPlaybook('k', watch, { analyse: timeout, findWritten }, failed)
+    await vi.advanceTimersByTimeAsync(POLL_INTERVAL_MS)
+    await run
+    expect(failed).not.toHaveBeenCalled()
+    expect(titles()).toEqual(['Term'])
+  })
+
   it('keeps the clauses shown and looks for the review after a gateway 504 with its HTML page', async () => {
     const page = '<html><head><title>504 Gateway Time-out</title></head></html>'
     const gateway = () => Promise.reject(Object.assign(new Error(page), { status: 504, payload: page }))
