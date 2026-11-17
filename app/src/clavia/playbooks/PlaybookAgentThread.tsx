@@ -47,6 +47,8 @@ import { GREETING_SLOTS, GreetsContext } from '@/clavia/playbooks/PlaybookChatGr
 import ImportAgentPlaybook from '@/clavia/playbooks/ImportAgentPlaybook'
 import { toPlaybook } from '@/clavia/playbooks/playbookModel'
 import { CURRENT_PLAYBOOK_NOTE, playbookForAgent } from '@/clavia/playbooks/agentPlaybook'
+import PageLoader from '@/clavia/shared/PageLoader'
+import { GUARD_TIMEOUT_MS, useAccessCheckTimedOut, useGiveUpAfter } from '@/clavia/shared/useGiveUpAfter'
 
 /** The conversation a playbook was last worked in, kept per browser so a reopen reads none. */
 const CASE_KEY = (playbookKey: string) => `lb.playbookCase.${playbookKey}`
@@ -80,6 +82,19 @@ const PLAYBOOK_CHAT_TAG: CaseListTag = { chatSource: undefined }
 const real = (chatId: string | undefined) => (chatId && chatId !== 'new' ? chatId : undefined)
 
 /**
+ * How long the lookup below may take before it gives up and trusts what is already known
+ * directly (`stored`, or this browser's own memory) rather than keep waiting on a list read, a
+ * config read or a conversation read that may never settle for this particular viewer (LB-913
+ * round 3, found on QA: a Commenter by link on the playbook's own stored chat saw the chat area
+ * spin forever). Shorter than `GUARD_TIMEOUT_MS` (`useGiveUpAfter`, used on `stillResolving`
+ * below — which chat to open, a choice that may safely fall back to a known-safe default), so
+ * this resolves to the right chat FIRST — giving up here still means opening the playbook's real
+ * stored chat, not a blank new one. The chat body's own `hiding`, below, is a different guard:
+ * an access check, which must FAIL CLOSED and never uses `useGiveUpAfter` (LB-913 round 4).
+ */
+const LOOKUP_TIMEOUT_MS = 5000
+
+/**
  * This playbook's latest conversation: `undefined` while looking, `null` when it has none.
  * The one the playbook keeps (`chat_id`, obj-lb-playbook.save-chat-id), else the one this
  * browser remembers, each read first so a deleted one is passed over; otherwise the newest few
@@ -104,6 +119,18 @@ function useLatestCase(playbookKey: string, skip: boolean, stored: string | null
       alive.current = false
     }
   }, [])
+  // The guard that must always resolve: whatever step above is stuck (the list, the config, or
+  // a conversation read that never settles), this still gives up in favour of the chat the
+  // playbook already has stored — never a blank page that then creates a second, untracked chat.
+  useEffect(() => {
+    if (skip) return
+    const timer = setTimeout(() => {
+      if (!alive.current) return
+      looked.current = true
+      setFound((f) => (f === undefined ? (stored || knownCase(playbookKey) || null) : f))
+    }, LOOKUP_TIMEOUT_MS)
+    return () => clearTimeout(timer)
+  }, [skip, stored, playbookKey])
   useEffect(() => {
     if (looked.current || isLoading || configLoading || stored === undefined) return
     looked.current = true
@@ -120,9 +147,12 @@ function useLatestCase(playbookKey: string, skip: boolean, stored: string | null
     ).then((reads) => {
       const chat = pickPlaybookChat(ids, reads, playbookKey, sourceId, first.length)
       if (!alive.current) return
-      if (chat) return setFound(chat)
-      if (known) forgetCase(playbookKey)
-      setFound(tagged?.caseId ?? null)
+      if (known && !chat) forgetCase(playbookKey)
+      // the fallback above may have already resolved this (LOOKUP_TIMEOUT_MS passed before this
+      // read did); a late answer here never overwrites it, right or not — the chat is already
+      // open, and swapping it under the person mid-read would remount the copilot and drop
+      // whatever they are doing in it
+      setFound((f) => (f === undefined ? (chat ?? tagged?.caseId ?? null) : f))
     })
   }, [cases, isLoading, configLoading, playbookKey, readConversation, stored, sourceId])
   return found
@@ -167,6 +197,18 @@ export default function PlaybookAgentThread({ playbookKey }: { playbookKey: stri
     setFound(latest)
   }, [latest])
   const chatId = mounted ?? found ?? undefined
+  // Nothing is known here yet (this browser has nothing in `lb.playbookCase`, so `found` is
+  // still `undefined`), nothing is already live, and the authoritative lookup for this
+  // playbook's actual chat has not answered either. Mounting the copilot on `chatId: undefined`
+  // here would show a brand-new, empty chat — and typing into it right away, before the lookup
+  // resolves, creates a real, untracked case instead of resuming the one this playbook (or
+  // another editor, on another device) already has stored (QA 17 Nov: a second chat appeared on
+  // a playbook that already kept a `chat_id`, from a browser with no local memory of it yet).
+  // `useGiveUpAfter` keeps this bounded: whatever the lookup is waiting on, a viewer is never
+  // left looking at "Opening this chat…" forever (LB-913 round 3, found on QA: a non-owner saw
+  // the chat area spin indefinitely).
+  const rawStillResolving = chatId === undefined && !live.current && latest === undefined
+  const stillResolving = useGiveUpAfter(rawStillResolving)
 
   // the conversation the copilot reports it is on: its first message has made it, or it was
   // opened on one. Kept on the playbook once, by its owner, while the playbook keeps none
@@ -198,6 +240,8 @@ export default function PlaybookAgentThread({ playbookKey }: { playbookKey: stri
       // (lb.playbookCase); the next open of the chat tries again
       .catch(() => undefined)
   }, [isNew, rowLoading, reported, row, me, playbookKey, saveChatId, refresh])
+
+  if (stillResolving) return <PageLoader label="Opening this chat…" />
 
   return (
     <GreetsContext.Provider value={greetsOnOpen({ isNew, chatId, brief, latest })}>
@@ -256,8 +300,22 @@ function PlaybookCopilot({
   const openCard = useRef<() => void>(undefined)
   // whether this chat's own turns should stay off screen while its access is still loading, or
   // once it has come back denied and CaseChatHeader's own redirect has not landed yet
-  // (chat-thread.r.only-the-starter-may-read-it)
-  const [hiding, setHiding] = useState(!!chatId)
+  // (chat-thread.r.only-the-starter-may-read-it). FAILS CLOSED: `hiding` is never forced to
+  // `false` by a timeout (LB-913 round 4, found by the coordinator's grid — `useGiveUpAfter` used
+  // here would have shown a stranger's conversation if the access check ever genuinely hung,
+  // undoing PR #774's protection). Once the check has taken too long, the error below shows
+  // instead, with Retry; the conversation and composer stay hidden throughout, never revealed on
+  // a guess. `retryTick`, bumped by Retry, remounts `CaseChatHeader` (its `key`) for a fresh
+  // attempt, and restarts this timeout's own clock (`useAccessCheckTimedOut`'s `resetKey`).
+  const [rawHiding, setHiding] = useState(!!chatId)
+  const [retryTick, setRetryTick] = useState(0)
+  const checkTimedOut = useAccessCheckTimedOut(rawHiding, GUARD_TIMEOUT_MS, retryTick)
+  const hiding = rawHiding
+  const accessCheckFailed = rawHiding && checkTimedOut
+  const retryAccessCheck = () => {
+    setHiding(true)
+    setRetryTick((n) => n + 1)
+  }
 
   // A create chat names no playbook: there is none yet; its intent tags the conversation so
   // the history rail can bring it back. Otherwise the playbook, as its records read now — the
@@ -292,6 +350,7 @@ function PlaybookCopilot({
         className="cv-copilot flex h-full min-h-0 flex-col"
       >
         <CaseChatHeader
+          key={retryTick}
           onCanSend={setCanSend}
           onGone={onGone}
           onHide={setHiding}
@@ -310,9 +369,21 @@ function PlaybookCopilot({
           <PlaybookCards root={host} onOpen={() => openCard.current?.()} version={version} />
           <CopilotChat onGeneratingResponseChange={onGeneratingChange} />
         </div>
+        {/* the access check took too long: fails CLOSED — never the conversation, never a
+            guess — with the one way out being to try the check again (LB-913 round 4) */}
+        {accessCheckFailed && (
+          <div className="pb-blocked" role="alert">
+            <h2 className="pb-blocked-t">{ACCESS_CHECK_FAILED}</h2>
+            <p className="pb-blocked-p">Who may read this chat could not be confirmed in time. Nothing is shown until it can be.</p>
+            <button className="btn btn--primary" type="button" onClick={retryAccessCheck}>
+              Retry
+            </button>
+          </div>
+        )}
         {/* our composer, with the + menu, dictation and the model picker (LB-229); none for a
-            person the chat lets read but not write */}
-        <CopilotDock placeholder={isNew ? 'Describe the playbook you need…' : CONVERSATION_PLACEHOLDER} hidden={!canSend} />
+            person the chat lets read but not write, and none while access is still being
+            checked, unknown, or could not be checked (fails closed, same as the body above) */}
+        <CopilotDock placeholder={isNew ? 'Describe the playbook you need…' : CONVERSATION_PLACEHOLDER} hidden={!canSend || hiding} />
         {brief ? <SendOnce text={brief} files={briefFiles} host={host} /> : null}
         <Report onChat={onChat} />
         <ImportAgentPlaybook playbookKey={playbookKey} mountedOn={chatId} generating={generating} openCard={openCard} />
@@ -322,6 +393,10 @@ function PlaybookCopilot({
 }
 
 /** The reply actions: copy, like, dislike. Nothing else the copilot offers. */
+/** What the access-check failure above says (LB-913 round 4): fails closed, never a guess —
+ *  the exact line the coordinator's grid asked for. */
+const ACCESS_CHECK_FAILED = 'This chat could not be checked.'
+
 const PLAYBOOK_ADDONS: CopilotProps['addOns'] = {
   responseActions: {
     actions: [

@@ -13,6 +13,7 @@ import {
   buildPersonRoleChange,
   caseAccessOf,
   capabilitiesOf,
+  chatRightsOf,
   grantCapabilitiesOf,
   hasChatGrant,
   hideConversationWhile,
@@ -190,6 +191,39 @@ describe('what a person may do in a chat shared with them (LB-621)', () => {
 
   it('someone with no grant on the chat may do nothing in it', () => {
     expect(grantCapabilitiesOf([hk2], '999', OWNER)).toEqual({ canSend: false, canComment: false, canEdit: false, canDelete: false, canShare: false })
+  })
+
+  // LB-913 round 2, found on QA 17 Nov: hk removed sujal from the chat (Share > Remove access),
+  // then set General access to "Shared via link" (Commenter). Removing someone leaves their `u`
+  // row in place with an EMPTY roleIds (LB-912 round 2) — so the empty row kept winning over the
+  // new `g` row by presence alone, and the link share was ignored: sujal read denied instead of
+  // Commenter. Control (not a regression here): a chat sujal was never named on reads the link
+  // grant straight away, with no row of his own to get in the way.
+  describe('an empty own row falls through to the link row (LB-913 round 2)', () => {
+    const removedThenLinked = [{ principalType: 'u' as const, principalId: '999', roleIds: [] }, link]
+    const every = { canSend: true, canComment: true, canEdit: true, canDelete: true, canShare: true }
+
+    it('removed, then shared by link: the link role applies, not denied', () => {
+      expect(grantCapabilitiesOf(removedThenLinked, '999', OWNER)).toEqual(every)
+      expect(chatRightsOf(removedThenLinked, '999', OWNER)).toEqual({ canSend: true, canComment: true })
+    })
+
+    it('never named at all: the link grant applies the same way, with no row of its own', () => {
+      expect(grantCapabilitiesOf([link], '999', OWNER)).toEqual(every)
+    })
+
+    it('an own row that actually grants something still wins over the link, whichever is weaker', () => {
+      const commenterOwnAdminLink = [hk2, link]
+      // hk2 (id '201') is a Commenter; the link is an Admin — the own row wins because it
+      // grants something at all, not because it is the stronger of the two (undecided, see above)
+      expect(chatRightsOf(commenterOwnAdminLink, '201', OWNER)).toEqual({ canSend: false, canComment: true })
+    })
+
+    it('empty own row and no link row at all: denied, nothing to fall through to', () => {
+      const emptyOwnNoLink = [{ principalType: 'u' as const, principalId: '999', roleIds: [] }]
+      expect(grantCapabilitiesOf(emptyOwnNoLink, '999', OWNER)).toEqual({ canSend: false, canComment: false, canEdit: false, canDelete: false, canShare: false })
+      expect(chatRightsOf(emptyOwnNoLink, '999', OWNER)).toEqual({ canSend: false, canComment: false })
+    })
   })
 
   it('while the grants are read, or when they cannot be, someone else may only read and comment', () => {

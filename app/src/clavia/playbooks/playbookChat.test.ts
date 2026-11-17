@@ -10,7 +10,16 @@
 import { describe, expect, it } from 'vitest'
 
 import type { Clause, Playbook } from '@/clavia/data/playbooks'
-import { chatIdToSave, chatsToTry, greetsOnOpen, pbChangeFor, pbLatestVersion, pickPlaybookChat, type ReadChat } from '@/clavia/playbooks/playbookChat'
+import {
+  chatIdToSave,
+  chatsToTry,
+  fallbackCaseMatches,
+  greetsOnOpen,
+  pbChangeFor,
+  pbLatestVersion,
+  pickPlaybookChat,
+  type ReadChat,
+} from '@/clavia/playbooks/playbookChat'
 import { blankClause } from '@/clavia/playbooks/playbookModel'
 
 const KEY = 'playbook-7k2m9x'
@@ -189,6 +198,45 @@ describe('pickPlaybookChat (LB-527)', () => {
   })
   it('a failed read of a merely recent chat is no chat', () => {
     expect(pickPlaybookChat(['c-recent'], [failed], KEY, 'eb-1', 0)).toBeNull()
+  })
+})
+
+describe('fallbackCaseMatches (LB-913)', () => {
+  const said = { messageType: 'Fan', text: 'hi', createdTime: 1 } as never
+  const canvas = (entityId: string) =>
+    ({
+      createdTime: 2,
+      previewDetails: { canvas: { type: 'playbook_viewer', props: { pageInputs: { artifactId: 'a-1', data: { entityType: 'e_playbook', entityId } } } } },
+    }) as never
+  const read = (messages: never[], playbookId?: string): ReadChat => ({ read: { messages, runtimeContext: playbookId ? { playbookId } : {} } })
+  const base = { caseOwnerId: '518514', playbookOwnerId: '518514', playbookKey: KEY, sourceId: undefined as string | undefined }
+
+  it('the same owner, and the runtime context names this playbook: matches', () => {
+    expect(fallbackCaseMatches({ ...base, conversation: read([said], KEY) })).toBe(true)
+  })
+  it('a different owner never matches, however the chat reads', () => {
+    expect(fallbackCaseMatches({ ...base, caseOwnerId: '518614', conversation: read([said], KEY) })).toBe(false)
+  })
+  it('the same owner but an unrelated chat (no context, no source match) never matches', () => {
+    expect(fallbackCaseMatches({ ...base, conversation: read([said], 'playbook-else') })).toBe(false)
+  })
+  it('no owner id read yet (still loading) never matches', () => {
+    expect(fallbackCaseMatches({ ...base, caseOwnerId: undefined, conversation: read([said], KEY) })).toBe(false)
+  })
+  it('an empty conversation (no messages read back) never matches, even with the right owner', () => {
+    expect(fallbackCaseMatches({ ...base, conversation: read([], KEY) })).toBe(false)
+  })
+  it('the chat that built the playbook matches by the agent playbook it was imported from', () => {
+    expect(fallbackCaseMatches({ ...base, sourceId: 'eb-1', conversation: read([said, canvas('eb-1')], 'new') })).toBe(true)
+  })
+  it('a chat that built a DIFFERENT agent playbook does not match', () => {
+    expect(fallbackCaseMatches({ ...base, sourceId: 'eb-1', conversation: read([said, canvas('eb-2')]) })).toBe(false)
+  })
+  it('a read that failed never matches', () => {
+    expect(fallbackCaseMatches({ ...base, conversation: { failed: true } })).toBe(false)
+  })
+  it('no conversation read at all never matches', () => {
+    expect(fallbackCaseMatches({ ...base, conversation: undefined })).toBe(false)
   })
 })
 

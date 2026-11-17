@@ -422,7 +422,7 @@ start a chat on it. Clone it first." **Screen text that does not match (match: n
 stop only someone who may not edit (obj-lb-playbook.r.editors-are-the-owner-and-chat-openers), so its
 words are to say that, not "the owner's". Since Atlas LB-637 the gate lets in the owner, an Admin or a
 Contributor on the playbook's own chat, and a Commenter on it, who reads and comments only
-(fe:clavia/playbooks/PlaybookChatGate.tsx "const chat = usePlaybookChatRights(row?.chat_id, me.userId)"). Its other states are screen.artifact-blocked's.
+(fe:clavia/playbooks/PlaybookChatGate.tsx "const chat = usePlaybookChatAccess(row, playbookKey, me.userId)"). Its other states are screen.artifact-blocked's.
 
 **Who may clone.** Only the Legal team may clone, because a clone is a kind of create
 (pm:answers.md "only Legal may clone: a clone is a kind of create, so a Non-Legal person cannot clone a playbook").

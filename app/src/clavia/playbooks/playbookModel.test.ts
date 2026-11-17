@@ -18,6 +18,8 @@ import {
   toVersion,
   versionTimestamp,
   playbookIsGone,
+  viewedVersionIndex,
+  isReadOnlyDraftView,
 } from '@/clavia/playbooks/playbookModel'
 
 describe('editedSince', () => {
@@ -297,5 +299,39 @@ describe('playbookIsGone', () => {
 
   it('is gone only when the reads have answered with no row', () => {
     expect(playbookIsGone({ loading: false, row: undefined })).toBe(true)
+  })
+})
+
+describe('viewedVersionIndex (LB-913 round 3)', () => {
+  it('the version switcher always wins, for owner and non-owner alike', () => {
+    expect(viewedVersionIndex({ requested: 0, owner: true, published: 2, last: 3 })).toBe(0)
+    expect(viewedVersionIndex({ requested: 1, owner: false, published: 2, last: 3 })).toBe(1)
+  })
+
+  it('the owner, with no version requested, opens on the newest', () => {
+    expect(viewedVersionIndex({ requested: null, owner: true, published: 2, last: 3 })).toBe(3)
+    // even with no version at all (a brand-new draft): the owner's own live draft, not -1
+    expect(viewedVersionIndex({ requested: null, owner: true, published: null, last: -1 })).toBe(-1)
+  })
+
+  it('a non-editor opens on the published version, when one exists', () => {
+    expect(viewedVersionIndex({ requested: null, owner: false, published: 2, last: 3 })).toBe(2)
+  })
+
+  it('a non-editor on a playbook that has never been published opens the live draft (null), never the empty "last" index of a versions array that does not exist', () => {
+    expect(viewedVersionIndex({ requested: null, owner: false, published: null, last: -1 })).toBeNull()
+  })
+})
+
+describe('isReadOnlyDraftView (LB-913 round 3): whose empty state a draft with no clauses shows', () => {
+  it('a non-editor viewing a never-published draft: the draft empty state, not "published"', () => {
+    expect(isReadOnlyDraftView(null, true)).toBe(true)
+  })
+  it('the owner, editing the live draft: not a read-only draft view at all', () => {
+    expect(isReadOnlyDraftView(null, false)).toBe(false)
+  })
+  it('a real, numbered version (published, or an older one) is never a read-only DRAFT view, whatever readOnly is', () => {
+    expect(isReadOnlyDraftView(0, true)).toBe(false)
+    expect(isReadOnlyDraftView(2, false)).toBe(false)
   })
 })

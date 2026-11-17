@@ -13,7 +13,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
-import { usePlaybookChatRights } from '@/data/chatShare'
+import { usePlaybookChatAccess } from '@/clavia/playbooks/usePlaybookChatAccess'
 import { canEdit, canSee, ENTITY, failureMessage, isLegalAdmin, isOwner, mayDeletePlaybook, sharingOn, useArchivePlaybook, useRefresh, useRestorePlaybookVersion, useSharingConfig, useSignedInUser } from '@/data'
 import { useArtifactStore } from '@/clavia/artifact/artifactStore'
 import { leadButton } from '@/clavia/artifact/viewers/leadButton'
@@ -27,7 +27,7 @@ import { onVersion, openCount, PlaybookCommentButton, PlaybookCommentsPane, Sele
 import { usePlaybookComments } from '@/data/playbookComments'
 import { useConfirmDeletePlaybook } from '@/clavia/playbooks/ConfirmDeletePlaybook'
 import { deletePlaybook } from '@/clavia/playbooks/deletePlaybook'
-import { commentsBeside, playbookIsGone, snapshotClauseKeys, versionTimestamp } from '@/clavia/playbooks/playbookModel'
+import { commentsBeside, playbookIsGone, snapshotClauseKeys, versionTimestamp, viewedVersionIndex } from '@/clavia/playbooks/playbookModel'
 import { usePlaybookEditor, type PlaybookEditor } from '@/clavia/playbooks/usePlaybookEditor'
 import PublishPlaybookDialog from '@/clavia/playbooks/PublishPlaybookDialog'
 import { VIEWING_COPY } from '@/clavia/playbooks/useClonePlaybook'
@@ -194,8 +194,10 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
   // Who edits it and works on it in its chat (the enterprise chat's useCanEditArtifact): the
   // owner, or anyone who can open its chat. Anyone else it is shared with reads its versions;
   // and on its link page nobody edits: that page is the published version.
-  // an Admin or a Contributor on the playbook's own chat edits it too (LB-637)
-  const chat = usePlaybookChatRights(row?.chat_id, me.userId)
+  // an Admin or a Contributor on the playbook's own chat edits it too (LB-637) — including the
+  // URL-case fallback (LB-913), read the one way `usePlaybookChatAccess` reads it everywhere,
+  // so this panel never disagrees with the chat page's own gate beside it
+  const chat = usePlaybookChatAccess(row, pb.id, me.userId)
   const owner = !!row && canEdit(row, me.userId, chat.rights) && !open.published
   // Publish, Rename, Versions and Delete are the owner's alone there, whoever else may edit
   const mine = owner && !!row && isOwner(row, me.userId)
@@ -220,8 +222,21 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
 
   const versions = pb.versions ?? []
   const last = versions.length - 1
-  // the owner opens on the playbook as it reads now; anyone else on the version published
-  const current = open.vi ?? (owner ? last : (pb.published ?? last))
+  // the owner opens on the playbook as it reads now; anyone else on the version published —
+  // or, for a draft that has never been published (`pb.published` null, no version row exists
+  // at all), on the DRAFT itself, read-only (LB-913 round 3, found on QA by Sujal: a chat-shared
+  // Commenter, and the same way a Legal Admin who is not an editor, used to fall through to
+  // `?? last` here, which is -1 on a never-published playbook — an index into an EMPTY versions
+  // array, so PlaybookView's `vi` was neither null (the live draft) nor a real version, and it
+  // showed the "published before any clause was written" empty state on a playbook that was
+  // never published at all). `current: null` means exactly that case: show the draft, not a
+  // version index that does not exist.
+  const current = viewedVersionIndex({ requested: open.vi, owner, published: pb.published ?? null, last })
+  // whoever may see it but not edit it, on a draft that was never published, reads the live
+  // draft, the same content the owner sees, just not the fields to change it
+  // (obj-lb-playbook.c.may-see: the chat it is shared with, or an Admin, is let in whatever the
+  // state; obj-lb-playbook.r.an-admin-reads-drafts-too)
+  const viewingDraft = current == null
   // only the owner, on the newest, edits; an older version is read-only
   const latest = owner && current === last
   // an archived playbook reads only, and Restore is the way back to work on it (PB-10)
@@ -233,8 +248,9 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
   // the owner reading an older version is told so, with the way back (PB-16)
   const viewingOld = owner && current !== last
   // Comments (LB-267, the ChargePoint way): on the version the reader is meant to be on — the
-  // newest for the owner, the published one for anyone else — and read-only on any other.
-  const onLatest = owner ? current === last : current === (pb.published ?? last)
+  // newest for the owner, the published one for anyone else (or the draft itself, the only
+  // "version" there is, when nothing has been published yet) — and read-only on any other.
+  const onLatest = owner ? current === last : (pb.published != null ? current === pb.published : true)
   // the pane beside the sheet, as a request's document has it; a comment being written in it
   const [commentsOpen, setCommentsOpen] = useState(false)
   const [commentDraft, setCommentDraft] = useState<PlaybookCommentDraft | null>(null)
@@ -252,9 +268,9 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
   const comments = usePlaybookComments(row?.id)
   // the version on view, whose threads alone the pane and the badge hold (LB-602): the newest is the
   // server's own number, an older one the number it was stored as
-  const viewNewest = current === last
-  const viewVersion = viewNewest ? (comments.currentVersion ?? versions[last]?.number) : versions[current]?.number
-  const shownClauses = latest ? pb.clauses : (versions[current]?.snap.clauses ?? pb.clauses)
+  const viewNewest = viewingDraft || current === last
+  const viewVersion = viewNewest ? (comments.currentVersion ?? versions[last]?.number) : versions[current ?? last]?.number
+  const shownClauses = latest || viewingDraft ? pb.clauses : (versions[current ?? last]?.snap.clauses ?? pb.clauses)
   const commentClauses: CommentClause[] = useMemo(
     () =>
       shownClauses.map((c) => ({
@@ -421,7 +437,7 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
   // playbook: "Restore it to a draft first.") shows the automation's own words.
   const onRestoreVersion = () =>
     oneAtATime(busy, setRunning, 'restore-version', async () => {
-      const n = versions[current]?.number
+      const n = versions[current ?? last]?.number
       if (!owner || archived || !viewingOld || n == null) return
       if (await saveNow()) {
         clearSaveError()
@@ -447,7 +463,7 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
     sub: (closeAll) => (
       <VersionRows
         versions={versions}
-        current={current}
+        current={current ?? last}
         role="menuitem"
         onPick={(i) => {
           closeAll()
@@ -583,7 +599,7 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
                 setPop({ kind: 'ver', anchor: e.currentTarget })
               }}
             >
-              <span className="ver-tag">v{versions[current]?.number ?? current + 1}</span>
+              <span className="ver-tag">v{versions[current ?? last]?.number ?? (current ?? last) + 1}</span>
               <span className="caret" aria-hidden="true" />
             </button>
           )}
@@ -645,7 +661,7 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
           {viewingOld && (
             <div className="ver-banner" role="status">
               <span className="ver-banner-t">
-                <b>Viewing v{versions[current]?.number ?? current + 1}</b> · read-only
+                <b>Viewing v{versions[current ?? last]?.number ?? (current ?? last) + 1}</b> · read-only
               </span>
               <span className="ver-banner-a">
                 <button className="btn" type="button" onClick={() => setVersion(null)}>
@@ -678,7 +694,7 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
         data-readonly={String(!latest)}
         data-comments={commentsOpen && row ? (shellNarrow ? 'over' : 'on') : undefined}
       >
-        <PlaybookView key={`${pb.id}:${current}`} pb={pb} vi={latest ? null : current} change={change} newClause={newClause} readOnly={archived} />
+        <PlaybookView key={`${pb.id}:${current}`} pb={pb} vi={latest || viewingDraft ? null : current} change={change} newClause={newClause} readOnly={archived || viewingDraft} />
         {commentsOpen && row && (
           <PlaybookCommentsPane
             playbookId={row.id}
@@ -708,7 +724,7 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
         />
       )}
 
-      {pop?.kind === 'ver' && <VersionMenu anchor={pop.anchor} versions={versions} current={current} onPick={pick} onClose={closePop} />}
+      {pop?.kind === 'ver' && <VersionMenu anchor={pop.anchor} versions={versions} current={current ?? last} onPick={pick} onClose={closePop} />}
       {publishing && mine && row && (
         <PublishPlaybookDialog pb={pb} row={row} saveNow={saveNow} onPublished={reload} onClose={() => setPublishing(false)} />
       )}
@@ -729,8 +745,10 @@ export default function PlaybookArtifactLive({ entityId: playbookKey }: { entity
   const editor = usePlaybookEditor(playbookKey)
   const { playbook, loading, error, row } = editor
   const me = useSignedInUser()
-  // anyone the playbook's chat is shared with sees it (LB-637)
-  const chat = usePlaybookChatRights(row?.chat_id, me.userId)
+  // anyone the playbook's chat is shared with sees it (LB-637), the URL-case fallback (LB-913)
+  // included — the same `usePlaybookChatAccess` the chat page's own gate reads, so this panel
+  // never shows "you need access" beside a chat that let the person in
+  const chat = usePlaybookChatAccess(row, playbookKey, me.userId)
 
   if (error) {
     return <div className="pbv-gone">This playbook could not be loaded. Check your connection and try again.</div>

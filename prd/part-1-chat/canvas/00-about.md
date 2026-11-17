@@ -203,7 +203,7 @@ sources:
   - fe:clavia/chat/ThreadScreen.tsx "if (state) openArtifact(state, { route: pathname })"
   - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "!canSee(row, { userId: me.userId, admin: isLegalAdmin(me), chat: chat.rights })"
   - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "const owner = !!row && canEdit(row, me.userId, chat.rights) && !open.published"
-  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "const current = open.vi ?? (owner ? last : (pb.published ?? last))"
+  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "const current = viewedVersionIndex({ requested: open.vi, owner, published: pb.published ?? null, last })"
 ```
 
 The address `/playbooks/<id>` opens a canvas on mount, so the frame is reachable by typing an

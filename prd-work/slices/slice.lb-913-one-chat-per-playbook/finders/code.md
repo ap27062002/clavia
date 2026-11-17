@@ -1,0 +1,16 @@
+---
+finder: code
+slice: slice.lb-913-one-chat-per-playbook
+status: done
+---
+
+# Hard parts found by reading: code
+
+| id | hard part | why it is hard for this change | evidence |
+|---|---|---|---|
+| code.1 | The gate and the docked panel beside it each read `usePlaybookChatRights(row?.chat_id, ...)` on their own, independently — fixing only one would leave the other able to disagree with it | both now read one shared hook, `usePlaybookChatAccess` (`fe:clavia/playbooks/usePlaybookChatAccess.ts`), so there is exactly one place the fallback's answer can live | fe:clavia/artifact/viewers/PlaybookArtifact.tsx "const chat = usePlaybookChatAccess(row, pb.id, me.userId)" |
+| code.2 | The fallback must never admit a stranger's unrelated chat just because its owner happens to match, or just because the person has SOME grant somewhere — both the owner AND the "about this playbook" test must hold, and the only existing way to test "about this playbook" is a conversation read (messages + runtime context), which is a heavier call than the access check alone | `fallbackCaseMatches` takes both signals and requires both; the conversation is read only once the stored chat has already failed and a different case is actually named, never on the common path | fe:clavia/playbooks/playbookChat.ts "if (!owner \|\| !playbookOwner \|\| owner !== playbookOwner) return false" |
+| code.3 | `useLatestCase`'s lookup for the stored chat is async (a cases list read, then a read of each candidate conversation); nothing in the original code waited for it before letting the copilot mount and take input | `PlaybookAgentThread` now computes `stillResolving` and renders a loader instead of the copilot while `chatId === undefined && !live.current && latest === undefined` — narrow enough to never delay the fast paths (`?case=`, a brief, a brand-new playbook, or a browser with a locally remembered chat) | fe:clavia/playbooks/PlaybookAgentThread.tsx "const stillResolving = chatId === undefined && !live.current && latest === undefined" |
+| code.4 | `grantCapabilitiesOf` and `chatRightsOf` each had their own copy of the "pick my row, else the link row" logic; fixing one and not the other would leave the two disagreeing about the same chat (one giving CREATE/EDIT/DELETE/SHARE rights, the other just canSend/canComment) | one shared `ownOrLinkGrant` helper, used by both | fe:data/chatShare.ts "const mine = ownOrLinkGrant(mappings, who)" (both functions) |
+| code.5 | An empty `roleIds` row (Remove access, LB-912 round 2) must be told apart from a real row with a role, using exactly the same test `hasChatGrant` already uses elsewhere (`!!m.roleIds?.length`), so the three places agree on what "no grant" means | `ownOrLinkGrant` checks `own?.roleIds?.length` before accepting the own row, the identical test `hasChatGrant` already applies | fe:data/chatShare.ts "if (own?.roleIds?.length) return own" |
+| code.6 | Whether a person's own weaker role should ever combine with a link's stronger one is a real product question with no existing answer in the book; guessing it wrong either direction is a permissions one-way door | left undecided on purpose: own row wins whenever it grants anything at all (the existing, safer default), recorded as a finding in cases.md §7, not answered here | n/a: a deliberate non-change |

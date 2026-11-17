@@ -140,7 +140,7 @@ proofs: []
 sources:
   - pm:answers.md "yes, use the recommended option for each of the small two-way questions of part-2-playbooks"
   - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "only the owner, on the newest, edits; an older version is read-only"
-  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "const n = versions[current]?.number"
+  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "const n = versions[current ?? last]?.number"
 ```
 
 #### obj-lb-playbook.lb-playbook-restore-version.r.a-clause-a-review-cites-is-removed-too · A clause the older version lacks is removed, even one a review cites

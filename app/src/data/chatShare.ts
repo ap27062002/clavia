@@ -227,15 +227,36 @@ const ROLE_CAN: Record<string, ChatCapabilities> = {
 }
 
 /**
+ * The row that decides what this person may do: their own `u` row, or the link's `g` row —
+ * whichever actually grants something. An EMPTY `u` row (Remove access leaves it in place
+ * with no roles, LB-912 round 2) is not "their row wins by presence alone": it grants
+ * nothing, so it falls through to the link row exactly as having no row at all would (LB-913
+ * round 2, found on QA 17 Nov — hk removed sujal, then shared the same chat by link, and
+ * sujal's now-empty `u` row kept winning over the new `g` row, so the link share was ignored
+ * and the chat read denied instead of Commenter).
+ *
+ * Combining the two — a person's own weaker role topped up by a stronger link role — is not
+ * done here: nobody has decided that a person's own row and the link should ever add together
+ * (CLAUDE.md: permissions is a one-way door, for a person to decide, never an agent). So
+ * whichever row grants anything at all, however little, wins outright; the other is not read.
+ */
+function ownOrLinkGrant(mappings: readonly RoleMapping[], who: string): RoleMapping | undefined {
+  const own = mappings.find((m) => m.principalType === 'u' && !!who && String(m.principalId) === who)
+  if (own?.roleIds?.length) return own
+  return mappings.find((m) => m.principalType === 'g')
+}
+
+/**
  * What the person may do from their own grant on the chat (LB-621): the owner everything; else
- * their `u` row, or failing that the link's `g` row, by role. The record's merged rights are not
- * enough on their own: they add the app-wide role every user holds (CREATE and EDIT on chats, to
- * start their own), so a Commenter read as able to write to the assistant.
+ * their `u` row, or failing that the link's `g` row, by role (`ownOrLinkGrant`). The record's
+ * merged rights are not enough on their own: they add the app-wide role every user holds
+ * (CREATE and EDIT on chats, to start their own), so a Commenter read as able to write to the
+ * assistant.
  */
 export function grantCapabilitiesOf(mappings: readonly RoleMapping[], me: string | undefined, ownerId: string | undefined): ChatCapabilities {
   const who = me == null ? '' : String(me)
   if (who && ownerId != null && String(ownerId) === who) return EVERY
-  const mine = mappings.find((m) => m.principalType === 'u' && who && String(m.principalId) === who) ?? mappings.find((m) => m.principalType === 'g')
+  const mine = ownOrLinkGrant(mappings, who)
   return (mine?.roleIds ?? []).reduce<ChatCapabilities>((can, role) => either(can, ROLE_CAN[role] ?? NOTHING), NOTHING)
 }
 
@@ -516,7 +537,7 @@ export function chatRightsOf(mappings: readonly RoleMapping[], me: string | unde
   // ids come back as numbers or strings
   const who = me == null ? '' : String(me)
   if (who && chatOwnerId != null && String(chatOwnerId) === who) return { canSend: true, canComment: true }
-  const mine = mappings.find((m) => m.principalType === 'u' && who && String(m.principalId) === who) ?? mappings.find((m) => m.principalType === 'g')
+  const mine = ownOrLinkGrant(mappings, who)
   const roles = mine?.roleIds ?? []
   const works = roles.includes(CHAT_ROLES[0].id) || roles.includes(CHAT_ROLES[1].id)
   return { canSend: works, canComment: works || roles.includes(CHAT_ROLES[2].id) }

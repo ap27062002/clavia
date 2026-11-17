@@ -347,6 +347,32 @@ export function hasUnpublishedChanges(pb: Playbook): boolean {
 }
 
 /**
+ * Which version PlaybookArtifact shows, as an index into `versions`, or `null` for the live
+ * draft (`vi` on `PlaybookView`): `requested` (the artifact store's own `vi`, from the version
+ * switcher) when set; else the owner's own newest (`last`); else, for anyone who may see the
+ * playbook but not edit it, the version it was PUBLISHED at — or, when it has never been
+ * published at all (`published` is `null`), the live draft itself, `null`, never `last` (LB-913
+ * round 3, found on QA: a chat-shared Commenter, and the same way a Legal Admin who is not an
+ * editor, used to read a never-published draft's `?? last` as `-1`, an index into an EMPTY
+ * `versions` array — neither the live draft nor a real version — so the panel showed the
+ * "published before any clause was written" empty state on a playbook that was never published).
+ */
+export function viewedVersionIndex(args: { requested: number | null; owner: boolean; published: number | null; last: number }): number | null {
+  if (args.requested != null) return args.requested
+  if (args.owner) return args.last
+  return args.published
+}
+
+/**
+ * Is PlaybookView showing the live draft (`vi === null`), but to someone who may not edit it
+ * (`readOnly`)? True only for that combination — never a real, numbered version (`vi` a
+ * number), and never the owner's own editable draft (`vi === null && !readOnly`). Decides the
+ * empty-state wording for a draft with no clauses: "published before any clause was written"
+ * is wrong here, because this one never was (LB-913 round 3).
+ */
+export const isReadOnlyDraftView = (vi: number | null, readOnly: boolean): boolean => vi == null && readOnly
+
+/**
  * The fields of a clause row edited since the last save: what `want` says that `was` did
  * not. Only these are written, on top of the stored row, so a change made elsewhere to the
  * other fields (Clavia's agent, from the chat) is kept. With no `was`, the clause is new

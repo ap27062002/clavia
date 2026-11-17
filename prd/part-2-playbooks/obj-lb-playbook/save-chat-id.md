@@ -28,21 +28,33 @@ When the first message in a playbook's chat makes the chat, its id is stored on 
 any editor, on any device, opens the same chat with Edit with chat. When that chat is deleted, the
 id is cleared, and the next Edit with chat starts a new one.
 
-**Today the id is kept only in one browser's local storage**
-(fe:clavia/playbooks/PlaybookAgentThread.tsx "function rememberCase(playbookKey: string, caseId: string) {"),
-so another device, or another editor, finds the chat again only by reading the newest conversations.
-The server half is built (LB-311): the field `chat_id` exists (obj-lb-playbook.f.chat-id), and
+**Built, both halves.** The field `chat_id` exists (obj-lb-playbook.f.chat-id), and
 `LB | playbook.save_chat_id` stores a sent id on a playbook that keeps none
 (be:entities/WORKFLOW_DEFINITION/6ae914b59be7ac5b0797cd3c_2.json "Store the chat id only while the playbook still keeps none"). It refuses a caller who is not
-signed in, a blank key or id, and a playbook that does not exist. The start
-`screen.playbook-chat.first-turn` is not built, so nothing calls it yet, and the rules below stay
-decided until it is.
+signed in, a blank key or id, and a playbook that does not exist. The start,
+`screen.playbook-chat.first-turn`, is built: `PlaybookAgentThread` calls `useSavePlaybookChatId`
+once a chat has really made a conversation, while the playbook still keeps none and only for its
+owner (fe:clavia/playbooks/PlaybookAgentThread.tsx "const id = chatIdToSave(reported, row, !!row && isOwner(row, me))"). The browser's own local storage
+(`lb.playbookCase.<key>`) is still read first, before the stored row, so a reopen on the same
+device never waits on a read it already has — but it is a fallback now, not the only memory: on
+a browser with neither (LB-913, QA 17 Nov), Edit with chat used to mount a fresh conversation and
+start typing into it before the stored chat could be found, making a second, untracked chat;
+`PlaybookAgentThread` now holds the composer back with a loader until the look has an answer.
 
 **Who may store it differs from the book.** The automation lets only the owner store the id
 (be:entities/WORKFLOW_DEFINITION/6ae914b59be7ac5b0797cd3c_2.json "Only the owner of this playbook can save its chat. Nothing was written."). The book lets anyone
 who may edit the playbook store it (obj-lb-playbook.c.may-edit), and that includes a person who may
 open its chat. So an editor who is not the owner, and who sends the first message, would have the
 id refused. That is the gap f.playbook-save-chat-id-owner-only.
+
+**A chat from before this rule still opens (LB-913, decided by Sujal Aggarwal, 17 Nov:
+dec.2026-11-17.one-chat-per-playbook).** A playbook keeps exactly one stored chat; it never keeps
+more. But a playbook that already had several chats, from before `chat_id` existed, can still be
+shared from one that is not the stored one — the owner shares the chat they are actually working
+in, and the address names it (`?case=`). The chat page's own gate used to check rights only
+against the stored chat, so that person read "You need access" though the chat itself would have
+let them in. See obj-lb-playbook.save-chat-id.r.an-earlier-chat-still-opens-by-its-own-grant,
+below.
 
 ## 2. Rules
 
@@ -59,7 +71,7 @@ status: decided
 decision: dec.2026-11-02.playbook-stored-shape
 questions: [q.obj-lb-playbook-chat-id-stored]
 examples: [obj-lb-playbook.save-chat-id.x.ana-opens-it-on-her-laptop]
-proofs: [tests/automations/6ae914b59be7ac5b0797cd3c.json#first-save-stores-the-id, tests/automations/6ae914b59be7ac5b0797cd3c.json#blank-inputs-refused, tests/automations/6ae914b59be7ac5b0797cd3c.json#unknown-playbook-refused]
+proofs: [tests/automations/6ae914b59be7ac5b0797cd3c.json#first-save-stores-the-id, tests/automations/6ae914b59be7ac5b0797cd3c.json#blank-inputs-refused, tests/automations/6ae914b59be7ac5b0797cd3c.json#unknown-playbook-refused, proof.playbook-chat-commenter-by-link-opens-the-stored-chat]
 sources:
   - pm:answers.md "the playbook keeps the id of its chat, so any editor on any device opens the same chat"
   - be:entities/WORKFLOW_DEFINITION/6ae914b59be7ac5b0797cd3c_2.json "Store the chat id only while the playbook still keeps none"
@@ -131,6 +143,34 @@ sources:
   - be:entities/WORKFLOW_DEFINITION/6ae914b59be7ac5b0797cd3c_2.json "This playbook already keeps a chat, so its stored chat id was kept."
 ```
 
+#### obj-lb-playbook.save-chat-id.r.an-earlier-chat-still-opens-by-its-own-grant · On the chat page, a grant on the address's own case also opens it, once it is sure that case is this playbook's
+**If** the chat the address names (`?case=`) is not the one the playbook has stored, **then the system shall** also open the chat page for a person who holds their own grant on that named case, but only if the case is the same owner as the playbook and is about this playbook (its runtime context, or the agent playbook it was imported from, names this playbook); **otherwise the system shall** refuse it exactly as it refuses any other unrelated chat.
+
+```rule
+id: obj-lb-playbook.save-chat-id.r.an-earlier-chat-still-opens-by-its-own-grant
+ears: unwanted
+uses: [obj-lb-playbook.f.chat-id, obj-lb-playbook.c.may-edit, obj-lb-playbook.c.may-see]
+cases: [link]
+states: [obj-lb-playbook.s.draft, obj-lb-playbook.s.live]
+status: decided
+decision: dec.2026-11-17.one-chat-per-playbook
+questions: []
+examples: [obj-lb-playbook.save-chat-id.x.a-related-chat-from-before-the-rule, obj-lb-playbook.save-chat-id.x.an-unrelated-chat-is-still-refused]
+proofs: [proof.playbook-url-case-fallback-admits-a-related-chat, proof.playbook-url-case-fallback-refuses-an-unrelated-chat]
+sources:
+  - fe:clavia/playbooks/playbookChat.ts "export function fallbackCaseMatches(args: {"
+  - fe:clavia/playbooks/usePlaybookChatAccess.ts "export function usePlaybookChatAccess("
+```
+
+Decided directly by Sujal Aggarwal in chat, 17 Nov 2026 ("ONE CHAT PER PLAYBOOK") — see
+dec.2026-11-17.one-chat-per-playbook for the decision record.
+
+The docked playbook panel beside the chat page (`screen.playbook-artifact`) reads this the same
+way, through the same function (`usePlaybookChatAccess`), so the panel and the chat page's own
+gate can never disagree about who may open or edit a playbook from a chat the fallback let in —
+before this, a person the gate let in by the fallback could still read "You need access", or a
+read-only panel, beside a chat that had just opened for them.
+
 ## 3. Examples
 
 ```example
@@ -189,10 +229,40 @@ then:
 proof: none
 ```
 
+```example
+id: obj-lb-playbook.save-chat-id.x.a-related-chat-from-before-the-rule
+rules: [obj-lb-playbook.save-chat-id.r.an-earlier-chat-still-opens-by-its-own-grant]
+case: link
+states: [obj-lb-playbook.s.draft]
+given:
+  - Ana owns the draft "Mutual NDA Negotiation Playbook", stored with the chat id of an OLD chat, from before the playbook kept one
+  - Ana is working in a DIFFERENT, newer chat on the same playbook, never stored
+when: Ana presses Share on the newer chat and makes Ben an Admin; Ben opens the address Ana sends him, which names the newer chat
+then:
+  - Ben opens the playbook's chat page, with the composer, and the playbook docked beside it, both open to him
+  - read back: the stored chat id on "Mutual NDA Negotiation Playbook" has not changed
+proof: proof.playbook-url-case-fallback-admits-a-related-chat
+```
+
+```example
+id: obj-lb-playbook.save-chat-id.x.an-unrelated-chat-is-still-refused
+rules: [obj-lb-playbook.save-chat-id.r.an-earlier-chat-still-opens-by-its-own-grant]
+case: link
+states: [obj-lb-playbook.s.draft]
+given:
+  - Ana owns the draft "Mutual NDA Negotiation Playbook", stored with the chat id of a chat Ben is not shared on
+  - Cara owns an unrelated chat of her own, about a different playbook, and shares it with Ben as an Admin
+when: Ben opens "Mutual NDA Negotiation Playbook"'s chat address with Cara's chat id in `?case=`
+then:
+  - Ben reads "You need access"; the playbook is not shown beside it
+  - the fallback never runs past the owner check: Cara's chat has a different owner from "Mutual NDA Negotiation Playbook"
+proof: proof.playbook-url-case-fallback-refuses-an-unrelated-chat
+```
+
 ## 4. Ripple
 | id | link | answer | what happens to the linked thing | rule | status | source |
 |---|---|---|---|---|---|---|
-| obj-lb-playbook.save-chat-id~obj-lb-playbook.l.chat | obj-lb-playbook.l.chat | keep | the chat id is set once and kept until that chat is deleted | obj-lb-playbook.save-chat-id.r.the-first-turn-stores-the-chat-id | decided | see obj-lb-playbook.save-chat-id.r.the-first-turn-stores-the-chat-id |
+| obj-lb-playbook.save-chat-id~obj-lb-playbook.l.chat | obj-lb-playbook.l.chat | keep | the chat id is set once and kept until that chat is deleted; a related, unstored chat opening the chat page by its own grant (obj-lb-playbook.save-chat-id.r.an-earlier-chat-still-opens-by-its-own-grant, LB-913) never changes the stored id | obj-lb-playbook.save-chat-id.r.the-first-turn-stores-the-chat-id | decided | see obj-lb-playbook.save-chat-id.r.the-first-turn-stores-the-chat-id |
 
 ## 5. People part way through
 None: a playbook has no part-way state (obj-lb-playbook, section 4).

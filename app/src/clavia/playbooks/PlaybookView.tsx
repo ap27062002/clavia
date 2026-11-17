@@ -15,7 +15,7 @@ import type { Clause, Playbook } from '@/clavia/data/playbooks'
 import { NavIcon } from '@/clavia/icons'
 import EmptyState from '@/clavia/shared/EmptyState'
 import { clausesOf, groupsOf, orderKey, placeClause, placeSection, type ClauseStop, type Group } from '@/clavia/playbooks/playbookOrder'
-import { clauseDeleteQuestion, isNarrowPlaybook, positionCards, sectionNameToKeep, titleToKeep, titleWasAfter } from '@/clavia/playbooks/playbookModel'
+import { clauseDeleteQuestion, isNarrowPlaybook, isReadOnlyDraftView, positionCards, sectionNameToKeep, titleToKeep, titleWasAfter } from '@/clavia/playbooks/playbookModel'
 import ClaviaConfirm from '@/clavia/shared/ClaviaConfirm'
 import { findCount, useFindMarks } from '@/clavia/playbooks/findMarks'
 
@@ -265,6 +265,12 @@ export default function PlaybookView({
 }) {
   const editable = vi == null && !readOnly
   const src = vi == null ? pb : (pb.versions?.[vi]?.snap ?? { name: pb.name, description: '', clauses: [] })
+  // `vi === null` and still not editable is the draft itself, shown read-only to someone who
+  // may see it but not edit it (a chat-shared Commenter, or a Legal Admin who is not an editor,
+  // obj-lb-playbook.r.an-admin-reads-drafts-too) — never a stored, numbered version. An empty
+  // one never went through Publish, so it never said "published before any clause was written"
+  // (LB-913 round 3, found on QA: that line showed on a draft that had never been published at all).
+  const viewingReadOnlyDraft = isReadOnlyDraftView(vi, readOnly)
   // the clause list, on the left beside the sheet at any width, open unless the person hid it
   const idxHidden = useArtifactStore((s) => s.idxHidden)
   const setIdxHidden = useArtifactStore((s) => s.setIdxHidden)
@@ -1264,6 +1270,9 @@ export default function PlaybookView({
                 { label: 'Add a section', onClick: addSection },
               ]}
             />
+          ) : viewingReadOnlyDraft ? (
+            // a draft that has never been published never said "published" (LB-913 round 3)
+            <EmptyState size="box" icon="clause" title="No clauses yet" line="The owner hasn't added any clauses to this draft yet." />
           ) : (
             <EmptyState size="box" icon="clause" title="No clauses in this version" line="It was published before any clause was written." />
           ))}

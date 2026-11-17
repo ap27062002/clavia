@@ -85,7 +85,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Stamp a playbook's last change whenever one of its clauses changes](part-2-playbooks/obj-lb-playbook/lb-playbook-on-clause-change.md) | obj-lb-playbook.lb-playbook-on-clause-change | action | draft | 4 | 0 | 1 |
 | [Restore an older version's clauses into the draft](part-2-playbooks/obj-lb-playbook/lb-playbook-restore-version.md) | obj-lb-playbook.lb-playbook-restore-version | action | draft | 10 | 0 | 6 |
 | [Rename a playbook](part-2-playbooks/obj-lb-playbook/rename.md) | obj-lb-playbook.rename | action | draft | 7 | 0 | 2 |
-| [Keep the id of a playbook's chat on the playbook](part-2-playbooks/obj-lb-playbook/save-chat-id.md) | obj-lb-playbook.save-chat-id | action | draft | 4 | 0 | 2 |
+| [Keep the id of a playbook's chat on the playbook](part-2-playbooks/obj-lb-playbook/save-chat-id.md) | obj-lb-playbook.save-chat-id | action | draft | 5 | 0 | 2 |
 | [Choose who can view a published playbook](part-2-playbooks/obj-lb-playbook/set-audience.md) | obj-lb-playbook.set-audience | action | draft | 6 | 3 | 5 |
 | [Give a playbook its link name at the first publish](part-2-playbooks/obj-lb-playbook/set-link-name.md) | obj-lb-playbook.set-link-name | action | draft | 4 | 0 | 1 |
 | [Playbook clause](part-2-playbooks/obj-lb-playbook-clause/00-about.md) | obj-lb-playbook-clause | thing | draft | 12 | 1 | 4 |
@@ -528,6 +528,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [The workspace's legal skills stay with Clavia and show as shared, read-only](decisions/dec.2026-11-16.workspace-skills-stay-and-show-as-shared.md) | dec.2026-11-16.workspace-skills-stay-and-show-as-shared | decision | agreed | 0 | 0 | 0 |
 | [A batch's document deleted after the batch ends is reachable today; only a delete before the end waits on the one-by-one build](decisions/dec.2026-11-17.a-deleted-batch-file-is-reachable-today.md) | dec.2026-11-17.a-deleted-batch-file-is-reachable-today | decision | agreed | 0 | 0 | 0 |
 | [Expired goes by the End date alone](decisions/dec.2026-11-17.expired-goes-by-the-end-date-alone.md) | dec.2026-11-17.expired-goes-by-the-end-date-alone | decision | agreed | 0 | 0 | 0 |
+| [One chat per playbook; a chat from before that rule still opens by its own grant](decisions/dec.2026-11-17.one-chat-per-playbook.md) | dec.2026-11-17.one-chat-per-playbook | decision | agreed | 0 | 0 | 0 |
 | [A Legal user keeps one counterparty name by hand; an empty Counterparty reads "Set"](decisions/dec.2026-11-17.one-counterparty-name-by-hand.md) | dec.2026-11-17.one-counterparty-name-by-hand | decision | agreed | 0 | 0 | 0 |
 | [Without an Outlook connection of the person's own, Email with Outlook stays on and a click offers Connect in a snackbar](decisions/dec.2026-11-17.outlook-not-connected-snackbar.md) | dec.2026-11-17.outlook-not-connected-snackbar | decision | agreed | 0 | 0 | 0 |
 | [The signed card shows where its copy is filed, looked up by the DocuSign envelope id, with no new stored data](decisions/dec.2026-11-17.the-signed-card-looks-up-its-filing.md) | dec.2026-11-17.the-signed-card-looks-up-its-filing | decision | agreed | 0 | 0 | 0 |

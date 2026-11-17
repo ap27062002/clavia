@@ -79,6 +79,41 @@ export function pickPlaybookChat(ids: string[], reads: ReadChat[], playbookKey: 
 }
 
 /**
+ * Does a URL case belong to this playbook, for the fallback grant on `/chat/pb-ses-<key>?case=…`
+ * (LB-913, decided by Sujal, 17 Nov: ONE CHAT PER PLAYBOOK — the playbook keeps one chat, but a
+ * playbook that already has several, from before that, still lets a share on any of them in).
+ *
+ * Both must hold:
+ * - SAME OWNER as the playbook. A grant on someone else's chat never opens a playbook it is not
+ *   on, whatever that chat is about.
+ * - ABOUT THIS PLAYBOOK, read the same way `pickPlaybookChat` reads it: its runtime context
+ *   names the playbook, or — the chat that built it, which named none because the playbook had
+ *   no key yet — the agent's newest playbook in it is the one this playbook was imported from
+ *   (`sourceId`). An empty conversation (no messages read back) never matches: a brand-new,
+ *   unrelated chat someone could otherwise pair with the key by guesswork.
+ *
+ * Owner match alone is never enough on its own: two playbooks by the same owner, or a stray
+ * personal chat that happens to be shared, would otherwise cross-admit.
+ */
+export function fallbackCaseMatches(args: {
+  caseOwnerId: string | undefined
+  playbookOwnerId: string | undefined
+  playbookKey: string
+  sourceId: string | undefined
+  conversation: ReadChat | undefined
+}): boolean {
+  const owner = args.caseOwnerId?.trim()
+  const playbookOwner = args.playbookOwnerId?.trim()
+  if (!owner || !playbookOwner || owner !== playbookOwner) return false
+  const r = args.conversation
+  if (!r || 'failed' in r) return false
+  const got = r.read
+  if (!got?.messages.length) return false
+  if (got.runtimeContext?.playbookId === args.playbookKey) return true
+  return !!args.sourceId && agentPlaybookOf(got.messages)?.entityId === args.sourceId
+}
+
+/**
  * The chat id to store on the playbook now, or undefined for none. Only a real chat, only by
  * the owner (the automation refuses anyone else), and only while the playbook keeps none: the
  * first id stored stays (obj-lb-playbook.save-chat-id.r.two-first-chats-at-once). The same call

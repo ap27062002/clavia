@@ -471,13 +471,13 @@ status: decided
 decision: dec.2026-11-13.a-chat-commenter-reads-the-playbook-only
 questions: [q.playbook-publish-who-edits, q.obj-lb-playbook-chat-commenter-edits]
 examples: [obj-lb-playbook.x.a-viewer-clones-instead, obj-lb-playbook.x.a-chat-commenter-reads-only, obj-lb-playbook.x.a-chat-contributor-edits-with-chat-from-the-list]
-proofs: [proof.playbook-chat-contributor-edits-commenter-reads, proof.playbook-chat-commenter-edit-is-refused-by-the-server, proof.playbook-chat-admin-and-link-roles-decide-who-edits, proof.playbook-a-chat-named-in-the-address-gives-no-edit, proof.playbook-list-row-menu-chat-contributor-edits]
+proofs: [proof.playbook-chat-contributor-edits-commenter-reads, proof.playbook-chat-commenter-edit-is-refused-by-the-server, proof.playbook-chat-admin-and-link-roles-decide-who-edits, proof.playbook-a-chat-named-in-the-address-gives-no-edit, proof.playbook-list-row-menu-chat-contributor-edits, proof.playbook-chat-commenter-reads-the-live-draft, proof.playbook-never-published-empty-draft-wording]
 sources:
   - pm:answers.md "besides its owner, anyone who can open the chat behind a playbook may edit it, as its useCanEditArtifact does"
   - pm:answers.md "commentor should not be able to edit the playbook, but they should be able to view the playbook"
   - fe:data/playbookAccess.ts "export type PlaybookChatRights = { canSend: boolean; canComment: boolean }"
   - fe:data/chatShare.ts "return { canSend: works, canComment: works"
-  - fe:clavia/playbooks/PlaybookChatGate.tsx "const chat = usePlaybookChatRights(row?.chat_id, me.userId)"
+  - fe:clavia/playbooks/PlaybookChatGate.tsx "const chat = usePlaybookChatAccess(row, playbookKey, me.userId)"
 ```
 
 The screens read the person's own role row on the chat kept on the playbook, else the link's row
