@@ -7,7 +7,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 - Inventory: `prd-work/inventory.json`
 - Made: 2026-11-02T21:26:38Z
 
-**429 confirmed, 0 still to check, 457 dropped.**
+**430 confirmed, 0 still to check, 457 dropped.**
 
 ## Counts
 
@@ -15,14 +15,14 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 |---|---|
 | privacy | 5 |
 | part-way | 1 |
-| normal | 423 |
+| normal | 424 |
 
 | kind | rows |
 |---|---|
 | missing-action | 41 |
 | marked-not-built | 14 |
 | missing-screen-control | 64 |
-| rule-differs | 274 |
+| rule-differs | 275 |
 | privacy | 1 |
 | access | 17 |
 | stale-code | 9 |
@@ -125,6 +125,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | slice.lb-900-intake-other-people | 1 |
 | slice.lb-900-intake-unassigned-empty-name | 1 |
 | slice.lb-901-a-press-in-the-preview-closes-the-menu | 1 |
+| slice.lb-910-word-font-faces | 1 |
 | slice.legal-activity-legal-intake-add-note | 3 |
 | slice.legal-activity-legal-intake-change-deal-team | 2 |
 | slice.legal-activity-legal-intake-docusign-send | 1 |
@@ -291,7 +292,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 |---|---|
 | part-1-chat | 38 |
 | part-2-playbooks | 73 |
-| part-4-requests | 169 |
+| part-4-requests | 170 |
 | part-6-vault | 89 |
 | part-9-settings | 11 |
 | screens | 49 |
@@ -312,7 +313,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 |---|---|---|---|---|---|---|
 | rule-differs:legal-request.r.a-fully-signed-request-moves-itself | rule-differs | legal-request.r.a-fully-signed-request-moves-itself | [decided] When every document is signed, the request moves itself to Signed and leaves the dashboard: When the last document on a request that needs signing is signed, the system shall move the request to Signed itself, with nobody pressing anything. | The highest saved signing run (Signing v18) never moves the status to done: on the last signature it keeps the S-30 branch (status picks only signature, waiting or negotiation) and writes the Activity line 'everything on this request is signed: mark it completed when you are ready'. LB-838 says the live tenant already moves it; if so, the repo export of that version is missing and is owed in the slice's PR. | be:entities/WORKFLOW_DEFINITION/6addd56ffabd1f57db884308_18.json "String k = outN == n ? 'signature'" | slice.legal-request-signed-moves-itself |
 
-## Confirmed: normal (423)
+## Confirmed: normal (424)
 
 | id | kind | book id | target says | code does | source | slice |
 |---|---|---|---|---|---|---|
@@ -444,6 +445,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | missing-action:legal-document.reconnect-editor | missing-action | legal-document.reconnect-editor | Reconnect the editor connector after a token expires. Not built yet (`ours: no-code-yet`). When a document's row shows "Not syncing, reconnect", a lawyer or legal admin presses Reconnect, which re-authorises the SharePoint or Google connection and then runs legal-document.reclaim-as-version and legal-comment.sync-comment for everything that happened on either side while the connector was paused, in the order it happened. Started from: screen.request-page.reconnect-editor. | There is no Not syncing band and no Reconnect control. When a sync fails, Editor Sync only stamps syncTriedAt and tries again on its next run. The document row keeps saying Editing in Word, so nobody is told the sync stopped. | fe:clavia/intake/RequestPage.tsx "Open in Word's SharePoint file is live" | slice.legal-document-reconnect-editor |
 | seed:legal-request-clavia-agent-has-the | missing-automation-file | legal-request.legal-intake-update-draft | legal-request.legal-intake-update-draft and legal-intake-settings.legal-intake-create-request.r.the-conversation-submits-through-this-run: Submit with AI makes a real draft and submits it through the agent's tools. | Submit with AI opens clavia_agent, but its export is not saved in backend/entities/ai_agent (only legal_brain_word_agent is). So whether it has update_draft and submit_request cannot be read from the code. Live on 2026-11-01 it had none of them and made no draft. | fe:clavia/assistant/agent.ts "export const CLAVIA_AGENT_ID = 'clavia_agent'" | slice.legal-request-legal-intake-update-draft |
 | seed:legal-document-the-app-has-no | missing-screen-control | legal-request.r.the-app-carries-the-prototypes-signing-surface | The app gives legal the whole signing surface: the Send dialog, the envelope card with Approve, Remind or Sign now per signer, undoable reminders, a recorded decline and the void. | The app has no Send dialog, no envelope card and no Remind, Void or Sign-now control. Its only signing line is a comment on a Word link helper, and nothing in app/src calls the Signing automation. | fe:clavia/intake/RequestPage.tsx "Out for signature or signed, Word gets" | slice.legal-request-signing |
+| legal-document.edit-in-place.r.every-version-is-shown-as-its-word-file.bold-and-italic-faces-of-a-local-word-font | rule-differs | legal-document.edit-in-place.r.every-version-is-shown-as-its-word-file | show that version's Word file read only, drawn as Word draws it | on a machine that has Calibri or Cambria (the Windows VDI), every bold and italic @font-face of the view's Word fonts asked for local("Calibri") or local("Cambria") first, which is the regular file, so the Mutual NDA's Heading1 and Heading2 titles (bold by their style, Calibri) drew at regular weight; a Mac without the fonts skipped local() and loaded the Carlito and Caladea bold files, so it looked right there (Atlas LB-910, Hitansh Chandra, Slack 2026-11-17) | fe:clavia/shared/docxView/frameFonts.ts "export async function frameFontCss(html: string): Promise<string> {" | slice.lb-910-word-font-faces |
 | legal-document.edit-in-place.r.every-version-is-shown-as-its-word-file.list-numbers-isLgl-restart-override | rule-differs | legal-document.edit-in-place.r.every-version-is-shown-as-its-word-file | every version is shown as its Word file, read only, drawn as Word draws it (pm:request-2026-11-14-word-view-fidelity.md: "the uploaded doc should look exactly same to same in the preview") | a legal level (w:isLgl) draws its own number in its own format ("1.1.a" for "1.1.1"), w:lvlRestart is ignored ("(a)" again where Word goes on to "(c)"), and a whole w:lvl in a list's w:lvlOverride is ignored ("Article 1" for "Part A:") | fe:clavia/shared/docxView/numberCounters.ts "export function foldLevelOverrides(numberingXml: string): string {" | slice.legal-document-word-view-loop2-lists-tabs |
 | legal-document.edit-in-place.r.every-version-is-shown-as-its-word-file.tab-words-wrap | rule-differs | legal-document.edit-in-place.r.every-version-is-shown-as-its-word-file | every version is shown as its Word file, read only, drawn as Word draws it (pm:request-2026-11-14-word-view-fidelity.md: "the uploaded doc should look exactly same to same in the preview") | words after the last tab of a short line are held to one line and run off the page (NIH CRADA "IC estimates that … person-years of effort …"), and underlined tabs draw no line | fe:clavia/shared/docxView/tabStops.ts "function flowTail(" | slice.legal-document-word-view-loop2-lists-tabs |
 | legal-document.edit-in-place.r.every-version-is-shown-as-its-word-file.text-check-text-boxes | rule-differs | legal-document.edit-in-place.r.every-version-is-shown-as-its-word-file | every version is shown as its Word file, read only, drawn as Word draws it (pm:request-2026-11-14-word-view-fidelity.md: "the uploaded doc should look exactly same to same in the preview") | the may-not-match check counts each text box twice (mc:Choice and mc:Fallback) while docx-preview draws only the Fallback: a false "may not match" on every World Bank template | fe:clavia/shared/docxText.ts "function withFallbacksOnly(body: string): string {" | slice.legal-document-word-view-loop2-lists-tabs |

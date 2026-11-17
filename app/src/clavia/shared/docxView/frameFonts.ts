@@ -3,7 +3,8 @@
 // A .docx names its fonts (Calibri, Cambria). Where one is missing the browser falls back to a
 // font of other widths, and lines break in other places than Word breaks them. Carlito and
 // Caladea (SIL OFL) are metric-compatible stand-ins, registered UNDER WORD'S NAMES after the
-// real font, so a machine with Calibri still uses Calibri.
+// real font, so a machine with Calibri still uses Calibri. Each face asks for its own local file
+// (localFaceSrc, LB-910).
 //
 // The frame is sandboxed with a CSP that loads fonts from `data:` only (render.ts), so the
 // faces go in as data URIs, and only the families the document actually names.
@@ -15,6 +16,7 @@ import caladea400 from '@fontsource/caladea/files/caladea-latin-400-normal.woff2
 import caladea400i from '@fontsource/caladea/files/caladea-latin-400-italic.woff2?url'
 import caladea700 from '@fontsource/caladea/files/caladea-latin-700-normal.woff2?url'
 import caladea700i from '@fontsource/caladea/files/caladea-latin-700-italic.woff2?url'
+import { localFaceSrc } from '@/clavia/shared/wordFontFaces'
 
 type Face = [family: 'Calibri' | 'Cambria', url: string, weight: string, style: string]
 
@@ -71,7 +73,7 @@ export async function frameFontCss(html: string): Promise<string> {
   const rules = await Promise.all(
     faces.map(async ([family, url, weight, style]) => {
       const data = await asDataUri(url)
-      return data ? `@font-face{font-family:"${family}";src:local("${family}"),url(${data}) format("woff2");font-weight:${weight};font-style:${style}}` : ''
+      return data ? `@font-face{font-family:"${family}";src:${localFaceSrc(family, weight, style)},url(${data}) format("woff2");font-weight:${weight};font-style:${style}}` : ''
     }),
   )
   return rules.filter(Boolean).join('\n')

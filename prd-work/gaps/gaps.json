@@ -7499,6 +7499,24 @@
    "keep_near": ""
   },
   {
+   "id": "legal-document.edit-in-place.r.every-version-is-shown-as-its-word-file.bold-and-italic-faces-of-a-local-word-font",
+   "kind": "rule-differs",
+   "book_id": "legal-document.edit-in-place.r.every-version-is-shown-as-its-word-file",
+   "part": "part-4-requests",
+   "target_says": "show that version's Word file read only, drawn as Word draws it",
+   "code_does": "on a machine that has Calibri or Cambria (the Windows VDI), every bold and italic @font-face of the view's Word fonts asked for local(\"Calibri\") or local(\"Cambria\") first, which is the regular file, so the Mutual NDA's Heading1 and Heading2 titles (bold by their style, Calibri) drew at regular weight; a Mac without the fonts skipped local() and loaded the Carlito and Caladea bold files, so it looked right there (Atlas LB-910, Hitansh Chandra, Slack 2026-11-17)",
+   "source": "fe:clavia/shared/docxView/frameFonts.ts \"export async function frameFontCss(html: string): Promise<string> {\"",
+   "severity": "normal",
+   "slice": "slice.lb-910-word-font-faces",
+   "feature": "feat.intake-documents.scope.edit-in-place",
+   "level": "",
+   "status": "confirmed",
+   "reason": "LB-910: a code error: the book already says the version is drawn as Word draws it; the code drew bold and italic plain where the real font is installed. Severity normal: two-way door, nothing stored, nothing sent, no access change; each face now names its own local file before the stand-in",
+   "found_by": "dev-loop LB-910",
+   "hint": "Atlas ticket LB-910",
+   "keep_near": ""
+  },
+  {
    "id": "legal-document.edit-in-place.r.every-version-is-shown-as-its-word-file.list-numbers-isLgl-restart-override",
    "kind": "rule-differs",
    "book_id": "legal-document.edit-in-place.r.every-version-is-shown-as-its-word-file",
