@@ -34,6 +34,9 @@ export interface CaseControls {
   can: ChatCapabilities
   /** the platform will not show this chat to the person looking */
   denied: boolean
+  /** whether it is still being decided — the record read, or the grant lookup behind it, is
+   *  still in flight, so `denied` is not the final word yet */
+  loading: boolean
 }
 
 /**
@@ -107,6 +110,7 @@ export function useCaseControls(caseId: string | undefined, { busy, onGone }: { 
     can: access,
     // not while the first reply runs: the case may not be written yet
     denied: access.denied || (missing && !busy),
+    loading: access.loading,
     dialog: (
       confirming ? (
         <ClaviaConfirm

@@ -6,6 +6,24 @@
  "seed": "prd-work/gaps/seed",
  "rows": [
   {
+   "id": "bug:chat-link-needs-a-grant",
+   "kind": "access",
+   "book_id": "chat-thread.r.only-the-starter-may-read-it",
+   "part": "part-1-chat",
+   "target_says": "chat-thread.r.only-the-starter-may-read-it (decided, dec.2026-10-27.pm-is-the-reference; mechanism dec.2026-10-31.chat-sharing-follows-the-enterprise-chat): only the person who started a conversation may read it, and nobody else has any route to it -- no role, no seat and no membership of the legal team -- unless that person has shared it with them, by a role on the chat's own record or the link.",
+   "code_does": "Any signed-in user who opened a chat link (/chat/c/<caseId>) saw that chat's whole conversation, files included, even when the chat was never shared with them or their access had been removed. `useCaseAccess`'s `denied` trusted only whether the case record carried an owner (`isSuccess && !access.ownerId`); it never checked whether THIS person held any grant on the chat at all. The platform's app-wide 'everyone' role answers VIEW (+CREATE/EDIT/COMMENT) on every service_hub_case record for every signed-in person, shared or not, so `ownerId` was always present and the chat always rendered. Verified on QA 17 Nov as user 518614 (sujal, non-Legal, not Admin): /chat/c/e_6afa3b281108c81509a4c733 (a chat never shared with sujal) showed the full conversation incl. two attached .docx files; /chat/c/e_6afc2fd96e72532f2505b752 (a chat whose share with sujal had been removed) showed the full conversation too, with only the playbook panel beside it saying \"You need access\".",
+   "source": "fe:data/chatShare.ts \"return { ...access, loading: isLoading, refused: !!error, denied: isSuccess && !access.ownerId }\"",
+   "severity": "privacy",
+   "slice": "slice.chat-link-needs-a-grant",
+   "feature": "feat.chat-threads.scope.share",
+   "level": "",
+   "status": "confirmed",
+   "reason": "code error: the book already said nobody but the starter, or someone they shared it with, has any route to a chat. `useCaseAccess`'s `denied` read only whether the case record came back with an owner at all, which the platform's app-wide VIEW role makes true for everyone; it never asked whether this signed-in person held a grant on the chat (their own `u` row, or the link's `g` row). Fixed: `caseAccessOf` now returns `canRead`, worked out from the chat's own grant lookup (with its existing record fallback, LB-912) rather than the record's merged rights, and `denied` is `!ownerId || !canRead`. Every mount that can resume a chat by id (ClaviaCopilot, AssistantScreen, PlaybookAgentThread via CaseChatHeader, AskAboutRequest's `?case=`) now also hides the conversation while the grant is loading, not only once it is denied, so a stranger's turns cannot flash on screen first. Why missed: write-proofs had no row exercising a chat opened by someone it was never shared with, or shared and then unshared, read straight from its address -- only the sharing dialog's own writes were proved.",
+   "found_by": "coordinator, verified on QA 17 Nov",
+   "hint": "app/src/data/chatShare.ts caseAccessOf, useCaseAccess; app/src/clavia/chat/caseControls.tsx; app/src/clavia/chat/CaseChatHeader.tsx CaseChatHeader, CaseSendWatch; app/src/clavia/assistant/ClaviaCopilot.tsx; app/src/clavia/assistant/AssistantScreen.tsx Head; app/src/clavia/playbooks/PlaybookAgentThread.tsx; app/src/clavia/assistant/AskAboutRequest.tsx (RESUMED branch, `?case=`). The platform gap behind it -- the app-wide role still grants VIEW on every chat record, so the same data is readable by a direct API call outside this UI -- is not a code change (decision: fix in the UI only); recorded as a finding instead.",
+   "keep_near": ""
+  },
+  {
    "id": "bug:playbook-link-and-list-skip-admin-and-chat",
    "kind": "access",
    "book_id": "obj-lb-playbook.r.who-may-see-a-playbook",

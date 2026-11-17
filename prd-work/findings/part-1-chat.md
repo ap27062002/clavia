@@ -1,5 +1,21 @@
 # Findings: part-1-chat
 
+- **gap** F-2026-11-17-chat-role-view · the platform's app-wide "everyone" role grants VIEW
+  (+CREATE/EDIT/COMMENT) on every `service_hub_case` record, chat or not, to every signed-in
+  person, whatever the chat's own grants say (chat-thread.r.only-the-starter-may-read-it). Found
+  chasing the UI fix for bug:chat-link-needs-a-grant (verified on QA 17 Nov by the coordinator): a
+  chat link opened in full for a person it was never shared with, because the record read always
+  answers with an owner and with VIEW, whoever asks.
+  - the UI no longer trusts those merged rights for `canRead` (`fe:data/chatShare.ts`
+    `caseAccessOf`), so the screens are fixed: a stranger's link now opens a fresh new chat.
+  - not fixed: the same chat is still readable, in full, by a direct, hand-crafted call to the
+    platform's own data source (`storage_by_unifyapps_get_record_by_id`) that skips this app's
+    screens — the role itself still answers VIEW for anyone.
+  - by the person's own decision (Sujal Aggarwal, this piece of work): fixed in the UI only; the
+    role/automation change is deliberately deferred, not forgotten. Needs a backend owner to
+    scope narrowing the app-wide role's VIEW on `service_hub_case` to the chat's own grants
+    (mirroring what the UI now does), without breaking the owner's and every sharer's own reads.
+
 - **mismatch** F-2026-11-16-680123 · proof.ana-opens-the-skill-library-in-new-chat expects no default highlight on bare '/', disagreeing with the already-agreed sibling proof.ana-opens-the-skill-library for the same, 'same as Word'-sourced rule sentence (legal-document.ask-in-pane.r.slash-opens-the-skill-library), and with Composer.tsx's shipped act: 0 default.
   - legal-document.ask-in-pane's agreed row highlights the first row immediately on bare '/'; chat-thread.ask's draft row for New Chat demands none until narrowing to one row.
   - a PM reading is needed on whether New Chat's menu should match Word's (default-highlighted) or truly differ.

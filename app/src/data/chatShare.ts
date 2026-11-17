@@ -306,13 +306,22 @@ export interface OwnGrants {
  * `roleMappings` (`recordGrantsOf`), which the platform always scopes to what this person may
  * know about themselves, their own row included, whoever is asking.
  */
-export function caseAccessOf(answer: unknown, me?: string, grants?: OwnGrants, caseId?: string): { ownerId?: string; permissions?: string[] } & ChatCapabilities {
+export function caseAccessOf(
+  answer: unknown,
+  me?: string,
+  grants?: OwnGrants,
+  caseId?: string,
+): { ownerId?: string; permissions?: string[]; canRead: boolean } & ChatCapabilities {
   const r = (answer as { response?: { ownerUserId?: unknown; currentUserPermissions?: unknown; roleMappings?: unknown } } | undefined)?.response
   const permissions = Array.isArray(r?.currentUserPermissions) ? r.currentUserPermissions.filter((p): p is string => typeof p === 'string') : undefined
   const owner = r?.ownerUserId
   const ownerId = typeof owner === 'number' || typeof owner === 'string' ? String(owner) : undefined
   const merged = capabilitiesOf(r ? (permissions ?? []) : undefined)
-  if (!r || !me || !grants || (ownerId != null && ownerId === String(me))) return { ownerId, permissions, ...merged }
+  // Not yet known whether this is a chat to deny: the record has not loaded, the signed-in
+  // person is not known yet, the grant lookup has not started, or this person owns the chat.
+  // `canRead: true` here is never the final word on a stranger's chat — `useCaseAccess`'s
+  // `denied` only trusts it once the record read has actually succeeded.
+  if (!r || !me || !grants || (ownerId != null && ownerId === String(me))) return { ownerId, permissions, canRead: true, ...merged }
   // the lookup is unusable for this person — it failed, or it came back listing nobody at all —
   // so the record's own grants (scoped to this person) decide instead of an empty "nobody"
   const lookupUnusable = grants.failed || grants.mappings.length === 0
@@ -322,12 +331,36 @@ export function caseAccessOf(answer: unknown, me?: string, grants?: OwnGrants, c
     : lookupUnusable
       ? (fromRecord ? grantCapabilitiesOf(fromRecord, me, ownerId) : COMMENT_ONLY)
       : grantCapabilitiesOf(grants.mappings, me, ownerId)
-  return { ownerId, permissions, ...both(merged, own) }
+  // `canRead` is `own.canComment` on purpose, never `both(merged, own).canComment` below:
+  // `merged` comes from the record's `currentUserPermissions`, and the platform's app-wide
+  // "everyone" role grants VIEW (+CREATE/EDIT/COMMENT) on every service_hub_case record, so
+  // `merged.canComment` is true for literally any signed-in person whether or not the chat was
+  // ever shared with them (found on QA 17 Nov: a chat never shared, and one whose share was
+  // removed, both opened in full for a stranger). `own` alone is scoped to this chat's actual
+  // grants — every real role (Admin, Contributor, Commenter) carries `canComment: true`, and
+  // `NOTHING` (no grant anywhere, own row or link) is the only case it reads `false` — the same
+  // signal `hasChatGrant` answers for the Playbooks list. While the grant itself cannot yet be
+  // told apart from "loading" or "the record carries no roleMappings to fall back to", `own` is
+  // `COMMENT_ONLY` (`canComment: true`), so this reads as not-yet-denied rather than denied; the
+  // loading state itself is what keeps the conversation off screen meanwhile (`useCaseAccess`'s
+  // `loading`), not a premature denial.
+  return { ownerId, permissions, canRead: own.canComment, ...both(merged, own) }
 }
 
 /**
  * Who owns the chat and what the person looking may do in it. `denied` is the platform refusing
- * to show the chat at all: the enterprise chat then quietly opens a new chat instead.
+ * to show the chat at all, or this person holding no grant on it at all — owner, their own `u`
+ * row, or the link's `g` row — once that can actually be told (chat-thread.r.only-the-starter-
+ * may-read-it). The enterprise chat then quietly opens a new chat instead (dec.2026-10-31.chat-
+ * sharing-follows-the-enterprise-chat): never a request for access, never the conversation shown
+ * first and taken away.
+ *
+ * `loading` covers the record read AND the grant lookup: a case `denied` already, correctly,
+ * waits for both (`caseAccessOf`'s `canRead`), but a case that will turn out readable must not
+ * show the conversation before the grant itself is known either — found on QA 17 Nov (LB-912
+ * round 3): the record read answers first, before the share lookup, and the platform's app-wide
+ * role would otherwise let the conversation flash into view for a stranger before the real
+ * grant (or its absence) has been read.
  */
 export function useCaseAccess(caseId: string | undefined) {
   const request = useMemo(() => caseAccessRequest(caseId ?? ''), [caseId])
@@ -335,10 +368,25 @@ export function useCaseAccess(caseId: string | undefined) {
   const me = useSignedInUser()
   const grants = useChatRoleMappings(caseId ?? '')
   const access = caseAccessOf(data, me.userId, { mappings: grants.mappings, loading: grants.loading, failed: !!grants.error }, caseId)
-  // Answered with no record: the person cannot open it. A refused read says nothing about the
-  // chat: the platform refuses this data source to the code app itself ("forbidden datasource:
-  // not found"), for every chat. The copilot lookup's answer decides `denied` (caseControls).
-  return { ...access, loading: isLoading, refused: !!error, denied: isSuccess && !access.ownerId }
+  // Answered with no record, or answered but this person holds no grant on it anywhere: the
+  // person cannot open it. A refused read says nothing about the chat on its own: the platform
+  // refuses this data source to the code app itself ("forbidden datasource: not found"), for
+  // every chat — `refused` is not read here for that reason; `canRead` (off the record's own
+  // roleMappings and the grant lookup, with its fallback) decides.
+  return { ...access, loading: isLoading || grants.loading, refused: !!error, denied: isSuccess && (!access.ownerId || !access.canRead) }
+}
+
+/**
+ * Whether a chat's own conversation (its turns and files, from the platform's own copilot
+ * block) should stay off screen right now: a chat to resume (`caseId` set) whose access is
+ * still loading, or that has come back denied. `undefined` `caseId` is a brand-new chat with no
+ * case yet — always shown, nothing here applies to it. Shared by every mount point that resumes
+ * a chat (`ClaviaCopilot`, `AssistantScreen`, `PlaybookAgentThread`, `AskAboutRequest`'s resumed
+ * question) so none of them can flash a stranger's conversation while its grant is still being
+ * read (chat-thread.r.only-the-starter-may-read-it).
+ */
+export function hideConversationWhile(caseId: string | undefined, access: { loading: boolean; denied: boolean }): boolean {
+  return !!caseId && (access.loading || access.denied)
 }
 
 const mappingKey = (caseId: string) => ['chat-role-mapping', caseId] as const

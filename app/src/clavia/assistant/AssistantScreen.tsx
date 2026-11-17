@@ -46,6 +46,7 @@ import RenameChatDialog from '@/clavia/chat/RenameChatDialog'
 import { Ic, ShareButton } from '@/clavia/chat/ShareChat'
 import { ChatCommentsPanel, CommentsButton } from '@/clavia/chat/ChatComments'
 import { useCaseControls } from '@/clavia/chat/caseControls'
+import { hideConversationWhile } from '@/data/chatShare'
 import { STARTS } from '@/clavia/intake/requestDraft'
 import { FILES_ONLY_TEXT, type ComposerExtra } from '@/data/composerAttachments'
 import { useRereadCaseLists } from '@/data/chatCase'
@@ -137,12 +138,21 @@ const UNSAVED = 'Send a message first. A chat is saved, and can be pinned or arc
  * the More menu. Before the first message there is no saved chat yet, so the items that act on
  * it are shown greyed with why, as on a new chat.
  */
-function Head() {
+function Head({ onHide }: { onHide: (hidden: boolean) => void }) {
   const { chatId, isGenerating } = useCopilotStatus()
   const navigate = useNavigate()
   const caseId = chatId && chatId !== 'new' ? chatId : undefined
   // a deleted or archived request chat leaves for Intake, where requests are listed
   const chatCase = useCaseControls(caseId, { busy: isGenerating, onGone: () => navigate('/intake') })
+  // the platform will not show this chat to this person at all (chat-thread.r.only-the-starter-
+  // may-read-it): quietly open a fresh request chat instead, as the decision says — never a
+  // request for access, and never the resumed conversation shown first and taken away
+  const denied = !!chatCase?.denied
+  useEffect(() => {
+    if (denied) navigate('/assistant', { replace: true })
+  }, [denied, navigate])
+  const hiding = hideConversationWhile(caseId, { loading: !!chatCase?.loading, denied })
+  useEffect(() => onHide(hiding), [hiding, onHide])
   const draft = useChatDraft()
   const shut = useArtifactStore((s) => !s.open)
   const openRequest = useOpenRequest()
@@ -299,6 +309,10 @@ export default function AssistantScreen({ chatId }: {
   const [started, setStarted] = useState(!!chatId)
   // a person the chat lets only read and comment (a Commenter) gets no composer (LB-621)
   const [canSend, setCanSend] = useState(true)
+  // whether this chat's own turns should stay off screen: its access is still loading, or it
+  // came back denied and Head's own redirect has not landed yet
+  // (chat-thread.r.only-the-starter-may-read-it)
+  const [hiding, setHiding] = useState(!!chatId)
   const openRequest = useOpenRequest()
   const chatBox = useRef<HTMLDivElement>(null)
   // what a click on a reply's playbook card does, set by ImportAgentPlaybook (LB-633)
@@ -328,11 +342,11 @@ export default function AssistantScreen({ chatId }: {
         className="cv-copilot flex h-full min-h-0 flex-col"
       >
         <RequestChatBridge />
-        <Head />
+        <Head onHide={setHiding} />
         <CaseSendWatch onCanSend={setCanSend} />
         {!started && <Opening onStart={begin} />}
         {/* mounted from the start so sendMessage works; shown once the first message is sent */}
-        <div ref={chatBox} className="cv-copilot-chat relative min-h-0 flex-1" data-own-composer="true" hidden={!started}>
+        <div ref={chatBox} className="cv-copilot-chat relative min-h-0 flex-1" data-own-composer="true" hidden={!started || hiding}>
           <ClaviaAvatars root={chatBox} />
           <SkippedAnswers root={chatBox} />
           <PlaybookCards root={chatBox} onOpen={() => openCard.current?.()} />

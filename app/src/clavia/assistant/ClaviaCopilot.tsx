@@ -8,7 +8,7 @@ import { CopilotChat, CopilotProvider, useCopilotStatus } from '@unifyapps/app-b
 // unstyled — it is a separate export, not bundled into the component.
 import '@unifyapps/app-builder-sdk/copilot.css'
 import { useEffect, useRef, useState } from 'react'
-import { useLocation } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { CLAVIA_AGENT_ID, CLAVIA_COPILOT } from '@/clavia/assistant/agent'
 import CaseChatHeader from '@/clavia/chat/CaseChatHeader'
 import { CaseRequestBackLink } from '@/clavia/chat/RequestBackLink'
@@ -100,6 +100,12 @@ export default function ClaviaCopilot({
   const openCard = useRef<() => void>(undefined)
   // a person the chat lets read and comment but not write (a Commenter) gets no composer
   const [canSend, setCanSend] = useState(true)
+  // whether this chat's own turns should stay off screen: its access is still loading, or it
+  // came back denied and the redirect (CaseChatHeader's own, or the one just below for a mount
+  // with no header) has not landed yet. header=false never happens from HomeScreen today, but
+  // CaseSendWatch is kept gated the same way so a future mount with no header stays safe.
+  const [hiding, setHiding] = useState(!!chatId)
+  const navigate = useNavigate()
   const chatBox = useRef<HTMLDivElement>(null)
   const docked = useDockedPlaybookContext()
   return (
@@ -121,8 +127,12 @@ export default function ClaviaCopilot({
         <ProposedEditPanel />
         {onStart && !chatId ? <ReportStart onStart={onStart} /> : null}
         {/* a conversation about a request keeps its way back to it, as on the request's own chat (LB-604) */}
-        {header ? <CaseChatHeader onCanSend={setCanSend} back={<CaseRequestBackLink />} /> : <CaseSendWatch onCanSend={setCanSend} />}
-        <div ref={chatBox} className="cv-copilot-chat relative min-h-0 flex-1" data-can-send={String(canSend)} data-own-composer="true">
+        {header ? (
+          <CaseChatHeader onCanSend={setCanSend} back={<CaseRequestBackLink />} onHide={setHiding} />
+        ) : (
+          <CaseSendWatch onCanSend={setCanSend} onHide={setHiding} onDenied={() => navigate('/', { replace: true })} />
+        )}
+        <div ref={chatBox} className="cv-copilot-chat relative min-h-0 flex-1" data-can-send={String(canSend)} data-own-composer="true" hidden={hiding}>
           <ClaviaAvatars root={chatBox} />
           <SkippedAnswers root={chatBox} />
           <PlaybookCards root={chatBox} onOpen={() => openCard.current?.()} />

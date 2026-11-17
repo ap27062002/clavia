@@ -254,6 +254,10 @@ function PlaybookCopilot({
   const host = useRef<HTMLDivElement>(null)
   // what a click on the reply's playbook card does, set by ImportAgentPlaybook
   const openCard = useRef<() => void>(undefined)
+  // whether this chat's own turns should stay off screen while its access is still loading, or
+  // once it has come back denied and CaseChatHeader's own redirect has not landed yet
+  // (chat-thread.r.only-the-starter-may-read-it)
+  const [hiding, setHiding] = useState(!!chatId)
 
   // A create chat names no playbook: there is none yet; its intent tags the conversation so
   // the history rail can bring it back. Otherwise the playbook, as its records read now — the
@@ -290,6 +294,7 @@ function PlaybookCopilot({
         <CaseChatHeader
           onCanSend={setCanSend}
           onGone={onGone}
+          onHide={setHiding}
           // "Outputs and files" (LB-229): the playbook this chat works on, opened beside it; Build
           // with AI's, the one Clavia has built, brought in first
           outputs={[
@@ -299,7 +304,7 @@ function PlaybookCopilot({
             },
           ]}
         />
-        <div ref={host} className="cv-copilot-chat relative min-h-0 flex-1" data-can-send={String(canSend)} data-own-composer="true">
+        <div ref={host} className="cv-copilot-chat relative min-h-0 flex-1" data-can-send={String(canSend)} data-own-composer="true" hidden={hiding}>
           <ClaviaAvatars root={host} />
           <SkippedAnswers root={host} />
           <PlaybookCards root={host} onOpen={() => openCard.current?.()} version={version} />

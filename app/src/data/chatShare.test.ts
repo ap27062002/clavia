@@ -15,6 +15,7 @@ import {
   capabilitiesOf,
   grantCapabilitiesOf,
   hasChatGrant,
+  hideConversationWhile,
   recordGrantsOf,
   peopleGrants,
   roleMappingRequest,
@@ -327,5 +328,88 @@ describe('the list shows a chat-shared draft to the person it is shared with', (
   it('the owner needs no chat grant at all', () => {
     expect(isOwner(draft, '1')).toBe(true)
     expect(canSee(draft, { userId: '1', admin: false, chat: undefined })).toBe(true)
+  })
+})
+
+// LB-912 round 3, found on QA 17 Nov by the coordinator: a chat never shared, and one whose
+// share had been removed, both opened in full for a stranger — `denied` used to trust only
+// whether the case record carried an owner, and the platform's app-wide role answers VIEW
+// (+CREATE/EDIT/COMMENT) for every signed-in person on every service_hub_case record, shared or
+// not. `canRead` is the fix: owner, or an actual grant on the chat itself, never the record's
+// merged rights — chat-thread.r.only-the-starter-may-read-it.
+describe('canRead: whether this person may open the chat at all (LB-912 round 3)', () => {
+  const OWNER = '116306'
+  // `roleMappings: []` as the record genuinely reads for a chat with no shares — never left out,
+  // which is the rarer "the record carries no roleMappings at all" shape `own`'s COMMENT_ONLY
+  // fallback exists for (see its own test below)
+  const everyone = { response: { ownerUserId: 116306, currentUserPermissions: ['VIEW', 'CREATE', 'EDIT', 'COMMENT'], roleMappings: [] } }
+  const read = (mappings: RoleMapping[]) => ({ mappings, loading: false, failed: false })
+
+  it('the owner may always read it', () => {
+    expect(caseAccessOf(everyone, OWNER, read([]))).toMatchObject({ canRead: true })
+  })
+
+  it('a named person with a real row on the chat may read it, Commenter included', () => {
+    expect(caseAccessOf(everyone, '201', read([hk2]))).toMatchObject({ canRead: true })
+    expect(caseAccessOf(everyone, '202', read([saumya]))).toMatchObject({ canRead: true })
+  })
+
+  it('anyone at all may read it once the link is open, Commenter included', () => {
+    const commenterLink: RoleMapping = { principalType: 'g', principalId: '', roleIds: [COMMENT] }
+    expect(caseAccessOf(everyone, '999', read([commenterLink]))).toMatchObject({ canRead: true })
+  })
+
+  it('a chat never shared with this person, and the platform’s app-wide VIEW notwithstanding, may not be read', () => {
+    // never shared with anyone at all: this is exactly apoorva's "create playbook" chat as
+    // sujal opened it on QA — a real chat, a real owner, and no row or link grant for sujal
+    expect(caseAccessOf(everyone, '999', read([]))).toMatchObject({ canRead: false })
+  })
+
+  it('a removed share — a row that names the person but grants no role — may not be read either', () => {
+    // hk's chat, sujal's access removed: the platform keeps the row with an empty roleIds
+    // rather than deleting it (LB-912 round 2); its presence must not read as a grant
+    const removed: RoleMapping = { principalType: 'u', principalId: '201', roleIds: [] }
+    expect(caseAccessOf(everyone, '201', read([removed]))).toMatchObject({ canRead: false })
+  })
+
+  it('a Commenter share may read it, even though they may not send or share', () => {
+    expect(caseAccessOf(everyone, '201', read([hk2]))).toMatchObject({ canRead: true, canSend: false, canShare: false })
+  })
+
+  it('while the grant lookup is still loading, or genuinely unknown, this does not read as denied', () => {
+    expect(caseAccessOf(everyone, '202', { mappings: [], loading: true, failed: false })).toMatchObject({ canRead: true })
+  })
+
+  it('a record not yet read, or nobody signed in yet, does not read as denied either — denied needs a record', () => {
+    expect(caseAccessOf(undefined, '202', read([]))).toMatchObject({ canRead: true })
+    expect(caseAccessOf(everyone, undefined, read([]))).toMatchObject({ canRead: true })
+  })
+
+  it('when the share lookup refuses, a stranger found nowhere in the record’s own grants may not read it', () => {
+    const withRows = {
+      response: {
+        ownerUserId: 116306,
+        currentUserPermissions: ['VIEW', 'CREATE', 'EDIT', 'COMMENT'],
+        roleMappings: [{ id: `u_202_service_hub_case_${CASE}`, roleIds: [CONTRIB] }],
+      },
+    }
+    const refused = { mappings: [], loading: false, failed: true }
+    expect(caseAccessOf(withRows, '999', refused, CASE)).toMatchObject({ canRead: false })
+    expect(caseAccessOf(withRows, '202', refused, CASE)).toMatchObject({ canRead: true })
+  })
+})
+
+describe('hideConversationWhile: keeping a chat’s turns off screen until access is known', () => {
+  it('never hides a brand-new chat with no case yet', () => {
+    expect(hideConversationWhile(undefined, { loading: true, denied: true })).toBe(false)
+  })
+  it('hides a chat to resume while its access is still loading', () => {
+    expect(hideConversationWhile('e_case', { loading: true, denied: false })).toBe(true)
+  })
+  it('hides a chat that came back denied', () => {
+    expect(hideConversationWhile('e_case', { loading: false, denied: true })).toBe(true)
+  })
+  it('shows a chat once it is known readable', () => {
+    expect(hideConversationWhile('e_case', { loading: false, denied: false })).toBe(false)
   })
 })

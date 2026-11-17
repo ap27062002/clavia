@@ -7,13 +7,13 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 - Inventory: `prd-work/inventory.json`
 - Made: 2026-11-02T21:26:38Z
 
-**432 confirmed, 0 still to check, 457 dropped.**
+**433 confirmed, 0 still to check, 457 dropped.**
 
 ## Counts
 
 | severity | rows |
 |---|---|
-| privacy | 6 |
+| privacy | 7 |
 | part-way | 1 |
 | normal | 425 |
 
@@ -24,7 +24,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | missing-screen-control | 64 |
 | rule-differs | 276 |
 | privacy | 1 |
-| access | 18 |
+| access | 19 |
 | stale-code | 9 |
 | missing-automation-file | 1 |
 | sibling-differs | 8 |
@@ -52,6 +52,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | slice.canvas-width-default | 1 |
 | slice.chat-ask-composer-control-places | 1 |
 | slice.chat-flows-two-prefixes-are-not-flows-control-places | 1 |
+| slice.chat-link-needs-a-grant | 1 |
 | slice.chat-sent-files-viewer | 1 |
 | slice.chat-thread-comments-delete-icon | 1 |
 | slice.chat-thread-edit-with-chat-opening | 2 |
@@ -292,17 +293,18 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 
 | part | rows |
 |---|---|
-| part-1-chat | 39 |
+| part-1-chat | 40 |
 | part-2-playbooks | 74 |
 | part-4-requests | 170 |
 | part-6-vault | 89 |
 | part-9-settings | 11 |
 | screens | 49 |
 
-## Confirmed: privacy (6)
+## Confirmed: privacy (7)
 
 | id | kind | book id | target says | code does | source | slice |
 |---|---|---|---|---|---|---|
+| bug:chat-link-needs-a-grant | access | chat-thread.r.only-the-starter-may-read-it | chat-thread.r.only-the-starter-may-read-it (decided, dec.2026-10-27.pm-is-the-reference; mechanism dec.2026-10-31.chat-sharing-follows-the-enterprise-chat): only the person who started a conversation may read it, and nobody else has any route to it -- no role, no seat and no membership of the legal team -- unless that person has shared it with them, by a role on the chat's own record or the link. | Any signed-in user who opened a chat link (/chat/c/<caseId>) saw that chat's whole conversation, files included, even when the chat was never shared with them or their access had been removed. `useCaseAccess`'s `denied` trusted only whether the case record carried an owner (`isSuccess && !access.ownerId`); it never checked whether THIS person held any grant on the chat at all. The platform's app-wide 'everyone' role answers VIEW (+CREATE/EDIT/COMMENT) on every service_hub_case record for every signed-in person, shared or not, so `ownerId` was always present and the chat always rendered. Verified on QA 17 Nov as user 518614 (sujal, non-Legal, not Admin): /chat/c/e_6afa3b281108c81509a4c733 (a chat never shared with sujal) showed the full conversation incl. two attached .docx files; /chat/c/e_6afc2fd96e72532f2505b752 (a chat whose share with sujal had been removed) showed the full conversation too, with only the playbook panel beside it saying "You need access". | fe:data/chatShare.ts "return { ...access, loading: isLoading, refused: !!error, denied: isSuccess && !access.ownerId }" | slice.chat-link-needs-a-grant |
 | bug:playbook-link-and-list-skip-admin-and-chat | access | obj-lb-playbook.r.who-may-see-a-playbook | obj-lb-playbook.r.who-may-see-a-playbook (decided): a playbook is shown, in the list, on its page, on its link page and to any direct call, only to a person who may see it (obj-lb-playbook.c.may-see) -- the owner, an editor, anyone the chat is shared with in any role, an Admin on the Legal team, or the published audience. | canSee took chat and admin as OPTIONAL trailing arguments (LB-766, PR #638). Two of its five callers never passed them: linkPageState (the link page, PlaybookDetailsPage.tsx) passed neither, and PlaybooksListScreen.tsx passed admin but not chat. So a Legal Admin opening another person's published, restricted playbook by its link read "You need access to this artifact", and a draft shared through its chat with someone else did not show for them on the list, even though the playbook page and the chat gate already let both in. | fe:data/playbookAccess.ts "export function canSee(row: Access, me: string \| undefined, chat?: PlaybookChatRights, admin?: boolean)" | slice.playbook-visibility-every-surface |
 | rule-differs:obj-lb-playbook-version.lb-playbook-publish.t.banner | access | obj-lb-playbook-version.lb-playbook-publish.t.banner | screen text: "Published. Anyone signed in to your workspace can view this artifact. Everything else stays private.". Real effect: the version is live, but today the server shows every playbook to anyone who asks round the screens (obj-lb-playbook.r.the-screens-hide-and-the-server-returns-everything; decided: obj-lb-playbook.r.who-may-see-a-playbook) | After a Restricted publish the banner says only the owner, or the owner and the people added, can view it, and everything else stays private. The app's role lets every signed-in user read every playbook and clause row, and only the screens hide them, so a direct read gets a restricted playbook. | fe:data/playbookAccess.ts "Only you can view this artifact." | slice.obj-lb-playbook-version-lb-playbook-publish |
 | seed:legal-request-no-read-of-a | access | legal-request.r.a-read-asks-who-is-reading | legal-request.r.a-read-asks-who-is-reading (decided, dec.2026-11-01.reads-go-through-gated-automations): a read of a legal object asks who is reading, and a crafted read gets nothing. | The app still ships the five general storage data sources (FETCH, FETCH_ONE, CREATE, UPDATE, DELETE). Each lets the caller name the object type and the whole filter or payload, with includeCurrentUserPermissions false. So any signed-in user can send the call by hand and read or write every legal_request, legal_activity (internal notes too) and legal_document row, around the gated automations. | fe:data/bindings.ts "export const FETCH = {" | slice.legal-request-read-gate |

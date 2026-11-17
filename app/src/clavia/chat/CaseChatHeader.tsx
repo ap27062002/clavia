@@ -14,7 +14,7 @@ import RenameChatDialog from '@/clavia/chat/RenameChatDialog'
 import { ShareButton } from '@/clavia/chat/ShareChat'
 import { ChatCommentsPanel, CommentsButton } from '@/clavia/chat/ChatComments'
 import { useCaseControls } from '@/clavia/chat/caseControls'
-import { useCaseAccess } from '@/data/chatShare'
+import { hideConversationWhile, useCaseAccess } from '@/data/chatShare'
 
 /** One of the chat's outputs, listed under "Outputs and files": its name and how to open it. */
 export interface ChatOutput {
@@ -27,6 +27,7 @@ export default function CaseChatHeader({
   onGone,
   outputs,
   back,
+  onHide,
 }: {
   onCanSend: (canSend: boolean) => void
   /** where to go once the conversation is deleted; Home when left out */
@@ -35,6 +36,10 @@ export default function CaseChatHeader({
   outputs?: ChatOutput[]
   /** the way back to what the chat is about, before its title (LB-604); none, nothing */
   back?: ReactNode
+  /** whether the conversation beside this header should stay off screen right now — its access
+   *  is still loading, or it came back denied and the redirect below has not landed yet. The
+   *  caller owns the turns themselves (this header does not), so it is told, not shown */
+  onHide?: (hidden: boolean) => void
 }) {
   const { chatId, isGenerating } = useCopilotStatus()
   const navigate = useNavigate()
@@ -51,6 +56,9 @@ export default function CaseChatHeader({
   useEffect(() => {
     if (denied) navigate('/', { replace: true })
   }, [denied, navigate])
+
+  const hiding = hideConversationWhile(caseId, { loading: !!chatCase?.loading, denied })
+  useEffect(() => onHide?.(hiding), [hiding, onHide])
 
   // a new chat has no header until its first message has made it a saved conversation
   if (!chatCase) return null
@@ -114,11 +122,29 @@ export default function CaseChatHeader({
 
 /**
  * A chat shown with no header (an Ask About Request chat reopened by `?case=`): no controls,
- * only whether the person may write in it, so a Commenter gets no composer there either (LB-621).
+ * only whether the person may write in it, so a Commenter gets no composer there either
+ * (LB-621) — and, same as the header above, whether the platform will show them the chat at
+ * all (chat-thread.r.only-the-starter-may-read-it). `onDenied` is told once, so the caller can
+ * open a new chat instead, as the decision says; `onHide` while that has not landed yet, or the
+ * access is still being read, so the caller never shows a stranger's turns in the meantime.
  */
-export function CaseSendWatch({ onCanSend }: { onCanSend: (canSend: boolean) => void }) {
+export function CaseSendWatch({
+  onCanSend,
+  onDenied,
+  onHide,
+}: {
+  onCanSend: (canSend: boolean) => void
+  onDenied?: () => void
+  onHide?: (hidden: boolean) => void
+}) {
   const { chatId } = useCopilotStatus()
-  const { canSend } = useCaseAccess(chatId && chatId !== 'new' ? chatId : undefined)
-  useEffect(() => onCanSend(canSend), [canSend, onCanSend])
+  const caseId = chatId && chatId !== 'new' ? chatId : undefined
+  const access = useCaseAccess(caseId)
+  useEffect(() => onCanSend(access.canSend), [access.canSend, onCanSend])
+  useEffect(() => {
+    if (caseId && access.denied) onDenied?.()
+  }, [caseId, access.denied, onDenied])
+  const hiding = hideConversationWhile(caseId, access)
+  useEffect(() => onHide?.(hiding), [hiding, onHide])
   return null
 }

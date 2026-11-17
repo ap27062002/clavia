@@ -133,6 +133,10 @@ export default function AskAboutRequest() {
   const [question, setQuestion] = useState('')
   const [started, setStarted] = useState(false)
   const [canSend, setCanSend] = useState(true)
+  // a resumed chat (`?case=`) whose access is still loading, or that the platform will not show
+  // this person at all (chat-thread.r.only-the-starter-may-read-it): stays off screen either
+  // way, and a denied one drops `?case=` to open the ask form fresh, as the decision says
+  const [hidingResumed, setHidingResumed] = useState(!!resuming)
   const host = useRef<HTMLDivElement>(null)
   const chatBox = useRef<HTMLDivElement>(null)
   // A playbook Clavia builds here is brought into ours, and the chat stays beside its request
@@ -250,9 +254,19 @@ export default function AskAboutRequest() {
           <PlaybookCards root={chatBox} onOpen={() => openCard.current?.()} />
           <CopilotProvider agentId={CLAVIA_AGENT_ID} chatId={resuming} {...CLAVIA_COPILOT} className="cv-copilot flex h-full min-h-0 flex-col">
             <ProposedEditPanel />
-            {/* a resumed chat may be someone else's, shared: a Commenter gets no composer (LB-621) */}
-            <CaseSendWatch onCanSend={setCanSend} />
-            <div className="relative min-h-0 flex-1" data-own-composer="true">
+            {/* a resumed chat may be someone else's, shared: a Commenter gets no composer
+                (LB-621); one the platform will not show this person at all opens the ask form
+                fresh instead, never this conversation (chat-thread.r.only-the-starter-may-read-it) */}
+            <CaseSendWatch
+              onCanSend={setCanSend}
+              onHide={setHidingResumed}
+              onDenied={() => {
+                const next = new URLSearchParams(searchParams)
+                next.delete('case')
+                setSearchParams(next, { replace: true, state: wayBack })
+              }}
+            />
+            <div className="relative min-h-0 flex-1" data-own-composer="true" hidden={hidingResumed}>
               <CopilotChat onGeneratingResponseChange={onGeneratingChange} />
             </div>
             <CopilotDock hidden={!canSend} />
