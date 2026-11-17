@@ -4210,6 +4210,7 @@ body[data-bare] .br-pane { display: none; }
 .rqp-cp-head { height: 52px; padding: 0 12px 0 20px; border-bottom: 0; }
 .rqp-cp-tools { padding: 0 20px 14px; border-bottom: 1px solid #F0EDE8; }
 .rqp-cp-list { padding: 4px 0 16px; gap: 0; }
+.rqp-cp-list > .rqp-cp-none { margin: 10px 20px; }
 .rqp-cpanel .wd-card { position: relative; padding: 14px 20px; border-radius: 0; box-shadow: none; gap: 6px; }
 .rqp-cpanel .wd-card + .wd-card::before { content: ''; position: absolute; top: 0; left: 20px; right: 20px; height: 1px; background: #F0EDE8; }
 .rqp-cpanel .wd-card:hover:not(.is-on) { background: #FCFBF9; box-shadow: none; }

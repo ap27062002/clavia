@@ -9,7 +9,7 @@ status: generated
 
 Made by `build.py`. Do not edit by hand.
 
-Things: 26. Actions: 104. Rules: 1127 (decided 644, removed 168, today 251, unknown 64). Ripple rows: 122. Part-way rows: 23. Questions: 729.
+Things: 26. Actions: 104. Rules: 1128 (decided 645, removed 168, today 251, unknown 64). Ripple rows: 122. Part-way rows: 23. Questions: 729.
 
 ## Per part
 
@@ -17,7 +17,7 @@ Things: 26. Actions: 104. Rules: 1127 (decided 644, removed 168, today 251, unkn
 |---|---|---|---|
 | part-0-front | 0 | 0 | 29 |
 | part-1-chat | 122 | 2 | 24 |
-| part-2-playbooks | 193 | 8 | 93 |
+| part-2-playbooks | 194 | 8 | 93 |
 | part-3-templates | 12 | 0 | 9 |
 | part-4-requests | 496 | 19 | 396 |
 | part-6-vault | 213 | 17 | 125 |
@@ -61,7 +61,7 @@ Things: 26. Actions: 104. Rules: 1127 (decided 644, removed 168, today 251, unkn
 | part-2-playbooks/obj-lb-playbook/lb-playbook-on-clause-change.md | 4 | 0 | 1 |
 | part-2-playbooks/obj-lb-playbook/lb-playbook-restore-version.md | 10 | 0 | 6 |
 | part-2-playbooks/obj-lb-playbook/rename.md | 7 | 0 | 2 |
-| part-2-playbooks/obj-lb-playbook/save-chat-id.md | 4 | 0 | 2 |
+| part-2-playbooks/obj-lb-playbook/save-chat-id.md | 5 | 0 | 2 |
 | part-2-playbooks/obj-lb-playbook/set-audience.md | 6 | 3 | 6 |
 | part-2-playbooks/obj-lb-playbook/set-link-name.md | 4 | 0 | 1 |
 | part-2-playbooks/obj-lb-playbook-clause/00-about.md | 12 | 1 | 4 |

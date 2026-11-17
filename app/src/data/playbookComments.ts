@@ -17,7 +17,7 @@ import {
 } from '@unifyapps/app-builder-sdk/hooks/workflow'
 
 import { extractPage } from './bindings'
-import { internals, unwrap, type CallableBinding } from './callable'
+import { failureMessage, internals, unwrap, WORKFLOW_FAILED, type CallableBinding } from './callable'
 import { LEGAL_PLAYBOOK_COMMENTS } from './callables'
 import { adaptComment, type CommentRow, type LegalCommentRow } from './intakeRecords'
 
@@ -118,6 +118,17 @@ export function playbookCommentsRead(data: unknown, error: unknown): PlaybookCom
     return { ...NO_THREADS, error: new Error(reason) }
   }
   return { ...playbookCommentsOf(data), error: undefined }
+}
+
+/**
+ * The reason the panel gives after "The comments could not be loaded:"
+ * (obj-lb-playbook.r.the-comments-panel-says-a-read-failed). An automation that stops reaches
+ * the browser as the platform's own wrapper sentence, "Workflow execution failed", which says
+ * nothing to a lawyer; the panel says to try again instead (found on QA, 17 Nov, LB-913).
+ */
+export function commentsReadReason(error: unknown): string {
+  const reason = failureMessage(error, 'try again in a moment.')
+  return reason === WORKFLOW_FAILED ? 'try again in a moment.' : reason
 }
 
 /**

@@ -128,7 +128,7 @@ export default function ClaviaCopilot({
         {onStart && !chatId ? <ReportStart onStart={onStart} /> : null}
         {/* a conversation about a request keeps its way back to it, as on the request's own chat (LB-604) */}
         {header ? (
-          <CaseChatHeader onCanSend={setCanSend} back={<CaseRequestBackLink />} onHide={setHiding} />
+          <CaseChatHeader resumeId={chatId} onCanSend={setCanSend} back={<CaseRequestBackLink />} onHide={setHiding} />
         ) : (
           <CaseSendWatch onCanSend={setCanSend} onHide={setHiding} onDenied={() => navigate('/', { replace: true })} />
         )}

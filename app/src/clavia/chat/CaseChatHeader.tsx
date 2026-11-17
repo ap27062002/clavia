@@ -28,8 +28,13 @@ export default function CaseChatHeader({
   outputs,
   back,
   onHide,
+  resumeId,
 }: {
   onCanSend: (canSend: boolean) => void
+  /** the saved chat this copilot was opened on, known before the copilot's own status reports
+   *  it. Without it the first renders read as a brand-new chat — send allowed, nothing hidden —
+   *  so a Commenter saw the message box for about a second (found on local/QA, 18 Nov) */
+  resumeId?: string
   /** where to go once the conversation is deleted; Home when left out */
   onGone?: () => void
   /** what the chat has made, when it has a header button for them (LB-229); none, no button */
@@ -43,7 +48,7 @@ export default function CaseChatHeader({
 }) {
   const { chatId, isGenerating } = useCopilotStatus()
   const navigate = useNavigate()
-  const caseId = chatId && chatId !== 'new' ? chatId : undefined
+  const caseId = chatId && chatId !== 'new' ? chatId : resumeId && resumeId !== 'new' ? resumeId : undefined
   const chatCase = useCaseControls(caseId, { busy: isGenerating, onGone: onGone ?? (() => navigate('/')) })
   const [menu, setMenu] = useState<{ anchor: HTMLElement; items: MenuEntry[] } | null>(null)
   const [renaming, setRenaming] = useState(false)
@@ -60,8 +65,10 @@ export default function CaseChatHeader({
   const hiding = hideConversationWhile(caseId, { loading: !!chatCase?.loading, denied })
   useEffect(() => onHide?.(hiding), [hiding, onHide])
 
-  // a new chat has no header until its first message has made it a saved conversation
-  if (!chatCase) return null
+  // a new chat has no header until its first message has made it a saved conversation; a
+  // resumed one has none while its conversation is hidden either, so a person the chat is not
+  // shared with never sees its title before the redirect (found on local/QA, 18 Nov)
+  if (!chatCase || hiding) return null
   const title = chatCase.title ?? 'New chat'
   const items: MenuEntry[] = [
     // a reopened chat keeps Pin, as the request chat's header has it (LB-354), and its menu is

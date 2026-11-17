@@ -19,7 +19,7 @@ import { Face } from '@/clavia/shared/Face'
 import { useOneAtATime } from '@/clavia/shared/oneAtATime'
 import { CommentCard, Composer, SelectionButton, StatusFilter, type Selected } from '@/clavia/intake/CommentsPane'
 import { commentCounts, failureMessage, personName, usePeople } from '@/data'
-import { spotChanged, usePlaybookCommentActions, type PlaybookComment, type PlaybookCommentsRead } from '@/data/playbookComments'
+import { commentsReadReason, spotChanged, usePlaybookCommentActions, type PlaybookComment, type PlaybookCommentsRead } from '@/data/playbookComments'
 
 /** One clause as comments need it: its key on the sheet, its record id, its words now. */
 export interface CommentClause {
@@ -345,7 +345,7 @@ export function PlaybookCommentsPane({
 
         {!available && <p className="rqp-cp-none">Comments are not available yet.</p>}
         {available && loading && total === 0 && <p className="rqp-cp-none">Loading the comments…</p>}
-        {available && !!error && total === 0 && <p className="rqp-cp-none">The comments could not be loaded: {failureMessage(error, 'try again.')}</p>}
+        {available && !!error && total === 0 && <p className="rqp-cp-none">The comments could not be loaded: {commentsReadReason(error)}</p>}
         {available && !loading && !error && total === 0 && !draftCard && (
           <div className="rqp-cp-empty">
             <span className="rqp-cp-empty-ic">

@@ -85,7 +85,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Stamp a playbook's last change whenever one of its clauses changes](part-2-playbooks/obj-lb-playbook/lb-playbook-on-clause-change.md) | obj-lb-playbook.lb-playbook-on-clause-change | action | draft | 4 | 0 | 1 |
 | [Restore an older version's clauses into the draft](part-2-playbooks/obj-lb-playbook/lb-playbook-restore-version.md) | obj-lb-playbook.lb-playbook-restore-version | action | draft | 10 | 0 | 6 |
 | [Rename a playbook](part-2-playbooks/obj-lb-playbook/rename.md) | obj-lb-playbook.rename | action | draft | 7 | 0 | 2 |
-| [Keep the id of a playbook's chat on the playbook](part-2-playbooks/obj-lb-playbook/save-chat-id.md) | obj-lb-playbook.save-chat-id | action | draft | 4 | 0 | 2 |
+| [Keep the id of a playbook's chat on the playbook](part-2-playbooks/obj-lb-playbook/save-chat-id.md) | obj-lb-playbook.save-chat-id | action | draft | 5 | 0 | 2 |
 | [Choose who can view a published playbook](part-2-playbooks/obj-lb-playbook/set-audience.md) | obj-lb-playbook.set-audience | action | draft | 6 | 3 | 6 |
 | [Give a playbook its link name at the first publish](part-2-playbooks/obj-lb-playbook/set-link-name.md) | obj-lb-playbook.set-link-name | action | draft | 4 | 0 | 1 |
 | [Playbook clause](part-2-playbooks/obj-lb-playbook-clause/00-about.md) | obj-lb-playbook-clause | thing | draft | 12 | 1 | 4 |

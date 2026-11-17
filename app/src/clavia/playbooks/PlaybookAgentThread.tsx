@@ -351,6 +351,7 @@ function PlaybookCopilot({
       >
         <CaseChatHeader
           key={retryTick}
+          resumeId={chatId}
           onCanSend={setCanSend}
           onGone={onGone}
           onHide={setHiding}

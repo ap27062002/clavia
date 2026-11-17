@@ -1344,7 +1344,7 @@ sources:
   - fe:data/playbookComments.ts "if (error) return { ...NO_THREADS, error }"
   - fe:data/playbookComments.ts "if (out?.success !== true) {"
   - fe:data/playbookComments.ts "if (result.success !== true) throw new Error(fallback)"
-  - fe:clavia/playbooks/PlaybookComments.tsx "The comments could not be loaded: {failureMessage(error, 'try again.')}"
+  - fe:clavia/playbooks/PlaybookComments.tsx "The comments could not be loaded: {commentsReadReason(error)}"
 ```
 
 #### obj-lb-playbook.r.the-comments-panel-shows-the-version-on-view · The comments panel holds only the threads of the version on view

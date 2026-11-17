@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import type { PlaybookComment } from '@/data/playbookComments'
+import { commentsReadReason } from '@/data/playbookComments'
 
 import { onVersion, openCount } from './PlaybookComments'
 
@@ -26,5 +27,17 @@ describe('the threads a playbook shows for the version on view', () => {
   it('give the badge the open threads of that version only', () => {
     expect(openCount(threads.filter((t) => onVersion(t, 2, false)))).toBe(1)
     expect(openCount(threads.filter((t) => onVersion(t, 4, true)))).toBe(2)
+  })
+})
+
+describe('commentsReadReason (LB-913: never the platform wrapper sentence)', () => {
+  it('a stopped automation reads as try again, not "Workflow execution failed"', () => {
+    expect(commentsReadReason({ payload: { message: 'Workflow execution failed', rootCauseMessage: 'This playbook was not found, or you cannot see it.' } })).toBe('try again in a moment.')
+  })
+  it('a deliberate refusal keeps its words', () => {
+    expect(commentsReadReason({ payload: { message: 'Workflow execution failed', rootCauseMessage: 'Refused: no access' } })).toBe('Refused: no access')
+  })
+  it('a success:false answer keeps its message', () => {
+    expect(commentsReadReason(new Error('These comments could not be read.'))).toBe('These comments could not be read.')
   })
 })

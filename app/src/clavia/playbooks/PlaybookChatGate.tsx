@@ -16,15 +16,54 @@
 // to this very playbook. This is `usePlaybookChatAccess`, shared with the docked panel beside
 // this very chat (`PlaybookArtifact.tsx`) so the two can never disagree — a person this gate let
 // in by the fallback used to still see "you need access" on the panel beside it.
-import { useEffect, type ReactNode } from 'react'
+//
+// LB-913 round 5, found by Sujal on QA/local, 17 Nov: a Commenter by link saw the chat fill the
+// full width with no playbook docked beside it. `ThreadScreen`'s layout effect opens the docked
+// panel once, on mount; while `usePlaybookChatAccess` is still settling, `refused` can read true
+// for a render or two (the stored chat not yet read, the `?case=` fallback not yet resolved) and
+// the effect below closed the panel for it — correctly, so a refused person never sees it — but
+// once access resolved to allowed, nothing told the panel to come back: `ThreadScreen`'s effect
+// does not re-run (its deps did not change), so the chat was left full width forever.
+// `nextPlaybookDockAction` is the fix, pulled out so the refused -> allowed transition is
+// tested on its own: it remembers that THIS gate was the one that closed the panel, and once
+// access resolves to allowed, docks it again — the same way `ThreadScreen` would have on first
+// mount. A refusal that holds, or a panel the person closed themselves, is left alone.
+import { useEffect, useRef, type ReactNode } from 'react'
+import { useLocation } from 'react-router-dom'
 
 import { canEdit, canSee, isLegalAdmin, mayClonePlaybook, OWNER_ONLY_CHAT, usePlaybook, useSignedInUser } from '@/data'
 import { usePlaybookChatAccess } from '@/clavia/playbooks/usePlaybookChatAccess'
 import ArtifactBlocked from '@/clavia/playbooks/ArtifactBlocked'
 import { useArtifactStore } from '@/clavia/artifact/artifactStore'
+import { playbookArtifact } from '@/clavia/artifact/getArtifactState'
 import { playbookDockedBeside } from '@/clavia/railStore'
 import PageLoader from '@/clavia/shared/PageLoader'
 import { useClonePlaybook } from '@/clavia/playbooks/useClonePlaybook'
+
+/**
+ * What to do to the docked panel, read fresh each time `refused` (or what it would resolve to)
+ * changes. `closedByGate` is this gate's own memory of having closed the panel for a refusal —
+ * never set by, or cleared for, a close the person made themselves.
+ *
+ * - refused, and docked: close it, and remember this gate did it.
+ * - not refused, but this gate is still waiting on an earlier close of its own: once `ready`
+ *   settles, dock it again if the person may now open the chat and it is not already docked;
+ *   either way the wait is over, so the flag always clears once `ready`.
+ * - anything else (never closed it, or already resolved): no action.
+ */
+export function nextPlaybookDockAction(args: {
+  refused: boolean
+  closedByGate: boolean
+  ready: boolean
+  opens: boolean
+  docked: boolean
+}): { action: 'close' | 'open' | null; closedByGate: boolean } {
+  const { refused, closedByGate, ready, opens, docked } = args
+  if (refused) return docked ? { action: 'close', closedByGate: true } : { action: null, closedByGate }
+  if (!closedByGate) return { action: null, closedByGate: false }
+  if (!ready) return { action: null, closedByGate: true }
+  return { action: opens && !docked ? 'open' : null, closedByGate: false }
+}
 
 export default function PlaybookChatGate({ playbookKey, children }: { playbookKey: string; children: ReactNode }) {
   const { playbook: row, loading } = usePlaybook(playbookKey)
@@ -38,13 +77,19 @@ export default function PlaybookChatGate({ playbookKey, children }: { playbookKe
   const opens = !row || canEdit(row, me.userId, chatRights) || !!(chatRights && (chatRights.canSend || chatRights.canComment))
   const seen = !!row && canSee(row, { userId: me.userId, admin: isLegalAdmin(me), chat: chatRights })
   const refused = ready && !opens && !seen
+  const { pathname } = useLocation()
+  const closedByGate = useRef(false)
   // refused here, the playbook docked beside this chat goes too: its own panel would say
-  // "You need access" a second time beside this one
+  // "You need access" a second time beside this one — and once access resolves to allowed,
+  // the panel comes back (LB-913 round 5)
   useEffect(() => {
-    if (!refused) return
     const store = useArtifactStore.getState()
-    if (playbookDockedBeside(store.open, playbookKey)) store.close()
-  }, [refused, playbookKey])
+    const docked = playbookDockedBeside(store.open, playbookKey)
+    const { action, closedByGate: next } = nextPlaybookDockAction({ refused, closedByGate: closedByGate.current, ready, opens, docked })
+    closedByGate.current = next
+    if (action === 'close') store.close()
+    else if (action === 'open') store.openArtifact(playbookArtifact(playbookKey), { route: pathname })
+  }, [refused, ready, opens, playbookKey, pathname])
   if (!ready) return <PageLoader label="Opening this chat…" />
   if (opens) return <>{children}</>
   // an Admin on the Legal team sees the playbook, but may not open its chat unless they may
