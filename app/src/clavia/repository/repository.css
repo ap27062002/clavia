@@ -57,13 +57,6 @@
 .rp-fpop-src .mx-dlg-q { width: 18px; height: 18px; }
 .rp-card.is-stale .pb-tbody { opacity: .55; pointer-events: none; }
 
-/* a file of yours still being checked */
-.pb-row.is-proc { cursor: default; }
-.pb-row.is-proc .pb-row-name { color: var(--text-soft); }
-.rp-proc { flex: none; display: inline-flex; align-items: center; gap: 5px; height: 22px; margin-left: 8px; padding: 0 9px 0 7px; border-radius: 999px; background: var(--bg-sunk); color: var(--text-soft); font-size: 12px; white-space: nowrap; }
-.rp-proc-ic { display: grid; color: #C28A1E; }
-.rp-proc-ic .wc-ic { width: 12px; height: 12px; margin: 0; }
-
 /* a group: one line across every column, as the design draws it (LB-853): as tall as a document
    row, the chevron at the column's edge, a 24px building or layers picture in light grey, the name
    semibold at 14px, the count at 12px and faint after it, 8px apart */
@@ -111,54 +104,73 @@
 
 /* ── the upload in the corner (prototype repository.css .rp-up): floating over the list's
    bottom-right corner, moving nothing on it (legal-repository-import.r.progress-is-one-card-per-batch) ── */
-.rp-up { position: fixed; right: 24px; bottom: 24px; z-index: 75; width: 340px; max-width: calc(100vw - 32px); box-sizing: border-box; display: grid; gap: 10px; padding: 14px 16px; border-radius: var(--radius-lg); background: var(--surface); box-shadow: 0 0 0 1px #ECE9E3, 0 12px 30px -18px rgba(20, 20, 19, .35); font-family: var(--font); animation: rise 240ms var(--ease-out) backwards; }
+.rp-up { position: fixed; right: 24px; bottom: 24px; z-index: 75; width: 344px; max-width: calc(100vw - 32px); box-sizing: border-box; display: grid; gap: 10px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); box-shadow: 0 8px 24px -12px rgba(20, 20, 19, .22); font-family: var(--font); animation: rise 240ms var(--ease-out) backwards; }
 .rp-up:focus-visible { outline: 2px solid var(--focus, #3B6FD8); outline-offset: 2px; }
 .rp-up:focus:not(:focus-visible) { outline: 0; }
 .rp-up-row { display: flex; gap: 10px; align-items: flex-start; }
-.rp-up-mark { flex: none; width: 20px; height: 20px; }
-.rp-up-ic { flex: none; display: grid; place-items: center; width: 18px; height: 18px; margin-top: 1px; border-radius: 50%; font-size: 12px; font-weight: 700; line-height: 1; color: #fff; }
-.rp-up-ic.is-warn { background: #C28A1E; }
-.rp-up-ic.is-ok { color: #2F8A55; }
-.rp-up-ic .wc-ic { width: 18px; height: 18px; margin: 0; }
-.rp-up-main { flex: 1; min-width: 0; display: grid; gap: 4px; }
+.rp-up-mark { flex: none; width: 18px; height: 18px; }
+.rp-up-ic { flex: none; display: grid; place-items: center; width: 16px; height: 16px; margin-top: 1px; border-radius: 50%; font-size: 10px; font-weight: 700; line-height: 1; color: #fff; }
+.rp-up-ic.is-warn { background: #B07A1E; }
+.rp-up-ic.is-ok { background: #2F7D4F; }
+.rp-up-ic .wc-ic { width: 12px; height: 12px; margin: 0; color: #fff; }
+.rp-up-main { flex: 1; min-width: 0; display: grid; gap: 2px; }
 .rp-up-top { display: flex; align-items: center; gap: 8px; }
-.rp-up-t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13.5px; font-weight: 500; color: var(--text); }
+.rp-up-t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; font-weight: 500; line-height: 18px; color: var(--text); }
 /* `.pb-btn` (clavia.css) loads later with the same weight, so these name it too, or its 34px and 13px win */
-.pb-btn.rp-up-btn { height: 28px; padding: 0 10px; font-size: 12.5px; }
-.rp-up-bar { display: block; height: 4px; margin-top: 6px; border-radius: 999px; background: var(--line-soft); overflow: hidden; }
-.rp-up-fill { display: block; height: 100%; border-radius: inherit; background: var(--rail-bg); transition: width var(--slow) var(--ease-out); }
-.rp-up-step { display: flex; justify-content: space-between; gap: 8px; margin-top: 4px; font-size: 12.5px; color: var(--text-soft); }
-.rp-up-cur { display: flex; align-items: center; gap: 6px; min-width: 0; }
-.rp-up-spin { display: grid; flex: none; color: var(--text-soft); }
-.rp-up-spin .wc-ic { width: 13px; height: 13px; margin: 0; }
-.rp-up-n { flex: none; color: var(--text-faint); font-variant-numeric: tabular-nums; }
-.rp-up-sum, .rp-up-warn, .rp-up-err { margin: 0; font-size: 12.5px; color: var(--text-soft); }
+.pb-btn.rp-up-btn { height: 24px; padding: 0 8px; border-radius: 8px; font-size: 12px; font-weight: 500; line-height: 16px; }
+.pb-btn.rp-up-btn.is-primary { border-color: var(--rail-bg); background: var(--rail-bg); color: #fff; }
+.rp-up-bar { display: block; height: 4px; margin-top: 8px; border-radius: 999px; background: var(--line-soft); overflow: hidden; }
+.rp-up-fill { display: block; height: 100%; border-radius: inherit; background: #2F6B4E; transition: width .6s ease; }
+.rp-up-step { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 12px; line-height: 16px; color: var(--text-soft); }
+.rp-up-cur { flex: 1; display: flex; align-items: center; gap: 8px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* a ring that turns, as the board draws it: amber on the card, grey in Upload details */
+.rp-spin { flex: none; display: block; width: 12px; height: 12px; box-sizing: border-box; border-radius: 50%; border: 1.5px solid var(--line); border-top-color: var(--text-soft); animation: rpSpin .8s linear infinite; }
+.rp-spin.is-step { border-color: #C08A2E; border-right-color: transparent; }
+@keyframes rpSpin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .rp-spin { animation-duration: 2.4s; } }
+
+.rp-up-eta { display: block; margin-top: 2px; font-size: 11.5px; line-height: 16px; color: var(--text-faint); }
+.rp-up-link { flex: none; padding: 0; border: 0; background: none; font: inherit; font-size: 12px; line-height: 16px; color: var(--text); text-decoration: underline; text-decoration-color: #C9C4BB; text-underline-offset: 3px; cursor: pointer; }
+.rp-up-link:hover, .rp-up-link:focus-visible { text-decoration-color: var(--text); outline: 0; }
+.rp-up-sum, .rp-up-warn, .rp-up-err { margin: 0; font-size: 12px; line-height: 16px; color: var(--text-soft); }
 .rp-up-err { color: #B4483C; }
-.rp-up-acts { display: flex; justify-content: flex-end; gap: 6px; }
+.rp-up-acts { display: flex; justify-content: flex-end; gap: 6px; margin-top: 0; }
 
 /* Upload details: a centred dialog, one plain section per reason with no cards and no dividers,
    each failed file greyed out (legal-repository-import.r.the-failed-files-summary-words) */
 /* `.pb-dlg` (clavia.css) sets 600px with the same weight and loads later, so this names it too */
-.pb-dlg.rp-ud { width: min(520px, calc(100vw - 32px)); }
-.rp-ud-head { padding: 0 4px 10px 10px; }
-.rp-ud-sub { margin: 6px 0 0; font-size: 13px; color: var(--text-soft); }
-.rp-ud-body { display: grid; padding: 0 10px 12px; max-height: min(52vh, 420px); overflow-y: auto; }
-.rp-ud-h { display: flex; align-items: center; gap: 8px; min-height: 40px; }
-.rp-ud-tog { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 8px; margin-left: -8px; border: 0; border-radius: 8px; background: none; font: inherit; font-size: 13.5px; font-weight: 500; color: var(--text); text-align: left; cursor: pointer; }
-.rp-ud-tog:hover, .rp-ud-tog:focus-visible { background: var(--tint); outline: 0; }
-.rp-ud-chev { display: grid; width: 12px; height: 12px; color: var(--text-faint); transition: transform var(--base) var(--ease-out); }
-.rp-ud-chev svg { width: 12px; height: 12px; }
+.pb-dlg.rp-ud { width: min(448px, calc(100vw - 32px)); height: 290px; max-height: calc(100vh - 32px); box-sizing: border-box; display: flex; flex-direction: column; overflow: hidden; padding: 0; border-radius: 14px; box-shadow: 0 0 0 1px rgba(20, 20, 19, .08), 0 24px 64px -24px rgba(20, 20, 19, .4); }
+.rp-ud-head { padding: 16px 16px 12px; }
+.rp-ud .pb-dlg-t { font-family: var(--font); font-size: 16px; font-weight: 500; line-height: 20px; letter-spacing: 0; color: var(--text); }
+.rp-ud-sub { margin: 6px 0 0; font-size: 13px; line-height: 18px; color: var(--text-soft); }
+.rp-ud-body { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 0 16px 12px; overflow-y: auto; }
+.rp-ud-h { display: flex; align-items: center; gap: 10px; padding: 2px 0 6px; }
+.rp-ud-grp + .rp-ud-grp { padding-top: 8px; }
+.rp-ud-tog { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; height: 28px; padding: 0 4px; margin-left: -4px; border: 0; border-radius: 8px; background: none; font: inherit; font-size: 13px; font-weight: 500; line-height: 18px; color: var(--text); text-align: left; cursor: pointer; }
+.rp-ud-tog:focus-visible { background: var(--tint); outline: 0; }
+.rp-ud-chev { display: grid; flex: none; color: var(--text-soft); transition: transform .15s ease; }
+
 .rp-ud-tog[aria-expanded="true"] .rp-ud-chev { transform: rotate(180deg); }
-.rp-ud-list { list-style: none; margin: 0 0 6px; padding: 0; }
-.rp-ud-row { display: flex; align-items: center; gap: 10px; min-height: 36px; font-size: 13px; color: var(--text-faint); }
+.rp-ud-list { list-style: none; margin: 0 0 4px; padding: 0; }
+.rp-ud-row { display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 2px; font-size: 13px; line-height: 18px; color: var(--text-faint); }
+.rp-ud-file { flex: none; display: grid; color: #B5B0A7; }
 .rp-ud-n { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* the retry icon looks muted but works (retry.r.one-file-in-the-window) */
-.rp-ud-retry { color: var(--text-faint); }
+.rp-ud-retry { width: 24px; height: 24px; border-radius: 8px; color: #B5B0A7; }
 .rp-ud-retry:hover, .rp-ud-retry:focus-visible { color: var(--text-soft); }
-.rp-ud-st { display: grid; place-items: center; width: 28px; height: 28px; color: #C28A1E; }
+.rp-ud-st { flex: none; display: grid; place-items: center; width: 24px; height: 24px; color: #C28A1E; }
 .rp-ud-st.is-ok { color: #2F8A55; }
 .rp-ud-st.is-bad { color: #B4483C; }
-.rp-ud-st .wc-ic { width: 15px; height: 15px; margin: 0; }
+.rp-ud-st .wc-ic { width: 14px; height: 14px; margin: 0; }
+/* the Retry tip while a file failed for a missing signature (LB-906): on hover or focus */
+.rp-ud-foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: auto; padding: 12px 16px; border-top: 1px solid var(--line-soft); background: #FAF9F7; }
+.rp-ud-btn { height: 28px; padding: 0 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--text); font: inherit; font-size: 12.8px; font-weight: 500; line-height: 16px; cursor: pointer; }
+.rp-ud-btn.is-primary { border: 0; background: var(--rail-bg); color: #fff; }
+.rp-ud-btn.is-primary:disabled { background: #B5B0A7; cursor: default; }
+.rp-ud-btn:focus-visible { outline: 2px solid var(--focus, #3B6FD8); outline-offset: 2px; }
+.rp-ud-tipw { position: relative; display: inline-flex; }
+.rp-ud-tip { display: none; position: absolute; right: 0; bottom: calc(100% + 8px); z-index: 5; width: 240px; box-sizing: border-box; padding: 7px 10px; border-radius: 8px; background: #1A1A18; color: #fff; font-size: 12px; line-height: 17px; text-align: left; pointer-events: none; }
+.rp-ud-tipw:hover .rp-ud-tip, .rp-ud-tipw:focus-within .rp-ud-tip { display: block; }
 
 /* ── the document details page (RepositoryDocumentPage, screen.repository-details) ──
    `.rqp`/`.rqp-left`/`.rqp-right`/`.rqd-c` etc. are the Intake request page's own classes

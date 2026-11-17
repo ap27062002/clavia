@@ -161,8 +161,8 @@ given:
 when: she picks Upload, then Upload Files, and chooses "Alpen MSA.pdf", "Birch DPA.docx" and "Kestrel NDA.doc"
 then:
   - the corner card reads "Uploading 3 files", and no message shows
-  - three In process rows sit at the top of her list, one per file
-  - read back: after she reloads the page, the three In process rows are still at the top of her list until their checks finish
+  - her list shows no row for the three files while they are checked
+  - read back: after she reloads the page, the card is back and the list still shows none of them until each is added
 proof: none
 ```
 
@@ -176,7 +176,7 @@ given:
 when: he picks Upload Files and chooses only "Orion SOW.pdf"
 then:
   - the progress card's title reads "Uploading 1 file"
-  - read back: after a reload, one In process row sits at the top of his list until its checks finish
+  - read back: after a reload, the card is back and his list shows no row for the file until it is added
 proof: none
 ```
 
@@ -189,7 +189,7 @@ given:
   - Priya and Ravi each have "Alpen MSA.pdf" on their computer
 when: both upload it in the same second
 then:
-  - two imports are made, each in its own batch, and each person sees only their own In process row
+  - two imports are made, each in its own batch, and each person sees only their own corner card; neither list shows a row for the file until it is added
   - both files go through the checks; the one added second is named apart as a duplicate by legal-repository-document.add
   - read back: once both are checked, the list shows two documents for the file
 proof: none
@@ -226,7 +226,7 @@ proof: none
 ## 4. Ripple
 | id | link | answer | what happens to the linked thing | rule | status | source |
 |---|---|---|---|---|---|---|
-| legal-repository-import.add-from-device~legal-repository-import.l.started-by | legal-repository-import.l.started-by | keep | the person who chose the files is not changed; each new import names them, so only they see its In process row | legal-repository-import.add-from-device.r.each-chosen-file-becomes-an-import | decided | see legal-repository-import.add-from-device.r.each-chosen-file-becomes-an-import |
+| legal-repository-import.add-from-device~legal-repository-import.l.started-by | legal-repository-import.l.started-by | keep | the person who chose the files is not changed; each new import names them, so only they see its progress, on their corner card and in Upload details; no one sees a row for it until it is added | legal-repository-import.add-from-device.r.each-chosen-file-becomes-an-import | decided | see legal-repository-import.add-from-device.r.each-chosen-file-becomes-an-import |
 
 ## 5. People part way through
 None: no reach row names a part-way state of an import. Each new import enters

@@ -9,3 +9,9 @@ slice: feat.repository-add
 | write-proofs | P30 (feature_proofs.py free_text) | todo.511095 |
 | write-proofs | P21 (vague words) | todo.130166 |
 | write-proofs | - | none |
+| write-proofs | feature_proofs.py P30 | todo.212502 |
+| write-proofs | feature_proofs.py P24 | todo.169877 |
+| write-proofs | - | none |
+| write-proofs | agents/proof-reviewer.md, Reads | todo.541285 |
+| write-proofs | templates/proof-review.md | todo.879452 |
+| write-proofs | agents/proof-reviewer.md, method pass 1 and agents/proof-writer.md | todo.994821 |

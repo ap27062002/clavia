@@ -1,0 +1,557 @@
+{
+ "slice": "slice.legal-repository-import-upload-progress",
+ "book": "prd",
+ "inventory": "prd-work/inventory.json",
+ "made_at": "2026-11-17T09:37:28Z",
+ "seeds": [
+  "legal-repository-import.r.a-file-in-process-shows-in-no-row",
+  "legal-repository-import.r.progress-is-one-card-per-batch",
+  "legal-repository-import.r.the-failed-files-summary-words",
+  "legal-repository-import.retry.r.retry-all",
+  "legal-repository-import.r.each-file-is-added-as-it-passes",
+  "legal-repository-import.r.cancel-adds-nothing"
+ ],
+ "rows": [
+  {
+   "id": "dec.2026-11-17.upload-adds-files-one-by-one",
+   "kind": "decision",
+   "page": "decisions/dec.2026-11-17.upload-adds-files-one-by-one.md",
+   "why": [
+    "named by legal-repository-import.retry.r.retry-all"
+   ]
+  },
+  {
+   "id": "legal-repository-import",
+   "kind": "thing",
+   "page": "part-6-vault/legal-repository-import/00-about.md",
+   "why": [
+    "thing of legal-repository-import.r.a-file-in-process-shows-in-no-row",
+    "thing of legal-repository-import.r.progress-is-one-card-per-batch",
+    "thing of legal-repository-import.r.the-failed-files-summary-words",
+    "thing of legal-repository-import.retry.r.retry-all",
+    "thing of legal-repository-import.r.each-file-is-added-as-it-passes",
+    "thing of legal-repository-import.r.cancel-adds-nothing"
+   ]
+  },
+  {
+   "id": "legal-repository-import.f.batch",
+   "kind": "field",
+   "page": "part-6-vault/legal-repository-import/00-about.md",
+   "why": [
+    "named by legal-repository-import.retry.r.retry-all"
+   ]
+  },
+  {
+   "id": "legal-repository-import.f.state",
+   "kind": "field",
+   "page": "part-6-vault/legal-repository-import/00-about.md",
+   "why": [
+    "named by legal-repository-import.retry.r.retry-all"
+   ]
+  },
+  {
+   "id": "legal-repository-import.r.a-file-in-process-shows-in-no-row",
+   "kind": "rule",
+   "page": "part-6-vault/legal-repository-import/00-about.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-repository-import.r.cancel-adds-nothing",
+   "kind": "rule",
+   "page": "part-6-vault/legal-repository-import/00-about.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-repository-import.r.each-file-is-added-as-it-passes",
+   "kind": "rule",
+   "page": "part-6-vault/legal-repository-import/00-about.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-repository-import.r.progress-is-one-card-per-batch",
+   "kind": "rule",
+   "page": "part-6-vault/legal-repository-import/00-about.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-repository-import.r.the-failed-files-summary-words",
+   "kind": "rule",
+   "page": "part-6-vault/legal-repository-import/00-about.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-repository-import.retry",
+   "kind": "action",
+   "page": "part-6-vault/legal-repository-import/retry.md",
+   "why": [
+    "action of legal-repository-import.retry.r.retry-all"
+   ]
+  },
+  {
+   "id": "legal-repository-import.retry.k.empty-input",
+   "kind": "case",
+   "page": "part-6-vault/legal-repository-import/retry.md",
+   "why": [
+    "names legal-repository-import.retry.r.retry-all"
+   ]
+  },
+  {
+   "id": "legal-repository-import.retry.r.retry-all",
+   "kind": "rule",
+   "page": "part-6-vault/legal-repository-import/retry.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-repository-import.retry.t.retry-all",
+   "kind": "screen-text",
+   "page": "part-6-vault/legal-repository-import/retry.md",
+   "why": [
+    "names legal-repository-import.retry.r.retry-all"
+   ]
+  },
+  {
+   "id": "legal-repository-import.retry.x.two-scans-retried-together",
+   "kind": "example",
+   "page": "part-6-vault/legal-repository-import/retry.md",
+   "why": [
+    "named by legal-repository-import.retry.r.retry-all"
+   ]
+  }
+ ],
+ "code": [
+  {
+   "file": "be:entities/ENTITY_TYPE/legal_repository_document_4.json",
+   "why": [
+    "names table legal_repository_import"
+   ],
+   "version": 4,
+   "highest": 4
+  },
+  {
+   "file": "be:entities/ENTITY_TYPE/legal_repository_import_4.json",
+   "why": [
+    "names table legal_repository_import"
+   ],
+   "version": 4,
+   "highest": 4
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_7.json",
+   "why": [
+    "writes legal_intake_settings, legal_request, which a seed or called automation reads (inventory version 24)"
+   ],
+   "version": 7,
+   "highest": 9
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_9.json",
+   "why": [
+    "names automation 6af6f0e9f3a78544d06d173a"
+   ],
+   "version": 9,
+   "highest": 9
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_12.json",
+   "why": [
+    "writes legal_request, which a seed or called automation reads (inventory version 16)"
+   ],
+   "version": 12,
+   "highest": 22
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_22.json",
+   "why": [
+    "names automation 6af6f0e9f3a78544d06d173a"
+   ],
+   "version": 22,
+   "highest": 22
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_30.json",
+   "why": [
+    "writes legal_request, which a seed or called automation reads (inventory version 21)"
+   ],
+   "version": 30,
+   "highest": 32
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_7.json",
+   "why": [
+    "writes legal_request, which a seed or called automation reads (inventory version 14)"
+   ],
+   "version": 7,
+   "highest": 9
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6add009bf14ba609d4f885d9_7.json",
+   "why": [
+    "writes legal_request, which a seed or called automation reads (inventory version 7)"
+   ],
+   "version": 7,
+   "highest": 9
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_27.json",
+   "why": [
+    "writes legal_document, legal_request, which a seed or called automation reads (inventory version 19)"
+   ],
+   "version": 27,
+   "highest": 38
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6add049d4c0e205463f2d4de_10.json",
+   "why": [
+    "writes legal_document, which a seed or called automation reads (inventory version 21)"
+   ],
+   "version": 10,
+   "highest": 16
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6add049ef14ba609d4f9200e_2.json",
+   "why": [
+    "writes legal_document, legal_request, which a seed or called automation reads (inventory version 8)"
+   ],
+   "version": 2,
+   "highest": 7
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6addd56ffabd1f57db884308_18.json",
+   "why": [
+    "writes legal_document, legal_request, which a seed or called automation reads (inventory version 18)"
+   ],
+   "version": 18,
+   "highest": 23
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6addd56ffabd1f57db884308_23.json",
+   "why": [
+    "names automation 6af6f0e9f3a78544d06d173a"
+   ],
+   "version": 23,
+   "highest": 23
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6addd575fabd1f57db8843f2_0.json",
+   "why": [
+    "writes legal_document, which a seed or called automation reads (inventory version 0)"
+   ],
+   "version": 0,
+   "highest": 5
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6adde3a9fabd1f57db8a6177_0.json",
+   "why": [
+    "writes legal_intake_settings, which a seed or called automation reads (inventory version 0)"
+   ],
+   "version": 0,
+   "highest": 2
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6adf4d0a923f9d23880fb640_0.json",
+   "why": [
+    "writes legal_document, which a seed or called automation reads (inventory version 11)"
+   ],
+   "version": 0,
+   "highest": 2
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6adf523fdc9159704c39f9f3_0.json",
+   "why": [
+    "writes legal_document, which a seed or called automation reads (inventory version 0)"
+   ],
+   "version": 0,
+   "highest": 2
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae1a1900b29da15b974fb0c_3.json",
+   "why": [
+    "writes legal_request, which a seed or called automation reads (inventory version 3)"
+   ],
+   "version": 3,
+   "highest": 5
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae307518ca2527ac1dab5bb_7.json",
+   "why": [
+    "writes legal_document, legal_intake_settings, legal_request, which a seed or called automation reads (inventory version 7)"
+   ],
+   "version": 7,
+   "highest": 11
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae30f909f98372f255c3544_3.json",
+   "why": [
+    "writes legal_request, which a seed or called automation reads (inventory version 3)"
+   ],
+   "version": 3,
+   "highest": 5
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae3110f56c6807dc1e6dbdf_4.json",
+   "why": [
+    "writes legal_request, which a seed or called automation reads (inventory version 4)"
+   ],
+   "version": 4,
+   "highest": 16
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae34f098ca2527ac107ac01_5.json",
+   "why": [
+    "writes legal_document, legal_request, which a seed or called automation reads (inventory version 5)"
+   ],
+   "version": 5,
+   "highest": 5
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae378a375c9f421854882ed_1.json",
+   "why": [
+    "writes legal_request, which a seed or called automation reads (inventory version 1)"
+   ],
+   "version": 1,
+   "highest": 1
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae43df83687116aedfd403d_2.json",
+   "why": [
+    "writes legal_document, legal_request, which a seed or called automation reads (inventory version 2)"
+   ],
+   "version": 2,
+   "highest": 7
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae4fdc7b8d22b2196987ba9_10.json",
+   "why": [
+    "writes legal_request, which a seed or called automation reads (inventory version 8)"
+   ],
+   "version": 10,
+   "highest": 12
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae500e33687116aedcd57db_5.json",
+   "why": [
+    "writes legal_request, which a seed or called automation reads (inventory version 15)"
+   ],
+   "version": 5,
+   "highest": 8
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae5fdc8bd879d1920878b09_26.json",
+   "why": [
+    "writes legal_document, which a seed or called automation reads (inventory version 25)"
+   ],
+   "version": 26,
+   "highest": 43
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae729e1659a54485df3983a_3.json",
+   "why": [
+    "writes legal_document, which a seed or called automation reads (inventory version 11)"
+   ],
+   "version": 3,
+   "highest": 5
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae81b0ba34aee0d4eefa93d_7.json",
+   "why": [
+    "writes legal_document, which a seed or called automation reads (inventory version 7)"
+   ],
+   "version": 7,
+   "highest": 14
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6aea050cad938653b0dc1951_1.json",
+   "why": [
+    "writes legal_document, which a seed or called automation reads (inventory version 1)"
+   ],
+   "version": 1,
+   "highest": 6
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6aed7e12a3092015b2a682ee_0.json",
+   "why": [
+    "writes legal_document, which a seed or called automation reads (inventory version 4)"
+   ],
+   "version": 0,
+   "highest": 0
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af2b44dbee3263b44ea6eed_7.json",
+   "why": [
+    "writes legal_document, which a seed or called automation reads (inventory version 6)"
+   ],
+   "version": 7,
+   "highest": 13
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af2bb475a29e6a9be4f9408_7.json",
+   "why": [
+    "writes legal_document, legal_request, which a seed or called automation reads (inventory version 7)"
+   ],
+   "version": 7,
+   "highest": 7
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af2f21a5fccb60184f194bb_4.json",
+   "why": [
+    "writes legal_document, which a seed or called automation reads (inventory version 8)"
+   ],
+   "version": 4,
+   "highest": 9
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af6f0d52b51f02afcc9084b_12.json",
+   "why": [
+    "names table legal_repository_import"
+   ],
+   "version": 12,
+   "highest": 12
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af6f0d52b51f02afcc9084b_8.json",
+   "why": [
+    "writes legal_counterparty_name, which a seed or called automation reads (inventory version 8)"
+   ],
+   "version": 8,
+   "highest": 12
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af6f0d8f3a78544d06d12fe_8.json",
+   "why": [
+    "writes legal_counterparty_name, legal_repository_document, which a seed or called automation reads (inventory version 8)"
+   ],
+   "version": 8,
+   "highest": 12
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af6f0ddf3a78544d06d13b3_11.json",
+   "why": [
+    "names table legal_repository_import"
+   ],
+   "version": 11,
+   "highest": 11
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af6f0ddf3a78544d06d13b3_8.json",
+   "why": [
+    "writes legal_repository_document, legal_repository_import, which a seed or called automation reads (inventory version 8)"
+   ],
+   "version": 8,
+   "highest": 11
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af6f0e72b51f02afcc90e53_10.json",
+   "why": [
+    "names table legal_repository_import"
+   ],
+   "version": 10,
+   "highest": 10
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af6f0e9f3a78544d06d173a_10.json",
+   "why": [
+    "holds legal-repository-import.retry",
+    "runs legal-repository-import.retry (inventory version 10)"
+   ],
+   "version": 10,
+   "highest": 13
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af6f0e9f3a78544d06d173a_13.json",
+   "why": [
+    "names table legal_repository_import",
+    "names automation 6af6f0e9f3a78544d06d173a, 6af6f0ea2b51f02afcc91098"
+   ],
+   "version": 13,
+   "highest": 13
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af6f0ea2b51f02afcc91098_11.json",
+   "why": [
+    "called by Legal Repository | Import (inventory version 11)"
+   ],
+   "version": 11,
+   "highest": 14
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af6f0ea2b51f02afcc91098_14.json",
+   "why": [
+    "names table legal_repository_import",
+    "names automation 6af6f0e9f3a78544d06d173a, 6af6f0ea2b51f02afcc91098"
+   ],
+   "version": 14,
+   "highest": 14
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af6f0ec2b51f02afcc911ad_10.json",
+   "why": [
+    "names table legal_repository_import",
+    "names automation 6af6f0e9f3a78544d06d173a"
+   ],
+   "version": 10,
+   "highest": 10
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af6f0ec2b51f02afcc911ad_7.json",
+   "why": [
+    "writes legal_repository_import, which a seed or called automation reads (inventory version 7)"
+   ],
+   "version": 7,
+   "highest": 10
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6afa18a6e8190f4d6232ac95_1.json",
+   "why": [
+    "writes legal_intake_settings, which a seed or called automation reads (inventory version 1)"
+   ],
+   "version": 1,
+   "highest": 1
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6afb2dada915bd357e152e63_0.json",
+   "why": [
+    "names table legal_repository_import",
+    "names automation 6af6f0e9f3a78544d06d173a"
+   ],
+   "version": 0,
+   "highest": 0
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6afb456e3f798f3a6f5f5042_0.json",
+   "why": [
+    "names table legal_repository_import"
+   ],
+   "version": 0,
+   "highest": 0
+  },
+  {
+   "file": "fe:data/callables.ts",
+   "why": [
+    "names automation 6af6f0e9f3a78544d06d173a"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:data/repositoryImport.ts",
+   "why": [
+    "names automation 6af6f0e9f3a78544d06d173a"
+   ],
+   "version": null,
+   "highest": null
+  }
+ ],
+ "json_paths": []
+}

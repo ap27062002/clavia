@@ -526,9 +526,11 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [A document's ⋯ menu has one void, Void and Edit; Void signature request leaves it](decisions/dec.2026-11-16.void-and-edit-is-the-one-void.md) | dec.2026-11-16.void-and-edit-is-the-one-void | decision | agreed | 0 | 0 | 0 |
 | [Each person changes only their own profile, and only a legal admin changes the company name](decisions/dec.2026-11-16.who-may-change-settings-general.md) | dec.2026-11-16.who-may-change-settings-general | decision | agreed | 0 | 0 | 0 |
 | [The workspace's legal skills stay with Clavia and show as shared, read-only](decisions/dec.2026-11-16.workspace-skills-stay-and-show-as-shared.md) | dec.2026-11-16.workspace-skills-stay-and-show-as-shared | decision | agreed | 0 | 0 | 0 |
+| [A batch's document deleted after the batch ends is reachable today; only a delete before the end waits on the one-by-one build](decisions/dec.2026-11-17.a-deleted-batch-file-is-reachable-today.md) | dec.2026-11-17.a-deleted-batch-file-is-reachable-today | decision | agreed | 0 | 0 | 0 |
 | [Expired goes by the End date alone](decisions/dec.2026-11-17.expired-goes-by-the-end-date-alone.md) | dec.2026-11-17.expired-goes-by-the-end-date-alone | decision | agreed | 0 | 0 | 0 |
 | [Without an Outlook connection of the person's own, Email with Outlook stays on and a click offers Connect in a snackbar](decisions/dec.2026-11-17.outlook-not-connected-snackbar.md) | dec.2026-11-17.outlook-not-connected-snackbar | decision | agreed | 0 | 0 | 0 |
 | [The signed card shows where its copy is filed, looked up by the DocuSign envelope id, with no new stored data](decisions/dec.2026-11-17.the-signed-card-looks-up-its-filing.md) | dec.2026-11-17.the-signed-card-looks-up-its-filing | decision | agreed | 0 | 0 | 0 |
+| [The upload card counts from its latest status read, so a file whose document was deleted drops out at the next read](decisions/dec.2026-11-17.the-upload-card-counts-from-its-latest-read.md) | dec.2026-11-17.the-upload-card-counts-from-its-latest-read | decision | agreed | 0 | 0 | 0 |
 | [An upload adds each file as it passes, shows no In process rows, and retries from the file or the footer's Retry](decisions/dec.2026-11-17.upload-adds-files-one-by-one.md) | dec.2026-11-17.upload-adds-files-one-by-one | decision | agreed | 0 | 0 | 0 |
 
 ## conventions

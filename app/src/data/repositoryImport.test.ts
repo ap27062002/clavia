@@ -13,8 +13,10 @@ import {
   detailsSubtitle,
   fileView,
   filesFor,
+  filesInProcess,
   finishedOf,
   freshCopies,
+  inProcessSubtitle,
   isAcceptedFile,
   isListQuery,
   localLine,
@@ -37,7 +39,7 @@ import {
   splitAccepted,
   stateOf,
   statesChanged,
-  stepOf,
+  timeLeft,
   toImportFile,
   type AddFilesAnswer,
   type DetailsSection,
@@ -92,10 +94,20 @@ describe('the corner card\'s words (r.progress-is-one-card-per-batch, add-from-d
     expect(cardTitle(3, 'sharepoint')).toBe('Importing 3 files from SharePoint')
     expect(cardTitle(1, 'google-drive')).toBe('Importing 1 file from Google Drive')
   })
-  it('shows "Step n of 6" beside the current step, the six steps in order', () => {
+  it('the six steps in order; the card says the time left, not "Step n of 6" (LB-906)', () => {
     expect(CHECK_STEPS).toHaveLength(6)
-    expect(stepOf(3)).toBe('Step 3 of 6')
     expect(CHECK_STEPS[2]).toBe('Checking signatures')
+    expect(timeLeft(0)).toBe("Less than a minute left · We'll notify you when it's done")
+    expect(timeLeft(3)).toBe("Less than a minute left · We'll notify you when it's done")
+    expect(timeLeft(4)).toBe("About 1 min left · We'll notify you when it's done")
+    expect(timeLeft(5)).toBe("About 2 min left · We'll notify you when it's done")
+    expect(inProcessSubtitle(1)).toBe('1 file upload in process')
+    expect(inProcessSubtitle(3)).toBe('3 files upload in process')
+  })
+  it('the files still in process: the server\'s in-process lines and the ones still sending', () => {
+    const st = { lines: [line('A.pdf', 'added'), line('B.pdf', 'in-process'), line('C.pdf', 'not-added')] } as StatusAnswer
+    expect(filesInProcess(st, [localLine('D.pdf', 'sending'), localLine('B.pdf', 'sending')])).toEqual(['B.pdf', 'D.pdf'])
+    expect(filesInProcess(undefined, [])).toEqual([])
   })
   it('words the finished card and Upload details (r.the-finished-card, r.the-failed-files-summary-words)', () => {
     expect(DONE_TITLE).toBe('Processing completed')

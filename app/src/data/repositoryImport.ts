@@ -86,8 +86,29 @@ export function cardTitle(n: number, source: RepositoryImportSource = 'device-up
   return `Uploading ${files(n)}`
 }
 
-/** "Step <n> of 6" beside the current step (legal-repository-import.check.r.the-six-steps-in-order). */
-export const stepOf = (n: number) => `Step ${n} of ${CHECK_STEPS.length}`
+/** About how long one file takes to check: the card's time left counts this per file still in process. */
+export const SECONDS_PER_FILE = 15
+
+/** The line under the running card's title, from the files still in process (LB-906,
+ *  legal-repository-import.r.progress-is-one-card-per-batch). "We'll notify you" is the card
+ *  itself turning to Processing completed: no other message is sent. */
+export function timeLeft(left: number): string {
+  const secs = Math.max(0, left) * SECONDS_PER_FILE
+  return `${secs < 60 ? 'Less than a minute left' : `About ${Math.ceil(secs / 60)} min left`} · We'll notify you when it's done`
+}
+
+/** Upload details' subtitle while the batch still runs (LB-906). */
+export const inProcessSubtitle = (left: number) => `${files(left)} upload in process`
+
+/** The Retry button's tip while a file failed for a missing signature: those are never retried (LB-906). */
+export const SIGNING_TIP = 'Documents with signing errors cannot be retried. Re-upload with all signs.'
+
+/** The files of a running batch not yet added or failed: the server's in-process lines, and the ones still sending. */
+export function filesInProcess(status: StatusAnswer | undefined, local: readonly ImportLine[]): string[] {
+  return mergeLines(status?.lines ?? [], local)
+    .filter((l) => l.state === 'in-process' || l.state === 'sending')
+    .map((l) => l.fileName)
+}
 
 /** The finished card's title (legal-repository-import.r.the-finished-card). */
 export const DONE_TITLE = 'Processing completed'
@@ -509,6 +530,31 @@ export function finishedOf(status: StatusAnswer | undefined, local: readonly Imp
     subtitle: own && status.detailsSubtitle ? status.detailsSubtitle : detailsSubtitle(total, added),
     sections,
   }
+}
+
+/** The label of a file not signed by every party: its section is never retried. */
+export const NOT_SIGNED = 'Not signed by all parties'
+
+/**
+ * Upload details' failure sections while the batch still runs (LB-906: "the failure sections
+ * found so far"). The server sends its summary only once no file is in process, so these come
+ * from the lines already Not added, one section per reason, in the summary's order. No file of
+ * them is retried before the batch ends.
+ */
+export function sectionsSoFar(status: StatusAnswer | undefined, local: readonly ImportLine[]): DetailsSection[] {
+  const failed = mergeLines(status?.lines ?? [], local).filter((l) => l.state === 'not-added' && !l.retried)
+  const labels = [...new Set(failed.map((l) => l.reasonLabel || SEND_FAILED))].sort((a, b) => Number(b === NOT_SIGNED) - Number(a === NOT_SIGNED))
+  return labels.map((label) => {
+    const files = failed.filter((l) => (l.reasonLabel || SEND_FAILED) === label)
+    return {
+      reason: label === NOT_SIGNED ? 'not-signed' : 'unreadable',
+      label,
+      heading: sectionHeading(label, files.length),
+      retry: false,
+      left: 0,
+      files: files.map((l): DetailsFile => ({ importId: '', fileName: l.fileName, retryable: false, result: '' })),
+    }
+  })
 }
 
 /** Where one failed file stands in Upload details: its server result wins; a press not yet answered spins. */

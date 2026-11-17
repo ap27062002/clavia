@@ -221,7 +221,7 @@ given:
   - a Legal Admin selects 400 signed PDFs, 2 GB in all, from their computer
 when: they confirm the chooser
 then:
-  - all 400 come in, each with its own In process row, under one corner card "Uploading 400 files"
+  - all 400 come in under one corner card "Uploading 400 files", with no row in the list for a file until it is added
 proof: none
 ```
 

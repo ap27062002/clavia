@@ -41,7 +41,6 @@ import {
   useRepositoryList,
   writeRepositoryUrl,
   type EndWindow,
-  type InProcessRow,
   type RepositoryFacet,
   type RepositoryFilters,
   type RepositoryGroup,
@@ -145,13 +144,7 @@ const GroupKindIc = ({ by }: { by: RepositoryGroupBy | '' }) =>
       <path d={GROUP_PICTURE_PATHS.layers} />
     </svg>
   )
-const Spinner = () => (
-  <svg className="wc-ic wc-spin" viewBox="0 0 18 18" aria-hidden="true">
-    <circle cx="9" cy="9" r="7" fill="none" stroke="var(--line)" strokeWidth="1.8" />
-    <path d="M9 2a7 7 0 0 1 7 7" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-  </svg>
-)
-/** One batch's read, with the whole answer the first batch carries (counts, facets, groups, In process). */
+/** One batch's read, with the whole answer the first batch carries (counts, facets, groups). */
 type ListBatchRead = BatchRead<RepositoryRow> & { answer?: RepositoryList; forbidden?: boolean; reason?: string; updatedAt?: number }
 
 /** The last "All N" seen, kept while the page is away so coming back shows it at once (LB-850). */
@@ -526,7 +519,6 @@ function ConnectedList() {
     filtersOn,
     query,
   })
-  const inProcess = answer?.inProcess ?? []
   const cols = columnsFor(group)
 
   const from = location.search
@@ -868,8 +860,9 @@ function ConnectedList() {
     }
   })()
 
-  // the table shows while it has In process rows or rows to draw
-  const showTable = (body === 'rows' || inProcess.length > 0) && body !== 'forbidden' && body !== 'error' && body !== 'loading'
+  // the table shows while it has rows to draw. A file still being checked is no row: it shows
+  // only once it is added (LB-906, legal-repository-import.r.nothing-shows-in-the-list-while-in-process)
+  const showTable = body === 'rows'
   // each column as wide as its widest content and the space left shared out evenly, as the
   // prototype's pbFitWatch does over RP_COLS (proto:src/repository.js); `--pb-cols` stays the
   // start. Refit when the table shows, its columns change or the first rows arrive, never per batch.
@@ -893,11 +886,6 @@ function ConnectedList() {
         >
           {head}
           <div className="pb-tbody" role="rowgroup">
-            {/* the uploader's own files still being checked: always at the top, whatever the
-                filter, search or grouping (legal-repository-import.r.in-process-rows-are-the-uploaders-at-the-top) */}
-            {inProcess.map((x) => (
-              <InProcessLine key={x.importId} x={x} cols={cols} />
-            ))}
             {/* Grouped, the first-screen groups must mount and start reading as soon as the
                 groups themselves answer — even while `body` still says "loading" because those
                 groups' own first batches are not back yet — so the page's loading state can
@@ -940,9 +928,6 @@ function ConnectedList() {
           <div className="pb-table rp-table" role="table" aria-label="Repository" aria-busy="true" style={{ '--pb-cols': gridOf(cols) } as CSSProperties}>
             {head}
             <div className="pb-tbody" role="rowgroup">
-              {inProcess.map((x) => (
-                <InProcessLine key={x.importId} x={x} cols={cols} />
-              ))}
               <HeldGroups held={heldView} closed={closed} cols={cols} removedIds={removedIds} />
             </div>
           </div>
@@ -1073,45 +1058,6 @@ function RowMore({ label, items }: { label: string; items: MenuEntry[] }) {
       </button>
       {anchor && <PopMenu anchor={anchor} items={items} onClose={() => setAnchor(null)} />}
     </>
-  )
-}
-
-/** One of your files still being checked: its name and In process, nothing else, and it does not open. */
-function InProcessLine({ x, cols }: { x: InProcessRow; cols: RepositoryColumn[] }) {
-  const say = () => toast(`${x.fileName} is still being imported.`)
-  const ext = /\.([a-z0-9]{2,4})$/i.exec(x.fileName)?.[1]?.toLowerCase()
-  return (
-    <div
-      className="pb-tr pb-row is-proc"
-      role="row"
-      tabIndex={0}
-      aria-disabled="true"
-      onClick={say}
-      onKeyDown={(e) => {
-        if (e.key === 'Enter' && e.target === e.currentTarget) say()
-      }}
-    >
-      {cols.map((c, i) => (
-        <span key={c.key} className={`pb-td rp-c-${c.key}${i === 0 ? ' pb-td-name' : ''}`} role="cell">
-          {i === 0 && (
-            <>
-              <Tile kind="file" ext={ext === 'docx' ? 'doc' : ext || 'pdf'} />
-              <span className="pb-row-name" title={x.fileName}>
-                {x.fileName}
-              </span>
-              <span className="rp-proc" role="status" title={x.stepLabel || undefined}>
-                <span className="rp-proc-ic">
-                  <Spinner />
-                </span>
-                In process
-              </span>
-            </>
-          )}
-        </span>
-      ))}
-      {/* no Download and no Delete on a file still being imported (the backend contract) */}
-      <span className="pb-td pb-td-act" role="cell" />
-    </div>
   )
 }
 

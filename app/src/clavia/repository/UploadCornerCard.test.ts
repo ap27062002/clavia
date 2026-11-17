@@ -98,10 +98,11 @@ describe('the corner card while the batch processes (r.progress-is-one-card-per-
   it('draws nothing with no upload', () => {
     expect(card(null)).toBe('')
   })
-  it('the title, Cancel, the bar at the batch progress and only the current step with "Step n of 6"', () => {
+  it('the title, Cancel, the time left, the bar at the batch progress, the current step and Show progress (LB-906)', () => {
     const html = card(batch({ status: status({}) }))
     expect(html).toContain('class="rp-up"')
-    expect(text(html)).toBe('Uploading 5 files Cancel Checking signatures Step 3 of 6')
+    expect(text(html)).toBe('Uploading 5 files Cancel About 2 min left · We&#x27;ll notify you when it&#x27;s done Checking signatures Show progress')
+    expect(html).not.toContain('Step 3 of 6')
     expect(html).toContain('aria-valuenow="40"')
     expect(html).toContain('width:40%')
     // no line per file and no start message (r.choosing-files-shows-the-card-at-once)
@@ -110,7 +111,11 @@ describe('the corner card while the batch processes (r.progress-is-one-card-per-
   it('before the first read it shows step 1, and a SharePoint pick reads "Importing N files from SharePoint"', () => {
     const b = batch({ phase: 'sending', batch: '', source: 'sharepoint', n: 3 })
     expect(stepLine(b)).toEqual({ label: 'Reading files', n: 1 })
-    expect(text(card(b))).toBe('Importing 3 files from SharePoint Cancel Reading files Step 1 of 6')
+    expect(text(card(b))).toBe('Importing 3 files from SharePoint Cancel Less than a minute left · We&#x27;ll notify you when it&#x27;s done Reading files Show progress')
+  })
+  it('the time left counts the files still in process, about 15 seconds each', () => {
+    const lines = [localLine('A.pdf', 'added'), localLine('B.pdf', 'in-process'), localLine('C.pdf', 'in-process')]
+    expect(text(card(batch({ status: status({ lines }) })))).toContain('Less than a minute left')
   })
   it('Cancel is off while its press is on its way; Upload is off while a batch processes', () => {
     expect(card(batch({ phase: 'cancelling', status: status({}) }))).toMatch(/<button[^>]*disabled=""[^>]*>Cancel/)
@@ -151,25 +156,53 @@ describe('the finished card (r.the-finished-card)', () => {
 const details = (b: UploadBatch) => renderToStaticMarkup(createElement(UploadDetailsDialog, { b, api: api(b), onClosed: noop }))
 
 describe('Upload details (r.the-failed-files-summary-words, legal-repository-import.retry)', () => {
-  it('the title, the subtitle and one folded section per reason, Retry on Could not be read only, then Close and Retry all', () => {
+  it('the title, the subtitle and one folded section per reason with no Retry on it, then Close, Retry and its signing tip (LB-906)', () => {
     const html = details(batch({ phase: 'done', status: ended }))
     expect(html).toContain('aria-label="Upload details"')
     expect(text(html)).toBe(
-      'Upload details 3 of 5 files could not be added. Not signed by all parties · 1 document failed Could not be read · 2 documents failed Retry Close Retry all',
+      'Upload details 3 of 5 files could not be added. Not signed by all parties · 1 document failed Could not be read · 2 documents failed Close Retry Documents with signing errors cannot be retried. Re-upload with all signs.',
     )
+    expect(html).toContain('role="tooltip"')
+    expect(html).toMatch(/aria-describedby="rp-ud-tip"[^>]*>Retry</)
     // folded: no file shows until its heading is clicked
     expect(html).not.toContain('Scan.pdf')
     expect(html.match(/aria-expanded="false"/g)).toHaveLength(2)
   })
-  it('Retry all is off when nothing is left to retry, as when every failure is a signature failure', () => {
+  it('Retry is off when nothing is left to retry, as when every failure is a signature failure', () => {
     const html = details(batch({ phase: 'done', status: { ...ended, summary: [unsigned], retryAll: false } }))
-    expect(html).toMatch(/<button[^>]*disabled=""[^>]*>Retry all/)
-    expect(html).not.toMatch(/>Retry</)
+    expect(html).toMatch(/<button[^>]*disabled=""[^>]*>Retry<\/button>/)
+    expect(html.match(/>Retry</g)).toHaveLength(1)
   })
-  it("a reason's Retry is off once every file in it was pressed or retried", () => {
+  it('Retry is off once every retryable file was pressed or retried', () => {
     const html = details(batch({ phase: 'done', status: ended, pending: ['Scan.pdf', 'Twice.pdf'] }))
     expect(html).toMatch(/<button[^>]*disabled=""[^>]*>Retry<\/button>/)
-    expect(html).toMatch(/<button[^>]*disabled=""[^>]*>Retry all/)
+  })
+  it('no signing tip when no file failed for a missing signature', () => {
+    const html = details(batch({ phase: 'done', status: { ...ended, summary: [unreadable] } }))
+    expect(html).not.toContain('role="tooltip"')
+    expect(html).not.toContain('aria-describedby')
+  })
+  it('while the batch runs (Show progress): the files in process with a spinner, the failures so far, and Retry off', () => {
+    const lines = [localLine('A.pdf', 'added'), localLine('B.pdf', 'in-process')]
+    const html = details(batch({ status: status({ lines, summary: [unreadable], retryAll: true }), local: [localLine('C.pdf', 'sending')] }))
+    expect(text(html)).toMatch(/^Upload details 2 files upload in process B\.pdf C\.pdf Could not be read · 2 documents failed Close Retry$/)
+    expect(html).toContain('aria-label="Files in process"')
+    expect(html.match(/aria-label="Uploading"/g)).toHaveLength(2)
+    expect(html).toMatch(/<button[^>]*disabled=""[^>]*>Retry<\/button>/)
+  })
+  it('while the batch runs, the failures found so far, one section per reason, with no retry until it ends', () => {
+    const lines = [
+      localLine('B.pdf', 'in-process'),
+      localLine('Draft.pdf', 'not-added', 'Not signed by all parties'),
+      localLine('Scan.pdf', 'not-added', 'Could not be read'),
+      { ...localLine('Old.pdf', 'not-added', 'Could not be read'), retried: true },
+    ]
+    const html = details(batch({ status: status({ lines }) }))
+    expect(text(html)).toBe(
+      'Upload details 1 file upload in process B.pdf Not signed by all parties · 1 document failed Could not be read · 1 document failed Close Retry Documents with signing errors cannot be retried. Re-upload with all signs.',
+    )
+    expect(html).toMatch(/<button[^>]*disabled=""[^>]*>Retry<\/button>/)
+    expect(html).not.toContain('Retry Scan.pdf')
   })
   it('the subtitle reads "Every file that failed has now been added." once none is left', () => {
     const all = { ...ended, added: 5, detailsSubtitle: 'Every file that failed has now been added.', retryAll: false }

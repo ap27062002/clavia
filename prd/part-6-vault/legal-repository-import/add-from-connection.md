@@ -65,7 +65,7 @@ legal-repository-import.r.files-come-through-the-one-company-connection
 (dec.2026-11-12.one-company-connection).
 
 #### legal-repository-import.add-from-connection.r.confirm-copies-each-accepted-file-in · Confirming copies each accepted file in as one import
-**When** the person confirms in the picker, **the system shall** copy into the Repository each picked file, and each accepted file inside a picked folder, as one import, In process, with source SharePoint or Google Drive, the file's own name, the person as the one who started it, and one batch shared by the whole pick; it shall then show the same start message, progress card and In process rows as an upload, and start legal-repository-import.check for each.
+**When** the person confirms in the picker, **the system shall** copy into the Repository each picked file, and each accepted file inside a picked folder, as one import, In process, with source SharePoint or Google Drive, the file's own name, the person as the one who started it, and one batch shared by the whole pick; it shall then show the same progress card as an upload, with no row in the list for a file until it is added (legal-repository-import.r.a-file-in-process-shows-in-no-row), and start legal-repository-import.check for each.
 
 ```rule
 id: legal-repository-import.add-from-connection.r.confirm-copies-each-accepted-file-in
@@ -74,7 +74,7 @@ uses: [legal-repository-import.f.file-name, legal-repository-import.f.source, le
 cases: [outside, same-time]
 states: [legal-repository-import.s.in-process]
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-11-17.upload-adds-files-one-by-one
 questions: []
 examples: [legal-repository-import.add-from-connection.x.a-folder-of-three, legal-repository-import.add-from-connection.x.two-people-pick-one-file]
 proofs: []
@@ -222,7 +222,7 @@ proof: none
 ## 4. Ripple
 | id | link | answer | what happens to the linked thing | rule | status | source |
 |---|---|---|---|---|---|---|
-| legal-repository-import.add-from-connection~legal-repository-import.l.started-by | legal-repository-import.l.started-by | keep | the person who picked the files is not changed; each new import names them, so only they see its In process row | legal-repository-import.add-from-connection.r.confirm-copies-each-accepted-file-in | decided | see legal-repository-import.add-from-connection.r.confirm-copies-each-accepted-file-in |
+| legal-repository-import.add-from-connection~legal-repository-import.l.started-by | legal-repository-import.l.started-by | keep | the person who picked the files is not changed; each new import names them, so only they see its progress, on their corner card and in Upload details; no one sees a row for it until it is added | legal-repository-import.add-from-connection.r.confirm-copies-each-accepted-file-in | decided | see legal-repository-import.add-from-connection.r.confirm-copies-each-accepted-file-in |
 
 ## 5. People part way through
 None: no reach row names a part-way state of an import. Each new import enters

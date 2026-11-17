@@ -43,7 +43,7 @@ legal-repository-field.r.the-ai-decides-which-fields).
 ## 2. Rules
 
 #### legal-repository-import.check.r.the-six-steps-in-order · The file moves through six steps, each shown as it starts
-**When** an import is In process, **the system shall** run it through "Reading files", "Recognising text in scans", "Checking signatures", "Checking for duplicates", "Matching type and counterparty" and "Extracting fields", in that order, and write each step on the import as it starts, so the corner card can show the one step the batch has reached, as "Step <n> of 6".
+**When** an import is In process, **the system shall** run it through "Reading files", "Recognising text in scans", "Checking signatures", "Checking for duplicates", "Matching type and counterparty" and "Extracting fields", in that order, and write each step on the import as it starts, so the corner card can show the name of the one step the batch has reached (legal-repository-import.r.progress-is-one-card-per-batch); the card shows no "Step <n> of 6".
 
 ```rule
 id: legal-repository-import.check.r.the-six-steps-in-order
@@ -52,7 +52,7 @@ uses: [legal-repository-import.f.step]
 cases: [time]
 states: [legal-repository-import.s.in-process, legal-repository-import.s.mid-check]
 status: decided
-decision: dec.2026-11-15.upload-in-the-corner-with-upload-details
+decision: dec.2026-11-17.upload-adds-files-one-by-one
 questions: []
 examples: [legal-repository-import.check.x.alpen-msa-passes]
 proofs: []
@@ -155,7 +155,7 @@ sources:
 ```
 
 #### legal-repository-import.check.r.a-pass-starts-the-add · A file that passes every check becomes a document
-**When** every check passes, **the system shall** hold the import until every file of its batch has been checked, then start legal-repository-document.add with it, then set the import Added, holding the new document's id and no longer holding the file, which is now the document's.
+**When** every check passes, **the system shall** start legal-repository-document.add with the import at once, while the rest of its batch is still being checked (legal-repository-import.r.each-file-is-added-as-it-passes), then set the import Added, holding the new document's id and no longer holding the file, which is now the document's.
 
 ```rule
 id: legal-repository-import.check.r.a-pass-starts-the-add
@@ -164,7 +164,7 @@ uses: [legal-repository-import.f.state, legal-repository-import.f.document, lega
 cases: [same-time]
 states: [legal-repository-import.s.added]
 status: decided
-decision: dec.2026-11-15.upload-in-the-corner-with-upload-details
+decision: dec.2026-11-17.upload-adds-files-one-by-one
 questions: []
 examples: [legal-repository-import.check.x.alpen-msa-passes, legal-repository-import.check.x.two-duplicates-finish-together]
 proofs: []
