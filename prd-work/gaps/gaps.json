@@ -13289,6 +13289,24 @@
    "keep_near": ""
   },
   {
+   "id": "rule-differs:legal-repository-document.r.a-group-header-says-its-name-and-count.pinned-no-hover",
+   "kind": "rule-differs",
+   "book_id": "legal-repository-document.r.a-group-header-says-its-name-and-count",
+   "part": "part-6-vault",
+   "target_says": "while its documents scroll, a group header stays pinned just under the column titles until the next group's header replaces it, and it has no hover fill; only document rows fill on hover (pm:answers.md \"group headers stay pinned under the column titles while scrolling, and have no hover fill, as in the design\"; Atlas LB-909)",
+   "code_does": "the group header scrolled away with its documents, so inside a long group the page no longer said which group it was in, and it filled light grey (var(--tint), #F4F2EF) under the pointer",
+   "source": "fe:clavia/repository/repository.css \".rp-grp:hover .rp-grp-in { background: var(--tint); }\"",
+   "severity": "normal",
+   "slice": "slice.repository-list-group-header-pinned",
+   "feature": "feat.repository-list.scope.group",
+   "level": "",
+   "status": "confirmed",
+   "reason": "LB-909: read on origin/main 4a43217f; book error: the rule said what a group header shows, not how it behaves while its documents scroll or under the pointer",
+   "found_by": "dev-loop LB-909",
+   "hint": "",
+   "keep_near": ""
+  },
+  {
    "id": "rule-differs:legal-repository-document.r.a-value-not-found-stays-blank.dash",
    "kind": "rule-differs",
    "book_id": "legal-repository-document.r.a-value-not-found-stays-blank",

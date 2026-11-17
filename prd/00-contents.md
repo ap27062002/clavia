@@ -191,7 +191,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Repository document types](part-6-vault/kinds-legal-repository-type.md) | kind.legal-repository-type | kinds | draft | 0 | 0 | 0 |
 | [Counterparty name](part-6-vault/legal-counterparty-name/00-about.md) | legal-counterparty-name | thing | removed | 5 | 0 | 2 |
 | [Put a new counterparty name in the stored list](part-6-vault/legal-counterparty-name/add.md) | legal-counterparty-name.add | action | removed | 6 | 0 | 5 |
-| [Repository document](part-6-vault/legal-repository-document/00-about.md) | legal-repository-document | thing | draft | 62 | 3 | 39 |
+| [Repository document](part-6-vault/legal-repository-document/00-about.md) | legal-repository-document | thing | draft | 62 | 3 | 40 |
 | [Make a Repository document from a file that passed its checks](part-6-vault/legal-repository-document/add.md) | legal-repository-document.add | action | draft | 13 | 2 | 7 |
 | [Delete a document, with Undo while the message shows](part-6-vault/legal-repository-document/delete.md) | legal-repository-document.delete | action | draft | 10 | 0 | 6 |
 | [Download a whole group as one .zip](part-6-vault/legal-repository-document/download-group.md) | legal-repository-document.download-group | action | draft | 4 | 1 | 4 |

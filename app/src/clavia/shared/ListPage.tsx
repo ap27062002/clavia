@@ -215,6 +215,8 @@ export function useFitColumns(tableRef: React.RefObject<HTMLDivElement | null>, 
       if (page && lh) {
         page.style.setProperty('--stk1', `${lh.offsetHeight}px`)
         page.style.setProperty('--stk2', `${lh.offsetHeight + (bar ? bar.offsetHeight : 0)}px`)
+        // the column titles' bottom edge, where a list's group header pins (LB-909)
+        page.style.setProperty('--stk3', `${lh.offsetHeight + (bar ? bar.offsetHeight : 0) + head.offsetHeight}px`)
       }
     }
     fit()

@@ -167,3 +167,23 @@ describe('the Name column does not balloon from one long document name (LB-853)'
     expect(rule('.rp-card .rp-c-name.pb-td-name')).toContain('max-width: 340px')
   })
 })
+
+// LB-909 (QA: "Group headers scroll away and turn grey on hover"): in the design a group header
+// stays pinned just under the column titles while its documents scroll, until the next header
+// slides over it, and only document rows fill on hover — never a group header.
+describe('a group header while scrolling and under the pointer (LB-909)', () => {
+  const css = readFileSync(resolve(__dirname, 'repository.css'), 'utf8')
+  const rule = (sel: string) => css.split('\n').find((l) => l.startsWith(sel + ' {')) ?? ''
+
+  it('is pinned under the column titles, on an opaque surface, beneath them', () => {
+    const pin = rule('.view > .pb.is-list .rp-card .pb-tbody > .rp-grp')
+    expect(pin).toContain('position: sticky; top: var(--stk3, 0px); z-index: 2')
+    expect(pin).toContain('background: var(--surface, #FFF)')
+  })
+  it('is not pinned while the table scrolls sideways in its own box, as the column titles are not', () => {
+    expect(rule('.view > .pb.is-list .rp-card .pb-table.is-wide .pb-tbody > .rp-grp')).toContain('position: relative; top: auto')
+  })
+  it('has no hover fill', () => {
+    expect(css).not.toMatch(/\.rp-grp:hover[^{]*\{[^}]*background/)
+  })
+})

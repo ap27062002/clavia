@@ -7,7 +7,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 - Inventory: `prd-work/inventory.json`
 - Made: 2026-11-02T21:26:38Z
 
-**428 confirmed, 0 still to check, 457 dropped.**
+**429 confirmed, 0 still to check, 457 dropped.**
 
 ## Counts
 
@@ -15,14 +15,14 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 |---|---|
 | privacy | 5 |
 | part-way | 1 |
-| normal | 422 |
+| normal | 423 |
 
 | kind | rows |
 |---|---|
 | missing-action | 41 |
 | marked-not-built | 14 |
 | missing-screen-control | 64 |
-| rule-differs | 273 |
+| rule-differs | 274 |
 | privacy | 1 |
 | access | 17 |
 | stale-code | 9 |
@@ -247,6 +247,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | slice.repository-list-column-sort | 1 |
 | slice.repository-list-empty-clear-filters | 1 |
 | slice.repository-list-filters | 6 |
+| slice.repository-list-group-header-pinned | 1 |
 | slice.repository-list-group-indent | 1 |
 | slice.repository-list-group-look | 3 |
 | slice.repository-list-group-look-2 | 2 |
@@ -291,7 +292,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | part-1-chat | 38 |
 | part-2-playbooks | 73 |
 | part-4-requests | 169 |
-| part-6-vault | 88 |
+| part-6-vault | 89 |
 | part-9-settings | 11 |
 | screens | 49 |
 
@@ -311,7 +312,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 |---|---|---|---|---|---|---|
 | rule-differs:legal-request.r.a-fully-signed-request-moves-itself | rule-differs | legal-request.r.a-fully-signed-request-moves-itself | [decided] When every document is signed, the request moves itself to Signed and leaves the dashboard: When the last document on a request that needs signing is signed, the system shall move the request to Signed itself, with nobody pressing anything. | The highest saved signing run (Signing v18) never moves the status to done: on the last signature it keeps the S-30 branch (status picks only signature, waiting or negotiation) and writes the Activity line 'everything on this request is signed: mark it completed when you are ready'. LB-838 says the live tenant already moves it; if so, the repo export of that version is missing and is owed in the slice's PR. | be:entities/WORKFLOW_DEFINITION/6addd56ffabd1f57db884308_18.json "String k = outN == n ? 'signature'" | slice.legal-request-signed-moves-itself |
 
-## Confirmed: normal (422)
+## Confirmed: normal (423)
 
 | id | kind | book id | target says | code does | source | slice |
 |---|---|---|---|---|---|---|
@@ -648,6 +649,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | rule-differs:legal-repository-document.r.a-group-header-says-its-name-and-count.design-header-3 | rule-differs | legal-repository-document.r.a-group-header-says-its-name-and-count | each group header shows a chevron, a picture for the kind of group (a building when grouped by Counterparty, layers when grouped by Type) and the group's name in a heavier (semibold) weight, as the design draws them (pm:answers.md "a building before each counterparty group and layers before each type group"; Atlas LB-853, QA: the group header icons, the bolding) | after #664 the header was 42px tall against the design's 60px row, its chevron faint and its picture 14px in the darker grey where the design has a dark chevron and a 20px light grey picture, its name 13.5px where the design's is 14px, its count as big as the name, and a second line sat on the column heads' line above the first header | fe:clavia/repository/RepositoryListScreen.tsx "<path d={GROUP_PICTURE_PATHS.building} />" | slice.repository-list-group-rows-3 |
 | rule-differs:legal-repository-document.r.a-group-header-says-its-name-and-count.design-numbers | rule-differs | legal-repository-document.r.a-group-header-says-its-name-and-count | a group header looks as the design the ticket links draws it (Atlas LB-853, Hitansh Chandra: "yes recommended option"; "Group Head icon size and boldness does not match design"): 24px building or layers picture on a 24 grid, stroke 1.25, #BDB7AD; chevron stroke 2 on a 24 grid; 8px gaps; count 12px | GroupKindIc drew hand-made 20-grid pictures at 20px, stroke 1.4, #B5B0A7; chevron on a 16 grid, stroke 1.6; 10px gaps; count 12.5px pulled 3px in. Now the design's own numbers | fe:clavia/repository/RepositoryListScreen.tsx "const GroupKindIc = ({ by }: { by: RepositoryGroupBy \| '' }) =>" | slice.repository-list-group-look-4 |
 | rule-differs:legal-repository-document.r.a-group-header-says-its-name-and-count.picture-and-weight | rule-differs | legal-repository-document.r.a-group-header-says-its-name-and-count | each group header shows a picture for the kind of group (a building when grouped by Counterparty, layers when grouped by Type), the group's name in a heavier (semibold) weight (pm:answers.md "a building before each counterparty group and layers before each type group"; Atlas LB-853) | a group header showed the chevron, then the name at the row's medium weight, with no picture | fe:clavia/repository/RepositoryListScreen.tsx "<GroupKindIc by={state.group} />" | slice.repository-list-group-look |
+| rule-differs:legal-repository-document.r.a-group-header-says-its-name-and-count.pinned-no-hover | rule-differs | legal-repository-document.r.a-group-header-says-its-name-and-count | while its documents scroll, a group header stays pinned just under the column titles until the next group's header replaces it, and it has no hover fill; only document rows fill on hover (pm:answers.md "group headers stay pinned under the column titles while scrolling, and have no hover fill, as in the design"; Atlas LB-909) | the group header scrolled away with its documents, so inside a long group the page no longer said which group it was in, and it filled light grey (var(--tint), #F4F2EF) under the pointer | fe:clavia/repository/repository.css ".rp-grp:hover .rp-grp-in { background: var(--tint); }" | slice.repository-list-group-header-pinned |
 | rule-differs:legal-repository-document.r.a-value-not-found-stays-blank.dash | rule-differs | legal-repository-document.r.a-value-not-found-stays-blank | a counterparty the document does not support stays blank, and documents with none share one No counterparty group (pm:request-2026-11-12-repository.md "If a value is not found in the document, the field stays blank."; Atlas LB-848) | the Check automation stored "-" for a counterparty it did not find, and the list drew a "-" group beside the No counterparty group | fe:clavia/repository/repositoryView.ts "a Counterparty group with no letter or digit" | slice.repository-list-no-counterparty |
 | rule-differs:legal-repository-document.r.end-date-windows-count-from-today.windows-ignore-status | rule-differs | legal-repository-document.r.end-date-windows-count-from-today | the End date chip offers, in order, with Custom… last: Already ended (every Expired or Terminated document, whatever its End date), Next 30 days, Next 31–90 days, Later (all three only for a document neither Expired nor Terminated), and No end date (End date blank and not Terminated); every document falls into exactly one of the five, so their counts add to the total (dec.2026-11-16.end-date-filter-adds-status, Atlas LB-888) | on main, END_WINDOWS/END_WINDOW_LABEL (fe:data/repository.ts) only look at the stored End date: next90 (0-90 days), later (beyond 90), passed (before today), none (blank), with no status check at all, so a Terminated or Expired document with a future End date is miscounted as due soon, and the same end date can read differently depending on status alone | pm:request-2026-11-16-repository-qa.md "Expected options, in this order: 1. Already ended: includes both Expired and Terminated documents, whatever their end date." | slice.lb-888-end-date-filter-options |
 | rule-differs:legal-repository-document.r.nine-document-fields-in-order.renewal-is-no-longer-a-document-field-row | rule-differs | legal-repository-document.f.renewal | Renewal is one of the document's own fields, shown as a Document Field row (legal-repository-document.r.nine-document-fields-in-order: "Counterparty, Type, Status, End date, Renewal, Last renewal, Source, Last updated"), edited through a choice picker (auto, manual, none) | Renewal is dropped from the Document Fields row list — not every document type has one, so it is no longer shown or edited there; a document that has a Renewal value now carries it as a custom field (`legal-repository-field`) like any other, and `shownFields` no longer treats a field named "Renewal" as a duplicate of a Document Field row | pm:answers.md "We should remove Renewal Field from Document Fields (as not all document types would have it) - FE. If found in any document we should store it as custom field (... BE)" | slice.lb-894-drop-renewal-document-field |

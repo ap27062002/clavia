@@ -1,0 +1,29 @@
+{
+ "slice": "slice.repository-list-group-header-pinned",
+ "book": "prd",
+ "inventory": "prd-work/inventory.json",
+ "made_at": "2026-11-17T09:16:30Z",
+ "seeds": [
+  "legal-repository-document.r.a-group-header-says-its-name-and-count"
+ ],
+ "rows": [
+  {
+   "id": "legal-repository-document",
+   "kind": "thing",
+   "page": "part-6-vault/legal-repository-document/00-about.md",
+   "why": [
+    "thing of legal-repository-document.r.a-group-header-says-its-name-and-count"
+   ]
+  },
+  {
+   "id": "legal-repository-document.r.a-group-header-says-its-name-and-count",
+   "kind": "rule",
+   "page": "part-6-vault/legal-repository-document/00-about.md",
+   "why": [
+    "seed"
+   ]
+  }
+ ],
+ "code": [],
+ "json_paths": []
+}

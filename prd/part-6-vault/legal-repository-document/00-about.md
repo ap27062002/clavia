@@ -2149,7 +2149,7 @@ proof: none
 ```
 
 #### legal-repository-document.r.a-group-header-says-its-name-and-count · A group header shows and says its name and count
-**The system shall** show on each group header a chevron, a picture for the kind of group (a building when grouped by Counterparty, layers when grouped by Type), the group's name in a heavier (semibold) weight, the number of documents in it and a ⋯ button, and give screen readers the group's name and its count of documents in words.
+**The system shall** show on each group header a chevron, a picture for the kind of group (a building when grouped by Counterparty, layers when grouped by Type), the group's name in a heavier (semibold) weight, the number of documents in it and a ⋯ button, and give screen readers the group's name and its count of documents in words. While its documents scroll, a group header stays pinned just under the column titles until the next group's header replaces it, and it has no hover fill; only document rows fill on hover.
 
 ```rule
 id: legal-repository-document.r.a-group-header-says-its-name-and-count
@@ -2159,18 +2159,36 @@ cases: [figures]
 states: []
 status: decided
 decision: dec.2026-10-27.pm-is-the-reference
-questions: [q.legal-repository-document-group-header-look]
-examples: [legal-repository-document.x.a-screen-reader-on-a-group, legal-repository-document.x.a-counterparty-group-shows-a-building]
+questions: [q.legal-repository-document-group-header-look, q.legal-repository-document-group-header-pinned]
+examples: [legal-repository-document.x.a-screen-reader-on-a-group, legal-repository-document.x.a-counterparty-group-shows-a-building, legal-repository-document.x.a-group-header-stays-pinned]
 proofs: []
 sources:
   - pm:request-2026-11-12-repository.md "Shows a chevron, the group name, the number of documents in it, and a ⋯ button on the right."
   - pm:request-2026-11-12-repository.md "Screen readers hear the name and count, for example"
   - pm:answers.md "a building before each counterparty group and layers before each type group"
   - pm:answers.md "the group name in a heavier (semibold) weight"
+  - pm:answers.md "group headers stay pinned under the column titles while scrolling, and have no hover fill, as in the design"
 ```
 
 The picture and the weight are only how the header looks; they change nothing that is read,
-stored or heard (q.legal-repository-document-group-header-look, Atlas LB-853).
+stored or heard (q.legal-repository-document-group-header-look, Atlas LB-853). The same holds
+for the pinned header and its lack of a hover fill (q.legal-repository-document-group-header-pinned,
+Atlas LB-909).
+
+```example
+id: legal-repository-document.x.a-group-header-stays-pinned
+rules: [legal-repository-document.r.a-group-header-says-its-name-and-count]
+case: figures
+states: []
+given:
+  - the list is grouped by Type, MSA holds 10 documents, and Mutual NDA comes after it
+when: a Legal user scrolls down inside MSA, then on into Mutual NDA, and points at a group header
+then:
+  - the MSA header stays just under the column titles while its documents scroll under it
+  - the Mutual NDA header takes its place once it reaches the column titles
+  - the header under the pointer shows no fill; a document row under the pointer does
+proof: none
+```
 
 ```example
 id: legal-repository-document.x.a-counterparty-group-shows-a-building
@@ -2945,6 +2963,20 @@ level: edge
 who: [product]
 status: answered
 answer: yes — pm:answers.md "a building before each counterparty group and layers before each type group" and pm:answers.md "the group name in a heavier (semibold) weight". Hitansh Chandra on Atlas LB-853, 2026-11-15
+```
+
+```question
+id: q.legal-repository-document-group-header-pinned
+blocks: [legal-repository-document.r.a-group-header-says-its-name-and-count]
+ask: The book says what a group header shows, not how it behaves while its documents scroll or under the pointer. The code let it scroll away and filled it grey on hover; the design pins it under the column titles and gives it no hover fill. Should the header follow the design? (Atlas LB-909)
+options: [yes, the header stays pinned under the column titles and has no hover fill; no, keep it scrolling with its documents and filling on hover]
+recommended: yes, the header stays pinned under the column titles and has no hover fill
+default_if_no_answer: yes, the header stays pinned under the column titles and has no hover fill
+door: two-way
+level: edge
+who: [product]
+status: answered
+answer: yes — pm:answers.md "group headers stay pinned under the column titles while scrolling, and have no hover fill, as in the design". Hitansh Chandra filing Atlas LB-909, 2026-11-17. dec.2026-10-27.pm-is-the-reference carries it
 ```
 
 ```question

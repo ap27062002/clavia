@@ -70,7 +70,7 @@
 .rp-grp { position: relative; cursor: pointer; outline: 0; }
 .rp-grp:focus-visible .rp-grp-in { box-shadow: inset 0 0 0 2px var(--line-strong); }
 .rp-grp-in { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; min-width: 0; height: 60px; padding: 0; border-radius: 6px; font-size: 13.5px; font-weight: 500; color: var(--text); }
-.rp-grp:hover .rp-grp-in { background: var(--tint); }
+/* no hover fill on a header, only on document rows (LB-909); its chevron and the pointer say it opens */
 .rp-grp-chev { display: grid; flex: none; width: 14px; height: 14px; color: var(--text-soft); transform: rotate(90deg); transition: transform var(--base) var(--ease-out); }
 .rp-grp-chev svg { width: 14px; height: 14px; }
 .rp-grp.is-shut .rp-grp-chev { transform: none; }
@@ -87,6 +87,13 @@
 .pb-row.is-in-grp + .pb-row.is-in-grp::before { left: 58px; }
 /* a document under its group header is indented 46px: its icon sits under the start of the header's name */
 .pb-row.is-in-grp .pb-td-name { padding-left: 46px; }
+/* a header stays pinned just under the column titles while its documents scroll, until the next
+   header slides over it (LB-909). The header and its rows are siblings in .pb-tbody, so each one
+   sticks for the whole body and a later header paints over an earlier one. --stk3 is the column
+   titles' bottom edge (ListPage's fit pass). Not while the table scrolls sideways in its own box:
+   the column titles stop sticking then too (LB-358) */
+.view > .pb.is-list .rp-card .pb-tbody > .rp-grp { position: sticky; top: var(--stk3, 0px); z-index: 2; background: var(--surface, #FFF); }
+.view > .pb.is-list .rp-card .pb-table.is-wide .pb-tbody > .rp-grp { position: relative; top: auto; }
 .rp-grp-wait { display: flex; align-items: center; gap: 10px; padding: 10px 46px; font-size: 13px; color: var(--text-faint); }
 
 /* ── the End date range calendar, in place of the option list ── */
