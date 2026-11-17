@@ -684,6 +684,8 @@ function DocumentPage() {
   }
   const mimeFromFormat: Record<string, string> = { pdf: 'application/pdf', docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }
 
+  // the picker's own label for the current type, in a span that can end in "…" (LB-892)
+  const typeName = TYPE_OPTIONS.find((o) => o.code === d.type)?.label
   return (
     <div ref={hostRef} className="rqp rp-doc" style={{ '--rp-split': `${split}%` } as CSSProperties}>
       <div className="rqp-left">
@@ -717,7 +719,7 @@ function DocumentPage() {
                 <CounterpartyNames names={d.counterparties} busy={saving} readOnly={ro} onSave={(names) => void run({ op: 'counterparties', value: '', names })} />
               </Row>
               <Row label="Type">
-                {ro ? <span>{orBlank(d.typeLabel)}</span> : <FieldPicker cell value={d.type} options={TYPE_OPTIONS} disabled={saving} onPick={(v) => void run({ op: 'type', value: v })} />}
+                {ro ? <span title={d.typeLabel}>{orBlank(d.typeLabel)}</span> : <FieldPicker cell value={d.type} options={TYPE_OPTIONS} display={<span className="mx-cell-t" title={typeName}>{typeName}</span>} disabled={saving} onPick={(v) => void run({ op: 'type', value: v })} />}
               </Row>
               <Row label="Status">
                 {ro ? (
@@ -745,7 +747,7 @@ function DocumentPage() {
                 )}
               </Row>
               <Row label="Last renewal">
-                <span>{orBlank(d.lastRenewal)}</span>
+                <span title={d.lastRenewal}>{orBlank(d.lastRenewal)}</span>
               </Row>
               <Row label="Source">
                 <SourceCell source={d.source} label={d.sourceLabel} />

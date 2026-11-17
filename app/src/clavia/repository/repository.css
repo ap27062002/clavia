@@ -173,11 +173,35 @@
    period") wraps inside the label column, as the prototype's own labels do (LB-857). */
 .rqp.rp-doc .rqd-v .mx-st-text { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rqp.rp-doc .rqd-l { min-width: 0; overflow-wrap: anywhere; }
+/* LB-892 (QA, 16 Nov): the crop above still hid words — a value in a `nowrap` flex box (Source's
+   "Device upload", a Status, the Type) could not shrink, so it ran to the pane's edge and stopped
+   mid-word. Every value box may now shrink to the column, and its words (a plain span, or the
+   `.mx-cell-t` span StatusCell, SourceCell and the Type picker put them in) end in "…", the full
+   text in the span's `title`, as a custom field's value already does. The Type picker itself is
+   left out of the max-width: its -8px side margins make it wider than the column on purpose. */
+.rqp.rp-doc .rqv .rqd-v > *:not(.rqv-pick),
+.rqp.rp-doc .rqv .rqd-v .mx-st,
+.rqp.rp-doc .rqv .rqd-v .mx-srcc { min-width: 0; max-width: 100%; }
+.rqp.rp-doc .rqv .rqd-v > span:not([class]),
+.rqp.rp-doc .rqv .rqd-v .mx-cell-t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rqp.rp-doc .rqv .rqd-v .rp-st-undo { flex: none; }
+/* Counterparty's button sits inside `.rp-cpns`, which is only as wide as the button's outer box —
+   its -6px left margin included — so a plain max-width of 100% held it 6px short and cut "Set" to
+   "S…" with room to spare */
+.rqp.rp-doc .rqv .rqd-v .rp-cpns > .mx-st-btn { max-width: calc(100% + 6px); }
 
 /* the left pane, top to bottom (prototype repository.css `.rp-title`, `.rp-fields`): the title,
    "<Counterparty> · <Status>" under it, then a clear gap before Document Fields (LB-857) */
 .rqp.rp-doc .rp-title { margin-bottom: 6px; }
-.rp-fields { margin-top: 24px; }
+/* a name with no spaces ("04_FINAL_Pilatus_v7_agreement") breaks anywhere rather than running
+   under the preview, so the whole name always shows (LB-892) */
+.rqp.rp-doc .rp-title { overflow-wrap: anywhere; }
+.rp-fields { margin-top: 24px; container: rp-fields / inline-size; }
+/* dragged near its narrowest, the 148px label column leaves a value only a few letters ("2…"),
+   so each label sits over its value instead, as Intake's narrow detail rows do (LB-892) */
+@container rp-fields (max-width: 360px) {
+  .rqp.rp-doc .rqv .rqd-c { grid-template-columns: minmax(0, 1fr); align-items: start; gap: 2px; }
+}
 /* unseen until a pointer finds it: a 2px line on hover or drag, as the prototype's .rqp-split (proto:src/modules.css) */
 .rp-divider { position: relative; cursor: col-resize; background: transparent; touch-action: none; }
 .rp-divider::before { content: ''; position: absolute; inset: 0 -4px; }

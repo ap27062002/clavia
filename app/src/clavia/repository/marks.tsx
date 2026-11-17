@@ -37,7 +37,7 @@ export function StatusCell({ status, label }: { status: string; label: string })
   return (
     <span className="pb-st mx-st" style={{ '--st': m?.color ?? 'var(--text-faint)' } as CSSProperties}>
       {m && <span className="pb-st-ic" aria-hidden="true" dangerouslySetInnerHTML={{ __html: m.svg }} />}
-      {label}
+      <span className="mx-cell-t" title={label}>{label}</span>
     </span>
   )
 }
@@ -65,7 +65,7 @@ export function SourceCell({ source, label }: { source: string; label: string })
   return (
     <span className="mx-srcc">
       <SourceIcon source={source} />
-      {label}
+      <span className="mx-cell-t" title={label}>{label}</span>
     </span>
   )
 }

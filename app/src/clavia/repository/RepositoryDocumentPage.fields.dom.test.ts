@@ -113,3 +113,18 @@ describe('Document Fields order (LB-887, minus Renewal per LB-894)', () => {
     expect(document.querySelector('.cv-cal')).not.toBeNull()
   })
 })
+
+// LB-892 (QA, 16 Nov): "Device upload" was cut to "Device uplo" with no "…" — words sitting loose
+// in a nowrap flex box can't end in an ellipsis. Each value's words sit in their own span, which
+// repository.css cuts with "…", and that span's title gives the full text on hover.
+describe('every value can end in "…" with its full text on hover (LB-892)', () => {
+  it.each([
+    ['Type', 'MSA'],
+    ['Status', 'Active'],
+    ['Source', 'Device upload'],
+  ])('%s keeps its words in a .mx-cell-t span titled with them', (label, words) => {
+    const t = rowFor(label).querySelector<HTMLElement>('.mx-cell-t')!
+    expect(t.textContent).toBe(words)
+    expect(t.title).toBe(words)
+  })
+})
