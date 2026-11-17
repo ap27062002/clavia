@@ -1,0 +1,20 @@
+[
+ {
+  "id": "rule-differs:chat-turn.f.text.reply-rating-dialog",
+  "kind": "rule-differs",
+  "book_id": "chat-turn.f.text",
+  "part": "part-1-chat",
+  "target_says": "the assistant's turn carries its answer; a person can copy it and rate it with Good response or Bad response",
+  "code_does": "the rating dialog's reason field and text box draw with no border (the platform's reset sets every border width to 0, and our style set only the colour and targeted a Select, not the Autocomplete), and the reason list opens pushed to the left edge of the chat column and cut off, so the required reason is hard to pick and Submit looks broken (Atlas LB-911)",
+  "source": "fe:clavia/playbooks/PlaybookAgentThread.tsx \"{ enabled: true, id: 'dislike', type: 'dislike' },\"",
+  "severity": "normal",
+  "slice": "slice.chat-turn-reply-rating-dialog",
+  "feature": "feat.chat-flows.scope.one-surface",
+  "level": "",
+  "status": "confirmed",
+  "reason": "LB-911: book missed: no rule says how a reply is rated (the copy, Good response and Bad response actions under a reply); the fix is styling of the platform's own dialog; book rows for rating a reply are owed",
+  "found_by": "dev-loop LB-911",
+  "hint": "",
+  "keep_near": ""
+ }
+]

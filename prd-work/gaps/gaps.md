@@ -7,7 +7,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 - Inventory: `prd-work/inventory.json`
 - Made: 2026-11-02T21:26:38Z
 
-**430 confirmed, 0 still to check, 457 dropped.**
+**431 confirmed, 0 still to check, 457 dropped.**
 
 ## Counts
 
@@ -15,14 +15,14 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 |---|---|
 | privacy | 5 |
 | part-way | 1 |
-| normal | 424 |
+| normal | 425 |
 
 | kind | rows |
 |---|---|
 | missing-action | 41 |
 | marked-not-built | 14 |
 | missing-screen-control | 64 |
-| rule-differs | 275 |
+| rule-differs | 276 |
 | privacy | 1 |
 | access | 17 |
 | stale-code | 9 |
@@ -57,6 +57,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | slice.chat-thread-edit-with-chat-opening | 2 |
 | slice.chat-thread-request-back-link | 1 |
 | slice.chat-thread-word-pane-history-refetch | 1 |
+| slice.chat-turn-reply-rating-dialog | 1 |
 | slice.chat-turn-thoughts-above-reply | 1 |
 | slice.chat-turn-word-selection-chip-kept | 1 |
 | slice.composer-box-new-chat-placeholder | 1 |
@@ -290,7 +291,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 
 | part | rows |
 |---|---|
-| part-1-chat | 38 |
+| part-1-chat | 39 |
 | part-2-playbooks | 73 |
 | part-4-requests | 170 |
 | part-6-vault | 89 |
@@ -313,7 +314,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 |---|---|---|---|---|---|---|
 | rule-differs:legal-request.r.a-fully-signed-request-moves-itself | rule-differs | legal-request.r.a-fully-signed-request-moves-itself | [decided] When every document is signed, the request moves itself to Signed and leaves the dashboard: When the last document on a request that needs signing is signed, the system shall move the request to Signed itself, with nobody pressing anything. | The highest saved signing run (Signing v18) never moves the status to done: on the last signature it keeps the S-30 branch (status picks only signature, waiting or negotiation) and writes the Activity line 'everything on this request is signed: mark it completed when you are ready'. LB-838 says the live tenant already moves it; if so, the repo export of that version is missing and is owed in the slice's PR. | be:entities/WORKFLOW_DEFINITION/6addd56ffabd1f57db884308_18.json "String k = outN == n ? 'signature'" | slice.legal-request-signed-moves-itself |
 
-## Confirmed: normal (424)
+## Confirmed: normal (425)
 
 | id | kind | book id | target says | code does | source | slice |
 |---|---|---|---|---|---|---|
@@ -333,6 +334,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | rule-differs:chat-thread.start.r.a-hidden-section-address-opens-new-chat.hidden-page-opens | rule-differs | chat-thread.r.a-hidden-section-address-opens-new-chat | an address in a section hidden this phase opens New Chat; the sections not hidden open as addressed, including after sign-in | a hidden section's routes still open by address, so sign-in's return to /requests/new lands on Contracts' New Request page | fe:App.tsx "element={<RequestsScreen />}" | slice.lb-623-hidden-sections-open-new-chat |
 | rule-differs:chat-turn.f.files.sent-files-viewer | rule-differs | chat-turn.f.files | the files a person attached to their message belong to that message's turn, by name | the viewer for a message's sent files shows no file name in its top bar (it reads only a caption, which sent files never carry), and the "+N more" tile opens every file with no arrows and no "N of M" count, so the files after the first cannot be reached except by the dots (Atlas LB-650) | fe:clavia/chat/Composer.tsx "attachments: platformOrder(imagesFirst(files.attachments" | slice.chat-sent-files-viewer |
 | rule-differs:chat-turn.f.steps.thoughts-above-the-reply | rule-differs | chat-turn.f.steps | the trace is what the reply says it did before it answered, in order, and a reply's steps are shown above it (Atlas LB-587: steps saved after the answer showed under it as loose grey lines) | the copilot SDK 0.9.0 grouped steps saved after a reply as intermediateThoughts and drew them under the answer, unfolded, and a turn with two bot messages got a second Thoughts header | fe:clavia/chat/sdkThoughtsAbove.test.ts "a turn with two replies keeps one Thoughts block, every step in it, above both" | slice.chat-turn-thoughts-above-reply |
+| rule-differs:chat-turn.f.text.reply-rating-dialog | rule-differs | chat-turn.f.text | the assistant's turn carries its answer; a person can copy it and rate it with Good response or Bad response | the rating dialog's reason field and text box draw with no border (the platform's reset sets every border width to 0, and our style set only the colour and targeted a Select, not the Autocomplete), and the reason list opens pushed to the left edge of the chat column and cut off, so the required reason is hard to pick and Submit looks broken (Atlas LB-911) | fe:clavia/playbooks/PlaybookAgentThread.tsx "{ enabled: true, id: 'dislike', type: 'dislike' }," | slice.chat-turn-reply-rating-dialog |
 | rule-differs:feat.chat-ask.scope.composer.word-selection-chip | rule-differs | feat.chat-ask.scope.composer | the composer is what you type and the pills a menu adds in front of it; the scope row names the web composer only, and the book has no page for the Word add-in's Ask pane or the selected-text chip it puts above a sent message | the Word Ask pane sends the selected text on the message as its reference chip (additional.reference); while the agent replied, the server's updates of that message carried an additional with no reference, and @unifyapps/app-builder-sdk 0.9.0 put the server's additional in place of the local one, so the chip above the sent message went away (seen at about 6 s and 60 s, LB-534) | fe:ask/copilotSettings.ts "export function wordSelectionReference(selection: string) {" | slice.chat-turn-word-selection-chip-kept |
 | rule-differs:screen.composer.box.new-chat-conversation-placeholder | rule-differs | screen.composer.box | the box says Write a message… in a conversation (screen.composer.box); the prototype's conversation box reads Write a message… and only its Home box asks Ask anything, or hand over a piece of work… (proto:src/app.js) | a New Chat conversation, once sent or reopened from History, kept the greeting's placeholder Ask anything, or hand over a piece of work… in its docked box, because HomeScreen passes that one placeholder to the copilot dock for both the opening and the conversation (Atlas LB-563) | fe:clavia/chat/chatStart.ts "return home && !opening ? CONVERSATION_PLACEHOLDER : placeholder" | slice.composer-box-new-chat-placeholder |
 | rule-differs:screen.forgot-password.plain-card | rule-differs | screen.forgot-password | Forgot your password and Update password sit in the same two halves as the sign-in page, with the platform's own words from unify-apps/www (Send Reset Link, Back to Login, Submit, Passwords do not match) and their behaviour as before (Atlas LB-779) | both pages are one white card in the middle of a grey page, titled Forgot your password? and Set a new password, with Send reset instructions and Update password | fe:App.tsx "element={<ForgotPassword />}" | slice.lb-779-login-page-look |

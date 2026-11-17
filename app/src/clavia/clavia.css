@@ -6784,6 +6784,19 @@ body > .cc-panel {
   --Textarea-focusedHighlight: var(--text-faint) !important;
   --Select-focusedHighlight: var(--text-faint) !important;
 }
+/* the SDK's own reset (.ua-variables * { border-width: 0 }) wins over its field border, and the
+   reason picker is an Autocomplete, not a Select: give both the border back */
+.cv-copilot .MuiModalDialog-root .MuiTextarea-root,
+.cv-copilot .MuiModalDialog-root .MuiAutocomplete-root {
+  border: 1px solid var(--line-strong) !important;
+  border-radius: 10px !important;
+  outline: none !important;
+}
+/* the reason list is drawn inside the chat column, whose overflow clips it and makes the popper
+   push it to the column's left edge; while the dialog is open the column lets it out, so the
+   list opens under its field */
+.view:has(.cv-copilot .MuiModalDialog-root),
+.cv-copilot:has(.MuiModalDialog-root) { overflow: visible !important; }
 .cv-copilot .MuiModalDialog-root .MuiSelect-root:focus-within,
 .cv-copilot .MuiModalDialog-root .MuiTextarea-root:focus-within,
 .cv-copilot .MuiModalDialog-root .MuiInput-root:focus-within { border-color: var(--text-faint) !important; box-shadow: none !important; }
