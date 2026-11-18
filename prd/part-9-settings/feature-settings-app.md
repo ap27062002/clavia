@@ -194,6 +194,20 @@ default_if_no_answer: wait
 door: one-way
 level: main
 who: the PM, Apoorva Ankit
+status: answered
+answer: the third option, not the recommended one - pm:answers.md "Connectors, Skills and Get App & Extension are each open to anyone signed in". Asked on 2026-11-18 who may change the Settings tabs, she said every tab is open to anyone signed in. So no gate is written on any of the three: anyone signed in connects a connector for the whole workspace, adds or deletes a skill, and installs the app. **Her answer was given to a looser question than this one.** It was put to her as all six tabs, the profile, Memory and the company name among them, and two of those were already settled the other way on 2026-11-16: each person changes their own profile, and the company name is a legal admin's (q.settings-app-who-may-change-general). Those stay as they were decided; nothing here reopens them, and whether she meant to turn the company name over too is asked as q.settings-app-whether-anyone-signed-in-changes-the-company-name
+```
+
+```question
+id: q.settings-app-whether-anyone-signed-in-changes-the-company-name
+blocks: [feat.settings-app]
+ask: On 2026-11-18 you said every Settings tab is open to anyone signed in. That question listed all six tabs, and two of them were already settled the other way on 2026-11-16: each person changes their own profile, and the company name in General is a legal admin's. Did you mean to turn the company name over as well, so anyone signed in may change what the whole workspace is called?
+options: [no: the company name stays a legal admin's, and the 18 Nov answer reaches only Connectors, Skills and Get App & Extension; yes: anyone signed in may change the company name too, and the 2026-11-16 answer is turned over; no, and tighter: the company name stays a legal admin's and Connectors goes back to them as well, because connecting a connector is a workspace act]
+recommended: no: the company name stays a legal admin's, and the 18 Nov answer reaches only Connectors, Skills and Get App & Extension
+default_if_no_answer: no: the company name stays a legal admin's, and the 18 Nov answer reaches only Connectors, Skills and Get App & Extension
+door: two-way
+level: main
+who: the PM, Apoorva Ankit
 status: open
 ```
 
