@@ -1,0 +1,38 @@
+[
+ {
+  "id": "rule-differs:screen.intake-list.search.box-keeps-what-is-typed",
+  "kind": "rule-differs",
+  "book_id": "screen.intake-list.search",
+  "part": "part-4-requests",
+  "target_says": "the Intake search box sends a server search after a 300 ms pause (screens/part-4-requests.md, screen.intake-list.search); nothing in the book changes the text in the box",
+  "code_does": "on main, a space typed after a pause is taken out of the box: the address keeps the search trimmed (fe:clavia/intake/intakeUrl.ts), the box's 'sent' copy keeps it untrimmed, and the follow-the-address check in fe:clavia/intake/IntakeListScreen.tsx reads the difference as Back or a link and puts the trimmed text back in the box ('hitansh ' becomes 'hitansh')",
+  "source": "fe:clavia/intake/intakeUrl.ts \"set('q', state.q.trim() || undefined)\"",
+  "severity": "normal",
+  "slice": "slice.lb-904-search-box-keeps-spaces",
+  "feature": "feat.intake-list.scope.search",
+  "level": "",
+  "status": "dropped",
+  "reason": "fixed in the LB-904 PR, not yet verified on the deployed version. Atlas LB-904: 'the box keeps exactly what the user types, spaces included. Trim only the text sent to the search, never the text in the box.' Code error: the book never says the box text changes.",
+  "found_by": "lb-triage LB-904",
+  "hint": "Atlas LB-904",
+  "keep_near": ""
+ },
+ {
+  "id": "rule-differs:screen.repository-list.search.box-keeps-what-is-typed",
+  "kind": "rule-differs",
+  "book_id": "screen.repository-list.search",
+  "part": "part-6-vault",
+  "target_says": "the Repository search box searches name, counterparty and type after a pause in typing (screens/part-6-vault.md, screen.repository-list.search); nothing in the book changes the text in the box",
+  "code_does": "on main, a space typed after a pause is taken out of the box: the address keeps the search trimmed (fe:data/repository.ts), the box's 'sent' copy keeps it untrimmed, and the follow-the-address check in fe:clavia/repository/RepositoryListScreen.tsx puts the trimmed text back ('birch ' becomes 'birch', then 'birchlabs' finds nothing)",
+  "source": "fe:data/repository.ts \"set(PARAM.q, state.q.trim() || undefined)\"",
+  "severity": "normal",
+  "slice": "slice.lb-904-search-box-keeps-spaces",
+  "feature": "feat.repository-list.scope.search",
+  "level": "",
+  "status": "dropped",
+  "reason": "fixed in the LB-904 PR, not yet verified on the deployed version. Atlas LB-904: 'the box keeps exactly what the user types, spaces included.' Code error: the book never says the box text changes.",
+  "found_by": "lb-triage LB-904",
+  "hint": "Atlas LB-904",
+  "keep_near": ""
+ }
+]

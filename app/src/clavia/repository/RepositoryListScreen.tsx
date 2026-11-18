@@ -369,18 +369,21 @@ function ConnectedList() {
   // (legal-repository-document.r.all-n-clears-filters-only)
   const clearFilters = () => setList({ filters: NO_FILTERS })
 
-  // What is typed, and what has been sent: the read waits for a pause in typing (as Intake's)
+  // What is typed, and what has been sent: the read waits for a pause in typing (as Intake's).
+  // The address keeps the search trimmed, so `sent` holds the trimmed text too: a space typed
+  // after a pause stays in the box (LB-904).
   const [typed, setTyped] = useState(query)
   const sent = useRef(query)
   if (query !== sent.current) {
     sent.current = query
-    if (typed !== query) setTyped(query)
+    if (typed.trim() !== query.trim()) setTyped(query)
   }
   useEffect(() => {
     const t = setTimeout(() => {
-      if (typed === sent.current) return
-      sent.current = typed
-      setList({ q: typed }, true)
+      const q = typed.trim()
+      if (q === sent.current) return
+      sent.current = q
+      setList({ q }, true)
     }, SEARCH_PAUSE_MS)
     return () => clearTimeout(t)
   }, [typed, setList])

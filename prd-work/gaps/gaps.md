@@ -7,7 +7,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 - Inventory: `prd-work/inventory.json`
 - Made: 2026-11-02T21:26:38Z
 
-**440 confirmed, 0 still to check, 465 dropped.**
+**440 confirmed, 0 still to check, 467 dropped.**
 
 ## Counts
 
@@ -758,7 +758,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | missing-screen-control:screen.repository-upload-progress.close | missing-screen-control | screen.repository-upload-progress.close | control "Close" on ours: the card's corner calls no action: hides the card; the imports go on and their In process rows stay | the app has no Repository screen at all: the rail and routes still hold only the old Vault (browser sample data), and no file in app/src draws this control | fe:clavia/railNav.ts "to: '/vault', label: 'Vault', icon: 'vault'" | slice.repository-upload-progress-close |
 | rule-differs:screen.share-playbook-dialog.where-actions-sit | rule-differs | screen.share-playbook-dialog | Where each thing sits, as a person sees it: This screen: a dialog over the list, from a row's Share; Back (the aria-label), an arrow: the invite step's header; Close (the aria-label), an ×: the dialog's header; Copy Link: the dialog's header; Restricted, or Everyone at the workspace: General access; Invite, after Invite people: the foot of the invite step; Publish, beside Not published yet: the people with access, on a draft; Remove access, under a person's Viewer: the people with access. | Copy Link is drawn in the dialog's foot on both steps, never in its header: the header holds only the title, Back on the invite step, and Close. The other controls sit where the book says. | fe:clavia/playbooks/playbookRowDialogs.tsx "{copyBtn}</footer>" | slice.share-playbook-dialog-copy-link |
 
-## Dropped (465)
+## Dropped (467)
 
 | id | reason |
 |---|---|
@@ -1056,6 +1056,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | rule-differs:obj-lb-request-activity.lb-intake-post-activity.t.replied-to-name | stale: this page is removed. The thread now draws the stored name, or the requester's first name when none is stored, at fe:clavia/intake/RequestPage.tsx "wrote to ${e.toName ?? ctx.first}", never the words the requester, and the Message composer sends to. |
 | rule-differs:obj-lb-request-activity.lb-intake-post-activity.t.send-answer | wording only, on a removed page (the live row is rule-differs:legal-activity.legal-intake-add-note.t.send-answer). the same button, now posted through Add Note, dropped there for the same reason. |
 | rule-differs:obj-lb-request-activity.lb-intake-post-activity.t.send-the-reply | wording only, on a removed page (the live row is rule-differs:legal-activity.legal-intake-add-note.t.send-the-reply). the same Send button, now posted through Add Note, dropped there for the same reason. |
+| rule-differs:screen.intake-list.search.box-keeps-what-is-typed | fixed in the LB-904 PR, not yet verified on the deployed version. Atlas LB-904: 'the box keeps exactly what the user types, spaces included. Trim only the text sent to the search, never the text in the box.' Code error: the book never says the box text changes. |
 | rule-differs:screen.playbook-comments-pane.attempt-2.not-ok-answer | same as rule-differs:screen.playbook-comments-pane.comment.not-ok-answer, which answers for the whole pane. For this control: refused: the run's own words in a toast. failed: a toast; but a failed list read keeps old threads on screen, which is that row. no status: taken as success, which is that row. new scope: n/a, one playbook. dialog input: n/a here, or kept on failure for Edit, since attempt returns false. |
 | rule-differs:screen.playbook-comments-pane.attempt-3.not-ok-answer | same as rule-differs:screen.playbook-comments-pane.comment.not-ok-answer, which answers for the whole pane. For this control: refused: the run's own words in a toast. failed: a toast; but a failed list read keeps old threads on screen, which is that row. no status: taken as success, which is that row. new scope: n/a, one playbook. dialog input: n/a here, or kept on failure for Edit, since attempt returns false. |
 | rule-differs:screen.playbook-comments-pane.attempt-4.not-ok-answer | same as rule-differs:screen.playbook-comments-pane.comment.not-ok-answer, which answers for the whole pane. For this control: refused: the run's own words in a toast. failed: a toast; but a failed list read keeps old threads on screen, which is that row. no status: taken as success, which is that row. new scope: n/a, one playbook. dialog input: n/a here, or kept on failure for Edit, since attempt returns false. |
@@ -1166,6 +1167,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | rule-differs:legal-repository-field.f.kind.decided-differently | the two tests answer questions about other things, who wrote a live-doc comment (LiveDocEditor and liveDocMd); neither reads legal-repository-field.f.kind, which has no code yet |
 | rule-differs:legal-repository-field.f.value.decided-differently | the two tests answer questions about other things, a clause card value (cardModel) and an Intake record value (intakeRecords); neither reads legal-repository-field.f.value, which has no code yet |
 | rule-differs:screen.repository-details.where-actions-sit | dropped in review round 1: with no screen file yet, where each control sits is covered by this screen missing-control rows, as for its 3 sibling rows |
+| rule-differs:screen.repository-list.search.box-keeps-what-is-typed | fixed in the LB-904 PR, not yet verified on the deployed version. Atlas LB-904: 'the box keeps exactly what the user types, spaces included.' Code error: the book never says the box text changes. |
 | rule-differs:screen.repository-list.where-actions-sit | dropped in review round 1: with no screen file yet, where each control sits is covered by this screen missing-control rows, as for its 3 sibling rows |
 | rule-differs:screen.repository-retention-warning.where-actions-sit | dropped in review round 1: with no screen file yet, where each control sits is covered by this screen missing-control rows, as for its 3 sibling rows |
 | rule-differs:screen.repository-toast.where-actions-sit | dropped in review round 1: with no screen file yet, where each control sits is covered by this screen missing-control rows, as for its 3 sibling rows |

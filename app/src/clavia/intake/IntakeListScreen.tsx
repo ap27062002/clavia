@@ -199,13 +199,16 @@ export default function IntakeListScreen() {
   // is its own request. Typing replaces the address rather than adding a history entry.
   const [typed, setTyped] = useState(query)
   // The box follows the address when the address moves on its own (Back, Forward, a link),
-  // and never when it is only catching up with what was typed here.
+  // and never when it is only catching up with what was typed here. The address keeps the
+  // search trimmed, so `sent` holds the trimmed text too: a space typed after a pause stays in
+  // the box (LB-904).
   const sent = useRef(query)
   if (query !== sent.current) {
     sent.current = query
-    if (typed !== query) setTyped(query)
+    if (typed.trim() !== query.trim()) setTyped(query)
   }
-  const setQuery = (q: string) => {
+  const setQuery = (typedNow: string) => {
+    const q = typedNow.trim()
     if (q === query) return
     sent.current = q
     setList({ q }, true)
