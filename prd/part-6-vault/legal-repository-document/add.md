@@ -244,7 +244,7 @@ The card's answer is No. This answers
 q.legal-repository-document-keeps-the-confidence.
 
 #### legal-repository-document.add.r.sets-the-owner-and-who-may-see-it · The add sets the owner, General access Restricted and a Clavia document's Viewers
-**When** a document is added, **the system shall** set its owner to the person who uploaded or picked the file, or for a Clavia document to its request's assignee, set its General access to Restricted, and leave its Viewers list empty, except that a Clavia document's Viewers are copied from its request as legal-repository-document.r.a-clavia-documents-viewers-are-copied-once says.
+**When** a document is added, **the system shall** set its owner to the person who uploaded or picked the file, or for a Clavia document to its request's assignee, unless legal-repository-document.r.no-owner-without-a-legal-assignee leaves it empty, set its General access to Restricted, and leave its Viewers list empty, except that a Clavia document's Viewers are copied from its request as legal-repository-document.r.a-clavia-documents-viewers-are-copied-once says.
 
 ```rule
 id: legal-repository-document.add.r.sets-the-owner-and-who-may-see-it

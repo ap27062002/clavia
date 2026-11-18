@@ -29,7 +29,7 @@ changes: []
 keeps_today: Check v14 shows a batch's documents at its end ("Its batch's documents show together"), and Delete v11 erases the import with the document ("importDel: (!clavia && imp.id) ? imp.id : 'none',"); dec.2026-11-17.the-upload-card-counts-from-its-latest-read section 4 now says so
 row_answer: keep
 reference: silent: whether an upload's deleted document is reachable before a later build
-searched: [legal-repository-import.r.each-file-is-added-as-it-passes, legal-repository-document.delete.r.when-the-delete-is-made]
+searched: [legal-repository-import.r.passed-files-are-added-together-at-the-end, legal-repository-document.delete.r.when-the-delete-is-made]
 read:
 - pm:request-2026-11-17-repository-upload-one-by-one.md
 - pm:request-2026-11-15-repository-upload-corner.md

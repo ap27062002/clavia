@@ -1,0 +1,55 @@
+# Review round upload-together-1
+
+Change: prd/changes/open/chg.2026-11-18.repository-upload-together-and-notice.md (branch prd/repository-upload-together-and-notice, working tree against main).
+Truth source: prd-work/pm/request-2026-11-18-repository-upload-together-and-notice.md, brief and chat answers.
+Reviewer: a fresh agent that wrote no page of this change.
+
+- action pages checked: 3 (legal-repository-import.check, legal-repository-import.retry, legal-repository-document.add), plus the import and document thing pages
+- started_from sources opened: 0 (no action page added or re-pointed; no code exists for this record)
+- automations checked for version: 0 (nothing built; no automation cited)
+- today rows sampled: 0 of 0
+- (no changed or added rule is `today`; the cited Intake today rule legal-activity.legal-intake-update-field.r.assign-by-user-or-by-name was read as well)
+- cases tried: 9
+- pm: quotes opened: 957 of 957 in the changed files checked by script as exact substrings (0 misses); 72 cite the 18 Nov request (46 distinct); each 18 Nov quote also read against its rule by hand
+- eye-read controls checked: 0 (none in this change)
+- "silent" claims searched again: 0 (none in this change)
+- Intake rules cited by legal-repository-document.r.no-owner-without-a-legal-assignee opened: 5 of 5, plus dec.2026-11-02.who-may-change-a-request
+
+| id | page | kind | evidence (path "quote") | blocking |
+|---|---|---|---|---|
+| ru1.01 | part-6-vault/legal-repository-import/00-about.md | wrong-fact | Two examples show the label when no file has failed. The rule says the label "Uploading · N files" shows "only when a reason sits above it" (r.the-failed-files-summary-words, from the request "(the label shows only when a failure reason sits above it)"). But x.nothing-in-the-list-until-added reads "Priya's Upload details lists both under \"Uploading · 2 files\"", and both files pass. journeys.md step 2 has Ana press Show progress before any file is refused: "Upload details lists the files still being checked under \"Uploading · 4 files\"". All 4 files are still being checked, so no reason can sit above the label. | yes |
+| ru1.02 | part-6-vault/legal-repository-import/00-about.md | missing | The rules disagree on what shows on the list when a hidden card's batch ends. r.hiding-the-card says "when the batch ends the upload notice shows ... in place of the card". x.the-notice-on-the-list has "status" bring back the finished card, so the card is not showing. But screens/part-6-vault.md screen.repository-upload-notice.close says "closes the notice; the finished card still shows on the Repository list until the uploader closes it". No rule or request line says that. The book does not answer: (a) after the notice's ×, does the finished card show on the list, with its View details and the failed files' Retry? (b) if the uploader goes back to the list without using the link, do they see the notice, the card, or both? The second case also applies to a batch that ends on Intake (r.the-card-shows-on-the-list-only shows the card "as it now stands" on return). The failed files can be retried only from this card, so the answer changes whether they can be retried at all. | yes |
+| ru1.03 | part-6-vault/legal-repository-import/00-about.md | missing | r.the-upload-notice `uses: [... legal-repository-import.f.started-by]` to know whom to notify when the batch ends. But f.started-by's meaning reads "it is cleared the moment the import turns Added or Not added". At the batch end every import is Added or Not added, so nothing still stored names the uploader. The same gap applies to the finished card. The brief's own aside ("uploader id cleared: when the card closes or a footer Retry moves it, as today") differs from the field meaning. The chat asked for Vinay's questions to stay out, but the rule still needs a holder that lasts until the batch ends. Pass 12b: no `remembers:`. | yes |
+| ru1.04 | part-6-vault/legal-repository-import/00-about.md | missing | r.a-file-in-process-shows-in-no-row and r.passed-files-are-added-together-at-the-end hide a passed document only in "the Repository list ... every count, search, filter and group". Other places that read documents still show any added document. legal-repository-document/00-about.md r.what-the-switcher-lists reads "list in the switcher only added documents, never In process ones", so a passed document whose batch is still running shows there. The document page by direct link and Share have no rule either. No field on legal-repository-document holds "its batch has not ended", so no rule says what decides the hiding. Pass 12b: no holder. | yes |
+| ru1.05 | part-6-vault/legal-repository-import/retry.md | not-carried | retry.md (unchanged) r.retry-is-a-new-attempt-from-the-start still reads "a retry from its row belongs to the same batch, and the footer Retry's files make a new batch of their own". The change says otherwise in two places. journeys.md step 4 (the icon retry) now reads "as a batch of its own". feature-repository-add.md feat.repository-add.scope.failed-files-summary reads "retried from its row or the footer's Retry, once only, as a batch of its own". The chat separates the two: "A retry is a separate batch ... a single file retried from its icon, as soon as it passes". Either retry.md or the journey and feature row is wrong. This decides whether a one-file retry gets its own notice under r.the-upload-notice. | yes |
+| ru1.06 | part-6-vault/feature-repository-list.md | decorative-quote | feat.repository-list.scope.in-process-rows now says a file "joins the list when its upload ends, together with the upload's other added files". Its source is still pm:request-2026-11-17-repository-upload-one-by-one.md "Okay understood, let it be 1 by 1 and write to PRD", the answer this change reverses. Use the 18 Nov quote "but in the list view they would only be shown once whole processing is ending". | yes |
+| ru1.07 | part-6-vault/legal-repository-document/00-about.md | wrong-fact | The PM's case is a "Non-legal assignee" (request, last section). The book's term "Non-legal" is a role (c.may-use: "A Non-legal Admin, Senior or Junior never does"), and the Intake assign rule's test is "legal exactly when the person holds an app Legal role". r.no-owner-without-a-legal-assignee instead tests "an assignee who is not on the app's Legal team", with team 6ae6e719bb03e47586493e1c marked ours. So an assignee with a Legal role who is off that team gets no owner. r.a-clavia-documents-viewers-are-copied-once then skips them ("are not the assignee"), so the assigned lawyer loses all access to the document. Use the role test the PM's word names, or ask. | yes |
+| ru1.08 | part-6-vault/legal-repository-import/00-about.md, screens/part-6-vault.md | wrong-fact | Some visual details are in no request line and cite no proto or canvas source. In r.the-failed-files-summary-words: in-process files "greyed out", and marks "red with a white × ... amber with a white !". The request gives only "the Terminated mark (red)" and "a warning mark (amber)"; "greyed out" is said only of failed files (15 Nov "each failed file shows its name, greyed out"). In screen.repository-upload-progress.hide: "half outside it". Cite the design canvas v25 named in the request, or drop them. | yes |
+| ru1.09 | part-6-vault/legal-repository-document/share.md | missing | The dialog has no answer for a document with no owner. share.r.the-dialog-lists-who-has-access says the dialog lists "the owner with the w..." first, and "n counts the Owner and the Viewers listed". It does not say what shows, or how n counts, for a document with no owner (new r.no-owner-without-a-legal-assignee). The open q.legal-repository-document-how-a-legal-admin-sets-an-owner does not ask it either. | no |
+| ru1.10 | part-6-vault/legal-repository-import/00-about.md | missing | Nothing says whether a hidden card stays hidden after a reload. r.hiding-the-card keeps it hidden "until the batch ends". The ours note on r.the-card-shows-on-the-list-only says the imports and their step survive a reload, and the notice's ours note says the notice does not. Nothing says where "hidden" is held, so if the uploader reloads the list while the batch runs, the card may or may not come back with Cancel. Case kind: a person part way through. | no |
+| ru1.11 | screens/part-6-vault.md | unclear | screen.repository-upload-notice.k.partly-loaded points at legal-repository-import.x.the-notice-on-intake. That example says nothing about the notice partly loaded; the row should be n/a with a reason, like k.loads-in-pieces. | no |
+| ru1.12 | decisions/dec.2026-11-18.files-appear-together-at-the-end.md | unclear | The brief §8 says this decision "supersedes dec.2026-11-17.upload-adds-files-one-by-one". The book says it changes that decision "only on when files show", and the 17 Nov decision is not marked as superseded in part. Its title in 00-contents still reads "An upload adds each file as it passes, shows no In process rows ...". Defensible, since the card, Show progress and the footer Retry stand, but say on the 17 Nov decision what replaced it. | no |
+| ru1.13 | part-6-vault/legal-repository-document/00-about.md | unclear | The note under r.no-owner-without-a-legal-assignee says "on QA on 17 Nov 2026 the assignee picker of RQ-1671 offered two users who are not on the Legal team". It cites no proof or capture, so a reader cannot check it again. | no |
+
+Checked and holding:
+- Every 18 Nov quote is an exact substring.
+- The rules say what the request and chat say: brief §1–7, the chat answers, and the owner answer. Specifically:
+  - The × hides the card until the batch ends, even after leaving and coming back, as the chat chose over brief §2.
+  - Files are added one by one in the backend and shown together at the end.
+  - A retry is a separate batch.
+  - Cancel takes back the unseen documents and raises no notice.
+  - A footer Retry gets the same notice rule.
+  - The time-left line is shortened.
+  - The "We'll notify you" note is reworded.
+- Upload details has a fixed height, five files then View all / Show fewer, and the subtitle " · M failed".
+- The example arithmetic in x.details-while-it-runs holds (9 = 2 passed + 1 failed + 6 in process; 8 added at the end).
+- Vinay's three questions are not written.
+- The two stale 'Counterparty dropdown' lines are gone from delete.md and erase-after-retention.md.
+- No book page outside changes/decisions still says "Files in process", "a few at a time", "We'll notify you when it's done", or that each file joins the list as it passes.
+- The 5 Intake rules cited by the no-owner note exist and say what it claims:
+  - legal-request.f.assignee: "empty means nobody has it"
+  - legal-request.r.the-assignee-and-legal-admins-send-and-manage
+  - obj-lb-request.assign.r.unassign-is-the-same-control
+  - legal-activity.legal-intake-update-field.r.assign-by-user-or-by-name: "a name alone"
+  - obj-lb-request.assign.r.only-the-legal-side-may-be-picked: "no code refuses this today"
+- Team 6ae6e719bb03e47586493e1c is the Legal team in dec.2026-11-02.who-may-change-a-request.

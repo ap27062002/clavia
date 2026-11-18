@@ -57,7 +57,7 @@ data in the browser and stores nothing.
 | legal-repository-document.f.custom-fields | Custom fields | `customFields` | list | no | yes | n/a: keys are key, kind, value, read and sourceSentence, none an id | the document's custom fields, one item each (legal-repository-field), in the order they appear in the document, written by legal-repository-document.add and changed one value at a time by legal-repository-field.edit (legal-repository-field.r.custom-fields-are-a-list-in-the-document, dec.2026-11-13.custom-fields-are-a-list-in-the-document). Empty when the extractor found none. Marked personal because its values and sentences may name a person. The design prototype calls it `fields` | pm:request-2026-11-12-repository.md "As per the design prototype" · pm:request-2026-11-12-repository.md "Its pushed, checked once" · proto:src/repository-data.js "created: at, updated: at, fields: kept, uploader: null };" |
 | legal-repository-document.f.auto-renewal-ended-on | Auto renewal ended on (no longer used) | `autoRenewalEndedOn` | date | no | no | n/a: a date, not an id | no longer read or written (dec.2026-11-18.seven-years-from-the-end-date-for-every-document): the 7 years no longer count from the day Renewal left Auto. Before, a hand change of Renewal from Auto to Manual or None after the End date wrote that day here. Whether the values already stored are cleared or left unread is open (q.legal-repository-document-stored-renewal-values) | pm:answers.md "Yes, 7 years from end date" |
 | legal-repository-document.f.erase-not-before | Erase not before | `eraseNotBefore` | date | no | no | n/a: a timestamp, not an id | 24 hours after the moment an add or a person's edit made the document past its 7 years; the retention erase leaves the document until then (legal-repository-document.r.a-newly-due-document-waits-a-day, dec.2026-11-13.every-newly-due-document-waits-a-day). Blank when no add or edit made it due. Not shown; written by legal-repository-document.add, set-end-date, set-renewal and set-terminated | pm:request-2026-11-12-repository.md "When an edit makes a document due for erasing and the person confirms the warning, when is it erased?" · pm:request-2026-11-12-repository.md "24 hours, like uploads" |
-| legal-repository-document.f.owner | Owner | `owner` | id | yes | yes | legal-repository-document.l.owner | the one Legal user who owns the document: whoever uploaded it from a computer, SharePoint or Google Drive, or for a Clavia document the request's assignee when the document landed. Set once by legal-repository-document.add and never changed, even if the request's assignee changes. With Legal Admin, the only Editor (legal-repository-document.r.viewer-and-editor) | pm:request-2026-11-15-repository-share.md "Editor - Owner (uploader in case of upload / googledrive / sharepoint & assignee in case of clavia)  & Legal Admin only" · pm:request-2026-11-15-repository-share.md "No, fixed at signing" |
+| legal-repository-document.f.owner | Owner | `owner` | id | no | yes | legal-repository-document.l.owner | the one Legal user who owns the document: whoever uploaded it from a computer, SharePoint or Google Drive, or for a Clavia document the request's assignee when the document landed. Set once by legal-repository-document.add and never changed by the request, even if the request's assignee changes. Empty for a Clavia document whose request had no assignee, only a name, or an assignee off the Legal team when it landed (legal-repository-document.r.no-owner-without-a-legal-assignee). With Legal Admin, the only Editor (legal-repository-document.r.viewer-and-editor) | pm:request-2026-11-15-repository-share.md "Editor - Owner (uploader in case of upload / googledrive / sharepoint & assignee in case of clavia)  & Legal Admin only" · pm:request-2026-11-15-repository-share.md "No, fixed at signing" · pm:request-2026-11-18-repository-upload-together-and-notice.md "Correct" |
 | legal-repository-document.f.shared-with | Viewers | `sharedWith` | list | no | yes | n/a: each item is a user id; the ids are the link legal-repository-document.l.shared-with | the Legal users who may view the document, in the order they were added. A Clavia document starts with its request's deal team members, owner and shared people who hold a Legal role (legal-repository-document.r.a-clavia-documents-viewers-are-copied-once); after that only the owner or a Legal Admin adds or removes people (legal-repository-document.share). Empty for an uploaded document until it is shared. Marked personal: it names people | pm:request-2026-11-15-repository-share.md "Viewer - can be added & removed by owner and legal admin only" · pm:request-2026-11-15-repository-share.md "Deal team members in case of Clavia - added by default as viewers in the list (legal roles only), can be removed by Owner and legal admins" |
 | legal-repository-document.f.general-access | General access | `generalAccess` | choice: restricted, everyone | yes | no | n/a: a choice, not an id | Restricted: only the people above see the document. Everyone: every Legal user may view it, as Viewer. Restricted when the document is added; set by the owner or a Legal Admin in Share (legal-repository-document.share.r.general-access) | pm:request-2026-11-15-repository-share.md "General access can open a document to every Legal user, and Copy Link copies its address." · pm:request-2026-11-15-repository-share.md "Both, like Playbook" |
 
@@ -361,7 +361,7 @@ proof: none
 ```
 
 #### legal-repository-document.r.a-clavia-documents-viewers-are-copied-once · A Clavia document's Viewers are copied from its request once, when it lands
-**When** a Clavia document is added, **the system shall** set its owner to the request's assignee at that moment and fill its Viewers list once with the request's deal team members, its owner and the people it is shared with, each only if they hold a Legal role and are not the assignee; later changes to the request's assignee, deal team or sharing change neither the owner nor the list.
+**When** a Clavia document is added, **the system shall** set its owner to the request's assignee at that moment, unless legal-repository-document.r.no-owner-without-a-legal-assignee leaves it empty, and fill its Viewers list once with the request's deal team members, its owner and the people it is shared with, each only if they hold a Legal role and are not the assignee; later changes to the request's assignee, deal team or sharing change neither the owner nor the list.
 
 ```rule
 id: legal-repository-document.r.a-clavia-documents-viewers-are-copied-once
@@ -383,6 +383,58 @@ sources:
 ```
 
 This answers q.legal-repository-document-share-and-a-changed-deal-team.
+
+#### legal-repository-document.r.no-owner-without-a-legal-assignee · A Clavia document whose request has no Legal assignee lands with no owner
+**If** a Clavia document lands while its request has no assignee, an assignee held as a name only, with no user, or an assignee who is not on the app's Legal team, **then the system shall** leave the document's owner empty, so only Legal Admins are its Editors until one sets an owner, and still copy its Viewers as legal-repository-document.r.a-clavia-documents-viewers-are-copied-once says.
+
+```rule
+id: legal-repository-document.r.no-owner-without-a-legal-assignee
+ears: unwanted
+uses: [legal-repository-document.f.owner, legal-request.f.assignee]
+cases: [outside-value]
+states: []
+level: edge
+status: decided
+decision: dec.2026-11-18.a-clavia-document-with-no-legal-assignee-has-no-owner
+questions: [q.legal-repository-document-how-a-legal-admin-sets-an-owner]
+examples: [legal-repository-document.x.signed-while-unassigned]
+proofs: []
+sources:
+  - pm:request-2026-11-18-repository-upload-together-and-notice.md "the document gets no owner. Only Legal Admins are its Editors until a Legal Admin sets an owner."
+  - pm:request-2026-11-18-repository-upload-together-and-notice.md "Correct"
+```
+
+Each case can happen today. A request may sit with nobody ("empty means nobody has it",
+legal-request.f.assignee), and a Legal Admin may send it for signature
+(legal-request.r.the-assignee-and-legal-admins-send-and-manage) or take its assignee off while an
+envelope is out (obj-lb-request.assign.r.unassign-is-the-same-control). A request may be given to a
+name alone (legal-activity.legal-intake-update-field.r.assign-by-user-or-by-name). And the rule that
+only the legal side may be picked (obj-lb-request.assign.r.only-the-legal-side-may-be-picked) says no
+code refuses another user; on QA on 17 Nov 2026 the assignee picker of RQ-1671 offered two users who
+are not on the Legal team.
+
+Ours (`ours: yes`): "on the app's Legal team" is how the book reads the PM's "Non-legal assignee": actors.md
+says there is no Legal role beside the two teams, so a Legal user is one on the Legal team, `6ae6e719bb03e47586493e1c`, the same test
+the Legal Admin check uses (dec.2026-11-02.who-may-change-a-request).
+
+Ours (`ours: yes`): in the Share dialog a document with no owner has no Owner row, and People with
+access counts only its Viewers.
+
+```example
+id: legal-repository-document.x.signed-while-unassigned
+rules: [legal-repository-document.r.no-owner-without-a-legal-assignee]
+case: outside-value
+states: []
+given:
+  - RQ-1671 has no assignee; its deal team holds Ana, a Lawyer; Ben, a Legal Admin, sent its MSA for signature
+when: the last signer signs and the MSA lands in the Repository
+then:
+  - the document has no owner, and Ana is its Viewer
+  - Ben, and every other Legal Admin, may edit it, delete it and use Share; Ana sees no Share
+  - read back: Ana opens it from the list and finds every field read-only
+proof: none
+```
+
 
 ```example
 id: legal-repository-document.x.priya-leaves-the-deal-team
@@ -1985,6 +2037,20 @@ ask: A document can hold several counterparty names. When the list is sorted by 
 options: [sort by its first name, and the subtitle shows every name joined by commas | sort by its first name, and the subtitle shows the first name and +N, as the list cell does | sort by the name that comes first A to Z, and the subtitle shows every name]
 recommended: sort by its first name, and the subtitle shows every name joined by commas
 default_if_no_answer: sort by its first name, and the subtitle shows every name joined by commas
+door: two-way
+level: edge
+who: [product]
+status: open
+answer: none
+```
+
+```question
+id: q.legal-repository-document-how-a-legal-admin-sets-an-owner
+blocks: [legal-repository-document.r.no-owner-without-a-legal-assignee]
+ask: A Clavia document can land with no owner (legal-repository-document.r.no-owner-without-a-legal-assignee), and then only Legal Admins are its Editors "until a Legal Admin sets an owner". Where does a Legal Admin set one, and who may be picked?
+options: [in the Share dialog, a Make owner item in a Viewer's menu, offering Legal team members only | an Owner field on the details page, editable by Legal Admins | no way in this version; the document stays with Legal Admins as its Editors]
+recommended: in the Share dialog, a Make owner item in a Viewer's menu, offering Legal team members only
+default_if_no_answer: no way in this version; the document stays with Legal Admins as its Editors
 door: two-way
 level: edge
 who: [product]

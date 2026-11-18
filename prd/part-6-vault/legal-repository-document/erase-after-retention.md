@@ -319,7 +319,7 @@ when: the retention timer runs on the night of 1 Jul 2024
 then:
   - the document, its 2 custom fields, its import and its PDF are erased
   - no history, audit, log or activity row is written about it
-  - read back: on 2 Jul 2024 Ana searches the list for Birch Labs NDA 2016 and finds nothing; the Counterparty dropdown still offers Birch Labs; no screen anywhere shows the document existed
+  - read back: on 2 Jul 2024 Ana searches the list for Birch Labs NDA 2016 and finds nothing; no screen anywhere shows the document existed
 proof: none
 ```
 

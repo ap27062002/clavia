@@ -46,7 +46,7 @@ file copied in again through the company connection
 ## 2. Rules
 
 #### legal-repository-import.retry.r.retry-is-a-new-attempt-from-the-start · A retried file is brought in again and checked in full, from the first step
-**When** a file that could not be read is retried, by either of the two ways, **the system shall** bring it in again from where the first try took it, as a new import, and run every check on it again from the first step, the signature check included; a retry from its row belongs to the same batch, and the footer Retry's files make a new batch of their own, with its own card and summary.
+**When** a file that could not be read is retried, by either of the two ways, **the system shall** bring it in again from where the first try took it, as a new import, and run every check on it again from the first step, the signature check included; a retry from its row is counted on the first batch's card and window, while its file, a batch of one, shows in the list as soon as it passes; the footer Retry's files make a new batch of their own, with its own card, summary and notice, and show in the list together when it ends (legal-repository-import.r.passed-files-are-added-together-at-the-end).
 
 ```rule
 id: legal-repository-import.retry.r.retry-is-a-new-attempt-from-the-start

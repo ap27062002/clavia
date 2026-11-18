@@ -191,7 +191,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Repository document types](part-6-vault/kinds-legal-repository-type.md) | kind.legal-repository-type | kinds | draft | 0 | 0 | 0 |
 | [Counterparty name](part-6-vault/legal-counterparty-name/00-about.md) | legal-counterparty-name | thing | removed | 5 | 0 | 2 |
 | [Put a new counterparty name in the stored list](part-6-vault/legal-counterparty-name/add.md) | legal-counterparty-name.add | action | removed | 6 | 0 | 5 |
-| [Repository document](part-6-vault/legal-repository-document/00-about.md) | legal-repository-document | thing | draft | 67 | 3 | 49 |
+| [Repository document](part-6-vault/legal-repository-document/00-about.md) | legal-repository-document | thing | draft | 68 | 3 | 50 |
 | [Make a Repository document from a file that passed its checks](part-6-vault/legal-repository-document/add.md) | legal-repository-document.add | action | draft | 13 | 2 | 7 |
 | [Delete a document, with Undo while the message shows](part-6-vault/legal-repository-document/delete.md) | legal-repository-document.delete | action | draft | 10 | 0 | 6 |
 | [Download a whole group as one .zip](part-6-vault/legal-repository-document/download-group.md) | legal-repository-document.download-group | action | draft | 4 | 1 | 4 |
@@ -205,7 +205,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Share a document: add or remove Viewers, set General access, copy its link](part-6-vault/legal-repository-document/share.md) | legal-repository-document.share | action | draft | 6 | 0 | 0 |
 | [Repository custom field](part-6-vault/legal-repository-field/00-about.md) | legal-repository-field | thing | draft | 9 | 0 | 3 |
 | [Correct the value of one custom field](part-6-vault/legal-repository-field/edit.md) | legal-repository-field.edit | action | draft | 10 | 0 | 7 |
-| [Repository import](part-6-vault/legal-repository-import/00-about.md) | legal-repository-import | thing | draft | 22 | 1 | 9 |
+| [Repository import](part-6-vault/legal-repository-import/00-about.md) | legal-repository-import | thing | draft | 24 | 1 | 9 |
 | [Add signed files from SharePoint or Google Drive through the company connection](part-6-vault/legal-repository-import/add-from-connection.md) | legal-repository-import.add-from-connection | action | draft | 5 | 0 | 3 |
 | [Upload signed files from the computer into the Repository](part-6-vault/legal-repository-import/add-from-device.md) | legal-repository-import.add-from-device | action | draft | 5 | 0 | 3 |
 | [A document every signer signed in DocuSign lands in the Repository, exactly once](part-6-vault/legal-repository-import/add-signed-in-clavia.md) | legal-repository-import.add-signed-in-clavia | action | draft | 6 | 4 | 5 |
@@ -536,8 +536,11 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [The signed card shows where its copy is filed, looked up by the DocuSign envelope id, with no new stored data](decisions/dec.2026-11-17.the-signed-card-looks-up-its-filing.md) | dec.2026-11-17.the-signed-card-looks-up-its-filing | decision | agreed | 0 | 0 | 0 |
 | [The upload card counts from its latest status read, so a file whose document was deleted drops out at the next read](decisions/dec.2026-11-17.the-upload-card-counts-from-its-latest-read.md) | dec.2026-11-17.the-upload-card-counts-from-its-latest-read | decision | agreed | 0 | 0 | 0 |
 | [An upload adds each file as it passes, shows no In process rows, and retries from the file or the footer's Retry](decisions/dec.2026-11-17.upload-adds-files-one-by-one.md) | dec.2026-11-17.upload-adds-files-one-by-one | decision | agreed | 0 | 0 | 0 |
+| [A Clavia document whose request has no Legal assignee lands with no owner, and only Legal Admins edit it](decisions/dec.2026-11-18.a-clavia-document-with-no-legal-assignee-has-no-owner.md) | dec.2026-11-18.a-clavia-document-with-no-legal-assignee-has-no-owner | decision | agreed | 0 | 0 | 0 |
+| [Each uploaded file is added as it passes, but the list shows an upload's files together when it ends; a retry is a batch of its own](decisions/dec.2026-11-18.files-appear-together-at-the-end.md) | dec.2026-11-18.files-appear-together-at-the-end | decision | agreed | 0 | 0 | 0 |
 | [Renewal is only a custom field](decisions/dec.2026-11-18.renewal-is-only-a-custom-field.md) | dec.2026-11-18.renewal-is-only-a-custom-field | decision | agreed | 0 | 0 | 0 |
 | [Every document's 7 years start the day after its End date](decisions/dec.2026-11-18.seven-years-from-the-end-date-for-every-document.md) | dec.2026-11-18.seven-years-from-the-end-date-for-every-document | decision | agreed | 0 | 0 | 0 |
+| [The upload card's × hides it until the upload ends, and a top-right notice says when it ends out of the card's sight](decisions/dec.2026-11-18.upload-card-hides-and-notifies.md) | dec.2026-11-18.upload-card-hides-and-notifies | decision | agreed | 0 | 0 | 0 |
 
 ## conventions
 

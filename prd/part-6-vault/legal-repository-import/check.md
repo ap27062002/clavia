@@ -155,7 +155,7 @@ sources:
 ```
 
 #### legal-repository-import.check.r.a-pass-starts-the-add · A file that passes every check becomes a document
-**When** every check passes, **the system shall** start legal-repository-document.add with the import at once, while the rest of its batch is still being checked (legal-repository-import.r.each-file-is-added-as-it-passes), then set the import Added, holding the new document's id and no longer holding the file, which is now the document's.
+**When** every check passes, **the system shall** start legal-repository-document.add with the import at once, while the rest of its batch is still being checked, though no list shows the document until the batch ends (legal-repository-import.r.passed-files-are-added-together-at-the-end), then set the import Added, holding the new document's id and no longer holding the file, which is now the document's.
 
 ```rule
 id: legal-repository-import.check.r.a-pass-starts-the-add
@@ -270,7 +270,7 @@ given:
 when: its checks run
 then:
   - the corner card shows each of the six steps in order, then "Processing completed" and "All 1 file added"
-  - the document "Alpen MSA" joins her list as soon as it passes, while the rest of the upload is still checked
+  - the document "Alpen MSA" is made as soon as it passes, and joins her list when the upload ends
   - read back: Ravi, another Legal user, opens the Repository and sees "Alpen MSA" with Source Device upload
 proof: none
 ```

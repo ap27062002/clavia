@@ -304,7 +304,6 @@ given:
 when: Ana deletes it and lets "Acme MSA deleted." leave the screen
 then:
   - the document, its 3 custom fields, its import and its PDF are all deleted
-  - Acme Corp stays in the Counterparty dropdown
   - read back: Raj reloads the list; "Acme MSA" is not there, a search for it finds nothing, the switcher does not list it, and the Counterparty chip no longer counts it; no screen offers to bring it back
 proof: none
 ```
