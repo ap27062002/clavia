@@ -5,8 +5,9 @@
 // subtitle line, which can also show a signed date, is a separate "r" and is not touched here.
 // Renewal itself is dropped from this row list by LB-894 — not every document type has one, so
 // it is no longer a Document Field; a document that has it carries it as a custom field like
-// any other (Pranshu: "Renewal arrives in fields like any other custom field"). The order below
-// is LB-887's order with that one row removed.
+// any other (Pranshu: "Renewal arrives in fields like any other custom field"). Last renewal
+// goes too (dec.2026-11-18.renewal-is-only-a-custom-field). The order below is LB-887's order
+// with those two rows removed.
 import { act, createElement } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
@@ -25,10 +26,7 @@ const DOC: RepositoryDocument = {
   statusLabel: 'Active',
   terminatedOn: '',
   endDate: '',
-  renewal: 'none',
-  renewalLabel: 'None',
   signedDate: '2026-01-01',
-  lastRenewal: '',
   lastUpdated: '1',
   createdOn: '2026-01-01',
   source: 'device-upload',
@@ -95,9 +93,9 @@ afterEach(async () => {
 const fieldLabels = () => [...host.querySelectorAll<HTMLElement>('.rqv-rows > .rqd-c .rqd-l')].map((l) => l.textContent)
 const rowFor = (label: string) => [...host.querySelectorAll<HTMLElement>('.rqv-rows > .rqd-c')].find((r) => r.querySelector('.rqd-l')?.textContent === label)!
 
-describe('Document Fields order (LB-887, minus Renewal per LB-894)', () => {
-  it('lists the rows in the expected order, with no Signed date row and no Renewal row', () => {
-    expect(fieldLabels()).toEqual(['Counterparty', 'Type', 'Status', 'End date', 'Last renewal', 'Source', 'Last updated'])
+describe('Document Fields order (LB-887, minus Renewal and Last renewal per LB-894)', () => {
+  it('lists the rows in the expected order, with no Signed date, Renewal or Last renewal row', () => {
+    expect(fieldLabels()).toEqual(['Counterparty', 'Type', 'Status', 'End date', 'Source', 'Last updated'])
   })
 
   it('places Last updated after Source, at the bottom', () => {

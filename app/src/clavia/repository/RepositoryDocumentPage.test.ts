@@ -133,9 +133,6 @@ describe('fieldUpdateMessage: one pattern for every field, with no "by <name>"',
     expect(fieldUpdateMessage({ op: 'endDate', value: '2027-01-31' })).toBe('End date set to 31 Jan 2027.')
     expect(fieldUpdateMessage({ op: 'endDate', value: '' })).toBe('End date cleared.')
   })
-  it('renewal: the option\'s label', () => {
-    expect(fieldUpdateMessage({ op: 'renewal', value: 'auto' })).toBe('Renewal set to Auto.')
-  })
   it('a custom text field: its own key as the label, never "updated"', () => {
     expect(fieldUpdateMessage({ op: 'field', value: 'Software', key: 'Purpose', kind: 'text' })).toBe('Purpose set to Software.')
   })

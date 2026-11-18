@@ -266,10 +266,7 @@ export interface RepositoryDocument {
   statusWorkedOut: string
   terminatedOn: string
   endDate: string
-  renewal: string
-  renewalLabel: string
   signedDate: string
-  lastRenewal: string
   lastUpdated: string
   createdOn: string
   source: string
@@ -303,12 +300,12 @@ export interface RepositoryGetAnswer {
 /** `status` (LB-871): value 'active' | 'expired' picks it by hand. The server keeps it only when
  * it differs from what the dates say (picking the dates' own status clears an earlier hand-pick);
  * on a terminated document it also ends the termination. '' clears a hand-pick too. */
-export type RepositoryUpdateOp = 'counterparties' | 'type' | 'terminated' | 'status' | 'endDate' | 'renewal' | 'field'
+export type RepositoryUpdateOp = 'counterparties' | 'type' | 'terminated' | 'status' | 'endDate' | 'field'
 
 export interface RepositoryUpdateParams {
   documentId: string
   op: RepositoryUpdateOp
-  /** the new value: a type code, 'terminated'/'' , a YYYY-MM-DD day or '', a renewal code, or a field's text/date value ('' for op 'counterparties') */
+  /** the new value: a type code, 'terminated'/'' , a YYYY-MM-DD day or '', or a field's text/date value ('' for op 'counterparties') */
   value: string
   /** only for op 'counterparties': every name the document keeps, in order; [] leaves none
    * (legal-repository-document.set-counterparty) */
@@ -471,21 +468,20 @@ export function mergeRowsPage(prev: RepositoryRow[], page: RepositoryRow[]): Rep
   return extra.length ? [...prev, ...extra] : prev
 }
 
-/** The eight Document Fields (legal-repository-field.00-about.md "never a key that repeats a
- * Document Field"), as RepositoryDocumentPage's own Row labels name them.
+/** The seven Document Fields (legal-repository-document.r.nine-document-fields-in-order;
+ * legal-repository-field.00-about.md "never a key that repeats a Document Field"), as
+ * RepositoryDocumentPage's own Row labels name them.
  *
- * LB-894: Renewal is dropped — not every document type has one, so it is no longer a Document
- * Field row; a document that has it gets it as a custom field like any other (Pranshu: "Renewal
- * arrives in fields like any other custom field"). It is left OUT of this list on purpose, so a
- * custom field literally named "Renewal" shows in Custom Fields normally rather than being
- * swallowed as a duplicate of a row that no longer exists. */
+ * LB-894: Renewal and Last renewal are gone (dec.2026-11-18.renewal-is-only-a-custom-field): a
+ * document that states how it renews gets Renewal as a custom field like any other. Both are left
+ * OUT of this list on purpose, so a custom field with either name shows in Custom Fields normally
+ * rather than being swallowed as a duplicate of a row that no longer exists. */
 export const DOCUMENT_FIELD_NAMES = [
   'Counterparty',
   'Type',
   'Status',
   'End date',
   'Signed date',
-  'Last renewal',
   'Last updated',
   'Source',
 ] as const
@@ -854,10 +850,7 @@ function documentOf(d: Raw): RepositoryDocument {
     statusSetOn: statusSetOf(d.statusSet) ? str(d.statusSetOn) : '',
     statusWorkedOut: str(d.statusWorkedOut),
     terminatedOn: str(d.terminatedOn),
-    renewal: str(d.renewal),
-    renewalLabel: str(d.renewalLabel),
     signedDate: str(d.signedDate),
-    lastRenewal: str(d.lastRenewal),
     lastUpdated: str(d.lastUpdated),
     createdOn: str(d.createdOn),
     fileUrl: str(d.fileUrl),

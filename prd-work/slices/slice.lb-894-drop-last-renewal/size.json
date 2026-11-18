@@ -1,0 +1,13 @@
+{
+  "slice": "slice.lb-894-drop-last-renewal",
+  "decision": "short",
+  "reasons": [
+    "code error: the book already says it (PR #784)",
+    "severity is normal",
+    "no automation, object or stored data change",
+    "chg.md hits no door word",
+    "chg.md's change block names no field or thing"
+  ],
+  "gap_row_ids": [],
+  "gap_row_count": 0
+}

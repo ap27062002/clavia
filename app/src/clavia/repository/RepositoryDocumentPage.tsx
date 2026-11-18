@@ -7,7 +7,7 @@
 //
 // Document Fields reuse Intake's own row controls (FieldText, FieldPicker, the date popover) so
 // a Repository row behaves exactly as a Request row does. Every save goes through
-// `Legal Repository | Update` (op switch: counterparties/type/terminated/endDate/renewal/field),
+// `Legal Repository | Update` (op switch: counterparties/type/terminated/status/endDate/field),
 // which also writes the matching Activity-free "Last updated" move; a stale page (someone else
 // changed it a moment ago) or a deleted document is read back and shown, never silently retried.
 import { Fragment, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
@@ -56,11 +56,6 @@ import { saveFromUrl } from '@/lib/saveFile'
  * list's own search does, RepositoryListScreen's `SEARCH_PAUSE_MS`). */
 const SEARCH_PAUSE_MS = 300
 
-const RENEWAL_OPTIONS = [
-  { code: 'auto', label: 'Auto' },
-  { code: 'manual', label: 'Manual' },
-  { code: 'none', label: 'None' },
-]
 const TYPE_OPTIONS = REPOSITORY_TYPES.map((t) => ({ code: t, label: TYPE_LABEL[t] }))
 
 /** Intake's own download glyph (RequestPage.tsx's `DOWN_D`), so the two pages' Download reads
@@ -512,8 +507,6 @@ export function fieldUpdateMessage(edit: Edit, after?: RepositoryDocument, befor
     }
     case 'endDate':
       return edit.value ? set('End date', formatDay(edit.value)) : cleared('End date')
-    case 'renewal':
-      return set('Renewal', RENEWAL_OPTIONS.find((o) => o.code === edit.value)?.label ?? edit.value)
     case 'field':
       if (!edit.value) return cleared(edit.key ?? 'Field')
       return set(edit.key ?? 'Field', edit.kind === 'date' ? formatDay(edit.value) : edit.value)
@@ -794,9 +787,6 @@ function DocumentPage() {
                     validate={(v) => endDateBeforeSignedError(v, d.signedDate)}
                   />
                 )}
-              </Row>
-              <Row label="Last renewal">
-                <span title={d.lastRenewal}>{orBlank(d.lastRenewal)}</span>
               </Row>
               <Row label="Source">
                 <SourceCell source={d.source} label={d.sourceLabel} />

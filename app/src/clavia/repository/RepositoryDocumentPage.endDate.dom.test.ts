@@ -21,11 +21,8 @@ const DOC: RepositoryDocument = {
   // 20 Nov 2026 — inside the month the calendar opens on, so the repro needs no extra
   // navigation to reach an invalid day; a valid day (December) is one "next month" click away
   endDate: '2026-11-20',
-  renewal: 'none',
-  renewalLabel: 'None',
   // the document was signed 1 Dec 2026 (the ticket's own example)
   signedDate: '2026-12-01',
-  lastRenewal: '',
   lastUpdated: '1',
   createdOn: '2026-01-01',
   source: 'device-upload',

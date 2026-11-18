@@ -476,6 +476,18 @@ describe('what "Custom Fields" shows (shownFields)', () => {
   it('shows a custom field named "Renewal" normally (LB-894)', () => {
     expect(shownFields([f('Term', '4 years'), f('Renewal', 'Auto')]).map((x) => x.key)).toEqual(['Term', 'Renewal'])
   })
+  // LB-894: Last renewal is gone too (dec.2026-11-18.renewal-is-only-a-custom-field), so a custom
+  // field of that name is no longer taken for a Document Field
+  it('shows a custom field named "Last renewal" normally (LB-894)', () => {
+    expect(shownFields([f('Last renewal', '1 Jan 2026')]).map((x) => x.key)).toEqual(['Last renewal'])
+  })
+  it('drops Renewal and Last renewal a server still sends from the document', () => {
+    const p = parseGetAnswer({
+      response: { ok: true, document: { id: 'd1', status: 'expired', renewal: 'auto', renewalLabel: 'Auto', lastRenewal: 'Auto-renewed on 1 Jan 2026' }, fields: [] },
+    })
+    expect(p.ok && p.document).not.toHaveProperty('renewal')
+    expect(p.ok && p.document).not.toHaveProperty('lastRenewal')
+  })
 })
 
 describe('a read, folded for the screen', () => {
