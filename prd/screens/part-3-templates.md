@@ -104,7 +104,7 @@ browser-only list today, under legal-template.conflict.screens-read-another-stor
 | screen.repository-details.end-date-day | a day of the month | [answers/legal-repository-document-set-end-date.md](../answers/legal-repository-document-set-end-date.md) |
 | screen.repository-details.end-date-today | Today | [answers/legal-repository-document-set-end-date.md](../answers/legal-repository-document-set-end-date.md) |
 | screen.repository-details.renewal-option | Auto, Manual or None | [answers/legal-repository-document-set-renewal.md](../answers/legal-repository-document-set-renewal.md) |
-| screen.repository-details.status-option | Active or Expired, as worked out, and Terminated | [answers/legal-repository-document-set-terminated.md](../answers/legal-repository-document-set-terminated.md) |
+| screen.repository-details.status-option | Active, Expired or Terminated, no Undo | [answers/legal-repository-document-set-terminated.md](../answers/legal-repository-document-set-terminated.md) |
 | screen.repository-details.type-option | Mutual NDA, One-way NDA, MSA, DPA, SoW, Order Form, Notice of Non-renewal or Other | [answers/legal-repository-document-set-type.md](../answers/legal-repository-document-set-type.md) |
 | screen.repository-google-drive-picker.confirm | the picker's own confirm button, in Google's words | [answers/legal-repository-import-add-from-connection.md](../answers/legal-repository-import-add-from-connection.md) |
 | screen.repository-list.group-download-zip | Download ZIP | [answers/legal-repository-document-download-group.md](../answers/legal-repository-document-download-group.md) |

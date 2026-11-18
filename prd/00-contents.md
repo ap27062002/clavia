@@ -191,7 +191,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Repository document types](part-6-vault/kinds-legal-repository-type.md) | kind.legal-repository-type | kinds | draft | 0 | 0 | 0 |
 | [Counterparty name](part-6-vault/legal-counterparty-name/00-about.md) | legal-counterparty-name | thing | removed | 5 | 0 | 2 |
 | [Put a new counterparty name in the stored list](part-6-vault/legal-counterparty-name/add.md) | legal-counterparty-name.add | action | removed | 6 | 0 | 5 |
-| [Repository document](part-6-vault/legal-repository-document/00-about.md) | legal-repository-document | thing | draft | 62 | 3 | 43 |
+| [Repository document](part-6-vault/legal-repository-document/00-about.md) | legal-repository-document | thing | draft | 67 | 3 | 48 |
 | [Make a Repository document from a file that passed its checks](part-6-vault/legal-repository-document/add.md) | legal-repository-document.add | action | draft | 13 | 2 | 7 |
 | [Delete a document, with Undo while the message shows](part-6-vault/legal-repository-document/delete.md) | legal-repository-document.delete | action | draft | 10 | 0 | 6 |
 | [Download a whole group as one .zip](part-6-vault/legal-repository-document/download-group.md) | legal-repository-document.download-group | action | draft | 4 | 1 | 4 |
@@ -200,7 +200,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Set, edit or remove a document's counterparty name](part-6-vault/legal-repository-document/set-counterparty.md) | legal-repository-document.set-counterparty | action | draft | 8 | 0 | 5 |
 | [Change a document's End date](part-6-vault/legal-repository-document/set-end-date.md) | legal-repository-document.set-end-date | action | draft | 4 | 0 | 1 |
 | [Change a document's Renewal](part-6-vault/legal-repository-document/set-renewal.md) | legal-repository-document.set-renewal | action | draft | 1 | 1 | 1 |
-| [Mark a document terminated, or undo it](part-6-vault/legal-repository-document/set-terminated.md) | legal-repository-document.set-terminated | action | draft | 2 | 0 | 1 |
+| [Set a document's Status by hand, to Active, Expired or Terminated](part-6-vault/legal-repository-document/set-terminated.md) | legal-repository-document.set-terminated | action | draft | 7 | 0 | 7 |
 | [Change a document's type](part-6-vault/legal-repository-document/set-type.md) | legal-repository-document.set-type | action | draft | 2 | 0 | 0 |
 | [Share a document: add or remove Viewers, set General access, copy its link](part-6-vault/legal-repository-document/share.md) | legal-repository-document.share | action | draft | 6 | 0 | 0 |
 | [Repository custom field](part-6-vault/legal-repository-field/00-about.md) | legal-repository-field | thing | draft | 8 | 0 | 3 |
@@ -518,6 +518,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Assigned to and Submitted by end with Other people, for people who are not app users](decisions/dec.2026-11-16.intake-people-filters-end-with-other-people.md) | dec.2026-11-16.intake-people-filters-end-with-other-people | decision | agreed | 0 | 0 | 0 |
 | [Intake search finds a request by every word typed, in any order, in the number or the title](decisions/dec.2026-11-16.intake-search-every-word-any-order.md) | dec.2026-11-16.intake-search-every-word-any-order | decision | agreed | 0 | 0 | 0 |
 | [Clavia's skills are kept on the enterprise chat's skill object, scoped to Clavia](decisions/dec.2026-11-16.skills-are-kept-on-the-enterprise-chat-skill-object.md) | dec.2026-11-16.skills-are-kept-on-the-enterprise-chat-skill-object | decision | agreed | 0 | 0 | 0 |
+| [The Status dropdown offers Active, Expired and Terminated, with no inline Undo](decisions/dec.2026-11-16.status-dropdown-has-three-choices-no-undo.md) | dec.2026-11-16.status-dropdown-has-three-choices-no-undo | decision | agreed | 0 | 0 | 0 |
 | [The Add-In card's Download saves the add-in file for this app, and anyone signed in may press it](decisions/dec.2026-11-16.the-add-in-card-downloads-the-add-in-file.md) | dec.2026-11-16.the-add-in-card-downloads-the-add-in-file | decision | agreed | 0 | 0 | 0 |
 | [The add-in file is made only from a page served over https](decisions/dec.2026-11-16.the-add-in-file-is-made-only-over-https.md) | dec.2026-11-16.the-add-in-file-is-made-only-over-https | decision | agreed | 0 | 0 | 0 |
 | [A person's profile is kept on the enterprise chat app's own record, one row per person](decisions/dec.2026-11-16.the-profile-is-kept-on-the-enterprise-chat-record.md) | dec.2026-11-16.the-profile-is-kept-on-the-enterprise-chat-record | decision | agreed | 0 | 0 | 0 |
@@ -527,6 +528,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Each person changes only their own profile, and only a legal admin changes the company name](decisions/dec.2026-11-16.who-may-change-settings-general.md) | dec.2026-11-16.who-may-change-settings-general | decision | agreed | 0 | 0 | 0 |
 | [The workspace's legal skills stay with Clavia and show as shared, read-only](decisions/dec.2026-11-16.workspace-skills-stay-and-show-as-shared.md) | dec.2026-11-16.workspace-skills-stay-and-show-as-shared | decision | agreed | 0 | 0 | 0 |
 | [A batch's document deleted after the batch ends is reachable today; only a delete before the end waits on the one-by-one build](decisions/dec.2026-11-17.a-deleted-batch-file-is-reachable-today.md) | dec.2026-11-17.a-deleted-batch-file-is-reachable-today | decision | agreed | 0 | 0 | 0 |
+| [A Status set by hand is stored and wins until a person picks again or an End date or Renewal edit drops it after a warning](decisions/dec.2026-11-17.a-hand-set-status-wins.md) | dec.2026-11-17.a-hand-set-status-wins | decision | agreed | 0 | 0 | 0 |
 | [Expired goes by the End date alone](decisions/dec.2026-11-17.expired-goes-by-the-end-date-alone.md) | dec.2026-11-17.expired-goes-by-the-end-date-alone | decision | agreed | 0 | 0 | 0 |
 | [One chat per playbook; a chat from before that rule still opens by its own grant](decisions/dec.2026-11-17.one-chat-per-playbook.md) | dec.2026-11-17.one-chat-per-playbook | decision | agreed | 0 | 0 | 0 |
 | [A Legal user keeps one counterparty name by hand; an empty Counterparty reads "Set"](decisions/dec.2026-11-17.one-counterparty-name-by-hand.md) | dec.2026-11-17.one-counterparty-name-by-hand | decision | agreed | 0 | 0 | 0 |

@@ -9,7 +9,7 @@ who_may: [actor.lawyer, actor.legal-admin]
 started_from: [screen.repository-details.end-date-day, screen.repository-details.end-date-today, screen.repository-details.end-date-clear]
 started_by: []
 touches: []
-writes_fields: [legal-repository-document.f.end-date, legal-repository-document.f.last-updated, legal-repository-document.f.erase-not-before, legal-repository-document.f.auto-renewal-ended-on]
+writes_fields: [legal-repository-document.f.end-date, legal-repository-document.f.status-by-hand, legal-repository-document.f.status-set-on, legal-repository-document.f.status-set-by, legal-repository-document.f.last-updated, legal-repository-document.f.erase-not-before, legal-repository-document.f.auto-renewal-ended-on]
 writes_history: []
 edits_kinds: []
 reads: []
@@ -38,7 +38,9 @@ Field edit shares is on the thing page: legal-repository-document.r.a-field-drop
 legal-repository-document.r.last-updated-moves-on-every-change and
 legal-repository-document.r.two-people-change-one-document. When the new day would put the document more than 7
 years past its end, the save first warns that it will be erased in 24 hours, as
-legal-repository-document.erase-after-retention.r.a-hand-edit-into-retention-asks-first. The change
+legal-repository-document.erase-after-retention.r.a-hand-edit-into-retention-asks-first. On a document
+whose status was set by hand, the save first warns that the change can affect Status, and on confirm
+clears the status set by hand (legal-repository-document.r.an-end-date-or-renewal-edit-drops-a-hand-set-status). The change
 writes no history row (legal-repository-document.history.none).
 When a new End date makes the document past its 7 years, the 24-hour wait starts in
 legal-repository-document.f.erase-not-before; a later day or Clear that ends it empties the field
@@ -248,6 +250,7 @@ None: the End date is held on the document itself and links to nothing.
 | legal-repository-document.set-end-date.t.clear | screen.repository-details.end-date-clear | Clear | the End date is emptied and saved at once, and the document reads Active unless Terminated | legal-repository-document.set-end-date.r.clear-empties-the-end-date | n/a: no code yet |
 | legal-repository-document.set-end-date.t.set-to | screen.repository-details.end-date-day | End date set to <date> by <person>. | the End date is the picked day, Last updated moves, and the status may change with it, which the message does not say | legal-repository-document.set-end-date.r.a-picked-day-is-the-end-date | n/a: no code yet |
 | legal-repository-document.set-end-date.t.erase-warning | screen.repository-details.end-date-day | a warning that the document will be erased in 24 hours, with Cancel | the End date change is saved only when the person confirms, and the first retention run 24 hours or more later erases the document for good; Cancel saves nothing (dec.2026-11-13.warn-before-an-edit-makes-it-due, dec.2026-11-13.every-newly-due-document-waits-a-day) | legal-repository-document.erase-after-retention.r.a-hand-edit-into-retention-asks-first | n/a: no code yet |
+| legal-repository-document.set-end-date.t.status-warning | screen.repository-details.end-date-day | a warning naming Status as the field the change can affect, saying the status set by hand will be cleared, with Cancel | on a document whose status was set by hand, the End date change (a picked day, Today or Clear) is saved only when the person confirms, and the status set by hand is then cleared, so Status is worked out from the new End date and Renewal; Cancel saves nothing | legal-repository-document.r.an-end-date-or-renewal-edit-drops-a-hand-set-status | n/a: no code yet |
 
 ## 8. Open questions
 

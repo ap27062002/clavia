@@ -166,7 +166,7 @@ Thing page: [part-6-vault/legal-repository-document/00-about.md](../part-6-vault
 - [Set, edit or remove a document's counterparty name](legal-repository-document-set-counterparty.md) (`legal-repository-document.set-counterparty`)
 - [Change a document's End date](legal-repository-document-set-end-date.md) (`legal-repository-document.set-end-date`)
 - [Change a document's Renewal](legal-repository-document-set-renewal.md) (`legal-repository-document.set-renewal`)
-- [Mark a document terminated, or undo it](legal-repository-document-set-terminated.md) (`legal-repository-document.set-terminated`)
+- [Set a document's Status by hand, to Active, Expired or Terminated](legal-repository-document-set-terminated.md) (`legal-repository-document.set-terminated`)
 - [Change a document's type](legal-repository-document-set-type.md) (`legal-repository-document.set-type`)
 - [Share a document: add or remove Viewers, set General access, copy its link](legal-repository-document-share.md) (`legal-repository-document.share`)
 

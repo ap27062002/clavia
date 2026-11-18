@@ -9,7 +9,7 @@ who_may: [actor.lawyer, actor.legal-admin]
 started_from: [screen.repository-details.renewal-option]
 started_by: []
 touches: []
-writes_fields: [legal-repository-document.f.renewal, legal-repository-document.f.last-updated, legal-repository-document.f.erase-not-before, legal-repository-document.f.auto-renewal-ended-on]
+writes_fields: [legal-repository-document.f.renewal, legal-repository-document.f.status-by-hand, legal-repository-document.f.status-set-on, legal-repository-document.f.status-set-by, legal-repository-document.f.last-updated, legal-repository-document.f.erase-not-before, legal-repository-document.f.auto-renewal-ended-on]
 writes_history: []
 edits_kinds: []
 reads: []
@@ -41,7 +41,8 @@ legal-repository-document.r.two-people-change-one-document. Switching an auto-re
 agreement to Manual or None starts its 7 years that day (legal-repository-document.r.renewal-off-auto-starts-the-clock-that-day), so it never
 makes a document due at once; if another Renewal change ever does, the save first warns that the
 document will be erased in 24 hours, as
-legal-repository-document.erase-after-retention.r.a-hand-edit-into-retention-asks-first. The change
+legal-repository-document.erase-after-retention.r.a-hand-edit-into-retention-asks-first. When its status was set by hand, a Renewal pick asks first, in the status
+warning, and confirming it drops the hand-picked status (legal-repository-document.r.an-end-date-or-renewal-edit-drops-a-hand-set-status). The change
 writes no history row (legal-repository-document.history.none). A change from Auto to Manual or None
 after the End date passed stores that day in legal-repository-document.f.auto-renewal-ended-on, and a
 change back to Auto empties it (legal-repository-document.r.renewal-off-auto-starts-the-clock-that-day).
@@ -131,6 +132,7 @@ None: the Renewal is held on the document itself and links to nothing.
 |---|---|---|---|---|---|
 | legal-repository-document.set-renewal.t.set-to | screen.repository-details.renewal-option | Renewal set to <value> by <person>. | the Renewal is saved, Last updated moves, and Last renewal may change with it, which the message does not say; the status does not change | legal-repository-document.set-renewal.r.a-picked-renewal-is-saved | n/a: no code yet |
 | legal-repository-document.set-renewal.t.erase-warning | screen.repository-details.renewal-option | a warning that the document will be erased in 24 hours, with Cancel | the Renewal change is saved only when the person confirms, and the first retention run 24 hours or more later erases the document for good; Cancel saves nothing. Under legal-repository-document.r.renewal-off-auto-starts-the-clock-that-day no change from Auto makes a document due at once, so this warning shows only if a Renewal change ever does (dec.2026-11-13.warn-before-an-edit-makes-it-due, dec.2026-11-13.every-newly-due-document-waits-a-day, dec.2026-11-13.renewal-none-starts-the-clock-that-day) | legal-repository-document.erase-after-retention.r.a-hand-edit-into-retention-asks-first | n/a: no code yet |
+| legal-repository-document.set-renewal.t.status-warning | screen.repository-details.renewal-option | a warning naming Status as the field the change can affect, saying the status set by hand will be cleared, with Cancel | on a document whose status was set by hand, the Renewal change is saved only when the person confirms, and the status set by hand is then cleared, so Status is worked out from the End date and the new Renewal; Cancel saves nothing | legal-repository-document.r.an-end-date-or-renewal-edit-drops-a-hand-set-status | n/a: no code yet |
 
 ## 8. Open questions
 

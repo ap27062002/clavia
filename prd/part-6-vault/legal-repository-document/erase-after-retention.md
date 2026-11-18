@@ -104,6 +104,9 @@ sources:
 ```
 
 So a Legal user who sets a later End date, or sets Renewal to Auto, before the run keeps it.
+A status set to Active by hand keeps it too, for as long as it is stored
+(legal-repository-document.r.a-hand-set-active-and-the-seven-years); a status set to Expired by hand
+moves no clock (legal-repository-document.r.a-hand-set-expired-starts-no-clock).
 Terminating a document that had already expired does not: its clock is kept
 (legal-repository-document.r.the-seven-years-start-at-the-documents-end).
 
