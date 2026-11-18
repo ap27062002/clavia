@@ -1,0 +1,20 @@
+[
+ {
+  "id": "rule-differs:screen.request-form.template-row.name-only",
+  "kind": "rule-differs",
+  "book_id": "screen.request-form.template-row",
+  "part": "part-4-requests",
+  "target_says": "each row of the New Request form's template picker shows the template's name (screens/part-4-requests.md, screen.request-form.template-row: control 'the template's name')",
+  "code_does": "on main, each picker row (fe:clavia/intake/RequestForm.tsx) shows the name and under it '<kind> · v<version>' (for example 'Agreement · v4', 'Order form · v5'); a chosen template in the Documents list reads 'Our paper · <kind> · v<version>'",
+  "source": "fe:clavia/intake/RequestForm.tsx \"{t.kind} · v{t.version}\"",
+  "severity": "normal",
+  "slice": "slice.lb-916-template-row-name-only",
+  "feature": "feat.intake-submit.scope.form-fields",
+  "level": "",
+  "status": "dropped",
+  "reason": "fixed in PR #780, not yet verified on the deployed version. Atlas LB-916: 'These two need to be reemoved, we should only see the Template name.' The book's screen.request-form.template-row already names only the template's name, so the code is wrong and the book is right. Fixed in fe:clavia/intake/RequestForm.tsx: the picker row drops its kind and version line, and the chosen-template line keeps only 'Our paper'.",
+  "found_by": "dev-loop LB-916",
+  "hint": "Atlas LB-916",
+  "keep_near": ""
+ }
+]

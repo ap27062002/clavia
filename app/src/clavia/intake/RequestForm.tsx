@@ -107,9 +107,6 @@ function TemplatePicker({ anchor, chosen, onToggle, onClose }: { anchor: HTMLEle
               <Tile kind="tpl" />
               <span className="mx-rqf-pick-t">
                 <span className="mx-rqf-pick-n">{t.name}</span>
-                <span className="mx-rqf-pick-s">
-                  {t.kind} · v{t.version}
-                </span>
               </span>
             </button>
           )
@@ -253,7 +250,7 @@ export default function RequestForm({ onClose }: { onClose: () => void }) {
   // Each chosen item says whose paper it is, in the labels the object declares for the two
   // values, so the list shows which route it came down and not only what it is called.
   const items = [
-    ...picked.map((t) => ({ key: t.id, tile: <Tile kind="tpl" />, n: t.name, s: `${PAPER_LABEL.ours} · ${t.kind} · v${t.version}`, x: () => setTpls((x) => x.filter((y) => y !== t.id)) })),
+    ...picked.map((t) => ({ key: t.id, tile: <Tile kind="tpl" />, n: t.name, s: PAPER_LABEL.ours, x: () => setTpls((x) => x.filter((y) => y !== t.id)) })),
     ...files.map((f) => ({ key: f.id, tile: <Tile kind="file" ext={extOf(f.name)} />, n: f.name, s: `${PAPER_LABEL.theirs} · Uploaded, ready to send`, x: () => (upload.removeFile(f.id), setFiles((x) => x.filter((y) => y.id !== f.id))) })),
   ]
 
