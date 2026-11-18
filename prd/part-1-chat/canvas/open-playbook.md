@@ -91,7 +91,7 @@ sources:
   - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "const full = (open.fromList && expanded)"
   - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "if (open.fromList) navigate('/playbooks')"
   - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "{!full && !open.page && ("
-  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "{full && owner && !renaming && ("
+  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "{full && canOpenChat && !renaming && ("
 ```
 
 **The two controls swap, they do not change jobs.** The full-screen control is drawn only while the
@@ -123,11 +123,11 @@ questions: []
 examples: [canvas.open-playbook.x.edit-with-chat-moves-the-canvas-to-the-conversation]
 proofs: []
 sources:
-  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "if (!owner) return"
+  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "if (!canOpenChat) return"
   - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "const id = playbookThread(pb)"
   - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "const route = `/chat/${id}`"
   - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "openArtifact(playbookArtifact(pb.id), { route })"
-  - fe:data/playbookAccess.ts "if (canEdit(row, me)) return { path: playbookPath(row.playbook_key), edit: true }"
+  - fe:data/playbookAccess.ts "if (canEdit(row, viewer)) return { path: playbookPath(row.playbook_key), edit: true }"
   - fe:clavia/playbooks/PlaybookChatGate.tsx "{OWNER_ONLY_CHAT}"
   - fe:data/playbookAccess.ts "Only the owner of this artifact can start a chat on it. Clone it first."
 ```

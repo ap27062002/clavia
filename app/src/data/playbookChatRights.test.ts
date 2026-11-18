@@ -12,14 +12,18 @@ const viewer = (userId: string, chat?: typeof contributor) => ({ userId, admin: 
 
 describe('canEdit with the playbook chat', () => {
   it('lets the owner edit, as before', () => {
-    expect(canEdit(draft, '1')).toBe(true)
+    expect(canEdit(draft, viewer('1'))).toBe(true)
   })
   it('lets an Admin or Contributor on the chat edit', () => {
-    expect(canEdit(draft, '2', contributor)).toBe(true)
+    expect(canEdit(draft, viewer('2', contributor))).toBe(true)
   })
   it('keeps a Commenter, and anyone without the chat, from editing', () => {
-    expect(canEdit(draft, '2', commenter)).toBe(false)
-    expect(canEdit(draft, '2')).toBe(false)
+    expect(canEdit(draft, viewer('2', commenter))).toBe(false)
+    expect(canEdit(draft, viewer('2'))).toBe(false)
+  })
+  // obj-lb-playbook.r.a-legal-admin-does-everything-on-every-playbook, decided 2026-11-17
+  it('lets a Legal Admin edit it too, with no chat at all', () => {
+    expect(canEdit(draft, { userId: '2', admin: true, chat: undefined })).toBe(true)
   })
 })
 

@@ -10,22 +10,33 @@ import {
   type TitleMenuState,
 } from './playbookTitleMenu'
 
-const owner: TitleMenuState = { mine: true, editor: true, editable: true, hasVersions: true, viewingOld: false, archived: false, deleter: true }
-const reader: TitleMenuState = { mine: false, editor: false, editable: false, hasVersions: true, viewingOld: false, archived: false, deleter: false }
+// decided 2026-11-17: a Legal Admin does everything on every playbook. Archive and Delete
+// became the Admin's ALONE, the owner included among those refused (reversing PR #773's
+// owner-archive); Rename, Versions and Restore stayed the owner's and joined by the Admin on
+// any playbook.
+const owner: TitleMenuState = { editor: true, ownerOrAdmin: true, editable: true, hasVersions: true, viewingOld: false, archived: false, archiverOrDeleter: false }
+const reader: TitleMenuState = { editor: false, ownerOrAdmin: false, editable: false, hasVersions: true, viewingOld: false, archived: false, archiverOrDeleter: false }
 
 describe('titleMenuItems', () => {
-  // obj-lb-playbook.lb-playbook-archive-archive.r.the-archive-item-sits-in-the-title-menu
-  it('the owner of a playbook not archived gets Archive, above Delete', () => {
-    expect(titleMenuItems(owner)).toEqual(['rename', 'versions', 'archive', 'delete'])
+  it('the owner of a playbook not archived gets Rename, Versions and Restore — but no Archive or Delete, which are a Legal Admin\'s alone', () => {
+    expect(titleMenuItems(owner)).toEqual(['rename', 'versions'])
   })
 
-  it('an archived playbook offers Restore in place of Archive, and no Rename', () => {
-    expect(titleMenuItems({ ...owner, archived: true, editable: false })).toEqual(['versions', 'restore', 'delete'])
+  // screen.playbook-artifact.rename: "Decided: for every editor" — a chat Contributor or Admin
+  // who is not the owner renames too; Versions and Restore stay the owner's and an Admin's
+  it('a chat editor who is not the owner gets Rename, and nothing else', () => {
+    const chatEditor: TitleMenuState = { ...owner, ownerOrAdmin: false }
+    expect(titleMenuItems(chatEditor)).toEqual(['rename'])
+    expect(titleMenuItems(reader)).toEqual([])
+  })
+
+  it('an archived playbook offers Restore for the owner, and no Rename', () => {
+    expect(titleMenuItems({ ...owner, archived: true, editable: false })).toEqual(['versions', 'restore'])
   })
 
   // obj-lb-playbook.lb-playbook-restore-version.r.restore-version-sits-in-the-title-menu, .r.which-version-is-restored
   it('Restore version sits beside Versions only while an older version is on screen', () => {
-    expect(titleMenuItems({ ...owner, viewingOld: true, editable: false })).toEqual(['versions', 'restore-version', 'archive', 'delete'])
+    expect(titleMenuItems({ ...owner, viewingOld: true, editable: false })).toEqual(['versions', 'restore-version'])
     expect(titleMenuItems(owner)).not.toContain('restore-version')
   })
 
@@ -34,28 +45,29 @@ describe('titleMenuItems', () => {
     expect(titleMenuItems({ ...owner, archived: true, viewingOld: true, editable: false })).not.toContain('restore-version')
   })
 
-  // obj-lb-playbook.lb-playbook-archive-archive.r.only-the-owner-archives
-  it('anyone but the owner gets nothing: no Archive, Restore, Restore version or Delete', () => {
+  it('anyone but the owner or a Legal Admin gets nothing: no Rename, Versions, Restore or Delete', () => {
     expect(titleMenuItems(reader)).toEqual([])
     expect(titleMenuItems({ ...reader, viewingOld: true })).toEqual([])
     expect(titleMenuItems({ ...reader, archived: true })).toEqual([])
   })
 
-  it('keeps Restore version for an editor who is not the owner', () => {
+  it('keeps Restore version for an editor who is not the owner (a chat editor)', () => {
     expect(titleMenuItems({ ...reader, editor: true, viewingOld: true })).toEqual(['restore-version'])
   })
 
-  // obj-lb-playbook.lb-playbook-archive-delete.r.the-owner-or-a-legal-admin-deletes (LB-642),
-  // obj-lb-playbook.r.an-admin-reads-drafts-too (LB-766): Archive/Restore beside Delete
-  it('a legal admin who is not the owner gets Archive (or Restore) beside Delete, no Rename, Versions or Share', () => {
-    const admin = { ...reader, deleter: true }
-    expect(titleMenuItems(admin)).toEqual(['archive', 'delete'])
-    expect(titleMenuItems({ ...admin, archived: true })).toEqual(['restore', 'delete'])
-    expect(titleMenuItems({ ...admin, editor: true, viewingOld: true })).toEqual(['restore-version', 'archive', 'delete'])
+  // obj-lb-playbook.lb-playbook-archive-archive.r.only-a-legal-admin-archives,
+  // obj-lb-playbook.lb-playbook-archive-delete.r.only-a-legal-admin-deletes (decided 2026-11-17):
+  // a Legal Admin who is not the owner gets the WHOLE menu on someone else's playbook — they
+  // edit it in place like the owner (Rename, Versions, Restore version), and alone archive/delete it
+  it('a Legal Admin who is not the owner gets Rename, Versions and Archive (or Restore) beside Delete', () => {
+    const admin = { ...reader, editor: true, ownerOrAdmin: true, editable: true, archiverOrDeleter: true }
+    expect(titleMenuItems(admin)).toEqual(['rename', 'versions', 'archive', 'delete'])
+    expect(titleMenuItems({ ...admin, archived: true, editable: false })).toEqual(['versions', 'restore', 'delete'])
+    expect(titleMenuItems({ ...admin, viewingOld: true, editable: false })).toEqual(['versions', 'restore-version', 'archive', 'delete'])
   })
 
   it('no Versions item before there is a version', () => {
-    expect(titleMenuItems({ ...owner, hasVersions: false })).toEqual(['rename', 'archive', 'delete'])
+    expect(titleMenuItems({ ...owner, hasVersions: false })).toEqual(['rename'])
   })
 
   // obj-lb-playbook.lb-playbook-duplicate.r.the-title-menu-has-no-clone (LB-600)

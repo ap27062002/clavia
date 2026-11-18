@@ -31,7 +31,7 @@
 import { useEffect, useRef, type ReactNode } from 'react'
 import { useLocation } from 'react-router-dom'
 
-import { canEdit, canSee, isLegalAdmin, mayClonePlaybook, OWNER_ONLY_CHAT, usePlaybook, useSignedInUser } from '@/data'
+import { canSee, isLegalAdmin, isOwner, mayClonePlaybook, OWNER_ONLY_CHAT, usePlaybook, useSignedInUser } from '@/data'
 import { usePlaybookChatAccess } from '@/clavia/playbooks/usePlaybookChatAccess'
 import ArtifactBlocked from '@/clavia/playbooks/ArtifactBlocked'
 import { useArtifactStore } from '@/clavia/artifact/artifactStore'
@@ -73,8 +73,12 @@ export default function PlaybookChatGate({ playbookKey, children }: { playbookKe
   const chatRights = chat.rights
   const ready = !loading && !me.loading && !chat.loading
   // a playbook not stored yet is one Build with AI is still making: the person making it owns it;
-  // anyone the playbook's chat is shared with opens it, a Commenter to read and comment only
-  const opens = !row || canEdit(row, me.userId, chatRights) || !!(chatRights && (chatRights.canSend || chatRights.canComment))
+  // anyone the playbook's chat is shared with opens it, a Commenter to read and comment only.
+  // Deliberately NOT `canEdit`: a bare Legal Admin may edit the playbook in place elsewhere, but
+  // may not open someone else's chat (obj-lb-playbook.r.editors-are-the-owner-and-chat-openers,
+  // chat-thread.r.only-the-starter-may-read-it) — this gate's own rules are unchanged by the
+  // 17 Nov decision.
+  const opens = !row || isOwner(row, me.userId) || !!(chatRights && (chatRights.canSend || chatRights.canComment))
   const seen = !!row && canSee(row, { userId: me.userId, admin: isLegalAdmin(me), chat: chatRights })
   const refused = ready && !opens && !seen
   const { pathname } = useLocation()
@@ -92,8 +96,9 @@ export default function PlaybookChatGate({ playbookKey, children }: { playbookKe
   }, [refused, ready, opens, playbookKey, pathname])
   if (!ready) return <PageLoader label="Opening this chat…" />
   if (opens) return <>{children}</>
-  // an Admin on the Legal team sees the playbook, but may not open its chat unless they may
-  // also edit it (obj-lb-playbook.r.an-admin-reads-drafts-too): the "owner's alone" message below
+  // an Admin on the Legal team sees the playbook, and may edit it in place, but may not open
+  // someone else's chat unless they are also an actual chat editor
+  // (obj-lb-playbook.r.editors-are-the-owner-and-chat-openers): the "owner's alone" message below
   if (refused) return <ArtifactBlocked kind="access" />
   return (
     <div className="pb-blocked" role="alert">

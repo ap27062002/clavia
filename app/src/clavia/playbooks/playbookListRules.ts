@@ -3,12 +3,12 @@
 import type { ListMenuItem } from '@/clavia/shared/ListPage'
 import { failureMessage } from '@/data/callable'
 import {
-  canEdit,
   copyPlaybookListLink,
   copyPlaybookPageLink,
   isOwner,
+  mayArchiveOrDeletePlaybook,
   mayClonePlaybook,
-  mayDeletePlaybook,
+  mayRestorePlaybook,
   type PlaybookChatRights,
   type Viewer,
 } from '@/data/playbookAccess'
@@ -35,9 +35,9 @@ export interface RowMenuState {
   /**
    * This person's own rights on the row's chat (`chat_id`), for Edit with Chat on a playbook
    * they do not own (obj-lb-playbook.c.may-edit: chat Admin or Contributor, never a Commenter,
-   * and never merely a Legal Admin — an Admin who is not also a chat editor still only reads,
-   * obj-lb-playbook.r.an-admin-reads-drafts-too). Absent for the owner's own row, where it is
-   * never read (`canEdit` is true from ownership alone).
+   * and never merely a Legal Admin — an Admin may edit the playbook in place but may not open
+   * someone else's chat, obj-lb-playbook.r.editors-are-the-owner-and-chat-openers). Absent for
+   * the owner's own row, where it is never read.
    */
   chat?: PlaybookChatRights
 }
@@ -48,37 +48,46 @@ export interface RowMenuState {
  * Download kept beside them. Each is shown to whoever the same action lets in where the playbook
  * itself offers it, and to nobody else:
  * - View, Copy Link and Download: everyone who sees the row.
- * - Edit with Chat: an editor (`canEdit`) — the owner, or an Admin/Contributor on the playbook's
- *   chat — not on an archived playbook, which reads only (PB-10).
- * - Rename and Share: the owner, not on an archived playbook; Share only while sharing is on
- *   (obj-lb-playbook.set-audience.r.only-the-owner-sets-who-can-view).
+ * - Edit with Chat: the owner, or an actual Admin/Contributor on the playbook's chat — never a
+ *   bare Legal Admin, who may edit the playbook in place but may not open someone else's chat
+ *   (obj-lb-playbook.r.editors-are-the-owner-and-chat-openers) — not on an archived playbook,
+ *   which reads only (PB-10).
+ * - Rename: the owner, or a Legal Admin on any row (obj-lb-playbook.r.a-legal-admin-does-everything-on-every-playbook),
+ *   not on an archived playbook.
+ * - Share: the owner alone — who sets the audience is still open
+ *   (q.obj-lb-playbook-who-sets-the-audience) — not on an archived playbook; only while sharing is on.
  * - Duplicate: where Clone can run (`mayClonePlaybook`): a Legal role, and another's playbook only
  *   once it was published (obj-lb-playbook.lb-playbook-duplicate.r.only-legal-may-copy).
- * - Archive (or Restore on an archived row): the owner's own row, and a Legal Admin on any row,
- *   the same test as Delete and the title menu's own branches
- *   (obj-lb-playbook.r.an-admin-reads-drafts-too: "beyond Delete, Archive, Restore and Change
- *   owner, no owner's control"). The title menu already offers the owner Archive/Restore on the
- *   playbook's own page; the list row menu matches it instead of only offering it to an Admin on
- *   someone else's row (found on review of #768, LB-912).
- * - Delete: the owner, or a legal admin on any playbook, archived or not, as in the title menu
- *   (`mayDeletePlaybook`).
+ * - Archive: a Legal Admin alone, its owner included among those refused
+ *   (obj-lb-playbook.lb-playbook-archive-archive.r.only-a-legal-admin-archives, decided 2026-11-17,
+ *   reversing PR #773's owner-archive).
+ * - Restore, on an archived row: the owner, or a Legal Admin on any row
+ *   (obj-lb-playbook.lb-playbook-archive-unarchive.r.the-owner-or-a-legal-admin-restores).
+ * - Delete: a Legal Admin alone, its owner included among those refused
+ *   (obj-lb-playbook.lb-playbook-archive-delete.r.only-a-legal-admin-deletes, decided 2026-11-17).
  */
 export function rowMenuItems(s: RowMenuState): RowMenuItem[] {
   const mine = isOwner(s.row, s.me.userId)
   const archived = s.row.status === 'archived'
-  // the owner archives or restores their own row, and a Legal Admin does the same on any row
-  // (obj-lb-playbook.r.an-admin-reads-drafts-too), the same test as Delete
-  const archiver = mayDeletePlaybook(s.row, s.me)
+  // opens the playbook's own chat: the owner, or an actual chat editor — never a bare Legal
+  // Admin (obj-lb-playbook.r.editors-are-the-owner-and-chat-openers)
+  const chatOpener = mine || !!s.chat?.canSend
+  // archives and deletes are a Legal Admin's alone now; restores stayed the owner's too
+  const archiverOrDeleter = mayArchiveOrDeletePlaybook(s.me)
+  const restorer = mayRestorePlaybook(s.row, s.me)
+  // Rename is every editor's: the owner, a chat editor, or a Legal Admin on any row
+  // (screen.playbooks-list-screen.rename, obj-lb-playbook.r.every-write-checks-the-editor)
+  const renamer = chatOpener || archiverOrDeleter
   return [
     'view' as const,
-    ...(canEdit(s.row, s.me.userId, s.chat) && !archived ? (['edit-with-chat'] as const) : []),
-    ...(mine && !archived ? (['rename'] as const) : []),
+    ...(chatOpener && !archived ? (['edit-with-chat'] as const) : []),
+    ...(renamer && !archived ? (['rename'] as const) : []),
     ...(mine && !archived && s.sharing ? (['share'] as const) : []),
     ...(mayClonePlaybook(s.row, s.me) ? (['duplicate'] as const) : []),
-    ...(archiver ? ([archived ? 'restore' : 'archive'] as const) : []),
+    ...(archived ? (restorer ? (['restore'] as const) : []) : archiverOrDeleter ? (['archive'] as const) : []),
     'copy-link' as const,
     'download' as const,
-    ...(mayDeletePlaybook(s.row, s.me) ? (['delete'] as const) : []),
+    ...(archiverOrDeleter ? (['delete'] as const) : []),
   ]
 }
 

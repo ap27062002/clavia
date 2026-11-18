@@ -13,6 +13,9 @@ import {
   detailsUrl,
   listDetailsUrl,
   linkPageState,
+  mayArchiveOrDeletePlaybook,
+  mayPublishPlaybook,
+  mayRestorePlaybook,
   rowOpensAt,
   isOwner,
   linkCandidate,
@@ -24,11 +27,14 @@ import {
   sharingOf,
 } from './playbookAccess'
 import { usersOf } from './users'
+import { LEGAL_TEAM_ID, TEAM_ADMIN_ROLE_ID } from './members'
 import { appBase } from '@/lib/appBase'
 import { clonedName } from '@/clavia/playbooks/useClonePlaybook'
 
 const ME = '116306'
 const OTHER = '116363'
+const ADMIN = { userId: ME, teamIds: [LEGAL_TEAM_ID], roleIds: [TEAM_ADMIN_ROLE_ID] }
+const NOT_ADMIN = { userId: ME, teamIds: [], roleIds: [] }
 
 /** The viewer object every `canSee` call must hand in: id, admin flag, chat rights. */
 const viewer = (userId: string | undefined, opts?: { admin?: boolean; chat?: { canSend: boolean; canComment: boolean } }) => ({
@@ -43,14 +49,44 @@ describe('who owns a playbook', () => {
     expect(isOwner({ ownerUserId: OTHER }, ME)).toBe(false)
     expect(isOwner({ ownerUserId: undefined }, ME)).toBe(false)
     expect(isOwner({ ownerUserId: ME }, undefined)).toBe(false)
-    expect(canEdit({ ownerUserId: ME }, ME)).toBe(true)
+    expect(canEdit({ ownerUserId: ME }, viewer(ME))).toBe(true)
   })
-  it('lets the owner edit, and nobody else while no chat is shared', () => {
-    expect(canEdit({ ownerUserId: OTHER }, ME)).toBe(false)
+  it('lets the owner edit, and nobody else while no chat is shared and they are not a Legal Admin', () => {
+    expect(canEdit({ ownerUserId: OTHER }, viewer(ME))).toBe(false)
+  })
+  // obj-lb-playbook.r.a-legal-admin-does-everything-on-every-playbook, decided 2026-11-17
+  it('lets a Legal Admin edit any playbook, their own and anybody else\'s, with no chat at all', () => {
+    expect(canEdit({ ownerUserId: OTHER }, viewer(ME, { admin: true }))).toBe(true)
+    expect(canEdit({ ownerUserId: ME }, viewer(ME, { admin: true }))).toBe(true)
   })
   it('puts it under Yours or Shared with you', () => {
     expect(ownerTab({ ownerUserId: ME }, ME)).toBe('yours')
     expect(ownerTab({ ownerUserId: OTHER }, ME)).toBe('shared')
+  })
+})
+
+// decided 2026-11-17 (pm:request-2026-11-17-playbook-roles-and-teams.md): a Legal Admin does
+// everything on every playbook; archive and delete are the Admin's ALONE now, the owner
+// included among those refused — reversing PR #773's owner-archive. Restore and Publish stayed
+// the owner's too, beside the Admin.
+describe('who may archive, delete, restore and publish a playbook (decided 2026-11-17)', () => {
+  const row = { ownerUserId: ME }
+
+  it('archive and delete are a Legal Admin\'s alone, never the owner\'s', () => {
+    expect(mayArchiveOrDeletePlaybook(ADMIN)).toBe(true)
+    expect(mayArchiveOrDeletePlaybook(NOT_ADMIN)).toBe(false)
+  })
+
+  it('restore is the owner\'s, or a Legal Admin\'s on any playbook', () => {
+    expect(mayRestorePlaybook(row, NOT_ADMIN)).toBe(true)
+    expect(mayRestorePlaybook({ ownerUserId: OTHER }, NOT_ADMIN)).toBe(false)
+    expect(mayRestorePlaybook({ ownerUserId: OTHER }, ADMIN)).toBe(true)
+  })
+
+  it('publish is the owner\'s, or a Legal Admin\'s on any playbook', () => {
+    expect(mayPublishPlaybook(row, NOT_ADMIN)).toBe(true)
+    expect(mayPublishPlaybook({ ownerUserId: OTHER }, NOT_ADMIN)).toBe(false)
+    expect(mayPublishPlaybook({ ownerUserId: OTHER }, ADMIN)).toBe(true)
   })
 })
 
@@ -301,15 +337,20 @@ describe("a playbook's link page", () => {
 describe('where a Playbooks row opens', () => {
   const row = { playbook_key: 'pb-1', ownerUserId: 'o', status: 'live' as const, audience: 'workspace' as const, unique_name: 'nda-abc123' }
   it("opens the owner's own in its chat", () => {
-    expect(rowOpensAt(row, 'o')).toEqual({ path: '/playbooks/pb-1', edit: true })
+    expect(rowOpensAt(row, viewer('o'))).toEqual({ path: '/playbooks/pb-1', edit: true })
   })
   it("opens anyone else's published one on its link page", () => {
-    expect(rowOpensAt(row, 'v')).toEqual({ path: '/playbooks/nda-abc123/details', edit: false })
+    expect(rowOpensAt(row, viewer('v'))).toEqual({ path: '/playbooks/nda-abc123/details', edit: false })
   })
   it('opens one with no link yet on its own page', () => {
-    expect(rowOpensAt({ ...row, unique_name: undefined }, 'v')).toEqual({ path: '/playbooks/pb-1', edit: false })
+    expect(rowOpensAt({ ...row, unique_name: undefined }, viewer('v'))).toEqual({ path: '/playbooks/pb-1', edit: false })
     // the same encoded path the copied page link carries
-    expect(rowOpensAt({ ...row, playbook_key: 'a/b?c' }, 'o').path).toBe('/playbooks/a%2Fb%3Fc')
+    expect(rowOpensAt({ ...row, playbook_key: 'a/b?c' }, viewer('o')).path).toBe('/playbooks/a%2Fb%3Fc')
+  })
+  // a Legal Admin edits every playbook in place too (obj-lb-playbook.r.a-legal-admin-does-everything-on-every-playbook),
+  // so a row they do not own opens on its own editable page, not the read-only link page
+  it('opens anyone else\'s published one on its own editable page for a Legal Admin', () => {
+    expect(rowOpensAt(row, viewer('v', { admin: true }))).toEqual({ path: '/playbooks/pb-1', edit: true })
   })
 })
 

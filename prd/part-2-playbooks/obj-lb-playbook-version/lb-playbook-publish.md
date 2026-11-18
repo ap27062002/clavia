@@ -102,7 +102,7 @@ sources:
   - pm:answers.md "owner only: editors change the draft, and only the owner presses Publish, so one person signs off what reviews use"
   - live:playbook.publish.v3.ts "message = 'Only the owner of this playbook can publish it. Nothing was written.'"
   - fe:data/playbookAccess.ts "Publish, Rename, Versions and Delete stay the owner's alone (`isOwner`), as there."
-  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "{mine && sharingOn(sharing) && !archived && !viewingOld && ("
+  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "{publisher && sharingOn(sharing) && !archived && !viewingOld && ("
 ```
 
 **Withdrawn on 2026-11-17 as far as the Admin goes.** The PM ruled that an Admin on the Legal team
@@ -174,7 +174,7 @@ questions: []
 examples: [obj-lb-playbook-version.lb-playbook-publish.x.sharing-off-no-button]
 proofs: []
 sources:
-  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "{mine && sharingOn(sharing) && !archived && !viewingOld && ("
+  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "{publisher && sharingOn(sharing) && !archived && !viewingOld && ("
 ```
 
 The automation itself does not read the setting. A call made round the screens still publishes.

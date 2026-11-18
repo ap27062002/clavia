@@ -105,7 +105,7 @@ proofs: [tests/automations/6ae182ccf0959a6e5a711f6f.json#lb304-unarchiving-a-pla
 sources:
   - pm:answers.md "a restored archived playbook always comes back as a draft"
   - pm:answers.md "one Publish dialog that also decides who can view, and no Unpublish"
-  - fe:clavia/playbooks/playbookTitleMenu.ts "s.archived ? 'restore' : 'archive',"
+  - fe:clavia/playbooks/playbookTitleMenu.ts "const archiveOrRestore = s.archived"
   - be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_5.json "Refuse an unarchive of a playbook that is not archived"
   - be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_5.json "is not archived, so there is nothing to unarchive. Nothing was written."
 ```

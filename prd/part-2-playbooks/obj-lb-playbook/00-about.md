@@ -485,7 +485,7 @@ The screens read the person's own role row on the chat kept on the playbook, els
 merged rights: those add the app-wide role every user holds, so a Commenter would read as a
 Contributor. Who may publish, restore a version, delete or hand a playbook over is a rule on each of
 those action pages. On the screens, Publish and the title menu's Rename, Versions and Archive stay
-the owner's (fe:clavia/artifact/viewers/PlaybookArtifact.tsx "const mine = owner && !!row && isOwner(row, me.userId)");
+the owner's (fe:clavia/artifact/viewers/PlaybookArtifact.tsx "const mine = !!row && isOwner(row, me.userId) && !open.published");
 an editor who is not the owner gets only Restore version there, on an older version
 (fe:clavia/playbooks/playbookTitleMenu.ts "const restoreVersion = s.editor && s.viewingOld"), and changes the
 name in the playbook's own title, as an editor of its name. A legal admin who is not the owner
@@ -600,7 +600,7 @@ Built for LB-212, which reverses LB-309: the prototype's six items are back on t
 and Copy Link and Download, which LB-309 added, stay between Duplicate and the rule. Delete to an
 Admin is the PM's 2026-11-09 ruling (q.obj-lb-playbook-a-legal-admin-deletes-and-archives-completely);
 the row shows Delete to the owner and to a legal admin, and to nobody else
-(fe:clavia/playbooks/playbookListRules.ts "...(mayDeletePlaybook(s.row, s.me) ? (['delete'] as const) : []),"),
+(fe:clavia/playbooks/playbookListRules.ts "...(archiverOrDeleter ? (['delete'] as const) : []),"),
 which closes the gap `f.playbook-row-menu-delete-owner-only` for Delete (Atlas LB-642). An item a person
 may not run is not shown, as in the title menu, rather than shown greyed. The row itself still opens
 the playbook, as View does (fe:clavia/playbooks/PlaybooksListScreen.tsx "onOpen={openRow}"). What Copy
@@ -1055,7 +1055,7 @@ examples: [obj-lb-playbook.x.publish-an-archived-playbook]
 proofs: []
 sources:
   - pm:answers.md "refuse: publish refuses an archived playbook and says to restore it to a draft first"
-  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "{mine && sharingOn(sharing) && !archived && !viewingOld && ("
+  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "{publisher && sharingOn(sharing) && !archived && !viewingOld && ("
   - live:playbook.publish.v3.ts "sets the playbook live at that version number."
 ```
 

@@ -34,6 +34,7 @@ import {
   defaultLinkName,
   failureMessage,
   failureResult,
+  isOwner,
   linkCandidate,
   linkStatusOf,
   normalizeLinkInput,
@@ -163,6 +164,11 @@ export default function PublishPlaybookDialog({
   const me = useSignedInUser()
   // blank when it has no name, as the enterprise chat's orgName is: "Everyone at "
   const workspace = me.workspace ?? ''
+  // who the audience is, and the link name, stay the OWNER's alone
+  // (q.obj-lb-playbook-who-sets-the-audience, open): a Legal Admin who is not the owner may
+  // open this dialog (`mayPublishPlaybook`) and publish, but the URL and "Visible to" sections
+  // below show the stored values read only, never editable, for them
+  const viewerIsOwner = isOwner(row, me.userId)
   const { publish } = usePublishPlaybook()
   const { edit } = usePlaybookEdit()
   // LB-768: the app's sharing settings, read live from Settings (`playbookSharing`) instead
@@ -253,7 +259,11 @@ export default function PublishPlaybookDialog({
       // link name, or an audience, nobody asked it to have. `set_link_name` is sent once,
       // at the first publish; `set_audience` only when it changed.
       if (!linkSet) await edit(setLinkNameInput(pb.id, name_))
-      if (audienceDirty) await edit(setAudienceInput(pb.id, audience, people))
+      // who can view is the owner's alone (q.obj-lb-playbook-who-sets-the-audience, open): a
+      // Legal Admin publishing someone else's playbook never sends it — on a first publish the
+      // empty stored audience reads as changed, and the automation refuses the Admin (QA, 18 Nov);
+      // left empty, a published row reads as the workspace (obj-lb-playbook.f.audience)
+      if (audienceDirty && viewerIsOwner) await edit(setAudienceInput(pb.id, audience, people))
       setBaseline({ audience, people: audience === 'restricted' ? people : [] })
       if (!linkSet) setPublishedLink(name_)
       // success stays on this view: the banner is the feedback
@@ -329,6 +339,7 @@ export default function PublishPlaybookDialog({
           return (
             <RestrictedPanel
               ownerId={row.ownerUserId ?? me.userId}
+              viewerIsOwner={viewerIsOwner}
               meName={me.name}
               meEmail={me.email}
               selected={people}
@@ -362,7 +373,9 @@ export default function PublishPlaybookDialog({
                 </div>
                 <UrlField
                   name={link ?? name}
-                  readOnly={linkSet || busy}
+                  // the link name stays the owner's alone (q.obj-lb-playbook-who-sets-the-audience,
+                  // open): a Legal Admin publishing someone else's playbook sees it, read only
+                  readOnly={linkSet || busy || !viewerIsOwner}
                   copyName={linkSet ? link : undefined}
                   status={!(linkSet || busy) && showStatus ? status : undefined}
                   onChange={(typed) => {
@@ -379,7 +392,8 @@ export default function PublishPlaybookDialog({
                   audience={audience}
                   people={people}
                   workspace={workspace}
-                  readOnly={busy}
+                  // who can view stays the owner's alone too: a Legal Admin sees it, read only
+                  readOnly={busy || !viewerIsOwner}
                   onOpen={() => {
                     setView('whoCanView')
                     setShowStatus(false)
@@ -642,6 +656,7 @@ const label = (u: { name?: string; email?: string; id: string }) => u.name || u.
  */
 function RestrictedPanel({
   ownerId,
+  viewerIsOwner,
   meName,
   meEmail,
   selected,
@@ -650,6 +665,10 @@ function RestrictedPanel({
   onConfirm,
 }: {
   ownerId: string | undefined
+  /** is the signed-in person the playbook's owner? A Legal Admin publishing someone else's
+   *  playbook is not, and must never be shown "(you)" beside the real owner's name, or the
+   *  owner's own name as a fallback for the owner's (`meName`, LB-913-round-6) */
+  viewerIsOwner: boolean
   meName: string | undefined
   meEmail: string | undefined
   selected: string[]
@@ -688,7 +707,9 @@ function RestrictedPanel({
   }
   const chips = open ? picked : picked.slice(0, CHIPS_AT_REST)
   const hidden = picked.length - chips.length
-  const ownerName = names.get(ownerId ?? '') ?? meName ?? ''
+  // the owner's name: looked up first, "me" only as a fallback when the viewer IS the owner —
+  // never the Admin's own name for someone else's playbook (LB-913 round 6)
+  const ownerName = names.get(ownerId ?? '') ?? (viewerIsOwner ? meName : undefined) ?? personLabel(lookup, ownerId ?? '')
 
   return (
     <>
@@ -786,9 +807,13 @@ function RestrictedPanel({
               <Face name={ownerName} className="pbp-av" />
               <span className="pbp-person">
                 <span className="pbp-person-t">
-                  {ownerName} (you)
+                  {ownerName}
+                  {viewerIsOwner ? ' (you)' : ''}
                 </span>
-                {(emails.get(ownerId) ?? meEmail) ? <span className="pbp-person-s">{emails.get(ownerId) ?? meEmail}</span> : null}
+                {(() => {
+                  const email = emails.get(ownerId) ?? (viewerIsOwner ? meEmail : undefined)
+                  return email ? <span className="pbp-person-s">{email}</span> : null
+                })()}
               </span>
               <span className="pbp-owner">Owner</span>
             </div>

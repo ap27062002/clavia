@@ -32,7 +32,7 @@ status becomes archived, and nothing else on it changes. Reviews stop using it, 
 restored to a draft (obj-lb-playbook.lb-playbook-archive-unarchive).
 
 **The title menu starts it (LB-303).** The owner's title menu offers Archive on a playbook that is
-not archived (fe:clavia/playbooks/playbookTitleMenu.ts "s.archived ? 'restore' : 'archive',"), which
+not archived (fe:clavia/playbooks/playbookTitleMenu.ts "const archiveOrRestore = s.archived"), which
 calls the job `archive` of `LB | playbook.archive`
 (fe:clavia/artifact/viewers/PlaybookArtifact.tsx "await archive({ playbookKey: pb.id, action: 'archive' })").
 How the control reaches an Admin who is not the owner is the developers' and designers'; today the
@@ -208,7 +208,7 @@ examples: [obj-lb-playbook.lb-playbook-archive-archive.x.ana-archives-vendor-msa
 proofs: []
 sources:
   - pm:answers.md "yes, an Archive item in the playbook's title menu"
-  - fe:clavia/playbooks/playbookTitleMenu.ts "s.archived ? 'restore' : 'archive',"
+  - fe:clavia/playbooks/playbookTitleMenu.ts "const archiveOrRestore = s.archived"
   - fe:clavia/playbooks/playbookTitleMenu.ts "was archived."
   - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "Couldn't save your last changes, so the playbook was not archived. Try again."
 ```

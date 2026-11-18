@@ -1,35 +1,42 @@
 // Which items a playbook's title menu offers, and what each of its calls says when it answers:
 // testable without rendering the canvas.
 //
-// The book's title menu (prd/screens/part-2-playbooks.md, "Playbook header and title menu"):
-// - Rename, on the newest version, while the playbook is not archived (screen.playbook-artifact.rename).
-// - Versions, once there is a version (screen.playbook-artifact.versions).
+// The book's title menu (prd/screens/part-2-playbooks.md, "Playbook header and title menu"),
+// as the 17 Nov decision leaves it (obj-lb-playbook.r.a-legal-admin-does-everything-on-every-playbook):
+// - Rename, on the newest version, while the playbook is not archived (screen.playbook-artifact.rename):
+//   the owner, or a Legal Admin on any playbook.
+// - Versions, once there is a version (screen.playbook-artifact.versions): the owner, or a
+//   Legal Admin on any playbook.
 // - Restore version, beside Versions, while an older version is on screen, for the owner and
-//   every editor, never on an archived playbook
-//   (obj-lb-playbook.lb-playbook-restore-version.r.restore-version-sits-in-the-title-menu,
-//   .r.which-version-is-restored, .r.an-archived-playbook-is-not-restored). An editor is the
-//   owner today (`canEdit` is `isOwner`), as the restore automation's own gate is.
+//   every editor — a Legal Admin included, since `canEdit` now counts them too — never on an
+//   archived playbook (obj-lb-playbook.lb-playbook-restore-version.r.restore-version-sits-in-the-title-menu,
+//   .r.which-version-is-restored, .r.an-archived-playbook-is-not-restored).
 // - No Clone: the PM took it out of the playbook view (LB-600,
 //   obj-lb-playbook.lb-playbook-duplicate.r.the-title-menu-has-no-clone). A copy is made from the
 //   list's Duplicate, or the chat gate's Clone.
-// - Archive, for the owner, on a playbook that is not archived
-//   (obj-lb-playbook.lb-playbook-archive-archive.r.the-archive-item-sits-in-the-title-menu);
-//   on an archived one the same place offers Restore instead.
-// - Delete, for the owner and for a legal admin on any playbook, below a rule
-//   (screen.playbook-artifact.delete, obj-lb-playbook.lb-playbook-archive-delete.r.the-owner-or-a-legal-admin-deletes).
-// - A legal admin who is not the owner and may not edit it still gets Archive (or Restore) and
-//   Delete, the same `deleter` test as Delete's: no field to type in, no Publish, Rename or
-//   Share, but the playbook is theirs to put away (obj-lb-playbook.r.an-admin-reads-drafts-too).
+// - Archive, on a playbook that is not archived, for a Legal Admin ALONE — its own owner
+//   included among those refused (obj-lb-playbook.lb-playbook-archive-archive.r.only-a-legal-admin-archives,
+//   decided 2026-11-17, reversing PR #773's owner-archive); on an archived one the same place
+//   offers Restore instead, which stayed the owner's or a Legal Admin's
+//   (obj-lb-playbook.lb-playbook-archive-unarchive.r.the-owner-or-a-legal-admin-restores).
+// - Delete, below a rule, for a Legal Admin ALONE, its own owner included among those refused
+//   (screen.playbook-artifact.delete, obj-lb-playbook.lb-playbook-archive-delete.r.only-a-legal-admin-deletes).
+// - A Legal Admin who is not the owner gets this whole menu on someone else's playbook too,
+//   not a restricted one: they edit it in place like the owner (rename, versions, restore
+//   version), and archive/restore/delete it, but Edit with Chat and Publish follow their own
+//   tests (an actual chat right, and `mayPublishPlaybook`, in PlaybookArtifact.tsx).
 
 import type { ArchiveResult, RestoreResult } from '@/data/playbookActions'
 
 export type TitleMenuItem = 'rename' | 'versions' | 'restore-version' | 'archive' | 'restore' | 'delete'
 
 export interface TitleMenuState {
-  /** the signed-in person owns the playbook (and is not on its link page) */
-  mine: boolean
-  /** the signed-in person may edit it (`canEdit`, and not on its link page) */
+  /** may edit it in place (`canEdit`: the owner, a chat editor, or a Legal Admin), and not on
+   *  its link page */
   editor: boolean
+  /** the owner, or a Legal Admin on any playbook: gets Rename, Versions and Restore directly
+   *  (obj-lb-playbook.r.a-legal-admin-does-everything-on-every-playbook), and not on its link page */
+  ownerOrAdmin: boolean
   /** the newest version is on screen and it may be typed into */
   editable: boolean
   /** the playbook has at least one version */
@@ -38,25 +45,25 @@ export interface TitleMenuState {
   viewingOld: boolean
   /** the playbook is archived */
   archived: boolean
-  /** the signed-in person may delete it (`mayDeletePlaybook`, and not on its link page) */
-  deleter: boolean
+  /** may archive or delete it: a Legal Admin alone (`mayArchiveOrDeletePlaybook`), and not on
+   *  its link page */
+  archiverOrDeleter: boolean
 }
 
 export function titleMenuItems(s: TitleMenuState): TitleMenuItem[] {
   const restoreVersion = s.editor && s.viewingOld && !s.archived
-  const del = s.deleter ? (['delete'] as const) : []
-  if (!s.mine) {
-    // a legal admin who is not the owner still archives or restores, the same test as Delete
-    // (obj-lb-playbook.r.an-admin-reads-drafts-too); nobody else gets either without owning it
-    const archiveOrRestore = s.deleter ? ([s.archived ? 'restore' : 'archive'] as const) : []
-    return [...(restoreVersion ? (['restore-version'] as const) : []), ...archiveOrRestore, ...del]
-  }
+  const archiveOrRestore = s.archived
+    ? (s.ownerOrAdmin ? (['restore'] as const) : [])
+    : s.archiverOrDeleter
+      ? (['archive'] as const)
+      : []
   return [
-    ...(s.editable ? (['rename'] as const) : []),
-    ...(s.hasVersions ? (['versions'] as const) : []),
+    // every editor renames (screen.playbook-artifact.rename: "Decided: for every editor")
+    ...(s.editor && s.editable ? (['rename'] as const) : []),
+    ...(s.ownerOrAdmin && s.hasVersions ? (['versions'] as const) : []),
     ...(restoreVersion ? (['restore-version'] as const) : []),
-    s.archived ? 'restore' : 'archive',
-    ...del,
+    ...archiveOrRestore,
+    ...(s.archiverOrDeleter ? (['delete'] as const) : []),
   ]
 }
 

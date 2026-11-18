@@ -78,7 +78,7 @@ examples: [obj-lb-playbook.set-audience.x.ben-cannot-set-who-can-view]
 proofs: []
 sources:
   - pm:answers.md "owner only: editors change the draft, and only the owner presses Publish"
-  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "{mine && sharingOn(sharing) && !archived && !viewingOld && ("
+  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "{publisher && sharingOn(sharing) && !archived && !viewingOld && ("
 ```
 
 #### obj-lb-playbook.set-audience.r.the-apps-settings-decide-the-choices · The app's own settings decide which choices are offered
@@ -159,7 +159,7 @@ proofs: []
 sources:
   - pm:answers.md "the server does the same small things the browser does today"
   - fe:clavia/playbooks/PublishPlaybookDialog.tsx "if (!linkSet) await edit(setLinkNameInput(pb.id, name_))"
-  - fe:clavia/playbooks/PublishPlaybookDialog.tsx "if (audienceDirty) await edit(setAudienceInput(pb.id, audience, people))"
+  - fe:clavia/playbooks/PublishPlaybookDialog.tsx "if (audienceDirty && viewerIsOwner) await edit(setAudienceInput(pb.id, audience, people))"
 ```
 
 Until LB-765 the audience was written before the publish, and a failed publish took it back with

@@ -261,11 +261,15 @@ export default function PlaybooksListScreen() {
   const allTabs = [{ key: 'all', match: () => true } as Pick<ListTab<Row>, 'key' | 'match'>, ...tabs]
 
   // View, and a row's own click: the playbook on its own page, never its chat — your own at its
-  // key, anyone else's where a row of it opens (its Details page once published). LB-221.
+  // key, anyone else's where a row of it opens (its Details page once published, or its own
+  // editable page for a Legal Admin, who edits every playbook in place too). LB-221.
   const openRow = (row: Row) =>
-    navigate(isOwner(row, me.userId) ? playbookPath(row.playbook_key) : rowOpensAt(row, me.userId).path, {
-      state: { fromList: true },
-    })
+    navigate(
+      isOwner(row, me.userId)
+        ? playbookPath(row.playbook_key)
+        : rowOpensAt(row, { userId: me.userId, admin, chat: rightsFor(row.chat_id, row.ownerUserId) }).path,
+      { state: { fromList: true } },
+    )
   // Edit with Chat: straight into its chat, the playbook docked beside it (ThreadScreen opens it)
   const editWithChat = (row: Row) => navigate(`/chat/${pbThreadId(row.playbook_key)}`)
   // Duplicate keeps the list on screen: "<name> copy" lands as the newest row and glows

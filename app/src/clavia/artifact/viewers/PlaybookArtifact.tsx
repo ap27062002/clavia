@@ -14,7 +14,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { useLocation, useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
 import { usePlaybookChatAccess } from '@/clavia/playbooks/usePlaybookChatAccess'
-import { canEdit, canSee, ENTITY, failureMessage, isLegalAdmin, isOwner, mayDeletePlaybook, sharingOn, useArchivePlaybook, useRefresh, useRestorePlaybookVersion, useSharingConfig, useSignedInUser } from '@/data'
+import { canEdit, canSee, ENTITY, failureMessage, isLegalAdmin, isOwner, mayArchiveOrDeletePlaybook, mayPublishPlaybook, mayRestorePlaybook, sharingOn, useArchivePlaybook, useRefresh, useRestorePlaybookVersion, useSharingConfig, useSignedInUser } from '@/data'
 import { useArtifactStore } from '@/clavia/artifact/artifactStore'
 import { leadButton } from '@/clavia/artifact/viewers/leadButton'
 import { playbookArtifact } from '@/clavia/artifact/getArtifactState'
@@ -198,11 +198,31 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
   // URL-case fallback (LB-913), read the one way `usePlaybookChatAccess` reads it everywhere,
   // so this panel never disagrees with the chat page's own gate beside it
   const chat = usePlaybookChatAccess(row, pb.id, me.userId)
-  const owner = !!row && canEdit(row, me.userId, chat.rights) && !open.published
-  // Publish, Rename, Versions and Delete are the owner's alone there, whoever else may edit
-  const mine = owner && !!row && isOwner(row, me.userId)
-  // Delete is the owner's, and a legal admin's on any playbook; never on its link page
-  const deleter = !!row && !open.published && mayDeletePlaybook(row, me)
+  const admin = isLegalAdmin(me)
+  // may edit the playbook in place: the owner, an actual chat editor, OR a Legal Admin on any
+  // playbook (obj-lb-playbook.r.a-legal-admin-does-everything-on-every-playbook, decided 17 Nov);
+  // never on its link page, which is the published version, read only
+  const owner = !!row && canEdit(row, { userId: me.userId, admin, chat: chat.rights }) && !open.published
+  // the literal owner, not on the link page — used only where the Admin must NOT be treated the
+  // same: opening the chat, and the "(you)" wording
+  const mine = !!row && isOwner(row, me.userId) && !open.published
+  // opens the playbook's OWN CHAT: the owner, or an actual chat editor — a bare Legal Admin may
+  // edit this panel in place but may not open someone else's chat
+  // (obj-lb-playbook.r.editors-are-the-owner-and-chat-openers, chat-thread.r.only-the-starter-may-read-it)
+  const canOpenChat = !!row && (isOwner(row, me.userId) || !!chat.rights?.canSend) && !open.published
+  // gets the full title menu directly (Rename, Versions, Restore): the owner, or a Legal Admin
+  // on any playbook; never on its link page
+  const ownerOrAdmin = (mine || admin) && !open.published
+  // Publish is the owner's or a Legal Admin's now (obj-lb-playbook-version.lb-playbook-publish.r.the-owner-or-a-legal-admin-publishes)
+  const publisher = !!row && mayPublishPlaybook(row, me) && !open.published
+  // Archive and Delete are a Legal Admin's ALONE now, its own owner included among those
+  // refused (obj-lb-playbook.lb-playbook-archive-archive.r.only-a-legal-admin-archives,
+  // obj-lb-playbook.lb-playbook-archive-delete.r.only-a-legal-admin-deletes, decided 2026-11-17,
+  // reversing PR #773's owner-archive); never on its link page
+  const archiverOrDeleter = !!row && !open.published && mayArchiveOrDeletePlaybook(me)
+  // Restore stayed the owner's too: the owner, or a Legal Admin on any playbook
+  // (obj-lb-playbook.lb-playbook-archive-unarchive.r.the-owner-or-a-legal-admin-restores)
+  const restorer = !!row && !open.published && mayRestorePlaybook(row, me)
   const { archive } = useArchivePlaybook()
   const { restore: restoreVersion } = useRestorePlaybookVersion()
   // Archive, Restore or Restore version while its call is out (`oneAtATime`)
@@ -286,9 +306,10 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
   const selection = useClauseSelection(shellRef, !!row && onLatest)
   const jumpTo = (key: string) =>
     document.querySelector(`.pbv-cl[data-id="${CSS.escape(key)}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-  // Send to Clavia: the owner's chat on this playbook, started with the thread as its brief
+  // Send to Clavia: the owner's chat on this playbook, started with the thread as its brief —
+  // opening the chat, never a bare Legal Admin (`canOpenChat`)
   const sendToClavia = (brief: string) => {
-    if (!owner) return
+    if (!canOpenChat) return
     const route = `/chat/${playbookThread(pb)}`
     navigate(route, { state: { brief } })
     openArtifact(playbookArtifact(pb.id), { route })
@@ -328,9 +349,10 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
     else if (open.fromList) navigate('/playbooks')
   }
   // the conversation it is edited in, with the playbook docked beside it — the
-  // editor goes along, because the turn writes through this panel's save path
+  // editor goes along, because the turn writes through this panel's save path. Opening the
+  // CHAT, never a bare Legal Admin (`canOpenChat`)
   const editWithChat = () => {
-    if (!owner || archived) return
+    if (!canOpenChat || archived) return
     const id = playbookThread(pb)
     const route = `/chat/${id}`
     navigate(route)
@@ -382,7 +404,7 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
    * refusal brings the playbook back — is read then (deletePlaybook.ts).
    */
   const onDelete = () => {
-    if (!deleter) return
+    if (!archiverOrDeleter) return
     deletePlaybook({ key: pb.id, name: pb.name, archive, refresh })
     doClose()
   }
@@ -393,8 +415,8 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
   // playbook and the list are read again either way (.r.the-screen-reads-it-again-and-says-so).
   const restore = () =>
     oneAtATime(busy, setRunning, 'restore', async () => {
-      // the owner, or a legal admin on any playbook (obj-lb-playbook.r.an-admin-reads-drafts-too)
-      if (!(mine || deleter) || !archived) return
+      // the owner, or a Legal Admin on any playbook (obj-lb-playbook.lb-playbook-archive-unarchive.r.the-owner-or-a-legal-admin-restores)
+      if (!restorer || !archived) return
       try {
         const result = await archive({ playbookKey: pb.id, action: 'unarchive' })
         toast(unarchiveWords(result).words)
@@ -405,15 +427,16 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
       reload()
     })
 
-  // Archive, on purpose, from the title menu (obj-lb-playbook.lb-playbook-archive-archive): the
-  // owner's, on a playbook not archived. What is typed and not saved yet is written first, so
-  // nothing lands in the playbook after it is read-only. Only the status changes; the sheet then
-  // reads as archived, with Restore as the way back. One press runs once, and the item reads
-  // "Archiving…".
+  // Archive, on purpose, from the title menu (obj-lb-playbook.lb-playbook-archive-archive): a
+  // Legal Admin's ALONE now, its own owner included among those refused (decided 2026-11-17,
+  // reversing PR #773's owner-archive), on a playbook not archived. What is typed and not saved
+  // yet is written first, so nothing lands in the playbook after it is read-only. Only the
+  // status changes; the sheet then reads as archived, with Restore as the way back. One press
+  // runs once, and the item reads "Archiving…".
   const onArchive = () =>
     oneAtATime(busy, setRunning, 'archive', async () => {
-      // the owner, or a legal admin on any playbook (obj-lb-playbook.r.an-admin-reads-drafts-too)
-      if (!(mine || deleter) || archived || archiveLanding) return
+      // a Legal Admin alone (obj-lb-playbook.lb-playbook-archive-archive.r.only-a-legal-admin-archives)
+      if (!archiverOrDeleter || archived || archiveLanding) return
       if (await saveNow()) {
         clearSaveError()
         return void toast("Couldn't save your last changes, so the playbook was not archived. Try again.")
@@ -500,16 +523,16 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
     delete: [{ rule: true }, { label: 'Delete', icon: 'trash', danger: true, run: () => confirmDelete.ask(pb.name, onDelete) }],
   }
   const titleMenu: MenuEntry[] = titleMenuItems({
-    mine,
     editor: owner,
+    ownerOrAdmin,
     editable,
     hasVersions: versions.length > 0,
     viewingOld,
     archived,
-    deleter,
+    archiverOrDeleter,
   })
     .flatMap((item) => entries[item])
-    // Delete alone (a legal admin's menu) needs no rule above it
+    // Delete alone (a legal admin's menu on someone else's playbook) needs no rule above it
     .filter((entry, i) => !(i === 0 && 'rule' in entry))
   // beside the chat, and for anyone but the owner, once there are two versions to switch
   // between; never on the link page, which is one version
@@ -568,9 +591,9 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
               </span>
             )}
           </div>
-          {/* the owner's only, and not there at all for anyone else; it steps aside while the
-              name is being renamed */}
-          {full && owner && !renaming && (
+          {/* opens the playbook's own CHAT: the owner, or an actual chat editor — not a bare
+              Legal Admin (`canOpenChat`); steps aside while the name is being renamed */}
+          {full && canOpenChat && !renaming && (
             // an archived playbook is restored before it is worked on (PB-10)
             !archived && (
             <button className="xp-btn xp-edit" type="button" onClick={editWithChat}>
@@ -614,10 +637,12 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
               }}
             />
           )}
-          {/* the owner's, and always "Publish", as the enterprise chat's header has it; gone
-              while the app's settings turn sharing off, as its CanvasPublishButton is */}
+          {/* the owner's, or a Legal Admin's (`publisher`,
+              obj-lb-playbook-version.lb-playbook-publish.r.the-owner-or-a-legal-admin-publishes),
+              and always "Publish", as the enterprise chat's header has it; gone while the
+              app's settings turn sharing off, as its CanvasPublishButton is */}
           {/* not on an archived playbook (Restore it first), nor on an older version (PB-10, PB-16) */}
-          {mine && sharingOn(sharing) && !archived && !viewingOld && (
+          {publisher && sharingOn(sharing) && !archived && !viewingOld && (
             <button
               className="xp-btn xp-publish"
               type="button"
@@ -670,13 +695,14 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
               </span>
             </div>
           )}
-          {/* an archived playbook says so; Restore is the way back to working on it (PB-10) */}
+          {/* an archived playbook says so; Restore is the way back to working on it (PB-10),
+              for the owner or a Legal Admin (`restorer`) */}
           {archived && !viewingOld && (
             <div className="ver-banner" role="status">
               <span className="ver-banner-t">
-                <b>Archived</b> · read-only{mine ? '. Restore it to edit or publish it.' : ''}
+                <b>Archived</b> · read-only{restorer ? '. Restore it to edit or publish it.' : ''}
               </span>
-              {mine && (
+              {restorer && (
                 <span className="ver-banner-a">
                   <button className="btn" type="button" disabled={running != null} onClick={() => void restore()}>
                     {running === 'restore' ? 'Restoring…' : RESTORE}
@@ -703,7 +729,9 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
             canComment={onLatest}
             version={viewVersion}
             newest={viewNewest}
-            isOwner={owner}
+            // gates Send to Clavia, which opens the playbook's own chat — never a bare Legal
+            // Admin (`canOpenChat`)
+            isOwner={canOpenChat}
             editing={editable}
             draft={commentDraft}
             onDraft={setCommentDraft}
@@ -725,7 +753,7 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
       )}
 
       {pop?.kind === 'ver' && <VersionMenu anchor={pop.anchor} versions={versions} current={current ?? last} onPick={pick} onClose={closePop} />}
-      {publishing && mine && row && (
+      {publishing && publisher && row && (
         <PublishPlaybookDialog pb={pb} row={row} saveNow={saveNow} onPublished={reload} onClose={() => setPublishing(false)} />
       )}
       {pop?.kind === 'title' && <PopMenu anchor={pop.anchor} items={titleMenu} onClose={closePop} />}

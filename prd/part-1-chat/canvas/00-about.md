@@ -51,7 +51,7 @@ sit with part-2-playbooks, and so do the two writes that set them — see the Ac
 `published` is set when a playbook is opened from its link, `/playbooks/<name>/details`
 (`fe:clavia/artifact/artifactStore.ts "Opened from its link"`), and the playbook viewer then shows
 the published version read-only to everybody, the owner included
-(`fe:clavia/artifact/viewers/PlaybookArtifact.tsx "const owner = !!row && canEdit(row, me.userId, chat.rights) && !open.published"`).
+(`fe:clavia/artifact/viewers/PlaybookArtifact.tsx "const owner = !!row && canEdit(row, { userId: me.userId, admin, chat: chat.rights }) && !open.published"`).
 Who may change a playbook is part-2-playbooks', so the frame only carries the flag.
 
 **`idxHidden` does have a consumer, and it is not in the canvas frame at all.** The reader of it is
@@ -202,7 +202,7 @@ sources:
   - fe:clavia/screens/PlaybooksScreen.tsx "if (playbookId && !gone) openArtifact(playbookArtifact(playbookId)"
   - fe:clavia/chat/ThreadScreen.tsx "if (state) openArtifact(state, { route: pathname })"
   - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "!canSee(row, { userId: me.userId, admin: isLegalAdmin(me), chat: chat.rights })"
-  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "const owner = !!row && canEdit(row, me.userId, chat.rights) && !open.published"
+  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "const owner = !!row && canEdit(row, { userId: me.userId, admin, chat: chat.rights }) && !open.published"
   - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "const current = viewedVersionIndex({ requested: open.vi, owner, published: pb.published ?? null, last })"
 ```
 

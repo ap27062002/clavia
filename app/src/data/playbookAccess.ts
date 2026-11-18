@@ -77,12 +77,34 @@ export function canSee(row: Access, viewer: PlaybookViewer): boolean {
 export type Viewer = { userId?: string; roleIds?: readonly string[]; teamIds?: readonly string[] }
 
 /**
- * May this person delete the playbook? Its owner, or a legal admin (on the Legal team and holding
- * the Teams by Roles Admin role) on any playbook, and nobody else
- * (obj-lb-playbook.lb-playbook-archive-delete.r.the-owner-or-a-legal-admin-deletes). The
- * automation runs the same test and refuses anyone else.
+ * May this person archive, or delete, the playbook? A Legal Admin (on the Legal team and holding
+ * the Teams by Roles Admin role) alone, on any playbook, whoever owns it — the owner included
+ * among those refused (obj-lb-playbook.lb-playbook-archive-archive.r.only-a-legal-admin-archives,
+ * obj-lb-playbook.lb-playbook-archive-delete.r.only-a-legal-admin-deletes, decided 2026-11-17,
+ * reversing the owner's own archive/delete that PR #773 had added). The automation runs the same
+ * test and refuses anyone else, its own owner included.
  */
-export function mayDeletePlaybook(row: Pick<PlaybookRow, 'ownerUserId'>, me: Viewer): boolean {
+export function mayArchiveOrDeletePlaybook(me: Viewer): boolean {
+  return isLegalAdmin(me)
+}
+
+/**
+ * May this person restore the playbook from the archive? Its owner, or a Legal Admin on any
+ * playbook (obj-lb-playbook.lb-playbook-archive-unarchive.r.the-owner-or-a-legal-admin-restores).
+ * Unlike archiving and deleting, restoring stayed the owner's too — only putting a playbook away
+ * became the Admin's alone.
+ */
+export function mayRestorePlaybook(row: Pick<PlaybookRow, 'ownerUserId'>, me: Viewer): boolean {
+  return isOwner(row, me.userId) || isLegalAdmin(me)
+}
+
+/**
+ * May this person publish the playbook? Its owner, or a Legal Admin on any playbook
+ * (obj-lb-playbook-version.lb-playbook-publish.r.the-owner-or-a-legal-admin-publishes, decided
+ * 2026-11-17). An editor who may change the draft only through a shared chat still may not
+ * publish it, unless they are also a Legal Admin: editing and publishing are different rights.
+ */
+export function mayPublishPlaybook(row: Pick<PlaybookRow, 'ownerUserId'>, me: Viewer): boolean {
   return isOwner(row, me.userId) || isLegalAdmin(me)
 }
 
@@ -122,15 +144,24 @@ export function sharingOf(row: Access): 'Shared' | 'Private' {
 }
 
 /**
- * May this person edit the playbook and work on it in its chat? The enterprise chat's
- * useCanEditArtifact: the owner, or anyone who can open the chat behind it with a right to
- * write in it (an Admin or a Contributor on the chat kept on the playbook, `chat`, LB-637).
- * Without `chat`, the owner alone, as before.
+ * May this person edit the playbook and work on it in its chat page or its own page? The
+ * enterprise chat's useCanEditArtifact, widened by the 17 Nov decision: the owner, anyone who
+ * can open the chat behind it with a right to write in it (an Admin or a Contributor on the chat
+ * kept on the playbook, `chat`, LB-637), OR a Legal Admin on any playbook, their own and anybody
+ * else's (`viewer.admin`, obj-lb-playbook.r.a-legal-admin-does-everything-on-every-playbook).
  *
- * Publish, Rename, Versions and Delete stay the owner's alone (`isOwner`), as there.
+ * Takes the whole viewer object (`PlaybookViewer`, the same shape `canSee` takes), never three
+ * separate optional arguments: LB-766 showed what happens when a caller can leave one out and
+ * still compile (see the comment on `PlaybookViewer`). A Legal Admin may edit a playbook in
+ * place without being able to open its chat — `canEdit` says nothing about whether the CHAT
+ * opens for them; that is `isOwner` or an actual chat right alone, never the bare admin flag
+ * (obj-lb-playbook.r.editors-are-the-owner-and-chat-openers, chat-thread.r.only-the-starter-may-read-it).
+ *
+ * Publish stays the owner's or a Legal Admin's (`mayPublishPlaybook`); who the audience is and
+ * the link name stay the owner's alone (q.obj-lb-playbook-who-sets-the-audience, open).
  */
-export function canEdit(row: Pick<PlaybookRow, 'ownerUserId'>, me: string | undefined, chat?: PlaybookChatRights): boolean {
-  return isOwner(row, me) || !!chat?.canSend
+export function canEdit(row: Pick<PlaybookRow, 'ownerUserId'>, viewer: PlaybookViewer): boolean {
+  return isOwner(row, viewer.userId) || viewer.admin || !!viewer.chat?.canSend
 }
 
 /**
@@ -297,14 +328,15 @@ export function linkPageState(args: {
 
 /**
  * Where a row of the Playbooks list opens, as the enterprise chat's (ArtifactsManager): the
- * owner's own playbook in its chat (its page, then Edit with chat), and anyone else's
- * published one on its link page.
+ * owner's own playbook in its chat (its page, then Edit with chat), anyone who may edit it in
+ * place on its own page too — a Legal Admin included (`canEdit`) — and anyone else's published
+ * one on its link page.
  */
 export function rowOpensAt(
   row: Access & Pick<PlaybookRow, 'playbook_key' | 'status' | 'unique_name'>,
-  me: string | undefined,
+  viewer: PlaybookViewer,
 ): { path: string; edit: boolean } {
-  if (canEdit(row, me)) return { path: playbookPath(row.playbook_key), edit: true }
+  if (canEdit(row, viewer)) return { path: playbookPath(row.playbook_key), edit: true }
   if (row.status === 'live' && row.unique_name) return { path: detailsPath(row.unique_name), edit: false }
   return { path: playbookPath(row.playbook_key), edit: false }
 }

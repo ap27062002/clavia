@@ -13,7 +13,7 @@ Each line names where its words come from. The action's own page is [part-2-play
 ## In short
 
 - **Who may:** Lawyer (`actor.lawyer`), Legal admin (`actor.legal-admin`).
-- **Started from:** "Restore, in a band that says "Archived · read-only. Restore it to edit or publish it."" on Playbook header and title menu (above the sheet of an archived playbook; decided: for the owner and for an Admin on the Legal team (2026-11-09), today for the owner alone, a gap; others see "Archived · read-only" alone); "Restore, and Restoring… while it runs" on Playbook header and title menu (the title menu, on an archived playbook; decided: for the owner and for an Admin on the Legal team (2026-11-09); today for the owner alone, a gap).
+- **Started from:** "Restore, in a band that says "Archived · read-only. Restore it to edit or publish it."" on Playbook header and title menu (above the sheet of an archived playbook; for the owner and for an Admin on the Legal team (obj-lb-playbook.lb-playbook-archive-unarchive.r.the-owner-or-a-legal-admin-restores); others see "Archived · read-only" alone); "Restore, and Restoring… while it runs" on Playbook header and title menu (the title menu, on an archived playbook; for the owner and for an Admin on the Legal team (obj-lb-playbook.lb-playbook-archive-unarchive.r.the-owner-or-a-legal-admin-restores)).
 - **Where the code starts it:** `screen.playbook-artifact.restore-to-drafts`, `screen.playbook-artifact.archived-banner-restore`.
 - **Its own rules:** 6 (1 decided, 2 removed, 3 today).
 - **Linked things it reaches:** 0 rows. **People part way through:** 0 rows.
