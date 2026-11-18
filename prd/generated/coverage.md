@@ -9,7 +9,7 @@ status: generated
 
 Made by `build.py`. Do not edit by hand.
 
-Things: 26. Actions: 104. Rules: 1201 (decided 714, removed 174, today 251, unknown 62). Ripple rows: 122. Part-way rows: 23. Questions: 744.
+Things: 26. Actions: 104. Rules: 1201 (decided 714, removed 174, today 251, unknown 62). Ripple rows: 122. Part-way rows: 23. Questions: 766.
 
 ## Per part
 
@@ -19,7 +19,7 @@ Things: 26. Actions: 104. Rules: 1201 (decided 714, removed 174, today 251, unkn
 | part-1-chat | 181 | 1 | 25 |
 | part-2-playbooks | 194 | 8 | 93 |
 | part-3-templates | 12 | 0 | 9 |
-| part-4-requests | 496 | 19 | 396 |
+| part-4-requests | 496 | 19 | 418 |
 | part-6-vault | 227 | 16 | 138 |
 | part-7-contracts | 18 | 14 | 7 |
 | part-9-settings | 60 | 5 | 37 |
@@ -77,6 +77,7 @@ Things: 26. Actions: 104. Rules: 1201 (decided 714, removed 174, today 251, unkn
 | part-3-templates/legal-template/open-in-editor.md | 4 | 0 | 1 |
 | part-3-templates/legal-template/reclaim-as-version.md | 2 | 0 | 1 |
 | part-3-templates/legal-template/update.md | 3 | 0 | 2 |
+| part-4-requests/feature-intake-channels.md | 0 | 0 | 22 |
 | part-4-requests/feature-intake-list.md | 0 | 0 | 3 |
 | part-4-requests/feature-intake-requester-view.md | 0 | 0 | 1 |
 | part-4-requests/kinds-legal-comment-origin.md | 0 | 0 | 1 |
