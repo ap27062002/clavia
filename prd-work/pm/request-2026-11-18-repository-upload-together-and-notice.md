@@ -79,3 +79,9 @@ The understanding confirmed with "Yes please go ahead", as it was put to him:
 Asked: "No assignee, a name-only assignee, or a Non-legal assignee: the document gets no owner. Only Legal Admins are its Editors until a Legal Admin sets an owner." Answer:
 
 Correct
+
+## Where a Legal Admin sets an owner, 18 Nov 2026, word for word
+
+Asked: "One open question: where a Legal Admin sets an owner on a document that has none. I recommended a "Make owner" item in the Share dialog, offering Legal team members only. Until it's answered, Legal Admins remain the only Editors of such a document." Answer:
+
+Not needed

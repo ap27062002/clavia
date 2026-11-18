@@ -385,7 +385,7 @@ sources:
 This answers q.legal-repository-document-share-and-a-changed-deal-team.
 
 #### legal-repository-document.r.no-owner-without-a-legal-assignee · A Clavia document whose request has no Legal assignee lands with no owner
-**If** a Clavia document lands while its request has no assignee, an assignee held as a name only, with no user, or an assignee who is not on the app's Legal team, **then the system shall** leave the document's owner empty, so only Legal Admins are its Editors until one sets an owner, and still copy its Viewers as legal-repository-document.r.a-clavia-documents-viewers-are-copied-once says.
+**If** a Clavia document lands while its request has no assignee, an assignee held as a name only, with no user, or an assignee who is not on the app's Legal team, **then the system shall** leave the document's owner empty for good, so only Legal Admins are its Editors, and still copy its Viewers as legal-repository-document.r.a-clavia-documents-viewers-are-copied-once says.
 
 ```rule
 id: legal-repository-document.r.no-owner-without-a-legal-assignee
@@ -396,12 +396,13 @@ states: []
 level: edge
 status: decided
 decision: dec.2026-11-18.a-clavia-document-with-no-legal-assignee-has-no-owner
-questions: [q.legal-repository-document-how-a-legal-admin-sets-an-owner]
+questions: []
 examples: [legal-repository-document.x.signed-while-unassigned]
 proofs: []
 sources:
   - pm:request-2026-11-18-repository-upload-together-and-notice.md "the document gets no owner. Only Legal Admins are its Editors until a Legal Admin sets an owner."
   - pm:request-2026-11-18-repository-upload-together-and-notice.md "Correct"
+  - pm:request-2026-11-18-repository-upload-together-and-notice.md "Not needed"
 ```
 
 Each case can happen today. A request may sit with nobody ("empty means nobody has it",
@@ -2054,8 +2055,8 @@ default_if_no_answer: no way in this version; the document stays with Legal Admi
 door: two-way
 level: edge
 who: [product]
-status: open
-answer: none
+status: answered
+answer: no way in this version; the document stays with Legal Admins as its Editors — pm:request-2026-11-18-repository-upload-together-and-notice.md "Not needed"
 ```
 
 #### legal-repository-document.r.every-heading-sorts-and-blanks-go-last · Every heading sorts, newest first by default, blanks last

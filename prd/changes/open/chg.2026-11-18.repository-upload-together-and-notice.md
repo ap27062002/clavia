@@ -32,7 +32,7 @@ examples that still named the old Counterparty dropdown lose those words.
 | legal-repository-document.r.no-owner-without-a-legal-assignee | added | part-6-vault/legal-repository-document/00-about.md | no owner without a Legal assignee |
 | legal-repository-document.r.a-clavia-documents-viewers-are-copied-once | changed | part-6-vault/legal-repository-document/00-about.md | points at the no-owner rule |
 | legal-repository-document.add.r.sets-the-owner-and-who-may-see-it | changed | part-6-vault/legal-repository-document/add.md | points at the no-owner rule |
-| q.legal-repository-document-how-a-legal-admin-sets-an-owner | added | part-6-vault/legal-repository-document/00-about.md | open, two-way |
+| q.legal-repository-document-how-a-legal-admin-sets-an-owner | added | part-6-vault/legal-repository-document/00-about.md | answered: no one sets an owner later |
 | feat.repository-add.scope.progress | changed | part-6-vault/feature-repository-add.md | the ×, the notice, files shown at the end |
 | feat.repository-add.scope.failed-files-summary | changed | part-6-vault/feature-repository-add.md | marks, five files then View all, retry as its own batch |
 | screen.repository-upload-notice | added | screens/part-6-vault.md | the notice, with status and × |
