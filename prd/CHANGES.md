@@ -8,6 +8,7 @@ status: draft
 # Changes
 
 One line per merged change note, newest first.
+- 2026-11-19: chg.2026-11-19.repository-clavia-request-and-certificate — a Clavia document keeps its Intake request, shown as a Request link above Source, and the envelope's certificate of completion, downloadable from the details page (dec.2026-11-19.a-clavia-document-links-its-request-and-keeps-its-certificate).
 - 2026-11-17: chg.2026-11-17.lb-894-expired-by-end-date — a Repository document reads Expired from the day after its End date whatever Renewal says, as Hitansh Chandra answered on Atlas LB-894.
 - 2026-11-16: chg.2026-11-16.add-in-download-book — the Add-In card's Install becomes Download, which saves clavia-word-add-in.xml, the Word add-in's Office manifest made for the app's own address; anyone signed in may press it, and off https it is turned off with a line saying why, as Harshal Kotti asked (dec.2026-11-16.the-add-in-card-downloads-the-add-in-file)
 - 2026-11-16: chg.2026-11-16.lb-900-intake-other-people — the Intake list's Assigned to and Submitted by each end with Other people, for the requests held or submitted by someone who is not one of the app's users, so the counts of each add up to the view, as the PM answered on LB-900 through Vinay Khatri in chat (dec.2026-11-16.intake-people-filters-end-with-other-people; a book miss: the rows were silent on people who are not app users)

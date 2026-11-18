@@ -9,7 +9,7 @@ who_may: [actor.lawyer, actor.legal-admin, actor.docusign-connect]
 started_from: []
 started_by: [legal-repository-import.check]
 touches: [legal-repository-document.l.envelope]
-writes_fields: [legal-repository-document.f.name, legal-repository-document.f.counterparty, legal-repository-document.f.type, legal-repository-document.f.end-date, legal-repository-document.f.signed-date, legal-repository-document.f.last-updated, legal-repository-document.f.created-on, legal-repository-document.f.source, legal-repository-document.f.file, legal-repository-document.f.file-format, legal-repository-document.f.envelope-id, legal-repository-document.f.envelope-document, legal-repository-document.f.custom-fields, legal-repository-field.f.key, legal-repository-field.f.value, legal-repository-field.f.kind, legal-repository-field.f.source-passage, legal-repository-document.f.erase-not-before, legal-repository-document.f.owner, legal-repository-document.f.shared-with, legal-repository-document.f.general-access]
+writes_fields: [legal-repository-document.f.name, legal-repository-document.f.counterparty, legal-repository-document.f.type, legal-repository-document.f.end-date, legal-repository-document.f.signed-date, legal-repository-document.f.last-updated, legal-repository-document.f.created-on, legal-repository-document.f.source, legal-repository-document.f.file, legal-repository-document.f.file-format, legal-repository-document.f.envelope-id, legal-repository-document.f.envelope-document, legal-repository-document.f.custom-fields, legal-repository-field.f.key, legal-repository-field.f.value, legal-repository-field.f.kind, legal-repository-field.f.source-passage, legal-repository-document.f.erase-not-before, legal-repository-document.f.owner, legal-repository-document.f.shared-with, legal-repository-document.f.general-access, legal-repository-document.f.request, legal-repository-document.f.certificate]
 writes_history: []
 edits_kinds: []
 reads: [legal-repository-import]
@@ -348,6 +348,25 @@ examples: [legal-repository-document.add.x.a-custom-field-write-fails]
 proofs: []
 sources:
   - pm:request-2026-11-12-repository.md "A file that cannot be opened or read is not added."
+```
+
+#### legal-repository-document.add.r.a-clavia-document-takes-its-request-and-certificate · A Clavia document takes its request and the envelope's certificate when it lands
+**When** a Clavia import is added as a document, **the system shall** store on the document the request it came from (legal-repository-document.f.request) and the envelope's certificate of completion as a separate file (legal-repository-document.f.certificate), once; no document of another source holds either.
+
+```rule
+id: legal-repository-document.add.r.a-clavia-document-takes-its-request-and-certificate
+ears: event
+uses: [legal-repository-document.f.request, legal-repository-document.f.certificate, legal-repository-document.f.source]
+cases: []
+states: []
+status: decided
+decision: dec.2026-11-19.a-clavia-document-links-its-request-and-keeps-its-certificate
+questions: []
+examples: [legal-repository-import.x.an-envelope-with-two-documents]
+proofs: []
+sources:
+  - pm:request-2026-11-19-repository-clavia-request-and-certificate.md "store the request id and the certificate when a document lands;"
+  - pm:request-2026-11-19-repository-clavia-request-and-certificate.md "Filled only when Source is Clavia, set once when the document lands, never edited by hand."
 ```
 
 ## 3. Examples

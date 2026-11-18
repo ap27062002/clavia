@@ -14,7 +14,7 @@ Each line names where its words come from. The action's own page is [part-6-vaul
 
 - **Who may:** Lawyer (`actor.lawyer`), Legal admin (`actor.legal-admin`), DocuSign Connect, and the status fetch every 20 minutes (`actor.docusign-connect`).
 - **Started from:** the action Check an incoming file, and add it only if it is signed by all and readable.
-- **Its own rules:** 13 (10 decided, 1 removed, 2 unknown).
+- **Its own rules:** 14 (11 decided, 1 removed, 2 unknown).
 - **Linked things it reaches:** 1 rows. **People part way through:** 0 rows.
 - **At a glance:** legal-repository-document.l.envelope → keep. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
 
@@ -111,6 +111,11 @@ writes no history row (legal-repository-document.history.none).
 **If** a write of the add fails or never answers part way (the document is written but one of its custom fields or its stored file is not), **then the system shall** take back what it wrote, try the whole add once more, and, if that fails too, end the file as Not added with "Could not be read".
 - Status: unknown; open: q.legal-repository-document-add-is-all-or-nothing.
 - Example legal-repository-document.add.x.a-custom-field-write-fails: Given Ana uploads "Birch Labs NDA.pdf"; it passes its checks. When the add writes the document and its first custom field, and the write of the second custom field times out, on the first try and on the second. Then the document and its custom fields are taken back; Ana's Upload details lists the file under Could not be read; read back: Ana reloads the list; no "Birch Labs NDA" row is there, and no In process row for it.
+
+#### legal-repository-document.add.r.a-clavia-document-takes-its-request-and-certificate · A Clavia document takes its request and the envelope's certificate when it lands
+**When** a Clavia import is added as a document, **the system shall** store on the document the request it came from (legal-repository-document.f.request) and the envelope's certificate of completion as a separate file (legal-repository-document.f.certificate), once; no document of another source holds either.
+- Status: decided.
+- Example legal-repository-import.x.an-envelope-with-two-documents: Given an Intake request sent "Mutual NDA" and "DPA" for signature in one envelope. When the last signer signs, and Clavia learns the envelope is completed. Then two imports come in, "Mutual NDA" and "DPA", each Source Clavia; each document they become holds the request as its request, and the envelope's certificate of completion as a separate file; read back: opening the DPA shows the request's number in Request, above Source, and its Download offers Download certificate.
 
 ## 3. What happens to linked things
 

@@ -9,7 +9,7 @@ status: generated
 
 Made by `build.py`. Do not edit by hand.
 
-Required pairs: 145. Full grid (every action x every link of its thing, in or out): 627 pairs, 523 not answered anywhere. The full grid is only counted.
+Required pairs: 146. Full grid (every action x every link of its thing, in or out): 640 pairs, 535 not answered anywhere. The full grid is only counted.
 
 | action | link, state or kind | why required | answer |
 |---|---|---|---|
@@ -24,6 +24,7 @@ Required pairs: 145. Full grid (every action x every link of its thing, in or ou
 | legal-request.delete | legal-comment.l.request | end-of-life, link in | cascade legal-comment.r.a-delete-takes-the-comments-with-it |
 | legal-request.delete | legal-document.l.request | end-of-life, link in | cascade legal-document.r.a-request-delete-takes-every-document-and-version |
 | legal-request.delete | legal-email.l.request | end-of-life, link in | keep legal-email.r.an-email-survives-its-request |
+| legal-request.delete | legal-repository-document.l.request | end-of-life, link in | cascade legal-request.delete.r.also-deletes-the-repository-copy |
 | obj-lb-playbook-clause.remove | obj-lb-contract-review-clause.l.playbook-clause | end-of-life, link in | keep obj-lb-playbook-clause.remove.r.a-clause-a-review-cites-is-removed-too |
 | obj-lb-playbook-clause.remove | obj-lb-playbook-version.l.snapshot-clauses | end-of-life, link in | keep obj-lb-playbook-clause.remove.r.versions-keep-a-removed-clause |
 | obj-lb-playbook.lb-playbook-archive-archive | canvas.l.playbook | end-of-life, link in | keep obj-lb-playbook.r.who-may-see-a-playbook |

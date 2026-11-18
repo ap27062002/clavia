@@ -31,8 +31,8 @@ event (actor.docusign-connect), received by Intake's `Legal Intake | DocuSign Ev
 (6aeb754d03b6cd105ecc1f74), drives it, and a fetch of the envelope's status every 20 minutes, Intake's
 `Legal Intake | DocuSign Sync` (6ae5ad503687116aeda74a8d), is the backstop for an event that never
 came. When either finds every signer has signed, each signed document of the envelope is brought in
-as one import, with source Clavia, named as the request's document and with no link to the request
-(legal-repository-import.r.one-import-per-signed-document). Each import then goes through
+as one import, with source Clavia, named as the request's document and linked to the request, with the envelope's certificate
+of completion kept beside it (legal-repository-import.r.one-import-per-signed-document). Each import then goes through
 legal-repository-import.check like any other file. An envelope adds its documents once only,
 however often an event or a fetch reports it. No person starts this action, and no person sees its
 In process row (legal-repository-import.r.a-clavia-import-shows-no-in-process-row). Nothing of this
@@ -184,8 +184,8 @@ given:
 when: the second signer signs, and DocuSign's Connect event for E-77 arrives
 then:
   - two imports are made, source Clavia, named "Kestrel MSA" and "Kestrel DPA", each holding DocuSign's signed copy without the certificate page
-  - neither import, nor the documents they become, names RQ-1042
-  - read back: once their checks pass, every Legal user's Repository list shows both documents with Source Clavia
+  - each document holds RQ-1042 as its request, and the envelope's certificate of completion as a separate file
+  - read back: once their checks pass, the Repository list shows both documents with Source Clavia, and opening Kestrel MSA shows Request RQ-1042 above Source
 proof: none
 ```
 

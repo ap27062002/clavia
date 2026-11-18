@@ -9,7 +9,7 @@ status: generated
 
 Made by `build.py`. Do not edit by hand.
 
-Things: 26. Actions: 104. Rules: 1201 (decided 714, removed 174, today 251, unknown 62). Ripple rows: 122. Part-way rows: 23. Questions: 766.
+Things: 26. Actions: 104. Rules: 1208 (decided 721, removed 174, today 251, unknown 62). Ripple rows: 123. Part-way rows: 23. Questions: 766.
 
 ## Per part
 
@@ -20,7 +20,7 @@ Things: 26. Actions: 104. Rules: 1201 (decided 714, removed 174, today 251, unkn
 | part-2-playbooks | 194 | 8 | 93 |
 | part-3-templates | 12 | 0 | 9 |
 | part-4-requests | 496 | 19 | 418 |
-| part-6-vault | 227 | 16 | 138 |
+| part-6-vault | 234 | 16 | 138 |
 | part-7-contracts | 18 | 14 | 7 |
 | part-9-settings | 60 | 5 | 37 |
 | screens | 0 | 0 | 6 |
@@ -130,11 +130,11 @@ Things: 26. Actions: 104. Rules: 1201 (decided 714, removed 174, today 251, unkn
 | part-6-vault/feature-repository-list.md | 0 | 0 | 1 |
 | part-6-vault/legal-counterparty-name/00-about.md | 5 | 0 | 2 |
 | part-6-vault/legal-counterparty-name/add.md | 6 | 0 | 5 |
-| part-6-vault/legal-repository-document/00-about.md | 68 | 3 | 50 |
-| part-6-vault/legal-repository-document/add.md | 13 | 2 | 7 |
+| part-6-vault/legal-repository-document/00-about.md | 72 | 3 | 50 |
+| part-6-vault/legal-repository-document/add.md | 14 | 2 | 7 |
 | part-6-vault/legal-repository-document/delete.md | 10 | 0 | 6 |
 | part-6-vault/legal-repository-document/download-group.md | 4 | 1 | 4 |
-| part-6-vault/legal-repository-document/download.md | 1 | 0 | 0 |
+| part-6-vault/legal-repository-document/download.md | 3 | 0 | 0 |
 | part-6-vault/legal-repository-document/erase-after-retention.md | 11 | 3 | 5 |
 | part-6-vault/legal-repository-document/set-counterparty.md | 8 | 0 | 5 |
 | part-6-vault/legal-repository-document/set-end-date.md | 4 | 0 | 1 |

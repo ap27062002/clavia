@@ -50,8 +50,10 @@ data in the browser and stores nothing.
 | legal-repository-document.f.source | Source | `source` | choice: device-upload (none), sharepoint (none), google-drive (none), clavia | yes | no | n/a: a choice, not an id | how the document arrived. Device upload, SharePoint and Google Drive need no field of their own; Clavia fills legal-repository-document.f.envelope-id. The closed list and the action each value calls are on kinds-legal-repository-source.md. Read-only, last of the Document Fields | pm:request-2026-11-12-repository.md "uploaded from a computer." · pm:request-2026-11-12-repository.md "signed through Intake and DocuSign." |
 | legal-repository-document.f.file | File | `file` | text | yes | yes | n/a: a handle into the file store, which is no record of this book (the platform's file record is the not-written row e-asset) | the signed file itself, copied in and kept exactly as it was. Marked personal: a signed document carries the signers' names and signatures. Where it is stored is q.legal-repository-document-where-files-are-stored | pm:request-2026-11-12-repository.md "Clavia copies each file in and stores it; it does not just link to it or index it." |
 | legal-repository-document.f.file-format | File format | `fileFormat` | choice: pdf, doc, docx | yes | no | n/a: a choice, not an id | the format the file was stored in; a download gives back the same (legal-repository-document.r.files-are-pdf-doc-or-docx-and-keep-their-format) | pm:request-2026-11-12-repository.md "Upload accepts these three, and download gives back the same format." |
-| legal-repository-document.f.envelope-id | DocuSign envelope | `envelopeId` | id | when legal-repository-document.f.source = clavia | no | legal-repository-document.l.envelope | the DocuSign envelope a Clavia document was signed in. An envelope with several documents gives one Repository document each, so several documents may hold one envelope; with legal-repository-document.f.envelope-document it is the key that keeps a document from being added twice (dec.2026-11-12.one-repository-document-per-signed-document). The document keeps no link to its Intake request | pm:request-2026-11-12-repository.md "Each signed DocuSign envelope is added exactly once." · pm:request-2026-11-12-repository.md "One per document, unlinked" |
-| legal-repository-document.f.envelope-document | DocuSign document | `envelopeDocumentId` | text | when legal-repository-document.f.source = clavia | no | n/a: DocuSign's own handle for one document inside the envelope, which is no record of this book | which document of the envelope this Repository document is. Together with legal-repository-document.f.envelope-id it is unique, so a repeated completion event adds nothing twice | pm:request-2026-11-12-repository.md "One per document, unlinked" · pm:request-2026-11-12-repository.md "If the completion event arrives twice, or is retried, no second copy is made." |
+| legal-repository-document.f.envelope-id | DocuSign envelope | `envelopeId` | id | when legal-repository-document.f.source = clavia | no | legal-repository-document.l.envelope | the DocuSign envelope a Clavia document was signed in. An envelope with several documents gives one Repository document each, so several documents may hold one envelope; with legal-repository-document.f.envelope-document it is the key that keeps a document from being added twice (dec.2026-11-12.one-repository-document-per-signed-document). Since 2026-11-19 the document also keeps its Intake request, legal-repository-document.f.request (dec.2026-11-19.a-clavia-document-links-its-request-and-keeps-its-certificate) | pm:request-2026-11-12-repository.md "Each signed DocuSign envelope is added exactly once." · pm:request-2026-11-12-repository.md "One per document" |
+| legal-repository-document.f.envelope-document | DocuSign document | `envelopeDocumentId` | text | when legal-repository-document.f.source = clavia | no | n/a: DocuSign's own handle for one document inside the envelope, which is no record of this book | which document of the envelope this Repository document is. Together with legal-repository-document.f.envelope-id it is unique, so a repeated completion event adds nothing twice | pm:request-2026-11-12-repository.md "One per document" · pm:request-2026-11-12-repository.md "If the completion event arrives twice, or is retried, no second copy is made." |
+| legal-repository-document.f.request | Request | `request` | id | no | no | legal-repository-document.l.request | the Intake request a Clavia document came from, set once by legal-repository-document.add when the document lands and never edited by hand. Empty for every other source, and for a Clavia document that landed before 2026-11-19: there is no backfill | pm:request-2026-11-19-repository-clavia-request-and-certificate.md "Filled only when Source is Clavia, set once when the document lands, never edited by hand." · pm:request-2026-11-19-repository-clavia-request-and-certificate.md "Not filled for documents that landed before this change: no backfill." |
+| legal-repository-document.f.certificate | Certificate of completion | `certificate` | text | no | yes | n/a: a handle into the file store, as legal-repository-document.f.file | the envelope's DocuSign certificate of completion, a file kept beside the signed copy, stored when a Clavia document lands; empty for every other source and for a Clavia document that landed before 2026-11-19. Marked personal: it names the signers, their emails and IPs. Ours (`ours: yes`): a delete or the retention erase takes it with the document, as its stored file | pm:request-2026-11-19-repository-clavia-request-and-certificate.md "Clavia documents only, stored when the document lands." · pm:request-2026-11-19-repository-clavia-request-and-certificate.md "Marked personal: it names the signers, their emails and IPs." |
 | legal-repository-document.f.status | Status | not stored: worked out when read | choice: active, expired, terminated | no | no | n/a: a choice, not an id | Terminated when legal-repository-document.f.terminated-on is set; else the status set by hand when legal-repository-document.f.status-by-hand is set; else Expired when legal-repository-document.c.is-expired holds; else Active (legal-repository-document.r.status-is-worked-out-when-read). Only Terminated, as the termination date, and a hand-set Active or Expired are ever written. Renewal plays no part in the worked-out status (dec.2026-11-17.expired-goes-by-the-end-date-alone) | pm:answers.md "Let expired go by end date alone for now (manually set possible by admin and assignees)" · pm:answers.md "Yes manual update always wins" |
 | legal-repository-document.f.last-renewal | Last renewal (gone) | not stored: was worked out when read | text | no | no | n/a: words, not an id | no longer worked out or shown (dec.2026-11-18.renewal-is-only-a-custom-field). It read "Auto-renewed on <date>" for an Auto document past its End date. Nothing replaces it: Renewal is only a custom field | pm:answers.md "Renewal - only add in custom field if present" |
 | legal-repository-document.f.custom-fields | Custom fields | `customFields` | list | no | yes | n/a: keys are key, kind, value, read and sourceSentence, none an id | the document's custom fields, one item each (legal-repository-field), in the order they appear in the document, written by legal-repository-document.add and changed one value at a time by legal-repository-field.edit (legal-repository-field.r.custom-fields-are-a-list-in-the-document, dec.2026-11-13.custom-fields-are-a-list-in-the-document). Empty when the extractor found none. Marked personal because its values and sentences may name a person. The design prototype calls it `fields` | pm:request-2026-11-12-repository.md "As per the design prototype" · pm:request-2026-11-12-repository.md "Its pushed, checked once" · proto:src/repository-data.js "created: at, updated: at, fields: kept, uploader: null };" |
@@ -90,6 +92,7 @@ one of eight fixed values, not a template, so it has none either.
 | id | to | stored at | how many | enforced by | depends on | if target deleted | if target archived | if target merged | if holder copied | source |
 |---|---|---|---|---|---|---|---|---|---|---|
 | legal-repository-document.l.envelope | unknown | `envelopeId` | one | nothing | id only | unknown q.legal-document-signing-envelope-is-the-developers-call | unknown q.legal-document-signing-envelope-is-the-developers-call | unknown q.legal-document-signing-envelope-is-the-developers-call | n/a: a document is never copied | pm:request-2026-11-12-repository.md "Each signed DocuSign envelope is added exactly once." |
+| legal-repository-document.l.request | legal-request | `request` | one | nothing | id only | cascade legal-request.delete.r.also-deletes-the-repository-copy | n/a: a request has no archive this link sees; a request delete takes the document with it (dec.2026-11-14.a-request-delete-also-deletes-its-repository-copy) | n/a: requests are never merged | n/a: a document is never copied | pm:request-2026-11-19-repository-clavia-request-and-certificate.md "Add the link `legal-repository-document.l.request` to legal-request." |
 | legal-repository-document.l.shared-with | n/a: a platform user of the tenant, which is not a record of this app and has no page | `sharedWith` | many | nothing | id only | n/a: the platform's users are not this app's records and no action in this book deletes one; a user who is gone sees nothing, since they cannot sign in | n/a: the platform's users have no archive this book can see | n/a: the platform's users are never merged by this app | n/a: a document is never copied | pm:request-2026-11-14-repository-hitansh-answers.md "the person who uploaded it, Legal Admin, and whoever they share it with." |
 | legal-repository-document.l.status-set-by | n/a: a platform user of the tenant, which is not a record of this app and has no page | `statusSetBy` | one | nothing | id only | n/a: the platform's users are not this app's records and no action in this book deletes one; the id stays as written, and the document's status is unchanged | n/a: the platform's users have no archive this book can see | n/a: the platform's users are never merged by this app | n/a: a document is never copied | pm:answers.md "Yes manual update always wins" |
 | legal-repository-document.l.owner | n/a: a platform user of the tenant, which is not a record of this app and has no page | `owner` | one | nothing | id only | n/a: the platform's users are not this app's records and no action in this book deletes one; a user who is gone sees nothing, since they cannot sign in | n/a: the platform's users have no archive this book can see | n/a: the platform's users are never merged by this app | n/a: a document is never copied | pm:request-2026-11-15-repository-share.md "Editor - Owner (uploader in case of upload / googledrive / sharepoint & assignee in case of clavia)  & Legal Admin only" |
@@ -110,7 +113,9 @@ Made by the script into [generated/points-at-me.md](../../generated/points-at-me
 
 | when someone does | through | answer | what happens | decided by | full answer |
 |---|---|---|---|---|---|
+| legal-request.delete (Delete a request for good) | legal-repository-document.l.request | cascade | Deleting a request also deletes its signed copy in the Repository | legal-request.delete.r.also-deletes-the-repository-copy | [open](../../answers/legal-request-delete.md) |
 | legal-repository-import.check (Check an incoming file, and add it only if it is signed by all and readable) | legal-repository-import.l.document | keep | the document the add has just made is not changed by the check; the import only points at it from then on | legal-repository-import.check.r.a-pass-starts-the-add | [open](../../answers/legal-repository-import-check.md) |
+| legal-request.delete (Delete a request for good) | legal-repository-document.l.request | cascade | the Repository document the request sent, with its file and its certificate, is deleted with the request (dec.2026-11-14.a-request-delete-also-deletes-its-repository-copy) | legal-request.delete.r.also-deletes-the-repository-copy | [open](../../answers/legal-request-delete.md) |
 
 **Its own actions that other things start:**
 
@@ -2199,7 +2204,7 @@ proof: none
 ```
 
 #### legal-repository-document.r.nine-document-fields-in-order · The details page shows seven Document Fields, in a fixed order
-**The system shall** show, under "Document Fields", always these seven, in this order: Counterparty, Type, Status, End date, Signed date, Last updated, Source, one line each with the label on the left, except that Counterparty shows each of the document's names on its own line, each with its own ×, and, with no name, the greyed "Set"; under the title it shall show "<Counterparty> · <Status>", and a terminated document's Status shall read "Terminated · <date>".
+**The system shall** show, under "Document Fields", always these seven, in this order: Counterparty, Type, Status, End date, Signed date, Last updated, Source, with an eighth, Request, directly above Source on a Clavia document (legal-repository-document.r.a-clavia-document-shows-its-request), one line each with the label on the left, except that Counterparty shows each of the document's names on its own line, each with its own ×, and, with no name, the greyed "Set"; under the title it shall show "<Counterparty> · <Status>", and a terminated document's Status shall read "Terminated · <date>".
 
 ```rule
 id: legal-repository-document.r.nine-document-fields-in-order
@@ -2240,6 +2245,133 @@ then:
   - the subtitle reads "Birch Labs · Terminated"
   - Status reads "Terminated · 2 Nov 2026", third of seven fields
 proof: none
+```
+
+
+#### legal-repository-document.r.a-clavia-document-shows-its-request · A Clavia document shows its request above Source, as a link
+**While** a document's Source is Clavia, **the system shall** show a Request field in Document Fields, directly above Source, reading the request's number, such as RQ-1042, as a link that opens the request in Intake in a new browser tab, to anyone who can open the document.
+
+```rule
+id: legal-repository-document.r.a-clavia-document-shows-its-request
+ears: state
+uses: [legal-repository-document.f.request, legal-repository-document.f.source, legal-request.f.number]
+cases: [how-records-open]
+states: []
+status: decided
+decision: dec.2026-11-19.a-clavia-document-links-its-request-and-keeps-its-certificate
+questions: []
+examples: [legal-repository-document.x.birch-labs-shows-its-request]
+proofs: []
+sources:
+  - pm:request-2026-11-19-repository-clavia-request-and-certificate.md "show a Request field in Document Fields, directly above Source, reading the request's number (e.g. RQ-1042) as a link that opens the request in Intake."
+  - pm:request-2026-11-19-repository-clavia-request-and-certificate.md "New tab"
+```
+
+Ours (`ours: yes`): a Viewer sees the field as an Editor does; nobody edits it. Request is no list
+column, filter or search term.
+
+```example
+id: legal-repository-document.x.birch-labs-shows-its-request
+rules: [legal-repository-document.r.a-clavia-document-shows-its-request, legal-repository-document.r.the-read-says-what-the-request-is]
+case: how-records-open
+states: []
+given:
+  - "Birch Labs DPA" landed from RQ-1042's envelope; Ana, its owner, opens it
+when: she reads Document Fields and presses RQ-1042
+then:
+  - Request reads RQ-1042, on the line above Source, which reads Clavia
+  - RQ-1042 opens in Intake in a new tab, and the document stays open
+proof: none
+```
+
+
+#### legal-repository-document.r.no-access-to-the-request-shows-a-message · A person who cannot open the request is told so and stays on the document
+**When** a person who cannot open a Clavia document's request presses its Request link, **the system shall** stay on the document page, show "You don't have access to <request number>.", and open nothing.
+
+```rule
+id: legal-repository-document.r.no-access-to-the-request-shows-a-message
+ears: event
+uses: [legal-repository-document.f.request]
+cases: [how-records-open]
+states: []
+status: decided
+decision: dec.2026-11-19.a-clavia-document-links-its-request-and-keeps-its-certificate
+questions: []
+examples: [legal-repository-document.x.ravi-cannot-open-rq-1042]
+proofs: []
+sources:
+  - pm:request-2026-11-19-repository-clavia-request-and-certificate.md "stay on the document page"
+  - pm:request-2026-11-19-repository-clavia-request-and-certificate.md "and open nothing."
+```
+
+Who may open a request is Intake's to decide, at the server (legal-request.r.a-read-asks-who-is-reading);
+this rule only says what the Repository shows when the answer is no. The page knows before the
+press, from the document's read (legal-repository-document.r.the-read-says-what-the-request-is).
+
+```example
+id: legal-repository-document.x.ravi-cannot-open-rq-1042
+rules: [legal-repository-document.r.no-access-to-the-request-shows-a-message, legal-repository-document.r.the-read-says-what-the-request-is]
+case: how-records-open
+states: []
+given:
+  - Ravi is a Viewer of "Birch Labs DPA", which came from RQ-1042, and may not open RQ-1042
+when: he presses RQ-1042 in Document Fields
+then:
+  - "You don't have access to RQ-1042." shows, no tab opens, and the document page stays
+proof: none
+```
+
+
+#### legal-repository-document.r.an-older-clavia-document-has-no-request · A Clavia document that landed before 19 Nov shows — for Request
+**While** a Clavia document landed before its request was stored, on 2026-11-19, **the system shall** show "—" in the Request field.
+
+```rule
+id: legal-repository-document.r.an-older-clavia-document-has-no-request
+ears: state
+uses: [legal-repository-document.f.request]
+cases: [empty-input]
+states: []
+status: decided
+decision: dec.2026-11-19.a-clavia-document-links-its-request-and-keeps-its-certificate
+questions: []
+examples: [legal-repository-document.x.an-older-clavia-document]
+proofs: []
+sources:
+  - pm:request-2026-11-19-repository-clavia-request-and-certificate.md "landed before its request was stored"
+  - pm:request-2026-11-19-repository-clavia-request-and-certificate.md "Not filled for documents that landed before this change: no backfill."
+```
+
+```example
+id: legal-repository-document.x.an-older-clavia-document
+rules: [legal-repository-document.r.an-older-clavia-document-has-no-request]
+case: empty-input
+states: []
+given:
+  - "Kestrel MSA" landed from an envelope on 14 Nov 2026, before requests were stored
+when: Ana opens it
+then:
+  - Request reads "—", with no link; Source reads Clavia
+proof: none
+```
+
+
+#### legal-repository-document.r.the-read-says-what-the-request-is · A document's read says its request's number, whether it still exists and whether the reader may open it
+**When** a person opens a Clavia document, **the system shall** return with the document its request's number, whether the request still exists (a deleted request takes its Repository documents with it, legal-request.delete.r.also-deletes-the-repository-copy), whether that person may open it, and whether the document has a certificate, so the page draws the Request field and the Download button without asking again.
+
+```rule
+id: legal-repository-document.r.the-read-says-what-the-request-is
+ears: event
+uses: [legal-repository-document.f.request, legal-repository-document.f.certificate, legal-request.f.number]
+cases: []
+states: []
+status: decided
+decision: dec.2026-11-19.a-clavia-document-links-its-request-and-keeps-its-certificate
+questions: []
+examples: [legal-repository-document.x.birch-labs-shows-its-request, legal-repository-document.x.ravi-cannot-open-rq-1042]
+proofs: []
+sources:
+  - pm:request-2026-11-19-repository-clavia-request-and-certificate.md "returns the request's number, whether it still exists, and whether the reader can open it."
+  - pm:request-2026-11-19-repository-clavia-request-and-certificate.md "Get returns the request number, whether it exists, whether the reader can open it, and whether the document has a certificate."
 ```
 
 #### legal-repository-document.r.a-field-dropdown-saves-at-once · A Document Field dropdown saves the moment a new value is picked
@@ -2753,10 +2885,14 @@ proof: none
 ## 12. Keep and erase rule
 | id | rule | duty | source |
 |---|---|---|---|
-| legal-repository-document.keep.seven-years-after-expiry | A document, its custom fields and its stored file are kept for 7 years after the document expires, for now (dec.2026-11-12.documents-are-kept-seven-years-after-expiry), and the person may later change the length or make it a setting. Two things erase them: a Legal user's delete, for good once the Undo message is off screen (legal-repository-document.delete, dec.2026-11-12.a-deleted-document-is-gone-for-good), and the retention erase once legal-repository-document.c.past-retention holds (legal-repository-document.erase-after-retention). The file is personal (it carries signers' names and signatures), so both erases take it. When the 7 years start is legal-repository-document.c.past-retention; where the file sits is q.legal-repository-document-where-files-are-stored | n/a: no duty in goals-duties-cost.md names the Repository yet; the 7-year keep is decided here | pm:request-2026-11-12-repository.md "lets keep it 7 years long after expiry for now (might change later or can be configurable)" · pm:request-2026-11-12-repository.md "Is a deleted document gone for good once the Undo message disappears?" · pm:request-2026-11-12-repository.md "Yes" |
+| legal-repository-document.keep.seven-years-after-expiry | A document, its custom fields, its stored file and a Clavia document's certificate of completion are kept for 7 years after the document expires, for now (dec.2026-11-12.documents-are-kept-seven-years-after-expiry), and the person may later change the length or make it a setting. Two things erase them: a Legal user's delete, for good once the Undo message is off screen (legal-repository-document.delete, dec.2026-11-12.a-deleted-document-is-gone-for-good), and the retention erase once legal-repository-document.c.past-retention holds (legal-repository-document.erase-after-retention). The file is personal (it carries signers' names and signatures), so both erases take it. When the 7 years start is legal-repository-document.c.past-retention; where the file sits is q.legal-repository-document-where-files-are-stored | n/a: no duty in goals-duties-cost.md names the Repository yet; the 7-year keep is decided here | pm:request-2026-11-12-repository.md "lets keep it 7 years long after expiry for now (might change later or can be configurable)" · pm:request-2026-11-12-repository.md "Is a deleted document gone for good once the Undo message disappears?" · pm:request-2026-11-12-repository.md "Yes" |
 
 ## 13. Conflicts
-None: the request's earlier line on a document with no End date is replaced by the person's later
+| id | source a says | source b says | question | source |
+|---|---|---|---|---|
+| legal-repository-document.conflict.counterparty-name-key | a Repository document keeps its counterparty names as a personal list under `counterpartyName` (legal-repository-document.f.counterparty) | the Intake request it links to (legal-repository-document.l.request) keeps one counterparty as plain text under the same key (legal-request.f.counterparty-name) | n/a: two records, two meanings; nothing copies one into the other, and the Request field holds only the request's id | pm:request-2026-11-19-repository-clavia-request-and-certificate.md "Add the link `legal-repository-document.l.request` to legal-request." |
+
+Otherwise none: the request's earlier line on a document with no End date is replaced by the person's later
 answer (legal-repository-document.r.no-end-date-shows-blank), and its dropdown-only Counterparty is
 widened by a later answer (legal-repository-document.r.a-typed-name-joins-the-list). Neither is
 quoted as a rule.

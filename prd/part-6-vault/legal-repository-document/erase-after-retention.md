@@ -78,6 +78,9 @@ sources:
   - pm:request-2026-11-12-repository.md "Terminated: 7 years from termination; auto or no End date: kept while Active, 7 years start once it expires or is terminated"
 ```
 
+Ours (`ours: yes`): a Clavia document's certificate of completion (legal-repository-document.f.certificate)
+is erased with it, as its stored file is; the 19 Nov brief leaves this to the book.
+
 A document that became due by its add or by a person's edit waits a day first
 (legal-repository-document.erase-after-retention.r.a-newly-due-document-waits-a-day). When
 the 7 years start is answered (dec.2026-11-12.retention-starts-at-the-documents-end).

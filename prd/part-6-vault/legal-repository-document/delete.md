@@ -130,6 +130,9 @@ sources:
   - pm:request-2026-11-12-repository.md "It is removed from the repository for everyone."
 ```
 
+Ours (`ours: yes`): a Clavia document's certificate of completion (legal-repository-document.f.certificate)
+goes with it, as its stored file does; the 19 Nov brief does not say, and nothing else would erase it.
+
 The custom fields and the import exist only for their document
 (legal-repository-field.keep.with-its-document, legal-repository-import.keep.until-checked-then-with-its-document),
 and the stored file is marked personal, so "gone for good" takes all three.

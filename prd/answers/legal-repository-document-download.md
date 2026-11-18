@@ -13,9 +13,9 @@ Each line names where its words come from. The action's own page is [part-6-vaul
 ## In short
 
 - **Who may:** Lawyer (`actor.lawyer`), Legal admin (`actor.legal-admin`).
-- **Started from:** "Download" on Document details page (ours: the document pane's header, before ×); "Download" on Repository list (ours: the row menu, third item).
-- **Where the code starts it:** `screen.repository-list.row-download`, `screen.repository-details.download`.
-- **Its own rules:** 1 (1 decided).
+- **Started from:** "Download" on Document details page (ours: the document pane's header, before ×; while the document has a certificate it opens a menu of screen.repository-details.download-document and screen.repository-details.download-certificate); "Download certificate" on Document details page (ours: the Download menu, second, only while the document has a certificate); "Download document" on Document details page (ours: the Download menu, first, only while the document has a certificate); "Download" on Repository list (ours: the row menu, third item).
+- **Where the code starts it:** `screen.repository-list.row-download`, `screen.repository-details.download`, `screen.repository-details.download-document`, `screen.repository-details.download-certificate`.
+- **Its own rules:** 3 (3 decided).
 - **Linked things it reaches:** 0 rows. **People part way through:** 0 rows.
 
 ## 1. What it does
@@ -39,6 +39,16 @@ legal-repository-document.download-group.
 **When** a Legal user downloads a document, **the system shall** give the browser the document's stored file, unchanged and in its stored format, named after the document with that format's extension, and show "Downloading <name>.pdf" (or .doc or .docx).
 - Status: decided.
 - Example legal-repository-document.download.x.acme-msa-from-the-row: Given "Acme MSA" is Expired; it was uploaded as a 14-page signed PDF. When Raj, a Legal Junior, opens its row's ⋯ menu on the list and picks Download. Then the message reads "Downloading Acme MSA.pdf"; the browser saves Acme MSA.pdf, the same 14 pages with their signatures; read back: Raj opens the saved file; it is byte for byte the PDF Ana uploaded, and the document's Last updated has not moved.
+- Example legal-repository-document.download.x.a-numbered-docx-from-the-details-page: Given "Orbit SOW (1)" was uploaded as a DOCX. When Meera, a Legal Admin, presses Download on its details page. Then the message reads "Downloading Orbit SOW (1).docx" and the browser saves a DOCX, not a PDF.
+
+#### legal-repository-document.download.r.download-offers-the-certificate · On a document with a certificate, the pane's Download offers the document or its certificate
+**While** a document has a certificate of completion, **when** a person who can open it presses Download in the document pane, **the system shall** offer "Download document" and "Download certificate"; Download document gives the stored file as legal-repository-document.download.r.the-stored-file-under-the-documents-name says, and Download certificate saves the certificate as a PDF named "<Document name> – Certificate of completion". Anyone who can open the document, a Viewer or an Editor, may download its certificate.
+- Status: decided.
+- Example legal-repository-document.download.x.birch-labs-certificate: Given "Birch Labs DPA" came from RQ-1042 and holds the envelope's certificate; Ravi is its Viewer. When Ravi presses Download in the document pane, then Download certificate. Then a menu offers "Download document" and "Download certificate"; a PDF named "Birch Labs DPA – Certificate of completion" is saved; read back: the row menu's Download on the same document saves only "Birch Labs DPA.pdf", with no menu.
+
+#### legal-repository-document.download.r.download-without-a-certificate-is-direct · On a document with no certificate, Download downloads at once
+**While** a document has no certificate of completion, **when** a person presses Download in the document pane, **the system shall** download the document at once, with no menu.
+- Status: decided.
 - Example legal-repository-document.download.x.a-numbered-docx-from-the-details-page: Given "Orbit SOW (1)" was uploaded as a DOCX. When Meera, a Legal Admin, presses Download on its details page. Then the message reads "Downloading Orbit SOW (1).docx" and the browser saves a DOCX, not a PDF.
 
 ## 3. What happens to linked things
@@ -75,6 +85,7 @@ None: no history rule names this action.
 
 - screen.repository-list.row-download shows: Downloading <name>.pdf (or .doc / .docx). What really happens: the stored file is saved under the document's name with its stored format's extension (rule [legal-repository-document.download.r.the-stored-file-under-the-documents-name](../part-6-vault/legal-repository-document/download.md)).
 - screen.repository-details.download shows: Downloading <name>.pdf (or .doc / .docx). What really happens: the same file as from the row menu (rule [legal-repository-document.download.r.the-stored-file-under-the-documents-name](../part-6-vault/legal-repository-document/download.md)).
+- screen.repository-details.download-certificate shows: <Document name> – Certificate of completion, saved as a PDF. What really happens: the envelope's certificate of completion is saved under that name (rule [legal-repository-document.download.r.download-offers-the-certificate](../part-6-vault/legal-repository-document/download.md)).
 
 ## 9. Rules on other pages that decide part of this
 

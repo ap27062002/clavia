@@ -8,7 +8,7 @@ feature: feat.intake-work.scope.prototype-controls
 who_may: [actor.legal-admin]
 started_from: [screen.intake-list.row-delete, screen.request-page.more-delete]
 started_by: []
-touches: [legal-activity.l.request, legal-document.l.request, legal-comment.l.request, legal-email.l.request]
+touches: [legal-activity.l.request, legal-document.l.request, legal-comment.l.request, legal-email.l.request, legal-repository-document.l.request]
 writes_fields: []
 writes_history: []
 edits_kinds: []
@@ -140,7 +140,7 @@ sources:
 ```
 
 #### legal-request.delete.r.also-deletes-the-repository-copy · Deleting a request also deletes its signed copy in the Repository
-**When** a request is deleted and one or more of its documents was fetched into the Repository once signed (legal-repository-import.add-signed-in-clavia), **the system shall** delete that Repository document too, with its custom fields, its import and its stored file, found by the envelope and document ids it keeps (legal-repository-document.f.envelope-id, legal-repository-document.f.envelope-document), the same pair a DocuSign fetch uses; the Repository document holds no stored link back to the request (dec.2026-11-12.one-repository-document-per-signed-document), so this is the only way the two are tied together.
+**When** a request is deleted and one or more of its documents was fetched into the Repository once signed (legal-repository-import.add-signed-in-clavia), **the system shall** delete that Repository document too, with its custom fields, its import and its stored file, found by the envelope and document ids it keeps (legal-repository-document.f.envelope-id, legal-repository-document.f.envelope-document), the same pair a DocuSign fetch uses, which also finds a document that landed before 2026-11-19 and so holds no request (legal-repository-document.f.request); the certificate of completion it keeps goes with it.
 
 ```rule
 id: legal-request.delete.r.also-deletes-the-repository-copy
@@ -263,14 +263,14 @@ proof: none
 | id | link | answer | what happens to the linked thing | rule | status | source |
 |---|---|---|---|---|---|---|
 | legal-request.delete~legal-activity.l.request | legal-activity.l.request | cascade | every line of the thread is deleted in the same run | legal-request.delete.r.takes-the-thread | decided | pm:answers.md "its thread, its documents and their versions away for good at once" |
+| legal-request.delete~legal-repository-document.l.request | legal-repository-document.l.request | cascade | the Repository document the request sent, with its file and its certificate, is deleted with the request (dec.2026-11-14.a-request-delete-also-deletes-its-repository-copy) | legal-request.delete.r.also-deletes-the-repository-copy | decided | pm:request-2026-11-19-repository-clavia-request-and-certificate.md "Deleted with request" |
 | legal-request.delete~legal-document.l.request | legal-document.l.request | cascade | every document on the request is deleted with its versions; a version's editable copy the platform cannot erase stays inside the platform, out of the app's reach, until it is purged (legal-request.delete.r.goes-ahead-while-a-copy-cannot-be-erased, dec.2026-11-14.a-delete-goes-ahead-and-the-copies-wait-for-a-platform-purge) | legal-request.delete.r.takes-the-documents-and-comments-and-waits-for-a-contract | decided | pm:answers.md "its thread, its documents and their versions away for good at once" |
 | legal-request.delete~legal-comment.l.request | legal-comment.l.request | cascade | every comment on the request's documents is deleted | legal-request.delete.r.takes-the-documents-and-comments-and-waits-for-a-contract | decided | pm:answers.md "its thread, its documents and their versions away for good at once" |
 | legal-request.delete~legal-email.l.request | legal-email.l.request | keep | the request's emails are left untouched: each is a record of something that may already have reached the counterparty, so it stays readable after the request is gone | legal-email.r.an-email-survives-its-request | decided | see legal-email.r.an-email-survives-its-request |
 
-The Repository document holds no stored link back to the request
-(dec.2026-11-12.one-repository-document-per-signed-document), so it has no row of its own here;
-legal-request.delete.r.also-deletes-the-repository-copy still cascades to it, found by the
-envelope and document ids it keeps, and the delete dialog warns of this first (Atlas LB-781).
+Since 2026-11-19 a Repository document keeps its request (legal-repository-document.l.request), and its
+ripple row above says legal-request.delete.r.also-deletes-the-repository-copy cascades to it, found by
+the envelope and document ids it keeps; the delete dialog warns of this first (Atlas LB-781).
 
 ## 5. People part way through
 None: a delete takes the request away, so nobody is left waiting on it.

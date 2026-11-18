@@ -28,3 +28,5 @@ may_change_if: related documents link a Repository document to its request or it
 
 ## 3. Why
 Hitansh Chandra decided this for the PM team in chat on 2026-11-12, in the request's own answer sections (pm:request-2026-11-12-repository.md). One-way: stored data shape. The once-key is the envelope and the document within it, so a second completion event adds nothing. The card's option named DocuSign's signed copy without the certificate of completion. The first card's short answer chose that option as written, and a card on 2026-11-13 confirmed the file in the person's own words, pm:request-2026-11-12-repository.md "Without the certificate: DocuSign's signed copy only", so the rule no longer rests on the card's label alone.
+
+On 2026-11-19 dec.2026-11-19.a-clavia-document-links-its-request-and-keeps-its-certificate changed two parts of this: the document now keeps a link to its Intake request, and the envelope's certificate of completion is kept with it as a separate file. One document per document in the envelope, its name and its main file, the signed copy without the certificate page, stand.

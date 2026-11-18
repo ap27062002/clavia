@@ -41,7 +41,7 @@ not a record (a person cannot act on it by itself).
 | legal-repository-import.f.file | file | `file` | text | when legal-repository-import.f.state = in-process | yes | n/a: a handle into the file store, which is no record of this book | the incoming file while it is checked. Once Added, the stored file is the document's (legal-repository-document.f.file) and the import holds none; once Not added, it is erased. Marked personal for the same reason as the document's file: a signed document carries signers' names and signatures | pm:request-2026-11-12-repository.md "Clavia copies each file in and stores it; it does not just link to it or index it." |
 | legal-repository-import.f.document | document | `repositoryDocumentId` | id | when legal-repository-import.f.state = added | no | legal-repository-import.l.document | the Repository document this import became | pm:request-2026-11-12-repository.md "Each file goes through the checks in 10.4. Only files that pass are added." |
 | legal-repository-import.f.envelope-id | DocuSign envelope | `envelopeId` | id | when legal-repository-import.f.source = clavia | no | legal-repository-import.l.envelope | the completed DocuSign envelope a Clavia import comes from. An envelope with several documents gives one import each; with legal-repository-import.f.envelope-document it is the key that lets a repeated DocuSign Connect event, or the status fetch run every 20 minutes behind it, find them and add nothing twice (how, the developers decide: legal-repository-import.r.signed-documents-are-fetched-like-intake) | pm:request-2026-11-12-repository.md "If the completion event arrives twice, or is retried, no second copy is made." |
-| legal-repository-import.f.envelope-document | DocuSign document | `envelopeDocumentId` | text | when legal-repository-import.f.source = clavia | no | n/a: DocuSign's own handle for one document inside the envelope, which is no record of this book | which document of the envelope this import brings in; copied onto the Repository document | pm:request-2026-11-12-repository.md "One per document, unlinked" |
+| legal-repository-import.f.envelope-document | DocuSign document | `envelopeDocumentId` | text | when legal-repository-import.f.source = clavia | no | n/a: DocuSign's own handle for one document inside the envelope, which is no record of this book | which document of the envelope this import brings in; copied onto the Repository document | pm:request-2026-11-12-repository.md "One per document" |
 | legal-repository-import.f.started-by | started by | `startedBy` | id | no | yes | legal-repository-import.l.started-by | the platform user who uploaded or picked the file; only they see its corner card and Upload details (legal-repository-import.retry.r.only-the-uploader-retries). It has no other use, so it is cleared the moment the import turns Added or Not added. Blank for a Clavia import, which DocuSign's completion starts, learned as Intake learns it | pm:request-2026-11-12-repository.md "Only the uploader sees them, always at the top" |
 | legal-repository-import.f.created-on | created on | `createdOn` | date | yes | no | n/a: a timestamp, not an id | when the file came in; Upload details lists the files in process in the order they came in | pm:request-2026-11-12-repository.md "Its row sits at the top of the list." |
 
@@ -312,8 +312,8 @@ then:
 proof: none
 ```
 
-#### legal-repository-import.r.one-import-per-signed-document · A completed envelope gives one import per document, with no link to its request
-**When** Clavia learns that every signer of an Intake request's DocuSign envelope has signed (legal-repository-import.r.signed-documents-are-fetched-like-intake), **the system shall** make one import for each document in the envelope, holding DocuSign's signed copy of that document without the certificate of completion, named as the request's document, with Source Clavia, and keeping no link to the request.
+#### legal-repository-import.r.one-import-per-signed-document · A completed envelope gives one import per document, linked to its request
+**When** Clavia learns that every signer of an Intake request's DocuSign envelope has signed (legal-repository-import.r.signed-documents-are-fetched-like-intake), **the system shall** make one import for each document in the envelope, holding DocuSign's signed copy of that document without the certificate of completion, named as the request's document, with Source Clavia, and the document it becomes keeps the request the envelope was sent from and the envelope's certificate of completion beside it, both taken from the envelope when it is added (legal-repository-document.add.r.a-clavia-document-takes-its-request-and-certificate).
 
 ```rule
 id: legal-repository-import.r.one-import-per-signed-document
@@ -322,12 +322,13 @@ uses: [legal-repository-import.f.envelope-id, legal-repository-import.f.envelope
 cases: [outside]
 states: [legal-repository-import.s.in-process]
 status: decided
-decision: dec.2026-11-12.one-repository-document-per-signed-document
+decision: dec.2026-11-19.a-clavia-document-links-its-request-and-keeps-its-certificate
 questions: []
 examples: [legal-repository-import.x.an-envelope-with-two-documents]
 proofs: []
 sources:
-  - pm:request-2026-11-12-repository.md "One per document, unlinked"
+  - pm:request-2026-11-19-repository-clavia-request-and-certificate.md "(1) the document keeps a link to its Intake request;"
+  - pm:request-2026-11-19-repository-clavia-request-and-certificate.md "(2) the envelope's certificate of completion is also kept with the document, as a separate file that can be downloaded."
   - pm:request-2026-11-12-repository.md "Without the certificate: DocuSign's signed copy only"
   - pm:request-2026-11-12-repository.md "File name without its extension; a Clavia document takes its request document's name"
   - pm:request-2026-11-12-repository.md "If the completion event arrives twice, or is retried, no second copy is made."
@@ -335,11 +336,14 @@ sources:
 
 dec.2026-11-12.one-repository-document-per-signed-document records it. Hitansh Chandra confirmed the
 file on a card on 2026-11-13: pm:request-2026-11-12-repository.md "Without the certificate: DocuSign's signed copy only".
-The certificate stays beside the request's own signed copy (legal-request.r.the-certificate-stays-beside-the-signed-copy).
+The main file is still the signed copy without the certificate page. Since 2026-11-19 (dec.2026-11-19.a-clavia-document-links-its-request-and-keeps-its-certificate)
+the certificate is also kept with the Repository document, as a separate file, and the request keeps
+its own copy as before (legal-request.r.the-certificate-stays-beside-the-signed-copy). The import
+named no request until then.
 
 ```example
 id: legal-repository-import.x.an-envelope-with-two-documents
-rules: [legal-repository-import.r.one-import-per-signed-document]
+rules: [legal-repository-import.r.one-import-per-signed-document, legal-repository-document.add.r.a-clavia-document-takes-its-request-and-certificate]
 case: outside
 states: [legal-repository-import.s.in-process]
 given:
@@ -347,7 +351,8 @@ given:
 when: the last signer signs, and Clavia learns the envelope is completed
 then:
   - two imports come in, "Mutual NDA" and "DPA", each Source Clavia
-  - neither import, nor the documents they become, names the request
+  - each document they become holds the request as its request, and the envelope's certificate of completion as a separate file
+  - read back: opening the DPA shows the request's number in Request, above Source, and its Download offers Download certificate
 proof: none
 ```
 

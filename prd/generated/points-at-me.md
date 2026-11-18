@@ -122,6 +122,12 @@ None.
 |---|---|---|---|---|---|
 | legal-repository-import.l.document | legal-repository-import | id only | cascade legal-repository-document.delete.r.takes-its-fields-its-import-and-its-file | n/a: a document has no archive | n/a: documents are never merged |
 
+Actions of other things that change links this thing holds:
+
+| ripple row | answer | rule |
+|---|---|---|
+| legal-request.delete~legal-repository-document.l.request | cascade | legal-request.delete.r.also-deletes-the-repository-copy |
+
 Actions that reach people in this thing's part-way states:
 
 | part-way row | answer | rule |
@@ -152,6 +158,7 @@ Actions of other things that change links this thing holds:
 | legal-comment.l.request | legal-comment | id only | cascade legal-comment.r.a-delete-takes-the-comments-with-it | n/a: a request has no archive and no archived state; it is moved to Done instead | n/a: requests are never merged; no automation on disk merges one |
 | legal-document.l.request | legal-document | id only | cascade legal-document.r.a-request-delete-takes-every-document-and-version | n/a: a request has no archive and no archived state | n/a: requests are never merged |
 | legal-email.l.request | legal-email | id only | keep legal-email.r.an-email-survives-its-request | n/a: a request has no archived state | n/a: requests are never merged |
+| legal-repository-document.l.request | legal-repository-document | id only | cascade legal-request.delete.r.also-deletes-the-repository-copy | n/a: a request has no archive this link sees; a request delete takes the document with it (dec.2026-11-14.a-request-delete-also-deletes-its-repository-copy) | n/a: requests are never merged |
 
 Actions of other things that change links this thing holds:
 

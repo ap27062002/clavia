@@ -194,11 +194,11 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Repository document types](part-6-vault/kinds-legal-repository-type.md) | kind.legal-repository-type | kinds | draft | 0 | 0 | 0 |
 | [Counterparty name](part-6-vault/legal-counterparty-name/00-about.md) | legal-counterparty-name | thing | removed | 5 | 0 | 2 |
 | [Put a new counterparty name in the stored list](part-6-vault/legal-counterparty-name/add.md) | legal-counterparty-name.add | action | removed | 6 | 0 | 5 |
-| [Repository document](part-6-vault/legal-repository-document/00-about.md) | legal-repository-document | thing | draft | 68 | 3 | 50 |
-| [Make a Repository document from a file that passed its checks](part-6-vault/legal-repository-document/add.md) | legal-repository-document.add | action | draft | 13 | 2 | 7 |
+| [Repository document](part-6-vault/legal-repository-document/00-about.md) | legal-repository-document | thing | draft | 72 | 3 | 50 |
+| [Make a Repository document from a file that passed its checks](part-6-vault/legal-repository-document/add.md) | legal-repository-document.add | action | draft | 14 | 2 | 7 |
 | [Delete a document, with Undo while the message shows](part-6-vault/legal-repository-document/delete.md) | legal-repository-document.delete | action | draft | 10 | 0 | 6 |
 | [Download a whole group as one .zip](part-6-vault/legal-repository-document/download-group.md) | legal-repository-document.download-group | action | draft | 4 | 1 | 4 |
-| [Download one document](part-6-vault/legal-repository-document/download.md) | legal-repository-document.download | action | draft | 1 | 0 | 0 |
+| [Download one document](part-6-vault/legal-repository-document/download.md) | legal-repository-document.download | action | draft | 3 | 0 | 0 |
 | [Erase a document when its 7 years of keeping end](part-6-vault/legal-repository-document/erase-after-retention.md) | legal-repository-document.erase-after-retention | action | draft | 11 | 3 | 5 |
 | [Set, edit or remove a document's counterparty name](part-6-vault/legal-repository-document/set-counterparty.md) | legal-repository-document.set-counterparty | action | draft | 8 | 0 | 5 |
 | [Change a document's End date](part-6-vault/legal-repository-document/set-end-date.md) | legal-repository-document.set-end-date | action | draft | 4 | 0 | 1 |
@@ -544,6 +544,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Renewal is only a custom field](decisions/dec.2026-11-18.renewal-is-only-a-custom-field.md) | dec.2026-11-18.renewal-is-only-a-custom-field | decision | agreed | 0 | 0 | 0 |
 | [Every document's 7 years start the day after its End date](decisions/dec.2026-11-18.seven-years-from-the-end-date-for-every-document.md) | dec.2026-11-18.seven-years-from-the-end-date-for-every-document | decision | agreed | 0 | 0 | 0 |
 | [The upload card's × hides it until the upload ends, and a top-right notice says when it ends out of the card's sight](decisions/dec.2026-11-18.upload-card-hides-and-notifies.md) | dec.2026-11-18.upload-card-hides-and-notifies | decision | agreed | 0 | 0 | 0 |
+| [A Clavia document keeps a link to its Intake request and the envelope's certificate of completion](decisions/dec.2026-11-19.a-clavia-document-links-its-request-and-keeps-its-certificate.md) | dec.2026-11-19.a-clavia-document-links-its-request-and-keeps-its-certificate | decision | agreed | 0 | 0 | 0 |
 
 ## conventions
 

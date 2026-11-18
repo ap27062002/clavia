@@ -6,7 +6,7 @@ verb: domain
 title: Download one document
 feature: feat.repository-download-and-delete.scope.download
 who_may: [actor.lawyer, actor.legal-admin]
-started_from: [screen.repository-list.row-download, screen.repository-details.download]
+started_from: [screen.repository-list.row-download, screen.repository-details.download, screen.repository-details.download-document, screen.repository-details.download-certificate]
 started_by: []
 touches: []
 writes_fields: []
@@ -60,7 +60,62 @@ sources:
 
 The row menu and the details page give the same file. A document of any status may be downloaded.
 
+#### legal-repository-document.download.r.download-offers-the-certificate · On a document with a certificate, the pane's Download offers the document or its certificate
+**While** a document has a certificate of completion, **when** a person who can open it presses Download in the document pane, **the system shall** offer "Download document" and "Download certificate"; Download document gives the stored file as legal-repository-document.download.r.the-stored-file-under-the-documents-name says, and Download certificate saves the certificate as a PDF named "<Document name> – Certificate of completion". Anyone who can open the document, a Viewer or an Editor, may download its certificate.
+
+```rule
+id: legal-repository-document.download.r.download-offers-the-certificate
+ears: complex
+uses: [legal-repository-document.f.certificate, legal-repository-document.f.name]
+cases: []
+states: []
+status: decided
+decision: dec.2026-11-19.a-clavia-document-links-its-request-and-keeps-its-certificate
+questions: []
+examples: [legal-repository-document.download.x.birch-labs-certificate]
+proofs: []
+sources:
+  - pm:request-2026-11-19-repository-clavia-request-and-certificate.md "Download certificate saves"
+  - pm:request-2026-11-19-repository-clavia-request-and-certificate.md "anyone who can open the document (Viewer or Editor) may download its certificate."
+  - pm:request-2026-11-19-repository-clavia-request-and-certificate.md "Pane only (Recommended)"
+```
+
+The row menu's Download and a group's Download ZIP give the signed copy only, never the certificate.
+
+#### legal-repository-document.download.r.download-without-a-certificate-is-direct · On a document with no certificate, Download downloads at once
+**While** a document has no certificate of completion, **when** a person presses Download in the document pane, **the system shall** download the document at once, with no menu.
+
+```rule
+id: legal-repository-document.download.r.download-without-a-certificate-is-direct
+ears: complex
+uses: [legal-repository-document.f.certificate]
+cases: []
+states: []
+status: decided
+decision: dec.2026-11-19.a-clavia-document-links-its-request-and-keeps-its-certificate
+questions: []
+examples: [legal-repository-document.download.x.a-numbered-docx-from-the-details-page]
+proofs: []
+sources:
+  - pm:request-2026-11-19-repository-clavia-request-and-certificate.md "download the document at once."
+```
+
 ## 3. Examples
+
+```example
+id: legal-repository-document.download.x.birch-labs-certificate
+rules: [legal-repository-document.download.r.download-offers-the-certificate]
+case: happy path
+states: [legal-repository-document.s.active]
+given:
+  - "Birch Labs DPA" came from RQ-1042 and holds the envelope's certificate; Ravi is its Viewer
+when: Ravi presses Download in the document pane, then Download certificate
+then:
+  - a menu offers "Download document" and "Download certificate"
+  - a PDF named "Birch Labs DPA – Certificate of completion" is saved
+  - read back: the row menu's Download on the same document saves only "Birch Labs DPA.pdf", with no menu
+proof: none
+```
 
 ```example
 id: legal-repository-document.download.x.acme-msa-from-the-row
@@ -79,7 +134,7 @@ proof: none
 
 ```example
 id: legal-repository-document.download.x.a-numbered-docx-from-the-details-page
-rules: [legal-repository-document.download.r.the-stored-file-under-the-documents-name]
+rules: [legal-repository-document.download.r.the-stored-file-under-the-documents-name, legal-repository-document.download.r.download-without-a-certificate-is-direct]
 case: happy path
 states: [legal-repository-document.s.active]
 given:
@@ -114,6 +169,7 @@ None: a download writes nothing, so nobody waiting on the document is moved.
 |---|---|---|---|---|---|
 | legal-repository-document.download.t.downloading-row | screen.repository-list.row-download | Downloading <name>.pdf (or .doc / .docx) | the stored file is saved under the document's name with its stored format's extension | legal-repository-document.download.r.the-stored-file-under-the-documents-name | n/a: no code yet |
 | legal-repository-document.download.t.downloading-details | screen.repository-details.download | Downloading <name>.pdf (or .doc / .docx) | the same file as from the row menu | legal-repository-document.download.r.the-stored-file-under-the-documents-name | n/a: no code yet |
+| legal-repository-document.download.t.certificate-file | screen.repository-details.download-certificate | <Document name> – Certificate of completion, saved as a PDF | the envelope's certificate of completion is saved under that name | legal-repository-document.download.r.download-offers-the-certificate | n/a: no code yet |
 
 ## 8. Open questions
 None: what a download gives and says is in the request, and a gone document is the delete page's
