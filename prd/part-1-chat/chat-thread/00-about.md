@@ -957,21 +957,21 @@ status: answered
 answer: chat reaches both — pm:request-2026-11-11-chat-matches-the-ai-flows.md "whatever can be done through the submit with ai or build with ai features in playbook and intake can be done through chat as well". Apoorva Ankit, in chat, 2026-11-11, widening her own answer of 2026-10-29 from intake alone to Build with AI as well. Neither doorway moves
 ```
 
-#### chat-thread.r.when-the-words-are-read-wrongly · What happens when the words pick the wrong flow
-**When** the words of a message are read as asking for one flow and the person meant another, **the system shall** — it is not settled what, and the question is with the PM: her answer picks the flow by the words, and says nothing about a reading that misses.
-
+#### chat-thread.r.when-the-words-are-read-wrongly · A reading that is not plain is asked about before anything runs
+**When** a message arrives whose words do not plainly pick one flow, **the system shall** ask the person which they meant and run nothing until they have said, so a reading that misses creates no request, no playbook and nothing else to undo.
 ```rule
 id: chat-thread.r.when-the-words-are-read-wrongly
 ears: event
 uses: [chat-thread.f.messages]
 cases: [bad-input]
 states: []
-status: unknown
-decision: none
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
 questions: [q.chat-thread-when-the-words-are-read-wrongly]
 examples: [chat-thread.x.the-words-are-taken-for-the-wrong-flow]
 proofs: []
 sources:
+  - pm:answers.md "ask which they meant before the flow runs, whenever the reading is not plain"
   - pm:answers.md "How the words are read, and what happens when they are read wrongly, is not settled by this answer"
 ```
 
@@ -998,7 +998,8 @@ default_if_no_answer: wait
 door: one-way
 level: main
 who: the PM, Apoorva Ankit
-status: open
+status: answered
+answer: the recommended option - pm:answers.md "ask which they meant before the flow runs, whenever the reading is not plain". So nothing is created from a reading that is not plain: Clavia stops and asks which flow the person meant, and only runs one when they have said. A wrong reading therefore leaves nothing to undo - no draft request for legal to see, no draft playbook - and the cost she accepted is a question put to people whose wording was fine all along
 ```
 
 #### chat-thread.r.how-chat-reaches-the-ai-flows · The words of the message pick the flow
@@ -1668,7 +1669,8 @@ recommended: no: History lists only the agent's conversations, and each surface 
 default_if_no_answer: no, and until those surfaces move, each one gets its own way back, as the vault's ask has
 door: two-way
 who: the PM, Apoorva Ankit
-status: open
+status: answered
+answer: the recommended option - pm:answers.md "History lists only the agent's conversations, and each surface that still starts a conversation in the browser moves to the agent". So History is not widened to hold the browser's conversations; the surfaces that still make them - Ask Clavia on a vault, a project's chats, a template's Create Draft - move onto the agent instead, and until each one moves its conversations stay unlisted. The template's draft conversation keeps having no way back until that move, which is the cost of the choice and is work owed rather than a rule
 ```
 
 Why that recommendation. The enterprise chat, which the request wants matched in full, keeps in History
@@ -1685,7 +1687,8 @@ recommended: yes: a confirmed delete erases the conversation and its messages fo
 default_if_no_answer: wait
 door: one-way
 who: the PM, Apoorva Ankit
-status: open
+status: answered
+answer: the recommended option - pm:answers.md "a confirmed delete erases the conversation and its messages for good, as the enterprise chat does". One confirm and the conversation is gone from the platform, with nothing keeping a copy and no way back. It matches the playbook delete she made unconditional on 2026-11-09 and the enterprise chat it sits inside. What it costs is named rather than hidden: a legal conversation can hold advice, and once erased nobody can recover it, the person who wrote it included
 ```
 
 A deleted conversation cannot be got back, which is why this is a person's call. What a lawyer types

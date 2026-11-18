@@ -9,14 +9,14 @@ status: generated
 
 Made by `build.py`. Do not edit by hand.
 
-Things: 26. Actions: 104. Rules: 1142 (decided 654, removed 174, today 251, unknown 63). Ripple rows: 122. Part-way rows: 23. Questions: 743.
+Things: 26. Actions: 104. Rules: 1201 (decided 714, removed 174, today 251, unknown 62). Ripple rows: 122. Part-way rows: 23. Questions: 744.
 
 ## Per part
 
 | part | rules | open | questions |
 |---|---|---|---|
 | part-0-front | 0 | 0 | 29 |
-| part-1-chat | 180 | 2 | 24 |
+| part-1-chat | 181 | 1 | 25 |
 | part-2-playbooks | 194 | 8 | 93 |
 | part-3-templates | 12 | 0 | 9 |
 | part-4-requests | 496 | 19 | 396 |
@@ -32,14 +32,14 @@ Things: 26. Actions: 104. Rules: 1142 (decided 654, removed 174, today 251, unkn
 |---|---|---|---|
 | part-0-front/features.md | 0 | 0 | 27 |
 | part-0-front/goals-duties-cost.md | 0 | 0 | 2 |
-| part-1-chat/canvas/00-about.md | 55 | 1 | 4 |
+| part-1-chat/canvas/00-about.md | 56 | 1 | 5 |
 | part-1-chat/canvas/close.md | 5 | 0 | 0 |
 | part-1-chat/canvas/open-playbook.md | 5 | 0 | 1 |
 | part-1-chat/canvas/open-request.md | 4 | 0 | 1 |
 | part-1-chat/canvas/set-expanded.md | 5 | 0 | 1 |
 | part-1-chat/canvas/set-version.md | 7 | 0 | 0 |
 | part-1-chat/canvas/set-width.md | 6 | 0 | 1 |
-| part-1-chat/chat-thread/00-about.md | 33 | 1 | 12 |
+| part-1-chat/chat-thread/00-about.md | 33 | 0 | 12 |
 | part-1-chat/chat-thread/ask.md | 19 | 0 | 2 |
 | part-1-chat/chat-thread/playbook-thread.md | 7 | 0 | 0 |
 | part-1-chat/chat-thread/remove.md | 4 | 0 | 0 |

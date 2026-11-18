@@ -121,6 +121,49 @@ Made by the script into [generated/points-at-me.md](../../generated/points-at-me
 
 ## 9. Always-true rules
 
+#### canvas.r.a-card-never-names-a-thing-that-was-not-made · A card names only a thing that exists, and the agent makes none up
+**The system shall** draw an artifact card only for a thing it has really made or really found, with an id that resolves, and **shall not** draw one for a kind it cannot open, for a thing it did not make, or for a name it invented, so a card the chat shows is always something the person can go to.
+
+```rule
+id: canvas.r.a-card-never-names-a-thing-that-was-not-made
+ears: ubiquitous
+uses: []
+cases: [who-may]
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: [q.chat-three-card-kinds-leave-the-chat, q.canvas-which-card-kinds-open-beside-the-conversation]
+examples: [canvas.x.no-card-for-a-doc-that-was-never-made]
+proofs: []
+sources:
+  - pm:answers.md "make the agent hallucination proof"
+```
+
+**Where this came from, and what it leaves.** Asked which of the five card kinds should open in the
+canvas, the PM did not choose among them: she said "make the agent hallucination proof". The part
+of the question that is about a card for a **doc**, declared in the kinds and never produced, is
+what she answered — a card must point at something real, and the agent may not name one it did not
+make. **Which kinds open beside the conversation and which navigate away she did not settle**, so
+the template and the contract still leave the conversation and the canvas with it, and that half is
+asked again as q.canvas-which-card-kinds-open-beside-the-conversation.
+
+```example
+id: canvas.x.no-card-for-a-doc-that-was-never-made
+rules: [canvas.r.a-card-never-names-a-thing-that-was-not-made]
+case: who-may
+states: []
+given:
+  - a person asks Clavia in a chat to summarise a contract it has not been given
+when: the turn comes back
+then:
+  - no artifact card is drawn: there is no doc, so there is nothing to name
+  - the turn says what it needs instead, and the person gives it
+  - read back: the conversation holds the turn and no card, and nothing in the thread points at a thing that does not exist
+proof: none
+```
+
+
+
 #### canvas.r.every-claim-names-the-clause-it-rests-on · Every claim, wherever it is made, names the clause it rests on and opens it
 **The system shall** make no claim about a contract — in the conversation, in a memo, in a table, on a slide or in an email — without naming the clause it rests on, and **shall** make that name a way into the clause itself, so a reader can go from any sentence to the words behind it.
 
@@ -1550,7 +1593,7 @@ cases: []
 states: [canvas.s.beside]
 status: unknown
 decision: none
-questions: [q.chat-three-card-kinds-leave-the-chat]
+questions: [q.chat-three-card-kinds-leave-the-chat, q.canvas-which-card-kinds-open-beside-the-conversation]
 examples: [canvas.x.the-canvas-follows-the-flow]
 proofs: []
 sources:
@@ -1576,7 +1619,7 @@ cases: []
 states: []
 status: today
 decision: none
-questions: [q.chat-three-card-kinds-leave-the-chat]
+questions: [q.chat-three-card-kinds-leave-the-chat, q.canvas-which-card-kinds-open-beside-the-conversation]
 examples: [canvas.x.it-takes-two-of-the-five-kinds-a-turn-can-card]
 proofs: []
 sources:
@@ -1991,8 +2034,23 @@ recommended: all five open in the canvas, so the canvas always follows the flow 
 default_if_no_answer: all five open in the canvas, so the canvas always follows the flow and nothing the chat points at is reached by leaving the conversation
 door: two-way
 who: the PM, Apoorva Ankit
+status: answered
+answer: answered in part, and the part she answered is not the part that was asked. Put the five card kinds to her, she said pm:answers.md "make the agent hallucination proof" - which settles the doc card, the kind declared in the book and never produced: a card names only a thing that really exists, carried as canvas.r.a-card-never-names-a-thing-that-was-not-made. Which kinds open beside the conversation and which navigate away she did not say, so that half is open again as q.canvas-which-card-kinds-open-beside-the-conversation and today's behaviour stands meanwhile
+```
+
+```question
+id: q.canvas-which-card-kinds-open-beside-the-conversation
+blocks: [canvas.r.the-canvas-follows-the-flow]
+ask: Of the card kinds a bot turn can name, the canvas opens the playbook and the request beside the conversation; a template or a contract navigates to its own page instead, which closes the canvas and the conversation with it. Asked about this on 2026-11-18 you answered the doc card half - the agent may not name a thing it did not make - and not this half. Should a template and a contract open beside the conversation too? Put to the PM on 2026-11-18 she declined it and handed it to the developers: pm:answers.md "leave it to devs". So this is theirs to settle, and until they do, today stands - the playbook and the request open beside the conversation, a template and a contract navigate away and take the canvas with them.
+options: [yes, both open in the canvas, so nothing the chat points at costs the conversation; no, but a card that is about to navigate says so before it goes; no, and navigating stops closing the canvas, so the conversation is still there when you come back; as today, and the book says plainly that the canvas follows the flow for two kinds and not the others]
+recommended: yes, both open in the canvas, so nothing the chat points at costs the conversation
+default_if_no_answer: yes, both open in the canvas, so nothing the chat points at costs the conversation
+door: two-way
+level: main
+who: the developers, handed to them by the PM on 2026-11-18
 status: open
-answer: none
+```
+
 ```
 
 ```question
@@ -2005,7 +2063,7 @@ default_if_no_answer: the live records: the turn calls the same playbook runs th
 door: two-way
 who: the PM, Apoorva Ankit, with whoever owns the playbook flow
 status: answered
-answer: a conversation and the panel beside it work on the same records, so a change asked for in the chat is the change the panel shows (pm:answers.md "a conversation and the panel beside it work on the same records"), and which store carries them is the data layer's part rather than a product decision (pm:answers.md "not a product decision"). Carried by canvas.r.the-chat-and-the-panel-must-work-on-the-same-records under dec.2026-10-27.pm-is-the-reference; canvas.r.the-playbook-panel-is-live-and-the-chat-beside-it-is-not is kept as the record of today
+answer: settled on 2026-10-29 and set out in full on [set-version.md](set-version.md), which this page does not repeat: pm:answers.md "a conversation and the panel beside it work on the same records". Which store carries them was ruled the data layer's part, pm:answers.md "not a product decision"
 ```
 
 ```question
