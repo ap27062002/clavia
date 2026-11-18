@@ -420,6 +420,9 @@
   width: 100%; border: 0; background: 0; outline: 0; resize: none;
   font-family: var(--font); font-size: 16.5px; line-height: 1.6; color: var(--text);
   padding: 19px 24px 7px; min-height: 88px;
+  /* every composer grows with what is typed, up to this cap, then scrolls (the reference's chat
+     box): Composer sets the height, so the cap lives here, the same for each place it is used */
+  max-height: 168px; overflow-y: auto;
 }
 .ask textarea::placeholder { color: var(--text-faint); }
 .askbar {
@@ -1319,19 +1322,18 @@
 .ask-mini .mdlbtn { font-size: 12.8px; padding: 0 10px; height: 30px; margin-right: 2px; }
 .ask-mini.hasmode { border-radius: 26px; }
 .ask-mini .modechip { height: 23px; font-size: 13.2px; padding: 0 10px 0 8px; }
-/* Under a chat, the enterprise chat's composer: a 58px white pill, 1px #EDEBE8, a soft warm
+/* Under a chat, the enterprise chat's composer: a 58px white box, 1px #EDEBE8, a soft warm
    shadow, 12px 12px 12px 16px inside, 16px/24px words; + on the left, send on the right, and our
    dictation and model picker in the same row (LB-229, LB-274). */
 .thread-dock .ask-mini {
   padding: 12px 12px 12px 16px;
-  border: 1px solid #EDEBE8; border-radius: 9999px; background: #FFF;
+  /* 26px as the reference's box: round while it is one line, and still a box, not a capsule,
+     once it grows to several */
+  border: 1px solid #EDEBE8; border-radius: 26px; background: #FFF;
   box-shadow: 0 4px 8px rgba(215, 211, 208, .3);
 }
 .thread-dock .ask-mini:focus-within { border-color: #EDEBE8; box-shadow: 0 4px 8px rgba(215, 211, 208, .3); }
 .thread-dock .ask-mini textarea { min-height: 32px; padding: 4px 6px 4px 4px; font-size: 16px; line-height: 24px; color: #201F1E; }
-/* a mode chip or a file in the pill makes it two rows: a pill that tall reads as a capsule */
-.thread-dock .ask-mini.hasmode,
-.thread-dock .ask-mini:has(.cpa-list) { border-radius: 26px; }
 .tokmenu .tokface { width: 20px; height: 20px; border-radius: 50%; overflow: hidden;
   display: grid; place-items: center; flex: none; }
 .tokmenu .tokface svg, .tokmenu .tokface img { width: 100%; height: 100%; display: block; }
@@ -2611,7 +2613,7 @@ span.mx-f-l { display: block; font-size: 12px; color: var(--text-soft); padding:
   background: var(--surface);
   border: 1px solid var(--line);
   
-  border-radius: 12px;
+  border-radius: 16px;
   
   box-shadow: none;
   transition: border-color var(--fast) var(--ease), background var(--fast) var(--ease),
@@ -2652,6 +2654,12 @@ span.mx-f-l { display: block; font-size: 12px; color: var(--text-soft); padding:
   flex: 1; min-width: 0; border: 0; outline: 0; background: none;
   font-family: var(--font); font-size: 15px; color: var(--text);
   padding: 8px 0;
+}
+/* the ask boxes are textareas: one line until the question needs more, then they grow to the
+   chat box's cap (168px, as .ask textarea) and scroll */
+textarea.mt-ask-in {
+  display: block; resize: none; field-sizing: content;
+  line-height: 22px; min-height: 38px; max-height: 168px; overflow-y: auto;
 }
 .mt-ask-in::placeholder { color: var(--text-faint); }
 .mt-ask-slot { position: relative; flex: 1; min-width: 0; display: flex; }
@@ -3068,10 +3076,10 @@ body[data-bare] .br-pane { display: none; }
 .rqp-addf-in:focus { border-color: var(--text-faint); }
 .rqp-addf .btn { flex: none; padding: 6px 12px; font-size: 13px; }
 .rqp-dock { position: absolute; left: 0; right: 0; bottom: 0; padding: 0 40px 18px; background: linear-gradient(to top, var(--surface) 70%, rgba(255,255,255,0)); pointer-events: none; }
-.rqp-ask-bar { max-width: 640px; height: 40px; margin: 0 auto; pointer-events: auto; padding: 0 18px 0 16px; gap: 10px; border-radius: 999px; box-shadow: 0 6px 20px -12px rgba(20,20,19,.18); }
+.rqp-ask-bar { max-width: 640px; min-height: 40px; margin: 0 auto; pointer-events: auto; padding: 0 18px 0 16px; gap: 10px; border-radius: 26px; box-shadow: 0 6px 20px -12px rgba(20,20,19,.18); }
 .rqp-ask-ic { display: grid; width: 15px; height: 15px; flex: none; color: var(--text-faint); }
 .rqp-ask-ic svg { width: 15px; height: 15px; }
-.rqp-ask-bar .mt-ask-in { flex: 1; min-width: 0; border: 0; outline: 0; background: none; font: inherit; font-size: 13.5px; color: var(--text); }
+.rqp-ask-bar .mt-ask-in { flex: 1; min-width: 0; border: 0; outline: 0; background: none; font: inherit; font-size: 13.5px; line-height: 20px; min-height: 40px; padding: 10px 0; color: var(--text); }
 .rqp-ask-bar .mt-ask-in::placeholder { color: var(--text-faint); }
 .rqp-body[data-tab="activity"] .mx-rq-composer { margin-bottom: 10px; }
 .rqp-right { min-height: 0; display: flex; flex-direction: column; background: #EDEAE4; }

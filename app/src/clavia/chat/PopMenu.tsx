@@ -84,12 +84,15 @@ export default function PopMenu({
   items,
   onClose,
   align = 'end',
+  maxHeight,
 }: {
   anchor: HTMLElement
   items: MenuEntry[]
   onClose: () => void
   /** which edge of the opener the menu lines up with: its right (the default), or its left */
   align?: 'start' | 'end'
+  /** the tallest it may be before it scrolls, for a list that can run long (a request's documents) */
+  maxHeight?: number
 }) {
   const el = useRef<HTMLDivElement>(null)
   const subEl = useRef<HTMLDivElement>(null)
@@ -126,11 +129,24 @@ export default function PopMenu({
     const m = el.current
     if (!m) return
     const r = anchor.getBoundingClientRect()
-    const flip = innerHeight - r.bottom < m.offsetHeight + 16
-    m.style.top = `${flip ? r.top - m.offsetHeight - 6 : r.bottom + 6}px`
+    // below the opener, or above it when it does not fit below and there is more room above;
+    // never past the window's edge — a menu taller than its side scrolls inside it
+    m.style.maxHeight = ''
+    m.style.overflowY = ''
+    const below = innerHeight - r.bottom - 6 - 12
+    const above = r.top - 6 - 12
+    const h = Math.min(m.offsetHeight, maxHeight ?? Infinity)
+    const flip = h > below && above > below
+    const room = flip ? above : below
+    const shown = Math.min(h, room)
+    if (m.offsetHeight > shown) {
+      m.style.maxHeight = `${shown}px`
+      m.style.overflowY = 'auto'
+    }
+    m.style.top = `${flip ? r.top - 6 - shown : r.bottom + 6}px`
     m.style.left = `${Math.max(12, Math.min(align === 'start' ? r.left : r.right - m.offsetWidth, innerWidth - m.offsetWidth - 12))}px`
     m.classList.add('opening')
-  }, [anchor, align])
+  }, [anchor, align, maxHeight])
 
   useEffect(() => {
     const close = () => onClose()

@@ -344,12 +344,13 @@ export default function Composer({
   const hinted = [...sorted].reverse().find((p) => p.hint)
   const canSend = !!text.trim() || sorted.length > 0 || (cp && files.files.length > 0)
 
-  // the field is one line until it is not — grow it to fit, up to the stylesheet's cap; and
-  // again whenever its width changes, or a height read while the column was still narrow
-  // (a canvas opening beside the thread) is kept once it widens
+  // every box grows to fit what is typed, up to the stylesheet's cap (`.ask textarea`), then
+  // scrolls; and again whenever its width changes, or a height read while the column was still
+  // narrow (a canvas opening beside the thread) is kept once it widens; and when a mode chip
+  // comes or goes, as `.hasmode` changes the box's padding
   useLayoutEffect(() => {
     const el = box.current
-    if (!mini || !el) return
+    if (!el) return
     const fit = () => {
       el.style.height = 'auto'
       el.style.height = `${el.scrollHeight}px`
@@ -363,7 +364,7 @@ export default function Composer({
     })
     ro.observe(el)
     return () => ro.disconnect()
-  }, [text, mini])
+  }, [text, sorted.length])
 
   // outside clicks and Escape close whatever is open
   useEffect(() => {

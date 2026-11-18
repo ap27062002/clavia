@@ -356,15 +356,19 @@ html:has(.word-pane:not(.word-pane--embedded)) body {
   border-color: #b4ada7;
 }
 /* Empty, the SDK draws the compact row (data-mode="compact"): "+", the field and send on one
-   line. ChargePoint's is a round pill about 50px tall; centre the row in it. */
+   line, about 50px tall; centre the row in it. 26px, as every chat box in the app: round while
+   it is one line, and still a box, not a capsule, once the question grows to several. */
 .word-pane .ua-copilot-input[data-mode='compact'] {
   min-height: 50px;
   justify-content: center;
-  border-radius: 9999px;
+  border-radius: 26px;
 }
+/* the field grows with the question up to the app's chat box cap (168px, .ask textarea), then
+   scrolls; the SDK's own cap is 264px */
 .word-pane .ua-copilot-input :is(.ProseMirror, textarea) {
   font-size: 15px;
   line-height: 22px;
+  max-height: 168px;
 }
 /* the placeholder, "Ask, or tell Clavia what to do", in ChargePoint's light grey */
 .word-pane .ua-copilot-input .ProseMirror p.is-editor-empty:first-child::before,

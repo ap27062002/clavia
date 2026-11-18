@@ -1,7 +1,7 @@
 /* Create a new Playbook as the enterprise chat draws it (homepage?createPlaybook=true, read
    off its computed styles on 2026-10-31): a 70px glyph, the heading 16px under it in
    Spectral 36/44 with "Playbook" in italic, the line under it in Spectral 17/20, then the
-   copilot input 36px lower — 640px at most, radius 24, a soft shadow, Geist 15/24 text, a
+   copilot input 36px lower — 640px at most, radius 16 as every full box, a soft shadow, Geist 15/24 text, a
    round 32px +, Dictate, and a round dark 32px send that is always there. */
 .pb-create .home-head { padding-bottom: 36px; }
 .pb-create { background: #FBFAF9; }
@@ -22,7 +22,7 @@
 .pb-create .ask.pb-create-ask {
   display: flex; flex-direction: column;
   padding: 12px 20px 10px;
-  border: 1px solid #EDEBE8; border-radius: 24px; background: #fff;
+  border: 1px solid #EDEBE8; border-radius: 16px; background: #fff;
   box-shadow: 0 4px 8px 0 rgba(215, 211, 208, .3);
 }
 .pb-create .ask.pb-create-ask:focus-within { border-color: #EDEBE8; box-shadow: 0 4px 8px 0 rgba(215, 211, 208, .3); }

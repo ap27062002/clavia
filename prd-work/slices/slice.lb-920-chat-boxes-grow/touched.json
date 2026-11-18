@@ -1,0 +1,42 @@
+{
+ "slice": "slice.lb-920-chat-boxes-grow",
+ "book": "prd",
+ "inventory": "prd-work/inventory.json",
+ "made_at": "2026-11-18T23:25:44Z",
+ "seeds": [
+  "screen.composer.box",
+  "screen.request-page.ask-clavia",
+  "screen.request-page.tab-comments",
+  "screen.composer.box",
+  "screen.request-page.ask-clavia",
+  "screen.request-page.tab-comments"
+ ],
+ "rows": [
+  {
+   "id": "screen.composer.box",
+   "kind": "control",
+   "page": "screens/part-1-chat.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "screen.request-page.ask-clavia",
+   "kind": "control",
+   "page": "screens/part-4-requests.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "screen.request-page.tab-comments",
+   "kind": "control",
+   "page": "screens/part-4-requests.md",
+   "why": [
+    "seed"
+   ]
+  }
+ ],
+ "code": [],
+ "json_paths": []
+}

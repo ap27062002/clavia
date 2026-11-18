@@ -1,0 +1,62 @@
+[
+ {
+  "id": "seed:screen-composer-box-only-the-box",
+  "kind": "rule-differs",
+  "book_id": "screen.composer.box",
+  "part": "screens",
+  "target_says": "It starts at one line, or at the height its host gives it (New Chat's greeting box, Projects, a new playbook), and grows with each line up to 168 pixels, then scrolls inside itself, in every place that draws it (Atlas LB-920).",
+  "code_does": "On origin/main only the box docked under a conversation grows: the fit effect in Composer.tsx returns at once when the box is not mini (if (!mini || !el) return), so New Chat's greeting box, Projects and a new playbook keep their starting height and scroll from the first extra line instead of growing to 168 pixels.",
+  "source": "fe:clavia/chat/Composer.tsx \"rows={rows ?? (mini ? 1 : 2)}\"",
+  "severity": "normal",
+  "slice": "slice.lb-920-chat-boxes-grow",
+  "feature": "feat.chat-ask.scope.composer",
+  "level": "",
+  "status": "confirmed",
+  "reason": "",
+  "found_by": "seed",
+  "hint": "/Users/harshalkotti/Desktop/Legal brain/lb-composer-grow/prd-work/findings/part-1-chat.md#F-2026-11-19-709905 · section: From the Chat PRD's own prototype run (2026-11-18, the PM) · word: bug",
+  "keep_near": [
+   "fe:clavia/chat/Composer.tsx \"if (el.clientWidth === width) return\""
+  ]
+ },
+ {
+  "id": "seed:screen-request-page-ask-clavia-the",
+  "kind": "rule-differs",
+  "book_id": "screen.request-page.ask-clavia",
+  "part": "screens",
+  "target_says": "Shift+Enter starts a new line instead, and the box grows with each line up to 168 pixels, then scrolls, as screen.composer.box does; the ask screen's own first box, under What would you like to ask about <request key>?, does the same (Atlas LB-920).",
+  "code_does": "On origin/main the request page's Ask about <request key> box is an <input type=text> whose key handler asks on any Enter (e.key === 'Enter' && askClavia()), and the ask screen's first box in AskAboutRequest.tsx is also an <input> (if (e.key === 'Enter') ask()); neither takes a new line on Shift+Enter nor grows past one line.",
+  "source": "fe:clavia/intake/RequestPage.tsx \"placeholder={`Ask about ${r.request_key}`}\"",
+  "severity": "normal",
+  "slice": "slice.lb-920-chat-boxes-grow",
+  "feature": "feat.chat-ask.scope.composer",
+  "level": "",
+  "status": "confirmed",
+  "reason": "",
+  "found_by": "seed",
+  "hint": "/Users/harshalkotti/Desktop/Legal brain/lb-composer-grow/prd-work/findings/part-4-requests.md#F-2026-11-19-916836 · section:  · word: bug · evidence in: Atlas LB-920; fe:clavia/intake/RequestPage.tsx on main: type=text input",
+  "keep_near": [
+   "fe:clavia/intake/RequestPage.tsx \"onFocus={() => void import('@/clavia/assistant/AskAboutRequest')}\""
+  ]
+ },
+ {
+  "id": "seed:screen-request-page-tab-comments-the",
+  "kind": "rule-differs",
+  "book_id": "screen.request-page.tab-comments",
+  "part": "screens",
+  "target_says": "The document switcher's list opens below its button, or above it when it does not fit below and there is more room above; it never runs past the edge of the window, and past 320 pixels, or past the room it has, it scrolls inside itself",
+  "code_does": "On origin/main PopMenu flips the list above its button whenever it does not fit below (const flip = innerHeight - r.bottom < m.offsetHeight + 16), whatever the room above, and sets its top to r.top - m.offsetHeight - 6 with no height cap; the .menu style has no max-height and the cmtdoc PopMenu passes none, so a request with many documents pushes the list off the top of the window.",
+  "source": "fe:clavia/chat/PopMenu.tsx \"const r = anchor.getBoundingClientRect()\"",
+  "severity": "normal",
+  "slice": "slice.lb-920-chat-boxes-grow",
+  "feature": "feat.chat-ask.scope.composer",
+  "level": "",
+  "status": "confirmed",
+  "reason": "",
+  "found_by": "seed",
+  "hint": "/Users/harshalkotti/Desktop/Legal brain/lb-composer-grow/prd-work/findings/part-4-requests.md#F-2026-11-19-946109 · section:  · word: bug · evidence in: Atlas LB-920; fe:clavia/chat/PopMenu.tsx on main: const flip = innerHeight - r.bottom < m.offsetHeight + 16",
+  "keep_near": [
+   "fe:clavia/chat/PopMenu.tsx \"m.classList.add('opening')\""
+  ]
+ }
+]

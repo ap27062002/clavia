@@ -62,3 +62,4 @@ is a defect in Legal Brain's own code, because none of these surfaces exists in 
 what the build has to avoid repeating, which is why each one names the rule that says what should
 happen instead.
 
+- **bug** F-2026-11-19-709905 · screen.composer.box: only the box docked under a conversation grows with what is typed; New Chat's greeting box, Projects and a new playbook keep their height (88 or 56 pixels) and scroll from the first extra line, where the book says every box grows with each line to 168 pixels, then scrolls (Atlas LB-920; fe:clavia/chat/Composer.tsx on main: if (!mini || !el) return)

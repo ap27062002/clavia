@@ -39,6 +39,7 @@ import EmptyState from '@/clavia/shared/EmptyState'
 import PageLoader from '@/clavia/shared/PageLoader'
 import { CLAVIA_AGENT_ID, CLAVIA_COPILOT } from '@/clavia/assistant/agent'
 import { keepFrom } from '@/clavia/intake/intakeUrl'
+import { isImeKey } from '@/clavia/shared/ime'
 
 /** Every state of this screen is drawn in the same frame, so it does not jump on submit. */
 const Frame = ({ children }: { children: ReactNode }) => (
@@ -303,14 +304,19 @@ export default function AskAboutRequest() {
         </p>
         <h2 className="rqv-h mt-6">What would you like to ask about {r.request_key}?</h2>
         <div className="mt-ask">
-          <input
+          <textarea
             className="mt-ask-in"
+            rows={1}
             autoFocus
             placeholder={`Ask about ${r.request_key}…`}
             value={question}
             onChange={(e) => setQuestion(e.target.value)}
             onKeyDown={(e) => {
-              if (e.key === 'Enter') ask()
+              // Enter asks, Shift+Enter is a new line, as in every chat box; an Enter that picks a
+              // word being composed is the input method's (`isImeKey`, LB-133)
+              if (e.key !== 'Enter' || e.shiftKey || isImeKey(e)) return
+              e.preventDefault()
+              ask()
             }}
           />
         </div>

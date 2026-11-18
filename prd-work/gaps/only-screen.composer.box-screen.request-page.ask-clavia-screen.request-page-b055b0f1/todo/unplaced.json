@@ -1,0 +1,53 @@
+[
+ {
+  "id": "seed:screen-composer-box-only-the-box",
+  "kind": "rule-differs",
+  "book_id": "",
+  "part": "unplaced",
+  "target_says": "unknown: the confirm agent finds the target book row",
+  "code_does": "screen.composer.box: only the box docked under a conversation grows with what is typed; New Chat's greeting box, Projects and a new playbook keep their height (88 or 56 pixels) and scroll from the first extra line, where the book says every box grows with each line to 168 pixels, then scrolls (Atlas LB-920; fe:clavia/chat/Composer.tsx on main: if (!mini || !el) return)",
+  "source": "",
+  "severity": "normal",
+  "slice": "",
+  "feature": "",
+  "level": "",
+  "status": "candidate",
+  "reason": "",
+  "found_by": "seed",
+  "hint": "/Users/harshalkotti/Desktop/Legal brain/lb-composer-grow/prd-work/findings/part-1-chat.md#F-2026-11-19-709905 · section: From the Chat PRD's own prototype run (2026-11-18, the PM) · word: bug"
+ },
+ {
+  "id": "seed:screen-request-page-ask-clavia-the",
+  "kind": "rule-differs",
+  "book_id": "",
+  "part": "unplaced",
+  "target_says": "unknown: the confirm agent finds the target book row",
+  "code_does": "screen.request-page.ask-clavia: the Ask about <request key> box and the ask screen's first box are one-line inputs that never grow and take no new line, where the book says Shift+Enter is a new line and the box grows with each line to 168 pixels, then scrolls",
+  "source": "",
+  "severity": "normal",
+  "slice": "",
+  "feature": "",
+  "level": "",
+  "status": "candidate",
+  "reason": "",
+  "found_by": "seed",
+  "hint": "/Users/harshalkotti/Desktop/Legal brain/lb-composer-grow/prd-work/findings/part-4-requests.md#F-2026-11-19-916836 · section:  · word: bug · evidence in: Atlas LB-920; fe:clavia/intake/RequestPage.tsx on main: type=text input"
+ },
+ {
+  "id": "seed:screen-request-page-tab-comments-the",
+  "kind": "rule-differs",
+  "book_id": "",
+  "part": "unplaced",
+  "target_says": "unknown: the confirm agent finds the target book row",
+  "code_does": "screen.request-page.tab-comments: the document switcher's list opens above its button whenever it does not fit below, whatever the room above, and has no height cap, so on a request with many documents it runs off the top of the window, where the book says it opens on the side with more room, never leaves the window and scrolls past 320 pixels",
+  "source": "",
+  "severity": "normal",
+  "slice": "",
+  "feature": "",
+  "level": "",
+  "status": "candidate",
+  "reason": "",
+  "found_by": "seed",
+  "hint": "/Users/harshalkotti/Desktop/Legal brain/lb-composer-grow/prd-work/findings/part-4-requests.md#F-2026-11-19-946109 · section:  · word: bug · evidence in: Atlas LB-920; fe:clavia/chat/PopMenu.tsx on main: const flip = innerHeight - r.bottom < m.offsetHeight + 16"
+ }
+]

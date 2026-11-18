@@ -3612,16 +3612,23 @@ export default function RequestPage() {
           <div className="rqp-dock" hidden={tab === 'activity' || tab === 'comments'}>
             <div className="mt-ask rqp-ask-bar">
               <span className="rqp-ask-ic">{SPARK_ONE}</span>
-              <input
+              {/* one line that grows with the question, up to the chat box's cap, then scrolls */}
+              <textarea
                 className="mt-ask-in"
-                type="text"
+                rows={1}
                 aria-label={`Ask about ${r.request_key}`}
                 placeholder={`Ask about ${r.request_key}`}
                 value={ask}
                 // fetch the chat screen's code while they type, so Enter opens it at once
                 onFocus={() => void import('@/clavia/assistant/AskAboutRequest')}
                 onChange={(e) => setAsk(e.target.value)}
-                onKeyDown={(e) => e.key === 'Enter' && askClavia()}
+                onKeyDown={(e) => {
+                  // Enter asks, Shift+Enter is a new line, as in every chat box; an Enter that picks a
+                  // word being composed is the input method's (`isImeKey`, LB-133)
+                  if (e.key !== 'Enter' || e.shiftKey || isImeKey(e)) return
+                  e.preventDefault()
+                  askClavia()
+                }}
               />
             </div>
           </div>
@@ -3997,6 +4004,8 @@ export default function RequestPage() {
         <PopMenu
           anchor={menu.anchor}
           align="start"
+          // a request can hold many documents: past about eight rows the list scrolls
+          maxHeight={320}
           onClose={() => setMenu(null)}
           items={docs.map((d) => ({
             label: shortTitle(d, cpName),
