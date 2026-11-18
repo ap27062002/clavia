@@ -9,7 +9,7 @@ who_may: [actor.lawyer, actor.legal-admin, actor.docusign-connect]
 started_from: []
 started_by: [legal-repository-import.check]
 touches: [legal-repository-document.l.envelope]
-writes_fields: [legal-repository-document.f.name, legal-repository-document.f.counterparty, legal-repository-document.f.type, legal-repository-document.f.end-date, legal-repository-document.f.renewal, legal-repository-document.f.signed-date, legal-repository-document.f.last-updated, legal-repository-document.f.created-on, legal-repository-document.f.source, legal-repository-document.f.file, legal-repository-document.f.file-format, legal-repository-document.f.envelope-id, legal-repository-document.f.envelope-document, legal-repository-document.f.custom-fields, legal-repository-field.f.key, legal-repository-field.f.value, legal-repository-field.f.kind, legal-repository-field.f.source-passage, legal-repository-document.f.erase-not-before, legal-repository-document.f.owner, legal-repository-document.f.shared-with, legal-repository-document.f.general-access]
+writes_fields: [legal-repository-document.f.name, legal-repository-document.f.counterparty, legal-repository-document.f.type, legal-repository-document.f.end-date, legal-repository-document.f.signed-date, legal-repository-document.f.last-updated, legal-repository-document.f.created-on, legal-repository-document.f.source, legal-repository-document.f.file, legal-repository-document.f.file-format, legal-repository-document.f.envelope-id, legal-repository-document.f.envelope-document, legal-repository-document.f.custom-fields, legal-repository-field.f.key, legal-repository-field.f.value, legal-repository-field.f.kind, legal-repository-field.f.source-passage, legal-repository-document.f.erase-not-before, legal-repository-document.f.owner, legal-repository-document.f.shared-with, legal-repository-document.f.general-access]
 writes_history: []
 edits_kinds: []
 reads: [legal-repository-import]
@@ -359,7 +359,7 @@ case: happy path
 states: [legal-repository-document.s.active]
 given:
   - Ana, a Legal Senior, uploads "Acme MSA.pdf", signed by both parties
-  - the extractor reads counterparty Acme Corp, End date 31 Dec 2027, Renewal Auto, Signed date 2 Jan 2025, and the custom fields Notice period (90 days) then Governing law (England)
+  - the extractor reads counterparty Acme Corp, End date 31 Dec 2027, Signed date 2 Jan 2025, and the custom fields Notice period (90 days) then Governing law (England)
   - the type matcher says MSA, with a confidence of 72%
 when: legal-repository-import.check passes the file
 then:

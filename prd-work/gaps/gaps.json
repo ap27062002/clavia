@@ -12778,8 +12778,8 @@
    "slice": "slice.legal-repository-document-set-end-date",
    "feature": "feat.repository-details.scope.document-fields",
    "level": "edge",
-   "status": "confirmed",
-   "reason": "",
+   "status": "dropped",
+   "reason": "out of the book: the rule is removed by dec.2026-11-18.seven-years-from-the-end-date-for-every-document; there is no day Renewal left Auto to empty",
    "found_by": "find.py",
    "hint": "",
    "keep_near": ""
@@ -12814,8 +12814,8 @@
    "slice": "slice.legal-repository-document-set-renewal",
    "feature": "feat.repository-details.scope.document-fields",
    "level": "",
-   "status": "confirmed",
-   "reason": "",
+   "status": "dropped",
+   "reason": "out of the book: the action is removed by dec.2026-11-18.renewal-is-only-a-custom-field; Renewal is only a custom field",
    "found_by": "find.py",
    "hint": "",
    "keep_near": ""
@@ -13642,8 +13642,8 @@
    "slice": "slice.lb-894-drop-renewal-document-field",
    "feature": "feat.repository-details.scope.document-fields",
    "level": "",
-   "status": "confirmed",
-   "reason": "Atlas LB-894 (PM ask, backend dev Pranshu already on QA): \"UI ask: remove Renewal from Document Fields. Nothing else is needed: Renewal arrives in fields like any other custom field.\" The Renewal Document Field row (RepositoryDocumentPage.tsx) is removed; DOCUMENT_FIELD_NAMES (data/repository.ts) drops 'Renewal' so a custom field literally named Renewal shows in Custom Fields normally. Status/Expired's own use of the stored renewal value (legal-repository-document.c.is-expired, legal-repository-document.f.renewal) is NOT touched by this ticket — an open PM question to Nishtha about that is pending, and this PR decides nothing about it.",
+   "status": "dropped",
+   "reason": "the book now agrees with the code: Renewal left Document Fields with dec.2026-11-18.renewal-is-only-a-custom-field; the code did it in PR #708",
    "found_by": "dev-loop LB-894",
    "hint": "Atlas LB-894",
    "keep_near": ""
@@ -15194,8 +15194,8 @@
    "slice": "slice.legal-repository-document-set-renewal",
    "feature": "feat.repository-details.scope.document-fields",
    "level": "",
-   "status": "confirmed",
-   "reason": "",
+   "status": "dropped",
+   "reason": "out of the book: the control is removed by dec.2026-11-18.renewal-is-only-a-custom-field (Atlas LB-894)",
    "found_by": "repo-confirmer-screens",
    "hint": "",
    "keep_near": ""

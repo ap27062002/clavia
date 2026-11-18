@@ -79,7 +79,7 @@ legal-repository-document.erase-after-retention.
 #### legal-repository-document.delete.r.a-gone-document-refuses-what-an-open-page-sends · A gone document refuses what a page still showing it sends
 **If** a save, a download or a second delete arrives for a document that is already gone (deleted for good or erased), **then the system shall** refuse it with "This document was deleted.", change nothing, and the page that sent it shall show the document as deleted, with the way back to the list.
 - Status: decided.
-- Example legal-repository-document.delete.x.raj-edits-a-deleted-document: Given Raj has "Orbit SOW" open on its details page; Ana deletes it, and her Undo message goes. When Raj picks Renewal None on his open page. Then the save is refused with "This document was deleted." and nothing is stored; his page shows "Orbit SOW" as deleted, with "← Repository" to go back.
+- Example legal-repository-document.delete.x.raj-edits-a-deleted-document: Given Raj has "Orbit SOW" open on its details page; Ana deletes it, and her Undo message goes. When Raj picks DPA in Type on his open page. Then the save is refused with "This document was deleted." and nothing is stored; his page shows "Orbit SOW" as deleted, with "← Repository" to go back.
 - Example legal-repository-document.delete.x.two-people-delete-one-document: Given Ana and Raj both have the list open on "Orbit SOW". When both delete it, and Ana's message goes first. Then Ana's delete takes the document; Raj's, when his message goes, is refused as deleted and changes nothing.
 
 #### legal-repository-document.delete.r.an-in-process-row-cannot-be-deleted · A row still In process cannot be deleted

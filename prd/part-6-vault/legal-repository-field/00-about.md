@@ -67,7 +67,7 @@ Nothing on another thing reaches it.
 ## 8. Conditions
 | id | name | test, in plain words | source |
 |---|---|---|---|
-| legal-repository-field.c.shown | is shown | the custom field was found with a value at extraction (a value a Legal user cleared since still holds its key, blank, legal-repository-field.r.a-cleared-pair-still-shows), its key appears once on its document, and its key is not one of the nine Document Fields (no second "Counterparty" or "End date") | pm:request-2026-11-12-repository.md "Only pairs with a value are shown." · pm:request-2026-11-12-repository.md "and never repeats a Document Field" |
+| legal-repository-field.c.shown | is shown | the custom field was found with a value at extraction (a value a Legal user cleared since still holds its key, blank, legal-repository-field.r.a-cleared-pair-still-shows), its key appears once on its document, and its key is not one of the seven Document Fields (no second "Counterparty" or "End date"). "Renewal" is not a Document Field, so a Renewal custom field shows (dec.2026-11-18.renewal-is-only-a-custom-field) | pm:request-2026-11-12-repository.md "Only pairs with a value are shown." · pm:request-2026-11-12-repository.md "and never repeats a Document Field" · pm:answers.md "Renewal - only add in custom field if present" |
 
 ## 9. Always-true rules
 
@@ -149,6 +149,44 @@ when: both are added
 then:
   - the MSA has three custom fields: Liability cap, Payment terms, Governing law
   - the NDA has two: Term, Governing law
+proof: none
+```
+
+#### legal-repository-field.r.renewal-is-a-custom-field-when-present · Renewal is kept as a custom field, only when the document says how it renews
+**When** a document arrives, **the system shall** have the field extractor add a custom field with the key "Renewal" when, and only when, the document says how it renews or that it does not, its value in the document's own words; the extractor shall not sort it into Auto, Manual or None, and a document that says nothing of renewal gets no Renewal field.
+
+```rule
+id: legal-repository-field.r.renewal-is-a-custom-field-when-present
+ears: event
+uses: [legal-repository-field.f.key, legal-repository-field.f.source-passage]
+cases: [empty-input]
+states: []
+status: decided
+decision: dec.2026-11-18.renewal-is-only-a-custom-field
+questions: []
+examples: [legal-repository-field.x.an-nda-says-how-it-renews]
+proofs: []
+sources:
+  - pm:answers.md "Renewal - only add in custom field if present"
+```
+
+It is a custom field like any other: shown, highlighted and edited as legal-repository-field's other
+rules say, and it decides neither the status nor the 7 years of keeping
+(legal-repository-document.c.is-expired, legal-repository-document.c.past-seven-years).
+
+```example
+id: legal-repository-field.x.an-nda-says-how-it-renews
+rules: [legal-repository-field.r.renewal-is-a-custom-field-when-present]
+case: empty-input
+states: []
+given:
+  - a signed NDA says "This Agreement renews automatically for successive 12-month terms unless either party gives 30 days' notice"
+  - a signed DPA says nothing about renewal
+when: both are added
+then:
+  - the NDA has a custom field Renewal, "renews automatically for successive 12-month terms unless either party gives 30 days' notice"
+  - the DPA has no Renewal field
+  - read back: on the NDA's details page, Renewal shows under Custom Fields, and Document Fields has no Renewal line
 proof: none
 ```
 

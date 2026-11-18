@@ -2,7 +2,7 @@
 id: chg.2026-11-17.lb-894-expired-by-end-date
 kind: change
 title: "LB-894: Expired goes by the End date alone"
-status: open
+status: done
 ---
 
 # LB-894: Expired goes by the End date alone

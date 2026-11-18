@@ -9,7 +9,7 @@ who_may: [actor.lawyer, actor.legal-admin]
 started_from: [screen.repository-details.end-date-day, screen.repository-details.end-date-today, screen.repository-details.end-date-clear]
 started_by: []
 touches: []
-writes_fields: [legal-repository-document.f.end-date, legal-repository-document.f.status-by-hand, legal-repository-document.f.status-set-on, legal-repository-document.f.status-set-by, legal-repository-document.f.last-updated, legal-repository-document.f.erase-not-before, legal-repository-document.f.auto-renewal-ended-on]
+writes_fields: [legal-repository-document.f.end-date, legal-repository-document.f.status-by-hand, legal-repository-document.f.status-set-on, legal-repository-document.f.status-set-by, legal-repository-document.f.last-updated, legal-repository-document.f.erase-not-before]
 writes_history: []
 edits_kinds: []
 reads: []
@@ -27,13 +27,13 @@ old_ids: [legal-repository-document.set-end-date.r.today-picks-and-saves-today -
 ## 1. What it does
 A Legal user corrects when a document ends: they pick a day in the End date calendar of its details
 page, or Clear it. The day is
-saved at once as the End date, Last updated moves, and the status and Last renewal are worked out
+saved at once as the End date, Last updated moves, and the status is worked out
 again from it. Nothing of this is built yet (`ours: no-code-yet`).
 
 The calendar works as the custom-field date editor does (previous and next month, weekdays from
 Monday, the current date marked, a Today link that saves today, and a Clear link), and
 it is Intake's date picker. The system itself never moves an End date forward
-(legal-repository-document.r.the-end-date-never-moves-and-last-renewal-says-so). What every Document
+(legal-repository-document.f.end-date). What every Document
 Field edit shares is on the thing page: legal-repository-document.r.a-field-dropdown-saves-at-once,
 legal-repository-document.r.last-updated-moves-on-every-change and
 legal-repository-document.r.two-people-change-one-document. When the new day would put the document more than 7
@@ -49,12 +49,12 @@ legal-repository-document.f.erase-not-before; a later day or Clear that ends it 
 ## 2. Rules
 
 #### legal-repository-document.set-end-date.r.a-picked-day-is-the-end-date · A day picked in the calendar becomes the End date
-**When** a Legal user picks a day other than the current End date in a document's End date calendar, **the system shall** store it as the End date, close the calendar, and work the status and Last renewal out again from it, so a passed End date reads Expired, whatever Renewal says, and a future one reads Active; picking the day it already holds does nothing.
+**When** a Legal user picks a day other than the current End date in a document's End date calendar, **the system shall** store it as the End date, close the calendar, and work the status out again from it, so a passed End date reads Expired, whatever Renewal says, and a future one reads Active; picking the day it already holds does nothing.
 
 ```rule
 id: legal-repository-document.set-end-date.r.a-picked-day-is-the-end-date
 ears: event
-uses: [legal-repository-document.f.end-date, legal-repository-document.c.is-expired, legal-repository-document.f.last-renewal, legal-repository-document.f.erase-not-before, legal-repository-document.f.owner, legal-repository-document.f.shared-with, legal-repository-document.f.general-access]
+uses: [legal-repository-document.f.end-date, legal-repository-document.c.is-expired, legal-repository-document.f.erase-not-before, legal-repository-document.f.owner, legal-repository-document.f.shared-with, legal-repository-document.f.general-access]
 cases: [time]
 states: [legal-repository-document.s.active, legal-repository-document.s.expired, legal-repository-document.s.past-retention]
 status: decided
@@ -73,7 +73,7 @@ sources:
 
 
 #### legal-repository-document.set-end-date.r.a-new-end-date-reworks-the-clock · A changed End date re-works the 7 years from the new expiry
-**When** a Legal user changes or clears the End date of a document whose Renewal left Auto after its old End date, **the system shall** empty the day Renewal left Auto, so its 7 years count from the new expiry, the day after the new End date; while the document is Terminated, its termination date still governs.
+**Removed** (dec.2026-11-18.seven-years-from-the-end-date-for-every-document): there is no day Renewal left Auto any more; the new expiry always counts, as legal-repository-document.r.an-end-date-change-reworks-the-clock says. Before: **When** a Legal user changes or clears the End date of a document whose Renewal left Auto after its old End date, **the system shall** empty the day Renewal left Auto, so its 7 years count from the new expiry, the day after the new End date; while the document is Terminated, its termination date still governs.
 
 ```rule
 id: legal-repository-document.set-end-date.r.a-new-end-date-reworks-the-clock
@@ -82,8 +82,8 @@ uses: [legal-repository-document.f.end-date, legal-repository-document.f.auto-re
 cases: [time]
 states: [legal-repository-document.s.expired, legal-repository-document.s.active, legal-repository-document.s.terminated]
 level: edge
-status: decided
-decision: dec.2026-11-13.an-end-date-change-reworks-the-clock
+status: removed
+decision: dec.2026-11-18.seven-years-from-the-end-date-for-every-document
 questions: []
 examples: [legal-repository-document.set-end-date.x.alpen-bank-gets-an-extension]
 proofs: []
@@ -92,8 +92,8 @@ sources:
   - pm:request-2026-11-12-repository.md "From the new expiry"
 ```
 
-dec.2026-11-13.an-end-date-change-reworks-the-clock records it. Which day counts is the thing
-page's legal-repository-document.c.past-seven-years.
+Which day counts is the thing page's legal-repository-document.c.past-seven-years
+(legal-repository-document.r.an-end-date-change-reworks-the-clock).
 
 #### legal-repository-document.set-end-date.r.today-saves-today-as-intake-does · The calendar's Today link saves today, as Intake's picker does
 **When** a Legal user clicks Today in a document's End date calendar, **the system shall** save today as the End date and close the calendar, as picking today's day does, the way Intake's date picker does.
@@ -155,7 +155,7 @@ rules: [legal-repository-document.set-end-date.r.a-picked-day-is-the-end-date]
 case: happy path
 states: [legal-repository-document.s.active, legal-repository-document.s.expired]
 given:
-  - "Kestrel DPA" has no End date, Renewal None, so it reads Active and its End date is blank
+  - "Kestrel DPA" has no End date, so it reads Active and its End date is blank
 when: on 12 Nov 2026, Raj, a Legal Junior, opens its End date calendar and picks 30 Sep 2026
 then:
   - the message reads "End date set to 30 Sep 2026 by Raj Mehta."
@@ -170,7 +170,7 @@ rules: [legal-repository-document.set-end-date.r.a-picked-day-is-the-end-date]
 case: time
 states: [legal-repository-document.s.expired, legal-repository-document.s.active, legal-repository-document.s.past-retention]
 given:
-  - "Orbit MSA" has End date 31 Mar 2018 and Renewal None; it reads Expired, and its 7 years end in 2025, so it waits for the retention erase
+  - "Orbit MSA" has End date 31 Mar 2018; it reads Expired, and its 7 years end in 2025, so it waits for the retention erase
 when: before the timer runs, Meera, a Legal Admin, finds the extension and picks 31 Mar 2028 as its End date
 then:
   - it reads Active
@@ -199,7 +199,7 @@ rules: [legal-repository-document.set-end-date.r.today-saves-today-as-intake-doe
 case: time
 states: [legal-repository-document.s.expired, legal-repository-document.s.active]
 given:
-  - "Orbit SOW" has End date 31 Mar 2025 and Renewal None, so it reads Expired; it is 13 Nov 2026 in Ana's browser
+  - "Orbit SOW" has End date 31 Mar 2025, so it reads Expired; it is 13 Nov 2026 in Ana's browser
 when: Ana, a Legal Senior, opens its End date calendar, which opens on March 2025, and clicks Today
 then:
   - the calendar closes and the message reads "End date set to 13 Nov 2026 by Ana Silva."
@@ -250,7 +250,7 @@ None: the End date is held on the document itself and links to nothing.
 | legal-repository-document.set-end-date.t.clear | screen.repository-details.end-date-clear | Clear | the End date is emptied and saved at once, and the document reads Active unless Terminated | legal-repository-document.set-end-date.r.clear-empties-the-end-date | n/a: no code yet |
 | legal-repository-document.set-end-date.t.set-to | screen.repository-details.end-date-day | End date set to <date> by <person>. | the End date is the picked day, Last updated moves, and the status may change with it, which the message does not say | legal-repository-document.set-end-date.r.a-picked-day-is-the-end-date | n/a: no code yet |
 | legal-repository-document.set-end-date.t.erase-warning | screen.repository-details.end-date-day | a warning that the document will be erased in 24 hours, with Cancel | the End date change is saved only when the person confirms, and the first retention run 24 hours or more later erases the document for good; Cancel saves nothing (dec.2026-11-13.warn-before-an-edit-makes-it-due, dec.2026-11-13.every-newly-due-document-waits-a-day) | legal-repository-document.erase-after-retention.r.a-hand-edit-into-retention-asks-first | n/a: no code yet |
-| legal-repository-document.set-end-date.t.status-warning | screen.repository-details.end-date-day | a warning naming Status as the field the change can affect, saying the status set by hand will be cleared, with Cancel | on a document whose status was set by hand, the End date change (a picked day, Today or Clear) is saved only when the person confirms, and the status set by hand is then cleared, so Status is worked out from the new End date and Renewal; Cancel saves nothing | legal-repository-document.r.an-end-date-or-renewal-edit-drops-a-hand-set-status | n/a: no code yet |
+| legal-repository-document.set-end-date.t.status-warning | screen.repository-details.end-date-day | a warning naming Status as the field the change can affect, saying the status set by hand will be cleared, with Cancel | on a document whose status was set by hand, the End date change (a picked day, Today or Clear) is saved only when the person confirms, and the status set by hand is then cleared, so Status is worked out from the new End date; Cancel saves nothing | legal-repository-document.r.an-end-date-or-renewal-edit-drops-a-hand-set-status | n/a: no code yet |
 
 ## 8. Open questions
 

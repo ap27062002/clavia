@@ -14,11 +14,17 @@ writes_history: []
 edits_kinds: []
 reads: []
 ours: no-code-yet
-status: draft
+status: removed
 old_ids: []
 ---
 
 # Change a document's Renewal
+
+**This action is gone.** Since Atlas LB-894 (dec.2026-11-18.renewal-is-only-a-custom-field, pm:answers.md "Renewal - only add in custom field if present")
+Renewal is only a custom field, added by the read when the document says how it renews, and changed
+like any other custom field (legal-repository-field). Nothing starts this action, and the Auto,
+Manual or None it wrote is no longer read. The page is kept at `status: removed` as the record of
+what it did.
 
 <!-- made by build.py: start. Do not edit by hand. -->
 > **Full answer:** [answers/legal-repository-document-set-renewal.md](../../answers/legal-repository-document-set-renewal.md) joins this page with every linked thing, person part way through, kind, trigger and question it reaches.
@@ -59,9 +65,9 @@ ears: event
 uses: [legal-repository-document.f.renewal, legal-repository-document.c.is-expired, legal-repository-document.f.last-renewal, legal-repository-document.f.erase-not-before, legal-repository-document.f.auto-renewal-ended-on, legal-repository-document.f.owner, legal-repository-document.f.shared-with, legal-repository-document.f.general-access]
 cases: [time]
 states: [legal-repository-document.s.active, legal-repository-document.s.expired, legal-repository-document.s.past-retention]
-status: unknown
-decision: dec.2026-11-17.expired-goes-by-the-end-date-alone
-questions: [q.legal-repository-document-what-renewal-still-does]
+status: removed
+decision: dec.2026-11-18.renewal-is-only-a-custom-field
+questions: []
 examples: [legal-repository-document.set-renewal.x.the-acme-msa-renewal-is-cancelled, legal-repository-document.set-renewal.x.auto-saves-an-old-nda]
 proofs: []
 sources:
@@ -143,7 +149,7 @@ open.
 
 ```question
 id: q.legal-repository-document-renewal-term-units-and-editing
-blocks: [legal-repository-document.f.renewal, legal-repository-document.set-renewal.r.a-picked-renewal-is-saved]
+blocks: [legal-repository-document.f.renewal]
 ask: Atlas LB-785 moved the renewal term into the Renewal field itself, alongside Auto, Manual or None. What units does the term take (months only, or months and years), and how does a Legal user set it on the details page: typed beside the dropdown, a second small field, or a short picker of common terms?
 options: [whole months only, typed into a small field beside the Renewal dropdown, shown once Auto or Manual is picked; months or years, picked from a short list of common terms (12 months, 24 months, 1 year, …) plus a typed option; months only, picked from a short list of common terms]
 recommended: whole months only, typed into a small field beside the Renewal dropdown, shown once Auto or Manual is picked
@@ -151,6 +157,6 @@ default_if_no_answer: whole months only, typed into a small field beside the Ren
 door: two-way
 level: main
 who: [product]
-status: open
-answer: none
+status: answered
+answer: no longer asked: Renewal is only a custom field, so it holds no term the app reads — pm:answers.md "Renewal - only add in custom field if present", dec.2026-11-18.renewal-is-only-a-custom-field
 ```

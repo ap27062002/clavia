@@ -17,7 +17,7 @@ old_ids: [legal-repository-document.r.an-old-upload-is-erased-a-day-after-it-is-
 ## 1. What it is
 One fully signed contract or other signed document the company keeps, and one row in the
 Repository list (pm:request-2026-11-12-repository.md "One row in the list is one signed document."). It holds the
-signed file, the fields read from it (counterparty, type, End date, Renewal, Signed date), and
+signed file, the fields read from it (counterparty, type, End date, Signed date), and
 the fields the system keeps (Created on, Last updated, Source). Its custom fields are a list it
 holds itself (legal-repository-document.f.custom-fields); one item is described on legal-repository-field.
 
@@ -25,7 +25,7 @@ A document is only ever made from an incoming file that passed every check, or f
 envelope every signer completed. Until then the file is an import (legal-repository-import), not a
 document. Nothing of this record is built yet: the table name `legal_repository_document` is
 planned, and every rule below is `decided` from the request or `unknown` with a question. Status
-and Last renewal are worked out each time the document is read, and are not stored; only a
+is worked out each time the document is read, and is not stored; only a
 termination date and a status set by hand are (legal-repository-document.r.status-is-worked-out-when-read).
 
 The Repository replaces today's Vault (pm:request-2026-11-12-repository.md "Replace Vault with Repository"), which keeps sample
@@ -38,12 +38,12 @@ data in the browser and stores nothing.
 | legal-repository-document.f.counterparty | Counterparty | `counterpartyName` | list | no | yes | n/a: each item a name, never a key | the names of the legal entities that signed with the company, as free text kept on this document only: there is no company-wide list of names to pick from or match against (dec.2026-11-15.counterparty-is-free-text-on-each-document). A document may hold several names, in order, for a contract signed by more than one other company (dec.2026-11-14.a-document-may-hold-several-counterparty-names). Each name is stored as the extractor read it on arrival (legal-repository-document.r.read-counterparty-names-are-kept-as-read) or as a Legal user typed it (legal-repository-document.set-counterparty), so "Acme Ltd" and "Acme Limited" are two names. Empty when none was found, or when a Legal user removed every name. How the list shows, filters, searches and groups a document with several names is legal-repository-document.r.several-counterparty-names-on-the-list; a group's .zip is dec.2026-11-15.repository-download-group-zip-several-counterparty-names | pm:request-2026-11-15-repository-counterparty-free-text.md "lets make it free form" · pm:request-2026-11-15-repository-counterparty-free-text.md "Each document keeps its own names as typed or as the AI read them." · pm:request-2026-11-14-repository-hitansh-answers.md "B: allow several Counterparty names on one document (same as LB-772)." |
 | legal-repository-document.f.type | Type | `documentType` | choice: mutual_nda, one_way_nda, msa, dpa, sow, order_form, notice_of_non_renewal, other | yes | no | n/a: a choice, not an id | the document's type: one of seven fixed types, or Other (dec.2026-11-12.type-is-one-of-seven-or-other). Never blank: a document the type agent cannot place at 50% or more is Other (legal-repository-document.r.type-is-matched-once-at-50-percent). The closed list and its labels are on kinds-legal-repository-type.md. A per-type settings screen is planned for later (feat.repository-details.scope.type-settings) | pm:request-2026-11-12-repository.md "For Template we would have seven hard coded for now, Mutual NDA, One-way NDA, MSA, DPA, SoW, Order Form, Notice of Non-renewal." · pm:request-2026-11-12-repository.md "It becomes 'Other'" |
 | legal-repository-document.f.terminated-on | Terminated on | `terminatedOn` | date | no | no | n/a: a date, not an id | the day a Legal user set Terminated. Blank when the document is not terminated, and blank again when Terminated is undone (dec.2026-11-12.terminated-can-be-undone). With legal-repository-document.f.status-by-hand, one of the two stored parts of the status | pm:request-2026-11-12-repository.md "the document was ended early." |
-| legal-repository-document.f.status-by-hand | Status set by hand | `statusSet` | choice: active, expired | no | no | n/a: a choice, not an id | the Active or Expired an Editor picked by hand in the Status dropdown, stored only when the document did not already work out to it (legal-repository-document.set-terminated.r.hand-set-active-or-expired-storage). While set, the document reads it, whatever its End date and Renewal say. Blank when no status was set by hand, and blank again when a person picks the worked-out status (the page then sends an empty value) or Terminated, or confirms an End date or Renewal edit (legal-repository-document.r.an-end-date-or-renewal-edit-drops-a-hand-set-status); an edit of any other field keeps it (legal-repository-document.r.other-field-edits-and-a-hand-set-status). A hand-set Expired moves no 7-year clock (legal-repository-document.r.a-hand-set-expired-starts-no-clock); a hand-set Active stops it while it is stored (legal-repository-document.r.a-hand-set-active-and-the-seven-years) | pm:answers.md "Yes manual update always wins" · pm:answers.md "Q3: No. Only End date and Renewal changes show the warning and drop a hand-picked status." · pm:answers.md "Q1: Yes, keep it." |
-| legal-repository-document.f.status-set-on | Status set on | `statusSetOn` | date | no | no | n/a: a date, not an id | the person's today, as YYYY-MM-DD, on the day they picked the hand-set status in legal-repository-document.f.status-by-hand, kept because that status wins over the End date and Renewal, so when it was set is worth knowing. Written with it by legal-repository-document.set-terminated; blank whenever legal-repository-document.f.status-by-hand is blank, and cleared with it. Not shown | pm:answers.md "Yes manual update always wins" |
-| legal-repository-document.f.status-set-by | Status set by | `statusSetBy` | id | no | yes | legal-repository-document.l.status-set-by | the user id of the Editor who picked the hand-set status in legal-repository-document.f.status-by-hand, kept because that status wins over the End date and Renewal, so who set it is worth knowing. Written with it by legal-repository-document.set-terminated; blank whenever legal-repository-document.f.status-by-hand is blank, and cleared with it. Not shown. Marked personal: it names a person | pm:answers.md "Yes manual update always wins" |
-| legal-repository-document.f.terminated-while-in-force | Terminated while in force | `terminatedWhileInForce` | bool | no | no | n/a: a yes or no, not an id | yes when Terminated was set while the document was still in force (not yet Expired; an Auto document past its End date also counts as in force here, as before dec.2026-11-17.expired-goes-by-the-end-date-alone, until q.legal-repository-document-seven-years-of-an-auto-document-past-its-end-date is answered), so its 7 years count from the termination date whatever End date edit follows; no when it was set on an expired document, whose 7 years count from its expiry. In force is read from the End date and Renewal alone: a document past its End date that read Active only because it was set to Active by hand is not in force, so this is no (legal-repository-document.r.a-hand-set-active-then-terminated-counts-from-the-end-date). Blank when not terminated. Not shown; written by legal-repository-document.set-terminated (legal-repository-document.r.an-end-date-change-reworks-the-clock) | pm:request-2026-11-12-repository.md "An auto-renewing NDA switched to Renewal None in 2026, then given an End date in 2030: when do its 7 years start?" · pm:request-2026-11-12-repository.md "From the new expiry" · pm:answers.md "Q5: From end date" |
-| legal-repository-document.f.end-date | End date | `endDate` | date | no | no | n/a: a date, not an id | when the document ends, read from it or set by hand. Blank when not found. Never moved forward, even after an auto-renewal (legal-repository-document.r.the-end-date-never-moves-and-last-renewal-says-so) | pm:request-2026-11-12-repository.md "The End date is never moved forward." |
-| legal-repository-document.f.renewal | Renewal | `renewal` | choice: auto, manual, none, plus a renewal term when the choice is auto or manual | no | no | n/a: a choice plus a term, not an id | Auto renews by itself unless notice is given; Manual renews only if both sides agree; None ends on the End date, with no term. Since Atlas LB-785 (dec.2026-11-14.the-renewal-field-holds-its-own-term) the field also holds the renewal term, shown with the choice, for example "Auto, 12 months" or "Manual, 15 months": no document is assumed to renew for 12 months any more. Blank when not found. Never "Follows the main agreement" (legal-repository-document.r.no-end-date-shows-blank). The term's units and how a Legal user edits it are open (q.legal-repository-document-renewal-term-units-and-editing). Since Atlas LB-894 it no longer decides Expired, which goes by the End date alone (legal-repository-document.c.is-expired, dec.2026-11-17.expired-goes-by-the-end-date-alone); what else it still does, now that it has no Document Fields row, is open (q.legal-repository-document-what-renewal-still-does) | pm:request-2026-11-12-repository.md "renews by itself unless notice is given." · pm:request-2026-11-14-repository-hitansh-answers.md "Last renewal, the In the next 90 days filter and the 7-year clock should use this term instead of assuming 12 months." |
+| legal-repository-document.f.status-by-hand | Status set by hand | `statusSet` | choice: active, expired | no | no | n/a: a choice, not an id | the Active or Expired an Editor picked by hand in the Status dropdown, stored only when the document did not already work out to it (legal-repository-document.set-terminated.r.hand-set-active-or-expired-storage). While set, the document reads it, whatever its End date says. Blank when no status was set by hand, and blank again when a person picks the worked-out status (the page then sends an empty value) or Terminated, or confirms an End date or Renewal edit (legal-repository-document.r.an-end-date-or-renewal-edit-drops-a-hand-set-status); an edit of any other field keeps it (legal-repository-document.r.other-field-edits-and-a-hand-set-status). A hand-set Expired moves no 7-year clock (legal-repository-document.r.a-hand-set-expired-starts-no-clock); a hand-set Active stops it while it is stored (legal-repository-document.r.a-hand-set-active-and-the-seven-years) | pm:answers.md "Yes manual update always wins" · pm:answers.md "Q3: No. Only End date and Renewal changes show the warning and drop a hand-picked status." · pm:answers.md "Q1: Yes, keep it." |
+| legal-repository-document.f.status-set-on | Status set on | `statusSetOn` | date | no | no | n/a: a date, not an id | the person's today, as YYYY-MM-DD, on the day they picked the hand-set status in legal-repository-document.f.status-by-hand, kept because that status wins over the End date, so when it was set is worth knowing. Written with it by legal-repository-document.set-terminated; blank whenever legal-repository-document.f.status-by-hand is blank, and cleared with it. Not shown | pm:answers.md "Yes manual update always wins" |
+| legal-repository-document.f.status-set-by | Status set by | `statusSetBy` | id | no | yes | legal-repository-document.l.status-set-by | the user id of the Editor who picked the hand-set status in legal-repository-document.f.status-by-hand, kept because that status wins over the End date, so who set it is worth knowing. Written with it by legal-repository-document.set-terminated; blank whenever legal-repository-document.f.status-by-hand is blank, and cleared with it. Not shown. Marked personal: it names a person | pm:answers.md "Yes manual update always wins" |
+| legal-repository-document.f.terminated-while-in-force | Terminated while in force | `terminatedWhileInForce` | bool | no | no | n/a: a yes or no, not an id | yes when Terminated was set while the document was still in force (its End date not yet passed, dec.2026-11-18.seven-years-from-the-end-date-for-every-document), so its 7 years count from the termination date whatever End date edit follows; no when it was set on an expired document, whose 7 years count from its expiry. In force is read from the End date alone: a document past its End date that read Active only because it was set to Active by hand is not in force, so this is no (legal-repository-document.r.a-hand-set-active-then-terminated-counts-from-the-end-date). Blank when not terminated. Not shown; written by legal-repository-document.set-terminated (legal-repository-document.r.an-end-date-change-reworks-the-clock) | pm:request-2026-11-12-repository.md "An auto-renewing NDA switched to Renewal None in 2026, then given an End date in 2030: when do its 7 years start?" · pm:request-2026-11-12-repository.md "From the new expiry" · pm:answers.md "Q5: From end date" · pm:answers.md "Yes, 7 years from end date" |
+| legal-repository-document.f.end-date | End date | `endDate` | date | no | no | n/a: a date, not an id | when the document ends, read from it or set by hand. Blank when not found. Never moved forward | pm:request-2026-11-12-repository.md "The End date is never moved forward." |
+| legal-repository-document.f.renewal | Renewal (no longer used) | `renewal` | choice: auto, manual, none, plus a renewal term when the choice is auto or manual | no | no | n/a: a choice plus a term, not an id | no longer read, shown or written (dec.2026-11-18.renewal-is-only-a-custom-field). Renewal is now only a custom field (legal-repository-field), added when the document says how it renews. Before, the read stored Auto, Manual or None here, with a renewal term. Whether the values already stored are cleared or left unread is open (q.legal-repository-document-stored-renewal-values) | pm:answers.md "Renewal - only add in custom field if present" |
 | legal-repository-document.f.signed-date | Signed date | `signedDate` | date | no | no | n/a: a date, not an id | when the document was signed, read from the document; for a Clavia document, see legal-repository-document.r.a-clavia-documents-signed-date. Read-only. Blank when not found | pm:request-2026-11-12-repository.md "Counterparty, Type, End date, Renewal, Signed date and the custom fields are filled by OCR" |
 | legal-repository-document.f.last-updated | Last updated | `lastUpdated` | date | yes | no | n/a: a timestamp, not an id | a timestamp, set at the add and moved to the latest timestamp on every change to the document, Terminated set or undone and a custom field saved included (legal-repository-document.r.last-updated-moves-on-every-change, under dec.2026-11-12.terminated-can-be-undone). Read-only. The details page shows its date | pm:request-2026-11-12-repository.md "Yes, it should update to the latest timestamp" |
 | legal-repository-document.f.created-on | Created on | `createdOn` | date | yes | no | n/a: a timestamp, not an id | when the document entered the Repository. Not a visible column; the list's default order | pm:request-2026-11-12-repository.md "Default order: newest first by Created on" |
@@ -53,9 +53,9 @@ data in the browser and stores nothing.
 | legal-repository-document.f.envelope-id | DocuSign envelope | `envelopeId` | id | when legal-repository-document.f.source = clavia | no | legal-repository-document.l.envelope | the DocuSign envelope a Clavia document was signed in. An envelope with several documents gives one Repository document each, so several documents may hold one envelope; with legal-repository-document.f.envelope-document it is the key that keeps a document from being added twice (dec.2026-11-12.one-repository-document-per-signed-document). The document keeps no link to its Intake request | pm:request-2026-11-12-repository.md "Each signed DocuSign envelope is added exactly once." · pm:request-2026-11-12-repository.md "One per document, unlinked" |
 | legal-repository-document.f.envelope-document | DocuSign document | `envelopeDocumentId` | text | when legal-repository-document.f.source = clavia | no | n/a: DocuSign's own handle for one document inside the envelope, which is no record of this book | which document of the envelope this Repository document is. Together with legal-repository-document.f.envelope-id it is unique, so a repeated completion event adds nothing twice | pm:request-2026-11-12-repository.md "One per document, unlinked" · pm:request-2026-11-12-repository.md "If the completion event arrives twice, or is retried, no second copy is made." |
 | legal-repository-document.f.status | Status | not stored: worked out when read | choice: active, expired, terminated | no | no | n/a: a choice, not an id | Terminated when legal-repository-document.f.terminated-on is set; else the status set by hand when legal-repository-document.f.status-by-hand is set; else Expired when legal-repository-document.c.is-expired holds; else Active (legal-repository-document.r.status-is-worked-out-when-read). Only Terminated, as the termination date, and a hand-set Active or Expired are ever written. Renewal plays no part in the worked-out status (dec.2026-11-17.expired-goes-by-the-end-date-alone) | pm:answers.md "Let expired go by end date alone for now (manually set possible by admin and assignees)" · pm:answers.md "Yes manual update always wins" |
-| legal-repository-document.f.last-renewal | Last renewal | not stored: worked out when read | text | no | no | n/a: words, not an id | "Auto-renewed on <date>" when Renewal is Auto, the End date has passed and the document is not terminated, the date being the latest anniversary of the End date before today (legal-repository-document.r.last-renewal-names-the-latest-anniversary); else blank. Read-only (legal-repository-document.r.the-end-date-never-moves-and-last-renewal-says-so) | pm:request-2026-11-12-repository.md "Renewal is Auto, the End date has passed and the document is not terminated." |
+| legal-repository-document.f.last-renewal | Last renewal (gone) | not stored: was worked out when read | text | no | no | n/a: words, not an id | no longer worked out or shown (dec.2026-11-18.renewal-is-only-a-custom-field). It read "Auto-renewed on <date>" for an Auto document past its End date. Nothing replaces it: Renewal is only a custom field | pm:answers.md "Renewal - only add in custom field if present" |
 | legal-repository-document.f.custom-fields | Custom fields | `customFields` | list | no | yes | n/a: keys are key, kind, value, read and sourceSentence, none an id | the document's custom fields, one item each (legal-repository-field), in the order they appear in the document, written by legal-repository-document.add and changed one value at a time by legal-repository-field.edit (legal-repository-field.r.custom-fields-are-a-list-in-the-document, dec.2026-11-13.custom-fields-are-a-list-in-the-document). Empty when the extractor found none. Marked personal because its values and sentences may name a person. The design prototype calls it `fields` | pm:request-2026-11-12-repository.md "As per the design prototype" · pm:request-2026-11-12-repository.md "Its pushed, checked once" · proto:src/repository-data.js "created: at, updated: at, fields: kept, uploader: null };" |
-| legal-repository-document.f.auto-renewal-ended-on | Auto renewal ended on | `autoRenewalEndedOn` | date | no | no | n/a: a date, not an id | the day a Legal user changed Renewal from Auto to Manual or None on a document whose End date had already passed. The document was in force until that day and expires on it, so its 7 years count from it (legal-repository-document.r.renewal-off-auto-starts-the-clock-that-day, dec.2026-11-13.renewal-none-starts-the-clock-that-day). Blank otherwise. It counts only while the End date it was set against stands: blank again if Renewal goes back to Auto, or if a Legal user changes the End date (legal-repository-document.r.an-end-date-change-reworks-the-clock). Not shown; written by legal-repository-document.set-renewal and cleared by legal-repository-document.set-end-date | pm:request-2026-11-12-repository.md "An auto-renewing agreement (End date 2016) is switched to Renewal None today. When do its 7 years start?" · pm:request-2026-11-12-repository.md "From today" |
+| legal-repository-document.f.auto-renewal-ended-on | Auto renewal ended on (no longer used) | `autoRenewalEndedOn` | date | no | no | n/a: a date, not an id | no longer read or written (dec.2026-11-18.seven-years-from-the-end-date-for-every-document): the 7 years no longer count from the day Renewal left Auto. Before, a hand change of Renewal from Auto to Manual or None after the End date wrote that day here. Whether the values already stored are cleared or left unread is open (q.legal-repository-document-stored-renewal-values) | pm:answers.md "Yes, 7 years from end date" |
 | legal-repository-document.f.erase-not-before | Erase not before | `eraseNotBefore` | date | no | no | n/a: a timestamp, not an id | 24 hours after the moment an add or a person's edit made the document past its 7 years; the retention erase leaves the document until then (legal-repository-document.r.a-newly-due-document-waits-a-day, dec.2026-11-13.every-newly-due-document-waits-a-day). Blank when no add or edit made it due. Not shown; written by legal-repository-document.add, set-end-date, set-renewal and set-terminated | pm:request-2026-11-12-repository.md "When an edit makes a document due for erasing and the person confirms the warning, when is it erased?" · pm:request-2026-11-12-repository.md "24 hours, like uploads" |
 | legal-repository-document.f.owner | Owner | `owner` | id | yes | yes | legal-repository-document.l.owner | the one Legal user who owns the document: whoever uploaded it from a computer, SharePoint or Google Drive, or for a Clavia document the request's assignee when the document landed. Set once by legal-repository-document.add and never changed, even if the request's assignee changes. With Legal Admin, the only Editor (legal-repository-document.r.viewer-and-editor) | pm:request-2026-11-15-repository-share.md "Editor - Owner (uploader in case of upload / googledrive / sharepoint & assignee in case of clavia)  & Legal Admin only" · pm:request-2026-11-15-repository-share.md "No, fixed at signing" |
 | legal-repository-document.f.shared-with | Viewers | `sharedWith` | list | no | yes | n/a: each item is a user id; the ids are the link legal-repository-document.l.shared-with | the Legal users who may view the document, in the order they were added. A Clavia document starts with its request's deal team members, owner and shared people who hold a Legal role (legal-repository-document.r.a-clavia-documents-viewers-are-copied-once); after that only the owner or a Legal Admin adds or removes people (legal-repository-document.share). Empty for an uploaded document until it is shared. Marked personal: it names people | pm:request-2026-11-15-repository-share.md "Viewer - can be added & removed by owner and legal admin only" · pm:request-2026-11-15-repository-share.md "Deal team members in case of Clavia - added by default as viewers in the list (legal roles only), can be removed by Owner and legal admins" |
@@ -128,7 +128,7 @@ Made by the script into [generated/points-at-me.md](../../generated/points-at-me
 | legal-repository-document.c.is-expired | is expired | the End date is set and has passed, and the document is not terminated. Renewal plays no part: an Auto document past its End date is expired too (dec.2026-11-17.expired-goes-by-the-end-date-alone). A document with no End date is never expired. On the End date itself the document is still in force; it is expired from the day after (legal-repository-document.r.expired-from-the-day-after-the-end-date) | pm:request-2026-11-12-repository.md "the End date has passed" · pm:answers.md "Let expired go by end date alone for now (manually set possible by admin and assignees)" |
 | legal-repository-document.c.is-duplicate | is a duplicate | its name, counterparty and type are all the same as a document already in the Repository. A duplicate is still added, under a numbered name | pm:request-2026-11-12-repository.md "A file counts as a duplicate when its" · pm:request-2026-11-12-repository.md "as a document already in the Repository." |
 | legal-repository-document.c.has-no-end-date | has no End date | the End date is blank. Then the End date shows blank, never "Follows the main agreement", and the status is never Expired (dec.2026-11-12.no-end-date-shows-blank). In the End date filter it is "No end date of its own" | pm:request-2026-11-12-repository.md "they would never appear as 'Follows the main agreement'" |
-| legal-repository-document.c.past-seven-years | is past its 7 years | 7 years have passed since the document's end, the 24 hours left aside. Its end is one day, read from the fields as they stand now: the termination date, for a document terminated while in force (legal-repository-document.f.terminated-while-in-force), whatever End date edit follows, until Terminated is undone; the day Renewal left Auto (legal-repository-document.f.auto-renewal-ended-on), while the End date it was set against stands; else the day it expired, the day after its current End date, for any expired document whose Renewal is not Auto, whenever it is later terminated. A status set to Expired by hand is not an end and moves no clock (legal-repository-document.r.a-hand-set-expired-starts-no-clock). It never holds while a status set to Active by hand is stored; once that is dropped, it is read from the fields again (legal-repository-document.r.a-hand-set-active-and-the-seven-years). A document past its End date that was set to Active by hand and is then terminated counts from the day after its End date, not from the termination date (legal-repository-document.r.a-hand-set-active-then-terminated-counts-from-the-end-date). An End date edit re-works the clock from the new expiry (legal-repository-document.r.an-end-date-change-reworks-the-clock). A document with Renewal Auto or no End date is never past its 7 years while it stays Active. Since dec.2026-11-17.expired-goes-by-the-end-date-alone an Auto document past its End date reads Expired, yet its clock is left as it was until q.legal-repository-document-seven-years-of-an-auto-document-past-its-end-date is answered. It holds from the 7th anniversary of the end day (an End date of 30 Jun 2022 means Expired from 1 Jul 2022, so it holds from 1 Jul 2029). Since Atlas LB-785 (dec.2026-11-14.the-renewal-field-holds-its-own-term), wherever this clock reads a renewal cycle of an Auto or Manual document, it reads the document's own stored renewal term rather than assuming 12 months. The import's warning and the edit warning test this condition (dec.2026-11-12.documents-are-kept-seven-years-after-expiry, dec.2026-11-12.retention-starts-at-the-documents-end, dec.2026-11-13.termination-after-expiry-keeps-the-clock, dec.2026-11-13.renewal-none-starts-the-clock-that-day, dec.2026-11-13.an-end-date-change-reworks-the-clock) | pm:request-2026-11-12-repository.md "Terminated: 7 years from termination; auto or no End date: kept while Active, 7 years start once it expires or is terminated" · pm:request-2026-11-12-repository.md "Terminating does not restart the clock: when does that apply (an MSA ends 1 Jan 2026, not renewed, marked Terminated on 1 Mar 2026)?" · pm:request-2026-11-12-repository.md "Any expired document" · pm:request-2026-11-12-repository.md "An auto-renewing agreement (End date 2016) is switched to Renewal None today. When do its 7 years start?" · pm:request-2026-11-12-repository.md "From today" · pm:request-2026-11-12-repository.md "lets keep it 7 years long after expiry for now (might change later or can be configurable)" · pm:request-2026-11-12-repository.md "Yes: Expired from the day after" · pm:request-2026-11-12-repository.md "An auto-renewing NDA switched to Renewal None in 2026, then given an End date in 2030: when do its 7 years start?" · pm:request-2026-11-12-repository.md "From the new expiry" · pm:request-2026-11-14-repository-hitansh-answers.md "Last renewal, the In the next 90 days filter and the 7-year clock should use this term instead of assuming 12 months." · pm:answers.md "Q1: Yes, keep it." · pm:answers.md "Q5: From end date" |
+| legal-repository-document.c.past-seven-years | is past its 7 years | 7 years have passed since the document's end, the 24 hours left aside. Its end is one day, read from the fields as they stand now: the termination date, for a document terminated while in force (legal-repository-document.f.terminated-while-in-force), whatever End date edit follows, until Terminated is undone; else the day it expired, the day after its current End date, for any expired document, whenever it is later terminated. Renewal plays no part: a document that renews by itself counts from the day after its End date like any other (dec.2026-11-18.seven-years-from-the-end-date-for-every-document). A status set to Expired by hand is not an end and moves no clock (legal-repository-document.r.a-hand-set-expired-starts-no-clock). It never holds while a status set to Active by hand is stored; once that is dropped, it is read from the fields again (legal-repository-document.r.a-hand-set-active-and-the-seven-years). A document past its End date that was set to Active by hand and is then terminated counts from the day after its End date, not from the termination date (legal-repository-document.r.a-hand-set-active-then-terminated-counts-from-the-end-date). An End date edit re-works the clock from the new expiry (legal-repository-document.r.an-end-date-change-reworks-the-clock). A document with no End date that is not terminated is never past its 7 years. It holds from the 7th anniversary of the end day (an End date of 30 Jun 2022 means Expired from 1 Jul 2022, so it holds from 1 Jul 2029). The import's warning and the edit warning test this condition (dec.2026-11-12.documents-are-kept-seven-years-after-expiry, dec.2026-11-12.retention-starts-at-the-documents-end, dec.2026-11-13.termination-after-expiry-keeps-the-clock, dec.2026-11-13.an-end-date-change-reworks-the-clock, dec.2026-11-18.seven-years-from-the-end-date-for-every-document) | pm:request-2026-11-12-repository.md "Terminating does not restart the clock: when does that apply (an MSA ends 1 Jan 2026, not renewed, marked Terminated on 1 Mar 2026)?" · pm:request-2026-11-12-repository.md "Any expired document" · pm:request-2026-11-12-repository.md "lets keep it 7 years long after expiry for now (might change later or can be configurable)" · pm:request-2026-11-12-repository.md "Yes: Expired from the day after" · pm:request-2026-11-12-repository.md "From the new expiry" · pm:answers.md "Q1: Yes, keep it." · pm:answers.md "Q5: From end date" · pm:answers.md "Yes, 7 years from end date" |
 | legal-repository-document.c.past-retention | is past retention | legal-repository-document.c.past-seven-years holds, and legal-repository-document.f.erase-not-before is blank or has passed: a document an add or a person's edit made past its 7 years waits 24 hours from that moment (dec.2026-11-12.documents-are-kept-seven-years-after-expiry, dec.2026-11-12.retention-starts-at-the-documents-end, dec.2026-11-13.termination-after-expiry-keeps-the-clock, dec.2026-11-13.an-old-upload-is-erased-after-a-day, dec.2026-11-13.every-newly-due-document-waits-a-day). Read at the moment it is asked, never remembered | pm:request-2026-11-12-repository.md "lets keep it 7 years long after expiry for now (might change later or can be configurable)" · pm:request-2026-11-12-repository.md "Warn and if user still does it, delete it the next day (basically 24 hours, show the warnong accordingly)" · pm:request-2026-11-12-repository.md "When an edit makes a document due for erasing and the person confirms the warning, when is it erased?" · pm:request-2026-11-12-repository.md "24 hours, like uploads" |
 
 ## 9. Always-true rules
@@ -169,7 +169,7 @@ proof: none
 ```
 
 #### legal-repository-document.r.a-value-not-found-stays-blank · A value the document does not support stays blank
-**The system shall** fill Counterparty, Type, End date, Renewal, Signed date and the custom fields only from what the document supports, and shall leave a field blank when its value is not found, never guessing one; a Clavia document's Signed date is the one exception, see legal-repository-document.r.a-clavia-documents-signed-date.
+**The system shall** fill Counterparty, Type, End date, Signed date and the custom fields only from what the document supports, and shall leave a field blank when its value is not found, never guessing one; a Clavia document's Signed date is the one exception, see legal-repository-document.r.a-clavia-documents-signed-date.
 
 ```rule
 id: legal-repository-document.r.a-value-not-found-stays-blank
@@ -197,7 +197,7 @@ given:
 when: it is added to the Repository
 then:
   - Counterparty and End date hold what the document says
-  - Renewal is blank, not None and not Auto
+  - its custom fields hold no Renewal field (dec.2026-11-18.renewal-is-only-a-custom-field)
 proof: none
 ```
 
@@ -469,7 +469,7 @@ rules: [legal-repository-document.r.status-is-worked-out-when-read]
 case: state
 states: [legal-repository-document.s.active, legal-repository-document.s.expired]
 given:
-  - the "Alpen Bank AG MSA" has End date 30 Sep 2026 and Renewal Auto
+  - the "Alpen Bank AG MSA" has End date 30 Sep 2026 and says it renews automatically each year, kept as its Renewal custom field
 when: a Legal user opens the list on 30 Sep 2026, and again on 1 Oct 2026
 then:
   - on 30 Sep it reads Active
@@ -504,7 +504,7 @@ rules: [legal-repository-document.r.expired-from-the-day-after-the-end-date]
 case: time
 states: [legal-repository-document.s.active]
 given:
-  - an NDA has End date 12 Nov 2026 and Renewal None
+  - an NDA has End date 12 Nov 2026
 when: a Legal user opens the list on 12 Nov 2026, and again on 13 Nov 2026
 then:
   - on 12 Nov it reads Active
@@ -512,8 +512,8 @@ then:
 proof: none
 ```
 
-#### legal-repository-document.r.a-passing-day-changes-no-stored-field · Expiring or auto-renewing by date changes no stored field
-**The system shall** write nothing when a document becomes Expired or auto-renews because a day passed: Last updated stays where the last change put it.
+#### legal-repository-document.r.a-passing-day-changes-no-stored-field · Expiring by date changes no stored field
+**The system shall** write nothing when a document becomes Expired because a day passed: Last updated stays where the last change put it.
 
 ```rule
 id: legal-repository-document.r.a-passing-day-changes-no-stored-field
@@ -529,7 +529,6 @@ examples: [legal-repository-document.x.expiry-leaves-last-updated]
 proofs: []
 sources:
   - pm:request-2026-11-12-repository.md "No: only a person's edit moves Last updated"
-  - pm:request-2026-11-12-repository.md "Changing Renewal or End date can change the status, because Expired depends on both."
 ```
 
 ```example
@@ -538,7 +537,7 @@ rules: [legal-repository-document.r.a-passing-day-changes-no-stored-field]
 case: time
 states: [legal-repository-document.s.expired]
 given:
-  - a DPA was last changed on 3 Mar 2026; its End date is 31 Oct 2026 and Renewal is None
+  - a DPA was last changed on 3 Mar 2026; its End date is 31 Oct 2026
 when: a Legal user opens it on 12 Nov 2026
 then:
   - it reads Expired
@@ -546,8 +545,8 @@ then:
 proof: none
 ```
 
-#### legal-repository-document.r.no-end-date-shows-blank · A document with no End date shows End date and Renewal blank
-**While** a document's End date is blank, **the system shall** show End date blank and Renewal blank when it was not found, never "Follows the main agreement", and shall never count the document as Expired; a Legal user may still set Terminated or an End date by hand.
+#### legal-repository-document.r.no-end-date-shows-blank · A document with no End date shows End date blank
+**While** a document's End date is blank, **the system shall** show End date blank when it was not found, never "Follows the main agreement", and shall never count the document as Expired; a Legal user may still set Terminated or an End date by hand.
 
 ```rule
 id: legal-repository-document.r.no-end-date-shows-blank
@@ -575,17 +574,17 @@ rules: [legal-repository-document.r.no-end-date-shows-blank]
 case: empty-input
 states: [legal-repository-document.s.active]
 given:
-  - a DPA states no End date and no renewal of its own
+  - a DPA states no End date of its own
 when: a Legal user opens it, then filters End date by "No end date of its own"
 then:
-  - its End date and Renewal are blank, and its status is Active
+  - its End date is blank, and its status is Active
   - it is in the "No end date of its own" result
   - it is never in "Already passed"
 proof: none
 ```
 
 #### legal-repository-document.r.the-end-date-never-moves-and-last-renewal-says-so · An auto-renewal keeps the End date and shows in Last renewal
-**While** Renewal is Auto, the End date has passed and the document is not terminated, **the system shall** keep the original End date, keep the status Active, and show "Auto-renewed on <date>" in the Last renewal field, the date set by legal-repository-document.r.last-renewal-names-the-latest-anniversary; otherwise the Last renewal field is blank.
+**Removed** (dec.2026-11-18.renewal-is-only-a-custom-field): Renewal is only a custom field and Last renewal is gone; a document past its End date reads Expired (dec.2026-11-17.expired-goes-by-the-end-date-alone). The End date still never moves (legal-repository-document.f.end-date). Before: **While** Renewal is Auto, the End date has passed and the document is not terminated, **the system shall** keep the original End date, keep the status Active, and show "Auto-renewed on <date>" in the Last renewal field, the date set by legal-repository-document.r.last-renewal-names-the-latest-anniversary; otherwise the Last renewal field is blank.
 
 ```rule
 id: legal-repository-document.r.the-end-date-never-moves-and-last-renewal-says-so
@@ -593,8 +592,8 @@ ears: state
 uses: [legal-repository-document.f.end-date, legal-repository-document.f.renewal, legal-repository-document.f.last-renewal]
 cases: [time]
 states: [legal-repository-document.s.active]
-status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+status: removed
+decision: dec.2026-11-18.renewal-is-only-a-custom-field
 questions: []
 examples: [legal-repository-document.x.an-auto-renewed-msa]
 proofs: []
@@ -606,7 +605,6 @@ sources:
   - pm:request-2026-11-12-repository.md "until then only auto-renewals show"
 ```
 
-"Manually renewed on <date>" is planned for later (feat.repository-details.scope.manual-renewals).
 
 ```example
 id: legal-repository-document.x.an-auto-renewed-msa
@@ -624,7 +622,7 @@ proof: none
 ```
 
 #### legal-repository-document.r.last-renewal-names-the-latest-anniversary · Last renewal names the latest renewal date before today, by the document's own term
-**The system shall** name, in "Auto-renewed on <date>", the latest renewal date that falls before today, counted from the End date in steps of the document's own stored renewal term (legal-repository-document.f.renewal), the End date itself counting as the first, however many terms have rolled over; the stored End date never moves. Until Atlas LB-785 every term was assumed to be 12 months; now the document's own term is used.
+**Removed** (dec.2026-11-18.renewal-is-only-a-custom-field): Last renewal is gone. Before: **The system shall** name, in "Auto-renewed on <date>", the latest renewal date that falls before today, counted from the End date in steps of the document's own stored renewal term (legal-repository-document.f.renewal), the End date itself counting as the first, however many terms have rolled over; the stored End date never moves. Until Atlas LB-785 every term was assumed to be 12 months; now the document's own term is used.
 
 ```rule
 id: legal-repository-document.r.last-renewal-names-the-latest-anniversary
@@ -632,8 +630,8 @@ ears: ubiquitous
 uses: [legal-repository-document.f.last-renewal, legal-repository-document.f.end-date, legal-repository-document.f.renewal]
 cases: [time]
 states: [legal-repository-document.s.active]
-status: decided
-decision: dec.2026-11-14.the-renewal-field-holds-its-own-term
+status: removed
+decision: dec.2026-11-18.renewal-is-only-a-custom-field
 questions: []
 examples: [legal-repository-document.x.three-roll-overs]
 proofs: []
@@ -643,8 +641,6 @@ sources:
   - pm:request-2026-11-14-repository-hitansh-answers.md "Last renewal, the In the next 90 days filter and the 7-year clock should use this term instead of assuming 12 months."
 ```
 
-legal-repository-document.x.three-roll-overs assumed a 12-month term throughout; it is stale under
-this change and needs a renewal term to stay a true example (P24).
 
 ```example
 id: legal-repository-document.x.three-roll-overs
@@ -994,8 +990,8 @@ sources:
 ```
 
 The person's own words say "for now": dec.2026-11-12.documents-are-kept-seven-years-after-expiry
-names when it may change. When the 7 years start is legal-repository-document.c.past-retention
-(pm:request-2026-11-12-repository.md "Terminated: 7 years from termination; auto or no End date: kept while Active, 7 years start once it expires or is terminated").
+names when it may change. When the 7 years start is legal-repository-document.c.past-seven-years:
+the day after the End date for every document, one that renews by itself included (dec.2026-11-18.seven-years-from-the-end-date-for-every-document, pm:answers.md "Yes, 7 years from end date").
 Where the file is stored is not settled (q.legal-repository-document-where-files-are-stored).
 
 ```example
@@ -1004,7 +1000,7 @@ rules: [legal-repository-document.r.kept-seven-years-after-expiry]
 case: time
 states: [legal-repository-document.s.past-retention]
 given:
-  - an NDA with Renewal None ended on 10 Nov 2019
+  - an NDA ended on 10 Nov 2019
 when: the retention timer runs on 12 Nov 2026
 then:
   - the NDA, its custom fields and its file are erased
@@ -1013,7 +1009,7 @@ proof: none
 ```
 
 #### legal-repository-document.r.the-seven-years-start-at-the-documents-end · The 7 years start at the document's end; terminating an expired document does not move them
-**The system shall** count a document's 7 years from its termination date when it was terminated while in force, and otherwise from the day it expired, the day after its End date; terminating any document that has already expired shall leave them counting from that day; and a document with Renewal Auto or no End date shall not start them while it stays Active. The day they start is the one legal-repository-document.c.past-seven-years names.
+**The system shall** count a document's 7 years from its termination date when it was terminated while in force, and otherwise from the day it expired, the day after its End date; terminating any document that has already expired shall leave them counting from that day; and a document with no End date shall not start them until it is terminated. Renewal plays no part (dec.2026-11-18.seven-years-from-the-end-date-for-every-document). The day they start is the one legal-repository-document.c.past-seven-years names.
 
 ```rule
 id: legal-repository-document.r.the-seven-years-start-at-the-documents-end
@@ -1028,6 +1024,7 @@ examples: [legal-repository-document.x.terminated-after-it-expired, legal-reposi
 proofs: []
 sources:
   - pm:request-2026-11-12-repository.md "Terminated: 7 years from termination; auto or no End date: kept while Active, 7 years start once it expires or is terminated"
+  - pm:answers.md "Yes, 7 years from end date"
   - pm:request-2026-11-12-repository.md "No, keep the original clock"
   - pm:request-2026-11-12-repository.md "Yes: Expired from the day after"
   - pm:request-2026-11-12-repository.md "lets keep it 7 years long after expiry for now (might change later or can be configurable)"
@@ -1047,7 +1044,7 @@ rules: [legal-repository-document.r.the-seven-years-start-at-the-documents-end]
 case: time
 states: [legal-repository-document.s.expired, legal-repository-document.s.terminated]
 given:
-  - an MSA with Renewal None and End date 1 Jan 2026 has read Expired since 2 Jan 2026
+  - an MSA with End date 1 Jan 2026 has read Expired since 2 Jan 2026
 when: a Legal user sets Terminated on it on 1 Mar 2026
 then:
   - its 7 years still count from 2 Jan 2026, the day it expired, not from 1 Mar 2026
@@ -1069,7 +1066,7 @@ proof: none
 ```
 
 #### legal-repository-document.r.renewal-off-auto-starts-the-clock-that-day · An auto-renewing document switched off Auto after its End date starts its 7 years that day
-**When** a Legal user changes Renewal from Auto to Manual or None on a document whose End date has passed, **the system shall** treat the document as in force until that day, let it read Expired from it, and count its 7 years from that day, not from its End date.
+**Removed** (dec.2026-11-18.seven-years-from-the-end-date-for-every-document): Renewal is no longer changed by hand and plays no part in the 7 years; every document counts them from the day after its End date (legal-repository-document.c.past-seven-years). Before: **When** a Legal user changes Renewal from Auto to Manual or None on a document whose End date has passed, **the system shall** treat the document as in force until that day, let it read Expired from it, and count its 7 years from that day, not from its End date.
 
 ```rule
 id: legal-repository-document.r.renewal-off-auto-starts-the-clock-that-day
@@ -1077,8 +1074,8 @@ ears: event
 uses: [legal-repository-document.f.auto-renewal-ended-on, legal-repository-document.c.past-seven-years]
 cases: [time]
 states: [legal-repository-document.s.active, legal-repository-document.s.expired]
-status: decided
-decision: dec.2026-11-13.renewal-none-starts-the-clock-that-day
+status: removed
+decision: dec.2026-11-18.seven-years-from-the-end-date-for-every-document
 questions: []
 examples: [legal-repository-document.x.alpen-bank-switched-to-none]
 proofs: []
@@ -1089,8 +1086,6 @@ sources:
   - pm:request-2026-11-12-repository.md "Yes, same as None"
   - pm:request-2026-11-12-repository.md "Terminated: 7 years from termination; auto or no End date: kept while Active, 7 years start once it expires or is terminated"
 ```
-
-Manual counts the same as None: neither is Auto, so the document expires that day either way.
 
 ```example
 id: legal-repository-document.x.alpen-bank-switched-to-none
@@ -1143,7 +1138,7 @@ rules: [legal-repository-document.r.a-newly-due-document-waits-a-day]
 case: time
 states: [legal-repository-document.s.past-retention]
 given:
-  - a lease with Renewal None that ended on 31 Mar 2015 is uploaded at 16:00 on 12 Nov 2026
+  - a lease that ended on 31 Mar 2015 is uploaded at 16:00 on 12 Nov 2026
 when: the retention erase runs that night, and again the night after 16:00 on 13 Nov 2026
 then:
   - it is added, and the card says nothing of the 7 years (the upload's warning was dropped on 2026-11-15)
@@ -1158,7 +1153,7 @@ rules: [legal-repository-document.r.a-newly-due-document-waits-a-day]
 case: bad-input
 states: [legal-repository-document.s.past-retention]
 given:
-  - a DPA with Renewal None has End date 31 Mar 2029
+  - a DPA has End date 31 Mar 2029
 when: at 10:00 on 12 Nov 2026 a Legal user picks 31 Mar 2019 by mistake and confirms the warning
 then:
   - the DPA is kept until 10:00 on 13 Nov 2026, and erased at the first run after that
@@ -1167,12 +1162,12 @@ proof: none
 ```
 
 #### legal-repository-document.r.an-end-date-change-reworks-the-clock · An End date change re-works the 7 years from the new expiry
-**When** a Legal user changes a document's End date, **the system shall** count its 7 years from the new expiry, the day after the new End date, and clear the day Renewal left Auto, which counted only against the old End date; a document terminated while in force keeps counting from its termination date, whatever the new End date, until Terminated is undone.
+**When** a Legal user changes a document's End date, **the system shall** count its 7 years from the new expiry, the day after the new End date; a document terminated while in force keeps counting from its termination date, whatever the new End date, until Terminated is undone.
 
 ```rule
 id: legal-repository-document.r.an-end-date-change-reworks-the-clock
 ears: event
-uses: [legal-repository-document.c.past-seven-years, legal-repository-document.f.auto-renewal-ended-on, legal-repository-document.f.terminated-while-in-force, legal-repository-document.f.end-date]
+uses: [legal-repository-document.c.past-seven-years, legal-repository-document.f.terminated-while-in-force, legal-repository-document.f.end-date]
 cases: [time]
 states: [legal-repository-document.s.active, legal-repository-document.s.expired, legal-repository-document.s.terminated]
 status: decided
@@ -1192,11 +1187,11 @@ rules: [legal-repository-document.r.an-end-date-change-reworks-the-clock]
 case: time
 states: [legal-repository-document.s.expired, legal-repository-document.s.active]
 given:
-  - the Alpen Bank AG NDA (End date 31 Dec 2016, Auto) was switched to Renewal None on 13 Nov 2026, so its 7 years ran from 13 Nov 2026
+  - the Alpen Bank AG NDA has End date 31 Dec 2022, so it has read Expired since 1 Jan 2023 and its 7 years run from 1 Jan 2023
 when: an extension is signed and a Legal user sets its End date to 31 Dec 2030
 then:
   - it reads Active until 31 Dec 2030 and Expired from 1 Jan 2031
-  - read back: its 7 years count from 1 Jan 2031, so it is past them from 1 Jan 2038, not 13 Nov 2033
+  - read back: its 7 years count from 1 Jan 2031, so it is past them from 1 Jan 2038, not 1 Jan 2030
 proof: none
 ```
 
@@ -1215,14 +1210,14 @@ proof: none
 
 dec.2026-11-13.an-end-date-change-reworks-the-clock records the answer.
 
-#### legal-repository-document.r.an-end-date-or-renewal-edit-drops-a-hand-set-status · An End date or Renewal edit warns first, then drops a hand-set status
-**If** an Editor changes the End date or the Renewal of a document that has a hand-set status, **then the system shall** first show the status warning (screen.repository-status-warning), which names Status as the field the change can affect and says that confirming clears the hand-set status, and only if the Editor confirms, save the change, clear the hand-set status and work the status out again from the End date and Renewal; Cancel saves nothing and keeps the hand-set status.
+#### legal-repository-document.r.an-end-date-or-renewal-edit-drops-a-hand-set-status · An End date edit warns first, then drops a hand-set status
+**If** an Editor changes the End date of a document that has a hand-set status, **then the system shall** first show the status warning (screen.repository-status-warning), which names Status as the field the change can affect and says that confirming clears the hand-set status, and only if the Editor confirms, save the change, clear the hand-set status and work the status out again from the End date; Cancel saves nothing and keeps the hand-set status.
 
 ```rule
 id: legal-repository-document.r.an-end-date-or-renewal-edit-drops-a-hand-set-status
 ears: unwanted
 feature: feat.repository-details.scope.status
-uses: [legal-repository-document.f.status-by-hand, legal-repository-document.f.end-date, legal-repository-document.f.renewal, legal-repository-document.f.last-updated]
+uses: [legal-repository-document.f.status-by-hand, legal-repository-document.f.end-date, legal-repository-document.f.last-updated]
 cases: [bad-input]
 states: [legal-repository-document.s.active, legal-repository-document.s.expired]
 status: decided
@@ -1236,7 +1231,8 @@ sources:
   - pm:answers.md "drop the hand picked status after warning, so that user can act accordingly"
 ```
 
-A document with no hand-set status shows no status warning. When the same edit would also make the
+Renewal is no longer a field of its own, only a custom field (dec.2026-11-18.renewal-is-only-a-custom-field), so only an End date
+edit warns. A document with no hand-set status shows no status warning. When the same edit would also make the
 document due for the retention erase, that warning
 (legal-repository-document.erase-after-retention.r.a-hand-edit-into-retention-asks-first) asks as
 well, and nothing is saved unless the Editor confirms both. An edit of any other field shows no
@@ -1249,7 +1245,7 @@ rules: [legal-repository-document.r.an-end-date-or-renewal-edit-drops-a-hand-set
 case: happy path
 states: [legal-repository-document.s.expired, legal-repository-document.s.active]
 given:
-  - "Birch Labs NDA" has End date 30 Jun 2028 and Renewal Manual; on 17 Nov 2026 Ana, its owner, set it to Expired by hand
+  - "Birch Labs NDA" has End date 30 Jun 2028; on 17 Nov 2026 Ana, its owner, set it to Expired by hand
 when: on 18 Nov 2026 Ana picks 30 Jun 2029 in its End date calendar, reads the status warning, and confirms
 then:
   - the warning names Status as the field the change can affect, and says the status set by hand will be cleared
@@ -1264,16 +1260,16 @@ rules: [legal-repository-document.r.an-end-date-or-renewal-edit-drops-a-hand-set
 case: bad-input
 states: [legal-repository-document.s.active]
 given:
-  - "Orbit MSA" has End date 31 Mar 2020 and Renewal None; Meera, a Legal Admin, set it to Active by hand
-when: Meera picks Auto in its Renewal field, reads the status warning and presses Cancel
+  - "Orbit MSA" has End date 31 Mar 2020; Meera, a Legal Admin, set it to Active by hand
+when: Meera picks 31 Mar 2021 in its End date calendar, reads the status warning and presses Cancel
 then:
-  - nothing is saved: Renewal stays None, and Last updated does not move
-  - read back: Meera reloads the page; Status still reads Active, set by hand, and Renewal reads None
+  - nothing is saved: the End date stays 31 Mar 2020, and Last updated does not move
+  - read back: Meera reloads the page; Status still reads Active, set by hand, and End date reads 31 Mar 2020
 proof: none
 ```
 
 #### legal-repository-document.r.other-field-edits-and-a-hand-set-status · An edit of any other field keeps a hand-set status, with no warning
-**When** an Editor changes a field other than End date and Renewal (Counterparty, Type or a custom field) on a document that has a hand-set status, **the system shall** save the change as it does on any document, with no status warning, and keep the hand-set status; only an End date or Renewal edit warns and drops it (legal-repository-document.r.an-end-date-or-renewal-edit-drops-a-hand-set-status).
+**When** an Editor changes a field other than End date (Counterparty, Type or a custom field, Renewal among them since dec.2026-11-18.renewal-is-only-a-custom-field) on a document that has a hand-set status, **the system shall** save the change as it does on any document, with no status warning, and keep the hand-set status; only an End date edit warns and drops it (legal-repository-document.r.an-end-date-or-renewal-edit-drops-a-hand-set-status).
 
 ```rule
 id: legal-repository-document.r.other-field-edits-and-a-hand-set-status
@@ -1307,7 +1303,7 @@ proof: none
 ```
 
 #### legal-repository-document.r.a-hand-set-expired-starts-no-clock · A status set to Expired by hand starts no 7-year clock
-**When** an Editor sets a document's Status to Expired by hand, **the system shall** leave its 7 years of keeping where its End date, Renewal and termination date put them: the pick is not an end, starts no clock and moves none, so a document set to Expired by hand while it would still be in force is not counted toward the retention erase from that day.
+**When** an Editor sets a document's Status to Expired by hand, **the system shall** leave its 7 years of keeping where its End date and termination date put them: the pick is not an end, starts no clock and moves none, so a document set to Expired by hand while it would still be in force is not counted toward the retention erase from that day.
 
 ```rule
 id: legal-repository-document.r.a-hand-set-expired-starts-no-clock
@@ -1370,7 +1366,7 @@ rules: [legal-repository-document.r.a-hand-set-active-and-the-seven-years]
 case: time
 states: [legal-repository-document.s.past-retention, legal-repository-document.s.active]
 given:
-  - a lease with End date 31 Mar 2015 and Renewal None was uploaded at 16:00 on 17 Nov 2026; it is past its 7 years, so it waits until 16:00 on 18 Nov 2026 for the retention erase
+  - a lease with End date 31 Mar 2015 was uploaded at 16:00 on 17 Nov 2026; it is past its 7 years, so it waits until 16:00 on 18 Nov 2026 for the retention erase
 when: at 09:00 on 18 Nov 2026 Meera, a Legal Admin, sets its Status to Active by hand, before the first run after 16:00
 then:
   - the run after 16:00 on 18 Nov 2026 keeps it, since it reads Active by hand
@@ -1384,7 +1380,7 @@ rules: [legal-repository-document.r.a-hand-set-active-and-the-seven-years]
 case: time
 states: [legal-repository-document.s.active, legal-repository-document.s.expired, legal-repository-document.s.past-retention]
 given:
-  - the same lease, End date 31 Mar 2015 and Renewal None, has read Active by hand since 18 Nov 2026 and was kept by every run since
+  - the same lease, End date 31 Mar 2015, has read Active by hand since 18 Nov 2026 and was kept by every run since
 when: at 10:00 on 1 Dec 2026 Meera picks Expired in its Status field, the status its dates give, and confirms the erase warning
 then:
   - the hand-set Active is cleared and nothing new is stored, so it reads Expired
@@ -1394,7 +1390,7 @@ proof: none
 ```
 
 #### legal-repository-document.r.a-hand-set-active-then-terminated-counts-from-the-end-date · A document set Active by hand after its End date, then terminated, counts its 7 years from the End date
-**When** an Editor picks Terminated on a document whose End date has passed (with Renewal not Auto) and that reads Active only because it was set to Active by hand, **the system shall** count its 7 years from the day after its End date, as for any document that had expired, not from the termination date, and so store legal-repository-document.f.terminated-while-in-force as no.
+**When** an Editor picks Terminated on a document whose End date has passed and that reads Active only because it was set to Active by hand, **the system shall** count its 7 years from the day after its End date, as for any document that had expired, not from the termination date, and so store legal-repository-document.f.terminated-while-in-force as no.
 
 ```rule
 id: legal-repository-document.r.a-hand-set-active-then-terminated-counts-from-the-end-date
@@ -1424,7 +1420,7 @@ rules: [legal-repository-document.r.a-hand-set-active-then-terminated-counts-fro
 case: time
 states: [legal-repository-document.s.active, legal-repository-document.s.terminated]
 given:
-  - "Cedar MSA" has End date 30 Jun 2024 and Renewal None, so it works out to Expired; on 17 Nov 2026 Meera set it to Active by hand
+  - "Cedar MSA" has End date 30 Jun 2024, so it works out to Expired; on 17 Nov 2026 Meera set it to Active by hand
 when: on 20 Nov 2026 Meera picks Terminated in its Status field
 then:
   - it reads "Terminated · 20 Nov 2026", and its hand-set Active is cleared
@@ -1722,17 +1718,17 @@ then:
 proof: none
 ```
 
-#### legal-repository-document.r.end-date-windows-count-from-today · End date windows count from the day the list is opened, by each document's own renewal term
-**The system shall** offer, in the End date chip, these windows, each with its count: In the next 90 days, which runs from today up to and including day 90; Later, beyond that; Already passed, before today; and No end date of its own, End date blank, then Custom range…, and shall let several windows and a custom range be ticked together, counting from the day the list is opened. For a document whose Renewal is Auto, which window it falls in is read against its next renewal date, worked out from the End date in steps of the document's own stored renewal term (legal-repository-document.f.renewal); until Atlas LB-785 every term was assumed to be 12 months.
+#### legal-repository-document.r.end-date-windows-count-from-today · End date windows count from the day the list is opened
+**The system shall** offer, in the End date chip, these windows, each with its count: In the next 90 days, which runs from today up to and including day 90; Later, beyond that; Already passed, before today; and No end date of its own, End date blank, then Custom range…, and shall let several windows and a custom range be ticked together, counting from the day the list is opened. Every document falls in its window by its End date alone; Renewal plays no part (dec.2026-11-18.renewal-is-only-a-custom-field).
 
 ```rule
 id: legal-repository-document.r.end-date-windows-count-from-today
 ears: ubiquitous
-uses: [legal-repository-document.c.has-no-end-date, legal-repository-document.f.renewal]
+uses: [legal-repository-document.c.has-no-end-date]
 cases: [figures, time]
 states: []
 status: decided
-decision: dec.2026-11-14.the-renewal-field-holds-its-own-term
+decision: dec.2026-11-18.renewal-is-only-a-custom-field
 questions: []
 examples: [legal-repository-document.x.next-90-days-and-passed]
 proofs: []
@@ -1741,7 +1737,7 @@ sources:
   - pm:request-2026-11-12-repository.md "Several windows can be ticked together, and together with a custom range."
   - pm:request-2026-11-12-repository.md "The End date filter's first window is 'In the next 90 days'. Is 90 days right?"
   - pm:request-2026-11-12-repository.md "Yes, 90 days"
-  - pm:request-2026-11-14-repository-hitansh-answers.md "Last renewal, the In the next 90 days filter and the 7-year clock should use this term instead of assuming 12 months."
+  - pm:answers.md "Renewal - only add in custom field if present"
 ```
 
 The four windows' meanings are set out in the request's §6.6 table; the person confirmed the 90 days
@@ -2135,8 +2131,8 @@ then:
 proof: none
 ```
 
-#### legal-repository-document.r.nine-document-fields-in-order · The details page shows nine Document Fields, in a fixed order
-**The system shall** show, under "Document Fields", always these nine, in this order: Counterparty, Type, Status, End date, Renewal, Signed date, Last renewal, Last updated, Source, one line each with the label on the left, except that Counterparty shows each of the document's names on its own line, each with its own ×, and, with no name, the greyed "Set"; under the title it shall show "<Counterparty> · <Status>", and a terminated document's Status shall read "Terminated · <date>".
+#### legal-repository-document.r.nine-document-fields-in-order · The details page shows seven Document Fields, in a fixed order
+**The system shall** show, under "Document Fields", always these seven, in this order: Counterparty, Type, Status, End date, Signed date, Last updated, Source, one line each with the label on the left, except that Counterparty shows each of the document's names on its own line, each with its own ×, and, with no name, the greyed "Set"; under the title it shall show "<Counterparty> · <Status>", and a terminated document's Status shall read "Terminated · <date>".
 
 ```rule
 id: legal-repository-document.r.nine-document-fields-in-order
@@ -2155,12 +2151,15 @@ sources:
   - pm:request-2026-11-12-repository.md "Each field is one line: label on the left, value on the right."
   - pm:request-2026-11-15-repository-counterparty-free-text.md "Each name is an editable text field with a remove ×, plus an 'Add counterparty' link."
   - pm:answers.md "no Add counterparty at all: a Legal user keeps one counterparty name by hand on a document"
+  - pm:answers.md "Renewal - only add in custom field if present"
 ```
 
 Since 2026-11-17 there is no "Add counterparty" (dec.2026-11-17.one-counterparty-name-by-hand).
-Counterparty, Type, Status, End date and Renewal are edited by the five set actions (Counterparty's
+Renewal and Last renewal left the list with Atlas LB-894: Renewal is only a custom field now
+(dec.2026-11-18.renewal-is-only-a-custom-field).
+Counterparty, Type, Status and End date are edited by the four set actions (Counterparty's
 names one at a time, as custom text is, see legal-repository-document.set-counterparty); Signed date,
-Last renewal, Last updated and Source are read-only (the request's §11.4 table).
+Last updated and Source are read-only (the request's §11.4 table).
 
 ```example
 id: legal-repository-document.x.a-terminated-subtitle
@@ -2172,7 +2171,7 @@ given:
 when: a Legal user opens it
 then:
   - the subtitle reads "Birch Labs · Terminated"
-  - Status reads "Terminated · 2 Nov 2026", third of nine fields
+  - Status reads "Terminated · 2 Nov 2026", third of seven fields
 proof: none
 ```
 
@@ -2188,7 +2187,7 @@ states: []
 status: decided
 decision: dec.2026-10-27.pm-is-the-reference
 questions: []
-examples: [legal-repository-document.x.renewal-picked-again]
+examples: [legal-repository-document.x.type-picked-again]
 proofs: []
 sources:
   - pm:request-2026-11-12-repository.md "Picking another value closes the list, saves at once and shows"
@@ -2198,16 +2197,16 @@ sources:
 ```
 
 ```example
-id: legal-repository-document.x.renewal-picked-again
+id: legal-repository-document.x.type-picked-again
 rules: [legal-repository-document.r.a-field-dropdown-saves-at-once]
 case: empty-input
 states: []
 given:
-  - a document's Renewal is Manual
-when: a Legal user opens Renewal, picks Manual, then opens it again and picks Auto
+  - a document's Type is MSA
+when: a Legal user opens Type, picks MSA, then opens it again and picks DPA
 then:
   - the first pick saves nothing and shows no message
-  - the second saves Auto and shows "Renewal set to Auto by Ravi Menon."
+  - the second saves DPA and shows "Type set to DPA by Ravi Menon."
 proof: none
 ```
 
@@ -2602,7 +2601,7 @@ level: edge
 status: decided
 decision: dec.2026-10-27.pm-is-the-reference
 questions: []
-examples: [legal-repository-document.x.renewal-from-the-keyboard]
+examples: [legal-repository-document.x.type-from-the-keyboard]
 proofs: []
 sources:
   - pm:request-2026-11-12-repository.md "how it loads and scrolls, how sorting refreshes the rows, what the page address keeps, when search runs, the loading and error states, and keyboard use"
@@ -2611,16 +2610,16 @@ sources:
 ```
 
 ```example
-id: legal-repository-document.x.renewal-from-the-keyboard
+id: legal-repository-document.x.type-from-the-keyboard
 rules: [legal-repository-document.r.the-keys-the-request-does-not-give]
 case: keyboard
 states: []
 given:
-  - a document's Renewal reads Auto, and focus is on the Renewal button of its details page
+  - a document's Type reads Mutual NDA, and focus is on the Type button of its details page
 when: the person presses Enter, then the down arrow twice, then Enter
 then:
-  - Enter opens the dropdown with Auto ticked; the arrows move to Manual, then None
-  - Enter picks None, the dropdown closes, Renewal is saved as None, and focus is back on the Renewal button
+  - Enter opens the dropdown with Mutual NDA ticked; the arrows move to One-way NDA, then MSA
+  - Enter picks MSA, the dropdown closes, Type is saved as MSA, and focus is back on the Type button
 proof: none
 ```
 
@@ -2668,7 +2667,6 @@ proof: none
 | update | legal-repository-document.set-type | pm:request-2026-11-12-repository.md "Picking another value closes the list, saves at once and shows" |
 | update | legal-repository-document.set-terminated | pm:request-2026-11-12-repository.md "Any Legal role can set this" |
 | update | legal-repository-document.set-end-date | pm:request-2026-11-12-repository.md "Picking a day saves at once and shows" |
-| update | legal-repository-document.set-renewal | pm:request-2026-11-12-repository.md "A Legal user can set the agreement's Renewal to None by hand; it then becomes Expired when its End date passes." |
 | delete | legal-repository-document.delete | pm:request-2026-11-12-repository.md "It is removed from the repository for everyone." |
 | delete | legal-repository-document.erase-after-retention | pm:request-2026-11-12-repository.md "Yes, plus a retention erase" |
 | archive | n/a: a document has no archive; its row menu holds View details, Share, Download and Delete only | pm:request-2026-11-12-repository.md "asks for confirmation first (12.2)." |
@@ -2683,7 +2681,7 @@ proof: none
 ## 11. History rule
 | id | action | record written | copies fields | name readable after target delete | kept for | source |
 |---|---|---|---|---|---|---|
-| legal-repository-document.history.none | legal-repository-document.add, legal-repository-document.set-counterparty, legal-repository-document.set-type, legal-repository-document.set-terminated, legal-repository-document.set-end-date, legal-repository-document.set-renewal, legal-repository-document.delete, legal-repository-document.erase-after-retention | none: no write leaves a history, audit, log or activity row. Last updated is the only trace, and change history is planned for later (feat.repository-details.scope.change-history). The retention erase leaves nothing either: once it runs, nothing shows the document ever existed (dec.2026-11-12.an-erase-leaves-no-trace); the person noted it may be solved later (feat.repository-download-and-delete.scope.erase-trace) | n/a: no history row is written, so no field is copied into one | n/a: no history row exists | n/a: nothing is kept | pm:request-2026-11-12-repository.md "A history of changes is planned for later (13)." · pm:request-2026-11-12-repository.md "Nothing shows the record ever existed, note it we can solve it later" |
+| legal-repository-document.history.none | legal-repository-document.add, legal-repository-document.set-counterparty, legal-repository-document.set-type, legal-repository-document.set-terminated, legal-repository-document.set-end-date, legal-repository-document.delete, legal-repository-document.erase-after-retention | none: no write leaves a history, audit, log or activity row. Last updated is the only trace, and change history is planned for later (feat.repository-details.scope.change-history). The retention erase leaves nothing either: once it runs, nothing shows the document ever existed (dec.2026-11-12.an-erase-leaves-no-trace); the person noted it may be solved later (feat.repository-download-and-delete.scope.erase-trace) | n/a: no history row is written, so no field is copied into one | n/a: no history row exists | n/a: nothing is kept | pm:request-2026-11-12-repository.md "A history of changes is planned for later (13)." · pm:request-2026-11-12-repository.md "Nothing shows the record ever existed, note it we can solve it later" |
 
 ## 12. Keep and erase rule
 | id | rule | duty | source |
@@ -2983,19 +2981,33 @@ default_if_no_answer: wait
 door: one-way
 level: main
 who: [product]
-status: open
-answer: none
+status: answered
+answer: yes: 7 years from the day after its End date, like any expired document — pm:answers.md "Yes, 7 years from end date". Hitansh Chandra answered on Atlas LB-894; dec.2026-11-18.seven-years-from-the-end-date-for-every-document carries it
 ```
 
 ```question
 id: q.legal-repository-document-what-renewal-still-does
-blocks: [legal-repository-document.set-renewal.r.a-picked-renewal-is-saved, legal-repository-document.f.last-renewal]
+blocks: [legal-repository-document.f.renewal]
 ask: Renewal has no Document Fields row since Atlas LB-894, and no longer decides Expired. The read still stores Auto, Manual or None, and the page still shows Last renewal ("Auto-renewed on <date>"), now beside an Expired status. What is left of it?
 options: [keep the stored Auto, Manual or None for the 7-year clock only, set by the read; nobody changes it by hand, and Last renewal is no longer shown | keep it and let a Legal user change it through the Renewal custom field, which also sets Auto, Manual or None; Last renewal stays | drop it: Renewal is only a custom field, and Last renewal goes]
 recommended: keep the stored Auto, Manual or None for the 7-year clock only, set by the read; nobody changes it by hand, and Last renewal is no longer shown
 default_if_no_answer: wait
 door: one-way
 level: main
+who: [product]
+status: answered
+answer: drop it: Renewal is only a custom field, and Last renewal goes — pm:answers.md "Renewal - only add in custom field if present". Hitansh Chandra answered on Atlas LB-894; dec.2026-11-18.renewal-is-only-a-custom-field carries it
+```
+
+```question
+id: q.legal-repository-document-stored-renewal-values
+blocks: [legal-repository-document.f.renewal, legal-repository-document.f.auto-renewal-ended-on]
+ask: Documents already hold an Auto, Manual or None and a renewal term from the read, and some hold the day Renewal left Auto. Clear them, or leave them unread?
+options: [leave them unread: never shown, never read, erased with the document | clear them from every document now]
+recommended: leave them unread: never shown, never read, erased with the document
+default_if_no_answer: wait
+door: one-way
+level: edge
 who: [product]
 status: open
 answer: none

@@ -13,9 +13,9 @@ Each line names where its words come from. The action's own page is [part-6-vaul
 ## In short
 
 - **Who may:** Lawyer (`actor.lawyer`), Legal admin (`actor.legal-admin`).
-- **Started from:** "Auto, Manual or None" on Document details page (ours: the Renewal dropdown, the current one ticked).
+- **Started from:** nothing names it.
 - **Where the code starts it:** `screen.repository-details.renewal-option`.
-- **Its own rules:** 1 (1 unknown).
+- **Its own rules:** 1 (1 removed).
 - **Linked things it reaches:** 0 rows. **People part way through:** 1 rows.
 - **At a glance:** people in legal-repository-document.s.past-retention → clear. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
 
@@ -50,7 +50,7 @@ It sets legal-repository-document.f.erase-not-before when it makes the document 
 
 #### legal-repository-document.set-renewal.r.a-picked-renewal-is-saved · A Renewal picked by hand is saved, and the status stays
 **When** a Legal user picks Auto, Manual or None as a document's Renewal, **the system shall** store it and work Last renewal out again, and leave the status as the End date makes it: a document past its End date reads Expired under Auto, Manual or None.
-- Status: unknown; open: q.legal-repository-document-what-renewal-still-does.
+- Status: removed.
 - Uses the test [legal-repository-document.c.is-expired](../part-6-vault/legal-repository-document/00-about.md) (is expired): the End date is set and has passed, and the document is not terminated. Renewal plays no part: an Auto document past its End date is expired too (dec.2026-11-17.expired-goes-by-the-end-date-alone). A document with no End date is never expired. On the End date itself the document is still in force; it is expired from the day after (legal-repository-document.r.expired-from-the-day-after-the-end-date)
 - Example legal-repository-document.set-renewal.x.the-acme-msa-renewal-is-cancelled: Given "Acme MSA" has End date 31 Dec 2025 and Renewal Auto; on 12 Nov 2026 it reads Expired, Last renewal "Auto-renewed on 31 Dec 2025"; Acme's notice of non-renewal for that date sits in the Repository as its own document. When Ana, a Legal Senior, picks None in its Renewal field. Then the message reads "Renewal set to None by Ana Silva."; it still reads Expired, and Last renewal is blank; read back: Ana goes back to the list; the row reads Expired, and the Status chip counts it under Expired, as before.
 - Example legal-repository-document.set-renewal.x.auto-saves-an-old-nda: Given "Birch Labs NDA" has End date 30 Apr 2018 and a blank Renewal, so it reads Expired; Ana uploaded it at 09:00 today, already past its 7 years, so it waits for the retention erase from 09:00 tomorrow; the NDA in fact renews by itself. When before the timer runs, Raj, a Legal Junior, picks Auto in its Renewal field. Then it still reads Expired, Last renewal "Auto-renewed on 30 Apr 2026"; read back: the retention timer runs and does not erase it (q.legal-repository-document-seven-years-of-an-auto-document-past-its-end-date may change this); the list still shows "Birch Labs NDA", Expired.
@@ -70,7 +70,8 @@ None: no kind runs it, it edits no kind list, it writes no history type, and no 
 
 ## 6. History rows it writes
 
-- [legal-repository-document.history.none](../part-6-vault/legal-repository-document/00-about.md): none: no write leaves a history, audit, log or activity row. Last updated is the only trace, and change history is planned for later (feat.repository-details.scope.change-history). The retention erase leaves nothing either: once it runs, nothing shows the document ever existed (dec.2026-11-12.an-erase-leaves-no-trace); the person noted it may be solved later (feat.repository-download-and-delete.scope.erase-trace). Copies: n/a: no history row is written, so no field is copied into one. Name readable after the target is deleted: n/a: no history row exists. Kept for: n/a: nothing is kept.
+None: no history rule names this action.
+
 
 ## 7. Other cases
 
@@ -81,7 +82,7 @@ None: no kind runs it, it edits no kind list, it writes no history type, and no 
 - **outside**: n/a, the value is saved inside the app and sent nowhere; the counterparty is not told by Clavia.
 - **same-time**: [legal-repository-document.r.two-people-change-one-document](../part-6-vault/legal-repository-document/00-about.md) · A save made on an out-of-date page is refused (decided).
 - **server-check**: [legal-repository-document.r.every-call-is-checked-at-the-server](../part-6-vault/legal-repository-document/00-about.md) · Every Repository read and write checks the role at the server (decided; answered: q.legal-repository-document-reads-are-gated).
-- **time**: [legal-repository-document.r.renewal-off-auto-starts-the-clock-that-day](../part-6-vault/legal-repository-document/00-about.md) · An auto-renewing document switched off Auto after its End date starts its 7 years that day (decided).
+- **time**: [legal-repository-document.r.renewal-off-auto-starts-the-clock-that-day](../part-6-vault/legal-repository-document/00-about.md) · An auto-renewing document switched off Auto after its End date starts its 7 years that day (removed).
 - **who-may**: [legal-repository-document.r.viewer-and-editor](../part-6-vault/legal-repository-document/00-about.md) · The owner and Legal Admin are Editors; everyone else who sees a document is a Viewer (decided).
 
 ## 8. Where the screen says something else
@@ -96,15 +97,14 @@ None: no kind runs it, it edits no kind list, it writes no history type, and no 
 - [legal-repository-document.r.two-people-change-one-document](../part-6-vault/legal-repository-document/00-about.md) · A save made on an out-of-date page is refused (decided).
 - [legal-repository-document.delete.r.a-gone-document-refuses-what-an-open-page-sends](../part-6-vault/legal-repository-document/delete.md) · A gone document refuses what a page still showing it sends (decided).
 - [legal-repository-document.r.every-call-is-checked-at-the-server](../part-6-vault/legal-repository-document/00-about.md) · Every Repository read and write checks the role at the server (decided; answered: q.legal-repository-document-reads-are-gated).
-- [legal-repository-document.r.renewal-off-auto-starts-the-clock-that-day](../part-6-vault/legal-repository-document/00-about.md) · An auto-renewing document switched off Auto after its End date starts its 7 years that day (decided).
+- [legal-repository-document.r.renewal-off-auto-starts-the-clock-that-day](../part-6-vault/legal-repository-document/00-about.md) · An auto-renewing document switched off Auto after its End date starts its 7 years that day (removed).
 - [legal-repository-document.r.viewer-and-editor](../part-6-vault/legal-repository-document/00-about.md) · The owner and Legal Admin are Editors; everyone else who sees a document is a Viewer (decided).
 - [legal-repository-document.erase-after-retention.r.a-hand-edit-into-retention-asks-first](../part-6-vault/legal-repository-document/erase-after-retention.md) · A change that would make a document due for the erase asks first (decided).
-- [legal-repository-document.r.an-end-date-or-renewal-edit-drops-a-hand-set-status](../part-6-vault/legal-repository-document/00-about.md) · An End date or Renewal edit warns first, then drops a hand-set status (decided).
+- [legal-repository-document.r.an-end-date-or-renewal-edit-drops-a-hand-set-status](../part-6-vault/legal-repository-document/00-about.md) · An End date edit warns first, then drops a hand-set status (decided).
 
 ## 10. Open questions on the way
 
 - [q.legal-repository-document-reads-are-gated](../part-6-vault/legal-repository-document/00-about.md) (one-way door, answered): How is "Legal roles only" enforced at the server for documents, custom fields and imports? If no answer: wait.
-- [q.legal-repository-document-what-renewal-still-does](../part-6-vault/legal-repository-document/00-about.md) (one-way door, open): Renewal has no Document Fields row since Atlas LB-894, and no longer decides Expired. The read still stores Auto, Manual or None, and the page still shows Last renewal ("Auto-renewed on <date>"), now beside an Expired status. What is left of it? If no answer: wait.
-- [q.legal-repository-document-renewal-term-units-and-editing](../part-6-vault/legal-repository-document/set-renewal.md) (two-way door, open): Atlas LB-785 moved the renewal term into the Renewal field itself, alongside Auto, Manual or None. What units does the term take (months only, or months and years), and how does a Legal user set it on the details page: typed beside the dropdown, a second small field, or a short picker of common terms? If no answer: whole months only, typed into a small field beside the Renewal dropdown, shown once Auto or Manual is picked.
+- [q.legal-repository-document-renewal-term-units-and-editing](../part-6-vault/legal-repository-document/set-renewal.md) (two-way door, answered): Atlas LB-785 moved the renewal term into the Renewal field itself, alongside Auto, Manual or None. What units does the term take (months only, or months and years), and how does a Legal user set it on the details page: typed beside the dropdown, a second small field, or a short picker of common terms? If no answer: whole months only, typed into a small field beside the Renewal dropdown, shown once Auto or Manual is picked.
 
 See also: [the legal-repository-document page](../part-6-vault/legal-repository-document/00-about.md), [points at me](../generated/points-at-me.md), [all answer pages](index.md).

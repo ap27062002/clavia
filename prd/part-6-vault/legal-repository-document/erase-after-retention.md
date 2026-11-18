@@ -31,8 +31,9 @@ Nothing records that it existed. Nothing of this is built yet (`ours: no-code-ye
 
 A document is kept 7 years after it expires, for now
 (legal-repository-document.r.kept-seven-years-after-expiry), and when those 7 years start, for a
-terminated document or one that auto-renews or has no End date, is
-legal-repository-document.c.past-retention. The person asked for this erase in the plan check
+terminated document or one that has no End date, is legal-repository-document.c.past-retention. A
+document that says it renews by itself counts them from the day after its End date like any other
+(dec.2026-11-18.seven-years-from-the-end-date-for-every-document). The person asked for this erase in the plan check
 (pm:request-2026-11-12-repository.md "Yes, plus a retention erase"). Its counterparty names go
 with it, since they are kept on the document only (dec.2026-11-15.counterparty-is-free-text-on-each-document). Whether a Clavia document's
 envelope is still known after the erase is q.legal-repository-import-clavia-after-delete. A person
@@ -103,7 +104,7 @@ sources:
   - pm:request-2026-11-12-repository.md "Terminated: 7 years from termination; auto or no End date: kept while Active, 7 years start once it expires or is terminated"
 ```
 
-So a Legal user who sets a later End date, or sets Renewal to Auto, before the run keeps it.
+So a Legal user who sets a later End date before the run keeps it.
 A status set to Active by hand keeps it too, for as long as it is stored
 (legal-repository-document.r.a-hand-set-active-and-the-seven-years); a status set to Expired by hand
 moves no clock (legal-repository-document.r.a-hand-set-expired-starts-no-clock).
@@ -214,12 +215,12 @@ Atlas LB-784, answered C: no warning, over the recommended option (an email to t
 days ahead). This is unlike legal-repository-document.erase-after-retention.r.a-hand-edit-into-retention-asks-first, which warns when a person's own edit makes a document newly due.
 
 #### legal-repository-document.erase-after-retention.r.a-hand-edit-into-retention-asks-first · A change that would make a document due for the erase asks first
-**If** a Legal user's change to a document's End date or Renewal, or an undo of its Terminated, would make legal-repository-document.c.past-seven-years hold, **then the system shall** warn before saving, in the erase warning dialog, saying the document will be erased in 24 hours, and save the change only if the person confirms; Cancel saves nothing.
+**If** a Legal user's change to a document's End date, or an undo of its Terminated, would make legal-repository-document.c.past-seven-years hold, **then the system shall** warn before saving, in the erase warning dialog, saying the document will be erased in 24 hours, and save the change only if the person confirms; Cancel saves nothing.
 
 ```rule
 id: legal-repository-document.erase-after-retention.r.a-hand-edit-into-retention-asks-first
 ears: unwanted
-uses: [legal-repository-document.c.past-seven-years, legal-repository-document.f.end-date, legal-repository-document.f.renewal, legal-repository-document.f.terminated-on]
+uses: [legal-repository-document.c.past-seven-years, legal-repository-document.f.end-date, legal-repository-document.f.terminated-on]
 cases: [bad-input]
 states: [legal-repository-document.s.past-retention]
 status: decided
@@ -312,7 +313,7 @@ rules: [legal-repository-document.erase-after-retention.r.erases-what-is-past-re
 case: time
 states: [legal-repository-document.s.past-retention]
 given:
-  - "Birch Labs NDA 2016" has End date 30 Jun 2017 and Renewal None, so it expired on 1 Jul 2017
+  - "Birch Labs NDA 2016" has End date 30 Jun 2017, so it expired on 1 Jul 2017
   - it has 2 custom fields, its import and its stored PDF; Birch Labs is also the counterparty of other documents
 when: the retention timer runs on the night of 1 Jul 2024
 then:
@@ -371,7 +372,7 @@ rules: [legal-repository-document.erase-after-retention.r.a-document-back-in-for
 case: time
 states: [legal-repository-document.s.past-retention, legal-repository-document.s.active]
 given:
-  - "Orbit MSA" has End date 31 Mar 2018 and Renewal None; its 7 years ended in 2025, so it waits for the erase
+  - "Orbit MSA" has End date 31 Mar 2018; its 7 years ended in 2025, so it waits for the erase
   - in the afternoon, Meera, a Legal Admin, sets its End date to 31 Mar 2028
 when: the retention timer runs that night
 then:
@@ -386,7 +387,7 @@ rules: [legal-repository-document.erase-after-retention.r.a-hand-edit-into-reten
 case: bad-input
 states: [legal-repository-document.s.past-retention]
 given:
-  - "Acme MSA" has End date 31 Dec 2026 and Renewal None
+  - "Acme MSA" has End date 31 Dec 2026
 when: on 12 Nov 2026, Raj, a Legal Junior, means to pick 31 Dec 2027 in its End date calendar and picks 31 Dec 2017 by mistake
 then:
   - before anything is saved, he is warned that the document will be erased in 24 hours
@@ -400,7 +401,7 @@ rules: [legal-repository-document.erase-after-retention.r.a-hand-edit-into-reten
 case: state
 states: [legal-repository-document.s.past-retention]
 given:
-  - "Orbit NDA" has End date 31 Dec 2026 and Renewal None, and its paper copy shows it really ended on 30 Jun 2017
+  - "Orbit NDA" has End date 31 Dec 2026, and its paper copy shows it really ended on 30 Jun 2017
 when: on 12 Nov 2026, Raj picks 30 Jun 2017 in its End date calendar, reads the warning, and confirms
 then:
   - the End date is saved as 30 Jun 2017, and the document reads Expired
@@ -416,7 +417,7 @@ case: time
 states: [legal-repository-document.s.past-retention]
 given:
   - the retention timer runs every night
-  - an NDA with End date 30 Jun 2015 and Renewal None is signed by both sides
+  - an NDA with End date 30 Jun 2015 is signed by both sides
 when: at 10:00 on 12 Nov 2026, Ana, a Legal Senior, uploads it, and it is added as "Kestrel NDA 2015"
 then:
   - the run on the night of 12 Nov leaves it, since 24 hours have not passed

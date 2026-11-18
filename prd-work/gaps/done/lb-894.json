@@ -11,8 +11,8 @@
   "slice": "slice.lb-894-drop-renewal-document-field",
   "feature": "feat.repository-details.scope.document-fields",
   "level": "",
-  "status": "confirmed",
-  "reason": "Atlas LB-894 (PM ask, backend dev Pranshu already on QA): \"UI ask: remove Renewal from Document Fields. Nothing else is needed: Renewal arrives in fields like any other custom field.\" The Renewal Document Field row (RepositoryDocumentPage.tsx) is removed; DOCUMENT_FIELD_NAMES (data/repository.ts) drops 'Renewal' so a custom field literally named Renewal shows in Custom Fields normally. Status/Expired's own use of the stored renewal value (legal-repository-document.c.is-expired, legal-repository-document.f.renewal) is NOT touched by this ticket — an open PM question to Nishtha about that is pending, and this PR decides nothing about it.",
+  "status": "dropped",
+  "reason": "the book now agrees with the code: Renewal left Document Fields with dec.2026-11-18.renewal-is-only-a-custom-field; the code did it in PR #708",
   "found_by": "dev-loop LB-894",
   "hint": "Atlas LB-894",
   "keep_near": ""

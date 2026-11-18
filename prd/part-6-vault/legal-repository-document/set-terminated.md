@@ -33,7 +33,7 @@ value in the dropdown again does the same job
 (legal-repository-document.set-terminated.r.the-dropdown-has-three-choices). Picking Terminated ends
 the document early, on that day. Picking Active or Expired, when the document does not already work
 out to it, stores the pick, and the pick wins over the worked-out status until a person picks again
-or edits the End date or Renewal (legal-repository-document.set-terminated.r.hand-set-active-or-expired-storage,
+or edits the End date (legal-repository-document.set-terminated.r.hand-set-active-or-expired-storage,
 legal-repository-document.r.an-end-date-or-renewal-edit-drops-a-hand-set-status). Every pick moves
 Last updated. Nothing of this is in the main code yet (`ours: no-code-yet`): backend PR #764
 (Update v25, Get v20, List v28, Timer v17 and Delete v18, on QA) and frontend PR #700 build it, not
@@ -84,7 +84,7 @@ This answers the first half of Atlas LB-871. What picking Active or Expired by h
 legal-repository-document.set-terminated.r.hand-set-active-or-expired-storage.
 
 #### legal-repository-document.set-terminated.r.hand-set-active-or-expired-storage · A status picked by hand is stored and wins over the worked-out one
-**When** an Editor picks Active or Expired in a document's Status dropdown and its End date and Renewal do not already work out to that status, **the system shall** store the pick as the document's hand-set status (legal-repository-document.f.status-by-hand), clear its termination date if it was Terminated, and show the picked status wherever the document shows, whatever its End date and Renewal say, until a person picks a status again or an End date or Renewal edit drops it; **when** the Editor picks the status its End date and Renewal work out to, **the system shall** store nothing extra: on a document with a hand-set status the page sends an empty value and the hand-set status is cleared, and on a terminated document only the termination date is cleared; **when** the Editor picks Terminated, **the system shall** clear any hand-set status.
+**When** an Editor picks Active or Expired in a document's Status dropdown and its End date does not already work out to that status, **the system shall** store the pick as the document's hand-set status (legal-repository-document.f.status-by-hand), clear its termination date if it was Terminated, and show the picked status wherever the document shows, whatever its End date says, until a person picks a status again or an End date edit drops it; **when** the Editor picks the status its End date works out to, **the system shall** store nothing extra: on a document with a hand-set status the page sends an empty value and the hand-set status is cleared, and on a terminated document only the termination date is cleared; **when** the Editor picks Terminated, **the system shall** clear any hand-set status.
 
 ```rule
 id: legal-repository-document.set-terminated.r.hand-set-active-or-expired-storage
@@ -139,12 +139,12 @@ The owner and Legal Admins are exactly the document's Editors
 pick Terminated; the server check is legal-repository-document.r.every-call-is-checked-at-the-server.
 
 #### legal-repository-document.set-terminated.r.a-hand-set-active-before-the-end-date-expires-after-it · A hand-set Active made by the End date still expires the day after; one made after it stays Active
-**When** an Editor picks Active on a document with Renewal not Auto, **the system shall**, if its End date has not passed, store no hand-set status, so it reads Active until its End date and Expired from the day after; and, if its End date has passed, store Active by hand, so it stays Active and is never turned back to Expired by a passing day.
+**When** an Editor picks Active on a document, **the system shall**, if its End date has not passed, store no hand-set status, so it reads Active until its End date and Expired from the day after; and, if its End date has passed, store Active by hand, so it stays Active and is never turned back to Expired by a passing day.
 
 ```rule
 id: legal-repository-document.set-terminated.r.a-hand-set-active-before-the-end-date-expires-after-it
 ears: event
-uses: [legal-repository-document.f.status-by-hand, legal-repository-document.f.end-date, legal-repository-document.f.renewal, legal-repository-document.c.is-expired]
+uses: [legal-repository-document.f.status-by-hand, legal-repository-document.f.end-date, legal-repository-document.c.is-expired]
 cases: [time]
 states: [legal-repository-document.s.active, legal-repository-document.s.expired]
 status: decided
@@ -158,12 +158,11 @@ sources:
 ```
 
 A document with no End date never expires (legal-repository-document.c.has-no-end-date), so picking
-Active on one stores nothing either. Renewal Auto changes nothing here
-(dec.2026-11-17.expired-goes-by-the-end-date-alone), so the same rule covers an auto-renewing document
-(legal-repository-document.set-terminated.r.a-hand-set-active-on-an-auto-renewing-document).
+Active on one stores nothing either. Renewal plays no part
+(dec.2026-11-18.renewal-is-only-a-custom-field), so the same rule covers a document that says it renews by itself.
 
 #### legal-repository-document.set-terminated.r.a-hand-set-active-on-an-auto-renewing-document · Active picked on an auto-renewing document past its End date is stored and stays Active
-**When** an Editor picks Active on a document with Renewal Auto, **the system shall** handle the pick as legal-repository-document.set-terminated.r.a-hand-set-active-before-the-end-date-expires-after-it does for any document: Renewal no longer keeps it in force past its End date (dec.2026-11-17.expired-goes-by-the-end-date-alone), so a pick made once that date has passed is kept as the hand-set status and wins.
+**Removed** (dec.2026-11-18.renewal-is-only-a-custom-field): Renewal is no longer a field of its own, so no document is told apart by it; legal-repository-document.set-terminated.r.a-hand-set-active-before-the-end-date-expires-after-it covers every document. Before: **When** an Editor picks Active on a document with Renewal Auto, **the system shall** handle the pick as legal-repository-document.set-terminated.r.a-hand-set-active-before-the-end-date-expires-after-it does for any document: Renewal no longer keeps it in force past its End date (dec.2026-11-17.expired-goes-by-the-end-date-alone), so a pick made once that date has passed is kept as the hand-set status and wins.
 
 ```rule
 id: legal-repository-document.set-terminated.r.a-hand-set-active-on-an-auto-renewing-document
@@ -171,8 +170,8 @@ ears: event
 uses: [legal-repository-document.f.status-by-hand, legal-repository-document.f.end-date, legal-repository-document.f.renewal]
 cases: [time]
 states: [legal-repository-document.s.active, legal-repository-document.s.expired]
-status: decided
-decision: dec.2026-11-17.a-hand-set-status-wins
+status: removed
+decision: dec.2026-11-18.renewal-is-only-a-custom-field
 questions: []
 examples: [legal-repository-document.set-terminated.x.a-hand-set-active-on-an-auto-renewing-dpa]
 proofs: []
@@ -182,7 +181,7 @@ sources:
 ```
 
 #### legal-repository-document.set-terminated.r.terminated-ends-it-that-day · Picking Terminated ends the document on that day
-**When** a Legal user picks Terminated in a document's Status field, **the system shall** store that day as its termination date and clear any hand-set status, so the document reads Terminated wherever it shows, whatever its End date, Renewal or an earlier hand-set status say.
+**When** a Legal user picks Terminated in a document's Status field, **the system shall** store that day as its termination date and clear any hand-set status, so the document reads Terminated wherever it shows, whatever its End date or an earlier hand-set status say.
 
 ```rule
 id: legal-repository-document.set-terminated.r.terminated-ends-it-that-day
@@ -207,12 +206,12 @@ sources:
 
 What it does to the 7 years of keeping: see
 legal-repository-document.r.the-seven-years-start-at-the-documents-end. A document still in force when
-terminated, an auto-renewing one past its End date included, counts them from the termination date;
+terminated, its End date not yet passed, counts them from the termination date;
 only a document that was already Expired keeps counting from the day it expired, the day after its
 End date.
 
 #### legal-repository-document.set-terminated.r.undo-clears-the-date · Undoing Terminated clears the date and the status is worked out again
-**When** a Legal user picks Active or Expired in a terminated document's Status field, **the system shall** clear its termination date, which undoes the termination, and move Last updated to the latest timestamp; the document then reads the picked status, worked out from its End date and Renewal when they give it, with nothing extra stored, or stored as its hand-set status when they do not (legal-repository-document.set-terminated.r.hand-set-active-or-expired-storage).
+**When** a Legal user picks Active or Expired in a terminated document's Status field, **the system shall** clear its termination date, which undoes the termination, and move Last updated to the latest timestamp; the document then reads the picked status, worked out from its End date when it gives it, with nothing extra stored, or stored as its hand-set status when it does not (legal-repository-document.set-terminated.r.hand-set-active-or-expired-storage).
 
 ```rule
 id: legal-repository-document.set-terminated.r.undo-clears-the-date
@@ -257,7 +256,7 @@ rules: [legal-repository-document.set-terminated.r.hand-set-active-or-expired-st
 case: happy path
 states: [legal-repository-document.s.active, legal-repository-document.s.expired]
 given:
-  - "Birch Labs NDA" works out to Active: End date 30 Jun 2028, Renewal Manual; Ana is its owner
+  - "Birch Labs NDA" works out to Active: End date 30 Jun 2028; Ana is its owner
 when: on 17 Nov 2026 Ana opens its Status field and picks Expired
 then:
   - Expired is stored as its hand-set status, and Last updated moves to now
@@ -273,7 +272,7 @@ rules: [legal-repository-document.set-terminated.r.hand-set-active-or-expired-st
 case: time
 states: [legal-repository-document.s.expired, legal-repository-document.s.active]
 given:
-  - "Orbit MSA" has End date 31 Mar 2020 and Renewal None, so it works out to Expired; Meera is a Legal Admin
+  - "Orbit MSA" has End date 31 Mar 2020, so it works out to Expired; Meera is a Legal Admin
 when: on 17 Nov 2026 Meera picks Active in its Status field
 then:
   - Active is stored as its hand-set status, and the message reads "Status set to Active."
@@ -288,7 +287,7 @@ rules: [legal-repository-document.set-terminated.r.a-hand-set-active-before-the-
 case: time
 states: [legal-repository-document.s.expired, legal-repository-document.s.active]
 given:
-  - "Pine Ltd NDA" has End date 30 Nov 2026 and Renewal None; on 10 Nov 2026 Meera set it to Expired by hand
+  - "Pine Ltd NDA" has End date 30 Nov 2026; on 10 Nov 2026 Meera set it to Expired by hand
 when: on 17 Nov 2026 Ana, its owner, picks Active in its Status field
 then:
   - its hand-set status is cleared and nothing new is stored, since its End date has not passed
@@ -318,7 +317,7 @@ rules: [legal-repository-document.set-terminated.r.hand-set-active-or-expired-st
 case: state
 states: [legal-repository-document.s.terminated, legal-repository-document.s.active]
 given:
-  - "Birch Labs NDA" was terminated on 12 Nov 2026; its End date is 30 Jun 2028 and Renewal Manual, so without the termination it works out to Active
+  - "Birch Labs NDA" was terminated on 12 Nov 2026; its End date is 30 Jun 2028, so without the termination it works out to Active
 when: on 17 Nov 2026 Ana picks Active in its Status field
 then:
   - its termination date is cleared and no hand-set status is stored, since its dates already give Active
@@ -378,7 +377,7 @@ rules: [legal-repository-document.set-terminated.r.terminated-ends-it-that-day]
 case: happy path
 states: [legal-repository-document.s.active, legal-repository-document.s.terminated]
 given:
-  - "Birch Labs NDA" is Active, End date 30 Jun 2028, Renewal Manual
+  - "Birch Labs NDA" is Active, End date 30 Jun 2028
 when: on 12 Nov 2026, Ana, a Legal Senior, opens its Status field (Active, Expired, Terminated) and picks Terminated
 then:
   - its Status reads "Terminated · 12 Nov 2026" and the subtitle "Birch Labs · Terminated"
@@ -394,7 +393,7 @@ rules: [legal-repository-document.set-terminated.r.terminated-ends-it-that-day]
 case: time
 states: [legal-repository-document.s.expired, legal-repository-document.s.terminated, legal-repository-document.s.past-retention]
 given:
-  - "Orbit MSA" has End date 31 Mar 2020 and Renewal None, so it expired on 1 Apr 2020
+  - "Orbit MSA" has End date 31 Mar 2020, so it expired on 1 Apr 2020
 when: on 12 Nov 2026, Meera, a Legal Admin, picks Terminated on it
 then:
   - it reads "Terminated · 12 Nov 2026"
@@ -409,12 +408,12 @@ rules: [legal-repository-document.set-terminated.r.terminated-ends-it-that-day]
 case: time
 states: [legal-repository-document.s.active, legal-repository-document.s.terminated]
 given:
-  - "Kestrel DPA 2015" has End date 30 Jun 2016 and Renewal Auto, and has rolled over every year since; it reads Active
+  - "Kestrel DPA 2021" has End date 30 Jun 2022 and says it renews by itself each year (its Renewal custom field); it has read Expired since 1 Jul 2022 (dec.2026-11-18.seven-years-from-the-end-date-for-every-document)
 when: on 12 Nov 2026, Meera, a Legal Admin, picks Terminated on it
 then:
   - it reads "Terminated · 12 Nov 2026"
-  - it was in force, not Expired, so its 7 years count from 12 Nov 2026, not from 30 Jun 2016, and no erase warning shows
-  - read back: the retention runs of the following nights leave it; on 14 Nov 2026 the list still shows "Kestrel DPA 2015", Terminated
+  - it was already Expired, so its 7 years still count from 1 Jul 2022, not from 12 Nov 2026: it is past them from 1 Jul 2029
+  - read back: on 14 Nov 2026 the list still shows "Kestrel DPA 2021", Terminated
 proof: none
 ```
 
@@ -459,7 +458,7 @@ None: the termination date and the hand-set status are held on the document itse
 | id | screen control | text shown | what really happens | rule | match |
 |---|---|---|---|---|---|
 | legal-repository-document.set-terminated.t.set-to-terminated | screen.repository-details.status-option | Status set to Terminated. | the termination date is stored as that day, any hand-set status is cleared, and Last updated moves; no Undo shows (legal-repository-document.set-terminated.r.the-dropdown-has-three-choices) | legal-repository-document.set-terminated.r.terminated-ends-it-that-day | n/a: no code yet |
-| legal-repository-document.set-terminated.t.set-back | screen.repository-details.status-option | Status set to Active. (or Status set to Expired.) | the termination date is cleared, which undoes the termination; the pick is stored as the hand-set status only when the End date and Renewal do not give it; the earlier date is not kept anywhere | legal-repository-document.set-terminated.r.undo-clears-the-date | n/a: no code yet |
+| legal-repository-document.set-terminated.t.set-back | screen.repository-details.status-option | Status set to Active. (or Status set to Expired.) | the termination date is cleared, which undoes the termination; the pick is stored as the hand-set status only when the End date does not give it; the earlier date is not kept anywhere | legal-repository-document.set-terminated.r.undo-clears-the-date | n/a: no code yet |
 | legal-repository-document.set-terminated.t.set-by-hand | screen.repository-details.status-option | Status set to Expired. (or Status set to Active.) | the pick is stored as the hand-set status when the document does not already work out to it, else any hand-set status is cleared (the page sends an empty value); a termination date is cleared; Last updated moves; no Undo shows | legal-repository-document.set-terminated.r.hand-set-active-or-expired-storage | n/a: no code yet |
 | legal-repository-document.set-terminated.t.refused | screen.repository-details.status-option | the refusal's reason, on the page | a Status pick from someone who is not the owner or a Legal Admin saves nothing; Status keeps its value | legal-repository-document.set-terminated.r.only-the-owner-or-a-legal-admin-sets-it | n/a: no code yet |
 | legal-repository-document.set-terminated.t.erase-warning | screen.repository-details.status-option | a warning that the document will be erased in 24 hours, with Cancel | the Status change is saved only when the person confirms, and the first retention run 24 hours or more later erases the document for good; Cancel saves nothing (dec.2026-11-13.warn-before-an-edit-makes-it-due, dec.2026-11-13.every-newly-due-document-waits-a-day) | legal-repository-document.erase-after-retention.r.a-hand-edit-into-retention-asks-first | n/a: no code yet |

@@ -1883,8 +1883,8 @@
   "slice": "slice.legal-repository-document-set-end-date",
   "feature": "feat.repository-details.scope.document-fields",
   "level": "edge",
-  "status": "confirmed",
-  "reason": "",
+  "status": "dropped",
+  "reason": "out of the book: the rule is removed by dec.2026-11-18.seven-years-from-the-end-date-for-every-document; there is no day Renewal left Auto to empty",
   "found_by": "find.py",
   "hint": "",
   "keep_near": ""
@@ -1919,8 +1919,8 @@
   "slice": "slice.legal-repository-document-set-renewal",
   "feature": "feat.repository-details.scope.document-fields",
   "level": "",
-  "status": "confirmed",
-  "reason": "",
+  "status": "dropped",
+  "reason": "out of the book: the action is removed by dec.2026-11-18.renewal-is-only-a-custom-field; Renewal is only a custom field",
   "found_by": "find.py",
   "hint": "",
   "keep_near": ""
@@ -2729,8 +2729,8 @@
   "slice": "slice.legal-repository-document-set-renewal",
   "feature": "feat.repository-details.scope.document-fields",
   "level": "",
-  "status": "confirmed",
-  "reason": "",
+  "status": "dropped",
+  "reason": "out of the book: the control is removed by dec.2026-11-18.renewal-is-only-a-custom-field (Atlas LB-894)",
   "found_by": "repo-confirmer-screens",
   "hint": "",
   "keep_near": ""

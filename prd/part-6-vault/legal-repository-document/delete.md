@@ -387,7 +387,7 @@ states: []
 given:
   - Raj has "Orbit SOW" open on its details page
   - Ana deletes it, and her Undo message goes
-when: Raj picks Renewal None on his open page
+when: Raj picks DPA in Type on his open page
 then:
   - the save is refused with "This document was deleted." and nothing is stored
   - his page shows "Orbit SOW" as deleted, with "← Repository" to go back
