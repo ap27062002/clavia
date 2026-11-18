@@ -1,0 +1,1098 @@
+{
+  "schemaVersion": 1,
+  "key": "ENTITY_TYPE:legal_repository_document",
+  "entityType": "ENTITY_TYPE",
+  "id": "legal_repository_document",
+  "version": 16,
+  "cachedAt": "2026-11-17T17:31:16.562Z",
+  "source": "final export (read-only)",
+  "ref": {
+    "kind": "object",
+    "id": "legal_repository_document"
+  },
+  "entity": {
+    "columnCounts": 34,
+    "createdTime": 1794567115949,
+    "deleted": false,
+    "description": "One fully signed document the company keeps: its signed file and the fields read from it.",
+    "grants": {
+      "configs": [
+        {
+          "permissions": [
+            "V"
+          ],
+          "principalType": "GLOBAL"
+        }
+      ]
+    },
+    "id": "legal_repository_document",
+    "input": {
+      "type": "SCHEMA_AND_LAYOUT",
+      "dynamic": false,
+      "layout": {
+        "owner": {
+          "ui:options": {
+            "multiple": false,
+            "ua:payload": {
+              "lookupType": "USER",
+              "type": "ByQuery"
+            }
+          },
+          "ui:widget": "LookupWidget"
+        },
+        "importId": {
+          "ui:options": {
+            "multiple": false,
+            "ua:payload": {
+              "lookupType": "ENTITY_ID:legal_repository_import",
+              "type": "ByQuery"
+            }
+          },
+          "ui:widget": "LookupWidget"
+        },
+        "ui:order": [
+          "name",
+          "nameBase",
+          "copyNo",
+          "counterpartyName",
+          "counterpartyNames",
+          "owner",
+          "sharedWith",
+          "generalAccess",
+          "batch",
+          "waiting",
+          "documentType",
+          "typeLabel",
+          "terminatedOn",
+          "terminatedWhileInForce",
+          "endDate",
+          "renewal",
+          "signedDate",
+          "lastUpdated",
+          "createdOn",
+          "source",
+          "file",
+          "fileFormat",
+          "envelopeId",
+          "envelopeDocumentId",
+          "autoRenewalEndedOn",
+          "eraseNotBefore",
+          "deleteHeldAt",
+          "deleteHoldId",
+          "deleteHolds",
+          "importId",
+          "customFields",
+          "statusSet",
+          "statusSetOn",
+          "statusSetBy"
+        ]
+      },
+      "schema": {
+        "additionalProperties": false,
+        "type": "object",
+        "properties": {
+          "autoRenewalEndedOn": {
+            "description": "YYYY-MM-DD",
+            "filterable": true,
+            "searchable": true,
+            "sortable": true,
+            "title": "Auto renewal ended on",
+            "type": "string"
+          },
+          "batch": {
+            "description": "The upload it came in with: its files are added together when that upload ends",
+            "filterable": true,
+            "searchable": true,
+            "sortable": true,
+            "title": "Upload batch",
+            "type": "string"
+          },
+          "copyNo": {
+            "filterable": true,
+            "sortable": true,
+            "title": "Copy number",
+            "type": "integer"
+          },
+          "counterpartyName": {
+            "description": "The first counterparty name, for screens that show one",
+            "filterable": true,
+            "searchable": true,
+            "sortable": true,
+            "title": "Counterparty",
+            "type": "string"
+          },
+          "counterpartyNames": {
+            "description": "Every counterparty name, free text in order (may be empty)",
+            "items": {
+              "type": "string"
+            },
+            "title": "Counterparty names",
+            "type": "array"
+          },
+          "createdOn": {
+            "dateFormat": "epoch",
+            "filterable": true,
+            "format": "date-time",
+            "sortable": true,
+            "title": "Created on",
+            "type": "integer"
+          },
+          "customFields": {
+            "items": {
+              "additionalProperties": true,
+              "properties": {
+                "key": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string"
+                },
+                "read": {
+                  "type": "string"
+                },
+                "sourceSentence": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "title": "Custom fields",
+            "type": "array"
+          },
+          "deleteHeldAt": {
+            "dateFormat": "epoch",
+            "filterable": true,
+            "format": "date-time",
+            "sortable": true,
+            "title": "Delete held since",
+            "type": "integer"
+          },
+          "deleteHoldId": {
+            "filterable": true,
+            "searchable": true,
+            "sortable": true,
+            "title": "Delete hold",
+            "type": "string"
+          },
+          "deleteHolds": {
+            "items": {
+              "additionalProperties": true,
+              "properties": {
+                "by": {
+                  "type": "string"
+                },
+                "id": {
+                  "type": "string"
+                },
+                "until": {
+                  "type": "integer"
+                }
+              },
+              "type": "object"
+            },
+            "title": "Delete holds",
+            "type": "array"
+          },
+          "documentType": {
+            "filterable": true,
+            "format": "single-select",
+            "oneOf": [
+              {
+                "const": "mutual_nda",
+                "title": "Mutual NDA"
+              },
+              {
+                "const": "one_way_nda",
+                "title": "One-way NDA"
+              },
+              {
+                "const": "msa",
+                "title": "MSA"
+              },
+              {
+                "const": "dpa",
+                "title": "DPA"
+              },
+              {
+                "const": "sow",
+                "title": "SoW"
+              },
+              {
+                "const": "order_form",
+                "title": "Order Form"
+              },
+              {
+                "const": "notice_of_non_renewal",
+                "title": "Notice of Non-renewal"
+              },
+              {
+                "const": "other",
+                "title": "Other"
+              }
+            ],
+            "searchable": true,
+            "sortable": true,
+            "title": "Type",
+            "type": "string"
+          },
+          "endDate": {
+            "description": "YYYY-MM-DD",
+            "filterable": true,
+            "searchable": true,
+            "sortable": true,
+            "title": "End date",
+            "type": "string"
+          },
+          "envelopeDocumentId": {
+            "filterable": true,
+            "searchable": true,
+            "sortable": true,
+            "title": "DocuSign document",
+            "type": "string"
+          },
+          "envelopeId": {
+            "filterable": true,
+            "searchable": true,
+            "sortable": true,
+            "title": "DocuSign envelope",
+            "type": "string"
+          },
+          "eraseNotBefore": {
+            "dateFormat": "epoch",
+            "filterable": true,
+            "format": "date-time",
+            "sortable": true,
+            "title": "Erase not before",
+            "type": "integer"
+          },
+          "file": {
+            "additionalProperties": true,
+            "properties": {
+              "fileType": {
+                "type": "string"
+              },
+              "mimeType": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "size": {
+                "type": "number"
+              },
+              "source": {
+                "type": "string"
+              },
+              "sourceType": {
+                "type": "string"
+              },
+              "url": {
+                "type": "string"
+              }
+            },
+            "title": "File",
+            "type": "object"
+          },
+          "fileFormat": {
+            "filterable": true,
+            "format": "single-select",
+            "oneOf": [
+              {
+                "const": "pdf",
+                "title": "PDF"
+              },
+              {
+                "const": "doc",
+                "title": "DOC"
+              },
+              {
+                "const": "docx",
+                "title": "DOCX"
+              }
+            ],
+            "searchable": true,
+            "sortable": true,
+            "title": "File format",
+            "type": "string"
+          },
+          "generalAccess": {
+            "filterable": true,
+            "format": "single-select",
+            "oneOf": [
+              {
+                "const": "restricted",
+                "title": "Restricted"
+              },
+              {
+                "const": "everyone",
+                "title": "Everyone at the workspace"
+              }
+            ],
+            "searchable": true,
+            "sortable": true,
+            "title": "General access",
+            "type": "string"
+          },
+          "importId": {
+            "filterable": true,
+            "foreignKey": {
+              "reference": "ENTITY_ID:legal_repository_import"
+            },
+            "foreignKeyConstraintEnforced": false,
+            "format": "single-select",
+            "searchable": true,
+            "sortable": true,
+            "title": "Import",
+            "type": "string"
+          },
+          "lastUpdated": {
+            "dateFormat": "epoch",
+            "filterable": true,
+            "format": "date-time",
+            "sortable": true,
+            "title": "Last updated",
+            "type": "integer"
+          },
+          "name": {
+            "filterable": true,
+            "searchable": true,
+            "sortable": true,
+            "title": "Name",
+            "type": "string"
+          },
+          "nameBase": {
+            "filterable": true,
+            "searchable": true,
+            "sortable": true,
+            "title": "Name before its copy number",
+            "type": "string"
+          },
+          "owner": {
+            "filterable": true,
+            "foreignKey": {
+              "reference": "USER"
+            },
+            "foreignKeyConstraintEnforced": false,
+            "format": "single-select",
+            "searchable": true,
+            "sortable": true,
+            "title": "Owner",
+            "type": "string"
+          },
+          "renewal": {
+            "filterable": true,
+            "format": "single-select",
+            "oneOf": [
+              {
+                "const": "auto",
+                "title": "Auto"
+              },
+              {
+                "const": "manual",
+                "title": "Manual"
+              },
+              {
+                "const": "none",
+                "title": "None"
+              }
+            ],
+            "searchable": true,
+            "sortable": true,
+            "title": "Renewal",
+            "type": "string"
+          },
+          "sharedWith": {
+            "description": "The Legal users who may view it, in the order they were added",
+            "items": {
+              "type": "string"
+            },
+            "title": "Viewers",
+            "type": "array"
+          },
+          "signedDate": {
+            "description": "YYYY-MM-DD",
+            "filterable": true,
+            "searchable": true,
+            "sortable": true,
+            "title": "Signed date",
+            "type": "string"
+          },
+          "source": {
+            "filterable": true,
+            "format": "single-select",
+            "oneOf": [
+              {
+                "const": "device-upload",
+                "title": "Device upload"
+              },
+              {
+                "const": "sharepoint",
+                "title": "SharePoint"
+              },
+              {
+                "const": "google-drive",
+                "title": "Google Drive"
+              },
+              {
+                "const": "clavia",
+                "title": "Clavia"
+              }
+            ],
+            "searchable": true,
+            "sortable": true,
+            "title": "Source",
+            "type": "string"
+          },
+          "terminatedOn": {
+            "description": "YYYY-MM-DD; the only stored part of the status",
+            "filterable": true,
+            "searchable": true,
+            "sortable": true,
+            "title": "Terminated on",
+            "type": "string"
+          },
+          "terminatedWhileInForce": {
+            "filterable": true,
+            "sortable": true,
+            "title": "Terminated while in force",
+            "type": "boolean"
+          },
+          "typeLabel": {
+            "filterable": true,
+            "searchable": true,
+            "sortable": true,
+            "title": "Type label",
+            "type": "string"
+          },
+          "waiting": {
+            "filterable": true,
+            "sortable": true,
+            "title": "Waiting for its upload to end (hidden from every list until then)",
+            "type": "boolean"
+          },
+          "statusSet": {
+            "type": "string",
+            "title": "Status set by hand",
+            "description": "LB-871: active or expired, set by the owner or a Legal Admin; wins over the worked-out status (Terminated aside). Absent = worked out",
+            "format": "single-select",
+            "oneOf": [
+              {
+                "const": "active",
+                "title": "Active"
+              },
+              {
+                "const": "expired",
+                "title": "Expired"
+              }
+            ],
+            "filterable": true,
+            "searchable": true,
+            "sortable": true
+          },
+          "statusSetOn": {
+            "type": "string",
+            "title": "Status set on",
+            "description": "LB-871: YYYY-MM-DD, the person's own date when they set the Status by hand",
+            "filterable": true,
+            "searchable": true,
+            "sortable": true
+          },
+          "statusSetBy": {
+            "type": "string",
+            "title": "Status set by",
+            "description": "LB-871: the platform user id who set the Status by hand",
+            "filterable": true,
+            "searchable": true,
+            "sortable": true
+          }
+        },
+        "required": []
+      }
+    },
+    "lastModifiedBy": -1,
+    "lastPlatformUpdateBy": 195435,
+    "lastPlatformUpdateOn": 1794916971946,
+    "lcName": "legal | repository document",
+    "metadata": {
+      "additionalSearchStoreEnabled": false,
+      "auditable": false,
+      "autoGeneratedFields": [],
+      "cacheable": false,
+      "captureActivity": false,
+      "captureReferences": false,
+      "captureReporting": false,
+      "dateFields": [
+        "eraseNotBefore",
+        "lastUpdated",
+        "deleteHeldAt",
+        "createdOn"
+      ],
+      "deleteStaleEntitiesOnConfigSync": false,
+      "deployable": false,
+      "derivedEdgeEntity": false,
+      "encryptedFields": [],
+      "external": false,
+      "filterableFields": [
+        "autoRenewalEndedOn",
+        "batch",
+        "copyNo",
+        "counterpartyName",
+        "counterpartyNames",
+        "createdOn",
+        "customFields",
+        "customFields.sourceSentence",
+        "customFields.read",
+        "customFields.kind",
+        "customFields.value",
+        "customFields.key",
+        "deleteHeldAt",
+        "deleteHoldId",
+        "deleteHolds",
+        "deleteHolds.by",
+        "deleteHolds.until",
+        "deleteHolds.id",
+        "documentType",
+        "endDate",
+        "envelopeDocumentId",
+        "envelopeId",
+        "eraseNotBefore",
+        "file",
+        "file.size",
+        "file.sourceType",
+        "file.name",
+        "file.mimeType",
+        "file.source",
+        "file.fileType",
+        "file.url",
+        "fileFormat",
+        "generalAccess",
+        "importId",
+        "lastUpdated",
+        "name",
+        "nameBase",
+        "owner",
+        "renewal",
+        "sharedWith",
+        "signedDate",
+        "source",
+        "terminatedOn",
+        "terminatedWhileInForce",
+        "typeLabel",
+        "waiting",
+        "statusSet",
+        "statusSetOn",
+        "statusSetBy"
+      ],
+      "graphType": "LEGACY_MDM",
+      "hasTimeSeriesRecords": true,
+      "hashedFields": [],
+      "inaccessibleFromUI": false,
+      "includeInDependency": false,
+      "nameField": "",
+      "partFields": [],
+      "piiFields": [],
+      "primaryKeyField": "",
+      "referenceKeys": [
+        {
+          "key": "properties.importId",
+          "referenceType": "legal_repository_import"
+        }
+      ],
+      "scdType2Enabled": false,
+      "schemaValidationEnabled": true,
+      "searchableFields": [
+        "autoRenewalEndedOn",
+        "batch",
+        "counterpartyName",
+        "deleteHoldId",
+        "documentType",
+        "endDate",
+        "envelopeDocumentId",
+        "envelopeId",
+        "fileFormat",
+        "generalAccess",
+        "importId",
+        "name",
+        "nameBase",
+        "owner",
+        "renewal",
+        "signedDate",
+        "source",
+        "terminatedOn",
+        "typeLabel",
+        "statusSet",
+        "statusSetOn",
+        "statusSetBy"
+      ],
+      "sessionBackedStorageEnabled": false,
+      "skipConfigSyncIfModified": false,
+      "skipDeletedEntityBackup": false,
+      "skipFetchBeforeUpdate": false,
+      "skipIndexLimitValidation": false,
+      "skipPermissionCheckForAggregation": false,
+      "skipPermissionsFilter": false,
+      "skipReportingEventsOrdering": false,
+      "skipRoutineLoad": false,
+      "skipTotalHitsInAggregation": false,
+      "skipVersionIncrementOnUpdate": false,
+      "storeDetails": {
+        "store": "MONGO",
+        "uniqueKeySupported": true
+      },
+      "supportsDistinctValues": false,
+      "supportsWebhook": false,
+      "syncFromSourceCustomer": false,
+      "translateStandardRecordsOnly": false,
+      "translationsEnabled": false,
+      "uniqueKeyFields": [],
+      "urlValidationEnabledFields": [],
+      "useCachedEntityStoreForAutomations": false,
+      "userLevelEncryption": false,
+      "vectorFields": [],
+      "versioningEnabled": false
+    },
+    "modifiedTime": 1794917952263,
+    "name": "Legal | Repository document",
+    "ownerUserId": 197426,
+    "packaged": true,
+    "pluralName": "Legal | Repository documents",
+    "schema": {
+      "type": "SCHEMA",
+      "dynamic": false,
+      "schema": {
+        "additionalProperties": false,
+        "type": "object",
+        "properties": {
+          "autoRenewalEndedOn": {
+            "description": "YYYY-MM-DD",
+            "filterable": true,
+            "searchable": true,
+            "sortable": true,
+            "title": "Auto renewal ended on",
+            "type": "string"
+          },
+          "batch": {
+            "description": "The upload it came in with: its files are added together when that upload ends",
+            "filterable": true,
+            "searchable": true,
+            "sortable": true,
+            "title": "Upload batch",
+            "type": "string"
+          },
+          "copyNo": {
+            "filterable": true,
+            "sortable": true,
+            "title": "Copy number",
+            "type": "integer"
+          },
+          "counterpartyName": {
+            "description": "The first counterparty name, for screens that show one",
+            "filterable": true,
+            "searchable": true,
+            "sortable": true,
+            "title": "Counterparty",
+            "type": "string"
+          },
+          "counterpartyNames": {
+            "description": "Every counterparty name, free text in order (may be empty)",
+            "items": {
+              "type": "string"
+            },
+            "title": "Counterparty names",
+            "type": "array"
+          },
+          "createdOn": {
+            "dateFormat": "epoch",
+            "filterable": true,
+            "format": "date-time",
+            "sortable": true,
+            "title": "Created on",
+            "type": "integer"
+          },
+          "customFields": {
+            "items": {
+              "additionalProperties": true,
+              "properties": {
+                "key": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string"
+                },
+                "read": {
+                  "type": "string"
+                },
+                "sourceSentence": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "title": "Custom fields",
+            "type": "array"
+          },
+          "deleteHeldAt": {
+            "dateFormat": "epoch",
+            "filterable": true,
+            "format": "date-time",
+            "sortable": true,
+            "title": "Delete held since",
+            "type": "integer"
+          },
+          "deleteHoldId": {
+            "filterable": true,
+            "searchable": true,
+            "sortable": true,
+            "title": "Delete hold",
+            "type": "string"
+          },
+          "deleteHolds": {
+            "items": {
+              "additionalProperties": true,
+              "properties": {
+                "by": {
+                  "type": "string"
+                },
+                "id": {
+                  "type": "string"
+                },
+                "until": {
+                  "type": "integer"
+                }
+              },
+              "type": "object"
+            },
+            "title": "Delete holds",
+            "type": "array"
+          },
+          "documentType": {
+            "filterable": true,
+            "format": "single-select",
+            "oneOf": [
+              {
+                "const": "mutual_nda",
+                "title": "Mutual NDA"
+              },
+              {
+                "const": "one_way_nda",
+                "title": "One-way NDA"
+              },
+              {
+                "const": "msa",
+                "title": "MSA"
+              },
+              {
+                "const": "dpa",
+                "title": "DPA"
+              },
+              {
+                "const": "sow",
+                "title": "SoW"
+              },
+              {
+                "const": "order_form",
+                "title": "Order Form"
+              },
+              {
+                "const": "notice_of_non_renewal",
+                "title": "Notice of Non-renewal"
+              },
+              {
+                "const": "other",
+                "title": "Other"
+              }
+            ],
+            "searchable": true,
+            "sortable": true,
+            "title": "Type",
+            "type": "string"
+          },
+          "endDate": {
+            "description": "YYYY-MM-DD",
+            "filterable": true,
+            "searchable": true,
+            "sortable": true,
+            "title": "End date",
+            "type": "string"
+          },
+          "envelopeDocumentId": {
+            "filterable": true,
+            "searchable": true,
+            "sortable": true,
+            "title": "DocuSign document",
+            "type": "string"
+          },
+          "envelopeId": {
+            "filterable": true,
+            "searchable": true,
+            "sortable": true,
+            "title": "DocuSign envelope",
+            "type": "string"
+          },
+          "eraseNotBefore": {
+            "dateFormat": "epoch",
+            "filterable": true,
+            "format": "date-time",
+            "sortable": true,
+            "title": "Erase not before",
+            "type": "integer"
+          },
+          "file": {
+            "additionalProperties": true,
+            "properties": {
+              "fileType": {
+                "type": "string"
+              },
+              "mimeType": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "size": {
+                "type": "number"
+              },
+              "source": {
+                "type": "string"
+              },
+              "sourceType": {
+                "type": "string"
+              },
+              "url": {
+                "type": "string"
+              }
+            },
+            "title": "File",
+            "type": "object"
+          },
+          "fileFormat": {
+            "filterable": true,
+            "format": "single-select",
+            "oneOf": [
+              {
+                "const": "pdf",
+                "title": "PDF"
+              },
+              {
+                "const": "doc",
+                "title": "DOC"
+              },
+              {
+                "const": "docx",
+                "title": "DOCX"
+              }
+            ],
+            "searchable": true,
+            "sortable": true,
+            "title": "File format",
+            "type": "string"
+          },
+          "generalAccess": {
+            "filterable": true,
+            "format": "single-select",
+            "oneOf": [
+              {
+                "const": "restricted",
+                "title": "Restricted"
+              },
+              {
+                "const": "everyone",
+                "title": "Everyone at the workspace"
+              }
+            ],
+            "searchable": true,
+            "sortable": true,
+            "title": "General access",
+            "type": "string"
+          },
+          "importId": {
+            "filterable": true,
+            "foreignKey": {
+              "reference": "ENTITY_ID:legal_repository_import"
+            },
+            "foreignKeyConstraintEnforced": false,
+            "format": "single-select",
+            "searchable": true,
+            "sortable": true,
+            "title": "Import",
+            "type": "string"
+          },
+          "lastUpdated": {
+            "dateFormat": "epoch",
+            "filterable": true,
+            "format": "date-time",
+            "sortable": true,
+            "title": "Last updated",
+            "type": "integer"
+          },
+          "name": {
+            "filterable": true,
+            "searchable": true,
+            "sortable": true,
+            "title": "Name",
+            "type": "string"
+          },
+          "nameBase": {
+            "filterable": true,
+            "searchable": true,
+            "sortable": true,
+            "title": "Name before its copy number",
+            "type": "string"
+          },
+          "owner": {
+            "filterable": true,
+            "foreignKey": {
+              "reference": "USER"
+            },
+            "foreignKeyConstraintEnforced": false,
+            "format": "single-select",
+            "searchable": true,
+            "sortable": true,
+            "title": "Owner",
+            "type": "string"
+          },
+          "renewal": {
+            "filterable": true,
+            "format": "single-select",
+            "oneOf": [
+              {
+                "const": "auto",
+                "title": "Auto"
+              },
+              {
+                "const": "manual",
+                "title": "Manual"
+              },
+              {
+                "const": "none",
+                "title": "None"
+              }
+            ],
+            "searchable": true,
+            "sortable": true,
+            "title": "Renewal",
+            "type": "string"
+          },
+          "sharedWith": {
+            "description": "The Legal users who may view it, in the order they were added",
+            "items": {
+              "type": "string"
+            },
+            "title": "Viewers",
+            "type": "array"
+          },
+          "signedDate": {
+            "description": "YYYY-MM-DD",
+            "filterable": true,
+            "searchable": true,
+            "sortable": true,
+            "title": "Signed date",
+            "type": "string"
+          },
+          "source": {
+            "filterable": true,
+            "format": "single-select",
+            "oneOf": [
+              {
+                "const": "device-upload",
+                "title": "Device upload"
+              },
+              {
+                "const": "sharepoint",
+                "title": "SharePoint"
+              },
+              {
+                "const": "google-drive",
+                "title": "Google Drive"
+              },
+              {
+                "const": "clavia",
+                "title": "Clavia"
+              }
+            ],
+            "searchable": true,
+            "sortable": true,
+            "title": "Source",
+            "type": "string"
+          },
+          "terminatedOn": {
+            "description": "YYYY-MM-DD; the only stored part of the status",
+            "filterable": true,
+            "searchable": true,
+            "sortable": true,
+            "title": "Terminated on",
+            "type": "string"
+          },
+          "terminatedWhileInForce": {
+            "filterable": true,
+            "sortable": true,
+            "title": "Terminated while in force",
+            "type": "boolean"
+          },
+          "typeLabel": {
+            "filterable": true,
+            "searchable": true,
+            "sortable": true,
+            "title": "Type label",
+            "type": "string"
+          },
+          "waiting": {
+            "filterable": true,
+            "sortable": true,
+            "title": "Waiting for its upload to end (hidden from every list until then)",
+            "type": "boolean"
+          },
+          "statusSet": {
+            "type": "string",
+            "title": "Status set by hand",
+            "description": "LB-871: active or expired, set by the owner or a Legal Admin; wins over the worked-out status (Terminated aside). Absent = worked out",
+            "format": "single-select",
+            "oneOf": [
+              {
+                "const": "active",
+                "title": "Active"
+              },
+              {
+                "const": "expired",
+                "title": "Expired"
+              }
+            ],
+            "filterable": true,
+            "searchable": true,
+            "sortable": true
+          },
+          "statusSetOn": {
+            "type": "string",
+            "title": "Status set on",
+            "description": "LB-871: YYYY-MM-DD, the person's own date when they set the Status by hand",
+            "filterable": true,
+            "searchable": true,
+            "sortable": true
+          },
+          "statusSetBy": {
+            "type": "string",
+            "title": "Status set by",
+            "description": "LB-871: the platform user id who set the Status by hand",
+            "filterable": true,
+            "searchable": true,
+            "sortable": true
+          }
+        },
+        "required": []
+      }
+    },
+    "standard": false,
+    "tags": [
+      "legal",
+      "repository"
+    ],
+    "version": 16,
+    "entityType": "ENTITY_TYPE"
+  }
+}
