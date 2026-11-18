@@ -256,6 +256,14 @@ export interface RepositoryDocument {
   typeLabel: string
   status: string
   statusLabel: string
+  /** LB-871: the status a person picked by hand ('active' | 'expired'), '' when none. `status`
+   * already follows it, server side; the page never works it out again */
+  statusSet: string
+  /** the day (YYYY-MM-DD) it was picked, '' when none */
+  statusSetOn: string
+  /** what the dates alone say ('active' | 'expired' | 'terminated'); '' from a server that
+   * does not send it yet */
+  statusWorkedOut: string
   terminatedOn: string
   endDate: string
   renewal: string
@@ -292,7 +300,10 @@ export interface RepositoryGetAnswer {
 
 // ─── What Update takes and answers (`Legal Repository | Update`, op switch) ────────
 
-export type RepositoryUpdateOp = 'counterparties' | 'type' | 'terminated' | 'endDate' | 'renewal' | 'field'
+/** `status` (LB-871): value 'active' | 'expired' picks it by hand. The server keeps it only when
+ * it differs from what the dates say (picking the dates' own status clears an earlier hand-pick);
+ * on a terminated document it also ends the termination. '' clears a hand-pick too. */
+export type RepositoryUpdateOp = 'counterparties' | 'type' | 'terminated' | 'status' | 'endDate' | 'renewal' | 'field'
 
 export interface RepositoryUpdateParams {
   documentId: string
@@ -309,7 +320,14 @@ export interface RepositoryUpdateParams {
   expectedLastUpdated?: number
   /** true once the person has agreed to the retention-erase warning */
   confirm?: boolean
+  /** LB-871: true once the person has agreed that the save clears the Status set by hand */
+  confirmStatus?: boolean
 }
+
+/** What a `needsConfirm` answer asks the person to agree to: 'status' (the save clears the
+ * Status set by hand; resend with `confirmStatus`), 'erase' (the 7-year erase; resend with
+ * `confirm`), or both at once. */
+export type RepositoryConfirmKind = 'status' | 'erase'
 
 export interface RepositoryUpdateAnswer {
   /** the document was deleted, or held for delete: nothing was written */
@@ -318,6 +336,9 @@ export interface RepositoryUpdateAnswer {
   stale: boolean
   /** the edit would make the document newly due for the 7-year erase; ask first, then resend with `confirm: true` */
   needsConfirm: boolean
+  /** what `needsConfirm` asks about; [] when it is false. A server older than LB-871 sends no
+   * `confirmFor`, and its only warning is the erase one, so that reads as ['erase'] */
+  confirmFor: RepositoryConfirmKind[]
   warning: string
   changed: boolean
   document?: RepositoryDocument
@@ -779,7 +800,7 @@ export function parseGetAnswer(envelope: unknown): Parsed<RepositoryGetAnswer> {
 export function parseUpdateAnswer(envelope: unknown): Parsed<RepositoryUpdateAnswer> {
   const out = responseOf(envelope)
   // deleted, stale and needsConfirm are all answers, never refusals: the page reads them and acts
-  if (out.deleted === true) return { ok: true, deleted: true, stale: false, needsConfirm: false, warning: '', changed: false, message: str(out.message) || str(out.error) || 'This document was deleted.' }
+  if (out.deleted === true) return { ok: true, deleted: true, stale: false, needsConfirm: false, confirmFor: [], warning: '', changed: false, message: str(out.message) || str(out.error) || 'This document was deleted.' }
   if (out.stale === true) {
     const d = flat(out.document)
     return {
@@ -787,6 +808,7 @@ export function parseUpdateAnswer(envelope: unknown): Parsed<RepositoryUpdateAns
       deleted: false,
       stale: true,
       needsConfirm: false,
+      confirmFor: [],
       warning: '',
       changed: false,
       document: d ? documentOf(d) : undefined,
@@ -795,7 +817,7 @@ export function parseUpdateAnswer(envelope: unknown): Parsed<RepositoryUpdateAns
   }
   if (out.needsConfirm === true) {
     const d = flat(out.document)
-    return { ok: true, deleted: false, stale: false, needsConfirm: true, warning: str(out.warning), changed: false, document: d ? documentOf(d) : undefined, message: '' }
+    return { ok: true, deleted: false, stale: false, needsConfirm: true, confirmFor: confirmForOf(out.confirmFor), warning: str(out.warning), changed: false, document: d ? documentOf(d) : undefined, message: '' }
   }
   const refused = refusalOf(out, 'This could not be saved.')
   if (refused) return { ok: false, ...refused }
@@ -805,6 +827,7 @@ export function parseUpdateAnswer(envelope: unknown): Parsed<RepositoryUpdateAns
     deleted: false,
     stale: false,
     needsConfirm: false,
+    confirmFor: [],
     warning: str(out.warning),
     changed: out.changed === true,
     document: d ? documentOf(d) : undefined,
@@ -812,10 +835,24 @@ export function parseUpdateAnswer(envelope: unknown): Parsed<RepositoryUpdateAns
   }
 }
 
+/** `confirmFor` of a needsConfirm answer: the kinds it names, in the order status, erase; none
+ * named (a server older than LB-871) means the erase warning, the only one it had. */
+export function confirmForOf(v: unknown): RepositoryConfirmKind[] {
+  const named = new Set(arr(v).map((x) => str(x)))
+  const kinds = (['status', 'erase'] as const).filter((k) => named.has(k))
+  return kinds.length ? kinds : ['erase']
+}
+
+/** A hand-set status as the server sends it: 'active' or 'expired', anything else ''. */
+const statusSetOf = (v: unknown) => (v === 'active' || v === 'expired' ? v : '')
+
 /** `document` as both `parseGetAnswer` and `parseUpdateAnswer` build it from a flat record. */
 function documentOf(d: Raw): RepositoryDocument {
   return {
     ...(toRow(d) ?? { id: '', name: '', counterparty: '', counterparties: [], type: '', typeLabel: '', status: '', statusLabel: '', endDate: '', source: '', sourceLabel: '', fileFormat: '', access: '', canEdit: true, canShare: false }),
+    statusSet: statusSetOf(d.statusSet),
+    statusSetOn: statusSetOf(d.statusSet) ? str(d.statusSetOn) : '',
+    statusWorkedOut: str(d.statusWorkedOut),
     terminatedOn: str(d.terminatedOn),
     renewal: str(d.renewal),
     renewalLabel: str(d.renewalLabel),

@@ -1,0 +1,206 @@
+{
+ "slice": "slice.lb-871-repository-status-dropdown",
+ "book": "prd",
+ "inventory": "prd-work/inventory.json",
+ "made_at": "2026-11-16T09:25:26Z",
+ "seeds": [
+  "legal-repository-document.set-terminated.r.undo-clears-the-date",
+  "legal-repository-document.set-terminated.r.terminated-ends-it-that-day"
+ ],
+ "rows": [
+  {
+   "id": "dec.2026-11-12.terminated-can-be-undone",
+   "kind": "decision",
+   "page": "decisions/dec.2026-11-12.terminated-can-be-undone.md",
+   "why": [
+    "named by legal-repository-document.set-terminated.r.undo-clears-the-date",
+    "named by legal-repository-document.set-terminated.r.terminated-ends-it-that-day"
+   ]
+  },
+  {
+   "id": "legal-repository-document",
+   "kind": "thing",
+   "page": "part-6-vault/legal-repository-document/00-about.md",
+   "why": [
+    "thing of legal-repository-document.set-terminated.r.undo-clears-the-date",
+    "thing of legal-repository-document.set-terminated.r.terminated-ends-it-that-day"
+   ]
+  },
+  {
+   "id": "legal-repository-document.c.is-expired",
+   "kind": "condition",
+   "page": "part-6-vault/legal-repository-document/00-about.md",
+   "why": [
+    "named by legal-repository-document.set-terminated.r.undo-clears-the-date"
+   ]
+  },
+  {
+   "id": "legal-repository-document.f.erase-not-before",
+   "kind": "field",
+   "page": "part-6-vault/legal-repository-document/00-about.md",
+   "why": [
+    "named by legal-repository-document.set-terminated.r.undo-clears-the-date"
+   ]
+  },
+  {
+   "id": "legal-repository-document.f.general-access",
+   "kind": "field",
+   "page": "part-6-vault/legal-repository-document/00-about.md",
+   "why": [
+    "named by legal-repository-document.set-terminated.r.terminated-ends-it-that-day"
+   ]
+  },
+  {
+   "id": "legal-repository-document.f.last-updated",
+   "kind": "field",
+   "page": "part-6-vault/legal-repository-document/00-about.md",
+   "why": [
+    "named by legal-repository-document.set-terminated.r.undo-clears-the-date"
+   ]
+  },
+  {
+   "id": "legal-repository-document.f.owner",
+   "kind": "field",
+   "page": "part-6-vault/legal-repository-document/00-about.md",
+   "why": [
+    "named by legal-repository-document.set-terminated.r.terminated-ends-it-that-day"
+   ]
+  },
+  {
+   "id": "legal-repository-document.f.shared-with",
+   "kind": "field",
+   "page": "part-6-vault/legal-repository-document/00-about.md",
+   "why": [
+    "named by legal-repository-document.set-terminated.r.terminated-ends-it-that-day"
+   ]
+  },
+  {
+   "id": "legal-repository-document.f.terminated-on",
+   "kind": "field",
+   "page": "part-6-vault/legal-repository-document/00-about.md",
+   "why": [
+    "named by legal-repository-document.set-terminated.r.undo-clears-the-date",
+    "named by legal-repository-document.set-terminated.r.terminated-ends-it-that-day"
+   ]
+  },
+  {
+   "id": "legal-repository-document.f.terminated-while-in-force",
+   "kind": "field",
+   "page": "part-6-vault/legal-repository-document/00-about.md",
+   "why": [
+    "named by legal-repository-document.set-terminated.r.undo-clears-the-date",
+    "named by legal-repository-document.set-terminated.r.terminated-ends-it-that-day"
+   ]
+  },
+  {
+   "id": "legal-repository-document.s.active",
+   "kind": "state",
+   "page": "part-6-vault/legal-repository-document/00-about.md",
+   "why": [
+    "named by legal-repository-document.set-terminated.r.undo-clears-the-date",
+    "named by legal-repository-document.set-terminated.r.terminated-ends-it-that-day"
+   ]
+  },
+  {
+   "id": "legal-repository-document.s.expired",
+   "kind": "state",
+   "page": "part-6-vault/legal-repository-document/00-about.md",
+   "why": [
+    "named by legal-repository-document.set-terminated.r.undo-clears-the-date",
+    "named by legal-repository-document.set-terminated.r.terminated-ends-it-that-day"
+   ]
+  },
+  {
+   "id": "legal-repository-document.s.past-retention",
+   "kind": "state",
+   "page": "part-6-vault/legal-repository-document/00-about.md",
+   "why": [
+    "named by legal-repository-document.set-terminated.r.undo-clears-the-date"
+   ]
+  },
+  {
+   "id": "legal-repository-document.s.terminated",
+   "kind": "state",
+   "page": "part-6-vault/legal-repository-document/00-about.md",
+   "why": [
+    "named by legal-repository-document.set-terminated.r.undo-clears-the-date",
+    "named by legal-repository-document.set-terminated.r.terminated-ends-it-that-day"
+   ]
+  },
+  {
+   "id": "legal-repository-document.set-terminated",
+   "kind": "action",
+   "page": "part-6-vault/legal-repository-document/set-terminated.md",
+   "why": [
+    "action of legal-repository-document.set-terminated.r.undo-clears-the-date",
+    "action of legal-repository-document.set-terminated.r.terminated-ends-it-that-day"
+   ]
+  },
+  {
+   "id": "legal-repository-document.set-terminated.r.terminated-ends-it-that-day",
+   "kind": "rule",
+   "page": "part-6-vault/legal-repository-document/set-terminated.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-repository-document.set-terminated.r.undo-clears-the-date",
+   "kind": "rule",
+   "page": "part-6-vault/legal-repository-document/set-terminated.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-repository-document.set-terminated.t.set-back",
+   "kind": "screen-text",
+   "page": "part-6-vault/legal-repository-document/set-terminated.md",
+   "why": [
+    "names legal-repository-document.set-terminated.r.undo-clears-the-date"
+   ]
+  },
+  {
+   "id": "legal-repository-document.set-terminated.t.set-to-terminated",
+   "kind": "screen-text",
+   "page": "part-6-vault/legal-repository-document/set-terminated.md",
+   "why": [
+    "names legal-repository-document.set-terminated.r.terminated-ends-it-that-day"
+   ]
+  },
+  {
+   "id": "legal-repository-document.set-terminated.x.an-auto-renewing-dpa-is-terminated",
+   "kind": "example",
+   "page": "part-6-vault/legal-repository-document/set-terminated.md",
+   "why": [
+    "named by legal-repository-document.set-terminated.r.terminated-ends-it-that-day"
+   ]
+  },
+  {
+   "id": "legal-repository-document.set-terminated.x.an-expired-msa-is-terminated",
+   "kind": "example",
+   "page": "part-6-vault/legal-repository-document/set-terminated.md",
+   "why": [
+    "named by legal-repository-document.set-terminated.r.terminated-ends-it-that-day"
+   ]
+  },
+  {
+   "id": "legal-repository-document.set-terminated.x.ana-ends-the-birch-nda",
+   "kind": "example",
+   "page": "part-6-vault/legal-repository-document/set-terminated.md",
+   "why": [
+    "named by legal-repository-document.set-terminated.r.terminated-ends-it-that-day"
+   ]
+  },
+  {
+   "id": "legal-repository-document.set-terminated.x.ana-undoes-it-next-day",
+   "kind": "example",
+   "page": "part-6-vault/legal-repository-document/set-terminated.md",
+   "why": [
+    "named by legal-repository-document.set-terminated.r.undo-clears-the-date"
+   ]
+  }
+ ],
+ "code": [],
+ "json_paths": []
+}

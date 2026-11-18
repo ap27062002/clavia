@@ -22,6 +22,7 @@ import {
   listParams,
   mergeRowsPage,
   orBlank,
+  confirmForOf,
   parseDeleteAnswer,
   parseDownloadAnswer,
   parseGetAnswer,
@@ -601,7 +602,7 @@ describe('Update\'s answer (Legal Repository | Update, the n_plan op switch)', (
   // legal-repository-field.edit.r.a-save-on-a-document-that-is-gone
   it('a save on a deleted or held document: an answer, not a refusal, with the deleted flag set', () => {
     const p = parseUpdateAnswer({ response: { ok: false, deleted: true, error: 'This document was deleted.' } })
-    expect(p).toEqual({ ok: true, deleted: true, stale: false, needsConfirm: false, warning: '', changed: false, message: 'This document was deleted.' })
+    expect(p).toEqual({ ok: true, deleted: true, stale: false, needsConfirm: false, confirmFor: [], warning: '', changed: false, message: 'This document was deleted.' })
   })
   // legal-repository-document.r.two-people-change-one-document
   it('a stale page: an answer with the document read again, not a refusal', () => {
@@ -625,6 +626,51 @@ describe('Update\'s answer (Legal Repository | Update, the n_plan op switch)', (
   it('an ordinary refusal (no Legal role, or a bad value) is a refusal', () => {
     expect(parseUpdateAnswer({ response: { ok: false, forbidden: true, error: 'no' } })).toMatchObject({ ok: false, forbidden: true, error: 'no' })
     expect(parseUpdateAnswer({ response: { ok: false, error: 'Pick a day on the calendar.' } })).toMatchObject({ ok: false, error: 'Pick a day on the calendar.' })
+  })
+})
+
+// LB-871: a Status set by hand (PM answer on LB-871, 17 Nov 2026;
+// q.legal-repository-document-hand-set-status-storage) and the warning that clears it
+describe('a Status set by hand, in Get and Update (LB-871)', () => {
+  it('Get reads statusSet, statusSetOn and statusWorkedOut; status is the server\'s, never worked out again', () => {
+    const p = parseGetAnswer({
+      response: { ok: true, document: { id: 'd1', status: 'expired', statusSet: 'expired', statusSetOn: '2026-11-17', statusWorkedOut: 'active', endDate: '2030-01-01', renewal: 'manual' }, fields: [] },
+    })
+    expect(p.ok && p.document).toMatchObject({ status: 'expired', statusLabel: 'Expired', statusSet: 'expired', statusSetOn: '2026-11-17', statusWorkedOut: 'active' })
+  })
+  it('a server that sends none of them: all three read as empty', () => {
+    const p = parseGetAnswer({ response: { ok: true, document: { id: 'd1', status: 'active' }, fields: [] } })
+    expect(p.ok && p.document).toMatchObject({ statusSet: '', statusSetOn: '', statusWorkedOut: '' })
+  })
+  it('a statusSet that is not Active or Expired reads as none, and drops its day', () => {
+    const p = parseGetAnswer({ response: { ok: true, document: { id: 'd1', status: 'active', statusSet: 'bogus', statusSetOn: '2026-11-17' }, fields: [] } })
+    expect(p.ok && p.document).toMatchObject({ statusSet: '', statusSetOn: '' })
+  })
+  it('Update reads them too', () => {
+    const p = parseUpdateAnswer({ response: { ok: true, changed: true, document: { id: 'd1', status: 'active', statusSet: 'active', statusSetOn: '2026-11-17', statusWorkedOut: 'expired' }, message: 'Status set to Active.' } })
+    expect(p.ok && p.document).toMatchObject({ statusSet: 'active', statusSetOn: '2026-11-17', statusWorkedOut: 'expired' })
+  })
+  it('needsConfirm for the Status set by hand: confirmFor ["status"]', () => {
+    const p = parseUpdateAnswer({ response: { ok: false, needsConfirm: true, confirmFor: ['status'], warning: 'End date affects Status.', document: { id: 'd1' } } })
+    expect(p).toMatchObject({ ok: true, needsConfirm: true, confirmFor: ['status'], warning: 'End date affects Status.' })
+  })
+  it('needsConfirm for both: confirmFor ["status", "erase"], in that order whatever order it came in', () => {
+    const p = parseUpdateAnswer({ response: { ok: false, needsConfirm: true, confirmFor: ['erase', 'status'], warning: 'w', document: { id: 'd1' } } })
+    expect(p).toMatchObject({ ok: true, needsConfirm: true, confirmFor: ['status', 'erase'] })
+  })
+  it('an old server\'s needsConfirm, with no confirmFor, is the erase warning it always was', () => {
+    const p = parseUpdateAnswer({ response: { ok: false, needsConfirm: true, warning: 'X ended more than 7 years ago.', document: { id: 'd1' } } })
+    expect(p).toMatchObject({ ok: true, needsConfirm: true, confirmFor: ['erase'] })
+  })
+  it('confirmForOf: unknown kinds are dropped; none left means erase', () => {
+    expect(confirmForOf(['status', 'nope'])).toEqual(['status'])
+    expect(confirmForOf(['nope'])).toEqual(['erase'])
+    expect(confirmForOf(undefined)).toEqual(['erase'])
+    expect(confirmForOf([])).toEqual(['erase'])
+  })
+  it('no needsConfirm: confirmFor is empty', () => {
+    const p = parseUpdateAnswer({ response: { ok: true, changed: true, document: { id: 'd1' } } })
+    expect(p.ok && p.confirmFor).toEqual([])
   })
 })
 

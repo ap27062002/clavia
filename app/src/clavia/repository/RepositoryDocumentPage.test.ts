@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { NO_FILTERS, listParams, type RepositoryDocument, type RepositoryField } from '@/data/repository'
-import { clampSplit, dateToDay, dayToDate, fieldUpdateMessage, highlightTargetFor, splitPercentFor, subtitleParts, switcherAsk } from './RepositoryDocumentPage'
+import { clampSplit, dateToDay, dayToDate, fieldUpdateMessage, highlightTargetFor, splitPercentFor, confirmCopy, statusChoices, subtitleParts, switcherAsk } from './RepositoryDocumentPage'
 
 const field = (sourceSentence: string, value: string): RepositoryField => ({
   key: 'Term',
@@ -144,6 +144,66 @@ describe('fieldUpdateMessage: one pattern for every field, with no "by <name>"',
   })
   it('a custom date field: formatted the same way a Document Field date is', () => {
     expect(fieldUpdateMessage({ op: 'field', value: '2026-03-06', key: 'Effective date', kind: 'date' })).toBe('Effective date set to 6 Mar 2026.')
+  })
+})
+
+// LB-871: the Status dropdown (legal-repository-document.set-terminated.r.the-dropdown-has-three-choices)
+// and a Status set by hand (PM answer on LB-871, 17 Nov 2026;
+// q.legal-repository-document-hand-set-status-storage)
+describe('the Status dropdown: Active, Expired and Terminated, each one pickable (LB-871)', () => {
+  const view = (cs: ReturnType<typeof statusChoices>) => cs.map((c) => `${c.name}${c.on ? '*' : ''}${c.edit ? `=${c.edit.op}:${c.edit.value}` : ''}`)
+
+  it('Active: Expired picks it by hand; Terminated stores the date', () => {
+    expect(view(statusChoices({ status: 'active' }))).toEqual(['Active*', 'Expired=status:expired', 'Terminated=terminated:terminated'])
+  })
+  it('Expired (by the dates): Active picks it by hand', () => {
+    expect(view(statusChoices({ status: 'expired' }))).toEqual(['Active=status:active', 'Expired*', 'Terminated=terminated:terminated'])
+  })
+  it('Terminated: Active and Expired each send status (the server ends the termination)', () => {
+    expect(view(statusChoices({ status: 'terminated' }))).toEqual(['Active=status:active', 'Expired=status:expired', 'Terminated*'])
+  })
+  it('hand-set Expired on an Active-by-dates document: Active goes back to the dates (status:\'\')', () => {
+    expect(view(statusChoices({ status: 'expired', statusSet: 'expired', statusWorkedOut: 'active' }))).toEqual(['Active=status:', 'Expired*', 'Terminated=terminated:terminated'])
+  })
+  it('hand-set Active on an Expired-by-dates document: Expired goes back to the dates (status:\'\')', () => {
+    expect(view(statusChoices({ status: 'active', statusSet: 'active', statusWorkedOut: 'expired' }))).toEqual(['Active*', 'Expired=status:', 'Terminated=terminated:terminated'])
+  })
+  it('not hand-set: the dates\' own status is never sent as \'\'', () => {
+    expect(view(statusChoices({ status: 'active', statusSet: '', statusWorkedOut: 'active' }))).toEqual(['Active*', 'Expired=status:expired', 'Terminated=terminated:terminated'])
+  })
+  it('terminated (statusWorkedOut terminated): Active and Expired send their own value', () => {
+    expect(view(statusChoices({ status: 'terminated', statusSet: 'active', statusWorkedOut: 'terminated' }))).toEqual(['Active=status:active', 'Expired=status:expired', 'Terminated*'])
+  })
+  it('never a fourth choice', () => {
+    for (const status of ['active', 'expired', 'terminated']) expect(statusChoices({ status })).toHaveLength(3)
+  })
+})
+
+describe('the ask before a held-back save, by what it is about (LB-871)', () => {
+  it('the Status set by hand', () => {
+    expect(confirmCopy(['status']).title).toBe('Clear the Status set by hand?')
+  })
+  it('the erase, unchanged', () => {
+    expect(confirmCopy(['erase'])).toEqual({ title: 'Erase this document in 24 hours?', action: 'Save' })
+  })
+  it('both, in one dialog', () => {
+    expect(confirmCopy(['status', 'erase']).title).toBe('Clear the hand-set Status and erase in 24 hours?')
+  })
+})
+
+describe('fieldUpdateMessage for a Status set by hand (LB-871)', () => {
+  it('"Status set to <Label>." from the saved document, else from the picked value', () => {
+    expect(fieldUpdateMessage({ op: 'status', value: 'expired' }, { statusLabel: 'Expired' } as RepositoryDocument)).toBe('Status set to Expired.')
+    expect(fieldUpdateMessage({ op: 'status', value: 'active' })).toBe('Status set to Active.')
+    // picking the dates' own status stores nothing, and the answer is the worked-out label
+    expect(fieldUpdateMessage({ op: 'status', value: 'active' }, { statusLabel: 'Active' } as RepositoryDocument)).toBe('Status set to Active.')
+  })
+  it('value \'\' (back to the dates): the answer\'s resulting status', () => {
+    expect(fieldUpdateMessage({ op: 'status', value: '' }, { statusLabel: 'Expired' } as RepositoryDocument)).toBe('Status set to Expired.')
+    // no answer: the status the dates gave the document shown, never a guessed "Active"
+    expect(fieldUpdateMessage({ op: 'status', value: '' }, undefined, { statusWorkedOut: 'expired' })).toBe('Status set to Expired.')
+    // nothing true to say: no message, so no toast
+    expect(fieldUpdateMessage({ op: 'status', value: '' })).toBe('')
   })
 })
 

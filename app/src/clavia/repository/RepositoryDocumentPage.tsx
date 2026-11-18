@@ -29,6 +29,7 @@ import {
   BLANK,
   REPOSITORY_PAGE_SIZE,
   REPOSITORY_TYPES,
+  STATUS_LABEL,
   TYPE_LABEL,
   formatDay,
   mergeRowsPage,
@@ -40,9 +41,11 @@ import {
   useRepositoryDownload,
   useRepositorySwitcher,
   useRepositoryUpdate,
+  type RepositoryConfirmKind,
   type RepositoryDocument,
   type RepositoryField,
   type RepositoryRow,
+  type RepositoryStatus,
   type RepositorySwitcherParams,
   type RepositoryUpdateOp,
   type RepositoryUpdateResult,
@@ -240,42 +243,69 @@ export function endDateBeforeSignedError(endDateIso: string, signedDateIso: stri
   return `End date can't be before the signed date (${formatDay(signedDateIso)}).`
 }
 
-/** The Status row: the worked-out status, or Terminated with its date and an Undo. */
-function StatusField({
-  d,
-  busy,
-  onPickTerminated,
-  onUndo,
-}: {
-  d: RepositoryDocument
-  busy?: boolean
-  onPickTerminated: () => void
-  onUndo: () => void
-}) {
+/** One Status dropdown choice and the Update it sends (`edit`; none for the current status). */
+export type StatusChoice = { key: 'active' | 'expired' | 'terminated'; name: string; on: boolean; edit?: { op: 'status' | 'terminated'; value: string } }
+
+/**
+ * LB-871 (legal-repository-document.set-terminated.r.the-dropdown-has-three-choices,
+ * r.hand-set-active-or-expired-storage, r.only-the-owner-or-a-legal-admin-sets-it): the Status
+ * dropdown lists Active, Expired and Terminated, in that order, all pickable by an Editor (the
+ * owner or a Legal Admin; the server checks again). What each one sends:
+ * - the current status: ticked, nothing;
+ * - Terminated: `terminated: 'terminated'`, today's termination date (it also drops a hand-set
+ *   status, server side);
+ * - Active or Expired: `status: <it>`, on a terminated document too (the server ends the
+ *   termination). The server stores the pick as the hand-set status only when the dates
+ *   don't already give that status; when they do, nothing extra is stored.
+ * - Active or Expired on a hand-set, not terminated document, when it is the status the dates
+ *   give (`statusWorkedOut`): `status: ''`, which drops the hand-pick so the dates decide again
+ *   (r.a-hand-set-active-before-the-end-date-expires-after-it). That is the way back; no
+ *   separate "back to the dates" choice.
+ * The page never works the status out itself: `status` and `statusWorkedOut` come from the server.
+ */
+export function statusChoices(d: Pick<RepositoryDocument, 'status'> & Partial<Pick<RepositoryDocument, 'statusSet' | 'statusWorkedOut'>>): StatusChoice[] {
+  const handSet = !!d.statusSet && d.status !== 'terminated'
+  return (['active', 'expired', 'terminated'] as const).map((key) => {
+    const name = STATUS_LABEL[key]
+    if (key === d.status) return { key, name, on: true }
+    if (key === 'terminated') return { key, name, on: false, edit: { op: 'terminated', value: 'terminated' } }
+    return { key, name, on: false, edit: { op: 'status', value: handSet && key === d.statusWorkedOut ? '' : key } }
+  })
+}
+
+/** The ask before a save the server holds back (`needsConfirm`), by what it is about: the
+ * Status set by hand (screen.repository-status-warning, legal-repository-document.r.an-end-date-
+ * or-renewal-edit-drops-a-hand-set-status; the book names Status and the clearing, which the
+ * server's warning, the lead, says; the title is ours), the 7-year erase (unchanged), or both in
+ * one dialog. */
+export function confirmCopy(kinds: RepositoryConfirmKind[]): { title: string; action: string } {
+  const status = kinds.includes('status')
+  const erase = kinds.includes('erase')
+  if (status && erase) return { title: 'Clear the hand-set Status and erase in 24 hours?', action: 'Save' }
+  if (status) return { title: 'Clear the Status set by hand?', action: 'Save' }
+  return { title: 'Erase this document in 24 hours?', action: 'Save' }
+}
+
+/** The Status row: the status (Terminated with its date) and its dropdown. No Undo (LB-871):
+ * picking another status in the same dropdown is the way to change it again. */
+function StatusField({ d, busy, onPick }: { d: RepositoryDocument; busy?: boolean; onPick: (edit: { op: 'status' | 'terminated'; value: string }) => void }) {
   const { anchor, toggle, close } = useMenuAnchor()
-  if (d.status === 'terminated')
-    return (
-      <span className="pb-st mx-st rp-st-term">
-        <StatusCell status={d.status} label={`Terminated · ${formatDay(d.terminatedOn)}`} />
-        <button className="mx-link rp-st-undo" type="button" disabled={busy} onClick={onUndo}>
-          Undo
-        </button>
-      </span>
-    )
+  const choices = statusChoices(d)
+  const label = d.status === 'terminated' ? `Terminated · ${formatDay(d.terminatedOn)}` : d.statusLabel
   return (
     <>
       <button className="pb-st mx-st mx-st-btn" type="button" disabled={busy} onClick={toggle} aria-haspopup="menu">
-        <StatusCell status={d.status} label={d.statusLabel} />
+        <StatusCell status={d.status} label={label} />
       </button>
       {anchor && (
         <ChoiceMenu
           anchor={anchor}
           onClose={close}
-          choices={[
-            { key: d.status, name: d.statusLabel, on: true },
-            { key: 'terminated', name: 'Terminated' },
-          ]}
-          onPick={(k) => k === 'terminated' && onPickTerminated()}
+          choices={choices}
+          onPick={(k) => {
+            const edit = choices.find((x) => x.key === k)?.edit
+            if (edit) onPick(edit)
+          }}
         />
       )}
     </>
@@ -457,9 +487,10 @@ type Edit = { op: RepositoryUpdateOp; value: string; key?: string; names?: strin
  * "<Field> updated.") is superseded by this ticket's own words, which name no person and use one
  * pattern for every field; a separate book change note covers the book pages. Built from what
  * the page already knows (the edit itself, and the saved document for the Status row's worked-
- * out label), so one pattern holds everywhere. No Undo: this never takes an action.
+ * out label), so one pattern holds everywhere. No Undo: this never takes an action. '' when it
+ * has nothing true to say (no toast then).
  */
-export function fieldUpdateMessage(edit: Edit, after?: RepositoryDocument): string {
+export function fieldUpdateMessage(edit: Edit, after?: RepositoryDocument, before?: Pick<RepositoryDocument, 'statusWorkedOut'>): string {
   const set = (label: string, value: string) => `${label} set to ${value}.`
   const cleared = (label: string) => `${label} cleared.`
   switch (edit.op) {
@@ -473,6 +504,12 @@ export function fieldUpdateMessage(edit: Edit, after?: RepositoryDocument): stri
       // the worked-out label (Active, Expired or Terminated) the save itself answered, never
       // guessed locally: turning Terminated off can land on either Active or Expired
       return set('Status', after?.statusLabel || (edit.value ? 'Terminated' : 'Active'))
+    case 'status': {
+      // LB-871: the status the save answered, else the one picked; value '' (back to the
+      // dates) is the status the dates gave the document shown (`before`), never a guess
+      const label = after?.statusLabel || STATUS_LABEL[(edit.value || before?.statusWorkedOut) as RepositoryStatus]
+      return label ? set('Status', label) : ''
+    }
     case 'endDate':
       return edit.value ? set('End date', formatDay(edit.value)) : cleared('End date')
     case 'renewal':
@@ -500,7 +537,12 @@ function DocumentPage() {
   const { save, saving } = useRepositoryUpdate()
   const { run: runDownload } = useRepositoryDownload()
   const [hlKey, setHlKey] = useState<string | null>(null)
-  const [confirm, setConfirm] = useState<{ edit: Edit; warning: string } | null>(null)
+  // `kinds`: what this ask is about; `agreed`: what the person already said yes to for this edit
+  // `ask`: this ask's own number. A yes can be answered by a second ask (Status first, the erase
+  // next) while the first dialog still fades: the new one mounts fresh (`key`), and the old
+  // one's close clears only itself
+  const [confirm, setConfirm] = useState<{ edit: Edit; warning: string; kinds: RepositoryConfirmKind[]; agreed: RepositoryConfirmKind[]; since?: number; ask: number } | null>(null)
+  const asks = useRef(0)
   // the retention warning asked about the LAST document: a switch drops it rather than let
   // its Save confirm that edit onto this one (`run` reads the id the page shows now)
   const [shownId, setShownId] = useState(documentId)
@@ -571,11 +613,22 @@ function DocumentPage() {
   const hlField = fields.find((f) => f.key === hlKey)
   const highlightText = highlightTargetFor(hlField)
 
-  const run = async (edit: Edit, confirmed?: boolean) => {
+  // `agreed`: the warnings the person said yes to, each resent as its own flag (`confirm` for
+  // the erase, `confirmStatus` for clearing the Status set by hand, LB-871). `since`: the Last
+  // updated the first send was made against; a resend after an ask keeps it, so a change by
+  // someone else while the dialog was open comes back stale instead of being written over
+  const run = async (edit: Edit, agreed: RepositoryConfirmKind[] = [], since = expected) => {
     if (!documentId) return
     // `kind` is the page's own, for the toast; the server's Update call never sees it
     const { kind: _kind, ...toServer } = edit
-    const res: RepositoryUpdateResult = await save({ documentId, ...toServer, today, expectedLastUpdated: expected, confirm: confirmed })
+    const res: RepositoryUpdateResult = await save({
+      documentId,
+      ...toServer,
+      today,
+      expectedLastUpdated: since,
+      confirm: agreed.includes('erase') || undefined,
+      confirmStatus: agreed.includes('status') || undefined,
+    })
     if (!res.ok) {
       toast.error(res.error)
       return
@@ -591,11 +644,12 @@ function DocumentPage() {
       return
     }
     if (res.needsConfirm) {
-      setConfirm({ edit, warning: res.warning })
+      setConfirm({ edit, warning: res.warning, kinds: res.confirmFor, agreed, since, ask: ++asks.current })
       return
     }
     // one message pattern for every field, never the server's own words (LB-874); no Undo
-    if (res.changed) toast.success(fieldUpdateMessage(edit, res.document))
+    const message = fieldUpdateMessage(edit, res.document, d)
+    if (res.changed && message) toast.success(message)
     void doc.refetch()
   }
 
@@ -725,12 +779,7 @@ function DocumentPage() {
                 {ro ? (
                   <StatusCell status={d.status} label={d.status === 'terminated' ? `Terminated · ${formatDay(d.terminatedOn)}` : d.statusLabel} />
                 ) : (
-                  <StatusField
-                    d={d}
-                    busy={saving}
-                    onPickTerminated={() => void run({ op: 'terminated', value: 'terminated' })}
-                    onUndo={() => void run({ op: 'terminated', value: '' })}
-                  />
+                  <StatusField d={d} busy={saving} onPick={(edit) => void run(edit)} />
                 )}
               </Row>
               <Row label="End date">
@@ -872,12 +921,18 @@ function DocumentPage() {
 
       {confirm && (
         <ClaviaConfirm
-          title="Erase this document in 24 hours?"
+          key={confirm.ask}
+          title={confirmCopy(confirm.kinds).title}
           lead={confirm.warning}
-          action="Save"
+          action={confirmCopy(confirm.kinds).action}
           disabled={saving}
-          onConfirm={() => void run(confirm.edit, true)}
-          onClose={() => setConfirm(null)}
+          // red only when something is lost: the Status warning alone loses nothing (LB-871)
+          tone={confirm.kinds.includes('status') && !confirm.kinds.includes('erase') ? 'primary' : 'danger'}
+          onConfirm={() => void run(confirm.edit, [...new Set([...confirm.agreed, ...confirm.kinds])], confirm.since)}
+          onClose={() => {
+            const ask = confirm.ask
+            setConfirm((c) => (c?.ask === ask ? null : c))
+          }}
         />
       )}
     </div>

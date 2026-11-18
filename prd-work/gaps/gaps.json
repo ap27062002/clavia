@@ -14027,6 +14027,24 @@
    "keep_near": ""
   },
   {
+   "id": "rule-differs:legal-repository-document.set-terminated.r.undo-clears-the-date.undo-link-not-the-status-field",
+   "kind": "rule-differs",
+   "book_id": "legal-repository-document.set-terminated.r.undo-clears-the-date",
+   "part": "part-6-vault",
+   "target_says": "When a Legal user picks the other choice in a terminated document's Status field, the system shall clear its termination date",
+   "code_does": "a terminated document's Status showed no dropdown at all: only \"Terminated · <date>\" with an inline Undo link beside it, so the other choice could not be picked from the Status field as the rule and its example legal-repository-document.set-terminated.x.ana-undoes-it-next-day say (Atlas LB-871)",
+   "source": "fe:clavia/repository/RepositoryDocumentPage.tsx \"onPick={(value) => void run({ op: 'terminated', value })}\"",
+   "severity": "normal",
+   "slice": "slice.lb-871-repository-status-dropdown",
+   "feature": "feat.repository-details.scope.status",
+   "level": "",
+   "status": "confirmed",
+   "reason": "code error: the book's undo is a pick in the Status field; the code had a separate Undo link (className \"mx-link rp-st-undo\") and no dropdown on a terminated document. Fixed in LB-871 by one Status dropdown on every document whose choice for the worked-out status clears the date, and no Undo link. The hand-picked Active or Expired that changes no termination date is not part of this row: it waits on q.legal-repository-document-hand-set-status-storage.",
+   "found_by": "dev-loop LB-871",
+   "hint": "",
+   "keep_near": ""
+  },
+  {
    "id": "rule-differs:legal-repository-field.f.kind.decided-differently",
    "kind": "rule-differs",
    "book_id": "legal-repository-field.f.kind",
