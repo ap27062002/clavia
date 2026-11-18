@@ -103,6 +103,204 @@ Made by the script into [generated/points-at-me.md](../../generated/points-at-me
 
 ## 9. Always-true rules
 
+#### chat-thread.r.one-conversation-holds-many-things-and-each-card-reopens-its-own · One conversation can hold many documents and outputs, and each card reopens the one it belongs to
+**The system shall** let one conversation hold as many documents and outputs as the work needs, and **shall** make every card reopen the thing it belongs to, so a thread that produced a redline, a memo and a table can be returned to any of the three without starting again.
+
+```rule
+id: chat-thread.r.one-conversation-holds-many-things-and-each-card-reopens-its-own
+ears: ubiquitous
+uses: []
+cases: []
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [chat-thread.x.one-thread-holds-three-things]
+proofs: []
+sources:
+  - pm:request-2026-11-18-chat-prd.md "4. Multi-document threads: one conversation can hold several documents and artifacts; each card reopens its own."
+```
+
+**It is what makes a suggestion's target matter.** Because one thread holds several things at once,
+a follow-up has to carry the thing it belongs to rather than act on whatever is open — which is
+chat-turn.r.a-suggestion-carries-the-thing-it-is-about, and the defect she found three times in the
+prototype.
+
+```example
+id: chat-thread.x.one-thread-holds-three-things
+rules: [chat-thread.r.one-conversation-holds-many-things-and-each-card-reopens-its-own]
+case: outside
+states: []
+given:
+  - one conversation in which a redline was made, then a memo on it, then an issues table
+when: the lawyer scrolls back and presses the redline's card, then the memo's
+then:
+  - each card opens the thing it belongs to, not the last thing that was open
+  - all three are still in the thread, in the order they were made
+  - read back: coming back the next day and pressing any of the three cards opens that thing as it was left
+proof: none
+```
+
+
+#### chat-thread.r.the-asks-gathered-are-only-the-ones-the-person-could-already-read · The asks gathered are only the ones that person could already read, wherever they came from
+**When** a person asks what is waiting for them, **the system shall** gather the asks that name them from the places they are reachable — the chat tool, their mail, the signing service, the front door and this app — and **shall** gather only what that person could already have read in each, so the inbox never shows anybody a message that was not theirs.
+
+```rule
+id: chat-thread.r.the-asks-gathered-are-only-the-ones-the-person-could-already-read
+ears: event
+uses: []
+cases: [who-may]
+states: []
+status: decided
+decision: dec.2026-11-01.teams-and-roles-decide-visibility
+questions: []
+examples: [chat-thread.x.the-inbox-gathers-only-what-was-theirs]
+proofs: []
+sources:
+  - pm:request-2026-11-18-chat-prd.md "R-10.1 Gather asks that mention the user across Slack, Gmail, DocuSign, Intake and Clavia."
+  - pm:request-2026-11-18-chat-prd.md "the signed-in person's own, everywhere"
+```
+
+**This is the rule that keeps a convenience from becoming a leak.** Gathering asks across five
+places is the most tempting place in the product to read widely and sort later; the PM settled on
+2026-11-18 that the reads use the signed-in person's own permissions everywhere, so Clavia may
+surface a message only where that person could have opened it themselves. What a team-wide inbox
+would look like is not written, because she did not choose one.
+
+```example
+id: chat-thread.x.the-inbox-gathers-only-what-was-theirs
+rules: [chat-thread.r.the-asks-gathered-are-only-the-ones-the-person-could-already-read]
+case: who-may
+states: []
+given:
+  - a lawyer is named in a message in a channel she is in, and in another in a channel she is not
+  - a request in the front door is assigned to somebody else and names her nowhere
+when: she asks what her actionables are
+then:
+  - the message from her own channel is gathered
+  - the one from the channel she is not in is not, and nothing says it exists
+  - the request that is not hers and does not name her is not gathered either
+  - read back: every ask in the inbox can be traced to something she could have opened herself, in the place it came from
+proof: none
+```
+
+
+#### chat-thread.r.reviewing-the-new-version-runs-the-redline-job-on-it · Reviewing the version that came back runs the redline job on it and says which positions are missing
+**When** a person asks for the version that came back to be reviewed against the playbook, **the system shall** run the redline job on that version rather than on the one we sent, and **shall** say which of the playbook's positions it could not find in it, because a clause the other side deleted shows up as nothing at all.
+
+```rule
+id: chat-thread.r.reviewing-the-new-version-runs-the-redline-job-on-it
+ears: event
+uses: []
+cases: []
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [chat-thread.x.the-returned-version-is-reviewed]
+proofs: []
+sources:
+  - pm:request-2026-11-18-chat-prd.md "runs flow 1 on v2 and reports positions not found."
+```
+
+```example
+id: chat-thread.x.the-returned-version-is-reviewed
+rules: [chat-thread.r.reviewing-the-new-version-runs-the-redline-job-on-it]
+case: outside
+states: []
+given:
+  - a comparison is open, showing what the other side changed in the version they returned
+  - one of the playbook's positions covers a clause they deleted outright
+when: the lawyer asks for their version to be reviewed against the playbook
+then:
+  - the redline job runs on their version, not on ours
+  - the reply says which positions were not found in it, the deleted clause among them
+  - read back: the editor holds a second review, of their version, and the comparison is still there to go back to
+proof: none
+```
+
+
+#### chat-thread.r.a-file-with-no-playbook-is-asked-about · A contract sent with no playbook is asked about, with the likely one offered in a press
+**If** a contract arrives with no playbook named, **then the system shall** ask which playbook to review it against before reviewing anything, and **shall** offer the likely one as a single press, so the question costs a click rather than a sentence.
+
+```rule
+id: chat-thread.r.a-file-with-no-playbook-is-asked-about
+ears: unwanted
+uses: []
+cases: [bad-input]
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [chat-thread.x.a-contract-arrives-with-no-playbook]
+proofs: []
+sources:
+  - pm:request-2026-11-18-chat-prd.md "R-1.9 If a file is sent without a playbook, ask which playbook and offer a one-click"
+  - pm:request-2026-11-18-chat-prd.md "the choice is always the user"
+```
+
+**Asking is right even when only one playbook exists.** The prototype asks which playbook when only
+one can run, and the PM listed that as an issue — then answered the question behind it the other
+way on 2026-11-18: Clavia never picks a playbook by itself, and asks in the chat when the person
+has not said. So the asking stays, and what the sixth prototype issue wanted is not what is built.
+
+```example
+id: chat-thread.x.a-contract-arrives-with-no-playbook
+rules: [chat-thread.r.a-file-with-no-playbook-is-asked-about]
+case: bad-input
+states: []
+given:
+  - a lawyer drags a contract into the composer and sends it with no playbook chip
+when: the reply comes back
+then:
+  - nothing is reviewed yet: the reply asks which playbook to review it against
+  - the likely one is offered as a single press, and the others can be named instead
+  - read back: once she presses it the review runs against that playbook, and the redline's note under the title names it
+proof: none
+```
+
+
+#### chat-thread.r.a-starter-pill-stages-and-never-runs · A starter pill stages its inputs and fills in a prompt, and runs nothing until the person presses Send
+**When** a person presses a starter pill on the home screen, **the system shall** put that pill's inputs into the composer as chips and fill in its prompt, and **shall** run nothing, so what runs is always what the person read and sent.
+
+```rule
+id: chat-thread.r.a-starter-pill-stages-and-never-runs
+ears: event
+uses: []
+cases: []
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [chat-thread.x.a-pill-fills-the-composer-and-waits]
+proofs: []
+sources:
+  - pm:request-2026-11-18-chat-prd.md "A pill never runs anything by itself: it stages inputs (files, playbook, template, precedents) as chips in the composer and pre-fills a prompt. The user reviews and presses Send."
+```
+
+**Why it is a rule and not a detail.** It is what keeps the sixteen pills from being sixteen
+buttons that do things: every one of them ends at the same composer, with the same Send, and a
+person can change the prompt or take a chip out before sending. It also means the jobs on
+[kinds-chat-job.md](../kinds-chat-job.md) are reachable by typing, with no pill involved, which is
+why the book names the job and not the pill.
+
+```example
+id: chat-thread.x.a-pill-fills-the-composer-and-waits
+rules: [chat-thread.r.a-starter-pill-stages-and-never-runs]
+case: outside
+states: []
+given:
+  - a lawyer is on the home screen, where the starter pills are
+when: they press Redline against playbook, then change the prompt to name a different counterparty, then press Send
+then:
+  - pressing the pill puts the contract and the playbook in the composer as chips and fills in its prompt, and runs nothing
+  - the lawyer's edit stands: what is sent is the prompt as they left it, not the one the pill wrote
+  - the job runs only on Send
+  - read back: the conversation's first message is the prompt the lawyer sent, with the chips it carried, and there is no turn before it
+proof: none
+```
+
+
 #### chat-thread.r.nothing-is-stored · Every conversation lives in the browser and nowhere else
 **The system shall** keep the whole list of conversations in one store in the page, with nothing behind it and nothing written down, and **shall** start that list empty every time the app loads — so a conversation started, renamed or deleted in one visit leaves no trace in the next.
 

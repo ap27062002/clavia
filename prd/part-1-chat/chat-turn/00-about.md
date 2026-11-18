@@ -95,6 +95,309 @@ Made by the script into [generated/points-at-me.md](../../generated/points-at-me
 
 ## 9. Always-true rules
 
+#### chat-turn.r.a-calendar-reply-leads-with-what-is-about-to-bite · A calendar's reply leads with what is about to bite, and what has already gone by
+**When** a renewal calendar comes back, **the system shall** say how many of the contracts renew themselves, what falls due within thirty days, the first few dates with how long is left on each, and which notice windows have already been missed.
+
+```rule
+id: chat-turn.r.a-calendar-reply-leads-with-what-is-about-to-bite
+ears: event
+uses: []
+cases: []
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [chat-turn.x.a-calendar-reply-and-an-inbox-reply]
+proofs: []
+sources:
+  - pm:request-2026-11-18-chat-prd.md "R-9.2 Reply: how many auto-renew, what is due in 30 days, the first three dates with days remaining, and notice windows already missed."
+```
+
+**A missed notice window is the one thing the calendar exists to prevent**, so it is said in the
+reply rather than left to be found on the grid: by the time it is a mark on a month it is already
+too late to act on.
+
+#### chat-turn.r.an-inbox-reply-counts-merges-and-names-where-to-start · The inbox's reply counts what is waiting, merges the same ask twice, and names where to start
+**When** the asks are gathered, **the system shall** say how many are to do, how many are only for information, how many are overdue and how many fall today; **shall** merge asks that are the same thing arriving twice and say that one answer clears both; and **shall** name the few to start with.
+
+```rule
+id: chat-turn.r.an-inbox-reply-counts-merges-and-names-where-to-start
+ears: event
+uses: []
+cases: []
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [chat-turn.x.a-calendar-reply-and-an-inbox-reply]
+proofs: []
+sources:
+  - pm:request-2026-11-18-chat-prd.md "R-10.2 Reply: counts (to do, FYI, overdue, due today), duplicates merged"
+```
+
+```example
+id: chat-turn.x.a-calendar-reply-and-an-inbox-reply
+rules: [chat-turn.r.a-calendar-reply-leads-with-what-is-about-to-bite, chat-turn.r.an-inbox-reply-counts-merges-and-names-where-to-start]
+case: outside
+states: []
+given:
+  - a person asks for a renewal calendar, and then for their actionables
+  - one contract's notice window closed last week, and the same review has been asked for in two places
+when: each reply comes back
+then:
+  - the calendar's reply says how many renew themselves, what is due inside thirty days, the first few dates with the days left, and that one notice window has already gone
+  - the inbox's reply counts what is to do, what is for information, what is overdue and what falls today
+  - the review asked for twice is counted once, and the reply says one answer clears both
+  - the reply names the few to start with
+  - read back: the counts in each reply match what the panel shows when it opens
+proof: none
+```
+
+
+#### chat-turn.r.a-summary-reply-carries-the-summary-and-its-source · A summary's reply carries two cards, the summary and the contract it was made from
+**When** a summary is made, **the system shall** put two cards under the reply — the summary itself and the contract it was made from — so the source is one press away from the thing that claims to describe it, and **shall** offer sending it on to a named person as a follow-up.
+
+```rule
+id: chat-turn.r.a-summary-reply-carries-the-summary-and-its-source
+ears: event
+uses: [chat-turn.f.artifact]
+cases: []
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [chat-turn.x.a-summary-is-questioned-and-added-to]
+proofs: []
+sources:
+  - pm:request-2026-11-18-chat-prd.md "R-7.2 Show two cards: the summary and the source contract."
+  - pm:request-2026-11-18-chat-prd.md "R-7.4 Follow-up: email the summary to a named person."
+```
+
+#### chat-turn.r.a-question-about-a-contract-is-answered-from-its-clauses · A question about a contract is answered from its own clauses, with the words quoted and the clause one press away
+**When** a person asks something about a contract that is open, **the system shall** answer from the contract's own clauses, quoting the few words it rests on and carrying a chip to that clause, and **shall** offer to put the answer into the summary.
+
+```rule
+id: chat-turn.r.a-question-about-a-contract-is-answered-from-its-clauses
+ears: event
+uses: [chat-turn.f.cites]
+cases: []
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [chat-turn.x.a-summary-is-questioned-and-added-to]
+proofs: []
+sources:
+  - pm:request-2026-11-18-chat-prd.md "R-7.3 Answer questions from the clauses with a short quote and clause chip, and offer"
+```
+
+#### chat-turn.r.a-memo-or-an-issues-list-carries-its-redline · A memo and an issues list each carry a redline card, so every point can be traced to the change behind it
+**When** a memo or an issues list is made from a document, **the system shall** put a redline card beside it, so every issue named can be followed back to the tracked change it came from.
+
+```rule
+id: chat-turn.r.a-memo-or-an-issues-list-carries-its-redline
+ears: event
+uses: [chat-turn.f.artifact]
+cases: []
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [chat-turn.x.an-issue-is-traced-back-to-its-change]
+proofs: []
+sources:
+  - pm:request-2026-11-18-chat-prd.md "R-8.3 Both show a redline card so every issue can be traced to its tracked change."
+```
+
+```example
+id: chat-turn.x.a-summary-is-questioned-and-added-to
+rules: [chat-turn.r.a-summary-reply-carries-the-summary-and-its-source, chat-turn.r.a-question-about-a-contract-is-answered-from-its-clauses]
+case: outside
+states: []
+given:
+  - a contract has been summarised, and the summary is open
+when: the lawyer asks what notice the other side has to give, and then asks for the answer to go into the summary
+then:
+  - the reply carries two cards, the summary and the contract it was made from
+  - the answer quotes the few words of the notice clause it rests on, with a chip that opens that clause
+  - the offer to add it to the summary is taken, and the summary gains it
+  - a follow-up offers to send the summary to somebody by name
+  - read back: the summary now holds the notice answer, and the clause chip still opens the clause it came from
+proof: none
+```
+
+```example
+id: chat-turn.x.an-issue-is-traced-back-to-its-change
+rules: [chat-turn.r.a-memo-or-an-issues-list-carries-its-redline]
+case: outside
+states: []
+given:
+  - an issues list made from a reviewed NDA
+when: the lawyer wants to see the wording behind the third issue
+then:
+  - the redline card sits beside the issues list and opens the review
+  - the third issue leads to the tracked change it was drawn from
+  - read back: every row of the table can be followed to a change in the redline, and none of them stands on nothing
+proof: none
+```
+
+
+#### chat-turn.r.a-comparison-reply-names-the-clauses-that-changed · A comparison's reply names which clauses the other side touched, each as a chip
+**When** a comparison comes back, **the system shall** say which clauses changed, each one as a chip that opens that clause in the panel, so a lawyer can see the shape of what the other side did before reading a word of it.
+
+```rule
+id: chat-turn.r.a-comparison-reply-names-the-clauses-that-changed
+ears: event
+uses: [chat-turn.f.cites]
+cases: []
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [chat-turn.x.a-comparison-reply-lists-the-clauses]
+proofs: []
+sources:
+  - pm:request-2026-11-18-chat-prd.md "R-5.3 Summarise which clauses changed with chips."
+```
+
+```example
+id: chat-turn.x.a-comparison-reply-lists-the-clauses
+rules: [chat-turn.r.a-comparison-reply-names-the-clauses-that-changed]
+case: outside
+states: []
+given:
+  - the other side has returned our NDA with four clauses marked up
+when: the comparison comes back
+then:
+  - the reply names the four clauses that changed, each as a chip
+  - pressing a chip opens that clause in the panel, with their edit on it
+  - read back: the four chips match the four entries in the change list, and no clause they left alone is named
+proof: none
+```
+
+
+#### chat-turn.r.a-redline-reply-leads-with-the-count-and-groups-by-risk · A redline reply says how many positions needed changing, then groups the fixes by risk
+**When** a redline comes back, **the system shall** lead the reply with how many of the playbook's positions needed changes and how many already matched, and **shall** then group what it changed by risk — high, then medium, then low — each one carrying the clause chip it came from; and **shall** show, while it works, the steps it is taking: reading the file, splitting it into clauses, checking the positions, drafting the changes.
+
+```rule
+id: chat-turn.r.a-redline-reply-leads-with-the-count-and-groups-by-risk
+ears: event
+uses: [chat-turn.f.steps, chat-turn.f.cites]
+cases: []
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [chat-turn.x.a-redline-reply-counts-and-groups]
+proofs: []
+sources:
+  - pm:request-2026-11-18-chat-prd.md "then groups fixes by risk (high, medium, low), each with a clause chip."
+  - pm:request-2026-11-18-chat-prd.md "R-1.1 On Send with a contract and a playbook, show steps: read file, split into clauses, check N playbook positions, draft M tracked changes."
+```
+
+```example
+id: chat-turn.x.a-redline-reply-counts-and-groups
+rules: [chat-turn.r.a-redline-reply-leads-with-the-count-and-groups-by-risk]
+case: outside
+states: []
+given:
+  - a lawyer has sent an NDA with a playbook of eleven positions, two of which the document already meets
+when: the reply comes back
+then:
+  - while it works, the steps show it reading the file, splitting it into clauses, checking the eleven positions and drafting the changes
+  - the reply opens by saying nine of the eleven need changes and two already match
+  - the fixes read in three groups, high risk first, then medium, then low, each carrying the clause chip it came from
+  - read back: pressing any chip takes the reader to that clause in the panel, and the counts in the reply match the change list in the editor
+proof: none
+```
+
+
+#### chat-turn.r.every-reply-has-the-same-five-parts · Every reply is built the same way: what it is doing, what it did, the result with citations, a card per output, and what to do next
+**The system shall** build every reply of the assistant from the same five parts, in order: one line saying what Clavia is doing; a collapsible step list, "Worked on...", with each step's status and timing; the result in plain prose, with every claim carrying a small clause chip that jumps to that spot in the panel; one card per artifact the turn produced, with its icon, title, type, formats and an Open toggle; and a Suggestions list of between two and six follow-ups.
+
+```rule
+id: chat-turn.r.every-reply-has-the-same-five-parts
+ears: ubiquitous
+uses: [chat-turn.f.steps, chat-turn.f.cites, chat-turn.f.artifact]
+cases: []
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [chat-turn.x.a-redline-reply-end-to-end]
+proofs: []
+sources:
+  - pm:request-2026-11-18-chat-prd.md "**Reply anatomy.** Every AI reply follows the same pattern:"
+  - pm:request-2026-11-18-chat-prd.md "list of 2 to 6 follow-ups. Clicking one sends it as a user message."
+```
+
+**The target, beside what is built.** The steps, the citations and the card are already fields of a
+turn (chat-turn.f.steps, chat-turn.f.cites, chat-turn.f.artifact) and the rules around this one say
+what they do today. What this rule adds is that the five are one shape, always in that order, and
+that the suggestions are part of the reply rather than a thing some flows have — and that a
+citation is not decoration: it jumps to the place in the panel the claim came from, which is the
+first of the PRD's cross-cutting requirements.
+
+#### chat-turn.r.a-suggestion-carries-the-thing-it-is-about · A follow-up acts on the artifact it belongs to, not on whatever the panel happens to be showing
+**When** a person presses a suggestion, **the system shall** send it as their own message and act on the artifact that suggestion belongs to, whatever the panel is showing at the time, so a memo's "Make it shorter" shortens the memo and never the redline that was opened after it.
+
+```rule
+id: chat-turn.r.a-suggestion-carries-the-thing-it-is-about
+ears: event
+uses: [chat-turn.f.artifact]
+cases: [bad-input]
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [chat-turn.x.a-memo-suggestion-after-the-redline-was-opened]
+proofs: []
+sources:
+  - pm:request-2026-11-18-chat-prd.md "Suggestions should carry their target document."
+```
+
+**This one is a defect she found, written as the rule it should be.** Running the prototype she saw
+it three times: in flow 13 a memo's "Make it shorter" answered with redline Change 1 once the
+redline card had been opened; in flow 14 "Add owner and due date columns" did the same; and after
+"Turn this redline into a template", "What does the playbook say about non-solicit?" answered about
+the template's one placeholder. The developers' side of it is a finding of a later wave; this is
+what the product should do.
+
+```example
+id: chat-turn.x.a-redline-reply-end-to-end
+rules: [chat-turn.r.every-reply-has-the-same-five-parts]
+case: outside
+states: []
+given:
+  - a lawyer has sent an NDA and the NDA playbook
+when: the reply comes back
+then:
+  - it opens with one line saying Clavia is redlining the NDA against the playbook
+  - a collapsible "Worked on..." list shows reading the file, splitting it into clauses, checking the playbook positions and drafting the tracked changes, each with its status and how long it took
+  - the result reads in prose, and each claim carries a clause chip that jumps to that clause in the panel
+  - one card sits under it for the redline, with its mark, its title, its type and formats, and an Open toggle
+  - between two and six suggestions follow, and pressing one sends it as the lawyer's own message
+  - read back: reopening the conversation shows the same five parts in the same order, and the card still opens the same editor
+proof: none
+```
+
+```example
+id: chat-turn.x.a-memo-suggestion-after-the-redline-was-opened
+rules: [chat-turn.r.a-suggestion-carries-the-thing-it-is-about]
+case: bad-input
+states: []
+given:
+  - a memo was written from an NDA, and the reply offers "Make it shorter" under the memo's card
+  - the lawyer then presses the redline card, so the panel is showing the redline and not the memo
+when: the lawyer presses "Make it shorter"
+then:
+  - the memo is shortened, because the suggestion belongs to the memo
+  - the redline is untouched, and the panel switches to the memo so the lawyer sees what changed
+  - read back: the memo's card reopens a shorter memo, and the redline's change list is the same length it was
+proof: none
+```
+
+
 #### chat-turn.r.a-turn-has-no-id · A turn is found by counting, not by name
 **The system shall** reach a turn only by where it sits in its conversation's list, and **shall** give it no id of any kind — so no turn can be named, pointed at, asked for again or changed, and the two controls that offer to do so can do nothing but show a message.
 
