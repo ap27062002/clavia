@@ -1,0 +1,20 @@
+[
+ {
+  "id": "rule-differs:legal-repository-document.r.status-and-source-show-their-icon.device-upload-mark",
+  "kind": "rule-differs",
+  "book_id": "legal-repository-document.r.status-and-source-show-their-icon",
+  "part": "part-6-vault",
+  "target_says": "Device upload shows its icon as the design the ticket links draws it (Atlas LB-924: \"the laptop icon from the design, wherever the Device upload source is shown (list, Source filter, details page)\"): a laptop, a 16x11 screen with rx 1.8 over a base line from 2.5 to 21.5, on a 24 grid with a 1.7 stroke",
+  "code_does": "SourceIcon drew an upload arrow (an arrow up out of a tray) for device-upload, in the list's Source cell, the Source chip's menu and the details page. Now the design's laptop",
+  "source": "fe:clavia/repository/marks.tsx \"const DEVICE_IC =\"",
+  "severity": "normal",
+  "slice": "slice.repository-source-device-mark",
+  "feature": "feat.repository-list.scope.table",
+  "level": "",
+  "status": "confirmed",
+  "reason": "LB-924 (QA); the linked design (claude.ai artifact GfeqU2oHL3dD9dk2T2Jesz project/Main.dc.html, the srcUp mark) draws a laptop; the code and the repo prototype drew an upload arrow; code error: the book is right (each source with its icon, as designed), the code copied the prototype",
+  "found_by": "dev-loop LB-924 (QA)",
+  "hint": "Atlas LB-924",
+  "keep_near": ""
+ }
+]

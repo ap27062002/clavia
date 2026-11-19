@@ -42,10 +42,11 @@ export function StatusCell({ status, label }: { status: string; label: string })
   )
 }
 
-const UPLOAD_IC =
-  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15.5V3.5M8 7.5l4-4 4 4"/><path d="M4 14v5a1.5 1.5 0 0 0 1.5 1.5h13A1.5 1.5 0 0 0 20 19v-5"/></svg>'
+// LB-924, the design's Device upload mark: a laptop, a screen over a base line, on a 24 grid.
+const DEVICE_IC =
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="11" rx="1.8"/><path d="M2.5 19.5h19"/></svg>'
 
-/** A source's own mark: SharePoint's and Google Drive's logos, Clavia's quill, an arrow up for a device upload. */
+/** A source's own mark: SharePoint's and Google Drive's logos, Clavia's quill, a laptop for a device upload. */
 export function SourceIcon({ source }: { source: string }) {
   if (source === 'sharepoint') return <img src={sharepoint} alt="" />
   if (source === 'google-drive') return <img src={drive} alt="" />
@@ -55,7 +56,7 @@ export function SourceIcon({ source }: { source: string }) {
         <ClaviaQuill tone="paper" className="mx-dlg-qi" />
       </span>
     )
-  if (source === 'device-upload') return <span className="rp-src-up" aria-hidden="true" dangerouslySetInnerHTML={{ __html: UPLOAD_IC }} />
+  if (source === 'device-upload') return <span className="rp-src-up" aria-hidden="true" dangerouslySetInnerHTML={{ __html: DEVICE_IC }} />
   return null
 }
 

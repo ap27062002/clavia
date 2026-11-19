@@ -7,7 +7,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 - Inventory: `prd-work/inventory.json`
 - Made: 2026-11-02T21:26:38Z
 
-**443 confirmed, 0 still to check, 467 dropped.**
+**444 confirmed, 0 still to check, 467 dropped.**
 
 ## Counts
 
@@ -15,14 +15,14 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 |---|---|
 | privacy | 7 |
 | part-way | 1 |
-| normal | 435 |
+| normal | 436 |
 
 | kind | rows |
 |---|---|
 | missing-action | 39 |
 | marked-not-built | 14 |
 | missing-screen-control | 63 |
-| rule-differs | 289 |
+| rule-differs | 290 |
 | privacy | 1 |
 | access | 19 |
 | stale-code | 9 |
@@ -272,6 +272,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | slice.repository-list-status-marks | 1 |
 | slice.repository-look-matches-prototype | 1 |
 | slice.repository-share-binding | 1 |
+| slice.repository-source-device-mark | 1 |
 | slice.repository-upload-progress-close | 1 |
 | slice.request-doc-playbook-ask-apply-control-places | 1 |
 | slice.request-doc-playbook-ask-ask-tab-control-places | 2 |
@@ -300,7 +301,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | part-1-chat | 40 |
 | part-2-playbooks | 74 |
 | part-4-requests | 178 |
-| part-6-vault | 89 |
+| part-6-vault | 90 |
 | part-9-settings | 11 |
 | screens | 51 |
 
@@ -322,7 +323,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 |---|---|---|---|---|---|---|
 | rule-differs:legal-request.r.a-fully-signed-request-moves-itself | rule-differs | legal-request.r.a-fully-signed-request-moves-itself | [decided] When every document is signed, the request moves itself to Signed and leaves the dashboard: When the last document on a request that needs signing is signed, the system shall move the request to Signed itself, with nobody pressing anything. | The highest saved signing run (Signing v18) never moves the status to done: on the last signature it keeps the S-30 branch (status picks only signature, waiting or negotiation) and writes the Activity line 'everything on this request is signed: mark it completed when you are ready'. LB-838 says the live tenant already moves it; if so, the repo export of that version is missing and is owed in the slice's PR. | be:entities/WORKFLOW_DEFINITION/6addd56ffabd1f57db884308_18.json "String k = outN == n ? 'signature'" | slice.legal-request-signed-moves-itself |
 
-## Confirmed: normal (435)
+## Confirmed: normal (436)
 
 | id | kind | book id | target says | code does | source | slice |
 |---|---|---|---|---|---|---|
@@ -673,6 +674,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | rule-differs:legal-repository-document.r.nothing-matches-says-why.after-a-delete-with-no-reload | rule-differs | legal-repository-document.r.nothing-matches-says-why | An empty result says whether filters or search caused it, the moment the list has no row left to show | the empty-state's `shown` input was the server's last-read row count, never adjusted for rows this view had deleted since (`removedIds`); so after the last visible row was deleted, the table kept its live headers over a blank body until the next server read lowered the raw count itself, and only then did the right empty message appear (Atlas LB-875, Hitansh Chandra) | fe:clavia/repository/RepositoryListScreen.tsx "shown: group ? (heldView ? heldView.groups.length : groups.length) : rows.length," | slice.lb-875-repository-delete-empty-count |
 | rule-differs:legal-repository-document.r.one-level-of-grouping.design-indent-and-dividers-3 | rule-differs | legal-repository-document.r.one-level-of-grouping | each header is followed by its documents, indented under it (pm:request-2026-11-12-repository.md "each followed by its documents, indented under it."), as the design draws them: 46px in, a full-width line under the header, and the line between two documents of one group starting where they do (Atlas LB-853, QA: the indentation, the dividers) | after #654 a document under a header was 24px in, no line separated the header from its first document, and the lines between two documents of one group ran the full width | fe:clavia/repository/repository.css ".pb-row.is-in-grp .pb-td-name { padding-left: 46px; }" | slice.repository-list-group-rows-3 |
 | rule-differs:legal-repository-document.r.one-level-of-grouping.indent | rule-differs | legal-repository-document.r.one-level-of-grouping | each group header is followed by its documents indented under it (pm:request-2026-11-12-repository.md "each followed by its documents, indented under it."; Atlas LB-853) | a grouped list drew each document row flush left, its document icon under the group header's chevron, not indented under the group | fe:clavia/repository/RepositoryListScreen.tsx "inGroup = false," | slice.repository-list-group-indent |
+| rule-differs:legal-repository-document.r.status-and-source-show-their-icon.device-upload-mark | rule-differs | legal-repository-document.r.status-and-source-show-their-icon | Device upload shows its icon as the design the ticket links draws it (Atlas LB-924: "the laptop icon from the design, wherever the Device upload source is shown (list, Source filter, details page)"): a laptop, a 16x11 screen with rx 1.8 over a base line from 2.5 to 21.5, on a 24 grid with a 1.7 stroke | SourceIcon drew an upload arrow (an arrow up out of a tray) for device-upload, in the list's Source cell, the Source chip's menu and the details page. Now the design's laptop | fe:clavia/repository/marks.tsx "const DEVICE_IC =" | slice.repository-source-device-mark |
 | rule-differs:legal-repository-document.r.status-and-source-show-their-icon.status-marks | rule-differs | legal-repository-document.r.status-and-source-show-their-icon | the Repository's status marks follow the design: Active a filled green circle with a white check, Expired a grey circle with a dash, Terminated a filled red circle with an ✕; the Intake list keeps its own (pm:answers.md "Yes, recommended option"; Atlas LB-854) | the list, the Status filter and the details page drew the Intake list's marks: Active an outlined, half filled green circle, Expired a filled grey circle with a check, Terminated a pale outlined circle with an × | fe:clavia/repository/marks.tsx "Active green with a tick, Expired grey with a dash, Terminated red with a cross (LB-854)." | slice.repository-list-status-marks |
 | rule-differs:legal-repository-document.r.the-counterparty-chip-offers-no-counterparty.option | rule-differs | legal-repository-document.r.the-counterparty-chip-offers-no-counterparty | the Counterparty chip offers No counterparty after the names, with its count, and a tick lists the documents with none (proto:src/repository.js "none: 'No counterparty', order: (v) => v ? 0 : 1"; Atlas LB-848; rule unknown, q.legal-repository-document-no-counterparty-in-the-chip open) | the Counterparty chip offered only names; a cp= with no value was dropped from the address, so a No counterparty tick could not be kept or sent | fe:data/repository.ts "tick, kept so a reload or a shared link keeps it" | slice.repository-list-no-counterparty |
 | rule-differs:legal-repository-document.r.the-divider-keeps-25-to-75-percent.no-pixel-floor-and-innerWidth-based | rule-differs | legal-repository-document.r.the-divider-keeps-25-to-75-percent | the divider moves between 25% and 75% of the width, drags with the pointer or the arrow keys/Home/End, resets to its opening split on a double-click, and never persists past a reload | on main, the drag handler computed the split as `e.clientX / innerWidth * 100` — the whole BROWSER WINDOW's width, not the divider's own host's — so on a host that does not start at the window's left edge the split never matched the pointer; and the 25%-75% bound is a PLAIN PERCENTAGE with no pixel floor under either side, so on a narrow window 25% (or 75%) can still be thinner than the fields pane's (or the preview's) own content needs, which then spills past the divider: the fields pane's own grid columns have no `min-width: 0`, so a CSS Grid item's default min-content floor forces it wider than its track, and the preview (FileViewer/DocxPreview)'s fixed-size pages are not clipped by any `overflow: hidden` on the left pane to stop them bleeding under it | pm:answers.md "On full stretch on the left side, the fields view messes up completely, with the preview side overlapping text" | slice.lb-892-divider-overlap-clamp |

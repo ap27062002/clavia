@@ -87,7 +87,7 @@ const RP_ST_EXPIRED = '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5" fi
 const RP_ST_TERMINATED = '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5" fill="currentColor"/><path d="M5.9 5.9l4.2 4.2M10.1 5.9l-4.2 4.2" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/></svg>';
 const rpSt = (k) => ({ Active: { color: '#3A8457', svg: RP_ST_ACTIVE }, Expired: { color: '#9A968E', svg: RP_ST_EXPIRED }, Terminated: { color: '#B4472F', svg: RP_ST_TERMINATED } })[k];
 const rpStatusEl = (k) => h('span', { class: 'pb-st mx-st', style: `--st:${rpSt(k).color}` }, h('span', { class: 'pb-st-ic', html: rpSt(k).svg }), k);
-const RP_UP_IC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15.5V3.5M8 7.5l4-4 4 4"/><path d="M4 14v5a1.5 1.5 0 0 0 1.5 1.5h13A1.5 1.5 0 0 0 20 19v-5"/></svg>';
+const RP_UP_IC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="11" rx="1.8"/><path d="M2.5 19.5h19"/></svg>';
 function rpSourceMark(k) {
   if (k === 'sharepoint') return h('img', { src: brandSrc('sharepoint'), alt: '' });
   if (k === 'google-drive') return h('img', { src: brandSrc('drive'), alt: '' });

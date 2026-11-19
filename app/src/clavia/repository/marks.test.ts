@@ -187,3 +187,28 @@ describe('a group header while scrolling and under the pointer (LB-909)', () => 
     expect(css).not.toMatch(/\.rp-grp:hover[^{]*\{[^}]*background/)
   })
 })
+
+// LB-924 (QA): "Device upload" shows the laptop the linked design draws, not an upload arrow,
+// wherever the source is shown: the list's Source cell, the Source chip's menu and the details page.
+import { SourceCell, SourceIcon } from './marks'
+
+describe('the Device upload mark (legal-repository-document.r.status-and-source-show-their-icon)', () => {
+  const laptop = (html: string) =>
+    html.includes('<rect x="4" y="5" width="16" height="11" rx="1.8"') && html.includes('d="M2.5 19.5h19"')
+  it('draws a laptop, a screen over a base line, on a 24 grid', () => {
+    const html = renderToStaticMarkup(createElement(SourceIcon, { source: 'device-upload' }))
+    expect(laptop(html)).toBe(true)
+    expect(html).toContain('viewBox="0 0 24 24"')
+    expect(html).toContain('stroke-width="1.7"')
+  })
+  it('no longer draws the upload arrow', () => {
+    const html = renderToStaticMarkup(createElement(SourceIcon, { source: 'device-upload' }))
+    expect(html).not.toContain('M12 15.5V3.5')
+    expect(html).not.toContain('M8 7.5l4-4 4 4')
+  })
+  it('shows the laptop before the words in a Source cell', () => {
+    const html = renderToStaticMarkup(createElement(SourceCell, { source: 'device-upload', label: 'Device upload' }))
+    expect(laptop(html)).toBe(true)
+    expect(html.indexOf('<rect')).toBeLessThan(html.indexOf('Device upload'))
+  })
+})
