@@ -75,8 +75,10 @@ import { isProcessing, useRepositoryUploads, type UploadsApi } from './uploadsCo
 import {
   columnsFor,
   documentsWord,
+  FIRST_SCREEN_GROUPS,
   firstScreenGroups,
   firstScreenReady,
+  GROUP_REACH_MARGIN,
   gridOf,
   groupKey,
   groupName,
@@ -89,6 +91,7 @@ import {
   nextSort,
   pickDay,
   rangeLine,
+  seedsByKey,
   type GroupBatchState,
   type RangePicks,
   type RepositoryColumn,
@@ -180,17 +183,22 @@ function ListBatch({
   state,
   today,
   group,
+  firstGroups,
+  groupLimit,
   onRead,
 }: {
   at: number
   state: RepositoryUrlState
   today: string
   group?: string
+  /** the grouped page-level read only (LB-921): see `listParams` */
+  firstGroups?: number
+  groupLimit?: number
   onRead: (at: number, read: ListBatchRead) => void
 }) {
   const params = useMemo(
-    () => listParams(state, today, { offset: at * REPOSITORY_PAGE_SIZE, group }),
-    [state, today, at, group],
+    () => listParams(state, today, { offset: at * REPOSITORY_PAGE_SIZE, group, firstGroups, groupLimit }),
+    [state, today, at, group, firstGroups, groupLimit],
   )
   const read = useRepositoryList(params)
   useEffect(
@@ -434,6 +442,10 @@ function ConnectedList() {
   // an older (possibly ungrouped, or grouped a different way) answer while this one is in
   // flight: reading its groups would flash "No documents yet." for a beat (item 1).
   const groups = group ? (first?.answer?.groups ?? []) : []
+  // The page-level grouped read's own `groupRows` (LB-921), by `groupKey`: a seeded group's
+  // first batch, so GroupRows below makes no call of its own for it. From THIS read alone, the
+  // same reason `groups` above is — an older answer's seeds would be for the wrong grouping.
+  const groupRowsSeed = useMemo(() => seedsByKey(first?.answer?.groupRows), [first?.answer])
 
   // ── groups: one level, each open or closed, all open to start ──
   const [closed, setClosed] = useState<Record<string, true>>({})
@@ -908,6 +920,7 @@ function ConnectedList() {
                         g={g}
                         open={open}
                         eager={firstKeys.includes(k)}
+                        seed={groupRowsSeed[k]}
                         onFirstBatch={onFirstBatch}
                         onRows={onGroupRows}
                         onToggle={(to) => toggleGroup(g, to)}
@@ -938,9 +951,20 @@ function ConnectedList() {
         )}
         {shownBody}
         {/* ONE BATCH AHEAD, as Intake reads: the batch after the last one shown is asked for
-            only once the last batch says there is one. Grouped, the groups read their own rows. */}
+            only once the last batch says there is one. Grouped, this is the one page-level read
+            (groups, counts, facets) — LB-921 also asks it for the first groups' own rows
+            (`firstGroups`/`groupLimit`), so a server that answers them seeds GroupRows below and
+            needs no further call for those groups' first page. */}
         {Array.from({ length: group ? 1 : at + (list.hasMore ? 2 : 1) }, (_, i) => (
-          <ListBatch key={`${asked}:${i}`} at={i} state={state} today={today} onRead={onBatch} />
+          <ListBatch
+            key={`${asked}:${i}`}
+            at={i}
+            state={state}
+            today={today}
+            onRead={onBatch}
+            firstGroups={group ? FIRST_SCREEN_GROUPS : undefined}
+            groupLimit={group ? REPOSITORY_PAGE_SIZE : undefined}
+          />
         ))}
         {!group && body === 'rows' && (
           <ScrollMore hasMore={list.hasMore} loadingMore={list.loadingMore} failed={list.moreFailed} onMore={loadMore} onRetry={list.retry} count={visibleRowCount} />
@@ -1079,6 +1103,7 @@ function GroupSection({
   g,
   open,
   eager,
+  seed,
   onFirstBatch,
   onRows,
   onToggle,
@@ -1094,6 +1119,9 @@ function GroupSection({
   g: RepositoryGroup
   open: boolean
   eager: boolean
+  /** this group's own first batch, already read by the page-level `firstGroups` ask (LB-921):
+   * `GroupRows` seeds its first page from it rather than asking for it again */
+  seed?: { rows: RepositoryRow[]; hasMore: boolean }
   onFirstBatch: (key: string, s: GroupBatchState) => void
   onRows: (key: string, rows: RepositoryRow[]) => void
   onToggle: (to?: boolean) => void
@@ -1162,6 +1190,7 @@ function GroupSection({
           removedIds={removedIds}
           onFirstBatch={onFirstBatch}
           onRows={onRows}
+          seed={seed}
         />
       )}
     </>
@@ -1179,6 +1208,7 @@ function GroupRows({
   removedIds,
   onFirstBatch,
   onRows,
+  seed,
 }: {
   g: RepositoryGroup
   state: RepositoryUrlState
@@ -1190,6 +1220,8 @@ function GroupRows({
   removedIds: Set<string>
   onFirstBatch: (key: string, s: GroupBatchState) => void
   onRows: (key: string, rows: RepositoryRow[]) => void
+  /** this group's own first batch, already read by the page-level ask (LB-921) */
+  seed?: { rows: RepositoryRow[]; hasMore: boolean }
 }) {
   const asked = JSON.stringify([state, today, g.value])
   const { at, list, loadMore, onBatch } = useBatches(asked)
@@ -1204,6 +1236,19 @@ function GroupRows({
   useEffect(() => {
     onRows(key, list.rows)
   }, [key, list.rows, onRows])
+  // LB-921: a seed already carries this group's first page (offset 0, read exactly as a batch 0
+  // read would be) — feed it into batch 0, so `ListBatch` below never asks the server for it.
+  // Filled again whenever the page's own read answers anew (a new `seed` object: the page builds
+  // it from each answer), so a background re-read of the page — on a refocus, say — refreshes the
+  // first groups too, and never leaves them on the rows of an older answer (hard part
+  // hp.seeded-group-not-refreshed-by-background-refetch). The same object is never filled twice.
+  const seededWith = useRef<{ asked: string; seed: object } | null>(null)
+  useEffect(() => {
+    if (!seed) return
+    if (seededWith.current?.asked === asked && seededWith.current.seed === seed) return
+    seededWith.current = { asked, seed }
+    onBatch(0, { rows: seed.rows, loading: false, hasMore: seed.hasMore, refetch: () => undefined })
+  }, [asked, seed, onBatch])
   return (
     <>
       {list.rows
@@ -1224,9 +1269,13 @@ function GroupRows({
           </button>
         </div>
       )}
-      {Array.from({ length: at + (list.hasMore ? 2 : 1) }, (_, i) => (
-        <ListBatch key={`${asked}:${i}`} at={i} state={state} today={today} group={g.value} onRead={onBatch} />
-      ))}
+      {/* batch 0 is already seeded above when `seed` is given: no `ListBatch` — and so no
+          network call — asks for it again. Only its later pages ("more") ever call. */}
+      {Array.from({ length: at + (list.hasMore ? 2 : 1) }, (_, i) => i)
+        .filter((i) => !(seed && i === 0))
+        .map((i) => (
+          <ListBatch key={`${asked}:${i}`} at={i} state={state} today={today} group={g.value} onRead={onBatch} />
+        ))}
       {!list.loading && !list.failed && (
         <ScrollMore hasMore={list.hasMore} loadingMore={list.loadingMore} failed={list.moreFailed} onMore={loadMore} onRetry={list.retry} count={list.rows.length} />
       )}
@@ -1298,7 +1347,7 @@ function useInReach(ref: React.RefObject<HTMLElement | null>, active: boolean) {
         break
       }
     }
-    const io = new IntersectionObserver((s) => s.some((x) => x.isIntersecting) && setSeen(true), { root, rootMargin: '800px' })
+    const io = new IntersectionObserver((s) => s.some((x) => x.isIntersecting) && setSeen(true), { root, rootMargin: GROUP_REACH_MARGIN })
     io.observe(el)
     return () => io.disconnect()
   }, [ref, seen, active])

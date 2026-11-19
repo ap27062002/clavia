@@ -180,6 +180,30 @@ describe('List params from the address (the backend contract)', () => {
     expect(listParams(state, '2026-11-14', { offset: 0, group: '' }).group).toBe('')
     expect('group' in listParams({ ...state, group: '' }, '2026-11-14', { offset: 0, group: 'Acme Corp' })).toBe(false)
   })
+
+  // LB-921: the grouped page-level read (no `group` named) also asks for the first groups' own
+  // rows, in the one call, so the list need not make one more call per group.
+  it('sends firstGroups and groupLimit on the grouped page-level read', () => {
+    const p = listParams(state, '2026-11-14', { offset: 0, firstGroups: 12, groupLimit: 25 })
+    expect(p.firstGroups).toBe(12)
+    expect(p.groupLimit).toBe(25)
+  })
+  it('never sends firstGroups or groupLimit on one group\'s own read', () => {
+    const p = listParams(state, '2026-11-14', { offset: 0, group: 'Acme Corp', firstGroups: 12, groupLimit: 25 })
+    expect('firstGroups' in p).toBe(false)
+    expect('groupLimit' in p).toBe(false)
+  })
+  it('never sends firstGroups or groupLimit when not grouped at all', () => {
+    const ungrouped = readRepositoryUrl(url('status=active'))
+    const p = listParams(ungrouped, '2026-11-14', { offset: 0, firstGroups: 12, groupLimit: 25 })
+    expect('firstGroups' in p).toBe(false)
+    expect('groupLimit' in p).toBe(false)
+  })
+  it('omits firstGroups/groupLimit entirely when not given, even on the grouped page-level read', () => {
+    const p = listParams(state, '2026-11-14', { offset: 0 })
+    expect('firstGroups' in p).toBe(false)
+    expect('groupLimit' in p).toBe(false)
+  })
 })
 
 describe('a chip says its name, the first value and " +N" (legal-repository-document.r.chips-or-within-and-and-across)', () => {
@@ -270,6 +294,43 @@ describe("List's answer", () => {
       ['later', 2],
       ['none', 1],
     ])
+  })
+
+  // LB-921: `groupRows`, the page-level `firstGroups` ask's own answer — each group's first
+  // batch, shaped like a single group's own read.
+  it('reads groupRows into RepositoryList.groupRows, one entry per group', () => {
+    const p = parseListAnswer({
+      response: {
+        ok: true,
+        rows: [],
+        groups: [{ value: 'Birch Labs Inc.', name: 'Birch Labs Inc.', count: 2 }, { value: '', name: 'No counterparty', count: 1 }],
+        groupRows: [
+          { value: 'Birch Labs Inc.', rows: [{ id: 'd1', name: 'Birch Labs Mutual NDA' }], hasMore: true },
+          { value: '', rows: [{ id: 'd2', name: 'Scan' }], hasMore: false },
+        ],
+      },
+    })
+    expect(p.ok).toBe(true)
+    if (!p.ok) return
+    expect(p.groupRows).toHaveLength(2)
+    expect(p.groupRows?.[0]).toMatchObject({ value: 'Birch Labs Inc.', hasMore: true })
+    expect(p.groupRows?.[0]?.rows.map((r) => r.id)).toEqual(['d1'])
+    expect(p.groupRows?.[1]).toMatchObject({ value: '', hasMore: false })
+  })
+
+  it('leaves groupRows entirely absent (not an empty array) when the server says nothing about it', () => {
+    const p = parseListAnswer({ response: { ok: true, rows: [], groups: [{ value: 'Acme', name: 'Acme', count: 1 }] } })
+    expect(p.ok).toBe(true)
+    if (!p.ok) return
+    expect(p.groupRows).toBeUndefined()
+    expect('groupRows' in p).toBe(false)
+  })
+
+  it('a groupRows row with no id is dropped, as any row is', () => {
+    const p = parseListAnswer({ response: { ok: true, rows: [], groupRows: [{ value: 'x', rows: [{ name: 'no id' }], hasMore: false }] } })
+    expect(p.ok).toBe(true)
+    if (!p.ok) return
+    expect(p.groupRows?.[0]?.rows).toEqual([])
   })
 
   it('lists the Source chip A to Z by name, whatever order the server sends', () => {

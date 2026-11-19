@@ -1,6 +1,16 @@
 // What the Repository list draws, decided without a component in the way so it can be tested
 // (the app's tests run in node, with no DOM).
-import { NO_COUNTERPARTY, formatDay, isNoCounterparty, type RepositoryGroup, type RepositoryGroupBy, type RepositorySort, type RepositorySortField } from '@/data/repository'
+import {
+  NO_COUNTERPARTY,
+  formatDay,
+  isNoCounterparty,
+  type RepositoryGroup,
+  type RepositoryGroupBy,
+  type RepositoryGroupRowsBatch,
+  type RepositoryRow,
+  type RepositorySort,
+  type RepositorySortField,
+} from '@/data/repository'
 
 /** A group's key, as the list keeps it open/closed/loading by (legal-repository-document.r.one-level-of-grouping). */
 export const groupKey = (g: RepositoryGroup) => g.value || '~none'
@@ -182,6 +192,27 @@ export function firstScreenGroups(groupKeysInOrder: string[], closed: Record<str
 export function firstScreenReady(firstScreenKeys: string[], firstBatch: Record<string, GroupBatchState | undefined>): boolean {
   return firstScreenKeys.every((k) => firstBatch[k] != null && firstBatch[k] !== 'loading')
 }
+
+/**
+ * `groupRows`'s first batches, by `groupKey` (LB-921): a group this answer seeds needs no call
+ * of its own for its first page — only for a later page ("more"), or when the server did not
+ * seed it (an older server, or a group past `firstGroups`) and it comes into reach. `undefined`
+ * (the server did not ask, or does not know `firstGroups`) seeds nothing: every group falls back
+ * to its own read exactly as before this ticket.
+ */
+export function seedsByKey(groupRows: readonly RepositoryGroupRowsBatch[] | undefined): Record<string, { rows: RepositoryRow[]; hasMore: boolean }> {
+  const out: Record<string, { rows: RepositoryRow[]; hasMore: boolean }> = {}
+  for (const g of groupRows ?? []) out[g.value || '~none'] = { rows: g.rows, hasMore: g.hasMore }
+  return out
+}
+
+/**
+ * How far ahead of the visible screen a group's own row-read starts (`useInReach`'s
+ * `rootMargin`), without the server's help: kept small so scrolling a long grouped list never
+ * fires every group's call at once the way an 800px margin could (LB-921) — just enough to read
+ * the next one or two groups ahead of a normal scroll so nothing visibly waits.
+ */
+export const GROUP_REACH_MARGIN = '200px'
 
 // ─── The custom End date range (legal-repository-document.r.a-custom-range-includes-both-ends) ──
 

@@ -1594,11 +1594,12 @@ proof: none
 ```
 
 #### legal-repository-document.r.the-list-loads-as-the-intake-list-does · The list loads, scrolls, keeps its address and fails as the Intake list does
-**The system shall** load, scroll, re-sort, keep its filters and search in the page address, run its search, and show its loading and error states the way the Intake list does (see legal-request.r.the-intake-list-loads-in-three-reads, legal-request.x.a-shared-link-opens-the-same-list, feat.intake-list.scope.paging, screen.intake-list.column-sort and screen.intake-list.k.piece-fails), reading documents instead of requests.
+**The system shall** load, scroll, re-sort, keep its filters and search in the page address, run its search, and show its loading and error states the way the Intake list does (see legal-request.r.the-intake-list-loads-in-three-reads, legal-request.x.a-shared-link-opens-the-same-list, feat.intake-list.scope.paging, screen.intake-list.column-sort and screen.intake-list.k.piece-fails), reading documents instead of requests. Grouped by Counterparty or by Type, it **shall** also answer the first groups' rows in the same read as the groups (screen.repository-list.k.speed), so a group in that first set reads itself no further than its own "more"; a group that read could not answer **shall** read itself with its own call there, and only that group **shall** show "This group could not be loaded." with Retry if its own call also fails, never the page-wide error, so one group's failure stays that group's; and once the page's own read answers again, every group it already filled this way **shall** take that new read's rows, never keeping an older read's.
 
 ```rule
 id: legal-repository-document.r.the-list-loads-as-the-intake-list-does
 ears: ubiquitous
+feature: feat.repository-list.scope.same-as-intake
 uses: []
 cases: [loads-in-pieces, direct-link, piece-fails]
 states: []

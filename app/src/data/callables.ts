@@ -1132,11 +1132,13 @@ export const LEGAL_REPOSITORY_LIST = {
     "groupBy": "{{groupBy}}",
     "group": "{{group}}",
     "offset": "{{offset}}",
-    "limit": "{{limit}}"
+    "limit": "{{limit}}",
+    "firstGroups": "{{firstGroups}}",
+    "groupLimit": "{{groupLimit}}"
   },
   "synchronous": true
 },
-  overridable: ["mode", "today", "filters", "search", "sort", "groupBy", "group", "offset", "limit"],
+  overridable: ["mode", "today", "filters", "search", "sort", "groupBy", "group", "offset", "limit", "firstGroups", "groupLimit"],
 } as const
 // <<< callable 6af6f0d52b51f02afcc9084b
 

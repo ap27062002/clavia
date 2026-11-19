@@ -453,7 +453,7 @@ row names.
 | screen.repository-list.k.filter-cleared | filter-cleared | legal-repository-document.x.all-keeps-the-search |
 | screen.repository-list.k.partly-loaded | partly-loaded | legal-repository-document.r.the-list-loads-as-the-intake-list-does |
 | screen.repository-list.k.piece-fails | piece-fails | legal-repository-document.r.the-list-loads-as-the-intake-list-does |
-| screen.repository-list.k.speed | speed | n/a: no Repository load target is set yet; the list reads 25 documents a time as the Intake list does under target.intake-list-page, and the Repository's own targets wait on the four feature pages' load and cost questions |
+| screen.repository-list.k.speed | speed | n/a: no Repository load target is set yet; the list reads 25 documents a time as the Intake list does under target.intake-list-page; a grouped read (Group by Counterparty or by Type, or a filter changed while grouped) answers the first groups' rows in the same call as the groups, so those groups need no second call, and a group outside that first set, or "more" past 25 rows, still makes its own call; the Repository's own targets wait on the four feature pages' load and cost questions |
 | screen.repository-list.k.how-records-open | how-records-open | legal-repository-document.r.the-details-page-opens-in-place |
 | screen.repository-list.k.keyboard | keyboard | legal-repository-document.r.the-keyboard-way |
 | screen.repository-upload-menu.k.figures | figures | n/a: the menu shows no number or total |

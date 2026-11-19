@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest'
+import type { RepositoryRow } from '@/data/repository'
 import {
   columnsFor,
   documentsWord,
   firstScreenGroups,
   firstScreenReady,
   foldMarks,
+  GROUP_REACH_MARGIN,
   gridOf,
   groupName,
   groupPicture,
@@ -17,6 +19,7 @@ import {
   nextSort,
   pickDay,
   rangeLine,
+  seedsByKey,
 } from './repositoryView'
 
 describe('the columns (feat.repository-list.scope.table)', () => {
@@ -113,6 +116,55 @@ describe('the first screen of a grouped list appears at once (PR 646 follow-up)'
   })
   it('vacuously ready with no first-screen groups (ungrouped, or no groups yet)', () => {
     expect(firstScreenReady([], {})).toBe(true)
+  })
+
+  // LB-921: a group the page-level `firstGroups` read seeded counts as "ready" the moment the
+  // seed is fed in — the page never has to wait on a call that was never made.
+  it('a seeded group counts as ready, with no call of its own', () => {
+    expect(firstScreenReady(['a', 'b'], { a: 'ready', b: 'ready' })).toBe(true)
+  })
+})
+
+describe('groupRows seeds a group\'s first batch, by key (LB-921)', () => {
+  const row = (id: string): RepositoryRow => ({
+    id,
+    name: id,
+    counterparty: '',
+    counterparties: [],
+    type: 'other',
+    typeLabel: 'Other',
+    status: 'active',
+    statusLabel: 'Active',
+    endDate: '',
+    source: 'device-upload',
+    sourceLabel: 'Device upload',
+    fileFormat: 'pdf',
+    access: 'editor',
+    canEdit: true,
+    canShare: false,
+  })
+
+  it('keys each group by its value, "~none" for a blank one (as groupKey does)', () => {
+    const seeds = seedsByKey([
+      { value: 'acme', rows: [row('d1')], hasMore: true },
+      { value: '', rows: [row('d2')], hasMore: false },
+    ])
+    expect(Object.keys(seeds).sort()).toEqual(['acme', '~none'])
+    expect(seeds.acme).toEqual({ rows: [row('d1')], hasMore: true })
+    expect(seeds['~none']).toEqual({ rows: [row('d2')], hasMore: false })
+  })
+
+  it('is empty with no groupRows at all (an unseeded answer)', () => {
+    expect(seedsByKey(undefined)).toEqual({})
+  })
+})
+
+describe('how far ahead of the screen a group reads its own rows (LB-921)', () => {
+  it('is small, so scrolling a long grouped list never fires every group at once', () => {
+    // an 800px margin is what made one grouped load cost 22 calls on QA (LB-921); this must
+    // stay well under it, whatever exact number is chosen
+    expect(Number(GROUP_REACH_MARGIN.replace('px', ''))).toBeLessThan(800)
+    expect(Number(GROUP_REACH_MARGIN.replace('px', ''))).toBeGreaterThan(0)
   })
 })
 

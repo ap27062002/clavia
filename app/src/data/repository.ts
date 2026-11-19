@@ -141,6 +141,15 @@ export interface RepositoryListParams {
   groupBy: RepositoryGroupBy | ''
   /** one group's value, to read only that group's rows (`''` is "No counterparty"); left out otherwise */
   group?: string
+  /**
+   * The grouped page-level read only (`groupBy` set, `group` left out): also read this many of
+   * the first groups' own first batch, in `groups` order, in the one call — `groupRows` below
+   * (LB-921). Left out (or 0) asks nothing extra; a server that does not know it answers as
+   * before, with no `groupRows`.
+   */
+  firstGroups?: number
+  /** rows per group, for `firstGroups` and for one group's own read (`group` set); matches REPOSITORY_PAGE_SIZE */
+  groupLimit?: number
   offset: number
   limit: number
 }
@@ -200,6 +209,16 @@ export interface RepositoryGroup {
   count: number
 }
 
+/**
+ * One group's own first batch, read off the page-level grouped answer (`firstGroups`, LB-921):
+ * shaped and filtered exactly like that group's own `group`-set read, offset 0.
+ */
+export interface RepositoryGroupRowsBatch {
+  value: string
+  rows: RepositoryRow[]
+  hasMore: boolean
+}
+
 /** One of the caller's own files still being checked: drawn at the top, counted nowhere. */
 export interface InProcessRow {
   importId: string
@@ -215,6 +234,9 @@ export interface RepositoryList {
   all: number
   facets: RepositoryFacets
   groups: RepositoryGroup[]
+  /** `firstGroups`'s own answer, in `groups` order: absent when not asked, or from a server
+   * that does not know `firstGroups` yet (LB-921) */
+  groupRows?: RepositoryGroupRowsBatch[]
   inProcess: InProcessRow[]
   hasMore: boolean
 }
@@ -595,8 +617,12 @@ export function activeFilterCount(f: RepositoryFilters): number {
 export function listParams(
   state: RepositoryUrlState,
   today: string,
-  page: { offset: number; limit?: number; group?: string },
+  page: { offset: number; limit?: number; group?: string; firstGroups?: number; groupLimit?: number },
 ): RepositoryListParams {
+  // the grouped PAGE-LEVEL read: grouping is on and this ask does not name one group's own value
+  // (LB-921: only this read ever asks for `firstGroups`/`groupLimit` — a single group's own read,
+  // below, already names its one group and needs no "first N groups" of its own)
+  const groupedPageRead = !!state.group && page.group === undefined
   return {
     mode: 'list',
     today,
@@ -606,6 +632,8 @@ export function listParams(
     groupBy: state.group,
     // only a group's own read names it: '' is "No counterparty" to List, never "no group"
     ...(state.group && page.group !== undefined ? { group: page.group } : {}),
+    ...(groupedPageRead && page.firstGroups !== undefined ? { firstGroups: page.firstGroups } : {}),
+    ...(groupedPageRead && page.groupLimit !== undefined ? { groupLimit: page.groupLimit } : {}),
     offset: page.offset,
     limit: page.limit ?? REPOSITORY_PAGE_SIZE,
   }
@@ -743,6 +771,15 @@ export function parseListAnswer(envelope: unknown): Parsed<RepositoryList> {
   const refused = refusalOf(out, 'The Repository could not be read.')
   if (refused) return { ok: false, ...refused }
   const rows = arr(out.rows).map(toRow).filter((r): r is RepositoryRow => r !== null)
+  // `groupRows` (LB-921): absent entirely, not `undefined` written out, so a caller can tell
+  // "the server said nothing about this" from "the server said there are no groups" (groups: [])
+  const groupRows = Array.isArray(out.groupRows)
+    ? arr(out.groupRows).flatMap((x) => {
+        const g = x as Raw
+        if (!g || typeof g !== 'object') return []
+        return [{ value: str(g.value), rows: arr(g.rows).map(toRow).filter((r): r is RepositoryRow => r !== null), hasMore: g.hasMore === true }]
+      })
+    : undefined
   return {
     ok: true,
     rows,
@@ -754,6 +791,7 @@ export function parseListAnswer(envelope: unknown): Parsed<RepositoryList> {
       if (!g || typeof g !== 'object') return []
       return [{ value: str(g.value), name: str(g.name) || str(g.value), count: num(g.count) }]
     }),
+    ...(groupRows ? { groupRows } : {}),
     inProcess: arr(out.inProcess).flatMap((x) => {
       const p = x as Raw
       if (!p || typeof p !== 'object' || !str(p.importId)) return []
