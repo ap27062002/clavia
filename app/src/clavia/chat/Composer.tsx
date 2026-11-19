@@ -353,7 +353,12 @@ export default function Composer({
     if (!el) return
     const fit = () => {
       el.style.height = 'auto'
-      el.style.height = `${el.scrollHeight}px`
+      const h = el.scrollHeight
+      el.style.height = `${h}px`
+      // scroll only once the box is at its cap. Below it the height is the words' height rounded
+      // to a whole pixel, and a line height such as 26.4px leaves a fraction of a pixel over at
+      // some line counts, which put a scroll bar up and took it down again while typing
+      el.style.overflowY = h > parseFloat(getComputedStyle(el).maxHeight) + 1 ? 'auto' : 'hidden'
     }
     fit()
     let width = el.clientWidth
