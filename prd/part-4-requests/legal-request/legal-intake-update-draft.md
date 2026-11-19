@@ -995,7 +995,8 @@ recommended: yes, it stops following, the person's value wins and Clavia asks fi
 default_if_no_answer: yes, it stops following, the person's value wins and Clavia asks first, as for every row set on the card
 door: two-way
 who: Hitansh Chandra
-status: open
+status: answered
+answer: the second option - pm:answers.md "a later look-up may change a hand-edited row again, and the change is written as a line under Activity so the overwrite is visible after the fact". Her words on Atlas LB-705 were B followed by ye and an activity record under activity. Atlas showed the same two options this page writes, so the letter reads straight across; the addition is the Activity line, which is what makes a silent overwrite visible
 ```
 ```question
 id: q.legal-request-the-card-edited-by-hand

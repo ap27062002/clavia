@@ -14,7 +14,7 @@ Each line names where its words come from. The action's own page is [part-4-requ
 
 - **Who may:** Channel (`actor.channel`).
 - **Started from:** the action Notice a message in Slack, Teams or a mailbox that may be an ask for legal.
-- **Its own rules:** 6 (4 decided, 2 unknown).
+- **Its own rules:** 6 (5 decided, 1 unknown).
 - **Linked things it reaches:** 0 rows. **People part way through:** 0 rows.
 
 ## 1. What it does
@@ -56,8 +56,8 @@ negotiation, or a general ask. It says in the thread what it read, and waits. No
 - Example legal-request.read-channel-ask.x.the-person-changes-the-reading: Given Clavia said "I read this as an agreement: an NDA with Acme. Raise it as a request?" in Lena's direct message. When Lena replies "no, it is just a question about NDAs". Then the reading changes to a general ask, and Clavia answers it; read back: the Intake list shows no request for Acme.
 
 #### legal-request.read-channel-ask.r.where-the-waiting-is-remembered · What the reading is waiting on is read back from the thread itself
-**While** a reading waits on the person, **the system shall** know what it is waiting on from the channel thread itself, Clavia's own last reply in it and that reply's time, and **shall** keep nothing of it in the app.
-- Status: unknown; open: q.legal-request-channel-where-the-waiting-is-remembered.
+**While** a reading waits on the person, **the system shall** keep what it is waiting on as a record on the backend — the channel thread, Clavia's own last reply in it and that reply's time — and **shall not** show that record anywhere in the app.
+- Status: decided.
 - Example legal-request.read-channel-ask.x.the-person-answers-the-next-day: Given Clavia asked Priya "Raise it as a request?" on Monday at 10:00. When Priya replies "yes" on Tuesday at 09:00. Then the run reads Clavia's Monday reply from the thread and knows what the yes is for; read back: the request is raised, and no row of the app held the Monday reply.
 
 #### legal-request.read-channel-ask.r.a-changed-reading-goes-on-as-the-new-kind · A reading the person changes goes on as the kind they named
@@ -87,9 +87,9 @@ None: no history rule names this action.
 
 - **call-fails**: [q.legal-request-channel-a-reply-that-did-not-go-out](../part-4-requests/legal-request/read-channel-ask.md). Open question: Clavia's reply into a channel or a mail fails or times out. What happens?
 - **copy**: n/a, nothing is stored, so nothing can be copied.
-- **deleted-link**: [q.legal-request-channel-where-the-waiting-is-remembered](../part-4-requests/legal-request/read-channel-ask.md). Open question: A reading waits on the person, and an answer waits a few days for "it did not do". The PM ruled that nothing of an answered ask is kept. Where does the run find what it is waiting on, and when it asked?
+- **deleted-link**: [q.legal-request-channel-where-the-waiting-is-remembered](../part-4-requests/legal-request/read-channel-ask.md). Answered question: A reading waits on the person, and an answer waits a few days for "it did not do". The PM ruled that nothing of an answered ask is kept. Where does the run find what it is waiting on, and when it asked?
 - **empty-input**: [q.legal-request-channel-an-ask-with-no-words](../part-4-requests/legal-request/read-channel-ask.md). Open question: A tag arrives with no words, only a file, or only the tag. What does Clavia say?
-- **input-while-busy**: [q.legal-request-channel-where-the-waiting-is-remembered](../part-4-requests/legal-request/read-channel-ask.md). Open question: A reading waits on the person, and an answer waits a few days for "it did not do". The PM ruled that nothing of an answered ask is kept. Where does the run find what it is waiting on, and when it asked?
+- **input-while-busy**: [q.legal-request-channel-where-the-waiting-is-remembered](../part-4-requests/legal-request/read-channel-ask.md). Answered question: A reading waits on the person, and an answer waits a few days for "it did not do". The PM ruled that nothing of an answered ask is kept. Where does the run find what it is waiting on, and when it asked?
 - **outside**: [legal-request.read-channel-ask.r.says-what-it-read-and-waits](../part-4-requests/legal-request/read-channel-ask.md) · On every doorway, Clavia says what it read and waits (decided).
 - **outside-must-not-hold**: [q.legal-request-channel-what-a-reply-must-not-hold](../part-4-requests/legal-request/read-channel-ask.md). Open question: Clavia's replies go into rooms with other people in them. Besides what the PM already allowed, what must a reply never hold?
 - **outside-value**: [legal-request.match-channel-sender.r.how-the-address-is-found](../part-4-requests/legal-request/match-channel-sender.md) · The address is asked of the channel for the sender (unknown; open: q.legal-request-channel-how-the-sender-is-matched).
@@ -97,7 +97,7 @@ None: no history rule names this action.
 - **read-cap**: n/a, it reads one thread, and only Clavia's own last reply in it.
 - **same-time**: [legal-request.notice-channel-ask.r.a-second-delivery-does-nothing](../part-4-requests/legal-request/notice-channel-ask.md) · The same message delivered twice is noticed once (unknown; open: q.legal-request-channel-a-second-delivery).
 - **server-check**: n/a, no one is refused; the PM ruled that an ask from any sender is taken, and the run is started only by the channel connector.
-- **time**: [legal-request.read-channel-ask.r.where-the-waiting-is-remembered](../part-4-requests/legal-request/read-channel-ask.md) · What the reading is waiting on is read back from the thread itself (unknown; open: q.legal-request-channel-where-the-waiting-is-remembered).
+- **time**: [legal-request.read-channel-ask.r.where-the-waiting-is-remembered](../part-4-requests/legal-request/read-channel-ask.md) · What the reading is waiting on is read back from the thread itself (decided).
 - **who-may**: [legal-request.match-channel-sender.r.the-asker-is-matched-by-address](../part-4-requests/legal-request/match-channel-sender.md) · The sender is matched to a user by the email address the channel gives, and kept as a name and address when no user has it (decided).
 
 ## 8. Where the screen says something else
@@ -113,7 +113,7 @@ None: no row on its page says the screen and the system disagree.
 ## 10. Open questions on the way
 
 - [q.legal-request-channel-what-a-reply-must-not-hold](../part-4-requests/legal-request/read-channel-ask.md) (one-way door, open): Clavia's replies go into rooms with other people in them. Besides what the PM already allowed, what must a reply never hold? If no answer: wait.
-- [q.legal-request-channel-where-the-waiting-is-remembered](../part-4-requests/legal-request/read-channel-ask.md) (one-way door, open): A reading waits on the person, and an answer waits a few days for "it did not do". The PM ruled that nothing of an answered ask is kept. Where does the run find what it is waiting on, and when it asked? If no answer: wait.
+- [q.legal-request-channel-where-the-waiting-is-remembered](../part-4-requests/legal-request/read-channel-ask.md) (one-way door, answered): A reading waits on the person, and an answer waits a few days for "it did not do". The PM ruled that nothing of an answered ask is kept. Where does the run find what it is waiting on, and when it asked? If no answer: wait.
 - [q.legal-request-channel-a-reply-that-did-not-go-out](../part-4-requests/legal-request/read-channel-ask.md) (two-way door, open): Clavia's reply into a channel or a mail fails or times out. What happens? If no answer: it tries again up to 3 times over a few minutes, then gives up and keeps nothing.
 - [q.legal-request-channel-a-second-delivery](../part-4-requests/legal-request/notice-channel-ask.md) (two-way door, open): A channel can deliver the same message twice, and nothing on the platform drops the second one. How is the second delivery known? If no answer: by the message's own id from the channel (Slack's event id, the Teams message id, the mail's message id), checked before anything is read or sent.
 - [q.legal-request-channel-an-ask-with-no-words](../part-4-requests/legal-request/read-channel-ask.md) (two-way door, open): A tag arrives with no words, only a file, or only the tag. What does Clavia say? If no answer: it asks what the person needs from legal, and reads their next line.

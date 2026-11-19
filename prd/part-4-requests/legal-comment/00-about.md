@@ -810,7 +810,8 @@ default_if_no_answer: no: only assignments from now on tag; for an old thread le
 level: main
 door: one-way
 who: the PM, Apoorva Ankit
-status: open
+status: answered
+answer: option C as this page writes them - pm:answers.md "yes: tag every open thread Non-Legal assignee once, now, so each reaches the person it is with". She answered it on Atlas LB-664 on 2026-11-19. Atlas showed a shorter list of options than this page, so the letter she typed there is not the letter here; the answer was matched by what the option says, not by its position
 answer: none
 ```
 
@@ -1253,7 +1254,8 @@ recommended: the platform's own user id, the same table the assignee is declared
 default_if_no_answer: the platform's own user id, the same table the assignee is declared against, which is what feeding the assignee from it implies
 door: two-way
 who: whoever next touches this code — not the PM's, under pm:answers.md:128
-status: open
+status: answered
+answer: option A as this page writes them - pm:answers.md "the platform user id, the same table the assignee is declared against, which is the app its own user list". She answered it on Atlas LB-662 on 2026-11-19. Atlas showed a shorter list of options than this page, so the letter she typed there is not the letter here; the answer was matched by what the option says, not by its position
 answer: none
 ```
 
@@ -1331,7 +1333,8 @@ recommended: a mark and nothing more - a field for it is added to the comment so
 default_if_no_answer: a mark and nothing more - a field for it is added to the comment so the choice is kept at all, which nothing does today; it then tells your own team that this wording is meant for the other side, and nothing sends it anywhere, so writing into the Word file stays something the add-in does on an apply
 door: one-way
 who: the PM, Apoorva Ankit
-status: open
+status: answered
+answer: option D as this page writes them - pm:answers.md "drop the choice and keep every comment internal, as the store does today". She answered it on Atlas LB-665 on 2026-11-19. Atlas showed a shorter list of options than this page, so the letter she typed there is not the letter here; the answer was matched by what the option says, not by its position
 answer: none
 ```
 
@@ -1514,7 +1517,8 @@ recommended: keep the shipped gate: legal or the thread's own author may resolve
 default_if_no_answer: wait
 door: one-way
 who: the PM, Apoorva Ankit
-status: open
+status: answered
+answer: option A as this page writes them - pm:answers.md "go back to the decision: the gate is reverted and anyone who can reach the request may close a thread, open it again or set its status". She answered it on Atlas LB-663 on 2026-11-19. Atlas showed a shorter list of options than this page, so the letter she typed there is not the letter here; the answer was matched by what the option says, not by its position
 answer: none
 sources:
   - be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_18.json "case 'resolve': if (!legal && !isMine(c.author)) return [ok: false, error: 'only legal can resolve or reopen a comment']"
@@ -1569,7 +1573,8 @@ recommended: yes: they stay in the comment's mentions, so an edit takes nothing 
 default_if_no_answer: yes: they stay in the comment's mentions, so an edit takes nothing away
 door: one-way
 who: the PM, Apoorva Ankit and Hitansh Chandra
-status: open
+status: answered
+answer: option B as this page writes them - pm:answers.md "no: the names in the edit replace the list, and a person whose name is gone loses the comment". She answered it on Atlas LB-660 on 2026-11-19. Atlas showed a shorter list of options than this page, so the letter she typed there is not the letter here; the answer was matched by what the option says, not by its position
 ```
 
 ```question

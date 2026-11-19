@@ -14,7 +14,7 @@ Each line names where its words come from. The action's own page is [part-4-requ
 
 - **Who may:** Channel (`actor.channel`).
 - **Started from:** the action Notice a message in Slack, Teams or a mailbox that may be an ask for legal.
-- **Its own rules:** 4 (2 decided, 2 unknown).
+- **Its own rules:** 4 (3 decided, 1 unknown).
 - **Linked things it reaches:** 0 rows. **People part way through:** 0 rows.
 
 ## 1. What it does
@@ -36,7 +36,7 @@ a reply mail. Then legal-request.raise-from-channel raises it with source outloo
 
 #### legal-request.reply-to-mail-ask.r.what-each-reply-says · A general ask gets the answer; an agreement gets the reading and a question
 **When** Clavia replies to a mail ask, **the system shall** send a general ask the answer, with "Did this do? Reply no to raise it as a request.", and an agreement or a negotiation the reading, with "Reply yes to raise it as a request."
-- Status: unknown; open: q.legal-request-channel-what-a-mail-reply-says.
+- Status: decided.
 - Example legal-request.reply-to-mail-ask.x.a-question-by-mail: Given legal@acme.example is legal's connected mailbox; the Sales MSA playbook says 30 days. When Omar mails legal@acme.example "what is our standard payment term?". Then Omar gets a reply in the same mail thread "Our standard is 30 days (Sales MSA playbook). Did this do? Reply no to raise it as a request."; read back: the Intake list shows no new request.
 - Example legal-request.reply-to-mail-ask.x.an-msa-by-mail: Given legal@acme.example is legal's connected mailbox, on Outlook. When Omar mails "please review the attached Globex MSA", gets the reply "I read this as an agreement to review: the Globex MSA. Reply yes to raise it as a request.", and replies "yes". Then a request is raised with source outlook, where legal@acme.example, and Omar as the submitter; Omar gets a reply with the request's number and a link; read back: the Intake list shows the request with Source Outlook.
 
@@ -81,7 +81,7 @@ None: no history rule names this action.
 - **read-cap**: [q.legal-request-channel-how-much-the-answer-reads](../part-4-requests/legal-request/answer-channel-ask.md). Open question: How much does one answer read? The repository may hold thousands of contracts.
 - **same-time**: [legal-request.notice-channel-ask.r.a-second-delivery-does-nothing](../part-4-requests/legal-request/notice-channel-ask.md) · The same message delivered twice is noticed once (unknown; open: q.legal-request-channel-a-second-delivery).
 - **server-check**: n/a, no one is refused; an ask from any sender is taken, and the run is started only by the mailbox connection.
-- **time**: [legal-request.answer-channel-ask.r.a-few-days-then-cold](../part-4-requests/legal-request/answer-channel-ask.md) · A no after a few days starts a fresh ask, not the old one (unknown; open: q.intake-channels-how-many-days-is-a-few, q.legal-request-channel-where-the-waiting-is-remembered).
+- **time**: [legal-request.answer-channel-ask.r.a-few-days-then-cold](../part-4-requests/legal-request/answer-channel-ask.md) · A no after a few days starts a fresh ask, not the old one (unknown; open: q.intake-channels-how-many-days-is-a-few; answered: q.legal-request-channel-where-the-waiting-is-remembered).
 - **who-may**: [legal-request.match-channel-sender.r.the-asker-is-matched-by-address](../part-4-requests/legal-request/match-channel-sender.md) · The sender is matched to a user by the email address the channel gives, and kept as a name and address when no user has it (decided).
 
 ## 8. Where the screen says something else
@@ -91,13 +91,13 @@ None: no row on its page says the screen and the system disagree.
 ## 9. Rules on other pages that decide part of this
 
 - [legal-request.notice-channel-ask.r.a-second-delivery-does-nothing](../part-4-requests/legal-request/notice-channel-ask.md) · The same message delivered twice is noticed once (unknown; open: q.legal-request-channel-a-second-delivery).
-- [legal-request.answer-channel-ask.r.a-few-days-then-cold](../part-4-requests/legal-request/answer-channel-ask.md) · A no after a few days starts a fresh ask, not the old one (unknown; open: q.intake-channels-how-many-days-is-a-few, q.legal-request-channel-where-the-waiting-is-remembered).
+- [legal-request.answer-channel-ask.r.a-few-days-then-cold](../part-4-requests/legal-request/answer-channel-ask.md) · A no after a few days starts a fresh ask, not the old one (unknown; open: q.intake-channels-how-many-days-is-a-few; answered: q.legal-request-channel-where-the-waiting-is-remembered).
 - [legal-request.match-channel-sender.r.the-asker-is-matched-by-address](../part-4-requests/legal-request/match-channel-sender.md) · The sender is matched to a user by the email address the channel gives, and kept as a name and address when no user has it (decided).
 
 ## 10. Open questions on the way
 
-- [q.legal-request-channel-what-a-mail-reply-says](../part-4-requests/legal-request/reply-to-mail-ask.md) (one-way door, open): The PM said a mail reply depends on the request type. What does each reply say? If no answer: wait.
-- [q.legal-request-channel-where-the-waiting-is-remembered](../part-4-requests/legal-request/read-channel-ask.md) (one-way door, open): A reading waits on the person, and an answer waits a few days for "it did not do". The PM ruled that nothing of an answered ask is kept. Where does the run find what it is waiting on, and when it asked? If no answer: wait.
+- [q.legal-request-channel-what-a-mail-reply-says](../part-4-requests/legal-request/reply-to-mail-ask.md) (one-way door, answered): The PM said a mail reply depends on the request type. What does each reply say? If no answer: wait.
+- [q.legal-request-channel-where-the-waiting-is-remembered](../part-4-requests/legal-request/read-channel-ask.md) (one-way door, answered): A reading waits on the person, and an answer waits a few days for "it did not do". The PM ruled that nothing of an answered ask is kept. Where does the run find what it is waiting on, and when it asked? If no answer: wait.
 - [q.legal-request-channel-who-the-mail-reply-goes-to](../part-4-requests/legal-request/reply-to-mail-ask.md) (one-way door, open): A mail ask often has other people on To and Cc, some outside the company. Who gets Clavia's reply? If no answer: wait.
 - [q.intake-channels-how-many-days-is-a-few](../part-4-requests/feature-intake-channels.md) (two-way door, open): An answered ask can be rejected for a few days and not after. How many days? If no answer: seven, so a working week covers somebody who asked on a Friday and read it on the Monday.
 - [q.legal-request-channel-a-paper-that-is-gone](../part-4-requests/legal-request/answer-channel-ask.md) (two-way door, open): An answer would rest on a playbook that is archived or a contract that was deleted from the repository. Is it used? If no answer: only published playbooks and documents still in the repository are read; archived and deleted ones are never a source.

@@ -32,9 +32,20 @@ Connectors tab which is itself now open to anyone signed in
 what Clavia may read once connected, is not this page's to settle and is named here so it is not
 missed.
 
-**Three doors in Slack, and one of them is legal's own.** A mention is how an ask is noticed inside
-somebody else's conversation; a specific channel is where an ask needs to summon nobody because the
-room is already legal's; a DM to the app is one person talking to Clavia with nobody watching.
+**Five doorways, settled across three sittings.** She gave three in chat on 2026-11-18 — a mention,
+a channel of legal's own, a direct message. On the build ticket LB-952 the next evening she gave
+four, dropping the direct message, putting a mailbox where the channel was, and adding the replies
+inside a mention thread. Put side by side on 2026-11-20 she settled the union of the useful parts:
+**a mention of Clavia, a channel of legal's own, legal's mailbox, a reply inside one of those
+mention threads, and a direct message to the app.** The one thing the settled list does not name is
+a mention of *legal* that does not tag Clavia, which her first answer did name; that is now
+q.legal-request-channel-a-mention-of-legal-without-clavia and it decides whether Clavia has to work
+out who the lawyers are in every channel it can see.
+
+**What each door is for.** A mention of Clavia is how an ask is noticed inside somebody else's
+conversation, and a reply inside that thread keeps the same conversation going; a channel of
+legal's own is where an ask needs to summon nobody because the room is already legal's; legal's
+mailbox is the same thing for mail; a DM is one person talking to Clavia with nobody watching.
 **And every door now answers before it acts.** She first gave this to direct messages and then, in
 settling what becomes of a mention nobody meant as an ask, extended it to all of them: Clavia says
 what it read and waits, wherever the ask came from. Legal's own channel asks one step earlier still
@@ -54,12 +65,13 @@ written in it, chatter included.
 of the queue: an agreement or a negotiation goes to a request rather than into a conversation, and a
 general ask is answered where it was asked and raised only if the answer did not do. So the common case — somebody wanting to know
 something — never reaches legal, which is what makes a mention affordable as the trigger. The price
-is the other half, and on 2026-11-19 she took it knowingly: Clavia answers legal questions for the
-business in a channel, and **nothing of that answer is kept anywhere**. No lawyer can review what
-was said in legal's name, there is no count of what the company asks legal, and an ask that is
-answered and never escalated leaves no trace at all. What the product holds is only the asks that
-became requests — and since she also ruled that silence closes an answered ask, the path that
-leaves nothing behind is the ordinary one rather than the exception.
+is the other half: Clavia answers legal questions for the business in a channel, and **what is kept
+of that is a record on the backend that nothing in the app shows**. She first ruled that nothing
+was kept at all and changed it the same day on the build tickets, and confirmed the newer ruling
+stands. So the position is narrower than it looked this morning and still costs something: no
+lawyer can review what was said in legal's name, and there is no count of what the company asks
+legal, because nothing reaches a screen. What is different is that the record exists, so a view
+could be built later without the decision being reopened.
 
 **And nothing is checked before an answer quotes a contract.** On 2026-11-19 she ruled that anybody
 who can reach the app in a channel can be told what any signed agreement says, in the channel they
@@ -104,7 +116,7 @@ missing half.
 | feat.intake-channels.scope.an-ordinary-request | in | that what arrives is an ordinary request and not a lesser kind of one: it takes a number, a type, a pipeline, a due date, the routing rules, an assignee and a thread, exactly as a request raised on the form does | nothing she said makes a channel ask a different thing, and the record has carried the four source values from the start, beside every other field a request has | be:entities/ENTITY_TYPE/legal_request_5.json "slack" |
 | feat.intake-channels.scope.says-where-it-came-from | in | that each one records which channel it came on, and which channel, mailbox or thread inside it | the record already keeps `source` for the first and `where` and `thread` for the second, and the create run already turns a source into the channel name it writes into the request's own first line | be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_7.json "teams: 'Microsoft Teams'" |
 | feat.intake-channels.scope.what-makes-an-ask | in | that a message becomes an ask when legal is mentioned in it, or the app is tagged — anywhere, in any channel or thread or mail, and not only in a place of legal's own | the PM chose it on 2026-11-18 over legal's own channel and mailbox, a deliberate command, and forwarding only. It is the one that lets a deal conversation hand off to legal without anybody leaving it | pm:answers.md "a message becomes an ask when legal is mentioned in it or the app is tagged" |
-| feat.intake-channels.scope.slack-has-three-doorways | in | that Slack has three ways in and an ask may come through any of them: a direct mention anywhere the app can see, a specific channel of legal's own, and a direct message to the app | the PM named all three on 2026-11-19. This adds to her choice of the mention rather than replacing it — what she turned down was legal's own channel *instead of* the mention, and she now has both, and a DM besides | pm:answers.md "Slack has three doorways and an ask may come through any of them: a direct mention anywhere the app can see, a specific channel of legal's own, and a direct message to the app" |
+| feat.intake-channels.scope.the-doorways | in | that an ask comes through one of five doorways: a mention of Clavia, a channel of legal's own, legal's mailbox, a reply inside one of those mention threads, and a direct message to the app | she gave three in chat on 2026-11-18, narrowed them to four on the build ticket LB-952 the next evening, and settled this list on 2026-11-20 when the two were put side by side. It restores the direct message and the channel LB-952 dropped and keeps the mailbox and the thread replies it added | pm:answers.md "the doorways are a mention of Clavia, a channel, a mailbox, the replies inside those mention threads, and a direct message" |
 | feat.intake-channels.scope.legals-own-channel-is-asked-about | in | that no mention is needed in legal's own channel, and that instead every message there starts a thread Clavia replies in, the reply asking only whether this was for legal — and nothing more, the reading of which kind of ask it is following after | the PM chose it on 2026-11-19 over everything in the channel being an ask and over a mention still being required. So the channel misses nothing and invents nothing, at the price of a reply on every line written in it | pm:answers.md "every message in legal's own channel starts a thread Clavia replies in, and the reply asks whether this was for legal" |
 | feat.intake-channels.scope.which-channel-is-legals-own | out, until she says | who names the specific channel, how many there may be, and whether it is set on Connectors in Settings | she named the channel as a doorway and not the naming of it, and Settings is already open to anyone signed in | n/a: not said |
 | feat.intake-channels.scope.the-three-in-teams | out, until she says | whether Teams has the same three doorways, which its channels and chats would carry without any trouble | she said Slack. The book does not put words in her mouth about the other three channels | n/a: not said |
@@ -115,14 +127,17 @@ missing half.
 | feat.intake-channels.scope.a-general-ask-is-answered-first | in | that a general ask is answered in the thread it was asked in, and the person is then asked whether the answer did what they needed | so that somebody wanting to know something costs legal nothing at all, which is the whole point of answering before raising | pm:answers.md "A general ask is answered in the thread and the person is asked whether that did" |
 | feat.intake-channels.scope.a-request-only-when-the-answer-did-not-do | in | that a general ask becomes a request only when the person says in the thread that the answer did not do, that silence leaves the ask closed with nothing raised, and that saying so only works for a few days, after which the thread is cold and the same words start a fresh ask | her own condition, settled on 2026-11-19: the raising waits on the asker saying so, and no reply is read as the answer having done | pm:answers.md "the person has to say in the thread that the answer did not do it, and silence leaves the ask closed" |
 | feat.intake-channels.scope.mail-replies-before-it-raises | in | that mail behaves the same way: a reply goes back first, what the reply says depends on what kind of ask it is, and the raising waits on a confirmation | she said email is the same shape as the channels, and named both the type and the confirmation | pm:answers.md "Email is the same shape, replying first basis the request type and confirmation" |
-| feat.intake-channels.scope.an-answered-ask-is-kept-nowhere | in | that an answered general ask is kept nowhere: the answer lives in the channel thread and nowhere else, and legal never learns the exchange happened | the PM chose it on 2026-11-19 over keeping every answered ask as a record legal could see. So the only asks the product holds are the ones that became requests | pm:answers.md "nothing is kept. An answer Clavia gives to a general ask lives in the channel thread it was given in and nowhere else, and legal never learns the exchange happened" |
+| feat.intake-channels.scope.an-answered-ask-is-kept-with-no-screen | in | that an answered general ask is kept after all — the answer and the channel thread both, as an intermediate record on the backend — and that nothing in the app shows it to anybody | the PM changed this the same day on the build tickets, and confirmed the newer ruling stands. So the record exists and nobody in legal can reach it today, which is a different thing from nothing being kept and leaves the door open to a screen later | pm:answers.md "an answered general ask is kept after all, as an intermediate record on the backend with no screen anywhere in the app" |
+| feat.intake-channels.scope.when-clavia-cannot-answer | in | that when Clavia has no answer for a general ask it says so — that it found nothing in the resources for that ask — and offers to raise a request instead of guessing | the PM gave it on LB-935. It is the only refusal on this page, and it matters more because the answering draws on the playbooks and the signed repository and nothing else | pm:answers.md "when Clavia has no answer for a general ask it says it could not find anything in the resources for that ask, and offers to raise a request instead" |
+| feat.intake-channels.scope.a-channel-reply-comes-from-clavia | in | that a reply into a channel goes out as Clavia and never as the person who wrote it, with that person's name carried in the text of the message | the PM gave it on LB-953. So a lawyer never appears to be speaking in a business channel under their own handle, and the asker still knows who answered | pm:answers.md "a reply into the channel goes out as Clavia and never as the person who wrote it, with the sender's name carried in the text" |
+| feat.intake-channels.scope.who-a-channel-reply-reaches | in | that a reply taken from the channel back onto the request reaches the requester and the deal team | the PM gave it on LB-946 | pm:answers.md "a reply taken from the channel back onto the request reaches the requester and the deal team" |
 | feat.intake-channels.scope.what-an-answer-rests-on | in | that an answer to a general ask is drawn from the company's own written positions — the playbooks and the standard clauses — and from the signed repository, so it can say what a particular agreement already says, and from nothing else | the PM chose it on 2026-11-19 over the written positions alone. General legal knowledge the company never wrote down is not a source | pm:answers.md "the company's own written positions and the signed repository: the playbooks and the standard clauses, and the executed contracts, so Clavia can answer what a particular agreement already says" |
 | feat.intake-channels.scope.no-check-on-who-hears-an-answer | in | that nothing is checked before an answer says what a signed contract says: anybody who can reach the app in a channel can be told, and the other people in the channel read it too | the PM chose it on 2026-11-19, over holding a repository answer back to a direct message and over checking the asker | pm:answers.md "no check at all: anybody who can reach the app in a channel can be told what any signed contract says" |
 | feat.intake-channels.scope.who-the-asker-is | in | that the sender is matched to a platform user on the email address the channel gives, that an ask from an address the workspace has no user for is still taken with the sender kept as a name and an address only, and that such a request routes on everything else about the ask with its replies going back down the channel it came from rather than to a user in the app | the PM chose it on 2026-11-19. The request record already allows a submitter who is a name and an address with no user behind it, so nothing has to be turned away | pm:answers.md "match on the email address the channel gives, and accept an ask from an address the workspace has no user for, keeping the sender as a name and an address only" |
 | feat.intake-channels.scope.a-channel-may-create | in | that a channel may call the one create run although it is not a signed-in person, so a request raised from Slack, Teams or a mailbox can be made at all, keeping the sender it names; and that a browser saying it is a channel may not | the PM chose to take an ask from an address with no user behind it, and today the create run refuses any caller who is not signed in, so without this nothing raised from a channel is ever made. How the run knows the channel called is open (q.legal-request-channel-how-the-run-knows-the-channel-called) | pm:answers.md "accept an ask from an address the workspace has no user for, keeping the sender as a name and an address only" |
 | feat.intake-channels.scope.what-goes-back | in | that a reply goes into the thread with the request's number and a link to it, and that the thread stays joined afterwards, so a reply made on the request reaches the asker where they asked and their answer comes back into the request | the PM chose it on 2026-11-19. The request record has kept `where` and `thread` from the start and this is what they are for | pm:answers.md "a reply in the thread with the request number and a link, and the thread stays joined: legal's replies on the request reach the asker where they asked" |
 | feat.intake-channels.scope.which-replies-go-out | in | that only a reply addressed to the asker travels out to the joined thread, that a note stays inside the request and never leaves it, and that before the reply goes legal is shown a count and the names of everybody else in that channel, with a confirm that has to be pressed when anybody in the room is outside the deal team | the PM chose it on 2026-11-19. A request thread is not all for the asker, and a joined channel thread would otherwise carry legal's own working notes to everybody standing in the channel | pm:answers.md "only a reply somebody addresses to the asker travels out to the channel, and a note stays inside the request and never leaves it" |
-| feat.intake-channels.scope.the-same-ask-twice | in | that a second ask from the same person about the same thing, within a short window, joins the first request and adds a line to its thread instead of making a second one, and that a line joined wrongly can be lifted back out into a request of its own, with the thread saying it was joined and then split | the PM chose it on 2026-11-19 over two requests joined by hand, which was both the recommendation and the written default | pm:answers.md "one request: a second ask from the same person about the same thing within a short window joins the first and adds a line to its thread" |
+| feat.intake-channels.scope.the-same-ask-twice | in | that a second ask from the same person about the same thing, within a short window, joins the first request and adds a line to its thread instead of making a second one, and that a line joined wrongly can be lifted back out into a request of its own by the assignee or a Legal Admin, with the thread saying it was joined and then split | the PM chose it on 2026-11-19 over two requests joined by hand, which was both the recommendation and the written default | pm:answers.md "one request: a second ask from the same person about the same thing within a short window joins the first and adds a line to its thread" |
 | feat.intake-channels.scope.the-other-three | out | Jira, ServiceNow and Salesforce | the record carries all three and she named none of them. They stay as they are | be:entities/ENTITY_TYPE/legal_request_5.json "jira" |
 | feat.intake-channels.scope.the-connector | out | the connecting itself — which workspace, which account, who authorises it, what it may read | it is a Connectors matter and belongs to Settings, where Connectors is already written as a tab and already open to anyone signed in. Since 2026-11-19 the connecting has its own pages (legal-intake-settings.connect-slack and the three beside it), homed on feat.intake-channels.scope.four-channels, and where and by whom it is done is the open one-way q.legal-request-channel-where-each-channel-is-connected | n/a: a part of the book, not a source |
 
@@ -237,6 +252,48 @@ answer: the first option, which she gave unprompted on 2026-11-18 - pm:answers.m
 ```
 
 ```question
+id: q.intake-channels-what-clavia-says-when-it-cannot-answer
+blocks: [feat.intake-channels.scope.when-clavia-cannot-answer]
+ask: A general ask arrives and the playbooks, the standard clauses and the signed repository have nothing that answers it. What does Clavia say?
+options: [it says it found nothing in the resources for that ask, and offers to raise a request instead; it answers as best it can from what it has, and marks the answer as uncertain; it stays silent and raises a request without saying anything]
+recommended: it says it found nothing in the resources for that ask, and offers to raise a request instead
+default_if_no_answer: it says it found nothing in the resources for that ask, and offers to raise a request instead
+door: two-way
+level: main
+who: the PM, Apoorva Ankit
+status: answered
+answer: the first option, given unprompted on the build ticket LB-935 - pm:answers.md "when Clavia has no answer for a general ask it says it could not find anything in the resources for that ask, and offers to raise a request instead". It is the only refusal on this page, and it matters because the sources the answering may draw on are closed
+```
+
+```question
+id: q.intake-channels-what-a-channel-reply-looks-like
+blocks: [feat.intake-channels.scope.a-channel-reply-comes-from-clavia]
+ask: Legal replies to a channel ask from the request. Does that message appear in the channel as the lawyer who wrote it, or as Clavia?
+options: [as Clavia only, with the sender's name carried in the text of the message; as the lawyer who wrote it, so the business sees who they are talking to; as Clavia, with no name at all, so legal answers as one voice]
+recommended: as Clavia only, with the sender's name carried in the text of the message
+default_if_no_answer: as Clavia only, with the sender's name carried in the text of the message
+door: two-way
+level: main
+who: the PM, Apoorva Ankit
+status: answered
+answer: the first option, given unprompted on the build ticket LB-953 - pm:answers.md "a reply into the channel goes out as Clavia and never as the person who wrote it, with the sender's name carried in the text". So no lawyer appears to be speaking in a business channel under their own handle, and the asker still knows who answered
+```
+
+```question
+id: q.intake-channels-who-a-channel-reply-reaches
+blocks: [feat.intake-channels.scope.who-a-channel-reply-reaches]
+ask: A reply comes back from the channel onto the request. Who is told about it?
+options: [the requester and the deal team; the assignee alone, since it is their work; everybody who can reach the request]
+recommended: the requester and the deal team
+default_if_no_answer: the requester and the deal team
+door: two-way
+level: main
+who: the PM, Apoorva Ankit
+status: answered
+answer: the first option, given unprompted on the build ticket LB-946 - pm:answers.md "a reply taken from the channel back onto the request reaches the requester and the deal team"
+```
+
+```question
 id: q.intake-channels-what-counts-as-not-satisfied
 blocks: [feat.intake-channels.scope.a-request-only-when-the-answer-did-not-do]
 ask: A general ask has been answered and the person has been asked whether it did. What actually turns it into a request - and what happens if they never reply at all?
@@ -266,7 +323,7 @@ answer: the second option, not the recommendation - pm:answers.md "only for a fe
 
 ```question
 id: q.intake-channels-is-an-answer-in-the-channel-kept
-blocks: [feat.intake-channels, feat.intake-channels.scope.an-answered-ask-is-kept-nowhere]
+blocks: [feat.intake-channels, feat.intake-channels.scope.an-answered-ask-is-kept-with-no-screen]
 ask: Clavia answers a general legal ask in a Slack channel and the person is happy, so no request is ever made. Is that answer kept anywhere, and does anybody in legal ever see it?
 options: [nothing is kept - the answer lives in the channel and legal never learns it happened; every answered ask is kept as a record of its own, visible to legal but not in the request queue; every answered ask becomes a request that is already closed, so the queue holds the whole of what legal was asked]
 recommended: every answered ask is kept as a record of its own, visible to legal but not in the request queue
@@ -275,7 +332,7 @@ door: one-way
 level: main
 who: the PM, Apoorva Ankit
 status: answered
-answer: the first option - pm:answers.md "nothing is kept. An answer Clavia gives to a general ask lives in the channel thread it was given in and nowhere else, and legal never learns the exchange happened". Not the recommended option, which kept every answered ask where legal could see it. The cost is written into the page in her own terms - pm:answers.md "Clavia speaks for legal to the business and no lawyer can ever review what was said" - and what is left is q.intake-channels-what-an-answer-rests-on, because an answer nobody records should at least be an answer somebody chose the sources for
+answer: she answered twice on 2026-11-19 and the second withdraws the first. In chat she chose that nothing is kept - pm:answers.md "nothing is kept. An answer Clavia gives to a general ask lives in the channel thread it was given in and nowhere else, and legal never learns the exchange happened". Hours later, on the build tickets LB-936 and LB-947, she asked for the answer and the channel thread to be kept on the backend with no screen, and asked which stood she said the Atlas one. So the answer is the second option, narrowed: the record is kept where legal cannot reach it - pm:answers.md "an answered general ask is kept after all, as an intermediate record on the backend with no screen anywhere in the app"
 ```
 
 ```question
@@ -322,7 +379,7 @@ answer: the recommended option - pm:answers.md "Clavia asks which it is before d
 
 ```question
 id: q.intake-channels-the-slack-doorways
-blocks: [feat.intake-channels.scope.slack-has-three-doorways]
+blocks: [feat.intake-channels.scope.the-doorways]
 ask: Is the mention the only way into Slack, or are there others?
 options: [three - a direct mention anywhere, a specific channel of legal's own, and a direct message to the app; the mention alone, so there is one way in and nothing to explain; the mention and a channel of legal's own, and no direct messages, so every ask has somebody else who can see it]
 recommended: three - a direct mention anywhere, a specific channel of legal's own, and a direct message to the app
@@ -336,7 +393,7 @@ answer: the first option, which she gave unprompted on 2026-11-19 - pm:answers.m
 
 ```question
 id: q.intake-channels-a-mention-inside-legals-own-channel
-blocks: [feat.intake-channels.scope.slack-has-three-doorways]
+blocks: [feat.intake-channels.scope.the-doorways]
 ask: Somebody writes in legal's own channel without naming legal or tagging the app. Is that an ask?
 options: [yes - everything written in that channel is an ask, which is the whole reason for having one; no - a mention is wanted there too, so the channel is only a tidier place to put asks; every message starts a thread Clavia replies in, and the reply asks whether this was for legal]
 recommended: yes - everything written in that channel is an ask, which is the whole reason for having one
@@ -364,7 +421,7 @@ answer: the recommended option - pm:answers.md "one reply that asks only whether
 
 ```question
 id: q.intake-channels-does-the-reading-run-on-a-dm
-blocks: [feat.intake-channels.scope.slack-has-three-doorways, feat.intake-channels.scope.a-tag-is-read-before-anything-is-raised]
+blocks: [feat.intake-channels.scope.the-doorways, feat.intake-channels.scope.a-tag-is-read-before-anything-is-raised]
 ask: A direct message to the app is one person talking to Clavia, which is what the chat in the app already is. Does the triage run there too, or is a DM a conversation that answers and raises only when asked?
 options: [the triage runs on all three doorways alike, so a DM about an agreement becomes a request without being asked; a DM is a conversation - Clavia answers whatever is said and raises a request only when the person asks for one; the triage runs, but in a DM it says which of the two it read and lets the person change it before anything is made]
 recommended: a DM is a conversation - Clavia answers whatever is said and raises a request only when the person asks for one

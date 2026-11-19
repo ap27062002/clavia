@@ -65,13 +65,14 @@ ears: event
 uses: [legal-request.f.submitter]
 cases: [who-may]
 states: []
-status: unknown
-decision: none
-questions: [q.legal-request-channel-who-may-let-it-stand]
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
 examples: [legal-request.raise-from-channel.x.omar-says-yes-for-priya, legal-request.raise-from-channel.x.priya-says-yes]
 proofs: []
 sources:
   - pm:answers.md "the request now waits on the person seeing the reading and letting it stand"
+  - pm:answers.md "a yes from somebody other than the person who asked does not raise the request. Only the asker may let a reading stand"
 ```
 
 In legal's own channel the first question, "was this for legal?", needs only "somebody" to say yes
@@ -358,7 +359,8 @@ default_if_no_answer: wait
 door: one-way
 level: edge
 who: the PM, Apoorva Ankit
-status: open
+status: answered
+answer: no - pm:answers.md "a yes from somebody other than the person who asked does not raise the request. Only the asker may let a reading stand". She answered it on Atlas LB-938 with one word
 answer: none
 ```
 

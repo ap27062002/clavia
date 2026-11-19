@@ -820,7 +820,8 @@ recommended: a record of its own for an envelope, so several documents in one en
 default_if_no_answer: an item in the request's own envelope list, which is what it points at today, so the pair is data and not a link into a record
 door: two-way
 who: whoever next touches this code — not the PM's, under pm:answers.md:131
-status: open
+status: answered
+answer: option B as this page writes them - pm:answers.md "a record of its own for each envelope, shared by its documents and its signers". She answered it on Atlas LB-675 on 2026-11-19. Atlas showed a shorter list of options than this page, so the letter she typed there is not the letter here; the answer was matched by what the option says, not by its position
 answer: none
 level: edge
 ```

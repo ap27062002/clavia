@@ -60,13 +60,14 @@ ears: event
 uses: [legal-request.f.type]
 cases: [outside]
 states: []
-status: unknown
-decision: none
-questions: [q.legal-request-channel-what-a-mail-reply-says]
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
 examples: [legal-request.reply-to-mail-ask.x.a-question-by-mail, legal-request.reply-to-mail-ask.x.an-msa-by-mail]
 proofs: []
 sources:
   - pm:answers.md "replying first basis the request type and confirmation"
+  - pm:answers.md "the reply names which kind of ask it read, a general ask or an agreement negotiation, and then does what that kind calls for"
 ```
 
 #### legal-request.reply-to-mail-ask.r.the-sender-confirms-by-reply · The request is raised when the sender confirms in a reply mail
@@ -188,7 +189,8 @@ default_if_no_answer: wait
 door: one-way
 level: main
 who: the PM, Apoorva Ankit
-status: open
+status: answered
+answer: the reply names which kind of ask it read and then does what that kind calls for - pm:answers.md "the reply names which kind of ask it read, a general ask or an agreement negotiation, and then does what that kind calls for". Given on Atlas LB-943, and it matches the triage this part already carries
 answer: none
 ```
 

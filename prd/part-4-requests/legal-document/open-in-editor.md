@@ -224,9 +224,9 @@ uses: [legal-document.f.editor-file, legal-document.f.versions]
 cases: [same-time]
 states: [legal-document.s.live]
 level: edge
-status: unknown
-decision: none
-questions: [q.legal-document-open-in-editor-the-band-names-the-version]
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
 examples: [legal-document.open-in-editor.x.v1-and-v3-in-word-at-once]
 proofs: []
 sources:
@@ -242,13 +242,14 @@ ears: state
 uses: [legal-document.f.editor-file]
 cases: [changed-while-open]
 states: []
-status: unknown
-decision: none
-questions: [q.legal-document-open-in-editor-re-read-while-open]
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
 examples: [legal-document.open-in-editor.x.words-from-word-show-without-a-reload]
 proofs: []
 sources:
   - fe:clavia/intake/RequestPage.tsx "const editingInWord = docs.some((d) => d.editor || d.wordSessions?.length)"
+  - pm:answers.md "yes: the page re-reads when the window gets focus again, and once a minute"
 ```
 
 #### legal-document.open-in-editor.r.the-page-says-word-gets-its-changes-later · While Word has the file, its changes reach Word after everyone closes it, and the page shows no note
@@ -460,7 +461,7 @@ given:
   - the Northwind NDA has v1 and v3, both added after every version became editable
 when: Ana has v1 open in Word and Roger has v3 open in Word, at once
 then:
-  - what the document's row says of the two sessions waits on q.legal-document-open-in-editor-the-band-names-the-version
+  - the document's row carries one line per version open in Word, naming the version, the time and the person, under q.legal-document-open-in-editor-the-band-names-the-version answered on 2026-11-19
   - read back: a lawyer on the request reloads its Documents tab and reads the line or lines on the NDA's row
 proof: none
 ```
@@ -529,7 +530,8 @@ recommended: a download of that version's own Word file, as built, with a note s
 default_if_no_answer: a download of that version's own Word file, as built
 door: two-way
 who: the PM, Apoorva Ankit
-status: open
+status: answered
+answer: neither option as written - pm:answers.md "every older version is an independent file and carries all the actions of its own, the same ones the latest version has". She gave it on Atlas LB-674. It is wider than both options, which offered a download or a read-only view, and it reads with feat.every-version-editable rather than against it
 ```
 
 ```question
@@ -580,7 +582,8 @@ recommended: yes: when the window gets focus again, and once a minute, as the Sh
 default_if_no_answer: yes: when the window gets focus again, and once a minute, as the SharePoint hand-off of 1 Nov 2026 asks
 door: one-way
 who: the PM, Apoorva Ankit
-status: open
+status: answered
+answer: option A as this page writes them - pm:answers.md "yes: the page re-reads when the window gets focus again, and once a minute". She answered it on Atlas LB-672 on 2026-11-19. Atlas showed a shorter list of options than this page, so the letter she typed there is not the letter here; the answer was matched by what the option says, not by its position
 level: edge
 ```
 
@@ -619,7 +622,8 @@ recommended: yes: a note above the latest version gives the reason in plain word
 default_if_no_answer: no: the page says nothing
 door: one-way
 who: the PM, Apoorva Ankit
-status: open
+status: answered
+answer: option A as this page writes them - pm:answers.md "yes: a note above the latest version gives the reason in plain words, for legal only". She answered it on Atlas LB-677 on 2026-11-19. Atlas showed a shorter list of options than this page, so the letter she typed there is not the letter here; the answer was matched by what the option says, not by its position
 level: edge
 ```
 
@@ -633,6 +637,7 @@ default_if_no_answer: one line per version open in Word, naming it: "Editing v<n
 door: two-way
 level: edge
 who: [product]
-status: open
+status: answered
+answer: option A as this page writes them - pm:answers.md "one line per version open in Word, naming the version, the time and the person". She answered it on Atlas LB-673 on 2026-11-19. Atlas showed a shorter list of options than this page, so the letter she typed there is not the letter here; the answer was matched by what the option says, not by its position
 answer: none
 ```

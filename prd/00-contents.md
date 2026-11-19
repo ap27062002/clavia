@@ -154,7 +154,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | page | id | kind | status | rules | open | questions |
 |---|---|---|---|---|---|---|
 | [Every version of a document is editable](part-4-requests/feature-every-version-editable.md) | feat.every-version-editable | feature | draft | 0 | 0 | 0 |
-| [An ask becomes a request from Slack, Teams, Outlook and Gmail](part-4-requests/feature-intake-channels.md) | feat.intake-channels | feature | draft | 0 | 0 | 24 |
+| [An ask becomes a request from Slack, Teams, Outlook and Gmail](part-4-requests/feature-intake-channels.md) | feat.intake-channels | feature | draft | 0 | 0 | 27 |
 | [A request's documents](part-4-requests/feature-intake-documents.md) | feat.intake-documents | feature | draft | 0 | 0 | 0 |
 | [Find a request](part-4-requests/feature-intake-list.md) | feat.intake-list | feature | draft | 0 | 0 | 3 |
 | [Requester view](part-4-requests/feature-intake-requester-view.md) | feat.intake-requester-view | feature | draft | 0 | 0 | 1 |
@@ -183,7 +183,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Send legal's reply to the asker out to the joined channel thread or mail](part-4-requests/legal-activity/send-reply-to-channel.md) | legal-activity.send-reply-to-channel | action | draft | 5 | 3 | 2 |
 | [Bring the asker's answer in a joined thread back into the request](part-4-requests/legal-activity/take-channel-reply.md) | legal-activity.take-channel-reply | action | draft | 5 | 4 | 3 |
 | [Legal comment](part-4-requests/legal-comment/00-about.md) | legal-comment | thing | draft | 23 | 0 | 31 |
-| [Sync a comment with Word or Google Docs](part-4-requests/legal-comment/sync-comment.md) | legal-comment.sync-comment | action | draft | 20 | 6 | 19 |
+| [Sync a comment with Word or Google Docs](part-4-requests/legal-comment/sync-comment.md) | legal-comment.sync-comment | action | draft | 20 | 5 | 19 |
 | [Legal document](part-4-requests/legal-document/00-about.md) | legal-document | thing | draft | 14 | 0 | 17 |
 | [Accept or reject the tracked changes in a request's document](part-4-requests/legal-document/accept-reject-change.md) | legal-document.accept-reject-change | action | draft | 6 | 0 | 4 |
 | [Add a document to a request, or a new version to a document, and only a Word .docx](part-4-requests/legal-document/add.md) | legal-document.add | action | draft | 13 | 1 | 11 |
@@ -191,9 +191,9 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Ask Clavia about a request's document in its side pane](part-4-requests/legal-document/ask-in-pane.md) | legal-document.ask-in-pane | action | draft | 11 | 0 | 10 |
 | [Delete a document](part-4-requests/legal-document/delete.md) | legal-document.delete | action | conflict | 11 | 0 | 10 |
 | [Download a version as a Word file with the comments the person may read](part-4-requests/legal-document/download.md) | legal-document.download | action | draft | 7 | 0 | 5 |
-| [Type into a request's document on the request page](part-4-requests/legal-document/edit-in-place.md) | legal-document.edit-in-place | action | draft | 39 | 2 | 30 |
-| [Open a document in Word or Google Docs](part-4-requests/legal-document/open-in-editor.md) | legal-document.open-in-editor | action | draft | 12 | 2 | 10 |
-| [Clavia proposes edits to a request's document from a chat](part-4-requests/legal-document/propose-edits-by-chat.md) | legal-document.propose-edits-by-chat | action | draft | 8 | 2 | 8 |
+| [Type into a request's document on the request page](part-4-requests/legal-document/edit-in-place.md) | legal-document.edit-in-place | action | draft | 39 | 1 | 31 |
+| [Open a document in Word or Google Docs](part-4-requests/legal-document/open-in-editor.md) | legal-document.open-in-editor | action | draft | 12 | 0 | 10 |
+| [Clavia proposes edits to a request's document from a chat](part-4-requests/legal-document/propose-edits-by-chat.md) | legal-document.propose-edits-by-chat | action | draft | 8 | 0 | 8 |
 | [Close an idle editor session](part-4-requests/legal-document/reclaim-as-version.md) | legal-document.reclaim-as-version | action | draft | 7 | 1 | 9 |
 | [Catch Word up after the workspace's SharePoint sign-in is renewed](part-4-requests/legal-document/reconnect-editor.md) | legal-document.reconnect-editor | action | draft | 7 | 0 | 3 |
 | [Ask Clavia for other wording on a playbook suggestion (Edit with AI)](part-4-requests/legal-document/refine-suggestion.md) | legal-document.refine-suggestion | action | draft | 2 | 0 | 0 |
@@ -206,7 +206,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Draft and hand a document email to Outlook](part-4-requests/legal-email/create.md) | legal-email.create | action | draft | 15 | 0 | 12 |
 | [Log a counterparty's reply on the request's thread](part-4-requests/legal-email/log-reply.md) | legal-email.log-reply | action | draft | 3 | 0 | 3 |
 | [Mark an email sent once Outlook's own Sent Items shows it went](part-4-requests/legal-email/mark-sent.md) | legal-email.mark-sent | action | draft | 3 | 0 | 3 |
-| [Legal request](part-4-requests/legal-request/00-about.md) | legal-request | thing | draft | 61 | 3 | 69 |
+| [Legal request](part-4-requests/legal-request/00-about.md) | legal-request | thing | draft | 61 | 2 | 69 |
 | [Answer a general ask in the thread, and ask whether it did](part-4-requests/legal-request/answer-channel-ask.md) | legal-request.answer-channel-ask | action | draft | 8 | 3 | 4 |
 | [Delete a request for good](part-4-requests/legal-request/delete.md) | legal-request.delete | action | draft | 7 | 0 | 2 |
 | [Join a second ask from the same person about the same thing to the first request](part-4-requests/legal-request/join-channel-ask.md) | legal-request.join-channel-ask | action | draft | 6 | 5 | 5 |
@@ -217,10 +217,10 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Hear each new message on Slack](part-4-requests/legal-request/listen-to-slack.md) | legal-request.listen-to-slack | action | draft | 2 | 2 | 0 |
 | [Hear each new message on Teams](part-4-requests/legal-request/listen-to-teams.md) | legal-request.listen-to-teams | action | draft | 2 | 2 | 0 |
 | [Match the sender of a channel ask to an app user](part-4-requests/legal-request/match-channel-sender.md) | legal-request.match-channel-sender | action | draft | 3 | 2 | 2 |
-| [Notice a message in Slack, Teams or a mailbox that may be an ask for legal](part-4-requests/legal-request/notice-channel-ask.md) | legal-request.notice-channel-ask | action | draft | 8 | 5 | 5 |
-| [Raise a request from a channel ask, and reply in the thread with its number and link](part-4-requests/legal-request/raise-from-channel.md) | legal-request.raise-from-channel | action | draft | 10 | 6 | 6 |
-| [Read a channel ask, say what it is, and wait for the person to let it stand](part-4-requests/legal-request/read-channel-ask.md) | legal-request.read-channel-ask | action | draft | 6 | 2 | 5 |
-| [Reply to a mail ask first, by its kind, and raise it once the sender confirms](part-4-requests/legal-request/reply-to-mail-ask.md) | legal-request.reply-to-mail-ask | action | draft | 4 | 2 | 2 |
+| [Notice a message in Slack, Teams or a mailbox that may be an ask for legal](part-4-requests/legal-request/notice-channel-ask.md) | legal-request.notice-channel-ask | action | draft | 8 | 4 | 6 |
+| [Raise a request from a channel ask, and reply in the thread with its number and link](part-4-requests/legal-request/raise-from-channel.md) | legal-request.raise-from-channel | action | draft | 10 | 5 | 6 |
+| [Read a channel ask, say what it is, and wait for the person to let it stand](part-4-requests/legal-request/read-channel-ask.md) | legal-request.read-channel-ask | action | draft | 6 | 1 | 5 |
+| [Reply to a mail ask first, by its kind, and raise it once the sender confirms](part-4-requests/legal-request/reply-to-mail-ask.md) | legal-request.reply-to-mail-ask | action | draft | 4 | 1 | 2 |
 | [Keep the channel thread on the request, so replies reach the asker](part-4-requests/legal-request/save-channel-thread.md) | legal-request.save-channel-thread | action | draft | 2 | 2 | 2 |
 | [Start the channel agent, with its tools and its instructions](part-4-requests/legal-request/start-channel-agent.md) | legal-request.start-channel-agent | action | draft | 2 | 2 | 1 |
 | [Request](part-4-requests/obj-lb-request/00-about.md) | obj-lb-request | thing | removed | 4 | 0 | 11 |

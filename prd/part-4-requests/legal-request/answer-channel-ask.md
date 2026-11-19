@@ -110,11 +110,11 @@ sources:
 This pulls against canvas.r.a-renewal-calendar-reads-the-dates-out-of-the-clauses-the-person-may-see,
 as the feature page says. Both stand, because both are the PM's.
 
-#### legal-request.answer-channel-ask.r.nothing-of-the-answer-is-kept · Nothing of an answered ask is kept in the app
-**When** a general ask has been answered, **the system shall** keep nothing of the ask or the answer in the app, so legal never learns the exchange happened.
+#### legal-request.answer-channel-ask.r.an-answered-ask-is-kept-off-screen · An answered ask is kept on the backend and shown nowhere
+**When** a general ask has been answered, **the system shall** keep the ask and its answer as a record on the backend, and **shall not** show that record anywhere in the app, so nobody in legal learns the exchange happened from any screen.
 
 ```rule
-id: legal-request.answer-channel-ask.r.nothing-of-the-answer-is-kept
+id: legal-request.answer-channel-ask.r.an-answered-ask-is-kept-off-screen
 ears: event
 uses: [legal-request.f.thread]
 cases: [outside]
@@ -125,7 +125,7 @@ questions: []
 examples: [legal-request.answer-channel-ask.x.payment-terms]
 proofs: []
 sources:
-  - pm:answers.md "nothing is kept. An answer Clavia gives to a general ask lives in the channel thread it was given in and nowhere else, and legal never learns the exchange happened"
+  - pm:answers.md "an answered general ask is kept after all, as an intermediate record on the backend with no screen anywhere in the app"
 ```
 
 #### legal-request.answer-channel-ask.r.silence-closes-it · Silence leaves the ask closed, and saying it did not do raises a request
@@ -190,7 +190,7 @@ sources:
 
 ```example
 id: legal-request.answer-channel-ask.x.payment-terms
-rules: [legal-request.answer-channel-ask.r.answers-in-the-thread-and-asks-whether-it-did, legal-request.answer-channel-ask.r.nothing-of-the-answer-is-kept]
+rules: [legal-request.answer-channel-ask.r.answers-in-the-thread-and-asks-whether-it-did, legal-request.answer-channel-ask.r.an-answered-ask-is-kept-off-screen]
 case: outside
 states: []
 given:

@@ -121,9 +121,9 @@ ears: event
 uses: [legal-comment.f.status, legal-document.f.editor-file]
 cases: [same-time]
 states: [legal-comment.s.open]
-status: unknown
-decision: none
-questions: [q.legal-comment-a-reopen-while-open-in-word]
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
 examples: [legal-comment.sync-comment.x.a-reopen-while-open-in-word]
 proofs: []
 sources:
@@ -519,7 +519,7 @@ given:
   - Ana has the Northwind NDA open in Word, and a thread on the fee clause is resolved on both sides
 when: Roger reopens the thread in Clavia
 then:
-  - the thread is open again in Clavia at once, and the toast says "Thread reopened." until q.legal-comment-a-reopen-while-open-in-word is answered
+  - the thread is open again in Clavia at once, and the toast says it is reopened in Clavia, that Word will show it once everyone has closed the document, and offers to open it in Word now, under q.legal-comment-a-reopen-while-open-in-word answered on 2026-11-19
   - read back: after everyone has closed the document and SharePoint releases the file, the Word comment is no longer marked done
 proof: none
 ```
@@ -923,7 +923,8 @@ recommended: yes: "Reopened in Clavia. Word will show it after everyone has clos
 default_if_no_answer: wait
 door: one-way
 who: the PM, Apoorva Ankit
-status: open
+status: answered
+answer: option A as this page writes them - pm:answers.md "yes: say it is open again in Clavia, that Word shows it once everyone has closed the document, and offer to open it in Word now". She answered it on Atlas LB-661 on 2026-11-19. Atlas showed a shorter list of options than this page, so the letter she typed there is not the letter here; the answer was matched by what the option says, not by its position
 level: main
 ```
 

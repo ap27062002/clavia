@@ -15,7 +15,7 @@ Each line names where its words come from. The action's own page is [part-4-requ
 - **Who may:** Editor connector (`actor.editor-connector`), timer.editor-idle (`timer.editor-idle`).
 - **Started from:** Editor connector (outside).
 - **Where the code starts it:** `6add009cf14ba609d4f88640`, `timer.editor-idle`.
-- **Its own rules:** 20 (14 decided, 6 unknown).
+- **Its own rules:** 20 (15 decided, 5 unknown).
 - **Linked things it reaches:** 2 rows. **People part way through:** 2 rows.
 - **At a glance:** legal-comment.l.document → keep; legal-comment.l.request → keep. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
 
@@ -59,8 +59,8 @@ settled it otherwise on 2026-11-01; LB-422 brought the pull direction back to ab
 
 #### legal-comment.sync-comment.r.a-reopen-while-open-in-word · What a reopen in Clavia says while the document is open in Word
 **When** somebody reopens a thread in Clavia's comments pane on a document that is open in Word, **the system shall** say what q.legal-comment-a-reopen-while-open-in-word decides. The same lock holds the reopen back from Word until everyone has closed it, but the PM's answer names a resolve only, so the pane still says "Thread reopened." today.
-- Status: unknown; open: q.legal-comment-a-reopen-while-open-in-word.
-- Example legal-comment.sync-comment.x.a-reopen-while-open-in-word: Given Ana has the Northwind NDA open in Word, and a thread on the fee clause is resolved on both sides. When Roger reopens the thread in Clavia. Then the thread is open again in Clavia at once, and the toast says "Thread reopened." until q.legal-comment-a-reopen-while-open-in-word is answered; read back: after everyone has closed the document and SharePoint releases the file, the Word comment is no longer marked done.
+- Status: decided.
+- Example legal-comment.sync-comment.x.a-reopen-while-open-in-word: Given Ana has the Northwind NDA open in Word, and a thread on the fee clause is resolved on both sides. When Roger reopens the thread in Clavia. Then the thread is open again in Clavia at once, and the toast says it is reopened in Clavia, that Word will show it once everyone has closed the document, and offers to open it in Word now, under q.legal-comment-a-reopen-while-open-in-word answered on 2026-11-19; read back: after everyone has closed the document and SharePoint releases the file, the Word comment is no longer marked done.
 
 #### legal-comment.sync-comment.r.with-the-clavia-pane-open-comment-changes-reach-word-in-seconds · With the Clavia pane open in Word, comment changes cross in seconds both ways
 **While** a request's document is open in Word with the Clavia pane open and in view, **the system shall** every 2 seconds compare Word's comments with Clavia's threads, and **shall** carry a resolve, a reopen, a reply, a new comment or a delete made on either side to the other within seconds, in place of the timing of legal-comment.sync-comment.r.reply-resolve-and-delete-sync-both-ways: a change made in Word goes to Clavia with Word's file, and a change made in Clavia is made in the open document by the pane. A new Clavia comment goes on the words it quotes, at the same occurrence; one whose words Word no longer has waits for the next round. **While** the pane is closed or hidden, the timing of legal-comment.sync-comment.r.reply-resolve-and-delete-sync-both-ways stands.
@@ -187,7 +187,7 @@ None.
 
 ## 10. Open questions on the way
 
-- [q.legal-comment-a-reopen-while-open-in-word](../part-4-requests/legal-comment/sync-comment.md) (one-way door, open): A reopen in Clavia is held back from an open Word file by the same lock as a resolve. Your LB-433 answer gave the words for a resolve. Should a reopen say the same kind of thing? If no answer: wait.
+- [q.legal-comment-a-reopen-while-open-in-word](../part-4-requests/legal-comment/sync-comment.md) (one-way door, answered): A reopen in Clavia is held back from an open Word file by the same lock as a resolve. Your LB-433 answer gave the words for a resolve. Should a reopen say the same kind of thing? If no answer: wait.
 - [q.legal-comment-a-resolve-while-open-in-word](../part-4-requests/legal-comment/sync-comment.md) (one-way door, answered): A thread resolved in Clavia does not show as resolved in Word while the document is open there, because SharePoint locks the file and refuses Clavia's write until everyone has closed it (up to an hour after). What should Clavia do? If no answer: wait.
 - [q.legal-comment-google-docs-build-now](../part-4-requests/legal-comment/sync-comment.md) (one-way door, answered): dec.2026-10-31.comment-word-sync-in-full already decided "both editors" in full, but only the SharePoint/Word half is built — nothing for Google Docs exists. The 2026-11-01 audit asked the PM to reconfirm: build Google now, completing the decided scope, or put it off? If no answer: wait.
 - [q.legal-comment-sharepoint-library-privacy](../part-4-requests/legal-comment/sync-comment.md) (one-way door, answered): The shared .docx that backs Word sync holds every comment thread on it — including ones legal keeps to itself — and anyone with access to the SharePoint library can open the file and read them, appearing under the shared service account's name rather than the real author. Should the library be restricted to legal only, or should the file leave out threads a reader isn't meant to see? If no answer: wait.

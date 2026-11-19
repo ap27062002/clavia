@@ -551,7 +551,7 @@ cases: [call-fails]
 states: [legal-document.s.live]
 status: unknown
 decision: none
-questions: [q.legal-document-typed-text-snapshot-fails]
+questions: [q.legal-document-typed-text-snapshot-fails-restated]
 examples: [legal-document.edit-in-place.x.the-snapshot-fails]
 proofs: []
 sources:
@@ -567,9 +567,9 @@ ears: event
 uses: [legal-document.f.versions]
 cases: [copy]
 states: [legal-document.s.live]
-status: unknown
-decision: none
-questions: [q.legal-document-compare-with-edits]
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
 examples: [legal-document.edit-in-place.x.compare-offers-the-edits]
 proofs: []
 sources:
@@ -1187,7 +1187,7 @@ given:
   - Ana changed "two years" to "three years" in v4 in place
 when: Roger uploads v5, and the snapshot of v4's typed words fails
 then:
-  - what happens waits on q.legal-document-typed-text-snapshot-fails; the planned build adds v5 and says the typed words were not kept
+  - what happens waits on q.legal-document-typed-text-snapshot-fails-restated; the planned build adds v5 and says the typed words were not kept
 proof: none
 ```
 
@@ -1200,7 +1200,7 @@ given:
   - v4 shows "Edited in place by Ana", and v5 was uploaded after it
 when: Ana opens Compare
 then:
-  - whether "v4 with edits" can be picked waits on q.legal-document-compare-with-edits
+  - a version with typed edits can be picked, as a side of its own, under q.legal-document-compare-with-edits answered on 2026-11-19
   - read back: Compare's list of versions shows whether "v4 with edits" is offered
 proof: none
 ```
@@ -1705,8 +1705,22 @@ recommended: the upload goes through and the page says the typed words were not 
 default_if_no_answer: wait
 door: one-way
 who: the PM, relayed by Vinay Khatri
-status: open
+status: answered
+answer: she answered the premise, not the options - pm:answers.md "she answered the premise rather than the two options: every version is its own independent file". On Atlas LB-676 she wrote that every version is its own file so there is no meaning in replacing one text with another. The failure the question asks about is therefore not settled, and is asked again as q.legal-document-typed-text-snapshot-fails-restated
 level: edge
+```
+
+```question
+id: q.legal-document-typed-text-snapshot-fails-restated
+blocks: [legal-document.edit-in-place]
+ask: Every version is its own file, so nothing is replaced - but the snapshot of typed words can still fail to save. When it does, does the upload go through?
+options: [the upload goes through and the page says the typed words were not kept; the upload is refused until the words can be kept]
+recommended: the upload goes through and the page says the typed words were not kept
+default_if_no_answer: the upload goes through and the page says the typed words were not kept
+door: two-way
+level: edge
+who: the PM, Apoorva Ankit
+status: open
 ```
 
 ```question
@@ -1718,7 +1732,8 @@ recommended: yes, as a side of its own in Compare
 default_if_no_answer: no, it is only opened to read
 door: two-way
 who: the PM, Vinay Khatri
-status: open
+status: answered
+answer: option A as this page writes them - pm:answers.md "yes, as a side of its own in Compare". She answered it on Atlas LB-671 on 2026-11-19. Atlas showed a shorter list of options than this page, so the letter she typed there is not the letter here; the answer was matched by what the option says, not by its position
 level: edge
 ```
 

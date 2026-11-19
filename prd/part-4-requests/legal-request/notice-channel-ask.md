@@ -85,13 +85,14 @@ ears: event
 uses: [legal-request.f.source]
 cases: [outside]
 states: []
-status: unknown
-decision: none
-questions: [q.legal-request-channel-what-counts-as-naming-legal]
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
 examples: [legal-request.notice-channel-ask.x.the-word-legal-is-not-a-tag]
 proofs: []
 sources:
   - pm:answers.md "a message becomes an ask when legal is mentioned in it or the app is tagged"
+  - pm:answers.md "only a mention of legal, a mention of Clavia, the replies inside those mention threads, and legal"
 ```
 
 #### legal-request.notice-channel-ask.r.a-mail-to-legals-mailbox-is-a-doorway · A mail sent or copied to legal's mailbox is a doorway
@@ -343,8 +344,22 @@ default_if_no_answer: wait
 door: one-way
 level: main
 who: the PM, Apoorva Ankit
-status: open
+status: answered
+answer: settled on 2026-11-20 when the two lists were put side by side - pm:answers.md "the doorways are a mention of Clavia, a channel, a mailbox, the replies inside those mention threads, and a direct message". That is wider than either earlier list: it restores the direct message and the channel that LB-952 had dropped, and keeps the mailbox and the thread replies LB-952 added. What it does not name is a mention of legal that does not tag Clavia, which her first answer of 2026-11-18 did name, and that is q.legal-request-channel-a-mention-of-legal-without-clavia
 answer: none
+```
+
+```question
+id: q.legal-request-channel-a-mention-of-legal-without-clavia
+blocks: [legal-request.notice-channel-ask.r.what-counts-as-naming-legal]
+ask: Somebody writes that they need legal to look at something, naming a lawyer or the legal team, without tagging Clavia. Is that a doorway?
+options: [no: only a mention of Clavia counts, so legal is summoned by tagging the app and not by being talked about; yes: naming legal counts too, as the first answer of 2026-11-18 said, which means Clavia reads who is a lawyer in every channel it is in]
+recommended: no: only a mention of Clavia counts, so legal is summoned by tagging the app and not by being talked about
+default_if_no_answer: no: only a mention of Clavia counts, so legal is summoned by tagging the app and not by being talked about
+door: one-way
+level: main
+who: the PM, Apoorva Ankit
+status: open
 ```
 
 ```question

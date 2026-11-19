@@ -2109,13 +2109,14 @@ feature: feat.intake-work.scope.prototype-controls
 uses: [legal-request.f.envelopes]
 cases: []
 states: []
-status: unknown
-decision: none
-questions: [q.legal-request-a-handoff-that-is-never-sent]
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
 examples: [legal-request.x.a-handoff-nobody-sent]
 proofs: []
 sources:
   - pm:request-2026-11-11-docusign-handoff.md "redirect the user to https://apps.docusign.com/send/prepare/9d19711f-56e5-8af7-8134-d140eead0efa?isNew=true"
+  - pm:answers.md "do not change the status of the doc"
 ```
 
 ```example
@@ -2156,7 +2157,8 @@ default_if_no_answer: wait
 door: one-way
 level: main
 who: the PM, Apoorva Ankit
-status: open
+status: answered
+answer: the first option - pm:answers.md "the document's status is not changed when a handoff is started and never sent, which is the first option, that the request shows no sign of it". Her words on Atlas LB-706 were about the document rather than the request, and whether an abandoned DocuSign draft is ever cleared she did not say
 ```
 
 #### legal-request.r.signature-fields-go-at-anchor-text · Signature fields land at anchor text, else on a signature page at the end
@@ -3545,7 +3547,8 @@ recommended: the template answers it: the Mutual NDA template means mutual, and 
 default_if_no_answer: the template answers it: the Mutual NDA template means mutual, and the One-way NDA template means only we share, the same as a bare "one-way" in the chat
 door: two-way
 who: the PM, Apoorva Ankit
-status: open
+status: answered
+answer: option A as this page writes them - pm:answers.md "the template answers it: a Mutual NDA means mutual, and a One-way NDA means only we share". She answered it on Atlas LB-707 on 2026-11-19. Atlas showed a shorter list of options than this page, so the letter she typed there is not the letter here; the answer was matched by what the option says, not by its position
 ```
 
 ```question

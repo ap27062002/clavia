@@ -1033,7 +1033,8 @@ default_if_no_answer: legal, the writer, and anyone the reply itself tags (the P
 level: main
 door: one-way
 who: the PM, Apoorva Ankit
-status: open
+status: answered
+answer: option A as this page writes them - pm:answers.md "legal, the writer, and anyone the reply itself names, and nobody else the note names". She answered it on Atlas LB-659 on 2026-11-19. Atlas showed a shorter list of options than this page, so the letter she typed there is not the letter here; the answer was matched by what the option says, not by its position
 answer: none
 ```
 
@@ -1047,7 +1048,8 @@ default_if_no_answer: yes: every note that names a person outside legal is shown
 level: main
 door: one-way
 who: the PM, Apoorva Ankit
-status: open
+status: answered
+answer: option A as this page writes them - pm:answers.md "yes: every note that names a person outside legal is shown to them, whenever it was written". She answered it on Atlas LB-658 on 2026-11-19. Atlas showed a shorter list of options than this page, so the letter she typed there is not the letter here; the answer was matched by what the option says, not by its position
 answer: none
 ```
 

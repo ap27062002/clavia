@@ -120,14 +120,15 @@ uses: [legal-document.f.artifact-id]
 cases: []
 states: [legal-document.s.live]
 level: edge
-status: unknown
-decision: none
-questions: [q.legal-document-chat-edits-inside-a-pending-change]
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
 examples: [legal-document.propose-edits-by-chat.x.ana-changes-the-date-again, legal-document.propose-edits-by-chat.x.inside-rogers-tracked-edit]
 proofs: []
 sources:
   - be:entities/WORKFLOW_DEFINITION/6aed5648ad938653b0173d49_9.json "reword Clavia's own pending insertion in place"
   - be:entities/WORKFLOW_DEFINITION/6aed5648ad938653b0173d49_9.json "legal settles tracked edits from the More menu"
+  - pm:answers.md "inside anyone else change, write nothing and say whose change it is and where legal settles it"
 ```
 
 #### legal-document.propose-edits-by-chat.r.the-request-editor-opens-beside-the-chat · The request's own document opens beside the chat
@@ -183,13 +184,14 @@ ears: event
 uses: []
 cases: [deleted-link]
 states: []
-status: unknown
-decision: none
-questions: [q.legal-document-chat-edits-panel-document-gone]
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
 examples: [legal-document.propose-edits-by-chat.x.a-deleted-document-reopened]
 proofs: []
 sources:
   - fe:clavia/artifact/viewers/RequestDocumentArtifact.tsx "This document is no longer on the request"
+  - pm:answers.md "no panel opens at all"
 ```
 
 #### legal-document.propose-edits-by-chat.r.which-version-a-chat-proposes-into · Which version Clavia's chat proposals go into once every version is editable
@@ -451,7 +453,8 @@ recommended: it says This document is no longer on the request, It was removed f
 default_if_no_answer: it says This document is no longer on the request, with Open RQ-n, as built
 door: two-way
 who: Apoorva Ankit, PM for Intake
-status: open
+status: answered
+answer: option B as this page writes them - pm:answers.md "no panel opens at all". She answered it on Atlas LB-670 on 2026-11-19. Atlas showed a shorter list of options than this page, so the letter she typed there is not the letter here; the answer was matched by what the option says, not by its position
 level: main
 ```
 
@@ -507,7 +510,8 @@ default_if_no_answer: the recommended option, as built (LB-536)
 door: two-way
 level: edge
 who: Apoorva Ankit, PM for Intake
-status: open
+status: answered
+answer: option B as this page writes them - pm:answers.md "inside anyone else change, write nothing and say whose change it is and where legal settles it". She answered it on Atlas LB-669 on 2026-11-19. Atlas showed a shorter list of options than this page, so the letter she typed there is not the letter here; the answer was matched by what the option says, not by its position
 answer: none
 ```
 

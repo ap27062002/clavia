@@ -850,7 +850,8 @@ default_if_no_answer: wait
 door: one-way
 who: the developers, with the platform team
 level: main
-status: open
+status: answered
+answer: option C as this page writes them - pm:answers.md "the personal data mark is not set at all, and the mark stays in this book only". She answered it on Atlas LB-657 on 2026-11-19. Atlas showed a shorter list of options than this page, so the letter she typed there is not the letter here; the answer was matched by what the option says, not by its position
 ```
 
 ```question

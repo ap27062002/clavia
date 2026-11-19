@@ -49,8 +49,8 @@ the person saying no, within a few days, turns it into a request. Nothing of the
 - Status: decided.
 - Example legal-request.answer-channel-ask.x.what-the-acme-contract-says: Given the signed Acme MSA caps liability at 1x fees; Dan is a Slack guest with no platform user, in #deal-acme with 14 others. When Dan tags the app with "what is the liability cap in our Acme contract?". Then Clavia answers in #deal-acme "The signed Acme MSA caps liability at 1x fees."; nobody is asked whether Dan may see that contract; read back: the 14 others in #deal-acme can read the answer in the thread.
 
-#### legal-request.answer-channel-ask.r.nothing-of-the-answer-is-kept · Nothing of an answered ask is kept in the app
-**When** a general ask has been answered, **the system shall** keep nothing of the ask or the answer in the app, so legal never learns the exchange happened.
+#### legal-request.answer-channel-ask.r.an-answered-ask-is-kept-off-screen · An answered ask is kept on the backend and shown nowhere
+**When** a general ask has been answered, **the system shall** keep the ask and its answer as a record on the backend, and **shall not** show that record anywhere in the app, so nobody in legal learns the exchange happened from any screen.
 - Status: decided.
 - Example legal-request.answer-channel-ask.x.payment-terms: Given the playbook "Sales MSA" says our standard payment term is 30 days. When Priya tags the app with "what is our standard payment term?". Then Clavia answers in the thread "Our standard is 30 days (Sales MSA playbook). Did this do what you needed?"; read back: no record of the app holds the question or the answer, and the Intake list is unchanged.
 
@@ -67,7 +67,7 @@ the person saying no, within a few days, turns it into a request. Nothing of the
 
 #### legal-request.answer-channel-ask.r.a-few-days-then-cold · A no after a few days starts a fresh ask, not the old one
 **When** the person says the answer did not do more than a few days after Clavia asked, **the system shall** treat it as a fresh ask and read it again, and **shall not** raise the old one.
-- Status: unknown; open: q.intake-channels-how-many-days-is-a-few, q.legal-request-channel-where-the-waiting-is-remembered.
+- Status: unknown; open: q.intake-channels-how-many-days-is-a-few; answered: q.legal-request-channel-where-the-waiting-is-remembered.
 - Example legal-request.answer-channel-ask.x.a-no-ten-days-later: Given Clavia answered Priya on 1 March and asked "Did this do?"; a few days is set at seven. When Priya replies "no" on 11 March. Then the old answer is not raised; Clavia reads Priya's line as a fresh ask; read back: no request is made until Priya lets the new reading stand.
 
 ## 3. What happens to linked things
@@ -102,7 +102,7 @@ None: no history rule names this action.
 - **same-time**: [legal-request.notice-channel-ask.r.a-second-delivery-does-nothing](../part-4-requests/legal-request/notice-channel-ask.md) · The same message delivered twice is noticed once (unknown; open: q.legal-request-channel-a-second-delivery).
 - **scope**: [q.legal-request-channel-how-much-the-answer-reads](../part-4-requests/legal-request/answer-channel-ask.md). Open question: How much does one answer read? The repository may hold thousands of contracts.
 - **server-check**: n/a, the PM ruled that nothing is checked before an answer, so there is no refusal to make on the server.
-- **time**: [legal-request.answer-channel-ask.r.a-few-days-then-cold](../part-4-requests/legal-request/answer-channel-ask.md) · A no after a few days starts a fresh ask, not the old one (unknown; open: q.intake-channels-how-many-days-is-a-few, q.legal-request-channel-where-the-waiting-is-remembered).
+- **time**: [legal-request.answer-channel-ask.r.a-few-days-then-cold](../part-4-requests/legal-request/answer-channel-ask.md) · A no after a few days starts a fresh ask, not the old one (unknown; open: q.intake-channels-how-many-days-is-a-few; answered: q.legal-request-channel-where-the-waiting-is-remembered).
 - **who-may**: [legal-request.answer-channel-ask.r.no-check-on-who-hears](../part-4-requests/legal-request/answer-channel-ask.md) · Nothing is checked before an answer says what a signed contract says (decided).
 
 ## 8. Where the screen says something else
@@ -117,7 +117,7 @@ None: no row on its page says the screen and the system disagree.
 
 - [q.legal-request-channel-what-a-reply-must-not-hold](../part-4-requests/legal-request/read-channel-ask.md) (one-way door, open): Clavia's replies go into rooms with other people in them. Besides what the PM already allowed, what must a reply never hold? If no answer: wait.
 - [q.legal-request-channel-when-nothing-covers-the-ask](../part-4-requests/legal-request/answer-channel-ask.md) (one-way door, open): A general ask is not covered by any playbook, standard clause or signed contract. What does Clavia say? If no answer: wait.
-- [q.legal-request-channel-where-the-waiting-is-remembered](../part-4-requests/legal-request/read-channel-ask.md) (one-way door, open): A reading waits on the person, and an answer waits a few days for "it did not do". The PM ruled that nothing of an answered ask is kept. Where does the run find what it is waiting on, and when it asked? If no answer: wait.
+- [q.legal-request-channel-where-the-waiting-is-remembered](../part-4-requests/legal-request/read-channel-ask.md) (one-way door, answered): A reading waits on the person, and an answer waits a few days for "it did not do". The PM ruled that nothing of an answered ask is kept. Where does the run find what it is waiting on, and when it asked? If no answer: wait.
 - [q.intake-channels-how-many-days-is-a-few](../part-4-requests/feature-intake-channels.md) (two-way door, open): An answered ask can be rejected for a few days and not after. How many days? If no answer: seven, so a working week covers somebody who asked on a Friday and read it on the Monday.
 - [q.legal-request-channel-a-paper-that-is-gone](../part-4-requests/legal-request/answer-channel-ask.md) (two-way door, open): An answer would rest on a playbook that is archived or a contract that was deleted from the repository. Is it used? If no answer: only published playbooks and documents still in the repository are read; archived and deleted ones are never a source.
 - [q.legal-request-channel-a-reply-that-did-not-go-out](../part-4-requests/legal-request/read-channel-ask.md) (two-way door, open): Clavia's reply into a channel or a mail fails or times out. What happens? If no answer: it tries again up to 3 times over a few minutes, then gives up and keeps nothing.

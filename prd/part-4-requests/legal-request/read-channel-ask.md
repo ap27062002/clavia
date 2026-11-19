@@ -114,7 +114,7 @@ sources:
 ```
 
 #### legal-request.read-channel-ask.r.where-the-waiting-is-remembered · What the reading is waiting on is read back from the thread itself
-**While** a reading waits on the person, **the system shall** know what it is waiting on from the channel thread itself, Clavia's own last reply in it and that reply's time, and **shall** keep nothing of it in the app.
+**While** a reading waits on the person, **the system shall** keep what it is waiting on as a record on the backend — the channel thread, Clavia's own last reply in it and that reply's time — and **shall not** show that record anywhere in the app.
 
 ```rule
 id: legal-request.read-channel-ask.r.where-the-waiting-is-remembered
@@ -122,14 +122,14 @@ ears: state
 uses: [legal-request.f.thread]
 cases: [time]
 states: []
-status: unknown
-decision: none
-questions: [q.legal-request-channel-where-the-waiting-is-remembered]
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
 remembers: Clavia's last reply in the channel thread and its time, until the channel deletes the thread
 examples: [legal-request.read-channel-ask.x.the-person-answers-the-next-day]
 proofs: []
 sources:
-  - pm:answers.md "nothing is kept. An answer Clavia gives to a general ask lives in the channel thread it was given in and nowhere else"
+  - pm:answers.md "an answered general ask is kept after all, as an intermediate record on the backend with no screen anywhere in the app"
 ```
 
 #### legal-request.read-channel-ask.r.a-changed-reading-goes-on-as-the-new-kind · A reading the person changes goes on as the kind they named
@@ -293,7 +293,8 @@ default_if_no_answer: wait
 door: one-way
 level: edge
 who: the PM, Apoorva Ankit
-status: open
+status: answered
+answer: a record on the backend, shown nowhere - pm:answers.md "an answered general ask is kept after all, as an intermediate record on the backend with no screen anywhere in the app". She gave it on the build ticket LB-936 in her own words, keep a intermittent record somewhere in the BE with no UI for this, and on LB-947 about the thread itself, keep it on be but not on ui. It replaces her earlier ruling that nothing was kept, which she confirmed when asked which stood
 answer: none
 ```
 
