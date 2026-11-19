@@ -114,3 +114,9 @@ Answer: no
 
 ## 9. Follow-up (2026-11-19, PR 2)
 - Look and feel only, no book row: once its words wrap, the small box under a conversation stacks as the full box does (words on top across the whole width, its buttons in a row under them), and every box's scroll bar runs down the box's right edge. The request page's Ask bar turns from a capsule to a 16 px box once it wraps. Asked by Harshal Baban Kotti on LB-920 with three screenshots.
+
+## 10. Follow-up (2026-11-19, PR 3)
+- Asked by Harshal Baban Kotti on LB-920 in chat: every chat box should behave like Claude's chat box (claude.ai): words always on top, the buttons always in a row under them, and the box grows much taller before it scrolls.
+- Book row changed first by write-prd: chg.2026-11-19.lb-920-chat-boxes-grow-taller. screen.composer.box now grows with each line up to 384 pixels or 40% of the window's height, whichever is smaller, then scrolls (fe:clavia/clavia.css "--ask-max: min(384px, 40vh);"); this replaces t.02's 168px for every Composer box. screen.request-page.ask-clavia states its own 168 pixel cap for the two Ask about boxes (fe:clavia/clavia.css "line-height: 22px; min-height: 38px; max-height: 168px; overflow-y: auto;"), unchanged in the code.
+- Look and feel only, no book row: the box under a conversation always lays out as the full box, words on top across the whole box, + on the left and the model picker and send on the right in a row under them, empty or not; no switch from one row to two.
+- Still the same slice and short path: the same three gap rows, no door word, no stored field; code.3 and code.4 above read with the new cap (the docked box's inline height, and the request page's dock, which keeps 168px).

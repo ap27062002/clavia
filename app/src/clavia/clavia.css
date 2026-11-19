@@ -401,6 +401,8 @@
 /* ---- composer.css ---- */
 .askwrap { position: relative; width: 100%; max-width: 660px; }
 .ask {
+  /* how tall a chat box with buttons grows before it scrolls, as Claude's chat box */
+  --ask-max: min(384px, 40vh);
   position: relative;
   background: var(--surface);
   border: 1px solid var(--line);
@@ -422,7 +424,7 @@
   padding: 19px 24px 7px; min-height: 88px;
   /* every composer grows with what is typed, up to this cap, then scrolls (the reference's chat
      box): Composer sets the height, so the cap lives here, the same for each place it is used */
-  max-height: 168px; overflow-y: auto;
+  max-height: var(--ask-max); overflow-y: auto;
 }
 .ask textarea::placeholder { color: var(--text-faint); }
 .askbar {
@@ -1297,55 +1299,43 @@
   animation: menuIn .18s var(--ease) backwards;
 }
 .ask-mini {
+  /* As Claude's chat box: the words always on top across the whole box, + on the left and the
+     model and send on the right in a row under them, empty or not. --ask-pr is the box's right
+     padding: the field reaches past it, so its scroll bar runs down the box's right edge. */
+  --ask-pr: 7px;
   display: flex; flex-wrap: wrap; align-items: center;
   gap: 2px;
-  padding: 5px 7px 5px 7px;
-  border-radius: 26px;
+  padding: 5px var(--ask-pr) 5px 7px;
+  border-radius: 16px;
 }
 .ask-mini .askbar { display: contents; }
 .ask-mini .modebar { order: 1; flex: 0 1 auto; min-width: 0; padding: 0; }
 .ask-mini .plus { order: 0; }
-.ask-mini .srcchips { order: 1; }
+.ask-mini .srcchips { order: 1; margin-right: auto; }
 .ask-mini textarea {
-  order: 2;
-  flex: 1 1 140px;
-  min-height: 26px; max-height: 168px;
-  
-  padding: 9px 6px 9px 2px;
+  order: -1; flex: 0 0 calc(100% + var(--ask-pr));
+  margin-right: calc(0px - var(--ask-pr));
+  min-height: 26px; max-height: var(--ask-max);
+  padding: 9px var(--ask-pr) 9px 2px;
   font-size: 15px; line-height: 1.45;
-  
-  scrollbar-width: none;
+  scrollbar-width: thin;
 }
 .ask-mini .mdl { order: 3; margin-left: 0; }
 .ask-mini .send { order: 4; }
 .ask-mini .send { width: 32px; height: 32px; border-radius: 999px; }
 .ask-mini .mdlbtn { font-size: 12.8px; padding: 0 10px; height: 30px; margin-right: 2px; }
-.ask-mini.hasmode { border-radius: 26px; }
 .ask-mini .modechip { height: 23px; font-size: 13.2px; padding: 0 10px 0 8px; }
-/* Under a chat, the enterprise chat's composer: a 58px white box, 1px #EDEBE8, a soft warm
-   shadow, 12px 12px 12px 16px inside, 16px/24px words; + on the left, send on the right, and our
-   dictation and model picker in the same row (LB-229, LB-274). */
+/* Under a chat, the enterprise chat's composer: a white box, 1px #EDEBE8, a soft warm shadow,
+   12px 12px 12px 16px inside, 16px/24px words; the words on top, then + on the left and our
+   dictation, model picker and send on the right (LB-229, LB-274, LB-920). */
 .thread-dock .ask-mini {
-  padding: 12px 12px 12px 16px;
-  /* 26px as the reference's box: round while it is one line, and still a box, not a capsule,
-     once it grows to several */
-  border: 1px solid #EDEBE8; border-radius: 26px; background: #FFF;
+  --ask-pr: 12px;
+  padding: 12px var(--ask-pr) 12px 16px;
+  border: 1px solid #EDEBE8; border-radius: 20px; background: #FFF;
   box-shadow: 0 4px 8px rgba(215, 211, 208, .3);
 }
 .thread-dock .ask-mini:focus-within { border-color: #EDEBE8; box-shadow: 0 4px 8px rgba(215, 211, 208, .3); }
-.thread-dock .ask-mini textarea { min-height: 32px; padding: 4px 6px 4px 4px; font-size: 16px; line-height: 24px; color: #201F1E; }
-/* Once the words wrap, the one-line box stacks as the full box (.ask): the words take the whole
-   width on top, the buttons sit in a row under them, and the scroll bar runs down the box's right
-   edge. --ask-pr is the box's right padding, so the field can reach past it to the edge. */
-.ask-mini { --ask-pr: 7px; }
-.thread-dock .ask-mini { --ask-pr: 12px; }
-.ask-mini.is-tall, .thread-dock .ask-mini.is-tall { border-radius: 16px; }
-.ask-mini.is-tall textarea {
-  order: -1; flex: 0 0 calc(100% + var(--ask-pr));
-  margin-right: calc(0px - var(--ask-pr)); padding-right: var(--ask-pr);
-  scrollbar-width: thin;
-}
-.ask-mini.is-tall .srcchips { margin-right: auto; }
+.thread-dock .ask-mini textarea { min-height: 32px; padding: 4px var(--ask-pr) 4px 4px; font-size: 16px; line-height: 24px; color: #201F1E; }
 .tokmenu .tokface { width: 20px; height: 20px; border-radius: 50%; overflow: hidden;
   display: grid; place-items: center; flex: none; }
 .tokmenu .tokface svg, .tokmenu .tokface img { width: 100%; height: 100%; display: block; }

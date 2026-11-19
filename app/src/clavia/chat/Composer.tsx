@@ -45,7 +45,6 @@ import {
 } from '@/data/composerAttachments'
 import { useAgentSkills, useAgentStandardTools } from '@/data/composerPlatform'
 import '@/clavia/chat/composer-plus.css'
-import { isTall } from '@/clavia/intake/composerHeight'
 
 /* icons in the house style — 24 grid, 1.7 stroke, round caps */
 const PI = {
@@ -245,10 +244,6 @@ export default function Composer({
   const agentSkills = useAgentSkills(copilot?.agentId)
   const [tools, setTools] = useState<ReadonlySet<ComposerTool>>(new Set())
   const [warned, setWarned] = useState(false)
-  // the one-line box (mini) stacks once the words wrap: words on top, its buttons in a row under
-  // them, as the full box draws it. It stays stacked until the box is emptied, or the wider field
-  // would fit the words on one line again and flip it back on every keystroke.
-  const [tall, setTall] = useState(false)
   const sp = useSharePoint(cp && plusOpen)
   const [spOpen, setSpOpen] = useState(false)
   // dictation, as the enterprise chat's: what is heard lands at the caret as a grey, italic
@@ -359,11 +354,6 @@ export default function Composer({
     const fit = () => {
       el.style.height = 'auto'
       el.style.height = `${el.scrollHeight}px`
-      if (!mini) return
-      const cs = getComputedStyle(el)
-      const words = el.scrollHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom)
-      const wraps = isTall(words, parseFloat(cs.lineHeight))
-      setTall((was) => (el.value ? was || wraps : false))
     }
     fit()
     let width = el.clientWidth
@@ -374,7 +364,7 @@ export default function Composer({
     })
     ro.observe(el)
     return () => ro.disconnect()
-  }, [text, sorted.length, mini])
+  }, [text, sorted.length])
 
   // outside clicks and Escape close whatever is open
   useEffect(() => {
@@ -655,7 +645,7 @@ export default function Composer({
   const appCount = apps.filter((a) => a.on).length
 
   return (
-    <div className={`ask${mini ? ' ask-mini' : ''}${mini && tall ? ' is-tall' : ''}${sorted.length ? ' hasmode' : ''}${cp && files.files.length > 0 && !warned ? ' has-warn' : ''}${className ? ` ${className}` : ''}`}>
+    <div className={`ask${mini ? ' ask-mini' : ''}${sorted.length ? ' hasmode' : ''}${cp && files.files.length > 0 && !warned ? ' has-warn' : ''}${className ? ` ${className}` : ''}`}>
       <div className="modebar" hidden={!sorted.length}>
         {sorted.map((p) => (
           <span key={`${p.kind}:${p.label}`} className="modechip" title={p.description || `Remove ${p.label}`} onClick={() => removePill(p)}>
