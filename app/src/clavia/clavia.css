@@ -401,8 +401,8 @@
 /* ---- composer.css ---- */
 .askwrap { position: relative; width: 100%; max-width: 660px; }
 .ask {
-  /* how tall a chat box with buttons grows before it scrolls, as Claude's chat box */
-  --ask-max: min(384px, 40vh);
+  /* how tall a chat box grows before it scrolls: the same 168px as the request page's Ask bar */
+  --ask-max: 168px;
   position: relative;
   background: var(--surface);
   border: 1px solid var(--line);

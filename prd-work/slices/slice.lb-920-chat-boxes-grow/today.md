@@ -123,3 +123,8 @@ Answer: no
 
 ## 11. Fix (2026-11-19, PR 4)
 - Code error, the book is right: below the cap a box with a line height such as 26.4px was a fraction of a pixel short of its words at some line counts, so a scroll bar came and went while typing (seen by Harshal Baban Kotti on New Chat at about six lines, with scroll bars always shown). The box now scrolls only once it is at its cap.
+
+## 12. Follow-up (2026-11-19, PR 5)
+- Asked by Harshal Baban Kotti on LB-920 in chat: 384 pixels or 40% of the window is too tall; every chat box should stop where the request page's Ask bar does, at 168 pixels.
+- Book row changed first by write-prd: chg.2026-11-19.lb-920-chat-boxes-back-to-168. screen.composer.box now grows with each line up to 168 pixels, then scrolls, the same as screen.request-page.ask-clavia (fe:clavia/clavia.css "--ask-max: 168px;"); section 10's 384 pixel cap is gone and t.02's 168px holds again for every Composer box. screen.request-page.ask-clavia now says the chat boxes stop at the same 168 pixels.
+- Still the same slice and short path: the same three gap rows, no door word, no stored field; the layout of section 10 and the scroll fix of section 11 are unchanged.

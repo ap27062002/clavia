@@ -8,6 +8,7 @@ status: draft
 # Changes
 
 One line per merged change note, newest first.
+- 2026-11-19: chg.2026-11-19.lb-920-chat-boxes-back-to-168 — every chat box with buttons (New Chat, Projects, a new playbook, the box under a conversation) grows with each line up to 168 pixels, then scrolls, the same as the request page's Ask about box; 384 pixels or 40% of the window was too tall. Asked by Harshal Baban Kotti in Atlas LB-920.
 - 2026-11-19: chg.2026-11-19.lb-920-chat-boxes-grow-taller — every chat box with buttons (New Chat, Projects, a new playbook, the box under a conversation) grows with each line up to 384 pixels or 40% of the window, whichever is smaller, then scrolls, as Claude's chat box does; the request page's Ask about box and the ask screen's first box keep 168 pixels. Asked by Harshal Baban Kotti in Atlas LB-920.
 - 2026-11-19: chg.2026-11-19.lb-920-chat-boxes-grow — every chat box starts at one line, or its host's height, and grows with each line up to 168 pixels, then scrolls; the request page's Ask about box and the ask screen's first box take Shift+Enter as a new line; the Comments tab's document list opens on the side with more room, never leaves the window and scrolls past 320 pixels. Asked by Harshal Baban Kotti in Atlas LB-920.
 - 2026-11-19: chg.2026-11-19.repository-clavia-request-and-certificate — a Clavia document keeps its Intake request, shown as a Request link above Source, and the envelope's certificate of completion, downloadable from the details page (dec.2026-11-19.a-clavia-document-links-its-request-and-keeps-its-certificate).
