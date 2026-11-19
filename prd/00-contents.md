@@ -182,7 +182,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Change one field of a request](part-4-requests/legal-activity/legal-intake-update-field.md) | legal-activity.legal-intake-update-field | action | draft | 26 | 0 | 7 |
 | [Send legal's reply to the asker out to the joined channel thread or mail](part-4-requests/legal-activity/send-reply-to-channel.md) | legal-activity.send-reply-to-channel | action | draft | 5 | 3 | 2 |
 | [Bring the asker's answer in a joined thread back into the request](part-4-requests/legal-activity/take-channel-reply.md) | legal-activity.take-channel-reply | action | draft | 5 | 4 | 3 |
-| [Legal comment](part-4-requests/legal-comment/00-about.md) | legal-comment | thing | draft | 23 | 0 | 31 |
+| [Legal comment](part-4-requests/legal-comment/00-about.md) | legal-comment | thing | draft | 26 | 0 | 31 |
 | [Sync a comment with Word or Google Docs](part-4-requests/legal-comment/sync-comment.md) | legal-comment.sync-comment | action | draft | 20 | 5 | 19 |
 | [Legal document](part-4-requests/legal-document/00-about.md) | legal-document | thing | draft | 14 | 0 | 17 |
 | [Accept or reject the tracked changes in a request's document](part-4-requests/legal-document/accept-reject-change.md) | legal-document.accept-reject-change | action | draft | 6 | 0 | 4 |
@@ -192,7 +192,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Delete a document](part-4-requests/legal-document/delete.md) | legal-document.delete | action | conflict | 11 | 0 | 10 |
 | [Download a version as a Word file with the comments the person may read](part-4-requests/legal-document/download.md) | legal-document.download | action | draft | 7 | 0 | 5 |
 | [Type into a request's document on the request page](part-4-requests/legal-document/edit-in-place.md) | legal-document.edit-in-place | action | draft | 39 | 1 | 31 |
-| [Open a document in Word or Google Docs](part-4-requests/legal-document/open-in-editor.md) | legal-document.open-in-editor | action | draft | 12 | 0 | 10 |
+| [Open a document in Word or Google Docs](part-4-requests/legal-document/open-in-editor.md) | legal-document.open-in-editor | action | draft | 13 | 0 | 10 |
 | [Clavia proposes edits to a request's document from a chat](part-4-requests/legal-document/propose-edits-by-chat.md) | legal-document.propose-edits-by-chat | action | draft | 8 | 0 | 8 |
 | [Close an idle editor session](part-4-requests/legal-document/reclaim-as-version.md) | legal-document.reclaim-as-version | action | draft | 7 | 1 | 9 |
 | [Catch Word up after the workspace's SharePoint sign-in is renewed](part-4-requests/legal-document/reconnect-editor.md) | legal-document.reconnect-editor | action | draft | 7 | 0 | 3 |
@@ -206,7 +206,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Draft and hand a document email to Outlook](part-4-requests/legal-email/create.md) | legal-email.create | action | draft | 15 | 0 | 12 |
 | [Log a counterparty's reply on the request's thread](part-4-requests/legal-email/log-reply.md) | legal-email.log-reply | action | draft | 3 | 0 | 3 |
 | [Mark an email sent once Outlook's own Sent Items shows it went](part-4-requests/legal-email/mark-sent.md) | legal-email.mark-sent | action | draft | 3 | 0 | 3 |
-| [Legal request](part-4-requests/legal-request/00-about.md) | legal-request | thing | draft | 61 | 2 | 69 |
+| [Legal request](part-4-requests/legal-request/00-about.md) | legal-request | thing | draft | 61 | 2 | 70 |
 | [Answer a general ask in the thread, and ask whether it did](part-4-requests/legal-request/answer-channel-ask.md) | legal-request.answer-channel-ask | action | draft | 8 | 3 | 4 |
 | [Delete a request for good](part-4-requests/legal-request/delete.md) | legal-request.delete | action | draft | 7 | 0 | 2 |
 | [Join a second ask from the same person about the same thing to the first request](part-4-requests/legal-request/join-channel-ask.md) | legal-request.join-channel-ask | action | draft | 6 | 5 | 5 |
@@ -603,7 +603,19 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Every document's 7 years start the day after its End date](decisions/dec.2026-11-18.seven-years-from-the-end-date-for-every-document.md) | dec.2026-11-18.seven-years-from-the-end-date-for-every-document | decision | agreed | 0 | 0 | 0 |
 | [The upload card's × hides it until the upload ends, and a top-right notice says when it ends out of the card's sight](decisions/dec.2026-11-18.upload-card-hides-and-notifies.md) | dec.2026-11-18.upload-card-hides-and-notifies | decision | agreed | 0 | 0 | 0 |
 | [A Clavia document keeps a link to its Intake request and the envelope's certificate of completion](decisions/dec.2026-11-19.a-clavia-document-links-its-request-and-keeps-its-certificate.md) | dec.2026-11-19.a-clavia-document-links-its-request-and-keeps-its-certificate | decision | agreed | 0 | 0 | 0 |
+| [When Word cannot make the file again, a note above the latest version tells legal why](decisions/dec.2026-11-19.a-failed-rebuild-shows-its-reason-to-legal.md) | dec.2026-11-19.a-failed-rebuild-shows-its-reason-to-legal | decision | agreed | 0 | 0 | 0 |
+| [A reopen while Word has the file says Word shows it once everyone closes the document](decisions/dec.2026-11-19.a-reopen-while-open-in-word-says-word-waits.md) | dec.2026-11-19.a-reopen-while-open-in-word-says-word-waits | decision | agreed | 0 | 0 | 0 |
+| [A reply under a note reaches legal, its writer and the people the reply names, nobody else](decisions/dec.2026-11-19.a-reply-reaches-only-the-people-it-names.md) | dec.2026-11-19.a-reply-reaches-only-the-people-it-names | decision | agreed | 0 | 0 | 0 |
+| [An edit that takes a name out takes that person off the comment](decisions/dec.2026-11-19.an-edit-replaces-the-mentions.md) | dec.2026-11-19.an-edit-replaces-the-mentions | decision | agreed | 0 | 0 | 0 |
+| [A signing handoff that is started and never sent changes nothing on the document or the request](decisions/dec.2026-11-19.an-unsent-handoff-changes-nothing.md) | dec.2026-11-19.an-unsent-handoff-changes-nothing | decision | agreed | 0 | 0 | 0 |
+| [The resolve, reopen and status gate is reverted: anyone who can reach the request may use them](decisions/dec.2026-11-19.anyone-on-the-request-may-resolve-or-reopen.md) | dec.2026-11-19.anyone-on-the-request-may-resolve-or-reopen | decision | agreed | 0 | 0 | 0 |
 | [The four outputs of a chat job are the platform's own artifacts, not panels Legal Brain builds](decisions/dec.2026-11-19.chat-outputs-are-platform-artifacts.md) | dec.2026-11-19.chat-outputs-are-platform-artifacts | decision | agreed | 0 | 0 | 0 |
+| [A note has no Internal or For them choice: every comment stays internal](decisions/dec.2026-11-19.every-comment-stays-internal.md) | dec.2026-11-19.every-comment-stays-internal | decision | agreed | 0 | 0 | 0 |
+| [Every version is its own file, so no version's words replace another's](decisions/dec.2026-11-19.every-version-is-its-own-file.md) | dec.2026-11-19.every-version-is-its-own-file | decision | agreed | 0 | 0 | 0 |
+| [Every open thread already assigned to a Non-Legal person tags that person, once](decisions/dec.2026-11-19.old-assigned-threads-are-tagged-once.md) | dec.2026-11-19.old-assigned-threads-are-tagged-once | decision | agreed | 0 | 0 | 0 |
+| [A note that names someone outside legal reaches them, however old it is](decisions/dec.2026-11-19.old-notes-reach-the-people-they-name.md) | dec.2026-11-19.old-notes-reach-the-people-they-name | decision | agreed | 0 | 0 | 0 |
+| [The list of people a note names gets no personal data mark on the object](decisions/dec.2026-11-19.the-mentions-list-gets-no-personal-mark.md) | dec.2026-11-19.the-mentions-list-gets-no-personal-mark | decision | agreed | 0 | 0 | 0 |
+| [While Word has the file, the request page re-reads on focus and once a minute](decisions/dec.2026-11-19.the-page-re-reads-on-focus-and-each-minute.md) | dec.2026-11-19.the-page-re-reads-on-focus-and-each-minute | decision | agreed | 0 | 0 | 0 |
 
 ## conventions
 

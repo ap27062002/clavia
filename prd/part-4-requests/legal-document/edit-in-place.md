@@ -1706,7 +1706,7 @@ default_if_no_answer: wait
 door: one-way
 who: the PM, relayed by Vinay Khatri
 status: answered
-answer: she answered the premise, not the options - pm:answers.md "she answered the premise rather than the two options: every version is its own independent file". On Atlas LB-676 she wrote that every version is its own file so there is no meaning in replacing one text with another. The failure the question asks about is therefore not settled, and is asked again as q.legal-document-typed-text-snapshot-fails-restated
+answer: she answered the premise, not the options - pm:answers.md "she answered the premise rather than the two options: every version is its own independent file". On Atlas LB-676 she wrote that every version is its own file so there is no meaning in replacing one text with another. The failure the question asks about is therefore not settled, and is asked again as q.legal-document-typed-text-snapshot-fails-restated. Recorded as dec.2026-11-19.every-version-is-its-own-file.
 level: edge
 ```
 

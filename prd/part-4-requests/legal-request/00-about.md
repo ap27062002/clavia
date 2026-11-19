@@ -2100,7 +2100,7 @@ proof: none
 ```
 
 #### legal-request.r.a-handoff-not-yet-sent · What the request shows while a handed-off envelope has not been sent
-**While** documents have been handed to DocuSign but the person has not pressed send on DocuSign's page, **the system shall** — it is not settled what, and the question is with the PM: nothing is out, so the plain reading is that the request shows no sign of it and nothing locks, but she has not said so, nor whether a draft nobody sends is ever cleared.
+**While** documents have been handed to DocuSign but the person has not pressed send on DocuSign's page, **the system shall** leave the document's status as it was and show no sign of the handoff on the request, since nothing is out and nothing locks (LB-706). Whether a draft nobody sends is ever cleared at DocuSign is not settled: q.legal-request-an-unsent-docusign-draft-is-cleared asks.
 
 ```rule
 id: legal-request.r.a-handoff-not-yet-sent
@@ -2110,8 +2110,8 @@ uses: [legal-request.f.envelopes]
 cases: []
 states: []
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
-questions: []
+decision: dec.2026-11-19.an-unsent-handoff-changes-nothing
+questions: [q.legal-request-a-handoff-that-is-never-sent]
 examples: [legal-request.x.a-handoff-nobody-sent]
 proofs: []
 sources:
@@ -2122,15 +2122,28 @@ sources:
 ```example
 id: legal-request.x.a-handoff-nobody-sent
 rules: [legal-request.r.a-handoff-not-yet-sent]
-case: n/a: not settled yet, so nothing is promised
+case: n/a: nothing is sent, so no other case applies
 states: []
 given:
   - Grace handed the Order Form to DocuSign and landed on its prepare page
 when: Grace closes the tab without pressing send there
 then:
-  - not settled: whether RQ-1056 shows anything of the handoff, and whether the draft envelope is ever cleared
-  - the plain reading is that nothing is out, so no status moves and nothing locks, but the PM has not said it
+  - the Order Form keeps the status it had, and RQ-1056 shows no sign of the handoff
+  - nothing locks
 proof: none
+```
+
+```question
+id: q.legal-request-an-unsent-docusign-draft-is-cleared
+blocks: [legal-request.f.envelopes]
+ask: When someone hands documents to DocuSign and never presses send, a draft envelope is left at DocuSign. On LB-706 you said the document's status does not change, but not what happens to that draft. Should the app ever clear it?
+options: [no: the draft is left at DocuSign, and anyone can delete it there (recommended); yes: the app deletes a draft nobody sent after some days]
+recommended: no: the draft is left at DocuSign, and anyone can delete it there
+default_if_no_answer: no: the draft is left at DocuSign, and anyone can delete it there
+door: two-way
+level: edge
+who: the PM, Apoorva Ankit
+status: open
 ```
 
 ```question
@@ -2158,7 +2171,7 @@ door: one-way
 level: main
 who: the PM, Apoorva Ankit
 status: answered
-answer: the first option - pm:answers.md "the document's status is not changed when a handoff is started and never sent, which is the first option, that the request shows no sign of it". Her words on Atlas LB-706 were about the document rather than the request, and whether an abandoned DocuSign draft is ever cleared she did not say
+answer: the first option - pm:answers.md "the document's status is not changed when a handoff is started and never sent, which is the first option, that the request shows no sign of it". Her words on Atlas LB-706 were about the document rather than the request, and whether an abandoned DocuSign draft is ever cleared she did not say. Recorded as dec.2026-11-19.an-unsent-handoff-changes-nothing.
 ```
 
 #### legal-request.r.signature-fields-go-at-anchor-text · Signature fields land at anchor text, else on a signature page at the end

@@ -410,7 +410,7 @@ kind their own view can show them. The run is unchanged: it still stores what th
 and the page now asks a legal author for a note every time.
 
 #### legal-activity.legal-intake-add-note.r.a-note-reaches-the-people-it-names · A note that names the requester or a non-legal stakeholder reaches that person
-**When** an internal note names the person who asked or a stakeholder who holds no Legal role, **the system shall** show that note to that person, and to nobody else outside legal, in the requester view of the request under Messages, and **shall** let them reply to it there; a person outside legal whom the note does not name **shall not** be shown it.
+**When** an internal note names the person who asked or a stakeholder who holds no Legal role, **the system shall** show that note to that person, and to nobody else outside legal, in the requester view of the request under Messages, and **shall** let them reply to it there, however long ago the note was written; a reply under the note reaches legal, its writer and anyone the reply itself names, and nobody else the note names; a person outside legal whom the note does not name **shall not** be shown it.
 
 ```rule
 id: legal-activity.legal-intake-add-note.r.a-note-reaches-the-people-it-names
@@ -419,13 +419,15 @@ uses: [legal-activity.f.mentions, legal-activity.f.internal, legal-activity.c.re
 cases: [not-allowed]
 states: []
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
-questions: [q.legal-activity-the-box-posts-a-note-only]
+decision: dec.2026-11-19.a-reply-reaches-only-the-people-it-names
+questions: [q.legal-activity-the-box-posts-a-note-only, q.legal-activity-who-sees-a-reply-to-a-named-line, q.legal-activity-notes-before-lb-318-reach-the-named]
 examples: [legal-activity.legal-intake-add-note.x.a-note-reaches-the-people-it-names]
 proofs: []
 sources:
   - pm:answers.md "A note that @mentions the requester or a non-legal stakeholder is shown to that person in the requester view under Messages"
   - pm:answers.md "Anyone not mentioned never sees it"
+  - pm:answers.md "yes: every note that names a person outside legal is shown to them, whenever it was written"
+  - pm:answers.md "legal, the writer, and anyone the reply itself names, and nobody else the note names"
   - fe:data/intakeRecords.ts "export function reachesViewer("
   - fe:clavia/intake/RequesterPortal.tsx "addNote({ id: r.id, text: body, replyTo: lineId })"
 ```
@@ -457,7 +459,7 @@ the request, the words and `replyTo`, the id of the line being answered
 (`fe:clavia/intake/RequesterPortal.tsx "addNote({ id: r.id, text: body, replyTo: lineId })"`). The run
 refuses it unless that line names the caller and is on the same request; the reply keeps the line's
 visibility, so a reply to an internal note stays internal: the Reply sends no tags, so outside legal only
-the person who wrote it is shown it (who else should see it is asked, q.legal-activity-who-sees-a-reply-to-a-named-line);
+the person who wrote it is shown it, with anyone the reply itself names, and nobody else the note names (dec.2026-11-19.a-reply-reaches-only-the-people-it-names);
 the run itself stores whatever tags a caller sends. The reply moves nothing else on the request but its last activity time (legal-activity.r.a-tagged-reply-moves-nothing). The answer is
 drawn under the line it answers. Send Reply stays dead while the box is empty, and an empty reply is
 never sent; a refused or failed reply keeps its words and shows the run's own reason, or Your reply
@@ -1034,8 +1036,7 @@ level: main
 door: one-way
 who: the PM, Apoorva Ankit
 status: answered
-answer: option A as this page writes them - pm:answers.md "legal, the writer, and anyone the reply itself names, and nobody else the note names". She answered it on Atlas LB-659 on 2026-11-19. Atlas showed a shorter list of options than this page, so the letter she typed there is not the letter here; the answer was matched by what the option says, not by its position
-answer: none
+answer: option A as this page writes them - pm:answers.md "legal, the writer, and anyone the reply itself names, and nobody else the note names". She answered it on Atlas LB-659 on 2026-11-19. Atlas showed a shorter list of options than this page, so the letter she typed there is not the letter here; the answer was matched by what the option says, not by its position. Recorded as dec.2026-11-19.a-reply-reaches-only-the-people-it-names.
 ```
 
 ```question
@@ -1049,8 +1050,7 @@ level: main
 door: one-way
 who: the PM, Apoorva Ankit
 status: answered
-answer: option A as this page writes them - pm:answers.md "yes: every note that names a person outside legal is shown to them, whenever it was written". She answered it on Atlas LB-658 on 2026-11-19. Atlas showed a shorter list of options than this page, so the letter she typed there is not the letter here; the answer was matched by what the option says, not by its position
-answer: none
+answer: option A as this page writes them - pm:answers.md "yes: every note that names a person outside legal is shown to them, whenever it was written". She answered it on Atlas LB-658 on 2026-11-19. Atlas showed a shorter list of options than this page, so the letter she typed there is not the letter here; the answer was matched by what the option says, not by its position. Recorded as dec.2026-11-19.old-notes-reach-the-people-they-name.
 ```
 
 ```question

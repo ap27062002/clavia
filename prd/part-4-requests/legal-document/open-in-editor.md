@@ -243,8 +243,8 @@ uses: [legal-document.f.editor-file]
 cases: [changed-while-open]
 states: []
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
-questions: []
+decision: dec.2026-11-19.the-page-re-reads-on-focus-and-each-minute
+questions: [q.legal-document-open-in-editor-re-read-while-open]
 examples: [legal-document.open-in-editor.x.words-from-word-show-without-a-reload]
 proofs: []
 sources:
@@ -275,7 +275,42 @@ sources:
 The page used to say "Changes made here reach Word after everyone closes it." above the latest
 version (LB-514). The PM removed that band on LB-598: it shows at no time, to anyone. The document
 row's "Editing in Word since … by …" line is unchanged. Why a file was not made again
-(`editor-file.rebuildError`) is not shown yet: q.legal-document-word-rebuild-error-shown asks.
+(`editor-file.rebuildError`) is shown to legal by the next rule.
+
+#### legal-document.open-in-editor.r.a-failed-rebuild-shows-its-reason · When Word cannot make the file again, a note above the latest version tells legal why
+**If** Open in Word cannot make the Word file again from the page, **then the system shall** show a note above the latest version that gives the reason in plain words, to legal only.
+
+```rule
+id: legal-document.open-in-editor.r.a-failed-rebuild-shows-its-reason
+ears: unwanted
+uses: [legal-document.f.editor-file]
+cases: [changed-while-open]
+states: []
+status: decided
+decision: dec.2026-11-19.a-failed-rebuild-shows-its-reason-to-legal
+questions: [q.legal-document-word-rebuild-error-shown]
+examples: [legal-document.open-in-editor.x.legal-reads-why-word-could-not-make-the-file]
+proofs: []
+sources:
+  - pm:answers.md "yes: a note above the latest version gives the reason in plain words, for legal only"
+```
+
+```example
+id: legal-document.open-in-editor.x.legal-reads-why-word-could-not-make-the-file
+rules: [legal-document.open-in-editor.r.a-failed-rebuild-shows-its-reason]
+case: changed-while-open
+states: []
+given:
+  - the Word copy of v3 of the Northwind NDA has tracked changes the page does not have
+when: Ana in legal presses Open in Word, and the Word file cannot be made again
+then:
+  - a note above the latest version tells Ana why, in plain words
+  - Roger, who asked for the request and is not in legal, sees no note
+proof: none
+```
+
+The PM chose this on LB-677 (2026-11-19). Today the page says nothing: `editor-file.rebuildError` is kept and
+not shown. A person who is not legal sees no note.
 
 #### legal-document.open-in-editor.r.word-sync-signs-in-through-one-workspace-connection · Word sync signs in to SharePoint through one workspace connection
 **The system shall** open, sync and write every document's Word file through one SharePoint connection of the workspace, the same one for every request, every document and every person: not a connection of the request, and not the signed-in person's own. Today Legal Document | SharePoint names that one connection on every SharePoint step, and the request, the document and the intake settings store no connection of their own.
@@ -583,7 +618,7 @@ default_if_no_answer: yes: when the window gets focus again, and once a minute, 
 door: one-way
 who: the PM, Apoorva Ankit
 status: answered
-answer: option A as this page writes them - pm:answers.md "yes: the page re-reads when the window gets focus again, and once a minute". She answered it on Atlas LB-672 on 2026-11-19. Atlas showed a shorter list of options than this page, so the letter she typed there is not the letter here; the answer was matched by what the option says, not by its position
+answer: option A as this page writes them - pm:answers.md "yes: the page re-reads when the window gets focus again, and once a minute". She answered it on Atlas LB-672 on 2026-11-19. Atlas showed a shorter list of options than this page, so the letter she typed there is not the letter here; the answer was matched by what the option says, not by its position. Recorded as dec.2026-11-19.the-page-re-reads-on-focus-and-each-minute.
 level: edge
 ```
 
@@ -615,15 +650,15 @@ answer: no — pm:answers.md "Remove the band that says “Changes made here rea
 
 ```question
 id: q.legal-document-word-rebuild-error-shown
-blocks: [legal-document.open-in-editor.k.changed-while-open]
+blocks: [legal-document.open-in-editor.k.changed-while-open, legal-document.open-in-editor.r.a-failed-rebuild-shows-its-reason]
 ask: Open in Word sometimes cannot make the Word file again from the page: Word's copy has tracked changes the page does not have (for example an upload read before LB-506, with 44 of them), or SharePoint did not take the new file. The file then opens as it is, and `editorFile.rebuildError` says why. Should the request page show that reason, and where?
-options: [yes: a note above the latest version gives the reason in plain words, for legal only (recommended); yes: as a tooltip on the row's "Editing in Word" line only, as Word's sync error is today; no: the page says nothing]
+options: [yes: a note above the latest version gives the reason in plain words, for legal only (recommended); yes: as a tooltip on the row's "Editing in Word" line only, as Word's sync error is today; no: the page shows nothing]
 recommended: yes: a note above the latest version gives the reason in plain words, for legal only
-default_if_no_answer: no: the page says nothing
+default_if_no_answer: no: the page shows nothing
 door: one-way
 who: the PM, Apoorva Ankit
 status: answered
-answer: option A as this page writes them - pm:answers.md "yes: a note above the latest version gives the reason in plain words, for legal only". She answered it on Atlas LB-677 on 2026-11-19. Atlas showed a shorter list of options than this page, so the letter she typed there is not the letter here; the answer was matched by what the option says, not by its position
+answer: option A as this page writes them - pm:answers.md "yes: a note above the latest version gives the reason in plain words, for legal only". She answered it on Atlas LB-677 on 2026-11-19. Atlas showed a shorter list of options than this page, so the letter she typed there is not the letter here; the answer was matched by what the option says, not by its position. Recorded as dec.2026-11-19.a-failed-rebuild-shows-its-reason-to-legal.
 level: edge
 ```
 

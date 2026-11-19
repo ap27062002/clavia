@@ -113,7 +113,7 @@ sources:
 ```
 
 #### legal-comment.sync-comment.r.a-reopen-while-open-in-word · What a reopen in Clavia says while the document is open in Word
-**When** somebody reopens a thread in Clavia's comments pane on a document that is open in Word, **the system shall** say what q.legal-comment-a-reopen-while-open-in-word decides. The same lock holds the reopen back from Word until everyone has closed it, but the PM's answer names a resolve only, so the pane still says "Thread reopened." today.
+**When** somebody reopens a thread in Clavia's comments pane on a document that is open in Word, **the system shall** say that the thread is open again in Clavia, that Word shows it once everyone has closed the document, and offer to open it in Word now. The same lock holds the reopen back from Word until everyone has closed it. Today the pane still says "Thread reopened.", and that is what changes (LB-661).
 
 ```rule
 id: legal-comment.sync-comment.r.a-reopen-while-open-in-word
@@ -122,12 +122,13 @@ uses: [legal-comment.f.status, legal-document.f.editor-file]
 cases: [same-time]
 states: [legal-comment.s.open]
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
-questions: []
+decision: dec.2026-11-19.a-reopen-while-open-in-word-says-word-waits
+questions: [q.legal-comment-a-reopen-while-open-in-word]
 examples: [legal-comment.sync-comment.x.a-reopen-while-open-in-word]
 proofs: []
 sources:
   - pm:answers.md "Close-and-wait, made clear on screen (small UI change)"
+  - pm:answers.md "yes: say it is open again in Clavia, that Word shows it once everyone has closed the document, and offer to open it in Word now"
 ```
 
 #### legal-comment.sync-comment.r.with-the-clavia-pane-open-comment-changes-reach-word-in-seconds · With the Clavia pane open in Word, comment changes cross in seconds both ways
@@ -924,7 +925,7 @@ default_if_no_answer: wait
 door: one-way
 who: the PM, Apoorva Ankit
 status: answered
-answer: option A as this page writes them - pm:answers.md "yes: say it is open again in Clavia, that Word shows it once everyone has closed the document, and offer to open it in Word now". She answered it on Atlas LB-661 on 2026-11-19. Atlas showed a shorter list of options than this page, so the letter she typed there is not the letter here; the answer was matched by what the option says, not by its position
+answer: option A as this page writes them - pm:answers.md "yes: say it is open again in Clavia, that Word shows it once everyone has closed the document, and offer to open it in Word now". She answered it on Atlas LB-661 on 2026-11-19. Atlas showed a shorter list of options than this page, so the letter she typed there is not the letter here; the answer was matched by what the option says, not by its position. Recorded as dec.2026-11-19.a-reopen-while-open-in-word-says-word-waits.
 level: main
 ```
 

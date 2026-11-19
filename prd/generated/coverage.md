@@ -9,7 +9,7 @@ status: generated
 
 Made by `build.py`. Do not edit by hand.
 
-Things: 26. Actions: 162. Rules: 1350 (conflict 1, decided 787, removed 174, today 251, unknown 137). Ripple rows: 127. Part-way rows: 32. Questions: 964.
+Things: 26. Actions: 162. Rules: 1354 (conflict 1, decided 792, removed 174, today 250, unknown 137). Ripple rows: 127. Part-way rows: 32. Questions: 965.
 
 ## Per part
 
@@ -19,7 +19,7 @@ Things: 26. Actions: 162. Rules: 1350 (conflict 1, decided 787, removed 174, tod
 | part-1-chat | 236 | 26 | 170 |
 | part-2-playbooks | 194 | 8 | 93 |
 | part-3-templates | 12 | 0 | 9 |
-| part-4-requests | 571 | 58 | 467 |
+| part-4-requests | 575 | 58 | 468 |
 | part-6-vault | 234 | 16 | 139 |
 | part-7-contracts | 18 | 14 | 7 |
 | part-9-settings | 72 | 17 | 39 |
@@ -125,7 +125,7 @@ Things: 26. Actions: 162. Rules: 1350 (conflict 1, decided 787, removed 174, tod
 | part-4-requests/legal-activity/legal-intake-update-field.md | 26 | 0 | 7 |
 | part-4-requests/legal-activity/send-reply-to-channel.md | 5 | 3 | 2 |
 | part-4-requests/legal-activity/take-channel-reply.md | 5 | 4 | 3 |
-| part-4-requests/legal-comment/00-about.md | 23 | 0 | 31 |
+| part-4-requests/legal-comment/00-about.md | 26 | 0 | 31 |
 | part-4-requests/legal-comment/sync-comment.md | 20 | 5 | 19 |
 | part-4-requests/legal-document/00-about.md | 14 | 0 | 17 |
 | part-4-requests/legal-document/accept-reject-change.md | 6 | 0 | 4 |
@@ -135,7 +135,7 @@ Things: 26. Actions: 162. Rules: 1350 (conflict 1, decided 787, removed 174, tod
 | part-4-requests/legal-document/delete.md | 11 | 0 | 10 |
 | part-4-requests/legal-document/download.md | 7 | 0 | 5 |
 | part-4-requests/legal-document/edit-in-place.md | 39 | 1 | 31 |
-| part-4-requests/legal-document/open-in-editor.md | 12 | 0 | 10 |
+| part-4-requests/legal-document/open-in-editor.md | 13 | 0 | 10 |
 | part-4-requests/legal-document/propose-edits-by-chat.md | 8 | 0 | 8 |
 | part-4-requests/legal-document/reclaim-as-version.md | 7 | 1 | 9 |
 | part-4-requests/legal-document/reconnect-editor.md | 7 | 0 | 3 |
@@ -149,7 +149,7 @@ Things: 26. Actions: 162. Rules: 1350 (conflict 1, decided 787, removed 174, tod
 | part-4-requests/legal-email/create.md | 15 | 0 | 12 |
 | part-4-requests/legal-email/log-reply.md | 3 | 0 | 3 |
 | part-4-requests/legal-email/mark-sent.md | 3 | 0 | 3 |
-| part-4-requests/legal-request/00-about.md | 61 | 2 | 69 |
+| part-4-requests/legal-request/00-about.md | 61 | 2 | 70 |
 | part-4-requests/legal-request/answer-channel-ask.md | 8 | 3 | 4 |
 | part-4-requests/legal-request/delete.md | 7 | 0 | 2 |
 | part-4-requests/legal-request/join-channel-ask.md | 6 | 5 | 5 |

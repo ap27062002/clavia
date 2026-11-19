@@ -92,3 +92,5 @@ slice: gaps
 | write-prd | Way 3 step 5, check.py K83/K92/K87 | todo.282594 |
 | write-prd | check.py K65 | todo.627308 |
 | scan-gaps | find.py --only | todo.462646 |
+| write-prd | check | todo.212891 |
+| pm-loop | carry-in | todo.484280 |

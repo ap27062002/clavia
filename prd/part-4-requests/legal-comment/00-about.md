@@ -9,7 +9,7 @@ parent: none
 held_by: []
 runs: no
 status: draft
-old_ids: []
+old_ids: [legal-comment.r.a-name-an-edit-takes-out-stays-mentioned -> legal-comment.r.an-edit-replaces-the-mentions, legal-comment.x.an-edit-that-drops-roger-keeps-him -> legal-comment.x.an-edit-that-drops-roger-takes-him-off]
 ---
 
 # Legal comment
@@ -193,31 +193,33 @@ mention brings no notice with it, on an edit or on a new comment: nothing in thi
 **On the screen.** Edit comment on a thread's ⋯ opens the edit box with the same @ list the new-comment box has
 (one shared picker in the comments pane, not a second copy). Save sends the new words and, as `mentions`, every person
 whose `@Name` is still in them: the ones the comment already named and anyone picked while editing. A name the edit
-takes out is not sent, and the backend keeps that person (the rule below). A reply's edit box has no list, because a
+takes out is not sent, and that person comes off the comment (the rule below). A reply's edit box has no list, because a
 reply stores no mention. A playbook's comments name nobody, so their edit box has none either.
 
-#### legal-comment.r.a-name-an-edit-takes-out-stays-mentioned · A name taken out by an edit stays mentioned
-**When** the author of a comment edits it and the new words no longer name somebody who was mentioned, **the system shall** keep that person in the comment's mentions, so an edit never takes away somebody's sight of a comment.
+#### legal-comment.r.an-edit-replaces-the-mentions · An edit's names replace the comment's mentions
+**When** the author of a comment edits it and the new words no longer name somebody who was mentioned, **the system shall** take that person out of the comment's mentions, so the names in the edit are the whole list and a person whose name is gone no longer sees the comment.
 
 ```rule
-id: legal-comment.r.a-name-an-edit-takes-out-stays-mentioned
+id: legal-comment.r.an-edit-replaces-the-mentions
 ears: event
 uses: [legal-comment.f.mentions, legal-comment.f.text]
 cases: [who-may]
 states: [legal-comment.s.open, legal-comment.s.replied, legal-comment.s.resolved]
-status: today
-decision: none
+status: decided
+decision: dec.2026-11-19.an-edit-replaces-the-mentions
 questions: [q.legal-comment-a-name-an-edit-takes-out]
-examples: [legal-comment.x.an-edit-that-drops-roger-keeps-him]
+examples: [legal-comment.x.an-edit-that-drops-roger-takes-him-off]
 proofs: []
 sources:
+  - pm:answers.md "no: the names in the edit replace the list, and a person whose name is gone loses the comment"
   - be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_18.json "if (added) set('mentions', had + added)"
 ```
 
 **Hidden in Phase 1, not removed.** No screen reaches this while comments are read only in Phase 1 (legal-comment.r.phase-1-comments-are-read-only, dec.2026-11-14.phase-1-side-pane-off-and-comments-read-only); the rule stands, and comes back with the build switch in Phase 2.
 
-**This is what the code does while the question is open, and it is the default.** Only names are added; none is ever
-removed, so the person keeps the thread. If the PM decides an edit takes sight away, the edit replaces the list instead.
+**The PM decided against what the code does today** (LB-660, 2026-11-19). Today the backend only adds names and never
+removes one, so the person keeps the thread. The PM chose the other way: the edit's names replace the list, so a person
+whose name is gone loses the comment. The code quote above is what has to change.
 
 ```example
 id: legal-comment.x.ana-names-roger-by-editing
@@ -235,16 +237,16 @@ proof: none
 ```
 
 ```example
-id: legal-comment.x.an-edit-that-drops-roger-keeps-him
-rules: [legal-comment.r.a-name-an-edit-takes-out-stays-mentioned]
+id: legal-comment.x.an-edit-that-drops-roger-takes-him-off
+rules: [legal-comment.r.an-edit-replaces-the-mentions]
 case: who-may
 states: [legal-comment.s.open]
 given:
   - Ana's comment names Roger, and Roger can read it
 when: Ana edits it and takes "@Roger" out of the words
 then:
-  - the comment's words change, and Roger is still in its mentions
-  - Roger still reads the comment and may reply to it
+  - the comment's words change, and Roger is no longer in its mentions
+  - Roger no longer sees the comment on his page, and cannot reply to it
 proof: none
 ```
 
@@ -687,6 +689,47 @@ then:
 proof: none
 ```
 
+#### legal-comment.r.anyone-on-the-request-may-resolve-or-reopen · Anyone who can reach the request may resolve, reopen or set a thread's status
+**When** a person who can reach the request resolves a thread, opens it again or sets its status, **the system shall** do it, whether or not they are in legal or wrote the thread, as dec.2026-11-01.resolve-reopen-stays-ungated first settled.
+
+```rule
+id: legal-comment.r.anyone-on-the-request-may-resolve-or-reopen
+ears: event
+uses: [legal-comment.f.status]
+cases: [who-may]
+states: [legal-comment.s.open, legal-comment.s.replied, legal-comment.s.resolved]
+status: decided
+decision: dec.2026-11-19.anyone-on-the-request-may-resolve-or-reopen
+questions: [q.legal-comment-resolve-reopen-gate-now-shipped]
+examples: [legal-comment.x.roger-resolves-a-thread-he-did-not-write]
+proofs: []
+sources:
+  - pm:answers.md "go back to the decision: the gate is reverted and anyone who can reach the request may close a thread, open it again or set its status"
+  - be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_18.json "case 'resolve': if (!legal && !isMine(c.author)) return [ok: false, error: 'only legal can resolve or reopen a comment']"
+```
+
+```example
+id: legal-comment.x.roger-resolves-a-thread-he-did-not-write
+rules: [legal-comment.r.anyone-on-the-request-may-resolve-or-reopen]
+case: who-may
+states: [legal-comment.s.open]
+given:
+  - Ana in legal wrote a thread on v2 of the Northwind NDA that names Roger
+  - Roger asked for the request and is not in legal
+when: Roger resolves the thread
+then:
+  - the thread is resolved
+  - Roger is not refused
+proof: none
+```
+
+**The PM decided against what the code does today** (LB-663, 2026-11-19). Since its version 8, the automation has
+refused resolve, reopen and status to anyone who is not in legal and did not write the thread. The PM chose to go back
+to the 2026-11-01 decision, so that gate comes out. Her answer covers resolve, reopen and status only. The gates on
+`create` and `reply` that shipped with it are not part of this answer.
+
+**Hidden in Phase 1, not removed.** No screen reaches this while comments are read only in Phase 1 (legal-comment.r.phase-1-comments-are-read-only).
+
 #### legal-comment.r.legal-reads-every-comment-and-non-legal-reads-their-tags · All of Legal reads every comment; a Non-Legal reader reads the ones they are tagged in, and everyone may reply to what they see
 **The system shall** show every comment to everyone on the Legal team, whatever their role; **shall** show a Non-Legal reader only the comments they are mentioned in — a Junior Non-Legal only their own, a Senior Non-Legal every one they are tagged in — and **shall** let each person reply to whatever it shows them. A mention stays the one mechanism that grants a Non-Legal person sight of a comment (legal-comment.r.a-comment-is-legals-own-unless-you-are-mentioned); this rule says who sits on each side of that line, per the matrix on dec.2026-11-01.teams-and-roles-decide-visibility, which it does not restate.
 
@@ -802,7 +845,7 @@ answer: yes, the recommended option — pm:answers.md "When a doc comment tags s
 
 ```question
 id: q.legal-comment-threads-assigned-before-the-tag
-blocks: [legal-comment.f.mentions]
+blocks: [legal-comment.f.mentions, legal-comment.r.old-assigned-threads-are-tagged-once]
 ask: Since 7 Nov, assigning a thread to a Non-Legal person also tags them, as you chose on LB-523. Threads that were assigned to a Non-Legal person before that, and do not tag them, still do not reach them. Should those old threads be tagged now, once, for the person they are assigned to?
 options: [no: only assignments from now on tag; for an old thread legal assigns it again or tags the person, which tags them then (recommended); yes: tag every open thread's Non-Legal assignee once, now, so each reaches the person it is with]
 recommended: no: only assignments from now on tag; for an old thread legal assigns it again or tags the person, which tags them then
@@ -811,8 +854,7 @@ level: main
 door: one-way
 who: the PM, Apoorva Ankit
 status: answered
-answer: option C as this page writes them - pm:answers.md "yes: tag every open thread Non-Legal assignee once, now, so each reaches the person it is with". She answered it on Atlas LB-664 on 2026-11-19. Atlas showed a shorter list of options than this page, so the letter she typed there is not the letter here; the answer was matched by what the option says, not by its position
-answer: none
+answer: option C as this page writes them - pm:answers.md "yes: tag every open thread Non-Legal assignee once, now, so each reaches the person it is with". She answered it on Atlas LB-664 on 2026-11-19. Atlas showed a shorter list of options than this page, so the letter she typed there is not the letter here; the answer was matched by what the option says, not by its position. Recorded as dec.2026-11-19.old-assigned-threads-are-tagged-once.
 ```
 
 ```example
@@ -831,6 +873,43 @@ then:
   - had Ana assigned it to Grace in legal, Grace would not be added to its mentions
 proof: none
 ```
+
+#### legal-comment.r.old-assigned-threads-are-tagged-once · Every open thread already assigned to a Non-Legal person tags that person, once
+**When** this rule is first built, **the system shall** add, once, the Non-Legal assignee of every open thread that does not already name them to that thread's mentions, so threads assigned before 7 Nov 2026 reach the person they are with, as legal-comment.r.a-non-legal-assignee-may-read-and-reply does for new ones.
+
+```rule
+id: legal-comment.r.old-assigned-threads-are-tagged-once
+ears: event
+uses: [legal-comment.f.assignee, legal-comment.f.mentions]
+cases: [who-may]
+states: [legal-comment.s.open, legal-comment.s.replied]
+status: decided
+decision: dec.2026-11-19.old-assigned-threads-are-tagged-once
+questions: [q.legal-comment-threads-assigned-before-the-tag]
+examples: [legal-comment.x.mei-gets-her-old-thread]
+proofs: []
+sources:
+  - pm:answers.md "yes: tag every open thread Non-Legal assignee once, now, so each reaches the person it is with"
+```
+
+```example
+id: legal-comment.x.mei-gets-her-old-thread
+rules: [legal-comment.r.old-assigned-threads-are-tagged-once]
+case: who-may
+states: [legal-comment.s.open]
+given:
+  - on 3 Nov 2026 Ana assigned an open thread to Mei, a Non-Legal person on the deal team
+  - the thread does not name Mei, so she cannot see it
+when: the one-time tag runs
+then:
+  - Mei is in the thread's mentions and sees it under Messages
+  - Mei is sent no notice
+proof: none
+```
+
+This is a one-time change to threads people are already part way through. A resolved thread is not touched: its
+assignee was cleared when it was resolved (legal-comment.r.resolving-clears-the-assignee). The tag sends no notice,
+the same as every mention.
 
 #### legal-comment.r.a-tag-in-legals-reply-is-a-mention · A person tagged in a reply to a comment is mentioned on the thread
 **When** somebody replies on a comment thread and tags somebody in the reply — a Legal writer anyone, a Non-Legal writer only somebody on the deal team — **the system shall** add each person tagged to the thread's mentions, as a tag on a new thread does, so they read the thread and may reply to it.
@@ -953,6 +1032,40 @@ then:
   - had Mei been the one named, the comment would have been saved at once
 proof: none
 ```
+
+#### legal-comment.r.every-comment-stays-internal · A note has no Internal or For them choice: every comment stays internal
+**When** someone writes a note on a clause, **the system shall** offer no choice between Internal and For them, and shall keep every comment internal, as the store does today, so anything meant for the other side is written as a redline comment on an apply and nowhere else.
+
+```rule
+id: legal-comment.r.every-comment-stays-internal
+ears: event
+uses: [legal-comment.f.text]
+cases: []
+states: [legal-comment.s.open]
+status: decided
+decision: dec.2026-11-19.every-comment-stays-internal
+questions: [q.legal-comment-what-for-them-does]
+examples: [legal-comment.x.a-clause-note-has-no-for-them-choice]
+proofs: []
+sources:
+  - pm:answers.md "drop the choice and keep every comment internal, as the store does today"
+```
+
+```example
+id: legal-comment.x.a-clause-note-has-no-for-them-choice
+rules: [legal-comment.r.every-comment-stays-internal]
+states: [legal-comment.s.open]
+given:
+  - Ana in legal reviews a clause of the Northwind NDA
+when: she writes a note on the clause
+then:
+  - the box offers no Internal or For them choice
+  - the note is kept as legal's own comment
+proof: none
+```
+
+The review screen asks Internal or For them today, and the choice is kept nowhere. The PM chose to take the choice
+off the screen (LB-665, 2026-11-19). No field is added to the comment.
 
 #### legal-comment.r.the-request-page-carries-a-comments-tab · The request page carries a Comments tab, every thread on the request in one place
 **When** any document on a request has a comment, **the system shall** show a Comments tab on the request page, holding every thread on the request in one list — a document switcher saying how many open comments each document has, a status filter over Open, Replied and Resolved with counts, a person filter that includes Not assigned, and a text search — as section 8.8 of the 2026-10-30 Intake spec (`prd-work/spec/requests-prd-2026-10-30.md`, §8.8) describes it, which this rule points at rather than restates. What a reader sees inside it is legal-comment.r.legal-reads-every-comment-and-non-legal-reads-their-tags's slice, not everything.
@@ -1215,7 +1328,7 @@ four operations `CommentsPane` does not call.
 | legal-comment.conflict.nothing-marks-a-comment-internal | the PM settled that a stakeholder and the person who asked read the requester-visible layer only and never see a comment or an internal note, so a comment is legal's own | the record has nothing that says so, and since 2026-10-30 it is further from saying so than before. `legal_activity` carries an `internal` flag and the screen withholds a line unless it is exactly false; `legal_comment` declares no flag of the kind on any of its sixteen fields. A flag would not be enough in any case: the PM made a mention grant sight of one comment, so what the read has to resolve is a person against a mention list, per comment, and no screen reads the object at all. legal-comment.history.activity-line then copies the first 140 characters of the comment and a mentioned person's name into an activity line whose own flag is left unset. **Since LB-163 the gap has a second half, and it is a different reader.** The review screen asks whether a note on a clause is Internal or For them, where "them" is the counterparty and not the person who asked — an audience no answer in the book has ever reached. `legal_activity.internal` is no help even as a model, because its "them" is the requester: the screen shows a line to them only when the flag is exactly false. So the object cannot say a comment is legal's own, and cannot say the one thing the review screen now asks either | settled as to what the product must do about the person who asked, and the record still cannot express it: the PM ruled on 2026-10-30 (pm:answers.md "a mention is not only a notice: it is what grants a person sight of one comment"), carried by legal-comment.r.a-comment-is-legals-own-unless-you-are-mentioned. The row stays as the record of the distance between that rule and the store, which the rule's own three consequences set out. Unsettled, and asked for the first time by q.legal-comment-what-for-them-does: what a comment marked for the other side is, and whether it is stored at all | pm:answers.md "never see a comment or an internal note" · be:entities/ENTITY_TYPE/legal_comment_4.json "columnCounts" · be:entities/ENTITY_TYPE/legal_activity_5.json "internal" · be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_18.json "what: 'commented on v' + v + ' of ' + str(doc.title) + ': ' + to + text.take(140)" |
 | legal-comment.conflict.assignee-means-three-things | `assignee` on this object is declared against the platform's own `USER` table and is marked not personal here, because it is an id and the name beside it has a field of its own | the same stored name on `legal_request` is a platform user id too but is marked personal there and names a question for its target, and on the superseded `OBJ_lb_request` it was a member row of `OBJ_lb_member`. So one stored name is a platform user on two objects and a member row on a third, with two different personal marks across them, which is read wrong by anybody joining them. What sits behind `assignee` should be one answer for all three | q.legal-comment-assignee-target | be:entities/ENTITY_TYPE/legal_comment_4.json "USER" · be:entities/ENTITY_TYPE/legal_request_5.json "legal_request" · be:entities/ENTITY_TYPE/OBJ_lb_request_3.json "OBJ_lb_request" |
 | legal-comment.conflict.no-screen-reaches-it | the backend has a whole object for comments, with sixteen fields, a status ladder, replies, mentions and an assignee, and one automation that performs eight operations on it | **this is no longer the distance it was: LB-162 gave the object a caller and a reader, and what is left is narrower, but it is not as narrow as "all eight".** The comments pane on the request page reads the object directly and calls the automation for four of its eight operations — `add`, `reply`, `resolve` and `reopen` — so the store, those four operations and the authority refusals `add`/`reply` carry are reached. `edit`, `delete`, `editReply` and `deleteReply` have no caller anywhere in the app today; see legal-comment.conflict.resolve-reopen-untested-edit-delete-are for what that leaves untested. What is still unreachable beyond that is everything the review side needs: a comment hangs on a `legal_document` and the `add` operation refuses without one, while a contract under review keeps its paper in `OBJ_lb_request_document`, so a note on a review clause cannot become a comment at all; and nothing on the object says who a comment is for, which is the gap legal-comment.conflict.nothing-marks-a-comment-internal records and q.legal-comment-what-for-them-does now asks about. The scope question this row was raised under is therefore answered by events rather than by a ruling: comments came in with dec.2026-10-30.intake-documents-back-in and were built | q.legal-comment-has-no-caller | fe:clavia/intake/RequestPage.tsx "<CommentsPane" · fe:clavia/intake/CommentsPane.tsx "await changeComment({ op: to, commentId: comment.id })" · fe:data/callables.ts "callable 6add009cf14ba609d4f88640" · fe:data/intakeRecords.ts "object: requestRowId ? ENTITY.legalComment : ''," · fe:clavia/intake/RequestPage.tsx "useRequestComments(r?.id)" · be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_18.json "return [ok: false, error: 'no such document']" |
-| legal-comment.conflict.resolve-reopen-untested-edit-delete-are | the PM settled on 2026-11-01 (pm:answers.md:168, dec.2026-11-01.resolve-reopen-stays-ungated) that resolve, reopen and the free-form status op stay open to anyone who can reach the request, closing the authorization gap `f.comment-resolve-reopen-status-test-nobody` recorded | **the automation has since shipped the opposite.** Version 8 of `Legal Intake \| Change Comment` (deployed 5, saved after the PM's answer) now refuses `resolve`, `reopen` and `status` to anyone who is not "legal" (a member whose role was admin or lawyer; since version 12, under dec.2026-11-02.no-member-records, a caller holding an app Legal role) or the thread's own author — `if (!legal && !isMine(c.author)) return [ok: false, error: 'only legal can resolve or reopen a comment']` — and `reply` and `create` gained their own new gates too (`reply`: legal, mentioned, or the thread's author; `create`: legal only) | not settled: the PM's answer and the shipped code now disagree, asked fresh as q.legal-comment-resolve-reopen-gate-now-shipped | be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_18.json "case 'resolve': if (!legal && !isMine(c.author)) return [ok: false, error: 'only legal can resolve or reopen a comment']" · be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_18.json "case 'reopen': if (!legal && !isMine(c.author)) return [ok: false, error: 'only legal can resolve or reopen a comment']" · be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_18.json "if (!legal) return [ok: false, error: 'only legal can start a comment thread; you can reply to a comment that mentions you']" |
+| legal-comment.conflict.resolve-reopen-untested-edit-delete-are | the PM settled on 2026-11-01 (pm:answers.md:168, dec.2026-11-01.resolve-reopen-stays-ungated) that resolve, reopen and the free-form status op stay open to anyone who can reach the request, closing the authorization gap `f.comment-resolve-reopen-status-test-nobody` recorded | **the automation has since shipped the opposite.** Version 8 of `Legal Intake \| Change Comment` (deployed 5, saved after the PM's answer) now refuses `resolve`, `reopen` and `status` to anyone who is not "legal" (a member whose role was admin or lawyer; since version 12, under dec.2026-11-02.no-member-records, a caller holding an app Legal role) or the thread's own author — `if (!legal && !isMine(c.author)) return [ok: false, error: 'only legal can resolve or reopen a comment']` — and `reply` and `create` gained their own new gates too (`reply`: legal, mentioned, or the thread's author; `create`: legal only) | settled: the PM went back to her 2026-11-01 answer on LB-663, so the gate comes out (dec.2026-11-19.anyone-on-the-request-may-resolve-or-reopen, legal-comment.r.anyone-on-the-request-may-resolve-or-reopen); the shipped code still has it | be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_18.json "case 'resolve': if (!legal && !isMine(c.author)) return [ok: false, error: 'only legal can resolve or reopen a comment']" · be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_18.json "case 'reopen': if (!legal && !isMine(c.author)) return [ok: false, error: 'only legal can resolve or reopen a comment']" · be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_18.json "if (!legal) return [ok: false, error: 'only legal can start a comment thread; you can reply to a comment that mentions you']" |
 
 ## 14. Open questions
 
@@ -1326,7 +1439,7 @@ answer: cascade from both, permanently, the recommended option — pm:answers.md
 
 ```question
 id: q.legal-comment-what-for-them-does
-blocks: [legal-comment.conflict.nothing-marks-a-comment-internal, legal-comment.f.text]
+blocks: [legal-comment.conflict.nothing-marks-a-comment-internal, legal-comment.f.text, legal-comment.r.every-comment-stays-internal]
 ask: The review screen now asks, before a note on a clause is written, whether it is Internal or For them, which is the product's position on commenting: a note is either your team's or the other side's. What the book has never said is what the second one DOES. It is a different reader from every audience settled so far — pm:answers.md:21 and the answer to q.legal-comment-internal-mark are both about the person who asked, an inside colleague, and between them they settle that a comment is legal's own unless somebody is mentioned in it. The other side is the counterparty, outside the company altogether, and nothing in the book has ever said a comment may reach them. The app can already put a real comment into a Word file, but only from the add-in and only because an apply mode asked for one, never because a note was marked for anybody. So the choice is on screen, means nothing yet, and is kept nowhere. What is a note marked For them?
 options: [a mark and nothing more - a field for it is added to the comment so the choice is kept at all, which nothing does today; it then tells your own team that this wording is meant for the other side, and nothing sends it anywhere, so writing into the Word file stays something the add-in does on an apply (recommended); the note becomes a real comment in the next version sent out, which makes the mark an instruction and moves the drafting of what a counterparty reads into this box; drop the choice and keep every comment internal, as the store does today, so anything meant for the other side is written as a redline comment on an apply and nowhere else]
 recommended: a mark and nothing more - a field for it is added to the comment so the choice is kept at all, which nothing does today; it then tells your own team that this wording is meant for the other side, and nothing sends it anywhere, so writing into the Word file stays something the add-in does on an apply
@@ -1334,8 +1447,7 @@ default_if_no_answer: a mark and nothing more - a field for it is added to the c
 door: one-way
 who: the PM, Apoorva Ankit
 status: answered
-answer: option D as this page writes them - pm:answers.md "drop the choice and keep every comment internal, as the store does today". She answered it on Atlas LB-665 on 2026-11-19. Atlas showed a shorter list of options than this page, so the letter she typed there is not the letter here; the answer was matched by what the option says, not by its position
-answer: none
+answer: option D as this page writes them - pm:answers.md "drop the choice and keep every comment internal, as the store does today". She answered it on Atlas LB-665 on 2026-11-19. Atlas showed a shorter list of options than this page, so the letter she typed there is not the letter here; the answer was matched by what the option says, not by its position. Recorded as dec.2026-11-19.every-comment-stays-internal.
 ```
 
 ```question
@@ -1510,7 +1622,7 @@ sources:
 
 ```question
 id: q.legal-comment-resolve-reopen-gate-now-shipped
-blocks: [legal-comment.conflict.resolve-reopen-untested-edit-delete-are]
+blocks: [legal-comment.conflict.resolve-reopen-untested-edit-delete-are, legal-comment.r.anyone-on-the-request-may-resolve-or-reopen]
 ask: dec.2026-11-01.resolve-reopen-stays-ungated settled, from the PM's own answer, that resolve, reopen and the free-form status op stay open to anyone who can reach the request. Version 8 of `Legal Intake | Change Comment` — saved after that answer — now refuses all three to anyone who is not "legal" (then a member whose role was admin or lawyer; since version 12 a caller holding an app Legal role, dec.2026-11-02.no-member-records) or the thread's own author, and gives `create` and `reply` their own new gates too. The decision and the shipped code disagree. Does the decided answer stand, so the new gate on resolve/reopen/status is a code error to be reverted, or does the shipped gate reflect a later call the PM wants to keep, overriding dec.2026-11-01.resolve-reopen-stays-ungated?
 options: [the decided answer stands: revert resolve/reopen/status to ungated, matching dec.2026-11-01.resolve-reopen-stays-ungated; keep the shipped gate: legal or the thread's own author may resolve, reopen or set status, and the decision is superseded (recommended, since it is already built and deployed); keep the shipped gate for resolve/reopen/status, but revisit create's new "legal only" gate and reply's new mention/author/legal gate separately, since neither was asked about before]
 recommended: keep the shipped gate: legal or the thread's own author may resolve, reopen or set status, and the decision is superseded, since it is already built and deployed
@@ -1518,8 +1630,7 @@ default_if_no_answer: wait
 door: one-way
 who: the PM, Apoorva Ankit
 status: answered
-answer: option A as this page writes them - pm:answers.md "go back to the decision: the gate is reverted and anyone who can reach the request may close a thread, open it again or set its status". She answered it on Atlas LB-663 on 2026-11-19. Atlas showed a shorter list of options than this page, so the letter she typed there is not the letter here; the answer was matched by what the option says, not by its position
-answer: none
+answer: option A as this page writes them - pm:answers.md "go back to the decision: the gate is reverted and anyone who can reach the request may close a thread, open it again or set its status". She answered it on Atlas LB-663 on 2026-11-19. Atlas showed a shorter list of options than this page, so the letter she typed there is not the letter here; the answer was matched by what the option says, not by its position. Recorded as dec.2026-11-19.anyone-on-the-request-may-resolve-or-reopen.
 sources:
   - be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_18.json "case 'resolve': if (!legal && !isMine(c.author)) return [ok: false, error: 'only legal can resolve or reopen a comment']"
   - be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_18.json "if (!legal) return [ok: false, error: 'only legal can start a comment thread; you can reply to a comment that mentions you']"
@@ -1566,7 +1677,7 @@ answer: yes — pm:answers.md "Does an @mention added by an edit work like a fir
 
 ```question
 id: q.legal-comment-a-name-an-edit-takes-out
-blocks: [legal-comment.r.a-name-an-edit-takes-out-stays-mentioned]
+blocks: [legal-comment.r.an-edit-replaces-the-mentions]
 ask: When an edit takes somebody's name out of a comment, do they keep sight of it?
 options: [yes: they stay in the comment's mentions, so an edit takes nothing away (recommended); no: the edit's names replace the mentions, and a person whose name is gone loses the comment]
 recommended: yes: they stay in the comment's mentions, so an edit takes nothing away
@@ -1574,7 +1685,7 @@ default_if_no_answer: yes: they stay in the comment's mentions, so an edit takes
 door: one-way
 who: the PM, Apoorva Ankit and Hitansh Chandra
 status: answered
-answer: option B as this page writes them - pm:answers.md "no: the names in the edit replace the list, and a person whose name is gone loses the comment". She answered it on Atlas LB-660 on 2026-11-19. Atlas showed a shorter list of options than this page, so the letter she typed there is not the letter here; the answer was matched by what the option says, not by its position
+answer: option B as this page writes them - pm:answers.md "no: the names in the edit replace the list, and a person whose name is gone loses the comment". She answered it on Atlas LB-660 on 2026-11-19. Atlas showed a shorter list of options than this page, so the letter she typed there is not the letter here; the answer was matched by what the option says, not by its position. Recorded as dec.2026-11-19.an-edit-replaces-the-mentions.
 ```
 
 ```question
