@@ -516,3 +516,100 @@ goal: get the file that installs Clavia's Word add-in, made for the app she is i
 |---|---|---|---|---|---|
 | 1 | office-add-in.download-file | actor.requester (Nora) | lead-in; build | Nora opens Settings › Get App & Extension on https://qa.unifyapps.com/c/app-7d0745e1e831 and presses Download on the Add-In card. Her browser saves one clavia-word-add-in.xml whose pane address is https://qa.unifyapps.com/c/app-7d0745e1e831/word (office-add-in.download-file.r.anyone-signed-in-downloads, office-add-in.download-file.r.the-file-points-at-this-app) | none |
 | 2 | office-add-in.download-file | actor.lawyer (Ana) | refusal: not https; end | Ana opens the same tab on a developer's laptop at http://localhost:5173. Download is turned off, and under it reads The add-in file can only be made from the deployed app.; nothing is saved (office-add-in.download-file.r.not-https-makes-no-file) | none |
+
+## The channel intake stories (part-4-requests, Intake part 2)
+
+Four stories for feat.intake-channels: a Slack mention that becomes a request and stays joined, a
+mail that is answered and then raised and then joined by a second ask, a wrong join that is undone,
+and Teams and Gmail being connected and heard. None of it is built yet, so each step is what the book
+says, not what the code does. Where a step rests on an open question, it follows that question's
+recommended option and names it.
+
+## journey.priya-tags-clavia-in-a-deal-channel · Priya tags Clavia in a deal channel, the ask becomes a request, and legal and Priya talk through the thread
+
+actor: actor.requester
+goal: hand an NDA to legal from the deal channel without opening the app, and answer legal's question from the same thread
+
+| n | action | who | scene | must be seen | wait |
+|---|---|---|---|---|---|
+| 1 | legal-intake-settings.connect-slack | actor.legal-admin (Lena) | lead-in | Settings › Connectors shows Slack as Connected, and #ask-legal is legal's own channel (q.legal-request-channel-where-each-channel-is-connected, recommended) | none |
+| 2 | legal-request.listen-to-slack | actor.channel (Slack) | lead-in | Priya writes "@Clavia we need an NDA with Acme" in #deal-acme, where Ken, a consultant, also sits; no request exists yet | up to 1 minute; look again every 10 seconds |
+| 3 | legal-request.notice-channel-ask | actor.channel | build for legal-request.start-channel-agent | the message is taken as a mention | up to 1 minute; look again every 10 seconds |
+| 4 | legal-request.start-channel-agent | actor.channel | reader | one run of the channel agent starts, with only the papers, the thread and the raising as tools | up to 1 minute; look again every 10 seconds |
+| 5 | legal-request.read-channel-ask | actor.channel (Clavia) | build for legal-request.match-channel-sender | the thread shows "I read this as an agreement: an NDA with Acme. Raise it as a request?" and the Intake list shows nothing new | up to 1 minute; look again every 10 seconds |
+| 6 | legal-request.match-channel-sender | actor.channel | reader | Priya's Slack handle is matched to her user by priya@acme.example | up to 1 minute; look again every 10 seconds |
+| 7 | legal-request.raise-from-channel | actor.requester (Priya) | build for legal-request.save-channel-thread | Priya replies "yes" with no tag; the thread shows "Raised as RQ-2140" with a link | up to 1 minute; look again every 10 seconds |
+| 8 | legal-request.save-channel-thread | actor.channel | reader | RQ-2140's thread map names Priya's Slack thread | up to 1 minute; look again every 10 seconds |
+| 9 | legal-intake-settings.legal-intake-create-request | actor.channel | reader | RQ-2140 is on the Intake list with Source Slack, Submitted by Priya, routed to Sam | none |
+| 10 | legal-activity.legal-intake-add-note | actor.lawyer (Sam) | build for legal-activity.send-reply-to-channel; seen | Sam opens Message Priya on RQ-2140; the composer shows the others in #deal-acme with their names, and Post asks for a confirm because Ken is not on the deal team | none |
+| 11 | legal-activity.send-reply-to-channel | actor.lawyer (Sam) | reader | Priya's thread in #deal-acme shows Sam's words, under the app's name with Sam's (q.legal-request-channel-whose-name-a-reply-goes-out-under, recommended); a note Sam wrote earlier is not there | up to 1 minute; look again every 10 seconds |
+| 12 | legal-activity.take-channel-reply | actor.requester (Priya) | reader | Priya posts "here it is" with acme-nda.docx in the thread; RQ-2140's Activity shows her line, via Slack, with the file | up to 1 minute; look again every 10 seconds |
+| 13 | legal-request.listen-to-slack | actor.channel (Slack) | lead-in | Omar writes "thanks all" in #ask-legal, legal's own channel, with no tag | up to 1 minute; look again every 10 seconds |
+| 14 | legal-request.notice-channel-ask | actor.channel | build for legal-request.read-channel-ask | the line is taken because it is in legal's own channel | up to 1 minute; look again every 10 seconds |
+| 15 | legal-request.read-channel-ask | actor.channel (Clavia) | seen | Clavia replies "Was this for legal?" under Omar's line; nobody answers, and the Intake list shows nothing new | 10 minutes; look again every minute |
+
+## journey.omar-mails-legal-and-asks-again-in-slack · Omar mails legal, the answer does not do, and his Slack ask an hour later joins the same request
+
+actor: actor.requester
+goal: get a question answered by mail, raise it when the answer is not enough, and not make a second request by asking again
+
+| n | action | who | scene | must be seen | wait |
+|---|---|---|---|---|---|
+| 1 | legal-intake-settings.connect-outlook-mailbox | actor.legal-admin (Lena) | lead-in | legal@acme.example shows as Connected on Settings › Connectors (q.legal-request-channel-which-mailbox-listens, recommended) | none |
+| 2 | legal-request.listen-to-outlook | actor.channel (mailbox) | lead-in | Omar mails legal@acme.example "can we accept Globex's 60-day payment term?" | up to 5 minutes; look again every 30 seconds |
+| 3 | legal-request.notice-channel-ask | actor.channel | build for legal-request.reply-to-mail-ask | the mail is taken as a mail ask | up to 5 minutes; look again every 30 seconds |
+| 4 | legal-request.reply-to-mail-ask | actor.channel (Clavia) | build for legal-request.raise-from-channel | Omar gets a reply in the same mail thread with the answer and "Did this do? Reply no to raise it as a request."; the Intake list shows nothing new | up to 5 minutes; look again every 30 seconds |
+| 5 | legal-request.raise-from-channel | actor.requester (Omar) | change for legal-intake-settings.legal-intake-create-request | Omar replies "no, they insist on 60"; he gets a reply with the new request's number and link | up to 5 minutes; look again every 30 seconds |
+| 6 | legal-intake-settings.let-a-channel-caller-create | actor.channel (the Outlook raising) | build for legal-intake-settings.legal-intake-create-request | the create run takes the call from the raising as the channel, though Omar is not signed in to the app, and keeps Omar's user key as the submitter (q.legal-request-channel-how-the-run-knows-the-channel-called, recommended) | none |
+| 7 | legal-intake-settings.legal-intake-create-request | actor.channel | reader | RQ-2150 is on the Intake list with Source Outlook, Submitted by Omar | none |
+| 8 | legal-request.listen-to-slack | actor.channel (Slack) | lead-in | an hour later Omar tags the app in #deal-globex: "Globex wants 60-day payment terms, legal please look" | up to 1 minute; look again every 10 seconds |
+| 9 | legal-request.notice-channel-ask | actor.channel | build for legal-request.read-channel-ask | the message is taken as a mention | up to 1 minute; look again every 10 seconds |
+| 10 | legal-request.read-channel-ask | actor.channel (Clavia) | reader | the thread shows the reading of a negotiation and "Raise it as a request?" | up to 1 minute; look again every 10 seconds |
+| 11 | legal-request.raise-from-channel | actor.requester (Omar) | twice | Omar replies "yes"; no second request is made | up to 1 minute; look again every 10 seconds |
+| 12 | legal-request.join-channel-ask | actor.channel | build for legal-request.save-channel-thread | RQ-2150's Activity shows Omar's Slack words as his line and "Joined from Slack"; the thread shows "Added to RQ-2150" (q.legal-request-channel-is-the-asker-told-of-a-join, recommended); the Intake list still shows one Globex request | none |
+| 13 | legal-request.save-channel-thread | actor.channel | reader | RQ-2150 keeps both the mail thread and the Slack thread (q.legal-request-channel-where-a-second-thread-is-kept, recommended) | none |
+
+## journey.omar-has-a-wrong-join-undone · Omar's DM question becomes a request, a different ask is wrongly joined to it, and Sam lifts it out
+
+actor: actor.lawyer
+goal: undo a join Clavia got wrong, so each piece of work is its own request, and see that a deleted request takes no more lines
+
+| n | action | who | scene | must be seen | wait |
+|---|---|---|---|---|---|
+| 1 | legal-request.listen-to-slack | actor.channel (Slack) | lead-in | Omar sends the app a direct message: "what is our liability cap with Globex?" | up to 1 minute; look again every 10 seconds |
+| 2 | legal-request.notice-channel-ask | actor.channel | build for legal-request.read-channel-ask | the message is taken as a direct message | up to 1 minute; look again every 10 seconds |
+| 3 | legal-request.read-channel-ask | actor.channel (Clavia) | build for legal-request.answer-channel-ask | Clavia says it read a general ask | up to 1 minute; look again every 10 seconds |
+| 4 | legal-request.answer-channel-ask | actor.channel (Clavia) | reader | Clavia answers from the signed Globex MSA and asks "Did this do what you needed?"; no record of the app holds the answer | up to 1 minute; look again every 10 seconds |
+| 5 | legal-request.raise-from-channel | actor.requester (Omar) | change for legal-intake-settings.legal-intake-create-request | Omar replies "no, raise it for the Globex renewal"; the DM shows "Raised as RQ-2160" | up to 1 minute; look again every 10 seconds |
+| 6 | legal-intake-settings.let-a-channel-caller-create | actor.channel (the Slack raising) | build for legal-intake-settings.legal-intake-create-request | the create run takes the call from the raising as the channel, though Omar is not signed in to the app (q.legal-request-channel-how-the-run-knows-the-channel-called, recommended) | none |
+| 7 | legal-intake-settings.legal-intake-create-request | actor.channel | reader | RQ-2160 is on the Intake list, assigned to Sam | none |
+| 8 | legal-request.listen-to-slack | actor.channel (Slack) | lead-in | half an hour later Omar tags the app in #deal-globex: "Globex renewal, the SOW needs review too" | up to 1 minute; look again every 10 seconds |
+| 9 | legal-request.notice-channel-ask | actor.channel | build for legal-request.read-channel-ask | the message is taken as a mention | up to 1 minute; look again every 10 seconds |
+| 10 | legal-request.read-channel-ask | actor.channel (Clavia) | build for legal-request.raise-from-channel | the thread shows the reading of an agreement and "Raise it as a request?" | up to 1 minute; look again every 10 seconds |
+| 11 | legal-request.raise-from-channel | actor.requester (Omar) | change for legal-request.join-channel-ask | Omar replies "yes" | up to 1 minute; look again every 10 seconds |
+| 12 | legal-request.join-channel-ask | actor.channel | reader | Clavia reads the same counterparty and the renewal as the same work, and joins it: RQ-2160's Activity shows the SOW line and "Joined from Slack"; no new request | none |
+| 13 | legal-request.lift-out-joined-ask | actor.lawyer (Sam) | undo | Sam, who holds RQ-2160, presses Lift out into its own request on the SOW line | none |
+| 14 | legal-intake-settings.let-a-channel-caller-create | actor.channel (the lift-out) | build for legal-intake-settings.legal-intake-create-request | the create run takes the lift-out's call with Omar named as the submitter, not Sam (q.legal-request-channel-how-the-run-knows-the-channel-called, recommended) | none |
+| 15 | legal-intake-settings.legal-intake-create-request | actor.channel | reader | RQ-2161 is on the Intake list with Omar as the submitter (q.legal-request-channel-what-a-lifted-out-request-gets, recommended); RQ-2160 and RQ-2161 each show "Joined, then split"; the #deal-globex thread shows "Moved to RQ-2161" | none |
+| 16 | legal-activity.legal-intake-add-note | actor.lawyer (Sam) | build for legal-activity.send-reply-to-channel | Sam writes Omar on RQ-2161 "please send the SOW draft"; the composer shows who is in #deal-globex | none |
+| 17 | legal-activity.send-reply-to-channel | actor.lawyer (Sam) | reader | the #deal-globex thread shows Sam's words | up to 1 minute; look again every 10 seconds |
+| 18 | legal-request.delete | actor.legal-admin (Lena) | change for legal-activity.take-channel-reply | Lena deletes RQ-2160 after the renewal is handled on another request | none |
+| 19 | legal-activity.take-channel-reply | actor.requester (Omar) | reader | Omar writes "any news?" in the old DM thread; nothing is written anywhere, and Clavia replies once that the request is gone (q.legal-request-channel-a-thread-whose-request-is-gone, recommended) | up to 1 minute; look again every 10 seconds |
+
+## journey.lena-connects-teams-and-gmail · Lena connects Teams and the Gmail mailbox, and an ask through each is heard
+
+actor: actor.legal-admin
+goal: have asks heard in Teams and in the Gmail mailbox, and nothing heard before they are connected
+
+| n | action | who | scene | must be seen | wait |
+|---|---|---|---|---|---|
+| 1 | legal-request.listen-to-teams | actor.channel (Teams) | seen | before Teams is connected, Priya's tag of the app in a Teams channel gets no reply, and Settings › Connectors shows Teams as Not connected | up to 1 minute; look again every 10 seconds |
+| 2 | legal-intake-settings.connect-teams | actor.legal-admin (Lena) | lead-in | Settings › Connectors shows Teams as Connected | none |
+| 3 | legal-request.listen-to-teams | actor.channel (Teams) | lead-in | Priya tags the app in a Teams channel: "can legal check the Initech NDA?" | up to 1 minute; look again every 10 seconds |
+| 4 | legal-request.notice-channel-ask | actor.channel | build for legal-request.read-channel-ask | the message is taken as a mention | up to 1 minute; look again every 10 seconds |
+| 5 | legal-request.read-channel-ask | actor.channel (Clavia) | reader | the Teams thread shows the reading and "Raise it as a request?" | up to 1 minute; look again every 10 seconds |
+| 6 | legal-intake-settings.connect-gmail-mailbox | actor.legal-admin (Lena) | lead-in | legal@acme-gmail.example shows as Connected on Settings › Connectors | none |
+| 7 | legal-request.listen-to-gmail | actor.channel (Gmail) | lead-in | Omar mails legal@acme-gmail.example "please review the Initech MSA"; his out-of-office reply to Clavia later is passed by | up to 5 minutes; look again every 30 seconds |
+| 8 | legal-request.notice-channel-ask | actor.channel | build for legal-request.reply-to-mail-ask | the mail is taken as a mail ask | up to 5 minutes; look again every 30 seconds |
+| 9 | legal-request.reply-to-mail-ask | actor.channel (Clavia) | reader | Omar gets one reply in the same mail thread with the reading and "Reply yes to raise it as a request." | up to 5 minutes; look again every 30 seconds |
+

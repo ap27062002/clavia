@@ -73,3 +73,6 @@ slice: gaps
 | write-prd | check K68 / write-prd Way 3 | todo.893016 |
 | write-prd | Way 2 step 4 | todo.594205 |
 | write-prd | - | none |
+| write-prd | Way 3 step 5, check.py K83/K92/K87 | todo.282594 |
+| write-prd | check.py K65 | todo.627308 |
+| scan-gaps | find.py --only | todo.462646 |

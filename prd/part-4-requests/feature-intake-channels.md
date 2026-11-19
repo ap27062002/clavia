@@ -119,33 +119,53 @@ missing half.
 | feat.intake-channels.scope.what-an-answer-rests-on | in | that an answer to a general ask is drawn from the company's own written positions — the playbooks and the standard clauses — and from the signed repository, so it can say what a particular agreement already says, and from nothing else | the PM chose it on 2026-11-19 over the written positions alone. General legal knowledge the company never wrote down is not a source | pm:answers.md "the company's own written positions and the signed repository: the playbooks and the standard clauses, and the executed contracts, so Clavia can answer what a particular agreement already says" |
 | feat.intake-channels.scope.no-check-on-who-hears-an-answer | in | that nothing is checked before an answer says what a signed contract says: anybody who can reach the app in a channel can be told, and the other people in the channel read it too | the PM chose it on 2026-11-19, over holding a repository answer back to a direct message and over checking the asker | pm:answers.md "no check at all: anybody who can reach the app in a channel can be told what any signed contract says" |
 | feat.intake-channels.scope.who-the-asker-is | in | that the sender is matched to a platform user on the email address the channel gives, that an ask from an address the workspace has no user for is still taken with the sender kept as a name and an address only, and that such a request routes on everything else about the ask with its replies going back down the channel it came from rather than to a user in the app | the PM chose it on 2026-11-19. The request record already allows a submitter who is a name and an address with no user behind it, so nothing has to be turned away | pm:answers.md "match on the email address the channel gives, and accept an ask from an address the workspace has no user for, keeping the sender as a name and an address only" |
+| feat.intake-channels.scope.a-channel-may-create | in | that a channel may call the one create run although it is not a signed-in person, so a request raised from Slack, Teams or a mailbox can be made at all, keeping the sender it names; and that a browser saying it is a channel may not | the PM chose to take an ask from an address with no user behind it, and today the create run refuses any caller who is not signed in, so without this nothing raised from a channel is ever made. How the run knows the channel called is open (q.legal-request-channel-how-the-run-knows-the-channel-called) | pm:answers.md "accept an ask from an address the workspace has no user for, keeping the sender as a name and an address only" |
 | feat.intake-channels.scope.what-goes-back | in | that a reply goes into the thread with the request's number and a link to it, and that the thread stays joined afterwards, so a reply made on the request reaches the asker where they asked and their answer comes back into the request | the PM chose it on 2026-11-19. The request record has kept `where` and `thread` from the start and this is what they are for | pm:answers.md "a reply in the thread with the request number and a link, and the thread stays joined: legal's replies on the request reach the asker where they asked" |
 | feat.intake-channels.scope.which-replies-go-out | in | that only a reply addressed to the asker travels out to the joined thread, that a note stays inside the request and never leaves it, and that before the reply goes legal is shown a count and the names of everybody else in that channel, with a confirm that has to be pressed when anybody in the room is outside the deal team | the PM chose it on 2026-11-19. A request thread is not all for the asker, and a joined channel thread would otherwise carry legal's own working notes to everybody standing in the channel | pm:answers.md "only a reply somebody addresses to the asker travels out to the channel, and a note stays inside the request and never leaves it" |
 | feat.intake-channels.scope.the-same-ask-twice | in | that a second ask from the same person about the same thing, within a short window, joins the first request and adds a line to its thread instead of making a second one, and that a line joined wrongly can be lifted back out into a request of its own, with the thread saying it was joined and then split | the PM chose it on 2026-11-19 over two requests joined by hand, which was both the recommendation and the written default | pm:answers.md "one request: a second ask from the same person about the same thing within a short window joins the first and adds a line to its thread" |
 | feat.intake-channels.scope.the-other-three | out | Jira, ServiceNow and Salesforce | the record carries all three and she named none of them. They stay as they are | be:entities/ENTITY_TYPE/legal_request_5.json "jira" |
-| feat.intake-channels.scope.the-connector | out | the connecting itself — which workspace, which account, who authorises it, what it may read | it is a Connectors matter and belongs to Settings, where Connectors is already written as a tab and already open to anyone signed in | n/a: a part of the book, not a source |
+| feat.intake-channels.scope.the-connector | out | the connecting itself — which workspace, which account, who authorises it, what it may read | it is a Connectors matter and belongs to Settings, where Connectors is already written as a tab and already open to anyone signed in. Since 2026-11-19 the connecting has its own pages (legal-intake-settings.connect-slack and the three beside it), homed on feat.intake-channels.scope.four-channels, and where and by whom it is done is the open one-way q.legal-request-channel-where-each-channel-is-connected | n/a: a part of the book, not a source |
 
 ## 3. How a user does it
-Two steps, and neither has a control of this app behind it: both happen in Slack, in Teams or in a
-mail client, where the only thing a person does is write. Nothing of either exists today.
+Three steps. The first two have no control of this app behind them: they happen in Slack, in Teams
+or in a mail client, where the only thing a person does is write. The third is legal's, on the
+request page. None of the three is built yet; each names its action page, written on 2026-11-19.
 
 | id | step | screen control | action |
 |---|---|---|---|
-| feat.intake-channels.step.mention-legal-where-you-already-are | name legal or tag the app in the thread or mail you are already writing in, or write in legal's own channel, or message the app directly | n/a: no control of this app; a mention in the channel's own composer is the whole of it | n/a: no action is written yet. The run that would make the request is legal-intake-settings.legal-intake-create-request, whose `who_may` has carried actor.channel from the start, and nothing calls it as that actor |
-| feat.intake-channels.step.say-whether-the-answer-did | read what comes back and say whether it did what you needed, which is the only thing that turns a general ask into a request | n/a: no control of this app; a reply in the same thread is the whole of it. What counts as saying no is q.intake-channels-what-counts-as-not-satisfied | n/a: not written yet |
+| feat.intake-channels.step.mention-legal-where-you-already-are | name legal or tag the app in the thread or mail you are already writing in, or write in legal's own channel, or message the app directly | n/a: no control of this app; a mention in the channel's own composer is the whole of it | legal-request.notice-channel-ask |
+| feat.intake-channels.step.say-whether-the-answer-did | read what comes back and say whether it did what you needed, which is the only thing that turns a general ask into a request | n/a: no control of this app; a reply in the same thread is the whole of it. What counts as saying no is q.intake-channels-what-counts-as-not-satisfied | legal-request.raise-from-channel |
+| feat.intake-channels.step.lift-out-a-wrong-join | on a request, lift a line Clavia joined by mistake out into a request of its own | screen.request-page.lift-out-joined-ask | legal-request.lift-out-joined-ask |
 
 ## 4. Work with no screen
-Five pieces, and all five are the product's own work rather than anybody's step: the listening, the
-reading that tells the two kinds of ask apart, the answering of a general one, the raising, and the
-mail reply that comes before any of it. None of the five is written as an action yet.
+Twenty pieces. Four are a legal admin's, on the platform: connecting Slack, Teams and the two
+mailboxes. The rest are the product's own work: hearing each channel, the doorway test, matching the
+sender, letting the channel through the create run's gate, starting the agent, the reading, the answer, the raising, keeping the thread, the mail reply,
+the join, the asker's answer coming back, and legal's reply going out. Each has an action page,
+written on 2026-11-19 and not built yet.
 
 | id | what | actor | action |
 |---|---|---|---|
-| feat.intake-channels.work.listening | the listening itself: something watches each connected channel and mailbox and notices where legal has been named, what arrives in legal's own channel, and what is said to the app in a direct message | actor.channel | n/a: not written yet |
-| feat.intake-channels.work.the-reading | the reading that follows a mention: deciding whether what was said is an agreement or a negotiation, or a general ask. Everything after it hangs on this one judgement | actor.channel | n/a: not written yet |
-| feat.intake-channels.work.the-answer | answering a general ask in the thread it was asked in, and asking whether the answer did what the person needed | actor.channel | n/a: not written yet |
-| feat.intake-channels.work.the-raising | making the request, once the person has let the reading stand: for an agreement or a negotiation without anything being answered first, and for a general ask only after the person says the answer did not do | actor.channel | n/a: not written yet. The run is legal-intake-settings.legal-intake-create-request, called as actor.channel |
-| feat.intake-channels.work.the-mail-reply | replying to a mail before anything is raised, with what the reply says decided by what kind of ask it is, and the raising waiting on the sender confirming | actor.channel | n/a: not written yet |
+| feat.intake-channels.work.listening | the listening itself: something watches each connected channel and mailbox and notices where legal has been named, what arrives in legal's own channel, and what is said to the app in a direct message | actor.channel | legal-request.notice-channel-ask |
+| feat.intake-channels.work.the-reading | the reading that follows a mention: deciding whether what was said is an agreement or a negotiation, or a general ask. Everything after it hangs on this one judgement | actor.channel | legal-request.read-channel-ask |
+| feat.intake-channels.work.the-answer | answering a general ask in the thread it was asked in, and asking whether the answer did what the person needed | actor.channel | legal-request.answer-channel-ask |
+| feat.intake-channels.work.the-raising | making the request, once the person has let the reading stand: for an agreement or a negotiation without anything being answered first, and for a general ask only after the person says the answer did not do | actor.channel | legal-request.raise-from-channel |
+| feat.intake-channels.work.the-mail-reply | replying to a mail before anything is raised, with what the reply says decided by what kind of ask it is, and the raising waiting on the sender confirming | actor.channel | legal-request.reply-to-mail-ask |
+| feat.intake-channels.work.connect-slack | connecting Slack, with the app in the workspace and its three doorways, and naming legal's own channel | actor.legal-admin | legal-intake-settings.connect-slack |
+| feat.intake-channels.work.connect-teams | connecting Teams | actor.legal-admin | legal-intake-settings.connect-teams |
+| feat.intake-channels.work.connect-outlook-mailbox | connecting legal's Outlook mailbox | actor.legal-admin | legal-intake-settings.connect-outlook-mailbox |
+| feat.intake-channels.work.connect-gmail-mailbox | connecting legal's Gmail mailbox | actor.legal-admin | legal-intake-settings.connect-gmail-mailbox |
+| feat.intake-channels.work.listen-to-slack | hearing each new Slack message | actor.channel | legal-request.listen-to-slack |
+| feat.intake-channels.work.listen-to-teams | hearing each new Teams message | actor.channel | legal-request.listen-to-teams |
+| feat.intake-channels.work.listen-to-outlook | hearing each new mail in legal's Outlook mailbox | actor.channel | legal-request.listen-to-outlook |
+| feat.intake-channels.work.listen-to-gmail | hearing each new mail in legal's Gmail mailbox | actor.channel | legal-request.listen-to-gmail |
+| feat.intake-channels.work.match-the-sender | matching the sender to an app user by address | actor.channel | legal-request.match-channel-sender |
+| feat.intake-channels.work.the-create-gate | letting a real channel call through the create run's gate, which today lets in only a signed-in person | actor.channel | legal-intake-settings.let-a-channel-caller-create |
+| feat.intake-channels.work.the-agent | starting the channel agent with its tools and instructions | actor.channel | legal-request.start-channel-agent |
+| feat.intake-channels.work.the-thread-link | keeping the channel thread on the request so replies reach the asker | actor.channel | legal-request.save-channel-thread |
+| feat.intake-channels.work.the-join | joining a second ask from the same person about the same thing to the first request, instead of making a second one | actor.channel | legal-request.join-channel-ask |
+| feat.intake-channels.work.the-answer-back | bringing what the asker writes in a joined thread back into the request | actor.channel | legal-activity.take-channel-reply |
+| feat.intake-channels.work.the-reply-out | sending legal's reply to the asker out to the joined thread or mail | actor.lawyer | legal-activity.send-reply-to-channel |
 
 ## 5. Targets
 None: no target on [goals-duties-cost.md](../part-0-front/goals-duties-cost.md) names legal's front
@@ -153,13 +173,13 @@ door being where the business already works, and this feature opens none of its 
 costs to run is known, which waits on the questions below.
 
 ## 6. Slices
-None: nothing is written to build yet.
+None: the action pages exist since 2026-11-19, and the slices come from scan-gaps and the line next.
 
 ## 7. Questions about scope
 Depth: full, chosen by the PM on 2026-11-19 (q.intake-channels-depth on
 [features.md](../part-0-front/features.md)), so every case is to be answered for every action and
-both question levels are open. Twenty-four questions on this page, twenty-one of them answered. No
-one-way door is left open; what is still standing is how many days a few is, and the two numbers
+both question levels are open. Twenty-four questions on this page, twenty-one of them answered. The one-way doors of the scope are
+answered; the action pages of 2026-11-19 open new ones, on how it is built, as `q.legal-request-channel-*`; what is still standing is how many days a few is, and the two numbers
 this feature's load and cost rest on. The arc of an ask is
 settled end to end — noticed, attributed, read, asked about when the reading is unsure, answered,
 raised only when the asker says the answer did not do, and replied to in the thread it came from
@@ -507,7 +527,7 @@ status: answered
 answer: the recommended option - pm:answers.md "the joined line can be lifted out into a request of its own, and the thread says it was joined and then split". The one silent judgement on this page is now both fixable and visible after the fact, which is what makes it bearable
 ```
 
-Nothing here is a rule yet, and nothing is withdrawn from the book. What a channel ask becomes once
+Since 2026-11-19 the answers below are rules on twenty action pages, each not built yet: the four connect pages under legal-intake-settings, the four listen pages, legal-request.match-channel-sender, legal-request.start-channel-agent, legal-request.save-channel-thread, legal-request.notice-channel-ask, legal-request.read-channel-ask, legal-request.answer-channel-ask, legal-request.raise-from-channel, legal-request.reply-to-mail-ask, legal-request.join-channel-ask, legal-request.lift-out-joined-ask, legal-activity.take-channel-reply and legal-activity.send-reply-to-channel, with two rules added to legal-intake-settings.legal-intake-create-request and legal-activity.legal-intake-add-note. What each still asks is on those pages as `q.legal-request-channel-*`. Nothing is withdrawn from the book. What a channel ask becomes once
 it arrives is already written — it is a request, with the whole of
 [legal-request/00-about.md](legal-request/00-about.md) behind it. What makes one arrive is now half
 settled: Slack has three doors, a mention starts a reading that asks when it is unsure, only one of

@@ -85,6 +85,8 @@ Thing page: [part-4-requests/legal-activity/00-about.md](../part-4-requests/lega
 - [Say something on a request: a reply the person who asked will read, or a note that stays inside legal](legal-activity-legal-intake-add-note.md) (`legal-activity.legal-intake-add-note`)
 - [Add a person to a request's deal team, or take them off](legal-activity-legal-intake-change-deal-team.md) (`legal-activity.legal-intake-change-deal-team`)
 - [Change one field of a request](legal-activity-legal-intake-update-field.md) (`legal-activity.legal-intake-update-field`)
+- [Send legal's reply to the asker out to the joined channel thread or mail](legal-activity-send-reply-to-channel.md) (`legal-activity.send-reply-to-channel`)
+- [Bring the asker's answer in a joined thread back into the request](legal-activity-take-channel-reply.md) (`legal-activity.take-channel-reply`)
 
 ## legal-comment
 
@@ -126,8 +128,22 @@ Thing page: [part-4-requests/legal-email/00-about.md](../part-4-requests/legal-e
 
 Thing page: [part-4-requests/legal-request/00-about.md](../part-4-requests/legal-request/00-about.md)
 
+- [Answer a general ask in the thread, and ask whether it did](legal-request-answer-channel-ask.md) (`legal-request.answer-channel-ask`)
 - [Delete a request for good](legal-request-delete.md) (`legal-request.delete`)
+- [Join a second ask from the same person about the same thing to the first request](legal-request-join-channel-ask.md) (`legal-request.join-channel-ask`)
 - [Make and fill the assistant's draft request in a chat](legal-request-legal-intake-update-draft.md) (`legal-request.legal-intake-update-draft`)
+- [Lift a wrongly joined ask out into a request of its own](legal-request-lift-out-joined-ask.md) (`legal-request.lift-out-joined-ask`)
+- [Hear each new message on Gmail](legal-request-listen-to-gmail.md) (`legal-request.listen-to-gmail`)
+- [Hear each new message on Outlook](legal-request-listen-to-outlook.md) (`legal-request.listen-to-outlook`)
+- [Hear each new message on Slack](legal-request-listen-to-slack.md) (`legal-request.listen-to-slack`)
+- [Hear each new message on Teams](legal-request-listen-to-teams.md) (`legal-request.listen-to-teams`)
+- [Match the sender of a channel ask to an app user](legal-request-match-channel-sender.md) (`legal-request.match-channel-sender`)
+- [Notice a message in Slack, Teams or a mailbox that may be an ask for legal](legal-request-notice-channel-ask.md) (`legal-request.notice-channel-ask`)
+- [Raise a request from a channel ask, and reply in the thread with its number and link](legal-request-raise-from-channel.md) (`legal-request.raise-from-channel`)
+- [Read a channel ask, say what it is, and wait for the person to let it stand](legal-request-read-channel-ask.md) (`legal-request.read-channel-ask`)
+- [Reply to a mail ask first, by its kind, and raise it once the sender confirms](legal-request-reply-to-mail-ask.md) (`legal-request.reply-to-mail-ask`)
+- [Keep the channel thread on the request, so replies reach the asker](legal-request-save-channel-thread.md) (`legal-request.save-channel-thread`)
+- [Start the channel agent, with its tools and its instructions](legal-request-start-channel-agent.md) (`legal-request.start-channel-agent`)
 
 ## obj-lb-request-activity
 
@@ -213,7 +229,12 @@ Thing page: [part-9-settings/ai-agent-user-setting/00-about.md](../part-9-settin
 
 Thing page: [part-9-settings/legal-intake-settings/00-about.md](../part-9-settings/legal-intake-settings/00-about.md)
 
+- [Connect a Gmail mailbox so Clavia can hear asks there](legal-intake-settings-connect-gmail-mailbox.md) (`legal-intake-settings.connect-gmail-mailbox`)
+- [Connect an Outlook mailbox so Clavia can hear asks there](legal-intake-settings-connect-outlook-mailbox.md) (`legal-intake-settings.connect-outlook-mailbox`)
+- [Connect Slack so Clavia can hear asks there](legal-intake-settings-connect-slack.md) (`legal-intake-settings.connect-slack`)
+- [Connect Teams so Clavia can hear asks there](legal-intake-settings-connect-teams.md) (`legal-intake-settings.connect-teams`)
 - [Submit a request](legal-intake-settings-legal-intake-create-request.md) (`legal-intake-settings.legal-intake-create-request`)
+- [Let a channel make a request though it is not a signed-in person](legal-intake-settings-let-a-channel-caller-create.md) (`legal-intake-settings.let-a-channel-caller-create`)
 - [Change the company name in Settings › General](legal-intake-settings-save-company.md) (`legal-intake-settings.save-company`)
 
 ## office-add-in

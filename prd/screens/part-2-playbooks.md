@@ -159,6 +159,7 @@ repeated under each one (LB-291).
 | screen.request-page.download | Download (aria-label), and Download on the document's ⋯ menu for the newest version | [answers/legal-document-download.md](../answers/legal-document-download.md) |
 | screen.request-page.email-review-open-in-outlook | Open in Outlook, with the Outlook mark | [answers/legal-email-create.md](../answers/legal-email-create.md) |
 | screen.request-page.follow | Follow, and Unfollow once it is on | [answers/legal-activity-legal-intake-update-field.md](../answers/legal-activity-legal-intake-update-field.md) |
+| screen.request-page.lift-out-joined-ask | Lift out into its own request | [answers/legal-request-lift-out-joined-ask.md](../answers/legal-request-lift-out-joined-ask.md) |
 | screen.request-page.live-doc | the newest version's paragraphs and headings (once every version is editable, those of the version on show), typed into where they stand in the Word file's own look, with Saving… / Saved in the pane's header | [answers/legal-document-edit-in-place.md](../answers/legal-document-edit-in-place.md) |
 | screen.request-page.live-doc-clash | Someone else changed a paragraph you were editing., with Use theirs and Keep mine | [answers/legal-document-edit-in-place.md](../answers/legal-document-edit-in-place.md) |
 | screen.request-page.live-doc-more | ⋯: Accept all Clavia changes, Reject all Clavia changes, Accept all tracked edits, Reject all tracked edits, Show clean copy (Show all markup once on) | [answers/legal-document-accept-reject-change.md](../answers/legal-document-accept-reject-change.md) |
@@ -598,6 +599,9 @@ delete page's.
 | screen.artifact-blocked.k.figures | figures | n/a: the page shows no number |
 | screen.artifact-blocked.k.before-first-answer | before-first-answer | n/a: it is drawn only after the read that blocks it has answered |
 | screen.artifact-blocked.k.loads-in-pieces | loads-in-pieces | n/a: it reads nothing |
+| screen.artifact-blocked.k.speed | speed | n/a: no load target is set for this page; it reads nothing and is drawn only after the read that blocks it has answered |
+| screen.artifact-blocked.k.how-records-open | how-records-open | n/a: the page names no record; it says only that the playbook cannot be seen or is not there |
+| screen.artifact-blocked.k.keyboard | keyboard | n/a: the page has one button and no menu, popover, grid or list; Tab reaches Back to artifacts and Enter presses it |
 | screen.rename-playbook-dialog.k.figures | figures | n/a: the dialog shows no number |
 | screen.rename-playbook-dialog.k.before-first-answer | before-first-answer | n/a: the dialog opens filled with the name the list already holds |
 | screen.rename-playbook-dialog.k.loads-in-pieces | loads-in-pieces | n/a: the dialog reads the row again only when Rename is pressed |

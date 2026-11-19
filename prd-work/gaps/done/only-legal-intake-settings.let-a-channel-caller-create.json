@@ -1,0 +1,20 @@
+[
+ {
+  "id": "missing-action:legal-intake-settings.let-a-channel-caller-create",
+  "kind": "missing-action",
+  "book_id": "legal-intake-settings.let-a-channel-caller-create",
+  "part": "part-9-settings",
+  "target_says": "Let a channel make a request though it is not a signed-in person. Not built yet (`ours: no-code-yet`). A request raised from Slack, Teams or a mailbox is made by the one create run, `Legal Intake | Create Request`, called as the channel. Today the wrapper in front of that run lets a call through only when a person is signed in (`be:entities/WORKFLOW_DEFINITION/6ae307518ca2527ac1dab5bb_7.json \"boolean signedIn = hasId || email\"`), so it would refuse every channel call. This piece lets a real channel call through and keeps the sender it names. A browser that only says it is Slack must not get through. How the run tells the two apart is a one-way question for engineering. Started from: nothing named.",
+  "code_does": "The wrapper the app calls before Legal Intake | Create Request lets a call through only when a person is signed in, so a call from a channel, which is no signed-in person, is refused and nothing is made. No saved automation calls the create run as the channel.",
+  "source": "be:entities/WORKFLOW_DEFINITION/6ae307518ca2527ac1dab5bb_7.json \"boolean signedIn = hasId || email\"",
+  "severity": "normal",
+  "slice": "slice.legal-intake-settings-let-a-channel-caller-create",
+  "feature": "feat.intake-channels.scope.a-channel-may-create",
+  "level": "",
+  "status": "confirmed",
+  "reason": "",
+  "found_by": "find.py",
+  "hint": "",
+  "keep_near": ""
+ }
+]

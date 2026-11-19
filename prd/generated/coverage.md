@@ -9,7 +9,7 @@ status: generated
 
 Made by `build.py`. Do not edit by hand.
 
-Things: 26. Actions: 104. Rules: 1208 (decided 721, removed 174, today 251, unknown 62). Ripple rows: 123. Part-way rows: 23. Questions: 770.
+Things: 26. Actions: 125. Rules: 1295 (decided 746, removed 174, today 251, unknown 124). Ripple rows: 127. Part-way rows: 23. Questions: 814.
 
 ## Per part
 
@@ -19,10 +19,10 @@ Things: 26. Actions: 104. Rules: 1208 (decided 721, removed 174, today 251, unkn
 | part-1-chat | 181 | 1 | 25 |
 | part-2-playbooks | 194 | 8 | 93 |
 | part-3-templates | 12 | 0 | 9 |
-| part-4-requests | 496 | 19 | 420 |
+| part-4-requests | 571 | 69 | 462 |
 | part-6-vault | 234 | 16 | 139 |
 | part-7-contracts | 18 | 14 | 7 |
-| part-9-settings | 60 | 5 | 37 |
+| part-9-settings | 72 | 17 | 39 |
 | screens | 0 | 0 | 6 |
 | conventions | 13 | 0 | 4 |
 
@@ -83,9 +83,11 @@ Things: 26. Actions: 104. Rules: 1208 (decided 721, removed 174, today 251, unkn
 | part-4-requests/kinds-legal-comment-origin.md | 0 | 0 | 1 |
 | part-4-requests/kinds-request-activity-kind.md | 0 | 0 | 2 |
 | part-4-requests/legal-activity/00-about.md | 11 | 0 | 12 |
-| part-4-requests/legal-activity/legal-intake-add-note.md | 17 | 0 | 3 |
+| part-4-requests/legal-activity/legal-intake-add-note.md | 18 | 0 | 4 |
 | part-4-requests/legal-activity/legal-intake-change-deal-team.md | 4 | 0 | 3 |
 | part-4-requests/legal-activity/legal-intake-update-field.md | 26 | 0 | 7 |
+| part-4-requests/legal-activity/send-reply-to-channel.md | 5 | 3 | 2 |
+| part-4-requests/legal-activity/take-channel-reply.md | 5 | 4 | 3 |
 | part-4-requests/legal-comment/00-about.md | 23 | 0 | 31 |
 | part-4-requests/legal-comment/sync-comment.md | 20 | 6 | 19 |
 | part-4-requests/legal-document/00-about.md | 14 | 0 | 17 |
@@ -111,8 +113,22 @@ Things: 26. Actions: 104. Rules: 1208 (decided 721, removed 174, today 251, unkn
 | part-4-requests/legal-email/log-reply.md | 3 | 0 | 3 |
 | part-4-requests/legal-email/mark-sent.md | 3 | 0 | 3 |
 | part-4-requests/legal-request/00-about.md | 61 | 3 | 69 |
+| part-4-requests/legal-request/answer-channel-ask.md | 8 | 3 | 4 |
 | part-4-requests/legal-request/delete.md | 7 | 0 | 2 |
+| part-4-requests/legal-request/join-channel-ask.md | 6 | 5 | 5 |
 | part-4-requests/legal-request/legal-intake-update-draft.md | 16 | 0 | 8 |
+| part-4-requests/legal-request/lift-out-joined-ask.md | 5 | 4 | 2 |
+| part-4-requests/legal-request/listen-to-gmail.md | 3 | 3 | 0 |
+| part-4-requests/legal-request/listen-to-outlook.md | 3 | 3 | 2 |
+| part-4-requests/legal-request/listen-to-slack.md | 2 | 2 | 0 |
+| part-4-requests/legal-request/listen-to-teams.md | 2 | 2 | 0 |
+| part-4-requests/legal-request/match-channel-sender.md | 3 | 2 | 2 |
+| part-4-requests/legal-request/notice-channel-ask.md | 8 | 5 | 5 |
+| part-4-requests/legal-request/raise-from-channel.md | 10 | 6 | 6 |
+| part-4-requests/legal-request/read-channel-ask.md | 6 | 2 | 5 |
+| part-4-requests/legal-request/reply-to-mail-ask.md | 4 | 2 | 2 |
+| part-4-requests/legal-request/save-channel-thread.md | 2 | 2 | 2 |
+| part-4-requests/legal-request/start-channel-agent.md | 2 | 2 | 1 |
 | part-4-requests/obj-lb-request/00-about.md | 4 | 0 | 11 |
 | part-4-requests/obj-lb-request/add-stakeholder.md | 3 | 0 | 3 |
 | part-4-requests/obj-lb-request/assign.md | 3 | 0 | 2 |
@@ -163,7 +179,12 @@ Things: 26. Actions: 104. Rules: 1208 (decided 721, removed 174, today 251, unkn
 | part-9-settings/ai-agent-user-setting/00-about.md | 3 | 1 | 3 |
 | part-9-settings/ai-agent-user-setting/save-profile-field.md | 5 | 1 | 1 |
 | part-9-settings/legal-intake-settings/00-about.md | 1 | 0 | 4 |
+| part-9-settings/legal-intake-settings/connect-gmail-mailbox.md | 3 | 3 | 0 |
+| part-9-settings/legal-intake-settings/connect-outlook-mailbox.md | 3 | 3 | 0 |
+| part-9-settings/legal-intake-settings/connect-slack.md | 3 | 3 | 2 |
+| part-9-settings/legal-intake-settings/connect-teams.md | 2 | 2 | 0 |
 | part-9-settings/legal-intake-settings/legal-intake-create-request.md | 22 | 0 | 7 |
+| part-9-settings/legal-intake-settings/let-a-channel-caller-create.md | 1 | 1 | 0 |
 | part-9-settings/legal-intake-settings/save-company.md | 6 | 1 | 0 |
 | part-9-settings/office-add-in/00-about.md | 1 | 0 | 0 |
 | part-9-settings/office-add-in/download-file.md | 3 | 0 | 0 |

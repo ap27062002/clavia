@@ -1,0 +1,239 @@
+---
+id: legal-request.lift-out-joined-ask
+kind: action
+thing: legal-request
+verb: domain
+title: Lift a wrongly joined ask out into a request of its own
+feature: feat.intake-channels.scope.the-same-ask-twice
+who_may: [actor.lawyer, actor.legal-admin]
+started_from: [screen.request-page.lift-out-joined-ask]
+started_by: []
+undoes: legal-request.join-channel-ask
+touches: [legal-activity.l.request]
+writes_fields: [legal-activity.f.request-id, legal-activity.f.who, legal-activity.f.ev, legal-activity.f.what, legal-activity.f.at, legal-request.f.last-activity-at]
+writes_history: [kind.legal-activity-ev.event]
+edits_kinds: []
+reads: [legal-activity]
+ours: no-code-yet
+status: draft
+old_ids: []
+---
+
+# Lift a wrongly joined ask out into a request of its own
+
+<!-- made by build.py: start. Do not edit by hand. -->
+> **Full answer:** [answers/legal-request-lift-out-joined-ask.md](../../answers/legal-request-lift-out-joined-ask.md) joins this page with every linked thing, person part way through, kind, trigger and question it reaches.
+<!-- made by build.py: end -->
+
+## 1. What it does
+Not built yet (`ours: no-code-yet`). Clavia joined a second ask to a request, and it was a different
+piece of work. Somebody in legal presses Lift out on the joined line, on the request page's
+Activity tab. The line becomes a request of its own, made by the one create run with the second
+ask's words, sender and thread. Both threads say it was joined and then split.
+
+## 2. Rules
+
+#### legal-request.lift-out-joined-ask.r.a-joined-line-becomes-its-own-request · A joined line can be lifted out into a request of its own
+**When** somebody lifts a joined line out, **the system shall** make a new request from it through legal-intake-settings.legal-intake-create-request, with the line's words, its sender and its thread, and **shall** write on both requests a line saying it was joined and then split.
+
+```rule
+id: legal-request.lift-out-joined-ask.r.a-joined-line-becomes-its-own-request
+ears: event
+uses: [legal-activity.f.ev, legal-activity.f.what, legal-activity.f.request-id, legal-activity.f.who, legal-request.f.thread]
+cases: [outside]
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-request.lift-out-joined-ask.x.sam-lifts-out-the-globex-ask]
+proofs: []
+sources:
+  - pm:answers.md "the joined line can be lifted out into a request of its own, and the thread says it was joined and then split"
+```
+
+The split lines add to each thread and replace none.
+
+#### legal-request.lift-out-joined-ask.r.who-may-lift-out · Only the request's assignee or a legal admin may lift a line out, checked on the server
+**If** anybody other than the lawyer the request is assigned to, or a legal admin, asks to lift a line out, **then the system shall** refuse on the server and change nothing; the screen **shall** not offer Lift out to them.
+
+```rule
+id: legal-request.lift-out-joined-ask.r.who-may-lift-out
+ears: unwanted
+uses: [legal-request.f.assignee]
+cases: [who-may, server-check]
+states: []
+status: unknown
+decision: none
+questions: [q.legal-request-channel-who-may-lift-out]
+examples: [legal-request.lift-out-joined-ask.x.a-requester-cannot-lift-out, legal-request.lift-out-joined-ask.x.sam-lifts-out-the-globex-ask]
+proofs: []
+sources:
+  - pm:answers.md "the joined line can be lifted out into a request of its own"
+```
+
+#### legal-request.lift-out-joined-ask.r.the-joined-thread-follows-the-new-request · The second thread is joined to the new request and told so
+**When** a line is lifted out, **the system shall** join the second ask's channel thread to the new request, and reply in it with the new request's number and link.
+
+```rule
+id: legal-request.lift-out-joined-ask.r.the-joined-thread-follows-the-new-request
+ears: event
+uses: [legal-request.f.thread, legal-request.f.number]
+cases: [outside]
+states: []
+status: unknown
+decision: none
+questions: [q.legal-request-channel-is-the-asker-told-of-a-join]
+level: edge
+examples: [legal-request.lift-out-joined-ask.x.sam-lifts-out-the-globex-ask]
+proofs: []
+sources:
+  - pm:answers.md "the thread says it was joined and then split"
+```
+
+#### legal-request.lift-out-joined-ask.r.a-line-is-lifted-out-once · A line already lifted out cannot be lifted out again
+**When** a joined line has already been lifted out, **the system shall** offer Lift out on it no more, and a second call **shall** change nothing and say which request it became.
+
+```rule
+id: legal-request.lift-out-joined-ask.r.a-line-is-lifted-out-once
+ears: event
+uses: [legal-activity.f.ev]
+cases: [same-time]
+states: []
+status: unknown
+decision: none
+questions: [q.legal-request-channel-what-kind-a-joined-line-is]
+level: edge
+remembers: the split line on the first request, which names the new request, until the request is deleted
+examples: [legal-request.lift-out-joined-ask.x.two-presses]
+proofs: []
+sources:
+  - pm:answers.md "the joined line can be lifted out into a request of its own"
+```
+
+#### legal-request.lift-out-joined-ask.r.what-the-new-request-gets · The new request keeps the asker as its submitter and is routed like a channel ask
+**When** a line is lifted out, **the system shall** make the new request with the asker of that line as its submitter, called as actor.channel, and route it like any channel ask, not as a request somebody in legal raised.
+
+```rule
+id: legal-request.lift-out-joined-ask.r.what-the-new-request-gets
+ears: event
+uses: [legal-request.f.submitter, legal-request.f.assignee]
+cases: [who-may]
+states: []
+status: unknown
+decision: none
+questions: [q.legal-request-channel-what-a-lifted-out-request-gets]
+examples: [legal-request.lift-out-joined-ask.x.sam-lifts-out-the-globex-ask]
+proofs: []
+sources:
+  - pm:answers.md "the joined line can be lifted out into a request of its own"
+```
+
+## 3. Examples
+
+```example
+id: legal-request.lift-out-joined-ask.x.sam-lifts-out-the-globex-ask
+rules: [legal-request.lift-out-joined-ask.r.a-joined-line-becomes-its-own-request, legal-request.lift-out-joined-ask.r.who-may-lift-out, legal-request.lift-out-joined-ask.r.the-joined-thread-follows-the-new-request, legal-request.lift-out-joined-ask.r.what-the-new-request-gets]
+case: outside
+states: []
+given:
+  - RQ-2140 (Acme NDA) is assigned to Sam; Priya's later ask "Globex SOW" was joined to it by mistake
+when: Sam presses Lift out on the joined line
+then:
+  - RQ-2145 is made from the Globex line, with Priya as the submitter and her second thread
+  - RQ-2140 and RQ-2145 each get a line "Joined, then split"
+  - Priya's second thread gets "Moved to RQ-2145" with its link
+  - read back: the Intake list shows RQ-2145, and RQ-2140's Activity shows the split line
+proof: none
+```
+
+```example
+id: legal-request.lift-out-joined-ask.x.a-requester-cannot-lift-out
+rules: [legal-request.lift-out-joined-ask.r.who-may-lift-out]
+case: who-may
+states: []
+given:
+  - Priya, a requester, opens RQ-2140 in her own view
+when: her browser calls the lift-out with the joined line's id
+then:
+  - the server refuses and nothing changes
+  - read back: RQ-2140 still holds the joined line, and no new request exists
+proof: none
+```
+
+```example
+id: legal-request.lift-out-joined-ask.x.two-presses
+rules: [legal-request.lift-out-joined-ask.r.a-line-is-lifted-out-once]
+case: same-time
+states: []
+given:
+  - Sam and Lena both have RQ-2140 open
+when: both press Lift out on the same joined line
+then:
+  - one new request is made; the second call says "Already moved to RQ-2145"
+  - read back: the Intake list shows one new request
+proof: none
+```
+
+## 4. Ripple
+| id | link | answer | what happens to the linked thing | rule | status | source |
+|---|---|---|---|---|---|---|
+| legal-request.lift-out-joined-ask~legal-activity.l.request | legal-activity.l.request | keep | the joined line stays on the first request, so its history reads right; the new request gets its own opening lines from the create run | legal-request.lift-out-joined-ask.r.a-joined-line-becomes-its-own-request | decided | see legal-request.lift-out-joined-ask.r.a-joined-line-becomes-its-own-request |
+
+## 5. People part way through
+None: the first request keeps its status and its owner; the new request starts from the beginning.
+
+## 6. Other cases
+| id | case | rule, example or reason |
+|---|---|---|
+| legal-request.lift-out-joined-ask.k.same-time | same-time | legal-request.lift-out-joined-ask.r.a-line-is-lifted-out-once |
+| legal-request.lift-out-joined-ask.k.copy | copy | n/a: the line's words are carried to the new request once; nothing else is copied |
+| legal-request.lift-out-joined-ask.k.outside | outside | legal-request.lift-out-joined-ask.r.the-joined-thread-follows-the-new-request |
+| legal-request.lift-out-joined-ask.k.who-may | who-may | legal-request.lift-out-joined-ask.r.who-may-lift-out |
+| legal-request.lift-out-joined-ask.k.server-check | server-check | legal-request.lift-out-joined-ask.r.who-may-lift-out |
+| legal-request.lift-out-joined-ask.k.time | time | n/a: a joined line can be lifted out at any time while the request exists |
+| legal-request.lift-out-joined-ask.k.empty-input | empty-input | n/a: it takes no input; it acts on the joined line pressed |
+| legal-request.lift-out-joined-ask.k.deleted-link | deleted-link | q.legal-request-channel-what-kind-a-joined-line-is |
+| legal-request.lift-out-joined-ask.k.read-cap | read-cap | n/a: it reads one line |
+| legal-request.lift-out-joined-ask.k.changed-while-open | changed-while-open | legal-request.lift-out-joined-ask.r.a-line-is-lifted-out-once |
+| legal-request.lift-out-joined-ask.k.input-while-busy | input-while-busy | n/a: settled by dec.2026-10-29.one-call-at-a-time-per-control |
+| legal-request.lift-out-joined-ask.k.outside-value | outside-value | n/a: the reply holds the new request's own number and link |
+| legal-request.lift-out-joined-ask.k.outside-must-not-hold | outside-must-not-hold | q.legal-request-channel-what-a-reply-must-not-hold |
+| legal-request.lift-out-joined-ask.k.part-done | part-done | legal-intake-settings.legal-intake-create-request.r.a-failed-run-leaves-nothing-behind |
+| legal-request.lift-out-joined-ask.k.call-fails | call-fails | legal-intake-settings.legal-intake-create-request.r.a-failed-run-leaves-nothing-behind |
+| legal-request.lift-out-joined-ask.k.confirm-first | confirm-first | n/a: it deletes nothing; the line stays and the split can be read on both requests |
+
+## 7. Screen text that must match
+| id | screen control | text shown | what really happens | rule | match |
+|---|---|---|---|---|---|
+| legal-request.lift-out-joined-ask.t.lift-out | screen.request-page.lift-out-joined-ask | Lift out into its own request | a new request is made, both threads say it was joined and then split, and the asker is told | legal-request.lift-out-joined-ask.r.a-joined-line-becomes-its-own-request | yes |
+
+## 8. Open questions
+
+```question
+id: q.legal-request-channel-who-may-lift-out
+blocks: [legal-request.lift-out-joined-ask.r.who-may-lift-out]
+ask: Who may lift a joined line out into its own request?
+options: [the lawyer the request is assigned to, and a legal admin; anybody on the Legal team; anybody who can open the request, the asker too]
+recommended: the lawyer the request is assigned to, and a legal admin
+default_if_no_answer: wait
+door: one-way
+level: edge
+who: the PM, Apoorva Ankit
+status: open
+answer: none
+```
+
+```question
+id: q.legal-request-channel-what-a-lifted-out-request-gets
+blocks: [legal-request.lift-out-joined-ask.r.what-the-new-request-gets]
+ask: Sam lifts a line out. The create run gives a request somebody in legal raises to that person and skips routing, and refuses filing for somebody else from a browser. Who is the new request's submitter, and is it routed?
+options: [the asker of the line is the submitter, the call is made as actor.channel, and it is routed like any channel ask; Sam is the submitter and it is his at once; the asker is the submitter and it goes to Sam, with no routing]
+recommended: the asker of the line is the submitter, the call is made as actor.channel, and it is routed like any channel ask
+default_if_no_answer: the asker of the line is the submitter, the call is made as actor.channel, and it is routed like any channel ask
+door: two-way
+level: main
+who: the PM, Apoorva Ankit
+status: open
+answer: none
+```
+

@@ -1,0 +1,434 @@
+---
+id: legal-request.raise-from-channel
+kind: action
+thing: legal-request
+verb: domain
+title: Raise a request from a channel ask, and reply in the thread with its number and link
+feature: feat.intake-channels.scope.an-ordinary-request
+who_may: [actor.channel]
+started_from: [actor.channel]
+started_by: [legal-request.read-channel-ask, legal-request.answer-channel-ask, legal-request.reply-to-mail-ask]
+touches: [legal-request.l.submitter]
+writes_fields: [legal-request.f.source, legal-request.f.where, legal-request.f.thread, legal-request.f.submitter, legal-request.f.detail, legal-request.f.type, legal-activity.f.request-id, legal-activity.f.who, legal-activity.f.ev, legal-activity.f.what, legal-activity.f.at]
+writes_history: [kind.legal-activity-ev.submit, kind.legal-activity-ev.clavia]
+edits_kinds: []
+reads: [legal-intake-settings]
+ours: no-code-yet
+status: draft
+old_ids: []
+---
+
+# Raise a request from a channel ask, and reply in the thread with its number and link
+
+<!-- made by build.py: start. Do not edit by hand. -->
+> **Full answer:** [answers/legal-request-raise-from-channel.md](../../answers/legal-request-raise-from-channel.md) joins this page with every linked thing, person part way through, kind, trigger and question it reaches.
+<!-- made by build.py: end -->
+
+## 1. What it does
+Not built yet (`ours: no-code-yet`). The raising. It starts when the person who asked lets an
+agreement reading stand, or says a general answer did not do, or confirms a mail ask. It calls the
+run every request is made by, legal-intake-settings.legal-intake-create-request, as actor.channel,
+so the request is an ordinary one: a number, a type, routing, a due date and a thread. It says where
+the ask came from. Then it replies in the thread with the request's number and a link, and the
+thread stays joined to the request.
+
+When the same person asked the same thing a short while ago, it joins that request instead
+(legal-request.join-channel-ask).
+
+## 2. Rules
+
+#### legal-request.raise-from-channel.r.raises-once-the-person-lets-it-stand · A request is made only after the person lets the reading stand, or says the answer did not do
+**When** the person who asked lets an agreement reading stand, or says a general answer did not do within the few days, **the system shall** raise the request, unless legal-request.join-channel-ask joins it to an earlier one; **the system shall not** raise one from a reading nobody let stand.
+
+```rule
+id: legal-request.raise-from-channel.r.raises-once-the-person-lets-it-stand
+ears: event
+uses: [legal-request.f.source]
+cases: [outside]
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-request.raise-from-channel.x.priya-says-yes]
+proofs: []
+sources:
+  - pm:answers.md "a negotiation is still never answered first, but the request now waits on the person seeing the reading and letting it stand"
+  - pm:answers.md "the person has to say in the thread that the answer did not do it"
+```
+
+#### legal-request.raise-from-channel.r.who-may-let-it-stand · Only the person who asked may let the reading stand
+**When** somebody in a channel thread answers yes to "Raise it as a request?", **the system shall** raise it only when that somebody is the person who asked, and **shall** reply to anybody else that only the person who asked can raise it.
+
+```rule
+id: legal-request.raise-from-channel.r.who-may-let-it-stand
+ears: event
+uses: [legal-request.f.submitter]
+cases: [who-may]
+states: []
+status: unknown
+decision: none
+questions: [q.legal-request-channel-who-may-let-it-stand]
+examples: [legal-request.raise-from-channel.x.omar-says-yes-for-priya, legal-request.raise-from-channel.x.priya-says-yes]
+proofs: []
+sources:
+  - pm:answers.md "the request now waits on the person seeing the reading and letting it stand"
+```
+
+In legal's own channel the first question, "was this for legal?", needs only "somebody" to say yes
+(pm:answers.md "nothing is raised until somebody says yes"). This rule is about the later question.
+
+#### legal-request.raise-from-channel.r.goes-through-the-one-create-run · The request is made by the one create run, called as the channel, so it is an ordinary request
+**When** a channel ask is raised, **the system shall** make it through legal-intake-settings.legal-intake-create-request called as actor.channel, so it takes a number, a type, a pipeline, a due date, routing and an opening thread like any request.
+
+```rule
+id: legal-request.raise-from-channel.r.goes-through-the-one-create-run
+ears: event
+uses: [legal-request.f.source, legal-request.f.type, legal-activity.f.ev, legal-activity.f.request-id, legal-activity.f.who]
+cases: [outside]
+states: []
+status: unknown
+decision: none
+questions: [q.legal-request-channel-which-run-makes-the-request]
+examples: [legal-request.raise-from-channel.x.priya-says-yes]
+proofs: []
+sources:
+  - pm:answers.md "it routes on everything else about the ask"
+  - be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_7.json "teams: 'Microsoft Teams'"
+```
+
+The two opening lines are the create run's own (legal-intake-settings.legal-intake-create-request.r.writes-two-lines), with the channel sender as the submitter.
+
+#### legal-request.raise-from-channel.r.says-where-it-came-from · The request says which channel it came on, and which channel, mailbox and thread inside it
+**When** a channel ask is raised, **the system shall** send the create run the source (slack, teams, outlook or gmail), the channel or mailbox as `where`, and the thread handles as `thread`.
+
+```rule
+id: legal-request.raise-from-channel.r.says-where-it-came-from
+ears: event
+uses: [legal-request.f.source, legal-request.f.where, legal-request.f.thread]
+cases: [outside-value]
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-request.raise-from-channel.x.priya-says-yes]
+proofs: []
+sources:
+  - pm:answers.md "The record already keeps where an ask came from and which thread it was on, so both fields finally have a use"
+```
+
+#### legal-request.raise-from-channel.r.replies-with-the-number-and-a-link · The thread gets a reply with the request's number and a link, and stays joined
+**When** the request is made, **the system shall** reply in the thread the ask came from with the request's number and a link to it, and **shall** keep the thread joined to the request.
+
+```rule
+id: legal-request.raise-from-channel.r.replies-with-the-number-and-a-link
+ears: event
+uses: [legal-request.f.number, legal-request.f.thread]
+cases: [outside]
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-request.raise-from-channel.x.priya-says-yes]
+proofs: []
+sources:
+  - pm:answers.md "a reply in the thread with the request number and a link, and the thread stays joined"
+```
+
+#### legal-request.raise-from-channel.r.an-unmatched-sender-routes-like-any-other · A request from a sender with no user routes on the rest of the ask
+**When** the sender has no platform user, **the system shall** raise the request with the sender kept as a name and an address only, route it on everything else about the ask, and reach the sender through the joined thread.
+
+```rule
+id: legal-request.raise-from-channel.r.an-unmatched-sender-routes-like-any-other
+ears: event
+uses: [legal-request.f.submitter]
+cases: [deleted-link]
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-request.raise-from-channel.x.dan-has-no-user]
+proofs: []
+sources:
+  - pm:answers.md "it routes on everything else about the ask, and the reply goes back down the channel it came from rather than to a user in the app"
+  - pm:answers.md "keeping the sender as a name and an address only"
+```
+
+#### legal-request.raise-from-channel.r.a-second-yes-raises-nothing-more · A second yes in the same thread raises nothing more
+**When** the person says yes again in a thread that already raised a request, **the system shall** raise nothing and reply with the number of the request already made.
+
+```rule
+id: legal-request.raise-from-channel.r.a-second-yes-raises-nothing-more
+ears: event
+uses: [legal-request.f.thread]
+cases: [same-time]
+states: []
+status: unknown
+decision: none
+questions: [q.legal-request-channel-two-yeses]
+level: edge
+remembers: the request's own thread map, which names the thread, until the request is deleted
+examples: [legal-request.raise-from-channel.x.yes-twice]
+proofs: []
+sources:
+  - pm:answers.md "the thread stays joined"
+```
+
+#### legal-request.raise-from-channel.r.a-failed-raise-says-so · A raise that fails says so in the thread and leaves nothing
+**When** the create run fails or does not answer, **the system shall** leave no request, as legal-intake-settings.legal-intake-create-request.r.a-failed-run-leaves-nothing-behind says, and **shall** reply in the thread that it could not raise the request and the person may say yes again.
+
+```rule
+id: legal-request.raise-from-channel.r.a-failed-raise-says-so
+ears: event
+uses: [legal-request.f.thread]
+cases: [call-fails, part-done]
+states: []
+status: unknown
+decision: none
+questions: [q.legal-request-channel-a-raise-that-fails]
+level: edge
+examples: [legal-request.raise-from-channel.x.the-create-run-times-out]
+proofs: []
+sources:
+  - pm:answers.md "a reply in the thread with the request number and a link"
+```
+
+#### legal-request.raise-from-channel.r.what-the-request-holds · The request holds the ask's words, the type the reading found, and the message's files
+**When** a channel ask is raised, **the system shall** send the create run the words of the ask as the detail, the type the reading found as one of the request types, and the files the message carried.
+
+```rule
+id: legal-request.raise-from-channel.r.what-the-request-holds
+ears: event
+uses: [legal-request.f.detail, legal-request.f.type]
+cases: [empty-input]
+states: []
+status: unknown
+decision: none
+questions: [q.legal-request-channel-what-the-raised-request-holds]
+examples: [legal-request.raise-from-channel.x.priya-says-yes]
+proofs: []
+sources:
+  - pm:answers.md "an agreement negotiation"
+```
+
+#### legal-request.raise-from-channel.r.a-made-request-whose-reply-fails · A request is made, and the reply with its number fails
+**When** the request is made and the reply with its number cannot be sent, **the system shall** keep the request, and say its number the next time the person writes in that thread.
+
+```rule
+id: legal-request.raise-from-channel.r.a-made-request-whose-reply-fails
+ears: event
+uses: [legal-request.f.thread, legal-request.f.number]
+cases: [part-done]
+states: []
+status: unknown
+decision: none
+questions: [q.legal-request-channel-a-reply-that-did-not-go-out]
+level: edge
+examples: [legal-request.raise-from-channel.x.the-reply-fails]
+proofs: []
+sources:
+  - pm:answers.md "a reply in the thread with the request number and a link"
+```
+
+## 3. Examples
+
+```example
+id: legal-request.raise-from-channel.x.priya-says-yes
+rules: [legal-request.raise-from-channel.r.raises-once-the-person-lets-it-stand, legal-request.raise-from-channel.r.goes-through-the-one-create-run, legal-request.raise-from-channel.r.says-where-it-came-from, legal-request.raise-from-channel.r.replies-with-the-number-and-a-link, legal-request.raise-from-channel.r.who-may-let-it-stand, legal-request.raise-from-channel.r.what-the-request-holds]
+case: outside
+states: []
+given:
+  - Priya (priya@acme.example, a platform user) tagged the app in #deal-acme with "we need an NDA with Acme"; Clavia said "I read this as an agreement: an NDA with Acme. Raise it as a request?"
+when: Priya replies "yes"
+then:
+  - the create run makes RQ-2140 with source slack, where #deal-acme, Priya as the submitter, and the thread handles in thread
+  - Clavia replies in the thread "Raised as RQ-2140" with a link to it
+  - read back: the Intake list shows RQ-2140 with Source Slack, and its page shows Submitted by Priya
+proof: none
+```
+
+```example
+id: legal-request.raise-from-channel.x.omar-says-yes-for-priya
+rules: [legal-request.raise-from-channel.r.who-may-let-it-stand]
+case: who-may
+states: []
+given:
+  - Clavia asked "Raise it as a request?" under Priya's tag in #deal-acme
+when: Omar, who did not ask, replies "yes"
+then:
+  - nothing is raised; Clavia replies "Only Priya can raise this."
+  - read back: the Intake list shows no request for that thread
+proof: none
+```
+
+```example
+id: legal-request.raise-from-channel.x.dan-has-no-user
+rules: [legal-request.raise-from-channel.r.an-unmatched-sender-routes-like-any-other]
+case: deleted-link
+states: []
+given:
+  - Dan (dan@partner.example) has no platform user; the routing rule "NDAs to Sam" is on
+when: Dan lets the reading "an NDA with Globex" stand
+then:
+  - RQ-2141 is made with Submitted by Dan, dan@partner.example and no user key, and is routed to Sam
+  - read back: RQ-2141's page shows Sam as the assignee and Dan as the submitter
+proof: none
+```
+
+```example
+id: legal-request.raise-from-channel.x.yes-twice
+rules: [legal-request.raise-from-channel.r.a-second-yes-raises-nothing-more]
+case: same-time
+states: []
+given:
+  - Priya's "yes" raised RQ-2140 from her thread
+when: Priya writes "yes" again in the same thread
+then:
+  - nothing more is raised; Clavia replies "Already raised as RQ-2140"
+  - read back: the Intake list shows one request from that thread
+proof: none
+```
+
+```example
+id: legal-request.raise-from-channel.x.the-create-run-times-out
+rules: [legal-request.raise-from-channel.r.a-failed-raise-says-so]
+case: call-fails
+states: []
+given:
+  - Priya let the reading stand, and the create run times out
+when: the raise ends with no answer from the run
+then:
+  - Clavia replies "I could not raise this. Say yes to try again."
+  - read back: the Intake list shows no half-made request, and Priya's next yes raises one
+proof: none
+```
+
+```example
+id: legal-request.raise-from-channel.x.the-reply-fails
+rules: [legal-request.raise-from-channel.r.a-made-request-whose-reply-fails]
+case: part-done
+states: []
+given:
+  - Priya let the reading stand, and RQ-2140 was made
+when: Slack refuses the reply "Raised as RQ-2140"
+then:
+  - RQ-2140 stays
+  - when Priya next writes in the thread, Clavia says "This is RQ-2140"
+  - read back: the Intake list shows RQ-2140 once
+proof: none
+```
+
+## 4. Ripple
+| id | link | answer | what happens to the linked thing | rule | status | source |
+|---|---|---|---|---|---|---|
+| legal-request.raise-from-channel~legal-request.l.submitter | legal-request.l.submitter | keep | a matched sender's platform user is pointed at and never written; an unmatched sender has no user key at all, only a name and an address | legal-request.raise-from-channel.r.an-unmatched-sender-routes-like-any-other | decided | see legal-request.raise-from-channel.r.an-unmatched-sender-routes-like-any-other |
+
+## 5. People part way through
+None: a request is made here, so nobody is yet part way through it.
+
+## 6. Other cases
+| id | case | rule, example or reason |
+|---|---|---|
+| legal-request.raise-from-channel.k.same-time | same-time | legal-request.raise-from-channel.r.a-second-yes-raises-nothing-more |
+| legal-request.raise-from-channel.k.copy | copy | n/a: a request is never copied; a second ask is joined or raised on its own |
+| legal-request.raise-from-channel.k.outside | outside | legal-request.raise-from-channel.r.replies-with-the-number-and-a-link |
+| legal-request.raise-from-channel.k.who-may | who-may | legal-request.raise-from-channel.r.who-may-let-it-stand |
+| legal-request.raise-from-channel.k.server-check | server-check | q.legal-request-channel-how-the-run-knows-the-channel-called |
+| legal-request.raise-from-channel.k.time | time | legal-request.answer-channel-ask.r.a-few-days-then-cold |
+| legal-request.raise-from-channel.k.empty-input | empty-input | legal-request.raise-from-channel.r.what-the-request-holds |
+| legal-request.raise-from-channel.k.deleted-link | deleted-link | legal-request.raise-from-channel.r.an-unmatched-sender-routes-like-any-other |
+| legal-request.raise-from-channel.k.read-cap | read-cap | n/a: it reads the one settings row, through the create run |
+| legal-request.raise-from-channel.k.outside-value | outside-value | legal-request.raise-from-channel.r.says-where-it-came-from |
+| legal-request.raise-from-channel.k.outside-must-not-hold | outside-must-not-hold | q.legal-request-channel-what-a-reply-must-not-hold |
+| legal-request.raise-from-channel.k.part-done | part-done | legal-request.raise-from-channel.r.a-made-request-whose-reply-fails |
+| legal-request.raise-from-channel.k.call-fails | call-fails | legal-request.raise-from-channel.r.a-failed-raise-says-so |
+| legal-request.raise-from-channel.k.lands-where | lands-where | n/a: a request is filed in no folder; it lands in the Intake list and routing picks its owner |
+
+## 7. Screen text that must match
+None: this run draws nothing in the app. The request it makes shows its source as Slack, Teams, Outlook or Gmail, as kinds-legal-request-source.md says.
+
+## 8. Open questions
+
+```question
+id: q.legal-request-channel-who-may-let-it-stand
+blocks: [legal-request.raise-from-channel.r.who-may-let-it-stand]
+ask: In a channel, somebody other than the person who asked answers yes to "Raise it as a request?". Is the request raised?
+options: [no: only the person who asked may let the reading stand, and anybody else is told so; yes: anybody in the thread may, and the person who asked stays the submitter; yes, and whoever said yes becomes the submitter]
+recommended: no: only the person who asked may let the reading stand, and anybody else is told so
+default_if_no_answer: wait
+door: one-way
+level: edge
+who: the PM, Apoorva Ankit
+status: open
+answer: none
+```
+
+```question
+id: q.legal-request-channel-two-yeses
+blocks: [legal-request.raise-from-channel.r.a-second-yes-raises-nothing-more]
+ask: The person says yes twice, or presses twice. How is the second yes known?
+options: [the run looks for a request whose thread map names this thread, and replies with its number; the second yes raises a second request; the second yes is passed by with no reply]
+recommended: the run looks for a request whose thread map names this thread, and replies with its number
+default_if_no_answer: the run looks for a request whose thread map names this thread, and replies with its number
+door: two-way
+level: edge
+who: engineering
+status: open
+answer: none
+```
+
+```question
+id: q.legal-request-channel-a-raise-that-fails
+blocks: [legal-request.raise-from-channel.r.a-failed-raise-says-so]
+ask: The create run fails or times out while raising a channel ask. What does the person see?
+options: [a reply in the thread that it could not be raised, and saying yes again tries again; nothing, and the run tries again by itself; a reply, and legal is told in the app]
+recommended: a reply in the thread that it could not be raised, and saying yes again tries again
+default_if_no_answer: a reply in the thread that it could not be raised, and saying yes again tries again
+door: two-way
+level: edge
+who: engineering
+status: open
+answer: none
+```
+
+```question
+id: q.legal-request-channel-how-the-run-knows-the-channel-called
+blocks: [legal-intake-settings.let-a-channel-caller-create.r.a-channel-call-keeps-its-sender]
+ask: The create run's gate refuses a caller who is not signed in, and a channel is not a signed-in person. How does the run know a call really came from the channel, so a browser cannot send source slack and a made-up submitter?
+options: [the channel calls the create run from a backend automation of this solution with its own service identity, and the gate takes a named submitter only from that caller; a shared secret on each call; the gate takes any call with a channel source]
+recommended: the channel calls the create run from a backend automation of this solution with its own service identity, and the gate takes a named submitter only from that caller
+default_if_no_answer: wait
+door: one-way
+level: edge
+who: engineering
+status: open
+answer: none
+```
+
+```question
+id: q.legal-request-channel-which-run-makes-the-request
+blocks: [legal-request.raise-from-channel.r.goes-through-the-one-create-run]
+ask: Which run makes a request from a channel ask? The book has one create run, legal-intake-settings.legal-intake-create-request, whose who_may already holds actor.channel.
+options: [the one create run, called as actor.channel, so the request is made like any other; a run of its own for channel asks; the agent writes the request row itself]
+recommended: the one create run, called as actor.channel, so the request is made like any other
+default_if_no_answer: the one create run, called as actor.channel, so the request is made like any other
+door: two-way
+level: edge
+who: engineering
+status: open
+answer: none
+```
+
+```question
+id: q.legal-request-channel-what-the-raised-request-holds
+blocks: [legal-request.raise-from-channel.r.what-the-request-holds]
+ask: What does a raised channel ask hold? The PM said it is an ordinary request; she did not say its type or its words.
+options: [the ask's words as the detail, the type the reading found as one of the request types (Other when none fits), and the message's files as documents | the words only, and the type picked by legal at triage | the whole thread up to the yes, as the detail]
+recommended: the ask's words as the detail, the type the reading found as one of the request types (Other when none fits), and the message's files as documents
+default_if_no_answer: the ask's words as the detail, the type the reading found as one of the request types (Other when none fits), and the message's files as documents
+door: two-way
+level: main
+who: the PM, Apoorva Ankit
+status: open
+answer: none
+```
+

@@ -89,7 +89,7 @@ None: this thing has no part-way state, so nothing reaches one through it.
 Made by the script into [generated/points-at-me.md](../../generated/points-at-me.md). Not written here.
 
 <!-- made by build.py: start. Do not edit by hand. -->
-**What happens when someone acts on it:** [Say something on a request: a reply the person who asked will read, or a note that stays inside legal](../../answers/legal-activity-legal-intake-add-note.md), [Add a person to a request's deal team, or take them off](../../answers/legal-activity-legal-intake-change-deal-team.md), [Change one field of a request](../../answers/legal-activity-legal-intake-update-field.md).
+**What happens when someone acts on it:** [Say something on a request: a reply the person who asked will read, or a note that stays inside legal](../../answers/legal-activity-legal-intake-add-note.md), [Add a person to a request's deal team, or take them off](../../answers/legal-activity-legal-intake-change-deal-team.md), [Change one field of a request](../../answers/legal-activity-legal-intake-update-field.md), [Send legal's reply to the asker out to the joined channel thread or mail](../../answers/legal-activity-send-reply-to-channel.md), [Bring the asker's answer in a joined thread back into the request](../../answers/legal-activity-take-channel-reply.md).
 
 **Everything that reaches me.** Every action on another thing that changes this thing. The answer and its rule live on the page in the last column.
 
@@ -102,6 +102,8 @@ Made by the script into [generated/points-at-me.md](../../generated/points-at-me
 | legal-intake-settings.legal-intake-create-request (Submit a request) | legal-activity.l.request | keep | the two lines this run opens the thread with are given the id of the request it has just written, and the request row is not read or changed again to attach them | n/a: the request row is not touched by the pointer; what the request itself gets is in writes_fields | [open](../../answers/legal-intake-settings-legal-intake-create-request.md) |
 | legal-intake-settings.legal-intake-create-request (Submit a request) | legal-activity.l.who | copy | whoever the run is acting as is copied into each of the two lines rather than pointed at, so the lines read the same for ever afterwards however the platform user behind them changes; the Clavia line carries no handle at all | legal-intake-settings.legal-intake-create-request.r.writes-two-lines | [open](../../answers/legal-intake-settings-legal-intake-create-request.md) |
 | legal-request.delete (Delete a request for good) | legal-activity.l.request | cascade | every line of the thread is deleted in the same run | legal-request.delete.r.takes-the-thread | [open](../../answers/legal-request-delete.md) |
+| legal-request.join-channel-ask (Join a second ask from the same person about the same thing to the first request) | legal-activity.l.request | keep | the joined lines point at the first request; the request row gains only a newer last activity time | legal-request.join-channel-ask.r.the-same-ask-joins-the-first | [open](../../answers/legal-request-join-channel-ask.md) |
+| legal-request.lift-out-joined-ask (Lift a wrongly joined ask out into a request of its own) | legal-activity.l.request | keep | the joined line stays on the first request, so its history reads right; the new request gets its own opening lines from the create run | legal-request.lift-out-joined-ask.r.a-joined-line-becomes-its-own-request | [open](../../answers/legal-request-lift-out-joined-ask.md) |
 
 **Its own actions that other things start:**
 
@@ -137,6 +139,8 @@ Made by the script into [generated/points-at-me.md](../../generated/points-at-me
 | the Counterparty kind on Who a legal request waits on (`kind.legal-request-waiting-on.counterparty`) | legal-activity.legal-intake-update-field | [open](../../answers/legal-activity-legal-intake-update-field.md) |
 | the Legal kind on Who a legal request waits on (`kind.legal-request-waiting-on.legal`) | legal-activity.legal-intake-update-field | [open](../../answers/legal-activity-legal-intake-update-field.md) |
 | the Requester kind on Who a legal request waits on (`kind.legal-request-waiting-on.requester`) | legal-activity.legal-intake-update-field | [open](../../answers/legal-activity-legal-intake-update-field.md) |
+| the action Say something on a request: a reply the person who asked will read, or a note that stays inside legal (`legal-activity.legal-intake-add-note`) | legal-activity.send-reply-to-channel | [open](../../answers/legal-activity-send-reply-to-channel.md) |
+| Channel (outside) (`actor.channel`) | legal-activity.take-channel-reply | [open](../../answers/legal-activity-take-channel-reply.md) |
 
 <!-- made by build.py: end -->
 
@@ -710,7 +714,7 @@ proof: none
 ```
 
 ## 10. Actions
-Three of the automations that write a line change nothing else but the request, so their pages are here.
+Three of the automations that write a line change nothing else but the request, so their pages are here. Two more, for Intake part 2 (feat.intake-channels), are not built yet: they bring an asker's answer in from a joined channel thread and send legal's reply out to it.
 
 | verb | action | source |
 |---|---|---|
@@ -725,6 +729,8 @@ Three of the automations that write a line change nothing else but the request, 
 | change a field | legal-activity.legal-intake-update-field | be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_12.json "Legal Intake \| Update Field" |
 | add a note or a reply | legal-activity.legal-intake-add-note | be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_7.json "Legal Intake \| Add Note" |
 | change the deal team | legal-activity.legal-intake-change-deal-team | be:entities/WORKFLOW_DEFINITION/6add009bf14ba609d4f885d9_7.json "Legal Intake \| Change Deal Team" |
+| bring the asker's answer in from a joined channel thread | legal-activity.take-channel-reply | pm:answers.md "what the asker says back comes into the request" |
+| send a reply to the asker out to the joined channel thread | legal-activity.send-reply-to-channel | pm:answers.md "only a reply somebody addresses to the asker travels out to the channel" |
 
 **Why no core verb names an action.** Read from this object's own side nothing updates a line at
 all: of the saved automations that name it, every write node is a create and every other node only

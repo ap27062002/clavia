@@ -141,7 +141,7 @@ Every link here is unenforced: the store declares `foreignKeyConstraintEnforced:
 Made by the script into [generated/points-at-me.md](../../generated/points-at-me.md). Not written here.
 
 <!-- made by build.py: start. Do not edit by hand. -->
-**What happens when someone acts on it:** [Delete a request for good](../../answers/legal-request-delete.md), [Make and fill the assistant's draft request in a chat](../../answers/legal-request-legal-intake-update-draft.md).
+**What happens when someone acts on it:** [Answer a general ask in the thread, and ask whether it did](../../answers/legal-request-answer-channel-ask.md), [Delete a request for good](../../answers/legal-request-delete.md), [Join a second ask from the same person about the same thing to the first request](../../answers/legal-request-join-channel-ask.md), [Make and fill the assistant's draft request in a chat](../../answers/legal-request-legal-intake-update-draft.md), [Lift a wrongly joined ask out into a request of its own](../../answers/legal-request-lift-out-joined-ask.md), [Hear each new message on Gmail](../../answers/legal-request-listen-to-gmail.md), [Hear each new message on Outlook](../../answers/legal-request-listen-to-outlook.md), [Hear each new message on Slack](../../answers/legal-request-listen-to-slack.md), [Hear each new message on Teams](../../answers/legal-request-listen-to-teams.md), [Match the sender of a channel ask to an app user](../../answers/legal-request-match-channel-sender.md), [Notice a message in Slack, Teams or a mailbox that may be an ask for legal](../../answers/legal-request-notice-channel-ask.md), [Raise a request from a channel ask, and reply in the thread with its number and link](../../answers/legal-request-raise-from-channel.md), [Read a channel ask, say what it is, and wait for the person to let it stand](../../answers/legal-request-read-channel-ask.md), [Reply to a mail ask first, by its kind, and raise it once the sender confirms](../../answers/legal-request-reply-to-mail-ask.md), [Keep the channel thread on the request, so replies reach the asker](../../answers/legal-request-save-channel-thread.md), [Start the channel agent, with its tools and its instructions](../../answers/legal-request-start-channel-agent.md).
 
 **Links that store my id.** Each row is defined on the holder's page, with its answers when I am deleted, archived or merged.
 
@@ -167,6 +167,7 @@ Made by the script into [generated/points-at-me.md](../../generated/points-at-me
 | legal-activity.legal-intake-update-field (Change one field of a request) | legal-activity.l.request | keep | each line this run writes is given the id of the request it has just changed, and the request row is not read or written again to attach it | n/a: the request row is not touched by the pointer; the columns it does get are in writes_fields | [open](../../answers/legal-activity-legal-intake-update-field.md) |
 | legal-activity.legal-intake-update-field (Change one field of a request) | legal-request.l.assignee | keep | nothing of the person is written: the run stores the handle it was handed and the display name it was handed beside it, and reads no record to check either; where it is given a name and no handle it stores the name alone | n/a: the target of this key is outside this app and nothing of it is touched; q.legal-request-platform-user-target asks what stands behind the key | [open](../../answers/legal-activity-legal-intake-update-field.md) |
 | legal-activity.legal-intake-update-field (Change one field of a request) | legal-request.l.main-document | keep | the document row is neither read nor written: the run stores whatever handle it is given, so a request can be pointed at a document that does not exist | n/a: the document row itself is not touched, and this book has no document action page yet: the seven are owed under dec.2026-10-30.intake-documents-back-in | [open](../../answers/legal-activity-legal-intake-update-field.md) |
+| legal-activity.take-channel-reply (Bring the asker's answer in a joined thread back into the request) | legal-activity.l.request | keep | the new line points at the joined request; the request gains only a newer last activity time | legal-activity.take-channel-reply.r.the-askers-answer-comes-in | [open](../../answers/legal-activity-take-channel-reply.md) |
 | legal-comment.sync-comment (Sync a comment with Word or Google Docs) | legal-comment.l.request | keep | the request is unaffected | legal-comment.sync-comment.r.a-native-comment-becomes-a-thread | [open](../../answers/legal-comment-sync-comment.md) |
 | legal-document.add (Add a document to a request, or a new version to a document, and only a Word .docx) | legal-activity.l.request | keep | the request keeps its thread and gains one Version line; a refused file writes no line | legal-document.add.r.a-file-becomes-a-document-or-the-next-version | [open](../../answers/legal-document-add.md) |
 | legal-document.add (Add a document to a request, or a new version to a document, and only a Word .docx) | legal-document.l.request | keep | the request is not changed; it gains a document or one of its documents gains a version, and a refused file changes nothing | legal-document.add.r.a-file-becomes-a-document-or-the-next-version | [open](../../answers/legal-document-add.md) |
@@ -199,7 +200,27 @@ Made by the script into [generated/points-at-me.md](../../generated/points-at-me
 
 | started by | runs | full answer |
 |---|---|---|
+| the action Read a channel ask, say what it is, and wait for the person to let it stand (`legal-request.read-channel-ask`) | legal-request.answer-channel-ask | [open](../../answers/legal-request-answer-channel-ask.md) |
+| the action Raise a request from a channel ask, and reply in the thread with its number and link (`legal-request.raise-from-channel`) | legal-request.join-channel-ask | [open](../../answers/legal-request-join-channel-ask.md) |
 | Clavia (agent) (`actor.clavia`) | legal-request.legal-intake-update-draft | [open](../../answers/legal-request-legal-intake-update-draft.md) |
+| Channel (outside) (`actor.channel`) | legal-request.listen-to-gmail | [open](../../answers/legal-request-listen-to-gmail.md) |
+| Channel (outside) (`actor.channel`) | legal-request.listen-to-outlook | [open](../../answers/legal-request-listen-to-outlook.md) |
+| Channel (outside) (`actor.channel`) | legal-request.listen-to-slack | [open](../../answers/legal-request-listen-to-slack.md) |
+| Channel (outside) (`actor.channel`) | legal-request.listen-to-teams | [open](../../answers/legal-request-listen-to-teams.md) |
+| the action Read a channel ask, say what it is, and wait for the person to let it stand (`legal-request.read-channel-ask`) | legal-request.match-channel-sender | [open](../../answers/legal-request-match-channel-sender.md) |
+| the action Hear each new message on Slack (`legal-request.listen-to-slack`) | legal-request.notice-channel-ask | [open](../../answers/legal-request-notice-channel-ask.md) |
+| the action Hear each new message on Teams (`legal-request.listen-to-teams`) | legal-request.notice-channel-ask | [open](../../answers/legal-request-notice-channel-ask.md) |
+| the action Hear each new message on Outlook (`legal-request.listen-to-outlook`) | legal-request.notice-channel-ask | [open](../../answers/legal-request-notice-channel-ask.md) |
+| the action Hear each new message on Gmail (`legal-request.listen-to-gmail`) | legal-request.notice-channel-ask | [open](../../answers/legal-request-notice-channel-ask.md) |
+| Channel (outside) (`actor.channel`) | legal-request.raise-from-channel | [open](../../answers/legal-request-raise-from-channel.md) |
+| the action Read a channel ask, say what it is, and wait for the person to let it stand (`legal-request.read-channel-ask`) | legal-request.raise-from-channel | [open](../../answers/legal-request-raise-from-channel.md) |
+| the action Answer a general ask in the thread, and ask whether it did (`legal-request.answer-channel-ask`) | legal-request.raise-from-channel | [open](../../answers/legal-request-raise-from-channel.md) |
+| the action Reply to a mail ask first, by its kind, and raise it once the sender confirms (`legal-request.reply-to-mail-ask`) | legal-request.raise-from-channel | [open](../../answers/legal-request-raise-from-channel.md) |
+| the action Notice a message in Slack, Teams or a mailbox that may be an ask for legal (`legal-request.notice-channel-ask`) | legal-request.read-channel-ask | [open](../../answers/legal-request-read-channel-ask.md) |
+| the action Notice a message in Slack, Teams or a mailbox that may be an ask for legal (`legal-request.notice-channel-ask`) | legal-request.reply-to-mail-ask | [open](../../answers/legal-request-reply-to-mail-ask.md) |
+| the action Raise a request from a channel ask, and reply in the thread with its number and link (`legal-request.raise-from-channel`) | legal-request.save-channel-thread | [open](../../answers/legal-request-save-channel-thread.md) |
+| the action Join a second ask from the same person about the same thing to the first request (`legal-request.join-channel-ask`) | legal-request.save-channel-thread | [open](../../answers/legal-request-save-channel-thread.md) |
+| the action Notice a message in Slack, Teams or a mailbox that may be an ask for legal (`legal-request.notice-channel-ask`) | legal-request.start-channel-agent | [open](../../answers/legal-request-start-channel-agent.md) |
 
 <!-- made by build.py: end -->
 
@@ -214,6 +235,7 @@ None: no test is shared by two rules on this record.
 ```rule
 id: legal-request.r.every-word-is-kept-and-nothing-is-masked
 ears: ubiquitous
+feature: feat.intake-work.scope.prototype-controls
 uses: [legal-request.f.submitter, legal-request.f.detail, legal-request.f.deal-team, legal-request.f.assignee-name]
 cases: []
 states: []
@@ -263,6 +285,7 @@ proof: none
 ```rule
 id: legal-request.r.a-stored-key-must-resolve-and-may-be-empty
 ears: ubiquitous
+feature: feat.intake-work.scope.prototype-controls
 uses: [legal-request.l.assignee, legal-request.l.templates, legal-request.l.main-document, legal-request.l.playbook, legal-request.l.draft-case, legal-request.l.contract]
 cases: []
 states: []
@@ -297,6 +320,7 @@ proof: none
 ```rule
 id: legal-request.r.the-thread-handles-are-data-and-not-a-link
 ears: ubiquitous
+feature: feat.intake-work.scope.prototype-controls
 uses: [legal-request.f.thread, legal-request.f.source, legal-request.f.where]
 cases: []
 states: []
@@ -346,6 +370,7 @@ proof: none
 ```rule
 id: legal-request.r.the-linked-requests-list-asks-nothing-of-its-handles
 ears: ubiquitous
+feature: feat.intake-work.scope.prototype-controls
 uses: [legal-request.f.linked-to]
 cases: []
 states: []
@@ -395,6 +420,7 @@ proof: none
 ```rule
 id: legal-request.r.a-follower-is-a-stakeholder-and-one-list-carries-both
 ears: ubiquitous
+feature: feat.intake-work.scope.prototype-controls
 uses: [legal-request.f.deal-team, legal-request.f.followers, legal-request.f.assignee]
 cases: []
 states: []
@@ -466,6 +492,7 @@ proof: none
 ```rule
 id: legal-request.r.who-may-read-a-request
 ears: ubiquitous
+feature: feat.intake-work.scope.prototype-controls
 uses: [legal-request.f.submitter, legal-request.f.deal-team, legal-request.f.assignee]
 cases: [who-may]
 states: []
@@ -488,6 +515,7 @@ sources:
 ```rule
 id: legal-request.r.roles-widen-who-may-read
 ears: ubiquitous
+feature: feat.intake-work.scope.prototype-controls
 uses: [legal-request.f.submitter, legal-request.f.deal-team]
 cases: [who-may]
 states: []
@@ -512,6 +540,7 @@ sources:
 ```rule
 id: legal-request.r.a-person-is-one-team-and-one-role
 ears: ubiquitous
+feature: feat.intake-work.scope.prototype-controls
 uses: []
 cases: [who-may]
 states: []
@@ -550,6 +579,7 @@ not a reading: asked as q.legal-request-whether-the-role-gated-actions-move-to-t
 ```rule
 id: legal-request.r.which-gates-read-the-team-and-which-the-app-role
 ears: state
+feature: feat.intake-work.scope.prototype-controls
 uses: []
 cases: [who-may]
 states: []
@@ -585,6 +615,7 @@ proof: none
 ```rule
 id: legal-request.r.a-junior-reports-to-one-named-senior
 ears: ubiquitous
+feature: feat.intake-work.scope.prototype-controls
 uses: []
 cases: []
 states: []
@@ -605,6 +636,7 @@ sources:
 ```rule
 id: legal-request.r.a-read-asks-who-is-reading
 ears: event
+feature: feat.intake-work.scope.prototype-controls
 uses: [legal-request.f.submitter, legal-request.f.deal-team]
 cases: [who-may]
 states: []
@@ -695,6 +727,7 @@ Today no read of a request asks anything. Every screen reads `legal_request`, `l
 ```rule
 id: legal-request.r.the-intake-list-counts-what-the-server-counts
 ears: ubiquitous
+feature: feat.intake-work.scope.prototype-controls
 uses: [legal-request.f.status, legal-request.f.removed, legal-request.f.assignee, legal-request.f.followers]
 cases: []
 states: []
@@ -732,6 +765,7 @@ proof: none
 ```rule
 id: legal-request.r.the-intake-list-loads-in-three-reads
 ears: ubiquitous
+feature: feat.intake-work.scope.prototype-controls
 uses: [legal-request.f.status, legal-request.f.assignee, legal-request.f.submitter]
 cases: []
 states: []
@@ -772,6 +806,7 @@ proof: none
 ```rule
 id: legal-request.r.the-request-form-counts-the-templates-it-holds
 ears: ubiquitous
+feature: feat.intake-work.scope.prototype-controls
 uses: [legal-request.f.template-ids]
 cases: []
 states: []
@@ -807,6 +842,7 @@ proof: none
 ```rule
 id: legal-request.r.the-request-page-loads-the-request-first
 ears: ubiquitous
+feature: feat.intake-work.scope.prototype-controls
 uses: [legal-request.f.number, legal-activity.f.request-id, legal-document.f.versions, legal-comment.f.status]
 cases: []
 states: []
@@ -851,6 +887,7 @@ proof: none
 ```rule
 id: legal-request.r.the-requester-view-waits-for-who-is-looking
 ears: ubiquitous
+feature: feat.intake-work.scope.prototype-controls
 uses: [legal-request.f.number, legal-activity.f.internal, legal-document.f.shared, legal-document.f.versions]
 cases: []
 states: []
@@ -923,6 +960,7 @@ proof: none
 ```rule
 id: legal-request.r.every-wait-shows-the-working-card
 ears: complex
+feature: feat.intake-work.scope.prototype-controls
 uses: [legal-request.f.summary, legal-request.f.envelopes, legal-document.f.versions]
 cases: [call-fails, time]
 states: []
@@ -1040,6 +1078,7 @@ answer: dummy counts — pm:answers.md "3> dummy for all". Apoorva Ankit on Atla
 ```rule
 id: legal-request.r.the-first-read-shows-the-working-card
 ears: complex
+feature: feat.intake-work.scope.prototype-controls
 uses: [legal-request.f.summary, legal-request.f.source, legal-document.f.versions]
 cases: [call-fails]
 states: []
@@ -1089,6 +1128,7 @@ proof: none
 ```rule
 id: legal-request.r.the-app-carries-the-prototypes-signing-surface
 ears: ubiquitous
+feature: feat.intake-work.scope.prototype-controls
 uses: [legal-request.f.envelopes, legal-request.f.signed-count]
 cases: []
 states: []
@@ -1133,8 +1173,22 @@ proof: none
 | restore | n/a: a deleted request is gone for good under dec.2026-10-28.delete-is-a-hard-delete; the Undo the deleted flag offers is the gap the PM named | pm:answers.md "so the Undo goes" |
 | move | n/a: a request has no field naming a folder or a workspace, so there is nowhere to move it | be:entities/ENTITY_TYPE/legal_request_5.json "One request the business made to legal" |
 | copy | n/a: no automation writes a request from another one; a second ask is a second request | be:entities/ENTITY_TYPE/legal_request_5.json "One request the business made to legal" |
-| merge | n/a: two requests are linked through `linkedTo`, never merged into one row | be:entities/ENTITY_TYPE/legal_request_5.json "linkedTo" |
+| merge | n/a: two requests are linked through `linkedTo`, never merged into one row. A second channel ask that joins a first one never becomes a request at all (legal-request.join-channel-ask), so no two rows are merged | be:entities/ENTITY_TYPE/legal_request_5.json "linkedTo" |
 | update a chat draft | legal-request.legal-intake-update-draft | be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_30.json "Legal Intake \| Update Draft" |
+| notice a message in a channel that may be an ask | legal-request.notice-channel-ask | pm:answers.md "a message becomes an ask when legal is mentioned in it or the app is tagged" |
+| read a channel ask and say what it is | legal-request.read-channel-ask | pm:answers.md "being tagged starts a reading and not a request" |
+| answer a general channel ask in the thread | legal-request.answer-channel-ask | pm:answers.md "A general ask is answered in the thread and the person is asked whether that did" |
+| raise a request from a channel ask | legal-request.raise-from-channel | pm:answers.md "a reply in the thread with the request number and a link, and the thread stays joined" |
+| reply to a mail ask first | legal-request.reply-to-mail-ask | pm:answers.md "Email is the same shape, replying first basis the request type and confirmation" |
+| join a second ask to the first request | legal-request.join-channel-ask | pm:answers.md "a second ask from the same person about the same thing within a short window joins the first" |
+| lift a joined ask out into its own request | legal-request.lift-out-joined-ask | pm:answers.md "the joined line can be lifted out into a request of its own" |
+| hear each new Slack message | legal-request.listen-to-slack | pm:answers.md "a direct mention anywhere the app can see" |
+| hear each new Teams message | legal-request.listen-to-teams | pm:answers.md "anywhere, in any channel or thread or mail" |
+| hear each new mail in legal's Outlook mailbox | legal-request.listen-to-outlook | pm:answers.md "Email is the same shape" |
+| hear each new mail in legal's Gmail mailbox | legal-request.listen-to-gmail | pm:answers.md "Email is the same shape" |
+| match a channel sender to an app user | legal-request.match-channel-sender | pm:answers.md "match on the email address the channel gives" |
+| start the channel agent with its tools | legal-request.start-channel-agent | pm:answers.md "the playbooks and the standard clauses, and the executed contracts" |
+| save the channel thread on the request | legal-request.save-channel-thread | pm:answers.md "the thread stays joined" |
 
 ## 11. History rule
 Almost every write to a request puts a row on its activity thread, which is its own record and its own page. One row covers those that do, because they all write the same record the same way: the run works out the line, writes the change, and writes the line. The exception is the draft-building run, legal-request.legal-intake-update-draft, which writes a request over and over while it is still a draft and leaves no line at any point — see legal-request.legal-intake-update-draft.r.a-draft-leaves-no-trail.
@@ -1437,6 +1491,7 @@ answer: the recommended option, in her own words — pm:answers.md "per counterp
 ```rule
 id: legal-request.r.the-counterparty-signer-is-remembered-per-counterparty
 ears: event
+feature: feat.intake-work.scope.prototype-controls
 uses: [legal-request.f.envelopes]
 cases: []
 states: []
@@ -1482,6 +1537,7 @@ then:
 ```rule
 id: legal-request.r.our-signers-are-workspace-defaults-picked-from-members
 ears: ubiquitous
+feature: feat.intake-work.scope.prototype-controls
 uses: [legal-request.f.envelopes]
 cases: []
 states: []
@@ -1532,6 +1588,7 @@ answer: the recommended option — pm:answers.md "one default signer, or a few, 
 ```rule
 id: legal-request.r.settings-signing-is-admin-only-in-part-1
 ears: ubiquitous
+feature: feat.intake-work.scope.prototype-controls
 uses: []
 cases: []
 states: []
@@ -1582,6 +1639,7 @@ answer: the recommended option — pm:answers.md "legal admins only may change S
 ```rule
 id: legal-request.r.send-is-blocked-while-nobody-signs-for-us
 ears: unwanted
+feature: feat.intake-work.scope.prototype-controls
 uses: [legal-request.f.envelopes]
 cases: []
 states: []
@@ -1630,6 +1688,7 @@ answer: the recommended option — pm:answers.md "block Send and say why, with a
 ```rule
 id: legal-request.r.the-send-dialog-locks-our-side-except-for-the-assignee
 ears: state
+feature: feat.intake-work.scope.prototype-controls
 uses: [legal-request.f.assignee, legal-request.f.envelopes]
 cases: []
 states: []
@@ -1681,6 +1740,7 @@ answer: not quite the recommended option — her words were pm:request-2026-11-0
 ```rule
 id: legal-request.r.the-company-name-comes-from-settings-general
 ears: ubiquitous
+feature: feat.intake-work.scope.prototype-controls
 uses: []
 cases: []
 states: []
@@ -1730,6 +1790,7 @@ answer: the recommended option with a timing rider — pm:answers.md "Settings �
 ```rule
 id: legal-request.r.envelopes-out-keep-their-signers
 ears: ubiquitous
+feature: feat.intake-work.scope.prototype-controls
 uses: [legal-request.f.envelopes]
 cases: []
 states: []
@@ -1779,6 +1840,7 @@ answer: the recommended option — pm:answers.md "envelopes already out keep the
 ```rule
 id: legal-request.r.one-company-docusign-account-connected-by-admins
 ears: ubiquitous
+feature: feat.intake-work.scope.prototype-controls
 uses: [legal-request.f.envelopes]
 cases: []
 states: []
@@ -1827,6 +1889,7 @@ answer: the recommended option — pm:answers.md "one company DocuSign account, 
 ```rule
 id: legal-request.r.the-workflow-is-the-no-connection-guard
 ears: event
+feature: feat.intake-work.scope.prototype-controls
 uses: [legal-request.f.envelopes]
 cases: []
 states: []
@@ -1876,6 +1939,7 @@ answer: in scope, and the guard is the backend's — her words pm:request-2026-1
 ```rule
 id: legal-request.r.disconnecting-docusign-asks-first
 ears: event
+feature: feat.intake-work.scope.prototype-controls
 uses: [legal-request.f.envelopes]
 cases: []
 states: []
@@ -1922,6 +1986,7 @@ answer: the recommended option — the confirm's words end pm:answers.md "Clavia
 ```rule
 id: legal-request.r.the-send-dialog-picks-documents-alone
 ears: state
+feature: feat.intake-work.scope.prototype-controls
 uses: [legal-request.f.envelopes]
 cases: []
 states: []
@@ -1961,6 +2026,7 @@ proof: none
 ```rule
 id: legal-request.r.the-send-hands-the-documents-to-docusign
 ears: event
+feature: feat.intake-work.scope.prototype-controls
 uses: [legal-request.f.envelopes]
 cases: [outside]
 states: []
@@ -2001,6 +2067,7 @@ proof: none
 ```rule
 id: legal-request.r.after-docusign-sends-nothing-changes
 ears: state
+feature: feat.intake-work.scope.prototype-controls
 uses: [legal-request.f.envelopes]
 cases: []
 states: [legal-request.s.signature]
@@ -2038,6 +2105,7 @@ proof: none
 ```rule
 id: legal-request.r.a-handoff-not-yet-sent
 ears: state
+feature: feat.intake-work.scope.prototype-controls
 uses: [legal-request.f.envelopes]
 cases: []
 states: []
@@ -2097,6 +2165,7 @@ status: open
 ```rule
 id: legal-request.r.signature-fields-go-at-anchor-text
 ears: event
+feature: feat.intake-work.scope.prototype-controls
 uses: [legal-request.f.envelopes, legal-request.f.document-count]
 cases: []
 states: []
@@ -2146,6 +2215,7 @@ answer: the recommended option, in her words — pm:request-2026-11-03-signing-4
 ```rule
 id: legal-request.r.a-send-starts-two-places-on-any-open-request
 ears: event
+feature: feat.intake-work.scope.prototype-controls
 uses: [legal-request.f.status, legal-request.f.envelopes]
 cases: []
 states: []
@@ -2182,6 +2252,7 @@ proof: none
 ```rule
 id: legal-request.r.a-send-offers-every-version
 ears: event
+feature: feat.intake-work.scope.prototype-controls
 uses: [legal-request.f.envelopes]
 cases: []
 states: []
@@ -2264,6 +2335,7 @@ answer: the recommended option — pm:answers.md "the header's Select docs for s
 ```rule
 id: legal-request.r.a-send-shows-the-working-card
 ears: complex
+feature: feat.intake-work.scope.prototype-controls
 uses: [legal-request.f.envelopes, legal-document.f.versions]
 cases: [call-fails, input-while-busy]
 states: []
@@ -2302,6 +2374,7 @@ the red step with the reason and no Try again, and Close closes the dialog
 ```rule
 id: legal-request.r.the-assignee-and-legal-admins-send-and-manage
 ears: ubiquitous
+feature: feat.intake-work.scope.prototype-controls
 uses: [legal-request.f.assignee, legal-request.f.envelopes]
 cases: []
 states: []
@@ -2374,6 +2447,7 @@ answer: only Void and Edit stays — pm:answers.md "We only want - 'Void and Edi
 ```rule
 id: legal-request.r.no-signing-order-and-all-signers-must-sign
 ears: ubiquitous
+feature: feat.intake-work.scope.prototype-controls
 uses: [legal-request.f.envelopes, legal-request.f.signed-count]
 cases: []
 states: []
@@ -2424,6 +2498,7 @@ answer: on order, her words — pm:request-2026-11-03-signing-46-answers.md "the
 ```rule
 id: legal-request.r.open-comments-warn-and-do-not-block
 ears: event
+feature: feat.intake-work.scope.prototype-controls
 uses: [legal-request.f.open-comments, legal-request.f.envelopes]
 cases: []
 states: []
@@ -2470,6 +2545,7 @@ answer: the recommended option — pm:answers.md "warn and let them send anyway"
 ```rule
 id: legal-request.r.the-status-moves-when-all-documents-are-out
 ears: state
+feature: feat.intake-work.scope.prototype-controls
 uses: [legal-request.f.status, legal-request.f.envelopes]
 cases: []
 states: [legal-request.s.negotiation, legal-request.s.signature]
@@ -2517,6 +2593,7 @@ answer: the recommended option — pm:answers.md "Negotiation until all are out,
 ```rule
 id: legal-request.r.documents-picked-together-share-one-envelope
 ears: event
+feature: feat.intake-work.scope.prototype-controls
 uses: [legal-request.f.envelopes, legal-request.f.document-count]
 cases: []
 states: []
@@ -2563,6 +2640,7 @@ answer: the recommended option — pm:answers.md "one envelope in Part 1"
 ```rule
 id: legal-request.r.everyone-signs-in-docusign-from-its-email
 ears: ubiquitous
+feature: feat.intake-work.scope.prototype-controls
 uses: [legal-request.f.envelopes]
 cases: []
 states: []
@@ -2624,6 +2702,7 @@ answer: the recommended option — pm:answers.md "We don't need the note to sign
 ```rule
 id: legal-request.r.void-needs-a-reason-signers-see
 ears: event
+feature: feat.intake-work.scope.prototype-controls
 uses: [legal-request.f.envelopes]
 cases: []
 states: []
@@ -2670,6 +2749,7 @@ answer: the recommended option — pm:answers.md "a Void reason is required and 
 ```rule
 id: legal-request.r.reminders-are-off-by-default-and-links-follow-the-account
 ears: ubiquitous
+feature: feat.intake-work.scope.prototype-controls
 uses: [legal-request.f.envelopes]
 cases: []
 states: []
@@ -2717,6 +2797,7 @@ answer: the recommended option — pm:answers.md "off by default and an admin ca
 ```rule
 id: legal-request.r.a-decline-unlocks-and-goes-back-to-negotiation
 ears: event
+feature: feat.intake-work.scope.prototype-controls
 uses: [legal-request.f.envelopes, legal-request.f.status]
 cases: []
 states: [legal-request.s.negotiation]
@@ -2763,6 +2844,7 @@ answer: the recommended option — pm:answers.md "the envelope is Declined with 
 ```rule
 id: legal-request.r.a-bounce-tells-the-assignee-and-offers-change-signer
 ears: event
+feature: feat.intake-work.scope.prototype-controls
 uses: [legal-request.f.envelopes, legal-request.f.assignee]
 cases: []
 states: []
@@ -2809,6 +2891,7 @@ answer: the recommended option — pm:answers.md "tell the assignee {email} boun
 ```rule
 id: legal-request.r.an-edit-inside-docusign-voids-the-envelope
 ears: unwanted
+feature: feat.intake-work.scope.prototype-controls
 uses: [legal-request.f.envelopes]
 cases: []
 states: []
@@ -2858,6 +2941,7 @@ answer: her words — pm:request-2026-11-03-signing-46-answers.md "void it but t
 ```rule
 id: legal-request.r.an-envelope-out-blocks-delete-and-new-versions
 ears: state
+feature: feat.intake-work.scope.prototype-controls
 uses: [legal-request.f.envelopes]
 cases: [locked]
 states: [legal-request.s.signature]
@@ -2905,6 +2989,7 @@ answer: the recommended option — deletes are pm:answers.md "blocked until the 
 ```rule
 id: legal-request.r.only-docusign-marks-anyone-signed
 ears: ubiquitous
+feature: feat.intake-work.scope.prototype-controls
 uses: [legal-request.f.envelopes, legal-request.f.signed-count]
 cases: []
 states: []
@@ -2952,6 +3037,7 @@ answer: her words — pm:request-2026-11-03-signing-46-answers.md "let docusing 
 ```rule
 id: legal-request.r.cancelling-asks-first-then-voids-every-live-envelope
 ears: event
+feature: feat.intake-work.scope.prototype-controls
 uses: [legal-request.f.envelopes, legal-request.f.status]
 cases: []
 states: [legal-request.s.cancelled]
@@ -2998,6 +3084,7 @@ answer: the recommended option — ask first, then pm:answers.md "voids every li
 ```rule
 id: legal-request.r.a-fully-signed-request-moves-itself
 ears: event
+feature: feat.intake-work.scope.prototype-controls
 uses: [legal-request.f.status, legal-request.f.signed-count]
 cases: []
 states: [legal-request.s.done]
@@ -3059,6 +3146,7 @@ answer: it moves itself — pm:request-2026-11-14-signed-moves-itself.md "once a
 ```rule
 id: legal-request.r.a-request-that-signs-itself-by-mistake
 ears: event
+feature: feat.intake-work.scope.prototype-controls
 uses: [legal-request.f.status]
 cases: []
 states: [legal-request.s.done]
@@ -3117,6 +3205,7 @@ answer: only from the default view — pm:answers.md "a signed request leaves th
 ```rule
 id: legal-request.r.legal-closes-a-signed-request-by-hand
 ears: event
+feature: feat.intake-work.scope.prototype-controls
 uses: [legal-request.f.status, legal-request.f.signed-count]
 cases: []
 states: [legal-request.s.done]
@@ -3168,6 +3257,7 @@ answer: B — pm:answers.md "legal closes it by hand", and pm:answers.md "the ba
 ```rule
 id: legal-request.r.the-certificate-stays-beside-the-signed-copy
 ears: event
+feature: feat.intake-work.scope.prototype-controls
 uses: [legal-request.f.envelopes]
 cases: []
 states: []
@@ -3214,6 +3304,7 @@ answer: the recommended option — kept next to the signed copy, and pm:answers.
 ```rule
 id: legal-request.r.a-signed-document-stays-locked-for-good
 ears: ubiquitous
+feature: feat.intake-work.scope.prototype-controls
 uses: [legal-request.f.envelopes, legal-request.f.signed-count]
 cases: []
 states: []
@@ -3260,6 +3351,7 @@ answer: the recommended option — pm:answers.md "stays locked for good; changes
 ```rule
 id: legal-request.r.signing-events-reach-assignee-and-requester-in-bell-and-email
 ears: event
+feature: feat.intake-work.scope.prototype-controls
 uses: [legal-request.f.assignee, legal-request.f.submitter, legal-request.f.envelopes]
 cases: []
 states: []
@@ -3307,6 +3399,7 @@ answer: the artifact's B plus email, in her words — pm:request-2026-11-03-sign
 ```rule
 id: legal-request.r.the-requester-sees-chips-and-a-signing-line
 ears: state
+feature: feat.intake-work.scope.prototype-controls
 uses: [legal-request.f.envelopes, legal-request.f.status]
 cases: []
 states: [legal-request.s.signature]
@@ -3353,6 +3446,7 @@ answer: the recommended option — pm:answers.md "chips for Out for signature an
 ```rule
 id: legal-request.r.signer-details-are-kept-as-long-as-the-request
 ears: ubiquitous
+feature: feat.intake-work.scope.prototype-controls
 uses: [legal-request.f.envelopes]
 cases: []
 states: []
@@ -3401,6 +3495,7 @@ answer: the recommended option, answered knowingly as a one-way door — pm:answ
 ```rule
 id: legal-request.r.signing-writes-every-activity-line
 ears: event
+feature: feat.intake-work.scope.prototype-controls
 uses: [legal-request.f.envelopes, legal-request.f.last-activity-at]
 cases: []
 states: []

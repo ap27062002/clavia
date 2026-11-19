@@ -1,0 +1,355 @@
+---
+id: legal-request.read-channel-ask
+kind: action
+thing: legal-request
+verb: domain
+title: Read a channel ask, say what it is, and wait for the person to let it stand
+feature: feat.intake-channels.scope.a-tag-is-read-before-anything-is-raised
+who_may: [actor.channel]
+started_from: []
+started_by: [legal-request.notice-channel-ask]
+touches: []
+writes_fields: []
+writes_history: []
+edits_kinds: []
+reads: []
+ours: no-code-yet
+status: draft
+old_ids: []
+---
+
+# Read a channel ask, say what it is, and wait for the person to let it stand
+
+<!-- made by build.py: start. Do not edit by hand. -->
+> **Full answer:** [answers/legal-request-read-channel-ask.md](../../answers/legal-request-read-channel-ask.md) joins this page with every linked thing, person part way through, kind, trigger and question it reaches.
+<!-- made by build.py: end -->
+
+## 1. What it does
+Not built yet (`ours: no-code-yet`). The reading. legal-request.notice-channel-ask hands it a message
+that came through a doorway. It has the sender matched to a user (legal-request.match-channel-sender), and in legal's own channel it first asks
+whether the message was for legal. Then it reads which kind of ask it is: an agreement or a
+negotiation, or a general ask. It says in the thread what it read, and waits. Nothing is raised here.
+
+- An agreement or a negotiation that the person lets stand goes to legal-request.raise-from-channel.
+- A general ask goes to legal-request.answer-channel-ask.
+- A reading the words do not plainly pick asks the person which it is.
+
+## 2. Rules
+
+#### legal-request.read-channel-ask.r.legals-own-channel-asks-first · In legal's own channel, the first reply asks only whether the message was for legal
+**When** a message arrives in legal's own channel, **the system shall** reply in a thread under it asking only whether the message was for legal, and **shall** read which kind of ask it is once somebody in that thread says yes.
+
+```rule
+id: legal-request.read-channel-ask.r.legals-own-channel-asks-first
+ears: event
+uses: [legal-request.f.where]
+cases: [outside]
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-request.read-channel-ask.x.chatter-in-ask-legal, legal-request.read-channel-ask.x.yes-it-was-for-legal]
+proofs: []
+sources:
+  - pm:answers.md "every message in legal's own channel starts a thread Clavia replies in, and the reply asks whether this was for legal"
+  - pm:answers.md "one reply that asks only whether the message was for legal, and the reading she already ruled on takes it from there"
+```
+
+Which channel is legal's own is set when Slack is connected: legal-intake-settings.connect-slack.
+
+#### legal-request.read-channel-ask.r.reads-which-kind-of-ask · The first step is to tell an agreement or a negotiation from a general ask
+**When** an ask is read, **the system shall** decide first whether it is an agreement or a negotiation, or a general ask, and **shall** let that one reading decide what happens next.
+
+```rule
+id: legal-request.read-channel-ask.r.reads-which-kind-of-ask
+ears: event
+uses: [legal-request.f.type]
+cases: []
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-request.read-channel-ask.x.an-nda-is-read-as-an-agreement, legal-request.read-channel-ask.x.a-question-is-read-as-general]
+proofs: []
+sources:
+  - pm:answers.md "being tagged starts a reading and not a request: the first step is to tell an agreement negotiation from a general ask"
+```
+
+#### legal-request.read-channel-ask.r.an-unsure-reading-asks · When the words do not plainly pick one, Clavia asks which it is
+**When** the words of an ask do not plainly pick an agreement or a general ask, **the system shall** ask the person which it is and do neither until they say, the same way a chat turn asks when a typed ask does not plainly pick a flow.
+
+```rule
+id: legal-request.read-channel-ask.r.an-unsure-reading-asks
+ears: event
+uses: [legal-request.f.type]
+cases: []
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-request.read-channel-ask.x.legal-will-have-to-look]
+proofs: []
+sources:
+  - pm:answers.md "Clavia asks which it is before doing either, the same way a chat turn already asks when a typed ask does not plainly pick a flow"
+```
+
+#### legal-request.read-channel-ask.r.says-what-it-read-and-waits · On every doorway, Clavia says what it read and waits
+**When** Clavia has read an ask, on any doorway, **the system shall** say in the thread what it read and wait, and **shall** make no request until the person has seen the reading and let it stand, or changed it.
+
+```rule
+id: legal-request.read-channel-ask.r.says-what-it-read-and-waits
+ears: event
+uses: [legal-request.f.type]
+cases: [outside]
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-request.read-channel-ask.x.an-nda-is-read-as-an-agreement, legal-request.read-channel-ask.x.the-person-changes-the-reading]
+proofs: []
+sources:
+  - pm:answers.md "Clavia says what it read and waits, everywhere, before anything is made"
+  - pm:answers.md "the reading runs in a direct message too, but it says what it read and lets the person change it before anything is made"
+  - pm:answers.md "a negotiation is still never answered first, but the request now waits on the person seeing the reading and letting it stand"
+```
+
+#### legal-request.read-channel-ask.r.where-the-waiting-is-remembered · What the reading is waiting on is read back from the thread itself
+**While** a reading waits on the person, **the system shall** know what it is waiting on from the channel thread itself, Clavia's own last reply in it and that reply's time, and **shall** keep nothing of it in the app.
+
+```rule
+id: legal-request.read-channel-ask.r.where-the-waiting-is-remembered
+ears: state
+uses: [legal-request.f.thread]
+cases: [time]
+states: []
+status: unknown
+decision: none
+questions: [q.legal-request-channel-where-the-waiting-is-remembered]
+remembers: Clavia's last reply in the channel thread and its time, until the channel deletes the thread
+examples: [legal-request.read-channel-ask.x.the-person-answers-the-next-day]
+proofs: []
+sources:
+  - pm:answers.md "nothing is kept. An answer Clavia gives to a general ask lives in the channel thread it was given in and nowhere else"
+```
+
+#### legal-request.read-channel-ask.r.a-changed-reading-goes-on-as-the-new-kind · A reading the person changes goes on as the kind they named
+**When** the person says the reading is wrong and names the other kind, **the system shall** go on as that kind: answer it when they say it is a question, and ask "Raise it as a request?" when they say it is an agreement.
+
+```rule
+id: legal-request.read-channel-ask.r.a-changed-reading-goes-on-as-the-new-kind
+ears: event
+uses: [legal-request.f.type]
+cases: [outside]
+states: []
+status: unknown
+decision: none
+questions: [q.legal-request-channel-how-a-reading-is-changed]
+level: edge
+examples: [legal-request.read-channel-ask.x.the-person-changes-the-reading]
+proofs: []
+sources:
+  - pm:answers.md "lets the person change it before anything is made"
+```
+
+## 3. Examples
+
+```example
+id: legal-request.read-channel-ask.x.chatter-in-ask-legal
+rules: [legal-request.read-channel-ask.r.legals-own-channel-asks-first]
+case: outside
+states: []
+given:
+  - #ask-legal is legal's own channel
+when: Omar writes "thanks all" in #ask-legal
+then:
+  - Clavia replies in a thread under it "Was this for legal?"
+  - nobody answers, so nothing else happens
+  - read back: the Intake list shows no new request, and the thread holds one reply
+proof: none
+```
+
+```example
+id: legal-request.read-channel-ask.x.yes-it-was-for-legal
+rules: [legal-request.read-channel-ask.r.legals-own-channel-asks-first]
+case: outside
+states: []
+given:
+  - #ask-legal is legal's own channel; Clavia asked "Was this for legal?" under Omar's message "need the Globex MSA reviewed"
+when: Omar replies "yes"
+then:
+  - Clavia reads the message and says "I read this as an agreement to review: the Globex MSA. Raise it as a request?"
+  - read back: the thread now holds the question and the reading, and still no request
+proof: none
+```
+
+```example
+id: legal-request.read-channel-ask.x.an-nda-is-read-as-an-agreement
+rules: [legal-request.read-channel-ask.r.reads-which-kind-of-ask, legal-request.read-channel-ask.r.says-what-it-read-and-waits]
+case: outside
+states: []
+given:
+  - Slack is connected
+when: Priya tags the app with "@Clavia we need an NDA with Acme"
+then:
+  - Clavia replies "I read this as an agreement: an NDA with Acme. Raise it as a request?"
+  - nothing is raised, and nothing is answered
+  - read back: the Intake list shows no request for Acme until Priya says yes
+proof: none
+```
+
+```example
+id: legal-request.read-channel-ask.x.a-question-is-read-as-general
+rules: [legal-request.read-channel-ask.r.reads-which-kind-of-ask]
+case: outside
+states: []
+given:
+  - Slack is connected
+when: Priya tags the app with "@Clavia what is our standard payment term?"
+then:
+  - Clavia says it read a general ask, and the answer follows (legal-request.answer-channel-ask)
+  - read back: the Intake list shows no new request
+proof: none
+```
+
+```example
+id: legal-request.read-channel-ask.x.legal-will-have-to-look
+rules: [legal-request.read-channel-ask.r.an-unsure-reading-asks]
+case: outside
+states: []
+given:
+  - Slack is connected
+when: Priya writes "@Clavia legal will have to look at this"
+then:
+  - Clavia asks "Is this an agreement for legal to work on, or a question?"
+  - nothing is raised and nothing is answered
+  - read back: the thread holds the question and no answer
+proof: none
+```
+
+```example
+id: legal-request.read-channel-ask.x.the-person-changes-the-reading
+rules: [legal-request.read-channel-ask.r.says-what-it-read-and-waits, legal-request.read-channel-ask.r.a-changed-reading-goes-on-as-the-new-kind]
+case: outside
+states: []
+given:
+  - Clavia said "I read this as an agreement: an NDA with Acme. Raise it as a request?" in Lena's direct message
+when: Lena replies "no, it is just a question about NDAs"
+then:
+  - the reading changes to a general ask, and Clavia answers it
+  - read back: the Intake list shows no request for Acme
+proof: none
+```
+
+```example
+id: legal-request.read-channel-ask.x.the-person-answers-the-next-day
+rules: [legal-request.read-channel-ask.r.where-the-waiting-is-remembered]
+case: time
+states: []
+given:
+  - Clavia asked Priya "Raise it as a request?" on Monday at 10:00
+when: Priya replies "yes" on Tuesday at 09:00
+then:
+  - the run reads Clavia's Monday reply from the thread and knows what the yes is for
+  - read back: the request is raised, and no row of the app held the Monday reply
+proof: none
+```
+
+## 4. Ripple
+None: this action changes no link.
+
+## 5. People part way through
+None: the person waiting on a reading is held by the channel thread, not by a state of this app.
+
+## 6. Other cases
+| id | case | rule, example or reason |
+|---|---|---|
+| legal-request.read-channel-ask.k.same-time | same-time | legal-request.notice-channel-ask.r.a-second-delivery-does-nothing |
+| legal-request.read-channel-ask.k.copy | copy | n/a: nothing is stored, so nothing can be copied |
+| legal-request.read-channel-ask.k.outside | outside | legal-request.read-channel-ask.r.says-what-it-read-and-waits |
+| legal-request.read-channel-ask.k.who-may | who-may | legal-request.match-channel-sender.r.the-asker-is-matched-by-address |
+| legal-request.read-channel-ask.k.server-check | server-check | n/a: no one is refused; the PM ruled that an ask from any sender is taken, and the run is started only by the channel connector |
+| legal-request.read-channel-ask.k.time | time | legal-request.read-channel-ask.r.where-the-waiting-is-remembered |
+| legal-request.read-channel-ask.k.empty-input | empty-input | q.legal-request-channel-an-ask-with-no-words |
+| legal-request.read-channel-ask.k.deleted-link | deleted-link | q.legal-request-channel-where-the-waiting-is-remembered |
+| legal-request.read-channel-ask.k.read-cap | read-cap | n/a: it reads one thread, and only Clavia's own last reply in it |
+| legal-request.read-channel-ask.k.outside-value | outside-value | legal-request.match-channel-sender.r.how-the-address-is-found |
+| legal-request.read-channel-ask.k.outside-must-not-hold | outside-must-not-hold | q.legal-request-channel-what-a-reply-must-not-hold |
+| legal-request.read-channel-ask.k.part-done | part-done | n/a: it writes nothing in the app; a run that stops leaves only the replies already in the thread |
+| legal-request.read-channel-ask.k.call-fails | call-fails | q.legal-request-channel-a-reply-that-did-not-go-out |
+| legal-request.read-channel-ask.k.input-while-busy | input-while-busy | q.legal-request-channel-where-the-waiting-is-remembered |
+
+## 7. Screen text that must match
+None: this run draws nothing in the app. Its words are sent to the channel.
+
+## 8. Open questions
+
+```question
+id: q.legal-request-channel-where-the-waiting-is-remembered
+blocks: [legal-request.read-channel-ask.r.where-the-waiting-is-remembered]
+ask: A reading waits on the person, and an answer waits a few days for "it did not do". The PM ruled that nothing of an answered ask is kept. Where does the run find what it is waiting on, and when it asked?
+options: [nothing in the app: each time the person writes in the thread, the run reads the thread back from the channel and finds Clavia's own last reply and its time; a small record in the app per waiting thread, deleted when the wait ends; the platform agent's own conversation memory for that thread]
+recommended: nothing in the app: each time the person writes in the thread, the run reads the thread back from the channel and finds Clavia's own last reply and its time
+default_if_no_answer: wait
+door: one-way
+level: edge
+who: the PM, Apoorva Ankit
+status: open
+answer: none
+```
+
+```question
+id: q.legal-request-channel-an-ask-with-no-words
+blocks: [legal-request.read-channel-ask.k.empty-input]
+ask: A tag arrives with no words, only a file, or only the tag. What does Clavia say?
+options: [it asks what the person needs from legal, and reads their next line; it reads the file's name and kind and says what it read, as for any ask; it passes it by]
+recommended: it asks what the person needs from legal, and reads their next line
+default_if_no_answer: it asks what the person needs from legal, and reads their next line
+door: two-way
+level: edge
+who: the PM, Apoorva Ankit
+status: open
+answer: none
+```
+
+```question
+id: q.legal-request-channel-what-a-reply-must-not-hold
+blocks: [legal-request.read-channel-ask.k.outside-must-not-hold]
+ask: Clavia's replies go into rooms with other people in them. Besides what the PM already allowed, what must a reply never hold?
+options: [no internal link other than the request's own link, no other request's number or words, no note written inside legal, and no more than the reading in one short message; nothing is held back beyond what the answer rules say; the same, and no names of people in legal]
+recommended: no internal link other than the request's own link, no other request's number or words, no note written inside legal, and no more than the reading in one short message
+default_if_no_answer: wait
+door: one-way
+level: edge
+who: the PM, Apoorva Ankit
+status: open
+answer: none
+```
+
+```question
+id: q.legal-request-channel-a-reply-that-did-not-go-out
+blocks: [legal-request.read-channel-ask.k.call-fails]
+ask: Clavia's reply into a channel or a mail fails or times out. What happens?
+options: [it tries again up to 3 times over a few minutes, then gives up and keeps nothing; nothing is retried, and the person sees no reply; it tries again, and after that writes the failure in a log legal can read]
+recommended: it tries again up to 3 times over a few minutes, then gives up and keeps nothing
+default_if_no_answer: it tries again up to 3 times over a few minutes, then gives up and keeps nothing
+door: two-way
+level: edge
+who: engineering
+status: open
+answer: none
+```
+
+```question
+id: q.legal-request-channel-how-a-reading-is-changed
+blocks: [legal-request.read-channel-ask.r.a-changed-reading-goes-on-as-the-new-kind]
+ask: The person may change what Clavia read. How do they change it, and what happens next?
+options: [they say the other kind in words, and Clavia goes on as that kind; two buttons under the reading, one per kind; they start again with a new message]
+recommended: they say the other kind in words, and Clavia goes on as that kind
+default_if_no_answer: they say the other kind in words, and Clavia goes on as that kind
+door: two-way
+level: edge
+who: the PM, Apoorva Ankit
+status: open
+answer: none
+```
+

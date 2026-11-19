@@ -1,0 +1,405 @@
+---
+id: legal-request.notice-channel-ask
+kind: action
+thing: legal-request
+verb: domain
+title: Notice a message in Slack, Teams or a mailbox that may be an ask for legal
+feature: feat.intake-channels.scope.what-makes-an-ask
+who_may: [actor.channel]
+started_from: []
+started_by: [legal-request.listen-to-slack, legal-request.listen-to-teams, legal-request.listen-to-outlook, legal-request.listen-to-gmail]
+touches: []
+writes_fields: []
+writes_history: []
+edits_kinds: []
+reads: []
+ours: no-code-yet
+status: draft
+old_ids: []
+---
+
+# Notice a message in Slack, Teams or a mailbox that may be an ask for legal
+
+<!-- made by build.py: start. Do not edit by hand. -->
+> **Full answer:** [answers/legal-request-notice-channel-ask.md](../../answers/legal-request-notice-channel-ask.md) joins this page with every linked thing, person part way through, kind, trigger and question it reaches.
+<!-- made by build.py: end -->
+
+## 1. What it does
+Not built yet (`ours: no-code-yet`). This is the listening. Something watches each connected Slack
+workspace, Teams tenant and legal mailbox. For each new message it decides one thing only: did this
+message come through a doorway? If yes, it hands the message to legal-request.read-channel-ask. If
+no, it does nothing and keeps nothing. It writes nothing in the app.
+
+The doorways are three in Slack (a mention, legal's own channel, a direct message to the app), a
+mention in Teams, and a mail to legal's mailbox. What a mention is, where each channel is connected,
+and which mailbox listens are questions below.
+
+## 2. Rules
+
+#### legal-request.notice-channel-ask.r.a-mention-anywhere-is-a-doorway · A mention of legal or a tag of the app, anywhere the app can see, is a doorway
+**When** a new message in a connected Slack workspace or Teams tenant tags the app or mentions legal, in any channel, chat or thread, **the system shall** hand it to legal-request.read-channel-ask, and **shall not** raise anything itself.
+
+```rule
+id: legal-request.notice-channel-ask.r.a-mention-anywhere-is-a-doorway
+ears: event
+uses: [legal-request.f.source]
+cases: [outside]
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-request.notice-channel-ask.x.a-tag-in-a-deal-channel]
+proofs: []
+sources:
+  - pm:answers.md "a message becomes an ask when legal is mentioned in it or the app is tagged - anywhere, in any channel or thread or mail"
+  - pm:answers.md "being tagged starts a reading and not a request"
+```
+
+#### legal-request.notice-channel-ask.r.slack-has-three-doorways · In Slack, a mention, legal's own channel and a direct message are each a doorway
+**When** a new message arrives in Slack that tags the app or mentions legal, or is written in legal's own channel, or is a direct message to the app, **the system shall** hand it to legal-request.read-channel-ask with the doorway it came through.
+
+```rule
+id: legal-request.notice-channel-ask.r.slack-has-three-doorways
+ears: event
+uses: [legal-request.f.source, legal-request.f.where]
+cases: [outside]
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-request.notice-channel-ask.x.three-doorways]
+proofs: []
+sources:
+  - pm:answers.md "Slack has three doorways and an ask may come through any of them: a direct mention anywhere the app can see, a specific channel of legal's own, and a direct message to the app"
+```
+
+In Teams, only the mention is written. Whether Teams has the same three doorways is the scope row
+feat.intake-channels.scope.the-three-in-teams, marked out until the PM says.
+
+#### legal-request.notice-channel-ask.r.what-counts-as-naming-legal · What counts as mentioning legal is a tag of the app or of legal's group
+**When** a message holds a tag, **the system shall** count it as a mention of legal when it tags the app, or tags the legal team's group handle in that workspace, and **shall not** count the plain word "legal" written in a sentence.
+
+```rule
+id: legal-request.notice-channel-ask.r.what-counts-as-naming-legal
+ears: event
+uses: [legal-request.f.source]
+cases: [outside]
+states: []
+status: unknown
+decision: none
+questions: [q.legal-request-channel-what-counts-as-naming-legal]
+examples: [legal-request.notice-channel-ask.x.the-word-legal-is-not-a-tag]
+proofs: []
+sources:
+  - pm:answers.md "a message becomes an ask when legal is mentioned in it or the app is tagged"
+```
+
+#### legal-request.notice-channel-ask.r.a-mail-to-legals-mailbox-is-a-doorway · A mail sent or copied to legal's mailbox is a doorway
+**When** a new mail arrives in legal's connected mailbox, as a To or a Cc, **the system shall** hand it to legal-request.reply-to-mail-ask.
+
+```rule
+id: legal-request.notice-channel-ask.r.a-mail-to-legals-mailbox-is-a-doorway
+ears: event
+uses: [legal-request.f.source, legal-request.f.where]
+cases: [outside]
+states: []
+status: unknown
+decision: none
+questions: [q.legal-request-channel-which-mailbox-listens]
+examples: [legal-request.notice-channel-ask.x.a-mail-copied-to-legal]
+proofs: []
+sources:
+  - pm:answers.md "Email is the same shape, replying first basis the request type and confirmation"
+```
+
+#### legal-request.notice-channel-ask.r.the-apps-own-messages-are-never-noticed · The app's own messages and other bots' messages are never an ask
+**When** a new message was written by the app itself or by another bot, **the system shall** pass it by, so Clavia's own replies in a thread never start a new reading.
+
+```rule
+id: legal-request.notice-channel-ask.r.the-apps-own-messages-are-never-noticed
+ears: event
+uses: [legal-request.f.source]
+cases: [outside, same-time]
+states: []
+status: unknown
+decision: none
+questions: [q.legal-request-channel-how-a-mention-is-noticed]
+examples: [legal-request.notice-channel-ask.x.clavias-own-reply]
+proofs: []
+sources:
+  - pm:answers.md "every message in legal's own channel starts a thread Clavia replies in"
+```
+
+#### legal-request.notice-channel-ask.r.a-second-delivery-does-nothing · The same message delivered twice is noticed once
+**When** the channel delivers a message it has already delivered, **the system shall** do nothing the second time, so one message never gets two readings or two replies.
+
+```rule
+id: legal-request.notice-channel-ask.r.a-second-delivery-does-nothing
+ears: event
+uses: [legal-request.f.thread]
+cases: [same-time]
+states: []
+status: unknown
+decision: none
+questions: [q.legal-request-channel-a-second-delivery]
+level: edge
+remembers: the message's own id from the channel, until the reading of that message has ended
+examples: [legal-request.notice-channel-ask.x.slack-sends-it-again]
+proofs: []
+sources:
+  - pm:answers.md "Clavia says what it read and waits, everywhere, before anything is made"
+```
+
+#### legal-request.notice-channel-ask.r.nothing-is-kept-of-a-message-that-is-no-ask · A message that came through no doorway leaves no trace
+**When** a message came through no doorway, **the system shall** keep nothing of it, not its words, its sender or its time.
+
+```rule
+id: legal-request.notice-channel-ask.r.nothing-is-kept-of-a-message-that-is-no-ask
+ears: event
+uses: [legal-request.f.thread]
+cases: [outside]
+states: []
+status: unknown
+decision: none
+questions: [q.legal-request-channel-a-message-that-is-no-ask]
+examples: [legal-request.notice-channel-ask.x.chatter-in-a-deal-channel]
+proofs: []
+sources:
+  - pm:answers.md "nothing is kept. An answer Clavia gives to a general ask lives in the channel thread it was given in and nowhere else"
+```
+
+The PM's answer is about an answered ask, not about a message that is no ask; so this is asked.
+
+#### legal-request.notice-channel-ask.r.a-reply-in-a-waiting-or-joined-thread-is-a-doorway · A reply in a thread where Clavia waits, or that is joined to a request, is a doorway too
+**When** a message is written in a thread where Clavia's last reply waits on the person, or in a thread joined to a request, **the system shall** hand it on with no tag needed: to the reading when Clavia waits, and to legal-activity.take-channel-reply when the thread is joined.
+
+```rule
+id: legal-request.notice-channel-ask.r.a-reply-in-a-waiting-or-joined-thread-is-a-doorway
+ears: event
+uses: [legal-request.f.thread]
+cases: [outside]
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-request.notice-channel-ask.x.priya-answers-without-a-tag]
+proofs: []
+sources:
+  - pm:answers.md "the person has to say in the thread that the answer did not do it"
+  - pm:answers.md "what the asker says back comes into the request"
+```
+
+## 3. Examples
+
+```example
+id: legal-request.notice-channel-ask.x.a-tag-in-a-deal-channel
+rules: [legal-request.notice-channel-ask.r.a-mention-anywhere-is-a-doorway]
+case: outside
+states: []
+given:
+  - Slack is connected, and the app is in the channel #deal-acme
+when: Priya writes in #deal-acme "@Clavia can legal look at the Acme NDA?"
+then:
+  - the message is handed to the reading, with doorway mention
+  - no request is made yet
+  - read back: the Intake list shows no new request until Priya lets the reading stand
+proof: none
+```
+
+```example
+id: legal-request.notice-channel-ask.x.three-doorways
+rules: [legal-request.notice-channel-ask.r.slack-has-three-doorways]
+case: outside
+states: []
+given:
+  - Slack is connected; #ask-legal is legal's own channel
+when: Priya tags the app in #deal-acme, Omar writes "renewal question" in #ask-legal with no tag, and Lena sends the app a direct message
+then:
+  - all three are handed to the reading, with doorways mention, legal's channel and direct message
+  - read back: each of the three threads gets one reply from Clavia
+proof: none
+```
+
+```example
+id: legal-request.notice-channel-ask.x.the-word-legal-is-not-a-tag
+rules: [legal-request.notice-channel-ask.r.what-counts-as-naming-legal]
+case: outside
+states: []
+given:
+  - Slack is connected, and the workspace has the group handle @legal
+when: Priya writes "legal will want to see this" with no tag, and Omar writes "@legal please check clause 9"
+then:
+  - Priya's message is passed by
+  - Omar's message is handed to the reading
+  - read back: only Omar's thread gets a reply from Clavia
+proof: none
+```
+
+```example
+id: legal-request.notice-channel-ask.x.a-mail-copied-to-legal
+rules: [legal-request.notice-channel-ask.r.a-mail-to-legals-mailbox-is-a-doorway]
+case: outside
+states: []
+given:
+  - legal@acme.example is legal's connected mailbox
+when: Omar sends a mail to a supplier and copies legal@acme.example
+then:
+  - the mail is handed to the mail reply
+  - read back: Omar gets one reply mail from Clavia in the same mail thread
+proof: none
+```
+
+```example
+id: legal-request.notice-channel-ask.x.clavias-own-reply
+rules: [legal-request.notice-channel-ask.r.the-apps-own-messages-are-never-noticed]
+case: same-time
+states: []
+given:
+  - Clavia has just replied "Was this for legal?" in #ask-legal
+when: the channel delivers Clavia's own reply as a new message
+then:
+  - it is passed by, and no second reply is written
+  - read back: the thread holds one reply from Clavia
+proof: none
+```
+
+```example
+id: legal-request.notice-channel-ask.x.slack-sends-it-again
+rules: [legal-request.notice-channel-ask.r.a-second-delivery-does-nothing]
+case: same-time
+states: []
+given:
+  - Priya's tag in #deal-acme was delivered and is being read
+when: Slack delivers the same message again
+then:
+  - nothing happens the second time
+  - read back: Priya's thread holds one reading from Clavia, not two
+proof: none
+```
+
+```example
+id: legal-request.notice-channel-ask.x.chatter-in-a-deal-channel
+rules: [legal-request.notice-channel-ask.r.nothing-is-kept-of-a-message-that-is-no-ask]
+case: outside
+states: []
+given:
+  - the app is in #deal-acme
+when: Priya writes "lunch at 1?" with no tag
+then:
+  - nothing is read, answered or kept
+  - read back: no record of the app holds Priya's words
+proof: none
+```
+
+```example
+id: legal-request.notice-channel-ask.x.priya-answers-without-a-tag
+rules: [legal-request.notice-channel-ask.r.a-reply-in-a-waiting-or-joined-thread-is-a-doorway]
+case: outside
+states: []
+given:
+  - Clavia asked Priya "Raise it as a request?" in #deal-acme
+when: Priya replies "yes" with no tag
+then:
+  - her yes is handed to the reading
+  - read back: the thread shows "Raised as RQ-2140"
+proof: none
+```
+
+## 4. Ripple
+None: this action changes no link.
+
+## 5. People part way through
+None: nobody is part way through anything when a message is first noticed.
+
+## 6. Other cases
+| id | case | rule, example or reason |
+|---|---|---|
+| legal-request.notice-channel-ask.k.same-time | same-time | legal-request.notice-channel-ask.r.a-second-delivery-does-nothing |
+| legal-request.notice-channel-ask.k.copy | copy | n/a: nothing is stored, so nothing can be copied |
+| legal-request.notice-channel-ask.k.outside | outside | legal-request.notice-channel-ask.r.a-mention-anywhere-is-a-doorway |
+| legal-request.notice-channel-ask.k.who-may | who-may | n/a: the channel connector starts this run, never a person, and it carries no caller to test |
+| legal-request.notice-channel-ask.k.time | time | n/a: a message is noticed when it arrives; no timer or deadline is read |
+| legal-request.notice-channel-ask.k.empty-input | empty-input | legal-request.notice-channel-ask.r.what-counts-as-naming-legal |
+| legal-request.notice-channel-ask.k.deleted-link | deleted-link | legal-intake-settings.connect-slack.r.listens-only-where-connected |
+| legal-request.notice-channel-ask.k.read-cap | read-cap | n/a: each run reads one message, never a list |
+| legal-request.notice-channel-ask.k.outside-value | outside-value | q.legal-request-channel-how-a-mention-is-noticed |
+| legal-request.notice-channel-ask.k.outside-must-not-hold | outside-must-not-hold | n/a: this run sends nothing out; the reading writes the first reply |
+| legal-request.notice-channel-ask.k.part-done | part-done | n/a: it writes nothing; a run that stops hands nothing on, and the message is noticed again only if the channel delivers it again |
+| legal-request.notice-channel-ask.k.call-fails | call-fails | q.legal-request-channel-a-second-delivery |
+| legal-request.notice-channel-ask.k.edited-or-deleted-message | edited-or-deleted-message | q.legal-request-channel-how-a-mention-is-noticed |
+
+## 7. Screen text that must match
+None: this run draws nothing in the app. What Settings › Connectors shows for a channel is on the four connect pages, such as legal-intake-settings.connect-slack.
+
+## 8. Open questions
+
+```question
+id: q.legal-request-channel-what-counts-as-naming-legal
+blocks: [legal-request.notice-channel-ask.r.what-counts-as-naming-legal]
+ask: A mention of legal makes an ask. What is a mention of legal - a tag of the app, a tag of legal's group handle, or the word legal in a sentence? Each wider choice means Clavia reads more of what people write.
+options: [a tag of the app, or a tag of the legal team's group handle in that workspace; the plain word is not a mention | a tag of the app only | a tag, or the word legal anywhere in a message]
+recommended: a tag of the app, or a tag of the legal team's group handle in that workspace; the plain word is not a mention
+default_if_no_answer: wait
+door: one-way
+level: main
+who: the PM, Apoorva Ankit
+status: open
+answer: none
+```
+
+```question
+id: q.legal-request-channel-which-mailbox-listens
+blocks: [legal-request.notice-channel-ask.r.a-mail-to-legals-mailbox-is-a-doorway]
+ask: Which mailbox does mail come in on? Outlook today is each person's own connection, for sending from Email with Outlook. A mail ask needs a mailbox that is legal's. The platform can read one mailbox for the whole company, on Outlook or on Gmail.
+options: [one shared legal mailbox for the company, on Outlook or on Gmail, connected once by an admin; a mail sent or copied to it is an ask; each lawyer's own Outlook, so a mail to any lawyer is an ask; a mail forwarded to a legal address only, and a copy is not an ask]
+recommended: one shared legal mailbox for the company, on Outlook or on Gmail, connected once by an admin; a mail sent or copied to it is an ask
+default_if_no_answer: wait
+door: one-way
+level: main
+who: the PM, Apoorva Ankit
+status: open
+answer: none
+```
+
+```question
+id: q.legal-request-channel-how-a-mention-is-noticed
+blocks: [legal-request.notice-channel-ask.r.the-apps-own-messages-are-never-noticed]
+ask: The platform gives one listener for every new message in a workspace, with no listener for a mention or a direct message. How does the run pick the messages it keeps, and what does it do with an edited or deleted message?
+options: [one listener per workspace; the run keeps a message that tags the app or legal's group, is in legal's own channel, or is a direct message to the app; it passes by its own and other bots' messages, edits and deletes | one listener per channel the app is added to, and the same tests | the app's own deployment, which answers every message, and nothing passed by]
+recommended: one listener per workspace; the run keeps a message that tags the app or legal's group, is in legal's own channel, or is a direct message to the app; it passes by its own and other bots' messages, edits and deletes
+default_if_no_answer: one listener per workspace; the run keeps a message that tags the app or legal's group, is in legal's own channel, or is a direct message to the app; it passes by its own and other bots' messages, edits and deletes
+door: two-way
+level: edge
+who: engineering
+status: open
+answer: none
+```
+
+```question
+id: q.legal-request-channel-a-second-delivery
+blocks: [legal-request.notice-channel-ask.r.a-second-delivery-does-nothing]
+ask: A channel can deliver the same message twice, and nothing on the platform drops the second one. How is the second delivery known?
+options: [by the message's own id from the channel (Slack's event id, the Teams message id, the mail's message id), checked before anything is read or sent; by the words, the sender and the minute; it is not known, and a second reply may go]
+recommended: by the message's own id from the channel (Slack's event id, the Teams message id, the mail's message id), checked before anything is read or sent
+default_if_no_answer: by the message's own id from the channel (Slack's event id, the Teams message id, the mail's message id), checked before anything is read or sent
+door: two-way
+level: edge
+who: engineering
+status: open
+answer: none
+```
+
+```question
+id: q.legal-request-channel-a-message-that-is-no-ask
+blocks: [legal-request.notice-channel-ask.r.nothing-is-kept-of-a-message-that-is-no-ask]
+ask: The app hears every message in every channel it is in. Is anything kept of a message that came through no doorway: its words, its sender, its time, a count?
+options: [nothing at all; nothing but a daily count per channel, with no words or names; the words for 7 days, for checking the doorway test]
+recommended: nothing at all
+default_if_no_answer: wait
+door: one-way
+level: main
+who: the PM, Apoorva Ankit
+status: open
+answer: none
+```
+

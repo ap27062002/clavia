@@ -111,7 +111,7 @@ None: the settings row stores no id of another record of this book. Two columns 
 Made by the script into [generated/points-at-me.md](../../generated/points-at-me.md). Not written here.
 
 <!-- made by build.py: start. Do not edit by hand. -->
-**What happens when someone acts on it:** [Submit a request](../../answers/legal-intake-settings-legal-intake-create-request.md), [Change the company name in Settings › General](../../answers/legal-intake-settings-save-company.md).
+**What happens when someone acts on it:** [Connect a Gmail mailbox so Clavia can hear asks there](../../answers/legal-intake-settings-connect-gmail-mailbox.md), [Connect an Outlook mailbox so Clavia can hear asks there](../../answers/legal-intake-settings-connect-outlook-mailbox.md), [Connect Slack so Clavia can hear asks there](../../answers/legal-intake-settings-connect-slack.md), [Connect Teams so Clavia can hear asks there](../../answers/legal-intake-settings-connect-teams.md), [Submit a request](../../answers/legal-intake-settings-legal-intake-create-request.md), [Let a channel make a request though it is not a signed-in person](../../answers/legal-intake-settings-let-a-channel-caller-create.md), [Change the company name in Settings › General](../../answers/legal-intake-settings-save-company.md).
 
 **Everything that reaches me.** Every action on another thing that changes this thing. The answer and its rule live on the page in the last column.
 
@@ -121,6 +121,10 @@ Nothing on another thing reaches it.
 
 | started by | runs | full answer |
 |---|---|---|
+| Legal admin (team × role: Legal team, Admin) (`actor.legal-admin`) | legal-intake-settings.connect-gmail-mailbox | [open](../../answers/legal-intake-settings-connect-gmail-mailbox.md) |
+| Legal admin (team × role: Legal team, Admin) (`actor.legal-admin`) | legal-intake-settings.connect-outlook-mailbox | [open](../../answers/legal-intake-settings-connect-outlook-mailbox.md) |
+| Legal admin (team × role: Legal team, Admin) (`actor.legal-admin`) | legal-intake-settings.connect-slack | [open](../../answers/legal-intake-settings-connect-slack.md) |
+| Legal admin (team × role: Legal team, Admin) (`actor.legal-admin`) | legal-intake-settings.connect-teams | [open](../../answers/legal-intake-settings-connect-teams.md) |
 | the Clavia, end to end kind on Who handles a legal request (`kind.legal-request-handling.ai`) | legal-intake-settings.legal-intake-create-request | [open](../../answers/legal-intake-settings-legal-intake-create-request.md) |
 | the Clavia first, then a lawyer kind on Who handles a legal request (`kind.legal-request-handling.ai-then-lawyer`) | legal-intake-settings.legal-intake-create-request | [open](../../answers/legal-intake-settings-legal-intake-create-request.md) |
 | the A lawyer kind on Who handles a legal request (`kind.legal-request-handling.lawyer`) | legal-intake-settings.legal-intake-create-request | [open](../../answers/legal-intake-settings-legal-intake-create-request.md) |
@@ -152,6 +156,9 @@ Nothing on another thing reaches it.
 | the Legal kind on Who a legal request waits on (`kind.legal-request-waiting-on.legal`) | legal-intake-settings.legal-intake-create-request | [open](../../answers/legal-intake-settings-legal-intake-create-request.md) |
 | the Requester kind on Who a legal request waits on (`kind.legal-request-waiting-on.requester`) | legal-intake-settings.legal-intake-create-request | [open](../../answers/legal-intake-settings-legal-intake-create-request.md) |
 | Clavia (agent) (`actor.clavia`) | legal-intake-settings.legal-intake-create-request | [open](../../answers/legal-intake-settings-legal-intake-create-request.md) |
+| the action Let a channel make a request though it is not a signed-in person (`legal-intake-settings.let-a-channel-caller-create`) | legal-intake-settings.legal-intake-create-request | [open](../../answers/legal-intake-settings-legal-intake-create-request.md) |
+| the action Raise a request from a channel ask, and reply in the thread with its number and link (`legal-request.raise-from-channel`) | legal-intake-settings.let-a-channel-caller-create | [open](../../answers/legal-intake-settings-let-a-channel-caller-create.md) |
+| the action Lift a wrongly joined ask out into a request of its own (`legal-request.lift-out-joined-ask`) | legal-intake-settings.let-a-channel-caller-create | [open](../../answers/legal-intake-settings-let-a-channel-caller-create.md) |
 
 <!-- made by build.py: end -->
 
@@ -166,6 +173,7 @@ None: no test on this row is shared by two or more rules. The one rule below car
 ```rule
 id: legal-intake-settings.r.one-row-keyed-default
 ears: ubiquitous
+feature: feat.intake-submit.scope.key-and-draft
 uses: [legal-intake-settings.f.key]
 cases: []
 states: []
@@ -209,6 +217,11 @@ proof: none
 | copy | n/a: there is one row, never copied | be:entities/ENTITY_TYPE/legal_intake_settings_2.json "The one settings record" |
 | merge | n/a: there is one row, so nothing to merge | be:entities/ENTITY_TYPE/legal_intake_settings_2.json "The one settings record" |
 | submit a request | legal-intake-settings.legal-intake-create-request | be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_7.json "Legal Intake \| Create Request" |
+| connect Slack for Intake part 2 | legal-intake-settings.connect-slack | pm:answers.md "Slack has three doorways" |
+| connect Teams for Intake part 2 | legal-intake-settings.connect-teams | pm:answers.md "a message becomes an ask when legal is mentioned in it or the app is tagged" |
+| connect legal's Outlook mailbox | legal-intake-settings.connect-outlook-mailbox | pm:answers.md "Email is the same shape" |
+| connect legal's Gmail mailbox | legal-intake-settings.connect-gmail-mailbox | pm:answers.md "Email is the same shape" |
+| let a channel make a request though it is not a signed-in person | legal-intake-settings.let-a-channel-caller-create | pm:answers.md "accept an ask from an address the workspace has no user for, keeping the sender as a name and an address only" |
 
 **Why this action's page sits in this folder.** `Legal Intake | Create Request` never inserts a settings row — it searches for the row keyed `default` and updates it — so the create verb above is the seed's and not its. It is filed here because it is the only automation that ever raises the request-number counter.
 

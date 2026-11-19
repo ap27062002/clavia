@@ -7,7 +7,7 @@ title: Submit a request
 feature: feat.intake-submit.scope.key-and-draft
 who_may: [actor.requester, actor.lawyer, actor.legal-admin, actor.channel, actor.clavia]
 started_from: [screen.request-form.submit]
-started_by: []
+started_by: [legal-intake-settings.let-a-channel-caller-create]
 touches: [legal-request.l.submitter, legal-request.l.templates, legal-activity.l.request, legal-activity.l.who]
 writes_fields: [legal-intake-settings.f.next-number, legal-request.f.number, legal-request.f.title, legal-request.f.type, legal-request.f.pipe, legal-request.f.stage, legal-request.f.status, legal-request.f.urgent, legal-request.f.due, legal-request.f.received, legal-request.f.source, legal-request.f.where, legal-request.f.submitter, legal-request.f.handling, legal-request.f.delegated-to, legal-request.f.followers, legal-request.f.linked-to, legal-request.f.detail, legal-request.f.counterparty, legal-request.f.counterparty-name, legal-request.f.deal, legal-request.f.deal-name, legal-request.f.paper, legal-request.f.template-ids, legal-request.f.document-count, legal-request.f.last-activity-at, legal-request.f.open-comments, legal-request.f.signed-count, legal-request.f.portal-token, legal-request.f.thread, legal-request.f.assignee, legal-request.f.assignee-name, legal-request.f.rule-name, legal-request.f.submitted-at, legal-request.f.missing, legal-request.f.ready, legal-activity.f.request-id, legal-activity.f.who, legal-activity.f.ev, legal-activity.f.what, legal-activity.f.at, legal-activity.f.rule]
 writes_history: [kind.legal-activity-ev.submit, kind.legal-activity-ev.clavia]
@@ -722,6 +722,8 @@ That is the same gate as the one on legal-activity.legal-intake-add-note.r.legal
 today, which the answer asked for in shape — gate it like the others — but not in what it tests: any
 signed-in user may file, so a caller who may not touch the request is not refused and
 `f.create-is-not-gated` is open again for that half.
+
+The same gate refuses a channel, which is not a signed-in person. Letting a real channel call through, and keeping the sender it names, is its own piece of work: legal-intake-settings.let-a-channel-caller-create, not built yet.
 
 **Two halves of this rule are not met by that, and the page says which.** The gate is on the wrapper
 and not on the automation, so the agent's own submit tool — which calls the automation directly —

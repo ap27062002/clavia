@@ -625,7 +625,59 @@ the run stops on failure
 run leaves behind is the line with a request whose last-active moment is behind it. Keeping the line
 is what runs; trying the stamp again is what the PM asked for and nothing does.
 
+#### legal-activity.legal-intake-add-note.r.a-reply-to-a-channel-shows-who-is-in-the-room · Before a reply goes out to a channel, legal is shown who else is in it
+**When** somebody in legal is about to post a reply to the asker on a request joined to a channel thread, **the system shall** show, above Post it to the request, how many other people are in that channel and their names, and **shall** ask for a confirm press when anybody in the room is outside the request's deal team.
+
+```rule
+id: legal-activity.legal-intake-add-note.r.a-reply-to-a-channel-shows-who-is-in-the-room
+ears: event
+uses: [legal-request.f.thread, legal-request.f.deal-team]
+cases: [outside]
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+feature: feat.intake-channels.scope.which-replies-go-out
+examples: [legal-activity.legal-intake-add-note.x.a-room-with-an-outsider, legal-activity.legal-intake-add-note.x.a-room-of-the-deal-team]
+proofs: []
+sources:
+  - pm:answers.md "Legal is shown who else is in that channel before the reply goes"
+  - pm:answers.md "a count and the names every time, and a confirm that has to be pressed when anybody in the room is outside the deal team"
+```
+
+Not built yet. The composer is the one screen.request-page.more-message opens. How the channel's
+people are read, and what a mail's "room" is, is q.legal-request-channel-who-is-in-the-room.
+
 ## 3. Examples
+
+```example
+id: legal-activity.legal-intake-add-note.x.a-room-with-an-outsider
+rules: [legal-activity.legal-intake-add-note.r.a-reply-to-a-channel-shows-who-is-in-the-room]
+case: outside
+states: []
+given:
+  - RQ-2140 came from #deal-acme, which has 14 other people; Ken, a consultant, is one of them and is not on RQ-2140's deal team
+when: Sam opens Message Priya and writes a reply
+then:
+  - the composer shows "14 others in #deal-acme will see this" and the 14 names
+  - Post it to the request asks Sam to confirm, because Ken is outside the deal team
+  - read back: after Sam confirms, the reply is on RQ-2140 and in Priya's thread
+proof: none
+```
+
+```example
+id: legal-activity.legal-intake-add-note.x.a-room-of-the-deal-team
+rules: [legal-activity.legal-intake-add-note.r.a-reply-to-a-channel-shows-who-is-in-the-room]
+case: outside
+states: []
+given:
+  - RQ-2140 came from #deal-acme, whose 3 other people are all on RQ-2140's deal team
+when: Sam writes a reply to Priya
+then:
+  - the composer shows "3 others in #deal-acme will see this" and the 3 names, and asks for no confirm
+  - read back: the reply is on RQ-2140 and in Priya's thread after one press
+proof: none
+```
 
 ```example
 id: legal-activity.legal-intake-add-note.x.legal-posts-a-note-from-the-box
@@ -995,6 +1047,20 @@ default_if_no_answer: yes: every note that names a person outside legal is shown
 level: main
 door: one-way
 who: the PM, Apoorva Ankit
+status: open
+answer: none
+```
+
+```question
+id: q.legal-request-channel-who-is-in-the-room
+blocks: [legal-activity.legal-intake-add-note.r.a-reply-to-a-channel-shows-who-is-in-the-room]
+ask: Before a reply goes out, legal is shown who else is in the channel. How is that list read, and what is the room for a direct message or a mail?
+options: [the channel's member list is read from Slack or Teams when the composer opens, and matched to the deal team by address; a direct message has no one else; a mail's room is its To and Cc lines | the list is read once, when the request is raised, and kept on the request | the count only is read, and names are not]
+recommended: the channel's member list is read from Slack or Teams when the composer opens, and matched to the deal team by address; a direct message has no one else; a mail's room is its To and Cc lines
+default_if_no_answer: the channel's member list is read from Slack or Teams when the composer opens, and matched to the deal team by address; a direct message has no one else; a mail's room is its To and Cc lines
+door: two-way
+level: edge
+who: engineering
 status: open
 answer: none
 ```

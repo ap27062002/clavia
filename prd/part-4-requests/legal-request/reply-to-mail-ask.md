@@ -1,0 +1,207 @@
+---
+id: legal-request.reply-to-mail-ask
+kind: action
+thing: legal-request
+verb: domain
+title: Reply to a mail ask first, by its kind, and raise it once the sender confirms
+feature: feat.intake-channels.scope.mail-replies-before-it-raises
+who_may: [actor.channel]
+started_from: []
+started_by: [legal-request.notice-channel-ask]
+touches: []
+writes_fields: []
+writes_history: []
+edits_kinds: []
+reads: [obj-lb-playbook, obj-lb-playbook-clause, legal-template, legal-repository-document]
+ours: no-code-yet
+status: draft
+old_ids: []
+---
+
+# Reply to a mail ask first, by its kind, and raise it once the sender confirms
+
+<!-- made by build.py: start. Do not edit by hand. -->
+> **Full answer:** [answers/legal-request-reply-to-mail-ask.md](../../answers/legal-request-reply-to-mail-ask.md) joins this page with every linked thing, person part way through, kind, trigger and question it reaches.
+<!-- made by build.py: end -->
+
+## 1. What it does
+Not built yet (`ours: no-code-yet`). Mail is the same shape as the channels. A mail to legal's
+mailbox is read as in legal-request.read-channel-ask. A reply goes back first, in the same mail
+thread, and what it says depends on the kind of ask. The request waits on the sender confirming by
+a reply mail. Then legal-request.raise-from-channel raises it with source outlook or gmail.
+
+## 2. Rules
+
+#### legal-request.reply-to-mail-ask.r.replies-first-by-kind · A mail ask gets a reply first, and what it says depends on the kind of ask
+**When** a mail ask arrives, **the system shall** read it as a channel ask is read, and reply first in the same mail thread, the reply decided by the kind of ask, before anything is raised.
+
+```rule
+id: legal-request.reply-to-mail-ask.r.replies-first-by-kind
+ears: event
+uses: [legal-request.f.type, legal-request.f.thread]
+cases: [outside]
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-request.reply-to-mail-ask.x.a-question-by-mail, legal-request.reply-to-mail-ask.x.an-msa-by-mail]
+proofs: []
+sources:
+  - pm:answers.md "Email is the same shape, replying first basis the request type and confirmation"
+  - pm:answers.md "Clavia says what it read and waits, everywhere, before anything is made - the same behaviour she had just given direct messages, now extended to mentions and to mail"
+```
+
+#### legal-request.reply-to-mail-ask.r.what-each-reply-says · A general ask gets the answer; an agreement gets the reading and a question
+**When** Clavia replies to a mail ask, **the system shall** send a general ask the answer, with "Did this do? Reply no to raise it as a request.", and an agreement or a negotiation the reading, with "Reply yes to raise it as a request."
+
+```rule
+id: legal-request.reply-to-mail-ask.r.what-each-reply-says
+ears: event
+uses: [legal-request.f.type]
+cases: [outside]
+states: []
+status: unknown
+decision: none
+questions: [q.legal-request-channel-what-a-mail-reply-says]
+examples: [legal-request.reply-to-mail-ask.x.a-question-by-mail, legal-request.reply-to-mail-ask.x.an-msa-by-mail]
+proofs: []
+sources:
+  - pm:answers.md "replying first basis the request type and confirmation"
+```
+
+#### legal-request.reply-to-mail-ask.r.the-sender-confirms-by-reply · The request is raised when the sender confirms in a reply mail
+**When** the sender replies in the same mail thread confirming the ask, **the system shall** start legal-request.raise-from-channel, with the mail thread's handles as the thread.
+
+```rule
+id: legal-request.reply-to-mail-ask.r.the-sender-confirms-by-reply
+ears: event
+uses: [legal-request.f.thread, legal-request.f.source]
+cases: [outside, who-may]
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-request.reply-to-mail-ask.x.an-msa-by-mail]
+proofs: []
+sources:
+  - pm:answers.md "Email is the same shape, replying first basis the request type and confirmation"
+```
+
+#### legal-request.reply-to-mail-ask.r.the-reply-goes-to-the-sender-only · The reply goes to the sender alone, not to everyone on the mail
+**When** Clavia replies to a mail ask, **the system shall** reply to the sender only, so the other people on To and Cc do not get Clavia's reading or answer.
+
+```rule
+id: legal-request.reply-to-mail-ask.r.the-reply-goes-to-the-sender-only
+ears: event
+uses: [legal-request.f.thread]
+cases: [outside-must-not-hold]
+states: []
+status: unknown
+decision: none
+questions: [q.legal-request-channel-who-the-mail-reply-goes-to]
+examples: [legal-request.reply-to-mail-ask.x.a-supplier-on-copy]
+proofs: []
+sources:
+  - pm:answers.md "Email is the same shape"
+```
+
+## 3. Examples
+
+```example
+id: legal-request.reply-to-mail-ask.x.a-question-by-mail
+rules: [legal-request.reply-to-mail-ask.r.replies-first-by-kind, legal-request.reply-to-mail-ask.r.what-each-reply-says]
+case: outside
+states: []
+given:
+  - legal@acme.example is legal's connected mailbox; the Sales MSA playbook says 30 days
+when: Omar mails legal@acme.example "what is our standard payment term?"
+then:
+  - Omar gets a reply in the same mail thread "Our standard is 30 days (Sales MSA playbook). Did this do? Reply no to raise it as a request."
+  - read back: the Intake list shows no new request
+proof: none
+```
+
+```example
+id: legal-request.reply-to-mail-ask.x.an-msa-by-mail
+rules: [legal-request.reply-to-mail-ask.r.replies-first-by-kind, legal-request.reply-to-mail-ask.r.what-each-reply-says, legal-request.reply-to-mail-ask.r.the-sender-confirms-by-reply]
+case: outside
+states: []
+given:
+  - legal@acme.example is legal's connected mailbox, on Outlook
+when: Omar mails "please review the attached Globex MSA", gets the reply "I read this as an agreement to review: the Globex MSA. Reply yes to raise it as a request.", and replies "yes"
+then:
+  - a request is raised with source outlook, where legal@acme.example, and Omar as the submitter
+  - Omar gets a reply with the request's number and a link
+  - read back: the Intake list shows the request with Source Outlook
+proof: none
+```
+
+```example
+id: legal-request.reply-to-mail-ask.x.a-supplier-on-copy
+rules: [legal-request.reply-to-mail-ask.r.the-reply-goes-to-the-sender-only]
+case: outside-must-not-hold
+states: []
+given:
+  - Omar mails a supplier and copies legal@acme.example
+when: Clavia replies to the ask
+then:
+  - the reply goes to Omar only; the supplier gets nothing from Clavia
+  - read back: the supplier's mail thread holds no message from legal@acme.example
+proof: none
+```
+
+## 4. Ripple
+None: this action changes no link.
+
+## 5. People part way through
+None: a sender waiting on a confirmation is held by the mail thread, not by a state of this app.
+
+## 6. Other cases
+| id | case | rule, example or reason |
+|---|---|---|
+| legal-request.reply-to-mail-ask.k.same-time | same-time | legal-request.notice-channel-ask.r.a-second-delivery-does-nothing |
+| legal-request.reply-to-mail-ask.k.copy | copy | n/a: nothing is stored, so nothing can be copied |
+| legal-request.reply-to-mail-ask.k.outside | outside | legal-request.reply-to-mail-ask.r.replies-first-by-kind |
+| legal-request.reply-to-mail-ask.k.who-may | who-may | legal-request.match-channel-sender.r.the-asker-is-matched-by-address |
+| legal-request.reply-to-mail-ask.k.server-check | server-check | n/a: no one is refused; an ask from any sender is taken, and the run is started only by the mailbox connection |
+| legal-request.reply-to-mail-ask.k.time | time | legal-request.answer-channel-ask.r.a-few-days-then-cold |
+| legal-request.reply-to-mail-ask.k.empty-input | empty-input | q.legal-request-channel-an-ask-with-no-words |
+| legal-request.reply-to-mail-ask.k.deleted-link | deleted-link | q.legal-request-channel-a-paper-that-is-gone |
+| legal-request.reply-to-mail-ask.k.read-cap | read-cap | q.legal-request-channel-how-much-the-answer-reads |
+| legal-request.reply-to-mail-ask.k.outside-value | outside-value | n/a: the reply goes to the sender's own address, read from the mail, and its words are read from the company's papers |
+| legal-request.reply-to-mail-ask.k.outside-must-not-hold | outside-must-not-hold | legal-request.reply-to-mail-ask.r.the-reply-goes-to-the-sender-only |
+| legal-request.reply-to-mail-ask.k.part-done | part-done | n/a: it writes nothing in the app |
+| legal-request.reply-to-mail-ask.k.call-fails | call-fails | q.legal-request-channel-a-reply-that-did-not-go-out |
+
+## 7. Screen text that must match
+None: this run draws nothing in the app.
+
+## 8. Open questions
+
+```question
+id: q.legal-request-channel-what-a-mail-reply-says
+blocks: [legal-request.reply-to-mail-ask.r.what-each-reply-says]
+ask: The PM said a mail reply depends on the request type. What does each reply say?
+options: [a general ask gets the answer and "Did this do? Reply no to raise it as a request."; an agreement or a negotiation gets the reading and "Reply yes to raise it as a request." | both get only "We got your mail" and a request is raised on any reply | the first, and an agreement also gets the list of what legal will need, read from the request type]
+recommended: a general ask gets the answer and "Did this do? Reply no to raise it as a request."; an agreement or a negotiation gets the reading and "Reply yes to raise it as a request."
+default_if_no_answer: wait
+door: one-way
+level: main
+who: the PM, Apoorva Ankit
+status: open
+answer: none
+```
+
+```question
+id: q.legal-request-channel-who-the-mail-reply-goes-to
+blocks: [legal-request.reply-to-mail-ask.r.the-reply-goes-to-the-sender-only]
+ask: A mail ask often has other people on To and Cc, some outside the company. Who gets Clavia's reply?
+options: [the sender only; everyone on the mail, as reply-all; the sender, and the others on the mail only when they are inside the company]
+recommended: the sender only
+default_if_no_answer: wait
+door: one-way
+level: main
+who: the PM, Apoorva Ankit
+status: open
+answer: none
+```
