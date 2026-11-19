@@ -7,7 +7,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 - Inventory: `prd-work/inventory.json`
 - Made: 2026-11-02T21:26:38Z
 
-**444 confirmed, 0 still to check, 467 dropped.**
+**446 confirmed, 0 still to check, 467 dropped.**
 
 ## Counts
 
@@ -15,14 +15,14 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 |---|---|
 | privacy | 7 |
 | part-way | 1 |
-| normal | 436 |
+| normal | 438 |
 
 | kind | rows |
 |---|---|
 | missing-action | 39 |
 | marked-not-built | 14 |
 | missing-screen-control | 63 |
-| rule-differs | 290 |
+| rule-differs | 292 |
 | privacy | 1 |
 | access | 19 |
 | stale-code | 9 |
@@ -130,6 +130,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | slice.lb-901-a-press-in-the-preview-closes-the-menu | 1 |
 | slice.lb-910-word-font-faces | 1 |
 | slice.lb-920-chat-boxes-grow | 3 |
+| slice.lb-927-repo-group-icons | 2 |
 | slice.legal-activity-legal-intake-add-note | 3 |
 | slice.legal-activity-legal-intake-change-deal-team | 2 |
 | slice.legal-activity-legal-intake-docusign-send | 1 |
@@ -301,9 +302,9 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | part-1-chat | 40 |
 | part-2-playbooks | 74 |
 | part-4-requests | 178 |
-| part-6-vault | 90 |
+| part-6-vault | 91 |
 | part-9-settings | 11 |
-| screens | 51 |
+| screens | 52 |
 
 ## Confirmed: privacy (7)
 
@@ -323,7 +324,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 |---|---|---|---|---|---|---|
 | rule-differs:legal-request.r.a-fully-signed-request-moves-itself | rule-differs | legal-request.r.a-fully-signed-request-moves-itself | [decided] When every document is signed, the request moves itself to Signed and leaves the dashboard: When the last document on a request that needs signing is signed, the system shall move the request to Signed itself, with nobody pressing anything. | The highest saved signing run (Signing v18) never moves the status to done: on the last signature it keeps the S-30 branch (status picks only signature, waiting or negotiation) and writes the Activity line 'everything on this request is signed: mark it completed when you are ready'. LB-838 says the live tenant already moves it; if so, the repo export of that version is missing and is owed in the slice's PR. | be:entities/WORKFLOW_DEFINITION/6addd56ffabd1f57db884308_18.json "String k = outN == n ? 'signature'" | slice.legal-request-signed-moves-itself |
 
-## Confirmed: normal (436)
+## Confirmed: normal (438)
 
 | id | kind | book id | target says | code does | source | slice |
 |---|---|---|---|---|---|---|
@@ -667,6 +668,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | rule-differs:legal-repository-document.r.a-failed-read-says-what-to-do.useful-line | rule-differs | legal-repository-document.r.nothing-matches-says-why | a failed read of the list shows a title and a line on what to do, with Retry, never the server's own raw refusal text | the error state's second line was `first?.reason`, which is only ever `parseListAnswer`'s own generic refusal fallback ("The Repository could not be read.") -- never a real, distinct reason from the server -- so the screen read "The Repository could not be loaded" and "The Repository could not be read." together, a technical restatement rather than something useful to do (Atlas LB-882, Hitansh Chandra) | fe:clavia/repository/RepositoryListScreen.tsx "line={first?.reason \|\| 'Try again in a moment.'}" | slice.lb-882-repository-error-state-wording |
 | rule-differs:legal-repository-document.r.a-group-header-says-its-name-and-count.design-header-3 | rule-differs | legal-repository-document.r.a-group-header-says-its-name-and-count | each group header shows a chevron, a picture for the kind of group (a building when grouped by Counterparty, layers when grouped by Type) and the group's name in a heavier (semibold) weight, as the design draws them (pm:answers.md "a building before each counterparty group and layers before each type group"; Atlas LB-853, QA: the group header icons, the bolding) | after #664 the header was 42px tall against the design's 60px row, its chevron faint and its picture 14px in the darker grey where the design has a dark chevron and a 20px light grey picture, its name 13.5px where the design's is 14px, its count as big as the name, and a second line sat on the column heads' line above the first header | fe:clavia/repository/RepositoryListScreen.tsx "<path d={GROUP_PICTURE_PATHS.building} />" | slice.repository-list-group-rows-3 |
 | rule-differs:legal-repository-document.r.a-group-header-says-its-name-and-count.design-numbers | rule-differs | legal-repository-document.r.a-group-header-says-its-name-and-count | a group header looks as the design the ticket links draws it (Atlas LB-853, Hitansh Chandra: "yes recommended option"; "Group Head icon size and boldness does not match design"): 24px building or layers picture on a 24 grid, stroke 1.25, #BDB7AD; chevron stroke 2 on a 24 grid; 8px gaps; count 12px | GroupKindIc drew hand-made 20-grid pictures at 20px, stroke 1.4, #B5B0A7; chevron on a 16 grid, stroke 1.6; 10px gaps; count 12.5px pulled 3px in. Now the design's own numbers | fe:clavia/repository/RepositoryListScreen.tsx "const GroupKindIc = ({ by }: { by: RepositoryGroupBy \| '' }) =>" | slice.repository-list-group-look-4 |
+| rule-differs:legal-repository-document.r.a-group-header-says-its-name-and-count.icon-size | rule-differs | legal-repository-document.r.a-group-header-says-its-name-and-count | a group header's building or layers picture is matched in size to the rows' file tiles (Atlas LB-927: "the group header icons (building, layers) are thin glyphs in a 24 × 24 box, while the file icons in the rows are much bigger 24 × 29 tiles, so headers and rows look mismatched"): 25px on a 24 grid, stroke 1.5, #BDB7AD; row height, indent, text, counts, chevrons and menus unchanged | On origin/main GroupKindIc drew both pictures in a 24px box (.rp-grp-ic width: 24px; height: 24px) with strokeWidth 1.25, the LB-853 design's numbers, so beside the rows' 24 x 29 file tiles the header pictures looked thin and small. Now 25px, stroke 1.5 | fe:clavia/repository/RepositoryListScreen.tsx "const GroupKindIc = ({ by }: { by: RepositoryGroupBy \| '' }) =>" | slice.lb-927-repo-group-icons |
 | rule-differs:legal-repository-document.r.a-group-header-says-its-name-and-count.picture-and-weight | rule-differs | legal-repository-document.r.a-group-header-says-its-name-and-count | each group header shows a picture for the kind of group (a building when grouped by Counterparty, layers when grouped by Type), the group's name in a heavier (semibold) weight (pm:answers.md "a building before each counterparty group and layers before each type group"; Atlas LB-853) | a group header showed the chevron, then the name at the row's medium weight, with no picture | fe:clavia/repository/RepositoryListScreen.tsx "<GroupKindIc by={state.group} />" | slice.repository-list-group-look |
 | rule-differs:legal-repository-document.r.a-group-header-says-its-name-and-count.pinned-no-hover | rule-differs | legal-repository-document.r.a-group-header-says-its-name-and-count | while its documents scroll, a group header stays pinned just under the column titles until the next group's header replaces it, and it has no hover fill; only document rows fill on hover (pm:answers.md "group headers stay pinned under the column titles while scrolling, and have no hover fill, as in the design"; Atlas LB-909) | the group header scrolled away with its documents, so inside a long group the page no longer said which group it was in, and it filled light grey (var(--tint), #F4F2EF) under the pointer | fe:clavia/repository/repository.css ".rp-grp:hover .rp-grp-in { background: var(--tint); }" | slice.repository-list-group-header-pinned |
 | rule-differs:legal-repository-document.r.a-value-not-found-stays-blank.dash | rule-differs | legal-repository-document.r.a-value-not-found-stays-blank | a counterparty the document does not support stays blank, and documents with none share one No counterparty group (pm:request-2026-11-12-repository.md "If a value is not found in the document, the field stays blank."; Atlas LB-848) | the Check automation stored "-" for a counterparty it did not find, and the list drew a "-" group beside the No counterparty group | fe:clavia/repository/repositoryView.ts "a Counterparty group with no letter or digit" | slice.repository-list-no-counterparty |
@@ -759,6 +761,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | missing-screen-control:screen.repository-upload-menu.google-drive | missing-screen-control | screen.repository-upload-menu.google-drive | control "Google Drive" on ours: the Upload menu, under the label Add from, only while the platform has Google Drive connected calls no action: opens screen.repository-google-drive-picker | the app has no Repository screen at all: the rail and routes still hold only the old Vault (browser sample data), and no file in app/src draws this control | fe:clavia/railNav.ts "to: '/vault', label: 'Vault', icon: 'vault'" | slice.legal-repository-import-add-from-connection |
 | missing-screen-control:screen.repository-upload-menu.sharepoint | missing-screen-control | screen.repository-upload-menu.sharepoint | control "SharePoint" on ours: the Upload menu, under the label Add from, only while the platform has SharePoint connected calls no action: opens screen.repository-sharepoint-picker | the app has no Repository screen at all: the rail and routes still hold only the old Vault (browser sample data), and no file in app/src draws this control | fe:clavia/railNav.ts "to: '/vault', label: 'Vault', icon: 'vault'" | slice.legal-repository-import-add-from-connection |
 | missing-screen-control:screen.repository-upload-progress.close | missing-screen-control | screen.repository-upload-progress.close | control "Close" on ours: the card's corner calls no action: hides the card; the imports go on and their In process rows stay | the app has no Repository screen at all: the rail and routes still hold only the old Vault (browser sample data), and no file in app/src draws this control | fe:clavia/railNav.ts "to: '/vault', label: 'Vault', icon: 'vault'" | slice.repository-upload-progress-close |
+| rule-differs:screen.repository-list.row-open.file-tile-size | rule-differs | screen.repository-list.row-open | a Repository row's document icon (its DOC or PDF tile) is matched in size to the group header's picture (Atlas LB-927): 19 x 23 in a 25 x 25 slot, radius 3.5, border #CAC3B7 on white, #D4CEC4 lines, a 5.5px #8D877D label, and it keeps that border on hover | On origin/main a Repository row drew the shared file tile every list page uses (.mx-tile width: 24px; height: 29px; border-radius: 4px, var(--line) border on #FCFCFB, label 6.5px), and on hover its border went to the lighter --line-strong. Now a Repository-only 19 x 23 tile | fe:clavia/clavia.css "width: 24px; height: 29px; border-radius: 4px;" | slice.lb-927-repo-group-icons |
 | rule-differs:screen.share-playbook-dialog.where-actions-sit | rule-differs | screen.share-playbook-dialog | Where each thing sits, as a person sees it: This screen: a dialog over the list, from a row's Share; Back (the aria-label), an arrow: the invite step's header; Close (the aria-label), an ×: the dialog's header; Copy Link: the dialog's header; Restricted, or Everyone at the workspace: General access; Invite, after Invite people: the foot of the invite step; Publish, beside Not published yet: the people with access, on a draft; Remove access, under a person's Viewer: the people with access. | Copy Link is drawn in the dialog's foot on both steps, never in its header: the header holds only the title, Back on the invite step, and Close. The other controls sit where the book says. | fe:clavia/playbooks/playbookRowDialogs.tsx "{copyBtn}</footer>" | slice.share-playbook-dialog-copy-link |
 | seed:screen-composer-box-only-the-box | rule-differs | screen.composer.box | It starts at one line, or at the height its host gives it (New Chat's greeting box, Projects, a new playbook), and grows with each line up to 168 pixels, then scrolls inside itself, in every place that draws it (Atlas LB-920). | On origin/main only the box docked under a conversation grows: the fit effect in Composer.tsx returns at once when the box is not mini (if (!mini \|\| !el) return), so New Chat's greeting box, Projects and a new playbook keep their starting height and scroll from the first extra line instead of growing to 168 pixels. | fe:clavia/chat/Composer.tsx "rows={rows ?? (mini ? 1 : 2)}" | slice.lb-920-chat-boxes-grow |
 | seed:screen-request-page-ask-clavia-the | rule-differs | screen.request-page.ask-clavia | Shift+Enter starts a new line instead, and the box grows with each line up to 168 pixels, then scrolls, as screen.composer.box does; the ask screen's own first box, under What would you like to ask about <request key>?, does the same (Atlas LB-920). | On origin/main the request page's Ask about <request key> box is an <input type=text> whose key handler asks on any Enter (e.key === 'Enter' && askClavia()), and the ask screen's first box in AskAboutRequest.tsx is also an <input> (if (e.key === 'Enter') ask()); neither takes a new line on Shift+Enter nor grows past one line. | fe:clavia/intake/RequestPage.tsx "placeholder={`Ask about ${r.request_key}`}" | slice.lb-920-chat-boxes-grow |

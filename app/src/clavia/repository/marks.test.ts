@@ -104,17 +104,30 @@ describe('a group header and its rows (legal-repository-document.r.a-group-heade
   const css = readFileSync(resolve(__dirname, 'repository.css'), 'utf8')
   const rule = (sel: string) => css.split('\n').find((l) => l.startsWith(sel + ' {')) ?? ''
 
-  // LB-853 again (Hitansh, 16 Nov: "Group Head icon size and boldness does not match design"): the
-  // linked design draws both pictures 24px, on a 24 grid, stroke 1.25, in #BDB7AD.
-  it('draws the building and the layers as the linked design does: 24px, stroke 1.25, #BDB7AD', () => {
+  // LB-927 (after LB-853): the header pictures and the rows' file tiles are matched in size —
+  // both pictures 25px (still on a 24 grid), stroke 1.5, in #BDB7AD.
+  it('draws the building and the layers 25px, stroke 1.5, #BDB7AD', () => {
     expect(GROUP_PICTURE_PATHS.building).toBe('M4 21V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v16M15 9h4a1 1 0 0 1 1 1v11M3 21h18M8 8h3M8 12h3M8 16h3')
     expect(GROUP_PICTURE_PATHS.layers).toBe('M12 4 4 8l8 4 8-4-8-4zM4 12l8 4 8-4M4 16l8 4 8-4')
     const b = pathBox(GROUP_PICTURE_PATHS.building)
     expect([b.minX, b.maxX]).toEqual([3, 21])
     const l = pathBox(GROUP_PICTURE_PATHS.layers)
     expect([l.minX, l.maxX, l.w]).toEqual([4, 20, 16])
-    expect(rule('.rp-grp-ic')).toContain('width: 24px; height: 24px; color: #BDB7AD')
-    expect(rule('.rp-grp-ic svg')).toContain('width: 24px; height: 24px')
+    expect(rule('.rp-grp-ic')).toContain('width: 25px; height: 25px; color: #BDB7AD')
+    expect(rule('.rp-grp-ic svg')).toContain('width: 25px; height: 25px')
+    const screen = readFileSync(resolve(__dirname, 'RepositoryListScreen.tsx'), 'utf8')
+    const kindIc = screen.slice(screen.indexOf('const GroupKindIc'), screen.indexOf('/** One batch'))
+    expect(kindIc.match(/strokeWidth="1\.5"/g)).toHaveLength(2)
+    expect(kindIc).not.toContain('strokeWidth="1.25"')
+  })
+  // LB-927: a row's DOC or PDF tile is 19 × 23, centred in a 25 × 25 slot (so it lines up with the
+  // header's 25px picture), radius 3.5, a #CAC3B7 border on white, #D4CEC4 lines, its label 5.5px #8D877D.
+  it("draws a row's file tile 19 × 23 in a 25 × 25 slot, as the design does", () => {
+    expect(rule('.rp-card .mx-tile--file')).toContain('width: 19px; height: 23px; margin: 1px 3px; border-radius: 3.5px; border-color: #CAC3B7; background: #FFF')
+    expect(rule('.rp-card .mx-tile--file::after')).toContain('#D4CEC4')
+    // hovering a row must not lighten the border to the shared --line-strong
+    expect(rule('.rp-card .pb-row:hover .mx-tile--file')).toContain('border-color: #CAC3B7')
+    expect(rule('.rp-card .mx-tile--file .mx-tile-ext')).toContain('font-size: 5.5px; color: #8D877D')
   })
   it('makes the header as tall as a document row, the chevron at the edge, the name semibold at 14px', () => {
     expect(rule('.rp-grp-in')).toContain('height: 60px; padding: 0;')

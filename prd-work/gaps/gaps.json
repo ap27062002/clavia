@@ -13577,6 +13577,24 @@
    "keep_near": ""
   },
   {
+   "id": "rule-differs:legal-repository-document.r.a-group-header-says-its-name-and-count.icon-size",
+   "kind": "rule-differs",
+   "book_id": "legal-repository-document.r.a-group-header-says-its-name-and-count",
+   "part": "part-6-vault",
+   "target_says": "a group header's building or layers picture is matched in size to the rows' file tiles (Atlas LB-927: \"the group header icons (building, layers) are thin glyphs in a 24 × 24 box, while the file icons in the rows are much bigger 24 × 29 tiles, so headers and rows look mismatched\"): 25px on a 24 grid, stroke 1.5, #BDB7AD; row height, indent, text, counts, chevrons and menus unchanged",
+   "code_does": "On origin/main GroupKindIc drew both pictures in a 24px box (.rp-grp-ic width: 24px; height: 24px) with strokeWidth 1.25, the LB-853 design's numbers, so beside the rows' 24 x 29 file tiles the header pictures looked thin and small. Now 25px, stroke 1.5",
+   "source": "fe:clavia/repository/RepositoryListScreen.tsx \"const GroupKindIc = ({ by }: { by: RepositoryGroupBy | '' }) =>\"",
+   "severity": "normal",
+   "slice": "slice.lb-927-repo-group-icons",
+   "feature": "feat.repository-list.scope.group",
+   "level": "",
+   "status": "confirmed",
+   "reason": "LB-927, a look ask after LB-853: the 24px, 1.25 stroke look was built on purpose to the LB-853 design, and LB-927 now asks for the header pictures and the row tiles to match in size; code error: the book is right (a building or layers picture, look only), the code follows the new numbers",
+   "found_by": "dev-loop LB-927",
+   "hint": "Atlas LB-927",
+   "keep_near": ""
+  },
+  {
    "id": "rule-differs:legal-repository-document.r.a-group-header-says-its-name-and-count.picture-and-weight",
    "kind": "rule-differs",
    "book_id": "legal-repository-document.r.a-group-header-says-its-name-and-count",
@@ -16314,6 +16332,24 @@
    "reason": "same as missing-screen-control:screen.repository-end-date-calendar.apply: screen.repository-end-date-calendar has no screen file in the app, so nothing sits anywhere yet; each missing control of this screen is its own missing-screen-control row",
    "found_by": "repo-confirmer-screens",
    "hint": "",
+   "keep_near": ""
+  },
+  {
+   "id": "rule-differs:screen.repository-list.row-open.file-tile-size",
+   "kind": "rule-differs",
+   "book_id": "screen.repository-list.row-open",
+   "part": "screens",
+   "target_says": "a Repository row's document icon (its DOC or PDF tile) is matched in size to the group header's picture (Atlas LB-927): 19 x 23 in a 25 x 25 slot, radius 3.5, border #CAC3B7 on white, #D4CEC4 lines, a 5.5px #8D877D label, and it keeps that border on hover",
+   "code_does": "On origin/main a Repository row drew the shared file tile every list page uses (.mx-tile width: 24px; height: 29px; border-radius: 4px, var(--line) border on #FCFCFB, label 6.5px), and on hover its border went to the lighter --line-strong. Now a Repository-only 19 x 23 tile",
+   "source": "fe:clavia/clavia.css \"width: 24px; height: 29px; border-radius: 4px;\"",
+   "severity": "normal",
+   "slice": "slice.lb-927-repo-group-icons",
+   "feature": "feat.repository-list.scope.group",
+   "level": "",
+   "status": "confirmed",
+   "reason": "LB-927: the row tile was the shared .mx-tile size, never sized against the group header; code error: the book is right (a row shows a document icon, look only), the code follows the new numbers",
+   "found_by": "dev-loop LB-927",
+   "hint": "Atlas LB-927",
    "keep_near": ""
   },
   {

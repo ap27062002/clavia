@@ -58,8 +58,8 @@
 .rp-card.is-stale .pb-tbody { opacity: .55; pointer-events: none; }
 
 /* a group: one line across every column, as the design draws it (LB-853): as tall as a document
-   row, the chevron at the column's edge, a 24px building or layers picture in light grey, the name
-   semibold at 14px, the count at 12px and faint after it, 8px apart */
+   row, the chevron at the column's edge, a 25px building or layers picture in light grey (LB-927), the
+   name semibold at 14px, the count at 12px and faint after it, 8px apart */
 .rp-grp { position: relative; cursor: pointer; outline: 0; }
 .rp-grp:focus-visible .rp-grp-in { box-shadow: inset 0 0 0 2px var(--line-strong); }
 .rp-grp-in { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; min-width: 0; height: 60px; padding: 0; border-radius: 6px; font-size: 13.5px; font-weight: 500; color: var(--text); }
@@ -67,8 +67,8 @@
 .rp-grp-chev { display: grid; flex: none; width: 14px; height: 14px; color: var(--text-soft); transform: rotate(90deg); transition: transform var(--base) var(--ease-out); }
 .rp-grp-chev svg { width: 14px; height: 14px; }
 .rp-grp.is-shut .rp-grp-chev { transform: none; }
-.rp-grp-ic { display: grid; flex: none; width: 24px; height: 24px; color: #BDB7AD; }
-.rp-grp-ic svg { width: 24px; height: 24px; }
+.rp-grp-ic { display: grid; flex: none; width: 25px; height: 25px; color: #BDB7AD; }
+.rp-grp-ic svg { width: 25px; height: 25px; }
 .rp-grp-t { min-width: 0; font-size: 14px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rp-grp-n { font-size: 12px; line-height: 18px; font-weight: 400; color: var(--text-faint); font-variant-numeric: tabular-nums; }
 .rp-grp-act { margin-left: auto; }
@@ -78,6 +78,13 @@
 .rp-grp::before, .rp-grp + .pb-row::before { content: ''; position: absolute; top: 0; left: 12px; right: 12px; height: 1px; background: var(--line-soft); pointer-events: none; }
 .pb-tbody > .rp-grp:first-child::before { display: none; }
 .pb-row.is-in-grp + .pb-row.is-in-grp::before { left: 58px; }
+/* a row's DOC or PDF tile, matched to the header's picture (LB-927): 19 × 23, centred in a 25 × 25
+   slot, a darker border on white, its lines and label a step darker and smaller than the shared tile */
+.rp-card .mx-tile--file { width: 19px; height: 23px; margin: 1px 3px; border-radius: 3.5px; border-color: #CAC3B7; background: #FFF; }
+/* the shared hover border (--line-strong, #D8D3CC) is lighter than this tile's own, so it keeps its border on hover; the 1px lift stays */
+.rp-card .pb-row:hover .mx-tile--file { border-color: #CAC3B7; }
+.rp-card .mx-tile--file::after { left: 4px; right: 4px; top: 5px; background: repeating-linear-gradient(#D4CEC4 0 1px, transparent 1px 4px); }
+.rp-card .mx-tile--file .mx-tile-ext { bottom: 3px; font-size: 5.5px; color: #8D877D; }
 /* a document under its group header is indented 46px: its icon sits under the start of the header's name */
 .pb-row.is-in-grp .pb-td-name { padding-left: 46px; }
 /* a header stays pinned just under the column titles while its documents scroll, until the next

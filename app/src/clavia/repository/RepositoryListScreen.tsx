@@ -132,15 +132,15 @@ const X = () => (
 /**
  * A group header's picture: a building for a counterparty, layers for a type
  * (legal-repository-document.r.a-group-header-says-its-name-and-count), drawn as the design draws
- * them (LB-853): 24px on a 24 grid, a light 1.25 stroke.
+ * them (LB-853, LB-927): 25px on a 24 grid, a 1.5 stroke.
  */
 const GroupKindIc = ({ by }: { by: RepositoryGroupBy | '' }) =>
   groupPicture(by) === 'building' ? (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d={GROUP_PICTURE_PATHS.building} />
     </svg>
   ) : (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d={GROUP_PICTURE_PATHS.layers} />
     </svg>
   )
