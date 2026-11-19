@@ -196,13 +196,16 @@ describe("the Repository's Upload menu, SharePoint on the organization's connect
     expect(addFilesMock).not.toHaveBeenCalled()
   })
 
-  it('while the organization connection is read: a greyed SharePoint row, never Connect SharePoint', async () => {
+  // LB-923: under the "Add from" head the row reads "SharePoint" from the moment the menu opens,
+  // never "Add from SharePoint" first (screen.repository-upload-menu.sharepoint)
+  it('while the organization connection is read: a greyed row that already reads SharePoint, never Add from SharePoint or Connect SharePoint', async () => {
     sharePointRowMock.mockReturnValue({ row: 'loading', baseUrl: undefined, refetchToken: async () => undefined, connect: vi.fn() })
     await mount()
 
     await act(async () => uploadButton().click())
     expect(menuItem('Connect SharePoint')).toBeUndefined()
-    const item = menuItem('Add from SharePoint')
+    expect(menuItem('Add from SharePoint')).toBeUndefined()
+    const item = menuItem('SharePoint')
     expect(item).toBeTruthy()
     expect(item!.getAttribute('aria-disabled')).toBe('true')
   })

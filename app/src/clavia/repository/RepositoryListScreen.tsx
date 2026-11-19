@@ -267,11 +267,12 @@ function Head({
   // "Add from": SharePoint, on the organization's connection: the picker, greyed unavailable, or,
   // with no organization connection, Settings › Connectors on the SharePoint row (never a connect
   // page). Google Drive is not built in this slice (LB-730). Under the "Add from" head the row
-  // reads just "SharePoint" whether it picks or opens Settings (Sujal, 16 Nov); a greyed row keeps
-  // the chat's words, so the reason shows.
+  // reads just "SharePoint" whether it picks or opens Settings (Sujal, 16 Nov), and already while
+  // the connection is read, so the label never jumps (LB-923); a greyed unavailable row keeps the
+  // chat's words, so the reason shows.
   const drives = [
     {
-      label: sp.row === 'add' || sp.row === 'connect' ? 'SharePoint' : SHAREPOINT_ROW_TEXT[sp.row],
+      label: sp.row === 'add' || sp.row === 'connect' || sp.row === 'loading' ? 'SharePoint' : SHAREPOINT_ROW_TEXT[sp.row],
       img: sharepointLogo,
       disabled: sp.row === 'loading' || sp.row === 'unavailable' || sp.row === 'misconfigured',
       why: sp.row === 'unavailable' || sp.row === 'misconfigured' ? SHAREPOINT_ROW_TEXT[sp.row] : undefined,

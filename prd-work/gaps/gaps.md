@@ -7,7 +7,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 - Inventory: `prd-work/inventory.json`
 - Made: 2026-11-02T21:26:38Z
 
-**446 confirmed, 0 still to check, 467 dropped.**
+**447 confirmed, 6 still to check, 467 dropped.**
 
 ## Counts
 
@@ -15,14 +15,14 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 |---|---|
 | privacy | 7 |
 | part-way | 1 |
-| normal | 438 |
+| normal | 439 |
 
 | kind | rows |
 |---|---|
 | missing-action | 39 |
 | marked-not-built | 14 |
 | missing-screen-control | 63 |
-| rule-differs | 292 |
+| rule-differs | 293 |
 | privacy | 1 |
 | access | 19 |
 | stale-code | 9 |
@@ -130,6 +130,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | slice.lb-901-a-press-in-the-preview-closes-the-menu | 1 |
 | slice.lb-910-word-font-faces | 1 |
 | slice.lb-920-chat-boxes-grow | 3 |
+| slice.lb-923-repository-sharepoint-label | 1 |
 | slice.lb-927-repo-group-icons | 2 |
 | slice.legal-activity-legal-intake-add-note | 3 |
 | slice.legal-activity-legal-intake-change-deal-team | 2 |
@@ -304,7 +305,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | part-4-requests | 178 |
 | part-6-vault | 91 |
 | part-9-settings | 11 |
-| screens | 52 |
+| screens | 53 |
 
 ## Confirmed: privacy (7)
 
@@ -324,7 +325,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 |---|---|---|---|---|---|---|
 | rule-differs:legal-request.r.a-fully-signed-request-moves-itself | rule-differs | legal-request.r.a-fully-signed-request-moves-itself | [decided] When every document is signed, the request moves itself to Signed and leaves the dashboard: When the last document on a request that needs signing is signed, the system shall move the request to Signed itself, with nobody pressing anything. | The highest saved signing run (Signing v18) never moves the status to done: on the last signature it keeps the S-30 branch (status picks only signature, waiting or negotiation) and writes the Activity line 'everything on this request is signed: mark it completed when you are ready'. LB-838 says the live tenant already moves it; if so, the repo export of that version is missing and is owed in the slice's PR. | be:entities/WORKFLOW_DEFINITION/6addd56ffabd1f57db884308_18.json "String k = outN == n ? 'signature'" | slice.legal-request-signed-moves-itself |
 
-## Confirmed: normal (438)
+## Confirmed: normal (439)
 
 | id | kind | book id | target says | code does | source | slice |
 |---|---|---|---|---|---|---|
@@ -762,10 +763,22 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | missing-screen-control:screen.repository-upload-menu.sharepoint | missing-screen-control | screen.repository-upload-menu.sharepoint | control "SharePoint" on ours: the Upload menu, under the label Add from, only while the platform has SharePoint connected calls no action: opens screen.repository-sharepoint-picker | the app has no Repository screen at all: the rail and routes still hold only the old Vault (browser sample data), and no file in app/src draws this control | fe:clavia/railNav.ts "to: '/vault', label: 'Vault', icon: 'vault'" | slice.legal-repository-import-add-from-connection |
 | missing-screen-control:screen.repository-upload-progress.close | missing-screen-control | screen.repository-upload-progress.close | control "Close" on ours: the card's corner calls no action: hides the card; the imports go on and their In process rows stay | the app has no Repository screen at all: the rail and routes still hold only the old Vault (browser sample data), and no file in app/src draws this control | fe:clavia/railNav.ts "to: '/vault', label: 'Vault', icon: 'vault'" | slice.repository-upload-progress-close |
 | rule-differs:screen.repository-list.row-open.file-tile-size | rule-differs | screen.repository-list.row-open | a Repository row's document icon (its DOC or PDF tile) is matched in size to the group header's picture (Atlas LB-927): 19 x 23 in a 25 x 25 slot, radius 3.5, border #CAC3B7 on white, #D4CEC4 lines, a 5.5px #8D877D label, and it keeps that border on hover | On origin/main a Repository row drew the shared file tile every list page uses (.mx-tile width: 24px; height: 29px; border-radius: 4px, var(--line) border on #FCFCFB, label 6.5px), and on hover its border went to the lighter --line-strong. Now a Repository-only 19 x 23 tile | fe:clavia/clavia.css "width: 24px; height: 29px; border-radius: 4px;" | slice.lb-927-repo-group-icons |
+| rule-differs:screen.repository-upload-menu.sharepoint.loading-label | rule-differs | screen.repository-upload-menu.sharepoint | SharePoint; greyed SharePoint isn’t available when the organization's connection gives no token or its state could not be read (ours: the Upload menu, under the label Add from) | On origin/main, while the organization's SharePoint connection is being read (sp.row 'loading'), the row's label falls through to SHAREPOINT_ROW_TEXT.loading, the chat's 'Add from SharePoint', greyed; once the read ends it reads 'SharePoint'. So 'Add from' shows twice under the Add from head and the label jumps (Atlas LB-923). | fe:clavia/repository/RepositoryListScreen.tsx "sp.row === 'add' \|\| sp.row === 'connect' ? 'SharePoint' : SHAREPOINT_ROW_TEXT[sp.row]" | slice.lb-923-repository-sharepoint-label |
 | rule-differs:screen.share-playbook-dialog.where-actions-sit | rule-differs | screen.share-playbook-dialog | Where each thing sits, as a person sees it: This screen: a dialog over the list, from a row's Share; Back (the aria-label), an arrow: the invite step's header; Close (the aria-label), an ×: the dialog's header; Copy Link: the dialog's header; Restricted, or Everyone at the workspace: General access; Invite, after Invite people: the foot of the invite step; Publish, beside Not published yet: the people with access, on a draft; Remove access, under a person's Viewer: the people with access. | Copy Link is drawn in the dialog's foot on both steps, never in its header: the header holds only the title, Back on the invite step, and Close. The other controls sit where the book says. | fe:clavia/playbooks/playbookRowDialogs.tsx "{copyBtn}</footer>" | slice.share-playbook-dialog-copy-link |
 | seed:screen-composer-box-only-the-box | rule-differs | screen.composer.box | It starts at one line, or at the height its host gives it (New Chat's greeting box, Projects, a new playbook), and grows with each line up to 168 pixels, then scrolls inside itself, in every place that draws it (Atlas LB-920). | On origin/main only the box docked under a conversation grows: the fit effect in Composer.tsx returns at once when the box is not mini (if (!mini \|\| !el) return), so New Chat's greeting box, Projects and a new playbook keep their starting height and scroll from the first extra line instead of growing to 168 pixels. | fe:clavia/chat/Composer.tsx "rows={rows ?? (mini ? 1 : 2)}" | slice.lb-920-chat-boxes-grow |
 | seed:screen-request-page-ask-clavia-the | rule-differs | screen.request-page.ask-clavia | Shift+Enter starts a new line instead, and the box grows with each line up to 168 pixels, then scrolls, as screen.composer.box does; the ask screen's own first box, under What would you like to ask about <request key>?, does the same (Atlas LB-920). | On origin/main the request page's Ask about <request key> box is an <input type=text> whose key handler asks on any Enter (e.key === 'Enter' && askClavia()), and the ask screen's first box in AskAboutRequest.tsx is also an <input> (if (e.key === 'Enter') ask()); neither takes a new line on Shift+Enter nor grows past one line. | fe:clavia/intake/RequestPage.tsx "placeholder={`Ask about ${r.request_key}`}" | slice.lb-920-chat-boxes-grow |
 | seed:screen-request-page-tab-comments-the | rule-differs | screen.request-page.tab-comments | The document switcher's list opens below its button, or above it when it does not fit below and there is more room above; it never runs past the edge of the window, and past 320 pixels, or past the room it has, it scrolls inside itself | On origin/main PopMenu flips the list above its button whenever it does not fit below (const flip = innerHeight - r.bottom < m.offsetHeight + 16), whatever the room above, and sets its top to r.top - m.offsetHeight - 6 with no height cap; the .menu style has no max-height and the cmtdoc PopMenu passes none, so a request with many documents pushes the list off the top of the window. | fe:clavia/chat/PopMenu.tsx "const r = anchor.getBoundingClientRect()" | slice.lb-920-chat-boxes-grow |
+
+## Still to check (6)
+
+| id | kind | part | book id | code does | hint |
+|---|---|---|---|---|---|
+| missing-in-between-words:screen.repository-list.upload | rule-differs | screens | screen.repository-list.upload | the code shows other words for this control while it reads or works (similar miss sm.13 of bug.sharepoint-row-reads-add-from-while-loading, slice.lb-923-repository-sharepoint-label; evidence in that slice's similar-misses.md) | - |
+| missing-in-between-words:screen.repository-upload-menu.sharepoint | rule-differs | screens | screen.repository-upload-menu.sharepoint | the code shows other words for this control while it reads or works (similar miss sm.15 of bug.sharepoint-row-reads-add-from-while-loading, slice.lb-923-repository-sharepoint-label; evidence in that slice's similar-misses.md) | - |
+| missing-in-between-words:screen.request-page.email-outlook | rule-differs | screens | screen.request-page.email-outlook | the code shows other words for this control while it reads or works (similar miss sm.17 of bug.sharepoint-row-reads-add-from-while-loading, slice.lb-923-repository-sharepoint-label; evidence in that slice's similar-misses.md) | - |
+| missing-in-between-words:screen.request-page.reconnect-editor | rule-differs | screens | screen.request-page.reconnect-editor | the code shows other words for this control while it reads or works (similar miss sm.18 of bug.sharepoint-row-reads-add-from-while-loading, slice.lb-923-repository-sharepoint-label; evidence in that slice's similar-misses.md) | - |
+| missing-in-between-words:screen.settings.skills-add | rule-differs | screens | screen.settings.skills-add | the code shows other words for this control while it reads or works (similar miss sm.24 of bug.sharepoint-row-reads-add-from-while-loading, slice.lb-923-repository-sharepoint-label; evidence in that slice's similar-misses.md) | - |
+| missing-in-between-words:screen.share-playbook-dialog.k.before-first-answer | rule-differs | screens | screen.share-playbook-dialog.k.before-first-answer | the code shows other words for this control while it reads or works (similar miss sm.27 of bug.sharepoint-row-reads-add-from-while-loading, slice.lb-923-repository-sharepoint-label; evidence in that slice's similar-misses.md) | - |
 
 ## Dropped (467)
 

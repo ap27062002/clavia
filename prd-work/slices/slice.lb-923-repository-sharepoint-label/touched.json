@@ -1,0 +1,22 @@
+{
+ "slice": "slice.lb-923-repository-sharepoint-label",
+ "book": "prd",
+ "inventory": "prd-work/inventory.json",
+ "made_at": "2026-11-19T05:21:42Z",
+ "seeds": [
+  "screen.repository-upload-menu.sharepoint",
+  "screen.repository-upload-menu.sharepoint"
+ ],
+ "rows": [
+  {
+   "id": "screen.repository-upload-menu.sharepoint",
+   "kind": "control",
+   "page": "screens/part-6-vault.md",
+   "why": [
+    "seed"
+   ]
+  }
+ ],
+ "code": [],
+ "json_paths": []
+}
