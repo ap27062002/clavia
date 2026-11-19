@@ -29,7 +29,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | page | id | kind | status | rules | open | questions |
 |---|---|---|---|---|---|---|
 | [Actors](part-0-front/actors.md) | book.actors | front | draft | 0 | 0 | 0 |
-| [Features](part-0-front/features.md) | book.features | front | draft | 0 | 0 | 27 |
+| [Features](part-0-front/features.md) | book.features | front | draft | 0 | 0 | 28 |
 | [Glossary](part-0-front/glossary.md) | book.glossary | front | draft | 0 | 0 | 0 |
 | [Goals, duties and cost](part-0-front/goals-duties-cost.md) | book.goals-duties-cost | front | draft | 0 | 0 | 2 |
 | [What Legal Brain is](part-0-front/overview.md) | book.overview | front | draft | 0 | 0 | 0 |
@@ -117,7 +117,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | page | id | kind | status | rules | open | questions |
 |---|---|---|---|---|---|---|
 | [Every version of a document is editable](part-4-requests/feature-every-version-editable.md) | feat.every-version-editable | feature | draft | 0 | 0 | 0 |
-| [An ask becomes a request from Slack, Teams, Outlook and Gmail](part-4-requests/feature-intake-channels.md) | feat.intake-channels | feature | draft | 0 | 0 | 22 |
+| [An ask becomes a request from Slack, Teams, Outlook and Gmail](part-4-requests/feature-intake-channels.md) | feat.intake-channels | feature | draft | 0 | 0 | 24 |
 | [A request's documents](part-4-requests/feature-intake-documents.md) | feat.intake-documents | feature | draft | 0 | 0 | 0 |
 | [Find a request](part-4-requests/feature-intake-list.md) | feat.intake-list | feature | draft | 0 | 0 | 3 |
 | [Requester view](part-4-requests/feature-intake-requester-view.md) | feat.intake-requester-view | feature | draft | 0 | 0 | 1 |

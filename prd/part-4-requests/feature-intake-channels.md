@@ -3,9 +3,11 @@ id: feat.intake-channels
 kind: feature
 title: An ask becomes a request from Slack, Teams, Outlook and Gmail
 part: part-4-requests
-depth: unknown
+depth: full
 status: draft
 actors: [actor.channel, actor.requester, actor.lawyer, actor.legal-admin]
+load: q.intake-channels-load
+cost: q.intake-channels-cost
 ---
 
 # An ask becomes a request from Slack, Teams, Outlook and Gmail
@@ -154,8 +156,11 @@ costs to run is known, which waits on the questions below.
 None: nothing is written to build yet.
 
 ## 7. Questions about scope
-Depth: unknown. Twenty-two questions on this page, twenty-one of them answered. No one-way door is
-left open, and the one question still standing is how many days a few is. The arc of an ask is
+Depth: full, chosen by the PM on 2026-11-19 (q.intake-channels-depth on
+[features.md](../part-0-front/features.md)), so every case is to be answered for every action and
+both question levels are open. Twenty-four questions on this page, twenty-one of them answered. No
+one-way door is left open; what is still standing is how many days a few is, and the two numbers
+this feature's load and cost rest on. The arc of an ask is
 settled end to end — noticed, attributed, read, asked about when the reading is unsure, answered,
 raised only when the asker says the answer did not do, and replied to in the thread it came from
 with legal's own notes kept out of it. What is left open is the edges of each step.
@@ -366,6 +371,32 @@ answer: the second option, not the recommendation - pm:answers.md "answered by t
 ```
 
 ```question
+id: q.intake-channels-load
+blocks: [feat.intake-channels]
+ask: How many people ask legal through a channel at once, and how many asks a day should this carry? The listening watches every connected channel, so it runs whether or not anybody is asking.
+options: [a number the PM gives, as asks a day and people at once; the same load as the Intake form carries today, on the reading that the channels replace the form rather than add to it; several times the form, on the reading that making asking free makes people ask more]
+recommended: several times the form, on the reading that making asking free makes people ask more
+default_if_no_answer: several times the form, on the reading that making asking free makes people ask more
+door: two-way
+level: main
+who: the PM, Apoorva Ankit
+status: open
+```
+
+```question
+id: q.intake-channels-cost
+blocks: [feat.intake-channels]
+ask: What may one ask cost? Every mention is read, most general asks are answered out of the playbooks and the signed repository, and none of that answering is kept - so the cost is paid again every time somebody asks the same thing.
+options: [a figure the PM gives per ask; a figure per ask, with a ceiling a day for the whole workspace so a noisy channel cannot run away with it; a row of the Cost table, once this feature has one]
+recommended: a figure per ask, with a ceiling a day for the whole workspace so a noisy channel cannot run away with it
+default_if_no_answer: a figure per ask, with a ceiling a day for the whole workspace so a noisy channel cannot run away with it
+door: two-way
+level: main
+who: the PM, Apoorva Ankit
+status: open
+```
+
+```question
 id: q.intake-channels-how-many-days-is-a-few
 blocks: [feat.intake-channels.scope.a-request-only-when-the-answer-did-not-do]
 ask: An answered ask can be rejected for a few days and not after. How many days?
@@ -482,5 +513,6 @@ it arrives is already written — it is a request, with the whole of
 settled: Slack has three doors, a mention starts a reading that asks when it is unsure, only one of
 the two things the reading can find reaches the queue, an answered ask is kept nowhere, and an
 answer may draw on the playbooks, the standard clauses and the signed repository. What is left open
-is one number: how many days an answered ask stays open to being rejected. It is a two-way door
-with a written default of seven, so nothing waits on it.
+is one number about behaviour — how many days an answered ask stays open to being rejected, a
+two-way door defaulting to seven — and two about running it, this feature's load and its cost,
+which are the PM's numbers to give and which no reader can guess from the page.

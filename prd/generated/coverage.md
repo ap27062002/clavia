@@ -9,17 +9,17 @@ status: generated
 
 Made by `build.py`. Do not edit by hand.
 
-Things: 26. Actions: 104. Rules: 1208 (decided 721, removed 174, today 251, unknown 62). Ripple rows: 123. Part-way rows: 23. Questions: 767.
+Things: 26. Actions: 104. Rules: 1208 (decided 721, removed 174, today 251, unknown 62). Ripple rows: 123. Part-way rows: 23. Questions: 770.
 
 ## Per part
 
 | part | rules | open | questions |
 |---|---|---|---|
-| part-0-front | 0 | 0 | 29 |
+| part-0-front | 0 | 0 | 30 |
 | part-1-chat | 181 | 1 | 25 |
 | part-2-playbooks | 194 | 8 | 93 |
 | part-3-templates | 12 | 0 | 9 |
-| part-4-requests | 496 | 19 | 418 |
+| part-4-requests | 496 | 19 | 420 |
 | part-6-vault | 234 | 16 | 139 |
 | part-7-contracts | 18 | 14 | 7 |
 | part-9-settings | 60 | 5 | 37 |
@@ -30,7 +30,7 @@ Things: 26. Actions: 104. Rules: 1208 (decided 721, removed 174, today 251, unkn
 
 | page | rules | open | questions |
 |---|---|---|---|
-| part-0-front/features.md | 0 | 0 | 27 |
+| part-0-front/features.md | 0 | 0 | 28 |
 | part-0-front/goals-duties-cost.md | 0 | 0 | 2 |
 | part-1-chat/canvas/00-about.md | 56 | 1 | 5 |
 | part-1-chat/canvas/close.md | 5 | 0 | 0 |
@@ -77,7 +77,7 @@ Things: 26. Actions: 104. Rules: 1208 (decided 721, removed 174, today 251, unkn
 | part-3-templates/legal-template/open-in-editor.md | 4 | 0 | 1 |
 | part-3-templates/legal-template/reclaim-as-version.md | 2 | 0 | 1 |
 | part-3-templates/legal-template/update.md | 3 | 0 | 2 |
-| part-4-requests/feature-intake-channels.md | 0 | 0 | 22 |
+| part-4-requests/feature-intake-channels.md | 0 | 0 | 24 |
 | part-4-requests/feature-intake-list.md | 0 | 0 | 3 |
 | part-4-requests/feature-intake-requester-view.md | 0 | 0 | 1 |
 | part-4-requests/kinds-legal-comment-origin.md | 0 | 0 | 1 |
