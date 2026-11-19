@@ -1412,6 +1412,9 @@ export default function RequestPage() {
    */
   const [mentionPoint, setMentionPoint] = useState<{ left: number; top: number; bottom: number } | null>(null)
   const [ask, setAsk] = useState('')
+  // the Ask bar is a capsule for one line and a box once the question wraps (measured as tallBox)
+  const askRef = useRef<HTMLTextAreaElement>(null)
+  const [tallAsk, setTallAsk] = useState(false)
   // the Email with Outlook dialog (prd-work/pm/request-2026-10-31-email-with-outlook.md)
   const [emailing, setEmailing] = useState(false)
   // without an Outlook connection of the person's own, a click offers Connect in a snackbar
@@ -1652,6 +1655,19 @@ export default function RequestPage() {
     ro.observe(box)
     return () => ro.disconnect()
   }, [note])
+  useLayoutEffect(() => {
+    const el = askRef.current
+    if (!el) return
+    const measure = () => {
+      const cs = getComputedStyle(el)
+      const words = el.scrollHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom)
+      setTallAsk(isTall(words, parseFloat(cs.lineHeight)))
+    }
+    measure()
+    const ro = new ResizeObserver(measure)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [ask])
   const inkRef = useRef<HTMLSpanElement>(null)
   const [stuck, setStuck] = useState(false)
   useLayoutEffect(() => {
@@ -3610,10 +3626,11 @@ export default function RequestPage() {
             </div>
           </div>
           <div className="rqp-dock" hidden={tab === 'activity' || tab === 'comments'}>
-            <div className="mt-ask rqp-ask-bar">
+            <div className={`mt-ask rqp-ask-bar${tallAsk ? ' is-tall' : ''}`}>
               <span className="rqp-ask-ic">{SPARK_ONE}</span>
               {/* one line that grows with the question, up to the chat box's cap, then scrolls */}
               <textarea
+                ref={askRef}
                 className="mt-ask-in"
                 rows={1}
                 aria-label={`Ask about ${r.request_key}`}

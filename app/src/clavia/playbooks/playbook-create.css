@@ -27,7 +27,8 @@
 }
 .pb-create .ask.pb-create-ask:focus-within { border-color: #EDEBE8; box-shadow: 0 4px 8px 0 rgba(215, 211, 208, .3); }
 .pb-create .ask.pb-create-ask textarea {
-  padding: 0; min-height: 56px;
+  /* to the box's edges, so the scroll bar runs down its right side */
+  margin: 0 -20px; width: calc(100% + 40px); padding: 0 20px; min-height: 56px;
   font-family: var(--font); font-size: 15px; line-height: 24px; color: #201F1E;
 }
 .pb-create .ask.pb-create-ask textarea::placeholder { color: #8F8A85; }

@@ -1334,6 +1334,18 @@
 }
 .thread-dock .ask-mini:focus-within { border-color: #EDEBE8; box-shadow: 0 4px 8px rgba(215, 211, 208, .3); }
 .thread-dock .ask-mini textarea { min-height: 32px; padding: 4px 6px 4px 4px; font-size: 16px; line-height: 24px; color: #201F1E; }
+/* Once the words wrap, the one-line box stacks as the full box (.ask): the words take the whole
+   width on top, the buttons sit in a row under them, and the scroll bar runs down the box's right
+   edge. --ask-pr is the box's right padding, so the field can reach past it to the edge. */
+.ask-mini { --ask-pr: 7px; }
+.thread-dock .ask-mini { --ask-pr: 12px; }
+.ask-mini.is-tall, .thread-dock .ask-mini.is-tall { border-radius: 16px; }
+.ask-mini.is-tall textarea {
+  order: -1; flex: 0 0 calc(100% + var(--ask-pr));
+  margin-right: calc(0px - var(--ask-pr)); padding-right: var(--ask-pr);
+  scrollbar-width: thin;
+}
+.ask-mini.is-tall .srcchips { margin-right: auto; }
 .tokmenu .tokface { width: 20px; height: 20px; border-radius: 50%; overflow: hidden;
   display: grid; place-items: center; flex: none; }
 .tokmenu .tokface svg, .tokmenu .tokface img { width: 100%; height: 100%; display: block; }
@@ -2661,6 +2673,8 @@ textarea.mt-ask-in {
   display: block; resize: none; field-sizing: content;
   line-height: 22px; min-height: 38px; max-height: 168px; overflow-y: auto;
 }
+/* a field that ends the row runs to the box's right edge, so its scroll bar does too */
+.mt-ask:not(.rqp-ask-bar) > textarea.mt-ask-in:last-child { margin-right: -14px; padding-right: 14px; }
 .mt-ask-in::placeholder { color: var(--text-faint); }
 .mt-ask-slot { position: relative; flex: 1; min-width: 0; display: flex; }
 .mt-ask-slot .mt-ask-in { flex: 1; min-width: 0; }
@@ -3076,10 +3090,12 @@ body[data-bare] .br-pane { display: none; }
 .rqp-addf-in:focus { border-color: var(--text-faint); }
 .rqp-addf .btn { flex: none; padding: 6px 12px; font-size: 13px; }
 .rqp-dock { position: absolute; left: 0; right: 0; bottom: 0; padding: 0 40px 18px; background: linear-gradient(to top, var(--surface) 70%, rgba(255,255,255,0)); pointer-events: none; }
-.rqp-ask-bar { max-width: 640px; min-height: 40px; margin: 0 auto; pointer-events: auto; padding: 0 18px 0 16px; gap: 10px; border-radius: 26px; box-shadow: 0 6px 20px -12px rgba(20,20,19,.18); }
+.rqp-ask-bar { max-width: 640px; min-height: 40px; margin: 0 auto; pointer-events: auto; padding: 0 0 0 16px; gap: 10px; border-radius: 26px; box-shadow: 0 6px 20px -12px rgba(20,20,19,.18); overflow: hidden; }
+/* several lines: a box, not a capsule, so the scroll bar at the right edge stays inside the curve */
+.rqp-ask-bar.is-tall { border-radius: 16px; }
 .rqp-ask-ic { display: grid; width: 15px; height: 15px; flex: none; color: var(--text-faint); }
 .rqp-ask-ic svg { width: 15px; height: 15px; }
-.rqp-ask-bar .mt-ask-in { flex: 1; min-width: 0; border: 0; outline: 0; background: none; font: inherit; font-size: 13.5px; line-height: 20px; min-height: 40px; padding: 10px 0; color: var(--text); }
+.rqp-ask-bar .mt-ask-in { flex: 1; min-width: 0; border: 0; outline: 0; background: none; font: inherit; font-size: 13.5px; line-height: 20px; min-height: 40px; padding: 10px 18px 10px 0; color: var(--text); }
 .rqp-ask-bar .mt-ask-in::placeholder { color: var(--text-faint); }
 .rqp-body[data-tab="activity"] .mx-rq-composer { margin-bottom: 10px; }
 .rqp-right { min-height: 0; display: flex; flex-direction: column; background: #EDEAE4; }

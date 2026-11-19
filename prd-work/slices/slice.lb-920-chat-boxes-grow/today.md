@@ -111,3 +111,6 @@ Answer: no
 |---|---|---|---|
 | o.01 | The two ask boxes grow only through the stylesheet's field-sizing (t.08). A browser without it keeps them at one row, scrolling from the first extra line. Which browsers the app must serve is not in the book; a run in the browsers the team supports settles it. | no | t.08 |
 | o.02 | The Word pane's own chat box (the SDK's) now stops growing at 168 pixels instead of the SDK's 264, as fe:word/word.css does on this branch. No book row names that box's height, so this change has no row; write-prd adds one or the change leaves the branch. | no | t.02 |
+
+## 9. Follow-up (2026-11-19, PR 2)
+- Look and feel only, no book row: once its words wrap, the small box under a conversation stacks as the full box does (words on top across the whole width, its buttons in a row under them), and every box's scroll bar runs down the box's right edge. The request page's Ask bar turns from a capsule to a 16 px box once it wraps. Asked by Harshal Baban Kotti on LB-920 with three screenshots.
