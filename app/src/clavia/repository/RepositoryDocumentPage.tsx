@@ -894,7 +894,7 @@ function DocumentPage() {
         <div className={d.fileUrl && d.fileFormat === 'docx' ? 'rqp-scroll' : 'rqp-scroll is-frame'}>
           {d.fileUrl && d.fileFormat === 'docx' ? (
             <div className="rqp-docx">
-              <DocxPreview key={d.fileUrl} url={d.fileUrl} highlightText={highlightText} />
+              <DocxPreview key={d.fileUrl} url={d.fileUrl} highlightText={highlightText} grow />
             </div>
           ) : d.fileUrl ? (
             <FileViewer

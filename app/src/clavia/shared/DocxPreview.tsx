@@ -44,6 +44,7 @@ export function DocxPreview({
   url,
   onState,
   highlightText,
+  grow = false,
 }: {
   url: string
   /** told when the file is drawn or fails, so the page can re-read its text for comments */
@@ -52,6 +53,10 @@ export function DocxPreview({
    * legal-repository-field.r.a-click-highlights-the-source-passage); '' clears; left out, nothing
    * is marked or cleared (the request page passes none) */
   highlightText?: string
+  /** a pane wider than the page scales the page up to fill it too, not only down (the
+   * Repository's preview, LB-928); left out, the page never grows past its real size (the
+   * request page) */
+  grow?: boolean
 }) {
   const hostRef = useRef<HTMLDivElement>(null)
   const [state, setState] = useState<DocxState>('loading')
@@ -118,7 +123,8 @@ export function DocxPreview({
   }, [url])
 
   // FIT TO WIDTH. A page keeps its real size (8.5in, A4) so lines break where Word breaks them;
-  // when the pane is narrower, the whole page is scaled down rather than re-flowed.
+  // when the pane is narrower, the whole page is scaled down rather than re-flowed (and with
+  // `grow`, scaled up when the pane is wider).
   useEffect(() => {
     const host = hostRef.current
     if (!host || state !== 'drawn') return
@@ -127,18 +133,19 @@ export function DocxPreview({
     const fit = () => {
       host.style.zoom = ''
       const page = host.querySelector<HTMLElement>('section.docx')
-      if (!page) return
+      // a page not laid out yet (a hidden pane) has no width to scale from
+      if (!page || page.offsetWidth <= 0) return
       const room = outer.clientWidth - 16
       // a pane squeezed below that has no room to fit into: leave the page as it is, never zoom it to nothing
       if (room <= 0) return
-      const scale = Math.min(1, room / page.offsetWidth)
-      host.style.zoom = scale < 1 ? String(scale) : ''
+      const scale = grow ? room / page.offsetWidth : Math.min(1, room / page.offsetWidth)
+      host.style.zoom = scale !== 1 ? String(scale) : ''
     }
     fit()
     const watch = new ResizeObserver(fit)
     watch.observe(outer)
     return () => watch.disconnect()
-  }, [state])
+  }, [state, grow])
 
   // the marked words follow the drawn file: marked once it is drawn, and again on each new target
   useEffect(() => {

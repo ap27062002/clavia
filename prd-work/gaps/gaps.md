@@ -7,7 +7,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 - Inventory: `prd-work/inventory.json`
 - Made: 2026-11-02T21:26:38Z
 
-**447 confirmed, 6 still to check, 467 dropped.**
+**448 confirmed, 6 still to check, 467 dropped.**
 
 ## Counts
 
@@ -15,14 +15,14 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 |---|---|
 | privacy | 7 |
 | part-way | 1 |
-| normal | 439 |
+| normal | 440 |
 
 | kind | rows |
 |---|---|
 | missing-action | 39 |
 | marked-not-built | 14 |
 | missing-screen-control | 63 |
-| rule-differs | 293 |
+| rule-differs | 294 |
 | privacy | 1 |
 | access | 19 |
 | stale-code | 9 |
@@ -132,6 +132,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | slice.lb-920-chat-boxes-grow | 3 |
 | slice.lb-923-repository-sharepoint-label | 1 |
 | slice.lb-927-repo-group-icons | 2 |
+| slice.lb-928-repo-preview-edge | 1 |
 | slice.legal-activity-legal-intake-add-note | 3 |
 | slice.legal-activity-legal-intake-change-deal-team | 2 |
 | slice.legal-activity-legal-intake-docusign-send | 1 |
@@ -305,7 +306,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | part-4-requests | 178 |
 | part-6-vault | 91 |
 | part-9-settings | 11 |
-| screens | 53 |
+| screens | 54 |
 
 ## Confirmed: privacy (7)
 
@@ -325,7 +326,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 |---|---|---|---|---|---|---|
 | rule-differs:legal-request.r.a-fully-signed-request-moves-itself | rule-differs | legal-request.r.a-fully-signed-request-moves-itself | [decided] When every document is signed, the request moves itself to Signed and leaves the dashboard: When the last document on a request that needs signing is signed, the system shall move the request to Signed itself, with nobody pressing anything. | The highest saved signing run (Signing v18) never moves the status to done: on the last signature it keeps the S-30 branch (status picks only signature, waiting or negotiation) and writes the Activity line 'everything on this request is signed: mark it completed when you are ready'. LB-838 says the live tenant already moves it; if so, the repo export of that version is missing and is owed in the slice's PR. | be:entities/WORKFLOW_DEFINITION/6addd56ffabd1f57db884308_18.json "String k = outN == n ? 'signature'" | slice.legal-request-signed-moves-itself |
 
-## Confirmed: normal (439)
+## Confirmed: normal (440)
 
 | id | kind | book id | target says | code does | source | slice |
 |---|---|---|---|---|---|---|
@@ -762,6 +763,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | missing-screen-control:screen.repository-upload-menu.google-drive | missing-screen-control | screen.repository-upload-menu.google-drive | control "Google Drive" on ours: the Upload menu, under the label Add from, only while the platform has Google Drive connected calls no action: opens screen.repository-google-drive-picker | the app has no Repository screen at all: the rail and routes still hold only the old Vault (browser sample data), and no file in app/src draws this control | fe:clavia/railNav.ts "to: '/vault', label: 'Vault', icon: 'vault'" | slice.legal-repository-import-add-from-connection |
 | missing-screen-control:screen.repository-upload-menu.sharepoint | missing-screen-control | screen.repository-upload-menu.sharepoint | control "SharePoint" on ours: the Upload menu, under the label Add from, only while the platform has SharePoint connected calls no action: opens screen.repository-sharepoint-picker | the app has no Repository screen at all: the rail and routes still hold only the old Vault (browser sample data), and no file in app/src draws this control | fe:clavia/railNav.ts "to: '/vault', label: 'Vault', icon: 'vault'" | slice.legal-repository-import-add-from-connection |
 | missing-screen-control:screen.repository-upload-progress.close | missing-screen-control | screen.repository-upload-progress.close | control "Close" on ours: the card's corner calls no action: hides the card; the imports go on and their In process rows stay | the app has no Repository screen at all: the rail and routes still hold only the old Vault (browser sample data), and no file in app/src draws this control | fe:clavia/railNav.ts "to: '/vault', label: 'Vault', icon: 'vault'" | slice.repository-upload-progress-close |
+| rule-differs:screen.repository-details.preview-edge | rule-differs | screen.repository-details | the signed file on the right fills its preview, with only a thin beige edge round the page (Atlas LB-928: "The beige background (#EDEAE4) shows as a wide frame around the page. It takes too much of the preview and makes the page smaller. Expected: a thin beige edge only, so the page fills the preview. Same for PDF and Word documents."): an 8px edge and 8px between pages for PDF and Word, the page zoomed to the pane's width; the beige colour, the preview header, the divider and its default position unchanged | On origin/main the Repository's preview framed the page with the request page's frame (.rp-doc .fv-paper { padding: 24px 28px 40px }, .rqp-scroll { padding: 24px 28px 40px }, a 12px band above a PDF from .rqp-scroll.is-frame), pages 24px apart, and the fit only ever zoomed down (Math.min(1, room / widest)), so on a wide pane the page sat small in a wide beige frame. Now an 8px edge and gap, and the page is zoomed up too | fe:components/FileViewer.tsx "function useZoomToFit(pages: string, on: boolean, redraw: unknown)" | slice.lb-928-repo-preview-edge |
 | rule-differs:screen.repository-list.row-open.file-tile-size | rule-differs | screen.repository-list.row-open | a Repository row's document icon (its DOC or PDF tile) is matched in size to the group header's picture (Atlas LB-927): 19 x 23 in a 25 x 25 slot, radius 3.5, border #CAC3B7 on white, #D4CEC4 lines, a 5.5px #8D877D label, and it keeps that border on hover | On origin/main a Repository row drew the shared file tile every list page uses (.mx-tile width: 24px; height: 29px; border-radius: 4px, var(--line) border on #FCFCFB, label 6.5px), and on hover its border went to the lighter --line-strong. Now a Repository-only 19 x 23 tile | fe:clavia/clavia.css "width: 24px; height: 29px; border-radius: 4px;" | slice.lb-927-repo-group-icons |
 | rule-differs:screen.repository-upload-menu.sharepoint.loading-label | rule-differs | screen.repository-upload-menu.sharepoint | SharePoint; greyed SharePoint isn’t available when the organization's connection gives no token or its state could not be read (ours: the Upload menu, under the label Add from) | On origin/main, while the organization's SharePoint connection is being read (sp.row 'loading'), the row's label falls through to SHAREPOINT_ROW_TEXT.loading, the chat's 'Add from SharePoint', greyed; once the read ends it reads 'SharePoint'. So 'Add from' shows twice under the Add from head and the label jumps (Atlas LB-923). | fe:clavia/repository/RepositoryListScreen.tsx "sp.row === 'add' \|\| sp.row === 'connect' ? 'SharePoint' : SHAREPOINT_ROW_TEXT[sp.row]" | slice.lb-923-repository-sharepoint-label |
 | rule-differs:screen.share-playbook-dialog.where-actions-sit | rule-differs | screen.share-playbook-dialog | Where each thing sits, as a person sees it: This screen: a dialog over the list, from a row's Share; Back (the aria-label), an arrow: the invite step's header; Close (the aria-label), an ×: the dialog's header; Copy Link: the dialog's header; Restricted, or Everyone at the workspace: General access; Invite, after Invite people: the foot of the invite step; Publish, beside Not published yet: the people with access, on a draft; Remove access, under a person's Viewer: the people with access. | Copy Link is drawn in the dialog's foot on both steps, never in its header: the header holds only the title, Back on the invite step, and Close. The other controls sit where the book says. | fe:clavia/playbooks/playbookRowDialogs.tsx "{copyBtn}</footer>" | slice.share-playbook-dialog-copy-link |

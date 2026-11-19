@@ -68,9 +68,9 @@ export interface FileViewerProps {
    * span several lines or text fragments. Empty/omitted clears any highlight. Other formats
    * (sheet, image, text, office, unknown) ignore it — a no-op there. */
   highlightText?: string
-  /** PDF and DOCX pages keep their real size, so lines break where the file breaks them, and a
-   * pane narrower than a page scales the whole page down instead (the request page's DocxPreview
-   * does the same). The pages also sit in a `fv-paper` box, which the page using it frames (the
+  /** PDF and DOCX pages keep their real size, so lines break where the file breaks them, and the
+   * whole page is scaled to the pane's width instead: down when the pane is narrower (the request
+   * page's DocxPreview does the same), up when it is wider (LB-928). The pages also sit in a `fv-paper` box, which the page using it frames (the
    * Repository: as the request page frames a document). Off by default: the chat's media viewer
    * keeps its own sizing and look. */
   fitWidth?: boolean
@@ -194,34 +194,46 @@ function useFileData(url: string, as: 'array' | 'text') {
 }
 
 /**
- * Fit to width: the pages inside `outer` keep their natural size and, when `outer` is narrower
- * than the widest one, the box holding them is zoomed down to fit. Nothing is re-rendered or
+ * Fit to width: the pages inside `outer` keep their natural size and the box holding them is
+ * zoomed so the widest one fills `outer`: down when `outer` is narrower, up when it is wider
+ * (LB-928: the page fills the preview, with only the box's own padding around it). Nothing is
  * re-flowed, so dragging a pane's divider changes only how big the pages look (DocxPreview's fit).
+ * `scale` is the zoom last settled on, for a PDF to draw its page images sharp enough for it.
  */
 function useZoomToFit(pages: string, on: boolean, redraw: unknown) {
   // the scrolling box, and the box holding the pages that is zoomed
   const outer = useRef<HTMLDivElement>(null)
   const inner = useRef<HTMLDivElement>(null)
+  const [scale, setScale] = useState(1)
   useEffect(() => {
     const box = outer.current
     const host = inner.current
     if (!on || !box || !host) return
+    // the drawn scale follows once a divider drag stops, not on every step of it
+    let settle: ReturnType<typeof setTimeout> | undefined
     const fit = () => {
       host.style.zoom = ''
       const widest = Math.max(0, ...Array.from(host.querySelectorAll<HTMLElement>(pages), (p) => p.offsetWidth))
       if (!widest) return
       const cs = getComputedStyle(box)
       const room = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)
-      const scale = Math.min(1, room / widest)
-      host.style.zoom = scale < 1 ? String(scale) : ''
+      // a box squeezed to nothing has no room to fit into: leave the pages as they are
+      if (room <= 0) return
+      const next = room / widest
+      host.style.zoom = next !== 1 ? String(next) : ''
+      clearTimeout(settle)
+      settle = setTimeout(() => setScale(next), 200)
     }
     fit()
-    if (typeof ResizeObserver === 'undefined') return
+    if (typeof ResizeObserver === 'undefined') return () => clearTimeout(settle)
     const watch = new ResizeObserver(fit)
     watch.observe(box)
-    return () => watch.disconnect()
+    return () => {
+      watch.disconnect()
+      clearTimeout(settle)
+    }
   }, [pages, on, redraw])
-  return { outer, inner }
+  return { outer, inner, scale }
 }
 
 function DocxView({ url, name, highlightText, fitWidth = false }: { url: string; name: string; highlightText?: string; fitWidth?: boolean }) {
@@ -351,7 +363,11 @@ function PdfView({ url, name, highlightText, fitWidth = false }: { url: string; 
   const file = useMemo(() => ({ url, withCredentials: Boolean(API_BASE) }), [url])
   // pages loaded so far: each one knows its size then, so the fit is measured again as they arrive
   const [pagesLoaded, setPagesLoaded] = useState(0)
-  const { outer: scrollRef, inner: pagesRef } = useZoomToFit('.react-pdf__Page', fitWidth, pagesLoaded)
+  const { outer: scrollRef, inner: pagesRef, scale } = useZoomToFit('.react-pdf__Page', fitWidth, pagesLoaded)
+  // a page zoomed up is drawn at that much more detail, so its image is not blurred (LB-928);
+  // at most 1.5 times the screen's own, since every page of the file is drawn at once and each
+  // image's memory grows with the square of it (a long PDF on a wide pane could take gigabytes)
+  const pixelRatio = (typeof window === 'undefined' ? 1 : window.devicePixelRatio || 1) * Math.min(1.5, Math.max(1, scale))
   // every page's own text-layer element, by page number, once it has rendered — a page can
   // render (and so pick up a pending highlight) in any order, well after the search below
   // already knows which page number it is looking for
@@ -421,6 +437,7 @@ function PdfView({ url, name, highlightText, fitWidth = false }: { url: string; 
             <div key={n} data-page={n}>
               <Page
                 pageNumber={n}
+                devicePixelRatio={pixelRatio}
                 onLoadSuccess={() => setPagesLoaded((k) => k + 1)}
                 renderTextLayer
                 renderAnnotationLayer

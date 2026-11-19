@@ -275,13 +275,26 @@
 .rp-all .mx-dd-n.is-reading { color: var(--text-faint); }
 
 /* The signed file, framed as the request page frames a document (clavia.css .rqp-scroll and
-   .rqp-docx): pages on the pane's own ground with the paper shadow, 24px apart; a Word file's
-   pages lose docx-preview's grey band and heavy shadow. FileViewer's `fv-paper` box. */
-.rp-doc .fv-paper { background: transparent; padding: 24px 28px 40px; }
+   .rqp-docx): pages on the pane's own ground with the paper shadow; a Word file's
+   pages lose docx-preview's grey band and heavy shadow. FileViewer's `fv-paper` box.
+   LB-928: only a thin beige edge (8px) round and between the pages, so the page fills the
+   preview; the request page keeps its wider frame. */
+.rp-doc .rqp-right > .rqp-scroll.is-frame { padding: 0; }
+.rp-doc .fv-paper { background: transparent; padding: 8px; scrollbar-width: none; }
+/* no scrollbar, as on the request page's .rqp-scroll: one that shows once the page is zoomed to
+   fill would take its width back and cut the page's right edge */
+.rp-doc .fv-paper::-webkit-scrollbar { display: none; }
 .rp-doc .fv-paper .docx-wrapper { background: transparent !important; padding: 0 !important; }
 .rp-doc .fv-paper section.docx,
 .rp-doc .fv-paper .react-pdf__Page { box-shadow: 0 1px 2px rgba(20,20,19,.08), 0 12px 28px -18px rgba(20,20,19,.3) !important; border-radius: 3px; }
-.rp-doc .fv-paper section.docx { margin: 0 auto 24px !important; }
+.rp-doc .fv-paper section.docx { margin: 0 auto 8px !important; }
+.rp-doc .fv-paper .react-pdf__Document { gap: 8px; }
+/* A Word file drawn by DocxPreview (.rqp-docx): DocxPreview already fits the page 8px in from each
+   side (its `clientWidth - 16`), so the scroll box adds no side padding of its own */
+.rp-doc .rqp-right > .rqp-scroll:not(.is-frame) { padding: 8px 0; }
+.rp-doc .rqp-docx .docx-wrapper > section.docx { margin-bottom: 8px; }
+/* the scroll box has no side padding, so the "may not match" note keeps the same 8px edge itself */
+.rp-doc .rqp-docx .docx-preview-warn { max-width: min(720px, calc(100% - 16px)); }
 .rp-doc .fv-paper .react-pdf__Page { overflow: hidden; }
 /* the words a custom field was read from (proto:src/repository.css .rp-src.is-hl) */
 .rp-doc mark.fv-hl { background: #FBF0CF; box-shadow: 0 0 0 2px #FBF0CF; border-radius: 3px; color: inherit; }

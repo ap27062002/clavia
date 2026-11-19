@@ -1,0 +1,20 @@
+[
+ {
+  "id": "rule-differs:screen.repository-details.preview-edge",
+  "kind": "rule-differs",
+  "book_id": "screen.repository-details",
+  "part": "screens",
+  "target_says": "the signed file on the right fills its preview, with only a thin beige edge round the page (Atlas LB-928: \"The beige background (#EDEAE4) shows as a wide frame around the page. It takes too much of the preview and makes the page smaller. Expected: a thin beige edge only, so the page fills the preview. Same for PDF and Word documents.\"): an 8px edge and 8px between pages for PDF and Word, the page zoomed to the pane's width; the beige colour, the preview header, the divider and its default position unchanged",
+  "code_does": "On origin/main the Repository's preview framed the page with the request page's frame (.rp-doc .fv-paper { padding: 24px 28px 40px }, .rqp-scroll { padding: 24px 28px 40px }, a 12px band above a PDF from .rqp-scroll.is-frame), pages 24px apart, and the fit only ever zoomed down (Math.min(1, room / widest)), so on a wide pane the page sat small in a wide beige frame. Now an 8px edge and gap, and the page is zoomed up too",
+  "source": "fe:components/FileViewer.tsx \"function useZoomToFit(pages: string, on: boolean, redraw: unknown)\"",
+  "severity": "normal",
+  "slice": "slice.lb-928-repo-preview-edge",
+  "feature": "feat.repository-details.scope.viewer",
+  "level": "",
+  "status": "confirmed",
+  "reason": "LB-928, a look ask: the Repository preview was built to frame the page as the request page frames a document (24 to 40px of beige, never zoomed past the page's own size), and LB-928 now asks for a thin edge so the page fills the preview; code error: the book is right (details on the left, the signed file on the right, look only, no sizes), the code follows the new numbers",
+  "found_by": "dev-loop LB-928",
+  "hint": "Atlas LB-928",
+  "keep_near": ""
+ }
+]
