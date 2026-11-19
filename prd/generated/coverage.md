@@ -9,7 +9,7 @@ status: generated
 
 Made by `build.py`. Do not edit by hand.
 
-Things: 26. Actions: 104. Rules: 1208 (decided 721, removed 174, today 251, unknown 62). Ripple rows: 123. Part-way rows: 23. Questions: 766.
+Things: 26. Actions: 104. Rules: 1208 (decided 721, removed 174, today 251, unknown 62). Ripple rows: 123. Part-way rows: 23. Questions: 767.
 
 ## Per part
 
@@ -20,7 +20,7 @@ Things: 26. Actions: 104. Rules: 1208 (decided 721, removed 174, today 251, unkn
 | part-2-playbooks | 194 | 8 | 93 |
 | part-3-templates | 12 | 0 | 9 |
 | part-4-requests | 496 | 19 | 418 |
-| part-6-vault | 234 | 16 | 138 |
+| part-6-vault | 234 | 16 | 139 |
 | part-7-contracts | 18 | 14 | 7 |
 | part-9-settings | 60 | 5 | 37 |
 | screens | 0 | 0 | 6 |
@@ -139,7 +139,7 @@ Things: 26. Actions: 104. Rules: 1208 (decided 721, removed 174, today 251, unkn
 | part-6-vault/legal-repository-document/set-counterparty.md | 8 | 0 | 5 |
 | part-6-vault/legal-repository-document/set-end-date.md | 4 | 0 | 1 |
 | part-6-vault/legal-repository-document/set-renewal.md | 1 | 0 | 1 |
-| part-6-vault/legal-repository-document/set-terminated.md | 7 | 0 | 7 |
+| part-6-vault/legal-repository-document/set-terminated.md | 7 | 0 | 8 |
 | part-6-vault/legal-repository-document/set-type.md | 2 | 0 | 0 |
 | part-6-vault/legal-repository-document/share.md | 6 | 0 | 0 |
 | part-6-vault/legal-repository-field/00-about.md | 9 | 0 | 3 |

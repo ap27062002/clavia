@@ -281,12 +281,13 @@ export function confirmCopy(kinds: RepositoryConfirmKind[]): { title: string; ac
   return { title: 'Erase this document in 24 hours?', action: 'Save' }
 }
 
-/** The Status row: the status (Terminated with its date) and its dropdown. No Undo (LB-871):
- * picking another status in the same dropdown is the way to change it again. */
+/** The Status row: the status and its dropdown. Terminated reads "Terminated" with no date; the date stays
+ * stored (LB-871, Hitansh 19 Nov: "Dont want the date after Terminated"). No Undo: picking another status
+ * in the same dropdown is the way to change it again. */
 function StatusField({ d, busy, onPick }: { d: RepositoryDocument; busy?: boolean; onPick: (edit: { op: 'status' | 'terminated'; value: string }) => void }) {
   const { anchor, toggle, close } = useMenuAnchor()
   const choices = statusChoices(d)
-  const label = d.status === 'terminated' ? `Terminated · ${formatDay(d.terminatedOn)}` : d.statusLabel
+  const label = d.status === 'terminated' ? 'Terminated' : d.statusLabel
   return (
     <>
       <button className="pb-st mx-st mx-st-btn" type="button" disabled={busy} onClick={toggle} aria-haspopup="menu">
@@ -770,7 +771,7 @@ function DocumentPage() {
               </Row>
               <Row label="Status">
                 {ro ? (
-                  <StatusCell status={d.status} label={d.status === 'terminated' ? `Terminated · ${formatDay(d.terminatedOn)}` : d.statusLabel} />
+                  <StatusCell status={d.status} label={d.status === 'terminated' ? 'Terminated' : d.statusLabel} />
                 ) : (
                   <StatusField d={d} busy={saving} onPick={(edit) => void run(edit)} />
                 )}

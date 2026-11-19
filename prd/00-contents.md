@@ -203,7 +203,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Set, edit or remove a document's counterparty name](part-6-vault/legal-repository-document/set-counterparty.md) | legal-repository-document.set-counterparty | action | draft | 8 | 0 | 5 |
 | [Change a document's End date](part-6-vault/legal-repository-document/set-end-date.md) | legal-repository-document.set-end-date | action | draft | 4 | 0 | 1 |
 | [Change a document's Renewal](part-6-vault/legal-repository-document/set-renewal.md) | legal-repository-document.set-renewal | action | removed | 1 | 0 | 1 |
-| [Set a document's Status by hand, to Active, Expired or Terminated](part-6-vault/legal-repository-document/set-terminated.md) | legal-repository-document.set-terminated | action | draft | 7 | 0 | 7 |
+| [Set a document's Status by hand, to Active, Expired or Terminated](part-6-vault/legal-repository-document/set-terminated.md) | legal-repository-document.set-terminated | action | draft | 7 | 0 | 8 |
 | [Change a document's type](part-6-vault/legal-repository-document/set-type.md) | legal-repository-document.set-type | action | draft | 2 | 0 | 0 |
 | [Share a document: add or remove Viewers, set General access, copy its link](part-6-vault/legal-repository-document/share.md) | legal-repository-document.share | action | draft | 6 | 0 | 0 |
 | [Repository custom field](part-6-vault/legal-repository-field/00-about.md) | legal-repository-field | thing | draft | 9 | 0 | 3 |

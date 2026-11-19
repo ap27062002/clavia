@@ -200,12 +200,13 @@ describe('the Status dropdown, per state (LB-871)', () => {
     await act(async () => menuItems()[2]!.click())
     expect(save.mock.calls[0]![0]).toMatchObject({ op: 'terminated', value: 'terminated' })
   })
-  it('Terminated: "Terminated · <date>", no Undo; Active sends status:active', async () => {
+  it('Terminated: "Terminated" with no date, no Undo; Active sends status:active', async () => {
     await mount(STATES.terminated!)
     const row = statusRow()
-    expect(row.textContent).toContain('Terminated · 15 Nov 2099')
+    expect(row.textContent).not.toContain('15 Nov 2099')
+    expect(row.textContent).not.toContain('·')
     expect(row.textContent).not.toContain('Undo')
-    expect([...row.querySelectorAll('button')].map((b) => b.textContent)).toEqual(['Terminated · 15 Nov 2099'])
+    expect([...row.querySelectorAll('button')].map((b) => b.textContent)).toEqual(['Terminated'])
     await openStatus()
     expect(menuNames()).toEqual(['Active', 'Expired', 'Terminated'])
     await act(async () => menuItems()[0]!.click())
@@ -228,6 +229,13 @@ describe('the Status dropdown, per state (LB-871)', () => {
     expect(row.querySelector('button')).toBeNull()
     expect(row.textContent).toContain('Expired')
     expect(row.textContent).not.toContain('set by hand')
+  })
+  it('a viewer of a terminated document sees "Terminated" with no date', async () => {
+    await mount({ ...STATES.terminated!, access: 'viewer', canEdit: false })
+    const row = statusRow()
+    expect(row.querySelector('button')).toBeNull()
+    expect(row.textContent).toContain('Terminated')
+    expect(row.textContent).not.toContain('15 Nov 2099')
   })
   // legal-repository-document.set-terminated.t.refused: the refusal's reason, on the page; Status keeps its value
   it('a refused pick shows the server\'s reason and no success toast', async () => {

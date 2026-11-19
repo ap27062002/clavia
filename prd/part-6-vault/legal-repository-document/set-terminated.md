@@ -47,7 +47,7 @@ is stored (legal-repository-document.r.a-hand-set-active-and-the-seven-years), a
 its End date counts from the day after that End date
 (legal-repository-document.r.a-hand-set-active-then-terminated-counts-from-the-end-date). The request's details-page table
 says picking Terminated ends the document "today" and a terminated document shows
-"Terminated · <date>" (legal-repository-document.r.nine-document-fields-in-order). What every
+the date after it; since Atlas LB-871 the details page shows only "Terminated" and keeps the date stored (legal-repository-document.r.nine-document-fields-in-order). What every
 Document Field edit shares is on the thing page: legal-repository-document.r.a-field-dropdown-saves-at-once,
 legal-repository-document.r.last-updated-moves-on-every-change and
 legal-repository-document.r.two-people-change-one-document. Terminating from the row menu is planned
@@ -245,7 +245,7 @@ given:
 when: Ana opens its Status field, then picks Terminated
 then:
   - the dropdown lists Active, Expired and Terminated, in that order
-  - after the pick the field reads "Terminated · <today>" and no Undo control shows anywhere next to it
+  - after the pick the field reads "Terminated" and no Undo control shows anywhere next to it
   - read back: Ana reloads the page; Status still reads Terminated, and no Undo shows
 proof: none
 ```
@@ -335,7 +335,7 @@ given:
   - "Birch Labs NDA" has End date 30 Jun 2028; Ana set it to Expired by hand on 17 Nov 2026
 when: on 20 Nov 2026 Ana picks Terminated in its Status field
 then:
-  - it reads "Terminated · 20 Nov 2026", and its hand-set Expired is cleared
+  - it reads "Terminated", and its hand-set Expired is cleared
   - the message reads "Status set to Terminated."
   - read back: on 21 Nov 2026 Ana picks Active; it reads Active, worked out from its End date, and no hand-set status shows
 proof: none
@@ -380,7 +380,7 @@ given:
   - "Birch Labs NDA" is Active, End date 30 Jun 2028
 when: on 12 Nov 2026, Ana, a Legal Senior, opens its Status field (Active, Expired, Terminated) and picks Terminated
 then:
-  - its Status reads "Terminated · 12 Nov 2026" and the subtitle "Birch Labs · Terminated"
+  - its Status reads "Terminated" and the subtitle "Birch Labs · Terminated"
   - Last updated moves to now
   - it had not expired, so its 7 years count from 12 Nov 2026
   - read back: Raj, a Legal Junior, opens the list with the Status chip on Terminated and sees "Birch Labs NDA"; its End date still reads 30 Jun 2028
@@ -396,7 +396,7 @@ given:
   - "Orbit MSA" has End date 31 Mar 2020, so it expired on 1 Apr 2020
 when: on 12 Nov 2026, Meera, a Legal Admin, picks Terminated on it
 then:
-  - it reads "Terminated · 12 Nov 2026"
+  - it reads "Terminated"
   - it was already Expired, so its 7 years still count from the day it expired, 1 Apr 2020, not from 12 Nov 2026: it is past them from 1 Apr 2027
   - read back: on 2 Apr 2027, after the retention run on the night of 1 Apr 2027, the list no longer shows "Orbit MSA"
 proof: none
@@ -411,7 +411,7 @@ given:
   - "Kestrel DPA 2021" has End date 30 Jun 2022 and says it renews by itself each year (its Renewal custom field); it has read Expired since 1 Jul 2022 (dec.2026-11-18.seven-years-from-the-end-date-for-every-document)
 when: on 12 Nov 2026, Meera, a Legal Admin, picks Terminated on it
 then:
-  - it reads "Terminated · 12 Nov 2026"
+  - it reads "Terminated"
   - it was already Expired, so its 7 years still count from 1 Jul 2022, not from 12 Nov 2026: it is past them from 1 Jul 2029
   - read back: on 14 Nov 2026 the list still shows "Kestrel DPA 2021", Terminated
 proof: none
@@ -533,6 +533,20 @@ level: main
 who: [product]
 status: answered
 answer: both confirmed — pm:answers.md "Q4: Confirmed, both. Marking a document as ended early wins and clears a status set by hand. Picking Active or Expired on a document ended early undoes the termination.". Hitansh Chandra on Atlas LB-871, 2026-11-17. dec.2026-11-17.a-hand-set-status-wins carries it
+```
+
+```question
+id: q.legal-repository-document-terminated-shows-no-date
+blocks: [legal-repository-document.r.nine-document-fields-in-order]
+ask: The details page Status field shows "Terminated" for a document ended early, as the 12 Nov request asked. Should it show only "Terminated"? Is the details page Status field the only place to change? The list's Status column and the line under the title already show no date. The date stays stored, since the 7-year clock uses it.
+options: [only "Terminated", on the details page Status field alone; the date stays stored | keep "Terminated"]
+recommended: only "Terminated", on the details page Status field alone; the date stays stored
+default_if_no_answer: only "Terminated", on the details page Status field alone; the date stays stored
+door: two-way
+level: main
+who: [product]
+status: answered
+answer: only "Terminated" on the details page Status field; the date stays stored — pm:answers.md "Dont want the date after Terminated. Yes, the details page Status field is the only place". Hitansh Chandra on Atlas LB-871, 2026-11-19
 ```
 
 ```question

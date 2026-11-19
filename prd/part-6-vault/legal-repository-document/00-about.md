@@ -1481,7 +1481,7 @@ given:
   - "Cedar MSA" has End date 30 Jun 2024, so it works out to Expired; on 17 Nov 2026 Meera set it to Active by hand
 when: on 20 Nov 2026 Meera picks Terminated in its Status field
 then:
-  - it reads "Terminated · 20 Nov 2026", and its hand-set Active is cleared
+  - it reads "Terminated", and its hand-set Active is cleared
   - its 7 years count from 1 Jul 2024, the day after its End date, not from 20 Nov 2026, so it is past them from 1 Jul 2031
   - read back: on 2 Jul 2031, after the retention run of 1 Jul 2031, the list no longer shows "Cedar MSA"
 proof: none
@@ -2204,7 +2204,7 @@ proof: none
 ```
 
 #### legal-repository-document.r.nine-document-fields-in-order · The details page shows seven Document Fields, in a fixed order
-**The system shall** show, under "Document Fields", always these seven, in this order: Counterparty, Type, Status, End date, Signed date, Last updated, Source, with an eighth, Request, directly above Source on a Clavia document (legal-repository-document.r.a-clavia-document-shows-its-request), one line each with the label on the left, except that Counterparty shows each of the document's names on its own line, each with its own ×, and, with no name, the greyed "Set"; under the title it shall show "<Counterparty> · <Status>", and a terminated document's Status shall read "Terminated · <date>".
+**The system shall** show, under "Document Fields", always these seven, in this order: Counterparty, Type, Status, End date, Signed date, Last updated, Source, with an eighth, Request, directly above Source on a Clavia document (legal-repository-document.r.a-clavia-document-shows-its-request), one line each with the label on the left, except that Counterparty shows each of the document's names on its own line, each with its own ×, and, with no name, the greyed "Set"; under the title it shall show "<Counterparty> · <Status>", and a terminated document's Status shall read only "Terminated", with no date; the termination date stays stored.
 
 ```rule
 id: legal-repository-document.r.nine-document-fields-in-order
@@ -2218,6 +2218,7 @@ questions: []
 examples: [legal-repository-document.x.a-terminated-subtitle]
 proofs: []
 sources:
+  - pm:answers.md "Dont want the date after Terminated"
   - pm:request-2026-11-12-repository.md "Document Fields — always these nine, in this order"
   - pm:request-2026-11-12-repository.md "<Counterparty> · <Status>"
   - pm:request-2026-11-12-repository.md "Each field is one line: label on the left, value on the right."
@@ -2243,7 +2244,7 @@ given:
 when: a Legal user opens it
 then:
   - the subtitle reads "Birch Labs · Terminated"
-  - Status reads "Terminated · 2 Nov 2026", third of seven fields
+  - Status reads "Terminated", third of seven fields
 proof: none
 ```
 
