@@ -1,0 +1,36 @@
+[
+ {
+  "id": "missing-action:chat-turn.show-proposals-on-a-document",
+  "kind": "missing-action",
+  "book_id": "chat-turn.show-proposals-on-a-document",
+  "part": "part-1-chat",
+  "target_says": "Open a person's own document as it was sent, with proposals that wait until they are applied. When the edit job (chat-thread.edit-a-document) opens a person's own document, Clavia shows it exactly as it was sent. Each instruction the person then types becomes proposals on it. A proposal changes nothing until the person applies it, and an applied one becomes a tracked change or a note in the margin. Started from: nothing named.",
+  "code_does": "the inventory has no action chat-turn.show-proposals-on-a-document. The book marks it no-code-yet.",
+  "source": "",
+  "severity": "normal",
+  "slice": "slice.chat-turn-show-proposals-on-a-document",
+  "feature": "feat.chat-flows.scope.output-proposals-on-a-document",
+  "level": "",
+  "status": "candidate",
+  "reason": "",
+  "found_by": "find.py",
+  "hint": ""
+ },
+ {
+  "id": "missing-action:chat-turn.show-tracked-changes-on-a-document",
+  "kind": "missing-action",
+  "book_id": "chat-turn.show-tracked-changes-on-a-document",
+  "part": "part-1-chat",
+  "target_says": "Show a document with tracked changes beside the chat, for the person to accept or reject one by one. Clavia shows a document with tracked changes beside the chat, inside a reply, when a job asks for one. Today the jobs that ask are a redline against a playbook (chat-thread.redline-against-a-playbook), an edit of the person's own document (chat-thread.edit-a-document), and a comparison of two versions (chat-thread.compare-two-versions). A chat instruction later adds a change to the same document, so chat-thread.ask starts it too. For the edit job, chat-turn.show-proposals-on-a-document holds the proposals; one the person applies becomes a tracked change here. The person then settles each change on its own. Started from: nothing named.",
+  "code_does": "the inventory has no action chat-turn.show-tracked-changes-on-a-document. The book marks it no-code-yet. Also: chat-turn.hand-the-playbook-to-the-agent, chat-turn.hand-the-review-state-to-the-agent, chat-turn.show-proposals-on-a-document settle no-change on a domain action of chat-turn; this page never mentions it.",
+  "source": "",
+  "severity": "normal",
+  "slice": "slice.chat-turn-show-tracked-changes-on-a-document",
+  "feature": "feat.chat-flows.scope.output-marked-up-document",
+  "level": "",
+  "status": "candidate",
+  "reason": "",
+  "found_by": "find.py",
+  "hint": ""
+ }
+]

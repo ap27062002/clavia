@@ -11,8 +11,8 @@
   "slice": "slice.chat-turn-reply-rating-dialog",
   "feature": "feat.chat-flows.scope.one-surface",
   "level": "",
-  "status": "confirmed",
-  "reason": "LB-911: book missed: no rule says how a reply is rated (the copy, Good response and Bad response actions under a reply); the fix is styling of the platform's own dialog; book rows for rating a reply are owed",
+  "status": "dropped",
+  "reason": "fixed: LB-911 (fccefaf4, 10774e8b): the rating dialog's fields get their border back and the reason list opens under its field, at fe:clavia/clavia.css \".cv-copilot .MuiModalDialog-root .MuiAutocomplete-root {\" (rechecked 2026-11-19); book rows for rating a reply are still owed (book work)",
   "found_by": "dev-loop LB-911",
   "hint": "",
   "keep_near": ""

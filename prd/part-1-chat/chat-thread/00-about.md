@@ -76,7 +76,7 @@ thing's actions meet it.
 Made by the script into [generated/points-at-me.md](../../generated/points-at-me.md). Not written here.
 
 <!-- made by build.py: start. Do not edit by hand. -->
-**What happens when someone acts on it:** [Send a message in a conversation, and get the turn it runs](../../answers/chat-thread-ask.md), [Open the conversation a playbook is changed in](../../answers/chat-thread-playbook-thread.md), [Delete a conversation](../../answers/chat-thread-remove.md), [Rename a conversation](../../answers/chat-thread-rename.md), [Start Submit with AI](../../answers/chat-thread-request-thread.md), [Take in a conversation another screen wrote](../../answers/chat-thread-seed.md), [Start a conversation from a message](../../answers/chat-thread-start.md).
+**What happens when someone acts on it:** [Send a message in a conversation, and get the turn it runs](../../answers/chat-thread-ask.md), [Build a deal review pack from a redline: issues table, deck, memo and email](../../answers/chat-thread-build-a-deal-review-pack.md), [Build a renewal calendar from the term, renewal, notice and option clauses](../../answers/chat-thread-build-a-renewal-calendar.md), [Compare two versions, and show their edits as tracked changes on ours](../../answers/chat-thread-compare-two-versions.md), [Edit a document: open it as uploaded, and turn an instruction into proposals](../../answers/chat-thread-edit-a-document.md), [Gather the asks that mention me, wherever they came from](../../answers/chat-thread-gather-my-actionables.md), [Open the conversation a playbook is changed in](../../answers/chat-thread-playbook-thread.md), [Pull the issues out of a document into a table](../../answers/chat-thread-pull-an-issues-list.md), [Redline a contract against a playbook, and flag what is off-position](../../answers/chat-thread-redline-against-a-playbook.md), [Delete a conversation](../../answers/chat-thread-remove.md), [Rename a conversation](../../answers/chat-thread-rename.md), [Start Submit with AI](../../answers/chat-thread-request-thread.md), [Take in a conversation another screen wrote](../../answers/chat-thread-seed.md), [Start a conversation from a message](../../answers/chat-thread-start.md), [Summarise a contract in a Word document](../../answers/chat-thread-summarise-a-contract.md), [Write a memo on a document, in the house format](../../answers/chat-thread-write-a-memo-on-a-document.md).
 
 **Links that store my id.** Each row is defined on the holder's page, with its answers when I am deleted, archived or merged.
 
@@ -92,6 +92,29 @@ Made by the script into [generated/points-at-me.md](../../generated/points-at-me
 | obj-lb-playbook.lb-playbook-archive-delete (Delete a playbook, completely and without condition) | chat-thread.l.playbook | keep | A link to a thing that is gone shows a plain deleted state | conv.deleted-link.r.a-deleted-link-reads-as-deleted | [open](../../answers/obj-lb-playbook-lb-playbook-archive-delete.md) |
 | obj-lb-playbook.lb-playbook-archive-archive (Archive a playbook on purpose, so reviews stop using it) | chat-thread.l.playbook | keep | the playbook's chat keeps its address and still opens for an editor | obj-lb-playbook.r.editors-are-the-owner-and-chat-openers | [open](../../answers/obj-lb-playbook-lb-playbook-archive-archive.md) |
 | obj-lb-playbook.lb-playbook-archive-delete (Delete a playbook, completely and without condition) | chat-thread.l.playbook | keep | the playbook's chat keeps its address, `pb-ses-<key>`; it still opens, with no playbook beside it, and brings nothing in for a playbook that is gone | conv.deleted-link.r.a-deleted-link-reads-as-deleted | [open](../../answers/obj-lb-playbook-lb-playbook-archive-delete.md) |
+
+**Its own actions that other things start:**
+
+| started by | runs | full answer |
+|---|---|---|
+| the redline, then build the issues table, the deck, the memo and the email from it — the memo in the document editor, the other three in their own surfaces kind on The jobs Chat does, and the surface each one ends in (`kind.chat-job.deal-review-pack`) | chat-thread.build-a-deal-review-pack | [open](../../answers/chat-thread-build-a-deal-review-pack.md) |
+| the action Send a message in a conversation, and get the turn it runs (`chat-thread.ask`) | chat-thread.build-a-deal-review-pack | [open](../../answers/chat-thread-build-a-deal-review-pack.md) |
+| the read term, renewal, notice and option clauses and lay the dates out — the calendar kind on The jobs Chat does, and the surface each one ends in (`kind.chat-job.renewal-calendar`) | chat-thread.build-a-renewal-calendar | [open](../../answers/chat-thread-build-a-renewal-calendar.md) |
+| the action Send a message in a conversation, and get the turn it runs (`chat-thread.ask`) | chat-thread.build-a-renewal-calendar | [open](../../answers/chat-thread-build-a-renewal-calendar.md) |
+| the diff a counterparty's version against ours and show their edits as tracked changes on ours — the document editor kind on The jobs Chat does, and the surface each one ends in (`kind.chat-job.compare-two-versions`) | chat-thread.compare-two-versions | [open](../../answers/chat-thread-compare-two-versions.md) |
+| the action Send a message in a conversation, and get the turn it runs (`chat-thread.ask`) | chat-thread.compare-two-versions | [open](../../answers/chat-thread-compare-two-versions.md) |
+| the open a document as uploaded and turn an instruction into proposals to apply or skip — the document editor kind on The jobs Chat does, and the surface each one ends in (`kind.chat-job.edit-a-document`) | chat-thread.edit-a-document | [open](../../answers/chat-thread-edit-a-document.md) |
+| the action Send a message in a conversation, and get the turn it runs (`chat-thread.ask`) | chat-thread.edit-a-document | [open](../../answers/chat-thread-edit-a-document.md) |
+| the gather the asks that mention the person, wherever they came from — the actionables inbox kind on The jobs Chat does, and the surface each one ends in (`kind.chat-job.my-actionables`) | chat-thread.gather-my-actionables | [open](../../answers/chat-thread-gather-my-actionables.md) |
+| the action Send a message in a conversation, and get the turn it runs (`chat-thread.ask`) | chat-thread.gather-my-actionables | [open](../../answers/chat-thread-gather-my-actionables.md) |
+| the pull the issues out of a document into a table — the table, with a redline card beside it kind on The jobs Chat does, and the surface each one ends in (`kind.chat-job.issues-list`) | chat-thread.pull-an-issues-list | [open](../../answers/chat-thread-pull-an-issues-list.md) |
+| the action Send a message in a conversation, and get the turn it runs (`chat-thread.ask`) | chat-thread.pull-an-issues-list | [open](../../answers/chat-thread-pull-an-issues-list.md) |
+| the redline a contract against a playbook, and flag what is off-position — the document editor kind on The jobs Chat does, and the surface each one ends in (`kind.chat-job.playbook-redline`) | chat-thread.redline-against-a-playbook | [open](../../answers/chat-thread-redline-against-a-playbook.md) |
+| the action Send a message in a conversation, and get the turn it runs (`chat-thread.ask`) | chat-thread.redline-against-a-playbook | [open](../../answers/chat-thread-redline-against-a-playbook.md) |
+| the write a summary of a contract: parties, key terms, dates, obligations, and what differs from the playbook — the document editor kind on The jobs Chat does, and the surface each one ends in (`kind.chat-job.summarise-a-contract`) | chat-thread.summarise-a-contract | [open](../../answers/chat-thread-summarise-a-contract.md) |
+| the action Send a message in a conversation, and get the turn it runs (`chat-thread.ask`) | chat-thread.summarise-a-contract | [open](../../answers/chat-thread-summarise-a-contract.md) |
+| the write a memo on a document, in the house format where one is attached — the document editor, with a redline card beside it kind on The jobs Chat does, and the surface each one ends in (`kind.chat-job.memo-from-a-document`) | chat-thread.write-a-memo-on-a-document | [open](../../answers/chat-thread-write-a-memo-on-a-document.md) |
+| the action Send a message in a conversation, and get the turn it runs (`chat-thread.ask`) | chat-thread.write-a-memo-on-a-document | [open](../../answers/chat-thread-write-a-memo-on-a-document.md) |
 
 <!-- made by build.py: end -->
 
@@ -123,7 +146,7 @@ sources:
 
 **It is what makes a suggestion's target matter.** Because one thread holds several things at once,
 a follow-up has to carry the thing it belongs to rather than act on whatever is open — which is
-chat-turn.r.a-suggestion-carries-the-thing-it-is-about, and the defect she found three times in the
+chat-turn.press-a-suggestion.r.a-suggestion-carries-the-thing-it-is-about, and the defect she found three times in the
 prototype.
 
 ```example
@@ -138,124 +161,6 @@ then:
   - each card opens the thing it belongs to, not the last thing that was open
   - all three are still in the thread, in the order they were made
   - read back: coming back the next day and pressing any of the three cards opens that thing as it was left
-proof: none
-```
-
-
-#### chat-thread.r.the-asks-gathered-are-only-the-ones-the-person-could-already-read · The asks gathered are only the ones that person could already read, wherever they came from
-**When** a person asks what is waiting for them, **the system shall** gather the asks that name them from the places they are reachable — the chat tool, their mail, the signing service, the front door and this app — and **shall** gather only what that person could already have read in each, so the inbox never shows anybody a message that was not theirs.
-
-```rule
-id: chat-thread.r.the-asks-gathered-are-only-the-ones-the-person-could-already-read
-ears: event
-uses: []
-cases: [who-may]
-states: []
-status: decided
-decision: dec.2026-11-01.teams-and-roles-decide-visibility
-questions: []
-examples: [chat-thread.x.the-inbox-gathers-only-what-was-theirs]
-proofs: []
-sources:
-  - pm:request-2026-11-18-chat-prd.md "R-10.1 Gather asks that mention the user across Slack, Gmail, DocuSign, Intake and Clavia."
-  - pm:request-2026-11-18-chat-prd.md "the signed-in person's own, everywhere"
-```
-
-**This is the rule that keeps a convenience from becoming a leak.** Gathering asks across five
-places is the most tempting place in the product to read widely and sort later; the PM settled on
-2026-11-18 that the reads use the signed-in person's own permissions everywhere, so Clavia may
-surface a message only where that person could have opened it themselves. What a team-wide inbox
-would look like is not written, because she did not choose one.
-
-```example
-id: chat-thread.x.the-inbox-gathers-only-what-was-theirs
-rules: [chat-thread.r.the-asks-gathered-are-only-the-ones-the-person-could-already-read]
-case: who-may
-states: []
-given:
-  - a lawyer is named in a message in a channel she is in, and in another in a channel she is not
-  - a request in the front door is assigned to somebody else and names her nowhere
-when: she asks what her actionables are
-then:
-  - the message from her own channel is gathered
-  - the one from the channel she is not in is not, and nothing says it exists
-  - the request that is not hers and does not name her is not gathered either
-  - read back: every ask in the inbox can be traced to something she could have opened herself, in the place it came from
-proof: none
-```
-
-
-#### chat-thread.r.reviewing-the-new-version-runs-the-redline-job-on-it · Reviewing the version that came back runs the redline job on it and says which positions are missing
-**When** a person asks for the version that came back to be reviewed against the playbook, **the system shall** run the redline job on that version rather than on the one we sent, and **shall** say which of the playbook's positions it could not find in it, because a clause the other side deleted shows up as nothing at all.
-
-```rule
-id: chat-thread.r.reviewing-the-new-version-runs-the-redline-job-on-it
-ears: event
-uses: []
-cases: []
-states: []
-status: decided
-decision: dec.2026-10-27.pm-is-the-reference
-questions: []
-examples: [chat-thread.x.the-returned-version-is-reviewed]
-proofs: []
-sources:
-  - pm:request-2026-11-18-chat-prd.md "runs flow 1 on v2 and reports positions not found."
-```
-
-```example
-id: chat-thread.x.the-returned-version-is-reviewed
-rules: [chat-thread.r.reviewing-the-new-version-runs-the-redline-job-on-it]
-case: outside
-states: []
-given:
-  - a comparison is open, showing what the other side changed in the version they returned
-  - one of the playbook's positions covers a clause they deleted outright
-when: the lawyer asks for their version to be reviewed against the playbook
-then:
-  - the redline job runs on their version, not on ours
-  - the reply says which positions were not found in it, the deleted clause among them
-  - read back: the editor holds a second review, of their version, and the comparison is still there to go back to
-proof: none
-```
-
-
-#### chat-thread.r.a-file-with-no-playbook-is-asked-about · A contract sent with no playbook is asked about, with the likely one offered in a press
-**If** a contract arrives with no playbook named, **then the system shall** ask which playbook to review it against before reviewing anything, and **shall** offer the likely one as a single press, so the question costs a click rather than a sentence.
-
-```rule
-id: chat-thread.r.a-file-with-no-playbook-is-asked-about
-ears: unwanted
-uses: []
-cases: [bad-input]
-states: []
-status: decided
-decision: dec.2026-10-27.pm-is-the-reference
-questions: []
-examples: [chat-thread.x.a-contract-arrives-with-no-playbook]
-proofs: []
-sources:
-  - pm:request-2026-11-18-chat-prd.md "R-1.9 If a file is sent without a playbook, ask which playbook and offer a one-click"
-  - pm:request-2026-11-18-chat-prd.md "the choice is always the user"
-```
-
-**Asking is right even when only one playbook exists.** The prototype asks which playbook when only
-one can run, and the PM listed that as an issue — then answered the question behind it the other
-way on 2026-11-18: Clavia never picks a playbook by itself, and asks in the chat when the person
-has not said. So the asking stays, and what the sixth prototype issue wanted is not what is built.
-
-```example
-id: chat-thread.x.a-contract-arrives-with-no-playbook
-rules: [chat-thread.r.a-file-with-no-playbook-is-asked-about]
-case: bad-input
-states: []
-given:
-  - a lawyer drags a contract into the composer and sends it with no playbook chip
-when: the reply comes back
-then:
-  - nothing is reviewed yet: the reply asks which playbook to review it against
-  - the likely one is offered as a single press, and the others can be named instead
-  - read back: once she presses it the review runs against that playbook, and the redline's note under the title names it
 proof: none
 ```
 
@@ -1504,6 +1409,15 @@ proof: none
 | merge | n/a: never merged. Nothing anywhere folds two conversations into one; the only write that takes a conversation out of the list is the delete | fe:clavia/chat/chatStore.ts "remove: (threadId) => set((s) => ({ threads: s.threads.filter((t) => t.id !== threadId) }))," |
 | ask | chat-thread.ask | fe:clavia/chat/chatStore.ts "ask: (threadId, text) => {" |
 | create | chat-thread.request-thread | fe:clavia/chat/chatStore.ts "requestThread: () => {" |
+| redline | chat-thread.redline-against-a-playbook | pm:request-2026-11-18-chat-prd.md "R-1 Playbook redline (flows 1 to 3)" |
+| pack | chat-thread.build-a-deal-review-pack | pm:request-2026-11-18-chat-prd.md "R-2.1 Build four artifacts from the redline as it stands" |
+| edit | chat-thread.edit-a-document | pm:request-2026-11-18-chat-prd.md "R-4 Edit a document (flow 7)" |
+| summary | chat-thread.summarise-a-contract | pm:request-2026-11-18-chat-prd.md "R-7 Summarise a contract (flows 11 and 12)" |
+| memo | chat-thread.write-a-memo-on-a-document | pm:request-2026-11-18-chat-prd.md "R-8.1 A memo follows an attached format file" |
+| issues | chat-thread.pull-an-issues-list | pm:request-2026-11-18-chat-prd.md "R-8.2 The issues list opens as a table with 7 columns" |
+| compare | chat-thread.compare-two-versions | pm:request-2026-11-18-chat-prd.md "R-5 Compare two versions (flow 15)" |
+| calendar | chat-thread.build-a-renewal-calendar | pm:request-2026-11-18-chat-prd.md "R-9 Renewal calendar (flows 9 and 10)" |
+| actionables | chat-thread.gather-my-actionables | pm:request-2026-11-18-chat-prd.md "R-10 My actionables (flow 8)" |
 
 **The fourth create row is a maker nothing reaches.**
 `requestThread` makes the conversation the intake flow answers — the only handle shape that points at
@@ -1534,6 +1448,14 @@ chat-thread.ask.r.dispatch-is-by-prefix, which now has nothing to dispatch.
 | id | source a says | source b says | question | source |
 |---|---|---|---|---|
 | chat-thread.conflict.the-menus-offer-what-the-record-cannot-hold | the title menu offers Pin and Mark as unread, and the More menu offers Pin chat and Archive, so a reader is told a conversation can be pinned, marked unread and archived — and is told the first of those twice, from two menus, in the same word | `interface Thread` declares a handle, a name, a line of text and the turns, and nothing else, so not one of the three can be recorded on a conversation of the chat store. There, Mark as unread shows a message and changes nothing, and since 2026-10-31 both Pins and Archive are drawn off with a reason and cannot be picked. Only a conversation the agent answers can be pinned and archived, and that writes the platform case behind it, not this record. **The two sources no longer disagree about what should be true**: the PM settled it in favour of the menus, and all three are to be built (chat-thread.r.pin-unread-and-archive-are-real). This row is kept for the record of how they came to agree, and because the second half of it is still exactly what the code does with this record | q.chat-thread-has-no-pin-unread-or-archive | fe:clavia/chat/ThreadScreen.tsx "{ label: 'Pin', icon: 'pin', keyHint: 'P', disabled: true" · fe:clavia/chat/ThreadScreen.tsx "run: () => toast('Marked unread.')" · fe:clavia/chat/ThreadScreen.tsx "{ label: 'Pin chat', icon: 'pin', disabled: true" · fe:clavia/chat/types.ts "id: string" · fe:clavia/chat/types.ts "title: string" · fe:clavia/chat/types.ts "meta: string" · fe:clavia/chat/types.ts "messages: Message[]" |
+| chat-thread.conflict.a-clause-holds-several-of-their-edits | chat-thread.compare-two-versions.x.a-counterpartys-version-is-compared and chat-thread.compare-two-versions.x.a-comparison-reply-lists-the-clauses: one entry in the change list per clause they touched | the shared Chat prototype makes one tracked change per edit, so one clause can hold several, and Context counts them per clause | q.chat-thread-compare-two-versions-one-change-per-clause-or-several | n/a: the book's examples carry no source of their own; the prototype is not in this repo, so it is not quoted |
+| chat-thread.conflict.a-second-message-is-taken-while-a-job-runs | chat-thread.ask.r.one-typed-message-at-a-time: a second typed Send is refused while a reply runs, and keeps the words | the shared Chat prototype's composer never waits: Send and Enter start a second job while the first runs | q.chat-thread-a-second-message-while-a-job-runs | n/a: the book's rule quotes the code on its own page; the prototype is not in this repo, so it is not quoted |
+| chat-thread.conflict.a-job-renames-the-conversation | chat-thread.start.r.title-is-cut-at-38: a conversation is named from its first message | the shared Chat prototype renames the conversation after each job's output, and adds a History entry for it | q.chat-thread-a-job-names-the-conversation-after-its-output | n/a: the book's rule quotes the code on its own page; the prototype is not in this repo, so it is not quoted |
+| chat-thread.conflict.a-matching-position-is-called-on-position | chat-turn.show-tracked-changes-on-a-document.r.the-editor-says-what-every-playbook-position-did: the states are Redlined, Matches and Not found | the shared Chat prototype labels the second state On position | q.chat-thread-a-position-that-matches-is-called-matches | pm:request-2026-11-18-chat-prd.md "Context menu lists every playbook position with its status for this document (Redlined, Matches, Not found)." |
+| chat-thread.conflict.the-deck-drops-a-slide | chat-turn.build-a-deck.r.the-packs-deck-is-five-slides-in-a-fixed-order: five slides, in one order | the shared Chat prototype leaves out the medium and low slide when there is no high risk or nothing else, so a deck can have four slides, and its last slide is called Decisions for this meeting | q.chat-thread-build-a-deal-review-pack-always-five-slides | pm:request-2026-11-18-chat-prd.md "R-2.3 Deck slides: title, where we stand" |
+| chat-thread.conflict.which-chat-runs-the-jobs | the live Clavia agent, which New Chat runs (chat-thread.r.how-chat-reaches-the-ai-flows), never judges a document against a playbook, the law or the market outside Word: a document someone sends for legal to look at goes to intake-drafting, not to a review | the PM's Chat PRD makes New Chat the one place for the common legal jobs, and five of them judge a document: redline it against a playbook, edit it, compare two versions, write a memo on it and pull its issues list | n/a: today's code against the target, named and not asked. The PM ruled the Chat PRD is the target and the pages already here stay as today (pm:request-2026-11-18-chat-prd.md "It is the target, and the pages already there stay as they are."), and no PM answer stands behind the agent's line, so the line is changed by the job tickets' agent work. Who may run a job is q.chat-thread-who-may-run-a-job | be:entities/ai_agent/clavia_agent_124.json "judging it against a playbook, the law or the market is legal's, so outside Word you never do that yourself" · be:entities/ai_agent/clavia_agent_124.json "is such a need, not one for you to review" · pm:request-2026-11-18-chat-prd.md "One entry point for the common legal jobs: review, draft, edit, compare, summarise, track dates, triage asks." · pm:request-2026-11-18-chat-prd.md "R-1.1 On Send with a contract and a playbook, show steps: read file, split into clauses, check N playbook positions, draft M tracked changes." · pm:request-2026-11-18-chat-prd.md "R-8 Memo and issues list from a document (flows 13 and 14)" |
+| chat-thread.conflict.a-summary-is-set-against-a-playbook | the live Clavia agent, which New Chat runs (chat-thread.r.how-chat-reaches-the-ai-flows), never judges a document against a playbook outside Word | a contract summary ends with the points where the contract differs from the current playbook (chat-turn.write-a-document.r.a-contract-summary-has-one-shape), so the summary job sets the contract against a playbook in New Chat. chat-thread.conflict.which-chat-runs-the-jobs names the five other jobs that do | n/a: today's code against the target, named and not asked, for the same reason as chat-thread.conflict.which-chat-runs-the-jobs: the PM ruled the Chat PRD is the target (pm:request-2026-11-18-chat-prd.md "It is the target, and the pages already there stay as they are."), so the line is changed by the summary ticket's agent work | be:entities/ai_agent/clavia_agent_124.json "judging it against a playbook, the law or the market is legal's, so outside Word you never do that yourself" · pm:request-2026-11-18-chat-prd.md "R-7.1 Produce a summary document: header block (agreement, parties, status, prepared by), overview, key terms, dates, obligations, points that differ from the current playbook." |
+| chat-thread.conflict.the-agent-reads-none-of-the-outside-places | chat-thread.gather-my-actionables.r.each-place-is-read-through-a-connection: the actionables job reads the asks that name the person in Slack, Gmail and DocuSign | the Clavia agent as saved in this repo has no tool that reads Slack, Gmail or DocuSign. Its tools are reading playbooks, asking a question, reading a file, making a playbook, searching the web and making a document, and its other capabilities are the code sandbox and skills. This is version 124, saved on 2026-11-06, and `backend/` is behind the live agent | n/a: today's code against the target, named and not asked. The PM ruled the Chat PRD is the target and the pages already here stay as today (pm:request-2026-11-18-chat-prd.md "It is the target, and the pages already there stay as they are."), so the reads are the work of the job's tickets | be:docs/agents/clavia-agent.md "createDocxOrPdf (built-in, editable document)" · be:docs/agents/clavia-agent.md "Other capabilities on: executeCodeInSandbox, loadSkill" · be:docs/agents/clavia-agent.md "Version 124 (draft, 2026-11-06, the LB-499 export" · pm:request-2026-11-18-chat-prd.md "R-10.1 Gather asks that mention the user across Slack, Gmail, DocuSign, Intake and Clavia." |
 
 ## 14. Open questions
 
@@ -1749,3 +1671,137 @@ who: [product]
 status: answered
 answer: the recommended option — pm:answers.md "an address in a section hidden this phase opens New Chat". Sujal Aggarwal, in chat, 2026-11-12, chose "Hidden sections go to New Chat" for Atlas LB-623, whose words are "First Page should open new chat … Expected : New chat opened".
 ```
+
+**Questions the chat jobs share.** The nine chat jobs each have a page of their own
+(kinds-chat-job.md names them), and these are asked of several of them in the same words, so each
+is asked once, here, and each job's case row names it.
+
+```question
+id: q.chat-thread-a-job-input-is-gone
+blocks: [chat-thread.redline-against-a-playbook.k.deleted-link, chat-thread.summarise-a-contract.k.deleted-link, chat-thread.compare-two-versions.k.deleted-link, chat-thread.build-a-renewal-calendar.k.deleted-link, chat-thread.build-a-deal-review-pack.k.deleted-link, chat-thread.edit-a-document.k.deleted-link, chat-thread.write-a-memo-on-a-document.k.deleted-link, chat-thread.pull-an-issues-list.k.deleted-link, chat-turn.build-a-calendar.k.deleted-link]
+ask: A chip in the composer names something the job will read — a playbook, a Repository contract, a message in another system — and that thing is deleted, or the person may no longer open it, between the chip being added and Send being pressed. What does the job do?
+options: [the reply says which input is gone or is not theirs to open, and runs nothing until the person picks another (recommended); the job runs on the inputs that are left, and the reply says which one it left out]
+recommended: the reply says which input is gone or is not theirs to open, and runs nothing until the person picks another
+default_if_no_answer: the reply says which input is gone or is not theirs to open, and runs nothing until the person picks another
+door: two-way
+level: edge
+who: the PM, Apoorva Ankit
+status: open
+answer: none
+```
+
+```question
+id: q.chat-thread-a-job-checks-who-may-on-the-server
+blocks: [chat-thread.redline-against-a-playbook.k.server-check, chat-thread.build-a-deal-review-pack.k.server-check, chat-thread.edit-a-document.k.server-check, chat-thread.summarise-a-contract.k.server-check, chat-thread.write-a-memo-on-a-document.k.server-check, chat-thread.pull-an-issues-list.k.server-check, chat-thread.compare-two-versions.k.server-check, chat-thread.build-a-renewal-calendar.k.server-check, chat-thread.gather-my-actionables.k.server-check, chat-turn.write-a-document.k.server-check, chat-turn.build-a-deck.k.server-check, chat-turn.draft-an-email.k.server-check, chat-turn.build-a-table.k.server-check, chat-turn.build-a-calendar.k.server-check, chat-turn.build-an-actionables-inbox.k.server-check]
+ask: Each chat job runs for the person who pressed Send, and the PM's answer of 2026-11-18 is that the reads use "the signed-in person's own" permissions everywhere. Must the server check, on every call a job makes, that this person may write in the conversation and may open each thing the job reads, so a call made around the screen is refused too?
+options: [yes: every call a job makes is checked on the server, as the signed-in person, and a call they may not make is refused with a reason (recommended); the screen's own checks are enough]
+recommended: yes: every call a job makes is checked on the server, as the signed-in person, and a call they may not make is refused with a reason
+default_if_no_answer: wait
+door: one-way
+level: edge
+who: the PM, Apoorva Ankit
+status: open
+answer: none
+```
+
+```question
+id: q.chat-thread-what-a-job-sends-out-must-not-hold
+blocks: [chat-turn.switch-on-the-deck-tool.k.outside-must-not-hold, chat-turn.switch-on-the-table-tool.k.outside-must-not-hold, chat-turn.switch-on-the-email-tool.k.outside-must-not-hold, chat-turn.instruct-the-document-tool.k.outside-must-not-hold, chat-thread.build-a-renewal-calendar.k.outside-must-not-hold, chat-thread.gather-my-actionables.k.outside-must-not-hold, chat-thread.build-a-deal-review-pack.k.outside-must-not-hold, chat-thread.summarise-a-contract.k.outside-must-not-hold, chat-thread.pull-an-issues-list.k.outside-must-not-hold, chat-turn.draft-an-email.k.outside-must-not-hold, chat-turn.build-a-calendar.k.outside-must-not-hold]
+ask: Some jobs can hand words to people outside the app: the deal review pack's email to the other side, a summary or an issues list emailed on, the calendar's deadline email to contract owners, and the inbox's reply posted where an ask came from. What must such an output never hold, and what shape must it keep?
+options: [only the words the person saw on the panel when they pressed, with no address inside the app, no draft note, and nothing from a contract the reader was not sent (recommended); whatever the job drafted, as it stands]
+recommended: only the words the person saw on the panel when they pressed, with no address inside the app, no draft note, and nothing from a contract the reader was not sent
+default_if_no_answer: wait
+door: one-way
+level: edge
+who: the PM, Apoorva Ankit
+status: open
+answer: none
+```
+
+```question
+id: q.chat-thread-who-may-run-a-job
+blocks: [chat-thread.redline-against-a-playbook.k.who-may, chat-thread.build-a-deal-review-pack.k.who-may, chat-thread.edit-a-document.k.who-may, chat-thread.summarise-a-contract.k.who-may, chat-thread.write-a-memo-on-a-document.k.who-may, chat-thread.pull-an-issues-list.k.who-may, chat-thread.compare-two-versions.k.who-may, chat-turn.write-a-document.k.who-may, chat-turn.build-a-deck.k.who-may, chat-turn.draft-an-email.k.who-may, chat-turn.build-a-table.k.who-may]
+ask: The PRD's user is "an in-house lawyer or legal ops lead", and the composer that starts every job is open to a requester as well as a lawyer (chat-thread.ask). Who may run the chat jobs — the redline, the pack, an edit, a summary, a memo, an issues list and a comparison?
+options: [anybody who may send in the conversation, a requester included, each job reading only what that person may already open (recommended); the Legal team only, and a requester who asks is told the job is for legal]
+recommended: anybody who may send in the conversation, a requester included, each job reading only what that person may already open
+default_if_no_answer: wait
+door: one-way
+level: edge
+who: the PM, Apoorva Ankit
+status: open
+answer: none
+```
+
+```question
+id: q.chat-thread-a-job-email-is-really-sent
+blocks: [chat-thread.build-a-deal-review-pack.k.outside, chat-thread.build-a-deal-review-pack.k.outside-value, chat-thread.summarise-a-contract.k.outside, chat-thread.summarise-a-contract.k.outside-value, chat-thread.pull-an-issues-list.k.outside, chat-thread.pull-an-issues-list.k.outside-value, chat-turn.draft-an-email.k.outside, chat-turn.draft-an-email.k.outside-value, chat-turn.draft-an-email.r.an-email-is-a-draft-the-person-sends, chat-turn.build-a-calendar.r.the-deadline-emails-are-drafted-by-the-email-action]
+ask: Three jobs end in an email: the deal review pack's to the other side's contact, a summary sent to a named person (R-7.4), and an issues list emailed on (R-8.2). The PRD keeps "Sending email" out of v1 and says the email surface's Send "opens the mail app", and also says "v1 needs real send, post and tag, or clear labels". The platform's own email draft, which the pack's email is (chat-turn.draft-an-email), never sends by itself: its Send goes out only through a mailbox connected to the agent, and it cannot open the person's own mail app. So the first option needs Copy, or a draft of our own. For v1, who sends, and to whom?
+options: [Send opens the person's own mail app with the draft, addressed to the person the job named, and nothing leaves until they send it there (recommended); the app sends the email itself, as the person; the person presses Send on the platform's draft, and it goes through a mailbox connected for them]
+recommended: Send opens the person's own mail app with the draft, addressed to the person the job named, and nothing leaves until they send it there
+default_if_no_answer: wait
+door: one-way
+level: edge
+who: the PM, Apoorva Ankit
+status: open
+answer: none
+```
+
+**From the shared Chat prototype (2026-11-19).** Each question below asks the PM about one small behaviour of the Chat prototype Saumya Pandey shared on 2026-11-19. It is not in this repo, so it is never quoted; its way is the recommended option unless the PRD says otherwise (prd-work/research/2026-11-19-chat-artifact-citations.md lists every behaviour).
+
+```question
+id: q.chat-thread-a-second-message-while-a-job-runs
+blocks: [chat-thread.conflict.a-second-message-is-taken-while-a-job-runs]
+ask: chat-thread.ask.r.one-typed-message-at-a-time refuses a second typed message while a reply runs. In the shared Chat prototype the composer never waits: Send and Enter work at any time, and a second job can start while the first still runs. Which holds for the chat jobs?
+options: [the book's rule: one typed message at a time, and a second Send waits with the words kept | as the shared Chat prototype does: a second message is taken at once]
+recommended: the book's rule: one typed message at a time, and a second Send waits with the words kept
+default_if_no_answer: the book's rule: one typed message at a time, and a second Send waits with the words kept
+door: two-way
+level: edge
+who: the PM, Apoorva Ankit
+status: open
+answer: none
+```
+
+```question
+id: q.chat-thread-a-job-names-the-conversation-after-its-output
+blocks: [chat-thread.conflict.a-job-renames-the-conversation]
+ask: chat-thread.start.r.title-is-cut-at-38 names a conversation from its first message. In the shared Chat prototype each job renames it after its output ("Renewal calendar", the document's short name with "review", "· summary" or "· editing") and adds an entry to History. Which holds?
+options: [the book's rule: the conversation keeps the name from its first message | as the shared Chat prototype does: each job renames the conversation after what it made]
+recommended: the book's rule: the conversation keeps the name from its first message
+default_if_no_answer: the book's rule: the conversation keeps the name from its first message
+door: two-way
+level: edge
+who: the PM, Apoorva Ankit
+status: open
+answer: none
+```
+
+```question
+id: q.chat-thread-which-playbook-a-summary-memo-or-list-uses
+blocks: [chat-turn.hand-the-playbook-to-the-agent.r.a-summary-memo-or-list-is-handed-its-playbook, chat-turn.hand-the-review-state-to-the-agent.r.an-issues-list-or-a-memo-is-handed-its-review, chat-turn.write-a-document.r.a-contract-summary-has-one-shape, chat-turn.write-a-document.r.a-memo-follows-the-format-it-was-given, chat-thread.pull-an-issues-list.r.the-agent-is-handed-the-documents-review, chat-thread.edit-a-document.r.an-instruction-becomes-proposals-of-three-kinds, chat-thread.summarise-a-contract.r.the-agent-is-handed-the-contract, chat-thread.write-a-memo-on-a-document.r.the-agent-is-handed-the-document-and-its-format-file]
+ask: A summary ends with where the contract differs from the playbook, and a memo, an issues list and "Align the whole NDA with our playbook" in an edit all check against one. In the shared Chat prototype they use its one playbook without asking. The PM said on 2026-11-18 that Clavia never picks a playbook by itself and asks in the chat when the person has not named one. Her words are general, but the book carries them on the redline job only (chat-thread.redline-against-a-playbook.r.a-file-with-no-playbook-is-asked-about), and no card saved them for the other jobs. These jobs cannot be built without knowing which playbook they read, which is why this is main. What do they do?
+options: [they ask which playbook in the chat when none was named, as the redline job does | they use the playbook the person used last in the conversation, and say which]
+recommended: they ask which playbook in the chat when none was named, as the redline job does
+default_if_no_answer: they ask which playbook in the chat when none was named, as the redline job does
+door: two-way
+level: main
+who: the PM, Apoorva Ankit
+status: open
+answer: none
+seen: prd-work/pm/request-2026-11-18-chat-prd.md "and if no told by user ask them in the chat only"
+```
+
+```question
+id: q.chat-thread-a-position-that-matches-is-called-matches
+blocks: [chat-thread.conflict.a-matching-position-is-called-on-position]
+ask: chat-turn.show-tracked-changes-on-a-document.r.the-editor-says-what-every-playbook-position-did names the three states Redlined, Matches and Not found, from the PRD. In the shared Chat prototype the second one reads "On position". Which word does the list use?
+options: [Matches, as the PRD says | On position, as the shared Chat prototype does]
+recommended: Matches, as the PRD says
+default_if_no_answer: Matches, as the PRD says
+door: two-way
+level: edge
+who: the PM, Apoorva Ankit
+status: open
+answer: none
+```
+

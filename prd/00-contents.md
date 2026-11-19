@@ -45,24 +45,61 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Canvas kinds](part-1-chat/kinds-canvas.md) | kind.canvas | kinds | draft | 0 | 0 | 0 |
 | [What a card under a reply leads to](part-1-chat/kinds-chat-artifact.md) | kind.chat-artifact | kinds | draft | 0 | 0 | 0 |
 | [The jobs Chat does, and the surface each one ends in](part-1-chat/kinds-chat-job.md) | kind.chat-job | kinds | draft | 0 | 0 | 0 |
-| [What the panel beside the chat can be](part-1-chat/kinds-panel-surface.md) | kind.panel-surface | kinds | draft | 0 | 0 | 0 |
+| [What the panel beside the chat can be](part-1-chat/kinds-panel-surface.md) | kind.panel-surface | kinds | draft | 0 | 0 | 1 |
 | [Where a step, a result row or a citation says it went](part-1-chat/kinds-trace-source.md) | kind.trace-source | kinds | draft | 0 | 0 | 0 |
-| [Canvas](part-1-chat/canvas/00-about.md) | canvas | thing | draft | 56 | 1 | 5 |
+| [Canvas](part-1-chat/canvas/00-about.md) | canvas | thing | draft | 22 | 1 | 43 |
 | [Close the canvas](part-1-chat/canvas/close.md) | canvas.close | action | draft | 5 | 0 | 0 |
+| [Copy the clean draft or the issues summary, or show the clean copy, from the editor's More menu](part-1-chat/canvas/copy-or-show-a-clean-copy.md) | canvas.copy-or-show-a-clean-copy | action | draft | 2 | 0 | 0 |
+| [Export a document from the editor, as Word with or without its tracked changes, or as PDF](part-1-chat/canvas/export-a-document.md) | canvas.export-a-document | action | draft | 2 | 1 | 0 |
+| [Lay out the chat and the panel: the chat narrows, the panel expands to the full width or closes](part-1-chat/canvas/lay-out-the-chat-and-the-panel.md) | canvas.lay-out-the-chat-and-the-panel | action | draft | 2 | 0 | 0 |
+| [Press an output card under a reply to open its output beside the chat](part-1-chat/canvas/open-an-output-from-its-card.md) | canvas.open-an-output-from-its-card | action | draft | 4 | 0 | 0 |
 | [Open a playbook in the canvas](part-1-chat/canvas/open-playbook.md) | canvas.open-playbook | action | draft | 5 | 0 | 1 |
 | [Open a request draft in the canvas](part-1-chat/canvas/open-request.md) | canvas.open-request | action | draft | 4 | 0 | 1 |
+| [Press a clause chip, or View playbook clause, to open the clause a claim rests on](part-1-chat/canvas/open-the-clause-a-chip-cites.md) | canvas.open-the-clause-a-chip-cites | action | draft | 3 | 1 | 0 |
 | [Put the canvas full screen, or beside the conversation again](part-1-chat/canvas/set-expanded.md) | canvas.set-expanded | action | draft | 5 | 0 | 1 |
 | [Read an older version in the canvas](part-1-chat/canvas/set-version.md) | canvas.set-version | action | draft | 7 | 0 | 0 |
 | [Resize the canvas](part-1-chat/canvas/set-width.md) | canvas.set-width | action | draft | 6 | 0 | 1 |
-| [Conversation](part-1-chat/chat-thread/00-about.md) | chat-thread | thing | draft | 33 | 0 | 12 |
+| [Accept, reject or undo one change on its card, or take its fallback](part-1-chat/canvas/settle-a-change.md) | canvas.settle-a-change | action | draft | 2 | 1 | 1 |
+| [Accept every change, reject every change, or reset the review, from the editor's More menu](part-1-chat/canvas/settle-every-change.md) | canvas.settle-every-change | action | draft | 1 | 0 | 0 |
+| [Turn Show changes or Track changes on or off in the editor](part-1-chat/canvas/switch-show-or-track-changes.md) | canvas.switch-show-or-track-changes | action | draft | 3 | 0 | 0 |
+| [Tag a document to an Intake request from the editor](part-1-chat/canvas/tag-a-document-to-a-request.md) | canvas.tag-a-document-to-a-request | action | draft | 1 | 1 | 0 |
+| [Conversation](part-1-chat/chat-thread/00-about.md) | chat-thread | thing | draft | 30 | 0 | 21 |
 | [Send a message in a conversation, and get the turn it runs](part-1-chat/chat-thread/ask.md) | chat-thread.ask | action | draft | 19 | 0 | 2 |
+| [Build a deal review pack from a redline: issues table, deck, memo and email](part-1-chat/chat-thread/build-a-deal-review-pack.md) | chat-thread.build-a-deal-review-pack | action | draft | 3 | 0 | 4 |
+| [Build a renewal calendar from the term, renewal, notice and option clauses](part-1-chat/chat-thread/build-a-renewal-calendar.md) | chat-thread.build-a-renewal-calendar | action | draft | 2 | 0 | 16 |
+| [Compare two versions, and show their edits as tracked changes on ours](part-1-chat/chat-thread/compare-two-versions.md) | chat-thread.compare-two-versions | action | draft | 3 | 0 | 4 |
+| [Edit a document: open it as uploaded, and turn an instruction into proposals](part-1-chat/chat-thread/edit-a-document.md) | chat-thread.edit-a-document | action | draft | 1 | 0 | 6 |
+| [Gather the asks that mention me, wherever they came from](part-1-chat/chat-thread/gather-my-actionables.md) | chat-thread.gather-my-actionables | action | draft | 3 | 1 | 17 |
 | [Open the conversation a playbook is changed in](part-1-chat/chat-thread/playbook-thread.md) | chat-thread.playbook-thread | action | draft | 7 | 0 | 0 |
+| [Pull the issues out of a document into a table](part-1-chat/chat-thread/pull-an-issues-list.md) | chat-thread.pull-an-issues-list | action | draft | 2 | 1 | 5 |
+| [Redline a contract against a playbook, and flag what is off-position](part-1-chat/chat-thread/redline-against-a-playbook.md) | chat-thread.redline-against-a-playbook | action | draft | 4 | 0 | 7 |
 | [Delete a conversation](part-1-chat/chat-thread/remove.md) | chat-thread.remove | action | draft | 4 | 0 | 0 |
 | [Rename a conversation](part-1-chat/chat-thread/rename.md) | chat-thread.rename | action | draft | 7 | 0 | 0 |
 | [Start Submit with AI](part-1-chat/chat-thread/request-thread.md) | chat-thread.request-thread | action | removed | 2 | 0 | 0 |
 | [Take in a conversation another screen wrote](part-1-chat/chat-thread/seed.md) | chat-thread.seed | action | draft | 3 | 0 | 0 |
 | [Start a conversation from a message](part-1-chat/chat-thread/start.md) | chat-thread.start | action | removed | 4 | 0 | 0 |
-| [Turn](part-1-chat/chat-turn/00-about.md) | chat-turn | thing | draft | 14 | 0 | 2 |
+| [Summarise a contract in a Word document](part-1-chat/chat-thread/summarise-a-contract.md) | chat-thread.summarise-a-contract | action | draft | 3 | 0 | 5 |
+| [Write a memo on a document, in the house format](part-1-chat/chat-thread/write-a-memo-on-a-document.md) | chat-thread.write-a-memo-on-a-document | action | draft | 1 | 0 | 5 |
+| [Turn](part-1-chat/chat-turn/00-about.md) | chat-turn | thing | draft | 5 | 0 | 8 |
+| [Build the renewal calendar a chat job asks for, beside the chat](part-1-chat/chat-turn/build-a-calendar.md) | chat-turn.build-a-calendar | action | draft | 7 | 3 | 3 |
+| [Build the deck a chat job asks for, as the platform's own deck beside the chat](part-1-chat/chat-turn/build-a-deck.md) | chat-turn.build-a-deck | action | draft | 2 | 1 | 1 |
+| [Build the issues table a chat job asks for, as the platform's own table beside the chat](part-1-chat/chat-turn/build-a-table.md) | chat-turn.build-a-table | action | draft | 6 | 1 | 3 |
+| [Build the actionables inbox a chat job asks for, beside the chat](part-1-chat/chat-turn/build-an-actionables-inbox.md) | chat-turn.build-an-actionables-inbox | action | draft | 5 | 2 | 0 |
+| [Draft the email a chat job asks for, as the platform's own email draft beside the chat](part-1-chat/chat-turn/draft-an-email.md) | chat-turn.draft-an-email | action | draft | 4 | 1 | 2 |
+| [Draw an agent reply in the chat: what Clavia is doing, its steps, the result with clause chips, a card per output, and follow-ups](part-1-chat/chat-turn/draw-a-reply.md) | chat-turn.draw-a-reply | action | draft | 4 | 3 | 2 |
+| [Hand the agent the chosen playbook's positions and fallbacks](part-1-chat/chat-turn/hand-the-playbook-to-the-agent.md) | chat-turn.hand-the-playbook-to-the-agent | action | draft | 2 | 1 | 1 |
+| [Hand the agent the redline's review state, so every output agrees with it](part-1-chat/chat-turn/hand-the-review-state-to-the-agent.md) | chat-turn.hand-the-review-state-to-the-agent | action | draft | 2 | 1 | 1 |
+| [Tell the agent's document tool what each job's document holds](part-1-chat/chat-turn/instruct-the-document-tool.md) | chat-turn.instruct-the-document-tool | action | draft | 1 | 0 | 0 |
+| [Show a document with tracked changes beside the chat, for the person to accept or reject one by one](part-1-chat/chat-turn/mark-up-a-document.md) | chat-turn.mark-up-a-document | action | removed | 0 | 0 | 0 |
+| [Press a follow-up under a reply, which sends it as your own message about its own output](part-1-chat/chat-turn/press-a-suggestion.md) | chat-turn.press-a-suggestion | action | draft | 2 | 0 | 0 |
+| [Show an output beside the chat, in the platform's viewer inside Clavia's own chat](part-1-chat/chat-turn/show-an-output-beside-the-chat.md) | chat-turn.show-an-output-beside-the-chat | action | draft | 2 | 1 | 1 |
+| [Open a person's own document as it was sent, with proposals that wait until they are applied](part-1-chat/chat-turn/show-proposals-on-a-document.md) | chat-turn.show-proposals-on-a-document | action | draft | 4 | 0 | 0 |
+| [Show a document with tracked changes beside the chat, for the person to accept or reject one by one](part-1-chat/chat-turn/show-tracked-changes-on-a-document.md) | chat-turn.show-tracked-changes-on-a-document | action | draft | 7 | 2 | 2 |
+| [Switch on the agent's deck tool, and tell it how a job's deck is laid out](part-1-chat/chat-turn/switch-on-the-deck-tool.md) | chat-turn.switch-on-the-deck-tool | action | draft | 1 | 0 | 0 |
+| [Switch on the agent's email tool, and tell it what each job's email says](part-1-chat/chat-turn/switch-on-the-email-tool.md) | chat-turn.switch-on-the-email-tool | action | draft | 1 | 0 | 0 |
+| [Switch on the agent's table tool, and tell it never to make up a row](part-1-chat/chat-turn/switch-on-the-table-tool.md) | chat-turn.switch-on-the-table-tool | action | draft | 2 | 0 | 0 |
+| [Upload the firm's PowerPoint template that every deck is built on](part-1-chat/chat-turn/upload-the-deck-template.md) | chat-turn.upload-the-deck-template | action | draft | 2 | 2 | 2 |
+| [Write the memo or document a chat job asks for, as the platform's own document beside the chat](part-1-chat/chat-turn/write-a-document.md) | chat-turn.write-a-document | action | draft | 5 | 1 | 3 |
 | [Chat message](part-1-chat/service-hub-message/00-about.md) | service-hub-message | thing | planned | 0 | 0 | 0 |
 
 ## part-2-playbooks
@@ -566,6 +603,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Every document's 7 years start the day after its End date](decisions/dec.2026-11-18.seven-years-from-the-end-date-for-every-document.md) | dec.2026-11-18.seven-years-from-the-end-date-for-every-document | decision | agreed | 0 | 0 | 0 |
 | [The upload card's × hides it until the upload ends, and a top-right notice says when it ends out of the card's sight](decisions/dec.2026-11-18.upload-card-hides-and-notifies.md) | dec.2026-11-18.upload-card-hides-and-notifies | decision | agreed | 0 | 0 | 0 |
 | [A Clavia document keeps a link to its Intake request and the envelope's certificate of completion](decisions/dec.2026-11-19.a-clavia-document-links-its-request-and-keeps-its-certificate.md) | dec.2026-11-19.a-clavia-document-links-its-request-and-keeps-its-certificate | decision | agreed | 0 | 0 | 0 |
+| [The four outputs of a chat job are the platform's own artifacts, not panels Legal Brain builds](decisions/dec.2026-11-19.chat-outputs-are-platform-artifacts.md) | dec.2026-11-19.chat-outputs-are-platform-artifacts | decision | agreed | 0 | 0 | 0 |
 
 ## conventions
 

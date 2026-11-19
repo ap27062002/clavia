@@ -11,8 +11,8 @@
   "slice": "slice.chat-thread-edit-with-chat-opening",
   "feature": "feat.chat-flows.scope.three-flows",
   "level": "",
-  "status": "confirmed",
-  "reason": "LB-576: a book error: the book said nothing of what a playbook's new chat shows before its first message",
+  "status": "dropped",
+  "reason": "fixed: LB-576 (20722842, 2026-11-11): a playbook's new chat draws the quill over Ask Clavia in the copilot's agentDetails slot at fe:clavia/playbooks/PlaybookChatGreeting.tsx \"export const GREETING_SLOTS = { agentDetails: <PlaybookChatGreeting /> }\" (rechecked 2026-11-19)",
   "found_by": "dev-loop LB-576",
   "hint": "",
   "keep_near": ""
@@ -29,8 +29,8 @@
   "slice": "slice.chat-thread-edit-with-chat-opening",
   "feature": "feat.chat-flows.scope.three-flows",
   "level": "",
-  "status": "confirmed",
-  "reason": "LB-576: a book error: screen.rail.collapse named Submit with AI alone, and the same shape on a playbook's chat was missed",
+  "status": "dropped",
+  "reason": "fixed: LB-576 (20722842, 2026-11-11): the rail folds while a playbook is docked beside its chat and unfolds on leaving, at fe:clavia/chat/ThreadScreen.tsx \"useFoldedRail(useArtifactStore((s) => playbookDockedBeside(s.open, pbId)))\" (rechecked 2026-11-19)",
   "found_by": "dev-loop LB-576",
   "hint": "",
   "keep_near": ""

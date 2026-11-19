@@ -11,8 +11,8 @@
     "slice": "slice.lb-623-hidden-sections-open-new-chat",
     "feature": "feat.chat-flows.scope.one-surface",
     "level": "",
-    "status": "confirmed",
-    "reason": "LB-623 (12 Nov): Sujal chose Hidden sections go to New Chat",
+    "status": "dropped",
+    "reason": "fixed: LB-623 (661fe752): every route of the shell, /requests/* too, sits inside ThisPhaseOnly, which sends a hidden section's address to New Chat at fe:App.tsx \"return inHiddenSection(pathname) ? <Navigate to=\"/\" replace /> : children\" (rechecked 2026-11-19)",
     "found_by": "check-today-lb-623",
     "hint": "",
     "keep_near": ""

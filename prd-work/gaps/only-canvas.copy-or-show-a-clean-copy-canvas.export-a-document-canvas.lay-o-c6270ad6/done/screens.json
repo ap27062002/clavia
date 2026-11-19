@@ -1,0 +1,53 @@
+[
+ {
+  "id": "missing-screen-control:screen.document-editor.export",
+  "kind": "missing-screen-control",
+  "book_id": "screen.document-editor.export",
+  "part": "screens",
+  "target_says": "control \"Export\" on ours: not built yet. the editor's header calls no action: opens the Export menu, whose items are the three rows below",
+  "code_does": "the inventory has no screen control screen.document-editor.export, and its words are not in the screen's code file",
+  "source": "",
+  "severity": "normal",
+  "slice": "slice.document-editor-export",
+  "feature": "",
+  "level": "",
+  "status": "dropped",
+  "reason": "same as missing-action:canvas.export-a-document: Export calls no action and only opens the menu of that action's three items, on an editor that is not drawn at all",
+  "found_by": "find.py",
+  "hint": ""
+ },
+ {
+  "id": "missing-screen-control:screen.document-editor.more",
+  "kind": "missing-screen-control",
+  "book_id": "screen.document-editor.more",
+  "part": "screens",
+  "target_says": "control \"More\" on ours: not built yet. the editor's header calls no action: opens the More menu, whose items are the six rows below",
+  "code_does": "the inventory has no screen control screen.document-editor.more, and its words are not in the screen's code file",
+  "source": "",
+  "severity": "normal",
+  "slice": "slice.document-editor-more",
+  "feature": "",
+  "level": "",
+  "status": "dropped",
+  "reason": "same as missing-action:canvas.settle-every-change and missing-action:canvas.copy-or-show-a-clean-copy: More calls no action and only opens the menu of those two actions' six items",
+  "found_by": "find.py",
+  "hint": ""
+ },
+ {
+  "id": "missing-screen-control:screen.document-editor.tag",
+  "kind": "missing-screen-control",
+  "book_id": "screen.document-editor.tag",
+  "part": "screens",
+  "target_says": "control \"Tag\" on ours: not built yet. the editor's header calls no action: opens the searchable list of Intake requests, whose rows are screen.document-editor.tag-pick",
+  "code_does": "the inventory has no screen control screen.document-editor.tag, and its words are not in the screen's code file",
+  "source": "",
+  "severity": "normal",
+  "slice": "slice.screen-document-editor",
+  "feature": "",
+  "level": "",
+  "status": "dropped",
+  "reason": "same as missing-action:canvas.tag-a-document-to-a-request, which is a book question, not a code gap: its only rule is conflict and waits on the one-way q.canvas-a-redline-tag-writes-to-intake",
+  "found_by": "find.py",
+  "hint": ""
+ }
+]

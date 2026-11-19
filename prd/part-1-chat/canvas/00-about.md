@@ -90,7 +90,7 @@ None: this thing has no part-way state, so nothing reaches one through it.
 Made by the script into [generated/points-at-me.md](../../generated/points-at-me.md). Not written here.
 
 <!-- made by build.py: start. Do not edit by hand. -->
-**What happens when someone acts on it:** [Close the canvas](../../answers/canvas-close.md), [Open a playbook in the canvas](../../answers/canvas-open-playbook.md), [Open a request draft in the canvas](../../answers/canvas-open-request.md), [Put the canvas full screen, or beside the conversation again](../../answers/canvas-set-expanded.md), [Read an older version in the canvas](../../answers/canvas-set-version.md), [Resize the canvas](../../answers/canvas-set-width.md).
+**What happens when someone acts on it:** [Close the canvas](../../answers/canvas-close.md), [Copy the clean draft or the issues summary, or show the clean copy, from the editor's More menu](../../answers/canvas-copy-or-show-a-clean-copy.md), [Export a document from the editor, as Word with or without its tracked changes, or as PDF](../../answers/canvas-export-a-document.md), [Lay out the chat and the panel: the chat narrows, the panel expands to the full width or closes](../../answers/canvas-lay-out-the-chat-and-the-panel.md), [Press an output card under a reply to open its output beside the chat](../../answers/canvas-open-an-output-from-its-card.md), [Open a playbook in the canvas](../../answers/canvas-open-playbook.md), [Open a request draft in the canvas](../../answers/canvas-open-request.md), [Press a clause chip, or View playbook clause, to open the clause a claim rests on](../../answers/canvas-open-the-clause-a-chip-cites.md), [Put the canvas full screen, or beside the conversation again](../../answers/canvas-set-expanded.md), [Read an older version in the canvas](../../answers/canvas-set-version.md), [Resize the canvas](../../answers/canvas-set-width.md), [Accept, reject or undo one change on its card, or take its fallback](../../answers/canvas-settle-a-change.md), [Accept every change, reject every change, or reset the review, from the editor's More menu](../../answers/canvas-settle-every-change.md), [Turn Show changes or Track changes on or off in the editor](../../answers/canvas-switch-show-or-track-changes.md), [Tag a document to an Intake request from the editor](../../answers/canvas-tag-a-document-to-a-request.md).
 
 **Everything that reaches me.** Every action on another thing that changes this thing. The answer and its rule live on the page in the last column.
 
@@ -121,70 +121,9 @@ Made by the script into [generated/points-at-me.md](../../generated/points-at-me
 
 ## 9. Always-true rules
 
-#### canvas.r.a-card-never-names-a-thing-that-was-not-made · A card names only a thing that exists, and the agent makes none up
-**The system shall** draw an artifact card only for a thing it has really made or really found, with an id that resolves, and **shall not** draw one for a kind it cannot open, for a thing it did not make, or for a name it invented, so a card the chat shows is always something the person can go to.
-
-```rule
-id: canvas.r.a-card-never-names-a-thing-that-was-not-made
-ears: ubiquitous
-uses: []
-cases: [who-may]
-states: []
-status: decided
-decision: dec.2026-10-27.pm-is-the-reference
-questions: [q.chat-three-card-kinds-leave-the-chat, q.canvas-which-card-kinds-open-beside-the-conversation]
-examples: [canvas.x.no-card-for-a-doc-that-was-never-made]
-proofs: []
-sources:
-  - pm:answers.md "make the agent hallucination proof"
-```
-
-**Where this came from, and what it leaves.** Asked which of the five card kinds should open in the
-canvas, the PM did not choose among them: she said "make the agent hallucination proof". The part
-of the question that is about a card for a **doc**, declared in the kinds and never produced, is
-what she answered — a card must point at something real, and the agent may not name one it did not
-make. **Which kinds open beside the conversation and which navigate away she did not settle**, so
-the template and the contract still leave the conversation and the canvas with it, and that half is
-asked again as q.canvas-which-card-kinds-open-beside-the-conversation.
-
-```example
-id: canvas.x.no-card-for-a-doc-that-was-never-made
-rules: [canvas.r.a-card-never-names-a-thing-that-was-not-made]
-case: who-may
-states: []
-given:
-  - a person asks Clavia in a chat to summarise a contract it has not been given
-when: the turn comes back
-then:
-  - no artifact card is drawn: there is no doc, so there is nothing to name
-  - the turn says what it needs instead, and the person gives it
-  - read back: the conversation holds the turn and no card, and nothing in the thread points at a thing that does not exist
-proof: none
-```
 
 
 
-#### canvas.r.every-claim-names-the-clause-it-rests-on · Every claim, wherever it is made, names the clause it rests on and opens it
-**The system shall** make no claim about a contract — in the conversation, in a memo, in a table, on a slide or in an email — without naming the clause it rests on, and **shall** make that name a way into the clause itself, so a reader can go from any sentence to the words behind it.
-
-```rule
-id: canvas.r.every-claim-names-the-clause-it-rests-on
-ears: ubiquitous
-uses: []
-cases: []
-states: []
-status: decided
-decision: dec.2026-10-27.pm-is-the-reference
-questions: []
-examples: [canvas.x.a-claim-is-followed-to-its-clause]
-proofs: []
-sources:
-  - pm:request-2026-11-18-chat-prd.md "1. Traceability: every claim in chat, memo, table, deck or email cites a clause; clicking the chip opens that spot in the panel."
-```
-
-**It holds everywhere, which is why it is here and not on one job.** The deck a business owner
-reads and the email the other side reads are as bound by it as the reply a lawyer reads: a product
-that will say what a contract means must always be able to show where it got that.
 
 #### canvas.r.nothing-changes-without-a-press-and-every-change-can-be-undone · Nothing changes a document unless a person presses something or asks in words, and anything that changed can be undone
 **The system shall** change nothing in a document except where a person has accepted a change, applied a proposal, or asked for it in the conversation in so many words, and **shall** leave every change it did make undoable, so no wording ever arrives in a document without somebody having chosen it.
@@ -197,7 +136,7 @@ cases: []
 states: []
 status: decided
 decision: dec.2026-10-27.pm-is-the-reference
-questions: []
+questions: [q.canvas-words-that-already-have-a-change-take-no-other]
 examples: [canvas.x.a-claim-is-followed-to-its-clause]
 proofs: []
 sources:
@@ -224,7 +163,7 @@ sources:
 
 **This is the only thing standing between a snapshot and a silent lie.** She chose on 2026-11-18
 that a built pack stays as it was and says nothing when the redline moves under it
-(canvas.r.a-pack-stays-as-it-was-built-and-says-nothing-when-the-redline-moves) — and her own
+(chat-thread.build-a-deal-review-pack.r.a-pack-stays-as-it-was-built-and-says-nothing-when-the-redline-moves) — and her own
 cross-cutting requirement says every derived thing carries the moment it was made. So the product
 never claims to be current, and a reader who notices the date can ask. It is a weaker signal than a
 banner and it is the one she chose; the book keeps both rules side by side rather than letting the
@@ -241,7 +180,7 @@ cases: []
 states: []
 status: decided
 decision: dec.2026-10-27.pm-is-the-reference
-questions: []
+questions: [q.canvas-each-kind-of-document-is-named-for-what-it-is, q.canvas-the-export-dialog-keys-and-states, q.canvas-asking-in-the-chat-to-export]
 examples: [canvas.x.a-stale-deck-still-says-when-it-was-built]
 proofs: []
 sources:
@@ -249,12 +188,12 @@ sources:
 ```
 
 **The sixth of her cross-cutting requirements is already written**, as
-canvas.r.below-960-pixels-the-panel-takes-the-screen in the wave that carried the surfaces, so it
+canvas.lay-out-the-chat-and-the-panel.r.below-960-pixels-the-panel-takes-the-screen in the wave that carried the surfaces, so it
 is not repeated here.
 
 ```example
 id: canvas.x.a-claim-is-followed-to-its-clause
-rules: [canvas.r.every-claim-names-the-clause-it-rests-on, canvas.r.nothing-changes-without-a-press-and-every-change-can-be-undone]
+rules: [canvas.open-the-clause-a-chip-cites.r.every-claim-names-the-clause-it-rests-on, canvas.r.nothing-changes-without-a-press-and-every-change-can-be-undone]
 case: outside
 states: []
 given:
@@ -285,366 +224,7 @@ proof: none
 ```
 
 
-#### canvas.r.a-renewal-calendar-reads-the-dates-out-of-the-clauses-the-person-may-see · A renewal calendar is read out of the clauses, over the contracts the person may already open
-**When** a renewal calendar is asked for, **the system shall** read the term, renewal, notice and option clauses of the contracts it is given — the Repository's, or a bundle the person brought — and **shall** cover only the contracts that person may already open, so a calendar is never a way to see a contract they could not have read.
 
-```rule
-id: canvas.r.a-renewal-calendar-reads-the-dates-out-of-the-clauses-the-person-may-see
-ears: event
-uses: []
-cases: [who-may]
-states: []
-status: decided
-decision: dec.2026-11-01.teams-and-roles-decide-visibility
-questions: []
-examples: [canvas.x.a-calendar-is-built-over-the-repository]
-proofs: []
-sources:
-  - pm:request-2026-11-18-chat-prd.md "R-9.1 Read term, renewal, notice and option clauses across Vault (12 contracts) or an uploaded bundle (5)."
-  - pm:request-2026-11-18-chat-prd.md "the signed-in person's own, everywhere"
-```
-
-**So the numbers in her PRD are one person's, not the product's.** It describes a calendar of
-twenty-two dates across twelve contracts; that is what somebody who may open all twelve sees. A
-Junior who may open four gets four contracts' dates and no sign that the others exist. She settled
-this on 2026-11-18, choosing the signed-in person's own permissions everywhere over a team-wide
-read.
-
-#### canvas.r.the-calendar-shows-tiles-a-grid-and-the-clause-behind-every-date · The calendar shows what is urgent, a month at a time, and the clause behind any date
-**The system shall** show, in the calendar, four tiles counting what falls due in thirty days, what falls in ninety, how many contracts renew themselves and how many notice windows have already been missed; a month grid whose marks are explained by a legend; an upcoming list; and, for any date, the contract's owner, its value, the words of the clause the date was read out of, and the ways on from there — opening the contract, drafting the notice, putting it in a calendar of one's own.
-
-```rule
-id: canvas.r.the-calendar-shows-tiles-a-grid-and-the-clause-behind-every-date
-ears: ubiquitous
-uses: []
-cases: []
-states: []
-status: decided
-decision: dec.2026-10-27.pm-is-the-reference
-questions: []
-examples: [canvas.x.a-calendar-is-built-over-the-repository]
-proofs: []
-sources:
-  - pm:request-2026-11-18-chat-prd.md "R-9.3 Panel: four KPI tiles (deadlines in 30 days, dates in 90 days, auto-renewing contracts, notice windows missed), a month grid with a legend (notice deadline, option deadline, auto-renews, expires, notice missed), an event detail with owner, value, the quoted clause and actions (Open contract, Draft notice, Add to calendar), and an upcoming list."
-```
-
-**The quoted clause is the point of the whole surface.** A date on a grid is a claim; the clause
-beside it is why anybody should act on it. It is the first cross-cutting requirement of her PRD
-read onto the calendar: every claim cites the clause behind it.
-
-#### canvas.r.a-filter-asked-for-in-the-chat-drives-the-calendar · Asking in the chat narrows the calendar, and the way back is on the panel
-**When** a person narrows the calendar by asking in the chat, **the system shall** apply that to the grid itself rather than answering in words alone, and **shall** show on the panel the way back to everything.
-
-```rule
-id: canvas.r.a-filter-asked-for-in-the-chat-drives-the-calendar
-ears: event
-uses: []
-cases: []
-states: []
-status: decided
-decision: dec.2026-10-27.pm-is-the-reference
-questions: []
-examples: [canvas.x.the-calendar-is-narrowed-from-the-chat]
-proofs: []
-sources:
-  - pm:request-2026-11-18-chat-prd.md "R-9.4 Chat filters drive the panel"
-```
-
-#### canvas.r.a-calendar-leaves-as-a-feed-or-a-sheet-and-can-tell-the-owners · A calendar leaves as a feed or a sheet, and its deadlines can be sent to the people who own the contracts
-**The system shall** let a calendar leave as a calendar feed, as a spreadsheet or as plain columns, and **shall** let its deadlines be emailed to the people who own the contracts they belong to.
-
-```rule
-id: canvas.r.a-calendar-leaves-as-a-feed-or-a-sheet-and-can-tell-the-owners
-ears: ubiquitous
-uses: []
-cases: []
-states: []
-status: decided
-decision: dec.2026-10-27.pm-is-the-reference
-questions: []
-examples: [canvas.x.the-calendar-is-narrowed-from-the-chat]
-proofs: []
-sources:
-  - pm:request-2026-11-18-chat-prd.md "R-9.5 Export as .ics, Excel or CSV; email deadlines to contract owners."
-```
-
-#### canvas.r.the-inbox-groups-by-when-it-is-due-and-says-where-each-ask-came-from · The inbox groups asks by when they are due, and every one says where it came from and what it says
-**The system shall** show, in the actionables inbox, tiles counting what is there, a chip per source with its count, and the asks grouped by when they fall due — overdue, today, this week, later, and the ones that are only for information; and **shall** give every ask its source, who sent it, where they sent it, what matter it is about, the words they used, one action that starts the work, a way to reply and a way to mark it done.
-
-```rule
-id: canvas.r.the-inbox-groups-by-when-it-is-due-and-says-where-each-ask-came-from
-ears: ubiquitous
-uses: []
-cases: []
-states: []
-status: decided
-decision: dec.2026-10-27.pm-is-the-reference
-questions: []
-examples: [canvas.x.an-ask-is-answered-from-the-inbox]
-proofs: []
-sources:
-  - pm:request-2026-11-18-chat-prd.md "R-10.3 Panel: KPI tiles, source filter chips with counts, groups by due (Overdue, Due today, This week, Later, FYI), each item with source badge, sender, channel, matter, quote, a quick action (Start review, Summarise, Check dates, Draft NDA), Reply and a done tick."
-```
-
-#### canvas.r.a-reply-from-the-inbox-is-grounded-and-closes-the-ask · A reply drafted from the inbox is grounded in the contract, and posting it marks the ask done
-**When** a person replies to an ask from the inbox, **the system shall** draft the answer out of the contract it is about, naming the dates and the clause it rests on, **shall** let them copy it or post it where the ask came from, and **shall** mark the ask done once it is posted.
-
-```rule
-id: canvas.r.a-reply-from-the-inbox-is-grounded-and-closes-the-ask
-ears: event
-uses: []
-cases: []
-states: []
-status: decided
-decision: dec.2026-10-27.pm-is-the-reference
-questions: []
-examples: [canvas.x.an-ask-is-answered-from-the-inbox]
-proofs: []
-sources:
-  - pm:request-2026-11-18-chat-prd.md "drafts an answer grounded in the contract (dates and clause), with Copy and Post reply. Posting marks the item done."
-```
-
-**Posting is not built for v1 and the rule says what that costs.** Her own non-goal keeps Slack and
-email outside: the reply is copied and the person pastes it. So the ask is marked done by the
-posting that the product cannot yet do, and until it can, marking done and actually answering are
-two separate acts by the same person.
-
-```example
-id: canvas.x.a-calendar-is-built-over-the-repository
-rules: [canvas.r.a-renewal-calendar-reads-the-dates-out-of-the-clauses-the-person-may-see, canvas.r.the-calendar-shows-tiles-a-grid-and-the-clause-behind-every-date]
-case: who-may
-states: []
-given:
-  - the Repository holds twelve contracts, of which a Junior on the Legal team may open four
-when: she asks for a renewal calendar over the Repository
-then:
-  - the dates are read out of the term, renewal, notice and option clauses of her four, and of no others
-  - the four tiles count what falls due in thirty days and ninety, how many renew themselves and how many notice windows have gone by - over her four
-  - opening a date shows the contract's owner, its value, the words of the clause the date came from, and the ways on from there
-  - read back: nothing in the calendar names a contract she may not open, and an Admin asking the same question gets a fuller calendar from the same Repository
-proof: none
-```
-
-```example
-id: canvas.x.the-calendar-is-narrowed-from-the-chat
-rules: [canvas.r.a-filter-asked-for-in-the-chat-drives-the-calendar, canvas.r.a-calendar-leaves-as-a-feed-or-a-sheet-and-can-tell-the-owners]
-case: outside
-states: []
-given:
-  - a renewal calendar open, covering the contracts the person may read
-when: they ask which of them renew themselves, and then export what is left
-then:
-  - the grid itself narrows to those contracts, and the panel offers the way back to all of them
-  - the export carries what the grid is showing, as a calendar feed or as columns
-  - the deadlines can be emailed to the people who own those contracts
-  - read back: going back to all of them restores the rest, and the export of the narrowed view holds only what was shown
-proof: none
-```
-
-```example
-id: canvas.x.an-ask-is-answered-from-the-inbox
-rules: [canvas.r.the-inbox-groups-by-when-it-is-due-and-says-where-each-ask-came-from, canvas.r.a-reply-from-the-inbox-is-grounded-and-closes-the-ask]
-case: outside
-states: []
-given:
-  - the inbox holds asks gathered from the places the person is reachable, one of them a question about a contract
-when: they open that ask and reply to it
-then:
-  - the ask sits in the group for when it is due, saying where it came from, who sent it, where, what matter, and the words they used
-  - the draft answers out of that contract, naming the dates and the clause it rests on
-  - copying it or posting it are both offered, and posting marks the ask done
-  - read back: the ask reads as done afterwards, and the quote on it still matches the message it was gathered from
-proof: none
-```
-
-
-#### canvas.r.a-contract-summary-has-one-shape · A contract summary has one shape, ending with where the contract differs from the playbook
-**When** a contract is summarised, **the system shall** write it to one shape: a header saying which agreement it is, who the parties are, what state it is in and who prepared it; then an overview, the key terms, the dates, the obligations; and last, the points where it differs from the playbook as it stands today.
-
-```rule
-id: canvas.r.a-contract-summary-has-one-shape
-ears: event
-uses: []
-cases: []
-states: []
-status: decided
-decision: dec.2026-10-27.pm-is-the-reference
-questions: []
-examples: [canvas.x.a-contract-is-summarised]
-proofs: []
-sources:
-  - pm:request-2026-11-18-chat-prd.md "R-7.1 Produce a summary document: header block (agreement, parties, status, prepared by), overview, key terms, dates, obligations, points that differ from the current playbook."
-```
-
-**The last section is the one that earns the job.** A summary that only restates the contract is a
-shorter contract; what makes it worth reading is the part that says where this one departs from
-what we would sign today. That is also why a summary is not a review: it names the differences and
-proposes nothing, which is canvas.r.a-document-that-was-never-reviewed-says-nothing-about-changes.
-
-#### canvas.r.a-memo-follows-the-format-it-was-given · A memo follows the format file it was given, and falls back to the house layout when it was given none
-**When** a memo is written, **the system shall** follow the headings and the banner of the format file attached to the ask, and **shall** use the default memo layout when no format was given, so a memo that has to look like the firm's memos does.
-
-```rule
-id: canvas.r.a-memo-follows-the-format-it-was-given
-ears: event
-uses: []
-cases: []
-states: []
-status: decided
-decision: dec.2026-10-27.pm-is-the-reference
-questions: []
-examples: [canvas.x.a-memo-takes-the-house-format]
-proofs: []
-sources:
-  - pm:request-2026-11-18-chat-prd.md "R-8.1 A memo follows an attached format file's headings and banner where one is given; otherwise a default memo layout."
-```
-
-#### canvas.r.an-issues-list-is-a-table-that-can-be-widened-narrowed-and-sent · An issues list opens as a table that can take more columns, be narrowed to the high risks, and be sent or exported
-**When** the issues in a document are pulled into a list, **the system shall** open them as a table carrying the clause, the issue, how serious it is, the playbook's position, the wording proposed and where it stands; and **shall** let the person add columns such as an owner and a date, narrow it to the high risks alone, and send or export it.
-
-```rule
-id: canvas.r.an-issues-list-is-a-table-that-can-be-widened-narrowed-and-sent
-ears: event
-uses: []
-cases: []
-states: []
-status: decided
-decision: dec.2026-10-27.pm-is-the-reference
-questions: []
-examples: [canvas.x.an-issues-list-is-widened-and-narrowed]
-proofs: []
-sources:
-  - pm:request-2026-11-18-chat-prd.md "R-8.2 The issues list opens as a table with 7 columns; follow-ups add columns (owner, due), filter (high risk only), email or export it."
-```
-
-#### canvas.r.a-document-that-was-never-reviewed-says-nothing-about-changes · A document nobody reviewed says nothing about changes, and never that it matches the playbook
-**While** a document has never been reviewed against a playbook, **the system shall not** say anything in its change column about whether it matches one, and in particular **shall not** report that there are no changes because the document matches the playbook, since nothing has been compared with anything.
-
-```rule
-id: canvas.r.a-document-that-was-never-reviewed-says-nothing-about-changes
-ears: state
-uses: []
-cases: [bad-input]
-states: []
-status: decided
-decision: dec.2026-10-27.pm-is-the-reference
-questions: []
-examples: [canvas.x.a-summary-does-not-claim-a-review]
-proofs: []
-sources:
-  - pm:request-2026-11-18-chat-prd.md "in the change column, though they were never reviewed."
-```
-
-**Her fourth prototype issue, and the worst kind of wrong answer: a true-sounding one.** A summary
-and a memo both show an empty change column reading that the document has no changes and matches
-the playbook — when neither was ever reviewed. A lawyer reading it has been told their contract is
-on-playbook by a product that never looked. The rule is the plain reading of her complaint: say
-nothing rather than say that.
-
-```example
-id: canvas.x.a-contract-is-summarised
-rules: [canvas.r.a-contract-summary-has-one-shape]
-case: outside
-states: []
-given:
-  - an executed NDA from the Repository, and a playbook whose confidentiality position is three years
-  - the NDA was signed with a five-year term
-when: it is summarised
-then:
-  - the summary opens with which agreement it is, the parties, that it is executed, and who prepared it
-  - then the overview, the key terms, the dates and the obligations
-  - and last, the points where it differs from today's playbook, the five-year term among them
-  - read back: the difference section names the term, and nothing anywhere in the summary proposes changing it
-proof: none
-```
-
-```example
-id: canvas.x.a-memo-takes-the-house-format
-rules: [canvas.r.a-memo-follows-the-format-it-was-given]
-case: outside
-states: []
-given:
-  - a lawyer asks for a memo on an NDA and attaches the firm's memo format, which has its own headings and a banner
-when: the memo is written
-then:
-  - it carries the firm's banner and its headings, in the firm's order
-  - asking for the same memo without the format file gives the default layout instead
-  - read back: the memo exports with the format's headings intact, so it reads as the firm's memo and not as the product's
-proof: none
-```
-
-```example
-id: canvas.x.an-issues-list-is-widened-and-narrowed
-rules: [canvas.r.an-issues-list-is-a-table-that-can-be-widened-narrowed-and-sent]
-case: outside
-states: []
-given:
-  - a reviewed NDA whose issues have been pulled into a list
-when: the lawyer asks for owner and due date columns, then to see only the high risks, then to export it
-then:
-  - the table takes the two new columns beside the ones it opened with
-  - narrowing to the high risks hides the rest without losing them
-  - the export carries what the table shows
-  - read back: clearing the filter brings the others back, with the owners and dates still on them
-proof: none
-```
-
-```example
-id: canvas.x.a-summary-does-not-claim-a-review
-rules: [canvas.r.a-document-that-was-never-reviewed-says-nothing-about-changes]
-case: bad-input
-states: []
-given:
-  - a contract summary, written from a contract that was never run against a playbook
-when: the lawyer opens it and looks at the change column
-then:
-  - the column says nothing about matching a playbook, and does not report that there are no changes
-  - it is empty because nothing has been reviewed, and that is what it looks like
-  - read back: running the redline job on the same contract afterwards fills the column with real changes, and only then does it say anything about positions
-proof: none
-```
-
-
-#### canvas.r.a-comparison-puts-their-edits-on-our-version · A comparison shows the other side's edits as tracked changes on our version, in their name
-**When** two versions are compared, **the system shall** show what the other side changed as tracked changes on the version we sent, authored in their name, so the document a lawyer reads is still ours with their marks on it rather than theirs with ours lost inside it.
-
-```rule
-id: canvas.r.a-comparison-puts-their-edits-on-our-version
-ears: event
-uses: []
-cases: []
-states: []
-status: decided
-decision: dec.2026-10-27.pm-is-the-reference
-questions: []
-examples: [canvas.x.a-counterpartys-version-is-compared]
-proofs: []
-sources:
-  - pm:request-2026-11-18-chat-prd.md "R-5.1 Diff v2 against v1 and present v2's edits as tracked changes on v1, authored by the counterparty"
-```
-
-#### canvas.r.accepting-a-comparison-change-takes-their-wording · On a comparison, Accept takes their wording and Reject keeps ours, and the reply says so
-**While** a comparison is open, **the system shall** treat Accept as taking the other side's wording and Reject as keeping ours, and **shall** say which is which in the reply, because the two words mean the opposite of what they mean on a redline of our own drafting.
-
-```rule
-id: canvas.r.accepting-a-comparison-change-takes-their-wording
-ears: state
-uses: []
-cases: []
-states: []
-status: decided
-decision: dec.2026-10-27.pm-is-the-reference
-questions: []
-examples: [canvas.x.a-counterpartys-version-is-compared]
-proofs: []
-sources:
-  - pm:request-2026-11-18-chat-prd.md "R-5.2 Accept takes the counterparty wording; Reject keeps ours. Say this in the reply."
-```
-
-**Why it is worth a rule of its own.** On a redline Accept takes Clavia's suggestion and Reject
-keeps the document as it came; on a comparison Accept gives ground to the other side. The buttons
-are the same and the stakes are not, which is why the reply has to say it in words rather than
-leave a lawyer to work it out from the colours.
 
 #### canvas.r.a-template-from-precedents-starts-from-the-newest-and-says-what-it-took · A template built from precedents starts from the newest, blanks the deal detail, and cites where each adopted wording came from
 **When** a template is built from precedents, **the system shall** start from the most recent of them, **shall** replace every value that belongs to that deal with a placeholder, and **shall** bring over the wording the other precedents settled on as tracked changes, each one naming the precedent it came from.
@@ -688,21 +268,6 @@ from three precedents produced nine. Whether the job is right and the run was po
 needs more than a redline to work from, is her second prototype issue and a finding of a later
 wave; the rule here says what it is for.
 
-```example
-id: canvas.x.a-counterpartys-version-is-compared
-rules: [canvas.r.a-comparison-puts-their-edits-on-our-version, canvas.r.accepting-a-comparison-change-takes-their-wording]
-case: outside
-states: []
-given:
-  - the version we sent, and the one that came back from the other side with their markup in it
-when: the two are compared
-then:
-  - the editor shows our version with their edits on it as tracked changes, authored in their name
-  - the reply says plainly that accepting takes their wording and rejecting keeps ours
-  - accepting one of their changes leaves their words in the document; rejecting it leaves ours
-  - read back: the change list holds one entry per clause they touched, each attributed to them, and what is accepted reads as they wrote it
-proof: none
-```
 
 ```example
 id: canvas.x.three-precedents-become-a-template
@@ -732,139 +297,6 @@ then:
   - the wording the review left stands, accepted changes and all
   - every detail belonging to the two parties becomes a placeholder
   - read back: the template reads as the reviewed document with the names taken out, and nothing of the review's work is lost
-proof: none
-```
-
-
-#### canvas.r.a-document-opened-to-edit-is-untouched · A document opened to be edited opens exactly as it was uploaded
-**When** a document is opened so that a person can edit it, **the system shall** show it exactly as it arrived, with nothing changed, nothing proposed and nothing marked, so the first thing they read is their own document and not a review of it.
-
-```rule
-id: canvas.r.a-document-opened-to-edit-is-untouched
-ears: event
-uses: []
-cases: []
-states: []
-status: decided
-decision: dec.2026-10-27.pm-is-the-reference
-questions: []
-examples: [canvas.x.an-instruction-becomes-three-proposals]
-proofs: []
-sources:
-  - pm:request-2026-11-18-chat-prd.md "R-4.1 Open the document as uploaded, with no changes."
-```
-
-#### canvas.r.an-instruction-becomes-proposals-of-three-kinds · An instruction with several parts becomes separate proposals, each saying what kind it is
-**When** a person asks for several things at once, **the system shall** split the instruction into one proposal per thing and give each the kind it is — a revision of words that are there, a new section, or a comment on a paragraph — each marked so the three can be told apart at a glance.
-
-```rule
-id: canvas.r.an-instruction-becomes-proposals-of-three-kinds
-ears: event
-uses: []
-cases: []
-states: []
-status: decided
-decision: dec.2026-10-27.pm-is-the-reference
-questions: []
-examples: [canvas.x.an-instruction-becomes-three-proposals]
-proofs: []
-sources:
-  - pm:request-2026-11-18-chat-prd.md "R-4.2 Split a multi-part instruction into typed proposals: Revision (green), New section (blue), Comment (gold)."
-```
-
-#### canvas.r.a-proposal-changes-nothing-until-it-is-applied · A proposal changes nothing until it is applied, one by one or all at once
-**While** proposals are waiting on a document, **the system shall** leave the document as it was, **shall** show how many are waiting with a way to apply or skip them all, and **shall** let each one be applied or skipped on its own, so a person who agrees with two of five takes two.
-
-```rule
-id: canvas.r.a-proposal-changes-nothing-until-it-is-applied
-ears: state
-uses: []
-cases: []
-states: []
-status: decided
-decision: dec.2026-10-27.pm-is-the-reference
-questions: []
-examples: [canvas.x.an-instruction-becomes-three-proposals]
-proofs: []
-sources:
-  - pm:request-2026-11-18-chat-prd.md "R-4.3 Proposals change nothing until applied."
-```
-
-**A proposal and a change are not the same thing, and the difference is the whole job.** A redline
-arrives as tracked changes to accept or reject (canvas.r.every-redline-change-is-tracked-and-has-a-card);
-an edit arrives as proposals that have not touched the document at all. The first is a review of
-somebody else's paper, the second is help with your own.
-
-#### canvas.r.an-applied-proposal-becomes-a-change-or-a-margin-note · An applied revision becomes a tracked change; an applied comment becomes a note in the margin
-**When** a proposal is applied, **the system shall** put a revision or a new section into the document as a tracked change like any other, and **shall** put a comment in the margin against the paragraph it is about, so what was applied can still be read, argued with and taken back.
-
-```rule
-id: canvas.r.an-applied-proposal-becomes-a-change-or-a-margin-note
-ears: event
-uses: []
-cases: []
-states: []
-status: decided
-decision: dec.2026-10-27.pm-is-the-reference
-questions: []
-examples: [canvas.x.two-proposals-are-applied-and-one-skipped]
-proofs: []
-sources:
-  - pm:request-2026-11-18-chat-prd.md "R-4.4 Applied revisions become tracked changes; applied comments show as a margin marker on the paragraph."
-```
-
-#### canvas.r.the-change-column-opens-itself-when-proposals-are-waiting · The change column opens itself when there are proposals to read
-**When** proposals are made on a document, **the system shall** open the change column without being asked, so nothing is waiting behind a switch the person has to know about.
-
-```rule
-id: canvas.r.the-change-column-opens-itself-when-proposals-are-waiting
-ears: event
-uses: []
-cases: []
-states: []
-status: decided
-decision: dec.2026-10-27.pm-is-the-reference
-questions: []
-examples: [canvas.x.an-instruction-becomes-three-proposals]
-proofs: []
-sources:
-  - pm:request-2026-11-18-chat-prd.md "Open it automatically when proposals exist."
-```
-
-**This one comes from her own list of what the prototype gets wrong**, and it is the fix she wrote
-there: today the column is off until the person turns Show changes on, and the reply has to tell
-them to. A reply that has to explain where its own work went is the symptom; this is the cure.
-
-```example
-id: canvas.x.an-instruction-becomes-three-proposals
-rules: [canvas.r.a-document-opened-to-edit-is-untouched, canvas.r.an-instruction-becomes-proposals-of-three-kinds, canvas.r.a-proposal-changes-nothing-until-it-is-applied, canvas.r.the-change-column-opens-itself-when-proposals-are-waiting]
-case: outside
-states: []
-given:
-  - a lawyer uploads an NDA and asks to edit it
-when: it opens, and she then asks in one message to tighten the confidentiality clause, add a clause about returning materials, and note her doubt about the governing law
-then:
-  - the document opens exactly as uploaded, with nothing proposed and nothing marked
-  - her one message becomes three proposals: a revision, a new section and a comment, each marked as its kind
-  - the change column opens by itself, without her turning anything on
-  - the document is still untouched: a bar says three are waiting, with a way to apply or skip all three, and each has its own Apply and Skip
-  - read back: closing and reopening the document shows the same three waiting and the same untouched text
-proof: none
-```
-
-```example
-id: canvas.x.two-proposals-are-applied-and-one-skipped
-rules: [canvas.r.an-applied-proposal-becomes-a-change-or-a-margin-note]
-case: outside
-states: []
-given:
-  - the three proposals above, waiting on the document
-when: she applies the revision and the comment, and skips the new section
-then:
-  - the revision goes in as a tracked change, which she can still reject afterwards
-  - the comment appears in the margin against the paragraph it is about
-  - the new section is not added, and nothing is left behind to say it was offered
-  - read back: the change list holds one entry, the margin holds one note, and the clause about returning materials is nowhere in the document
 proof: none
 ```
 
@@ -1031,296 +463,9 @@ proof: none
 ```
 
 
-#### canvas.r.a-deal-review-pack-is-four-things-from-one-redline · A deal review pack is four things built from the redline as it stands, each in its own surface
-**When** a deal review pack is asked for, **the system shall** build four things from the redline as it stands — an issues table, a deck, a summary memo and an email to the other side's contact — and **shall** open the memo in the document editor while the other three wait on their own cards, each opening in the surface it belongs to.
-
-```rule
-id: canvas.r.a-deal-review-pack-is-four-things-from-one-redline
-ears: event
-uses: []
-cases: []
-states: []
-status: decided
-decision: dec.2026-10-27.pm-is-the-reference
-questions: []
-examples: [canvas.x.a-pack-is-built-and-opened]
-proofs: []
-sources:
-  - pm:request-2026-11-18-chat-prd.md "R-2.1 Build four artifacts from the redline as it stands: issues table, 5-slide deck, summary memo, email to the counterparty contact."
-  - pm:request-2026-11-18-chat-prd.md "R-2.2 The memo opens in the editor; the other three open in their own surfaces from their cards."
-```
-
-**This is the one job that fills more than one surface**, which is why it is written here rather
-than with the redline: one Send produces four outputs and four cards, and the panel shows whichever
-was opened last. What each of the four may then do is the rules of its own surface, in the waves
-that write them.
-
-#### canvas.r.the-packs-deck-is-five-slides-in-a-fixed-order · The pack's deck is five slides, in the same order every time
-**The system shall** build the pack's deck as five slides in one order: a title; where the review stands, with the issue count, how many are high risk, how many are on position and how many are still open with what has been accepted and rejected; the high-risk issues; the medium and low ones; and what happens next.
-
-```rule
-id: canvas.r.the-packs-deck-is-five-slides-in-a-fixed-order
-ears: ubiquitous
-uses: []
-cases: []
-states: []
-status: decided
-decision: dec.2026-10-27.pm-is-the-reference
-questions: []
-examples: [canvas.x.a-pack-is-built-and-opened]
-proofs: []
-sources:
-  - pm:request-2026-11-18-chat-prd.md "R-2.3 Deck slides: title, where we stand (issues, high risk, on position, still open with accepted/rejected counts), high-risk issues, medium and low, next steps."
-```
-
-#### canvas.r.the-packs-email-says-the-high-risk-points-plainly · The pack's email says the high-risk points in plain language and asks for the redline to be attached
-**The system shall** write the pack's email with the high-risk points in plain language, saying that the rest are explained in the margin of the redline, and **shall** remind the person to attach the redline from Export, because the email carries no attachment of its own.
-
-```rule
-id: canvas.r.the-packs-email-says-the-high-risk-points-plainly
-ears: ubiquitous
-uses: []
-cases: []
-states: []
-status: decided
-decision: dec.2026-10-27.pm-is-the-reference
-questions: []
-examples: [canvas.x.a-pack-is-built-and-opened]
-proofs: []
-sources:
-  - pm:request-2026-11-18-chat-prd.md "R-2.4 Email body lists the high-risk points in plain language and says the rest are explained in the margin. It reminds the user to attach the redline from Export."
-```
-
-**The reminder is there because the send is not real.** For v1 the email surface opens the mail app
-with the draft in it and attaches nothing, which is the PM's own non-goal, so the person carries
-the redline across by hand. When a real send is built the reminder is what should go.
-
-#### canvas.r.a-packs-four-things-are-built-from-one-review-state · All four read the same review state, so they agree with each other
-**When** a pack is built, **the system shall** build all four of its things from the same review state at that moment — the same accepted, rejected and still-open changes — so the table's statuses, the deck's counts, the memo's account and the email's points cannot disagree with one another.
-
-```rule
-id: canvas.r.a-packs-four-things-are-built-from-one-review-state
-ears: event
-uses: []
-cases: []
-states: []
-status: decided
-decision: dec.2026-10-27.pm-is-the-reference
-questions: []
-examples: [canvas.x.a-pack-is-built-and-opened]
-proofs: []
-sources:
-  - pm:request-2026-11-18-chat-prd.md "R-2.5 Artifacts reflect accept/reject state at build time. Status columns and deck counts must read from the same review state."
-```
-
-#### canvas.r.a-pack-stays-as-it-was-built-and-says-nothing-when-the-redline-moves · A pack is a snapshot: the redline may move afterwards and none of the four changes or warns
-**While** a pack exists, **the system shall** leave its table, deck, memo and email exactly as they were built, **shall not** rebuild them when the redline changes afterwards, and **shall not** mark them as out of date, so what a person sent yesterday reads tomorrow as it read when they sent it.
-
-```rule
-id: canvas.r.a-pack-stays-as-it-was-built-and-says-nothing-when-the-redline-moves
-ears: state
-uses: []
-cases: []
-states: []
-status: decided
-decision: dec.2026-10-27.pm-is-the-reference
-questions: []
-examples: [canvas.x.the-redline-moves-under-a-built-pack]
-proofs: []
-sources:
-  - pm:request-2026-11-18-chat-prd.md "snapshots, silently"
-  - pm:request-2026-11-18-chat-prd.md "A lawyer can send a deck that no longer matches the"
-```
-
-**This is the PM's own choice, and it cuts against her own goal.** Her PRD's fourth goal is that
-outputs are derived from one source of truth so the memo, tracker, deck and email agree with the
-redline as it stands — and after the redline moves they do not. She was offered the three ways
-through this on 2026-11-18 (rebuild them, stale them with a banner, or leave them) and chose to
-leave them, with nothing said. So **a person can send a deck that no longer matches the redline and
-the product will not tell them**, and that is written here rather than discovered later. What
-holds the four together at the moment of building is
-canvas.r.a-packs-four-things-are-built-from-one-review-state; nothing holds them together after it.
-
-```example
-id: canvas.x.a-pack-is-built-and-opened
-rules: [canvas.r.a-deal-review-pack-is-four-things-from-one-redline, canvas.r.the-packs-deck-is-five-slides-in-a-fixed-order, canvas.r.the-packs-email-says-the-high-risk-points-plainly, canvas.r.a-packs-four-things-are-built-from-one-review-state]
-case: outside
-states: []
-given:
-  - a redline with nine changes, of which the lawyer has accepted six and rejected one
-when: she asks for the deal review pack
-then:
-  - four things are built from the review as it stands: an issues table, a deck, a summary memo and an email to the other side's contact
-  - the memo opens in the editor; the table, the deck and the email wait on their own cards and open in their own surfaces
-  - the deck reads title, where we stand, high risk, medium and low, next steps
-  - the deck's counts and the table's statuses both say six accepted and one rejected, because both were built from the same state
-  - the email gives the high-risk points in plain words, says the rest are in the margin, and reminds her to attach the redline from Export
-  - read back: opening each card afterwards shows the same four, with the same counts
-proof: none
-```
-
-```example
-id: canvas.x.the-redline-moves-under-a-built-pack
-rules: [canvas.r.a-pack-stays-as-it-was-built-and-says-nothing-when-the-redline-moves]
-case: outside
-states: []
-given:
-  - the pack above, built when six changes were accepted and one rejected
-when: the lawyer goes back to the redline and accepts two more, then reopens the deck and the table
-then:
-  - the deck still says six accepted and one rejected, and so does the table
-  - neither says it is out of date, and nothing offers to rebuild them
-  - the redline now stands at eight accepted, and nothing in the pack knows that
-  - read back: the deck downloads as it was built, and a person reading it cannot tell from it that the redline has moved
-proof: none
-```
-
-
-#### canvas.r.a-redline-opens-named-after-its-source · A redline opens in the editor named after the file it came from, and says underneath what it was reviewed against
-**When** a redline is made, **the system shall** open it in the document editor under the name of the source file with "(Clavia redline)" after it, and **shall** show a note beneath the title naming the source file and the version of the playbook it was reviewed against, so a document that leaves the app says where it came from without anybody being asked.
-
-```rule
-id: canvas.r.a-redline-opens-named-after-its-source
-ears: event
-uses: []
-cases: []
-states: []
-status: decided
-decision: dec.2026-10-27.pm-is-the-reference
-questions: []
-examples: [canvas.x.a-redline-is-read-and-worked-through]
-proofs: []
-sources:
-  - pm:request-2026-11-18-chat-prd.md "R-1.3 Open the redline in the editor, named `<file> (Clavia redline).docx`, with a note under the title naming the source file and playbook version."
-```
-
-#### canvas.r.every-redline-change-is-tracked-and-has-a-card · Every change is a tracked change, and each one has a card that shows the playbook position behind it
-**The system shall** make every change of its own a tracked change, struck through where words go and underlined where they come, and **shall** give each one a card carrying the edit, a way to the playbook clause behind it with its position and its fallback, a Reject and an Accept; and **when** one is accepted, the card shall collapse to a line naming the clause and offering Undo.
-
-```rule
-id: canvas.r.every-redline-change-is-tracked-and-has-a-card
-ears: ubiquitous
-uses: []
-cases: []
-states: []
-status: decided
-decision: dec.2026-10-27.pm-is-the-reference
-questions: []
-examples: [canvas.x.a-redline-is-read-and-worked-through]
-proofs: []
-sources:
-  - pm:request-2026-11-18-chat-prd.md "R-1.4 Each change is a tracked change (red strike, green underline)."
-```
-
-**Nothing moves without a press.** This is the PRD's second cross-cutting requirement read onto the
-redline: a change Clavia drafted is a proposal until somebody accepts it, and an accepted one can
-be undone. The person's own edits are a different thing and are
-canvas.r.the-persons-own-edits-are-a-second-author.
-
-#### canvas.r.the-persons-own-edits-are-a-second-author · The person's own edits are tracked as a second author and export as their revisions
-**While** Track changes is on, **the system shall** mark the person's own edits in a second author's colour, apart from Clavia's, and **shall** export them as revisions under that person's name, so a counterparty opening the file in Word sees who wrote what.
-
-```rule
-id: canvas.r.the-persons-own-edits-are-a-second-author
-ears: state
-uses: []
-cases: []
-states: []
-status: decided
-decision: dec.2026-10-27.pm-is-the-reference
-questions: []
-examples: [canvas.x.a-redline-leaves-the-app]
-proofs: []
-sources:
-  - pm:request-2026-11-18-chat-prd.md "R-1.5 The user's own edits with Track changes on appear in a second author colour (blue)"
-  - pm:request-2026-11-18-chat-prd.md "Export parity: what the panel shows is what exports, including the user's tracked edits as a separate author."
-```
-
-#### canvas.r.the-editor-says-what-every-playbook-position-did · The editor lists every playbook position and what became of it in this document
-**The system shall** offer, from the editor, a list of every position in the playbook that was checked, each saying what became of it here — redlined, already matching, or not found in the document — so the positions that produced no change are as visible as the ones that did.
-
-```rule
-id: canvas.r.the-editor-says-what-every-playbook-position-did
-ears: ubiquitous
-uses: []
-cases: []
-states: []
-status: decided
-decision: dec.2026-10-27.pm-is-the-reference
-questions: []
-examples: [canvas.x.a-redline-is-read-and-worked-through]
-proofs: []
-sources:
-  - pm:request-2026-11-18-chat-prd.md "R-1.6 Context menu lists every playbook position with its status for this document (Redlined, Matches, Not found)."
-```
-
-**A position that was not found is the one that matters.** Running the prototype the PM saw a
-review report that one position "wasn't found" with no way to see which, or to put our clause in —
-her eighth prototype issue. This rule is why that list exists; what a person may then do about a
-missing clause is not settled here.
-
-#### canvas.r.the-review-can-be-taken-whole-or-undone-whole · The whole review can be accepted, rejected, copied or reset in one move
-**The system shall** offer, from the editor, a way to accept every change at once, to reject every change at once, to copy the clean draft, to copy the issues as a summary, to look at the clean copy, and to put the review back as it was drafted, so a person who has read the whole thing is not made to press accept nine times.
-
-```rule
-id: canvas.r.the-review-can-be-taken-whole-or-undone-whole
-ears: ubiquitous
-uses: []
-cases: []
-states: []
-status: decided
-decision: dec.2026-10-27.pm-is-the-reference
-questions: []
-examples: [canvas.x.a-redline-is-read-and-worked-through]
-proofs: []
-sources:
-  - pm:request-2026-11-18-chat-prd.md "R-1.7 More menu: Accept all, Reject all, Copy clean draft, Copy issues summary, Show clean copy, Reset review."
-```
-
-#### canvas.r.a-redline-leaves-as-word-pdf-or-a-tag-on-a-request · A redline leaves as Word with or without the marks, as PDF, or by being tagged to a request
-**The system shall** let a redline leave the editor as a Word file either carrying its tracked changes or cleaned of them, as a PDF, or by being tagged to an Intake request chosen from a searchable list that offers the likely matches first.
-
-```rule
-id: canvas.r.a-redline-leaves-as-word-pdf-or-a-tag-on-a-request
-ears: ubiquitous
-uses: []
-cases: []
-states: []
-status: decided
-decision: dec.2026-10-27.pm-is-the-reference
-questions: []
-examples: [canvas.x.a-redline-leaves-the-app]
-proofs: []
-sources:
-  - pm:request-2026-11-18-chat-prd.md "R-1.8 Export: Word (tracked or clean), PDF, or Tag to an Intake request (searchable list with suggested matches first)."
-```
-
-**The picker needs something to tell two requests apart.** The PM's fifth prototype issue was that
-tagging to "the Northwind request" offered two, both titled the same, with nothing between them;
-she asked for a date, an owner or a status on the row. That is a finding of a later wave, and this
-rule is what the tagging is for.
-
-#### canvas.r.a-chat-edit-lands-as-the-next-numbered-change · An instruction typed in the chat lands as the next numbered change at the end of the list
-**When** a person asks in the chat for a change to a redline, **the system shall** make it as a tracked change like any other, numbered next and placed at the end of the change list, so the review reads in the order it was built whoever asked for each part of it.
-
-```rule
-id: canvas.r.a-chat-edit-lands-as-the-next-numbered-change
-ears: event
-uses: []
-cases: []
-states: []
-status: decided
-decision: dec.2026-10-27.pm-is-the-reference
-questions: []
-examples: [canvas.x.a-chat-edit-joins-the-review]
-proofs: []
-sources:
-  - pm:request-2026-11-18-chat-prd.md "land as a new numbered tracked change at the end of the change list"
-```
-
 ```example
 id: canvas.x.a-redline-is-read-and-worked-through
-rules: [canvas.r.a-redline-opens-named-after-its-source, canvas.r.every-redline-change-is-tracked-and-has-a-card, canvas.r.the-editor-says-what-every-playbook-position-did, canvas.r.the-review-can-be-taken-whole-or-undone-whole]
+rules: [chat-turn.show-tracked-changes-on-a-document.r.a-redline-opens-named-after-its-source, canvas.settle-a-change.r.every-redline-change-is-tracked-and-has-a-card, chat-turn.show-tracked-changes-on-a-document.r.the-editor-says-what-every-playbook-position-did, canvas.settle-every-change.r.the-review-can-be-taken-whole-or-undone-whole]
 case: outside
 states: []
 given:
@@ -1336,130 +481,9 @@ then:
 proof: none
 ```
 
-```example
-id: canvas.x.a-redline-leaves-the-app
-rules: [canvas.r.the-persons-own-edits-are-a-second-author, canvas.r.a-redline-leaves-as-word-pdf-or-a-tag-on-a-request]
-case: outside
-states: []
-given:
-  - the same redline, with Track changes on, and the lawyer has typed two sentences of her own into it
-when: she exports it as Word with the marks kept, and then tags it to an Intake request
-then:
-  - her two sentences are in a second colour in the panel, apart from Clavia's changes
-  - the exported file carries them as revisions under her name, beside Clavia's, so Word shows who wrote what
-  - the tag offers a searchable list of requests with the likely matches first, and the one she picks takes the redline
-  - read back: opening the exported file in Word shows two authors on the revisions, and the request she tagged holds the redline
-proof: none
-```
-
-```example
-id: canvas.x.a-chat-edit-joins-the-review
-rules: [canvas.r.a-chat-edit-lands-as-the-next-numbered-change]
-case: outside
-states: []
-given:
-  - a redline with nine changes on it, three of them already accepted
-when: the lawyer types "add a clause covering AI" in the chat
-then:
-  - the clause is drafted as a tracked change like the others, numbered tenth, at the end of the change list
-  - the three accepted changes stay accepted and nothing is renumbered
-  - read back: the change list reads one to ten in the order they were made, and the tenth is the AI clause, waiting to be accepted like any other
-proof: none
-```
 
 
-#### canvas.r.the-panel-is-one-of-six-surfaces · The panel beside the chat is one of six surfaces, and every flow ends in one of them
-**The system shall** open, beside a conversation, one of six panels and no other — a document editor, a table, a deck, an email, a calendar or an actionables inbox — so every flow ends the same way: a short answer in the chat, a card for each output, and the output itself open on the right, ready to edit, export, send or tag.
 
-```rule
-id: canvas.r.the-panel-is-one-of-six-surfaces
-ears: ubiquitous
-uses: []
-cases: []
-states: []
-status: decided
-decision: dec.2026-10-27.pm-is-the-reference
-questions: []
-examples: [canvas.x.a-redline-opens-in-the-document-editor]
-proofs: []
-sources:
-  - pm:request-2026-11-18-chat-prd.md "**Right-panel surfaces.** Six surfaces cover all 16 flows."
-  - pm:request-2026-11-18-chat-prd.md "Every flow ends the same way: a short answer in chat, a card for each output, and the output open on the right, ready to edit, export, send or tag."
-```
-
-**This is the target and none of it is built**, which is the PM's own ruling of 2026-11-18: her
-Chat PRD is what is wanted, and the pages already here stay as what is built. Today the column
-holds a playbook or a request (canvas.f.kind), neither of which is one of the six; the six are on
-[kinds-panel-surface.md](../kinds-panel-surface.md), all reading planned. Nothing on this page is
-withdrawn on the strength of that, and a reader who wants today should read the rules around this
-one rather than this one.
-
-#### canvas.r.the-chat-narrows-and-the-panel-takes-the-rest · When a panel opens the chat narrows to about a third, and the panel can take the whole window or close
-**When** a panel opens beside a conversation, **the system shall** narrow the chat to about 38 per cent of the space, never below 360 nor above 520 pixels, and give the panel the rest; and **shall** let the person expand the panel to the full width with the chat hidden, or close it and give the chat the space back.
-
-```rule
-id: canvas.r.the-chat-narrows-and-the-panel-takes-the-rest
-ears: event
-uses: [canvas.f.expanded]
-cases: []
-states: []
-status: decided
-decision: dec.2026-10-27.pm-is-the-reference
-questions: []
-examples: [canvas.x.a-redline-opens-in-the-document-editor]
-proofs: []
-sources:
-  - pm:request-2026-11-18-chat-prd.md "When an output opens, the chat narrows to about 38% (360 to 520 px) and the right panel takes the rest. The panel can expand to full width (chat hidden) or close."
-```
-
-#### canvas.r.below-960-pixels-the-panel-takes-the-screen · On a narrow window the rail hides and the panel becomes a full-screen sheet
-**While** the window is narrower than 960 pixels, **the system shall** hide the rail and show the panel as a full-screen sheet, with the conversation's cards below the page rather than beside it, so a panel is never squeezed into a column too narrow to work in.
-
-```rule
-id: canvas.r.below-960-pixels-the-panel-takes-the-screen
-ears: state
-uses: [canvas.f.expanded]
-cases: []
-states: []
-status: decided
-decision: dec.2026-10-27.pm-is-the-reference
-questions: []
-examples: [canvas.x.a-narrow-window-takes-the-whole-screen]
-proofs: []
-sources:
-  - pm:request-2026-11-18-chat-prd.md "Responsive: below 960 px the rail hides and the panel becomes a full-screen sheet with cards below the page."
-```
-
-```example
-id: canvas.x.a-redline-opens-in-the-document-editor
-rules: [canvas.r.the-panel-is-one-of-six-surfaces, canvas.r.the-chat-narrows-and-the-panel-takes-the-rest]
-case: outside
-states: []
-given:
-  - a lawyer sends an NDA and the NDA playbook from the composer, in a window 1440 pixels wide
-when: the reply comes back and its redline card is pressed
-then:
-  - the document editor opens on the right, one of the six and the one seven of the eleven jobs end in
-  - the chat narrows to about 550 pixels, which is 38 per cent of the window, and the editor takes the rest
-  - pressing Expand hides the chat and gives the editor the whole window; pressing Close gives the chat its width back
-  - read back: the conversation is unchanged either way, and the card still reopens the same editor
-proof: none
-```
-
-```example
-id: canvas.x.a-narrow-window-takes-the-whole-screen
-rules: [canvas.r.below-960-pixels-the-panel-takes-the-screen]
-case: outside
-states: []
-given:
-  - the same conversation, in a window 820 pixels wide
-when: the redline card is pressed
-then:
-  - the rail hides and the editor fills the screen as a sheet
-  - the conversation's cards sit below the page rather than beside it, so the thread is still reachable by scrolling
-  - read back: widening the window past 960 puts the rail back and the editor beside the chat again, with nothing lost
-proof: none
-```
 
 
 #### canvas.r.one-at-a-time · One thing in the canvas, and opening another replaces it
@@ -1983,13 +1007,22 @@ proof: none
 | full screen | canvas.set-expanded | fe:clavia/artifact/artifactStore.ts "setExpanded: (on) => set({ expanded: on })" |
 | read a version | canvas.set-version | fe:clavia/artifact/artifactStore.ts "setVersion: (vi) => set((s) => (s.open" |
 | resize | canvas.set-width | fe:clavia/artifact/artifactStore.ts "setWidth: (w) => set({ width: w })" |
+| accept or reject every change, or reset the review | canvas.settle-every-change | pm:request-2026-11-18-chat-prd.md "R-1.7 More menu: Accept all, Reject all, Copy clean draft, Copy issues summary, Show clean copy, Reset review." |
+| copy or show a clean copy | canvas.copy-or-show-a-clean-copy | pm:request-2026-11-18-chat-prd.md "R-1.7 More menu: Accept all, Reject all, Copy clean draft, Copy issues summary, Show clean copy, Reset review." |
+| settle one change | canvas.settle-a-change | pm:request-2026-11-18-chat-prd.md "R-1.4 Each change is a tracked change (red strike, green underline)." |
+| export a document | canvas.export-a-document | pm:request-2026-11-18-chat-prd.md "R-1.8 Export: Word (tracked or clean), PDF, or Tag to an Intake request" |
+| tag a document to a request | canvas.tag-a-document-to-a-request | pm:request-2026-11-18-chat-prd.md "searchable list with suggested matches first" |
+| switch Show changes or Track changes | canvas.switch-show-or-track-changes | pm:request-2026-11-18-chat-prd.md "With Show changes on, a card per change shows the edit" |
+| open the clause a chip cites | canvas.open-the-clause-a-chip-cites | pm:request-2026-11-18-chat-prd.md "clicking the chip opens that spot in the panel." |
+| open an output from its card | canvas.open-an-output-from-its-card | pm:request-2026-11-18-chat-prd.md "One output card per artifact (icon, title, type and formats, Open/Close toggle)." |
+| lay out the chat and the panel | canvas.lay-out-the-chat-and-the-panel | pm:request-2026-11-18-chat-prd.md "The panel can expand to full width (chat hidden) or close." |
 | mark a changed clause | n/a: part-2-playbooks', which writes no action for it because it saves nothing. The value is a playbook clause id, written by the chat and read by the playbook view, so what it means belongs with the clause list | fe:clavia/artifact/artifactStore.ts "setFlash: (id) => set({ flash: id })" |
 | hide the clause list | n/a: part-2-playbooks', where it is the view-only control screen.playbook-view.index-toggle. It hides one playbook's clause list on every playbook, which is a fact about the clause list and not about the frame | fe:clavia/artifact/artifactStore.ts "setIdxHidden: (on) => set({ idxHidden: on })" |
 
 ## 11. History rule
 | id | action | record written | copies fields | name readable after target delete | kept for | source |
 |---|---|---|---|---|---|---|
-| canvas.history.none | canvas.open-playbook, canvas.open-request, canvas.close, canvas.set-expanded, canvas.set-version, canvas.set-width | none: not one of the six writes a history, audit, log or activity row anywhere, and the store has no history of its own either — each call replaces a value and the value before it is gone | n/a: no history row is written, so no field is copied into one | n/a: no history row is written, so there is no copied name to read back | n/a: nothing is kept; see the keep rule below | fe:clavia/artifact/artifactStore.ts "create<ArtifactStore>((set) => ({" · fe:clavia/artifact/artifactStore.ts "close: () => set({ open: null, expanded: false })" |
+| canvas.history.none | canvas.open-playbook, canvas.open-request, canvas.close, canvas.set-expanded, canvas.set-version, canvas.set-width, canvas.open-the-clause-a-chip-cites, canvas.open-an-output-from-its-card, canvas.lay-out-the-chat-and-the-panel, canvas.settle-a-change, canvas.settle-every-change, canvas.copy-or-show-a-clean-copy, canvas.export-a-document, canvas.tag-a-document-to-a-request, canvas.switch-show-or-track-changes | none: not one of them writes a history, audit, log or activity row anywhere, and the store has no history of its own either — each call replaces a value and the value before it is gone | n/a: no history row is written, so no field is copied into one | n/a: no history row is written, so there is no copied name to read back | n/a: nothing is kept; see the keep rule below | fe:clavia/artifact/artifactStore.ts "create<ArtifactStore>((set) => ({" · fe:clavia/artifact/artifactStore.ts "close: () => set({ open: null, expanded: false })" |
 
 **Nothing in the canvas is personal**, so none of the four privacy traps this book checks for can
 reach it: the seven fields are two choices, two handles, an address, a flag and a number, and the
@@ -2008,8 +1041,169 @@ and it cannot be audited either.
 | canvas.conflict.five-card-kinds-two-canvas-kinds | the canvas takes two kinds of thing, a playbook and a request draft, and the viewer switches on nothing else | a bot turn's artifact card declares five kinds — playbook, template, contract, doc and request — and the handler that opens cards sends the other three to the router instead, which then closes the canvas. So for three of the five the canvas does not follow the flow, it leaves it, which is the one thing the PM's sentence rules out. `doc` is declared and produced nowhere, so two of the three arise in practice | q.chat-three-card-kinds-leave-the-chat | fe:clavia/artifact/types.ts "export const CanvasType = {" · fe:clavia/chat/types.ts "kind: 'playbook' \| 'template' \| 'contract' \| 'doc' \| 'request'" · fe:clavia/chat/ThreadScreen.tsx "else navigate(a.href)" · pm:request-2026-10-29-chat.md "the canvas evrything remains according to the flow" |
 | canvas.conflict.playbook-panel-and-chat-read-two-stores | the playbook in the canvas is read and written live: clause edits go to the stored clause table and publish, archive and restore call real runs | the turn in the conversation beside it writes the prototype's seeded playbook store, and then puts the canvas back to the latest version as if it had changed what the panel reads. One screen, two databases, and the half that claims a new version is not the half that could have made one. **Settled on 2026-10-29**: the PM answered that the two must work on one set of records (canvas.r.the-chat-and-the-panel-must-work-on-the-same-records) and left which store to the data layer, so the two sources disagreed in the code while agreeing about what ought to be. **Closed on 2026-10-30 by LB-169**: the turn now writes through the live playbook editor itself (canvas.r.the-chat-and-the-panel-must-work-on-the-same-records is `today`), and this row is kept as the record of the gap and of its closing | q.canvas-playbook-panel-and-the-chat-read-two-stores | fe:clavia/playbooks/usePlaybookEditor.ts "with every edit written back through" · fe:clavia/chat/chatStore.ts "editor.change(spec.change)" · fe:clavia/chat/chatStore.ts "useArtifactStore.getState().setVersion(null)" |
 | canvas.conflict.escape-closes-only-one-of-the-two-kinds | the code's own comment says Escape leaves full screen and then closes, as a property of the canvas | the handler that does it is inside the playbook viewer, so it is mounted only while a playbook is open. A request canvas has no Escape handler at all, and the only other Escape in the playbook viewer cancels a rename. So the same key does two different things depending on which kind is open, and nothing on screen says which. **Settled on 2026-10-29**, and not the way this book recommended: the key is to answer nothing at all rather than to answer the same thing on both (canvas.r.escape-answers-nothing). This row is kept as the record of what the answer removes | q.canvas-escape-is-playbook-only | fe:clavia/artifact/viewers/PlaybookArtifact.tsx "Escape leaves full screen, then closes" · fe:clavia/artifact/viewers/PlaybookArtifact.tsx "document.addEventListener('keydown', key)" · fe:clavia/artifact/viewers/RequestDraftArtifact.tsx "export default function RequestDraftArtifact({ draftId }" |
+| canvas.conflict.a-claim-can-lose-its-chip | the target rule canvas.open-the-clause-a-chip-cites.r.every-claim-names-the-clause-it-rests-on says every claim names the clause it rests on, and the name opens it | what the chat does today, chat-turn.r.a-citation-is-counted-off-the-list, draws nothing at all — not the brackets, not a gap, not a warning — when a bracketed number has no citation behind it, so a claim silently loses its chip and reads as if it stood on nothing | q.canvas-citation-a-claim-with-no-clause | pm:request-2026-11-18-chat-prd.md "1. Traceability: every claim in chat, memo, table, deck or email cites a clause" · fe:clavia/chat/Markdown.tsx "if (c)" |
+| canvas.conflict.a-clean-copy-holds-wording-nobody-accepted | canvas.r.nothing-changes-without-a-press-and-every-change-can-be-undone: no wording arrives in a document without somebody having chosen it | the shared Chat prototype's clean Word or PDF export puts every change still open in as Clavia proposed it | q.canvas-a-clean-export-takes-open-changes-as-proposed | pm:request-2026-11-18-chat-prd.md "nothing changes the document without an Accept, Apply or explicit chat instruction" |
+| canvas.conflict.a-tag-stays-on-the-page-or-reaches-intake | canvas.tag-a-document-to-a-request.r.a-document-can-be-tagged-to-an-intake-request, from R-1.8: a redline can leave by being tagged to an Intake request | the PRD's non-goals for v1 leave out "writing to Intake directly", and say its prototype keeps tags on the page only; its ninth prototype issue says v1 needs a real tag or a clear label. The shared Chat prototype keeps the tag on the page and says so in the tag pane | q.canvas-a-redline-tag-writes-to-intake | pm:request-2026-11-18-chat-prd.md "Export: Word (tracked or clean), PDF, or Tag to an Intake request" · pm:request-2026-11-18-chat-prd.md "and keeps tags on the page only" · pm:request-2026-11-18-chat-prd.md "v1 needs real send, post and tag, or clear labels" |
+| canvas.conflict.a-reshaped-output-cannot-be-undone | canvas.r.nothing-changes-without-a-press-and-every-change-can-be-undone: every change can be undone | the shared Chat prototype (not in this repo, so not quoted) has no Undo for a memo reshaped in the chat or for table columns added or taken away, only a reshape back in words, and a memo reshape drops the person's tracked edits for good | q.canvas-a-reshaped-output-can-be-undone | pm:request-2026-11-18-chat-prd.md "every change is undoable" |
+| canvas.conflict.the-calendar-feed-ignores-the-filter | canvas.r.what-the-panel-shows-is-what-leaves: what the panel shows is what exports | the shared Chat prototype's .ics feed holds every date of every contract read, except notice windows already missed, whatever filter the calendar shows, while its Excel and CSV follow the filter | q.canvas-the-calendar-feed-follows-the-filter | pm:request-2026-11-18-chat-prd.md "Export parity: what the panel shows is what exports" |
+| canvas.conflict.the-email-says-nothing-of-when-it-was-built | canvas.r.a-derived-thing-says-when-it-was-built: every table, deck, memo and email built from a review says when it was built | the shared Chat prototype's pack email carries no build time, while its table, deck and memo do | q.canvas-a-job-email-says-when-it-was-built | pm:request-2026-11-18-chat-prd.md "derived artifacts read from the current review state, and say when they were built" |
 
 ## 14. Open questions
+
+```question
+id: q.canvas-citation-a-click-opens-the-playbook-clause
+blocks: [canvas.open-the-clause-a-chip-cites.r.every-claim-names-the-clause-it-rests-on, canvas.open-the-clause-a-chip-cites.r.view-playbook-clause-shows-the-position-and-its-fallback]
+ask: A press on a redline chip brings that change's card into view. The card holds View playbook clause, which opens in the card the playbook position with its standard wording and, when there is one, the fallback with a Use fallback or Use preferred switch, above Accept and Reject. Should a chip press open View playbook clause already, or show only the card? The shared Chat prototype shows the card with it closed, and the person presses View playbook clause.
+options: [show only the change card, with View playbook clause closed until the person presses it, as the shared Chat prototype does (recommended); open the card with View playbook clause already open]
+recommended: show only the change card, with View playbook clause closed until the person presses it, as the shared Chat prototype does
+default_if_no_answer: show only the change card, with View playbook clause closed until the person presses it, as the shared Chat prototype does
+door: two-way
+level: edge
+who: the PM, Apoorva Ankit
+status: open
+answer: none
+```
+
+```question
+id: q.canvas-citation-what-a-chip-points-to
+blocks: [canvas.open-the-clause-a-chip-cites.r.every-claim-names-the-clause-it-rests-on]
+ask: The PRD says a reply carries "clause citations as small chips (§3, Preamble) that jump to that spot in the panel". Is a clause the only thing a chip may point to, or may it also point to a playbook position, a precedent, a Repository document, an Intake request, a Slack or Gmail message (the actionables inbox, R-10), or a web result (Web search and Deep research, which the + menu lists as stubs)? The shared Chat prototype points chips at more than clauses: a tracked change, a section, a calendar event (the chip is the contract's short name) and an inbox item (the chip reads "Slack · Grace").
+options: [a chip may point at a clause, a tracked change, a section, a calendar event or an inbox item, as the shared Chat prototype does (recommended); a clause of a document and a playbook position, and nothing else for v1; anything the job read, web results included, each chip saying what kind of source it is]
+recommended: a chip may point at a clause, a tracked change, a section, a calendar event or an inbox item, as the shared Chat prototype does
+default_if_no_answer: a chip may point at a clause, a tracked change, a section, a calendar event or an inbox item, as the shared Chat prototype does
+door: two-way
+level: main
+who: the PM, Apoorva Ankit
+status: open
+answer: none
+```
+
+```question
+id: q.canvas-citation-what-a-chip-shows
+blocks: [canvas.open-the-clause-a-chip-cites.r.every-claim-names-the-clause-it-rests-on]
+ask: The PRD names chips like "§3" and "Preamble". What does a chip say for a clause with no number, and does it show anything before it is pressed? The shared Chat prototype labels a chip "§<number>", "Title", the clause heading when there is no number, or "Preamble", and hovering shows only a browser tooltip with the change's action, such as the playbook action for that change.
+options: ["§" and the clause number, or "Title", or the clause heading when there is no number, or "Preamble"; hovering shows a browser tooltip with the change's action, and there is no other preview, as the shared Chat prototype does (recommended); the clause number or heading, and a preview of the quoted words on hover or focus; the first words of the clause itself, with no number]
+recommended: "§" and the clause number, or "Title", or the clause heading when there is no number, or "Preamble"; hovering shows a browser tooltip with the change's action, and there is no other preview, as the shared Chat prototype does
+default_if_no_answer: "§" and the clause number, or "Title", or the clause heading when there is no number, or "Preamble"; hovering shows a browser tooltip with the change's action, and there is no other preview, as the shared Chat prototype does
+door: two-way
+level: edge
+who: the PM, Apoorva Ankit
+status: open
+answer: none
+```
+
+```question
+id: q.canvas-citation-what-a-click-does
+blocks: [canvas.open-the-clause-a-chip-cites.r.every-claim-names-the-clause-it-rests-on]
+ask: The PRD says "clicking the chip opens that spot in the panel". What does a press do in each place a chip sits: in the chat, inside a memo, a table or a deck already open in the panel, and in an email, which leaves the app? The shared Chat prototype answers this place by place, as the first option says; it says nothing about an email.
+options: [as the shared Chat prototype does: a redline chip, in the chat or in a memo, issues table or summary, opens that document in the editor, scrolls to the tracked change, marks it active and brings its change card into view; a summary chip opens the source contract and flashes that section; a comparison chip opens the other side's change on our version; a calendar chip selects that contract's event, whose detail has Open contract; an inbox chip selects that item; in an email a chip is not a link (recommended); in every place it opens the cited document in the panel at that clause and marks it, whatever kind of thing the chip points at; in every place it opens the cited document in a new tab at that clause]
+recommended: as the shared Chat prototype does: a redline chip, in the chat or in a memo, issues table or summary, opens that document in the editor, scrolls to the tracked change, marks it active and brings its change card into view; a summary chip opens the source contract and flashes that section; a comparison chip opens the other side's change on our version; a calendar chip selects that contract's event, whose detail has Open contract; an inbox chip selects that item; in an email a chip is not a link
+default_if_no_answer: as the shared Chat prototype does: a redline chip, in the chat or in a memo, issues table or summary, opens that document in the editor, scrolls to the tracked change, marks it active and brings its change card into view; a summary chip opens the source contract and flashes that section; a comparison chip opens the other side's change on our version; a calendar chip selects that contract's event, whose detail has Open contract; an inbox chip selects that item; in an email a chip is not a link
+door: two-way
+level: main
+who: the PM, Apoorva Ankit
+status: open
+answer: none
+```
+
+```question
+id: q.canvas-citation-chips-on-export
+blocks: [canvas.export-a-document.r.a-chip-is-kept-as-a-footnote-when-the-work-leaves]
+ask: When a memo, table, deck or email that carries chips leaves the app — Word, PDF, .pptx, or the email — what does each chip become? The PRD says "what the panel shows is what exports". Whatever is kept leaves the building. The shared Chat prototype does not cover this, so no option is its way.
+options: [a footnote that names the clause and its document, with no link into the app (recommended); a link back to the clause in the app; taken out, so the file holds only the prose]
+recommended: a footnote that names the clause and its document, with no link into the app
+default_if_no_answer: wait
+door: one-way
+level: main
+who: the PM, Apoorva Ankit
+status: open
+answer: none
+```
+
+```question
+id: q.canvas-citation-several-documents
+blocks: [canvas.open-the-clause-a-chip-cites.r.every-claim-names-the-clause-it-rests-on]
+ask: The PRD says "one conversation can hold several documents and artifacts; each card reopens its own". A chip names a clause of one of them. Which document does a press open, and what happens when the panel is showing a different one? The shared Chat prototype switches the editor to the chip's document.
+options: [the chip carries its own document, and a press switches the editor to that document at the clause, whatever is open, as the shared Chat prototype does (recommended); a press opens the clause only when its document is the one open, and otherwise says which document it is in]
+recommended: the chip carries its own document, and a press switches the editor to that document at the clause, whatever is open, as the shared Chat prototype does
+default_if_no_answer: the chip carries its own document, and a press switches the editor to that document at the clause, whatever is open, as the shared Chat prototype does
+door: two-way
+level: edge
+who: the PM, Apoorva Ankit
+status: open
+answer: none
+```
+
+```question
+id: q.canvas-citation-a-reader-who-may-not-open-the-source
+blocks: [canvas.open-the-clause-a-chip-cites.r.a-chip-the-reader-may-not-open-shows-no-access]
+ask: A chat is shared with somebody who may not open a document one of its claims cites. The PM answered on 2026-11-18 that reads use "the signed-in person's own" permissions everywhere. What does the chip show that reader? The shared Chat prototype does not cover this, so no option is its way.
+options: ["no access", with none of the quoted words, and a press opens nothing (recommended); the document's name only, with no words; the quoted words, because they are already in the chat]
+recommended: "no access", with none of the quoted words, and a press opens nothing
+default_if_no_answer: wait
+door: one-way
+level: main
+who: the PM, Apoorva Ankit
+status: open
+answer: none
+```
+
+```question
+id: q.canvas-citation-a-cited-clause-that-changed
+blocks: [canvas.open-the-clause-a-chip-cites.r.every-claim-names-the-clause-it-rests-on]
+ask: A claim cites a clause, and that clause is later edited or deleted. What does its chip open? The shared Chat prototype does not cover this, so no option is its way.
+options: [it opens the clause as it is now, and says "changed since" when the words differ, or "deleted" when it is gone (recommended); it opens the words as they were when the claim was made; it opens nothing, and says the clause has changed]
+recommended: it opens the clause as it is now, and says "changed since" when the words differ, or "deleted" when it is gone
+default_if_no_answer: it opens the clause as it is now, and says "changed since" when the words differ, or "deleted" when it is gone
+door: two-way
+level: edge
+who: the PM, Apoorva Ankit
+status: open
+answer: none
+```
+
+```question
+id: q.canvas-citation-a-claim-with-no-clause
+blocks: [canvas.open-the-clause-a-chip-cites.r.every-claim-names-the-clause-it-rests-on, canvas.conflict.a-claim-can-lose-its-chip]
+ask: The PRD says "every claim in chat, memo, table, deck or email cites a clause". What happens to a claim Clavia cannot tie to a clause? Today the chat draws nothing at all when a bracketed number has no citation (chat-turn.r.a-citation-is-counted-off-the-list), so the claim silently loses its chip, and the shared Chat prototype draws nothing for a chip with a missing target either. That way breaks the PRD's rule, which is why canvas.conflict.a-claim-can-lose-its-chip is open.
+options: [the claim is made with no chip, which is what the chat does today and what the shared Chat prototype does (recommended); the claim is not made, and the reply says the point was not found in the document; the claim is made with a mark saying "no clause found"]
+recommended: the claim is made with no chip, which is what the chat does today and what the shared Chat prototype does
+default_if_no_answer: the claim is made with no chip, which is what the chat does today and what the shared Chat prototype does
+door: two-way
+level: main
+who: the PM, Apoorva Ankit
+status: open
+answer: none
+```
+
+```question
+id: q.canvas-citation-a-claim-that-something-is-missing
+blocks: [canvas.open-the-clause-a-chip-cites.r.every-claim-names-the-clause-it-rests-on]
+ask: Some claims say a thing is missing, like a playbook position "not found" in a document. The PRD's eighth prototype issue is that reviewing v2 reported one position "wasn't found" with no way to see which. What does such a claim cite? The shared Chat prototype does not cover this, so no option is its way.
+options: [the playbook position it looked for, which opens in the panel, with the document's nearest clause named when there is one (recommended); the playbook position only; nothing: a missing thing has no clause, and the claim says so]
+recommended: the playbook position it looked for, which opens in the panel, with the document's nearest clause named when there is one
+default_if_no_answer: the playbook position it looked for, which opens in the panel, with the document's nearest clause named when there is one
+door: two-way
+level: edge
+who: the PM, Apoorva Ankit
+status: open
+answer: none
+```
+
+```question
+id: q.canvas-citation-the-quote-matches-word-for-word
+blocks: [canvas.open-the-clause-a-chip-cites.r.every-claim-names-the-clause-it-rests-on]
+ask: R-7.3 answers "with a short quote and clause chip". Must the quoted words match the document word for word? The shared Chat prototype does not cover this, so no option is its way.
+options: [yes: a quote is the document's own words, word for word, and a claim whose quote is not found in the clause is not shown as a quote (recommended); close enough: a quote may be shortened with "..." but no word may be changed; no: a chip may carry Clavia's own summary of the clause]
+recommended: yes: a quote is the document's own words, word for word, and a claim whose quote is not found in the clause is not shown as a quote
+default_if_no_answer: yes: a quote is the document's own words, word for word, and a claim whose quote is not found in the clause is not shown as a quote
+door: two-way
+level: main
+who: the PM, Apoorva Ankit
+status: open
+answer: none
+```
+
 
 ```question
 id: q.canvas-playbook-beside-its-chat-width
@@ -2035,7 +1229,7 @@ default_if_no_answer: all five open in the canvas, so the canvas always follows 
 door: two-way
 who: the PM, Apoorva Ankit
 status: answered
-answer: answered in part, and the part she answered is not the part that was asked. Put the five card kinds to her, she said pm:answers.md "make the agent hallucination proof" - which settles the doc card, the kind declared in the book and never produced: a card names only a thing that really exists, carried as canvas.r.a-card-never-names-a-thing-that-was-not-made. Which kinds open beside the conversation and which navigate away she did not say, so that half is open again as q.canvas-which-card-kinds-open-beside-the-conversation and today's behaviour stands meanwhile
+answer: answered in part, and the part she answered is not the part that was asked. Put the five card kinds to her, she said pm:answers.md "make the agent hallucination proof" - which settles the doc card, the kind declared in the book and never produced: a card names only a thing that really exists, carried as canvas.open-an-output-from-its-card.r.a-card-never-names-a-thing-that-was-not-made. Which kinds open beside the conversation and which navigate away she did not say, so that half is open again as q.canvas-which-card-kinds-open-beside-the-conversation and today's behaviour stands meanwhile
 ```
 
 ```question
@@ -2077,4 +1271,383 @@ door: two-way
 who: the PM, Apoorva Ankit
 status: answered
 answer: Escape closes nothing, and the Close control is the only way out (pm:answers.md "Escape closes nothing: the Close control is the only way out"), so one key never does two different things (pm:answers.md "so one key never does two different things"). **Not the recommended option**, which would have moved the handler to the frame. Carried by canvas.r.escape-answers-nothing under dec.2026-10-27.pm-is-the-reference
+```
+
+```question
+id: q.canvas-the-chat-editor-is-the-request-pages-editor
+blocks: [canvas.settle-a-change.r.every-redline-change-is-tracked-and-has-a-card, canvas.switch-show-or-track-changes.r.the-persons-own-edits-are-a-second-author, chat-turn.show-tracked-changes-on-a-document.r.a-mark-up-opens-in-the-document-editor]
+ask: The redline, edit and comparison jobs each end in a document with tracked changes, settled one change at a time (chat-turn.show-tracked-changes-on-a-document). Three editors could show it. First, the request page's editor: the chat's side panel already opens it for a request's document (fe:clavia/artifact/viewers/RequestDocumentArtifact.tsx "the same editor (LiveDocEditor, with Show changes, Accept and Reject)"), and you asked for that (pm:answers.md "the artifact which opens in the right should be the same editing engine we have inside request"). It has four limits today. Its editing is switched off by default (fe:clavia/intake/documentEditing.ts "The document is view only for now"). The playbook is not on its change cards but in a side pane, which is also switched off (fe:clavia/intake/commentWriting.ts "export const SIDE_PANE: boolean"). Only the legal side may accept or reject. It works on a request's stored document, not on a file sent in the chat. For a request's own document you also decided, as one-way doors, that the chat's panel shows it read only and every change is settled in Word (pm:answers.md "a tracked change is accepted or rejected in Word only"). This question does not change that: it is only about a document sent in the chat. On the request page, View playbook clause opens a sheet with the three positions, each one's response redline and a one-click Apply (proto:README.md "the three positions with a capsule on the one their draft is on"). Its PM answers also settle its toolbar (q.legal-document-toolbar), people's marks in red and green (q.legal-document-people-marks-colour) where the Chat PRD says blue, Track changes on by default, and Accept all for Clavia's changes only. Second, the platform's own document editor has versions, shows the changes between versions, saves as you type and exports. Engineering found it has no Accept or Reject for one change and no playbook card, so those would be added to it. Third, Legal Brain builds a second editor for the chat, as the shared Chat prototype does, with View playbook clause inside the change card. The pack's memo asks the same of its own editor (q.chat-turn-write-a-document-opens-in-the-editor), and recommends the platform's editor, so with both recommended answers the chat has two editors: one for marked-up documents, one for written ones. Who may settle a change in the chat is q.chat-thread-who-may-run-a-job. The chat cannot show a marked-up document without this answer, which is why it is main. Which editor shows a marked-up document in the chat?
+options: [one editor, the request page's way: it also opens a document sent in the chat, with editing and the playbook on for that document only; View playbook clause opens the sheet with the three positions, and the toolbar and the colour of people's marks are the request page's answers | the platform's own document editor, with Accept and Reject for one change and the playbook card added to it | two editors: Legal Brain builds a chat editor that keeps View playbook clause inside the change card and marks the person's own edits in blue, as the shared Chat prototype does]
+recommended: one editor, the request page's way: it also opens a document sent in the chat, with editing and the playbook on for that document only; View playbook clause opens the sheet with the three positions, and the toolbar and the colour of people's marks are the request page's answers
+default_if_no_answer: one editor, the request page's way: it also opens a document sent in the chat, with editing and the playbook on for that document only; View playbook clause opens the sheet with the three positions, and the toolbar and the colour of people's marks are the request page's answers
+door: two-way
+level: main
+who: the PM, Apoorva Ankit
+status: open
+answer: none
+```
+
+```question
+id: q.canvas-a-redline-tag-writes-to-intake
+blocks: [canvas.tag-a-document-to-a-request.r.a-document-can-be-tagged-to-an-intake-request, canvas.conflict.a-tag-stays-on-the-page-or-reaches-intake]
+ask: canvas.tag-a-document-to-a-request.r.a-document-can-be-tagged-to-an-intake-request says a document can be tagged to an Intake request (R-1.8). The Chat PRD's non-goals for v1 leave out "writing to Intake directly", and say the PM's prototype keeps tags on the page only. Its ninth prototype issue says v1 needs a real tag or a clear label. That rule is a conflict until you answer. The shared Chat prototype keeps the tag on the page and says so in the tag pane. A real tag writes to another part's record, so it waits for you. Which holds for v1?
+options: [the tag is written to the Intake request, so the request shows the redline, and the tag pane says so | the tag stays on the page only, and the tag pane says plainly that it is not sent to Intake, as the shared Chat prototype does]
+recommended: the tag stays on the page only, and the tag pane says plainly that it is not sent to Intake, as the shared Chat prototype does
+default_if_no_answer: wait
+door: one-way
+level: main
+who: the PM, Apoorva Ankit
+status: open
+answer: none
+```
+
+```question
+id: q.canvas-show-changes-starts-off
+blocks: [canvas.switch-show-or-track-changes.r.show-changes-shows-the-change-cards]
+ask: The shared Chat prototype opens every document with Show changes off, so the change cards are hidden, except a document opened to edit, which opens with it on. Each document remembers its own setting when the person moves between documents. While it is off, a reply about a new change says "Turn on Show changes to accept or reject it from the list." Should a redline, a comparison, a memo and a summary open with the change column off?
+options: [off, except a document opened to edit and a document with proposals waiting; each document keeps its own setting; a reply says how to turn it on, as the shared Chat prototype does | on for a redline and a comparison, off for a memo and a summary]
+recommended: off, except a document opened to edit and a document with proposals waiting; each document keeps its own setting; a reply says how to turn it on, as the shared Chat prototype does
+default_if_no_answer: off, except a document opened to edit and a document with proposals waiting; each document keeps its own setting; a reply says how to turn it on, as the shared Chat prototype does
+door: two-way
+level: edge
+who: the PM, Apoorva Ankit
+status: open
+answer: none
+```
+
+```question
+id: q.canvas-track-changes-starts-on-for-which-documents
+blocks: [canvas.switch-show-or-track-changes.r.the-persons-own-edits-are-a-second-author]
+ask: In the shared Chat prototype Track changes starts on for every document, and a press shows "Track changes is on. Your edits are marked in blue." or "Track changes is off. Edits go straight into the document." The request file records the PM's answer of 2026-11-18 for Chat as on for redlines and comparisons only, but no card saved it. The request page's editor has a saved answer of its own, "Track changes is ON by default" (q.legal-document-track-changes-who-sees), so if the two are one editor (q.canvas-the-chat-editor-is-the-request-pages-editor) one default must win. Where does Track changes start on in Chat?
+options: [on in a redline and a comparison only, and off in a memo, a summary and a template draft | on in every document, as the shared Chat prototype does]
+recommended: on in a redline and a comparison only, and off in a memo, a summary and a template draft
+default_if_no_answer: on in a redline and a comparison only, and off in a memo, a summary and a template draft
+door: two-way
+level: edge
+who: the PM, Apoorva Ankit
+status: open
+answer: none
+seen: prd-work/pm/request-2026-11-18-chat-prd.md "Where Track changes defaults on — redlines and comparisons only."
+```
+
+```question
+id: q.canvas-a-rejected-change-folds-too
+blocks: [canvas.settle-a-change.r.every-redline-change-is-tracked-and-has-a-card]
+ask: The Chat PRD folds only an accepted change card, to a short line with Undo (canvas.settle-a-change.r.every-redline-change-is-tracked-and-has-a-card). In the shared Chat prototype a rejected card folds too, and the line says which: "Accepted", "Accepted with fallback" or "Rejected", then the clause and Undo. An open card also shows a few words either side of the change. Is that how a card reads?
+options: [an accepted or rejected card folds to one line: Accepted, Accepted with fallback or Rejected, the clause, and Undo; an open card shows a few words either side of the change, as the shared Chat prototype does | only an accepted card folds; a rejected card stays open, marked rejected]
+recommended: an accepted or rejected card folds to one line: Accepted, Accepted with fallback or Rejected, the clause, and Undo; an open card shows a few words either side of the change, as the shared Chat prototype does
+default_if_no_answer: an accepted or rejected card folds to one line: Accepted, Accepted with fallback or Rejected, the clause, and Undo; an open card shows a few words either side of the change, as the shared Chat prototype does
+door: two-way
+level: edge
+who: the PM, Apoorva Ankit
+status: open
+answer: none
+```
+
+```question
+id: q.canvas-after-a-decision-the-next-change-is-picked
+blocks: [canvas.settle-a-change.r.every-redline-change-is-tracked-and-has-a-card]
+ask: In the shared Chat prototype, after Accept or Reject the next open change is picked and brought into view. Pressing a tracked change in the page picks it too. When the last open change is decided, a message says "All changes resolved. Copy the clean draft from Export." Is that what happens?
+options: [the next open change is picked after each decision, a press on a change in the page picks it, and a message says when every change is decided, as the shared Chat prototype does | the picked change stays where it was, and nothing is said when the last one is decided]
+recommended: the next open change is picked after each decision, a press on a change in the page picks it, and a message says when every change is decided, as the shared Chat prototype does
+default_if_no_answer: the next open change is picked after each decision, a press on a change in the page picks it, and a message says when every change is decided, as the shared Chat prototype does
+door: two-way
+level: edge
+who: the PM, Apoorva Ankit
+status: open
+answer: none
+```
+
+```question
+id: q.canvas-what-typing-can-do-in-the-page
+blocks: [canvas.switch-show-or-track-changes.r.the-persons-own-edits-are-a-second-author]
+ask: In the shared Chat prototype the person can type in the page with Track changes on, but Enter does nothing, pasted text is joined into one line, typing inside one of Clavia's changes is ignored, and deleting their own inserted words removes them outright. Is that what typing may do?
+options: [Enter adds nothing, a paste becomes one line, Clavia's changes cannot be typed into until decided, and deleting your own new words removes them, as the shared Chat prototype does | the page takes new paragraphs and pastes as they are, and typing inside one of Clavia's changes is allowed as the person's own edit]
+recommended: Enter adds nothing, a paste becomes one line, Clavia's changes cannot be typed into until decided, and deleting your own new words removes them, as the shared Chat prototype does
+default_if_no_answer: Enter adds nothing, a paste becomes one line, Clavia's changes cannot be typed into until decided, and deleting your own new words removes them, as the shared Chat prototype does
+door: two-way
+level: edge
+who: the PM, Apoorva Ankit
+status: open
+answer: none
+```
+
+```question
+id: q.canvas-accept-all-also-takes-the-persons-own-edits
+blocks: [canvas.settle-every-change.r.the-review-can-be-taken-whole-or-undone-whole]
+ask: In the shared Chat prototype Accept all and Reject all decide Clavia's open changes and also keep or drop the person's own tracked edits, so Reject all deletes what the person typed. Each says how many it decided, or "No open changes". Reject all is described as "Keep the counterparty's wording". On the request page's editor, Accept all and Reject all act on Clavia's changes only, and the person's own marks have their own menu items (q.legal-document-show-changes-lists-clavias-only, q.legal-document-manual-marks-settled-from-the-menu). Deleting the person's work waits for you. What do Accept all and Reject all touch?
+options: [Clavia's open changes only; the person's own tracked edits are kept or dropped from their own menu items, as on the request page | Clavia's open changes and the person's own tracked edits, with a message counting what was decided, as the shared Chat prototype does]
+recommended: Clavia's open changes only; the person's own tracked edits are kept or dropped from their own menu items, as on the request page
+default_if_no_answer: wait
+door: one-way
+level: edge
+who: the PM, Apoorva Ankit
+status: open
+answer: none
+```
+
+```question
+id: q.canvas-what-the-copy-items-hold
+blocks: [canvas.copy-or-show-a-clean-copy.r.the-review-can-be-copied-clean-or-as-an-issues-summary, canvas.copy-or-show-a-clean-copy.r.the-clean-copy-can-be-shown]
+ask: In the shared Chat prototype Copy clean draft copies the page with deleted words, tables, the note under the title and the section headings left out; the title and the clause headings stay. Copy issues summary copies a header, then one entry per change with its number, risk, clause, action and status, then its reason and the playbook position. Show clean copy changes its own label to "Show all markup". If the browser blocks copying, a message says "Copy was blocked by the browser. Select the text in the page and copy it." Is that what each holds?
+options: [as the shared Chat prototype does | the clean draft keeps tables and headings, and the issues summary holds only each change and its clause]
+recommended: as the shared Chat prototype does
+default_if_no_answer: as the shared Chat prototype does
+door: two-way
+level: edge
+who: the PM, Apoorva Ankit
+status: open
+answer: none
+```
+
+```question
+id: q.canvas-reset-review-wipes-the-persons-edits
+blocks: [canvas.settle-every-change.r.the-review-can-be-taken-whole-or-undone-whole]
+ask: In the shared Chat prototype Reset review puts every change back to open and drops any fallback chosen. It also draws the page again from the first draft, so the person's own typed edits are gone. It then says "Review reset. All changes are open again." Taking away the person's own work waits for you. Should Reset review take away the person's own edits?
+options: [no: Reset review reopens Clavia's changes and keeps the person's own edits | yes: Reset review puts the document back exactly as Clavia drafted it, the person's own edits included, as the shared Chat prototype does]
+recommended: no: Reset review reopens Clavia's changes and keeps the person's own edits
+default_if_no_answer: wait
+door: one-way
+level: edge
+who: the PM, Apoorva Ankit
+status: open
+answer: none
+```
+
+```question
+id: q.canvas-what-context-shows-for-each-kind
+blocks: [canvas.open-an-output-from-its-card.r.the-panel-is-one-of-six-surfaces]
+ask: In the shared Chat prototype Context shows something different for each kind of document. A redline: the playbook and its version, "N positions applied to" the file, and a row per position. An edited document: counts of tracked changes, open ones and comments. A summary or a memo: a line on where it came from. A comparison: a row per changed clause, Added, Deleted or Changed, with "N edits by" the other side. Is that what Context shows?
+options: [as the shared Chat prototype does, a list of positions for a redline and a short account for every other kind | Context is offered on a redline and a comparison only]
+recommended: as the shared Chat prototype does, a list of positions for a redline and a short account for every other kind
+default_if_no_answer: as the shared Chat prototype does, a list of positions for a redline and a short account for every other kind
+door: two-way
+level: edge
+who: the PM, Apoorva Ankit
+status: open
+answer: none
+```
+
+```question
+id: q.canvas-each-kind-of-document-is-named-for-what-it-is
+blocks: [canvas.r.what-the-panel-shows-is-what-leaves]
+ask: chat-turn.show-tracked-changes-on-a-document.r.a-redline-opens-named-after-its-source names a redline. The shared Chat prototype names the others the same way: "(edited).docx", "(compared with v1).docx", "- contract summary.docx", "- summary memo.docx", each with a note under the title saying where it came from. A saved file is named after the short name of the document with "- Clavia redline", "- edited", "- compared with v1" or "- summary memo", and "(clean)" for a clean copy. A PDF has the name and "Page i of n" at the foot. Is that how each is named?
+options: [as the shared Chat prototype does | every saved file keeps the name the document had in the editor, with nothing added]
+recommended: as the shared Chat prototype does
+default_if_no_answer: as the shared Chat prototype does
+door: two-way
+level: edge
+who: the PM, Apoorva Ankit
+status: open
+answer: none
+```
+
+```question
+id: q.canvas-the-export-dialog-keys-and-states
+blocks: [canvas.r.what-the-panel-shows-is-what-leaves]
+ask: In the shared Chat prototype the Export dialog's title says what is exported (Export redline, Export memo, Export summary). Its button says "Download .docx", "Download PDF", "Tag to" the request, or "Choose a request" and is off until one is chosen. It reads "Preparing…" while the file is built. Cancel, the cross, Escape or a press outside close it, and Tab stays inside it. It says "Word document saved", "PDF saved", "Download cancelled" or "Couldn't build the file. Check your connection and try again." Is that how the dialog works?
+options: [as the shared Chat prototype does | a plain menu of formats with no dialog, and a message only when a file fails]
+recommended: as the shared Chat prototype does
+default_if_no_answer: as the shared Chat prototype does
+door: two-way
+level: edge
+who: the PM, Apoorva Ankit
+status: open
+answer: none
+```
+
+```question
+id: q.canvas-a-clean-export-takes-open-changes-as-proposed
+blocks: [canvas.conflict.a-clean-copy-holds-wording-nobody-accepted]
+ask: In the shared Chat prototype a clean Word or PDF export puts every change that is still open in as Clavia proposed it, and leaves deleted words out. The dialog says "Open changes are applied as proposed; deleted text is left out." So a clean copy can hold wording the person never accepted, which canvas.r.nothing-changes-without-a-press-and-every-change-can-be-undone rules out. What does a clean export do with changes still open?
+options: [the PRD: it leaves them out, keeping the words as they were before the change, and the dialog says so | a clean export is offered only when no change is open | it takes them as proposed, and the dialog says so, as the shared Chat prototype does]
+recommended: the PRD: it leaves them out, keeping the words as they were before the change, and the dialog says so
+default_if_no_answer: the PRD: it leaves them out, keeping the words as they were before the change, and the dialog says so
+door: two-way
+level: edge
+who: the PM, Apoorva Ankit
+status: open
+answer: none
+```
+
+```question
+id: q.canvas-asking-in-the-chat-to-export
+blocks: [canvas.r.what-the-panel-shows-is-what-leaves]
+ask: In the shared Chat prototype asking in the chat to export or download a redline, a memo or a summary answers with one press per format, such as "Download the redline as Word (.docx)" and "Download the redline as PDF", and says the browser will ask before saving. For a summary it opens the Export options instead. What does asking in the chat do?
+options: [it answers with a press per format, as the shared Chat prototype does | it opens the panel's own Export dialog]
+recommended: it answers with a press per format, as the shared Chat prototype does
+default_if_no_answer: it answers with a press per format, as the shared Chat prototype does
+door: two-way
+level: edge
+who: the PM, Apoorva Ankit
+status: open
+answer: none
+```
+
+```question
+id: q.canvas-a-tag-row-tells-two-requests-apart
+blocks: [canvas.tag-a-document-to-a-request.r.a-document-can-be-tagged-to-an-intake-request]
+ask: The PM's fifth prototype issue: the tag list offered two requests both titled "Northwind Ltd — NDA", with nothing to choose between them, and she asked for a date, an owner or a status. In the shared Chat prototype a row shows the request's key, its title and its status, likely matches come first marked "Suggested" and then show no status, and an empty search says "No requests match." What does a row show?
+options: [the key and title, plus the date it was opened, its owner and its status, on every row, as the PM's fifth issue asks | the key, the title and the status, with the status left off a Suggested row, as the shared Chat prototype does]
+recommended: the key and title, plus the date it was opened, its owner and its status, on every row, as the PM's fifth issue asks
+default_if_no_answer: the key and title, plus the date it was opened, its owner and its status, on every row, as the PM's fifth issue asks
+door: two-way
+level: edge
+who: the PM, Apoorva Ankit
+status: open
+answer: none
+```
+
+```question
+id: q.canvas-a-tagged-redline-shows-its-request
+blocks: [canvas.tag-a-document-to-a-request.r.a-document-can-be-tagged-to-an-intake-request]
+ask: In the shared Chat prototype the Tag button reads the request's key once the redline is tagged, and the chat says "Tagged the redline to" the request. Asking in the chat to tag it works too: before any review it says "Run a review first, then I can tag the redline to a request."; with two matches it shows up to four to pick from. A new chat clears the tag. Is that how tagging shows?
+options: [as the shared Chat prototype does | tagging is done in the Export dialog only, and the Tag button keeps its own label]
+recommended: as the shared Chat prototype does
+default_if_no_answer: as the shared Chat prototype does
+door: two-way
+level: edge
+who: the PM, Apoorva Ankit
+status: open
+answer: none
+```
+
+```question
+id: q.canvas-the-deck-pages-and-keys
+blocks: [canvas.open-an-output-from-its-card.r.the-panel-is-one-of-six-surfaces]
+ask: In the shared Chat prototype the deck shows thumbnails down the side, a main slide, back and next buttons and a counter "1 / n". The left and right arrow keys move between slides and wrap around from the last to the first, but not while typing in a field. Download .pptx says "PowerPoint saved", or "Couldn't build the deck. Check your connection and try again." Is that how the deck works?
+options: [as the shared Chat prototype does | the deck stops at the first and the last slide, and has no arrow keys]
+recommended: as the shared Chat prototype does
+default_if_no_answer: as the shared Chat prototype does
+door: two-way
+level: edge
+who: the PM, Apoorva Ankit
+status: open
+answer: none
+```
+
+```question
+id: q.canvas-the-email-panel-fields-and-copy
+blocks: [canvas.open-an-output-from-its-card.r.the-panel-is-one-of-six-surfaces]
+ask: In the shared Chat prototype the email panel has To filled in, Cc empty with "Add people", Subject filled in, and a body the person can edit. A file chip under it says to attach the file from Export before sending. Send email opens the mail app and also copies the text, saying so. Copy copies To, Cc, Subject and body and says "Email copied. Paste it into your mail app." Is that the panel? Who really sends is q.chat-thread-a-job-email-is-really-sent.
+options: [as the shared Chat prototype does | the panel shows only the subject and body, with Copy and no Send]
+recommended: as the shared Chat prototype does
+default_if_no_answer: as the shared Chat prototype does
+door: two-way
+level: edge
+who: the PM, Apoorva Ankit
+status: open
+answer: none
+```
+
+```question
+id: q.canvas-what-an-email-a-job-drafts-holds
+blocks: [canvas.open-an-output-from-its-card.r.the-panel-is-one-of-six-surfaces, chat-turn.draft-an-email.r.an-email-is-a-draft-the-person-sends, chat-turn.draft-an-email.r.an-issues-list-can-be-emailed]
+ask: In the shared Chat prototype each email a job drafts has its own subject and a short body: the high-risk points, or the first three when there are none (the pack); up to six issues and "…and N more" (an issues list); four points (a memo); dates in the next 120 days (the calendar). Each ends with the person's first name. When the job does not know the person it is for, To reads "Business owner" with no address, and it starts "Hi there,". Is that what a drafted email holds?
+options: [as the shared Chat prototype does | every email has the same shape: a line on what is attached, the points, and no greeting by name]
+recommended: as the shared Chat prototype does
+default_if_no_answer: as the shared Chat prototype does
+door: two-way
+level: edge
+who: the PM, Apoorva Ankit
+status: open
+answer: none
+```
+
+```question
+id: q.canvas-a-toast-says-what-a-press-did
+blocks: [canvas.open-an-output-from-its-card.r.the-panel-is-one-of-six-surfaces]
+ask: In the shared Chat prototype a short message shows at the bottom of the screen after many presses (saved, copied, marked done). It stays for about 2.6 seconds, a new one replaces the one showing, and a screen reader reads it without moving focus. Is that how these messages work?
+options: [one at a time, at the bottom, for about 2.6 seconds, read out politely, as the shared Chat prototype does | they stay until the person closes them]
+recommended: one at a time, at the bottom, for about 2.6 seconds, read out politely, as the shared Chat prototype does
+default_if_no_answer: one at a time, at the bottom, for about 2.6 seconds, read out politely, as the shared Chat prototype does
+door: two-way
+level: edge
+who: the PM, Apoorva Ankit
+status: open
+answer: none
+```
+
+```question
+id: q.canvas-the-rail-and-full-width-as-outputs-open
+blocks: [canvas.lay-out-the-chat-and-the-panel.r.the-chat-narrows-and-the-panel-takes-the-rest]
+ask: In the shared Chat prototype the rail folds while a panel is open and opens again when it closes. Expand reads "Expand editor", and "Show chat beside editor" once the panel is full width. Opening another output while the panel is full width keeps it full width. Is that what happens?
+options: [as the shared Chat prototype does | the rail stays as the person left it, and opening another output always comes back beside the chat]
+recommended: as the shared Chat prototype does
+default_if_no_answer: as the shared Chat prototype does
+door: two-way
+level: edge
+who: the PM, Apoorva Ankit
+status: open
+answer: none
+```
+
+```question
+id: q.canvas-a-narrow-window-stacks-the-change-column
+blocks: [canvas.lay-out-the-chat-and-the-panel.r.below-960-pixels-the-panel-takes-the-screen]
+ask: canvas.lay-out-the-chat-and-the-panel.r.below-960-pixels-the-panel-takes-the-screen puts the cards below the page on a narrow window. In the shared Chat prototype the change column then takes 44 per cent of the height under the page, and Expand is hidden. Is that the layout?
+options: [as the shared Chat prototype does | the change column opens over the page as its own sheet]
+recommended: as the shared Chat prototype does
+default_if_no_answer: as the shared Chat prototype does
+door: two-way
+level: edge
+who: the PM, Apoorva Ankit
+status: open
+answer: none
+```
+
+```question
+id: q.canvas-words-that-already-have-a-change-take-no-other
+blocks: [canvas.r.nothing-changes-without-a-press-and-every-change-can-be-undone]
+ask: In the shared Chat prototype words that already carry a tracked change take no other until that one is decided. Applying a proposal there says "That text already has a change on it. Accept or reject it first." A chat edit there says it left that wording alone. The prototype tests two ways: a proposal is refused only where the words overlap a change, a chat edit on a clause wherever the clause has any change (q.chat-thread-redline-against-a-playbook-the-chat-edits-it-takes). Is that the rule, and which test?
+options: [a change on words that already have one is refused with that reason, as the shared Chat prototype does | the new change replaces the old one, which is rejected]
+recommended: a change on words that already have one is refused with that reason, as the shared Chat prototype does
+default_if_no_answer: a change on words that already have one is refused with that reason, as the shared Chat prototype does
+door: two-way
+level: edge
+who: the PM, Apoorva Ankit
+status: open
+answer: none
+```
+
+```question
+id: q.canvas-a-reshaped-output-can-be-undone
+blocks: [canvas.conflict.a-reshaped-output-cannot-be-undone]
+ask: canvas.r.nothing-changes-without-a-press-and-every-change-can-be-undone says every change can be undone. In the shared Chat prototype a memo reshaped in the chat (shorter, bullets, another layout) or a table with columns added or taken away has no Undo; it can only be reshaped back in words. Reshaping a memo also drops the person's tracked edits, saying "your tracked edits from the earlier layout aren't carried over". Which holds?
+options: [the PRD: a reshape can be undone, and the person's tracked edits are kept or the reshape is refused | as the shared Chat prototype does: a reshape cannot be undone, and a memo's tracked edits are dropped with a note]
+recommended: the PRD: a reshape can be undone, and the person's tracked edits are kept or the reshape is refused
+default_if_no_answer: the PRD: a reshape can be undone, and the person's tracked edits are kept or the reshape is refused
+door: two-way
+level: edge
+who: the PM, Apoorva Ankit
+status: open
+answer: none
+```
+
+```question
+id: q.canvas-the-calendar-feed-follows-the-filter
+blocks: [canvas.conflict.the-calendar-feed-ignores-the-filter]
+ask: canvas.r.what-the-panel-shows-is-what-leaves says an export holds what the panel shows. In the shared Chat prototype the calendar's Excel and CSV follow the filter, but its .ics feed holds every date of every contract read, whatever the filter, and leaves out notice windows already missed. Which holds?
+options: [the PRD: the feed follows the filter, like the sheet | as the shared Chat prototype does: the feed always holds every date, except missed notice windows]
+recommended: the PRD: the feed follows the filter, like the sheet
+default_if_no_answer: the PRD: the feed follows the filter, like the sheet
+door: two-way
+level: edge
+who: the PM, Apoorva Ankit
+status: open
+answer: none
+```
+
+```question
+id: q.canvas-a-job-email-says-when-it-was-built
+blocks: [canvas.conflict.the-email-says-nothing-of-when-it-was-built]
+ask: canvas.r.a-derived-thing-says-when-it-was-built says every table, deck, memo and email built from a review says when it was built. In the shared Chat prototype the table says "status as of", the deck and the memo carry a date, and the pack's email says nothing of when it was built. Which holds?
+options: [the PRD: the email says when it was built too | as the shared Chat prototype does: the email carries no build time]
+recommended: the PRD: the email says when it was built too
+default_if_no_answer: the PRD: the email says when it was built too
+door: two-way
+level: edge
+who: the PM, Apoorva Ankit
+status: open
+answer: none
 ```

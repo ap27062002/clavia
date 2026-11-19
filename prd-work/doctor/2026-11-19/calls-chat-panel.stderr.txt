@@ -1,0 +1,26 @@
+== feat.chat-canvas
+== feat.chat-ask
+== feat.chat-flows
+LB-955: text changes, 1 line(s) lost, 3 added; sent
+  - **24 tickets, 24 gaps.** 14 ready to build, 10 wait for a PM answer first.
+  + **26 tickets, 26 gaps.** 15 ready to build, 11 wait for a PM answer first.
+  + - A sent document shows tracked changes to accept or reject one by one
+  + - A lawyer's own document opens as sent, and edits wait until applied
+LB-973: text changes, 1 line(s) lost, 1 added; sent
+  - - `q.chat-turn-where-an-output-is-kept`: The platform keeps each output as a record of its own, with
+  + - `q.chat-turn-where-an-output-is-kept`: The platform keeps each output as a record of its own, with
+LB-974: text changes, 1 line(s) lost, 1 added; sent
+  - - `q.chat-turn-where-an-output-is-kept`: The platform keeps each output as a record of its own, with
+  + - `q.chat-turn-where-an-output-is-kept`: The platform keeps each output as a record of its own, with
+LB-975: text changes, 1 line(s) lost, 1 added; sent
+  - - `q.chat-turn-where-an-output-is-kept`: The platform keeps each output as a record of its own, with
+  + - `q.chat-turn-where-an-output-is-kept`: The platform keeps each output as a record of its own, with
+LB-976: text changes, 1 line(s) lost, 1 added; sent
+  - - `q.chat-turn-where-an-output-is-kept`: The platform keeps each output as a record of its own, with
+  + - `q.chat-turn-where-an-output-is-kept`: The platform keeps each output as a record of its own, with
+LB-977: text changes, 1 line(s) lost, 1 added; sent
+  - - `q.chat-turn-where-an-output-is-kept`: The platform keeps each output as a record of its own, with
+  + - `q.chat-turn-where-an-output-is-kept`: The platform keeps each output as a record of its own, with
+LB-978: text changes, 1 line(s) lost, 1 added; sent
+  - - `q.chat-turn-where-an-output-is-kept`: The platform keeps each output as a record of its own, with
+  + - `q.chat-turn-where-an-output-is-kept`: The platform keeps each output as a record of its own, with

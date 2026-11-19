@@ -1,0 +1,1023 @@
+[
+ {
+  "tool": "create_issues",
+  "args": {
+   "issues": [
+    {
+     "project": "3549480788",
+     "title": "Chat canvas",
+     "description": "**14 tickets, 15 gaps.** 11 ready to build, 3 wait for a PM answer first.\n\n**Waiting for the PM**\n- A document in the editor exports as Word, with or without marks\n- A clause chip opens the clause a claim rests on, in the panel\n- The More menu accepts all, rejects all or starts the review again\n\n**Ready to build**\n- The request card being built sits at the top of the panel\n- The editor's More menu copies the clean draft or the issues\n- The chat keeps about 38% of the screen; the panel can grow or close\n- Each output card under a reply opens its own output beside the chat\n- A request card under a reply has its own look, not the plain card\n- The request card fits a narrow panel, and long values wrap\n- A line between a request and its document lets each side be sized\n- A change card can be accepted, rejected, taken back or set to fallback\n- Show changes and Track changes can be turned on and off in the editor\n- The panel opens at the size the PM asked for, beside a narrower chat\n- The panel's header shows the playbook mark the reply cards show\n\nBuilt from `prd-work/gaps/gaps.json` by `sync_atlas.py plan-feature`.\n\nBook text version: 055fbea9472b\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+     "customFields": [
+      {
+       "field": "Book id",
+       "value": "feat.chat-canvas"
+      },
+      {
+       "field": "Area",
+       "value": "Chat"
+      }
+     ],
+     "priority": "low",
+     "team": "8646676203",
+     "idempotencyKey": "feature:feat.chat-canvas:feat.chat-canvas"
+    }
+   ]
+  }
+ },
+ {
+  "tool": "create_issues",
+  "args": {
+   "issues": [
+    {
+     "project": "3549480788",
+     "title": "Chat canvas | Clause chip | One reply › a small clause chip | A clause chip opens the clause a claim rests on, in the panel",
+     "description": "**What is wrong today**\n- A citation in an app-answered reply opens the reply's steps and shows the cite's title in a toast; nothing opens the clause. The live agent chat turns its citations action off, and no change card has View playbook clause.\n\n**What it should do**\n- Press a clause chip, or View playbook clause, to open the clause a claim rests on. Not built yet (`ours: no-code-yet`). Started from: screen.bot-turn.clause-chip, screen.document-editor.view-playbook-clause.\n\n**Waits on the PM**\nThe PM answers these in /next-step. A dev cannot start before.\n- `q.canvas-citation-a-reader-who-may-not-open-the-source`: A chat is shared with somebody who may not open a document one of its claims cites. The PM answered on 2026-11-18 that reads use \"the signed-in person's own\" permissions everywhere. What does the chip show that reader? The shared Chat prototype does not cover this, so no option is its way.\n\n**How to check it**\nThe book has no worked example for these rules yet. Write one in the book first.\n\n**Screen**\nno screen (backend only)\n\n**Who starts**\nPM\n\n**Book**\n`slice.canvas-open-the-clause-a-chip-cites` · `part-1-chat/canvas/open-the-clause-a-chip-cites.md`\nRules: `canvas.open-the-clause-a-chip-cites`\n\nBook text version: 98913cfac724\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+     "priority": "high",
+     "customFields": [
+      {
+       "field": "Book id",
+       "value": "slice.canvas-open-the-clause-a-chip-cites"
+      },
+      {
+       "field": "Severity",
+       "value": "Normal"
+      },
+      {
+       "field": "Area",
+       "value": "Chat"
+      },
+      {
+       "field": "Dev Category",
+       "value": "Product"
+      },
+      {
+       "field": "Type",
+       "value": "Feature"
+      }
+     ],
+     "status": "Awaiting Customer",
+     "team": "8646676203",
+     "idempotencyKey": "feature:feat.chat-canvas:slice.canvas-open-the-clause-a-chip-cites",
+     "parent": "{{key:feature:feat.chat-canvas:feat.chat-canvas}}"
+    },
+    {
+     "project": "3549480788",
+     "title": "Chat canvas | Copy or show a clean copy | The document editor › Copy clean draft | The editor's More menu copies the clean draft or the issues",
+     "description": "**What is wrong today**\n- No panel beside the chat shows a document a chat job made, so there is no editor More menu with Copy clean draft, Copy issues summary or Show clean copy. The only document beside a chat is a request's own document, shown view-only by default.\n\n**What it should do**\n- Copy the clean draft or the issues summary, or show the clean copy, from the editor's More menu. Not built yet (`ours: no-code-yet`). Started from: screen.document-editor.more-copy-clean-draft, screen.document-editor.more-copy-issues-summary, screen.document-editor.more-show-clean-copy.\n\n**How to check it**\nThe book has no worked example for these rules yet. Write one in the book first.\n\n**Screen**\nno screen (backend only)\n\n**Who starts**\nDev\n\n**Book**\n`slice.canvas-copy-or-show-a-clean-copy` · `part-1-chat/canvas/copy-or-show-a-clean-copy.md`\nRules: `canvas.copy-or-show-a-clean-copy`\n\nBook text version: 1ad12cb9dd0d\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+     "priority": "high",
+     "customFields": [
+      {
+       "field": "Book id",
+       "value": "slice.canvas-copy-or-show-a-clean-copy"
+      },
+      {
+       "field": "Severity",
+       "value": "Normal"
+      },
+      {
+       "field": "Area",
+       "value": "Chat"
+      },
+      {
+       "field": "Dev Category",
+       "value": "UI+BE"
+      },
+      {
+       "field": "Type",
+       "value": "Feature"
+      }
+     ],
+     "status": "Dev Todo",
+     "team": "8646676203",
+     "idempotencyKey": "feature:feat.chat-canvas:slice.canvas-copy-or-show-a-clean-copy",
+     "parent": "{{key:feature:feat.chat-canvas:feat.chat-canvas}}"
+    },
+    {
+     "project": "3549480788",
+     "title": "Chat canvas | Export | The document editor › Word | A document in the editor exports as Word, with or without marks",
+     "description": "**What is wrong today**\n- The only way a document leaves the panel beside a chat is Download of a request document's newest Word file, or its signed PDF. No Export menu offers Word with tracked changes, clean Word or PDF for a document a chat job made.\n\n**What it should do**\n- Export a document from the editor, as Word with or without its tracked changes, or as PDF. Not built yet (`ours: no-code-yet`). Started from: screen.document-editor.export-word-tracked, screen.document-editor.export-word-clean, screen.document-editor.export-pdf.\n\n**Waits on the PM**\nThe PM answers these in /next-step. A dev cannot start before.\n- `q.canvas-citation-chips-on-export`: When a memo, table, deck or email that carries chips leaves the app — Word, PDF, .pptx, or the email — what does each chip become? The PRD says \"what the panel shows is what exports\". Whatever is kept leaves the building. The shared Chat prototype does not cover this, so no option is its way.\n\n**How to check it**\nThe book has no worked example for these rules yet. Write one in the book first.\n\n**Screen**\nno screen (backend only)\n\n**Who starts**\nPM\n\n**Book**\n`slice.canvas-export-a-document` · `part-1-chat/canvas/export-a-document.md`\nRules: `canvas.export-a-document`\n\nBook text version: a0ca29270b49\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+     "priority": "high",
+     "customFields": [
+      {
+       "field": "Book id",
+       "value": "slice.canvas-export-a-document"
+      },
+      {
+       "field": "Severity",
+       "value": "Normal"
+      },
+      {
+       "field": "Area",
+       "value": "Chat"
+      },
+      {
+       "field": "Dev Category",
+       "value": "Product"
+      },
+      {
+       "field": "Type",
+       "value": "Feature"
+      }
+     ],
+     "status": "Awaiting Customer",
+     "team": "8646676203",
+     "idempotencyKey": "feature:feat.chat-canvas:slice.canvas-export-a-document",
+     "parent": "{{key:feature:feat.chat-canvas:feat.chat-canvas}}"
+    },
+    {
+     "project": "3549480788",
+     "title": "Chat canvas | Layout | The panel beside the chat › Expand | The chat keeps about 38% of the screen; the panel can grow or close",
+     "description": "**What is wrong today**\n- The one panel beside a chat today is the playbook and request canvas: it takes 70% and leaves the chat at least 360 px, with no 520 px ceiling. No output panel opens with the chat at 38%, and nothing makes the panel a full-screen sheet below 960 px.\n\n**What it should do**\n- Lay out the chat and the panel: the chat narrows, the panel expands to the full width or closes. Not built yet (`ours: no-code-yet`). Started from: screen.output-panel.expand, screen.output-panel.close.\n\n**How to check it**\nThe book has no worked example for these rules yet. Write one in the book first.\n\n**Screen**\nno screen (backend only)\n\n**Who starts**\nDev\n\n**Book**\n`slice.canvas-lay-out-the-chat-and-the-panel` · `part-1-chat/canvas/lay-out-the-chat-and-the-panel.md`\nRules: `canvas.lay-out-the-chat-and-the-panel`\n\nBook text version: 7a33932442d0\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+     "priority": "high",
+     "customFields": [
+      {
+       "field": "Book id",
+       "value": "slice.canvas-lay-out-the-chat-and-the-panel"
+      },
+      {
+       "field": "Severity",
+       "value": "Normal"
+      },
+      {
+       "field": "Area",
+       "value": "Chat"
+      },
+      {
+       "field": "Dev Category",
+       "value": "UI+BE"
+      },
+      {
+       "field": "Type",
+       "value": "Feature"
+      }
+     ],
+     "status": "Dev Todo",
+     "team": "8646676203",
+     "idempotencyKey": "feature:feat.chat-canvas:slice.canvas-lay-out-the-chat-and-the-panel",
+     "parent": "{{key:feature:feat.chat-canvas:feat.chat-canvas}}"
+    },
+    {
+     "project": "3549480788",
+     "title": "Chat canvas | Output card | One reply › the output's icon | Each output card under a reply opens its own output beside the chat",
+     "description": "**What is wrong today**\n- A reply's card opens beside the chat only for a playbook or a request; a doc, contract or template card goes to its own page instead. None of the six output panels exists, and a reply holds at most one card.\n\n**What it should do**\n- Press an output card under a reply to open its output beside the chat. Not built yet (`ours: no-code-yet`). Started from: screen.bot-turn.output-card.\n\n**How to check it**\nThe book has no worked example for these rules yet. Write one in the book first.\n\n**Screen**\nno screen (backend only)\n\n**Who starts**\nDev\n\n**Book**\n`slice.canvas-open-an-output-from-its-card` · `part-1-chat/canvas/open-an-output-from-its-card.md`\nRules: `canvas.open-an-output-from-its-card`\n\nBook text version: bf1d68dc7161\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+     "priority": "high",
+     "customFields": [
+      {
+       "field": "Book id",
+       "value": "slice.canvas-open-an-output-from-its-card"
+      },
+      {
+       "field": "Severity",
+       "value": "Normal"
+      },
+      {
+       "field": "Area",
+       "value": "Chat"
+      },
+      {
+       "field": "Dev Category",
+       "value": "UI+BE"
+      },
+      {
+       "field": "Type",
+       "value": "Feature"
+      }
+     ],
+     "status": "Dev Todo",
+     "team": "8646676203",
+     "idempotencyKey": "feature:feat.chat-canvas:slice.canvas-open-an-output-from-its-card",
+     "parent": "{{key:feature:feat.chat-canvas:feat.chat-canvas}}"
+    },
+    {
+     "project": "3549480788",
+     "title": "Chat canvas | Settle a change | The document editor › Accept | A change card can be accepted, rejected, taken back or set to fallback",
+     "description": "**What is wrong today**\n- Accept and Reject exist only in the request page's live editor, for a request's own document, and beside a chat that editor is drawn only when the DOCUMENT_EDITING switch is on (off by default). No change card of a chat job's redline has Accept, Reject, Undo or Use fallback.\n\n**What it should do**\n- Accept, reject or undo one change on its card, or take its fallback. Not built yet (`ours: no-code-yet`). Started from: screen.document-editor.change-accept, screen.document-editor.change-reject, screen.document-editor.change-use-fallback, screen.document-editor.change-undo.\n\n**How to check it**\nThe book has no worked example for these rules yet. Write one in the book first.\n\n**Screen**\nno screen (backend only)\n\n**Who starts**\nDev\n\n**Book**\n`slice.canvas-settle-a-change` · `part-1-chat/canvas/settle-a-change.md`\nRules: `canvas.settle-a-change`\n\nBook text version: c50988f90e86\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+     "priority": "high",
+     "customFields": [
+      {
+       "field": "Book id",
+       "value": "slice.canvas-settle-a-change"
+      },
+      {
+       "field": "Severity",
+       "value": "Normal"
+      },
+      {
+       "field": "Area",
+       "value": "Chat"
+      },
+      {
+       "field": "Dev Category",
+       "value": "UI+BE"
+      },
+      {
+       "field": "Type",
+       "value": "Feature"
+      }
+     ],
+     "status": "Dev Todo",
+     "team": "8646676203",
+     "idempotencyKey": "feature:feat.chat-canvas:slice.canvas-settle-a-change",
+     "parent": "{{key:feature:feat.chat-canvas:feat.chat-canvas}}"
+    },
+    {
+     "project": "3549480788",
+     "title": "Chat canvas | Settle every change | The document editor › Accept all | The More menu accepts all, rejects all or starts the review again",
+     "description": "**What is wrong today**\n- Accept all and Reject all exist only in the request page's live editor, for a request's own document, behind the DOCUMENT_EDITING switch. No More menu on a chat output's editor offers Accept all, Reject all or Reset review.\n\n**What it should do**\n- Accept every change, reject every change, or reset the review, from the editor's More menu. Not built yet (`ours: no-code-yet`). In the document editor beside the chat, the More menu has three items that act on the whole review at once: Accept all, Reject all and Reset review. A person who has read every change does not have to press Accept nine times. The other three items of the same menu only copy or show the review, and are canvas.copy-or-show-a-clean-copy. Started from: screen.document-editor.more-accept-all, screen.document-editor.more-reject-all, screen.document-editor.more-reset-review.\n\n**Waits on the PM**\nThe PM answers these in /next-step. A dev cannot start before.\n- `q.canvas-accept-all-also-takes-the-persons-own-edits`: In the shared Chat prototype Accept all and Reject all decide Clavia's open changes and also keep or drop the person's own tracked edits, so Reject all deletes what the person typed. Each says how many it decided, or \"No open changes\". Reject all is described as \"Keep the counterparty's wording\". On the request page's editor, Accept all and Reject all act on Clavia's changes only, and the person's own marks have their own menu items (q.legal-document-show-changes-lists-clavias-only, q.legal-document-manual-marks-settled-from-the-menu). Deleting the person's work waits for you. What do Accept all and Reject all touch?\n- `q.canvas-reset-review-wipes-the-persons-edits`: In the shared Chat prototype Reset review puts every change back to open and drops any fallback chosen. It also draws the page again from the first draft, so the person's own typed edits are gone. It then says \"Review reset. All changes are open again.\" Taking away the person's own work waits for you. Should Reset review take away the person's own edits?\n\n**How to check it**\nThe book has no worked example for these rules yet. Write one in the book first.\n\n**Screen**\nno screen (backend only)\n\n**Who starts**\nPM\n\n**Book**\n`slice.canvas-settle-every-change` · `part-1-chat/canvas/settle-every-change.md`\nRules: `canvas.settle-every-change`\n\nBook text version: 7d8ee7a65a02\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+     "priority": "high",
+     "customFields": [
+      {
+       "field": "Book id",
+       "value": "slice.canvas-settle-every-change"
+      },
+      {
+       "field": "Severity",
+       "value": "Normal"
+      },
+      {
+       "field": "Area",
+       "value": "Chat"
+      },
+      {
+       "field": "Dev Category",
+       "value": "Product"
+      },
+      {
+       "field": "Type",
+       "value": "Feature"
+      }
+     ],
+     "status": "Awaiting Customer",
+     "team": "8646676203",
+     "idempotencyKey": "feature:feat.chat-canvas:slice.canvas-settle-every-change",
+     "parent": "{{key:feature:feat.chat-canvas:feat.chat-canvas}}"
+    },
+    {
+     "project": "3549480788",
+     "title": "Chat canvas | Show or track changes | The document editor › Show changes | Show changes and Track changes can be turned on and off in the editor",
+     "description": "**What is wrong today**\n- Show changes and Track changes exist only in the request page's live editor, which is drawn only when VITE_DOCUMENT_EDITING is 1. No editor of a chat job's document has these toggles.\n\n**What it should do**\n- Turn Show changes or Track changes on or off in the editor. Not built yet (`ours: no-code-yet`). Started from: screen.document-editor.show-changes, screen.document-editor.track-changes.\n\n**How to check it**\nThe book has no worked example for these rules yet. Write one in the book first.\n\n**Screen**\nno screen (backend only)\n\n**Who starts**\nDev\n\n**Book**\n`slice.canvas-switch-show-or-track-changes` · `part-1-chat/canvas/switch-show-or-track-changes.md`\nRules: `canvas.switch-show-or-track-changes`\n\nBook text version: a6ebafe2ad35\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+     "priority": "high",
+     "customFields": [
+      {
+       "field": "Book id",
+       "value": "slice.canvas-switch-show-or-track-changes"
+      },
+      {
+       "field": "Severity",
+       "value": "Normal"
+      },
+      {
+       "field": "Area",
+       "value": "Chat"
+      },
+      {
+       "field": "Dev Category",
+       "value": "UI+BE"
+      },
+      {
+       "field": "Type",
+       "value": "Feature"
+      }
+     ],
+     "status": "Dev Todo",
+     "team": "8646676203",
+     "idempotencyKey": "feature:feat.chat-canvas:slice.canvas-switch-show-or-track-changes",
+     "parent": "{{key:feature:feat.chat-canvas:feat.chat-canvas}}"
+    },
+    {
+     "project": "3549480788",
+     "title": "Chat canvas | Two kinds | One conversation › no words: nobody presses it | The request card being built sits at the top of the panel",
+     "description": "**What is wrong today**\n- the card sat 10vh from the top of the panel, and the type step showed read until a type was known, as the prototype and the book said\n\n**What it should do**\n- Building your request sits in the centre of the request panel, and Working out the request type shows no word before a type is known (Atlas LB-610, Hitansh Chandra)\n\n**How to check it**\n1. Given Grace opens Submit with AI, and the canvas beside it says Your request takes shape here. When Grace sends I need an NDA with Acme, and Clavia answers:\n   - while Clavia answers, the canvas shows the working card, Building your request, with From your message to legal under it\n   - the card sits in the centre of the canvas, as far from its top as from its bottom\n   - Reading what you need ticks, then Working out the request type ticks with no word after it, and Checking what legal needs turns until the answer ends\n   - when the answer ends the canvas shows the draft it made, or Your request takes shape here again if it made none\n   - read back: the chat beside it holds Clavia's answer, and the canvas shows no working card once it is in\n\n**Screen**\nno screen (backend only)\n\n**Who starts**\nDev\n\n**Book**\n`slice.canvas-building-card-layout` · `part-1-chat/canvas/open-request.md`\nRules: `canvas.open-request.r.building-the-request-shows-the-working-card`\n\nBook text version: 009e002ec005\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+     "priority": "high",
+     "customFields": [
+      {
+       "field": "Book id",
+       "value": "slice.canvas-building-card-layout"
+      },
+      {
+       "field": "Severity",
+       "value": "Normal"
+      },
+      {
+       "field": "Area",
+       "value": "Chat"
+      },
+      {
+       "field": "Dev Category",
+       "value": "UI+BE"
+      },
+      {
+       "field": "Type",
+       "value": "Bug"
+      }
+     ],
+     "status": "Dev Todo",
+     "team": "8646676203",
+     "idempotencyKey": "feature:feat.chat-canvas:slice.canvas-building-card-layout",
+     "parent": "{{key:feature:feat.chat-canvas:feat.chat-canvas}}"
+    },
+    {
+     "project": "3549480788",
+     "title": "Chat canvas | Two kinds | One conversation › no words: nobody presses it | A request card under a reply has its own look, not the plain card",
+     "description": "**What is wrong today**\n- RequestChatCard drew the generic chat artifact card: 60px tall, 11px padding, a 1px #F2F0EE border, a 13px 500 title, a 12px #6A6662 Request label and a 24px document glyph in a grey box, not the prototype's 70px card with 13px 14px padding, a --line border, a 14px 550 --text title, a 12.4px --text-faint label and a 30px request tray with no box (LB-497)\n\n**What it should do**\n- the card under a Submit with AI reply shows the request's name, under Request (screen.bot-turn.artifact-card), drawn as the screens source draws a request artifact card: proto:src/artifacts.css .artifact and proto:src/intake-ai.js KIND_ICON.request\n\n**How to check it**\nThe book has no worked example for these rules yet. Write one in the book first.\nThe tests for this change are the agreed rows of `prd/proofs.md` that prove the rules below. Each row names the screen to open and the text it must show.\n\n**Screen**\n`canvas.open-request.t.card`\n\n**Who starts**\nDev\n\n**Book**\n`slice.canvas-open-request-card` · `part-1-chat/canvas/open-request.md`\nRules: `canvas.open-request.t.card`\n\nBook text version: a0f66481d09f\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+     "priority": "high",
+     "customFields": [
+      {
+       "field": "Book id",
+       "value": "slice.canvas-open-request-card"
+      },
+      {
+       "field": "Severity",
+       "value": "Normal"
+      },
+      {
+       "field": "Area",
+       "value": "Chat"
+      },
+      {
+       "field": "Dev Category",
+       "value": "UI+BE"
+      },
+      {
+       "field": "Type",
+       "value": "Bug"
+      }
+     ],
+     "status": "Dev Todo",
+     "team": "8646676203",
+     "idempotencyKey": "feature:feat.chat-canvas:slice.canvas-open-request-card",
+     "parent": "{{key:feature:feat.chat-canvas:feat.chat-canvas}}"
+    }
+   ]
+  }
+ },
+ {
+  "tool": "create_issues",
+  "args": {
+   "issues": [
+    {
+     "project": "3549480788",
+     "title": "Chat canvas | Two kinds | Playbooks list › no words: nobody presses it | The panel's header shows the playbook mark the reply cards show",
+     "description": "**What is wrong today**\n- the ruled sheet replaces the blue glyph only on the playbook cards in a reply; the copilot's own canvas header still shows the platform's blue playbook image\n\n**What it should do**\n- a playbook in the copilot's own canvas, and anywhere the copilot shows a playbook's image, wears the Playbooks list's ruled-sheet mark\n\n**How to check it**\n1. Given Priya, a lawyer, is in a chat with Clavia, and the Mutual NDA Negotiation Playbook exists. When Priya asks Clavia to open the Mutual NDA Negotiation Playbook, and the copilot opens it in its own canvas:\n   - the canvas header shows the ruled-sheet mark beside \"Mutual NDA Negotiation Playbook\", the same mark as on the Playbooks list\n   - the platform's blue playbook image is not on screen\n   - read back: Priya opens the Playbooks list, and the row for the Mutual NDA Negotiation Playbook wears the same ruled-sheet mark\n\n**Screen**\nno screen (backend only)\n\n**Who starts**\nDev\n\n**Book**\n`slice.lb-627-playbook-mark-in-canvas` · `part-1-chat/canvas/open-playbook.md`\nRules: `canvas.open-playbook.r.the-copilot-canvas-wears-the-ruled-sheet`\n\nBook text version: 1592bb4bec3e\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+     "priority": "high",
+     "customFields": [
+      {
+       "field": "Book id",
+       "value": "slice.lb-627-playbook-mark-in-canvas"
+      },
+      {
+       "field": "Severity",
+       "value": "Normal"
+      },
+      {
+       "field": "Area",
+       "value": "Chat"
+      },
+      {
+       "field": "Dev Category",
+       "value": "UI+BE"
+      },
+      {
+       "field": "Type",
+       "value": "Bug"
+      }
+     ],
+     "status": "Dev Todo",
+     "team": "8646676203",
+     "idempotencyKey": "feature:feat.chat-canvas:slice.lb-627-playbook-mark-in-canvas",
+     "parent": "{{key:feature:feat.chat-canvas:feat.chat-canvas}}"
+    },
+    {
+     "project": "3549480788",
+     "title": "Chat canvas | Width | Request preview in chat › the row's own value | The request card fits a narrow panel, and long values wrap",
+     "description": "**What is wrong today**\n- with the chat's Comments open the docked canvas took 75% of its width with no floor, so a canvas dragged to 380 pixels was drawn at 285 and the request card's values broke letter by letter\n- a text value's button kept the status pill's one-line style, so a long Purpose or address held one line wider than the value column and ran past the card's edge on a narrow canvas\n\n**What it should do**\n- the canvas is never narrower than 380 pixels and the conversation keeps 360\n- every row of the request card beside a Submit with AI chat shows the row's own value inside the card (Atlas LB-588, under LB-270 Intake QA: a long Purpose ran past the card's edge when the panel was narrowed)\n\n**How to check it**\n1. Given Priya has a canvas open beside a conversation on a 1600-pixel window. When Priya drags the line as far right as the pointer will go, and then as far left:\n   - dragging right stops with the canvas 380 pixels wide, with the rest to the conversation\n   - dragging left stops with 360 pixels left for the conversation, with the rest to the canvas\n   - neither side is ever hidden by a drag, however far the pointer goes past the line\nThe tests for this change are the agreed rows of `prd/proofs.md` that prove the rules below. Each row names the screen to open and the text it must show.\n\n**Screen**\n`screen.request-artifact.edit-row`\n\n**Who starts**\nDev\n\n**Book**\n`slice.canvas-request-card-fits-narrow` · `part-1-chat/canvas/set-width.md`, `screens/part-4-requests.md`\nRules: `canvas.set-width.r.neither-side-may-be-squeezed-away`, `screen.request-artifact.edit-row`\n\nBook text version: 1f6d8635d73b\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+     "priority": "high",
+     "customFields": [
+      {
+       "field": "Book id",
+       "value": "slice.canvas-request-card-fits-narrow"
+      },
+      {
+       "field": "Severity",
+       "value": "Normal"
+      },
+      {
+       "field": "Area",
+       "value": "Chat"
+      },
+      {
+       "field": "Dev Category",
+       "value": "UI+BE"
+      },
+      {
+       "field": "Type",
+       "value": "Bug"
+      }
+     ],
+     "status": "Dev Todo",
+     "team": "8646676203",
+     "idempotencyKey": "feature:feat.chat-canvas:slice.canvas-request-card-fits-narrow",
+     "parent": "{{key:feature:feat.chat-canvas:feat.chat-canvas}}"
+    },
+    {
+     "project": "3549480788",
+     "title": "Chat canvas | Width | The canvas | A line between a request and its document lets each side be sized",
+     "description": "**What is wrong today**\n- the request page drew no line between the request and its document: the sheet styled a .rqp-split but the page never drew one, so the document pane could not be resized\n\n**What it should do**\n- the line between the conversation and the canvas drags, held at 380 pixels for the canvas and 360 for the conversation; the book has no rule or screen row for the line between a request and its open document on the request page (Atlas LB-584 asks for it to drag as the canvas's does)\n\n**How to check it**\n1. Given Priya has a canvas open beside a conversation on a 1600-pixel window. When Priya drags the line as far right as the pointer will go, and then as far left:\n   - dragging right stops with the canvas 380 pixels wide, with the rest to the conversation\n   - dragging left stops with 360 pixels left for the conversation, with the rest to the canvas\n   - neither side is ever hidden by a drag, however far the pointer goes past the line\n\n**Screen**\nno screen (backend only)\n\n**Who starts**\nDev\n\n**Book**\n`slice.canvas-set-width-request-doc-pane` · `part-1-chat/canvas/set-width.md`\nRules: `canvas.set-width.r.neither-side-may-be-squeezed-away`\n\nBook text version: 7f4b5fd19771\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+     "priority": "high",
+     "customFields": [
+      {
+       "field": "Book id",
+       "value": "slice.canvas-set-width-request-doc-pane"
+      },
+      {
+       "field": "Severity",
+       "value": "Normal"
+      },
+      {
+       "field": "Area",
+       "value": "Chat"
+      },
+      {
+       "field": "Dev Category",
+       "value": "UI+BE"
+      },
+      {
+       "field": "Type",
+       "value": "Bug"
+      }
+     ],
+     "status": "Dev Todo",
+     "team": "8646676203",
+     "idempotencyKey": "feature:feat.chat-canvas:slice.canvas-set-width-request-doc-pane",
+     "parent": "{{key:feature:feat.chat-canvas:feat.chat-canvas}}"
+    },
+    {
+     "project": "3549480788",
+     "title": "Chat canvas | Width | The panel opens at the size the PM asked for, beside a narrower chat",
+     "description": "**What is wrong today**\n- the layout's own width was 54% of the main area (--artifact-w: 54%), so the canvas opened narrower and the chat wider than the PM asked for\n\n**What it should do**\n- the canvas beside a conversation opens at 70% of the main area, never leaving the conversation under 360 pixels; a dragged width still wins (Atlas LB-525, Apoorva Ankit's desired width)\n\n**How to check it**\nThe book has no worked example for these rules yet. Write one in the book first.\n\n**Screen**\nno screen (backend only)\n\n**Who starts**\nDev\n\n**Book**\n`slice.canvas-width-default` · `part-1-chat/canvas/00-about.md`\nRules: `canvas.f.width`\n\nBook text version: d6215f6147a2\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+     "priority": "high",
+     "customFields": [
+      {
+       "field": "Book id",
+       "value": "slice.canvas-width-default"
+      },
+      {
+       "field": "Severity",
+       "value": "Normal"
+      },
+      {
+       "field": "Area",
+       "value": "Chat"
+      },
+      {
+       "field": "Dev Category",
+       "value": "UI+BE"
+      },
+      {
+       "field": "Type",
+       "value": "Bug"
+      }
+     ],
+     "status": "Dev Todo",
+     "team": "8646676203",
+     "idempotencyKey": "feature:feat.chat-canvas:slice.canvas-width-default",
+     "parent": "{{key:feature:feat.chat-canvas:feat.chat-canvas}}"
+    }
+   ]
+  }
+ },
+ {
+  "tool": "create_issues",
+  "args": {
+   "issues": [
+    {
+     "project": "3549480788",
+     "title": "Chat ask",
+     "description": "**9 tickets, 11 gaps.** 9 ready to build, 0 wait for a PM answer first.\n\n**Ready to build**\n- Submit sits at the foot of the request panel, not in its header\n- The viewer for sent files shows each file's name\n- Every agent reply shows its steps, result, chips, cards and follow-ups\n- A follow-up under a reply is sent as your message about its output\n- A reply's steps sit above the answer, folded, as one group\n- The text picked in Word stays on the message while the agent replies\n- A sent New Chat shows the box's own hint, not the greeting's\n- New Chat's ask box looks like the chat's own box, with its send button\n- Chat boxes grow to six lines then scroll; long menus stay on screen\n\nBuilt from `prd-work/gaps/gaps.json` by `sync_atlas.py plan-feature`.\n\nBook text version: 19bf2cbe3e47\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+     "customFields": [
+      {
+       "field": "Book id",
+       "value": "feat.chat-ask"
+      }
+     ],
+     "priority": "low",
+     "team": "8646676203",
+     "idempotencyKey": "feature:feat.chat-ask:feat.chat-ask"
+    }
+   ]
+  }
+ },
+ {
+  "tool": "create_issues",
+  "args": {
+   "issues": [
+    {
+     "project": "3549480788",
+     "title": "Chat ask | Composer | Request preview in chat › Submit Request | Submit sits at the foot of the request panel, not in its header",
+     "description": "**What is wrong today**\n- Submit sits in the panel's header actions (deck-top-actions), not at its bottom\n\n**What it should do**\n- Submit sits at the bottom of the preview panel\n\n**How to check it**\nThe book has no worked example for these rules yet. Write one in the book first.\nThe tests for this change are the agreed rows of `prd/proofs.md` that prove the rules below. Each row names the screen to open and the text it must show.\n\n**Screen**\n`screen.request-artifact.submit`\n\n**Who starts**\nDev\n\n**Book**\n`slice.chat-ask-composer-control-places` · `screens/part-4-requests.md`\nRules: `screen.request-artifact.submit`\n\nBook text version: 34e23cdf0219\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+     "priority": "high",
+     "customFields": [
+      {
+       "field": "Book id",
+       "value": "slice.chat-ask-composer-control-places"
+      },
+      {
+       "field": "Severity",
+       "value": "Normal"
+      },
+      {
+       "field": "Area",
+       "value": "Chat"
+      },
+      {
+       "field": "Dev Category",
+       "value": "UI+BE"
+      },
+      {
+       "field": "Type",
+       "value": "Bug"
+      }
+     ],
+     "status": "Dev Todo",
+     "team": "8646676203",
+     "idempotencyKey": "feature:feat.chat-ask:slice.chat-ask-composer-control-places",
+     "parent": "{{key:feature:feat.chat-ask:feat.chat-ask}}"
+    },
+    {
+     "project": "3549480788",
+     "title": "Chat ask | Composer | The viewer for sent files shows each file's name",
+     "description": "**What is wrong today**\n- the viewer for a message's sent files shows no file name in its top bar (it reads only a caption, which sent files never carry), and the \"+N more\" tile opens every file with no arrows and no \"N of M\" count, so the files after the first cannot be reached except by the dots (Atlas LB-650)\n\n**What it should do**\n- the files a person attached to their message belong to that message's turn, by name\n\n**How to check it**\nThe book has no worked example for these rules yet. Write one in the book first.\n\n**Screen**\nno screen (backend only)\n\n**Who starts**\nDev\n\n**Book**\n`slice.chat-sent-files-viewer` · `part-1-chat/chat-turn/00-about.md`\nRules: `chat-turn.f.files`\n\nBook text version: 8b7441461068\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+     "priority": "high",
+     "customFields": [
+      {
+       "field": "Book id",
+       "value": "slice.chat-sent-files-viewer"
+      },
+      {
+       "field": "Severity",
+       "value": "Normal"
+      },
+      {
+       "field": "Area",
+       "value": "Chat"
+      },
+      {
+       "field": "Dev Category",
+       "value": "UI+BE"
+      },
+      {
+       "field": "Type",
+       "value": "Bug"
+      }
+     ],
+     "status": "Dev Todo",
+     "team": "8646676203",
+     "idempotencyKey": "feature:feat.chat-ask:slice.chat-sent-files-viewer",
+     "parent": "{{key:feature:feat.chat-ask:feat.chat-ask}}"
+    },
+    {
+     "project": "3549480788",
+     "title": "Chat ask | Composer | The text picked in Word stays on the message while the agent replies",
+     "description": "**What is wrong today**\n- the Word Ask pane sends the selected text on the message as its reference chip (additional.reference); while the agent replied, the server's updates of that message carried an additional with no reference, and @unifyapps/app-builder-sdk 0.9.0 put the server's additional in place of the local one, so the chip above the sent message went away (seen at about 6 s and 60 s, LB-534)\n\n**What it should do**\n- the composer is what you type and the pills a menu adds in front of it; the scope row names the web composer only, and the book has no page for the Word add-in's Ask pane or the selected-text chip it puts above a sent message\n\n**How to check it**\nThe book has no worked example for these rules yet. Write one in the book first.\n\n**Screen**\nno screen (backend only)\n\n**Who starts**\nDev\n\n**Book**\n`slice.chat-turn-word-selection-chip-kept` · `part-1-chat/feature-chat-ask.md`\nRules: `feat.chat-ask.scope.composer`\n\nBook text version: e4f1f366d1ff\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+     "priority": "high",
+     "customFields": [
+      {
+       "field": "Book id",
+       "value": "slice.chat-turn-word-selection-chip-kept"
+      },
+      {
+       "field": "Severity",
+       "value": "Normal"
+      },
+      {
+       "field": "Area",
+       "value": "Chat"
+      },
+      {
+       "field": "Dev Category",
+       "value": "UI+BE"
+      },
+      {
+       "field": "Type",
+       "value": "Bug"
+      }
+     ],
+     "status": "Dev Todo",
+     "team": "8646676203",
+     "idempotencyKey": "feature:feat.chat-ask:slice.chat-turn-word-selection-chip-kept",
+     "parent": "{{key:feature:feat.chat-ask:feat.chat-ask}}"
+    },
+    {
+     "project": "3549480788",
+     "title": "Chat ask | Composer | The ask box › the placeholder | A sent New Chat shows the box's own hint, not the greeting's",
+     "description": "**What is wrong today**\n- a New Chat conversation, once sent or reopened from History, kept the greeting's placeholder Ask anything, or hand over a piece of work… in its docked box, because HomeScreen passes that one placeholder to the copilot dock for both the opening and the conversation (Atlas LB-563)\n\n**What it should do**\n- the box says Write a message… in a conversation (screen.composer.box); the prototype's conversation box reads Write a message… and only its Home box asks Ask anything, or hand over a piece of work… (proto:src/app.js)\n\n**How to check it**\nThe book has no worked example for these rules yet. Write one in the book first.\nThe tests for this change are the agreed rows of `prd/proofs.md` that prove the rules below. Each row names the screen to open and the text it must show.\n\n**Screen**\n`screen.composer.box`\n\n**Who starts**\nDev\n\n**Book**\n`slice.composer-box-new-chat-placeholder` · `screens/part-1-chat.md`\nRules: `screen.composer.box`\n\nBook text version: d36bed83a9e7\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+     "priority": "high",
+     "customFields": [
+      {
+       "field": "Book id",
+       "value": "slice.composer-box-new-chat-placeholder"
+      },
+      {
+       "field": "Severity",
+       "value": "Normal"
+      },
+      {
+       "field": "Area",
+       "value": "Chat"
+      },
+      {
+       "field": "Dev Category",
+       "value": "UI+BE"
+      },
+      {
+       "field": "Type",
+       "value": "Bug"
+      }
+     ],
+     "status": "Dev Todo",
+     "team": "8646676203",
+     "idempotencyKey": "feature:feat.chat-ask:slice.composer-box-new-chat-placeholder",
+     "parent": "{{key:feature:feat.chat-ask:feat.chat-ask}}"
+    },
+    {
+     "project": "3549480788",
+     "title": "Chat ask | Composer | New Chat | New Chat's ask box looks like the chat's own box, with its send button",
+     "description": "**What is wrong today**\n- New Chat's opening wore Build with AI's box (.pb-create-ask): 24px corners, a shadow, a #EDEBE8 border, 15px text, no model picker and no send arrow (QA measured 115px tall; LB-495)\n\n**What it should do**\n- New Chat's ask box before the first message is the reference app's Home box (clavia-psi.vercel.app/#home): 16px corners, a 1px #E8E4DF border, no shadow, 16.5px text, + on the left, the model picker and a send arrow on the right, 660px wide\n\n**How to check it**\nThe book has no worked example for these rules yet. Write one in the book first.\nThe tests for this change are the agreed rows of `prd/proofs.md` that prove the rules below. Each row names the screen to open and the text it must show.\n\n**Screen**\n`screen.home-screen.send`\n\n**Who starts**\nDev\n\n**Book**\n`slice.home-screen-ask-box` · `screens/part-1-chat.md`\nRules: `screen.home-screen.send`\n\nBook text version: 30fddc1dfb8c\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+     "priority": "high",
+     "customFields": [
+      {
+       "field": "Book id",
+       "value": "slice.home-screen-ask-box"
+      },
+      {
+       "field": "Severity",
+       "value": "Normal"
+      },
+      {
+       "field": "Area",
+       "value": "Chat"
+      },
+      {
+       "field": "Dev Category",
+       "value": "UI+BE"
+      },
+      {
+       "field": "Type",
+       "value": "Bug"
+      }
+     ],
+     "status": "Dev Todo",
+     "team": "8646676203",
+     "idempotencyKey": "feature:feat.chat-ask:slice.home-screen-ask-box",
+     "parent": "{{key:feature:feat.chat-ask:feat.chat-ask}}"
+    },
+    {
+     "project": "3549480788",
+     "title": "Chat ask | Composer | The ask box › the placeholder | Chat boxes grow to six lines then scroll; long menus stay on screen",
+     "description": "**What is wrong today**\n- On origin/main only the box docked under a conversation grows: the fit effect in Composer.tsx returns at once when the box is not mini (if (!mini || !el) return), so New Chat's greeting box, Projects and a new playbook keep their starting height and scroll from the first extra line instead of growing to 168 pixels.\n- On origin/main the request page's Ask about <request key> box is an <input type=text> whose key handler asks on any Enter (e.key === 'Enter' && askClavia()), and the ask screen's first box in AskAboutRequest.tsx is also an <input> (if (e.key === 'Enter') ask()); neither takes a new line on Shift+Enter nor grows past one line.\n- On origin/main PopMenu flips the list above its button whenever it does not fit below (const flip = innerHeight - r.bottom < m.offsetHeight + 16), whatever the room above, and sets its top to r.top - m.offsetHeight - 6 with no height cap; the .menu style has no max-height and the cmtdoc PopMenu passes none, so a request with many documents pushes the list off the top of the window.\n\n**What it should do**\n- It starts at one line, or at the height its host gives it (New Chat's greeting box, Projects, a new playbook), and grows with each line up to 168 pixels, then scrolls inside itself, in every place that draws it (Atlas LB-920).\n- Shift+Enter starts a new line instead, and the box grows with each line up to 168 pixels, then scrolls, as screen.composer.box does; the ask screen's own first box, under What would you like to ask about <request key>?, does the same (Atlas LB-920).\n- The document switcher's list opens below its button, or above it when it does not fit below and there is more room above; it never runs past the edge of the window, and past 320 pixels, or past the room it has, it scrolls inside itself\n\n**How to check it**\nThe book has no worked example for these rules yet. Write one in the book first.\nThe tests for this change are the agreed rows of `prd/proofs.md` that prove the rules below. Each row names the screen to open and the text it must show.\n\n**Screen**\n`screen.composer.box`, `screen.request-page.ask-clavia`, `screen.request-page.tab-comments`\n\n**Who starts**\nDev\n\n**Book**\n`slice.lb-920-chat-boxes-grow` · `screens/part-1-chat.md`, `screens/part-4-requests.md`\nRules: `screen.composer.box`, `screen.request-page.ask-clavia`, `screen.request-page.tab-comments`\n\nBook text version: bc99ecd2cb6f\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+     "priority": "high",
+     "customFields": [
+      {
+       "field": "Book id",
+       "value": "slice.lb-920-chat-boxes-grow"
+      },
+      {
+       "field": "Severity",
+       "value": "Normal"
+      },
+      {
+       "field": "Dev Category",
+       "value": "UI+BE"
+      },
+      {
+       "field": "Type",
+       "value": "Bug"
+      }
+     ],
+     "status": "Dev Todo",
+     "team": "8646676203",
+     "idempotencyKey": "feature:feat.chat-ask:slice.lb-920-chat-boxes-grow",
+     "parent": "{{key:feature:feat.chat-ask:feat.chat-ask}}"
+    },
+    {
+     "project": "3549480788",
+     "title": "Chat ask | Follow ups | One reply › one follow-up | A follow-up under a reply is sent as your message about its output",
+     "description": "**What is wrong today**\n- In an app-answered chat a pressed suggestion is sent as the person's own text only, with nothing saying which output it belongs to. The live agent chat draws no follow-ups at all.\n\n**What it should do**\n- A follow-up acts on the artifact it belongs to, not on whatever the panel happens to be showing. When a person presses a suggestion, the system shall send it as their own message and act on the artifact that suggestion belongs to, whatever the panel is showing at the time.\n\n**How to check it**\n1. Given a memo was written from an NDA, and the reply offers \"Make it shorter\" under the memo's card; the lawyer then presses the redline card, so the panel is showing the redline and not the memo. When the lawyer presses \"Make it shorter\":\n   - the memo is shortened, because the suggestion belongs to the memo\n   - the redline is untouched, and the panel switches to the memo so the lawyer sees what changed\n   - read back: the memo's card reopens a shorter memo, and the redline's change list is the same length it was\n\n**Screen**\nno screen (backend only)\n\n**Who starts**\nDev\n\n**Book**\n`slice.chat-turn-press-a-suggestion` · `part-1-chat/chat-turn/press-a-suggestion.md`\nRules: `chat-turn.press-a-suggestion.r.a-suggestion-carries-the-thing-it-is-about`\n\nBook text version: eb6d89829f1d\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+     "priority": "high",
+     "customFields": [
+      {
+       "field": "Book id",
+       "value": "slice.chat-turn-press-a-suggestion"
+      },
+      {
+       "field": "Severity",
+       "value": "Normal"
+      },
+      {
+       "field": "Area",
+       "value": "Chat"
+      },
+      {
+       "field": "Dev Category",
+       "value": "UI+BE"
+      },
+      {
+       "field": "Type",
+       "value": "Bug"
+      }
+     ],
+     "status": "Dev Todo",
+     "team": "8646676203",
+     "idempotencyKey": "feature:feat.chat-ask:slice.chat-turn-press-a-suggestion",
+     "parent": "{{key:feature:feat.chat-ask:feat.chat-ask}}"
+    },
+    {
+     "project": "3549480788",
+     "title": "Chat ask | Reply parts | Every agent reply shows its steps, result, chips, cards and follow-ups",
+     "description": "**What is wrong today**\n- The live agent chat draws the platform copilot's own reply, with no follow-ups (ClaviaCopilot does not turn on showFollowUpPrompts) and its citations action off. An app-answered chat draws steps, the answer with numbered cites that only toast a title, at most one card, and suggestions. Neither draws one card per output or a clause chip.\n\n**What it should do**\n- Every reply is built the same way: what it is doing, what it did, the result with citations, a card per output, and what to do next. The system shall build every reply of the assistant from the same five parts, in order: one line saying what Clavia is doing; a collapsible step list; the result with a clause chip on every claim; one card per artifact the turn produced; and a Suggestions list of between two and six follow-ups.\n\n**How to check it**\n1. Given a lawyer has sent an NDA and the NDA playbook. When the reply comes back:\n   - it opens with one line saying Clavia is redlining the NDA against the playbook\n   - a collapsible \"Worked on...\" list shows reading the file, splitting it into clauses, checking the playbook positions and drafting the tracked changes, each with its status and how long it took\n   - the result reads in prose, and each claim carries a clause chip that jumps to that clause in the panel\n   - one card sits under it for the redline, with its mark, its title, its type and formats, and an Open toggle\n   - between two and six suggestions follow, and pressing one sends it as the lawyer's own message\n   - read back: reopening the conversation shows the same five parts in the same order, and the card still opens the same editor\n\n**Screen**\nno screen (backend only)\n\n**Who starts**\nDev\n\n**Book**\n`slice.chat-turn-draw-a-reply` · `part-1-chat/chat-turn/draw-a-reply.md`\nRules: `chat-turn.draw-a-reply.r.every-reply-has-the-same-five-parts`\n\nBook text version: 401aea889262\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+     "priority": "high",
+     "customFields": [
+      {
+       "field": "Book id",
+       "value": "slice.chat-turn-draw-a-reply"
+      },
+      {
+       "field": "Severity",
+       "value": "Normal"
+      },
+      {
+       "field": "Area",
+       "value": "Chat"
+      },
+      {
+       "field": "Dev Category",
+       "value": "UI+BE"
+      },
+      {
+       "field": "Type",
+       "value": "Bug"
+      }
+     ],
+     "status": "Dev Todo",
+     "team": "8646676203",
+     "idempotencyKey": "feature:feat.chat-ask:slice.chat-turn-draw-a-reply",
+     "parent": "{{key:feature:feat.chat-ask:feat.chat-ask}}"
+    },
+    {
+     "project": "3549480788",
+     "title": "Chat ask | Trace | A reply's steps sit above the answer, folded, as one group",
+     "description": "**What is wrong today**\n- the copilot SDK 0.9.0 grouped steps saved after a reply as intermediateThoughts and drew them under the answer, unfolded, and a turn with two bot messages got a second Thoughts header\n\n**What it should do**\n- the trace is what the reply says it did before it answered, in order, and a reply's steps are shown above it (Atlas LB-587: steps saved after the answer showed under it as loose grey lines)\n\n**How to check it**\nThe book has no worked example for these rules yet. Write one in the book first.\n\n**Screen**\nno screen (backend only)\n\n**Who starts**\nDev\n\n**Book**\n`slice.chat-turn-thoughts-above-reply` · `part-1-chat/chat-turn/00-about.md`\nRules: `chat-turn.f.steps`\n\nBook text version: 2a353d411c26\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+     "priority": "high",
+     "customFields": [
+      {
+       "field": "Book id",
+       "value": "slice.chat-turn-thoughts-above-reply"
+      },
+      {
+       "field": "Severity",
+       "value": "Normal"
+      },
+      {
+       "field": "Area",
+       "value": "Chat"
+      },
+      {
+       "field": "Dev Category",
+       "value": "UI+BE"
+      },
+      {
+       "field": "Type",
+       "value": "Bug"
+      }
+     ],
+     "status": "Dev Todo",
+     "team": "8646676203",
+     "idempotencyKey": "feature:feat.chat-ask:slice.chat-turn-thoughts-above-reply",
+     "parent": "{{key:feature:feat.chat-ask:feat.chat-ask}}"
+    }
+   ]
+  }
+ },
+ {
+  "tool": "create_issues",
+  "args": {
+   "issues": [
+    {
+     "project": "3549480788",
+     "title": "Chat flows | Two prefixes are not flows | One template's own edit screen › Create Draft | Create Draft sits at the foot of a template's page",
+     "description": "**What is wrong today**\n- Create Draft sits in the bar at the top of the template's main pane (mx-tpl-bar), above the document\n\n**What it should do**\n- Create Draft sits at the foot of one template's page\n\n**How to check it**\nThe book has no worked example for these rules yet. Write one in the book first.\nThe tests for this change are the agreed rows of `prd/proofs.md` that prove the rules below. Each row names the screen to open and the text it must show.\n\n**Screen**\n`screen.template-page.create-draft`\n\n**Who starts**\nDev\n\n**Book**\n`slice.chat-flows-two-prefixes-are-not-flows-control-places` · `screens/part-1-chat.md`\nRules: `screen.template-page.create-draft`\n\nBook text version: de6b557a3406\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+     "priority": "high",
+     "customFields": [
+      {
+       "field": "Book id",
+       "value": "slice.chat-flows-two-prefixes-are-not-flows-control-places"
+      },
+      {
+       "field": "Severity",
+       "value": "Normal"
+      },
+      {
+       "field": "Area",
+       "value": "Chat"
+      },
+      {
+       "field": "Dev Category",
+       "value": "UI+BE"
+      },
+      {
+       "field": "Type",
+       "value": "Bug"
+      }
+     ],
+     "status": "Dev Todo",
+     "team": "8646676203",
+     "idempotencyKey": "feature:feat.chat-flows:slice.chat-flows-two-prefixes-are-not-flows-control-places",
+     "parent": "LB-955"
+    }
+   ]
+  }
+ },
+ {
+  "tool": "update_issues",
+  "args": {
+   "updates": [
+    {
+     "issue": "LB-955",
+     "description": "**26 tickets, 26 gaps.** 15 ready to build, 11 wait for a PM answer first.\n\n**Waiting for the PM**\n- A lawyer can ask the chat for the asks that mention them\n- The renewal calendar opens beside the chat with each date's clause\n- The deal review pack builds its slides and shows them beside the chat\n- The deal review pack's issues table opens beside the chat\n- The inbox of asks opens beside the chat, grouped by when each is due\n- The deal review pack drafts an email to the other side\n- Change cards quote the chosen playbook's own words and fallbacks\n- The pack's outputs agree with which redline changes are accepted\n- A sent document shows tracked changes to accept or reject one by one\n- Someone can upload the firm's slide template in Settings\n- The deal review pack writes a summary memo that opens beside the chat\n\n**Ready to build**\n- Create Draft sits at the foot of a template's page\n- A lawyer can turn a redline into a deal review pack in the chat\n- A lawyer can build a renewal calendar from their contracts' dates\n- A lawyer can compare two versions and see the edits as tracked changes\n- A lawyer can send a document in the chat and edit it by instructions\n- A lawyer can pull a document's issues into a table in the chat\n- A lawyer can redline a contract against a playbook in the chat\n- A lawyer can get a contract summary written in a Word document\n- A lawyer can get a memo on a document in the firm's own format\n- The agent's document tool knows what each job's document holds\n- A table, slides, document or email can open beside the chat\n- A lawyer's own document opens as sent, and edits wait until applied\n- The agent can build slides, and knows what each job's slides hold\n- The agent can draft emails, and knows what each job's email says\n- The agent can build tables, and never makes up a row\n\nBuilt from `prd-work/gaps/gaps.json` by `sync_atlas.py plan-feature`.\n\nBook text version: 9d7744909075\n\n**Notes**\nAdd your notes here. An update from the book keeps them."
+    },
+    {
+     "issue": "LB-956",
+     "customFields": [
+      {
+       "field": "Severity",
+       "value": "Normal"
+      }
+     ]
+    },
+    {
+     "issue": "LB-957",
+     "priority": "high"
+    },
+    {
+     "issue": "LB-958",
+     "priority": "high"
+    },
+    {
+     "issue": "LB-959",
+     "priority": "high"
+    },
+    {
+     "issue": "LB-960",
+     "customFields": [
+      {
+       "field": "Severity",
+       "value": "Normal"
+      }
+     ]
+    },
+    {
+     "issue": "LB-961",
+     "customFields": [
+      {
+       "field": "Severity",
+       "value": "Normal"
+      }
+     ]
+    },
+    {
+     "issue": "LB-962",
+     "priority": "high",
+     "status": "Dev Todo"
+    },
+    {
+     "issue": "LB-963",
+     "priority": "high"
+    },
+    {
+     "issue": "LB-964",
+     "priority": "high"
+    },
+    {
+     "issue": "LB-965",
+     "priority": "high"
+    },
+    {
+     "issue": "LB-966",
+     "priority": "high",
+     "status": "Dev Todo"
+    },
+    {
+     "issue": "LB-967",
+     "priority": "high",
+     "status": "Dev Todo"
+    },
+    {
+     "issue": "LB-968",
+     "priority": "high",
+     "status": "Dev Todo"
+    },
+    {
+     "issue": "LB-969",
+     "customFields": [
+      {
+       "field": "Severity",
+       "value": "Normal"
+      }
+     ]
+    },
+    {
+     "issue": "LB-970",
+     "priority": "high"
+    },
+    {
+     "issue": "LB-971",
+     "customFields": [
+      {
+       "field": "Severity",
+       "value": "Normal"
+      }
+     ]
+    },
+    {
+     "issue": "LB-972",
+     "priority": "high",
+     "status": "Dev Todo"
+    },
+    {
+     "issue": "LB-973",
+     "customFields": [
+      {
+       "field": "Severity",
+       "value": "Normal"
+      }
+     ],
+     "description": "**What is wrong today**\n- the saved agent has no way to lay out a calendar beside the chat\n\n**What it should do**\n- Build the renewal calendar a chat job asks for, beside the chat. Clavia lays out a renewal calendar inside a chat reply, when the renewal calendar job asks for one. It takes the dates the job read out of the contracts, and opens them beside the chat: tiles, a month grid, an upcoming list, and the clause behind each date. A follow-up in the chat narrows it, so chat-thread.ask starts it too. Started from: nothing named.\n\n**Waits on the PM**\nThe PM answers these in /next-step. A dev cannot start before.\n- `q.canvas-what-a-reload-keeps`: In the shared Chat prototype a reload keeps nothing: accepted and rejected changes, applied proposals, added table columns and done ticks on the inbox all live only in the page, and are gone. What is kept is the shape of stored data, so it waits for you. The six surfaces cannot be built without knowing what they save, which is why this is main. What does a reload keep?\n- `q.chat-thread-a-job-email-is-really-sent`: Three jobs end in an email: the deal review pack's to the other side's contact, a summary sent to a named person (R-7.4), and an issues list emailed on (R-8.2). The PRD keeps \"Sending email\" out of v1 and says the email surface's Send \"opens the mail app\", and also says \"v1 needs real send, post and tag, or clear labels\". The platform's own email draft, which the pack's email is (chat-turn.draft-an-email), never sends by itself: its Send goes out only through a mailbox connected to the agent, and it cannot open the person's own mail app. So the first option needs Copy, or a draft of our own. For v1, who sends, and to whom?\n- `q.chat-thread-build-a-renewal-calendar-email-to-owners`: R-9.5 lets a calendar's \"email deadlines to contract owners\". That sends mail to real people. Does the app send it, and who gets it?\n- `q.chat-turn-where-an-output-is-kept`: The platform keeps each output as a record of its own, with a new version each time one is shown beside the chat. These outputs hold a contract's review: its issues, its positions and what was accepted. A reply holds one card today, and a pack makes four, so each reply must also keep the four cards and the record behind each. Who may open an output's record, how long is it kept, and does deleting the conversation erase it? A marked-up document holds more: the contract the person sent in the chat, with every change on it (chat-turn.show-tracked-changes-on-a-document), so the same answer must say where that document is kept. What a reload keeps of the person's own work in a panel is q.canvas-what-a-reload-keeps. The same holds for the renewal calendar and the actionables inbox, whatever they are built as, and the inbox keeps the words of other people's messages.\n\n**How to check it**\nThe book has no worked example for these rules yet. Write one in the book first.\n\n**Screen**\nno screen (backend only)\n\n**Who starts**\nPM\n\n**Book**\n`slice.chat-turn-build-a-calendar` · `part-1-chat/chat-turn/build-a-calendar.md`\nRules: `chat-turn.build-a-calendar`\n\nBook text version: 13c1c92fe755\n\n**Notes**\nAdd your notes here. An update from the book keeps them."
+    },
+    {
+     "issue": "LB-974",
+     "customFields": [
+      {
+       "field": "Severity",
+       "value": "Normal"
+      }
+     ],
+     "description": "**What is wrong today**\n- The saved Clavia agent has no deck tool: its tool list ends at createDocxOrPdf, and renderArtifact is not among its capabilities that are on. The app wraps the platform viewer in app/src/components/artifacts.tsx, but no screen uses it, so no deck can show beside the chat.\n\n**What it should do**\n- Build the deck a chat job asks for, as the platform's own deck beside the chat. Clavia builds a deck of slides inside a chat reply, when a job asks for one. Today the deal review pack asks for it. The deck is the platform's own artifact, built on a PowerPoint template and shown beside the chat by the platform's own viewer (dec.2026-11-19.chat-outputs-are-platform-artifacts). Started from: nothing named.\n\n**Waits on the PM**\nThe PM answers these in /next-step. A dev cannot start before.\n- `q.canvas-what-a-reload-keeps`: In the shared Chat prototype a reload keeps nothing: accepted and rejected changes, applied proposals, added table columns and done ticks on the inbox all live only in the page, and are gone. What is kept is the shape of stored data, so it waits for you. The six surfaces cannot be built without knowing what they save, which is why this is main. What does a reload keep?\n- `q.chat-turn-where-an-output-is-kept`: The platform keeps each output as a record of its own, with a new version each time one is shown beside the chat. These outputs hold a contract's review: its issues, its positions and what was accepted. A reply holds one card today, and a pack makes four, so each reply must also keep the four cards and the record behind each. Who may open an output's record, how long is it kept, and does deleting the conversation erase it? A marked-up document holds more: the contract the person sent in the chat, with every change on it (chat-turn.show-tracked-changes-on-a-document), so the same answer must say where that document is kept. What a reload keeps of the person's own work in a panel is q.canvas-what-a-reload-keeps. The same holds for the renewal calendar and the actionables inbox, whatever they are built as, and the inbox keeps the words of other people's messages.\n\n**How to check it**\nThe book has no worked example for these rules yet. Write one in the book first.\n\n**Screen**\nno screen (backend only)\n\n**Who starts**\nPM\n\n**Book**\n`slice.chat-turn-build-a-deck` · `part-1-chat/chat-turn/build-a-deck.md`\nRules: `chat-turn.build-a-deck`\n\nBook text version: 366525247588\n\n**Notes**\nAdd your notes here. An update from the book keeps them."
+    },
+    {
+     "issue": "LB-975",
+     "customFields": [
+      {
+       "field": "Severity",
+       "value": "Normal"
+      }
+     ],
+     "description": "**What is wrong today**\n- The agent has the document tool (createDocxOrPdf), but renderArtifact is not on, no job asks it for a memo, and no screen uses the viewer wrapper in app/src/components/artifacts.tsx. So no memo is written for a chat job or opened beside the chat.\n\n**What it should do**\n- Write the memo or document a chat job asks for, as the platform's own document beside the chat. Clavia writes a document inside a chat reply, when a job asks for one. Today the deal review pack asks for its summary memo. Later the summary and memo jobs will too. The document is the platform's own artifact, shown beside the chat (dec.2026-11-19.chat-outputs-are-platform-artifacts). Started from: nothing named.\n\n**Waits on the PM**\nThe PM answers these in /next-step. A dev cannot start before.\n- `q.canvas-what-a-reload-keeps`: In the shared Chat prototype a reload keeps nothing: accepted and rejected changes, applied proposals, added table columns and done ticks on the inbox all live only in the page, and are gone. What is kept is the shape of stored data, so it waits for you. The six surfaces cannot be built without knowing what they save, which is why this is main. What does a reload keep?\n- `q.chat-turn-where-an-output-is-kept`: The platform keeps each output as a record of its own, with a new version each time one is shown beside the chat. These outputs hold a contract's review: its issues, its positions and what was accepted. A reply holds one card today, and a pack makes four, so each reply must also keep the four cards and the record behind each. Who may open an output's record, how long is it kept, and does deleting the conversation erase it? A marked-up document holds more: the contract the person sent in the chat, with every change on it (chat-turn.show-tracked-changes-on-a-document), so the same answer must say where that document is kept. What a reload keeps of the person's own work in a panel is q.canvas-what-a-reload-keeps. The same holds for the renewal calendar and the actionables inbox, whatever they are built as, and the inbox keeps the words of other people's messages.\n\n**How to check it**\nThe book has no worked example for these rules yet. Write one in the book first.\n\n**Screen**\nno screen (backend only)\n\n**Who starts**\nPM\n\n**Book**\n`slice.chat-turn-write-a-document` · `part-1-chat/chat-turn/write-a-document.md`\nRules: `chat-turn.write-a-document`\n\nBook text version: 1b9bbd131816\n\n**Notes**\nAdd your notes here. An update from the book keeps them."
+    },
+    {
+     "issue": "LB-976",
+     "customFields": [
+      {
+       "field": "Severity",
+       "value": "Normal"
+      }
+     ],
+     "description": "**What is wrong today**\n- The saved Clavia agent has no email draft tool (no Compose Email in its tool list or capabilities that are on), and no screen shows an email draft beside the chat. Nothing sends an email either.\n\n**What it should do**\n- Draft the email a chat job asks for, as the platform's own email draft beside the chat. Clavia drafts an email inside a chat reply, when a job asks for one. Today the deal review pack asks for its email to the other side's contact. The email is the platform's own draft, shown beside the chat (dec.2026-11-19.chat-outputs-are-platform-artifacts). Clavia never sends it. Started from: nothing named.\n\n**Waits on the PM**\nThe PM answers these in /next-step. A dev cannot start before.\n- `q.canvas-what-a-reload-keeps`: In the shared Chat prototype a reload keeps nothing: accepted and rejected changes, applied proposals, added table columns and done ticks on the inbox all live only in the page, and are gone. What is kept is the shape of stored data, so it waits for you. The six surfaces cannot be built without knowing what they save, which is why this is main. What does a reload keep?\n- `q.chat-thread-a-job-email-is-really-sent`: Three jobs end in an email: the deal review pack's to the other side's contact, a summary sent to a named person (R-7.4), and an issues list emailed on (R-8.2). The PRD keeps \"Sending email\" out of v1 and says the email surface's Send \"opens the mail app\", and also says \"v1 needs real send, post and tag, or clear labels\". The platform's own email draft, which the pack's email is (chat-turn.draft-an-email), never sends by itself: its Send goes out only through a mailbox connected to the agent, and it cannot open the person's own mail app. So the first option needs Copy, or a draft of our own. For v1, who sends, and to whom?\n- `q.chat-turn-draft-an-email-when-a-job-email-opens`: The PRD says the pack's email waits on its card (R-2.2). It says nothing for the email of a summary or of an issues list, which a follow-up asks for. Does every job's email wait on its card, or does a follow-up's email open by itself beside the chat? (Left open by the book review, finding r3.01.)\n- `q.chat-turn-where-an-output-is-kept`: The platform keeps each output as a record of its own, with a new version each time one is shown beside the chat. These outputs hold a contract's review: its issues, its positions and what was accepted. A reply holds one card today, and a pack makes four, so each reply must also keep the four cards and the record behind each. Who may open an output's record, how long is it kept, and does deleting the conversation erase it? A marked-up document holds more: the contract the person sent in the chat, with every change on it (chat-turn.show-tracked-changes-on-a-document), so the same answer must say where that document is kept. What a reload keeps of the person's own work in a panel is q.canvas-what-a-reload-keeps. The same holds for the renewal calendar and the actionables inbox, whatever they are built as, and the inbox keeps the words of other people's messages.\n\n**How to check it**\nThe book has no worked example for these rules yet. Write one in the book first.\n\n**Screen**\nno screen (backend only)\n\n**Who starts**\nPM\n\n**Book**\n`slice.chat-turn-draft-an-email` · `part-1-chat/chat-turn/draft-an-email.md`\nRules: `chat-turn.draft-an-email`\n\nBook text version: 3c6f7d885a37\n\n**Notes**\nAdd your notes here. An update from the book keeps them."
+    },
+    {
+     "issue": "LB-977",
+     "customFields": [
+      {
+       "field": "Severity",
+       "value": "Normal"
+      }
+     ],
+     "description": "**What is wrong today**\n- the saved agent has no way to lay out an inbox beside the chat\n\n**What it should do**\n- Build the actionables inbox a chat job asks for, beside the chat. Clavia lays out the actionables inbox inside a chat reply, when the actionables job asks for one. It takes the asks the job gathered, and opens them beside the chat: tiles, a chip for each source, and the asks grouped by when they are due. Each ask has a quick action, Reply and a done tick. A follow-up in the chat narrows it or replies to one ask, so chat-thread.ask starts it too. Started from: nothing named.\n\n**Waits on the PM**\nThe PM answers these in /next-step. A dev cannot start before.\n- `q.canvas-what-a-reload-keeps`: In the shared Chat prototype a reload keeps nothing: accepted and rejected changes, applied proposals, added table columns and done ticks on the inbox all live only in the page, and are gone. What is kept is the shape of stored data, so it waits for you. The six surfaces cannot be built without knowing what they save, which is why this is main. What does a reload keep?\n- `q.chat-thread-gather-my-actionables-post-reply-as-the-person`: Post reply sends words to real people in Slack or Gmail, under the lawyer's name. The PRD keeps \"posting to Slack\" out of v1, and also says \"v1 needs real send, post and tag, or clear labels\". For v1, does Post reply really post, as the person, in the thread the ask came from?\n- `q.chat-turn-where-an-output-is-kept`: The platform keeps each output as a record of its own, with a new version each time one is shown beside the chat. These outputs hold a contract's review: its issues, its positions and what was accepted. A reply holds one card today, and a pack makes four, so each reply must also keep the four cards and the record behind each. Who may open an output's record, how long is it kept, and does deleting the conversation erase it? A marked-up document holds more: the contract the person sent in the chat, with every change on it (chat-turn.show-tracked-changes-on-a-document), so the same answer must say where that document is kept. What a reload keeps of the person's own work in a panel is q.canvas-what-a-reload-keeps. The same holds for the renewal calendar and the actionables inbox, whatever they are built as, and the inbox keeps the words of other people's messages.\n\n**How to check it**\nThe book has no worked example for these rules yet. Write one in the book first.\n\n**Screen**\nno screen (backend only)\n\n**Who starts**\nPM\n\n**Book**\n`slice.chat-turn-build-an-actionables-inbox` · `part-1-chat/chat-turn/build-an-actionables-inbox.md`\nRules: `chat-turn.build-an-actionables-inbox`\n\nBook text version: 4e3b18525723\n\n**Notes**\nAdd your notes here. An update from the book keeps them."
+    },
+    {
+     "issue": "LB-980",
+     "customFields": [
+      {
+       "field": "Severity",
+       "value": "Normal"
+      }
+     ]
+    },
+    {
+     "issue": "LB-981",
+     "title": "Chat flows | Output proposals on a document | The document editor › Apply | A lawyer's own document opens as sent, and edits wait until applied",
+     "priority": "high"
+    },
+    {
+     "issue": "LB-978",
+     "customFields": [
+      {
+       "field": "Severity",
+       "value": "Normal"
+      }
+     ],
+     "description": "**What is wrong today**\n- The saved Clavia agent has no table tool: its tool list ends at createDocxOrPdf, and renderArtifact is not among its capabilities that are on. No screen uses the viewer wrapper in app/src/components/artifacts.tsx, so no table can show beside the chat.\n\n**What it should do**\n- Build the issues table a chat job asks for, as the platform's own table beside the chat. Clavia builds an issues table inside a chat reply, when a job asks for one. Today the deal review pack asks for it. Later the issues list job will too. The table is the platform's own artifact, shown beside the chat by the platform's own viewer (dec.2026-11-19.chat-outputs-are-platform-artifacts). Started from: nothing named.\n\n**Waits on the PM**\nThe PM answers these in /next-step. A dev cannot start before.\n- `q.canvas-what-a-reload-keeps`: In the shared Chat prototype a reload keeps nothing: accepted and rejected changes, applied proposals, added table columns and done ticks on the inbox all live only in the page, and are gone. What is kept is the shape of stored data, so it waits for you. The six surfaces cannot be built without knowing what they save, which is why this is main. What does a reload keep?\n- `q.chat-turn-where-an-output-is-kept`: The platform keeps each output as a record of its own, with a new version each time one is shown beside the chat. These outputs hold a contract's review: its issues, its positions and what was accepted. A reply holds one card today, and a pack makes four, so each reply must also keep the four cards and the record behind each. Who may open an output's record, how long is it kept, and does deleting the conversation erase it? A marked-up document holds more: the contract the person sent in the chat, with every change on it (chat-turn.show-tracked-changes-on-a-document), so the same answer must say where that document is kept. What a reload keeps of the person's own work in a panel is q.canvas-what-a-reload-keeps. The same holds for the renewal calendar and the actionables inbox, whatever they are built as, and the inbox keeps the words of other people's messages.\n\n**How to check it**\nThe book has no worked example for these rules yet. Write one in the book first.\n\n**Screen**\nno screen (backend only)\n\n**Who starts**\nPM\n\n**Book**\n`slice.chat-turn-build-a-table` · `part-1-chat/chat-turn/build-a-table.md`\nRules: `chat-turn.build-a-table`\n\nBook text version: b7c4ff4721d8\n\n**Notes**\nAdd your notes here. An update from the book keeps them."
+    }
+   ]
+  }
+ }
+]

@@ -1,0 +1,269 @@
+[
+  {
+    "tool": "create_issues",
+    "args": {
+      "issues": [
+        {
+          "project": "3549480788",
+          "title": "Chat flows | Output marked up document | A sent document shows tracked changes to accept or reject one by one",
+          "description": "**What is wrong today**\n- Tracked changes open beside the chat only for a request's own stored document (propose_edit, legal only). A file sent in the chat is never marked up: the agent's only output tool makes a new file, and no job redlines, edits or compares a sent file as tracked changes.\n\n**What it should do**\n- Show a document with tracked changes beside the chat, for the person to accept or reject one by one. Clavia shows a document with tracked changes beside the chat, inside a reply, when a job asks for one. Today the jobs that ask are a redline against a playbook (chat-thread.redline-against-a-playbook), an edit of the person's own document (chat-thread.edit-a-document), and a comparison of two versions (chat-thread.compare-two-versions). A chat instruction later adds a change to the same document, so chat-thread.ask starts it too. For the edit job, chat-turn.show-proposals-on-a-document holds the proposals; one the person applies becomes a tracked change here. The person then settles each change on its own. Started from: nothing named.\n\n**Waits on the PM**\nThe PM answers these in /next-step. A dev cannot start before.\n- `q.canvas-what-a-reload-keeps`: In the shared Chat prototype a reload keeps nothing: accepted and rejected changes, applied proposals, added table columns and done ticks on the inbox all live only in the page, and are gone. What is kept is the shape of stored data, so it waits for you. The six surfaces cannot be built without knowing what they save, which is why this is main. What does a reload keep?\n- `q.chat-turn-where-an-output-is-kept`: The platform keeps each output as a record of its own, with a new version each time one is shown beside the chat. These outputs hold a contract's review: its issues, its positions and what was accepted. A reply holds one card today, and a pack makes four, so each reply must also keep the four cards and the record behind each. Who may open an output's record, how long is it kept, and does deleting the conversation erase it? A marked-up document holds more: the contract the person sent in the chat, with every change on it (chat-turn.show-tracked-changes-on-a-document), so the same answer must say where that document is kept. What a reload keeps of the person's own work in a panel is q.canvas-what-a-reload-keeps. The same holds for the renewal calendar and the actionables inbox, whatever they are built as, and the inbox keeps the words of other people's messages.\n\n**How to check it**\nThe book has no worked example for these rules yet. Write one in the book first.\n\n**Screen**\nno screen (backend only)\n\n**Who starts**\nPM\n\n**Book**\n`slice.chat-turn-show-tracked-changes-on-a-document` \u00b7 `part-1-chat/chat-turn/show-tracked-changes-on-a-document.md`\nRules: `chat-turn.show-tracked-changes-on-a-document`\n\nBook text version: f4ec16333e09\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+          "priority": "high",
+          "customFields": [
+            {
+              "field": "Book id",
+              "value": "slice.chat-turn-show-tracked-changes-on-a-document"
+            },
+            {
+              "field": "Severity",
+              "value": "Normal"
+            },
+            {
+              "field": "Area",
+              "value": "Chat"
+            },
+            {
+              "field": "Dev Category",
+              "value": "Product"
+            },
+            {
+              "field": "Type",
+              "value": "Feature"
+            }
+          ],
+          "status": "Awaiting Customer",
+          "team": "8646676203",
+          "idempotencyKey": "feature:feat.chat-flows:slice.chat-turn-show-tracked-changes-on-a-document",
+          "parent": "LB-955"
+        },
+        {
+          "project": "3549480788",
+          "title": "Chat flows | Output proposals on a document | A lawyer's own document opens as sent, and edits wait until applied",
+          "description": "**What is wrong today**\n- A file sent in the chat opens only in a read-only media viewer with Download and Close. Proposals that wait for Apply exist only for a request's own document (propose_doc_edits in the request page's side pane), never for a file sent in the chat.\n\n**What it should do**\n- Open a person's own document as it was sent, with proposals that wait until they are applied. When the edit job (chat-thread.edit-a-document) opens a person's own document, Clavia shows it exactly as it was sent. Each instruction the person then types becomes proposals on it. A proposal changes nothing until the person applies it, and an applied one becomes a tracked change or a note in the margin. Started from: nothing named.\n\n**How to check it**\nThe book has no worked example for these rules yet. Write one in the book first.\n\n**Screen**\nno screen (backend only)\n\n**Who starts**\nDev\n\n**Book**\n`slice.chat-turn-show-proposals-on-a-document` \u00b7 `part-1-chat/chat-turn/show-proposals-on-a-document.md`\nRules: `chat-turn.show-proposals-on-a-document`\n\nBook text version: 80445f7f73aa\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+          "priority": "high",
+          "customFields": [
+            {
+              "field": "Book id",
+              "value": "slice.chat-turn-show-proposals-on-a-document"
+            },
+            {
+              "field": "Severity",
+              "value": "Normal"
+            },
+            {
+              "field": "Area",
+              "value": "Chat"
+            },
+            {
+              "field": "Dev Category",
+              "value": "UI+BE"
+            },
+            {
+              "field": "Type",
+              "value": "Feature"
+            }
+          ],
+          "status": "Dev Todo",
+          "team": "8646676203",
+          "idempotencyKey": "feature:feat.chat-flows:slice.chat-turn-show-proposals-on-a-document",
+          "parent": "LB-955"
+        },
+        {
+          "project": "3549480788",
+          "title": "Chat flows | Two prefixes are not flows | One template's own edit screen \u203a Create Draft | Create Draft sits at the foot of a template's page",
+          "description": "**What is wrong today**\n- Create Draft sits in the bar at the top of the template's main pane (mx-tpl-bar), above the document\n\n**What it should do**\n- Create Draft sits at the foot of one template's page\n\n**How to check it**\nThe book has no worked example for these rules yet. Write one in the book first.\nThe tests for this change are the agreed rows of `prd/proofs.md` that prove the rules below. Each row names the screen to open and the text it must show.\n\n**Screen**\n`screen.template-page.create-draft`\n\n**Who starts**\nDev\n\n**Book**\n`slice.chat-flows-two-prefixes-are-not-flows-control-places` \u00b7 `screens/part-1-chat.md`\nRules: `screen.template-page.create-draft`\n\nBook text version: de6b557a3406\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+          "priority": "high",
+          "customFields": [
+            {
+              "field": "Book id",
+              "value": "slice.chat-flows-two-prefixes-are-not-flows-control-places"
+            },
+            {
+              "field": "Severity",
+              "value": "Normal"
+            },
+            {
+              "field": "Area",
+              "value": "Chat"
+            },
+            {
+              "field": "Dev Category",
+              "value": "UI+BE"
+            },
+            {
+              "field": "Type",
+              "value": "Bug"
+            }
+          ],
+          "status": "Dev Todo",
+          "team": "8646676203",
+          "idempotencyKey": "feature:feat.chat-flows:slice.chat-flows-two-prefixes-are-not-flows-control-places",
+          "parent": "LB-955"
+        }
+      ]
+    }
+  },
+  {
+    "tool": "update_issues",
+    "args": {
+      "updates": [
+        {
+          "issue": "LB-955",
+          "description": "**26 tickets, 26 gaps.** 15 ready to build, 11 wait for a PM answer first.\n\n**Waiting for the PM**\n- A lawyer can ask the chat for the asks that mention them\n- The renewal calendar opens beside the chat with each date's clause\n- The deal review pack builds its slides and shows them beside the chat\n- The deal review pack's issues table opens beside the chat\n- The inbox of asks opens beside the chat, grouped by when each is due\n- The deal review pack drafts an email to the other side\n- Change cards quote the chosen playbook's own words and fallbacks\n- The pack's outputs agree with which redline changes are accepted\n- A sent document shows tracked changes to accept or reject one by one\n- Someone can upload the firm's slide template in Settings\n- The deal review pack writes a summary memo that opens beside the chat\n\n**Ready to build**\n- Create Draft sits at the foot of a template's page\n- A lawyer can turn a redline into a deal review pack in the chat\n- A lawyer can build a renewal calendar from their contracts' dates\n- A lawyer can compare two versions and see the edits as tracked changes\n- A lawyer can send a document in the chat and edit it by instructions\n- A lawyer can pull a document's issues into a table in the chat\n- A lawyer can redline a contract against a playbook in the chat\n- A lawyer can get a contract summary written in a Word document\n- A lawyer can get a memo on a document in the firm's own format\n- The agent's document tool knows what each job's document holds\n- A table, slides, document or email can open beside the chat\n- A lawyer's own document opens as sent, and edits wait until applied\n- The agent can build slides, and knows what each job's slides hold\n- The agent can draft emails, and knows what each job's email says\n- The agent can build tables, and never makes up a row\n\nBuilt from `prd-work/gaps/gaps.json` by `sync_atlas.py plan-feature`.\n\nBook text version: 9d7744909075\n\n**Notes**\nAdd your notes here. An update from the book keeps them."
+        },
+        {
+          "issue": "LB-956",
+          "customFields": [
+            {
+              "field": "Severity",
+              "value": "Normal"
+            }
+          ]
+        },
+        {
+          "issue": "LB-957",
+          "priority": "high"
+        },
+        {
+          "issue": "LB-958",
+          "priority": "high"
+        },
+        {
+          "issue": "LB-959",
+          "priority": "high"
+        },
+        {
+          "issue": "LB-960",
+          "customFields": [
+            {
+              "field": "Severity",
+              "value": "Normal"
+            }
+          ]
+        },
+        {
+          "issue": "LB-961",
+          "customFields": [
+            {
+              "field": "Severity",
+              "value": "Normal"
+            }
+          ]
+        },
+        {
+          "issue": "LB-962",
+          "priority": "high"
+        },
+        {
+          "issue": "LB-963",
+          "priority": "high"
+        },
+        {
+          "issue": "LB-964",
+          "priority": "high"
+        },
+        {
+          "issue": "LB-965",
+          "priority": "high"
+        },
+        {
+          "issue": "LB-966",
+          "priority": "high"
+        },
+        {
+          "issue": "LB-967",
+          "priority": "high"
+        },
+        {
+          "issue": "LB-968",
+          "priority": "high"
+        },
+        {
+          "issue": "LB-969",
+          "customFields": [
+            {
+              "field": "Severity",
+              "value": "Normal"
+            }
+          ]
+        },
+        {
+          "issue": "LB-970",
+          "priority": "high"
+        },
+        {
+          "issue": "LB-971",
+          "customFields": [
+            {
+              "field": "Severity",
+              "value": "Normal"
+            }
+          ]
+        },
+        {
+          "issue": "LB-972",
+          "priority": "high"
+        },
+        {
+          "issue": "LB-973",
+          "customFields": [
+            {
+              "field": "Severity",
+              "value": "Normal"
+            }
+          ],
+          "description": "**What is wrong today**\n- the saved agent has no way to lay out a calendar beside the chat\n\n**What it should do**\n- Build the renewal calendar a chat job asks for, beside the chat. Clavia lays out a renewal calendar inside a chat reply, when the renewal calendar job asks for one. It takes the dates the job read out of the contracts, and opens them beside the chat: tiles, a month grid, an upcoming list, and the clause behind each date. A follow-up in the chat narrows it, so chat-thread.ask starts it too. Started from: nothing named.\n\n**Waits on the PM**\nThe PM answers these in /next-step. A dev cannot start before.\n- `q.canvas-what-a-reload-keeps`: In the shared Chat prototype a reload keeps nothing: accepted and rejected changes, applied proposals, added table columns and done ticks on the inbox all live only in the page, and are gone. What is kept is the shape of stored data, so it waits for you. The six surfaces cannot be built without knowing what they save, which is why this is main. What does a reload keep?\n- `q.chat-thread-a-job-email-is-really-sent`: Three jobs end in an email: the deal review pack's to the other side's contact, a summary sent to a named person (R-7.4), and an issues list emailed on (R-8.2). The PRD keeps \"Sending email\" out of v1 and says the email surface's Send \"opens the mail app\", and also says \"v1 needs real send, post and tag, or clear labels\". The platform's own email draft, which the pack's email is (chat-turn.draft-an-email), never sends by itself: its Send goes out only through a mailbox connected to the agent, and it cannot open the person's own mail app. So the first option needs Copy, or a draft of our own. For v1, who sends, and to whom?\n- `q.chat-thread-build-a-renewal-calendar-email-to-owners`: R-9.5 lets a calendar's \"email deadlines to contract owners\". That sends mail to real people. Does the app send it, and who gets it?\n- `q.chat-turn-where-an-output-is-kept`: The platform keeps each output as a record of its own, with a new version each time one is shown beside the chat. These outputs hold a contract's review: its issues, its positions and what was accepted. A reply holds one card today, and a pack makes four, so each reply must also keep the four cards and the record behind each. Who may open an output's record, how long is it kept, and does deleting the conversation erase it? A marked-up document holds more: the contract the person sent in the chat, with every change on it (chat-turn.show-tracked-changes-on-a-document), so the same answer must say where that document is kept. What a reload keeps of the person's own work in a panel is q.canvas-what-a-reload-keeps. The same holds for the renewal calendar and the actionables inbox, whatever they are built as, and the inbox keeps the words of other people's messages.\n\n**How to check it**\nThe book has no worked example for these rules yet. Write one in the book first.\n\n**Screen**\nno screen (backend only)\n\n**Who starts**\nPM\n\n**Book**\n`slice.chat-turn-build-a-calendar` \u00b7 `part-1-chat/chat-turn/build-a-calendar.md`\nRules: `chat-turn.build-a-calendar`\n\nBook text version: 13c1c92fe755\n\n**Notes**\nAdd your notes here. An update from the book keeps them."
+        },
+        {
+          "issue": "LB-974",
+          "customFields": [
+            {
+              "field": "Severity",
+              "value": "Normal"
+            }
+          ],
+          "description": "**What is wrong today**\n- The saved Clavia agent has no deck tool: its tool list ends at createDocxOrPdf, and renderArtifact is not among its capabilities that are on. The app wraps the platform viewer in app/src/components/artifacts.tsx, but no screen uses it, so no deck can show beside the chat.\n\n**What it should do**\n- Build the deck a chat job asks for, as the platform's own deck beside the chat. Clavia builds a deck of slides inside a chat reply, when a job asks for one. Today the deal review pack asks for it. The deck is the platform's own artifact, built on a PowerPoint template and shown beside the chat by the platform's own viewer (dec.2026-11-19.chat-outputs-are-platform-artifacts). Started from: nothing named.\n\n**Waits on the PM**\nThe PM answers these in /next-step. A dev cannot start before.\n- `q.canvas-what-a-reload-keeps`: In the shared Chat prototype a reload keeps nothing: accepted and rejected changes, applied proposals, added table columns and done ticks on the inbox all live only in the page, and are gone. What is kept is the shape of stored data, so it waits for you. The six surfaces cannot be built without knowing what they save, which is why this is main. What does a reload keep?\n- `q.chat-turn-where-an-output-is-kept`: The platform keeps each output as a record of its own, with a new version each time one is shown beside the chat. These outputs hold a contract's review: its issues, its positions and what was accepted. A reply holds one card today, and a pack makes four, so each reply must also keep the four cards and the record behind each. Who may open an output's record, how long is it kept, and does deleting the conversation erase it? A marked-up document holds more: the contract the person sent in the chat, with every change on it (chat-turn.show-tracked-changes-on-a-document), so the same answer must say where that document is kept. What a reload keeps of the person's own work in a panel is q.canvas-what-a-reload-keeps. The same holds for the renewal calendar and the actionables inbox, whatever they are built as, and the inbox keeps the words of other people's messages.\n\n**How to check it**\nThe book has no worked example for these rules yet. Write one in the book first.\n\n**Screen**\nno screen (backend only)\n\n**Who starts**\nPM\n\n**Book**\n`slice.chat-turn-build-a-deck` \u00b7 `part-1-chat/chat-turn/build-a-deck.md`\nRules: `chat-turn.build-a-deck`\n\nBook text version: 366525247588\n\n**Notes**\nAdd your notes here. An update from the book keeps them."
+        },
+        {
+          "issue": "LB-975",
+          "customFields": [
+            {
+              "field": "Severity",
+              "value": "Normal"
+            }
+          ],
+          "description": "**What is wrong today**\n- The agent has the document tool (createDocxOrPdf), but renderArtifact is not on, no job asks it for a memo, and no screen uses the viewer wrapper in app/src/components/artifacts.tsx. So no memo is written for a chat job or opened beside the chat.\n\n**What it should do**\n- Write the memo or document a chat job asks for, as the platform's own document beside the chat. Clavia writes a document inside a chat reply, when a job asks for one. Today the deal review pack asks for its summary memo. Later the summary and memo jobs will too. The document is the platform's own artifact, shown beside the chat (dec.2026-11-19.chat-outputs-are-platform-artifacts). Started from: nothing named.\n\n**Waits on the PM**\nThe PM answers these in /next-step. A dev cannot start before.\n- `q.canvas-what-a-reload-keeps`: In the shared Chat prototype a reload keeps nothing: accepted and rejected changes, applied proposals, added table columns and done ticks on the inbox all live only in the page, and are gone. What is kept is the shape of stored data, so it waits for you. The six surfaces cannot be built without knowing what they save, which is why this is main. What does a reload keep?\n- `q.chat-turn-where-an-output-is-kept`: The platform keeps each output as a record of its own, with a new version each time one is shown beside the chat. These outputs hold a contract's review: its issues, its positions and what was accepted. A reply holds one card today, and a pack makes four, so each reply must also keep the four cards and the record behind each. Who may open an output's record, how long is it kept, and does deleting the conversation erase it? A marked-up document holds more: the contract the person sent in the chat, with every change on it (chat-turn.show-tracked-changes-on-a-document), so the same answer must say where that document is kept. What a reload keeps of the person's own work in a panel is q.canvas-what-a-reload-keeps. The same holds for the renewal calendar and the actionables inbox, whatever they are built as, and the inbox keeps the words of other people's messages.\n\n**How to check it**\nThe book has no worked example for these rules yet. Write one in the book first.\n\n**Screen**\nno screen (backend only)\n\n**Who starts**\nPM\n\n**Book**\n`slice.chat-turn-write-a-document` \u00b7 `part-1-chat/chat-turn/write-a-document.md`\nRules: `chat-turn.write-a-document`\n\nBook text version: 1b9bbd131816\n\n**Notes**\nAdd your notes here. An update from the book keeps them."
+        },
+        {
+          "issue": "LB-976",
+          "customFields": [
+            {
+              "field": "Severity",
+              "value": "Normal"
+            }
+          ],
+          "description": "**What is wrong today**\n- The saved Clavia agent has no email draft tool (no Compose Email in its tool list or capabilities that are on), and no screen shows an email draft beside the chat. Nothing sends an email either.\n\n**What it should do**\n- Draft the email a chat job asks for, as the platform's own email draft beside the chat. Clavia drafts an email inside a chat reply, when a job asks for one. Today the deal review pack asks for its email to the other side's contact. The email is the platform's own draft, shown beside the chat (dec.2026-11-19.chat-outputs-are-platform-artifacts). Clavia never sends it. Started from: nothing named.\n\n**Waits on the PM**\nThe PM answers these in /next-step. A dev cannot start before.\n- `q.canvas-what-a-reload-keeps`: In the shared Chat prototype a reload keeps nothing: accepted and rejected changes, applied proposals, added table columns and done ticks on the inbox all live only in the page, and are gone. What is kept is the shape of stored data, so it waits for you. The six surfaces cannot be built without knowing what they save, which is why this is main. What does a reload keep?\n- `q.chat-thread-a-job-email-is-really-sent`: Three jobs end in an email: the deal review pack's to the other side's contact, a summary sent to a named person (R-7.4), and an issues list emailed on (R-8.2). The PRD keeps \"Sending email\" out of v1 and says the email surface's Send \"opens the mail app\", and also says \"v1 needs real send, post and tag, or clear labels\". The platform's own email draft, which the pack's email is (chat-turn.draft-an-email), never sends by itself: its Send goes out only through a mailbox connected to the agent, and it cannot open the person's own mail app. So the first option needs Copy, or a draft of our own. For v1, who sends, and to whom?\n- `q.chat-turn-draft-an-email-when-a-job-email-opens`: The PRD says the pack's email waits on its card (R-2.2). It says nothing for the email of a summary or of an issues list, which a follow-up asks for. Does every job's email wait on its card, or does a follow-up's email open by itself beside the chat? (Left open by the book review, finding r3.01.)\n- `q.chat-turn-where-an-output-is-kept`: The platform keeps each output as a record of its own, with a new version each time one is shown beside the chat. These outputs hold a contract's review: its issues, its positions and what was accepted. A reply holds one card today, and a pack makes four, so each reply must also keep the four cards and the record behind each. Who may open an output's record, how long is it kept, and does deleting the conversation erase it? A marked-up document holds more: the contract the person sent in the chat, with every change on it (chat-turn.show-tracked-changes-on-a-document), so the same answer must say where that document is kept. What a reload keeps of the person's own work in a panel is q.canvas-what-a-reload-keeps. The same holds for the renewal calendar and the actionables inbox, whatever they are built as, and the inbox keeps the words of other people's messages.\n\n**How to check it**\nThe book has no worked example for these rules yet. Write one in the book first.\n\n**Screen**\nno screen (backend only)\n\n**Who starts**\nPM\n\n**Book**\n`slice.chat-turn-draft-an-email` \u00b7 `part-1-chat/chat-turn/draft-an-email.md`\nRules: `chat-turn.draft-an-email`\n\nBook text version: 3c6f7d885a37\n\n**Notes**\nAdd your notes here. An update from the book keeps them."
+        },
+        {
+          "issue": "LB-977",
+          "customFields": [
+            {
+              "field": "Severity",
+              "value": "Normal"
+            }
+          ],
+          "description": "**What is wrong today**\n- the saved agent has no way to lay out an inbox beside the chat\n\n**What it should do**\n- Build the actionables inbox a chat job asks for, beside the chat. Clavia lays out the actionables inbox inside a chat reply, when the actionables job asks for one. It takes the asks the job gathered, and opens them beside the chat: tiles, a chip for each source, and the asks grouped by when they are due. Each ask has a quick action, Reply and a done tick. A follow-up in the chat narrows it or replies to one ask, so chat-thread.ask starts it too. Started from: nothing named.\n\n**Waits on the PM**\nThe PM answers these in /next-step. A dev cannot start before.\n- `q.canvas-what-a-reload-keeps`: In the shared Chat prototype a reload keeps nothing: accepted and rejected changes, applied proposals, added table columns and done ticks on the inbox all live only in the page, and are gone. What is kept is the shape of stored data, so it waits for you. The six surfaces cannot be built without knowing what they save, which is why this is main. What does a reload keep?\n- `q.chat-thread-gather-my-actionables-post-reply-as-the-person`: Post reply sends words to real people in Slack or Gmail, under the lawyer's name. The PRD keeps \"posting to Slack\" out of v1, and also says \"v1 needs real send, post and tag, or clear labels\". For v1, does Post reply really post, as the person, in the thread the ask came from?\n- `q.chat-turn-where-an-output-is-kept`: The platform keeps each output as a record of its own, with a new version each time one is shown beside the chat. These outputs hold a contract's review: its issues, its positions and what was accepted. A reply holds one card today, and a pack makes four, so each reply must also keep the four cards and the record behind each. Who may open an output's record, how long is it kept, and does deleting the conversation erase it? A marked-up document holds more: the contract the person sent in the chat, with every change on it (chat-turn.show-tracked-changes-on-a-document), so the same answer must say where that document is kept. What a reload keeps of the person's own work in a panel is q.canvas-what-a-reload-keeps. The same holds for the renewal calendar and the actionables inbox, whatever they are built as, and the inbox keeps the words of other people's messages.\n\n**How to check it**\nThe book has no worked example for these rules yet. Write one in the book first.\n\n**Screen**\nno screen (backend only)\n\n**Who starts**\nPM\n\n**Book**\n`slice.chat-turn-build-an-actionables-inbox` \u00b7 `part-1-chat/chat-turn/build-an-actionables-inbox.md`\nRules: `chat-turn.build-an-actionables-inbox`\n\nBook text version: 4e3b18525723\n\n**Notes**\nAdd your notes here. An update from the book keeps them."
+        },
+        {
+          "issue": "LB-978",
+          "customFields": [
+            {
+              "field": "Severity",
+              "value": "Normal"
+            }
+          ],
+          "description": "**What is wrong today**\n- The saved Clavia agent has no table tool: its tool list ends at createDocxOrPdf, and renderArtifact is not among its capabilities that are on. No screen uses the viewer wrapper in app/src/components/artifacts.tsx, so no table can show beside the chat.\n\n**What it should do**\n- Build the issues table a chat job asks for, as the platform's own table beside the chat. Clavia builds an issues table inside a chat reply, when a job asks for one. Today the deal review pack asks for it. Later the issues list job will too. The table is the platform's own artifact, shown beside the chat by the platform's own viewer (dec.2026-11-19.chat-outputs-are-platform-artifacts). Started from: nothing named.\n\n**Waits on the PM**\nThe PM answers these in /next-step. A dev cannot start before.\n- `q.canvas-what-a-reload-keeps`: In the shared Chat prototype a reload keeps nothing: accepted and rejected changes, applied proposals, added table columns and done ticks on the inbox all live only in the page, and are gone. What is kept is the shape of stored data, so it waits for you. The six surfaces cannot be built without knowing what they save, which is why this is main. What does a reload keep?\n- `q.chat-turn-where-an-output-is-kept`: The platform keeps each output as a record of its own, with a new version each time one is shown beside the chat. These outputs hold a contract's review: its issues, its positions and what was accepted. A reply holds one card today, and a pack makes four, so each reply must also keep the four cards and the record behind each. Who may open an output's record, how long is it kept, and does deleting the conversation erase it? A marked-up document holds more: the contract the person sent in the chat, with every change on it (chat-turn.show-tracked-changes-on-a-document), so the same answer must say where that document is kept. What a reload keeps of the person's own work in a panel is q.canvas-what-a-reload-keeps. The same holds for the renewal calendar and the actionables inbox, whatever they are built as, and the inbox keeps the words of other people's messages.\n\n**How to check it**\nThe book has no worked example for these rules yet. Write one in the book first.\n\n**Screen**\nno screen (backend only)\n\n**Who starts**\nPM\n\n**Book**\n`slice.chat-turn-build-a-table` \u00b7 `part-1-chat/chat-turn/build-a-table.md`\nRules: `chat-turn.build-a-table`\n\nBook text version: b7c4ff4721d8\n\n**Notes**\nAdd your notes here. An update from the book keeps them."
+        }
+      ]
+    }
+  }
+]

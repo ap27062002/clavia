@@ -16,23 +16,65 @@ Find the thing, then the action. The question "what happens when someone deletes
 Thing page: [part-1-chat/canvas/00-about.md](../part-1-chat/canvas/00-about.md)
 
 - [Close the canvas](canvas-close.md) (`canvas.close`)
+- [Copy the clean draft or the issues summary, or show the clean copy, from the editor's More menu](canvas-copy-or-show-a-clean-copy.md) (`canvas.copy-or-show-a-clean-copy`)
+- [Export a document from the editor, as Word with or without its tracked changes, or as PDF](canvas-export-a-document.md) (`canvas.export-a-document`)
+- [Lay out the chat and the panel: the chat narrows, the panel expands to the full width or closes](canvas-lay-out-the-chat-and-the-panel.md) (`canvas.lay-out-the-chat-and-the-panel`)
+- [Press an output card under a reply to open its output beside the chat](canvas-open-an-output-from-its-card.md) (`canvas.open-an-output-from-its-card`)
 - [Open a playbook in the canvas](canvas-open-playbook.md) (`canvas.open-playbook`)
 - [Open a request draft in the canvas](canvas-open-request.md) (`canvas.open-request`)
+- [Press a clause chip, or View playbook clause, to open the clause a claim rests on](canvas-open-the-clause-a-chip-cites.md) (`canvas.open-the-clause-a-chip-cites`)
 - [Put the canvas full screen, or beside the conversation again](canvas-set-expanded.md) (`canvas.set-expanded`)
 - [Read an older version in the canvas](canvas-set-version.md) (`canvas.set-version`)
 - [Resize the canvas](canvas-set-width.md) (`canvas.set-width`)
+- [Accept, reject or undo one change on its card, or take its fallback](canvas-settle-a-change.md) (`canvas.settle-a-change`)
+- [Accept every change, reject every change, or reset the review, from the editor's More menu](canvas-settle-every-change.md) (`canvas.settle-every-change`)
+- [Turn Show changes or Track changes on or off in the editor](canvas-switch-show-or-track-changes.md) (`canvas.switch-show-or-track-changes`)
+- [Tag a document to an Intake request from the editor](canvas-tag-a-document-to-a-request.md) (`canvas.tag-a-document-to-a-request`)
 
 ## chat-thread
 
 Thing page: [part-1-chat/chat-thread/00-about.md](../part-1-chat/chat-thread/00-about.md)
 
 - [Send a message in a conversation, and get the turn it runs](chat-thread-ask.md) (`chat-thread.ask`)
+- [Build a deal review pack from a redline: issues table, deck, memo and email](chat-thread-build-a-deal-review-pack.md) (`chat-thread.build-a-deal-review-pack`)
+- [Build a renewal calendar from the term, renewal, notice and option clauses](chat-thread-build-a-renewal-calendar.md) (`chat-thread.build-a-renewal-calendar`)
+- [Compare two versions, and show their edits as tracked changes on ours](chat-thread-compare-two-versions.md) (`chat-thread.compare-two-versions`)
+- [Edit a document: open it as uploaded, and turn an instruction into proposals](chat-thread-edit-a-document.md) (`chat-thread.edit-a-document`)
+- [Gather the asks that mention me, wherever they came from](chat-thread-gather-my-actionables.md) (`chat-thread.gather-my-actionables`)
 - [Open the conversation a playbook is changed in](chat-thread-playbook-thread.md) (`chat-thread.playbook-thread`)
+- [Pull the issues out of a document into a table](chat-thread-pull-an-issues-list.md) (`chat-thread.pull-an-issues-list`)
+- [Redline a contract against a playbook, and flag what is off-position](chat-thread-redline-against-a-playbook.md) (`chat-thread.redline-against-a-playbook`)
 - [Delete a conversation](chat-thread-remove.md) (`chat-thread.remove`)
 - [Rename a conversation](chat-thread-rename.md) (`chat-thread.rename`)
 - [Start Submit with AI](chat-thread-request-thread.md) (`chat-thread.request-thread`)
 - [Take in a conversation another screen wrote](chat-thread-seed.md) (`chat-thread.seed`)
 - [Start a conversation from a message](chat-thread-start.md) (`chat-thread.start`)
+- [Summarise a contract in a Word document](chat-thread-summarise-a-contract.md) (`chat-thread.summarise-a-contract`)
+- [Write a memo on a document, in the house format](chat-thread-write-a-memo-on-a-document.md) (`chat-thread.write-a-memo-on-a-document`)
+
+## chat-turn
+
+Thing page: [part-1-chat/chat-turn/00-about.md](../part-1-chat/chat-turn/00-about.md)
+
+- [Build the renewal calendar a chat job asks for, beside the chat](chat-turn-build-a-calendar.md) (`chat-turn.build-a-calendar`)
+- [Build the deck a chat job asks for, as the platform's own deck beside the chat](chat-turn-build-a-deck.md) (`chat-turn.build-a-deck`)
+- [Build the issues table a chat job asks for, as the platform's own table beside the chat](chat-turn-build-a-table.md) (`chat-turn.build-a-table`)
+- [Build the actionables inbox a chat job asks for, beside the chat](chat-turn-build-an-actionables-inbox.md) (`chat-turn.build-an-actionables-inbox`)
+- [Draft the email a chat job asks for, as the platform's own email draft beside the chat](chat-turn-draft-an-email.md) (`chat-turn.draft-an-email`)
+- [Draw an agent reply in the chat: what Clavia is doing, its steps, the result with clause chips, a card per output, and follow-ups](chat-turn-draw-a-reply.md) (`chat-turn.draw-a-reply`)
+- [Hand the agent the chosen playbook's positions and fallbacks](chat-turn-hand-the-playbook-to-the-agent.md) (`chat-turn.hand-the-playbook-to-the-agent`)
+- [Hand the agent the redline's review state, so every output agrees with it](chat-turn-hand-the-review-state-to-the-agent.md) (`chat-turn.hand-the-review-state-to-the-agent`)
+- [Tell the agent's document tool what each job's document holds](chat-turn-instruct-the-document-tool.md) (`chat-turn.instruct-the-document-tool`)
+- [Show a document with tracked changes beside the chat, for the person to accept or reject one by one](chat-turn-mark-up-a-document.md) (`chat-turn.mark-up-a-document`)
+- [Press a follow-up under a reply, which sends it as your own message about its own output](chat-turn-press-a-suggestion.md) (`chat-turn.press-a-suggestion`)
+- [Show an output beside the chat, in the platform's viewer inside Clavia's own chat](chat-turn-show-an-output-beside-the-chat.md) (`chat-turn.show-an-output-beside-the-chat`)
+- [Open a person's own document as it was sent, with proposals that wait until they are applied](chat-turn-show-proposals-on-a-document.md) (`chat-turn.show-proposals-on-a-document`)
+- [Show a document with tracked changes beside the chat, for the person to accept or reject one by one](chat-turn-show-tracked-changes-on-a-document.md) (`chat-turn.show-tracked-changes-on-a-document`)
+- [Switch on the agent's deck tool, and tell it how a job's deck is laid out](chat-turn-switch-on-the-deck-tool.md) (`chat-turn.switch-on-the-deck-tool`)
+- [Switch on the agent's email tool, and tell it what each job's email says](chat-turn-switch-on-the-email-tool.md) (`chat-turn.switch-on-the-email-tool`)
+- [Switch on the agent's table tool, and tell it never to make up a row](chat-turn-switch-on-the-table-tool.md) (`chat-turn.switch-on-the-table-tool`)
+- [Upload the firm's PowerPoint template that every deck is built on](chat-turn-upload-the-deck-template.md) (`chat-turn.upload-the-deck-template`)
+- [Write the memo or document a chat job asks for, as the platform's own document beside the chat](chat-turn-write-a-document.md) (`chat-turn.write-a-document`)
 
 ## obj-lb-playbook-clause
 

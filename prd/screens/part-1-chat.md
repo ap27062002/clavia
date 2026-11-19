@@ -52,6 +52,9 @@ Both rows stay on part-4-requests.md, which is the part that owns what they do n
 | control | words shown | answer page |
 |---|---|---|
 | screen.bot-turn.artifact-card | the carded thing's name, with a line under it | [answers/canvas-open-playbook.md](../answers/canvas-open-playbook.md) or [answers/canvas-open-request.md](../answers/canvas-open-request.md) |
+| screen.bot-turn.clause-chip | a small clause chip, such as §3 or Preamble | [answers/canvas-open-the-clause-a-chip-cites.md](../answers/canvas-open-the-clause-a-chip-cites.md) |
+| screen.bot-turn.follow-up | one follow-up, in its own words, in the Suggestions list | [answers/chat-turn-press-a-suggestion.md](../answers/chat-turn-press-a-suggestion.md) |
+| screen.bot-turn.output-card | the output's icon, title, type and formats, with an Open or Close toggle | [answers/canvas-open-an-output-from-its-card.md](../answers/canvas-open-an-output-from-its-card.md) |
 | screen.bot-turn.suggestion | the suggested question, in its own words, under the heading Suggestions | [answers/chat-thread-ask.md](../answers/chat-thread-ask.md) |
 | screen.canvas.back | Back to Playbooks (the aria-label and the title) | [answers/canvas-close.md](../answers/canvas-close.md) |
 | screen.canvas.close | Close (the aria-label and the title) | [answers/canvas-close.md](../answers/canvas-close.md) |
@@ -66,6 +69,27 @@ Both rows stay on part-4-requests.md, which is the part that owns what they do n
 | screen.confirm-delete-clause.delete | Delete | [answers/obj-lb-playbook-clause-remove.md](../answers/obj-lb-playbook-clause-remove.md) |
 | screen.confirm-delete-playbook.delete | Delete, under This will permanently delete “<name>” with its clauses and versions, even if it was published or a contract uses it. | [answers/obj-lb-playbook-lb-playbook-archive-delete.md](../answers/obj-lb-playbook-lb-playbook-archive-delete.md) |
 | screen.confirm-delete-section.delete | Delete, under This will delete “<section>” and the <n> clauses in it. | [answers/obj-lb-playbook-clause-remove.md](../answers/obj-lb-playbook-clause-remove.md) |
+| screen.document-editor.change-accept | Accept | [answers/canvas-settle-a-change.md](../answers/canvas-settle-a-change.md) |
+| screen.document-editor.change-reject | Reject | [answers/canvas-settle-a-change.md](../answers/canvas-settle-a-change.md) |
+| screen.document-editor.change-undo | Undo, on the folded line Accepted · §<n> · Undo | [answers/canvas-settle-a-change.md](../answers/canvas-settle-a-change.md) |
+| screen.document-editor.change-use-fallback | Use fallback | [answers/canvas-settle-a-change.md](../answers/canvas-settle-a-change.md) |
+| screen.document-editor.export-pdf | PDF | [answers/canvas-export-a-document.md](../answers/canvas-export-a-document.md) |
+| screen.document-editor.export-word-clean | Word, clean | [answers/canvas-export-a-document.md](../answers/canvas-export-a-document.md) |
+| screen.document-editor.export-word-tracked | Word, with the tracked changes | [answers/canvas-export-a-document.md](../answers/canvas-export-a-document.md) |
+| screen.document-editor.more-accept-all | Accept all | [answers/canvas-settle-every-change.md](../answers/canvas-settle-every-change.md) |
+| screen.document-editor.more-copy-clean-draft | Copy clean draft | [answers/canvas-copy-or-show-a-clean-copy.md](../answers/canvas-copy-or-show-a-clean-copy.md) |
+| screen.document-editor.more-copy-issues-summary | Copy issues summary | [answers/canvas-copy-or-show-a-clean-copy.md](../answers/canvas-copy-or-show-a-clean-copy.md) |
+| screen.document-editor.more-reject-all | Reject all | [answers/canvas-settle-every-change.md](../answers/canvas-settle-every-change.md) |
+| screen.document-editor.more-reset-review | Reset review | [answers/canvas-settle-every-change.md](../answers/canvas-settle-every-change.md) |
+| screen.document-editor.more-show-clean-copy | Show clean copy | [answers/canvas-copy-or-show-a-clean-copy.md](../answers/canvas-copy-or-show-a-clean-copy.md) |
+| screen.document-editor.proposals-apply | Apply | [answers/chat-turn-show-proposals-on-a-document.md](../answers/chat-turn-show-proposals-on-a-document.md) |
+| screen.document-editor.proposals-apply-all | Apply all, in the bar N proposed changes | [answers/chat-turn-show-proposals-on-a-document.md](../answers/chat-turn-show-proposals-on-a-document.md) |
+| screen.document-editor.proposals-skip | Skip | [answers/chat-turn-show-proposals-on-a-document.md](../answers/chat-turn-show-proposals-on-a-document.md) |
+| screen.document-editor.proposals-skip-all | Skip all, in the bar N proposed changes | [answers/chat-turn-show-proposals-on-a-document.md](../answers/chat-turn-show-proposals-on-a-document.md) |
+| screen.document-editor.show-changes | Show changes, a toggle | [answers/canvas-switch-show-or-track-changes.md](../answers/canvas-switch-show-or-track-changes.md) |
+| screen.document-editor.tag-pick | one Intake request, with the likely matches first | [answers/canvas-tag-a-document-to-a-request.md](../answers/canvas-tag-a-document-to-a-request.md) |
+| screen.document-editor.track-changes | Track changes, a toggle | [answers/canvas-switch-show-or-track-changes.md](../answers/canvas-switch-show-or-track-changes.md) |
+| screen.document-editor.view-playbook-clause | View playbook clause | [answers/canvas-open-the-clause-a-chip-cites.md](../answers/canvas-open-the-clause-a-chip-cites.md) |
 | screen.intake-list.assignee-option | one app user's name | [answers/legal-activity-legal-intake-update-field.md](../answers/legal-activity-legal-intake-update-field.md) |
 | screen.intake-list.assignee-reroute | Run the routing rules again | [answers/obj-lb-request-lb-intake-route-request.md](../answers/obj-lb-request-lb-intake-route-request.md) |
 | screen.intake-list.due-button | the due date, for example 20 Nov 2026, or Set a date | [answers/legal-activity-legal-intake-update-field.md](../answers/legal-activity-legal-intake-update-field.md) |
@@ -75,6 +99,8 @@ Both rows stay on part-4-requests.md, which is the part that owns what they do n
 | screen.intake-list.row-reopen | Reopen | [answers/legal-activity-legal-intake-update-field.md](../answers/legal-activity-legal-intake-update-field.md) |
 | screen.intake-list.status-option | New, Drafting, Negotiation, Waiting, Out for signature, Signed or Cancelled, the finished one named in the request's own ladder's word: Answered on an advice ask, Sent on a notice, Signed on everything else (LB-324) | [answers/legal-activity-legal-intake-update-field.md](../answers/legal-activity-legal-intake-update-field.md) |
 | screen.new-playbook-menu.build-manually | Build manually, with the line An empty playbook. Add sections and clauses yourself. | [answers/obj-lb-playbook-create.md](../answers/obj-lb-playbook-create.md) |
+| screen.output-panel.close | Close | [answers/canvas-lay-out-the-chat-and-the-panel.md](../answers/canvas-lay-out-the-chat-and-the-panel.md) |
+| screen.output-panel.expand | Expand, or the way back once the panel is full width | [answers/canvas-lay-out-the-chat-and-the-panel.md](../answers/canvas-lay-out-the-chat-and-the-panel.md) |
 | screen.playbook-artifact.archive | Archive, and Archiving… while it runs | [answers/obj-lb-playbook-lb-playbook-archive-archive.md](../answers/obj-lb-playbook-lb-playbook-archive-archive.md) |
 | screen.playbook-artifact.archived-banner-restore | Restore, in a band that says "Archived · read-only. Restore it to edit or publish it." | [answers/obj-lb-playbook-lb-playbook-archive-unarchive.md](../answers/obj-lb-playbook-lb-playbook-archive-unarchive.md) |
 | screen.playbook-artifact.change-owner | Change owner | [answers/obj-lb-playbook-change-owner.md](../answers/obj-lb-playbook-change-owner.md) |
@@ -200,6 +226,7 @@ Both rows stay on part-4-requests.md, which is the part that owns what they do n
 | screen.request-page.version-upload-dialog | Upload v<n>: the file, its size and v<n> of <document>; Version name, filled with Our revision or <counterparty's first name>’s markup; Comment, optional; Cancel and Upload | [answers/legal-document-add.md](../answers/legal-document-add.md) or [answers/legal-activity-legal-intake-add-note.md](../answers/legal-activity-legal-intake-add-note.md) |
 | screen.requester-portal.line-reply | Reply, under a message line; it opens the Your reply box with Cancel and Send Reply (Sending… while it runs) | [answers/legal-activity-legal-intake-add-note.md](../answers/legal-activity-legal-intake-add-note.md) |
 | screen.requester-portal.send-answer | Send Answer, and Sending… while it runs | [answers/legal-activity-legal-intake-add-note.md](../answers/legal-activity-legal-intake-add-note.md) |
+| screen.settings.deck-template | Deck template, the name of the PowerPoint file set, and Upload .pptx; who may press it waits on q.chat-turn-upload-the-deck-template-who-and-where | [answers/chat-turn-upload-the-deck-template.md](../answers/chat-turn-upload-the-deck-template.md) |
 | screen.settings.general-call-me | What should Clavia call you?, a box holding the saved name, or the platform username when none is saved; Enter preferred name when empty | [answers/ai-agent-user-setting-save-profile-field.md](../answers/ai-agent-user-setting-save-profile-field.md) |
 | screen.settings.general-company-name | Company name, a box holding the company name the environment's settings row holds; Enter company name when empty. Greyed and disabled, with a not-allowed pointer, for anyone who is not a legal admin | [answers/legal-intake-settings-save-company.md](../answers/legal-intake-settings-save-company.md) |
 | screen.settings.general-full-name | Full Name, a box holding the saved full name, or the platform username when none is saved; Enter  full name when empty | [answers/ai-agent-user-setting-save-profile-field.md](../answers/ai-agent-user-setting-save-profile-field.md) |
@@ -243,6 +270,8 @@ Both rows stay on part-4-requests.md, which is the part that owns what they do n
 | screen.bot-turn | One reply | the conversation, left-hand replies | fe:clavia/chat/ThreadScreen.tsx "function Turn({ m, onAsk, openMenu, agent }" |
 | screen.trace | How it got there | folded into the top of every reply | fe:clavia/chat/Trace.tsx "<div className=" |
 | screen.canvas | The canvas | the panel beside the conversation, and the split line before it | fe:clavia/artifact/ArtifactPanel.tsx "export default function ArtifactPanel()" |
+| screen.output-panel | The panel beside the chat, the target | ours: not built yet. The right of the chat, where an output a reply made opens: a document, a table, a deck, an email, a calendar or an inbox. Its header holds Expand and Close on every kind. It is not today's canvas frame, screen.canvas, which holds a playbook or a request | pm:request-2026-11-18-chat-prd.md "When an output opens, the chat narrows to about 38% (360 to 520 px) and the right panel takes the rest." |
+| screen.document-editor | The document editor, the target | ours: not built yet. The kind of screen.output-panel that shows a document with tracked changes or proposals: its header holds Context, Tag, Export, More, Expand and Close, with the page, its change column and the Show changes and Track changes toggles below | pm:request-2026-11-18-chat-prd.md "R-1.3 Open the redline in the editor" |
 | screen.history-screen | History | route /history, opened by See All and View all in the rail | fe:App.tsx "element={<HistoryScreen />}" |
 | screen.rename-chat | The Rename Chat dialog | in the middle of the screen, over a dimmed page; opened by Rename in a conversation's title menu and in the menu of any listed conversation | fe:clavia/chat/RenameChatDialog.tsx "export default function RenameChatDialog({" |
 | screen.delete-chat | The Delete chat question | in the middle of the screen, over a dimmed page; opened by Delete in the menu of a conversation listed in the rail or on screen.history-screen | fe:clavia/history/chatRowActions.tsx "<ClaviaConfirm" |
@@ -252,9 +281,9 @@ Both rows stay on part-4-requests.md, which is the part that owns what they do n
 
 ## Controls
 
-Ninety-seven rows: 91 this part's own, and 6 `other part:` rows. **Twenty-three reach an action**,
-and all twenty-three reach an action of this part — the master chat calls no automation at all, so
-not one row here names one. The other 74 say `no action:` and give the reason: they navigate, open a
+One hundred and twenty-seven rows: 121 this part's own, and 6 `other part:` rows. **Forty-nine reach an action**,
+and all forty-nine reach an action of this part — the master chat calls no automation at all, so
+not one row here names one. The other 78 say `no action:` and give the reason: they navigate, open a
 menu or a dialog, change only what is on screen, show a message and change nothing, cannot be picked,
 or write the platform case behind an agent conversation, which no action page of this book describes.
 
@@ -578,6 +607,9 @@ visible there, and the code leaves it out (fe:clavia/history/HistoryScreen.tsx "
 | screen.bot-turn.cite | the citation's own label, or its title when it has none, with Source: <title> as the aria-label | inside the reply's words, where a bracketed number was written | no action: shows that citation's title as a message. It does not open the source it names | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/chat/Markdown.tsx "aria-label={`Source: ${c.title}`}" |
 | screen.bot-turn.artifact-card | the carded thing's name, with a line under it | at most one per reply, under the words | canvas.open-playbook or canvas.open-request | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/chat/ThreadScreen.tsx "onClick={() => openArtifact(a)}>" |
 | screen.bot-turn.suggestion | the suggested question, in its own words, under the heading Suggestions | under the reply, until one of them is taken | chat-thread.ask | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/chat/ThreadScreen.tsx "{m.suggest.map((t) => (" |
+| screen.bot-turn.clause-chip | a small clause chip, such as §3 or Preamble | ours: not built yet. Inside the reply's words, after each claim, and inside a memo, a table or a deck the reply made. It is not today's screen.bot-turn.cite, which shows a title and opens nothing | canvas.open-the-clause-a-chip-cites | actor.lawyer, actor.legal-admin | pm:request-2026-11-18-chat-prd.md "with clause citations as small chips (§3, Preamble) that jump to that spot in the panel." |
+| screen.bot-turn.output-card | the output's icon, title, type and formats, with an Open or Close toggle | ours: not built yet. One card per output, under the reply's words. It is not today's screen.bot-turn.artifact-card, which opens a playbook or a request | canvas.open-an-output-from-its-card | actor.lawyer, actor.legal-admin | pm:request-2026-11-18-chat-prd.md "One output card per artifact (icon, title, type and formats, Open/Close toggle)." |
+| screen.bot-turn.follow-up | one follow-up, in its own words, in the Suggestions list | ours: not built yet. Two to six of them at the foot of the reply. It is not today's screen.bot-turn.suggestion, which asks the written-out planner | chat-turn.press-a-suggestion | actor.lawyer, actor.legal-admin | pm:request-2026-11-18-chat-prd.md "list of 2 to 6 follow-ups. Clicking one sends it as a user message." |
 
 A card's five kinds and the canvas's two do not line up: a playbook card and a request card open
 beside the conversation, and a template, contract or document card navigates away instead
@@ -623,6 +655,40 @@ The code is an `if`/`else`, so exactly one of the two runs on any press. Which o
 condition, is canvas.close.r.escape-closes-only-a-playbook and
 canvas.set-expanded.r.escape-leaves-full-screen-on-a-playbook; this row only records that the cell
 is a branch.
+
+### The panel beside the chat and the document editor, the target
+
+Twenty-seven rows, none built yet. They are the Chat PRD's panel (screen.output-panel) and its document editor (screen.document-editor), written from the PRD's words on 2026-11-19 (chg.2026-11-19.chat-panel-actions) so that each control has an action and a ticket. Four of them open a menu or a list and call nothing: Context, More, Export and Tag. Each row's where cell starts with `ours: not built yet`.
+
+| id | control (words shown) | where | action | who sees it | source |
+|---|---|---|---|---|---|
+| screen.output-panel.expand | Expand, or the way back once the panel is full width | ours: not built yet. the panel's header, on every kind | canvas.lay-out-the-chat-and-the-panel | actor.lawyer, actor.legal-admin | pm:request-2026-11-18-chat-prd.md "The panel can expand to full width (chat hidden) or close." |
+| screen.output-panel.close | Close | ours: not built yet. the panel's header, on every kind | canvas.lay-out-the-chat-and-the-panel | actor.lawyer, actor.legal-admin | pm:request-2026-11-18-chat-prd.md "The panel can expand to full width (chat hidden) or close." |
+| screen.document-editor.context | Context | ours: not built yet. The editor's header | no action: opens the list of every playbook position and its status for this document, which chat-turn.show-tracked-changes-on-a-document.r.the-editor-says-what-every-playbook-position-did says | actor.lawyer, actor.legal-admin | pm:request-2026-11-18-chat-prd.md "R-1.6 Context menu lists every playbook position with its status for this document" |
+| screen.document-editor.view-playbook-clause | View playbook clause | ours: not built yet. on each change card | canvas.open-the-clause-a-chip-cites | actor.lawyer, actor.legal-admin | pm:request-2026-11-18-chat-prd.md "(position, fallback with" |
+| screen.document-editor.change-accept | Accept | ours: not built yet. on each change card | canvas.settle-a-change | actor.lawyer, actor.legal-admin | pm:request-2026-11-18-chat-prd.md "a card per change shows the edit" |
+| screen.document-editor.change-reject | Reject | ours: not built yet. on each change card | canvas.settle-a-change | actor.lawyer, actor.legal-admin | pm:request-2026-11-18-chat-prd.md "a card per change shows the edit" |
+| screen.document-editor.change-use-fallback | Use fallback | ours: not built yet. on a change card, inside View playbook clause, when the position has a fallback | canvas.settle-a-change | actor.lawyer, actor.legal-admin | pm:request-2026-11-18-chat-prd.md "(position, fallback with" |
+| screen.document-editor.change-undo | Undo, on the folded line Accepted · §<n> · Undo | ours: not built yet. on a change card once it is accepted | canvas.settle-a-change | actor.lawyer, actor.legal-admin | pm:request-2026-11-18-chat-prd.md "Accepted cards collapse to" |
+| screen.document-editor.more | More | ours: not built yet. the editor's header | no action: opens the More menu, whose items are the six rows below | actor.lawyer, actor.legal-admin | pm:request-2026-11-18-chat-prd.md "R-1.7 More menu: Accept all, Reject all, Copy clean draft, Copy issues summary, Show clean copy, Reset review." |
+| screen.document-editor.more-accept-all | Accept all | ours: not built yet. the More menu | canvas.settle-every-change | actor.lawyer, actor.legal-admin | pm:request-2026-11-18-chat-prd.md "R-1.7 More menu: Accept all, Reject all, Copy clean draft, Copy issues summary, Show clean copy, Reset review." |
+| screen.document-editor.more-reject-all | Reject all | ours: not built yet. the More menu | canvas.settle-every-change | actor.lawyer, actor.legal-admin | pm:request-2026-11-18-chat-prd.md "R-1.7 More menu: Accept all, Reject all, Copy clean draft, Copy issues summary, Show clean copy, Reset review." |
+| screen.document-editor.more-copy-clean-draft | Copy clean draft | ours: not built yet. the More menu | canvas.copy-or-show-a-clean-copy | actor.lawyer, actor.legal-admin | pm:request-2026-11-18-chat-prd.md "R-1.7 More menu: Accept all, Reject all, Copy clean draft, Copy issues summary, Show clean copy, Reset review." |
+| screen.document-editor.more-copy-issues-summary | Copy issues summary | ours: not built yet. the More menu | canvas.copy-or-show-a-clean-copy | actor.lawyer, actor.legal-admin | pm:request-2026-11-18-chat-prd.md "R-1.7 More menu: Accept all, Reject all, Copy clean draft, Copy issues summary, Show clean copy, Reset review." |
+| screen.document-editor.more-show-clean-copy | Show clean copy | ours: not built yet. the More menu | canvas.copy-or-show-a-clean-copy | actor.lawyer, actor.legal-admin | pm:request-2026-11-18-chat-prd.md "R-1.7 More menu: Accept all, Reject all, Copy clean draft, Copy issues summary, Show clean copy, Reset review." |
+| screen.document-editor.more-reset-review | Reset review | ours: not built yet. the More menu | canvas.settle-every-change | actor.lawyer, actor.legal-admin | pm:request-2026-11-18-chat-prd.md "R-1.7 More menu: Accept all, Reject all, Copy clean draft, Copy issues summary, Show clean copy, Reset review." |
+| screen.document-editor.export | Export | ours: not built yet. the editor's header | no action: opens the Export menu, whose items are the three rows below | actor.lawyer, actor.legal-admin | pm:request-2026-11-18-chat-prd.md "R-1.8 Export: Word (tracked or clean), PDF, or Tag to an Intake request" |
+| screen.document-editor.export-word-tracked | Word, with the tracked changes | ours: not built yet. the Export menu | canvas.export-a-document | actor.lawyer, actor.legal-admin | pm:request-2026-11-18-chat-prd.md "R-1.8 Export: Word (tracked or clean), PDF, or Tag to an Intake request" |
+| screen.document-editor.export-word-clean | Word, clean | ours: not built yet. the Export menu | canvas.export-a-document | actor.lawyer, actor.legal-admin | pm:request-2026-11-18-chat-prd.md "R-1.8 Export: Word (tracked or clean), PDF, or Tag to an Intake request" |
+| screen.document-editor.export-pdf | PDF | ours: not built yet. the Export menu | canvas.export-a-document | actor.lawyer, actor.legal-admin | pm:request-2026-11-18-chat-prd.md "R-1.8 Export: Word (tracked or clean), PDF, or Tag to an Intake request" |
+| screen.document-editor.tag | Tag | ours: not built yet. the editor's header | no action: opens the searchable list of Intake requests, whose rows are screen.document-editor.tag-pick | actor.lawyer, actor.legal-admin | pm:request-2026-11-18-chat-prd.md "R-1.8 Export: Word (tracked or clean), PDF, or Tag to an Intake request" |
+| screen.document-editor.tag-pick | one Intake request, with the likely matches first | ours: not built yet. the searchable list Tag opens | canvas.tag-a-document-to-a-request | actor.lawyer, actor.legal-admin | pm:request-2026-11-18-chat-prd.md "searchable list with suggested matches first" |
+| screen.document-editor.show-changes | Show changes, a toggle | ours: not built yet. below the editor's header | canvas.switch-show-or-track-changes | actor.lawyer, actor.legal-admin | pm:request-2026-11-18-chat-prd.md "With Show changes on, a card per change shows the edit" |
+| screen.document-editor.track-changes | Track changes, a toggle | ours: not built yet. below the editor's header | canvas.switch-show-or-track-changes | actor.lawyer, actor.legal-admin | pm:request-2026-11-18-chat-prd.md "R-1.5 The user's own edits with Track changes on appear in a second author colour (blue)" |
+| screen.document-editor.proposals-apply | Apply | ours: not built yet. on each proposal card | chat-turn.show-proposals-on-a-document | actor.lawyer, actor.legal-admin | pm:request-2026-11-18-chat-prd.md "per-card Apply/Skip" |
+| screen.document-editor.proposals-skip | Skip | ours: not built yet. on each proposal card | chat-turn.show-proposals-on-a-document | actor.lawyer, actor.legal-admin | pm:request-2026-11-18-chat-prd.md "per-card Apply/Skip" |
+| screen.document-editor.proposals-apply-all | Apply all, in the bar N proposed changes | ours: not built yet. the bar above the proposals | chat-turn.show-proposals-on-a-document | actor.lawyer, actor.legal-admin | pm:request-2026-11-18-chat-prd.md "R-4.3 Proposals change nothing until applied." |
+| screen.document-editor.proposals-skip-all | Skip all, in the bar N proposed changes | ours: not built yet. the bar above the proposals | chat-turn.show-proposals-on-a-document | actor.lawyer, actor.legal-admin | pm:request-2026-11-18-chat-prd.md "R-4.3 Proposals change nothing until applied." |
 
 ### Controls on other parts' screens
 
@@ -780,6 +846,22 @@ reply are the three that come in pieces.
 | screen.trace.k.piece-fails | piece-fails | n/a: a step reads nothing, so no step can fail; in a playbook's conversation a failed save shows as not saved on the step |
 | screen.trace.k.direct-link | direct-link | n/a: the trace has no address of its own; a finished reply's steps are drawn all at once and do not play in again |
 | screen.trace.k.filter-cleared | filter-cleared | n/a: the trace has no filter |
+| screen.output-panel.k.figures | figures | n/a: the panel's frame shows no number; each output's own figures are its own action's |
+| screen.output-panel.k.before-first-answer | before-first-answer | q.canvas-what-a-reload-keeps |
+| screen.output-panel.k.loads-in-pieces | loads-in-pieces | n/a: not built yet; what it reads is the output's own record, by the id its card holds (chat-turn.show-an-output-beside-the-chat.r.an-output-opens-in-the-wrapped-viewer-in-clavias-chat) |
+| screen.document-editor.k.figures | figures | q.canvas-what-context-shows-for-each-kind |
+| screen.document-editor.k.before-first-answer | before-first-answer | q.canvas-what-a-reload-keeps |
+| screen.document-editor.k.loads-in-pieces | loads-in-pieces | n/a: not built yet; what it reads is the output's own record, by the id its card holds (chat-turn.show-an-output-beside-the-chat.r.an-output-opens-in-the-wrapped-viewer-in-clavias-chat) |
+| screen.output-panel.k.speed | speed | n/a: not built yet, and no target is written for part-1 (feat.chat-canvas, 5. Targets) |
+| screen.output-panel.k.how-records-open | how-records-open | canvas.open-an-output-from-its-card.r.each-card-reopens-its-own-output |
+| screen.output-panel.k.where-items-show | where-items-show | canvas.lay-out-the-chat-and-the-panel.r.the-chat-narrows-and-the-panel-takes-the-rest |
+| screen.output-panel.k.keyboard | keyboard | q.chat-turn-an-output-card-opens-and-closes-its-output |
+| screen.output-panel.k.dialogs | dialogs | n/a: the panel opens no dialog over the screen; Close and Expand act at once |
+| screen.document-editor.k.speed | speed | n/a: not built yet, and no target is written for part-1 (feat.chat-canvas, 5. Targets) |
+| screen.document-editor.k.how-records-open | how-records-open | canvas.open-an-output-from-its-card.r.each-card-reopens-its-own-output |
+| screen.document-editor.k.where-items-show | where-items-show | canvas.lay-out-the-chat-and-the-panel.r.the-chat-narrows-and-the-panel-takes-the-rest |
+| screen.document-editor.k.keyboard | keyboard | q.chat-turn-an-output-card-opens-and-closes-its-output |
+| screen.document-editor.k.dialogs | dialogs | q.canvas-the-export-dialog-keys-and-states |
 | screen.canvas.k.figures | figures | n/a: the frame shows no number of its own; the version on a playbook's face is the playbook editor's, part-2-playbooks' |
 | screen.canvas.k.before-first-answer | before-first-answer | n/a: while a kind's viewer is loading the panel reads Opening…, or Opening the playbook… for a playbook (fe:clavia/artifact/ArtifactViewer.tsx "Opening…"), and what the viewer then reads is its own kind's |
 | screen.canvas.k.loads-in-pieces | loads-in-pieces | n/a: the frame reads nothing; each viewer's reads belong to the part that owns its kind |

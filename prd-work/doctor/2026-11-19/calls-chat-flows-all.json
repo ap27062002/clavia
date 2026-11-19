@@ -1,0 +1,816 @@
+[
+  {
+    "tool": "create_issues",
+    "args": {
+      "issues": [
+        {
+          "project": "3549480788",
+          "title": "Chat flows",
+          "description": "**24 tickets, 24 gaps.** 14 ready to build, 10 wait for a PM answer first.\n\n**Waiting for the PM**\n- A lawyer can ask the chat for the asks that mention them\n- The renewal calendar opens beside the chat with each date's clause\n- The deal review pack builds its slides and shows them beside the chat\n- The deal review pack's issues table opens beside the chat\n- The inbox of asks opens beside the chat, grouped by when each is due\n- The deal review pack drafts an email to the other side\n- Change cards quote the chosen playbook's own words and fallbacks\n- The pack's outputs agree with which redline changes are accepted\n- Someone can upload the firm's slide template in Settings\n- The deal review pack writes a summary memo that opens beside the chat\n\n**Ready to build**\n- Create Draft sits at the foot of a template's page\n- A lawyer can turn a redline into a deal review pack in the chat\n- A lawyer can build a renewal calendar from their contracts' dates\n- A lawyer can compare two versions and see the edits as tracked changes\n- A lawyer can send a document in the chat and edit it by instructions\n- A lawyer can pull a document's issues into a table in the chat\n- A lawyer can redline a contract against a playbook in the chat\n- A lawyer can get a contract summary written in a Word document\n- A lawyer can get a memo on a document in the firm's own format\n- The agent's document tool knows what each job's document holds\n- A table, slides, document or email can open beside the chat\n- The agent can build slides, and knows what each job's slides hold\n- The agent can draft emails, and knows what each job's email says\n- The agent can build tables, and never makes up a row\n\nBuilt from `prd-work/gaps/gaps.json` by `sync_atlas.py plan-feature`.\n\nBook text version: e194c6b4a068\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+          "customFields": [
+            {
+              "field": "Book id",
+              "value": "feat.chat-flows"
+            },
+            {
+              "field": "Area",
+              "value": "Chat"
+            }
+          ],
+          "priority": "low",
+          "team": "8646676203",
+          "idempotencyKey": "feature:feat.chat-flows:feat.chat-flows"
+        }
+      ]
+    }
+  },
+  {
+    "tool": "create_issues",
+    "args": {
+      "issues": [
+        {
+          "project": "3549480788",
+          "title": "Chat flows | Foundation deck template | Settings \u203a Deck template | Someone can upload the firm's slide template in Settings",
+          "description": "**What is wrong today**\n- Settings \u203a General holds only the company name under Workspace; nothing uploads a deck template\n\n**What it should do**\n- Upload the firm's PowerPoint template that every deck is built on. Not built yet (`ours: no-code-yet`). A person gives Clavia the firm's PowerPoint file, and every deck is built on it. The platform builds a deck only on a template set on the agent, and does not offer its deck tool at all without one, so chat-turn.switch-on-the-deck-tool and chat-turn.build-a-deck both wait on it. Started from: screen.settings.deck-template.\n\n**Waits on the PM**\nThe PM answers these in /next-step. A dev cannot start before.\n- `q.chat-turn-upload-the-deck-template-who-and-where`: Every deck is built on one PowerPoint template, and the PRD does not say who gives it. Who may upload the firm's template, where, and where is the file kept? A second upload replaces the first for every deck after it. And what happens to a file that is not a PowerPoint, is broken or is very large, and to two uploads at once?\n\n**How to check it**\nThe book has no worked example for these rules yet. Write one in the book first.\n\n**Screen**\nno screen (backend only)\n\n**Who starts**\nPM\n\n**Book**\n`slice.chat-turn-upload-the-deck-template` \u00b7 `part-1-chat/chat-turn/upload-the-deck-template.md`\nRules: `chat-turn.upload-the-deck-template`\n\nBook text version: f4195454f9ea\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+          "priority": "high",
+          "customFields": [
+            {
+              "field": "Book id",
+              "value": "slice.chat-turn-upload-the-deck-template"
+            },
+            {
+              "field": "Severity",
+              "value": "Normal"
+            },
+            {
+              "field": "Area",
+              "value": "Chat"
+            },
+            {
+              "field": "Dev Category",
+              "value": "Product"
+            },
+            {
+              "field": "Type",
+              "value": "Feature"
+            }
+          ],
+          "status": "Awaiting Customer",
+          "team": "8646676203",
+          "idempotencyKey": "feature:feat.chat-flows:slice.chat-turn-upload-the-deck-template",
+          "parent": "{{key:feature:feat.chat-flows:feat.chat-flows}}"
+        },
+        {
+          "project": "3549480788",
+          "title": "Chat flows | Foundation deck tool | The agent can build slides, and knows what each job's slides hold",
+          "description": "**What is wrong today**\n- the saved Clavia agent has no deck tool: its one output tool makes a document, and its other capabilities are the code sandbox and skills\n\n**What it should do**\n- Switch on the agent's deck tool, and tell it how a job's deck is laid out. Not built yet (`ours: no-code-yet`). The deck tool is set up on the Clavia agent when the agent is built and saved, not by a person in the app. It switches on Slides Studio, the platform's deck tool, and adds to the agent's instructions what a job's deck holds. Every deck that chat-turn.build-a-deck builds uses it, so that action starts it: a deck cannot be built until this is done. Started from: nothing named.\n\n**How to check it**\nThe book has no worked example for these rules yet. Write one in the book first.\n\n**Screen**\nno screen (backend only)\n\n**Who starts**\nDev\n\n**Book**\n`slice.chat-turn-switch-on-the-deck-tool` \u00b7 `part-1-chat/chat-turn/switch-on-the-deck-tool.md`\nRules: `chat-turn.switch-on-the-deck-tool`\n\nBook text version: 5af851c75ce3\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+          "priority": "high",
+          "customFields": [
+            {
+              "field": "Book id",
+              "value": "slice.chat-turn-switch-on-the-deck-tool"
+            },
+            {
+              "field": "Severity",
+              "value": "Normal"
+            },
+            {
+              "field": "Area",
+              "value": "Chat"
+            },
+            {
+              "field": "Dev Category",
+              "value": "UI+BE"
+            },
+            {
+              "field": "Type",
+              "value": "Feature"
+            }
+          ],
+          "status": "Dev Todo",
+          "team": "8646676203",
+          "idempotencyKey": "feature:feat.chat-flows:slice.chat-turn-switch-on-the-deck-tool",
+          "parent": "{{key:feature:feat.chat-flows:feat.chat-flows}}"
+        },
+        {
+          "project": "3549480788",
+          "title": "Chat flows | Foundation document tool | The agent's document tool knows what each job's document holds",
+          "description": "**What is wrong today**\n- the document tool is on, but the saved instructions say nothing of the pack memo, a contract summary or a memo on a document\n\n**What it should do**\n- Tell the agent's document tool what each job's document holds. Not built yet (`ours: no-code-yet`). Like the other tool setups, this is part of the Clavia agent's saved setup, and no person in the app does it. Doc Studio, the platform's document tool, is on already. What is left is its instructions: what the pack's memo holds, what a contract summary holds, and how a memo on a document follows its format file. Every document that chat-turn.write-a-document writes uses it, so that action starts it. Started from: nothing named.\n\n**How to check it**\nThe book has no worked example for these rules yet. Write one in the book first.\n\n**Screen**\nno screen (backend only)\n\n**Who starts**\nDev\n\n**Book**\n`slice.chat-turn-instruct-the-document-tool` \u00b7 `part-1-chat/chat-turn/instruct-the-document-tool.md`\nRules: `chat-turn.instruct-the-document-tool`\n\nBook text version: 2486bf143e9e\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+          "priority": "high",
+          "customFields": [
+            {
+              "field": "Book id",
+              "value": "slice.chat-turn-instruct-the-document-tool"
+            },
+            {
+              "field": "Severity",
+              "value": "Normal"
+            },
+            {
+              "field": "Area",
+              "value": "Chat"
+            },
+            {
+              "field": "Dev Category",
+              "value": "UI+BE"
+            },
+            {
+              "field": "Type",
+              "value": "Feature"
+            }
+          ],
+          "status": "Dev Todo",
+          "team": "8646676203",
+          "idempotencyKey": "feature:feat.chat-flows:slice.chat-turn-instruct-the-document-tool",
+          "parent": "{{key:feature:feat.chat-flows:feat.chat-flows}}"
+        },
+        {
+          "project": "3549480788",
+          "title": "Chat flows | Foundation email tool | The agent can draft emails, and knows what each job's email says",
+          "description": "**What is wrong today**\n- the saved Clavia agent has no email tool\n\n**What it should do**\n- Switch on the agent's email tool, and tell it what each job's email says. Not built yet (`ours: no-code-yet`). A developer does this once, on the Clavia agent's saved setup, and no person in the app sees it. It switches on Compose Email, the platform's email tool, and adds to the agent's instructions what a pack's email must say and what a summary's email carries. Every draft that chat-turn.draft-an-email makes uses it, so that action starts it. Started from: nothing named.\n\n**How to check it**\nThe book has no worked example for these rules yet. Write one in the book first.\n\n**Screen**\nno screen (backend only)\n\n**Who starts**\nDev\n\n**Book**\n`slice.chat-turn-switch-on-the-email-tool` \u00b7 `part-1-chat/chat-turn/switch-on-the-email-tool.md`\nRules: `chat-turn.switch-on-the-email-tool`\n\nBook text version: 3e2f2abb3272\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+          "priority": "high",
+          "customFields": [
+            {
+              "field": "Book id",
+              "value": "slice.chat-turn-switch-on-the-email-tool"
+            },
+            {
+              "field": "Severity",
+              "value": "Normal"
+            },
+            {
+              "field": "Area",
+              "value": "Chat"
+            },
+            {
+              "field": "Dev Category",
+              "value": "UI+BE"
+            },
+            {
+              "field": "Type",
+              "value": "Feature"
+            }
+          ],
+          "status": "Dev Todo",
+          "team": "8646676203",
+          "idempotencyKey": "feature:feat.chat-flows:slice.chat-turn-switch-on-the-email-tool",
+          "parent": "{{key:feature:feat.chat-flows:feat.chat-flows}}"
+        },
+        {
+          "project": "3549480788",
+          "title": "Chat flows | Foundation playbook | Change cards quote the chosen playbook's own words and fallbacks",
+          "description": "**What is wrong today**\n- the agent looks playbooks up itself with read_playbooks; nothing hands the chosen playbook's positions to it with the job\n\n**What it should do**\n- Hand the agent the chosen playbook's positions and fallbacks. Not built yet (`ours: no-code-yet`). When a job works on a document against a playbook, Clavia is given the positions of that playbook, each with its fallback, and the playbook's version. Then each change card shows the playbook's own words, not what the agent remembers of them. A marked-up document starts it, whichever job made it. The summary, memo and issues list jobs start it too, because each checks a document against a playbook. The summary's rule chat-thread.summarise-a-contract.r.the-agent-is-handed-the-contract hands the contract; the playbook part of every hand-over is built here, once. Started from: nothing named.\n\n**Waits on the PM**\nThe PM answers these in /next-step. A dev cannot start before.\n- `q.chat-turn-hand-the-playbook-which-version-for-a-summary-memo-or-list`: A summary, a memo or an issues list is set against a playbook. The PRD says \"the current playbook\" (R-7.1). Is it the playbook's latest published version, or the version a redline in the same conversation was built on? (Left open by the book review, finding r3.02.)\n\n**How to check it**\nThe book has no worked example for these rules yet. Write one in the book first.\n\n**Screen**\nno screen (backend only)\n\n**Who starts**\nPM\n\n**Book**\n`slice.chat-turn-hand-the-playbook-to-the-agent` \u00b7 `part-1-chat/chat-turn/hand-the-playbook-to-the-agent.md`\nRules: `chat-turn.hand-the-playbook-to-the-agent`\n\nBook text version: 0889eaf30511\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+          "priority": "high",
+          "customFields": [
+            {
+              "field": "Book id",
+              "value": "slice.chat-turn-hand-the-playbook-to-the-agent"
+            },
+            {
+              "field": "Severity",
+              "value": "Normal"
+            },
+            {
+              "field": "Area",
+              "value": "Chat"
+            },
+            {
+              "field": "Dev Category",
+              "value": "Product"
+            },
+            {
+              "field": "Type",
+              "value": "Feature"
+            }
+          ],
+          "status": "Awaiting Customer",
+          "team": "8646676203",
+          "idempotencyKey": "feature:feat.chat-flows:slice.chat-turn-hand-the-playbook-to-the-agent",
+          "parent": "{{key:feature:feat.chat-flows:feat.chat-flows}}"
+        },
+        {
+          "project": "3549480788",
+          "title": "Chat flows | Foundation review state | The pack's outputs agree with which redline changes are accepted",
+          "description": "**What is wrong today**\n- nothing hands a review state to an agent: the chat answers from written replies, with no model behind it\n\n**What it should do**\n- Hand the agent the redline's review state, so every output agrees with it. Not built yet (`ours: no-code-yet`). When a job builds outputs from a redline, Clavia is given the review state as it stands: each change, and whether it is accepted, rejected or still open. None of the platform's output tools reads the app's own state, so this hand-over is its own piece of work. The deal review pack starts it, so its table, deck, memo and email agree. The issues list and memo jobs start it too, with the review of their document (chat-thread.pull-an-issues-list.r.the-agent-is-handed-the-documents-review says what that review is). Started from: nothing named.\n\n**Waits on the PM**\nThe PM answers these in /next-step. A dev cannot start before.\n- `q.chat-turn-hand-the-review-state-a-memo-with-no-review`: A memo on a document carries a redline card (R-8.3), but the memo job may be sent a document with no review yet. The issues list reviews the document first; the memo has no such rule. Does the memo job review the document against a playbook first, as the issues list does, or does it only use a redline already in the conversation? (Left open by the book review, finding r3.03.)\n\n**How to check it**\nThe book has no worked example for these rules yet. Write one in the book first.\n\n**Screen**\nno screen (backend only)\n\n**Who starts**\nPM\n\n**Book**\n`slice.chat-turn-hand-the-review-state-to-the-agent` \u00b7 `part-1-chat/chat-turn/hand-the-review-state-to-the-agent.md`\nRules: `chat-turn.hand-the-review-state-to-the-agent`\n\nBook text version: b3d32aae1446\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+          "priority": "high",
+          "customFields": [
+            {
+              "field": "Book id",
+              "value": "slice.chat-turn-hand-the-review-state-to-the-agent"
+            },
+            {
+              "field": "Severity",
+              "value": "Normal"
+            },
+            {
+              "field": "Area",
+              "value": "Chat"
+            },
+            {
+              "field": "Dev Category",
+              "value": "Product"
+            },
+            {
+              "field": "Type",
+              "value": "Feature"
+            }
+          ],
+          "status": "Awaiting Customer",
+          "team": "8646676203",
+          "idempotencyKey": "feature:feat.chat-flows:slice.chat-turn-hand-the-review-state-to-the-agent",
+          "parent": "{{key:feature:feat.chat-flows:feat.chat-flows}}"
+        },
+        {
+          "project": "3549480788",
+          "title": "Chat flows | Foundation show beside the chat | A table, slides, document or email can open beside the chat",
+          "description": "**What is wrong today**\n- the app wraps the platform's one-output viewer, and no screen imports the wrapper\n\n**What it should do**\n- Show an output beside the chat, in the platform's viewer inside Clavia's own chat. Not built yet (`ours: no-code-yet`). A table, a deck, a document or an email opens on the right of the conversation. When each one opens is its own page's rule: the pack opens its memo by itself, and the other three wait for their cards (chat-turn.write-a-document.r.a-document-opens-in-the-platforms-editor, chat-turn.build-a-deck.r.a-deck-opens-beside-the-chat-in-the-platforms-viewer). The output is the platform's own record, so the platform's own viewer shows it. The app already wraps that viewer (fe:components/artifacts.tsx \"export function Artifacts({ artifactId, title, onClose, className }\"), and no screen uses the wrapper yet. This action is the one piece of work that puts it on Clavia's chat screen and makes sure the agent's capability that shows an output is on. Each output action says when it opens and what its own viewer does; this action is only the place and the viewer. Started from: nothing named.\n\n**How to check it**\nThe book has no worked example for these rules yet. Write one in the book first.\n\n**Screen**\nno screen (backend only)\n\n**Who starts**\nDev\n\n**Book**\n`slice.chat-turn-show-an-output-beside-the-chat` \u00b7 `part-1-chat/chat-turn/show-an-output-beside-the-chat.md`\nRules: `chat-turn.show-an-output-beside-the-chat`\n\nBook text version: 71366ff14564\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+          "priority": "high",
+          "customFields": [
+            {
+              "field": "Book id",
+              "value": "slice.chat-turn-show-an-output-beside-the-chat"
+            },
+            {
+              "field": "Severity",
+              "value": "Normal"
+            },
+            {
+              "field": "Area",
+              "value": "Chat"
+            },
+            {
+              "field": "Dev Category",
+              "value": "UI+BE"
+            },
+            {
+              "field": "Type",
+              "value": "Feature"
+            }
+          ],
+          "status": "Dev Todo",
+          "team": "8646676203",
+          "idempotencyKey": "feature:feat.chat-flows:slice.chat-turn-show-an-output-beside-the-chat",
+          "parent": "{{key:feature:feat.chat-flows:feat.chat-flows}}"
+        },
+        {
+          "project": "3549480788",
+          "title": "Chat flows | Foundation table tool | The agent can build tables, and never makes up a row",
+          "description": "**What is wrong today**\n- the saved Clavia agent has no table tool, and nothing tells a table tool not to make up rows\n\n**What it should do**\n- Switch on the agent's table tool, and tell it never to make up a row. Not built yet (`ours: no-code-yet`). Nobody in the app does this: it is part of building and saving the Clavia agent. It switches on Create Excel / CSV, the platform's table tool, and adds to the agent's instructions what an issues table holds. It also stops the tool's own habit of making up rows. Every table that chat-turn.build-a-table builds uses it, so that action starts it. Whether a calendar's sheet is built as a table too is q.chat-turn-build-a-calendar-who-makes-the-sheet. Started from: nothing named.\n\n**How to check it**\nThe book has no worked example for these rules yet. Write one in the book first.\n\n**Screen**\nno screen (backend only)\n\n**Who starts**\nDev\n\n**Book**\n`slice.chat-turn-switch-on-the-table-tool` \u00b7 `part-1-chat/chat-turn/switch-on-the-table-tool.md`\nRules: `chat-turn.switch-on-the-table-tool`\n\nBook text version: 6bd4b0fcad23\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+          "priority": "high",
+          "customFields": [
+            {
+              "field": "Book id",
+              "value": "slice.chat-turn-switch-on-the-table-tool"
+            },
+            {
+              "field": "Severity",
+              "value": "Normal"
+            },
+            {
+              "field": "Area",
+              "value": "Chat"
+            },
+            {
+              "field": "Dev Category",
+              "value": "UI+BE"
+            },
+            {
+              "field": "Type",
+              "value": "Feature"
+            }
+          ],
+          "status": "Dev Todo",
+          "team": "8646676203",
+          "idempotencyKey": "feature:feat.chat-flows:slice.chat-turn-switch-on-the-table-tool",
+          "parent": "{{key:feature:feat.chat-flows:feat.chat-flows}}"
+        },
+        {
+          "project": "3549480788",
+          "title": "Chat flows | Job compare two versions | The ask box \u203a Send | A lawyer can compare two versions and see the edits as tracked changes",
+          "description": "**What is wrong today**\n- Nothing compares two versions sent in the chat. The agent compares versions only of a filed request, from that request document; nothing shows the other side edits as tracked changes on ours, in their name.\n\n**What it should do**\n- Compare two versions, and show their edits as tracked changes on ours. A lawyer sends the version we sent and the one that came back, and asks what changed. Clavia shows the other side's edits as tracked changes on our version, in their name, and the reply names the clauses they touched. This is the job kind.chat-job.compare-two-versions. Started from: screen.composer.send.\n\n**How to check it**\nThe book has no worked example for these rules yet. Write one in the book first.\n\n**Screen**\nno screen (backend only)\n\n**Who starts**\nDev\n\n**Book**\n`slice.chat-thread-compare-two-versions` \u00b7 `part-1-chat/chat-thread/compare-two-versions.md`\nRules: `chat-thread.compare-two-versions`\n\nBook text version: fd3fc1575fd9\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+          "priority": "high",
+          "customFields": [
+            {
+              "field": "Book id",
+              "value": "slice.chat-thread-compare-two-versions"
+            },
+            {
+              "field": "Severity",
+              "value": "Normal"
+            },
+            {
+              "field": "Area",
+              "value": "Chat"
+            },
+            {
+              "field": "Dev Category",
+              "value": "UI+BE"
+            },
+            {
+              "field": "Type",
+              "value": "Feature"
+            }
+          ],
+          "status": "Dev Todo",
+          "team": "8646676203",
+          "idempotencyKey": "feature:feat.chat-flows:slice.chat-thread-compare-two-versions",
+          "parent": "{{key:feature:feat.chat-flows:feat.chat-flows}}"
+        },
+        {
+          "project": "3549480788",
+          "title": "Chat flows | Job deal review pack | The ask box \u203a Send | A lawyer can turn a redline into a deal review pack in the chat",
+          "description": "**What is wrong today**\n- Nothing builds a deal review pack. The canvas has five kinds (playbook, request draft, chat request, request document, incoming playbook), with no issues table, deck or email surface, and no chat redline exists to build one from.\n\n**What it should do**\n- Build a deal review pack from a redline: issues table, deck, memo and email. A lawyer asks for the deal review pack, from its starter pill or as a follow-up to a redline. Clavia builds four things from the redline as it stands, opens the memo in the document editor, and puts the table, the deck and the email on their own cards. This is the job kind.chat-job.deal-review-pack. Started from: screen.composer.send.\n\n**How to check it**\nThe book has no worked example for these rules yet. Write one in the book first.\n\n**Screen**\nno screen (backend only)\n\n**Who starts**\nDev\n\n**Book**\n`slice.chat-thread-build-a-deal-review-pack` \u00b7 `part-1-chat/chat-thread/build-a-deal-review-pack.md`\nRules: `chat-thread.build-a-deal-review-pack`\n\nBook text version: c14ae043c4b5\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+          "priority": "high",
+          "customFields": [
+            {
+              "field": "Book id",
+              "value": "slice.chat-thread-build-a-deal-review-pack"
+            },
+            {
+              "field": "Severity",
+              "value": "Normal"
+            },
+            {
+              "field": "Area",
+              "value": "Chat"
+            },
+            {
+              "field": "Dev Category",
+              "value": "UI+BE"
+            },
+            {
+              "field": "Type",
+              "value": "Feature"
+            }
+          ],
+          "status": "Dev Todo",
+          "team": "8646676203",
+          "idempotencyKey": "feature:feat.chat-flows:slice.chat-thread-build-a-deal-review-pack",
+          "parent": "{{key:feature:feat.chat-flows:feat.chat-flows}}"
+        }
+      ]
+    }
+  },
+  {
+    "tool": "create_issues",
+    "args": {
+      "issues": [
+        {
+          "project": "3549480788",
+          "title": "Chat flows | Job edit a document | The ask box \u203a Send | A lawyer can send a document in the chat and edit it by instructions",
+          "description": "**What is wrong today**\n- Nothing opens a document sent in the chat for editing. Outside Word the agent treats a sent document as a need for legal, not one to work on; proposals exist only on a request document, from a chat about that request.\n\n**What it should do**\n- Edit a document: open it as uploaded, and turn an instruction into proposals. A lawyer sends a document and asks to edit it. Clavia opens it in the document editor exactly as it came, and turns each instruction the lawyer gives into proposals that change nothing until applied. This is the job kind.chat-job.edit-a-document. Started from: screen.composer.send.\n\n**How to check it**\nThe book has no worked example for these rules yet. Write one in the book first.\n\n**Screen**\nno screen (backend only)\n\n**Who starts**\nDev\n\n**Book**\n`slice.chat-thread-edit-a-document` \u00b7 `part-1-chat/chat-thread/edit-a-document.md`\nRules: `chat-thread.edit-a-document`\n\nBook text version: f0cb698d7d50\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+          "priority": "high",
+          "customFields": [
+            {
+              "field": "Book id",
+              "value": "slice.chat-thread-edit-a-document"
+            },
+            {
+              "field": "Severity",
+              "value": "Normal"
+            },
+            {
+              "field": "Area",
+              "value": "Chat"
+            },
+            {
+              "field": "Dev Category",
+              "value": "UI+BE"
+            },
+            {
+              "field": "Type",
+              "value": "Feature"
+            }
+          ],
+          "status": "Dev Todo",
+          "team": "8646676203",
+          "idempotencyKey": "feature:feat.chat-flows:slice.chat-thread-edit-a-document",
+          "parent": "{{key:feature:feat.chat-flows:feat.chat-flows}}"
+        },
+        {
+          "project": "3549480788",
+          "title": "Chat flows | Job issues list | The ask box \u203a Send | A lawyer can pull a document's issues into a table in the chat",
+          "description": "**What is wrong today**\n- Nothing pulls issues into a table. A reply card can only be a playbook, template, contract, doc or request; there is no table surface.\n\n**What it should do**\n- Pull the issues out of a document into a table. A lawyer sends a document and asks for its issues as a list. Clavia opens them as a table, and the reply carries a redline card beside it (chat-turn.r.a-memo-or-an-issues-list-carries-its-redline, which this job shares with the memo and so stays on the turn page). This is the job kind.chat-job.issues-list. Started from: screen.composer.send.\n\n**How to check it**\nThe book has no worked example for these rules yet. Write one in the book first.\n\n**Screen**\nno screen (backend only)\n\n**Who starts**\nDev\n\n**Book**\n`slice.chat-thread-pull-an-issues-list` \u00b7 `part-1-chat/chat-thread/pull-an-issues-list.md`\nRules: `chat-thread.pull-an-issues-list`\n\nBook text version: 787d05a4912f\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+          "priority": "high",
+          "customFields": [
+            {
+              "field": "Book id",
+              "value": "slice.chat-thread-pull-an-issues-list"
+            },
+            {
+              "field": "Severity",
+              "value": "Normal"
+            },
+            {
+              "field": "Area",
+              "value": "Chat"
+            },
+            {
+              "field": "Dev Category",
+              "value": "UI+BE"
+            },
+            {
+              "field": "Type",
+              "value": "Feature"
+            }
+          ],
+          "status": "Dev Todo",
+          "team": "8646676203",
+          "idempotencyKey": "feature:feat.chat-flows:slice.chat-thread-pull-an-issues-list",
+          "parent": "{{key:feature:feat.chat-flows:feat.chat-flows}}"
+        },
+        {
+          "project": "3549480788",
+          "title": "Chat flows | Job memo from a document | The ask box \u203a Send | A lawyer can get a memo on a document in the firm's own format",
+          "description": "**What is wrong today**\n- Nothing writes a memo on a document. No canvas kind holds a memo made in the chat, and no chat redline exists for the redline card beside it.\n\n**What it should do**\n- Write a memo on a document, in the house format. A lawyer sends a document, and a memo format file when there is one, and asks for a memo. Clavia writes the memo in the document editor, and the reply carries a redline card beside it (chat-turn.r.a-memo-or-an-issues-list-carries-its-redline, which this job shares with the issues list and so stays on the turn page). This is the job kind.chat-job.memo-from-a-document. Started from: screen.composer.send.\n\n**How to check it**\nThe book has no worked example for these rules yet. Write one in the book first.\n\n**Screen**\nno screen (backend only)\n\n**Who starts**\nDev\n\n**Book**\n`slice.chat-thread-write-a-memo-on-a-document` \u00b7 `part-1-chat/chat-thread/write-a-memo-on-a-document.md`\nRules: `chat-thread.write-a-memo-on-a-document`\n\nBook text version: c1c2acf95e28\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+          "priority": "high",
+          "customFields": [
+            {
+              "field": "Book id",
+              "value": "slice.chat-thread-write-a-memo-on-a-document"
+            },
+            {
+              "field": "Severity",
+              "value": "Normal"
+            },
+            {
+              "field": "Area",
+              "value": "Chat"
+            },
+            {
+              "field": "Dev Category",
+              "value": "UI+BE"
+            },
+            {
+              "field": "Type",
+              "value": "Feature"
+            }
+          ],
+          "status": "Dev Todo",
+          "team": "8646676203",
+          "idempotencyKey": "feature:feat.chat-flows:slice.chat-thread-write-a-memo-on-a-document",
+          "parent": "{{key:feature:feat.chat-flows:feat.chat-flows}}"
+        },
+        {
+          "project": "3549480788",
+          "title": "Chat flows | Job my actionables | The ask box \u203a Send | A lawyer can ask the chat for the asks that mention them",
+          "description": "**What is wrong today**\n- Nothing gathers the asks that mention the person. A reply card can only be a playbook, template, contract, doc or request; there is no actionables inbox, and nothing reads Slack, Gmail or DocuSign for asks.\n\n**What it should do**\n- Gather the asks that mention me, wherever they came from. A lawyer asks what their actionables are. Clavia gathers the asks that mention them, from the places they can already read, and opens them in the actionables inbox, grouped by when they fall due. This is the job kind.chat-job.my-actionables. It takes no input: its pill stages nothing. Started from: screen.composer.send.\n\n**Waits on the PM**\nThe PM answers these in /next-step. A dev cannot start before.\n- `q.chat-thread-gather-my-actionables-whose-connection-reads`: The job may show only what the person could read in each place. DocuSign is the organization's connection, and Intake part 2 reads Slack across every channel the business talks in. A shared connection reads more than one person may see. Whose connection reads each place, and how is a shared one kept to what this person may read? That is privacy, so it waits for you, and it is main.\n\n**How to check it**\nThe book has no worked example for these rules yet. Write one in the book first.\n\n**Screen**\nno screen (backend only)\n\n**Who starts**\nPM\n\n**Book**\n`slice.chat-thread-gather-my-actionables` \u00b7 `part-1-chat/chat-thread/gather-my-actionables.md`\nRules: `chat-thread.gather-my-actionables`\n\nBook text version: 5543646aef72\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+          "priority": "high",
+          "customFields": [
+            {
+              "field": "Book id",
+              "value": "slice.chat-thread-gather-my-actionables"
+            },
+            {
+              "field": "Severity",
+              "value": "Normal"
+            },
+            {
+              "field": "Area",
+              "value": "Chat"
+            },
+            {
+              "field": "Dev Category",
+              "value": "Product"
+            },
+            {
+              "field": "Type",
+              "value": "Feature"
+            }
+          ],
+          "status": "Awaiting Customer",
+          "team": "8646676203",
+          "idempotencyKey": "feature:feat.chat-flows:slice.chat-thread-gather-my-actionables",
+          "parent": "{{key:feature:feat.chat-flows:feat.chat-flows}}"
+        },
+        {
+          "project": "3549480788",
+          "title": "Chat flows | Job playbook redline | The ask box \u203a Send | A lawyer can redline a contract against a playbook in the chat",
+          "description": "**What is wrong today**\n- Nothing runs this job. New Chat sends every message to the Clavia agent, whose instructions forbid judging a document against a playbook outside Word, and the home screen has no starter pills.\n\n**What it should do**\n- Redline a contract against a playbook, and flag what is off-position. A lawyer sends a contract and a playbook from the composer, and Clavia reviews the contract against the playbook's positions. It drafts a tracked change for each position the contract misses, says in the reply how many needed changes, and opens the redline in the document editor. This is the job kind.chat-job.playbook-redline. Three starter pills reach it, and so does typing the words (chat-thread.r.a-starter-pill-stages-and-never-runs). Started from: screen.composer.send.\n\n**How to check it**\nThe book has no worked example for these rules yet. Write one in the book first.\n\n**Screen**\nno screen (backend only)\n\n**Who starts**\nDev\n\n**Book**\n`slice.chat-thread-redline-against-a-playbook` \u00b7 `part-1-chat/chat-thread/redline-against-a-playbook.md`\nRules: `chat-thread.redline-against-a-playbook`\n\nBook text version: cb070c72238c\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+          "priority": "high",
+          "customFields": [
+            {
+              "field": "Book id",
+              "value": "slice.chat-thread-redline-against-a-playbook"
+            },
+            {
+              "field": "Severity",
+              "value": "Normal"
+            },
+            {
+              "field": "Area",
+              "value": "Chat"
+            },
+            {
+              "field": "Dev Category",
+              "value": "UI+BE"
+            },
+            {
+              "field": "Type",
+              "value": "Feature"
+            }
+          ],
+          "status": "Dev Todo",
+          "team": "8646676203",
+          "idempotencyKey": "feature:feat.chat-flows:slice.chat-thread-redline-against-a-playbook",
+          "parent": "{{key:feature:feat.chat-flows:feat.chat-flows}}"
+        },
+        {
+          "project": "3549480788",
+          "title": "Chat flows | Job renewal calendar | The ask box \u203a Send | A lawyer can build a renewal calendar from their contracts' dates",
+          "description": "**What is wrong today**\n- Nothing builds a renewal calendar. The written planner answers any renewal or notice words with one fixed reply about Brightline and a Notice of Non-renewal template card; it reads no clauses and opens no calendar.\n\n**What it should do**\n- Build a renewal calendar from the term, renewal, notice and option clauses. A lawyer asks for a renewal calendar, over the Repository or over a bundle of contracts they send. Clavia reads the dates out of the term, renewal, notice and option clauses, opens them in the calendar, and leads the reply with what is about to fall due. This is the job kind.chat-job.renewal-calendar. Started from: screen.composer.send.\n\n**How to check it**\nThe book has no worked example for these rules yet. Write one in the book first.\n\n**Screen**\nno screen (backend only)\n\n**Who starts**\nDev\n\n**Book**\n`slice.chat-thread-build-a-renewal-calendar` \u00b7 `part-1-chat/chat-thread/build-a-renewal-calendar.md`\nRules: `chat-thread.build-a-renewal-calendar`\n\nBook text version: a2d02fdd1db1\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+          "priority": "high",
+          "customFields": [
+            {
+              "field": "Book id",
+              "value": "slice.chat-thread-build-a-renewal-calendar"
+            },
+            {
+              "field": "Severity",
+              "value": "Normal"
+            },
+            {
+              "field": "Area",
+              "value": "Chat"
+            },
+            {
+              "field": "Dev Category",
+              "value": "UI+BE"
+            },
+            {
+              "field": "Type",
+              "value": "Feature"
+            }
+          ],
+          "status": "Dev Todo",
+          "team": "8646676203",
+          "idempotencyKey": "feature:feat.chat-flows:slice.chat-thread-build-a-renewal-calendar",
+          "parent": "{{key:feature:feat.chat-flows:feat.chat-flows}}"
+        },
+        {
+          "project": "3549480788",
+          "title": "Chat flows | Job summarise a contract | The ask box \u203a Send | A lawyer can get a contract summary written in a Word document",
+          "description": "**What is wrong today**\n- Nothing writes a contract summary in a document editor. No canvas kind holds a Word document made in the chat, so there is no summary card and no source card.\n\n**What it should do**\n- Summarise a contract in a Word document. A lawyer sends a contract, picked from the Repository or uploaded, and asks for a summary. Clavia writes the summary in the document editor and puts two cards under the reply, the summary and its source. This is the job kind.chat-job.summarise-a-contract. Started from: screen.composer.send.\n\n**How to check it**\nThe book has no worked example for these rules yet. Write one in the book first.\n\n**Screen**\nno screen (backend only)\n\n**Who starts**\nDev\n\n**Book**\n`slice.chat-thread-summarise-a-contract` \u00b7 `part-1-chat/chat-thread/summarise-a-contract.md`\nRules: `chat-thread.summarise-a-contract`\n\nBook text version: 957d17c07efa\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+          "priority": "high",
+          "customFields": [
+            {
+              "field": "Book id",
+              "value": "slice.chat-thread-summarise-a-contract"
+            },
+            {
+              "field": "Severity",
+              "value": "Normal"
+            },
+            {
+              "field": "Area",
+              "value": "Chat"
+            },
+            {
+              "field": "Dev Category",
+              "value": "UI+BE"
+            },
+            {
+              "field": "Type",
+              "value": "Feature"
+            }
+          ],
+          "status": "Dev Todo",
+          "team": "8646676203",
+          "idempotencyKey": "feature:feat.chat-flows:slice.chat-thread-summarise-a-contract",
+          "parent": "{{key:feature:feat.chat-flows:feat.chat-flows}}"
+        },
+        {
+          "project": "3549480788",
+          "title": "Chat flows | Output calendar | The renewal calendar opens beside the chat with each date's clause",
+          "description": "**What is wrong today**\n- the saved agent has no way to lay out a calendar beside the chat\n\n**What it should do**\n- Build the renewal calendar a chat job asks for, beside the chat. Clavia lays out a renewal calendar inside a chat reply, when the renewal calendar job asks for one. It takes the dates the job read out of the contracts, and opens them beside the chat: tiles, a month grid, an upcoming list, and the clause behind each date. A follow-up in the chat narrows it, so chat-thread.ask starts it too. Started from: nothing named.\n\n**Waits on the PM**\nThe PM answers these in /next-step. A dev cannot start before.\n- `q.canvas-what-a-reload-keeps`: In the shared Chat prototype a reload keeps nothing: accepted and rejected changes, applied proposals, added table columns and done ticks on the inbox all live only in the page, and are gone. What is kept is the shape of stored data, so it waits for you. The six surfaces cannot be built without knowing what they save, which is why this is main. What does a reload keep?\n- `q.chat-thread-a-job-email-is-really-sent`: Three jobs end in an email: the deal review pack's to the other side's contact, a summary sent to a named person (R-7.4), and an issues list emailed on (R-8.2). The PRD keeps \"Sending email\" out of v1 and says the email surface's Send \"opens the mail app\", and also says \"v1 needs real send, post and tag, or clear labels\". The platform's own email draft, which the pack's email is (chat-turn.draft-an-email), never sends by itself: its Send goes out only through a mailbox connected to the agent, and it cannot open the person's own mail app. So the first option needs Copy, or a draft of our own. For v1, who sends, and to whom?\n- `q.chat-thread-build-a-renewal-calendar-email-to-owners`: R-9.5 lets a calendar's \"email deadlines to contract owners\". That sends mail to real people. Does the app send it, and who gets it?\n- `q.chat-turn-where-an-output-is-kept`: The platform keeps each output as a record of its own, with a new version each time one is shown beside the chat. These outputs hold a contract's review: its issues, its positions and what was accepted. A reply holds one card today, and a pack makes four, so each reply must also keep the four cards and the record behind each. Who may open an output's record, how long is it kept, and does deleting the conversation erase it? A marked-up document holds more: the contract the person sent in the chat, with every change on it (chat-turn.mark-up-a-document), so the same answer must say where that document is kept. What a reload keeps of the person's own work in a panel is q.canvas-what-a-reload-keeps. The same holds for the renewal calendar and the actionables inbox, whatever they are built as, and the inbox keeps the words of other people's messages.\n\n**How to check it**\nThe book has no worked example for these rules yet. Write one in the book first.\n\n**Screen**\nno screen (backend only)\n\n**Who starts**\nPM\n\n**Book**\n`slice.chat-turn-build-a-calendar` \u00b7 `part-1-chat/chat-turn/build-a-calendar.md`\nRules: `chat-turn.build-a-calendar`\n\nBook text version: acc269f9e503\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+          "priority": "high",
+          "customFields": [
+            {
+              "field": "Book id",
+              "value": "slice.chat-turn-build-a-calendar"
+            },
+            {
+              "field": "Severity",
+              "value": "Normal"
+            },
+            {
+              "field": "Area",
+              "value": "Chat"
+            },
+            {
+              "field": "Dev Category",
+              "value": "Product"
+            },
+            {
+              "field": "Type",
+              "value": "Feature"
+            }
+          ],
+          "status": "Awaiting Customer",
+          "team": "8646676203",
+          "idempotencyKey": "feature:feat.chat-flows:slice.chat-turn-build-a-calendar",
+          "parent": "{{key:feature:feat.chat-flows:feat.chat-flows}}"
+        },
+        {
+          "project": "3549480788",
+          "title": "Chat flows | Output deck | The deal review pack builds its slides and shows them beside the chat",
+          "description": "**What is wrong today**\n- The saved Clavia agent has no deck tool: its tool list ends at createDocxOrPdf, and renderArtifact is not among its capabilities that are on. The app wraps the platform viewer in app/src/components/artifacts.tsx, but no screen uses it, so no deck can show beside the chat.\n\n**What it should do**\n- Build the deck a chat job asks for, as the platform's own deck beside the chat. Clavia builds a deck of slides inside a chat reply, when a job asks for one. Today the deal review pack asks for it. The deck is the platform's own artifact, built on a PowerPoint template and shown beside the chat by the platform's own viewer (dec.2026-11-19.chat-outputs-are-platform-artifacts). Started from: nothing named.\n\n**Waits on the PM**\nThe PM answers these in /next-step. A dev cannot start before.\n- `q.canvas-what-a-reload-keeps`: In the shared Chat prototype a reload keeps nothing: accepted and rejected changes, applied proposals, added table columns and done ticks on the inbox all live only in the page, and are gone. What is kept is the shape of stored data, so it waits for you. The six surfaces cannot be built without knowing what they save, which is why this is main. What does a reload keep?\n- `q.chat-turn-where-an-output-is-kept`: The platform keeps each output as a record of its own, with a new version each time one is shown beside the chat. These outputs hold a contract's review: its issues, its positions and what was accepted. A reply holds one card today, and a pack makes four, so each reply must also keep the four cards and the record behind each. Who may open an output's record, how long is it kept, and does deleting the conversation erase it? A marked-up document holds more: the contract the person sent in the chat, with every change on it (chat-turn.mark-up-a-document), so the same answer must say where that document is kept. What a reload keeps of the person's own work in a panel is q.canvas-what-a-reload-keeps. The same holds for the renewal calendar and the actionables inbox, whatever they are built as, and the inbox keeps the words of other people's messages.\n\n**How to check it**\nThe book has no worked example for these rules yet. Write one in the book first.\n\n**Screen**\nno screen (backend only)\n\n**Who starts**\nPM\n\n**Book**\n`slice.chat-turn-build-a-deck` \u00b7 `part-1-chat/chat-turn/build-a-deck.md`\nRules: `chat-turn.build-a-deck`\n\nBook text version: f5ae66c16da0\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+          "priority": "high",
+          "customFields": [
+            {
+              "field": "Book id",
+              "value": "slice.chat-turn-build-a-deck"
+            },
+            {
+              "field": "Severity",
+              "value": "Normal"
+            },
+            {
+              "field": "Area",
+              "value": "Chat"
+            },
+            {
+              "field": "Dev Category",
+              "value": "Product"
+            },
+            {
+              "field": "Type",
+              "value": "Feature"
+            }
+          ],
+          "status": "Awaiting Customer",
+          "team": "8646676203",
+          "idempotencyKey": "feature:feat.chat-flows:slice.chat-turn-build-a-deck",
+          "parent": "{{key:feature:feat.chat-flows:feat.chat-flows}}"
+        },
+        {
+          "project": "3549480788",
+          "title": "Chat flows | Output document | The deal review pack writes a summary memo that opens beside the chat",
+          "description": "**What is wrong today**\n- The agent has the document tool (createDocxOrPdf), but renderArtifact is not on, no job asks it for a memo, and no screen uses the viewer wrapper in app/src/components/artifacts.tsx. So no memo is written for a chat job or opened beside the chat.\n\n**What it should do**\n- Write the memo or document a chat job asks for, as the platform's own document beside the chat. Clavia writes a document inside a chat reply, when a job asks for one. Today the deal review pack asks for its summary memo. Later the summary and memo jobs will too. The document is the platform's own artifact, shown beside the chat (dec.2026-11-19.chat-outputs-are-platform-artifacts). Started from: nothing named.\n\n**Waits on the PM**\nThe PM answers these in /next-step. A dev cannot start before.\n- `q.canvas-what-a-reload-keeps`: In the shared Chat prototype a reload keeps nothing: accepted and rejected changes, applied proposals, added table columns and done ticks on the inbox all live only in the page, and are gone. What is kept is the shape of stored data, so it waits for you. The six surfaces cannot be built without knowing what they save, which is why this is main. What does a reload keep?\n- `q.chat-turn-where-an-output-is-kept`: The platform keeps each output as a record of its own, with a new version each time one is shown beside the chat. These outputs hold a contract's review: its issues, its positions and what was accepted. A reply holds one card today, and a pack makes four, so each reply must also keep the four cards and the record behind each. Who may open an output's record, how long is it kept, and does deleting the conversation erase it? A marked-up document holds more: the contract the person sent in the chat, with every change on it (chat-turn.mark-up-a-document), so the same answer must say where that document is kept. What a reload keeps of the person's own work in a panel is q.canvas-what-a-reload-keeps. The same holds for the renewal calendar and the actionables inbox, whatever they are built as, and the inbox keeps the words of other people's messages.\n\n**How to check it**\nThe book has no worked example for these rules yet. Write one in the book first.\n\n**Screen**\nno screen (backend only)\n\n**Who starts**\nPM\n\n**Book**\n`slice.chat-turn-write-a-document` \u00b7 `part-1-chat/chat-turn/write-a-document.md`\nRules: `chat-turn.write-a-document`\n\nBook text version: 4b46dbbbb162\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+          "priority": "high",
+          "customFields": [
+            {
+              "field": "Book id",
+              "value": "slice.chat-turn-write-a-document"
+            },
+            {
+              "field": "Severity",
+              "value": "Normal"
+            },
+            {
+              "field": "Area",
+              "value": "Chat"
+            },
+            {
+              "field": "Dev Category",
+              "value": "Product"
+            },
+            {
+              "field": "Type",
+              "value": "Feature"
+            }
+          ],
+          "status": "Awaiting Customer",
+          "team": "8646676203",
+          "idempotencyKey": "feature:feat.chat-flows:slice.chat-turn-write-a-document",
+          "parent": "{{key:feature:feat.chat-flows:feat.chat-flows}}"
+        }
+      ]
+    }
+  },
+  {
+    "tool": "create_issues",
+    "args": {
+      "issues": [
+        {
+          "project": "3549480788",
+          "title": "Chat flows | Output email | The deal review pack drafts an email to the other side",
+          "description": "**What is wrong today**\n- The saved Clavia agent has no email draft tool (no Compose Email in its tool list or capabilities that are on), and no screen shows an email draft beside the chat. Nothing sends an email either.\n\n**What it should do**\n- Draft the email a chat job asks for, as the platform's own email draft beside the chat. Clavia drafts an email inside a chat reply, when a job asks for one. Today the deal review pack asks for its email to the other side's contact. The email is the platform's own draft, shown beside the chat (dec.2026-11-19.chat-outputs-are-platform-artifacts). Clavia never sends it. Started from: nothing named.\n\n**Waits on the PM**\nThe PM answers these in /next-step. A dev cannot start before.\n- `q.canvas-what-a-reload-keeps`: In the shared Chat prototype a reload keeps nothing: accepted and rejected changes, applied proposals, added table columns and done ticks on the inbox all live only in the page, and are gone. What is kept is the shape of stored data, so it waits for you. The six surfaces cannot be built without knowing what they save, which is why this is main. What does a reload keep?\n- `q.chat-thread-a-job-email-is-really-sent`: Three jobs end in an email: the deal review pack's to the other side's contact, a summary sent to a named person (R-7.4), and an issues list emailed on (R-8.2). The PRD keeps \"Sending email\" out of v1 and says the email surface's Send \"opens the mail app\", and also says \"v1 needs real send, post and tag, or clear labels\". The platform's own email draft, which the pack's email is (chat-turn.draft-an-email), never sends by itself: its Send goes out only through a mailbox connected to the agent, and it cannot open the person's own mail app. So the first option needs Copy, or a draft of our own. For v1, who sends, and to whom?\n- `q.chat-turn-draft-an-email-when-a-job-email-opens`: The PRD says the pack's email waits on its card (R-2.2). It says nothing for the email of a summary or of an issues list, which a follow-up asks for. Does every job's email wait on its card, or does a follow-up's email open by itself beside the chat? (Left open by the book review, finding r3.01.)\n- `q.chat-turn-where-an-output-is-kept`: The platform keeps each output as a record of its own, with a new version each time one is shown beside the chat. These outputs hold a contract's review: its issues, its positions and what was accepted. A reply holds one card today, and a pack makes four, so each reply must also keep the four cards and the record behind each. Who may open an output's record, how long is it kept, and does deleting the conversation erase it? A marked-up document holds more: the contract the person sent in the chat, with every change on it (chat-turn.mark-up-a-document), so the same answer must say where that document is kept. What a reload keeps of the person's own work in a panel is q.canvas-what-a-reload-keeps. The same holds for the renewal calendar and the actionables inbox, whatever they are built as, and the inbox keeps the words of other people's messages.\n\n**How to check it**\nThe book has no worked example for these rules yet. Write one in the book first.\n\n**Screen**\nno screen (backend only)\n\n**Who starts**\nPM\n\n**Book**\n`slice.chat-turn-draft-an-email` \u00b7 `part-1-chat/chat-turn/draft-an-email.md`\nRules: `chat-turn.draft-an-email`\n\nBook text version: ebefcdf3f60a\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+          "priority": "high",
+          "customFields": [
+            {
+              "field": "Book id",
+              "value": "slice.chat-turn-draft-an-email"
+            },
+            {
+              "field": "Severity",
+              "value": "Normal"
+            },
+            {
+              "field": "Area",
+              "value": "Chat"
+            },
+            {
+              "field": "Dev Category",
+              "value": "Product"
+            },
+            {
+              "field": "Type",
+              "value": "Feature"
+            }
+          ],
+          "status": "Awaiting Customer",
+          "team": "8646676203",
+          "idempotencyKey": "feature:feat.chat-flows:slice.chat-turn-draft-an-email",
+          "parent": "{{key:feature:feat.chat-flows:feat.chat-flows}}"
+        },
+        {
+          "project": "3549480788",
+          "title": "Chat flows | Output inbox | The inbox of asks opens beside the chat, grouped by when each is due",
+          "description": "**What is wrong today**\n- the saved agent has no way to lay out an inbox beside the chat\n\n**What it should do**\n- Build the actionables inbox a chat job asks for, beside the chat. Clavia lays out the actionables inbox inside a chat reply, when the actionables job asks for one. It takes the asks the job gathered, and opens them beside the chat: tiles, a chip for each source, and the asks grouped by when they are due. Each ask has a quick action, Reply and a done tick. A follow-up in the chat narrows it or replies to one ask, so chat-thread.ask starts it too. Started from: nothing named.\n\n**Waits on the PM**\nThe PM answers these in /next-step. A dev cannot start before.\n- `q.canvas-what-a-reload-keeps`: In the shared Chat prototype a reload keeps nothing: accepted and rejected changes, applied proposals, added table columns and done ticks on the inbox all live only in the page, and are gone. What is kept is the shape of stored data, so it waits for you. The six surfaces cannot be built without knowing what they save, which is why this is main. What does a reload keep?\n- `q.chat-thread-gather-my-actionables-post-reply-as-the-person`: Post reply sends words to real people in Slack or Gmail, under the lawyer's name. The PRD keeps \"posting to Slack\" out of v1, and also says \"v1 needs real send, post and tag, or clear labels\". For v1, does Post reply really post, as the person, in the thread the ask came from?\n- `q.chat-turn-where-an-output-is-kept`: The platform keeps each output as a record of its own, with a new version each time one is shown beside the chat. These outputs hold a contract's review: its issues, its positions and what was accepted. A reply holds one card today, and a pack makes four, so each reply must also keep the four cards and the record behind each. Who may open an output's record, how long is it kept, and does deleting the conversation erase it? A marked-up document holds more: the contract the person sent in the chat, with every change on it (chat-turn.mark-up-a-document), so the same answer must say where that document is kept. What a reload keeps of the person's own work in a panel is q.canvas-what-a-reload-keeps. The same holds for the renewal calendar and the actionables inbox, whatever they are built as, and the inbox keeps the words of other people's messages.\n\n**How to check it**\nThe book has no worked example for these rules yet. Write one in the book first.\n\n**Screen**\nno screen (backend only)\n\n**Who starts**\nPM\n\n**Book**\n`slice.chat-turn-build-an-actionables-inbox` \u00b7 `part-1-chat/chat-turn/build-an-actionables-inbox.md`\nRules: `chat-turn.build-an-actionables-inbox`\n\nBook text version: f9afda477f15\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+          "priority": "high",
+          "customFields": [
+            {
+              "field": "Book id",
+              "value": "slice.chat-turn-build-an-actionables-inbox"
+            },
+            {
+              "field": "Severity",
+              "value": "Normal"
+            },
+            {
+              "field": "Area",
+              "value": "Chat"
+            },
+            {
+              "field": "Dev Category",
+              "value": "Product"
+            },
+            {
+              "field": "Type",
+              "value": "Feature"
+            }
+          ],
+          "status": "Awaiting Customer",
+          "team": "8646676203",
+          "idempotencyKey": "feature:feat.chat-flows:slice.chat-turn-build-an-actionables-inbox",
+          "parent": "{{key:feature:feat.chat-flows:feat.chat-flows}}"
+        },
+        {
+          "project": "3549480788",
+          "title": "Chat flows | Output table | The deal review pack's issues table opens beside the chat",
+          "description": "**What is wrong today**\n- The saved Clavia agent has no table tool: its tool list ends at createDocxOrPdf, and renderArtifact is not among its capabilities that are on. No screen uses the viewer wrapper in app/src/components/artifacts.tsx, so no table can show beside the chat.\n\n**What it should do**\n- Build the issues table a chat job asks for, as the platform's own table beside the chat. Clavia builds an issues table inside a chat reply, when a job asks for one. Today the deal review pack asks for it. Later the issues list job will too. The table is the platform's own artifact, shown beside the chat by the platform's own viewer (dec.2026-11-19.chat-outputs-are-platform-artifacts). Started from: nothing named.\n\n**Waits on the PM**\nThe PM answers these in /next-step. A dev cannot start before.\n- `q.canvas-what-a-reload-keeps`: In the shared Chat prototype a reload keeps nothing: accepted and rejected changes, applied proposals, added table columns and done ticks on the inbox all live only in the page, and are gone. What is kept is the shape of stored data, so it waits for you. The six surfaces cannot be built without knowing what they save, which is why this is main. What does a reload keep?\n- `q.chat-turn-where-an-output-is-kept`: The platform keeps each output as a record of its own, with a new version each time one is shown beside the chat. These outputs hold a contract's review: its issues, its positions and what was accepted. A reply holds one card today, and a pack makes four, so each reply must also keep the four cards and the record behind each. Who may open an output's record, how long is it kept, and does deleting the conversation erase it? A marked-up document holds more: the contract the person sent in the chat, with every change on it (chat-turn.mark-up-a-document), so the same answer must say where that document is kept. What a reload keeps of the person's own work in a panel is q.canvas-what-a-reload-keeps. The same holds for the renewal calendar and the actionables inbox, whatever they are built as, and the inbox keeps the words of other people's messages.\n\n**How to check it**\nThe book has no worked example for these rules yet. Write one in the book first.\n\n**Screen**\nno screen (backend only)\n\n**Who starts**\nPM\n\n**Book**\n`slice.chat-turn-build-a-table` \u00b7 `part-1-chat/chat-turn/build-a-table.md`\nRules: `chat-turn.build-a-table`\n\nBook text version: c7057edacde0\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+          "priority": "high",
+          "customFields": [
+            {
+              "field": "Book id",
+              "value": "slice.chat-turn-build-a-table"
+            },
+            {
+              "field": "Severity",
+              "value": "Normal"
+            },
+            {
+              "field": "Area",
+              "value": "Chat"
+            },
+            {
+              "field": "Dev Category",
+              "value": "Product"
+            },
+            {
+              "field": "Type",
+              "value": "Feature"
+            }
+          ],
+          "status": "Awaiting Customer",
+          "team": "8646676203",
+          "idempotencyKey": "feature:feat.chat-flows:slice.chat-turn-build-a-table",
+          "parent": "{{key:feature:feat.chat-flows:feat.chat-flows}}"
+        },
+        {
+          "project": "3549480788",
+          "title": "Chat flows | Two prefixes are not flows | One template's own edit screen \u203a Create Draft | Create Draft sits at the foot of a template's page",
+          "description": "**What is wrong today**\n- Create Draft sits in the bar at the top of the template's main pane (mx-tpl-bar), above the document\n\n**What it should do**\n- Create Draft sits at the foot of one template's page\n\n**How to check it**\nThe book has no worked example for these rules yet. Write one in the book first.\nThe tests for this change are the agreed rows of `prd/proofs.md` that prove the rules below. Each row names the screen to open and the text it must show.\n\n**Screen**\n`screen.template-page.create-draft`\n\n**Who starts**\nDev\n\n**Book**\n`slice.chat-flows-two-prefixes-are-not-flows-control-places` \u00b7 `screens/part-1-chat.md`\nRules: `screen.template-page.create-draft`\n\nBook text version: de6b557a3406\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+          "priority": "high",
+          "customFields": [
+            {
+              "field": "Book id",
+              "value": "slice.chat-flows-two-prefixes-are-not-flows-control-places"
+            },
+            {
+              "field": "Severity",
+              "value": "Normal"
+            },
+            {
+              "field": "Area",
+              "value": "Chat"
+            },
+            {
+              "field": "Dev Category",
+              "value": "UI+BE"
+            },
+            {
+              "field": "Type",
+              "value": "Bug"
+            }
+          ],
+          "status": "Dev Todo",
+          "team": "8646676203",
+          "idempotencyKey": "feature:feat.chat-flows:slice.chat-flows-two-prefixes-are-not-flows-control-places",
+          "parent": "{{key:feature:feat.chat-flows:feat.chat-flows}}"
+        }
+      ]
+    }
+  }
+]

@@ -1,5 +1,22 @@
 # Findings: part-1-chat
 
+- **gap** F-2026-11-19-chat-threads-rows-that-cannot-run · feat.chat-threads has 16 draft proof rows, none agreed, found by its proof writer on 2026-11-19, on branch `worktree-agent-ad9fc7400a6492e53`, not merged. Review round 2 left 5 blocking findings (each row uses only one conversation, so a build that renames or deletes every conversation would pass).
+  - no in-app way back to an earlier chat-store conversation without a reload; part-8-projects is empty, so no setup can make a project to reach one.
+  - chat-thread.r.a-hidden-section-address-opens-new-chat is decided, but the screens pages still say a typed `/templates` or project address opens those screens; once it is built, 13 of the 16 setups cannot reach their start.
+  - remove.md does not say if a deleted conversation stays gone after a reload, now that conversations are kept; the example chat-thread.rename.x.sets-the-name still says the name is gone after a reload, against chat-thread.r.a-conversation-is-kept.
+  - the header after a failed rename is not written, so screen.title's error state is n/a; chat-thread.rename.r.update-waits-for-the-save can only be seen on an agent conversation.
+  - the ripple rows chat-thread.remove~chat-turn.l.artifact-thread and chat-thread.remove~obj-lb-playbook.l.chat have no setup that makes their link; 13 setups need a template, which only actor.legal-admin may make (a second test user).
+  - next: a write-prd change note for these, then rounds 2 and 3 of the proofs step again on the current book.
+
+- **gap** F-2026-11-19-chat-ask-rules-with-no-proof · 15 rules of feat.chat-ask cannot get a proof row, found by its proof writer on 2026-11-19. Its draft rows are on branch `worktree-agent-aa6f9ec81f23767bc` not merged, with review round 1 fixed and rounds 2 and 3 not run.
+  - no person can reach them this phase (no visible control makes a conversation of the chat store, Projects and Templates are hidden, nothing opens an `rq-ses-` conversation): chat-thread.ask.r.the-plan-is-the-first-written-one-that-matches, chat-thread.ask.r.the-fallback-says-it-found-nothing, chat-thread.ask.r.the-pace-is-a-display-decision, chat-thread.ask.r.the-trace-is-written-into-the-code, chat-thread.ask.r.a-project-or-template-conversation-has-no-flow, chat-thread.ask.r.the-intake-flow-renames-the-conversation, chat-thread.ask.r.a-suggestion-that-names-a-request-opens-it-instead, chat-thread.ask.r.a-playbook-turn-with-no-playbook-leaves-the-reply-running-for-ever (its example also says the opposite of its rule).
+  - nothing on screen shows the result: chat-thread.r.meta-is-the-word-now-for-ever; chat-thread.r.the-asks-gathered-are-only-the-ones-the-person-could-already-read.
+  - a decided rule replaced them, so they should be marked removed: chat-thread.ask.r.dispatch-is-by-prefix (by chat-thread.r.how-chat-reaches-the-ai-flows), chat-thread.r.nothing-is-stored (by chat-thread.r.a-conversation-is-kept), chat-thread.r.who-may (by chat-thread.r.only-the-starter-may-read-it).
+  - the PM left the outcome to the developers: chat-thread.ask.r.the-model-choice-never-reaches-the-turn (q.chat-model-picker-does-nothing), chat-thread.ask.r.the-apps-menu-connects-nothing (q.chat-apps-toggles-connect-nothing).
+  - covered in part: chat-thread.r.pin-unread-and-archive-are-real (Pin and Archive have a row; the book does not say how an unread conversation looks); chat-thread.r.the-history-page-says-what-it-is-waiting-for (the book does not say how a workspace with no case list is made).
+  - also: the example of chat-thread.r.when-the-words-are-read-wrongly says "not settled" though its question is answered; a /vault address is said to open New Chat on one page and the Repository list on start.md; journey.ben-edits-through-the-chat steps 3 and 14 and journey.kestrel-msa-from-ask-to-repository step 2 have no rows.
+  - next: a write-prd change note turns each into `unknown` with a question or marks it removed, then the proofs step for feat.chat-ask runs again on the current book.
+
 - **gap** F-2026-11-17-chat-role-view · the platform's app-wide "everyone" role grants VIEW
   (+CREATE/EDIT/COMMENT) on every `service_hub_case` record, chat or not, to every signed-in
   person, whatever the chat's own grants say (chat-thread.r.only-the-starter-may-read-it). Found
@@ -63,3 +80,13 @@ what the build has to avoid repeating, which is why each one names the rule that
 happen instead.
 
 - **bug** F-2026-11-19-709905 · screen.composer.box: only the box docked under a conversation grows with what is typed; New Chat's greeting box, Projects and a new playbook keep their height (88 or 56 pixels) and scroll from the first extra line, where the book says every box grows with each line to 168 pixels, then scrolls (Atlas LB-920; fe:clavia/chat/Composer.tsx on main: if (!mini || !el) return)
+- **gap** F-2026-11-19-760704 · Proof row proof.pack-stays-as-built-when-two-more-changes-are-accepted presses the cards right after the two accepts, so a rebuild that runs later in the background still passes (proof review round 3, pr3.01).
+  - Fix: wait, send a message, wait for its reply to end, then press the cards, as journey.ana-runs-the-chat-jobs-on-one-nda steps 7 and 8 do. Evidence: prd-work/proofs/feat.chat-flows-review.md pr3.01.
+- **gap** F-2026-11-19-100547 · Proof row proof.pack-reply-holds-four-things-that-agree ties only the 6 accepted table rows to clauses; the rejected and open rows are only counted, so swapped statuses pass (proof review round 3, pr3.02).
+  - Fix: tie the rejected change and each open change to its clause and status. Evidence: prd-work/proofs/feat.chat-flows-review.md pr3.02.
+- **gap** F-2026-11-19-587728 · Proof row proof.pack-table-has-one-row-per-change-with-the-issues-list-columns counts statuses but never ties them to clauses, so swapped statuses pass (proof review round 3, pr3.03).
+  - Fix: each table row's status equals the panel's state for that clause. Evidence: prd-work/proofs/feat.chat-flows-review.md pr3.03.
+- **gap** F-2026-11-19-702756 · Proof row proof.pack-table-has-one-row-per-change-with-the-issues-list-columns checks only headers and severity, so blank issue, position and wording cells pass (proof review round 3, pr3.04).
+  - Fix: every row's issue, playbook position and proposed wording cells are not empty, per example chat-turn.build-a-table.x.a-pack-gets-its-table. Evidence: prd-work/proofs/feat.chat-flows-review.md pr3.04.
+- **gap** F-2026-11-19-311207 · The two template jobs of the Chat PRD, template from precedents (flow 16) and draft from a template (flows 5 and 6), have no action page. Their seven rules sit on canvas/00-about.md (canvas.r.a-template-from-precedents-starts-from-the-newest-and-says-what-it-took and the six after it), so no ticket is made from them.
+  - Fix: write-prd Way 3: one chat-thread action per job on feat.chat-flows, with the seven rules moved by rename_ids.py. Evidence: chg.2026-11-19.chat-panel-actions.

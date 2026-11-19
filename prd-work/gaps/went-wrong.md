@@ -73,6 +73,22 @@ slice: gaps
 | write-prd | check K68 / write-prd Way 3 | todo.893016 |
 | write-prd | Way 2 step 4 | todo.594205 |
 | write-prd | - | none |
+| write-prd | book/scripts/rename_ids.py | todo.297572 |
+| write-prd | K12 | todo.470282 |
+| write-proofs | agents/proof-reviewer.md | todo.946907 |
+| write-proofs | P20 | todo.819939 |
+| write-proofs | Steps 3 | todo.892490 |
+| write-prd | Way 3 step 2 (questions from an outside prototype) | todo.990015 |
+| write-prd | - | none |
+| scan-gaps | check-today similar hunt | todo.364151 |
+| scan-gaps | inputs: code reader | todo.130448 |
+| scan-gaps | Time and the skill version | todo.964797 |
+| write-prd | rename_ids.py | todo.768909 |
+| write-prd | reviewer | todo.102310 |
+| write-prd | Way 3 step 4 (rename_ids.py) | todo.760560 |
+| write-prd | agents/reviewer.md pass 5 | todo.383494 |
+| scan-gaps | find.py | todo.871833 |
+| write-prd | rename_ids.py, Way 3 step split | todo.350978 |
 | write-prd | Way 3 step 5, check.py K83/K92/K87 | todo.282594 |
 | write-prd | check.py K65 | todo.627308 |
 | scan-gaps | find.py --only | todo.462646 |

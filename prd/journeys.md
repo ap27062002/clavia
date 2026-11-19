@@ -517,6 +517,311 @@ goal: get the file that installs Clavia's Word add-in, made for the app she is i
 | 1 | office-add-in.download-file | actor.requester (Nora) | lead-in; build | Nora opens Settings › Get App & Extension on https://qa.unifyapps.com/c/app-7d0745e1e831 and presses Download on the Add-In card. Her browser saves one clavia-word-add-in.xml whose pane address is https://qa.unifyapps.com/c/app-7d0745e1e831/word (office-add-in.download-file.r.anyone-signed-in-downloads, office-add-in.download-file.r.the-file-points-at-this-app) | none |
 | 2 | office-add-in.download-file | actor.lawyer (Ana) | refusal: not https; end | Ana opens the same tab on a developer's laptop at http://localhost:5173. Download is turned off, and under it reads The add-in file can only be made from the deployed app.; nothing is saved (office-add-in.download-file.r.not-https-makes-no-file) | none |
 
+## journey.ana-runs-the-chat-jobs-on-one-nda · Ana runs the Chat PRD's jobs on one NDA, from the redline to her own inbox
+
+actor: actor.lawyer
+goal: review, pack, edit, summarise, compare and track one NDA from the composer, and then clear what is waiting for her, without leaving the chat
+
+This story tests the target of the Chat PRD. None of these jobs runs today, so every step is what
+must be seen once each is built.
+
+| n | action | who | scene | must be seen | wait |
+|---|---|---|---|---|---|
+| 1 | chat-thread.ask | actor.lawyer (Ana) | lead-in: no playbook | Ana drags northwind-nda.docx into the composer and presses Send with no playbook chip. Her message is at the end of the conversation and a reply starts | until Clavia's reply ends; look again every 5 seconds, up to 2 minutes |
+| 2 | chat-thread.redline-against-a-playbook | actor.lawyer (Ana) | refusal: empty input | nothing is reviewed yet. The reply asks which playbook to use and offers the likely one as one press (chat-thread.redline-against-a-playbook.r.a-file-with-no-playbook-is-asked-about) | none |
+| 3 | chat-thread.ask | actor.lawyer (Ana) | build | Ana presses the offered playbook. A reply starts | until Clavia's reply ends; look again every 5 seconds, up to 2 minutes |
+| 4 | chat-thread.redline-against-a-playbook | actor.lawyer (Ana) | build: the redline | the reply leads with how many positions needed changes and groups the fixes by risk, each with a clause chip. The editor opens "northwind-nda (Clavia redline).docx", and the follow-ups offer the deal review pack (chat-thread.redline-against-a-playbook.r.a-redline-reply-leads-with-the-count-and-groups-by-risk, chat-turn.show-tracked-changes-on-a-document.r.a-redline-opens-named-after-its-source, chat-thread.redline-against-a-playbook.r.the-reply-offers-the-next-jobs) | none |
+| 5 | chat-thread.ask | actor.lawyer (Ana) | build | Ana accepts six changes and rejects one, then presses the follow-up that builds the deal review pack. It is sent as her own message | until Clavia's reply ends; look again every 5 seconds, up to 2 minutes |
+| 6 | chat-thread.build-a-deal-review-pack | actor.lawyer (Ana) | build: the pack | four things are built: the memo opens in the editor, and the table, the deck and the email wait on their cards. The deck and the table both say six accepted and one rejected (chat-thread.build-a-deal-review-pack.r.a-deal-review-pack-is-four-things-from-one-redline, chat-thread.build-a-deal-review-pack.r.a-packs-four-things-are-built-from-one-review-state) | none |
+| 7 | chat-turn.hand-the-review-state-to-the-agent | actor.clavia | build: the review state | the agent is handed all the changes with their state as the panel holds them: six accepted, one rejected, the rest still open (chat-turn.hand-the-review-state-to-the-agent.r.the-agent-is-handed-the-review-state) | none |
+| 8 | chat-thread.ask | actor.lawyer (Ana) | change: the redline moves after the pack | Ana accepts two more changes in the redline, then asks in the same chat "Open this NDA so I can edit it." with the NDA attached again | until Clavia's reply ends; look again every 5 seconds, up to 2 minutes |
+| 9 | chat-thread.edit-a-document | actor.lawyer (Ana) | build: a second document in the thread | the NDA opens exactly as uploaded, with nothing proposed. The deck's card still opens a deck that says six accepted, with no warning (chat-turn.show-proposals-on-a-document.r.a-document-opened-to-edit-is-untouched, chat-thread.build-a-deal-review-pack.r.a-pack-stays-as-it-was-built-and-says-nothing-when-the-redline-moves) | none |
+| 10 | chat-thread.ask | actor.lawyer (Ana) | build | Ana asks in one message to tighten the confidentiality clause, add a clause on returning materials, and note her doubt on governing law | until Clavia's reply ends; look again every 5 seconds, up to 2 minutes |
+| 11 | chat-thread.edit-a-document | actor.lawyer (Ana) | build: three proposals | three proposals wait, one of each kind, and the change column opens by itself. The document is still untouched (chat-thread.edit-a-document.r.an-instruction-becomes-proposals-of-three-kinds, chat-turn.show-proposals-on-a-document.r.the-change-column-opens-itself-when-proposals-are-waiting) | none |
+| 12 | chat-thread.ask | actor.lawyer (Ana) | build | Ana asks "Summarise this contract in a Word document." | until Clavia's reply ends; look again every 5 seconds, up to 2 minutes |
+| 13 | chat-thread.summarise-a-contract | actor.lawyer (Ana) | build: a summary | the summary has its header, overview, key terms, dates, obligations and the points that differ from the playbook. The reply carries two cards, the summary and its source (chat-turn.write-a-document.r.a-contract-summary-has-one-shape, chat-thread.summarise-a-contract.r.a-summary-reply-carries-the-summary-and-its-source) | none |
+| 14 | chat-turn.hand-the-playbook-to-the-agent | actor.clavia | build: the playbook | the agent is handed the playbook the NDA is set against, and the summary's last part names where the NDA differs from its positions (chat-turn.hand-the-playbook-to-the-agent.r.a-summary-memo-or-list-is-handed-its-playbook) | none |
+| 15 | chat-thread.ask | actor.lawyer (Ana) | build | Ana attaches the firm's memo format and asks "Write a memo on this NDA using our memo format." | until Clavia's reply ends; look again every 5 seconds, up to 2 minutes |
+| 16 | chat-thread.write-a-memo-on-a-document | actor.lawyer (Ana) | build: a memo | the memo carries the format's banner and headings, and a redline card sits beside it (chat-turn.write-a-document.r.a-memo-follows-the-format-it-was-given, canvas.open-an-output-from-its-card.r.a-memo-or-an-issues-list-carries-its-redline) | none |
+| 17 | chat-thread.ask | actor.lawyer (Ana) | build | Ana asks "Pull the issues from this NDA into an issues list." | until Clavia's reply ends; look again every 5 seconds, up to 2 minutes |
+| 18 | chat-thread.pull-an-issues-list | actor.lawyer (Ana) | build: a table | the issues open as a table with the clause, the issue, its risk, the playbook position, the wording proposed and where it stands (chat-turn.build-a-table.r.an-issues-table-has-its-columns) | none |
+| 19 | chat-turn.hand-the-review-state-to-the-agent | actor.clavia | build: the review state | the agent is handed the tracked changes of the review the issues list made, each with its state, and every row of the table traces to one of them (chat-turn.hand-the-review-state-to-the-agent.r.an-issues-list-or-a-memo-is-handed-its-review) | none |
+| 20 | chat-thread.ask | actor.lawyer (Ana) | build | Northwind returns the NDA marked up. Ana sends the version we sent and theirs, and asks "Compare these two versions and redline what changed." | until Clavia's reply ends; look again every 5 seconds, up to 2 minutes |
+| 21 | chat-thread.compare-two-versions | actor.lawyer (Ana) | build: a comparison | their edits are tracked changes on our version, in their name. The reply names the clauses they touched as chips, and says Accept takes their wording and Reject keeps ours (chat-turn.show-tracked-changes-on-a-document.r.a-comparison-puts-their-edits-on-our-version, chat-thread.compare-two-versions.r.accepting-a-comparison-change-takes-their-wording, chat-thread.compare-two-versions.r.a-comparison-reply-names-the-clauses-that-changed) | none |
+| 22 | chat-thread.ask | actor.lawyer (Ana) | build | Ana asks for a renewal calendar for all the contracts in the Repository | until Clavia's reply ends; look again every 5 seconds, up to 2 minutes |
+| 23 | chat-thread.build-a-renewal-calendar | actor.lawyer (Ana) | seen: only what she may open | the calendar covers only the contracts Ana may open. The reply says how many renew themselves, what is due in thirty days, and which notice windows were missed (chat-thread.build-a-renewal-calendar.r.a-renewal-calendar-reads-the-dates-out-of-the-clauses-the-person-may-see, chat-thread.build-a-renewal-calendar.r.a-calendar-reply-leads-with-what-is-about-to-bite) | none |
+| 24 | chat-thread.ask | actor.lawyer (Ana) | build | Ana asks "What are my actionables?" | until Clavia's reply ends; look again every 5 seconds, up to 2 minutes |
+| 25 | chat-thread.gather-my-actionables | actor.lawyer (Ana) | seen: only what was hers | the inbox holds only asks Ana could already read, grouped by when they are due. The reply counts them and merges one ask that came twice (chat-thread.gather-my-actionables.r.the-asks-gathered-are-only-the-ones-the-person-could-already-read, chat-thread.gather-my-actionables.r.an-inbox-reply-counts-merges-and-names-where-to-start) | none |
+
+also check: chat-thread.redline-against-a-playbook~chat-turn.s.running (step 3), chat-thread.gather-my-actionables~chat-turn.s.running (step 21)
+
+## journey.the-pack-builds-its-table · Ana's pack builds its issues table, and a follow-up makes a new version
+
+actor: actor.lawyer
+goal: get the pack's issues table from the review as it stands, then narrow it to the high risks from the chat
+
+This story tests the target of the Chat PRD. The table is the platform's own artifact, so nothing here
+runs today.
+
+| n | action | who | scene | must be seen | wait |
+|---|---|---|---|---|---|
+| 1 | chat-thread.ask | actor.lawyer (Ana) | lead-in | on a redline with nine changes, six accepted and one rejected, Ana presses the follow-up that builds the deal review pack | until Clavia's reply ends; look again every 5 seconds, up to 2 minutes |
+| 2 | chat-thread.build-a-deal-review-pack | actor.lawyer (Ana) | build: the pack | the agent is handed the review state as the panel holds it, and the reply carries four cards (chat-turn.hand-the-review-state-to-the-agent.r.the-agent-is-handed-the-review-state) | none |
+| 3 | chat-turn.build-a-table | actor.clavia | build: the table | the table's card opens the platform's table beside the chat, with nine rows and no made-up row: six accepted, one rejected, two still open (chat-turn.build-a-table.r.a-table-holds-one-row-per-issue, chat-turn.switch-on-the-table-tool.r.a-table-never-makes-up-a-row) | none |
+| 4 | chat-turn.show-an-output-beside-the-chat | actor.clavia | seen: beside the chat | the table opens on the right of Ana's conversation in the platform's viewer, and the conversation stays on the left (chat-turn.show-an-output-beside-the-chat.r.an-output-opens-in-the-wrapped-viewer-in-clavias-chat) | none |
+| 5 | chat-thread.ask | actor.lawyer (Ana) | change | Ana writes "add an owner column and show only high risk" | until Clavia's reply ends; look again every 5 seconds, up to 2 minutes |
+| 6 | chat-turn.build-a-table | actor.clavia | seen: a new version | a new version of the table has an owner column and only the high-risk rows; the earlier one is still in its version list (chat-turn.build-a-table.r.a-table-opens-beside-the-chat-in-the-platforms-viewer) | none |
+| 7 | chat-turn.switch-on-the-table-tool | actor.clavia | seen: the table tool | the run's trace shows the new version made by the agent's table tool, and still no made-up row (chat-turn.switch-on-the-table-tool.r.the-agent-may-build-a-table, chat-turn.switch-on-the-table-tool.r.a-table-never-makes-up-a-row) | none |
+
+## journey.the-pack-builds-its-deck · Ana's pack builds its five-slide deck, and a follow-up makes a new version
+
+actor: actor.lawyer
+goal: get the pack's deck on the firm's template, then change it from the chat
+
+This story tests the target of the Chat PRD. The deck is the platform's own artifact, so nothing here
+runs today.
+
+| n | action | who | scene | must be seen | wait |
+|---|---|---|---|---|---|
+| 1 | chat-turn.upload-the-deck-template | actor.legal-admin (Lena) | build: the template | Lena uploads the firm's PowerPoint file in Settings, and Settings names it as the deck template (chat-turn.upload-the-deck-template.r.a-legal-admin-uploads-the-template) | none |
+| 2 | chat-thread.ask | actor.lawyer (Ana) | lead-in | on a redline with nine changes, six accepted and one rejected, Ana asks for the deal review pack | until Clavia's reply ends; look again every 5 seconds, up to 2 minutes |
+| 3 | chat-thread.build-a-deal-review-pack | actor.lawyer (Ana) | build: the pack | the reply carries four cards, and the deck's card says it is a deck | none |
+| 4 | chat-turn.build-a-deck | actor.clavia | build: the deck | the deck opens beside the chat with five slides on the template: title, where we stand, high risk, medium and low, next steps (chat-turn.build-a-deck.r.the-packs-deck-is-five-slides-in-a-fixed-order, chat-turn.upload-the-deck-template.r.a-deck-is-built-on-a-powerpoint-template) | none |
+| 5 | chat-turn.show-an-output-beside-the-chat | actor.clavia | seen: beside the chat | the deck opens on the right of Ana's conversation, and its card opens it again after she closes it (chat-turn.show-an-output-beside-the-chat.r.an-output-opens-in-the-wrapped-viewer-in-clavias-chat) | none |
+| 6 | chat-thread.ask | actor.lawyer (Ana) | change | Ana writes "put the next steps first" | until Clavia's reply ends; look again every 5 seconds, up to 2 minutes |
+| 7 | chat-turn.build-a-deck | actor.clavia | seen: a new version | a new version of the deck starts with the next steps; Download gives it as a PowerPoint file (chat-turn.build-a-deck.r.a-deck-opens-beside-the-chat-in-the-platforms-viewer) | none |
+| 8 | chat-turn.switch-on-the-deck-tool | actor.clavia | seen: the deck tool | the run's trace shows the new version made by the agent's deck tool, on the firm's template (chat-turn.switch-on-the-deck-tool.r.the-agent-may-build-a-deck) | none |
+
+## journey.the-pack-writes-its-memo · Ana's pack writes its memo, and she edits it in the editor
+
+actor: actor.lawyer
+goal: get the pack's summary memo, change it, and ask for a shorter one
+
+This story tests the target of the Chat PRD. The memo is the platform's own artifact, so nothing here
+runs today.
+
+| n | action | who | scene | must be seen | wait |
+|---|---|---|---|---|---|
+| 1 | chat-thread.ask | actor.lawyer (Ana) | lead-in | on a redline with nine changes, six accepted and one rejected, Ana asks for the deal review pack | until Clavia's reply ends; look again every 5 seconds, up to 2 minutes |
+| 2 | chat-thread.build-a-deal-review-pack | actor.lawyer (Ana) | build: the pack | the reply carries four cards, and the memo opens first | none |
+| 3 | chat-turn.write-a-document | actor.clavia | build: the memo | the memo opens in the platform's editor and says nine issues, six accepted, one rejected and two still open, each point naming its clause (chat-turn.write-a-document.r.the-packs-memo-sums-up-where-the-review-stands, chat-turn.write-a-document.r.a-document-opens-in-the-platforms-editor) | none |
+| 4 | chat-turn.show-an-output-beside-the-chat | actor.clavia | seen: beside the chat | the memo is on the right of Ana's conversation, and pressing its card opens it there again (chat-turn.show-an-output-beside-the-chat.r.an-output-opens-in-the-wrapped-viewer-in-clavias-chat) | none |
+| 5 | chat-thread.ask | actor.lawyer (Ana) | change | Ana writes "make the memo shorter" | until Clavia's reply ends; look again every 5 seconds, up to 2 minutes |
+| 6 | chat-turn.write-a-document | actor.clavia | seen: a new version | a shorter memo is the next version, and the earlier one is still in its version list (q.chat-turn-a-changed-deck-or-document-is-a-new-file) | none |
+| 7 | chat-turn.instruct-the-document-tool | actor.clavia | seen: the document tool | the run's trace shows the shorter memo made by the agent's document tool, still with every point naming its clause (chat-turn.instruct-the-document-tool.r.the-agent-may-write-a-document) | none |
+
+## journey.the-pack-drafts-its-email · Ana's pack drafts its email, and nothing leaves until she sends it
+
+actor: actor.lawyer
+goal: get the pack's email to the other side, change it, and send it herself
+
+This story tests the target of the Chat PRD. The email is the platform's own draft, so nothing here
+runs today.
+
+| n | action | who | scene | must be seen | wait |
+|---|---|---|---|---|---|
+| 1 | chat-thread.ask | actor.lawyer (Ana) | lead-in | on a redline with nine changes, two of them high risk, Ana asks for the deal review pack | until Clavia's reply ends; look again every 5 seconds, up to 2 minutes |
+| 2 | chat-thread.build-a-deal-review-pack | actor.lawyer (Ana) | build: the pack | the reply carries four cards, and the email's card names the other side's contact | none |
+| 3 | chat-turn.draft-an-email | actor.clavia | build: the email | the draft gives the two high-risk points in plain words, says the rest are in the margin, and reminds Ana to attach the redline from Export. Nothing has been sent (chat-turn.draft-an-email.r.the-packs-email-says-the-high-risk-points-plainly, chat-turn.draft-an-email.r.an-email-is-a-draft-the-person-sends) | none |
+| 4 | chat-turn.show-an-output-beside-the-chat | actor.clavia | seen: beside the chat | the draft is on the right of Ana's conversation, and nothing has been sent (chat-turn.show-an-output-beside-the-chat.r.an-output-opens-in-the-wrapped-viewer-in-clavias-chat) | none |
+
+## journey.a-summary-is-written-added-to-and-emailed · Ana's contract summary is written, gains an answer, and is drafted to a colleague
+
+actor: actor.lawyer
+goal: get a summary of an executed NDA, put one answer into it, and get it to a colleague by email
+
+This story tests the target of the Chat PRD. The summary is the platform's own document and the email its
+own draft, so nothing here runs today.
+
+| n | action | who | scene | must be seen | wait |
+|---|---|---|---|---|---|
+| 1 | chat-thread.ask | actor.lawyer (Ana) | lead-in | Ana picks an executed NDA from the Repository and asks "Summarise this contract in a Word document." | until Clavia's reply ends; look again every 5 seconds, up to 2 minutes |
+| 2 | chat-thread.summarise-a-contract | actor.lawyer (Ana) | build: the summary | the reply carries two cards, the summary and its source, and the summary's term is the one the NDA's clause gives (chat-thread.summarise-a-contract.r.the-agent-is-handed-the-contract, chat-thread.summarise-a-contract.r.a-summary-reply-carries-the-summary-and-its-source) | none |
+| 3 | chat-turn.write-a-document | actor.clavia | build: the document | the summary has its header, overview, key terms, dates, obligations, and last the points that differ from the playbook (chat-turn.write-a-document.r.a-contract-summary-has-one-shape) | none |
+| 4 | chat-thread.ask | actor.lawyer (Ana) | change | Ana asks "What notice must they give?", then presses Add to summary on the answer | until Clavia's reply ends; look again every 5 seconds, up to 2 minutes |
+| 5 | chat-turn.write-a-document | actor.clavia | change: the answer goes in | the summary gains the answer on notice (chat-turn.write-a-document.r.an-answer-added-to-a-summary-goes-into-it) | none |
+| 6 | chat-thread.ask | actor.lawyer (Ana) | build | Ana asks for the summary to be emailed to Priya Shah in Sales | until Clavia's reply ends; look again every 5 seconds, up to 2 minutes |
+| 7 | chat-thread.summarise-a-contract | actor.lawyer (Ana) | build: the follow-up | the summary's reply had offered to email it to a named person, and Ana's ask takes that offer (chat-thread.summarise-a-contract.r.a-summary-reply-carries-the-summary-and-its-source) | none |
+| 8 | chat-turn.draft-an-email | actor.clavia | build: the email | a draft is addressed to Priya Shah and carries the summary, and nothing is sent by the agent (chat-turn.draft-an-email.r.a-summary-is-emailed-to-the-person-named) | none |
+| 9 | chat-turn.switch-on-the-email-tool | actor.clavia | seen: the email tool | the run's trace shows one call of the agent's email tool and no send (chat-turn.switch-on-the-email-tool.r.the-agent-may-draft-an-email) | none |
+
+## journey.a-memo-takes-the-house-format · Ana's memo on an NDA is laid out from the firm's format file
+
+actor: actor.lawyer
+goal: get a memo on an NDA that looks like the firm's own memos
+
+This story tests the target of the Chat PRD. The memo is the platform's own document, so nothing here
+runs today.
+
+| n | action | who | scene | must be seen | wait |
+|---|---|---|---|---|---|
+| 1 | chat-thread.ask | actor.lawyer (Ana) | lead-in | on a redline of an NDA with nine tracked changes, Ana attaches the firm's memo format file and asks "Write a memo on this NDA using our memo format." | until Clavia's reply ends; look again every 5 seconds, up to 2 minutes |
+| 2 | chat-thread.write-a-memo-on-a-document | actor.lawyer (Ana) | build: the memo | each issue in the memo names the tracked change it comes from (chat-thread.write-a-memo-on-a-document.r.the-agent-is-handed-the-document-and-its-format-file) | none |
+| 3 | chat-turn.write-a-document | actor.clavia | build: the document | the memo carries the format file's banner and its headings, in its order (chat-turn.write-a-document.r.a-memo-follows-the-format-it-was-given) | none |
+
+## journey.the-issues-list-builds-its-table · Ana pulls an NDA's issues into a table, widens and narrows it from the chat, and has it drafted as an email
+
+actor: actor.lawyer
+goal: get an NDA's issues as a table, add an owner and a due date, see only the high risks, and have the list drafted as an email
+
+This story tests the target of the Chat PRD. The table and the email are the platform's own artifacts,
+so nothing here runs today.
+
+| n | action | who | scene | must be seen | wait |
+|---|---|---|---|---|---|
+| 1 | chat-thread.ask | actor.lawyer (Ana) | lead-in | Ana sends an NDA with no review yet, and asks "Pull the issues from this NDA into an issues list." | until Clavia's reply ends; look again every 5 seconds, up to 2 minutes |
+| 2 | chat-thread.pull-an-issues-list | actor.lawyer (Ana) | build: the list | a redline card sits beside the table, and the review it opens holds a tracked change for every issue in the table (chat-thread.pull-an-issues-list.r.a-documents-issues-open-as-a-table-with-its-redline, chat-thread.pull-an-issues-list.r.the-agent-is-handed-the-documents-review) | none |
+| 3 | chat-turn.build-a-table | actor.clavia | build: the table | the table has one row for each issue, with the clause, the issue, its severity, the playbook position, the proposed wording and its status (chat-turn.build-a-table.r.an-issues-table-has-its-columns, chat-turn.build-a-table.r.a-table-holds-one-row-per-issue) | none |
+| 4 | chat-thread.ask | actor.lawyer (Ana) | change | Ana writes "add owner and due date columns, and show only high risk" | until Clavia's reply ends; look again every 5 seconds, up to 2 minutes |
+| 5 | chat-turn.build-a-table | actor.clavia | seen: wider and narrower | the table has an owner and a due date column beside the others, and shows only the high-risk rows (chat-turn.build-a-table.r.a-follow-up-adds-columns, chat-turn.build-a-table.r.a-follow-up-shows-only-the-high-risks) | none |
+| 6 | chat-thread.ask | actor.lawyer (Ana) | change | Ana writes "email this issues list" | until Clavia's reply ends; look again every 5 seconds, up to 2 minutes |
+| 7 | chat-turn.draft-an-email | actor.clavia | build: the email | an email of the issues list is drafted, and its card opens it (chat-turn.draft-an-email.r.an-issues-list-can-be-emailed) | none |
+
+## journey.the-redline-marks-up-the-contract · Ana's redline marks up the contract, and a chat edit adds a change to it
+
+actor: actor.lawyer
+goal: get the contract back with the playbook's fixes as tracked changes, settle two of them, and add one more from the chat
+
+This story tests the target of the Chat PRD. The marked-up document is its own action, and nothing here
+runs today.
+
+| n | action | who | scene | must be seen | wait |
+|---|---|---|---|---|---|
+| 1 | chat-thread.ask | actor.lawyer (Ana) | lead-in | Ana sends northwind-nda.docx with the NDA playbook chip, and a reply starts | until Clavia's reply ends; look again every 5 seconds, up to 2 minutes |
+| 2 | chat-thread.redline-against-a-playbook | actor.lawyer (Ana) | build: the redline | the reply says how many positions needed changes, and the agent is handed the stored playbook (chat-thread.redline-against-a-playbook.r.a-redline-reply-leads-with-the-count-and-groups-by-risk, chat-turn.hand-the-playbook-to-the-agent.r.the-agent-is-handed-the-playbook) | none |
+| 3 | chat-turn.show-tracked-changes-on-a-document | actor.clavia | build: the marked-up contract | "northwind-nda (Clavia redline).docx" opens beside the chat with the changes on the contract as she sent it. Ana accepts change 2 and rejects change 5, and only those two are settled (chat-turn.show-tracked-changes-on-a-document.r.a-mark-up-is-made-on-the-document-that-was-sent, chat-turn.show-tracked-changes-on-a-document.r.a-mark-up-opens-in-the-document-editor) | none |
+| 4 | chat-thread.ask | actor.lawyer (Ana) | change: a chat edit | Ana writes "add a clause covering AI" | until Clavia's reply ends; look again every 5 seconds, up to 2 minutes |
+| 5 | chat-turn.show-tracked-changes-on-a-document | actor.clavia | seen: the same document | the clause is the next numbered change at the end of the list, and change 2 is still accepted and change 5 still rejected (chat-thread.redline-against-a-playbook.r.a-chat-edit-lands-as-the-next-numbered-change, chat-turn.show-tracked-changes-on-a-document.r.the-review-state-is-kept) | none |
+
+## journey.ana-works-the-redline-in-the-panel · Ana reads a redline reply, works the redline in the panel beside the chat, and sends it on
+
+actor: actor.lawyer
+goal: read the reply, follow a claim to its clause, settle the changes, and take the redline out of the app
+
+This story tests the target of the Chat PRD: the reply in the chat and the panel beside it. Nothing here runs today.
+
+| n | action | who | scene | must be seen | wait |
+|---|---|---|---|---|---|
+| 1 | chat-thread.ask | actor.lawyer (Ana) | lead-in | Ana sends northwind-nda.docx with the NDA playbook chip, and a reply starts | until Clavia's reply ends; look again every 5 seconds, up to 2 minutes |
+| 2 | chat-turn.draw-a-reply | actor.clavia | build: the reply | while it runs, its steps show as they run; when it ends, it has its five parts in order (chat-turn.draw-a-reply.r.every-reply-has-the-same-five-parts, chat-turn.draw-a-reply.r.a-running-reply-shows-its-steps-as-they-run) | none |
+| 3 | canvas.open-an-output-from-its-card | actor.lawyer (Ana) | seen: the redline card | Ana presses the redline card, and the redline opens in the panel (canvas.open-an-output-from-its-card.r.each-card-reopens-its-own-output) | none |
+| 4 | canvas.lay-out-the-chat-and-the-panel | actor.lawyer (Ana) | change: the layout | the chat narrows to about 38% of the width; Ana presses Expand, the chat is hidden, and Close gives the chat its width back (canvas.lay-out-the-chat-and-the-panel.r.the-chat-narrows-and-the-panel-takes-the-rest) | none |
+| 5 | canvas.open-the-clause-a-chip-cites | actor.lawyer (Ana) | seen: a clause chip | Ana presses the §3 chip in the reply, and the redline shows §3; on its card, View playbook clause shows the position and its fallback (canvas.open-the-clause-a-chip-cites.r.every-claim-names-the-clause-it-rests-on, canvas.open-the-clause-a-chip-cites.r.view-playbook-clause-shows-the-position-and-its-fallback) | none |
+| 6 | canvas.switch-show-or-track-changes | actor.lawyer (Ana) | change: the toggles | Show changes on shows the change cards; with Track changes on, Ana types a sentence and it is marked in a second colour (canvas.switch-show-or-track-changes.r.show-changes-shows-the-change-cards, canvas.switch-show-or-track-changes.r.the-persons-own-edits-are-a-second-author) | none |
+| 7 | canvas.settle-a-change | actor.lawyer (Ana) | change: one change | Ana accepts the §2 change, and its card folds to a line with Undo (canvas.settle-a-change.r.every-redline-change-is-tracked-and-has-a-card) | none |
+| 8 | canvas.copy-or-show-a-clean-copy | actor.lawyer (Ana) | seen: the clean copy | Show clean copy shows the page with no marks, and no change is settled by it (canvas.copy-or-show-a-clean-copy.r.the-clean-copy-can-be-shown) | none |
+| 9 | canvas.export-a-document | actor.lawyer (Ana) | seen: the Word file | Ana exports Word with the marks, and the file holds Clavia's changes, the one she accepted and the ones still open, and her own sentence, as two authors (canvas.export-a-document.r.a-document-leaves-as-word-or-pdf) | none |
+| 10 | canvas.settle-every-change | actor.lawyer (Ana) | change: every change | Accept all accepts the open changes in one press; whether it also takes her own sentence waits on q.canvas-accept-all-also-takes-the-persons-own-edits (canvas.settle-every-change.r.the-review-can-be-taken-whole-or-undone-whole) | none |
+| 11 | canvas.tag-a-document-to-a-request | actor.lawyer (Ana) | change: the tag | Ana tags the redline to the Northwind request from the list, likely matches first; whether Intake then holds it waits on q.canvas-a-redline-tag-writes-to-intake (canvas.tag-a-document-to-a-request.r.a-document-can-be-tagged-to-an-intake-request) | none |
+| 12 | chat-turn.press-a-suggestion | actor.lawyer (Ana) | change: a follow-up | Ana presses the follow-up Build the deal review pack, and it is sent as her own message (chat-turn.press-a-suggestion.r.a-follow-up-is-sent-as-the-persons-own-message) | until Clavia's reply ends; look again every 5 seconds, up to 2 minutes |
+
+## journey.the-edit-marks-up-her-draft · Ana's own draft opens as she sent it, and her proposals wait until she applies them
+
+actor: actor.lawyer
+goal: open her own draft untouched, ask for two changes, and take one of them
+
+This story tests the target of the Chat PRD. Nothing here runs today.
+
+| n | action | who | scene | must be seen | wait |
+|---|---|---|---|---|---|
+| 1 | chat-thread.ask | actor.lawyer (Ana) | lead-in | Ana sends her draft services agreement and asks to edit it | until Clavia's reply ends; look again every 5 seconds, up to 2 minutes |
+| 2 | chat-thread.edit-a-document | actor.lawyer (Ana) | build: the edit job | the reply says the draft is open and offers follow-ups | none |
+| 3 | chat-turn.show-proposals-on-a-document | actor.clavia | build: the draft | the draft opens beside the chat exactly as she sent it, with nothing proposed (chat-turn.show-proposals-on-a-document.r.a-document-opened-to-edit-is-untouched) | none |
+| 4 | chat-thread.ask | actor.lawyer (Ana) | build | Ana asks in one message to shorten the payment terms and to note a doubt on the cap | until Clavia's reply ends; look again every 5 seconds, up to 2 minutes |
+| 5 | chat-thread.edit-a-document | actor.lawyer (Ana) | build: two proposals | the instruction becomes a revision and a comment (chat-thread.edit-a-document.r.an-instruction-becomes-proposals-of-three-kinds) | none |
+| 6 | chat-turn.show-tracked-changes-on-a-document | actor.clavia | build: the editor | the two proposals wait in the document editor beside the chat, each with Apply and Skip (chat-turn.show-tracked-changes-on-a-document.r.a-mark-up-opens-in-the-document-editor) | none |
+| 7 | chat-turn.show-proposals-on-a-document | actor.clavia | change: one applied | the change column opens by itself and both wait. Ana applies the revision and skips the comment: the revision is a tracked change she can still reject, and the comment is gone (chat-turn.show-proposals-on-a-document.r.the-change-column-opens-itself-when-proposals-are-waiting, chat-turn.show-proposals-on-a-document.r.a-proposal-changes-nothing-until-it-is-applied, chat-turn.show-proposals-on-a-document.r.an-applied-proposal-becomes-a-change-or-a-margin-note) | none |
+
+## journey.the-comparison-marks-up-our-version · Northwind's edits show on the version we sent
+
+actor: actor.lawyer
+goal: see what the other side changed, on our own version, and settle their edits
+
+This story tests the target of the Chat PRD. Nothing here runs today.
+
+| n | action | who | scene | must be seen | wait |
+|---|---|---|---|---|---|
+| 1 | chat-thread.ask | actor.lawyer (Ana) | lead-in | Ana sends version 1, which we sent, and version 2, which Northwind sent back, and asks what changed | until Clavia's reply ends; look again every 5 seconds, up to 2 minutes |
+| 2 | chat-thread.compare-two-versions | actor.lawyer (Ana) | build: the comparison | the reply names the clauses they touched as chips, and says Accept takes their wording and Reject keeps ours (chat-thread.compare-two-versions.r.a-comparison-reply-names-the-clauses-that-changed, chat-thread.compare-two-versions.r.accepting-a-comparison-change-takes-their-wording) | none |
+| 3 | chat-turn.show-tracked-changes-on-a-document | actor.clavia | build: our version, marked | version 1 opens beside the chat with their edits on it as tracked changes, each authored by Northwind, and every word they left reads as version 1 (chat-turn.show-tracked-changes-on-a-document.r.a-comparison-puts-their-edits-on-our-version) | none |
+
+## journey.the-playbook-is-archived-under-a-redline · Ana archives the playbook a redline was built from, then adds a change to the redline
+
+actor: actor.lawyer
+goal: keep working on a redline after the playbook behind it is archived
+
+This story tests the target of the Chat PRD. Nothing in the chat part of it runs today.
+
+| n | action | who | scene | must be seen | wait |
+|---|---|---|---|---|---|
+| 1 | chat-thread.ask | actor.lawyer (Ana) | lead-in | Ana sends northwind-nda.docx with the chip of her NDA playbook, and a reply starts | until Clavia's reply ends; look again every 5 seconds, up to 2 minutes |
+| 2 | chat-thread.redline-against-a-playbook | actor.lawyer (Ana) | build | the agent is handed the NDA playbook as it is stored (chat-turn.hand-the-playbook-to-the-agent.r.the-agent-is-handed-the-playbook) | none |
+| 3 | chat-turn.show-tracked-changes-on-a-document | actor.clavia | build: the redline | the redline opens beside the chat, and each change card shows its playbook position and fallback | none |
+| 4 | obj-lb-playbook.lb-playbook-archive-archive | actor.lawyer (Ana) | change for chat-turn.show-tracked-changes-on-a-document | on Playbooks, Ana archives the NDA playbook. It shows as Archived, and its clauses are as they were | none |
+| 5 | chat-thread.ask | actor.lawyer (Ana) | change | back in the chat, Ana writes "add a clause covering AI" | until Clavia's reply ends; look again every 5 seconds, up to 2 minutes |
+| 6 | chat-turn.show-tracked-changes-on-a-document | actor.clavia | seen: after the archive | the redline still holds its changes. What their cards show after the archive waits on q.chat-turn-mark-up-a-document-a-card-keeps-the-playbooks-words. The AI clause is the next numbered change | none |
+
+## journey.the-calendar-opens-and-is-narrowed · Ana's renewal calendar opens beside the chat, is narrowed from the chat, and drafts the deadlines
+
+actor: actor.lawyer
+goal: see the renewal dates of the contracts she may open, narrow them to the ones that renew themselves, and get the deadlines to the owners
+
+This story tests the target of the Chat PRD. What the calendar is built as waits on
+q.chat-turn-calendar-and-inbox-are-built-as, so nothing here runs today.
+
+| n | action | who | scene | must be seen | wait |
+|---|---|---|---|---|---|
+| 1 | chat-thread.ask | actor.lawyer (Ana) | lead-in | Ana, who may open four of the Repository's twelve contracts, asks for a renewal calendar over the Repository | until Clavia's reply ends; look again every 5 seconds, up to 2 minutes |
+| 2 | chat-thread.build-a-renewal-calendar | actor.lawyer (Ana) | build: the job | the dates are read out of the clauses of her four contracts and no others, and the reply leads with what falls due inside thirty days (chat-thread.build-a-renewal-calendar.r.a-renewal-calendar-reads-the-dates-out-of-the-clauses-the-person-may-see) | none |
+| 3 | chat-turn.build-a-calendar | actor.clavia | build: the calendar | the calendar's card opens the calendar beside the chat; it shows the four tiles, the month grid and the upcoming list, and a picked date shows its clause (chat-turn.build-a-calendar.r.the-calendar-is-given-each-date-with-its-clause, chat-turn.build-a-calendar.r.the-calendar-shows-tiles-a-grid-and-the-clause-behind-every-date) | none |
+| 4 | chat-thread.ask | actor.lawyer (Ana) | change | Ana asks "which contracts auto-renew?" | until Clavia's reply ends; look again every 5 seconds, up to 2 minutes |
+| 5 | chat-turn.build-a-calendar | actor.clavia | seen: the grid narrows | the grid itself shows only the contracts that renew themselves, and the panel offers the way back to all of them (chat-turn.build-a-calendar.r.a-filter-asked-for-in-the-chat-drives-the-calendar) | none |
+| 6 | chat-turn.draft-an-email | actor.clavia | build: the deadline emails | Ana asks to email the deadlines to the owners; they are drafted with the email action, and nothing is sent before she presses Send (chat-turn.build-a-calendar.r.the-deadline-emails-are-drafted-by-the-email-action) | none |
+
+## journey.the-inbox-opens-and-an-ask-is-answered · Ana's actionables inbox opens beside the chat, and she answers one ask from it
+
+actor: actor.lawyer
+goal: see what is waiting for her from every place she is reachable, and answer one ask without leaving the chat
+
+This story tests the target of the Chat PRD. What the inbox is built as waits on
+q.chat-turn-calendar-and-inbox-are-built-as, so nothing here runs today.
+
+| n | action | who | scene | must be seen | wait |
+|---|---|---|---|---|---|
+| 1 | chat-thread.ask | actor.lawyer (Ana) | lead-in | Ana asks "what are my actionables?" | until Clavia's reply ends; look again every 5 seconds, up to 2 minutes |
+| 2 | chat-thread.gather-my-actionables | actor.lawyer (Ana) | build: the job | only asks she could already read are gathered, each place is read through its connection, and the reply counts what is to do, for information, overdue and due today (chat-thread.gather-my-actionables.r.the-asks-gathered-are-only-the-ones-the-person-could-already-read, chat-thread.gather-my-actionables.r.an-inbox-reply-counts-merges-and-names-where-to-start) | none |
+| 3 | chat-turn.build-an-actionables-inbox | actor.clavia | build: the inbox | the inbox's card opens the inbox beside the chat, with its tiles, a chip per source and the asks grouped by when they are due, each saying where it came from (chat-turn.build-an-actionables-inbox.r.the-inbox-is-given-each-ask-with-where-it-came-from, chat-turn.build-an-actionables-inbox.r.the-inbox-groups-by-when-it-is-due-and-says-where-each-ask-came-from) | none |
+| 4 | chat-thread.ask | actor.lawyer (Ana) | change | Ana writes "reply to Grace about Acme" | until Clavia's reply ends; look again every 5 seconds, up to 2 minutes |
+| 5 | chat-turn.build-an-actionables-inbox | actor.clavia | seen: a grounded reply | the drafted reply names the contract's dates and the clause it rests on, with Copy and Post reply (chat-turn.build-an-actionables-inbox.r.a-reply-from-the-inbox-is-grounded-and-closes-the-ask) | none |
+
+## journey.the-playbook-changes-between-two-jobs · Ana's playbook loses a clause between her summary and her redline
+
+actor: actor.lawyer
+goal: summarise an NDA, change the playbook, then redline the NDA, and see which playbook the agent is handed each time
+
+This story tests the target of the Chat PRD. The hand-over of the playbook has no code yet, so nothing here
+runs today.
+
+| n | action | who | scene | must be seen | wait |
+|---|---|---|---|---|---|
+| 1 | chat-thread.ask | actor.lawyer (Ana) | lead-in | Ana sends northwind-nda.docx with her NDA playbook chip and asks "Summarise this contract" | until Clavia's reply ends; look again every 5 seconds, up to 2 minutes |
+| 2 | chat-thread.summarise-a-contract | actor.lawyer (Ana) | build: the summary | the reply carries the summary and its source | none |
+| 3 | chat-turn.hand-the-playbook-to-the-agent | actor.clavia | build: the playbook | the agent is handed the NDA playbook's positions, with the non-solicit position among them (chat-turn.hand-the-playbook-to-the-agent.r.a-summary-memo-or-list-is-handed-its-playbook) | none |
+| 4 | obj-lb-playbook-clause.remove | actor.lawyer (Ana) | change for chat-turn.hand-the-playbook-to-the-agent | on Playbooks, Ana removes the non-solicit clause from her NDA playbook | none |
+| 5 | chat-thread.ask | actor.lawyer (Ana) | lead-in | back in the chat, Ana asks for a redline of the same NDA against the same playbook | until Clavia's reply ends; look again every 5 seconds, up to 2 minutes |
+| 6 | chat-thread.redline-against-a-playbook | actor.lawyer (Ana) | build: the redline | the reply says how many positions needed changes | none |
+| 7 | chat-turn.show-tracked-changes-on-a-document | actor.clavia | build: the marked-up contract | the redline opens beside the chat, each change with its card | none |
+| 8 | chat-turn.hand-the-playbook-to-the-agent | actor.clavia | seen: after the change | which version the agent is handed now, with or without the non-solicit position, waits on q.chat-turn-mark-up-a-document-which-playbook-version (chat-turn.hand-the-playbook-to-the-agent.r.the-agent-is-handed-the-playbook) | none |
+| 9 | chat-thread.ask | actor.lawyer (Ana) | lead-in | Ana asks "Pull the issues from this NDA into an issues list." | until Clavia's reply ends; look again every 5 seconds, up to 2 minutes |
+| 10 | chat-thread.pull-an-issues-list | actor.lawyer (Ana) | build: the list | the issues open as a table with a redline card beside it | none |
+| 11 | chat-turn.hand-the-playbook-to-the-agent | actor.clavia | build: the playbook | the agent is handed a playbook for the list in the same way as for the redline; which one, as Ana named none this time, and which version after the clause went, waits on q.chat-thread-which-playbook-a-summary-memo-or-list-uses (chat-turn.hand-the-playbook-to-the-agent.r.a-summary-memo-or-list-is-handed-its-playbook) | none |
+| 12 | chat-thread.ask | actor.lawyer (Ana) | lead-in | Ana asks "Write a memo on this NDA." | until Clavia's reply ends; look again every 5 seconds, up to 2 minutes |
+| 13 | chat-thread.write-a-memo-on-a-document | actor.lawyer (Ana) | build: the memo | the memo is written in the house layout, with a redline card beside it | none |
+| 14 | chat-turn.hand-the-playbook-to-the-agent | actor.clavia | build: the playbook | the agent is handed the playbook for the memo too; which one, when Ana names none, waits on q.chat-thread-which-playbook-a-summary-memo-or-list-uses | none |
+| 15 | chat-thread.ask | actor.lawyer (Ana) | lead-in | Ana asks "Write the memo again, on the redline we have" | until Clavia's reply ends; look again every 5 seconds, up to 2 minutes |
+| 16 | chat-thread.write-a-memo-on-a-document | actor.lawyer (Ana) | build: the memo on the redline | the memo has a redline card beside it | none |
+| 17 | chat-turn.hand-the-review-state-to-the-agent | actor.clavia | build: the review state | the agent is handed the redline's changes with their state, and each issue in the memo names its tracked change (chat-turn.hand-the-review-state-to-the-agent.r.an-issues-list-or-a-memo-is-handed-its-review) | none |
+
 ## The channel intake stories (part-4-requests, Intake part 2)
 
 Four stories for feat.intake-channels: a Slack mention that becomes a request and stays joined, a
