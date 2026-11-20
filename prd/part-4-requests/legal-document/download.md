@@ -89,7 +89,11 @@ reads only the comments they are tagged in. Until `Legal Document | Word Comment
 handed every thread to whoever the request was assigned or delegated to; that carve-out is gone, and
 `f.download-hands-a-non-legal-assignee-every-thread` is fixed. Who counts as legal is no longer a member's role
 or status: since dec.2026-11-02.no-member-records it is whoever holds an app Legal role, which
-answers q.legal-document-download-invited-legal.
+answers q.legal-document-download-invited-legal. Since dec.2026-11-19.side-and-level-roles-given-by-six-teams
+legal means the Legal side: the Legal access role, at any level, read against `legalSideRoleIds` in the
+settings row's `legalAccess`, with an empty or unreadable setting refusing; a Non-Legal Admin and a
+share role Admin are not legal. The run's read of the app's Legal role is a gap until it reads the
+side role.
 
 ```example
 id: legal-document.download.x.a-non-legal-assignee-gets-only-their-threads
@@ -98,7 +102,7 @@ case: who-may
 states: []
 given:
   - v1 of a document has three threads: an internal one written by a lawyer that mentions nobody, one that mentions Zoe, and one Zoe wrote
-  - the request is assigned to Zoe, who holds no Legal role
+  - the request is assigned to Zoe, who is on the Non-Legal side (no Legal access role)
 when: Zoe presses Download on v1
 then:
   - the Word file holds the thread that mentions her and the one she wrote, and not the internal one
@@ -223,7 +227,7 @@ case: who-may
 states: []
 given:
   - v1 of a document has two threads, one mentioning the person who asked and one that does not
-when: a lawyer who holds the app's Legal role presses Download on v1
+when: a lawyer, who holds the Legal access role, presses Download on v1
 then:
   - the Word file holds both threads with their replies
   - read back: the person who asked, pressing Download on v1, gets a file with only the thread that mentions them
@@ -237,7 +241,7 @@ case: who-may
 states: []
 given:
   - v1 of Lumen-Acme-Mutual-NDA-TEST has one thread, written by a lawyer and mentioning nobody
-when: a signed-in user who holds no Legal role, does not have the request and is not named in it presses Download on v1
+when: a signed-in user who holds no Legal access role, does not have the request and is not named in it presses Download on v1
 then:
   - the Word file holds the document and no comment
 proof: none

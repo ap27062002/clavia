@@ -123,7 +123,7 @@ rules: [legal-document.track-changes.r.every-edit-is-marked, legal-document.trac
 case: n/a: the main path, not a case
 states: [legal-document.s.live]
 given:
-  - Ana has the Legal app role and opens the Northwind NDA's newest version; Track changes is on
+  - Ana holds the Legal access role and opens the Northwind NDA's newest version; Track changes is on
 when: Ana selects "two years" and types "three years"
 then:
   - "two years" stays on the page struck through in red, marked as deleted by Ana
@@ -154,7 +154,7 @@ case: who-may
 states: [legal-document.s.live]
 given:
   - Ana's change of "two years" to "three years" is saved as tracked, and Clavia proposed a liability cap
-when: Priya, who asked for the request and has no Legal role, opens the document
+when: Priya, who asked for the request and is on the Non-Legal side, opens the document
 then:
   - Priya reads "three years" as plain text, with "two years" hidden
   - Clavia's liability cap is drawn as Clavia's marked change

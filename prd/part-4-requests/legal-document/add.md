@@ -340,7 +340,7 @@ sources:
 Apoorva Ankit chose this on Atlas LB-561 on 2026-11-11, in his words "2A, but give user the message that it failed" (dec.2026-11-11.a-failed-add-removes-what-it-made).
 
 #### legal-document.add.r.who-may-add · Only legal adds a document or a version, plus the person who asked while they submit
-**When** `Legal Document | Add` is called, **the system shall** run it only for a person who holds an app Legal role, and **shall** refuse every other caller, the deal team and the person who asked included, with the reason, adding nothing and making no editable doc. The person who asked adds papers only while they submit: Submit Request from the New Request dialog **shall** itself add their templates and Their paper in the same run that makes the request, with no new stored field, so a later Add by them is refused; a paper that fails in that run fails the whole submission, which is undone and the person told, as legal-intake-settings.legal-intake-create-request.r.a-failed-run-leaves-nothing-behind says. The check **shall** be made by the automation from the platform's caller, not from what the caller passes. Not built yet: today Add checks nothing about who calls it, and the dialog calls Add once per paper after the request is made.
+**When** `Legal Document | Add` is called, **the system shall** run it only for a person on the Legal side (the Legal access role, at any level; a Non-Legal Admin and a share role Admin do not count, dec.2026-11-19.side-and-level-roles-given-by-six-teams), and **shall** refuse every other caller, the deal team and the person who asked included, with the reason, adding nothing and making no editable doc. The person who asked adds papers only while they submit: Submit Request from the New Request dialog **shall** itself add their templates and Their paper in the same run that makes the request, with no new stored field, so a later Add by them is refused; a paper that fails in that run fails the whole submission, which is undone and the person told, as legal-intake-settings.legal-intake-create-request.r.a-failed-run-leaves-nothing-behind says. The check **shall** be made by the automation from the platform's caller, not from what the caller passes. Not built yet: today Add checks nothing about who calls it, and the dialog calls Add once per paper after the request is made.
 
 ```rule
 id: legal-document.add.r.who-may-add
@@ -357,6 +357,7 @@ proofs: []
 sources:
   - pm:answers.md "legal only, plus the person who asked while they submit"
   - pm:answers.md "the submit call itself adds the asker's templates and files in the same run that makes the request"
+  - pm:request-2026-11-19-side-and-level-access.md "So now I would like to get this implemented um, everywhere in the complete application."
 ```
 
 ## 3. Examples
@@ -562,7 +563,7 @@ rules: [legal-document.add.r.who-may-add]
 case: who-may
 states: [legal-document.s.live]
 given:
-  - RQ-1750 has Ana holding an app Legal role, Roger as the person who asked, and Dee on its deal team
+  - RQ-1750 has Ana holding the Legal access role, Roger as the person who asked, and Dee on its deal team
 when: Roger submits RQ-1750 with Their paper, then Ana, Dee and Roger each upload a .docx to it
 then:
   - Roger's paper and Ana's file are added; Roger's paper is added by the submit itself, in the run that makes RQ-1750

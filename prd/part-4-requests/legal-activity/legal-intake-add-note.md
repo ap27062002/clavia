@@ -405,12 +405,13 @@ sources:
   - fe:clavia/intake/RequestPage.tsx "const sayAs: 'reply' | 'note' = legal ? 'note' : 'reply'"
 ```
 
-Anyone else who can post on this page (somebody without a Legal role) still writes a reply, the one
+Anyone else who can post on this page (somebody not on the Legal side, that is without the Legal access role,
+dec.2026-11-19.side-and-level-roles-given-by-six-teams) still writes a reply, the one
 kind their own view can show them. The run is unchanged: it still stores what the page asks for,
 and the page now asks a legal author for a note every time.
 
 #### legal-activity.legal-intake-add-note.r.a-note-reaches-the-people-it-names · A note that names the requester or a non-legal stakeholder reaches that person
-**When** an internal note names the person who asked or a stakeholder who holds no Legal role, **the system shall** show that note to that person, and to nobody else outside legal, in the requester view of the request under Messages, and **shall** let them reply to it there, however long ago the note was written; a reply under the note reaches legal, its writer and anyone the reply itself names, and nobody else the note names; a person outside legal whom the note does not name **shall not** be shown it.
+**When** an internal note names the person who asked or a stakeholder who is not on the Legal side (holds no Legal access role, dec.2026-11-19.side-and-level-roles-given-by-six-teams), **the system shall** show that note to that person, and to nobody else outside legal, in the requester view of the request under Messages, and **shall** let them reply to it there, however long ago the note was written; a reply under the note reaches legal, its writer and anyone the reply itself names, and nobody else the note names; a person outside legal whom the note does not name **shall not** be shown it.
 
 ```rule
 id: legal-activity.legal-intake-add-note.r.a-note-reaches-the-people-it-names
@@ -425,6 +426,7 @@ examples: [legal-activity.legal-intake-add-note.x.a-note-reaches-the-people-it-n
 proofs: []
 sources:
   - pm:answers.md "A note that @mentions the requester or a non-legal stakeholder is shown to that person in the requester view under Messages"
+  - pm:request-2026-11-19-side-and-level-access.md "I can have a person with legal, I can have a non-legal role, I can have an admin role"
   - pm:answers.md "Anyone not mentioned never sees it"
   - pm:answers.md "yes: every note that names a person outside legal is shown to them, whenever it was written"
   - pm:answers.md "legal, the writer, and anyone the reply itself names, and nobody else the note names"
@@ -703,7 +705,7 @@ rules: [legal-activity.legal-intake-add-note.r.a-note-reaches-the-people-it-name
 case: not-allowed
 states: []
 given:
-  - Roger asked for RQ-1052; Priya is a stakeholder on it with no Legal role, and so is Tom
+  - Roger asked for RQ-1052; Priya is a stakeholder on it on the Non-Legal side, and so is Tom
 when: Ana posts "@Roger can you send the signed copy?"
 then:
   - Ana's toast reads Posted. Roger can see this.
@@ -720,7 +722,7 @@ rules: [legal-activity.legal-intake-add-note.r.the-person-who-asked-may-answer-l
 case: who-may
 states: []
 given:
-  - Roger asked for RQ-2013; Mei is a stakeholder on it with no Legal role
+  - Roger asked for RQ-2013; Mei is a stakeholder on it on the Non-Legal side
   - Ana in legal sends Roger the message "hi" with Message the requester; it names nobody
 when: Roger opens his requester view
 then:
@@ -801,7 +803,7 @@ case: who-may
 states: []
 given:
   - RQ-1052 was asked for by Roger, is assigned to Ana the lawyer, and has Dev on its deal team
-  - Mia is in sales, holds no Legal role, and holds RQ-1052's id from a forwarded message
+  - Mia is in sales, is on the Non-Legal side, and holds RQ-1052's id from a forwarded message
   - a call arrives with no signed-in user behind it
 when: Mia, and then the call with nobody signed in, post an internal note on RQ-1052
 then:
@@ -819,7 +821,7 @@ case: who-may
 states: []
 given:
   - RQ-1052 was asked for by Roger, is assigned to Ana, and has Dev on its deal team
-  - Dev holds no Legal role, and he did not submit RQ-1052
+  - Dev is on the Non-Legal side, and he did not submit RQ-1052
   - Mia is in sales, is on none of those lists, and holds RQ-1052's id
 when: Dev, and then Mia, post an internal note on RQ-1052
 then:
@@ -984,9 +986,9 @@ and is answered on the request's own pages.
 | id | screen control | text shown | what really happens | rule | match |
 |---|---|---|---|---|---|
 | legal-activity.legal-intake-add-note.t.send-the-reply | screen.request-page.say-send | Send the reply, or Post it | nothing is sent: the words are written on the request, and the person who asked reads them only if they open their own view again | legal-activity.legal-intake-add-note.r.nothing-leaves-the-app | no |
-| legal-activity.legal-intake-add-note.t.posted-toast | screen.request-page.say-send | Posted. The requester can see this. / Posted. <names> can see this. / Posted. This stays inside legal. | exactly that, and it is read off the line that was written: the screen asks the answer whether the new line is held inside legal (fe:clavia/intake/RequestPage.tsx "result.activity?.internal === false"). A note that names the person who asked or a stakeholder on the deal team reaches them under Messages (legal-activity.legal-intake-add-note.r.a-note-reaches-the-people-it-names), so since LB-318 the toast names them, as Posted. Roger Lee can see this. or Posted. Roger Lee and Priya Shah can see this.; a note that names nobody on the request stays inside legal (fe:clavia/intake/noteReach.ts "can see this.") | legal-activity.legal-intake-add-note.r.the-kind-and-who-may-read-it-come-from-one-test | yes |
+| legal-activity.legal-intake-add-note.t.posted-toast | screen.request-page.say-send | Posted. The requester can see this. / Posted. <names> can see this. / Posted. This stays inside legal. | exactly that, and it is read off the line that was written: the screen asks the answer whether the new line is held inside legal (fe:clavia/intake/RequestPage.tsx "result.activity?.internal === false"). A note that names the person who asked or a stakeholder on the deal team reaches them under Messages (legal-activity.legal-intake-add-note.r.a-note-reaches-the-people-it-names, with legal read as dec.2026-11-19.side-and-level-roles-given-by-six-teams says), so since LB-318 the toast names them, as Posted. Roger Lee can see this. or Posted. Roger Lee and Priya Shah can see this.; a note that names nobody on the request stays inside legal (fe:clavia/intake/noteReach.ts "can see this.") | legal-activity.legal-intake-add-note.r.the-kind-and-who-may-read-it-come-from-one-test | yes |
 | legal-activity.legal-intake-add-note.t.the-requester-sees-this | screen.request-page.say-reply | nothing: the line The requester sees this in their own view of the request. is gone from under the box (LB-318) | legal's post is a note, so no line under the box promises the requester anything | legal-activity.legal-intake-add-note.r.legal-posts-a-note-from-the-box | yes |
-| legal-activity.legal-intake-add-note.t.never-shown-a-note | screen.request-page.say-note | nothing: the line Only people in legal see this. The requester is never shown a note. is gone from under the box (LB-318); the toast Posted. This stays inside legal. is what says it now | true today. Once a note that names the requester reaches them (legal-activity.legal-intake-add-note.r.a-note-reaches-the-people-it-names) the old line would have been false, which is part of why it went | legal-activity.legal-intake-add-note.r.legal-posts-a-note-from-the-box | yes |
+| legal-activity.legal-intake-add-note.t.never-shown-a-note | screen.request-page.say-note | nothing: the line Only people in legal see this. The requester is never shown a note. is gone from under the box (LB-318); the toast Posted. This stays inside legal. is what says it now | true today. Once a note that names the requester reaches them (legal-activity.legal-intake-add-note.r.a-note-reaches-the-people-it-names, as dec.2026-11-19.side-and-level-roles-given-by-six-teams reads the sides) the old line would have been false, which is part of why it went | legal-activity.legal-intake-add-note.r.legal-posts-a-note-from-the-box | yes |
 | legal-activity.legal-intake-add-note.t.send-answer | screen.requester-portal.send-answer | Send Answer, and Sending… while it runs | it writes a reply on the request; nothing is sent to legal, to the channel the ask came in on, or to anybody | legal-activity.legal-intake-add-note.r.nothing-leaves-the-app | no |
 | legal-activity.legal-intake-add-note.t.sent-to-the-assignee | screen.requester-portal.send-answer | Your answer is saved on the request. (fe:clavia/intake/RequesterPortal.tsx "toast.success('Your answer is saved on the request.')") | exactly that: the line is written on the request and nobody is told. Until LB-320 the toast said Sent to <first name>, naming whoever had the request, when that person was told nothing; it now names no one, so the row's id names the old words | legal-activity.legal-intake-add-note.r.nothing-leaves-the-app | yes |
 | legal-activity.legal-intake-add-note.t.or-reply-to-the-channel | screen.requester-portal.answer-box | nothing about the channel: the box shows Your answer and Send Answer only (fe:clavia/intake/requesterAnswerText.test.ts "expect(source).not.toContain('lands here too')") | true: nothing reads a channel on this layer and nothing watches one, and the box no longer says otherwise. Until LB-320 it said Or reply to the <channel>; it lands here too, so the row's id names the old words | legal-activity.legal-intake-add-note.r.nothing-leaves-the-app | yes |

@@ -237,7 +237,7 @@ own rule is legal-repository-document.r.the-list-loads-as-the-intake-list-does.
 
 | id | screen | where | source |
 |---|---|---|---|
-| screen.repository-list | Repository list | ours: the Repository item in the nav rail, after Intake, route /repository; Legal roles only | pm:request-2026-11-12-repository.md "is added to the navigation as a new top-level item. Choosing it opens the list page." · pm:request-2026-11-12-repository.md "/repository; /vault and /vault/:id open the Repository list; the item sits after Intake, where Vault was" |
+| screen.repository-list | Repository list | ours: the Repository item in the nav rail, after Intake, route /repository; people on the Legal side only, any level (legal-repository-document.c.may-use) | pm:request-2026-11-12-repository.md "is added to the navigation as a new top-level item. Choosing it opens the list page." · pm:request-2026-11-12-repository.md "/repository; /vault and /vault/:id open the Repository list; the item sits after Intake, where Vault was" |
 | screen.repository-upload-menu | Upload menu | ours: a menu that opens under the Upload button of the list | pm:request-2026-11-12-repository.md "the page's only primary button. It opens a menu:" |
 | screen.repository-sharepoint-picker | Microsoft's SharePoint picker | ours: Microsoft's own file picker, opened over the list on the company connection; an outside screen | pm:request-2026-11-12-repository.md "Clavia opens the source's" |
 | screen.repository-google-drive-picker | Google's Google Drive picker | ours: Google's own file picker, opened over the list on the company connection; an outside screen | pm:request-2026-11-12-repository.md "Clavia opens the source's" |

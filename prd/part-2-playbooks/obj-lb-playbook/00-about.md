@@ -24,12 +24,22 @@ Every read and every automation finds a playbook by its `playbook_key`, not by i
 playbook made in this app gets a new record id and keeps the key it was given, so the two are not
 the same string: fe:data/playbooks.ts "THE HANDLE FOR A PLAYBOOK IS ITS `playbook_key`, NOT ITS RECORD ID."
 
-A playbook is a draft, published or archived. A draft is private to its owner, its editors and anyone its chat is shared with, though an Admin on the Legal team may read it. Publishing makes a
+A playbook is a draft, published or archived. A draft is private to its owner, its editors and anyone its chat is shared with, though a Legal Admin may read it. Publishing makes a
 version, sets who can view it, and gives it a link. Reviews of contracts use the published version.
 
 Who may see it and who may change it are rules on this page (obj-lb-playbook.r.who-may-see-a-playbook,
 obj-lb-playbook.r.editors-are-the-owner-and-chat-openers). Today only the screens check them. The PM
 decided the server must check every read and every write. That is the biggest gap on this page.
+
+On these pages "on the Legal side" means the person holds the Legal access side role; "a Legal
+Admin" means the Legal access side role and the Admin level role; "a Legal Senior" and "a Legal
+Junior" mean the Legal access side role and that level role. Both roles come from the one of six
+teams the person is in, and every gate reads the two roles from the settings row's `legalAccess`
+(`legalSideRoleIds`, `adminRoleIds`, `seniorRoleIds`, `juniorRoleIds`), never a team id, a role
+name or an id written into the code, and an empty setting refuses
+(dec.2026-11-19.side-and-level-roles-given-by-six-teams). The Admin, Contributor and Commenter
+roles on a playbook's chat are share roles on that one chat: they make a person an editor or a
+commenter of that playbook and never put them on the Legal side or make them a Legal Admin.
 
 ## 2. Fields
 The store declares 14 fields: be:entities/ENTITY_TYPE/OBJ_lb_playbook_4.json "columnCounts". The
@@ -69,9 +79,9 @@ browser is now history (obj-lb-playbook.r.the-browser-writes-the-row-itself, rem
 ## 3. States
 | id | state | meaning | stored as | enters by | leaves by | final? | source |
 |---|---|---|---|---|---|---|---|
-| obj-lb-playbook.s.draft | Draft | not published yet, or brought back from the archive. Only the owner and its editors see it, and an Admin on the Legal team sees and edits it (obj-lb-playbook.r.who-may-see-a-playbook, obj-lb-playbook.r.a-legal-admin-does-everything-on-every-playbook, under dec.2026-11-02.who-may-see-and-change-a-playbook) | `status = draft` | obj-lb-playbook.create, obj-lb-playbook.lb-playbook-duplicate, obj-lb-playbook.lb-playbook-import-from-eb; obj-lb-playbook.lb-playbook-archive-unarchive, from Archived, always (decided) | obj-lb-playbook-version.lb-playbook-publish; obj-lb-playbook.lb-playbook-archive-archive; obj-lb-playbook.lb-playbook-archive-delete | no | be:entities/ENTITY_TYPE/OBJ_lb_playbook_4.json "default" · be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_5.json "Put the playbook back to draft" |
+| obj-lb-playbook.s.draft | Draft | not published yet, or brought back from the archive. Only the owner and its editors see it, and a Legal Admin sees and edits it (obj-lb-playbook.r.who-may-see-a-playbook, obj-lb-playbook.r.a-legal-admin-does-everything-on-every-playbook, under dec.2026-11-02.who-may-see-and-change-a-playbook; a Legal Admin as dec.2026-11-19.side-and-level-roles-given-by-six-teams reads one) | `status = draft` | obj-lb-playbook.create, obj-lb-playbook.lb-playbook-duplicate, obj-lb-playbook.lb-playbook-import-from-eb; obj-lb-playbook.lb-playbook-archive-unarchive, from Archived, always (decided) | obj-lb-playbook-version.lb-playbook-publish; obj-lb-playbook.lb-playbook-archive-archive; obj-lb-playbook.lb-playbook-archive-delete | no | be:entities/ENTITY_TYPE/OBJ_lb_playbook_4.json "default" · be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_5.json "Put the playbook back to draft" |
 | obj-lb-playbook.s.live | Published | published at least once. Reviews use its published version. Its audience may see it | `status = live` | obj-lb-playbook-version.lb-playbook-publish, from Draft | obj-lb-playbook.lb-playbook-archive-archive; obj-lb-playbook.lb-playbook-archive-delete, which since 2026-11-09 deletes a published playbook completely too | no | live:playbook.publish.v3.ts "sets the playbook live at that version number." |
-| obj-lb-playbook.s.archived | Archived | put away. New reviews cannot pick it. Only the owner and its editors see it, and an Admin on the Legal team sees and edits it (obj-lb-playbook.r.a-legal-admin-does-everything-on-every-playbook, under dec.2026-11-02.who-may-see-and-change-a-playbook). Its clauses are read only (obj-lb-playbook-clause.r.an-archived-playbooks-clauses-are-read-only, under dec.2026-11-02.playbook-delete-and-archive) | `status = archived` | obj-lb-playbook.lb-playbook-archive-archive (until 2026-11-09 a delete that could not be real archived too; the PM removed that guard, obj-lb-playbook.lb-playbook-archive-delete.r.a-delete-is-unconditional) | obj-lb-playbook.lb-playbook-archive-unarchive | no | be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_5.json "Archive the playbook" |
+| obj-lb-playbook.s.archived | Archived | put away. New reviews cannot pick it. Only the owner and its editors see it, and a Legal Admin sees and edits it (obj-lb-playbook.r.a-legal-admin-does-everything-on-every-playbook, under dec.2026-11-02.who-may-see-and-change-a-playbook; a Legal Admin as dec.2026-11-19.side-and-level-roles-given-by-six-teams reads one). Its clauses are read only (obj-lb-playbook-clause.r.an-archived-playbooks-clauses-are-read-only, under dec.2026-11-02.playbook-delete-and-archive) | `status = archived` | obj-lb-playbook.lb-playbook-archive-archive (until 2026-11-09 a delete that could not be real archived too; the PM removed that guard, obj-lb-playbook.lb-playbook-archive-delete.r.a-delete-is-unconditional) | obj-lb-playbook.lb-playbook-archive-unarchive | no | be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_5.json "Archive the playbook" |
 
 A real delete removes the row, so "deleted" is not a state. See obj-lb-playbook.c.delete-is-real.
 
@@ -163,9 +173,9 @@ Made by the script into [generated/points-at-me.md](../../generated/points-at-me
 ## 8. Conditions
 | id | name | test, in plain words | source |
 |---|---|---|---|
-| obj-lb-playbook.c.may-see | may see this playbook | the person is signed in, and one of these holds: they own it; they may edit it (obj-lb-playbook.c.may-edit), in every state; the chat kept on the playbook (`chat_id`) is shared with them in any role, a Commenter included, in every state (dec.2026-11-13.a-chat-commenter-reads-the-playbook-only); they are an Admin on the Legal team; or the playbook is published and its audience takes them in (`workspace` takes in everyone signed in, `restricted` takes in the people in `shared_with`). A draft and an archived playbook are seen by the owner, by anyone who may edit it, by anyone the playbook's chat is shared with, and by an Admin. The audience only adds viewers and never takes an editor away. An Admin on the Legal team may edit every playbook too, so the Admin case adds an editor and never a reader (obj-lb-playbook.r.a-legal-admin-does-everything-on-every-playbook, decided 2026-11-17). The server checks it (decided). Today the screens check it without the Admin case, and the server checks nothing | fe:data/playbookAccess.ts "export function canSee(row: Access, viewer: PlaybookViewer)" · fe:data/playbookAccess.ts "if (viewer.chat && (viewer.chat.canSend \|\| viewer.chat.canComment)) return true" · pm:answers.md "they should be able to view the playbook" · pm:answers.md "so an admin sees every playbook whoever it is shared with" · pm:answers.md "an admin sees every playbook, draft or live, read only unless they are also an editor" · pm:answers.md "anyone who may edit a playbook also sees it while it is a draft and while it is archived" · pm:answers.md "anyone who may edit a playbook sees it in every state, draft, published and archived" · pm:answers.md "the server enforces who may see a playbook" |
-| obj-lb-playbook.c.may-edit | may edit this playbook | the person owns it, or holds the Admin or the Contributor role on the chat kept on the playbook (`chat_id`), read from their own role row on that chat, else the link's row (decided: dec.2026-11-13.a-chat-commenter-reads-the-playbook-only). An Admin on the Legal team may edit every playbook, their own and anybody else's, without being an editor of it (obj-lb-playbook.r.a-legal-admin-does-everything-on-every-playbook, decided 2026-11-17). A Commenter on that chat may not edit; they see it (obj-lb-playbook.c.may-see) and comment. A chat named in an address never counts. The screens check it; the server checks it in the edit, import and restore automations on QA only, and UAT's copies still let the owner alone (Atlas LB-637) | fe:data/playbookAccess.ts "export type PlaybookChatRights = { canSend: boolean; canComment: boolean }" · fe:data/chatShare.ts "return { canSend: works, canComment: works" · pm:answers.md "besides its owner, anyone who can open the chat behind a playbook may edit it" · pm:answers.md "commentor should not be able to edit the playbook" |
-| obj-lb-playbook.c.may-create | may create a playbook | the person is on the Legal team, in any role — Admin, Senior or Junior. Nobody on the Non-Legal team may, whatever their role: Legal and Non-Legal are teams and Admin, Senior and Junior are the roles inside them, which the PM corrected on 2026-11-17 (q.obj-lb-playbook-legal-and-non-legal-are-teams-not-roles). Today the app creates through the create automation, which refuses anyone else; a direct write of the row is still open to anyone signed in. The Playbooks list draws New Playbook only for a person the create automation lets in: the Legal app role or a workspace Admin role (`mayCreatePlaybook`) | pm:answers.md "any Legal role (Admin, Senior, Junior) may create a playbook" |
+| obj-lb-playbook.c.may-see | may see this playbook | the person is signed in, and one of these holds: they own it; they may edit it (obj-lb-playbook.c.may-edit), in every state; the chat kept on the playbook (`chat_id`) is shared with them in any role, a Commenter included, in every state (dec.2026-11-13.a-chat-commenter-reads-the-playbook-only); they are a Legal Admin (dec.2026-11-19.side-and-level-roles-given-by-six-teams); or the playbook is published and its audience takes them in (`workspace` takes in everyone signed in, `restricted` takes in the people in `shared_with`). A draft and an archived playbook are seen by the owner, by anyone who may edit it, by anyone the playbook's chat is shared with, and by an Admin. The audience only adds viewers and never takes an editor away. A Legal Admin may edit every playbook too, so the Admin case adds an editor and never a reader (obj-lb-playbook.r.a-legal-admin-does-everything-on-every-playbook, decided 2026-11-17). The server checks it (decided). Today the screens check it with the Admin case, and the server checks nothing | fe:data/playbookAccess.ts "export function canSee(row: Access, viewer: PlaybookViewer)" · fe:data/playbookAccess.ts "a Legal Admin sees every playbook, whoever it is shared with" · fe:data/playbookAccess.ts "if (viewer.chat && (viewer.chat.canSend \|\| viewer.chat.canComment)) return true" · pm:answers.md "they should be able to view the playbook" · pm:answers.md "so an admin sees every playbook whoever it is shared with" · pm:answers.md "an admin sees every playbook, draft or live, read only unless they are also an editor" · pm:answers.md "anyone who may edit a playbook also sees it while it is a draft and while it is archived" · pm:answers.md "anyone who may edit a playbook sees it in every state, draft, published and archived" · pm:answers.md "the server enforces who may see a playbook" |
+| obj-lb-playbook.c.may-edit | may edit this playbook | the person owns it, or holds the Admin or the Contributor role on the chat kept on the playbook (`chat_id`), read from their own role row on that chat, else the link's row (decided: dec.2026-11-13.a-chat-commenter-reads-the-playbook-only). Those are share roles on that one chat: the chat's Admin is not the Admin level role and never makes a person a Legal Admin (dec.2026-11-19.side-and-level-roles-given-by-six-teams). A Legal Admin may edit every playbook, their own and anybody else's, without being an editor of it (obj-lb-playbook.r.a-legal-admin-does-everything-on-every-playbook, decided 2026-11-17). A Commenter on that chat may not edit; they see it (obj-lb-playbook.c.may-see) and comment. A chat named in an address never counts. The screens check it; the server checks it in the edit, import and restore automations on QA only, and UAT's copies still let the owner alone (Atlas LB-637) | fe:data/playbookAccess.ts "export type PlaybookChatRights = { canSend: boolean; canComment: boolean }" · fe:data/chatShare.ts "return { canSend: works, canComment: works" · pm:answers.md "besides its owner, anyone who can open the chat behind a playbook may edit it" · pm:answers.md "commentor should not be able to edit the playbook" |
+| obj-lb-playbook.c.may-create | may create a playbook | the person is on the Legal side, at any level — a Legal Admin, a Legal Senior or a Legal Junior: they hold the Legal access side role, read from the settings row's `legalAccess.legalSideRoleIds` (dec.2026-11-19.side-and-level-roles-given-by-six-teams). Nobody on the Non-Legal side may, at any level, a Non-Legal Admin included, and a share role (Admin, Contributor or Commenter) on some chat or playbook never counts. The PM's 2026-11-17 correction that Legal and Non-Legal are not levels (q.obj-lb-playbook-legal-and-non-legal-are-teams-not-roles) still holds: the side is given, with the level, by the one of six teams a person is in, and the gate reads the side role. Today the app creates through the create automation, which refuses anyone else; a direct write of the row is still open to anyone signed in. The automation and the Playbooks list (`mayCreatePlaybook`, which draws New Playbook) both read three role ids written into the code: the old Legal app role and two workspace Admin roles, so a Non-Legal person who holds a workspace Admin role is let in. Reading the ids from the code instead of the Legal access role in `legalAccess` is a gap | pm:answers.md "any Legal role (Admin, Senior, Junior) may create a playbook" · pm:request-2026-11-19-side-and-level-access.md "I can have a person with legal, I can have a non-legal role, I can have an admin role" · be:entities/WORKFLOW_DEFINITION/6ae9156156566c7449e7fec5_2.json "var isLegal = LEGAL_ROLE_IDS.some(" |
 | obj-lb-playbook.c.sharing-is-on | sharing is on | the app's sharing setting is not turned off. It is read live from Settings, `legal_intake_settings.playbookSharing` (the row's one `default` key), by the screens and, since Atlas LB-768 (Pranshu Lakhotia, QA, 15 Nov), by the agent's own tools too (`Clavia \| Read playbooks`, `Ask Clavia \| Get playbook by name`), so one switch governs both. A key the stored row does not hold counts as on, the same defaults `sharingConfig.ts` names (`SHARING`); those same defaults stand in while the Settings read is loading or has failed, so sharing never flickers off for a read that has not landed. While it is off, nobody publishes, the list shows only your own, and "Everyone at …" is offered only when a workspace group is set | fe:data/intakeRecords.ts "export function mergeSharingConfig(" · fe:data/intakeRecords.ts "playbookSharing?: SharingConfig" · fe:data/sharingConfig.ts "export const sharingOn = (config: SharingConfig = SHARING) => config.enableArtifactSharing !== false" · fe:data/sharingConfig.ts "export const SHARING: SharingConfig = {" |
 | obj-lb-playbook.c.delete-is-real | a delete may really delete | always: on 2026-11-09 the PM removed every condition, so every delete is complete — published or not, named by contracts or by none — and none archives instead (obj-lb-playbook.lb-playbook-archive-delete.r.a-delete-is-unconditional). Nothing is kept for the contracts and reviews that name it (obj-lb-playbook.lb-playbook-archive-delete.r.a-pinned-reviews-reference-after-a-delete). Automation version 4 deleted only a never-published playbook no contract references, and archived any other, the gap `f.playbook-delete-still-conditioned-and-owner-only`, closed by Atlas LB-642 | pm:answers.md "completely and without any condition" · pm:answers.md "there is no contract playbook relation to be established" |
 
@@ -270,7 +280,7 @@ proof: none
 ```
 
 #### obj-lb-playbook.r.every-write-checks-the-editor · Every playbook write goes through an automation that checks the person may edit
-**The system shall** make every write to a playbook and its clauses go through an automation that refuses a person who may not edit it (obj-lb-playbook.c.may-edit), as publish already does: the name, the description, the clauses and sections, who can view it and the link name; and who can view it and the link name, which ride on Publish, are the owner's alone. Today's browser checks move into those automations, and the browser no longer writes these rows itself.
+**The system shall** make every write to a playbook and its clauses go through an automation that refuses a person who may not edit it (obj-lb-playbook.c.may-edit, which takes in a Legal Admin on every playbook): the name, the description, the clauses and sections, who can view it and the link name. Publishing is the owner's or a Legal Admin's (obj-lb-playbook-version.lb-playbook-publish.r.the-owner-or-a-legal-admin-publishes); who can view it and the link name, which ride on Publish, stay the owner's until q.obj-lb-playbook-who-sets-the-audience says whether a Legal Admin who is not the owner may change them. Today's browser checks move into those automations, and the browser no longer writes these rows itself.
 
 ```rule
 id: obj-lb-playbook.r.every-write-checks-the-editor
@@ -291,6 +301,13 @@ sources:
   - be:entities/WORKFLOW_DEFINITION/6ae9156156566c7449e7fec5_2.json "Only the Legal team can create a playbook. Nothing was written."
 ```
 
+**Today's automations still refuse a Legal Admin (a gap).** Publish and `LB | playbook.edit` answer
+anyone but the owner with "Only the owner of this playbook can publish it." and "Only the owner of this
+playbook can edit it.", a Legal Admin included, where this rule and
+obj-lb-playbook.r.a-legal-admin-does-everything-on-every-playbook let a Legal Admin in
+(dec.2026-11-19.side-and-level-roles-given-by-six-teams). The refusal words for someone who may not
+edit or publish are owed with the gate.
+
 Each write has its own action page, marked `ours: no-code-yet`: obj-lb-playbook.create,
 obj-lb-playbook.rename, obj-lb-playbook.edit-description, obj-lb-playbook.set-audience,
 obj-lb-playbook.set-link-name, and the clause and section actions on obj-lb-playbook-clause. The gap
@@ -303,8 +320,9 @@ set_source_eb. It refuses an anonymous caller, then anyone but the owner, then a
 archived playbook, and writes nothing then
 (be:entities/WORKFLOW_DEFINITION/6ae9162c9be7ac5b0797fb4b_3.json "idOf(hit.ownerUserId) != me").
 It writes only the fields it lists, and never the status, the version or the published version
-(be:entities/WORKFLOW_DEFINITION/6ae9162c9be7ac5b0797fb4b_3.json "never written from here"); it writes no history row. `LB | playbook.create` refuses
-anyone without the Legal role or an Admin role (be:entities/WORKFLOW_DEFINITION/6ae9156156566c7449e7fec5_2.json "var isLegal = LEGAL_ROLE_IDS.some(").
+(be:entities/WORKFLOW_DEFINITION/6ae9162c9be7ac5b0797fb4b_3.json "never written from here"); it writes no history row. `LB | playbook.create` still checks role ids kept in its own code
+(be:entities/WORKFLOW_DEFINITION/6ae9156156566c7449e7fec5_2.json "var isLegal = LEGAL_ROLE_IDS.some(");
+how that differs from the decided Legal-side gate is told once, on obj-lb-playbook.create.r.only-the-legal-team-creates.
 The app now calls `set_audience`, `set_link_name` and `set_source_eb` too (LB-765): the Publish
 dialog, the list's Share dialog and the chat's import no longer write these fields on the row
 themselves (obj-lb-playbook.r.the-browser-writes-the-row-itself, removed), and the two action
@@ -334,7 +352,7 @@ proof: proof.playbook-write-by-a-non-editor-is-refused-and-a-contributor-is-let-
 ```
 
 #### obj-lb-playbook.r.who-may-see-a-playbook · The server shows a playbook only to those who may see it, and an Admin sees every one
-**The system shall** show a playbook, in the list, on its page, on its link page and to any direct call, only to a person who may see it (obj-lb-playbook.c.may-see), and shall check this on the server: publishing grants the viewers on the platform, the list returns only what this person may see, anyone who may edit it sees it in every state whoever the audience is, and an Admin on the Legal team sees every playbook whoever it is shared with.
+**The system shall** show a playbook, in the list, on its page, on its link page and to any direct call, only to a person who may see it (obj-lb-playbook.c.may-see), and shall check this on the server: publishing grants the viewers on the platform, the list returns only what this person may see, anyone who may edit it sees it in every state whoever the audience is, and a Legal Admin sees every playbook whoever it is shared with.
 
 ```rule
 id: obj-lb-playbook.r.who-may-see-a-playbook
@@ -353,7 +371,8 @@ sources:
   - pm:answers.md "anyone who may edit a playbook also sees it while it is a draft and while it is archived, besides its owner and an Admin"
   - pm:answers.md "the audience only adds viewers and never takes an editor away"
   - pm:answers.md "as decided: editors see it in every state, and a Legal Admin sees every playbook"
-  - fe:data/playbookAccess.ts "May this person see the playbook? The owner always; an Admin on the Legal team always"
+  - fe:data/playbookAccess.ts "May this person see the playbook? The owner always; a Legal Admin always, draft"
+  - pm:request-2026-11-19-side-and-level-access.md "I can have a person with legal, I can have a non-legal role, I can have an admin role"
 ```
 
 A draft stays private to its owner, its editors and an Admin until it is published, as
@@ -368,7 +387,7 @@ case: who-may
 states: [obj-lb-playbook.s.live]
 given:
   - Ana published "Vendor MSA" to Restricted, shared with Ben only
-  - Sam is a Junior on the Legal team, not Ana, not Ben, not an Admin
+  - Sam is a Legal Junior, not Ana, not Ben, not an Admin
 when: Sam opens the Playbooks list, and then calls the playbook read directly
 then:
   - the list Sam gets back has no "Vendor MSA" row
@@ -383,7 +402,7 @@ case: who-may
 states: [obj-lb-playbook.s.live]
 given:
   - Ana published "Vendor MSA" to Restricted, shared with Ben only
-  - Priya is an Admin on the Legal team
+  - Priya is a Legal Admin
 when: Priya opens the Playbooks list
 then:
   - "Vendor MSA" is in Priya's list
@@ -397,7 +416,7 @@ case: who-may
 states: [obj-lb-playbook.s.live]
 given:
   - Ana published "Vendor MSA" to Restricted, shared with Ben only, at the link vendor-msa-r1
-  - Priya is an Admin on the Legal team, named on neither its chat nor its shared_with list
+  - Priya is a Legal Admin, named on neither its chat nor its shared_with list
 when: Priya opens Vendor MSA's link page at /playbooks/vendor-msa-r1/details
 then:
   - the link page shows Vendor MSA, read-only
@@ -420,7 +439,7 @@ proof: none
 ```
 
 #### obj-lb-playbook.r.the-screens-hide-and-the-server-returns-everything · Today the screens hide what a person may not see, and the server returns every playbook
-**The system shall**, today, return every playbook row to anyone signed in, because the app's role grants every user every record, and shall leave it to the list, the playbook page, the link page and the Word add-in to hide a row that fails the screens' own test. Since LB-766 the list, the playbook page and the chat gate carry the Admin case (obj-lb-playbook.r.an-admin-reads-drafts-too); a bug found 17 Nov on QA left the link page (`linkPageState`) and the list's row filter checking neither the Admin flag nor a shared chat (two of `canSee`'s five callers had been left with the caller's third and fourth arguments out since LB-766, PR #638), so an Admin or a chat sharer still read "you need access" there even though the page and the chat gate already let them in. Fixed the same day: `canSee` now takes one required viewer object instead of two optional trailing arguments, so a caller leaving a right out fails to compile; the link page reads the Admin flag and the playbook's chat rights the same way the page does, and the list reads chat rights for the rows its own owner/admin/audience checks cannot already decide. The Word add-in's review picker (`livePlaybooks.ts`) still checks neither the Admin flag nor a shared chat, left as it stood on purpose: whether a review may pick a PUBLISHED playbook the person can only see because they are an Admin or a chat sharer is unchanged behaviour, not part of this fix.
+**The system shall**, today, return every playbook row to anyone signed in, because the app's role grants every user every record, and shall leave it to the list, the playbook page, the link page and the Word add-in to hide a row that fails the screens' own test. Since LB-766 the list, the playbook page and the chat gate carry the Admin case (obj-lb-playbook.r.an-admin-reads-drafts-too); a bug found 17 Nov on QA left the link page (`linkPageState`) and the list's row filter checking neither the Admin flag nor a shared chat (two of `canSee`'s five callers had been left with the caller's third and fourth arguments out since LB-766, PR #638), so an Admin or a chat sharer still read "you need access" there even though the page and the chat gate already let them in. Fixed the same day: `canSee` now takes one required viewer object instead of two optional trailing arguments, so a caller leaving a right out fails to compile; the link page reads the Admin flag and the playbook's chat rights the same way the page does, and the list reads chat rights for the rows its own owner/admin/audience checks cannot already decide. The Word add-in's review picker (`livePlaybooks.ts`) still checks neither the Admin flag nor a shared chat, left as it stood on purpose: whether a review may pick a PUBLISHED playbook the person can only see because they are an Admin or a chat sharer is unchanged behaviour, not part of this fix. The Admin flag the screens pass is `isLegalAdmin`, which asks for the Legal team's id and one Admin role id, both written into the code; dec.2026-11-19.side-and-level-roles-given-by-six-teams has it read the Legal access and Admin level roles from `legalAccess` instead, so that read is a gap.
 
 ```rule
 id: obj-lb-playbook.r.the-screens-hide-and-the-server-returns-everything
@@ -459,7 +478,7 @@ proof: proof.playbook-today-a-direct-read-returns-a-restricted-playbook
 ```
 
 #### obj-lb-playbook.r.editors-are-the-owner-and-chat-openers · The owner, and an Admin or a Contributor on the playbook's chat, may edit it
-**The system shall** let a playbook's owner, and anyone who holds the Admin or the Contributor role on the chat kept on the playbook (`chat_id`), edit the playbook: its clauses, sections, name and description, and work on it in that chat; shall let a Commenter on that chat see the playbook and the chat, read only, and comment, with no composer and no edits; and shall let anyone else who may see it only read it, and clone it only when they hold a Legal role (obj-lb-playbook.lb-playbook-duplicate.r.only-legal-may-copy). Only the chat kept on the playbook counts, never a chat named in an address.
+**The system shall** let a playbook's owner, and anyone who holds the Admin or the Contributor role on the chat kept on the playbook (`chat_id`), edit the playbook: its clauses, sections, name and description, and work on it in that chat; shall let a Commenter on that chat see the playbook and the chat, read only, and comment, with no composer and no edits; and shall let anyone else who may see it only read it, and clone it only when they hold the Legal access side role (obj-lb-playbook.lb-playbook-duplicate.r.only-legal-may-copy). Only the chat kept on the playbook counts, never a chat named in an address.
 
 ```rule
 id: obj-lb-playbook.r.editors-are-the-owner-and-chat-openers
@@ -478,6 +497,7 @@ sources:
   - fe:data/playbookAccess.ts "export type PlaybookChatRights = { canSend: boolean; canComment: boolean }"
   - fe:data/chatShare.ts "return { canSend: works, canComment: works"
   - fe:clavia/playbooks/PlaybookChatGate.tsx "const chat = usePlaybookChatAccess(row, playbookKey, me.userId)"
+  - pm:request-2026-11-19-side-and-level-access.md "I can have a person with legal, I can have a non-legal role, I can have an admin role"
 ```
 
 The screens read the person's own role row on the chat kept on the playbook, else the link's row
@@ -499,7 +519,7 @@ case: who-may
 states: [obj-lb-playbook.s.live]
 given:
   - Ana owns "Vendor MSA", published to the workspace
-  - Ben is a Junior on the Legal team, may see it, and may not open its chat
+  - Ben is a Legal Junior, may see it, and may not open its chat
 when: Ben opens "Vendor MSA"
 then:
   - Ben reads the published version, with no field he can type in
@@ -575,7 +595,7 @@ proof: none
 ```
 
 #### obj-lb-playbook.r.the-list-row-menu-holds-copy-link-and-download · A list row's menu holds every option, with Copy Link and Download
-**The system shall** give a row of the Playbooks list a menu of View, Edit with Chat, Rename, Share, Duplicate, Archive (or Restore), Copy Link, Download and, below a rule, Delete, and shall show each item only to whoever the same action lets in where the playbook itself offers it: View, Copy Link and Download to everyone who sees the row; Edit with Chat to an editor — the owner, or an Admin/Contributor on the playbook's chat (obj-lb-playbook.c.may-edit) — and Rename and Share to the owner, none of them on an archived playbook, and Share only while sharing is on; Duplicate where a copy can run (obj-lb-playbook.lb-playbook-duplicate.r.only-legal-may-copy); Archive (or Restore on an archived row) to the owner on their own row, and to an Admin on the Legal team on any row, the same test as Delete (obj-lb-playbook.r.an-admin-reads-drafts-too, found missing from the list for an Admin and fixed 17 Nov, LB-912; found missing for the owner's own row on review of that fix and added the same day); and Delete to the owner and to an Admin on the Legal team (obj-lb-playbook.lb-playbook-archive-delete.r.the-owner-or-a-legal-admin-deletes).
+**The system shall** give a row of the Playbooks list a menu of View, Edit with Chat, Rename, Share, Duplicate, Archive (or Restore), Copy Link, Download and, below a rule, Delete, and shall show each item only to whoever the same action lets in where the playbook itself offers it: View, Copy Link and Download to everyone who sees the row; Edit with Chat to an editor — the owner, or an Admin/Contributor on the playbook's chat (obj-lb-playbook.c.may-edit) — Rename to the owner and to a Legal Admin on any row (obj-lb-playbook.r.a-legal-admin-does-everything-on-every-playbook), and Share to the owner, none of them on an archived playbook, and Share only while sharing is on; Duplicate where a copy can run (obj-lb-playbook.lb-playbook-duplicate.r.only-legal-may-copy); Archive to a Legal Admin alone, on any row not already archived, and never to the owner as such (obj-lb-playbook.lb-playbook-archive-archive.r.only-a-legal-admin-archives); Restore on an archived row to the owner and to a Legal Admin (obj-lb-playbook.lb-playbook-archive-unarchive.r.the-owner-or-a-legal-admin-restores); and Delete to a Legal Admin alone (obj-lb-playbook.lb-playbook-archive-delete.r.only-a-legal-admin-deletes).
 
 ```rule
 id: obj-lb-playbook.r.the-list-row-menu-holds-copy-link-and-download
@@ -591,15 +611,18 @@ proofs: [proof.playbook-list-row-menu-admin-archive-restore, proof.playbook-list
 sources:
   - pm:answers.md "view , edit with chat , rename , duplicate , share and delete"
   - pm:request-2026-11-04-playbook-row-menu-all-options.md "we want all options"
+  - pm:request-2026-11-17-playbook-roles-and-teams.md "archive or delete only a legal admin can do"
   - fe:clavia/playbooks/playbookListRules.ts "export function rowMenuItems(s: RowMenuState): RowMenuItem[] {"
   - fe:clavia/playbooks/PlaybooksListScreen.tsx "rowMenuItems({ row, me, sharing, chat: isOwner(row, me.userId) ? undefined : rightsFor(row.chat_id, row.ownerUserId) })"
+  - pm:request-2026-11-19-side-and-level-access.md "I can have a person with legal, I can have a non-legal role, I can have an admin role"
 ```
 
 Built for LB-212, which reverses LB-309: the prototype's six items are back on the row
 (proto:src/playbooks.js "{ label: 'Edit with Chat', icon: 'rename', run: () => openPlaybook(pb.id, 'edit') },"),
 and Copy Link and Download, which LB-309 added, stay between Duplicate and the rule. Delete to an
 Admin is the PM's 2026-11-09 ruling (q.obj-lb-playbook-a-legal-admin-deletes-and-archives-completely);
-the row shows Delete to the owner and to a legal admin, and to nobody else
+since 2026-11-17 Delete sits on a row only for a Legal Admin, and a playbook's owner who is not one
+does not get it (obj-lb-playbook.lb-playbook-archive-delete.r.only-a-legal-admin-deletes)
 (fe:clavia/playbooks/playbookListRules.ts "...(archiverOrDeleter ? (['delete'] as const) : []),"),
 which closes the gap `f.playbook-row-menu-delete-owner-only` for Delete (Atlas LB-642). An item a person
 may not run is not shown, as in the title menu, rather than shown greyed. The row itself still opens
@@ -624,16 +647,22 @@ explicit "not the owner" check instead of the owner-or-admin test every other ow
 uses. Fixed the same day: the row menu now offers Archive (or Restore) to the owner on their own row
 too, the same `mayDeletePlaybook` test Delete already uses on this menu.
 
+Since overruled by the PM on 17 Nov (pm:request-2026-11-17-playbook-roles-and-teams.md "archive or
+delete only a legal admin can do"): Archive and Delete on the row are now a Legal Admin's alone, the
+owner included in the refusal, and the owner keeps only Restore. The owner-and-admin wording above is
+what the row did on 17 Nov, kept for anyone reading back.
+
 ```example
 id: obj-lb-playbook.x.the-row-menu
 rules: [obj-lb-playbook.r.the-list-row-menu-holds-copy-link-and-download]
 case: menu
 states: [obj-lb-playbook.s.live]
 given:
-  - Ana holds the Legal role and owns the published playbook "Vendor MSA"; sharing is on
+  - Ana holds the Legal access side role and the Senior level role, and owns the published playbook "Vendor MSA"; sharing is on
 when: Ana opens the menu on its row in the Playbooks list
 then:
-  - the menu shows View, Edit with Chat, Rename, Share, Duplicate, Archive, Copy Link, Download and, below a rule, Delete
+  - the menu shows View, Edit with Chat, Rename, Share, Duplicate, Copy Link and Download
+  - it shows no Archive and no Delete, because Ana is not a Legal Admin
 proof: none
 ```
 
@@ -643,12 +672,12 @@ rules: [obj-lb-playbook.r.the-list-row-menu-holds-copy-link-and-download]
 case: who-may
 states: [obj-lb-playbook.s.live, obj-lb-playbook.s.archived]
 given:
-  - Ben holds the Legal role; Ana owns "Vendor MSA", published to the workspace
+  - Ben holds the Legal access side role; Ana owns "Vendor MSA", published to the workspace
   - Ana also owns "Old NDA", archived
 when: Ben opens the menu on the row of "Vendor MSA", and Ana opens the menu on the row of "Old NDA"
 then:
   - Ben's menu shows View, Duplicate, Copy Link and Download, and nothing else
-  - Ana's menu on "Old NDA" has no Edit with Chat, Rename or Share; Restore and Delete are there
+  - Ana's menu on "Old NDA" has no Edit with Chat, Rename or Share; Restore is there, and Delete is not, because Ana is not a Legal Admin
 proof: none
 ```
 
@@ -1089,7 +1118,7 @@ states: [obj-lb-playbook.s.draft, obj-lb-playbook.s.live, obj-lb-playbook.s.arch
 status: removed
 decision: dec.2026-11-02.who-may-see-and-change-a-playbook
 questions: [q.playbook-admins-see-all-drafts-too]
-examples: [obj-lb-playbook.x.priya-reads-a-draft, obj-lb-playbook.x.an-admin-opens-a-restricted-playbooks-link, obj-lb-playbook.x.an-admin-archives-from-the-list]
+examples: [obj-lb-playbook.x.priya-reads-a-draft, obj-lb-playbook.x.an-admin-opens-a-restricted-playbooks-link]
 proofs: [proof.playbook-admin-opens-a-restricted-playbooks-link, proof.playbook-list-row-menu-admin-archive-restore]
 sources:
   - pm:answers.md "yes, drafts too: an admin sees every playbook, draft or live, read only unless they are also an editor"
@@ -1110,8 +1139,8 @@ obj-lb-playbook.r.who-may-see-a-playbook and stands; the reading-only part is re
 obj-lb-playbook.r.a-legal-admin-does-everything-on-every-playbook, which makes an Admin an editor of
 every playbook. The rule is kept here as the record of what was decided on 2026-11-02.
 
-#### obj-lb-playbook.r.a-legal-admin-does-everything-on-every-playbook · An Admin on the Legal team does every action on every playbook
-**While** a person is an Admin on the Legal team, **the system shall** let them see, edit, publish, archive and delete every playbook in the workspace, their own and anybody else's, in every state, and **shall** draw each of those controls for them, so an Admin never has to be made an editor of a playbook to work on it.
+#### obj-lb-playbook.r.a-legal-admin-does-everything-on-every-playbook · A Legal Admin does every action on every playbook
+**While** a person is a Legal Admin, **the system shall** let them see, edit, publish, archive and delete every playbook in the workspace, their own and anybody else's, in every state, and **shall** draw each of those controls for them, so an Admin never has to be made an editor of a playbook to work on it. A Legal Admin holds the Legal access and Admin roles. Neither a Non-Legal Admin nor a chat's Admin share role counts.
 
 ```rule
 id: obj-lb-playbook.r.a-legal-admin-does-everything-on-every-playbook
@@ -1120,20 +1149,25 @@ uses: [obj-lb-playbook.c.may-see, obj-lb-playbook.c.may-edit, obj-lb-playbook.c.
 cases: [who-may]
 states: [obj-lb-playbook.s.draft, obj-lb-playbook.s.live, obj-lb-playbook.s.archived]
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-11-19.side-and-level-roles-given-by-six-teams
 questions: [q.obj-lb-playbook-a-legal-admin-does-everything]
 examples: [obj-lb-playbook.x.an-admin-works-on-anothers-playbook]
 proofs: []
 sources:
   - pm:answers.md "an Admin on the Legal team may do every action on every playbook, their own and anybody else's"
   - pm:request-2026-11-17-playbook-roles-and-teams.md "Legal admin can do all the ctions see edit create a playbook or see edit a playbook of anyone else all playbooks are shown to legal admins can publish as well"
+  - pm:request-2026-11-19-side-and-level-access.md "I can have a person with legal, I can have a non-legal role, I can have an admin role"
 ```
 
-**None of it is built.** The screens carry the Admin case for seeing a playbook and for its title
-menu since LB-766, and nothing else: editing is checked against the owner and the playbook's chat
-(obj-lb-playbook.c.may-edit), publishing against the owner alone in the deployed automation, and the
-archive and the delete against the owner alone as well. Four separate places have to learn the Admin
-case, and two of them have to unlearn the owner (obj-lb-playbook.lb-playbook-archive-archive.r.only-a-legal-admin-archives).
+**The screens carry it; the server does not yet.** The screens now let a Legal Admin see, edit in
+place, publish, restore, archive and delete every playbook, and keep archive and delete from an owner
+who is not one (fe:data/playbookAccess.ts "return isOwner(row, viewer.userId) || viewer.admin || !!viewer.chat?.canSend"),
+and they ask `isLegalAdmin`, which reads the Legal access and Admin level roles in `legalAccess`
+(dec.2026-11-19.side-and-level-roles-given-by-six-teams). The deployed automations still check
+editing against the owner and the playbook's chat (obj-lb-playbook.c.may-edit), publishing against
+the owner alone, and the archive and the delete against the owner alone as well. Those places have to
+learn the Admin case, and the archive and the delete have to unlearn the owner
+(obj-lb-playbook.lb-playbook-archive-archive.r.only-a-legal-admin-archives).
 
 ```example
 id: obj-lb-playbook.x.an-admin-works-on-anothers-playbook
@@ -1141,8 +1175,8 @@ rules: [obj-lb-playbook.r.a-legal-admin-does-everything-on-every-playbook]
 case: who-may
 states: [obj-lb-playbook.s.draft]
 given:
-  - Ana, a Senior on the Legal team, owns the draft "Vendor MSA" and has never published it
-  - Priya is an Admin on the Legal team, is not an editor of it and may not open its chat
+  - Ana, a Legal Senior, owns the draft "Vendor MSA" and has never published it
+  - Priya is a Legal Admin, is not an editor of it and may not open its chat
 when: Priya opens "Vendor MSA" from the Playbooks list, changes a clause, publishes it, and then deletes it
 then:
   - every one of those is allowed, because she is an Admin: the clause saves, the publish writes a version and sets it live, and the delete goes through
@@ -1157,7 +1191,7 @@ case: who-may
 states: [obj-lb-playbook.s.draft]
 given:
   - Ana owns the draft "Vendor MSA", never published
-  - Priya is an Admin on the Legal team and may not open its chat
+  - Priya is a Legal Admin and may not open its chat
 when: Priya opens the Playbooks list, then "Vendor MSA"
 then:
   - "Vendor MSA" is in Priya's list
@@ -1168,15 +1202,16 @@ proof: none
 
 ```example
 id: obj-lb-playbook.x.an-admin-archives-from-the-list
-rules: [obj-lb-playbook.r.an-admin-reads-drafts-too, obj-lb-playbook.r.the-list-row-menu-holds-copy-link-and-download]
+rules: [obj-lb-playbook.r.the-list-row-menu-holds-copy-link-and-download]
 case: who-may
 states: [obj-lb-playbook.s.draft, obj-lb-playbook.s.archived]
 given:
   - Ana owns the draft "Vendor MSA", never published
-  - Priya is an Admin on the Legal team and may not open its chat
+  - Priya is a Legal Admin and may not open its chat
 when: Priya opens the Playbooks list and opens Vendor MSA's row menu, without opening the playbook itself
 then:
-  - the row menu offers Archive and Delete; no Edit with Chat, Rename or Share
+  - the row menu offers View, Rename, Archive, Copy Link, Download and Delete: Rename because a Legal Admin renames on any row, Archive and Delete because they are a Legal Admin's
+  - it offers no Edit with Chat, because she may not open its chat; no Share, which is the owner's; and no Duplicate, because Vendor MSA was never published and she is not its owner
   - picking Archive runs the same archive automation the title menu's Archive does, and the row then offers Restore in its place
 proof: none
 ```
@@ -1503,7 +1538,7 @@ answer: a team — pm:answers.md "Legal and Non-Legal are teams, not roles". Her
 ```question
 id: q.obj-lb-playbook-whether-a-junior-matches-a-senior
 blocks: [obj-lb-playbook.c.may-create]
-ask: Does a Junior on the Legal team have exactly a Senior's rights over playbooks — create one, edit the ones they own and the ones whose chat they may open, publish their own, and see what is shared with them? The book has treated the two identically throughout, and on 2026-11-17 the Senior row was confirmed by name while the Junior was not mentioned.
+ask: Does a Legal Junior have exactly a Senior's rights over playbooks — create one, edit the ones they own and the ones whose chat they may open, publish their own, and see what is shared with them? The book has treated the two identically throughout, and on 2026-11-17 the Senior row was confirmed by name while the Junior was not mentioned.
 options: [yes, a Junior matches a Senior exactly, as the book already has it; no, a Junior may create and edit but not publish, so a Senior or an Admin signs off what reviews use; no, a Junior may not create a playbook at all and only works on ones shared with them]
 recommended: yes, a Junior matches a Senior exactly, as the book already has it
 default_if_no_answer: yes, a Junior matches a Senior exactly, as the book already has it

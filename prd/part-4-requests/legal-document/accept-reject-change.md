@@ -194,7 +194,7 @@ rules: [legal-document.accept-reject-change.r.accept-all-and-reject-all]
 case: who-may
 states: [legal-document.s.live]
 given:
-  - the Northwind NDA has three open changes from Clavia and one tracked edit of Roger's; Priya, with no Legal role, also has it open
+  - the Northwind NDA has three open changes from Clavia and one tracked edit of Roger's; Priya, on the Non-Legal side, also has it open
 when: Ana picks Reject all Clavia changes in the ⋯ menu
 then:
   - Clavia's inserted words go, its deleted words come back unmarked, and Roger's edit is still marked
@@ -255,7 +255,7 @@ case: n/a: the main path, not a case
 states: [legal-document.s.live]
 given:
   - Clavia proposed a change to RQ-1750's Northwind NDA from a chat
-  - Ana has the Legal app role
+  - Ana holds the Legal access role
 when: Ana opens the NDA on the request page
 then:
   - the change shows marked by Clavia, with no Accept or Reject on the page

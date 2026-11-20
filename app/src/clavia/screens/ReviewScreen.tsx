@@ -266,7 +266,7 @@ function Review({ contract }: { contract: ContractRow }) {
   // THE REVIEW AUTOMATIONS ARE LEGAL ONLY (dec.2026-11-02.no-member-records): LB | review.start,
   // decide_clause and complete refuse anyone without an app Legal role, so the controls are drawn
   // for legal only rather than offering a save the server will refuse
-  const legal = isLegalUser(signedIn.roleIds)
+  const legal = isLegalUser(signedIn)
   const canDecide = Boolean(me) && legal
   const busy = deciding || starting || completing
 

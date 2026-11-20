@@ -510,7 +510,7 @@ sources:
 **Settled simply, on purpose.** The PM asked for exactly three groups and no finer split at the row level: the requester, the attorney (legal, not only whoever one request happens to be assigned to), and the deal team or stakeholders on that request. There is no fourth group, no "assigned lawyer only" narrowing, and no exception list — the simplicity was asked for in as many words. Since 2026-11-01 the Teams × Roles layer widens this in exactly two directions and takes nothing away: an Admin sees every request whatever request they are on, and a Senior adds their reportees' requests. Both widenings are legal-request.r.roles-widen-who-may-read, under dec.2026-11-01.teams-and-roles-decide-visibility; this rule's three groups stand beneath them unchanged.
 
 #### legal-request.r.roles-widen-who-may-read · A role adds requests on top of the three groups: an Admin sees all of them, a Senior adds their reportees', a Junior adds none
-**The system shall** give each person, on either team, the requests their role adds on top of [legal-request.r.who-may-read-a-request](00-about.md): an Admin shall see every request and all the things inside each; a Senior shall see their own requests and their reportees' requests, and all the things inside those; a Junior shall see only their own; and each of the three roles may raise a request. What a request shows once it is open is the team's side: Legal gets the legal view, Non-Legal gets the requester view and may read and reply on the activity — per the matrix on dec.2026-11-01.teams-and-roles-decide-visibility, which this rule does not restate.
+**The system shall** give each person, on either side, the requests their level adds on top of [legal-request.r.who-may-read-a-request](00-about.md): an Admin shall see every request and all the things inside each; a Senior shall see their own requests and their reportees' requests, and all the things inside those; a Junior shall see only their own; and each of the three roles may raise a request. What a request shows once it is open is the person's side: Legal gets the legal view, Non-Legal gets the requester view and may read and reply on the activity — per the matrix on dec.2026-11-01.teams-and-roles-decide-visibility, which this rule does not restate.
 
 ```rule
 id: legal-request.r.roles-widen-who-may-read
@@ -532,10 +532,10 @@ sources:
   - pm:request-2026-11-01-teams-roles-visibility.md "Non-legal >> requester view , can access activity reply , take part in convo"
 ```
 
-**An extension of the 2026-10-31 answer, not a reversal.** `pm:answers.md:110` said who is on a request; this adds the role layer above it and widens it in the two directions the PM named today, nothing more. A Legal reader's view stays ungated per document — one who sees a request sees its documents, which legal-request.r.who-may-read-a-request already says in its own sentence ("every document on it"), so no new per-document rule is written here. **Nothing in the code has any of this:** the platform's stored roles are `admin` and `lawyer`, no store holds a Senior, a Junior or a reportee, and mapping these roles onto the stored ones (or onto the spec's §14.4 teams) is the developers' once the model is settled — the PM deliberately did not say it, so this book does not either. Decided; only the team side is in code: since LB-442 the request page sends anyone not on the Legal team to the requester view (fe:clavia/intake/RequestPage.tsx "THE TEAM PICKS THE VIEW (LB-442"); the role layer has no code.
+**An extension of the 2026-10-31 answer, not a reversal.** `pm:answers.md:110` said who is on a request; this adds the role layer above it and widens it in the two directions the PM named today, nothing more. A Legal reader's view stays ungated per document — one who sees a request sees its documents, which legal-request.r.who-may-read-a-request already says in its own sentence ("every document on it"), so no new per-document rule is written here. **How a person's level is held is settled since 2026-11-19:** a Senior, a Junior or an Admin is a level role given by one of six teams, and every gate reads it from the settings row's `legalAccess`, as legal-request.r.a-person-is-one-team-and-one-role says. No store holds a reportee yet. Decided; only the side is in code: since LB-442 the request page sends anyone not on the Legal side to the requester view, and it now reads the Legal access side role as legal-request.r.a-person-is-one-team-and-one-role says (fe:clavia/intake/RequestPage.tsx "THE SIDE PICKS THE VIEW (LB-442"). The level layer has no code, so no Admin sees more requests than their three groups give them yet.
 
-#### legal-request.r.a-person-is-one-team-and-one-role · A person is on one team and holds one role inside it; there is no "Legal role" beside those
-**The system shall** know each person as one team — Legal or Non-Legal — and one role inside it — Admin, Senior or Junior — and **shall** decide every gate from that pair and from nothing else, so no gate asks whether a person "holds a Legal role" as though Legal were a fourth role beside the three.
+#### legal-request.r.a-person-is-one-team-and-one-role · A person holds a side role and a level role, given by one of six teams; there is no "Legal role" beside the level
+**The system shall** know each person by two app roles, both given by the one team, of six, that they are in, which are a side role, Legal access or Non-Legal access, and a level role, Admin, Senior or Junior; and **shall** decide every gate from those two roles and from nothing else, never from a team id or a role name. It **shall** read the role ids from the settings row's `legalAccess` and from no id written into a screen or an automation; **if** that setting is empty or cannot be read, **then** every gate **shall** refuse. No gate asks whether a person "holds a Legal role" as though Legal were a fourth level beside the three.
 
 ```rule
 id: legal-request.r.a-person-is-one-team-and-one-role
@@ -545,52 +545,68 @@ uses: []
 cases: [who-may]
 states: []
 status: decided
-decision: dec.2026-11-01.teams-and-roles-decide-visibility
-questions: [q.legal-request-a-person-is-one-team-and-one-role]
+decision: dec.2026-11-19.side-and-level-roles-given-by-six-teams
+questions: [q.legal-request-a-person-is-one-team-and-one-role, q.legal-request-whether-the-role-gated-actions-move-to-the-team]
 examples: [legal-request.x.the-same-person-read-two-ways]
 proofs: []
 sources:
-  - pm:answers.md "Legal and Non-Legal are teams, not roles"
+  - pm:request-2026-11-19-side-and-level-access.md "I can have a person with legal, I can have a non-legal role, I can have an admin role"
+  - pm:request-2026-11-19-side-and-level-access.md "inside legal, we will surely have uh, junior, senior, and admin, and also inside non-legal, we would have same"
+  - pm:request-2026-11-19-side-and-level-access.md "shouldn't they call me non-legal junior, non-legal senior, non-legal admins"
+  - pm:request-2026-11-19-side-and-level-access.md "I am now satisfied with the roles and teams uh, that we have currently"
   - pm:request-2026-11-17-playbook-roles-and-teams.md "there is no legal role some features hsve legal role as well as some have non leal role there legal and non legal teams"
 ```
 
-**The app holds both today, and they do not agree.** There is a Legal **team** (`LEGAL_TEAM_ID`), and
-there is also a platform app **role** named Legal (`6ae6e7c2bb03e47586493e1f`), and the two are
-separate memberships: the code's own words are
-`fe:data/members.ts "and a user can hold it off the team"`
-So which of the two a gate reads decides who gets in, and the gates are split:
+**The six teams and what each makes a person.** A person is in exactly one of Legal Admins, Legal
+Seniors, Legal Juniors, Non-Legal Admins, Non-Legal Seniors and Non-Legal Juniors, and holds the side
+role and the level role that team gives. Nobody is given either role directly. "On the Legal side"
+means holding the Legal access role. A legal admin (actor.legal-admin) holds Legal access and the
+Admin level. A lawyer (actor.lawyer) holds Legal access and the Senior or the Junior level. A
+requester (actor.requester) holds Non-Legal access, at any level. The per-record tests (owner,
+assignee, deal team, shared with, reporting line) stay beside these. A share role (Admin,
+Contributor or Commenter on one chat, playbook or document) grants neither a side nor a level, so
+holding one does not make anybody Legal or an admin. What each kind of person may do is
+unchanged; only how the pair is held and read changes
+(dec.2026-11-19.side-and-level-roles-given-by-six-teams).
 
-- **the team** (`onLegalTeam`, `isLegalAdmin` = the team plus the Admin role) decides which view a
-  request draws, and who may move a status, complete a request, set a due date, assign, email and
-  send for signature;
-- **the app role** (`isLegalUser`, `LEGAL_ROLE_IDS`, which counts Legal *or* either Admin role)
-  decides Open in Word (legal-document.open-in-editor), a document's delete
-  (legal-document.delete.r.only-legal-may-delete), creating a playbook
-  (obj-lb-playbook.c.may-create) and the contract Review screen's controls.
+**The screens are built this way; the automations are not yet, and closing that is the work.**
+Before this change the app held a person's side three ways at once, which were a Legal **team**
+(`6ae6e719bb03e47586493e1c`), a platform app **role** named Legal (`6ae6e7c2bb03e47586493e1f`),
+and the Teams by Roles Admin role (`6ae6e7c19bb47a32e2e9219a`), and the gates were split between
+the team (the view a request draws, status, completion, due date, assign, email, signature) and the
+app role (Open in Word, a document's delete, creating a playbook, the contract Review screen). The
+screens now read only the two roles from `legalAccess`, with no id in the code and no fallback (fe:data/access.ts "There is no fallback id: an empty or unreadable setting refuses, so"),
+and one test, `isLegalUser`, is the Legal side for every screen gate (fe:data/members.ts "Open in Word (legal-document.open-in-editor.r.who-may), the Repository, New Playbook, the").
+The automations that read `legalAccess` still read its old keys and fall back to shipped ids when it
+is empty (be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_12.json "legalAccess, else Orbit's ids").
+Under this rule they move too, every gate reads the two roles from `legalAccess`, and an empty
+setting refuses. The old Legal team, the old Non Legal team and the old Legal app role stay until no
+screen and no automation reads them, so nobody loses access part way, and are then retired.
 
-So a person on no team at all, holding the app's Legal role, may delete a document and open it in
-Word while reading the request through the requester's view; and a Senior on the Legal team without
-that role may not. Under this rule that cannot stand, but which way each gate moves is the PM's and
-not a reading: asked as q.legal-request-whether-the-role-gated-actions-move-to-the-team.
-
-#### legal-request.r.which-gates-read-the-team-and-which-the-app-role · Which of the four app-role gates move to the team is not settled
-**While** Open in Word, a document's Delete, New Playbook and the contract Review screen read the platform's Legal app role rather than Legal-team membership, **the system shall** behave as q.legal-request-whether-the-role-gated-actions-move-to-the-team is answered, because legal-request.r.a-person-is-one-team-and-one-role settles that the pair decides every gate and does not settle what each of these four does with the role it reads today.
+#### legal-request.r.which-gates-read-the-team-and-which-the-app-role · Open in Word, a document's Delete, New Playbook and the contract Review screen read the Legal side role like every other gate
+**When** a person opens a document in Word, deletes a document, starts a new playbook or uses the contract Review screen's controls, **the system shall** decide who may by the Legal access side role, read as legal-request.r.a-person-is-one-team-and-one-role says, the same as every other gate, and not by the old Legal app role or by membership of the old Legal team.
 
 ```rule
 id: legal-request.r.which-gates-read-the-team-and-which-the-app-role
-ears: state
+ears: event
 feature: feat.intake-work.scope.prototype-controls
 uses: []
 cases: [who-may]
 states: []
-status: unknown
-decision: none
+status: decided
+decision: dec.2026-11-19.side-and-level-roles-given-by-six-teams
 questions: [q.legal-request-whether-the-role-gated-actions-move-to-the-team]
 examples: [legal-request.x.the-same-person-read-two-ways]
 proofs: []
 sources:
-  - fe:data/members.ts "and a user can hold it off the team"
+  - pm:answers.md "all four read the Legal side role like every other gate"
+  - pm:request-2026-11-19-side-and-level-access.md "So now I would like to get this implemented um, everywhere in the complete application."
+  - fe:data/members.ts "Open in Word (legal-document.open-in-editor.r.who-may), the Repository, New Playbook, the"
 ```
+
+The rule keeps the id it had while the question was open. Which level each of the four needs is
+not changed here: each keeps what its own page says (legal-document.open-in-editor,
+legal-document.delete.r.only-legal-may-delete, obj-lb-playbook.c.may-create).
 
 ```example
 id: legal-request.x.the-same-person-read-two-ways
@@ -598,13 +614,15 @@ rules: [legal-request.r.a-person-is-one-team-and-one-role, legal-request.r.which
 case: who-may
 states: []
 given:
-  - Dev was given the app's Legal role when he joined, and has never been put on the Legal team
-  - Ana is a Senior on the Legal team and holds no app role at all
+  - Dev was given the old Legal app role when he joined, and is in none of the six teams
+  - Ana is in the Legal Seniors team, so she holds Legal access and the Senior level, and holds no other role
+  - the settings row's legalAccess names the Legal access role among its legal side role ids and the Senior role among its senior role ids
 when: each of them opens RQ-1052 and its main document
 then:
-  - under this rule Dev is Non-Legal: he is on no team, so no gate opens for him and he reads the requester's view
-  - under this rule Ana is legal in every gate, because she is on the Legal team
-  - today the app answers the other way round in four places: Dev gets Open in Word, the document's Delete, New Playbook and the Review screen's controls, and Ana gets none of them
+  - under this rule Dev holds no side role, so no gate opens for him, and he gets neither the legal view nor Open in Word, Delete, New Playbook or the Review screen's controls
+  - under this rule Ana is legal in every gate, because she holds Legal access, and she gets Open in Word, Delete, New Playbook and the Review screen's controls
+  - if legalAccess were empty, neither of them would pass any gate
+  - today the app answers the other way round in four places: Dev gets Open in Word, the document's Delete, New Playbook and the Review screen's controls, and Ana gets none of them, because she does not hold the old Legal app role
   - read back: nothing is written by either of them; the difference shows only in which controls each is drawn
 proof: none
 ```
@@ -675,7 +693,7 @@ rules: [legal-request.r.roles-widen-who-may-read]
 case: who-may
 states: []
 given:
-  - Priya in sales is a Junior on the Non-Legal team and raised RQ-1077; she is on no other request
+  - Priya in sales is a Non-Legal Junior and raised RQ-1077; she is on no other request
   - Mei is the Senior Priya reports to, and is neither the requester nor on RQ-1077's deal team
   - Dev is a Non-Legal Admin with no part on any request
 when: each of the three opens their dashboard
@@ -694,12 +712,12 @@ rules: [legal-request.r.a-junior-reports-to-one-named-senior]
 case: n/a: an always-true rule, not a case
 states: []
 given:
-  - Priya, a Junior, reports to Mei; Arjun is another Senior on the same Non-Legal team
+  - Priya, a Non-Legal Junior, reports to Mei; Arjun is another Non-Legal Senior
   - Priya raised RQ-1077
 when: Mei and Arjun each open their dashboard
 then:
   - Mei sees RQ-1077, because Priya is her reportee by the named line
-  - Arjun does not, because being a Senior of the same team puts nobody under him — only the named line does
+  - Arjun does not, because being a Senior on the same side puts nobody under him — only the named line does
   - none of it is owed by the code yet: the PM placed the line later in the flow, so until that stage is built nothing is a gap against this rule
 proof: none
 ```
@@ -1236,7 +1254,8 @@ default_if_no_answer: wait
 door: one-way
 level: main
 who: the PM, Apoorva Ankit
-status: open
+status: answered
+answer: none of the three options as written — pm:answers.md "all four read the Legal side role like every other gate". Harshal Kotti chose it on 2026-11-19, when a person's side and level became two app roles given by one of six teams, so there is no Legal team and no Legal app role left for a gate to choose between. Decided by dec.2026-11-19.side-and-level-roles-given-by-six-teams; carried by legal-request.r.a-person-is-one-team-and-one-role and legal-request.r.which-gates-read-the-team-and-which-the-app-role
 ```
 ```question
 id: q.legal-request-the-counterpartys-person-stays-contact

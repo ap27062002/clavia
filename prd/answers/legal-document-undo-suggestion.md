@@ -33,7 +33,7 @@ After a suggestion or one of Clavia's clause cards was applied (legal-document.a
 - Example legal-document.undo-suggestion.x.ana-undoes-fallback-1: Given Ana applied Fallback 1 to the Northwind NDA's Term clause as a tracked change. When Ana presses Undo on that card. Then the Term clause reads as it did before, with no tracked change of Ana's on it, and the card is open again; read back: the reopened document shows the Term clause with its old words.
 
 #### legal-document.undo-suggestion.r.only-legal-undoes · Only the legal side undoes
-**If** a person without the Legal or Admin app role asks to undo an apply, **then the system shall** refuse it on the server for every call, and the document **shall** stay as it is.
+**If** someone who lacks the Legal access role asks to undo an apply, **then the system shall** refuse it on the server for every call, and the document **shall** stay as it is.
 - Status: decided; answered: q.legal-document-playbook-who-may-run-and-apply.
 - Example legal-document.undo-suggestion.x.priya-cannot-undo: Given Priya created RQ-1750 and is not legal. When a call to undo Ana's apply on the Northwind NDA is made as Priya, straight to the server. Then it is refused and the Term clause keeps Ana's change.
 
@@ -45,7 +45,7 @@ After a suggestion or one of Clavia's clause cards was applied (legal-document.a
 #### legal-document.undo-suggestion.r.an-apply-without-tracking-offers-no-undo · An apply without tracking offers no Undo
 **While** a clause stays applied with Apply without tracking, **the system shall** show its applied card without Undo, also when the document is opened again; a clause applied as a tracked change or with a comment **shall** keep its Undo.
 - Status: decided; answered: q.legal-document-apply-suggestion-apply-choice-notes.
-- Example legal-document.undo-suggestion.x.ana-applies-without-tracking: Given Ana, who has the Legal app role, has the Northwind NDA's Term clause card open, with its suggestion not yet applied. When Ana picks Apply without tracking, and the wording lands. Then the card says Applied and shows no Undo; read back: Ana closes and opens the document again, and the Term card still shows Applied with no Undo.
+- Example legal-document.undo-suggestion.x.ana-applies-without-tracking: Given Ana, who holds the Legal access role, has the Northwind NDA's Term clause card open, with its suggestion not yet applied. When Ana picks Apply without tracking, and the wording lands. Then the card says Applied and shows no Undo; read back: Ana closes and opens the document again, and the Term card still shows Applied with no Undo.
 
 #### legal-document.undo-suggestion.r.undo-takes-an-insert-out · Undo takes an inserted missing clause back out whole
 **When** a person who may apply presses Undo on a missing clause's card after a tracked insert or an insert with comment, **the system shall** take the whole inserted clause, and its comment thread, back out of the version it went into, leave the clauses before and after it as they were, and show the card open again with Add; an insert without tracking offers no Undo (legal-document.undo-suggestion.r.an-apply-without-tracking-offers-no-undo); **if** the inserted words changed since, **then** Undo **shall** be refused as legal-document.undo-suggestion.r.a-changed-clause-is-not-undone says.

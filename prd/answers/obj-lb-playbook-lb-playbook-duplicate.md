@@ -13,7 +13,7 @@ Each line names where its words come from. The action's own page is [part-2-play
 ## In short
 
 - **Who may:** Lawyer (`actor.lawyer`), Legal admin (`actor.legal-admin`).
-- **Started from:** "Clone, then Cloning…" on This chat is the owner's (the page that says This chat is the owner's. Clone is drawn only where it can run (obj-lb-playbook.lb-playbook-duplicate.r.clone-is-offered-only-where-it-can-run): never to a Non-Legal viewer, and not to a non-owner on a playbook never published, whose copy would be refused. It copies the published version); "Duplicate" on Playbooks list (a row's menu; only where a copy can run: a Legal role, and another's playbook only once published).
+- **Started from:** "Clone, then Cloning…" on This chat is the owner's (the page that says This chat is the owner's. Clone is drawn only where it can run (obj-lb-playbook.lb-playbook-duplicate.r.clone-is-offered-only-where-it-can-run): never to a Non-Legal viewer, and not to a non-owner on a playbook never published, whose copy would be refused. It copies the published version); "Duplicate" on Playbooks list (a row's menu; only where a copy can run: a person on the Legal side, and another's playbook only once published).
 - **Where the code starts it:** `screen.playbooks-list-screen.duplicate`, `screen.playbook-chat-gate.clone`.
 - **Its own rules:** 15 (6 decided, 2 removed, 7 today).
 - **Linked things it reaches:** 16 rows. **People part way through:** 0 rows.
@@ -21,7 +21,7 @@ Each line names where its words come from. The action's own page is [part-2-play
 
 ## 1. What it does
 
-Anyone on the Legal team who may see a playbook may copy it. The chat gate's Clone calls
+Anyone on the Legal side who may see a playbook may copy it. The chat gate's Clone calls
 `LB | playbook.duplicate`. The playbook view's title menu, on the canvas and on the link page, has no
 Clone: the PM took it out in LB-600 (obj-lb-playbook.lb-playbook-duplicate.r.the-title-menu-has-no-clone). The list's row menu has Duplicate
 too, which calls the same automation: it left the list in LB-309 and came back in LB-212
@@ -69,25 +69,25 @@ The owner copies the playbook as it reads now.
 - Example obj-lb-playbook.lb-playbook-duplicate.x.ben-clones-vendor-msa: Given Ana owns "Vendor MSA", published as v3 to the workspace, link name vendor-msa-a1b2c3, 12 clauses, a chat of her own; Ben may see it. When Ben opens it and presses Clone. Then a new draft "Vendor MSA copy" exists, owned by Ben, at version 1, with 12 clauses from v3 and one version row "Copied from Vendor MSA version 3"; the copy has no audience, no people, no link name, no agent ids and no chat id; Ben lands on the copy's page and reads "You're now viewing your copy."; read back: Ben's Playbooks list, read again, shows "Vendor MSA copy" under Yours as a Draft with 12 clauses.
 
 #### obj-lb-playbook.lb-playbook-duplicate.r.clone-is-offered-only-where-it-can-run · Clone is offered only where the copy can run
-**While** the person is not the owner and the playbook was never published, **the system shall** not offer Clone, so nobody is offered a copy that is always refused; the owner, and anyone on the Legal team reading a playbook that has a published version, is offered it.
+**While** the person is not the owner and the playbook was never published, **the system shall** not offer Clone, so nobody is offered a copy that is always refused; the owner, and anyone on the Legal side reading a playbook that has a published version, is offered it.
 - Status: decided; answered: q.obj-lb-playbook-clone-on-an-unpublished-draft.
-- Example obj-lb-playbook.lb-playbook-duplicate.x.priya-sees-no-clone-on-a-draft: Given Ana owns the draft "Vendor MSA", never published; Priya is an Admin on the Legal team and reads it. When Priya opens its chat, which is Ana's. Then the chat gate offers no Clone.
+- Example obj-lb-playbook.lb-playbook-duplicate.x.priya-sees-no-clone-on-a-draft: Given Ana owns the draft "Vendor MSA", never published; Priya is a Legal Admin and reads it. When Priya opens its chat, which is Ana's. Then the chat gate offers no Clone.
 
 #### obj-lb-playbook.lb-playbook-duplicate.r.the-title-menu-has-no-clone · The playbook view's title menu offers no Clone
 **The system shall** not offer Clone in a playbook's title menu, on the canvas or on the link page, to anyone, owner or not; a copy is made with the list's Duplicate, or with the chat gate's Clone.
 - Status: decided; answered: q.playbook-title-menu-clone.
-- Example obj-lb-playbook.lb-playbook-duplicate.x.ana-finds-no-clone-in-the-title-menu: Given Ana owns "Vendor MSA", published; Ben is a Lawyer on the Legal team and may see it. When Ana opens the title menu of "Vendor MSA", and Ben opens it on its link page. Then Ana's menu offers Rename, Versions, Archive and Delete, and no Clone; Ben is offered no menu item, and no Clone.
+- Example obj-lb-playbook.lb-playbook-duplicate.x.ana-finds-no-clone-in-the-title-menu: Given Ana owns "Vendor MSA", published; Ben is a lawyer on the Legal side and may see it. When Ana opens the title menu of "Vendor MSA", and Ben opens it on its link page. Then Ana's menu offers Rename, Versions, Archive and Delete, and no Clone; Ben is offered no menu item, and no Clone.
 
 #### obj-lb-playbook.lb-playbook-duplicate.r.someone-else-copies-only-the-published-version · Someone who does not own a playbook copies only its published version
 **If** a person who does not own the playbook asks to copy its draft, an older version, or a playbook never published, **then the system shall** refuse and write nothing, and say to copy the published version.
 - Status: today.
 - Example obj-lb-playbook.lb-playbook-duplicate.x.ben-asks-for-the-draft: Given Ana owns "Vendor MSA", published as v3, with unpublished edits since. When Ben calls the duplicate automation for "Vendor MSA" with no version, going round the screens. Then the call is refused with words that say to copy version 3 instead, and nothing is written.
 
-#### obj-lb-playbook.lb-playbook-duplicate.r.only-legal-may-copy · Only someone on the Legal team may copy a playbook
-**If** a person who holds no Legal role asks to copy a playbook, **then the system shall** refuse and write nothing, because a copy is a new playbook; they may still view and download the playbooks shared with them.
+#### obj-lb-playbook.lb-playbook-duplicate.r.only-legal-may-copy · Only someone on the Legal side may copy a playbook
+**If** a person who does not hold the Legal access side role asks to copy a playbook, **then the system shall** refuse and write nothing, because a copy is a new playbook; they may still view and download the playbooks shared with them. The gate reads the Legal access role in `legalAccess`. A share role on a chat never counts.
 - Status: decided; answered: q.obj-lb-playbook-non-legal-clone.
-- Uses the test [obj-lb-playbook.c.may-create](../part-2-playbooks/obj-lb-playbook/00-about.md) (may create a playbook): the person is on the Legal team, in any role — Admin, Senior or Junior. Nobody on the Non-Legal team may, whatever their role: Legal and Non-Legal are teams and Admin, Senior and Junior are the roles inside them, which the PM corrected on 2026-11-17 (q.obj-lb-playbook-legal-and-non-legal-are-teams-not-roles). Today the app creates through the create automation, which refuses anyone else; a direct write of the row is still open to anyone signed in. The Playbooks list draws New Playbook only for a person the create automation lets in: the Legal app role or a workspace Admin role (`mayCreatePlaybook`)
-- Example obj-lb-playbook.lb-playbook-duplicate.x.nora-cannot-clone: Given Ana's "Vendor MSA" is published to the workspace; Nora works in Sales, holds no Legal role, and may see it. When Nora asks to clone "Vendor MSA". Then the copy is refused, and nothing is written; Nora can still read "Vendor MSA" and download it.
+- Uses the test [obj-lb-playbook.c.may-create](../part-2-playbooks/obj-lb-playbook/00-about.md) (may create a playbook): the person is on the Legal side, at any level — a Legal Admin, a Legal Senior or a Legal Junior: they hold the Legal access side role, read from the settings row's `legalAccess.legalSideRoleIds` (dec.2026-11-19.side-and-level-roles-given-by-six-teams). Nobody on the Non-Legal side may, at any level, a Non-Legal Admin included, and a share role (Admin, Contributor or Commenter) on some chat or playbook never counts. The PM's 2026-11-17 correction that Legal and Non-Legal are not levels (q.obj-lb-playbook-legal-and-non-legal-are-teams-not-roles) still holds: the side is given, with the level, by the one of six teams a person is in, and the gate reads the side role. Today the app creates through the create automation, which refuses anyone else; a direct write of the row is still open to anyone signed in. The automation and the Playbooks list (`mayCreatePlaybook`, which draws New Playbook) both read three role ids written into the code: the old Legal app role and two workspace Admin roles, so a Non-Legal person who holds a workspace Admin role is let in. Reading the ids from the code instead of the Legal access role in `legalAccess` is a gap
+- Example obj-lb-playbook.lb-playbook-duplicate.x.nora-cannot-clone: Given Ana's "Vendor MSA" is published to the workspace; Nora works in Sales, does not hold the Legal access side role, and may see it. When Nora asks to clone "Vendor MSA". Then the copy is refused, and nothing is written; Nora can still read "Vendor MSA" and download it.
 
 #### obj-lb-playbook.lb-playbook-duplicate.r.the-owner-saves-before-a-clone · The owner's unsaved typing is saved before the copy
 **When** the owner clones the newest version, **the system shall** first save what is typed and not yet saved, and **if** that save fails, **then it shall** not copy and say "Couldn't save your last changes, so the playbook was not cloned. Try again." (This was the title menu's Clone. It left with it in LB-600: obj-lb-playbook.lb-playbook-duplicate.r.the-title-menu-has-no-clone.)
@@ -180,7 +180,7 @@ None: no history rule names this action.
 - **part-done**: [obj-lb-playbook.lb-playbook-duplicate.r.a-step-that-fails-leaves-a-part-copy](../part-2-playbooks/obj-lb-playbook/lb-playbook-duplicate.md) · A copy that fails after its first write leaves a part copy (today).
 - **same-time**: [obj-lb-playbook.lb-playbook-duplicate.r.two-copies-at-once](../part-2-playbooks/obj-lb-playbook/lb-playbook-duplicate.md) · Two copies with one name at once each get a key of their own (decided; answered: q.obj-lb-playbook-duplicate-same-time).
 - **time**: n/a, the copy is made at once.
-- **who-may**: [obj-lb-playbook.lb-playbook-duplicate.r.only-legal-may-copy](../part-2-playbooks/obj-lb-playbook/lb-playbook-duplicate.md) · Only someone on the Legal team may copy a playbook (decided; answered: q.obj-lb-playbook-non-legal-clone).
+- **who-may**: [obj-lb-playbook.lb-playbook-duplicate.r.only-legal-may-copy](../part-2-playbooks/obj-lb-playbook/lb-playbook-duplicate.md) · Only someone on the Legal side may copy a playbook (decided; answered: q.obj-lb-playbook-non-legal-clone).
 
 ## 8. Where the screen says something else
 

@@ -98,7 +98,7 @@ LB-765 it calls `set_source_eb` on `LB | playbook.edit` instead
 #### obj-lb-playbook.lb-playbook-import-from-eb.r.any-editor-imports-into-the-playbook · Anyone who may edit the playbook may bring the agent's changes into it
 **When** a person who may edit the playbook (obj-lb-playbook.c.may-edit) runs a later import, **the system shall** write the agent's copy into that playbook; **if** the person may not edit it, **then it shall** skip it, write nothing for it, and give the reason.
 - Status: decided; answered: q.playbook-publish-who-edits.
-- Uses the test [obj-lb-playbook.c.may-edit](../part-2-playbooks/obj-lb-playbook/00-about.md) (may edit this playbook): the person owns it, or holds the Admin or the Contributor role on the chat kept on the playbook (`chat_id`), read from their own role row on that chat, else the link's row (decided: dec.2026-11-13.a-chat-commenter-reads-the-playbook-only). An Admin on the Legal team may edit every playbook, their own and anybody else's, without being an editor of it (obj-lb-playbook.r.a-legal-admin-does-everything-on-every-playbook, decided 2026-11-17). A Commenter on that chat may not edit; they see it (obj-lb-playbook.c.may-see) and comment. A chat named in an address never counts. The screens check it; the server checks it in the edit, import and restore automations on QA only, and UAT's copies still let the owner alone (Atlas LB-637)
+- Uses the test [obj-lb-playbook.c.may-edit](../part-2-playbooks/obj-lb-playbook/00-about.md) (may edit this playbook): the person owns it, or holds the Admin or the Contributor role on the chat kept on the playbook (`chat_id`), read from their own role row on that chat, else the link's row (decided: dec.2026-11-13.a-chat-commenter-reads-the-playbook-only). Those are share roles on that one chat: the chat's Admin is not the Admin level role and never makes a person a Legal Admin (dec.2026-11-19.side-and-level-roles-given-by-six-teams). A Legal Admin may edit every playbook, their own and anybody else's, without being an editor of it (obj-lb-playbook.r.a-legal-admin-does-everything-on-every-playbook, decided 2026-11-17). A Commenter on that chat may not edit; they see it (obj-lb-playbook.c.may-see) and comment. A chat named in an address never counts. The screens check it; the server checks it in the edit, import and restore automations on QA only, and UAT's copies still let the owner alone (Atlas LB-637)
 - Example obj-lb-playbook.lb-playbook-import-from-eb.x.an-editor-is-skipped: Given "SaaS Reseller" is Ana's, made by an import; Ben may open its chat, so he may edit it; Sam may see it and may not open its chat. When Ben asks the agent for a change and the reply ends; then Sam's direct call runs the import. Then Ben's change is brought into "SaaS Reseller"; Sam's import is skipped with a reason, and Sam sees "Clavia's playbook could not be brought in" with it; read back: the sheet, read again, has Ben's change and nothing from Sam.
 
 #### obj-lb-playbook.lb-playbook-import-from-eb.r.a-skipped-import-says-why · An import that brings nothing in says why
@@ -147,7 +147,7 @@ None: no history rule names this action.
 - **part-done**: [obj-lb-playbook.lb-playbook-import-from-eb.r.a-failed-step-leaves-a-part-import](../part-2-playbooks/obj-lb-playbook/lb-playbook-import-from-eb.md) · A step that fails after the first write leaves a part import (today).
 - **same-time**: [obj-lb-playbook.lb-playbook-import-from-eb.x.an-older-canvas-is-left](../part-2-playbooks/obj-lb-playbook/lb-playbook-import-from-eb.md). Given the agent's last canvas for "Vendor MSA" is from 10:00; Ana edited a clause on the sheet at 10:05. When Ana opens the chat again at 10:10. Then nothing is brought in, and Ana's edit of 10:05 stays.
 - **time**: [obj-lb-playbook.lb-playbook-import-from-eb.r.the-newer-one-wins-with-no-warning](../part-2-playbooks/obj-lb-playbook/lb-playbook-import-from-eb.md) · The agent's playbook is brought in only when it is newer, and then it wins with no warning (decided; answered: q.e-playbook-import-wins-when-newer).
-- **who-may**: [obj-lb-playbook.create.r.only-the-legal-team-creates](../part-2-playbooks/obj-lb-playbook/create.md) · Only someone on the Legal team may create a playbook (decided; answered: q.obj-lb-playbook-who-may-create).
+- **who-may**: [obj-lb-playbook.create.r.only-the-legal-team-creates](../part-2-playbooks/obj-lb-playbook/create.md) · Only someone on the Legal side may create a playbook (decided; answered: q.obj-lb-playbook-who-may-create).
 
 ## 8. Where the screen says something else
 
@@ -156,7 +156,7 @@ None: no row on its page says the screen and the system disagree.
 ## 9. Rules on other pages that decide part of this
 
 - [e-playbook.r.a-gone-agent-playbook-is-skipped](../part-2-playbooks/e-playbook/00-about.md) · An agent's playbook that is gone, empty or has no clause ids is skipped with a reason (today).
-- [obj-lb-playbook.create.r.only-the-legal-team-creates](../part-2-playbooks/obj-lb-playbook/create.md) · Only someone on the Legal team may create a playbook (decided; answered: q.obj-lb-playbook-who-may-create).
+- [obj-lb-playbook.create.r.only-the-legal-team-creates](../part-2-playbooks/obj-lb-playbook/create.md) · Only someone on the Legal side may create a playbook (decided; answered: q.obj-lb-playbook-who-may-create).
 
 ## 10. Open questions on the way
 

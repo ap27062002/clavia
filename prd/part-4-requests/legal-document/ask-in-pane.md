@@ -73,7 +73,7 @@ sources:
 ```
 
 #### legal-document.ask-in-pane.r.who-may-ask · Who may ask Clavia in a document's side pane
-**If** a person without the Legal or Admin app role sends a question in the Ask Clavia tab of a request document's side pane, or calls the server straight, **then the system shall** refuse it on the server for every call, and Clavia **shall** read nothing of the document.
+**If** a Non-Legal person, at any level, sends a question in the Ask Clavia tab of a request document's side pane, or calls the server straight, **then the system shall** refuse it on the server for every call, and Clavia **shall** read nothing of the document.
 
 ```rule
 id: legal-document.ask-in-pane.r.who-may-ask
@@ -88,6 +88,7 @@ examples: [legal-document.ask-in-pane.x.priya-asks]
 proofs: []
 sources:
   - pm:answers.md "the legal side only, option A, the same as running a playbook and applying, checked on the server"
+  - pm:request-2026-11-19-side-and-level-access.md "So now I would like to get this implemented um, everywhere in the complete application."
 ```
 
 #### legal-document.ask-in-pane.r.where-the-chat-is-kept · Where a chat from a document is kept, and whether History lists it
@@ -110,7 +111,7 @@ sources:
 ```
 
 #### legal-document.ask-in-pane.r.the-tab-for-non-legal · What the Ask Clavia tab does for a person who is not legal
-**While** a person without the Legal or Admin app role has a request document's side pane open, **the system shall** draw its Ask Clavia tab turned off, with a line saying only the legal team asks Clavia about a document, and **shall** let them ask nothing.
+**While** the side pane of a request document is open for someone outside the Legal side, **the system shall** draw its Ask Clavia tab turned off, with a line saying only the legal team asks Clavia about a document, and **shall** let them ask nothing.
 
 ```rule
 id: legal-document.ask-in-pane.r.the-tab-for-non-legal
@@ -127,6 +128,7 @@ sources:
   - pm:answers.md "for a person who is not legal the pane shows Ask Clavia and Comments only"
   - pm:answers.md "the legal side only, option A, the same as running a playbook and applying, checked on the server"
   - pm:answers.md "ask clavia tab would be disabled"
+  - pm:request-2026-11-19-side-and-level-access.md "So now I would like to get this implemented um, everywhere in the complete application."
 ```
 
 #### legal-document.ask-in-pane.r.the-selection-rides-as-a-chip · The words selected in the document ride on the next question as a chip
@@ -250,7 +252,7 @@ rules: [legal-document.ask-in-pane.r.clavia-answers-from-the-document]
 case: n/a: the main path, not a case
 states: [legal-document.s.live]
 given:
-  - RQ-1750's Northwind NDA says "two years" in its term clause; Ana has the Legal app role
+  - RQ-1750's Northwind NDA says "two years" in its term clause; Ana holds the Legal access role
 when: Ana opens the NDA's Ask Clavia tab and asks "how long does confidentiality last?"
 then:
   - Clavia answers that it lasts two years, quoting the term clause's words

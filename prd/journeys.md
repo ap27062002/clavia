@@ -17,15 +17,17 @@ Then come the Playbooks stories (part-2-playbooks, stepping into part 1 and part
 for each person's own work: a request raised through Clavia, a document in Word, the chat and its
 canvas, the template library, emails through Outlook, and a second pass over a contract review.
 
-The people in these stories are made up:
-- Ana, a Senior lawyer (actor.lawyer). She owns most playbooks here.
-- Ben, a Junior lawyer (actor.lawyer). He may open the chat behind Ana's "Vendor MSA", so he is an editor of it.
-- Raj, a Senior lawyer (actor.lawyer). He is erased from the platform part way through one story.
-- Lena, an Admin on the Legal team (actor.legal-admin).
-- Nora, a Non-Legal person (actor.requester).
+The people in these stories are made up. Each is on one side (Legal or Non-Legal) at one level (Admin,
+Senior or Junior), given by the one of six teams they are in (dec.2026-11-19.side-and-level-roles-given-by-six-teams):
+- Ana, on the Legal side at Senior level (team Legal Seniors), a lawyer (actor.lawyer). She owns most playbooks here.
+- Ben, on the Legal side at Junior level (team Legal Juniors), a lawyer (actor.lawyer). He may open the chat behind Ana's "Vendor MSA", so he is an editor of it.
+- Raj, on the Legal side at Senior level (team Legal Seniors), a lawyer (actor.lawyer). He is erased from the platform part way through one story.
+- Lena, on the Legal side at Admin level (team Legal Admins), the legal admin (actor.legal-admin).
+- Nora, on the Non-Legal side (team Non-Legal Admins, Non-Legal Seniors or Non-Legal Juniors), a requester
+  (actor.requester). No story here turns on her level.
 - C1 and C2 are contracts whose reviews are under way. No action of this book starts a review, so each
   story says which version the review pinned.
-- Sam, a Non-Legal salesperson on the Acme deal (actor.stakeholder). He is on RQ-1001's deal team only.
+- Sam, a salesperson on the Non-Legal side, on the Acme deal (actor.stakeholder). He is on RQ-1001's deal team only.
 - Kim, the other side's lawyer at Acme. She is outside the company and has no Clavia account.
 - RQ-1001 to RQ-1004 are requests these stories make, and E1 to E4 are emails.
 - C3 is a contract opened from RQ-1001, on Kim's markup. Its review pinned NDA Standard v1, a playbook
@@ -108,10 +110,10 @@ goal: build "Vendor MSA" by hand, publish it, and keep changing it while a contr
 | 28 | obj-lb-playbook-clause.remove | actor.lawyer (Ana) | reader, run again after its undo | Ana deletes Liability again and confirms. It is gone, and v1 and v2 still hold it | none |
 | 29 | obj-lb-contract-review-clause.edit-clause | actor.lawyer (Ana) | seen: the review after its cited clause is gone | on C1's Review screen Ana edits Liability's wording and saves. The review still works and still grades Liability against v1's wording. Where the screen names the playbook clause, it shows a plain deleted state, never a blank, a raw id or an error (conv.deleted-link.r.a-deleted-link-reads-as-deleted) | none |
 
-## journey.ana-archives-restores-and-deletes · Ana archives a playbook, brings it back, and deletes a copy
+## journey.ana-archives-restores-and-deletes · Lena archives Ana's playbook, Ana brings it back, and Lena deletes a copy
 
 actor: actor.lawyer
-goal: take "Supplier NDA" out of use and back, and get rid of a copy she no longer needs
+goal: take "Supplier NDA" out of use and back, and get rid of a copy Ana no longer needs; Archive and Delete are a Legal Admin's alone (obj-lb-playbook.lb-playbook-archive-archive.r.only-a-legal-admin-archives, obj-lb-playbook.lb-playbook-archive-delete.r.only-a-legal-admin-deletes), so Lena does them and Ana, the owner, restores
 
 | n | action | who | scene | must be seen | wait |
 |---|---|---|---|---|---|
@@ -122,24 +124,24 @@ goal: take "Supplier NDA" out of use and back, and get rid of a copy she no long
 | 5 | obj-lb-playbook-version.lb-playbook-publish | actor.lawyer (Ana) | build | Ana publishes with the link name "supplier-nda" and Restricted. Supplier NDA is live at Version 1. The review of C2 starts after this and pins v1 | none |
 | 6 | obj-lb-playbook.rename | actor.lawyer (Ana) | refusal: two published playbooks with one name | Ana renames Supplier NDA to " vendor msa " while Vendor MSA is published. It is refused, and the header and the list still say Supplier NDA (obj-lb-playbook.rename.r.how-a-live-name-is-compared) | none |
 | 7 | obj-lb-playbook.set-audience | actor.lawyer (Ana) | build for obj-lb-playbook-clause.remove | Ana opens Publish Changes, changes only Visible to, to Everyone at the workspace, and presses Publish Changes. Who can view changes; Versions still shows v1 only | none |
-| 8 | obj-lb-playbook.lb-playbook-archive-archive | actor.lawyer (Ana) | change for obj-lb-playbook-clause.remove | Ana picks Archive in the title menu. Supplier NDA shows as Archived. Its clauses, v1, its link name and who can view it are as they were. A new review no longer offers it, and C2's review goes on against v1 | none |
+| 8 | obj-lb-playbook.lb-playbook-archive-archive | actor.legal-admin (Lena) | change for obj-lb-playbook-clause.remove | Ana's title menu offers no Archive. Lena opens Supplier NDA and picks Archive in the title menu. Supplier NDA shows as Archived. Its clauses, v1, its link name and who can view it are as they were. A new review no longer offers it, and C2's review goes on against v1 | none |
 | 9 | obj-lb-playbook-clause.edit | actor.lawyer (Ana) | refusal: a clause edit on an archived playbook | the sheet shows the clauses read only, with no control that writes. A direct edit call on Confidentiality is refused, writes nothing, and says to restore it to a draft first (obj-lb-playbook-clause.r.an-archived-playbooks-clauses-are-read-only) | none |
 | 10 | obj-lb-playbook-version.lb-playbook-publish | actor.lawyer (Ana) | refusal: publish an archived playbook | Ana presses Publish, which today is still drawn on an archived playbook. It is refused, nothing is written, and it says to restore it to a draft first. The list still says Archived at Version 1 | none |
-| 11 | obj-lb-playbook.lb-playbook-archive-archive | actor.lawyer (Ana) | twice | a second archive call on Supplier NDA is refused and says it is already archived. Nothing changes | none |
+| 11 | obj-lb-playbook.lb-playbook-archive-archive | actor.legal-admin (Lena) | twice | a second archive call on Supplier NDA is refused and says it is already archived. Nothing changes | none |
 | 12 | obj-lb-playbook.lb-playbook-archive-unarchive | actor.lawyer (Ana) | undo of the archive | Ana picks Restore to drafts. The screen says "Back in drafts." Supplier NDA is a Draft, though it was published. Its link name and who can view it are kept. A new review still does not offer it | none |
 | 13 | obj-lb-playbook-clause.remove | actor.lawyer (Ana) | reader | Ana deletes Term and confirms. Term is gone from the draft, and v1 still holds it | none |
 | 14 | obj-lb-playbook.lb-playbook-on-clause-change | actor.lawyer (Ana's delete starts it) | next step of obj-lb-playbook-clause.remove | Last updated moves to now; the Clauses column says 1 | a few seconds after the save; look again every 2 seconds, up to 10 |
 | 15 | obj-lb-playbook.lb-playbook-archive-unarchive | actor.lawyer (Ana) | refusal: restore a playbook that is not archived | a restore call on the draft Supplier NDA is refused and writes nothing. It stays a Draft | none |
 | 16 | obj-lb-playbook-version.lb-playbook-publish | actor.lawyer (Ana) | build | Ana presses Publish Changes. Supplier NDA is live at Version 2 without Term. C2's review still grades against v1 | none |
-| 17 | obj-lb-playbook.lb-playbook-archive-delete | actor.lawyer (Ana) | change: a delete of a published playbook a contract names | Ana picks Delete and presses Delete in the "Delete Playbook" question. It leaves the list, with Deleted “Supplier NDA” and Undo. After 6 seconds it comes back as Archived, and the screen says "“Supplier NDA” was archived, not deleted —" with 1 open contract (C2). Its clauses and versions are still there | 6 seconds after Delete; look again at 10 seconds |
+| 17 | obj-lb-playbook.lb-playbook-archive-delete | actor.legal-admin (Lena) | change: a delete of a published playbook a contract names | Lena picks Delete and presses Delete in the "Delete Playbook" question. It leaves the list, with Deleted “Supplier NDA” and Undo. After 6 seconds it comes back as Archived, and the screen says "“Supplier NDA” was archived, not deleted —" with 1 open contract (C2). Its clauses and versions are still there | 6 seconds after Delete; look again at 10 seconds |
 | 18 | obj-lb-playbook.lb-playbook-archive-unarchive | actor.lawyer (Ana) | undo of the archive | Ana picks Restore to drafts. "Back in drafts." Supplier NDA is a Draft again | none |
-| 19 | obj-lb-playbook.lb-playbook-archive-archive | actor.lawyer (Ana) | the archive run again after its undo | Ana picks Archive again. Supplier NDA is Archived | none |
+| 19 | obj-lb-playbook.lb-playbook-archive-archive | actor.legal-admin (Lena) | the archive run again after its undo | Lena picks Archive again. Supplier NDA is Archived | none |
 | 20 | obj-lb-playbook.lb-playbook-duplicate | actor.lawyer (Ana) | lead-in for a real delete | Ana picks Duplicate on its row in the Playbooks list. The copy "Supplier NDA copy" glows in the list. It is a Draft owned by Ana, with one version, "Copied from Supplier NDA", and no link name and no people | none |
 | 21 | obj-lb-playbook.lb-playbook-on-clause-change | actor.lawyer (Ana's copy starts it) | stamp after a copy | the copy's Last updated is now; its Clauses column says 1 | a few seconds after the copy; look again every 2 seconds, up to 10 |
-| 22 | obj-lb-playbook.lb-playbook-archive-delete | actor.lawyer (Ana) | the 6 second Undo | Ana deletes the copy and confirms. It leaves the list with Deleted “Supplier NDA copy” and Undo. She presses Undo after 3 seconds. The copy is back, as it was, and nothing was sent | none |
-| 23 | obj-lb-playbook.lb-playbook-archive-delete | actor.lawyer (Ana) | change: a real delete | Ana deletes the copy again and confirms, then rests the pointer on the Deleted “Supplier NDA copy” message, so it stays open past 6 seconds. At 6 seconds the delete is sent all the same. She then presses Undo on the open message. It says "Too late to undo — the delete has already been sent." The copy does not come back: its clause and its version row are gone too (obj-lb-playbook.lb-playbook-archive-delete.r.the-delete-waits-out-a-6-second-undo, obj-lb-playbook.lb-playbook-archive-delete.r.undo-after-the-send-is-too-late) | keep the pointer on the message; press Undo at 8 seconds; look again at 10 seconds |
+| 22 | obj-lb-playbook.lb-playbook-archive-delete | actor.legal-admin (Lena) | the 6 second Undo | Lena deletes Ana's copy and confirms. It leaves the list with Deleted “Supplier NDA copy” and Undo. She presses Undo after 3 seconds. The copy is back, as it was, and nothing was sent | none |
+| 23 | obj-lb-playbook.lb-playbook-archive-delete | actor.legal-admin (Lena) | change: a real delete | Lena deletes the copy again and confirms, then rests the pointer on the Deleted “Supplier NDA copy” message, so it stays open past 6 seconds. At 6 seconds the delete is sent all the same. She then presses Undo on the open message. It says "Too late to undo — the delete has already been sent." The copy does not come back: its clause and its version row are gone too (obj-lb-playbook.lb-playbook-archive-delete.r.the-delete-waits-out-a-6-second-undo, obj-lb-playbook.lb-playbook-archive-delete.r.undo-after-the-send-is-too-late) | keep the pointer on the message; press Undo at 8 seconds; look again at 10 seconds |
 | 24 | obj-lb-playbook.lb-playbook-on-clause-change | actor.lawyer (the delete starts it) | stamp after a delete; tests the decided target, not proved today | the stamp for the removed clause finds no playbook, writes nothing and ends with no error. No row for the copy is left in the list, and no playbook row comes back (obj-lb-playbook.lb-playbook-on-clause-change.r.a-gone-playbook-is-not-stamped) | a few seconds after the delete; look again every 2 seconds, up to 10 |
-| 25 | obj-lb-playbook.lb-playbook-archive-delete | actor.lawyer (Ana) | twice: a delete of a gone playbook | a second delete call with the copy's key writes nothing and answers "No playbook found with key <key>" | none |
+| 25 | obj-lb-playbook.lb-playbook-archive-delete | actor.legal-admin (Lena) | twice: a delete of a gone playbook | a second delete call with the copy's key writes nothing and answers "No playbook found with key <key>" | none |
 | 26 | canvas.open-playbook | actor.lawyer (Ana) | seen: the deleted playbook's address | Ana opens `/playbooks/<the copy's key>`. The page says "This playbook no longer exists." | none |
 
 ## journey.ben-edits-through-the-chat · Ben edits Ana's playbook through its chat
@@ -157,11 +159,11 @@ goal: change "Vendor MSA" by asking Clavia in the playbook's chat, as an editor 
 | 6 | obj-lb-playbook.lb-playbook-on-clause-change | actor.lawyer (Ben's import starts it) | stamp after an import | Last updated moves to now, once for each row the import wrote | a few seconds after the import; look again every 2 seconds, up to 10 |
 | 7 | canvas.open-playbook | actor.lawyer (Ana) | seen: the reply card of a playbook that already exists | Ana presses the reply's playbook card. It only opens Vendor MSA in the canvas, and nothing is brought in a second time. The canvas shows Data protection | none |
 | 8 | obj-lb-playbook-clause.edit | actor.lawyer (Ben) | second person writes on the sheet | Ben types a Starting Position on Data protection. Ana's open sheet shows it once nothing she typed is waiting to be saved | none |
-| 9 | obj-lb-playbook-version.lb-playbook-publish | actor.lawyer (Ben) | refusal: an editor who is not the owner publishes | Ben sees no Publish button: editors change the draft, and only the owner publishes. A direct publish call says "Only the owner of this playbook can publish it. Nothing was written." Versions is unchanged (obj-lb-playbook-version.lb-playbook-publish.r.only-the-owner-publishes) | none |
+| 9 | obj-lb-playbook-version.lb-playbook-publish | actor.lawyer (Ben) | refusal: an editor who is neither the owner nor a Legal Admin publishes | Ben sees no Publish button: editors change the draft, and only the owner or a Legal Admin publishes. A direct publish call is refused with nothing written. Versions is unchanged (obj-lb-playbook-version.lb-playbook-publish.r.the-owner-or-a-legal-admin-publishes) | none |
 | 10 | obj-lb-playbook.lb-playbook-restore-version | actor.lawyer (Ben) | an editor restores | Ben opens v1 and picks Restore version. The draft's clauses are v1's again, and Data protection is gone from the draft. Nothing is published | none |
 | 11 | obj-lb-playbook.lb-playbook-on-clause-change | actor.lawyer (Ben's restore starts it) | stamp after a restore | Last updated moves to now | a few seconds after the restore; look again every 2 seconds, up to 10 |
-| 12 | obj-lb-playbook.lb-playbook-archive-archive | actor.lawyer (Ben) | refusal: an editor who is not the owner archives | Ben's archive call is refused with nothing written. Vendor MSA is still Published | none |
-| 13 | obj-lb-playbook.lb-playbook-archive-archive | actor.lawyer (Ana) | change: the owner archives | Ana picks Archive. Vendor MSA shows as Archived. Ben, an editor, still sees it in his list, as Archived (obj-lb-playbook.c.may-see, pm:answers.md:230, pm:answers.md:233) | none |
+| 12 | obj-lb-playbook.lb-playbook-archive-archive | actor.lawyer (Ben) | refusal: an editor who is not a Legal Admin archives | Ben's archive call is refused with nothing written. Vendor MSA is still Published (obj-lb-playbook.lb-playbook-archive-archive.r.only-a-legal-admin-archives) | none |
+| 13 | obj-lb-playbook.lb-playbook-archive-archive | actor.legal-admin (Lena) | change: a Legal Admin archives | Ana, the owner, may not archive her own playbook, so she asks Lena. Lena picks Archive. Vendor MSA shows as Archived (obj-lb-playbook.lb-playbook-archive-archive.r.only-a-legal-admin-archives). Ben, an editor, still sees it in his list, as Archived (obj-lb-playbook.c.may-see, pm:answers.md:230, pm:answers.md:233) | none |
 | 14 | chat-thread.ask | actor.lawyer (Ben) | second person writes to an archived playbook | Ben asks in the same chat "Add a clause on audit rights". A reply runs | none |
 | 15 | obj-lb-playbook.lb-playbook-import-from-eb | actor.lawyer (Ben) | refusal: an import into an archived playbook | the reply ends. Nothing is brought in: "Clavia's playbook could not be brought in", and the reason says to restore it to a draft first. The sheet has no Audit rights clause (obj-lb-playbook.lb-playbook-import-from-eb.r.an-archived-playbook-takes-no-import, obj-lb-playbook-clause.r.an-archived-playbooks-clauses-are-read-only) | until the reply ends; look again every 5 seconds, up to 2 minutes |
 | 16 | obj-lb-playbook.lb-playbook-restore-version | actor.lawyer (Ben) | refusal: Restore version on an archived playbook | a restore call for v1 is refused and writes nothing. Vendor MSA is still Archived, with its clauses as they were (obj-lb-playbook.lb-playbook-restore-version.r.an-archived-playbook-is-not-restored, obj-lb-playbook-clause.r.an-archived-playbooks-clauses-are-read-only) | none |
@@ -246,15 +248,15 @@ also check: chat-thread.rename~chat-turn.s.running (step 1), chat-thread.remove~
 ## journey.lena-reads-drafts-and-hands-over · Lena reads every playbook and hands one to a new owner
 
 actor: actor.legal-admin
-goal: see every playbook, drafts too, and move a playbook to a new owner when its owner changes
+goal: see and work on every playbook, drafts too, and move a playbook to a new owner when its owner changes
 
 | n | action | who | scene | must be seen | wait |
 |---|---|---|---|---|---|
 | 1 | obj-lb-playbook.create | actor.lawyer (Ana) | lead-in | Ana builds a blank draft | none |
 | 2 | obj-lb-playbook.rename | actor.lawyer (Ana) | lead-in | Ana names it "Supplier DPA". It is shared with nobody | none |
-| 3 | canvas.open-playbook | actor.legal-admin (Lena) | seen: an Admin opens a draft | Lena sees Supplier DPA in her Playbooks list and opens it. As an Admin on the Legal team she may edit, publish, archive and delete it, and each of those controls is drawn for her (obj-lb-playbook.r.a-legal-admin-does-everything-on-every-playbook). Change owner is in the title menu | none |
-| 4 | obj-lb-playbook-clause.edit | actor.lawyer (Raj) | refusal: a write that goes round the screens | a direct clause edit call from Raj on Supplier DPA, which is shared with nobody, is refused with nothing written, because he may not edit it. Lena may, as an Admin; Raj is not one. Ana's sheet shows the clause as it was | none |
-| 5 | obj-lb-playbook.change-owner | actor.legal-admin (Lena) | refusal: a new owner with no Legal role | Lena picks Change owner on Vendor MSA and picks Nora. It is refused and nothing is written. The Owner column still says Ana | none |
+| 3 | canvas.open-playbook | actor.legal-admin (Lena) | seen: a Legal Admin opens someone else's draft | Lena sees Supplier DPA in her Playbooks list and opens it, though it is shared with nobody. Its sheet lets her type, and its title menu holds Rename, Archive, Delete and Change owner, as for any playbook (obj-lb-playbook.r.a-legal-admin-does-everything-on-every-playbook) | none |
+| 4 | obj-lb-playbook-clause.edit | actor.lawyer (Raj) | refusal: a write that goes round the screens | a direct clause edit call from Raj on Supplier DPA, which is shared with nobody, is refused with nothing written, because he may not edit it. Lena may, as a Legal Admin; Raj is a Legal Junior or Senior, not an Admin. Ana's sheet shows the clause as it was | none |
+| 5 | obj-lb-playbook.change-owner | actor.legal-admin (Lena) | refusal: a new owner on the Non-Legal side | Lena picks Change owner on Vendor MSA and picks Nora. It is refused and nothing is written. The Owner column still says Ana | none |
 | 6 | obj-lb-playbook.change-owner | actor.legal-admin (Lena) | build | Lena hands Vendor MSA to Raj. The Owner column says Raj. One history row holds Lena, Ana and Raj as ids. Vendor MSA keeps no chat id | none |
 | 7 | chat-thread.playbook-thread | actor.lawyer (Raj) | the chat after a hand-over | Raj picks Edit with chat on Vendor MSA. A new chat starts; Ana's old chat does not open | none |
 | 8 | canvas.open-playbook | actor.lawyer (Ana) | seen: the old owner | Vendor MSA is Restricted to Nora, so Ana no longer sees it in her list, and its address shows the no-access page | none |

@@ -102,6 +102,8 @@ export * from './playbooks'
 export * from './playbookAccess'
 // The app's settings for sharing: on or off, the first audience, the workspace group.
 export * from './sharingConfig'
+// A person's side and level, read from their app roles against the settings' `legalAccess`.
+export { NO_ACCESS, parseLegalAccess, type LegalAccess } from './access'
 export * from './members'
 // Platform users by id: the names behind a row's ownerUserId and lastModifiedBy.
 export * from './users'

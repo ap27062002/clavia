@@ -13,7 +13,7 @@ Each line names where its words come from. The action's own page is [part-1-chat
 ## In short
 
 - **Who may:** Clavia (`actor.clavia`).
-- **Started from:** the a Word-like page the person reads and edits kind on What the panel beside the chat can be; Clavia (agent); the action Redline a contract against a playbook, and flag what is off-position; the action Edit a document: open it as uploaded, and turn an instruction into proposals; the action Compare two versions, and show their edits as tracked changes on ours; the action Send a message in a conversation, and get the turn it runs.
+- **Started from:** the a Word-like page the person reads and edits kind on What the panel beside the chat can be; the action Redline a contract against a playbook, and flag what is off-position; the action Edit a document: open it as uploaded, and turn an instruction into proposals; the action Compare two versions, and show their edits as tracked changes on ours; the action Send a message in a conversation, and get the turn it runs.
 - **Its own rules:** 7 (5 decided, 2 unknown).
 - **Linked things it reaches:** 0 rows. **People part way through:** 0 rows.
 

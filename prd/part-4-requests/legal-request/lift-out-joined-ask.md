@@ -213,7 +213,7 @@ None: the first request keeps its status and its owner; the new request starts f
 id: q.legal-request-channel-who-may-lift-out
 blocks: [legal-request.lift-out-joined-ask.r.who-may-lift-out]
 ask: Who may lift a joined line out into its own request?
-options: [the lawyer the request is assigned to, and a legal admin; anybody on the Legal team; anybody who can open the request, the asker too]
+options: [the lawyer the request is assigned to, and a legal admin; anybody on the Legal side (the Legal access role, at any level); anybody who can open the request, the asker too]
 recommended: the lawyer the request is assigned to, and a legal admin
 default_if_no_answer: wait
 door: one-way

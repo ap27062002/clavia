@@ -819,7 +819,7 @@ export default function RequestPage() {
   const nameOf = useCallback((userId: string) => personName(people, userId), [people])
   // the Legal or Admin app role: Open in Word is theirs only (legal-document.open-in-editor.r.who-may)
   const signedIn = useSignedInUser()
-  const legal = isLegalUser(signedIn.roleIds)
+  const legal = isLegalUser(signedIn)
   const refreshNow = useRefresh()
   // the editor's parts, fetched as the page opens when DOCUMENT_EDITING is on, so the editor draws
   // in the same render as the page around it (./editorParts); nothing with the switch off
@@ -858,8 +858,9 @@ export default function RequestPage() {
   const { data: found, loading, error } = useRequest(requestKey)
   const r = found?.[0]
 
-  // THE TEAM PICKS THE VIEW (LB-442, legal-request.r.roles-widen-who-may-read): Legal gets this
-  // legal view, Non-Legal the requester view. Anyone not on the Legal team is sent there, and
+  // THE SIDE PICKS THE VIEW (LB-442, legal-request.r.roles-widen-who-may-read): the Legal side
+  // (the Legal access role, `legalAccess`) gets this legal view, Non-Legal the requester view.
+  // Anyone not on the Legal side is sent there, and
   // nothing of this page is drawn for them meanwhile (see the loader below). The server's reads
   // are the boundary; this only decides which view a person is shown.
   // A failed session read is an error, not Non-Legal: nobody is sent away on it (`requestView`).
@@ -1008,7 +1009,9 @@ export default function RequestPage() {
   const [decisions, setDecisions] = useState<Record<string, Record<number, Decision>>>({})
   // WHO SEES DELETE: a legal admin only, and nobody else sees it at all
   // (pm:answers.md "a legal admin only, and nobody else sees Delete at all"). `Legal Intake |
-  // Delete Request` refuses everyone else with the same test (Legal team + Teams by Roles Admin).
+  // Delete Request` refuses everyone else. A legal admin is the Legal access side role and the
+  // Admin level role (obj-lb-request.delete.r.only-an-admin-deletes); the server's own test still
+  // reads the old Legal team, a gap the book names (legal-request.delete).
   const mayDelete = isLegalAdmin(signedIn)
 
   /*

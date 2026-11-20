@@ -33,7 +33,6 @@ import {
   failureMessage,
   followerId,
   isLegalUser,
-  onLegalTeam,
   maySeeRequesterView,
   mayAnswerLine,
   reachesViewer,
@@ -91,7 +90,7 @@ export default function RequesterPortal() {
   const me = useSignedInUser()
   const company = useCompanyName()
   // the real legal test (roles), not the stand-in `legal` further down
-  const isLegal = isLegalUser(me.roleIds)
+  const isLegal = isLegalUser(me)
   const meId = followerId(me)
   // WHOSE MESSAGES THESE ARE (LB-318): the signed-in person's, or, for legal previewing this view,
   // the person who asked, the way the comments below are narrowed to the threads that reach them
@@ -468,9 +467,9 @@ export default function RequesterPortal() {
         {/* the person signed in, never the request's submitter (LB-523): legal previewing this
             view, or a stakeholder, is not the person who asked */}
         <span className="rqo-as">Signed in as {signedInAs(me)}</span>
-        {/* Only Legal has a legal view to go back to (LB-442): anyone else would be sent straight
-            back here, so they are not offered the way out */}
-        {onLegalTeam(me) && (
+        {/* Only the Legal side has a legal view to go back to (LB-442, screen.requester-portal.exit):
+            anyone else would be sent straight back here, so they are not offered the way out */}
+        {isLegal && (
           <button className="rqo-exit" type="button" title="Back to the request in Clavia" onClick={() => navigate(`/intake/${r.request_key}`, { state: wayBack })}>
             Exit requester view
           </button>

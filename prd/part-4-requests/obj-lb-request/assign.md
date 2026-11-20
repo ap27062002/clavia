@@ -48,7 +48,7 @@ sources:
 ```
 
 #### obj-lb-request.assign.r.only-the-legal-side-may-be-picked · Only somebody on the legal side may be given a request
-**If** the member picked is not on the legal side of the team, **then the system shall** refuse and leave the request where it was, so a request never sits with somebody who cannot work it; no code refuses this today. The member record's side column was the only thing that could have been tested; since dec.2026-11-02.no-member-records no member row is read, and the side the retired resolver reports is legal exactly when the person holds an app Legal role.
+**If** the member picked is not on the Legal side (does not hold the Legal access role, at any level, dec.2026-11-19.side-and-level-roles-given-by-six-teams), **then the system shall** refuse and leave the request where it was, so a request never sits with somebody who cannot work it; no code refuses this today. The member record's side column was the only thing that could have been tested; since dec.2026-11-02.no-member-records no member row is read, and the side the retired resolver reports is legal exactly when the person holds an app Legal role. That read is a gap: the decided side is the Legal access role, read from the settings row's `legalAccess`.
 
 ```rule
 id: obj-lb-request.assign.r.only-the-legal-side-may-be-picked
@@ -57,12 +57,13 @@ uses: [obj-lb-request.f.assignee, obj-lb-request.c.may-touch]
 cases: []
 states: []
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-11-19.side-and-level-roles-given-by-six-teams
 questions: []
 examples: [obj-lb-request.assign.x.a-requester-cannot-be-given-it]
 proofs: []
 sources:
   - pm:answers.md "any member on the legal side, and the picker offers nobody else"
+  - pm:request-2026-11-19-side-and-level-access.md "So now I would like to get this implemented um, everywhere in the complete application."
   - be:entities/ENTITY_TYPE/OBJ_lb_member_2.json "side"
   - be:entities/WORKFLOW_DEFINITION/6ae1ad46c683b83e43c3378f_3.json "String side = legal ? 'legal' : 'business'"
 ```

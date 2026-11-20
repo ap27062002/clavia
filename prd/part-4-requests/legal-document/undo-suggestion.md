@@ -53,7 +53,7 @@ sources:
 ```
 
 #### legal-document.undo-suggestion.r.only-legal-undoes · Only the legal side undoes
-**If** a person without the Legal or Admin app role asks to undo an apply, **then the system shall** refuse it on the server for every call, and the document **shall** stay as it is.
+**If** someone who lacks the Legal access role asks to undo an apply, **then the system shall** refuse it on the server for every call, and the document **shall** stay as it is.
 
 ```rule
 id: legal-document.undo-suggestion.r.only-legal-undoes
@@ -68,6 +68,7 @@ examples: [legal-document.undo-suggestion.x.priya-cannot-undo]
 proofs: []
 sources:
   - pm:answers.md "the legal side only (the Legal or Admin app role), checked on the server for every call"
+  - pm:request-2026-11-19-side-and-level-access.md "So now I would like to get this implemented um, everywhere in the complete application."
 ```
 
 #### legal-document.undo-suggestion.r.a-changed-clause-is-not-undone · Words changed since the apply are not overwritten by Undo
@@ -179,7 +180,7 @@ rules: [legal-document.undo-suggestion.r.an-apply-without-tracking-offers-no-und
 case: n/a: the main path, not a case
 states: [legal-document.s.live]
 given:
-  - Ana, who has the Legal app role, has the Northwind NDA's Term clause card open, with its suggestion not yet applied
+  - Ana, who holds the Legal access role, has the Northwind NDA's Term clause card open, with its suggestion not yet applied
 when: Ana picks Apply without tracking, and the wording lands
 then:
   - the card says Applied and shows no Undo

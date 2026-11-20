@@ -346,13 +346,15 @@ sources:
   - pm:answers.md "Status and Mark as Completed: legal admin and the assignee. Assigned to: legal admin only"
   - pm:answers.md "Every other field the list lets you edit (the due date): legal admin and the assignee"
   - pm:answers.md "Team should be legal and role should be admin"
-  - fe:data/members.ts "export const LEGAL_TEAM_ID = '6ae6e719bb03e47586493e1c'"
-  - fe:data/members.ts "export const TEAM_ADMIN_ROLE_ID = '6ae6e7c19bb47a32e2e9219a'"
+  - fe:data/access.ts "export function isLegalAdmin(roleIds: RoleIds, access: Access): boolean {"
   - fe:data/members.ts "export function canWorkRequest("
-  - fe:data/members.ts "export function canAssign(me: { roleIds?: readonly string[]; teamIds?: readonly string[] }): boolean {"
+  - fe:data/members.ts "export function canAssign(me: AccessViewer): boolean {"
+  - pm:request-2026-11-19-side-and-level-access.md "So now I would like to get this implemented um, everywhere in the complete application."
 ```
 
-A **legal admin** is a person on the Legal team of the app on orbit (`6ae6e719bb03e47586493e1c`) who also holds the Admin role of its Teams by Roles model (`6ae6e7c19bb47a32e2e9219a`). Both, not either. The Legal role alone is not the team, and the app's other Admin role (`6ae5d9479bb47a32e2e92165`, which the chat-sharing dialog also grants) is not that Admin. The screens read the person's teams and roles from the platform session.
+Who is a **legal admin** here is read only as legal-request.r.a-person-is-one-team-and-one-role says (dec.2026-11-19.side-and-level-roles-given-by-six-teams), so a Non-Legal Admin is not one.
+
+**The server still differs (a gap).** On the screens, `canWorkRequest` and `canAssign` now ask `isLegalAdmin`, which takes both roles from the settings row with no id held in the code. The automation behind this page has not moved yet: its caller check still reads the retired team and the old Admin role, and falls back to ids it ships with when the settings row is empty, so a call sent by hand is judged the old way until that automation is changed too.
 
 The screens follow this today: the status menu, Mark as Completed (on the list's row menu and on the request page's menu) and the due date are offered to the assignee and to a legal admin, and the assignee picker to a legal admin only; anyone else sees the value with no control. **The server holds the same line** from version 11 of `Legal Intake \| Update Field`: it reads the caller's roles (a failed read counts as not a legal admin) and teams, and refuses a status, stage or due change from anyone but the assignee or a legal admin, and an assignee change from anyone but a legal admin, writing nothing (`be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_12.json "Only a legal admin can assign a request, so nothing was changed."`). A call sent by hand is refused too.
 
@@ -877,12 +879,13 @@ case: who-may
 states: []
 given:
   - RQ-1052 is assigned to Aisha Rahman, a lawyer
-  - Matt Rivera is a lawyer too, and RQ-1052 is not his; Grace Coleman holds the Admin role
+  - Matt Rivera is a lawyer too, and RQ-1052 is not his; Grace Coleman is a legal admin (the Legal access role and the Admin level role)
 when: each of them opens the Intake list and RQ-1052's row menu
 then:
-  - Aisha can move the status, change the due date and see Mark as Completed, and cannot change who it is assigned to
-  - Matt sees the status, the due date and Aisha's name, with no control on any of them and no Mark as Completed
-  - Grace can do all four, assigning included
+  - Aisha can move the status and change the due date, and cannot change who it is assigned to
+  - Matt sees the status, the due date and Aisha's name, with no control on any of them, so he cannot move it on or close it
+  - Grace can do all three, assigning included
+  - no one's menu offers Mark as Completed, which is gone from the row and the request page on purpose (LB-838; screen.intake-list.row-mark-completed, screen.request-page.more-mark-completed)
 proof: none
 ```
 

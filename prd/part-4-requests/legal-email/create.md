@@ -40,7 +40,7 @@ anything itself — see legal-email.r.never-sends-only-drafts on [00-about.md](0
 ## 2. Rules
 
 #### legal-email.create.r.who-may · Only the request's own assignee or a legal admin may draft a document email
-**The system shall** show the Outlook icon and let the Open in Outlook handoff run only for the person the request is assigned to, or a legal admin, narrower than the two roles every other document control on this page is gated to.
+**The system shall** show the Outlook icon and let the Open in Outlook handoff run only for the person the request is assigned to, or a legal admin (as legal-request.r.a-person-is-one-team-and-one-role reads one; the earlier reading by either of two Admin app roles let a Non-Legal Admin through), narrower than the two kinds of person every other document control on this page is gated to (dec.2026-11-01.email-with-outlook-is-the-spec).
 
 ```rule
 id: legal-email.create.r.who-may
@@ -49,20 +49,25 @@ uses: [legal-request.f.assignee]
 cases: [who-may]
 states: []
 status: decided
-decision: dec.2026-11-01.email-with-outlook-is-the-spec
+decision: dec.2026-11-19.side-and-level-roles-given-by-six-teams
 questions: []
 examples: [legal-email.create.x.a-stakeholder-does-not-see-the-control, legal-email.create.x.a-lawyer-not-assigned-does-not-see-the-control]
 proofs: []
 sources:
   - pm:answers.md "only the person the request is assigned to, plus a legal admin"
+  - pm:request-2026-11-19-side-and-level-access.md "So now I would like to get this implemented um, everywhere in the complete application."
 ```
 
-**Who is a legal admin.** The screen and `Legal Email | Create` both read it from the signed-in
-user's app role, one of the app's own two Admin roles (`6ae5d9479bb47a32e2e92165`, the Admin role,
-and `6ae6e7c19bb47a32e2e9219a`, the Teams by Roles Admin), and never from a member record or a
-tenant-wide role (pm:answers.md "should have been taken from the app roles and teams itself"); the assignee is
-`legal-request.f.assignee`'s user id. The choice was made on 2026-11-01 by Harshal Kotti, as for Open in
-Word (prd-work/findings.md, "Email with Outlook knows a legal admin by app role").
+**Who is a legal admin.** Since dec.2026-11-19.side-and-level-roles-given-by-six-teams, the one reading
+in legal-request.r.a-person-is-one-team-and-one-role. Never from a member record or a tenant-wide role
+(pm:answers.md "should have been taken from the app roles and teams itself"); the assignee is `legal-request.f.assignee`'s user id.
+
+**The shipped check differs; that is a gap.** The screen and `Legal Email | Create` both
+read the signed-in user's app role against one of the app's own two Admin roles written into the code
+(`6ae5d9479bb47a32e2e92165`, the Admin role, and `6ae6e7c19bb47a32e2e9219a`, the Teams by Roles Admin),
+chosen on 2026-11-01 by Harshal Kotti, as for Open in Word (prd-work/findings.md, "Email with Outlook
+knows a legal admin by app role"). That lets a Non-Legal Admin, and anyone given the share role Admin,
+through, and does not test the Legal side.
 
 **Answered narrower than the nearest precedent.** The spec names no role for this control, and the
 precedent every other document control on this page reads (lawyer or legal admin) was the

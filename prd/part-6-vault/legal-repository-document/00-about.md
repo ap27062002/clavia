@@ -59,8 +59,8 @@ data in the browser and stores nothing.
 | legal-repository-document.f.custom-fields | Custom fields | `customFields` | list | no | yes | n/a: keys are key, kind, value, read and sourceSentence, none an id | the document's custom fields, one item each (legal-repository-field), in the order they appear in the document, written by legal-repository-document.add and changed one value at a time by legal-repository-field.edit (legal-repository-field.r.custom-fields-are-a-list-in-the-document, dec.2026-11-13.custom-fields-are-a-list-in-the-document). Empty when the extractor found none. Marked personal because its values and sentences may name a person. The design prototype calls it `fields` | pm:request-2026-11-12-repository.md "As per the design prototype" · pm:request-2026-11-12-repository.md "Its pushed, checked once" · proto:src/repository-data.js "created: at, updated: at, fields: kept, uploader: null };" |
 | legal-repository-document.f.auto-renewal-ended-on | Auto renewal ended on (no longer used) | `autoRenewalEndedOn` | date | no | no | n/a: a date, not an id | no longer read or written (dec.2026-11-18.seven-years-from-the-end-date-for-every-document): the 7 years no longer count from the day Renewal left Auto. Before, a hand change of Renewal from Auto to Manual or None after the End date wrote that day here. Whether the values already stored are cleared or left unread is open (q.legal-repository-document-stored-renewal-values) | pm:answers.md "Yes, 7 years from end date" |
 | legal-repository-document.f.erase-not-before | Erase not before | `eraseNotBefore` | date | no | no | n/a: a timestamp, not an id | 24 hours after the moment an add or a person's edit made the document past its 7 years; the retention erase leaves the document until then (legal-repository-document.r.a-newly-due-document-waits-a-day, dec.2026-11-13.every-newly-due-document-waits-a-day). Blank when no add or edit made it due. Not shown; written by legal-repository-document.add, set-end-date, set-renewal and set-terminated | pm:request-2026-11-12-repository.md "When an edit makes a document due for erasing and the person confirms the warning, when is it erased?" · pm:request-2026-11-12-repository.md "24 hours, like uploads" |
-| legal-repository-document.f.owner | Owner | `owner` | id | no | yes | legal-repository-document.l.owner | the one Legal user who owns the document: whoever uploaded it from a computer, SharePoint or Google Drive, or for a Clavia document the request's assignee when the document landed. Set once by legal-repository-document.add and never changed by the request, even if the request's assignee changes. Empty for a Clavia document whose request had no assignee, only a name, or an assignee off the Legal team when it landed (legal-repository-document.r.no-owner-without-a-legal-assignee). With Legal Admin, the only Editor (legal-repository-document.r.viewer-and-editor) | pm:request-2026-11-15-repository-share.md "Editor - Owner (uploader in case of upload / googledrive / sharepoint & assignee in case of clavia)  & Legal Admin only" · pm:request-2026-11-15-repository-share.md "No, fixed at signing" · pm:request-2026-11-18-repository-upload-together-and-notice.md "Correct" |
-| legal-repository-document.f.shared-with | Viewers | `sharedWith` | list | no | yes | n/a: each item is a user id; the ids are the link legal-repository-document.l.shared-with | the Legal users who may view the document, in the order they were added. A Clavia document starts with its request's deal team members, owner and shared people who hold a Legal role (legal-repository-document.r.a-clavia-documents-viewers-are-copied-once); after that only the owner or a Legal Admin adds or removes people (legal-repository-document.share). Empty for an uploaded document until it is shared. Marked personal: it names people | pm:request-2026-11-15-repository-share.md "Viewer - can be added & removed by owner and legal admin only" · pm:request-2026-11-15-repository-share.md "Deal team members in case of Clavia - added by default as viewers in the list (legal roles only), can be removed by Owner and legal admins" |
+| legal-repository-document.f.owner | Owner | `owner` | id | no | yes | legal-repository-document.l.owner | the one Legal user who owns the document: whoever uploaded it from a computer, SharePoint or Google Drive, or for a Clavia document the request's assignee when the document landed. Set once by legal-repository-document.add and never changed by the request, even if the request's assignee changes. Empty for a Clavia document whose request had no assignee, only a name, or an assignee not on the Legal side when it landed (legal-repository-document.r.no-owner-without-a-legal-assignee). With Legal Admin, the only Editor (legal-repository-document.r.viewer-and-editor) | pm:request-2026-11-15-repository-share.md "Editor - Owner (uploader in case of upload / googledrive / sharepoint & assignee in case of clavia)  & Legal Admin only" · pm:request-2026-11-15-repository-share.md "No, fixed at signing" · pm:request-2026-11-18-repository-upload-together-and-notice.md "Correct" |
+| legal-repository-document.f.shared-with | Viewers | `sharedWith` | list | no | yes | n/a: each item is a user id; the ids are the link legal-repository-document.l.shared-with | the Legal users who may view the document, in the order they were added. A Clavia document starts with its request's deal team members, owner and shared people who are on the Legal side (legal-repository-document.r.a-clavia-documents-viewers-are-copied-once); after that only the owner or a Legal Admin adds or removes people (legal-repository-document.share). Empty for an uploaded document until it is shared. Marked personal: it names people | pm:request-2026-11-15-repository-share.md "Viewer - can be added & removed by owner and legal admin only" · pm:request-2026-11-15-repository-share.md "Deal team members in case of Clavia - added by default as viewers in the list (legal roles only), can be removed by Owner and legal admins" |
 | legal-repository-document.f.general-access | General access | `generalAccess` | choice: restricted, everyone | yes | no | n/a: a choice, not an id | Restricted: only the people above see the document. Everyone: every Legal user may view it, as Viewer. Restricted when the document is added; set by the owner or a Legal Admin in Share (legal-repository-document.share.r.general-access) | pm:request-2026-11-15-repository-share.md "General access can open a document to every Legal user, and Copy Link copies its address." · pm:request-2026-11-15-repository-share.md "Both, like Playbook" |
 
 ## 3. States
@@ -129,7 +129,7 @@ Made by the script into [generated/points-at-me.md](../../generated/points-at-me
 ## 8. Conditions
 | id | name | test, in plain words | source |
 |---|---|---|---|
-| legal-repository-document.c.may-use | may use the Repository | the person holds a Legal role: Legal Admin, Legal Senior or Legal Junior. Each may use the Repository; which documents they see, and whether as Viewer or Editor, is legal-repository-document.r.access-by-source-and-share and legal-repository-document.r.viewer-and-editor. A Non-legal Admin, Senior or Junior never does, and does not see it at all | pm:request-2026-11-12-repository.md "Legal Admin, Legal Senior, Legal Junior" · pm:request-2026-11-12-repository.md "do not see the Repository at all." |
+| legal-repository-document.c.may-use | may use the Repository | the person is on the Legal side, at any level: Legal Admin, Legal Senior or Legal Junior, each holding the Legal access side role from their team (dec.2026-11-19.side-and-level-roles-given-by-six-teams). Each may use the Repository; which documents they see, and whether as Viewer or Editor, is legal-repository-document.r.access-by-source-and-share and legal-repository-document.r.viewer-and-editor. A person on the Non-Legal side, at any level (Non-Legal Admin, Senior or Junior), never does, and does not see it at all. A share role (Admin, Contributor, Commenter on one item) never counts | pm:request-2026-11-12-repository.md "Legal Admin, Legal Senior, Legal Junior" · pm:request-2026-11-12-repository.md "do not see the Repository at all." · pm:request-2026-11-19-side-and-level-access.md "I can have a person with legal, I can have a non-legal role, I can have an admin role" |
 | legal-repository-document.c.is-expired | is expired | the End date is set and has passed, and the document is not terminated. Renewal plays no part: an Auto document past its End date is expired too (dec.2026-11-17.expired-goes-by-the-end-date-alone). A document with no End date is never expired. On the End date itself the document is still in force; it is expired from the day after (legal-repository-document.r.expired-from-the-day-after-the-end-date) | pm:request-2026-11-12-repository.md "the End date has passed" · pm:answers.md "Let expired go by end date alone for now (manually set possible by admin and assignees)" |
 | legal-repository-document.c.is-duplicate | is a duplicate | its name, counterparty and type are all the same as a document already in the Repository. A duplicate is still added, under a numbered name | pm:request-2026-11-12-repository.md "A file counts as a duplicate when its" · pm:request-2026-11-12-repository.md "as a document already in the Repository." |
 | legal-repository-document.c.has-no-end-date | has no End date | the End date is blank. Then the End date shows blank, never "Follows the main agreement", and the status is never Expired (dec.2026-11-12.no-end-date-shows-blank). In the End date filter it is "No end date of its own" | pm:request-2026-11-12-repository.md "they would never appear as 'Follows the main agreement'" |
@@ -242,8 +242,8 @@ then:
 proof: none
 ```
 
-#### legal-repository-document.r.only-legal-roles-use-the-repository · Only Legal roles see and use the Repository at all
-**Where** a person holds a Non-legal role, **the system shall** not show them the Repository at all, in the rail or anywhere else; a person with a Legal role sees the Repository, though since Atlas LB-789 which documents inside it they see is decided by legal-repository-document.r.access-by-source-and-share, not by holding a Legal role alone.
+#### legal-repository-document.r.only-legal-roles-use-the-repository · Only people on the Legal side see and use the Repository at all
+**Where** a person is on the Non-Legal side, at any level, **the system shall** not show them the Repository at all, in the rail or anywhere else; a person on the Legal side, at any level, sees the Repository, though since Atlas LB-789 which documents inside it they see is decided by legal-repository-document.r.access-by-source-and-share, not by being on the Legal side alone.
 
 ```rule
 id: legal-repository-document.r.only-legal-roles-use-the-repository
@@ -252,7 +252,7 @@ uses: [legal-repository-document.c.may-use]
 cases: [who-may]
 states: []
 status: decided
-decision: dec.2026-11-14.repository-access-follows-source-and-share-not-every-legal-role
+decision: dec.2026-11-19.side-and-level-roles-given-by-six-teams
 questions: []
 examples: [legal-repository-document.x.a-non-legal-senior-sees-no-repository]
 proofs: []
@@ -260,10 +260,16 @@ sources:
   - pm:request-2026-11-12-repository.md "Legal Admin, Legal Senior, Legal Junior"
   - pm:request-2026-11-12-repository.md "do not see the Repository at all."
   - pm:request-2026-11-14-repository-hitansh-answers.md "for now."
+  - pm:request-2026-11-19-side-and-level-access.md "I can have a person with legal, I can have a non-legal role, I can have an admin role"
 ```
 
-Which stored roles are Legal and Non-legal is not mapped here; teams and roles decide what a person
-sees (dec.2026-11-01.teams-and-roles-decide-visibility).
+The meaning is the one dec.2026-11-14.repository-access-follows-source-and-share-not-every-legal-role
+gave it; dec.2026-11-19.side-and-level-roles-given-by-six-teams only says how the side is held. A
+person is on the Legal side when they hold the Legal access side role, given by the one of the teams
+Legal Admins, Legal Seniors or Legal Juniors they are in; the gate reads the role ids from the settings
+row's `legalAccess.legalSideRoleIds` (and `nonLegalSideRoleIds`), with no id in code and no fallback,
+and an empty or unreadable setting refuses. A share role never makes a person Legal
+(dec.2026-11-01.teams-and-roles-decide-visibility still says what each side and level sees).
 
 #### legal-repository-document.r.access-by-source-and-share · Who sees a document: Legal Admin, its owner, its Viewers, and every Legal user when General access is Everyone
 **The system shall** show a document to every Legal Admin, to its owner, to each Legal user in its Viewers list, and, while its General access is Everyone, to every Legal user; to no one else. Being on its Intake request gives no access of its own beyond the Viewers copied in when it landed, and seeing the document gives no access to its Intake request.
@@ -366,7 +372,7 @@ proof: none
 ```
 
 #### legal-repository-document.r.a-clavia-documents-viewers-are-copied-once · A Clavia document's Viewers are copied from its request once, when it lands
-**When** a Clavia document is added, **the system shall** set its owner to the request's assignee at that moment, unless legal-repository-document.r.no-owner-without-a-legal-assignee leaves it empty, and fill its Viewers list once with the request's deal team members, its owner and the people it is shared with, each only if they hold a Legal role and are not the assignee; later changes to the request's assignee, deal team or sharing change neither the owner nor the list.
+**When** a Clavia document is added, **the system shall** set its owner to the request's assignee at that moment, unless legal-repository-document.r.no-owner-without-a-legal-assignee leaves it empty, and fill its Viewers list once with the request's deal team members, its owner and the people it is shared with, each only if they are on the Legal side and are not the assignee; later changes to the request's assignee, deal team or sharing change neither the owner nor the list.
 
 ```rule
 id: legal-repository-document.r.a-clavia-documents-viewers-are-copied-once
@@ -375,7 +381,7 @@ uses: [legal-repository-document.f.owner, legal-repository-document.f.shared-wit
 cases: [changed-while-open]
 states: []
 status: decided
-decision: dec.2026-11-15.repository-share-works-like-playbook-share
+decision: dec.2026-11-19.side-and-level-roles-given-by-six-teams
 questions: []
 examples: [legal-repository-document.x.priya-leaves-the-deal-team]
 proofs: []
@@ -385,12 +391,15 @@ sources:
   - pm:request-2026-11-15-repository-share.md "Yes, as Viewers too"
   - pm:request-2026-11-15-repository-share.md "The deal team at signing is copied in as Viewers. Later deal team changes on the request do not change the list; the owner or a Legal Admin adds or removes people by hand."
   - pm:request-2026-11-15-repository-share.md "The assignee when the document landed stays its owner for good."
+  - pm:request-2026-11-19-side-and-level-access.md "I can have a person with legal, I can have a non-legal role, I can have an admin role"
 ```
 
-This answers q.legal-repository-document-share-and-a-changed-deal-team.
+This answers q.legal-repository-document-share-and-a-changed-deal-team. What is copied comes from
+dec.2026-11-15.repository-share-works-like-playbook-share; "legal roles only" is read as on the Legal
+side, any level, by the Legal access side role (dec.2026-11-19.side-and-level-roles-given-by-six-teams).
 
 #### legal-repository-document.r.no-owner-without-a-legal-assignee · A Clavia document whose request has no Legal assignee lands with no owner
-**If** a Clavia document lands while its request has no assignee, an assignee held as a name only, with no user, or an assignee who is not on the app's Legal team, **then the system shall** leave the document's owner empty for good, so only Legal Admins are its Editors, and still copy its Viewers as legal-repository-document.r.a-clavia-documents-viewers-are-copied-once says.
+**If** a Clavia document lands while its request has no assignee, an assignee held as a name only, with no user, or an assignee who is not on the Legal side, **then the system shall** leave the document's owner empty for good, so only Legal Admins are its Editors, and still copy its Viewers as legal-repository-document.r.a-clavia-documents-viewers-are-copied-once says.
 
 ```rule
 id: legal-repository-document.r.no-owner-without-a-legal-assignee
@@ -400,7 +409,7 @@ cases: [outside-value]
 states: []
 level: edge
 status: decided
-decision: dec.2026-11-18.a-clavia-document-with-no-legal-assignee-has-no-owner
+decision: dec.2026-11-19.side-and-level-roles-given-by-six-teams
 questions: []
 examples: [legal-repository-document.x.signed-while-unassigned]
 proofs: []
@@ -408,7 +417,11 @@ sources:
   - pm:request-2026-11-18-repository-upload-together-and-notice.md "the document gets no owner. Only Legal Admins are its Editors until a Legal Admin sets an owner."
   - pm:request-2026-11-18-repository-upload-together-and-notice.md "Correct"
   - pm:request-2026-11-18-repository-upload-together-and-notice.md "Not needed"
+  - pm:request-2026-11-19-side-and-level-access.md "I can have a person with legal, I can have a non-legal role, I can have an admin role"
 ```
+
+What happens with no Legal assignee is dec.2026-11-18.a-clavia-document-with-no-legal-assignee-has-no-owner;
+who counts as Legal is dec.2026-11-19.side-and-level-roles-given-by-six-teams.
 
 Each case can happen today. A request may sit with nobody ("empty means nobody has it",
 legal-request.f.assignee), and a Legal Admin may send it for signature
@@ -417,11 +430,14 @@ envelope is out (obj-lb-request.assign.r.unassign-is-the-same-control). A reques
 name alone (legal-activity.legal-intake-update-field.r.assign-by-user-or-by-name). And the rule that
 only the legal side may be picked (obj-lb-request.assign.r.only-the-legal-side-may-be-picked) says no
 code refuses another user; on QA on 17 Nov 2026 the assignee picker of RQ-1671 offered two users who
-are not on the Legal team.
+are not on the Legal side.
 
-Ours (`ours: yes`): "on the app's Legal team" is how the book reads the PM's "Non-legal assignee": actors.md
-says there is no Legal role beside the two teams, so a Legal user is one on the Legal team, `6ae6e719bb03e47586493e1c`, the same test
-the Legal Admin check uses (dec.2026-11-02.who-may-change-a-request).
+"Not on the Legal side" is how the book reads the PM's "Non-legal assignee". Until 2026-11-19 the book
+read it as "not on the app's Legal team", the team `6ae6e719bb03e47586493e1c`, the same test the Legal
+Admin check used (dec.2026-11-02.who-may-change-a-request), and that is what the code that lands a
+Clavia document reads today. Since dec.2026-11-19.side-and-level-roles-given-by-six-teams the rule reads
+the Legal access side role, by the ids in the settings row's `legalAccess.legalSideRoleIds`, with no id
+in code and no fallback; a code that still reads the team id is a gap.
 
 Ours (`ours: yes`): in the Share dialog a document with no owner has no Owner row, and People with
 access counts only its Viewers.
@@ -458,7 +474,7 @@ proof: none
 ```
 
 #### legal-repository-document.r.every-call-is-checked-at-the-server · Every Repository read and write checks the role at the server
-**The system shall** check at the server, on every read and write of a document, a custom field or an import, that the caller holds a Legal role and, for a document, may see it at the level the call needs (legal-repository-document.r.access-by-source-and-share, legal-repository-document.r.viewer-and-editor), and not only by hiding the Repository from the rail or a control from the page.
+**The system shall** check at the server, on every read and write of a document, a custom field or an import, that the caller is on the Legal side (holds the Legal access side role, read from the settings row's `legalAccess.legalSideRoleIds`; an empty or unreadable setting refuses) and, for a document, may see it at the level the call needs (legal-repository-document.r.access-by-source-and-share, legal-repository-document.r.viewer-and-editor), and not only by hiding the Repository from the rail or a control from the page.
 
 ```rule
 id: legal-repository-document.r.every-call-is-checked-at-the-server
@@ -468,7 +484,7 @@ cases: [who-may, server-check]
 states: []
 level: edge
 status: decided
-decision: dec.2026-11-15.repository-share-works-like-playbook-share
+decision: dec.2026-11-19.side-and-level-roles-given-by-six-teams
 questions: [q.legal-repository-document-reads-are-gated]
 examples: [legal-repository-document.x.a-typed-address-is-refused]
 proofs: []
@@ -476,7 +492,13 @@ sources:
   - pm:request-2026-11-15-repository-share.md "When sharing you pick Viewer (read and download only) or Editor (also edit fields, share and remove)."
   - pm:request-2026-11-12-repository.md "do not see the Repository at all."
   - pm:answers.md "as dec.2026-11-01.reads-go-through-gated-automations option 1: every read and write goes through a gated automation, and the objects are taken off Non-legal roles"
+  - pm:request-2026-11-19-side-and-level-access.md "So now I would like to get this implemented um, everywhere in the complete application."
 ```
+
+How the server checks is dec.2026-11-14.repository-reads-go-through-gated-automations, and the levels
+of access are dec.2026-11-15.repository-share-works-like-playbook-share; which caller is on the Legal
+side is read from the side role (dec.2026-11-19.side-and-level-roles-given-by-six-teams), never from a
+team id or the old Legal app role.
 
 ```example
 id: legal-repository-document.x.a-typed-address-is-refused
@@ -2825,7 +2847,7 @@ proof: none
 ```
 
 #### legal-repository-document.r.where-the-repository-sits · The Repository is a rail item at /repository, and old Vault links open it
-**The system shall** show Repository as a top-level rail item after Intake, where Vault was, to Legal roles only, at `/repository`; `/vault` and `/vault/:id` shall open the Repository list; and the Repository shall offer no Ask Clavia, as the Vault did.
+**The system shall** show Repository as a top-level rail item after Intake, where Vault was, to people on the Legal side only (any level), at `/repository`; `/vault` and `/vault/:id` shall open the Repository list; and the Repository shall offer no Ask Clavia, as the Vault did.
 
 ```rule
 id: legal-repository-document.r.where-the-repository-sits
@@ -2835,17 +2857,21 @@ cases: [direct-link]
 states: []
 level: edge
 status: decided
-decision: dec.2026-11-12.repository-is-in-the-menu-now
+decision: dec.2026-11-19.side-and-level-roles-given-by-six-teams
 questions: []
 examples: [legal-repository-document.x.an-old-vault-bookmark]
 proofs: []
 sources:
+  - pm:request-2026-11-19-side-and-level-access.md "I can have a person with legal, I can have a non-legal role, I can have an admin role"
   - pm:request-2026-11-12-repository.md "/repository; /vault and /vault/:id open the Repository list; the item sits after Intake, where Vault was"
   - pm:request-2026-11-12-repository.md "It goes with the Vault"
   - pm:request-2026-11-12-repository.md "is added to the navigation as a new top-level item. Choosing it opens the list page."
   - pm:request-2026-11-12-repository.md "Replace Vault with Repository"
   - pm:request-2026-11-12-repository.md "Yes, add it now"
 ```
+
+Where the item sits is dec.2026-11-12.repository-is-in-the-menu-now; who sees it is the Legal side, read
+from the side role (dec.2026-11-19.side-and-level-roles-given-by-six-teams).
 
 ```example
 id: legal-repository-document.x.an-old-vault-bookmark

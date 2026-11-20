@@ -206,7 +206,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Draft and hand a document email to Outlook](part-4-requests/legal-email/create.md) | legal-email.create | action | draft | 15 | 0 | 12 |
 | [Log a counterparty's reply on the request's thread](part-4-requests/legal-email/log-reply.md) | legal-email.log-reply | action | draft | 3 | 0 | 3 |
 | [Mark an email sent once Outlook's own Sent Items shows it went](part-4-requests/legal-email/mark-sent.md) | legal-email.mark-sent | action | draft | 3 | 0 | 3 |
-| [Legal request](part-4-requests/legal-request/00-about.md) | legal-request | thing | draft | 61 | 2 | 70 |
+| [Legal request](part-4-requests/legal-request/00-about.md) | legal-request | thing | draft | 61 | 1 | 70 |
 | [Answer a general ask in the thread, and ask whether it did](part-4-requests/legal-request/answer-channel-ask.md) | legal-request.answer-channel-ask | action | draft | 8 | 3 | 4 |
 | [Delete a request for good](part-4-requests/legal-request/delete.md) | legal-request.delete | action | draft | 7 | 0 | 2 |
 | [Join a second ask from the same person about the same thing to the first request](part-4-requests/legal-request/join-channel-ask.md) | legal-request.join-channel-ask | action | draft | 6 | 5 | 5 |
@@ -296,7 +296,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Connect an Outlook mailbox so Clavia can hear asks there](part-9-settings/legal-intake-settings/connect-outlook-mailbox.md) | legal-intake-settings.connect-outlook-mailbox | action | draft | 3 | 0 | 0 |
 | [Connect Slack so Clavia can hear asks there](part-9-settings/legal-intake-settings/connect-slack.md) | legal-intake-settings.connect-slack | action | draft | 3 | 0 | 2 |
 | [Connect Teams so Clavia can hear asks there](part-9-settings/legal-intake-settings/connect-teams.md) | legal-intake-settings.connect-teams | action | draft | 2 | 0 | 0 |
-| [Submit a request](part-9-settings/legal-intake-settings/legal-intake-create-request.md) | legal-intake-settings.legal-intake-create-request | action | draft | 22 | 0 | 7 |
+| [Submit a request](part-9-settings/legal-intake-settings/legal-intake-create-request.md) | legal-intake-settings.legal-intake-create-request | action | draft | 22 | 1 | 8 |
 | [Let a channel make a request though it is not a signed-in person](part-9-settings/legal-intake-settings/let-a-channel-caller-create.md) | legal-intake-settings.let-a-channel-caller-create | action | draft | 1 | 1 | 0 |
 | [Change the company name in Settings › General](part-9-settings/legal-intake-settings/save-company.md) | legal-intake-settings.save-company | action | draft | 6 | 1 | 0 |
 | [The Word add-in file (its Office manifest)](part-9-settings/office-add-in/00-about.md) | office-add-in | thing | draft | 1 | 0 | 0 |
@@ -616,6 +616,9 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [After the card's ×, keyboard focus goes to the Repository list's page heading](decisions/dec.2026-11-19.focus-after-the-card-hides.md) | dec.2026-11-19.focus-after-the-card-hides | decision | agreed | 0 | 0 | 0 |
 | [Every open thread already assigned to a Non-Legal person tags that person, once](decisions/dec.2026-11-19.old-assigned-threads-are-tagged-once.md) | dec.2026-11-19.old-assigned-threads-are-tagged-once | decision | agreed | 0 | 0 | 0 |
 | [A note that names someone outside legal reaches them, however old it is](decisions/dec.2026-11-19.old-notes-reach-the-people-they-name.md) | dec.2026-11-19.old-notes-reach-the-people-they-name | decision | agreed | 0 | 0 | 0 |
+| [Anyone who can see a playbook may comment on it, on either side; the switch adds no side check to comments](decisions/dec.2026-11-19.playbook-comments-stay-with-the-audience.md) | dec.2026-11-19.playbook-comments-stay-with-the-audience | decision | agreed | 0 | 0 | 0 |
+| [A person's side and level are two app roles, given by one of six teams, and every gate reads those roles](decisions/dec.2026-11-19.side-and-level-roles-given-by-six-teams.md) | dec.2026-11-19.side-and-level-roles-given-by-six-teams | decision | agreed | 0 | 0 | 0 |
+| [The new keys are filled and people are placed before the gates switch, so nobody loses access part way](decisions/dec.2026-11-19.side-and-level-switch-order.md) | dec.2026-11-19.side-and-level-switch-order | decision | agreed | 0 | 0 | 0 |
 | [The list of people a note names gets no personal data mark on the object](decisions/dec.2026-11-19.the-mentions-list-gets-no-personal-mark.md) | dec.2026-11-19.the-mentions-list-gets-no-personal-mark | decision | agreed | 0 | 0 | 0 |
 | [While Word has the file, the request page re-reads on focus and once a minute](decisions/dec.2026-11-19.the-page-re-reads-on-focus-and-each-minute.md) | dec.2026-11-19.the-page-re-reads-on-focus-and-each-minute | decision | agreed | 0 | 0 | 0 |
 | [While the card is hidden, Upload stays off and its tooltip says the upload still runs and a notice will say when it ends](decisions/dec.2026-11-19.upload-off-while-the-card-is-hidden.md) | dec.2026-11-19.upload-off-while-the-card-is-hidden | decision | agreed | 0 | 0 | 0 |

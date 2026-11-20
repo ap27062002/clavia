@@ -27,13 +27,17 @@ old_ids: [legal-document.delete.r.todays-delete-sets-a-flag-and-the-toast-offers
 `Legal Document | Change`, called with `op: 'delete'`, first reads the caller's app roles and refuses
 anyone without a Legal role. It then deletes the document's comment threads, then the document row
 with every version on it, clears the request's main document when it named this one, and writes one
-activity line, "deleted {title}". `op: 'restore'` is refused. Since 2026-11-03 (LB-329) the server
+activity line, "deleted {title}". `op: 'restore'` is refused. Who may delete is now read as the Legal side:
+the Legal access role, read against `legalSideRoleIds` in the settings row's `legalAccess`
+(dec.2026-11-19.side-and-level-roles-given-by-six-teams, which answers
+q.legal-request-whether-the-role-gated-actions-move-to-the-team for a document's Delete). Until the code
+reads that role, its check is a gap. Since 2026-11-03 (LB-329) the server
 does what [legal-document.r.a-documents-own-delete-is-permanent](00-about.md) decided, under
 dec.2026-11-03.a-document-delete-is-permanent-and-legal-only.
 
 Since LB-329 the screen asks first: Delete opens "Delete {title}?", which warns when the document
 is out for signature or signed, and only its own Delete button sends the call. The toast that
-follows offers no Undo. Delete is offered only to a Legal role, as the server checks. The uploaded file of each version also stays in cloud storage
+follows offers no Undo. Delete is offered today only to a holder of the app's Legal role, as the server checks; the decided reading is the Legal side (legal-document.delete.r.only-legal-may-delete). The uploaded file of each version also stays in cloud storage
 (`f.2026-11-03-delete-leaves-stored-files`).
 
 ## 2. Rules
@@ -75,6 +79,10 @@ sources:
   - pm:answers.md "only legal: a document's Delete is for whoever holds a Legal role"
 ```
 
+**What this rule means now, and the gap.** Since dec.2026-11-19.side-and-level-roles-given-by-six-teams
+"a Legal role" means the Legal side, as legal-request.r.a-person-is-one-team-and-one-role reads it. The run above reads the caller's app roles against ids it holds itself, so it does
+not yet meet that reading.
+
 #### legal-document.delete.r.an-already-deleted-document-refuses-a-second-delete · A document hidden by the old flag refuses a second delete
 **If** the document still carries `removed` true — only documents hidden before 2026-11-03 do — **the system shall** refuse a delete with "already deleted" and leave it as it is.
 
@@ -95,7 +103,7 @@ sources:
 ```
 
 #### legal-document.delete.r.a-delete-takes-the-threads-and-the-row · A delete takes the comment threads and the row with every version, for good
-**When** someone with a Legal role deletes a document, **the system shall** delete every comment thread on it, then the document row with every version on it, clear `mainDocumentId` on the request when it named this document, and write one activity line reading "deleted {title}", in that order, so a run that stops part way can be run again and finishes the rest.
+**When** someone who may delete it (legal-document.delete.r.only-legal-may-delete) deletes a document, **the system shall** delete every comment thread on it, then the document row with every version on it, clear `mainDocumentId` on the request when it named this document, and write one activity line reading "deleted {title}", in that order, so a run that stops part way can be run again and finishes the rest.
 
 ```rule
 id: legal-document.delete.r.a-delete-takes-the-threads-and-the-row
@@ -116,7 +124,7 @@ sources:
 ```
 
 #### legal-document.delete.r.a-delete-erases-every-versions-editable-doc · A delete erases every version's editable doc too
-**When** someone with a Legal role deletes a document, **the system shall** erase every version's own editable doc with it, the newest version's live doc among them, in the same run and before the document row goes, so a run that stops part way can be run again and finishes the rest, as legal-document.delete.r.a-delete-takes-the-threads-and-the-row does. The erase runs once the platform supports a doc delete (o.06: today `DELETE /api/doc` answers 405); until then the delete goes ahead and leaves each copy in the platform, as legal-document.delete.r.goes-ahead-while-a-copy-cannot-be-erased says. Not built yet: today the live doc stays in the platform's store after the row is gone.
+**When** someone who may delete it (legal-document.delete.r.only-legal-may-delete) deletes a document, **the system shall** erase every version's own editable doc with it, the newest version's live doc among them, in the same run and before the document row goes, so a run that stops part way can be run again and finishes the rest, as legal-document.delete.r.a-delete-takes-the-threads-and-the-row does. The erase runs once the platform supports a doc delete (o.06: today `DELETE /api/doc` answers 405); until then the delete goes ahead and leaves each copy in the platform, as legal-document.delete.r.goes-ahead-while-a-copy-cannot-be-erased says. Not built yet: today the live doc stays in the platform's store after the row is gone.
 
 ```rule
 id: legal-document.delete.r.a-delete-erases-every-versions-editable-doc
@@ -135,7 +143,7 @@ sources:
 ```
 
 #### legal-document.delete.r.goes-ahead-while-a-copy-cannot-be-erased · A delete goes ahead while the platform cannot erase a version's copy
-**If** someone with a Legal role deletes a document and the platform cannot erase one of its versions' editable copies, **then the system shall** still delete the document as legal-document.delete.r.a-delete-takes-the-threads-and-the-row says, so it leaves the app and nobody can open its copies from the app, and **shall** leave each copy with its saved history inside the platform until the platform supports a doc delete, when it is purged. Today the platform has no supported doc delete (o.06: `DELETE /api/doc` answers 405), so every version's copy stays. Built on QA on 2026-11-14: Legal Document | Change (`6add049ef14ba609d4f9200e`) deployed v9 (saved v10) no longer refuses such a delete, and still refuses while a version is out for signature. Evidence: test run 6af75d4bebff035f1a4f96a9 (a three-version document deleted), live run 6af75e11ebff035f1a500b35, and the envelope-out refusal 6af75d32ebff035f1a4f7af8. The delete is permanent: a restore answers "A deleted document cannot be brought back.". Each version's working Word file still stays in the request's SharePoint folder (legal-document.delete.r.each-versions-word-file-on-delete is not built: f.2026-11-14-the-platform-has-no-doc-delete).
+**If** someone who may delete it (legal-document.delete.r.only-legal-may-delete) deletes a document and the platform cannot erase one of its versions' editable copies, **then the system shall** still delete the document as legal-document.delete.r.a-delete-takes-the-threads-and-the-row says, so it leaves the app and nobody can open its copies from the app, and **shall** leave each copy with its saved history inside the platform until the platform supports a doc delete, when it is purged. Today the platform has no supported doc delete (o.06: `DELETE /api/doc` answers 405), so every version's copy stays. Built on QA on 2026-11-14: Legal Document | Change (`6add049ef14ba609d4f9200e`) deployed v9 (saved v10) no longer refuses such a delete, and still refuses while a version is out for signature. Evidence: test run 6af75d4bebff035f1a4f96a9 (a three-version document deleted), live run 6af75e11ebff035f1a500b35, and the envelope-out refusal 6af75d32ebff035f1a4f7af8. The delete is permanent: a restore answers "A deleted document cannot be brought back.". Each version's working Word file still stays in the request's SharePoint folder (legal-document.delete.r.each-versions-word-file-on-delete is not built: f.2026-11-14-the-platform-has-no-doc-delete).
 
 ```rule
 id: legal-document.delete.r.goes-ahead-while-a-copy-cannot-be-erased
@@ -287,7 +295,7 @@ rules: [legal-document.delete.r.only-legal-may-delete]
 case: who-may
 states: [legal-document.s.live]
 given:
-  - Nora asked for RQ-1004 and holds no Legal role
+  - Nora asked for RQ-1004 and is on the Non-Legal side (no Legal access role)
 when: she sends a delete for initech-msa by hand
 then:
   - it refuses with "Only legal can delete a document."
@@ -315,7 +323,7 @@ case: outside
 states: [legal-document.s.live]
 given:
   - the Northwind NDA is RQ-1052's main document, with three versions and two comment threads
-when: Ana, who holds a Legal role, deletes it
+when: Ana, who holds the Legal access role, deletes it
 then:
   - both comment threads, the row and all three versions are gone
   - RQ-1052 no longer names a main document
@@ -426,7 +434,7 @@ newest; a Word session open on a version ends with its file (legal-document.dele
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |
 |---|---|---|---|---|---|
-| legal-document.delete.t.delete-item | screen.request-page.delete-document | "Delete" | opens the question below first; once confirmed, deletes for good with no Undo; offered only to a Legal role | legal-document.delete.r.the-decided-rule-is-permanent-not-this | no |
+| legal-document.delete.t.delete-item | screen.request-page.delete-document | "Delete" | opens the question below first; once confirmed, deletes for good with no Undo; offered only to the Legal side (legal-document.delete.r.only-legal-may-delete, under dec.2026-11-03.a-document-delete-is-permanent-and-legal-only; the side read as the Legal access role, dec.2026-11-19.side-and-level-roles-given-by-six-teams) | legal-document.delete.r.the-decided-rule-is-permanent-not-this | no |
 | legal-document.delete.t.delete-question | screen.request-page.delete-document | "Delete {title}?" · "[It is out for signature. / It is signed.] Every version of it goes from {request key}. The rest of the request stays." · Cancel · Delete | Cancel does nothing; Delete runs the delete. The first sentence shows only for a document out for signature or signed, under dec.2026-11-03.a-document-delete-is-permanent-and-legal-only | legal-document.delete.r.a-document-out-for-signature-or-signed-warns-first | yes |
 
 ## 8. Open questions

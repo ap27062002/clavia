@@ -13,7 +13,7 @@
 // permissions decision left to a person (see the decision page on playbook sharing).
 
 import { appBase } from '@/lib/appBase'
-import { isLegalAdmin, isLegalUser } from './members'
+import { isLegalAdmin, isLegalUser, type AccessViewer } from './members'
 import type { PlaybookRow } from './playbooks'
 
 export type Audience = 'workspace' | 'restricted'
@@ -50,7 +50,7 @@ export function audienceOf(row: Access): Audience | undefined {
 export type PlaybookViewer = { userId: string | undefined; admin: boolean; chat: PlaybookChatRights | undefined }
 
 /**
- * May this person see the playbook? The owner always; an Admin on the Legal team always, draft
+ * May this person see the playbook? The owner always; a Legal Admin always, draft
  * and archived included (`admin`, obj-lb-playbook.r.an-admin-reads-drafts-too); anybody the
  * playbook's chat is shared with, in every state; anybody else only once it is published, and
  * then only if the audience takes them in. A draft and an archived playbook with none of these
@@ -59,7 +59,7 @@ export type PlaybookViewer = { userId: string | undefined; admin: boolean; chat:
 export function canSee(row: Access, viewer: PlaybookViewer): boolean {
   if (!clean(viewer.userId)) return false
   if (isOwner(row, viewer.userId)) return true
-  // an Admin on the Legal team sees every playbook, whoever it is shared with (obj-lb-playbook.r.an-admin-reads-drafts-too)
+  // a Legal Admin sees every playbook, whoever it is shared with (obj-lb-playbook.r.an-admin-reads-drafts-too)
   if (viewer.admin) return true
   // anyone the playbook's chat is shared with sees the playbook (obj-lb-playbook.c.may-see, LB-637).
   // Checked by what the rights actually grant, never the mere presence of a `chat` object: a
@@ -73,12 +73,13 @@ export function canSee(row: Access, viewer: PlaybookViewer): boolean {
   return false
 }
 
-/** The signed-in person as the role tests read them (`useSignedInUser` gives all three). */
-export type Viewer = { userId?: string; roleIds?: readonly string[]; teamIds?: readonly string[] }
+/** The signed-in person as the role tests read them: user id, role ids and this tenant's
+ *  `legalAccess` (`useSignedInUser` gives all three). No team is read. */
+export type Viewer = AccessViewer
 
 /**
- * May this person archive, or delete, the playbook? A Legal Admin (on the Legal team and holding
- * the Teams by Roles Admin role) alone, on any playbook, whoever owns it — the owner included
+ * May this person archive, or delete, the playbook? A Legal Admin (the Legal access side role and
+ * the Admin level role, `isLegalAdmin`; obj-lb-playbook.r.a-legal-admin-does-everything-on-every-playbook) alone, on any playbook, whoever owns it — the owner included
  * among those refused (obj-lb-playbook.lb-playbook-archive-archive.r.only-a-legal-admin-archives,
  * obj-lb-playbook.lb-playbook-archive-delete.r.only-a-legal-admin-deletes, decided 2026-11-17,
  * reversing the owner's own archive/delete that PR #773 had added). The automation runs the same
@@ -109,15 +110,13 @@ export function mayPublishPlaybook(row: Pick<PlaybookRow, 'ownerUserId'>, me: Vi
 }
 
 /**
- * May this person create a playbook (obj-lb-playbook.c.may-create: "the person holds a Legal
- * role: Admin, Senior or Junior. A Non-Legal person may not")? The same test the server's create
- * gate applies (obj-lb-playbook.create.r.only-the-legal-team-creates): the caller holds the
- * Legal app role or one of the app's two Admin roles (`isLegalUser`, `LEGAL_ROLE_IDS`).
- * Team membership is not read: the server does not read it, so a screen that did would hide
- * New Playbook from people the server lets create, or show it to people it refuses. Decides
- * whether New Playbook is drawn (obj-lb-playbook.create.r.non-legal-people-see-no-new-playbook).
+ * May this person create a playbook (obj-lb-playbook.c.may-create,
+ * obj-lb-playbook.create.r.only-the-legal-team-creates)? On the Legal side, at any level: the
+ * Legal access side role from `legalAccess.legalSideRoleIds` (`isLegalUser`). A Non-Legal Admin
+ * and a share Admin may not. Team membership is not read. Decides whether New Playbook is drawn
+ * (obj-lb-playbook.create.r.non-legal-people-see-no-new-playbook).
  */
-export const mayCreatePlaybook = (me: Viewer): boolean => isLegalUser(me.roleIds)
+export const mayCreatePlaybook = (me: Viewer): boolean => isLegalUser(me)
 
 /**
  * Is Clone offered on this playbook? A clone is a kind of create, so only someone the create

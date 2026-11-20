@@ -124,7 +124,7 @@ sources:
 ```
 
 #### legal-document.open-in-editor.r.who-may · Only a lawyer or a legal admin may open a document in an editor
-**The system shall** offer Open in Word or Open in Google Docs to a lawyer or a legal admin only, the same two roles every other document control is gated to, so this control is not the one place on the page a stakeholder reaches a document action the rest of the page refuses them.
+**The system shall** offer Open in Word or Open in Google Docs to a lawyer or a legal admin only, that is to a person on the Legal side (the Legal access role, at any level; a Non-Legal Admin and a share role Admin do not count, dec.2026-11-19.side-and-level-roles-given-by-six-teams), the same two kinds of person every other document control is gated to, so this control is not the one place on the page a stakeholder reaches a document action the rest of the page refuses them.
 
 ```rule
 id: legal-document.open-in-editor.r.who-may
@@ -133,20 +133,25 @@ uses: []
 cases: [who-may]
 states: []
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-11-19.side-and-level-roles-given-by-six-teams
 questions: []
 examples: [legal-document.open-in-editor.x.a-stakeholder-does-not-see-the-control]
 proofs: []
 sources:
   - pm:answers.md "keep it lawyer and legal admin only, the same two roles every document control is gated to today"
   - pm:answers.md "is read as loose wording rather than a literal widening"
+  - pm:request-2026-11-19-side-and-level-access.md "So now I would like to get this implemented um, everywhere in the complete application."
 ```
 
-How a lawyer or a legal admin is known, for this control: the signed-in user's Legal Brain app role
-is Legal or Admin. The member record is not read. Harshal Kotti chose this on 2026-11-01, and also
-chose to let the Legal role read users so the server can read the caller's roles; Default Role
-cannot, so for anyone else the read fails and they are refused. Every other document control still
-reads the member role; see `prd-work/findings.md`.
+How a lawyer or a legal admin is known, for this control: since
+dec.2026-11-19.side-and-level-roles-given-by-six-teams, the signed-in user holds the Legal access
+side role, read against the ids in the settings row's `legalAccess` (`legalSideRoleIds`); an empty or
+unreadable setting refuses. This answers q.legal-request-whether-the-role-gated-actions-move-to-the-team
+for Open in Word: it reads the Legal side like every other gate. The member record is not read.
+**The shipped read differs, a gap:** on 2026-11-01 Harshal Kotti chose the Legal
+Brain app role Legal or Admin, and also chose to let the Legal role read users so the server can read
+the caller's roles; Default Role cannot, so for anyone else the read fails and they are refused. That
+read lets any Admin app role through, a share role Admin included, until it reads the side role.
 
 The 2026-10-30 spec's own words — naming the request's deal team and legal — are read as loose
 rather than literal: **this does not widen any other document control either.** The spec's wording

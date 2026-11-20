@@ -272,9 +272,9 @@ ears: event
 uses: [legal-request.f.number, legal-activity.f.request-id]
 cases: [part-done]
 states: []
-status: today
+status: unknown
 decision: none
-questions: []
+questions: [q.legal-intake-settings-create-request-write-order-against-nothing-left]
 examples: [legal-intake-settings.legal-intake-create-request.x.the-thread-write-fails]
 proofs: []
 sources:
@@ -652,7 +652,9 @@ sources:
 admin can file a request on a business person's behalf. That request is the legal admin's: the PM
 ruled that the person who raised it holds it whenever they are on the legal team, whoever the row
 records as the submitter (q.legal-intake-settings-create-request-a-legal-member-files-for-somebody-else).
-The submitter is still recorded as given.
+The submitter is still recorded as given. "On the legal team" on this page means holding the Legal
+access side role, as legal-request.r.a-person-is-one-team-and-one-role reads it, not membership of
+the old Legal team (dec.2026-11-19.side-and-level-roles-given-by-six-teams).
 
 **This is work the developers owe, and it is the first thing on this run that reads whether the
 person raising a request is on the legal team.** Nothing deployed looks at that: the rules read the
@@ -1178,6 +1180,18 @@ their rows.
 | legal-intake-settings.legal-intake-create-request.t.submitted-toast | screen.request-form.submit | the request number, then either a name saying who has it or the words that it waits in Unassigned | the name shown is the one the browser's own reading of the routing rules picked, and the run stores that same name because the form sends its answer in; so the words match the record, while the rules behind them are the ones on the routing-rule record and not the ones this run would otherwise have used | legal-intake-settings.legal-intake-create-request.r.routes-by-the-first-rule-that-fits | yes |
 
 ## 8. Open questions
+
+```question
+id: q.legal-intake-settings-create-request-write-order-against-nothing-left
+blocks: [legal-intake-settings.legal-intake-create-request.r.writes-the-request-before-its-thread-and-its-documents]
+ask: This rule says the run writes the request first, then its thread, then its documents, so a run that stops part way leaves a request with no thread and no documents. The decided rule legal-intake-settings.legal-intake-create-request.r.a-failed-run-leaves-nothing-behind says the opposite: the request is written last, so a failure leaves nothing anybody can find. No build can pass a test of both. Should this rule be retired, since your answer already says the request is written last?
+options: [retire this rule: the decided rule stands, the request is written last and a failure leaves nothing; keep this rule as the order the build must have, and change the decided rule's way of getting there to an undo after the fact; keep both and say which one wins when they disagree]
+recommended: retire this rule: the decided rule stands, the request is written last and a failure leaves nothing
+default_if_no_answer: retire this rule: the decided rule stands, the request is written last and a failure leaves nothing
+door: two-way
+who: the PM, Apoorva Ankit
+status: open
+```
 
 ```question
 id: q.legal-intake-settings-create-request-legal-raises-its-own

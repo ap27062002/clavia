@@ -384,7 +384,9 @@ when: legal-repository-import.check passes the file
 then:
   - one document "Acme MSA" is made, Source Device upload, format PDF, Type MSA, Counterparty Acme Corp, Created on and Last updated set to now
   - its custom fields are Notice period, then Governing law; no confidence score is stored
-  - read back: Raj, a Legal Junior, opens the Repository list and sees the row "Acme MSA · Acme Corp · MSA · Active · 31 Dec 2027 · Device upload"; opening it shows Notice period above Governing law, and nothing says 72%
+  - Ana is its owner and its General access is Restricted (legal-repository-document.add.r.sets-the-owner-and-who-may-see-it)
+  - read back: Ana opens the Repository list and sees the row "Acme MSA · Acme Corp · MSA · Active · 31 Dec 2027 · Device upload"; opening it shows Notice period above Governing law, and nothing says 72%
+  - read back: Raj, a Legal Junior who is not its owner, not a Viewer and not a Legal Admin, does not see the row, because a Restricted document shows only to its owner, its Viewers and a Legal Admin (legal-repository-document.r.access-by-source-and-share)
 proof: none
 ```
 

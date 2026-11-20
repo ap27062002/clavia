@@ -1,0 +1,2116 @@
+{
+ "slice": "slice.legal-request-side-and-level-access",
+ "book": "prd",
+ "inventory": "prd-work/inventory.json",
+ "made_at": "2026-11-19T17:59:39Z",
+ "seeds": [
+  "legal-request.r.a-person-is-one-team-and-one-role",
+  "legal-request.r.which-gates-read-the-team-and-which-the-app-role",
+  "legal-intake-settings.f.legal-access",
+  "legal-activity.legal-intake-add-note.r.a-note-reaches-the-people-it-names",
+  "legal-document.open-in-editor.r.who-may",
+  "legal-email.create.r.who-may",
+  "legal-repository-document.r.a-clavia-documents-viewers-are-copied-once",
+  "legal-repository-document.r.every-call-is-checked-at-the-server",
+  "legal-repository-document.r.no-owner-without-a-legal-assignee",
+  "legal-repository-document.r.only-legal-roles-use-the-repository",
+  "legal-repository-document.r.where-the-repository-sits",
+  "obj-lb-playbook-version.lb-playbook-publish.r.the-owner-or-a-legal-admin-publishes",
+  "obj-lb-playbook.change-owner.r.the-owner-or-an-admin-hands-it-over",
+  "obj-lb-playbook.change-owner.r.who-may-be-the-new-owner",
+  "obj-lb-playbook.create.r.non-legal-people-see-no-new-playbook",
+  "obj-lb-playbook.create.r.only-the-legal-team-creates",
+  "obj-lb-playbook.lb-playbook-archive-archive.r.only-a-legal-admin-archives",
+  "obj-lb-playbook.lb-playbook-archive-delete.r.only-a-legal-admin-deletes",
+  "obj-lb-playbook.lb-playbook-archive-unarchive.r.the-owner-or-a-legal-admin-restores",
+  "obj-lb-playbook.lb-playbook-duplicate.r.only-legal-may-copy",
+  "obj-lb-playbook.r.a-legal-admin-does-everything-on-every-playbook",
+  "obj-lb-request.assign.r.only-the-legal-side-may-be-picked",
+  "obj-lb-request.delete.r.only-an-admin-deletes"
+ ],
+ "rows": [
+  {
+   "id": "dec.2026-11-19.side-and-level-roles-given-by-six-teams",
+   "kind": "decision",
+   "page": "decisions/dec.2026-11-19.side-and-level-roles-given-by-six-teams.md",
+   "why": [
+    "named by legal-activity.legal-intake-add-note.r.a-note-reaches-the-people-it-names",
+    "named by legal-document.open-in-editor.r.who-may",
+    "named by legal-email.create.r.who-may",
+    "named by obj-lb-playbook-version.lb-playbook-publish.r.the-owner-or-a-legal-admin-publishes",
+    "named by obj-lb-playbook.change-owner.r.the-owner-or-an-admin-hands-it-over",
+    "named by obj-lb-playbook.change-owner.r.who-may-be-the-new-owner",
+    "named by obj-lb-playbook.create.r.non-legal-people-see-no-new-playbook",
+    "named by obj-lb-playbook.create.r.only-the-legal-team-creates",
+    "named by obj-lb-playbook.lb-playbook-archive-archive.r.only-a-legal-admin-archives",
+    "named by obj-lb-playbook.lb-playbook-archive-delete.r.only-a-legal-admin-deletes",
+    "named by obj-lb-playbook.lb-playbook-archive-unarchive.r.the-owner-or-a-legal-admin-restores",
+    "named by obj-lb-playbook.lb-playbook-duplicate.r.only-legal-may-copy",
+    "named by obj-lb-request.assign.r.only-the-legal-side-may-be-picked",
+    "named by obj-lb-request.delete.r.only-an-admin-deletes"
+   ]
+  },
+  {
+   "id": "legal-activity",
+   "kind": "thing",
+   "page": "part-4-requests/legal-activity/00-about.md",
+   "why": [
+    "thing of legal-activity.legal-intake-add-note.r.a-note-reaches-the-people-it-names"
+   ]
+  },
+  {
+   "id": "legal-activity.c.requester-may-see",
+   "kind": "condition",
+   "page": "part-4-requests/legal-activity/00-about.md",
+   "why": [
+    "named by legal-activity.legal-intake-add-note.r.a-note-reaches-the-people-it-names"
+   ]
+  },
+  {
+   "id": "legal-activity.f.internal",
+   "kind": "field",
+   "page": "part-4-requests/legal-activity/00-about.md",
+   "why": [
+    "named by legal-activity.legal-intake-add-note.r.a-note-reaches-the-people-it-names"
+   ]
+  },
+  {
+   "id": "legal-activity.f.mentions",
+   "kind": "field",
+   "page": "part-4-requests/legal-activity/00-about.md",
+   "why": [
+    "named by legal-activity.legal-intake-add-note.r.a-note-reaches-the-people-it-names"
+   ]
+  },
+  {
+   "id": "legal-activity.legal-intake-add-note",
+   "kind": "action",
+   "page": "part-4-requests/legal-activity/legal-intake-add-note.md",
+   "why": [
+    "action of legal-activity.legal-intake-add-note.r.a-note-reaches-the-people-it-names"
+   ]
+  },
+  {
+   "id": "legal-activity.legal-intake-add-note.r.a-note-reaches-the-people-it-names",
+   "kind": "rule",
+   "page": "part-4-requests/legal-activity/legal-intake-add-note.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-activity.legal-intake-add-note.x.a-note-reaches-the-people-it-names",
+   "kind": "example",
+   "page": "part-4-requests/legal-activity/legal-intake-add-note.md",
+   "why": [
+    "named by legal-activity.legal-intake-add-note.r.a-note-reaches-the-people-it-names"
+   ]
+  },
+  {
+   "id": "legal-document",
+   "kind": "thing",
+   "page": "part-4-requests/legal-document/00-about.md",
+   "why": [
+    "thing of legal-document.open-in-editor.r.who-may"
+   ]
+  },
+  {
+   "id": "legal-document.open-in-editor",
+   "kind": "action",
+   "page": "part-4-requests/legal-document/open-in-editor.md",
+   "why": [
+    "action of legal-document.open-in-editor.r.who-may"
+   ]
+  },
+  {
+   "id": "legal-document.open-in-editor.k.who-may",
+   "kind": "case",
+   "page": "part-4-requests/legal-document/open-in-editor.md",
+   "why": [
+    "names legal-document.open-in-editor.r.who-may"
+   ]
+  },
+  {
+   "id": "legal-document.open-in-editor.r.who-may",
+   "kind": "rule",
+   "page": "part-4-requests/legal-document/open-in-editor.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-document.open-in-editor.x.a-stakeholder-does-not-see-the-control",
+   "kind": "example",
+   "page": "part-4-requests/legal-document/open-in-editor.md",
+   "why": [
+    "named by legal-document.open-in-editor.r.who-may"
+   ]
+  },
+  {
+   "id": "legal-email",
+   "kind": "thing",
+   "page": "part-4-requests/legal-email/00-about.md",
+   "why": [
+    "thing of legal-email.create.r.who-may"
+   ]
+  },
+  {
+   "id": "legal-email.create",
+   "kind": "action",
+   "page": "part-4-requests/legal-email/create.md",
+   "why": [
+    "action of legal-email.create.r.who-may"
+   ]
+  },
+  {
+   "id": "legal-email.create.k.who-may",
+   "kind": "case",
+   "page": "part-4-requests/legal-email/create.md",
+   "why": [
+    "names legal-email.create.r.who-may"
+   ]
+  },
+  {
+   "id": "legal-email.create.r.who-may",
+   "kind": "rule",
+   "page": "part-4-requests/legal-email/create.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-email.create.x.a-lawyer-not-assigned-does-not-see-the-control",
+   "kind": "example",
+   "page": "part-4-requests/legal-email/create.md",
+   "why": [
+    "named by legal-email.create.r.who-may"
+   ]
+  },
+  {
+   "id": "legal-email.create.x.a-stakeholder-does-not-see-the-control",
+   "kind": "example",
+   "page": "part-4-requests/legal-email/create.md",
+   "why": [
+    "named by legal-email.create.r.who-may"
+   ]
+  },
+  {
+   "id": "legal-intake-settings",
+   "kind": "thing",
+   "page": "part-9-settings/legal-intake-settings/00-about.md",
+   "why": [
+    "thing of legal-intake-settings.f.legal-access"
+   ]
+  },
+  {
+   "id": "legal-intake-settings.f.legal-access",
+   "kind": "field",
+   "page": "part-9-settings/legal-intake-settings/00-about.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-repository-document",
+   "kind": "thing",
+   "page": "part-6-vault/legal-repository-document/00-about.md",
+   "why": [
+    "thing of legal-repository-document.r.a-clavia-documents-viewers-are-copied-once",
+    "thing of legal-repository-document.r.every-call-is-checked-at-the-server",
+    "thing of legal-repository-document.r.no-owner-without-a-legal-assignee",
+    "thing of legal-repository-document.r.only-legal-roles-use-the-repository",
+    "thing of legal-repository-document.r.where-the-repository-sits"
+   ]
+  },
+  {
+   "id": "legal-repository-document.r.a-clavia-documents-viewers-are-copied-once",
+   "kind": "rule",
+   "page": "part-6-vault/legal-repository-document/00-about.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-repository-document.r.every-call-is-checked-at-the-server",
+   "kind": "rule",
+   "page": "part-6-vault/legal-repository-document/00-about.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-repository-document.r.no-owner-without-a-legal-assignee",
+   "kind": "rule",
+   "page": "part-6-vault/legal-repository-document/00-about.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-repository-document.r.only-legal-roles-use-the-repository",
+   "kind": "rule",
+   "page": "part-6-vault/legal-repository-document/00-about.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-repository-document.r.where-the-repository-sits",
+   "kind": "rule",
+   "page": "part-6-vault/legal-repository-document/00-about.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-request",
+   "kind": "thing",
+   "page": "part-4-requests/legal-request/00-about.md",
+   "why": [
+    "thing of legal-request.r.a-person-is-one-team-and-one-role",
+    "thing of legal-request.r.which-gates-read-the-team-and-which-the-app-role"
+   ]
+  },
+  {
+   "id": "legal-request.f.assignee",
+   "kind": "field",
+   "page": "part-4-requests/legal-request/00-about.md",
+   "why": [
+    "named by legal-email.create.r.who-may"
+   ]
+  },
+  {
+   "id": "legal-request.r.a-person-is-one-team-and-one-role",
+   "kind": "rule",
+   "page": "part-4-requests/legal-request/00-about.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-request.r.which-gates-read-the-team-and-which-the-app-role",
+   "kind": "rule",
+   "page": "part-4-requests/legal-request/00-about.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "obj-lb-playbook",
+   "kind": "thing",
+   "page": "part-2-playbooks/obj-lb-playbook/00-about.md",
+   "why": [
+    "thing of obj-lb-playbook.change-owner.r.the-owner-or-an-admin-hands-it-over",
+    "thing of obj-lb-playbook.change-owner.r.who-may-be-the-new-owner",
+    "thing of obj-lb-playbook.create.r.non-legal-people-see-no-new-playbook",
+    "thing of obj-lb-playbook.create.r.only-the-legal-team-creates",
+    "thing of obj-lb-playbook.lb-playbook-archive-archive.r.only-a-legal-admin-archives",
+    "thing of obj-lb-playbook.lb-playbook-archive-delete.r.only-a-legal-admin-deletes",
+    "thing of obj-lb-playbook.lb-playbook-archive-unarchive.r.the-owner-or-a-legal-admin-restores",
+    "thing of obj-lb-playbook.lb-playbook-duplicate.r.only-legal-may-copy",
+    "thing of obj-lb-playbook.r.a-legal-admin-does-everything-on-every-playbook"
+   ]
+  },
+  {
+   "id": "obj-lb-playbook-version",
+   "kind": "thing",
+   "page": "part-2-playbooks/obj-lb-playbook-version/00-about.md",
+   "why": [
+    "thing of obj-lb-playbook-version.lb-playbook-publish.r.the-owner-or-a-legal-admin-publishes"
+   ]
+  },
+  {
+   "id": "obj-lb-playbook-version.lb-playbook-publish",
+   "kind": "action",
+   "page": "part-2-playbooks/obj-lb-playbook-version/lb-playbook-publish.md",
+   "why": [
+    "action of obj-lb-playbook-version.lb-playbook-publish.r.the-owner-or-a-legal-admin-publishes"
+   ]
+  },
+  {
+   "id": "obj-lb-playbook-version.lb-playbook-publish.r.the-owner-or-a-legal-admin-publishes",
+   "kind": "rule",
+   "page": "part-2-playbooks/obj-lb-playbook-version/lb-playbook-publish.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "obj-lb-playbook-version.lb-playbook-publish.x.an-admin-publishes-anothers-playbook",
+   "kind": "example",
+   "page": "part-2-playbooks/obj-lb-playbook-version/lb-playbook-publish.md",
+   "why": [
+    "named by obj-lb-playbook-version.lb-playbook-publish.r.the-owner-or-a-legal-admin-publishes"
+   ]
+  },
+  {
+   "id": "obj-lb-playbook.c.may-create",
+   "kind": "condition",
+   "page": "part-2-playbooks/obj-lb-playbook/00-about.md",
+   "why": [
+    "named by obj-lb-playbook.change-owner.r.who-may-be-the-new-owner",
+    "named by obj-lb-playbook.create.r.non-legal-people-see-no-new-playbook",
+    "named by obj-lb-playbook.create.r.only-the-legal-team-creates",
+    "named by obj-lb-playbook.lb-playbook-duplicate.r.only-legal-may-copy"
+   ]
+  },
+  {
+   "id": "obj-lb-playbook.c.may-see",
+   "kind": "condition",
+   "page": "part-2-playbooks/obj-lb-playbook/00-about.md",
+   "why": [
+    "named by obj-lb-playbook-version.lb-playbook-publish.r.the-owner-or-a-legal-admin-publishes"
+   ]
+  },
+  {
+   "id": "obj-lb-playbook.change-owner",
+   "kind": "action",
+   "page": "part-2-playbooks/obj-lb-playbook/change-owner.md",
+   "why": [
+    "action of obj-lb-playbook.change-owner.r.the-owner-or-an-admin-hands-it-over",
+    "action of obj-lb-playbook.change-owner.r.who-may-be-the-new-owner"
+   ]
+  },
+  {
+   "id": "obj-lb-playbook.change-owner.k.who-may",
+   "kind": "case",
+   "page": "part-2-playbooks/obj-lb-playbook/change-owner.md",
+   "why": [
+    "names obj-lb-playbook.change-owner.r.the-owner-or-an-admin-hands-it-over"
+   ]
+  },
+  {
+   "id": "obj-lb-playbook.change-owner.r.the-owner-or-an-admin-hands-it-over",
+   "kind": "rule",
+   "page": "part-2-playbooks/obj-lb-playbook/change-owner.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "obj-lb-playbook.change-owner.r.who-may-be-the-new-owner",
+   "kind": "rule",
+   "page": "part-2-playbooks/obj-lb-playbook/change-owner.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "obj-lb-playbook.change-owner.x.a-requester-picked",
+   "kind": "example",
+   "page": "part-2-playbooks/obj-lb-playbook/change-owner.md",
+   "why": [
+    "named by obj-lb-playbook.change-owner.r.who-may-be-the-new-owner"
+   ]
+  },
+  {
+   "id": "obj-lb-playbook.change-owner.x.ana-hands-it-to-ben",
+   "kind": "example",
+   "page": "part-2-playbooks/obj-lb-playbook/change-owner.md",
+   "why": [
+    "named by obj-lb-playbook.change-owner.r.the-owner-or-an-admin-hands-it-over"
+   ]
+  },
+  {
+   "id": "obj-lb-playbook.change-owner.x.two-hand-overs-at-once",
+   "kind": "example",
+   "page": "part-2-playbooks/obj-lb-playbook/change-owner.md",
+   "why": [
+    "named by obj-lb-playbook.change-owner.r.the-owner-or-an-admin-hands-it-over"
+   ]
+  },
+  {
+   "id": "obj-lb-playbook.change-owner~obj-lb-playbook.l.owner",
+   "kind": "ripple",
+   "page": "part-2-playbooks/obj-lb-playbook/change-owner.md",
+   "why": [
+    "names obj-lb-playbook.change-owner.r.the-owner-or-an-admin-hands-it-over"
+   ]
+  },
+  {
+   "id": "obj-lb-playbook.create",
+   "kind": "action",
+   "page": "part-2-playbooks/obj-lb-playbook/create.md",
+   "why": [
+    "action of obj-lb-playbook.create.r.non-legal-people-see-no-new-playbook",
+    "action of obj-lb-playbook.create.r.only-the-legal-team-creates"
+   ]
+  },
+  {
+   "id": "obj-lb-playbook.create.k.who-may",
+   "kind": "case",
+   "page": "part-2-playbooks/obj-lb-playbook/create.md",
+   "why": [
+    "names obj-lb-playbook.create.r.only-the-legal-team-creates"
+   ]
+  },
+  {
+   "id": "obj-lb-playbook.create.r.non-legal-people-see-no-new-playbook",
+   "kind": "rule",
+   "page": "part-2-playbooks/obj-lb-playbook/create.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "obj-lb-playbook.create.r.only-the-legal-team-creates",
+   "kind": "rule",
+   "page": "part-2-playbooks/obj-lb-playbook/create.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "obj-lb-playbook.create.x.a-requester-is-refused",
+   "kind": "example",
+   "page": "part-2-playbooks/obj-lb-playbook/create.md",
+   "why": [
+    "named by obj-lb-playbook.create.r.only-the-legal-team-creates"
+   ]
+  },
+  {
+   "id": "obj-lb-playbook.create.x.nora-sees-no-new-playbook",
+   "kind": "example",
+   "page": "part-2-playbooks/obj-lb-playbook/create.md",
+   "why": [
+    "named by obj-lb-playbook.create.r.non-legal-people-see-no-new-playbook"
+   ]
+  },
+  {
+   "id": "obj-lb-playbook.f.owner-user-id",
+   "kind": "field",
+   "page": "part-2-playbooks/obj-lb-playbook/00-about.md",
+   "why": [
+    "named by obj-lb-playbook-version.lb-playbook-publish.r.the-owner-or-a-legal-admin-publishes",
+    "named by obj-lb-playbook.change-owner.r.the-owner-or-an-admin-hands-it-over",
+    "named by obj-lb-playbook.lb-playbook-archive-archive.r.only-a-legal-admin-archives",
+    "named by obj-lb-playbook.lb-playbook-archive-delete.r.only-a-legal-admin-deletes",
+    "named by obj-lb-playbook.lb-playbook-archive-unarchive.r.the-owner-or-a-legal-admin-restores"
+   ]
+  },
+  {
+   "id": "obj-lb-playbook.lb-playbook-archive-archive",
+   "kind": "action",
+   "page": "part-2-playbooks/obj-lb-playbook/lb-playbook-archive-archive.md",
+   "why": [
+    "action of obj-lb-playbook.lb-playbook-archive-archive.r.only-a-legal-admin-archives"
+   ]
+  },
+  {
+   "id": "obj-lb-playbook.lb-playbook-archive-archive.r.only-a-legal-admin-archives",
+   "kind": "rule",
+   "page": "part-2-playbooks/obj-lb-playbook/lb-playbook-archive-archive.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "obj-lb-playbook.lb-playbook-archive-archive.x.an-owner-cannot-archive-their-own",
+   "kind": "example",
+   "page": "part-2-playbooks/obj-lb-playbook/lb-playbook-archive-archive.md",
+   "why": [
+    "named by obj-lb-playbook.lb-playbook-archive-archive.r.only-a-legal-admin-archives"
+   ]
+  },
+  {
+   "id": "obj-lb-playbook.lb-playbook-archive-delete",
+   "kind": "action",
+   "page": "part-2-playbooks/obj-lb-playbook/lb-playbook-archive-delete.md",
+   "why": [
+    "action of obj-lb-playbook.lb-playbook-archive-delete.r.only-a-legal-admin-deletes"
+   ]
+  },
+  {
+   "id": "obj-lb-playbook.lb-playbook-archive-delete.r.only-a-legal-admin-deletes",
+   "kind": "rule",
+   "page": "part-2-playbooks/obj-lb-playbook/lb-playbook-archive-delete.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "obj-lb-playbook.lb-playbook-archive-delete.x.an-owner-cannot-delete-their-own",
+   "kind": "example",
+   "page": "part-2-playbooks/obj-lb-playbook/lb-playbook-archive-delete.md",
+   "why": [
+    "named by obj-lb-playbook.lb-playbook-archive-delete.r.only-a-legal-admin-deletes"
+   ]
+  },
+  {
+   "id": "obj-lb-playbook.lb-playbook-archive-unarchive",
+   "kind": "action",
+   "page": "part-2-playbooks/obj-lb-playbook/lb-playbook-archive-unarchive.md",
+   "why": [
+    "action of obj-lb-playbook.lb-playbook-archive-unarchive.r.the-owner-or-a-legal-admin-restores"
+   ]
+  },
+  {
+   "id": "obj-lb-playbook.lb-playbook-archive-unarchive.k.who-may",
+   "kind": "case",
+   "page": "part-2-playbooks/obj-lb-playbook/lb-playbook-archive-unarchive.md",
+   "why": [
+    "names obj-lb-playbook.lb-playbook-archive-unarchive.r.the-owner-or-a-legal-admin-restores"
+   ]
+  },
+  {
+   "id": "obj-lb-playbook.lb-playbook-archive-unarchive.r.the-owner-or-a-legal-admin-restores",
+   "kind": "rule",
+   "page": "part-2-playbooks/obj-lb-playbook/lb-playbook-archive-unarchive.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "obj-lb-playbook.lb-playbook-archive-unarchive.x.an-admin-restores-anothers-playbook",
+   "kind": "example",
+   "page": "part-2-playbooks/obj-lb-playbook/lb-playbook-archive-unarchive.md",
+   "why": [
+    "named by obj-lb-playbook.lb-playbook-archive-unarchive.r.the-owner-or-a-legal-admin-restores"
+   ]
+  },
+  {
+   "id": "obj-lb-playbook.lb-playbook-duplicate",
+   "kind": "action",
+   "page": "part-2-playbooks/obj-lb-playbook/lb-playbook-duplicate.md",
+   "why": [
+    "action of obj-lb-playbook.lb-playbook-duplicate.r.only-legal-may-copy"
+   ]
+  },
+  {
+   "id": "obj-lb-playbook.lb-playbook-duplicate.k.who-may",
+   "kind": "case",
+   "page": "part-2-playbooks/obj-lb-playbook/lb-playbook-duplicate.md",
+   "why": [
+    "names obj-lb-playbook.lb-playbook-duplicate.r.only-legal-may-copy"
+   ]
+  },
+  {
+   "id": "obj-lb-playbook.lb-playbook-duplicate.r.only-legal-may-copy",
+   "kind": "rule",
+   "page": "part-2-playbooks/obj-lb-playbook/lb-playbook-duplicate.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "obj-lb-playbook.lb-playbook-duplicate.x.nora-cannot-clone",
+   "kind": "example",
+   "page": "part-2-playbooks/obj-lb-playbook/lb-playbook-duplicate.md",
+   "why": [
+    "named by obj-lb-playbook.lb-playbook-duplicate.r.only-legal-may-copy"
+   ]
+  },
+  {
+   "id": "obj-lb-playbook.lb-playbook-import-from-eb.k.who-may",
+   "kind": "case",
+   "page": "part-2-playbooks/obj-lb-playbook/lb-playbook-import-from-eb.md",
+   "why": [
+    "names obj-lb-playbook.create.r.only-the-legal-team-creates"
+   ]
+  },
+  {
+   "id": "obj-lb-playbook.r.a-legal-admin-does-everything-on-every-playbook",
+   "kind": "rule",
+   "page": "part-2-playbooks/obj-lb-playbook/00-about.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "obj-lb-playbook.s.archived",
+   "kind": "state",
+   "page": "part-2-playbooks/obj-lb-playbook/00-about.md",
+   "why": [
+    "named by obj-lb-playbook.change-owner.r.the-owner-or-an-admin-hands-it-over",
+    "named by obj-lb-playbook.lb-playbook-archive-unarchive.r.the-owner-or-a-legal-admin-restores"
+   ]
+  },
+  {
+   "id": "obj-lb-playbook.s.draft",
+   "kind": "state",
+   "page": "part-2-playbooks/obj-lb-playbook/00-about.md",
+   "why": [
+    "named by obj-lb-playbook.change-owner.r.the-owner-or-an-admin-hands-it-over"
+   ]
+  },
+  {
+   "id": "obj-lb-playbook.s.live",
+   "kind": "state",
+   "page": "part-2-playbooks/obj-lb-playbook/00-about.md",
+   "why": [
+    "named by obj-lb-playbook.change-owner.r.the-owner-or-an-admin-hands-it-over",
+    "named by obj-lb-playbook.lb-playbook-duplicate.r.only-legal-may-copy"
+   ]
+  },
+  {
+   "id": "obj-lb-request",
+   "kind": "thing",
+   "page": "part-4-requests/obj-lb-request/00-about.md",
+   "why": [
+    "thing of obj-lb-request.assign.r.only-the-legal-side-may-be-picked",
+    "thing of obj-lb-request.delete.r.only-an-admin-deletes"
+   ]
+  },
+  {
+   "id": "obj-lb-request.assign",
+   "kind": "action",
+   "page": "part-4-requests/obj-lb-request/assign.md",
+   "why": [
+    "action of obj-lb-request.assign.r.only-the-legal-side-may-be-picked"
+   ]
+  },
+  {
+   "id": "obj-lb-request.assign.k.who-may",
+   "kind": "case",
+   "page": "part-4-requests/obj-lb-request/assign.md",
+   "why": [
+    "names obj-lb-request.assign.r.only-the-legal-side-may-be-picked"
+   ]
+  },
+  {
+   "id": "obj-lb-request.assign.r.only-the-legal-side-may-be-picked",
+   "kind": "rule",
+   "page": "part-4-requests/obj-lb-request/assign.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "obj-lb-request.assign.x.a-requester-cannot-be-given-it",
+   "kind": "example",
+   "page": "part-4-requests/obj-lb-request/assign.md",
+   "why": [
+    "named by obj-lb-request.assign.r.only-the-legal-side-may-be-picked"
+   ]
+  },
+  {
+   "id": "obj-lb-request.c.may-touch",
+   "kind": "condition",
+   "page": "part-4-requests/obj-lb-request/00-about.md",
+   "why": [
+    "named by obj-lb-request.assign.r.only-the-legal-side-may-be-picked",
+    "named by obj-lb-request.delete.r.only-an-admin-deletes"
+   ]
+  },
+  {
+   "id": "obj-lb-request.delete",
+   "kind": "action",
+   "page": "part-4-requests/obj-lb-request/delete.md",
+   "why": [
+    "action of obj-lb-request.delete.r.only-an-admin-deletes"
+   ]
+  },
+  {
+   "id": "obj-lb-request.delete.k.who-may",
+   "kind": "case",
+   "page": "part-4-requests/obj-lb-request/delete.md",
+   "why": [
+    "names obj-lb-request.delete.r.only-an-admin-deletes"
+   ]
+  },
+  {
+   "id": "obj-lb-request.delete.r.only-an-admin-deletes",
+   "kind": "rule",
+   "page": "part-4-requests/obj-lb-request/delete.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "obj-lb-request.delete.x.a-lawyer-is-refused",
+   "kind": "example",
+   "page": "part-4-requests/obj-lb-request/delete.md",
+   "why": [
+    "named by obj-lb-request.delete.r.only-an-admin-deletes"
+   ]
+  },
+  {
+   "id": "obj-lb-request.f.assignee",
+   "kind": "field",
+   "page": "part-4-requests/obj-lb-request/00-about.md",
+   "why": [
+    "named by obj-lb-request.assign.r.only-the-legal-side-may-be-picked"
+   ]
+  },
+  {
+   "id": "q.legal-activity-the-box-posts-a-note-only",
+   "kind": "question",
+   "page": "part-4-requests/legal-activity/legal-intake-add-note.md",
+   "why": [
+    "named by legal-activity.legal-intake-add-note.r.a-note-reaches-the-people-it-names"
+   ]
+  },
+  {
+   "id": "q.obj-lb-playbook-a-legal-admin-deletes-and-archives-completely",
+   "kind": "question",
+   "page": "part-2-playbooks/obj-lb-playbook/lb-playbook-archive-delete.md",
+   "why": [
+    "named by obj-lb-playbook.lb-playbook-archive-unarchive.r.the-owner-or-a-legal-admin-restores"
+   ]
+  },
+  {
+   "id": "q.obj-lb-playbook-archive-and-delete-are-an-admins-alone",
+   "kind": "question",
+   "page": "part-2-playbooks/obj-lb-playbook/00-about.md",
+   "why": [
+    "named by obj-lb-playbook.lb-playbook-archive-archive.r.only-a-legal-admin-archives",
+    "named by obj-lb-playbook.lb-playbook-archive-delete.r.only-a-legal-admin-deletes"
+   ]
+  },
+  {
+   "id": "q.obj-lb-playbook-new-owner-who",
+   "kind": "question",
+   "page": "part-2-playbooks/obj-lb-playbook/change-owner.md",
+   "why": [
+    "named by obj-lb-playbook.change-owner.r.who-may-be-the-new-owner"
+   ]
+  },
+  {
+   "id": "q.obj-lb-playbook-new-playbook-hidden-for-non-legal",
+   "kind": "question",
+   "page": "part-2-playbooks/obj-lb-playbook/create.md",
+   "why": [
+    "named by obj-lb-playbook.create.r.non-legal-people-see-no-new-playbook"
+   ]
+  },
+  {
+   "id": "q.obj-lb-playbook-non-legal-clone",
+   "kind": "question",
+   "page": "part-2-playbooks/obj-lb-playbook/lb-playbook-duplicate.md",
+   "why": [
+    "named by obj-lb-playbook.lb-playbook-duplicate.r.only-legal-may-copy"
+   ]
+  },
+  {
+   "id": "q.obj-lb-playbook-owner-can-change",
+   "kind": "question",
+   "page": "part-2-playbooks/obj-lb-playbook/change-owner.md",
+   "why": [
+    "named by obj-lb-playbook.change-owner.r.the-owner-or-an-admin-hands-it-over"
+   ]
+  },
+  {
+   "id": "q.obj-lb-playbook-who-may-create",
+   "kind": "question",
+   "page": "part-2-playbooks/obj-lb-playbook/create.md",
+   "why": [
+    "named by obj-lb-playbook.create.r.only-the-legal-team-creates"
+   ]
+  },
+  {
+   "id": "q.playbook-sharing-who-publishes",
+   "kind": "question",
+   "page": "part-2-playbooks/obj-lb-playbook/set-audience.md",
+   "why": [
+    "named by obj-lb-playbook-version.lb-playbook-publish.r.the-owner-or-a-legal-admin-publishes"
+   ]
+  }
+ ],
+ "code": [
+  {
+   "file": "be:entities/ENTITY_TYPE/OBJ_lb_contract_3.json",
+   "why": [
+    "names table OBJ_lb_playbook, OBJ_lb_request, legal_request"
+   ],
+   "version": 3,
+   "highest": 3
+  },
+  {
+   "file": "be:entities/ENTITY_TYPE/OBJ_lb_contract_review_clause_1.json",
+   "why": [
+    "names table OBJ_lb_playbook_clause"
+   ],
+   "version": 1,
+   "highest": 1
+  },
+  {
+   "file": "be:entities/ENTITY_TYPE/OBJ_lb_playbook_4.json",
+   "why": [
+    "names table OBJ_lb_playbook"
+   ],
+   "version": 4,
+   "highest": 4
+  },
+  {
+   "file": "be:entities/ENTITY_TYPE/OBJ_lb_playbook_clause_2.json",
+   "why": [
+    "names table OBJ_lb_playbook, OBJ_lb_playbook_clause"
+   ],
+   "version": 2,
+   "highest": 2
+  },
+  {
+   "file": "be:entities/ENTITY_TYPE/OBJ_lb_playbook_version_1.json",
+   "why": [
+    "names table OBJ_lb_playbook, OBJ_lb_playbook_version"
+   ],
+   "version": 1,
+   "highest": 1
+  },
+  {
+   "file": "be:entities/ENTITY_TYPE/OBJ_lb_request_3.json",
+   "why": [
+    "names table OBJ_lb_request"
+   ],
+   "version": 3,
+   "highest": 3
+  },
+  {
+   "file": "be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json",
+   "why": [
+    "names table OBJ_lb_request, OBJ_lb_request_activity"
+   ],
+   "version": 1,
+   "highest": 1
+  },
+  {
+   "file": "be:entities/ENTITY_TYPE/OBJ_lb_request_document_1.json",
+   "why": [
+    "names table OBJ_lb_request"
+   ],
+   "version": 1,
+   "highest": 1
+  },
+  {
+   "file": "be:entities/ENTITY_TYPE/OBJ_lb_routing_rule_1.json",
+   "why": [
+    "names table OBJ_lb_request"
+   ],
+   "version": 1,
+   "highest": 1
+  },
+  {
+   "file": "be:entities/ENTITY_TYPE/legal_activity_5.json",
+   "why": [
+    "names table legal_activity, legal_request"
+   ],
+   "version": 5,
+   "highest": 5
+  },
+  {
+   "file": "be:entities/ENTITY_TYPE/legal_comment_4.json",
+   "why": [
+    "names table OBJ_lb_playbook, OBJ_lb_playbook_clause, legal_comment, legal_document, legal_request"
+   ],
+   "version": 4,
+   "highest": 4
+  },
+  {
+   "file": "be:entities/ENTITY_TYPE/legal_document_5.json",
+   "why": [
+    "names table legal_document, legal_request"
+   ],
+   "version": 5,
+   "highest": 5
+  },
+  {
+   "file": "be:entities/ENTITY_TYPE/legal_email_0.json",
+   "why": [
+    "names table legal_document, legal_email, legal_request"
+   ],
+   "version": 0,
+   "highest": 0
+  },
+  {
+   "file": "be:entities/ENTITY_TYPE/legal_repository_import_3.json",
+   "why": [
+    "names table legal_request"
+   ],
+   "version": 3,
+   "highest": 3
+  },
+  {
+   "file": "be:entities/ENTITY_TYPE/legal_request_5.json",
+   "why": [
+    "names table legal_request"
+   ],
+   "version": 5,
+   "highest": 5
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ab4da6257877b064e8fe265_71.json",
+   "why": [
+    "names table OBJ_lb_playbook, OBJ_lb_playbook_version"
+   ],
+   "version": 71,
+   "highest": 71
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_7.json",
+   "why": [
+    "writes legal_activity, legal_intake_settings, legal_request, which a seed or called automation reads (inventory version 24)",
+    "names table legal_activity, legal_request"
+   ],
+   "version": 7,
+   "highest": 7
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6adca357a9322f77ca4a339d_7.json",
+   "why": [
+    "names table legal_activity, legal_comment, legal_document, legal_request"
+   ],
+   "version": 7,
+   "highest": 7
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6adca4087922217b4163b707_0.json",
+   "why": [
+    "names table legal_request"
+   ],
+   "version": 0,
+   "highest": 0
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_12.json",
+   "why": [
+    "writes legal_activity, legal_request, which a seed or called automation reads (inventory version 16)",
+    "names table legal_activity, legal_request"
+   ],
+   "version": 12,
+   "highest": 12
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6adcef0b3eb44e40e00be9a4_6.json",
+   "why": [
+    "names table legal_activity, legal_comment, legal_document, legal_request"
+   ],
+   "version": 6,
+   "highest": 6
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_30.json",
+   "why": [
+    "writes legal_request, which a seed or called automation reads (inventory version 21)",
+    "names table legal_request"
+   ],
+   "version": 30,
+   "highest": 30
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_7.json",
+   "why": [
+    "holds legal-activity.legal-intake-add-note",
+    "runs legal-activity.legal-intake-add-note (inventory version 14)",
+    "names table legal_activity, legal_request",
+    "names automation 6add009a4c0e205463f23018"
+   ],
+   "version": 7,
+   "highest": 7
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6add009bf14ba609d4f885d9_7.json",
+   "why": [
+    "writes legal_activity, legal_request, which a seed or called automation reads (inventory version 7)",
+    "names table legal_activity, legal_request"
+   ],
+   "version": 7,
+   "highest": 7
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_18.json",
+   "why": [
+    "writes legal_activity, which a seed or called automation reads (inventory version 12)",
+    "names table legal_activity, legal_comment, legal_document"
+   ],
+   "version": 18,
+   "highest": 18
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_27.json",
+   "why": [
+    "writes legal_activity, legal_document, legal_request, which a seed or called automation reads (inventory version 19)",
+    "names table legal_activity, legal_document, legal_request"
+   ],
+   "version": 27,
+   "highest": 27
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6add049d4c0e205463f2d4de_10.json",
+   "why": [
+    "writes legal_activity, legal_document, which a seed or called automation reads (inventory version 21)",
+    "names table legal_activity, legal_document"
+   ],
+   "version": 10,
+   "highest": 10
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6add049ef14ba609d4f9200e_2.json",
+   "why": [
+    "writes legal_activity, legal_document, legal_request, which a seed or called automation reads (inventory version 8)",
+    "names table legal_activity, legal_comment, legal_document, legal_request"
+   ],
+   "version": 2,
+   "highest": 2
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6add049f4c0e205463f2d4f5_4.json",
+   "why": [
+    "names table legal_document"
+   ],
+   "version": 4,
+   "highest": 4
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6addd56ffabd1f57db884308_18.json",
+   "why": [
+    "writes legal_activity, legal_document, legal_request, which a seed or called automation reads (inventory version 18)",
+    "names table legal_activity, legal_document, legal_request"
+   ],
+   "version": 18,
+   "highest": 18
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6addd575fabd1f57db8843f2_0.json",
+   "why": [
+    "writes legal_activity, legal_document, which a seed or called automation reads (inventory version 0)",
+    "names table legal_activity, legal_document, legal_request"
+   ],
+   "version": 0,
+   "highest": 0
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6adde3a9fabd1f57db8a6177_0.json",
+   "why": [
+    "writes legal_intake_settings, which a seed or called automation reads (inventory version 0)"
+   ],
+   "version": 0,
+   "highest": 0
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6adf4d01dc9159704c386e3d_0.json",
+   "why": [
+    "names table legal_document"
+   ],
+   "version": 0,
+   "highest": 0
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6adf4d0a923f9d23880fb640_0.json",
+   "why": [
+    "writes legal_activity, legal_document, which a seed or called automation reads (inventory version 11)",
+    "names table legal_activity, legal_document"
+   ],
+   "version": 0,
+   "highest": 0
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6adf523fdc9159704c39f9f3_0.json",
+   "why": [
+    "writes legal_activity, legal_document, which a seed or called automation reads (inventory version 0)",
+    "names table legal_activity, legal_document, legal_request"
+   ],
+   "version": 0,
+   "highest": 0
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_5.json",
+   "why": [
+    "holds obj-lb-playbook.lb-playbook-archive-archive",
+    "runs obj-lb-playbook.lb-playbook-archive-archive (inventory version 5)",
+    "holds obj-lb-playbook.lb-playbook-archive-delete",
+    "runs obj-lb-playbook.lb-playbook-archive-delete (inventory version 5)",
+    "holds obj-lb-playbook.lb-playbook-archive-unarchive",
+    "runs obj-lb-playbook.lb-playbook-archive-unarchive (inventory version 5)",
+    "names table OBJ_lb_playbook, OBJ_lb_playbook_clause, OBJ_lb_playbook_version",
+    "names automation 6ae182ccf0959a6e5a711f6f"
+   ],
+   "version": 5,
+   "highest": 5
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae185a10b29da15b96fce87_8.json",
+   "why": [
+    "holds obj-lb-playbook-version.lb-playbook-publish",
+    "runs obj-lb-playbook-version.lb-playbook-publish (inventory version 8)",
+    "names table OBJ_lb_playbook, OBJ_lb_playbook_clause, OBJ_lb_playbook_version",
+    "names automation 6ae185a10b29da15b96fce87"
+   ],
+   "version": 8,
+   "highest": 8
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae185a8dd4a2e2af451e16b_5.json",
+   "why": [
+    "writes OBJ_lb_playbook, OBJ_lb_playbook_clause, which a seed or called automation reads (inventory version 5)",
+    "names table OBJ_lb_playbook, OBJ_lb_playbook_clause, OBJ_lb_playbook_version"
+   ],
+   "version": 5,
+   "highest": 5
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae185aef0959a6e5a716110_1.json",
+   "why": [
+    "holds obj-lb-playbook.lb-playbook-duplicate",
+    "runs obj-lb-playbook.lb-playbook-duplicate (inventory version 1)",
+    "names table OBJ_lb_playbook, OBJ_lb_playbook_clause, OBJ_lb_playbook_version",
+    "names automation 6ae185aef0959a6e5a716110"
+   ],
+   "version": 1,
+   "highest": 1
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae1882cc683b83e439326f7_1.json",
+   "why": [
+    "writes OBJ_lb_playbook, which a seed or called automation reads (inventory version 1)",
+    "names table OBJ_lb_playbook, OBJ_lb_playbook_clause"
+   ],
+   "version": 1,
+   "highest": 1
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae1a13d557e6b6abcc046bf_1.json",
+   "why": [
+    "writes OBJ_lb_contract, which a seed or called automation reads (inventory version 1)",
+    "names table OBJ_lb_playbook, OBJ_lb_request, legal_request"
+   ],
+   "version": 1,
+   "highest": 1
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae1a1900b29da15b974fb0c_3.json",
+   "why": [
+    "writes OBJ_lb_contract, legal_activity, legal_request, which a seed or called automation reads (inventory version 3)",
+    "names table legal_activity, legal_document, legal_request"
+   ],
+   "version": 3,
+   "highest": 3
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae1a21ce88be842a131aa2f_6.json",
+   "why": [
+    "writes OBJ_lb_contract, legal_activity, which a seed or called automation reads (inventory version 6)",
+    "names table OBJ_lb_playbook, OBJ_lb_playbook_clause, OBJ_lb_playbook_version, legal_activity, legal_request"
+   ],
+   "version": 6,
+   "highest": 6
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae1a26a0b29da15b9799184_2.json",
+   "why": [
+    "writes OBJ_lb_contract, legal_activity, which a seed or called automation reads (inventory version 2)",
+    "names table legal_activity, legal_request"
+   ],
+   "version": 2,
+   "highest": 2
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae1a2b0ee6a624e0e15f782_3.json",
+   "why": [
+    "writes OBJ_lb_contract, legal_activity, which a seed or called automation reads (inventory version 3)",
+    "names table OBJ_lb_playbook, legal_activity, legal_request"
+   ],
+   "version": 3,
+   "highest": 3
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_2.json",
+   "why": [
+    "names table OBJ_lb_request, OBJ_lb_request_activity"
+   ],
+   "version": 2,
+   "highest": 2
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_2.json",
+   "why": [
+    "names table OBJ_lb_request, OBJ_lb_request_activity"
+   ],
+   "version": 2,
+   "highest": 2
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae1a3c8e88be842a131fa90_2.json",
+   "why": [
+    "names table OBJ_lb_request"
+   ],
+   "version": 2,
+   "highest": 2
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae1a3d90b29da15b98ab40e_7.json",
+   "why": [
+    "writes OBJ_lb_playbook, OBJ_lb_playbook_clause, OBJ_lb_playbook_version, which a seed or called automation reads (inventory version 7)",
+    "names table OBJ_lb_playbook, OBJ_lb_playbook_clause, OBJ_lb_playbook_version"
+   ],
+   "version": 7,
+   "highest": 7
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae1a3f1dd4a2e2af4583dcf_3.json",
+   "why": [
+    "names table OBJ_lb_request, OBJ_lb_request_activity"
+   ],
+   "version": 3,
+   "highest": 3
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae1a4eee88be842a1321ac6_4.json",
+   "why": [
+    "names table OBJ_lb_request, OBJ_lb_request_activity"
+   ],
+   "version": 4,
+   "highest": 4
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae1ad46c683b83e43c3378f_3.json",
+   "why": [
+    "names table OBJ_lb_request"
+   ],
+   "version": 3,
+   "highest": 3
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae307518ca2527ac1dab5bb_7.json",
+   "why": [
+    "writes legal_activity, legal_document, legal_intake_settings, legal_request, which a seed or called automation reads (inventory version 7)",
+    "names table legal_activity, legal_document, legal_request"
+   ],
+   "version": 7,
+   "highest": 7
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae30f909f98372f255c3544_3.json",
+   "why": [
+    "writes legal_request, which a seed or called automation reads (inventory version 3)",
+    "names table legal_document, legal_request"
+   ],
+   "version": 3,
+   "highest": 3
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae3110f56c6807dc1e6dbdf_4.json",
+   "why": [
+    "writes legal_activity, legal_request, which a seed or called automation reads (inventory version 4)",
+    "names table legal_activity, legal_request"
+   ],
+   "version": 4,
+   "highest": 4
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae34f098ca2527ac107ac01_5.json",
+   "why": [
+    "writes legal_activity, legal_document, legal_request, which a seed or called automation reads (inventory version 5)",
+    "names table legal_activity, legal_document, legal_request"
+   ],
+   "version": 5,
+   "highest": 5
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae378a375c9f421854882ed_1.json",
+   "why": [
+    "writes legal_activity, legal_request, which a seed or called automation reads (inventory version 1)",
+    "names table legal_activity, legal_request"
+   ],
+   "version": 1,
+   "highest": 1
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae43df83687116aedfd403d_2.json",
+   "why": [
+    "writes legal_activity, legal_document, legal_request, which a seed or called automation reads (inventory version 2)",
+    "names table legal_activity, legal_comment, legal_document, legal_request"
+   ],
+   "version": 2,
+   "highest": 2
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae4fdc7b8d22b2196987ba9_10.json",
+   "why": [
+    "writes legal_request, which a seed or called automation reads (inventory version 8)",
+    "names table legal_request"
+   ],
+   "version": 10,
+   "highest": 10
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae500e33687116aedcd57db_5.json",
+   "why": [
+    "writes legal_request, which a seed or called automation reads (inventory version 15)",
+    "names table legal_activity, legal_comment, legal_document, legal_request"
+   ],
+   "version": 5,
+   "highest": 5
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae5ad503687116aeda74a8d_5.json",
+   "why": [
+    "names table legal_request"
+   ],
+   "version": 5,
+   "highest": 5
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_35.json",
+   "why": [
+    "writes legal_activity, which a seed or called automation reads (inventory version 35)",
+    "names table legal_activity, legal_comment, legal_document, legal_request"
+   ],
+   "version": 35,
+   "highest": 35
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae5fdc8bd879d1920878b09_26.json",
+   "why": [
+    "writes legal_document, which a seed or called automation reads (inventory version 25)",
+    "names table legal_comment, legal_document, legal_request"
+   ],
+   "version": 26,
+   "highest": 26
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae5fdca6c50a7193cb0ca5a_4.json",
+   "why": [
+    "names table legal_document"
+   ],
+   "version": 4,
+   "highest": 4
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae66c7b659a54485dfe7843_9.json",
+   "why": [
+    "names table OBJ_lb_playbook, OBJ_lb_playbook_version"
+   ],
+   "version": 9,
+   "highest": 9
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae6c2536c50a7193c1c20dc_15.json",
+   "why": [
+    "writes OBJ_lb_contract, which a seed or called automation reads (inventory version 15)",
+    "names table OBJ_lb_playbook, OBJ_lb_playbook_clause, OBJ_lb_playbook_version"
+   ],
+   "version": 15,
+   "highest": 15
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae7293a2d67f044dba61625_6.json",
+   "why": [
+    "names table legal_activity, legal_request"
+   ],
+   "version": 6,
+   "highest": 6
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae7293d2d67f044dba6168a_2.json",
+   "why": [
+    "names table legal_document, legal_request"
+   ],
+   "version": 2,
+   "highest": 2
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae7293f2d67f044dba616d4_5.json",
+   "why": [
+    "names table legal_comment, legal_document, legal_request"
+   ],
+   "version": 5,
+   "highest": 5
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae729e13687116aed75546c_5.json",
+   "why": [
+    "names table legal_document"
+   ],
+   "version": 5,
+   "highest": 5
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae729e1659a54485df3983a_3.json",
+   "why": [
+    "writes legal_document, which a seed or called automation reads (inventory version 11)",
+    "names table legal_document, legal_email"
+   ],
+   "version": 3,
+   "highest": 3
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae729e16db84f2d754854ee_4.json",
+   "why": [
+    "holds legal-email.create",
+    "runs legal-email.create (inventory version 4)",
+    "names table legal_activity, legal_document, legal_email, legal_request",
+    "names automation 6ae729e16db84f2d754854ee"
+   ],
+   "version": 4,
+   "highest": 4
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae729e2bd879d1920d2a8e5_0.json",
+   "why": [
+    "writes legal_activity, legal_email, which a seed or called automation reads (inventory version 4)",
+    "names table legal_activity, legal_email"
+   ],
+   "version": 0,
+   "highest": 0
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae729e36db84f2d754854f0_0.json",
+   "why": [
+    "names table legal_email"
+   ],
+   "version": 0,
+   "highest": 0
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae729e36db84f2d754854f6_1.json",
+   "why": [
+    "names table legal_email"
+   ],
+   "version": 1,
+   "highest": 1
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae72a5f6c50a7193ca4b114_5.json",
+   "why": [
+    "names table legal_request"
+   ],
+   "version": 5,
+   "highest": 5
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae72c41bd879d1920d323be_3.json",
+   "why": [
+    "names table legal_request"
+   ],
+   "version": 3,
+   "highest": 3
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae81b0ba34aee0d4eefa93d_7.json",
+   "why": [
+    "writes legal_document, which a seed or called automation reads (inventory version 7)",
+    "names table legal_document"
+   ],
+   "version": 7,
+   "highest": 7
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae85901f6f76639f80ab5ec_3.json",
+   "why": [
+    "names table OBJ_lb_playbook, OBJ_lb_playbook_clause, legal_comment"
+   ],
+   "version": 3,
+   "highest": 3
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae868b4fbdd550a9a51b0ff_0.json",
+   "why": [
+    "names table legal_activity, legal_document, legal_request"
+   ],
+   "version": 0,
+   "highest": 0
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae914b59be7ac5b0797cd3c_2.json",
+   "why": [
+    "writes OBJ_lb_playbook, which a seed or called automation reads (inventory version 2)",
+    "names table OBJ_lb_playbook"
+   ],
+   "version": 2,
+   "highest": 2
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae9156156566c7449e7fec5_2.json",
+   "why": [
+    "writes OBJ_lb_playbook, OBJ_lb_playbook_clause, which a seed or called automation reads (inventory version 2)",
+    "names table OBJ_lb_playbook, OBJ_lb_playbook_clause"
+   ],
+   "version": 2,
+   "highest": 2
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae9162c9be7ac5b0797fb4b_3.json",
+   "why": [
+    "writes OBJ_lb_playbook, OBJ_lb_playbook_clause, which a seed or called automation reads (inventory version 3)",
+    "names table OBJ_lb_playbook, OBJ_lb_playbook_clause"
+   ],
+   "version": 3,
+   "highest": 3
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6aea050cad938653b0dc1951_1.json",
+   "why": [
+    "writes legal_activity, legal_document, which a seed or called automation reads (inventory version 1)",
+    "names table legal_activity, legal_document"
+   ],
+   "version": 1,
+   "highest": 1
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6aeb73e2056184234463c9aa_4.json",
+   "why": [
+    "names table legal_request"
+   ],
+   "version": 4,
+   "highest": 4
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6aed5648ad938653b0173d49_9.json",
+   "why": [
+    "names table legal_document, legal_request"
+   ],
+   "version": 9,
+   "highest": 9
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6aed7e12a3092015b2a682ee_0.json",
+   "why": [
+    "writes legal_document, which a seed or called automation reads (inventory version 4)",
+    "names table legal_document"
+   ],
+   "version": 0,
+   "highest": 0
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6aed86143cbd706b6910fa8f_0.json",
+   "why": [
+    "names table legal_document"
+   ],
+   "version": 0,
+   "highest": 0
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6aedb32703a4380110785a44_1.json",
+   "why": [
+    "names table legal_document, legal_request"
+   ],
+   "version": 1,
+   "highest": 1
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af2b44dbee3263b44ea6eed_7.json",
+   "why": [
+    "writes legal_document, which a seed or called automation reads (inventory version 6)",
+    "names table legal_document"
+   ],
+   "version": 7,
+   "highest": 7
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af2bb475a29e6a9be4f9408_7.json",
+   "why": [
+    "writes legal_activity, legal_document, legal_request, which a seed or called automation reads (inventory version 7)",
+    "names table legal_activity, legal_document, legal_request"
+   ],
+   "version": 7,
+   "highest": 7
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af2f21a5fccb60184f194bb_4.json",
+   "why": [
+    "writes legal_document, which a seed or called automation reads (inventory version 8)",
+    "names table legal_document"
+   ],
+   "version": 4,
+   "highest": 4
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af6f0d52b51f02afcc9084b_8.json",
+   "why": [
+    "names table legal_request"
+   ],
+   "version": 8,
+   "highest": 8
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af6f0e9f3a78544d06d173a_13.json",
+   "why": [
+    "names table legal_document, legal_request"
+   ],
+   "version": 13,
+   "highest": 13
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af6f0ea2b51f02afcc91098_14.json",
+   "why": [
+    "names table legal_request"
+   ],
+   "version": 14,
+   "highest": 14
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af6f0ec2b51f02afcc911ad_7.json",
+   "why": [
+    "names table legal_request"
+   ],
+   "version": 7,
+   "highest": 7
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6afa18a6e8190f4d6232ac95_1.json",
+   "why": [
+    "writes legal_intake_settings, which a seed or called automation reads (inventory version 1)"
+   ],
+   "version": 1,
+   "highest": 1
+  },
+  {
+   "file": "fe:App.tsx",
+   "why": [
+    "names table legal_request"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:clavia/artifact/viewers/ChatRequestArtifact.tsx",
+   "why": [
+    "names table legal_request"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:clavia/artifact/viewers/PlaybookArtifact.tsx",
+   "why": [
+    "starts obj-lb-playbook.lb-playbook-archive-unarchive"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:clavia/assistant/useChatDraft.ts",
+   "why": [
+    "names table legal_request"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:clavia/chat/ProposedEditPanel.tsx",
+   "why": [
+    "names table legal_document"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:clavia/data/intake.ts",
+   "why": [
+    "names table legal_document"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:clavia/data/playbooks.ts",
+   "why": [
+    "names table OBJ_lb_playbook, OBJ_lb_playbook_clause, OBJ_lb_playbook_version"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:clavia/intake/EmailWithOutlook.tsx",
+   "why": [
+    "starts legal-activity.legal-intake-add-note",
+    "starts legal-email.create"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:clavia/intake/IntakeListScreen.tsx",
+   "why": [
+    "names table legal_request"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:clavia/intake/LiveDocEditor.tsx",
+   "why": [
+    "names table legal_document"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:clavia/intake/RequestPage.tsx",
+   "why": [
+    "starts legal-activity.legal-intake-add-note",
+    "names table legal_activity, legal_document, legal_request"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:clavia/intake/RequesterPortal.tsx",
+   "why": [
+    "starts legal-activity.legal-intake-add-note",
+    "names table legal_document"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:clavia/intake/UploadVersionDialog.tsx",
+   "why": [
+    "starts legal-activity.legal-intake-add-note"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:clavia/intake/requestPaper.ts",
+   "why": [
+    "names table legal_request"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:clavia/intake/reviewRound.ts",
+   "why": [
+    "names table legal_document"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:clavia/intake/whoHasIt.ts",
+   "why": [
+    "names table legal_request"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:clavia/intake/wordSessions.ts",
+   "why": [
+    "names table legal_document"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:clavia/intake/wordTagPrompt.tsx",
+   "why": [
+    "names table legal_request"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:clavia/playbooks/PlaybookChatGate.tsx",
+   "why": [
+    "starts obj-lb-playbook.lb-playbook-duplicate"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:clavia/playbooks/PlaybookComments.tsx",
+   "why": [
+    "names table OBJ_lb_playbook"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:clavia/playbooks/PlaybookView.tsx",
+   "why": [
+    "names table OBJ_lb_playbook_clause"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:clavia/playbooks/PlaybooksListScreen.tsx",
+   "why": [
+    "names table OBJ_lb_playbook"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:clavia/playbooks/PublishPlaybookDialog.tsx",
+   "why": [
+    "starts obj-lb-playbook-version.lb-playbook-publish"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:clavia/playbooks/playbookModel.ts",
+   "why": [
+    "names table OBJ_lb_playbook, OBJ_lb_playbook_clause, OBJ_lb_playbook_version"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:clavia/requests/RequestDetailPage.tsx",
+   "why": [
+    "starts legal-activity.legal-intake-add-note"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:clavia/review/noteAudience.ts",
+   "why": [
+    "names table legal_activity, legal_comment"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:clavia/screens/ReviewScreen.tsx",
+   "why": [
+    "names table legal_activity, legal_comment"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:data/__fixtures__/propose-edit-message.json",
+   "why": [
+    "names table legal_document"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:data/automationTypes.ts",
+   "why": [
+    "names table legal_comment, legal_document, legal_request",
+    "names automation 6add009a4c0e205463f23018"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:data/bindings.ts",
+   "why": [
+    "names table OBJ_lb_playbook, OBJ_lb_playbook_clause, OBJ_lb_playbook_version, OBJ_lb_request_activity, legal_activity, legal_comment, legal_document, legal_request"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:data/callables.ts",
+   "why": [
+    "names automation 6add009a4c0e205463f23018, 6ae182ccf0959a6e5a711f6f, 6ae185a10b29da15b96fce87, 6ae185aef0959a6e5a716110, 6ae729e16db84f2d754854ee"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:data/contracts.ts",
+   "why": [
+    "names table OBJ_lb_playbook_clause, OBJ_lb_request_activity, legal_activity, legal_document, legal_request"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:data/copilotCase.ts",
+   "why": [
+    "names table legal_request"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:data/intakeActions.ts",
+   "why": [
+    "names table legal_request"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:data/intakeRecords.ts",
+   "why": [
+    "names table OBJ_lb_request, legal_activity, legal_comment, legal_document, legal_request"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:data/liveDoc.ts",
+   "why": [
+    "names table legal_document"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:data/liveSync.ts",
+   "why": [
+    "names table legal_document"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:data/playbookComments.ts",
+   "why": [
+    "names table OBJ_lb_playbook_clause, legal_comment"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:data/playbooks.ts",
+   "why": [
+    "names table OBJ_lb_playbook, OBJ_lb_playbook_clause, OBJ_lb_playbook_version"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:data/proposeEdit.ts",
+   "why": [
+    "names table legal_document, legal_request"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:data/reviewActions.ts",
+   "why": [
+    "names table legal_activity, legal_request"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:data/signing.ts",
+   "why": [
+    "names table legal_request"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:data/wordPlaybooks.ts",
+   "why": [
+    "names table OBJ_lb_playbook"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:documentHost/types.ts",
+   "why": [
+    "names table legal_document, legal_request"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:documentHost/web/read.ts",
+   "why": [
+    "names table legal_document, legal_request"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:documentHost/web/written.ts",
+   "why": [
+    "names table legal_document"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:review/logic/livePlaybooks.ts",
+   "why": [
+    "names table OBJ_lb_playbook"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:review/logic/reviewClauses.ts",
+   "why": [
+    "names table OBJ_lb_playbook_clause"
+   ],
+   "version": null,
+   "highest": null
+  }
+ ],
+ "json_paths": [
+  {
+   "holder": "obj-lb-request",
+   "path": "split_ids[]",
+   "points_to": "unknown",
+   "source": "be:entities/ENTITY_TYPE/OBJ_lb_request_3.json \"split_ids\""
+  },
+  {
+   "holder": "obj-lb-request",
+   "path": "thread_ref.thread_id",
+   "points_to": "unknown",
+   "source": "be:entities/ENTITY_TYPE/OBJ_lb_request_3.json \"thread_id\""
+  },
+  {
+   "holder": "obj-lb-request",
+   "path": "thread_ref.message_id",
+   "points_to": "service-hub-message",
+   "source": "be:entities/ENTITY_TYPE/OBJ_lb_request_3.json \"message_id\""
+  },
+  {
+   "holder": "legal-activity",
+   "path": "mentions[].userId",
+   "points_to": "unknown",
+   "source": "be:entities/ENTITY_TYPE/legal_activity_5.json \"userId\""
+  },
+  {
+   "holder": "legal-activity",
+   "path": "ref.docId",
+   "points_to": "unknown",
+   "source": "be:entities/ENTITY_TYPE/legal_activity_5.json \"docId\""
+  },
+  {
+   "holder": "legal-activity",
+   "path": "who.userId",
+   "points_to": "unknown",
+   "source": "be:entities/ENTITY_TYPE/legal_activity_5.json \"userId\""
+  },
+  {
+   "holder": "legal-activity",
+   "path": "who.onBehalfOf.userId",
+   "points_to": "unknown",
+   "source": "be:entities/ENTITY_TYPE/legal_activity_5.json \"userId\""
+  },
+  {
+   "holder": "legal-document",
+   "path": "lastEdited.userId",
+   "points_to": "unknown",
+   "source": "be:entities/ENTITY_TYPE/legal_document_5.json \"userId\""
+  },
+  {
+   "holder": "legal-document",
+   "path": "signing.envelopeId",
+   "points_to": "unknown",
+   "source": "be:entities/ENTITY_TYPE/legal_document_5.json \"envelopeId\""
+  },
+  {
+   "holder": "legal-email",
+   "path": "attachments[].docId",
+   "points_to": "unknown",
+   "source": "be:entities/ENTITY_TYPE/legal_email_0.json \"docId\""
+  },
+  {
+   "holder": "legal-email",
+   "path": "createdBy.userId",
+   "points_to": "unknown",
+   "source": "be:entities/ENTITY_TYPE/legal_email_0.json \"userId\""
+  },
+  {
+   "holder": "legal-email",
+   "path": "replyIds[]",
+   "points_to": "unknown",
+   "source": "be:entities/ENTITY_TYPE/legal_email_0.json \"replyIds\""
+  },
+  {
+   "holder": "legal-email",
+   "path": "to[].userId",
+   "points_to": "unknown",
+   "source": "be:entities/ENTITY_TYPE/legal_email_0.json \"userId\""
+  }
+ ]
+}

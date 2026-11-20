@@ -1,0 +1,356 @@
+{
+ "6ae6e719bb03e47586493e1c": {
+  "details": {
+   "allRecordsShared": false,
+   "allowNotification": true,
+   "applicationId": "app-7d0745e1e831",
+   "createdTime": 1793517337231,
+   "deleted": false,
+   "description": "Legal team \u2014 legal view on the Clavia Legal App, no per-document access.",
+   "id": "6ae6e719bb03e47586493e1c",
+   "lastModifiedBy": 177737,
+   "lastPlatformUpdateBy": 177737,
+   "lastPlatformUpdateOn": 1795071251585,
+   "lcName": "legal",
+   "modifiedTime": 1795071251585,
+   "name": "Legal",
+   "ownerUserId": 62315,
+   "standard": false,
+   "system": false,
+   "tags": [
+    "Clavia-legal"
+   ],
+   "userCount": 0,
+   "version": 10
+  },
+  "appScopeMappings": [
+   {
+    "createdTime": 1795071251703,
+    "deleted": false,
+    "id": "ug_6ae6e719bb03e47586493e1c_APPLICATION_app-7d0745e1e831",
+    "lastModifiedBy": 177737,
+    "lastPlatformUpdateBy": 177737,
+    "lastPlatformUpdateOn": 1795071251703,
+    "modifiedTime": 1795071251703,
+    "ownerUserId": 177737,
+    "principalId": "6ae6e719bb03e47586493e1c",
+    "principalType": "ug",
+    "roleIds": [
+     "6ae6e7c19bb47a32e2e9219a"
+    ],
+    "scopeId": "app-7d0745e1e831",
+    "scopeType": "APPLICATION",
+    "standard": false,
+    "version": 0
+   }
+  ],
+  "staticMembers": [
+   {
+    "id": "529246",
+    "name": "Apoorva"
+   },
+   {
+    "id": "529174",
+    "name": "vinayqa2"
+   },
+   {
+    "id": "526036",
+    "name": "Hitansh_Legal_Admin_Check"
+   },
+   {
+    "id": "525105",
+    "name": "Rohith "
+   },
+   {
+    "id": "523923",
+    "name": "Venkateswar Kanala"
+   },
+   {
+    "id": "523921",
+    "name": "Apoorva Ankit"
+   },
+   {
+    "id": "523871",
+    "name": "Rohith 2"
+   },
+   {
+    "id": "523831",
+    "name": "Rohith"
+   },
+   {
+    "id": "520415",
+    "name": "apoorva"
+   },
+   {
+    "id": "520396",
+    "name": "pranshu_test"
+   },
+   {
+    "id": "520375",
+    "name": "hk"
+   },
+   {
+    "id": "518707",
+    "name": "Aashima"
+   },
+   {
+    "id": "518555",
+    "name": "vinay"
+   },
+   {
+    "id": "518553",
+    "name": "naman"
+   },
+   {
+    "id": "518361",
+    "name": "Hitansh Chandra"
+   }
+  ],
+  "dynamicMembers": []
+ },
+ "6ae8e96bfec2b67ee6e7ae8a": {
+  "details": {
+   "allRecordsShared": false,
+   "allowNotification": true,
+   "applicationId": "app-7d0745e1e831",
+   "createdTime": 1793649003708,
+   "deleted": false,
+   "id": "6ae8e96bfec2b67ee6e7ae8a",
+   "lastModifiedBy": 177737,
+   "lastPlatformUpdateBy": 177737,
+   "lastPlatformUpdateOn": 1795071282171,
+   "lcName": "non legal",
+   "modifiedTime": 1795071282171,
+   "name": "Non Legal",
+   "ownerUserId": 116364,
+   "standard": false,
+   "system": false,
+   "tags": [
+    "Clavia-legal"
+   ],
+   "userCount": 0,
+   "version": 7
+  },
+  "appScopeMappings": [
+   {
+    "createdTime": 1795071282251,
+    "deleted": false,
+    "id": "ug_6ae8e96bfec2b67ee6e7ae8a_APPLICATION_app-7d0745e1e831",
+    "lastModifiedBy": 177737,
+    "lastPlatformUpdateBy": 177737,
+    "lastPlatformUpdateOn": 1795071282251,
+    "modifiedTime": 1795071282251,
+    "ownerUserId": 177737,
+    "principalId": "6ae8e96bfec2b67ee6e7ae8a",
+    "principalType": "ug",
+    "roleIds": [
+     "6ae6e7c19bb47a32e2e9219a"
+    ],
+    "scopeId": "app-7d0745e1e831",
+    "scopeType": "APPLICATION",
+    "standard": false,
+    "version": 0
+   }
+  ],
+  "staticMembers": [
+   {
+    "id": "529176",
+    "name": "vinayreq"
+   },
+   {
+    "id": "526035",
+    "name": "Hitansh_legal_check"
+   },
+   {
+    "id": "523871",
+    "name": "Rohith 2"
+   },
+   {
+    "id": "523870",
+    "name": "Rohith N"
+   }
+  ],
+  "dynamicMembers": []
+ },
+ "6afdfeaf328e7b2f95dd594b": {
+  "details": {
+   "allRecordsShared": false,
+   "allowNotification": true,
+   "applicationId": "app-7d0745e1e831",
+   "createdTime": 1795030703686,
+   "deleted": false,
+   "id": "6afdfeaf328e7b2f95dd594b",
+   "lastModifiedBy": 177737,
+   "lastPlatformUpdateBy": 177737,
+   "lastPlatformUpdateOn": 1795030711484,
+   "lcName": "legal",
+   "modifiedTime": 1795030711484,
+   "name": "Legal",
+   "ownerUserId": 177737,
+   "standard": false,
+   "system": false,
+   "userCount": 0,
+   "version": 1
+  },
+  "appScopeMappings": [
+   {
+    "createdTime": 1795030711569,
+    "deleted": false,
+    "id": "ug_6afdfeaf328e7b2f95dd594b_APPLICATION_app-7d0745e1e831",
+    "lastModifiedBy": 177737,
+    "lastPlatformUpdateBy": 177737,
+    "lastPlatformUpdateOn": 1795030711569,
+    "modifiedTime": 1795030711569,
+    "ownerUserId": 177737,
+    "principalId": "6afdfeaf328e7b2f95dd594b",
+    "principalType": "ug",
+    "roleIds": [
+     "6ae6e7c1bb03e47586493e1e"
+    ],
+    "scopeId": "app-7d0745e1e831",
+    "scopeType": "APPLICATION",
+    "standard": false,
+    "version": 0
+   }
+  ],
+  "staticMembers": [
+   {
+    "id": "518514",
+    "name": "Nishtha Sharma"
+   }
+  ],
+  "dynamicMembers": []
+ },
+ "6afe9d1fa36ab336f7922303": {
+  "details": {
+   "allRecordsShared": false,
+   "allowNotification": true,
+   "applicationId": "app-7d0745e1e831",
+   "createdTime": 1795071263905,
+   "deleted": false,
+   "id": "6afe9d1fa36ab336f7922303",
+   "lastModifiedBy": 177737,
+   "lastPlatformUpdateBy": 177737,
+   "lastPlatformUpdateOn": 1795071269029,
+   "lcName": "legal",
+   "modifiedTime": 1795071269029,
+   "name": "Legal",
+   "ownerUserId": 177737,
+   "standard": false,
+   "system": false,
+   "userCount": 0,
+   "version": 1
+  },
+  "appScopeMappings": [
+   {
+    "createdTime": 1795071269118,
+    "deleted": false,
+    "id": "ug_6afe9d1fa36ab336f7922303_APPLICATION_app-7d0745e1e831",
+    "lastModifiedBy": 177737,
+    "lastPlatformUpdateBy": 177737,
+    "lastPlatformUpdateOn": 1795071269118,
+    "modifiedTime": 1795071269118,
+    "ownerUserId": 177737,
+    "principalId": "6afe9d1fa36ab336f7922303",
+    "principalType": "ug",
+    "roleIds": [
+     "6ae6e7c29bb47a32e2e9219b"
+    ],
+    "scopeId": "app-7d0745e1e831",
+    "scopeType": "APPLICATION",
+    "standard": false,
+    "version": 0
+   }
+  ],
+  "staticMembers": [],
+  "dynamicMembers": []
+ },
+ "6afe9d3ea36ab336f7922308": {
+  "details": {
+   "allRecordsShared": false,
+   "allowNotification": true,
+   "applicationId": "app-7d0745e1e831",
+   "createdTime": 1795071294302,
+   "deleted": false,
+   "id": "6afe9d3ea36ab336f7922308",
+   "lastModifiedBy": 177737,
+   "lastPlatformUpdateBy": 177737,
+   "lastPlatformUpdateOn": 1795071302334,
+   "lcName": "non legal",
+   "modifiedTime": 1795071302334,
+   "name": "Non Legal",
+   "ownerUserId": 177737,
+   "standard": false,
+   "system": false,
+   "userCount": 0,
+   "version": 1
+  },
+  "appScopeMappings": [
+   {
+    "createdTime": 1795071302410,
+    "deleted": false,
+    "id": "ug_6afe9d3ea36ab336f7922308_APPLICATION_app-7d0745e1e831",
+    "lastModifiedBy": 177737,
+    "lastPlatformUpdateBy": 177737,
+    "lastPlatformUpdateOn": 1795071302410,
+    "modifiedTime": 1795071302410,
+    "ownerUserId": 177737,
+    "principalId": "6afe9d3ea36ab336f7922308",
+    "principalType": "ug",
+    "roleIds": [
+     "6ae6e7c1bb03e47586493e1e"
+    ],
+    "scopeId": "app-7d0745e1e831",
+    "scopeType": "APPLICATION",
+    "standard": false,
+    "version": 0
+   }
+  ],
+  "staticMembers": [],
+  "dynamicMembers": []
+ },
+ "6afe9d57a36ab336f792230c": {
+  "details": {
+   "allRecordsShared": false,
+   "allowNotification": true,
+   "applicationId": "app-7d0745e1e831",
+   "createdTime": 1795071319411,
+   "deleted": false,
+   "id": "6afe9d57a36ab336f792230c",
+   "lastModifiedBy": 177737,
+   "lastPlatformUpdateBy": 177737,
+   "lastPlatformUpdateOn": 1795071325423,
+   "lcName": "non legal",
+   "modifiedTime": 1795071325423,
+   "name": "Non Legal",
+   "ownerUserId": 177737,
+   "standard": false,
+   "system": false,
+   "userCount": 0,
+   "version": 1
+  },
+  "appScopeMappings": [
+   {
+    "createdTime": 1795071325503,
+    "deleted": false,
+    "id": "ug_6afe9d57a36ab336f792230c_APPLICATION_app-7d0745e1e831",
+    "lastModifiedBy": 177737,
+    "lastPlatformUpdateBy": 177737,
+    "lastPlatformUpdateOn": 1795071325503,
+    "modifiedTime": 1795071325503,
+    "ownerUserId": 177737,
+    "principalId": "6afe9d57a36ab336f792230c",
+    "principalType": "ug",
+    "roleIds": [
+     "6ae6e7c29bb47a32e2e9219b"
+    ],
+    "scopeId": "app-7d0745e1e831",
+    "scopeType": "APPLICATION",
+    "standard": false,
+    "version": 0
+   }
+  ],
+  "staticMembers": [],
+  "dynamicMembers": []
+ }
+}

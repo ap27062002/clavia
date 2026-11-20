@@ -13,7 +13,7 @@
 import type { Meta, StoryObj } from '@storybook/react'
 import { useState } from 'react'
 import { AssigneeFilter, CommentCard, CommentsEmpty, Composer, PaneTabs, StatusFilter } from './CommentsPane'
-import { shownReplies, type CommentRow, type CommentStatus, type People } from '@/data'
+import { NO_ACCESS, shownReplies, type CommentRow, type CommentStatus, type People } from '@/data'
 
 const meta: Meta = { title: 'Intake/Comments pane' }
 export default meta
@@ -29,7 +29,7 @@ const USERS = [
 
 /** The people the pane reads: the session (Grace, 101) and everybody who uses the app. */
 const people: People = {
-  me: { userId: '101', name: 'Grace Coleman', email: 'grace@example.com', roleIds: [], teamIds: [], loading: false, error: null },
+  me: { userId: '101', name: 'Grace Coleman', email: 'grace@example.com', roleIds: [], teamIds: [], access: NO_ACCESS, accessLoading: false, accessError: null, loading: false, error: null },
   users: USERS,
   byId: new Map(USERS.map((u) => [u.id, u])),
   loading: false,

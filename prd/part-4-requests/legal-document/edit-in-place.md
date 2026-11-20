@@ -130,7 +130,7 @@ sources:
 ```
 
 #### legal-document.edit-in-place.r.who-may · Only the legal side types into a document
-**The system shall** make the document editable only for a signed-in user whose Legal Brain app role is Legal or Admin, the same test as Open in Word; for anyone else the document stays as it was, read only.
+**The system shall** make the document editable only for a signed-in user on the Legal side (the Legal access role, at any level; a Non-Legal Admin and a share role Admin do not count, dec.2026-11-19.side-and-level-roles-given-by-six-teams), the same test as Open in Word (dec.2026-11-03.only-legal-types-into-a-document); for anyone else the document stays as it was, read only.
 
 ```rule
 id: legal-document.edit-in-place.r.who-may
@@ -147,6 +147,7 @@ sources:
   - pm:answers.md "legal side only: the assignee, the request owner and the legal deal team edit"
   - pm:answers.md "The artifact suggests the legal team and admin"
   - fe:data/liveDoc.ts "if (!g.legal) return 'Only the legal team edits this document.'"
+  - pm:request-2026-11-19-side-and-level-access.md "So now I would like to get this implemented um, everywhere in the complete application."
 ```
 
 #### legal-document.edit-in-place.r.a-read-only-document-says-why · A document that cannot be typed into says why
@@ -941,7 +942,7 @@ case: n/a: the main path, not a case
 states: [legal-document.s.live]
 given:
   - RQ-1750's Northwind NDA has v2, added after 2 Nov, so it has a live doc
-  - Ana has the Legal app role
+  - Ana holds the Legal access role
 when: Ana opens v2, clicks into the term clause and changes "two years" to "three years"
 then:
   - the line above the page reads Saving…, then Saved, about a second after she stops
@@ -970,7 +971,7 @@ rules: [legal-document.edit-in-place.r.who-may, legal-document.edit-in-place.r.a
 case: who-may
 states: []
 given:
-  - Priya is on RQ-1750's deal team on the business side, with no Legal or Admin app role
+  - Priya is on RQ-1750's deal team on the business side, on the Non-Legal side (the Non-Legal access role), whatever her level
 when: Priya opens the Northwind NDA on the request page
 then:
   - the document shows as before, not editable
@@ -1274,7 +1275,7 @@ case: n/a: the older-version path, not a case
 states: [legal-document.s.live]
 given:
   - RQ-1750's Northwind NDA has v1, v2 and v3, all added after every version became editable
-  - Ana has the Legal app role
+  - Ana holds the Legal access role
 when: Ana picks v1 in the version menu, clicks into its term clause and changes "one year" to "two years"
 then:
   - v1 is typed into in place, with the toolbar, and the line above the page reads Saving…, then Saved
@@ -1383,7 +1384,7 @@ case: n/a: the main path, not a case
 states: [legal-document.s.live]
 given:
   - RQ-1750's Northwind NDA has v2, a Word file with one tracked change by Ben and one Word comment
-  - Ana has the Legal app role
+  - Ana holds the Legal access role
 when: Ana opens v2 on the request page and clicks into the term clause
 then:
   - the pane shows v2 as Word draws it, with no Word comment mark
@@ -1401,7 +1402,7 @@ states: [legal-document.s.live]
 given:
   - RQ-1750's Northwind NDA has v3, a 6-page Word file where Ben moved clause 4 below clause 6 and put a page break before Schedule 2
   - its footer reads "Page <number>"
-  - Ana has the Legal app role
+  - Ana holds the Legal access role
 when: Ana opens v3 on the request page
 then:
   - clause 4 shows struck through in red where it was and underlined in green below clause 6; hovering either says "Moved from here by Ben on …" or "Moved here by Ben on …"

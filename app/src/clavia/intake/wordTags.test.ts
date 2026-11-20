@@ -7,6 +7,7 @@ import { describe, expect, it } from 'vitest'
 import { adaptComment } from '@/data/intakeRecords'
 import { alreadyOnDealTeam, mentionParts, wordTagKey, wordTagLine, wordTagsToAsk } from '@/clavia/intake/mentions'
 import { DISMISSED_CAP, dismissWordTags, dismissedWordTags, resetDismissedWordTags } from '@/clavia/intake/wordTagPrompt'
+import { NO_ACCESS, type LegalAccess } from '@/data/access'
 
 const request = {
   submitter_user_id: 'u-riya',
@@ -16,9 +17,18 @@ const request = {
 }
 // The prompt is the PM's for legal admins and the request's assignee only (q.legal-comment-word-tag-who-is-asked:
 // "Lawyer admin and assignee"). `legal` here is a legal admin; Ana is the assignee; Mia is another lawyer.
-const LEGAL_ROLE = '6ae6e7c2bb03e47586493e1f'
-const ADMIN_ROLE = '6ae5d9479bb47a32e2e92165'
-const legal = { userId: 'u-admin', roleIds: [ADMIN_ROLE], teamIds: [], rolesKnown: true }
+// Side and level are two roles read from the settings' `legalAccess`
+// (dec.2026-11-19.side-and-level-roles-given-by-six-teams); made-up ids.
+const LEGAL_ROLE = 'role-legal'
+const ADMIN_ROLE = 'role-admin'
+const access: LegalAccess = {
+  legalSideRoleIds: [LEGAL_ROLE],
+  nonLegalSideRoleIds: ['role-non-legal'],
+  adminRoleIds: [ADMIN_ROLE],
+  seniorRoleIds: ['role-senior'],
+  juniorRoleIds: ['role-junior'],
+}
+const legal = { userId: 'u-admin', roleIds: [LEGAL_ROLE, ADMIN_ROLE], access, rolesKnown: true }
 
 describe('a Word mention is drawn as the words Word shows', () => {
   it('draws a typed "@Riya" stored as Riya Sen as the name', () => {
@@ -113,38 +123,32 @@ describe('wordTagsToAsk', () => {
   })
 
   it('never asks anyone outside legal, or before the roles are known', () => {
-    expect(wordTagsToAsk({ userId: 'u-riya', roleIds: [], teamIds: [], rolesKnown: true }, c, request)).toEqual([])
+    expect(wordTagsToAsk({ userId: 'u-riya', roleIds: ['role-non-legal', 'role-junior'], access, rolesKnown: true }, c, request)).toEqual([])
     expect(wordTagsToAsk({ ...legal, rolesKnown: false }, c, request)).toEqual([])
   })
 
-  it('asks a legal admin, by either Admin role, or as the Legal team\'s Admin', () => {
-    expect(wordTagsToAsk({ ...legal, roleIds: ['6ae6e7c19bb47a32e2e9219a'] }, c, request)).toHaveLength(1)
-    const teamAdmin = { userId: 'u-lead', roleIds: [LEGAL_ROLE, '6ae6e7c19bb47a32e2e9219a'], teamIds: ['6ae6e719bb03e47586493e1c'], rolesKnown: true }
-    expect(wordTagsToAsk(teamAdmin, c, request)).toHaveLength(1)
+  it('asks a legal admin: the Legal access side role and the Admin level role', () => {
+    expect(wordTagsToAsk(legal, c, request)).toHaveLength(1)
   })
 
-  it("asks the Legal team's Admin even with no Legal or Admin role, as canWorkRequest counts them", () => {
-    const teamAdminOnly = { userId: 'u-lead', roleIds: ['6ae6e7c19bb47a32e2e9219a'], teamIds: ['6ae6e719bb03e47586493e1c'], rolesKnown: true }
-    expect(wordTagsToAsk(teamAdminOnly, c, request)).toHaveLength(1)
+  it('does not ask a Non-Legal Admin, a share Admin, or anyone under an empty setting', () => {
+    expect(wordTagsToAsk({ userId: 'u-lead', roleIds: ['role-non-legal', ADMIN_ROLE], access, rolesKnown: true }, c, request)).toEqual([])
+    expect(wordTagsToAsk({ userId: 'u-lead', roleIds: [LEGAL_ROLE, 'role-share-admin'], access, rolesKnown: true }, c, request)).toEqual([])
+    expect(wordTagsToAsk({ ...legal, access: NO_ACCESS }, c, request)).toEqual([])
   })
 
-  it('asks an assignee who is on the Legal team without the Legal role', () => {
-    const assignee = { userId: 'u-vinay', roleIds: [], teamIds: ['6ae6e719bb03e47586493e1c'], rolesKnown: true }
-    expect(wordTagsToAsk(assignee, c, request)).toHaveLength(1)
-  })
-
-  it("asks the request's assignee, who is legal", () => {
-    const assignee = { userId: 'u-vinay', roleIds: [LEGAL_ROLE], teamIds: [], rolesKnown: true }
+  it("asks the request's assignee, who is on the Legal side", () => {
+    const assignee = { userId: 'u-vinay', roleIds: [LEGAL_ROLE, 'role-junior'], access, rolesKnown: true }
     expect(wordTagsToAsk(assignee, c, request)).toEqual([{ userId: 'u-grey', name: 'Tom Grey' }])
   })
 
   it('does not ask another lawyer, who is neither an admin nor the assignee', () => {
-    const mia = { userId: 'u-mia', roleIds: [LEGAL_ROLE], teamIds: ['6ae6e719bb03e47586493e1c'], rolesKnown: true }
+    const mia = { userId: 'u-mia', roleIds: [LEGAL_ROLE, 'role-senior'], access, rolesKnown: true }
     expect(wordTagsToAsk(mia, c, request)).toEqual([])
   })
 
   it('does not ask an assignee outside legal', () => {
-    expect(wordTagsToAsk({ userId: 'u-vinay', roleIds: [], teamIds: [], rolesKnown: true }, c, request)).toEqual([])
+    expect(wordTagsToAsk({ userId: 'u-vinay', roleIds: ['role-non-legal', 'role-senior'], access, rolesKnown: true }, c, request)).toEqual([])
   })
 
   it('leaves out what this reader dismissed, and asks nothing with no request or no list', () => {

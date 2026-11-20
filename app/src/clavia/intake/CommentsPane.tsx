@@ -1829,10 +1829,11 @@ export function CommentsPane({
   const replyGate = useOneAtATime()
   const statusGate = useOneAtATime()
   const editGate = useOneAtATime()
-  // Who is reading, from the session: legal (the Legal or Admin role) may start, reply to and
-  // resolve any thread; anyone else only what mentions them or what they wrote. Until the
-  // session's roles are in, it is not known, so no copy meant for either side is shown.
-  const legal = isLegalUser(people.me.roleIds)
+  // Who is reading, from the session: the Legal side (the Legal access role, `legalAccess`) may
+  // start, reply to and resolve any thread; anyone else only what mentions them or what they
+  // wrote. Until the session's roles and the settings' `legalAccess` are in, it is not known, so
+  // no copy meant for either side is shown.
+  const legal = isLegalUser(people.me)
   const rolesKnown = !people.me.loading
   const meId = meOf(people)
   // the thread waiting on "Delete thread?" — a dialog, because nothing brings it back

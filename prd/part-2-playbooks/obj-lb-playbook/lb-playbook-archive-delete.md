@@ -24,7 +24,7 @@ old_ids: []
 <!-- made by build.py: end -->
 
 ## 1. What it does
-An Admin on the Legal team — and since 2026-11-17 nobody else, its owner included
+A Legal Admin — and since 2026-11-17 nobody else, its owner included
 (obj-lb-playbook.lb-playbook-archive-delete.r.only-a-legal-admin-deletes) — chooses Delete, on a row
 of the Playbooks list or in the playbook's title menu, and a dialog asks first. On Delete the playbook leaves the screen and the
 browser calls `LB | playbook.archive` with the job `delete` at once, with no Undo after it
@@ -120,8 +120,8 @@ record of what was decided on 9 November, confirmed by Harshal Kotti on 2026-11-
 built under LB-642 and reversed four days later; its two proofs cover the Admin, who still deletes,
 and the lawyer who is neither, who is still refused.
 
-#### obj-lb-playbook.lb-playbook-archive-delete.r.only-a-legal-admin-deletes · Only an Admin on the Legal team deletes a playbook, never its owner
-**When** an Admin on the Legal team asks to delete a playbook, **the system shall** show them Delete on its list row and in its title menu and run the delete, whoever owns it; **if** anybody else asks, its owner included, **then it shall** not show Delete, and the server shall refuse the call, write nothing and say so.
+#### obj-lb-playbook.lb-playbook-archive-delete.r.only-a-legal-admin-deletes · Only a Legal Admin deletes a playbook, never its owner
+**When** a Legal Admin asks to delete a playbook, **the system shall** show them Delete on its list row and in its title menu and run the delete, whoever owns it; **if** anybody else asks, its owner included, **then it shall** not show Delete, and the server shall refuse the call, write nothing and say so. Who is a Legal Admin: obj-lb-playbook.r.a-legal-admin-does-everything-on-every-playbook.
 
 ```rule
 id: obj-lb-playbook.lb-playbook-archive-delete.r.only-a-legal-admin-deletes
@@ -130,13 +130,14 @@ uses: [obj-lb-playbook.f.owner-user-id]
 cases: [who-may]
 states: []
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-11-19.side-and-level-roles-given-by-six-teams
 questions: [q.obj-lb-playbook-archive-and-delete-are-an-admins-alone]
 examples: [obj-lb-playbook.lb-playbook-archive-delete.x.an-owner-cannot-delete-their-own]
 proofs: []
 sources:
   - pm:answers.md "archiving and deleting a playbook belong to an Admin on the Legal team alone, and not to the owner"
   - pm:request-2026-11-17-playbook-roles-and-teams.md "archive or delete only a legal admin can do"
+  - pm:request-2026-11-19-side-and-level-access.md "I can have a person with legal, I can have a non-legal role, I can have an admin role"
 ```
 
 **What a delete does is untouched; only who may press it changes.** It is still complete and
@@ -147,14 +148,20 @@ LB-642 has just taught the automation and the screens to let the owner and the A
 owner now has to be taken back out. A proof row of its own is owed for the refused owner; the two
 proofs on the withdrawn rule cover the Admin and the lawyer who is neither.
 
+How the automation knows a Legal Admin is a gap too. LB-642's version reads the Legal team's id in
+the person's groups and one Admin role id, both written into its code (backend/docs/automations/lb-playbook-archive.md
+names them). Since dec.2026-11-19.side-and-level-roles-given-by-six-teams it must read the Legal
+access side role and the Admin level role from the settings row's `legalAccess` instead, refusing
+when the setting is empty.
+
 ```example
 id: obj-lb-playbook.lb-playbook-archive-delete.x.an-owner-cannot-delete-their-own
 rules: [obj-lb-playbook.lb-playbook-archive-delete.r.only-a-legal-admin-deletes]
 case: who-may
 states: []
 given:
-  - Ana, a Senior on the Legal team, owns the draft "Vendor MSA" and wants it gone
-  - Priya is an Admin on the Legal team
+  - Ana, a Legal Senior, owns the draft "Vendor MSA" and wants it gone
+  - Priya is a Legal Admin
 when: Ana looks for Delete, and then asks Priya to do it
 then:
   - Ana is offered no Delete, on the list row or in the title menu, and a call she makes by hand is refused with nothing written
@@ -193,7 +200,7 @@ case: in-progress
 states: [obj-lb-playbook.s.live]
 given:
   - a contract is under review against "NDA" version 2, with 4 of 8 clauses decided
-  - Priya is an Admin on the Legal team
+  - Priya is a Legal Admin
 when: Priya deletes "NDA", confirms, and the 6 seconds pass
 then:
   - the playbook row, its clause rows and its version rows, version 2 included, are gone, and nothing is archived
@@ -513,7 +520,7 @@ states: [obj-lb-playbook.s.live]
 given:
   - Ana owns "NDA", published as v2, with 8 clauses and 2 version rows
   - one closed contract and one contract at status progress name "NDA"
-  - Priya is an Admin on the Legal team and is not its owner
+  - Priya is a Legal Admin and is not its owner
 when: Priya chooses Delete on "NDA", confirms, and the 6 seconds pass
 then:
   - the playbook row, its 8 clause rows and its 2 version rows are gone, nothing is archived, and one history row of ids is written
@@ -528,7 +535,7 @@ case: who-may
 states: [obj-lb-playbook.s.live]
 given:
   - Ana owns "Vendor MSA", published to the workspace
-  - Ben holds the Legal role, is not an Admin, and is not its owner
+  - Ben holds the Legal access side role, is not an Admin, and is not its owner
 when: Ben calls the archive automation with the job delete for "Vendor MSA", going round the screens
 then:
   - the call is refused, and nothing is written
@@ -622,6 +629,8 @@ then:
 proof: none
 ```
 
+History, kept with the removed rule only-the-owner-deletes: under the decided rule obj-lb-playbook.lb-playbook-archive-delete.r.only-a-legal-admin-deletes, Priya, a Legal Admin, deletes the playbook and Ana, its owner, may not. Today's automation still turns Priya away with the words below, which is the gap.
+
 ```example
 id: obj-lb-playbook.lb-playbook-archive-delete.x.a-viewer-cannot-delete
 rules: [obj-lb-playbook.lb-playbook-archive-delete.r.only-the-owner-deletes]
@@ -629,7 +638,7 @@ case: who-may
 states: [obj-lb-playbook.s.draft]
 given:
   - Ana owns the draft "Vendor MSA"
-  - Priya is an Admin on the Legal team and is not the owner
+  - Priya is a Legal Admin and is not the owner
 when: Priya calls the archive automation with the job delete for "Vendor MSA", going round the screens
 then:
   - the call is refused with "Only the owner of this playbook can archive, unarchive or delete it. Nothing was written."

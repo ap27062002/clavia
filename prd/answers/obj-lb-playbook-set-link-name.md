@@ -100,7 +100,7 @@ None: no history rule names this action.
 
 ## 10. Open questions on the way
 
-- [q.obj-lb-playbook-who-sets-the-audience](../part-2-playbooks/obj-lb-playbook/set-audience.md) (one-way door, open): Who may pick who can view a playbook, and set its link name? This was asked together with who may publish, and on 2026-11-17 only the publishing half was answered: an Admin on the Legal team may publish any playbook. Whether the same Admin may change who a playbook is shared with was not said. Today's code: the owner alone. If no answer: wait.
+- [q.obj-lb-playbook-who-sets-the-audience](../part-2-playbooks/obj-lb-playbook/set-audience.md) (one-way door, open): Who may pick who can view a playbook, and set its link name? This was asked together with who may publish, and on 2026-11-17 only the publishing half was answered: a Legal Admin may publish any playbook. Whether the same Admin may change who a playbook is shared with was not said. Today's code: the owner alone. If no answer: wait.
 - [q.playbook-link-name-scope](../part-2-playbooks/obj-lb-playbook/set-link-name.md) (one-way door, answered): A playbook's link name must be unique. Unique among playbooks, or among every kind of artifact? If no answer: wait.
 - [q.obj-lb-playbook-server-keeps-todays-details](../part-2-playbooks/obj-lb-playbook/00-about.md) (two-way door, answered): When the playbook and clause writes move into checked automations, does the server do the same small things the browser does today (names, cuts, Undo, what is kept), or only the checks? If no answer: keep today's details: only the checks are new (recommended).
 

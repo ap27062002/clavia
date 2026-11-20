@@ -13,7 +13,7 @@ Each line names where its words come from. The action's own page is [part-1-chat
 ## In short
 
 - **Who may:** Clavia (`actor.clavia`).
-- **Started from:** Clavia (agent); the action Build a deal review pack from a redline: issues table, deck, memo and email; the action Pull the issues out of a document into a table; the action Write a memo on a document, in the house format.
+- **Started from:** the action Build a deal review pack from a redline: issues table, deck, memo and email; the action Pull the issues out of a document into a table; the action Write a memo on a document, in the house format.
 - **Its own rules:** 2 (1 decided, 1 unknown).
 - **Linked things it reaches:** 0 rows. **People part way through:** 0 rows.
 

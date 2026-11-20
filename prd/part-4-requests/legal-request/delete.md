@@ -38,7 +38,7 @@ Two things about the code a reader of this page needs, because neither is a rule
 
 **The delete is not atomic.** The platform offers no transaction across objects, so a failure part way through leaves rows already gone for good. The run therefore checks both guards before it writes anything, deletes children before the parent, and establishes what happened by re-counting rather than by trusting each delete's own answer. If anything remains it keeps the request row, so no row is ever left pointing at a request that has gone, and it refuses — naming what has already been destroyed. A refusal from this action does not mean nothing happened. Whether that is acceptable is q.legal-request-delete-is-not-atomic, which the developers now hold.
 
-**Who may delete is a legal admin, at both ends.** The PM answered q.obj-lb-request-delete-who-may on 2026-10-29 under dec.2026-10-27.pm-is-the-reference: `pm:answers.md "a legal admin only, and nobody else sees Delete at all"`. Since 2026-11-03 the server holds it: `Legal Intake | Delete Request` refuses anyone who is not both on the Legal team and holding the Teams by Roles Admin role, before it deletes anything. Since 2026-11-04 the screens hold it too: the request menu and the list row show Delete only to a legal admin, by the same test. legal-request.delete.r.only-a-legal-admin-may-delete is the rule. So `f.delete-gate-admits-a-lawyer` and `f.delete-gate-admits-every-signed-in-user` are closed in the code, not yet checked on the deployed version.
+**Who may delete is a legal admin, at both ends.** The PM answered q.obj-lb-request-delete-who-may on 2026-10-29 under dec.2026-10-27.pm-is-the-reference: `pm:answers.md "a legal admin only, and nobody else sees Delete at all"`. Since 2026-11-03 the server holds it: `Legal Intake | Delete Request` refuses anyone who is not both on the Legal team and holding the Teams by Roles Admin role, before it deletes anything. Since 2026-11-04 the screens hold it too: the request menu and the list row show Delete only to a legal admin, by the same test. legal-request.delete.r.only-a-legal-admin-may-delete is the rule. So `f.delete-gate-admits-a-lawyer` and `f.delete-gate-admits-every-signed-in-user` are closed in the code, not yet checked on the deployed version. Since dec.2026-11-19.side-and-level-roles-given-by-six-teams a legal admin is read as legal-request.r.a-person-is-one-team-and-one-role says. Both ends still test the Legal team's id rather than the side role, which is a gap.
 
 It replaced the retired delete page under chg.2026-10-29.intake-moves-to-legal-objects, carrying its decided rules under new ids. The follower and deal-team lists go with the request, because they are fields of it (dec.2026-10-29.people-are-lists-on-the-request).
 
@@ -182,6 +182,11 @@ sources:
   - fe:clavia/intake/IntakeListScreen.tsx "const mayDelete = isLegalAdmin(signedIn)"
 ```
 
+**The decided reading, and the gap.** The PM's "a legal admin only" stands. Since
+dec.2026-11-19.side-and-level-roles-given-by-six-teams a legal admin is whoever legal-request.r.a-person-is-one-team-and-one-role
+counts as one. The code above tests the Legal team's id and the Teams by Roles
+Admin role id it holds itself, so it does not yet read the side role.
+
 ## 3. Examples
 
 ```example
@@ -190,7 +195,7 @@ rules: [legal-request.delete.r.only-a-legal-admin-may-delete]
 case: who-may
 states: []
 given:
-  - Tom is a lawyer on the Legal team, without the Teams by Roles Admin role, and RQ-1052 is assigned to him
+  - Tom is a lawyer (the Legal access role and the Senior level role, not the Admin level), and RQ-1052 is assigned to him
 when: he opens the ⋯ menu of RQ-1052, on the request page and on its Intake list row, and then sends a delete for it by hand
 then:
   - neither menu offers Delete

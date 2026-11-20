@@ -69,7 +69,7 @@ says what to do (legal-document.reconnect-editor).
 - Example legal-document.open-in-editor.x.no-editor-connected-falls-back-to-download: Given the workspace has connected neither SharePoint nor Google Docs in Settings › Connectors. When Ana presses Open in Word on the Northwind NDA. Then the control downloads a .docx copy instead, exactly as screen.request-page.download does; no editor-folder and no editor-file are made, because there is nowhere to put either one.
 
 #### legal-document.open-in-editor.r.who-may · Only a lawyer or a legal admin may open a document in an editor
-**The system shall** offer Open in Word or Open in Google Docs to a lawyer or a legal admin only, the same two roles every other document control is gated to, so this control is not the one place on the page a stakeholder reaches a document action the rest of the page refuses them.
+**The system shall** offer Open in Word or Open in Google Docs to a lawyer or a legal admin only, that is to a person on the Legal side (the Legal access role, at any level; a Non-Legal Admin and a share role Admin do not count, dec.2026-11-19.side-and-level-roles-given-by-six-teams), the same two kinds of person every other document control is gated to, so this control is not the one place on the page a stakeholder reaches a document action the rest of the page refuses them.
 - Status: decided.
 - Example legal-document.open-in-editor.x.a-stakeholder-does-not-see-the-control: Given Priya is on RQ-1052's deal team as a stakeholder, not a lawyer or a legal admin. When Priya opens the request page. Then she sees the document pane, but no Open in Word or Open in Google Docs control on it; the same is true of every other document control on the page — download, compare, email.
 

@@ -362,7 +362,7 @@ sources:
 
 **This is a new requirement and not a confirmation of what the book already said.** Before 2026-10-30 the book had the person who asked reading no comment at all. A mention is now an access mechanism: naming somebody in a comment lets them read that comment, which is a thing no field on this record can express and no screen performs.
 
-**Built 2026-11-01** (chg.2026-11-01.comments-follow-who-may-read): the three consequences below were the work, and all three are now done. The comments pane and the requester view read through `Legal Intake \| List Comments (gated)`, which returns legal every thread and anyone else only the threads that mention them or that they wrote, and leaves out the threads of a deleted document. `Legal Intake \| Change Comment` refuses a start, a reply or a status change the person may not make, and the screens draw only the controls the person can use. Legal is the Legal or Admin app role (decided by Harshal Kotti, 2026-11-01). The paragraphs below are kept as the record of what was missing.
+**Built 2026-11-01** (chg.2026-11-01.comments-follow-who-may-read): the three consequences below were the work, and all three are now done. The comments pane and the requester view read through `Legal Intake \| List Comments (gated)`, which returns legal every thread and anyone else only the threads that mention them or that they wrote, and leaves out the threads of a deleted document. `Legal Intake \| Change Comment` refuses a start, a reply or a status change the person may not make, and the screens draw only the controls the person can use. Legal was read as the Legal or Admin app role (decided by Harshal Kotti, 2026-11-01); since dec.2026-11-19.side-and-level-roles-given-by-six-teams legal is the Legal side, the Legal access role at any level, read from the settings row's `legalAccess`, and a Non-Legal Admin or a share role Admin is not legal. The code's read of the app roles is a gap until it reads the side role. The paragraphs below are kept as the record of what was missing.
 
 **Three consequences follow, and all three were work nobody had done.**
 
@@ -731,7 +731,7 @@ to the 2026-11-01 decision, so that gate comes out. Her answer covers resolve, r
 **Hidden in Phase 1, not removed.** No screen reaches this while comments are read only in Phase 1 (legal-comment.r.phase-1-comments-are-read-only).
 
 #### legal-comment.r.legal-reads-every-comment-and-non-legal-reads-their-tags · All of Legal reads every comment; a Non-Legal reader reads the ones they are tagged in, and everyone may reply to what they see
-**The system shall** show every comment to everyone on the Legal team, whatever their role; **shall** show a Non-Legal reader only the comments they are mentioned in — a Junior Non-Legal only their own, a Senior Non-Legal every one they are tagged in — and **shall** let each person reply to whatever it shows them. A mention stays the one mechanism that grants a Non-Legal person sight of a comment (legal-comment.r.a-comment-is-legals-own-unless-you-are-mentioned); this rule says who sits on each side of that line, per the matrix on dec.2026-11-01.teams-and-roles-decide-visibility, which it does not restate.
+**The system shall** show every comment to everyone on the Legal side (the Legal access role, dec.2026-11-19.side-and-level-roles-given-by-six-teams), whatever their level; **shall** show a Non-Legal reader only the comments they are mentioned in — a Junior Non-Legal only their own, a Senior Non-Legal every one they are tagged in — and **shall** let each person reply to whatever it shows them. A mention stays the one mechanism that grants a Non-Legal person sight of a comment (legal-comment.r.a-comment-is-legals-own-unless-you-are-mentioned); this rule says who sits on each side of that line, per the matrix on dec.2026-11-01.teams-and-roles-decide-visibility, which it does not restate.
 
 ```rule
 id: legal-comment.r.legal-reads-every-comment-and-non-legal-reads-their-tags
@@ -749,10 +749,11 @@ sources:
   - pm:request-2026-11-01-teams-roles-visibility.md "a junior non legal can see only their messages of request and"
   - pm:request-2026-11-01-teams-roles-visibility.md "a senior non legal can see all the messages of them tasgged and the comments"
   - pm:request-2026-11-01-teams-roles-visibility.md "they are tagged and all can post their replied respectively"
+  - pm:request-2026-11-19-side-and-level-access.md "I can have a person with legal, I can have a non-legal role, I can have an admin role"
 ```
 
 **Senior Legal is inferred, not stated — the inference stays marked on this row.** The PM's words
-name "junir legal and legal admin"; a Senior on the Legal team is read as included because every
+name "junir legal and legal admin"; a Senior on the Legal side is read as included because every
 narrower reading has a senior seeing less than their junior, which the request file itself calls
 absurd (`pm:request-2026-11-01-teams-roles-visibility.md "senior legal is read as included because every narrower"`).
 If the PM ever means the narrower thing, this is the row to reopen.
@@ -761,10 +762,12 @@ If the PM ever means the narrower thing, this is the row to reopen.
 grant of sight for the person who asked; today's words keep that mechanism and give it its full
 audience — every Non-Legal reader, requester or stakeholder, junior or senior, reads mention by
 mention, and all of Legal reads everything with no per-document gate. The shipped v8 reply gate
-("you can reply to a comment that mentions you") already points the same way. None of it is a role
+("you can reply to a comment that mentions you") already points the same way. None of it is a level
 test in code: the backend's one notion of "legal" is a caller who holds an app Legal role (since
 dec.2026-11-02.no-member-records; before that, a member whose role was admin or lawyer), and
-nothing stores a Senior or a Junior — decided, no code.
+nothing reads a Senior or a Junior — decided, no code. Since
+dec.2026-11-19.side-and-level-roles-given-by-six-teams the side and the level are the two roles one of
+six teams gives, so that app Legal role read is a gap until the code reads the Legal access role.
 
 ```example
 id: legal-comment.x.a-junior-non-legal-reads-only-their-own
@@ -806,7 +809,8 @@ sources:
 
 **Built on the server (PR #420).** `Legal Intake | Change Comment` v18, deployed as v13 on 2026-11-07,
 looks up the app roles of the person a thread is handed to (`n_asgIf`, then `n_asgR`). When they hold no
-Legal role, or the lookup fails, and the thread does not yet name them, they join its `mentions`: on `op: "assign"`, on a reply
+Legal role (today the app's Legal role; the decided test is the Legal access side role,
+dec.2026-11-19.side-and-level-roles-given-by-six-teams, so this lookup is a gap), or the lookup fails, and the thread does not yet name them, they join its `mentions`: on `op: "assign"`, on a reply
 whose `assignTo` names them, and on a new thread. Someone already mentioned, a legal assignee and an
 unassign add nobody. The mention is the one grant of sight
 (legal-comment.r.a-comment-is-legals-own-unless-you-are-mentioned), so the gated read and the reply

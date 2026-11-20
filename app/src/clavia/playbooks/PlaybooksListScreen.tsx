@@ -14,7 +14,7 @@
 // the playbook, as View does: your own on its page, someone else's where a row of it opens,
 // read-only.
 //
-// New Playbook is drawn only for someone holding a Legal role, the server's own test
+// New Playbook is drawn only for someone on the Legal side (the Legal access role, `legalAccess`)
 // (obj-lb-playbook.create.r.non-legal-people-see-no-new-playbook).
 //
 // The list says what it could not show (obj-lb-playbook.r.the-list-says-what-went-wrong): a
@@ -121,7 +121,7 @@ export default function PlaybooksListScreen() {
   const { archive } = useArchivePlaybook()
   const refresh = useRefresh()
   const confirmDelete = useConfirmDeletePlaybook()
-  // only someone holding a Legal role is offered New Playbook (obj-lb-playbook.create.r.non-legal-people-see-no-new-playbook)
+  // only someone on the Legal side is offered New Playbook (obj-lb-playbook.create.r.non-legal-people-see-no-new-playbook)
   const mayCreate = !me.loading && mayCreatePlaybook(me)
   // after the list is drawn, so the warm-up never slows the list itself
   const [warm, setWarm] = useState(false)
@@ -139,7 +139,7 @@ export default function PlaybooksListScreen() {
   // LB-768: the switch now lives in Settings (`playbookSharing`), read live, so the screens
   // and the agent's tools turn sharing off together
   const sharing = sharingOn(useSharingConfig())
-  // an Admin on the Legal team sees every playbook, draft and archived too (obj-lb-playbook.r.an-admin-reads-drafts-too)
+  // a Legal Admin (Legal access + Admin level) sees every playbook, draft and archived too (obj-lb-playbook.r.an-admin-reads-drafts-too)
   const admin = isLegalAdmin(me)
   // anyone the playbook's chat is shared with sees it too (obj-lb-playbook.c.may-see, LB-637),
   // and an Admin/Contributor on it may also Edit with Chat on the row menu

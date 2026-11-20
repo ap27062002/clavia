@@ -16,6 +16,7 @@ import {
   type RowMenuState,
 } from './playbookListRules'
 import type { PlaybookChatRights, Viewer } from '@/data/playbookAccess'
+import type { LegalAccess } from '@/data/access'
 import { appBase } from '@/lib/appBase'
 
 describe('the status views of the Playbooks list', () => {
@@ -41,10 +42,19 @@ describe('the status views of the Playbooks list', () => {
 describe("a row's menu (obj-lb-playbook.r.the-list-row-menu-holds-copy-link-and-download)", () => {
   const ME = '116306'
   const OTHER = '116363'
-  // "Legal" is the server's create and copy test: the Legal app role (see playbookTitleMenu.test.ts)
-  const LEGAL: Viewer = { userId: ME, teamIds: [], roleIds: ['6ae6e7c2bb03e47586493e1f'] }
-  const NON_LEGAL: Viewer = { userId: ME, teamIds: ['some-other-team'], roleIds: [] }
-  const ADMIN: Viewer = { userId: ME, teamIds: ['6ae6e719bb03e47586493e1c'], roleIds: ['6ae6e7c2bb03e47586493e1f', '6ae6e7c19bb47a32e2e9219a'] }
+  // side and level are two roles read from the settings' `legalAccess`
+  // (dec.2026-11-19.side-and-level-roles-given-by-six-teams); made-up ids
+  const access: LegalAccess = {
+    legalSideRoleIds: ['role-legal'],
+    nonLegalSideRoleIds: ['role-non-legal'],
+    adminRoleIds: ['role-admin'],
+    seniorRoleIds: ['role-senior'],
+    juniorRoleIds: [],
+  }
+  // "Legal" is the create and copy test: the Legal access side role, any level
+  const LEGAL: Viewer = { userId: ME, roleIds: ['role-legal', 'role-senior'], access }
+  const NON_LEGAL: Viewer = { userId: ME, roleIds: ['role-non-legal', 'role-senior'], access }
+  const ADMIN: Viewer = { userId: ME, roleIds: ['role-legal', 'role-admin'], access }
   // an owner who also holds the Legal Admin flag: archive/delete come from being an Admin, not
   // from owning the row
   const OWNER_ADMIN = ADMIN
@@ -95,10 +105,12 @@ describe("a row's menu (obj-lb-playbook.r.the-list-row-menu-holds-copy-link-and-
     expect(labels({ row: row({ ownerUserId: OTHER, status: 'live', published_version: 1 }), me: ADMIN })).toEqual(['View', 'Rename', 'Duplicate', 'Archive', 'Copy Link', 'Download', 'Delete'])
     expect(labels({ row: row({ ownerUserId: OTHER, status: 'archived', published_version: 1 }), me: ADMIN })).toEqual(['View', 'Duplicate', 'Restore', 'Copy Link', 'Download', 'Delete'])
   })
-  it('gives no Archive or Delete on another\'s playbook to the Admin role off the Legal team, or the Legal team without the Admin role', () => {
+  it('gives no Archive or Delete on another\'s playbook to a Non-Legal Admin, a share Admin, or a Legal Senior', () => {
     const live = row({ ownerUserId: OTHER, status: 'live', published_version: 3 })
-    expect(labels({ row: live, me: { userId: ME, teamIds: [], roleIds: ['6ae6e7c19bb47a32e2e9219a'] } })).toEqual(['View', 'Duplicate', 'Copy Link', 'Download'])
-    expect(labels({ row: live, me: { userId: ME, teamIds: ['6ae6e719bb03e47586493e1c'], roleIds: ['6ae6e7c2bb03e47586493e1f'] } })).toEqual(['View', 'Duplicate', 'Copy Link', 'Download'])
+    // not on the Legal side, so no Duplicate either (obj-lb-playbook.lb-playbook-duplicate.r.only-legal-may-copy)
+    expect(labels({ row: live, me: { userId: ME, roleIds: ['role-non-legal', 'role-admin'], access } })).toEqual(['View', 'Copy Link', 'Download'])
+    expect(labels({ row: live, me: { userId: ME, roleIds: ['role-share-admin'], access } })).toEqual(['View', 'Copy Link', 'Download'])
+    expect(labels({ row: live, me: LEGAL })).toEqual(['View', 'Duplicate', 'Copy Link', 'Download'])
   })
   // reversing PR #773: the owner archiving or deleting their OWN row is refused now — only an
   // Admin may, and an owner who also holds the Admin flag gets it as the Admin, not as the owner

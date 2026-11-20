@@ -24,28 +24,32 @@ old_ids: []
 <!-- made by build.py: end -->
 
 ## 1. What it does
-A person on the Legal team presses New Playbook and chooses Build manually. A blank draft is made,
+A person on the Legal side presses New Playbook and chooses Build manually. A blank draft is made,
 with one empty clause under General, and it opens with the cursor in its title. Build with AI is not
 this action: it opens a chat, and the playbook it makes is made by
 obj-lb-playbook.lb-playbook-import-from-eb.
 
 Build manually asks `LB | playbook.create` for the draft, which makes the playbook row and its clause
-row and refuses a person who holds no Legal role or Admin
+row and refuses a person the automation does not count as Legal (below)
 (fe:clavia/playbooks/NewPlaybookDialog.tsx "const created = await create({ playbookKey: newPlaybookKey() })"; obj-lb-playbook.r.every-write-checks-the-editor). The owner is whoever made it
 (obj-lb-playbook.r.the-owner-is-who-created-it).
 
 On the server (LB-300), `LB | playbook.create` refuses an anonymous caller, then
-anyone who holds neither the Legal role nor an Admin role, and writes nothing
+anyone who holds none of three role ids written into its code (the old Legal app role and two
+workspace Admin roles), and writes nothing
 (be:entities/WORKFLOW_DEFINITION/6ae9156156566c7449e7fec5_2.json "Only the Legal team can create a playbook. Nothing was written."). A key the caller gives must
 be `playbook-` and 1 to 40 lower-case letters or digits; with no key, the server makes one. A key
 already in use is refused (be:entities/WORKFLOW_DEFINITION/6ae9156156566c7449e7fec5_2.json "A playbook with this key already exists. Nothing was written.").
-It makes a draft at version 1 with one empty clause under General. Which stored roles count as Admin, Senior and Junior
-is still the developers' to settle (obj-lb-playbook.create.r.only-the-legal-team-creates).
+It makes a draft at version 1 with one empty clause under General. The decided gate is the Legal
+access side role read from `legalAccess.legalSideRoleIds`, at any level, with no id in the code and
+no fallback (dec.2026-11-19.side-and-level-roles-given-by-six-teams). The ids in the code, and the
+two workspace Admin roles that let a Non-Legal Admin create, are a gap
+(obj-lb-playbook.create.r.only-the-legal-team-creates).
 
 ## 2. Rules
 
 #### obj-lb-playbook.create.r.build-manually-makes-a-blank-draft · Build manually makes a blank draft with one empty clause under General
-**When** a person on the Legal team chooses Build manually, **the system shall** make a draft at version 1 with a new key `playbook-` and six letters, no name and no description, and one empty clause in the section General, and open it with the cursor in its title.
+**When** a person on the Legal side chooses Build manually, **the system shall** make a draft at version 1 with a new key `playbook-` and six letters, no name and no description, and one empty clause in the section General, and open it with the cursor in its title.
 
 ```rule
 id: obj-lb-playbook.create.r.build-manually-makes-a-blank-draft
@@ -67,8 +71,8 @@ sources:
 
 A playbook with no name shows as "Untitled playbook" (obj-lb-playbook.f.name).
 
-#### obj-lb-playbook.create.r.only-the-legal-team-creates · Only someone on the Legal team may create a playbook
-**If** the person who asks to create a playbook holds no Legal role (Admin, Senior or Junior), **then the system shall** refuse and write nothing; a Non-Legal person may only view the playbooks shared with them.
+#### obj-lb-playbook.create.r.only-the-legal-team-creates · Only someone on the Legal side may create a playbook
+**If** the person who asks to create a playbook does not hold the Legal access side role, at any level (Admin, Senior or Junior), **then the system shall** refuse and write nothing; a Non-Legal person may only view the playbooks shared with them. The gate reads the Legal access role in `legalAccess`. A share role on a chat never counts.
 
 ```rule
 id: obj-lb-playbook.create.r.only-the-legal-team-creates
@@ -77,22 +81,24 @@ uses: [obj-lb-playbook.c.may-create]
 cases: [who-may]
 states: []
 status: decided
-decision: dec.2026-11-02.who-may-see-and-change-a-playbook
+decision: dec.2026-11-19.side-and-level-roles-given-by-six-teams
 questions: [q.obj-lb-playbook-who-may-create]
 examples: [obj-lb-playbook.create.x.a-requester-is-refused]
 proofs: []
 sources:
   - pm:answers.md "any Legal role (Admin, Senior, Junior) may create a playbook; Non-Legal people may only view the playbooks shared with them"
   - be:entities/WORKFLOW_DEFINITION/6ae9156156566c7449e7fec5_2.json "Only the Legal team can create a playbook. Nothing was written."
+  - pm:request-2026-11-19-side-and-level-access.md "I can have a person with legal, I can have a non-legal role, I can have an admin role"
 ```
 
-The roles are not yet mapped onto stored roles (dec.2026-11-01.teams-and-roles-decide-visibility),
-so how the server knows a Legal role is the developers' to settle. The same rule holds for a
+How the server knows the Legal side is settled: it reads the Legal access side role, which one of
+the three Legal teams gives with the level, from `legalAccess`
+(dec.2026-11-19.side-and-level-roles-given-by-six-teams). The same rule holds for a
 playbook the agent import makes. Whether New Playbook is hidden from a Non-Legal person is the
 screens page's row.
 
 #### obj-lb-playbook.create.r.non-legal-people-see-no-new-playbook · A Non-Legal person is not offered New Playbook
-**While** the signed-in person holds no Legal role, **the system shall** not show New Playbook, nor its Build with AI and Build manually ways, on the Playbooks list; a direct call is still refused (obj-lb-playbook.create.r.only-the-legal-team-creates).
+**While** the signed-in person does not hold the Legal access side role, **the system shall** not show New Playbook, nor its Build with AI and Build manually ways, on the Playbooks list; a direct call is still refused (obj-lb-playbook.create.r.only-the-legal-team-creates). The list asks the same Legal access role the server asks.
 
 ```rule
 id: obj-lb-playbook.create.r.non-legal-people-see-no-new-playbook
@@ -101,13 +107,14 @@ uses: [obj-lb-playbook.c.may-create]
 cases: [who-may]
 states: []
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-11-19.side-and-level-roles-given-by-six-teams
 questions: [q.obj-lb-playbook-new-playbook-hidden-for-non-legal]
 examples: [obj-lb-playbook.create.x.nora-sees-no-new-playbook]
 proofs: []
 sources:
   - pm:answers.md "yes, use the recommended option for each of the small two-way questions of part-2-playbooks"
   - pm:answers.md "Non-Legal people may only view the playbooks shared with them"
+  - pm:request-2026-11-19-side-and-level-access.md "I can have a person with legal, I can have a non-legal role, I can have an admin role"
 ```
 
 #### obj-lb-playbook.create.r.a-second-press-does-nothing · A second press while a create runs makes nothing more
@@ -157,7 +164,7 @@ rules: [obj-lb-playbook.create.r.build-manually-makes-a-blank-draft]
 case: create
 states: [obj-lb-playbook.s.draft]
 given:
-  - Ana is a Senior on the Legal team
+  - Ana is a Legal Senior
 when: Ana presses New Playbook and chooses Build manually
 then:
   - a draft owned by Ana exists, at version 1, with one empty clause under General
@@ -172,7 +179,7 @@ rules: [obj-lb-playbook.create.r.only-the-legal-team-creates]
 case: who-may
 states: []
 given:
-  - Raj works in Sales and holds no Legal role
+  - Raj works in Sales and does not hold the Legal access side role
 when: Raj calls the create automation directly
 then:
   - the call is refused, and no playbook is made
@@ -185,7 +192,7 @@ rules: [obj-lb-playbook.create.r.non-legal-people-see-no-new-playbook]
 case: who-may
 states: []
 given:
-  - Nora works in Sales and holds no Legal role
+  - Nora works in Sales and does not hold the Legal access side role
 when: Nora opens the Playbooks list
 then:
   - there is no New Playbook button, and the empty list offers none

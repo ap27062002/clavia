@@ -191,7 +191,7 @@ when: both upload it in the same second
 then:
   - two imports are made, each in its own batch, and each person sees only their own corner card; neither list shows a row for the file until it is added
   - both files go through the checks; the one added second is named apart as a duplicate by legal-repository-document.add
-  - read back: once both are checked, the list shows two documents for the file
+  - read back: once both are checked, two documents are stored for the file, "Alpen MSA" and "Alpen MSA (1)"; each is owned by its uploader and Restricted, so Priya's list shows only hers and Ravi's only his, and Lena, a Legal Admin, sees both (legal-repository-document.r.access-by-source-and-share)
 proof: none
 ```
 

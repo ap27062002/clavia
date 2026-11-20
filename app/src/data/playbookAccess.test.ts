@@ -27,14 +27,23 @@ import {
   sharingOf,
 } from './playbookAccess'
 import { usersOf } from './users'
-import { LEGAL_TEAM_ID, TEAM_ADMIN_ROLE_ID } from './members'
+import type { LegalAccess } from './access'
 import { appBase } from '@/lib/appBase'
 import { clonedName } from '@/clavia/playbooks/useClonePlaybook'
 
 const ME = '116306'
 const OTHER = '116363'
-const ADMIN = { userId: ME, teamIds: [LEGAL_TEAM_ID], roleIds: [TEAM_ADMIN_ROLE_ID] }
-const NOT_ADMIN = { userId: ME, teamIds: [], roleIds: [] }
+// a Legal Admin: the Legal access side role and the Admin level role, from `legalAccess`
+// (dec.2026-11-19.side-and-level-roles-given-by-six-teams); made-up ids
+const ACCESS: LegalAccess = {
+  legalSideRoleIds: ['role-legal'],
+  nonLegalSideRoleIds: ['role-non-legal'],
+  adminRoleIds: ['role-admin'],
+  seniorRoleIds: ['role-senior'],
+  juniorRoleIds: [],
+}
+const ADMIN = { userId: ME, roleIds: ['role-legal', 'role-admin'], access: ACCESS }
+const NOT_ADMIN = { userId: ME, roleIds: [], access: ACCESS }
 
 /** The viewer object every `canSee` call must hand in: id, admin flag, chat rights. */
 const viewer = (userId: string | undefined, opts?: { admin?: boolean; chat?: { canSend: boolean; canComment: boolean } }) => ({

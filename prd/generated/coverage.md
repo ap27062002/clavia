@@ -9,7 +9,7 @@ status: generated
 
 Made by `build.py`. Do not edit by hand.
 
-Things: 26. Actions: 162. Rules: 1354 (conflict 1, decided 797, removed 180, today 220, unknown 156). Ripple rows: 127. Part-way rows: 32. Questions: 970.
+Things: 26. Actions: 162. Rules: 1354 (conflict 1, decided 798, removed 180, today 219, unknown 156). Ripple rows: 127. Part-way rows: 32. Questions: 971.
 
 ## Per part
 
@@ -19,10 +19,10 @@ Things: 26. Actions: 162. Rules: 1354 (conflict 1, decided 797, removed 180, tod
 | part-1-chat | 236 | 57 | 175 |
 | part-2-playbooks | 194 | 8 | 93 |
 | part-3-templates | 12 | 0 | 9 |
-| part-4-requests | 575 | 57 | 468 |
+| part-4-requests | 575 | 56 | 468 |
 | part-6-vault | 234 | 16 | 139 |
 | part-7-contracts | 18 | 14 | 7 |
-| part-9-settings | 72 | 6 | 39 |
+| part-9-settings | 72 | 7 | 40 |
 | screens | 0 | 0 | 6 |
 | conventions | 13 | 0 | 4 |
 
@@ -149,7 +149,7 @@ Things: 26. Actions: 162. Rules: 1354 (conflict 1, decided 797, removed 180, tod
 | part-4-requests/legal-email/create.md | 15 | 0 | 12 |
 | part-4-requests/legal-email/log-reply.md | 3 | 0 | 3 |
 | part-4-requests/legal-email/mark-sent.md | 3 | 0 | 3 |
-| part-4-requests/legal-request/00-about.md | 61 | 2 | 70 |
+| part-4-requests/legal-request/00-about.md | 61 | 1 | 70 |
 | part-4-requests/legal-request/answer-channel-ask.md | 8 | 3 | 4 |
 | part-4-requests/legal-request/delete.md | 7 | 0 | 2 |
 | part-4-requests/legal-request/join-channel-ask.md | 6 | 5 | 5 |
@@ -220,7 +220,7 @@ Things: 26. Actions: 162. Rules: 1354 (conflict 1, decided 797, removed 180, tod
 | part-9-settings/legal-intake-settings/connect-outlook-mailbox.md | 3 | 0 | 0 |
 | part-9-settings/legal-intake-settings/connect-slack.md | 3 | 0 | 2 |
 | part-9-settings/legal-intake-settings/connect-teams.md | 2 | 0 | 0 |
-| part-9-settings/legal-intake-settings/legal-intake-create-request.md | 22 | 0 | 7 |
+| part-9-settings/legal-intake-settings/legal-intake-create-request.md | 22 | 1 | 8 |
 | part-9-settings/legal-intake-settings/let-a-channel-caller-create.md | 1 | 1 | 0 |
 | part-9-settings/legal-intake-settings/save-company.md | 6 | 1 | 0 |
 | part-9-settings/office-add-in/00-about.md | 1 | 0 | 0 |

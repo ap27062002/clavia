@@ -126,11 +126,9 @@ Made by the script into [generated/points-at-me.md](../../generated/points-at-me
 | the action Build a renewal calendar from the term, renewal, notice and option clauses (`chat-thread.build-a-renewal-calendar`) | chat-turn.build-a-calendar | [open](../../answers/chat-turn-build-a-calendar.md) |
 | the action Send a message in a conversation, and get the turn it runs (`chat-thread.ask`) | chat-turn.build-a-calendar | [open](../../answers/chat-turn-build-a-calendar.md) |
 | the slides, with a thumbnail rail kind on What the panel beside the chat can be (`kind.panel-surface.deck`) | chat-turn.build-a-deck | [open](../../answers/chat-turn-build-a-deck.md) |
-| Clavia (agent) (`actor.clavia`) | chat-turn.build-a-deck | [open](../../answers/chat-turn-build-a-deck.md) |
 | the action Build a deal review pack from a redline: issues table, deck, memo and email (`chat-thread.build-a-deal-review-pack`) | chat-turn.build-a-deck | [open](../../answers/chat-turn-build-a-deck.md) |
 | the action Send a message in a conversation, and get the turn it runs (`chat-thread.ask`) | chat-turn.build-a-deck | [open](../../answers/chat-turn-build-a-deck.md) |
 | the an issues table, one row per issue kind on What the panel beside the chat can be (`kind.panel-surface.table`) | chat-turn.build-a-table | [open](../../answers/chat-turn-build-a-table.md) |
-| Clavia (agent) (`actor.clavia`) | chat-turn.build-a-table | [open](../../answers/chat-turn-build-a-table.md) |
 | the action Build a deal review pack from a redline: issues table, deck, memo and email (`chat-thread.build-a-deal-review-pack`) | chat-turn.build-a-table | [open](../../answers/chat-turn-build-a-table.md) |
 | the action Send a message in a conversation, and get the turn it runs (`chat-thread.ask`) | chat-turn.build-a-table | [open](../../answers/chat-turn-build-a-table.md) |
 | the action Pull the issues out of a document into a table (`chat-thread.pull-an-issues-list`) | chat-turn.build-a-table | [open](../../answers/chat-turn-build-a-table.md) |
@@ -138,49 +136,38 @@ Made by the script into [generated/points-at-me.md](../../generated/points-at-me
 | the action Gather the asks that mention me, wherever they came from (`chat-thread.gather-my-actionables`) | chat-turn.build-an-actionables-inbox | [open](../../answers/chat-turn-build-an-actionables-inbox.md) |
 | the action Send a message in a conversation, and get the turn it runs (`chat-thread.ask`) | chat-turn.build-an-actionables-inbox | [open](../../answers/chat-turn-build-an-actionables-inbox.md) |
 | the an email to the other side, ready to edit kind on What the panel beside the chat can be (`kind.panel-surface.email`) | chat-turn.draft-an-email | [open](../../answers/chat-turn-draft-an-email.md) |
-| Clavia (agent) (`actor.clavia`) | chat-turn.draft-an-email | [open](../../answers/chat-turn-draft-an-email.md) |
 | the action Build a deal review pack from a redline: issues table, deck, memo and email (`chat-thread.build-a-deal-review-pack`) | chat-turn.draft-an-email | [open](../../answers/chat-turn-draft-an-email.md) |
 | the action Summarise a contract in a Word document (`chat-thread.summarise-a-contract`) | chat-turn.draft-an-email | [open](../../answers/chat-turn-draft-an-email.md) |
 | the action Send a message in a conversation, and get the turn it runs (`chat-thread.ask`) | chat-turn.draft-an-email | [open](../../answers/chat-turn-draft-an-email.md) |
 | the action Build the renewal calendar a chat job asks for, beside the chat (`chat-turn.build-a-calendar`) | chat-turn.draft-an-email | [open](../../answers/chat-turn-draft-an-email.md) |
 | the action Send a message in a conversation, and get the turn it runs (`chat-thread.ask`) | chat-turn.draw-a-reply | [open](../../answers/chat-turn-draw-a-reply.md) |
-| Clavia (agent) (`actor.clavia`) | chat-turn.hand-the-playbook-to-the-agent | [open](../../answers/chat-turn-hand-the-playbook-to-the-agent.md) |
 | the action Show a document with tracked changes beside the chat, for the person to accept or reject one by one (`chat-turn.show-tracked-changes-on-a-document`) | chat-turn.hand-the-playbook-to-the-agent | [open](../../answers/chat-turn-hand-the-playbook-to-the-agent.md) |
 | the action Summarise a contract in a Word document (`chat-thread.summarise-a-contract`) | chat-turn.hand-the-playbook-to-the-agent | [open](../../answers/chat-turn-hand-the-playbook-to-the-agent.md) |
 | the action Pull the issues out of a document into a table (`chat-thread.pull-an-issues-list`) | chat-turn.hand-the-playbook-to-the-agent | [open](../../answers/chat-turn-hand-the-playbook-to-the-agent.md) |
 | the action Write a memo on a document, in the house format (`chat-thread.write-a-memo-on-a-document`) | chat-turn.hand-the-playbook-to-the-agent | [open](../../answers/chat-turn-hand-the-playbook-to-the-agent.md) |
-| Clavia (agent) (`actor.clavia`) | chat-turn.hand-the-review-state-to-the-agent | [open](../../answers/chat-turn-hand-the-review-state-to-the-agent.md) |
 | the action Build a deal review pack from a redline: issues table, deck, memo and email (`chat-thread.build-a-deal-review-pack`) | chat-turn.hand-the-review-state-to-the-agent | [open](../../answers/chat-turn-hand-the-review-state-to-the-agent.md) |
 | the action Pull the issues out of a document into a table (`chat-thread.pull-an-issues-list`) | chat-turn.hand-the-review-state-to-the-agent | [open](../../answers/chat-turn-hand-the-review-state-to-the-agent.md) |
 | the action Write a memo on a document, in the house format (`chat-thread.write-a-memo-on-a-document`) | chat-turn.hand-the-review-state-to-the-agent | [open](../../answers/chat-turn-hand-the-review-state-to-the-agent.md) |
-| Clavia (agent) (`actor.clavia`) | chat-turn.instruct-the-document-tool | [open](../../answers/chat-turn-instruct-the-document-tool.md) |
 | the action Write the memo or document a chat job asks for, as the platform's own document beside the chat (`chat-turn.write-a-document`) | chat-turn.instruct-the-document-tool | [open](../../answers/chat-turn-instruct-the-document-tool.md) |
 | the action Redline a contract against a playbook, and flag what is off-position (`chat-thread.redline-against-a-playbook`) | chat-turn.mark-up-a-document | [open](../../answers/chat-turn-mark-up-a-document.md) |
 | the action Edit a document: open it as uploaded, and turn an instruction into proposals (`chat-thread.edit-a-document`) | chat-turn.mark-up-a-document | [open](../../answers/chat-turn-mark-up-a-document.md) |
 | the action Compare two versions, and show their edits as tracked changes on ours (`chat-thread.compare-two-versions`) | chat-turn.mark-up-a-document | [open](../../answers/chat-turn-mark-up-a-document.md) |
 | the action Send a message in a conversation, and get the turn it runs (`chat-thread.ask`) | chat-turn.mark-up-a-document | [open](../../answers/chat-turn-mark-up-a-document.md) |
-| Clavia (agent) (`actor.clavia`) | chat-turn.show-an-output-beside-the-chat | [open](../../answers/chat-turn-show-an-output-beside-the-chat.md) |
 | the action Build the issues table a chat job asks for, as the platform's own table beside the chat (`chat-turn.build-a-table`) | chat-turn.show-an-output-beside-the-chat | [open](../../answers/chat-turn-show-an-output-beside-the-chat.md) |
 | the action Build the deck a chat job asks for, as the platform's own deck beside the chat (`chat-turn.build-a-deck`) | chat-turn.show-an-output-beside-the-chat | [open](../../answers/chat-turn-show-an-output-beside-the-chat.md) |
 | the action Write the memo or document a chat job asks for, as the platform's own document beside the chat (`chat-turn.write-a-document`) | chat-turn.show-an-output-beside-the-chat | [open](../../answers/chat-turn-show-an-output-beside-the-chat.md) |
 | the action Draft the email a chat job asks for, as the platform's own email draft beside the chat (`chat-turn.draft-an-email`) | chat-turn.show-an-output-beside-the-chat | [open](../../answers/chat-turn-show-an-output-beside-the-chat.md) |
 | the a Word-like page the person reads and edits kind on What the panel beside the chat can be (`kind.panel-surface.document-editor`) | chat-turn.show-proposals-on-a-document | [open](../../answers/chat-turn-show-proposals-on-a-document.md) |
-| Clavia (agent) (`actor.clavia`) | chat-turn.show-proposals-on-a-document | [open](../../answers/chat-turn-show-proposals-on-a-document.md) |
 | the action Edit a document: open it as uploaded, and turn an instruction into proposals (`chat-thread.edit-a-document`) | chat-turn.show-proposals-on-a-document | [open](../../answers/chat-turn-show-proposals-on-a-document.md) |
 | the a Word-like page the person reads and edits kind on What the panel beside the chat can be (`kind.panel-surface.document-editor`) | chat-turn.show-tracked-changes-on-a-document | [open](../../answers/chat-turn-show-tracked-changes-on-a-document.md) |
-| Clavia (agent) (`actor.clavia`) | chat-turn.show-tracked-changes-on-a-document | [open](../../answers/chat-turn-show-tracked-changes-on-a-document.md) |
 | the action Redline a contract against a playbook, and flag what is off-position (`chat-thread.redline-against-a-playbook`) | chat-turn.show-tracked-changes-on-a-document | [open](../../answers/chat-turn-show-tracked-changes-on-a-document.md) |
 | the action Edit a document: open it as uploaded, and turn an instruction into proposals (`chat-thread.edit-a-document`) | chat-turn.show-tracked-changes-on-a-document | [open](../../answers/chat-turn-show-tracked-changes-on-a-document.md) |
 | the action Compare two versions, and show their edits as tracked changes on ours (`chat-thread.compare-two-versions`) | chat-turn.show-tracked-changes-on-a-document | [open](../../answers/chat-turn-show-tracked-changes-on-a-document.md) |
 | the action Send a message in a conversation, and get the turn it runs (`chat-thread.ask`) | chat-turn.show-tracked-changes-on-a-document | [open](../../answers/chat-turn-show-tracked-changes-on-a-document.md) |
-| Clavia (agent) (`actor.clavia`) | chat-turn.switch-on-the-deck-tool | [open](../../answers/chat-turn-switch-on-the-deck-tool.md) |
 | the action Build the deck a chat job asks for, as the platform's own deck beside the chat (`chat-turn.build-a-deck`) | chat-turn.switch-on-the-deck-tool | [open](../../answers/chat-turn-switch-on-the-deck-tool.md) |
-| Clavia (agent) (`actor.clavia`) | chat-turn.switch-on-the-email-tool | [open](../../answers/chat-turn-switch-on-the-email-tool.md) |
 | the action Draft the email a chat job asks for, as the platform's own email draft beside the chat (`chat-turn.draft-an-email`) | chat-turn.switch-on-the-email-tool | [open](../../answers/chat-turn-switch-on-the-email-tool.md) |
-| Clavia (agent) (`actor.clavia`) | chat-turn.switch-on-the-table-tool | [open](../../answers/chat-turn-switch-on-the-table-tool.md) |
 | the action Build the issues table a chat job asks for, as the platform's own table beside the chat (`chat-turn.build-a-table`) | chat-turn.switch-on-the-table-tool | [open](../../answers/chat-turn-switch-on-the-table-tool.md) |
 | the a Word-like page the person reads and edits kind on What the panel beside the chat can be (`kind.panel-surface.document-editor`) | chat-turn.write-a-document | [open](../../answers/chat-turn-write-a-document.md) |
-| Clavia (agent) (`actor.clavia`) | chat-turn.write-a-document | [open](../../answers/chat-turn-write-a-document.md) |
 | the action Build a deal review pack from a redline: issues table, deck, memo and email (`chat-thread.build-a-deal-review-pack`) | chat-turn.write-a-document | [open](../../answers/chat-turn-write-a-document.md) |
 | the action Send a message in a conversation, and get the turn it runs (`chat-thread.ask`) | chat-turn.write-a-document | [open](../../answers/chat-turn-write-a-document.md) |
 | the action Summarise a contract in a Word document (`chat-thread.summarise-a-contract`) | chat-turn.write-a-document | [open](../../answers/chat-turn-write-a-document.md) |

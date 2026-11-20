@@ -1,0 +1,1322 @@
+{
+ "tenant": "qa.unifyapps.com",
+ "app": "app-7d0745e1e831",
+ "readAt": "2026-11-19T17:09:16Z",
+ "settings": {
+  "recordId": "e_6adca3ee45359d0b508ab722",
+  "version": 758,
+  "legalAccess": {
+   "applicationId": "app-7d0745e1e831",
+   "adminRoleIds": [
+    "6ae5d9479bb47a32e2e92165",
+    "6ae6e7c19bb47a32e2e9219a"
+   ],
+   "teamAdminRoleId": "6ae6e7c19bb47a32e2e9219a",
+   "legalTeamId": "6ae6e719bb03e47586493e1c",
+   "legalRoleIds": [
+    "6ae5d9479bb47a32e2e92165",
+    "6ae6e7c19bb47a32e2e9219a"
+   ]
+  }
+ },
+ "automations": [
+  {
+   "id": "6ae661adbd879d1920bebfd9",
+   "name": "Ask Clavia | Get playbook by name",
+   "live_version": 7,
+   "deployed_version": 2,
+   "saved_version": 8,
+   "savedAfterDeploy": true,
+   "deployedAt": "2026-11-14T20:54:55Z"
+  },
+  {
+   "id": "6a745f4479431b5568425bcd",
+   "name": "Chargepoint | Legal Use Case | Ad Hoc analysis panel",
+   "live_version": 29,
+   "deployed_version": 4,
+   "saved_version": 32,
+   "savedAfterDeploy": true,
+   "deployedAt": "2026-10-15T10:59:13Z"
+  },
+  {
+   "id": "6a6748003e134e549715ae8c",
+   "name": "Chargepoint | Legal Use Case | Sending Agreement for Analysis",
+   "live_version": 187,
+   "deployed_version": 18,
+   "saved_version": 188,
+   "savedAfterDeploy": true,
+   "deployedAt": "2026-11-10T22:14:41Z"
+  },
+  {
+   "id": "6ae6803e662b51356ccece5e",
+   "name": "Clavia | Playbooks note",
+   "live_version": 15,
+   "deployed_version": 7,
+   "saved_version": 17,
+   "savedAfterDeploy": true,
+   "deployedAt": "2026-11-17T12:04:18Z"
+  },
+  {
+   "id": "6ae66c7b659a54485dfe7843",
+   "name": "Clavia | Read playbooks",
+   "live_version": 28,
+   "deployed_version": 13,
+   "saved_version": 28,
+   "savedAfterDeploy": false,
+   "deployedAt": "2026-11-18T20:54:46Z"
+  },
+  {
+   "id": "689c68c6d37586cda44bb394",
+   "name": "Get Connection Auth Details",
+   "live_version": 410,
+   "deployed_version": 219,
+   "saved_version": null,
+   "savedAfterDeploy": true,
+   "deployedAt": "2026-11-17T12:03:11Z"
+  },
+  {
+   "id": "6afb01241a8e6965e9e8573d",
+   "name": "LB | Organization connection status",
+   "live_version": 4,
+   "deployed_version": 4,
+   "saved_version": 6,
+   "savedAfterDeploy": true,
+   "deployedAt": "2026-11-16T23:24:08Z"
+  },
+  {
+   "id": "6af8d0daefdf627c6509a730",
+   "name": "LB | SharePoint connection token",
+   "live_version": 4,
+   "deployed_version": 4,
+   "saved_version": 5,
+   "savedAfterDeploy": true,
+   "deployedAt": "2026-11-17T18:19:11Z"
+  },
+  {
+   "id": "6ae5f8112d67f044db3938c9",
+   "name": "LB | chat.comments",
+   "live_version": 11,
+   "deployed_version": 6,
+   "saved_version": 13,
+   "savedAfterDeploy": true,
+   "deployedAt": "2026-11-17T12:16:09Z"
+  },
+  {
+   "id": "6ae1a1900b29da15b974fb0c",
+   "name": "LB | contract.open_from_request",
+   "live_version": 16,
+   "deployed_version": 7,
+   "saved_version": 16,
+   "savedAfterDeploy": false,
+   "deployedAt": "2026-11-18T20:54:54Z"
+  },
+  {
+   "id": "6ae1a2dedd4a2e2af4580aec",
+   "name": "LB | intake.change_status",
+   "live_version": 3,
+   "deployed_version": 3,
+   "saved_version": 4,
+   "savedAfterDeploy": true,
+   "deployedAt": "2026-11-10T22:14:43Z"
+  },
+  {
+   "id": "6ae1a3c8e88be842a131fa90",
+   "name": "LB | intake.check_details",
+   "live_version": 3,
+   "deployed_version": 3,
+   "saved_version": 4,
+   "savedAfterDeploy": true,
+   "deployedAt": "2026-11-10T22:14:43Z"
+  },
+  {
+   "id": "6ae1a4eee88be842a1321ac6",
+   "name": "LB | intake.create_request",
+   "live_version": 5,
+   "deployed_version": 3,
+   "saved_version": 6,
+   "savedAfterDeploy": true,
+   "deployedAt": "2026-11-10T22:14:44Z"
+  },
+  {
+   "id": "6ae1a2d3ee6a624e0e15fa3d",
+   "name": "LB | intake.post_activity",
+   "live_version": 3,
+   "deployed_version": 3,
+   "saved_version": 4,
+   "savedAfterDeploy": true,
+   "deployedAt": "2026-11-10T22:14:39Z"
+  },
+  {
+   "id": "6ae1ad46c683b83e43c3378f",
+   "name": "LB | intake.resolve_actor",
+   "live_version": 4,
+   "deployed_version": 2,
+   "saved_version": 5,
+   "savedAfterDeploy": true,
+   "deployedAt": "2026-11-16T21:43:26Z"
+  },
+  {
+   "id": "6ae1a3f1dd4a2e2af4583dcf",
+   "name": "LB | intake.route_request",
+   "live_version": 5,
+   "deployed_version": 3,
+   "saved_version": 6,
+   "savedAfterDeploy": true,
+   "deployedAt": "2026-11-10T22:14:38Z"
+  },
+  {
+   "id": "6ae182ccf0959a6e5a711f6f",
+   "name": "LB | playbook.archive",
+   "live_version": 20,
+   "deployed_version": 10,
+   "saved_version": 20,
+   "savedAfterDeploy": false,
+   "deployedAt": "2026-11-18T14:53:59Z"
+  },
+  {
+   "id": "6ae915db96b0a2559c467de3",
+   "name": "LB | playbook.change_owner",
+   "live_version": null,
+   "deployed_version": null,
+   "saved_version": null,
+   "savedAfterDeploy": null,
+   "deployedAt": null
+  },
+  {
+   "id": "6ae9156156566c7449e7fec5",
+   "name": "LB | playbook.create",
+   "live_version": 18,
+   "deployed_version": 10,
+   "saved_version": 18,
+   "savedAfterDeploy": false,
+   "deployedAt": "2026-11-18T20:54:38Z"
+  },
+  {
+   "id": "6ae185aef0959a6e5a716110",
+   "name": "LB | playbook.duplicate",
+   "live_version": 16,
+   "deployed_version": 8,
+   "saved_version": 16,
+   "savedAfterDeploy": false,
+   "deployedAt": "2026-11-18T20:54:40Z"
+  },
+  {
+   "id": "6ae9162c9be7ac5b0797fb4b",
+   "name": "LB | playbook.edit",
+   "live_version": 28,
+   "deployed_version": 16,
+   "saved_version": 28,
+   "savedAfterDeploy": false,
+   "deployedAt": "2026-11-18T20:54:42Z"
+  },
+  {
+   "id": "6ae1a3d90b29da15b98ab40e",
+   "name": "LB | playbook.import_from_eb",
+   "live_version": 24,
+   "deployed_version": 11,
+   "saved_version": 24,
+   "savedAfterDeploy": false,
+   "deployedAt": "2026-11-18T20:54:43Z"
+  },
+  {
+   "id": "6ae1a13d557e6b6abcc046bf",
+   "name": "LB | playbook.match_contract",
+   "live_version": 11,
+   "deployed_version": 6,
+   "saved_version": 13,
+   "savedAfterDeploy": true,
+   "deployedAt": "2026-11-17T12:17:57Z"
+  },
+  {
+   "id": "6ae1882cc683b83e439326f7",
+   "name": "LB | playbook.on_clause_change",
+   "live_version": 12,
+   "deployed_version": 7,
+   "saved_version": 14,
+   "savedAfterDeploy": true,
+   "deployedAt": "2026-11-17T12:04:24Z"
+  },
+  {
+   "id": "6ae185a10b29da15b96fce87",
+   "name": "LB | playbook.publish",
+   "live_version": 22,
+   "deployed_version": 8,
+   "saved_version": 23,
+   "savedAfterDeploy": true,
+   "deployedAt": "2026-11-18T07:38:23Z"
+  },
+  {
+   "id": "6ae185a8dd4a2e2af451e16b",
+   "name": "LB | playbook.restore_version",
+   "live_version": 21,
+   "deployed_version": 10,
+   "saved_version": 22,
+   "savedAfterDeploy": true,
+   "deployedAt": "2026-11-18T07:37:52Z"
+  },
+  {
+   "id": "6ae914b59be7ac5b0797cd3c",
+   "name": "LB | playbook.save_chat_id",
+   "live_version": 16,
+   "deployed_version": 8,
+   "saved_version": 16,
+   "savedAfterDeploy": false,
+   "deployedAt": "2026-11-18T20:54:44Z"
+  },
+  {
+   "id": "6ae6c2536c50a7193c1c20dc",
+   "name": "LB | review.analyse_document",
+   "live_version": 43,
+   "deployed_version": 25,
+   "saved_version": 43,
+   "savedAfterDeploy": false,
+   "deployedAt": "2026-11-18T20:54:52Z"
+  },
+  {
+   "id": "6ae1a2b0ee6a624e0e15f782",
+   "name": "LB | review.complete",
+   "live_version": 18,
+   "deployed_version": 9,
+   "saved_version": 18,
+   "savedAfterDeploy": false,
+   "deployedAt": "2026-11-18T20:54:50Z"
+  },
+  {
+   "id": "6ae1a26a0b29da15b9799184",
+   "name": "LB | review.decide_clause",
+   "live_version": 17,
+   "deployed_version": 9,
+   "saved_version": 17,
+   "savedAfterDeploy": false,
+   "deployedAt": "2026-11-18T20:54:49Z"
+  },
+  {
+   "id": "6ae1a21ce88be842a131aa2f",
+   "name": "LB | review.start",
+   "live_version": 23,
+   "deployed_version": 11,
+   "saved_version": 23,
+   "savedAfterDeploy": false,
+   "deployedAt": "2026-11-18T20:54:48Z"
+  },
+  {
+   "id": "6add049cf14ba609d4f92000",
+   "name": "Legal Document | Add",
+   "live_version": 39,
+   "deployed_version": 30,
+   "saved_version": 39,
+   "savedAfterDeploy": false,
+   "deployedAt": "2026-11-18T19:44:57Z"
+  },
+  {
+   "id": "6af4cc5ab9a14c13dd505758",
+   "name": "Legal Document | Add (LB-561 test)",
+   "live_version": 3,
+   "deployed_version": 4,
+   "saved_version": null,
+   "savedAfterDeploy": false,
+   "deployedAt": "2026-11-12T09:12:07Z"
+  },
+  {
+   "id": "6addd575fabd1f57db8843f2",
+   "name": "Legal Document | Approval",
+   "live_version": 20,
+   "deployed_version": 15,
+   "saved_version": 22,
+   "savedAfterDeploy": true,
+   "deployedAt": "2026-11-17T12:05:42Z"
+  },
+  {
+   "id": "6af4cafff8b9735b89995537",
+   "name": "Legal Document | Approval (LB-561 test)",
+   "live_version": 0,
+   "deployed_version": 1,
+   "saved_version": null,
+   "savedAfterDeploy": false,
+   "deployedAt": "2026-11-11T20:17:37Z"
+  },
+  {
+   "id": "6add049ef14ba609d4f9200e",
+   "name": "Legal Document | Change",
+   "live_version": 24,
+   "deployed_version": 17,
+   "saved_version": 24,
+   "savedAfterDeploy": false,
+   "deployedAt": "2026-11-18T19:45:01Z"
+  },
+  {
+   "id": "6af4cb7bb9a14c13dd4fea65",
+   "name": "Legal Document | Change (LB-561 test)",
+   "live_version": 1,
+   "deployed_version": 2,
+   "saved_version": null,
+   "savedAfterDeploy": false,
+   "deployedAt": "2026-11-12T07:11:42Z"
+  },
+  {
+   "id": "6add049d4c0e205463f2d4de",
+   "name": "Legal Document | Compare",
+   "live_version": 37,
+   "deployed_version": 28,
+   "saved_version": 37,
+   "savedAfterDeploy": false,
+   "deployedAt": "2026-11-18T19:45:04Z"
+  },
+  {
+   "id": "6af4ccd3b9a14c13dd50b281",
+   "name": "Legal Document | Compare (LB-561 test)",
+   "live_version": 3,
+   "deployed_version": 4,
+   "saved_version": null,
+   "savedAfterDeploy": false,
+   "deployedAt": "2026-11-12T09:15:15Z"
+  },
+  {
+   "id": "6adf4d01dc9159704c386e3d",
+   "name": "Legal Document | Doc API",
+   "live_version": 22,
+   "deployed_version": 15,
+   "saved_version": 22,
+   "savedAfterDeploy": false,
+   "deployedAt": "2026-11-18T19:44:59Z"
+  },
+  {
+   "id": "6af4cb72b9a14c13dd4fe8cd",
+   "name": "Legal Document | Doc API (LB-561 test)",
+   "live_version": 1,
+   "deployed_version": 2,
+   "saved_version": null,
+   "savedAfterDeploy": false,
+   "deployedAt": "2026-11-12T07:00:39Z"
+  },
+  {
+   "id": "6aedb32703a4380110785a44",
+   "name": "Legal Document | Document Card",
+   "live_version": 11,
+   "deployed_version": 7,
+   "saved_version": 13,
+   "savedAfterDeploy": true,
+   "deployedAt": "2026-11-17T12:04:41Z"
+  },
+  {
+   "id": "6ae81b0ba34aee0d4eefa93d",
+   "name": "Legal Document | Editor Sync",
+   "live_version": 29,
+   "deployed_version": 15,
+   "saved_version": 31,
+   "savedAfterDeploy": true,
+   "deployedAt": "2026-11-17T12:04:45Z"
+  },
+  {
+   "id": "6add049f4c0e205463f2d4f5",
+   "name": "Legal Document | Export",
+   "live_version": 43,
+   "deployed_version": 32,
+   "saved_version": 43,
+   "savedAfterDeploy": false,
+   "deployedAt": "2026-11-18T19:45:11Z"
+  },
+  {
+   "id": "6af4cb8c791dfa57d5bee974",
+   "name": "Legal Document | Export (LB-561 test)",
+   "live_version": 4,
+   "deployed_version": 4,
+   "saved_version": null,
+   "savedAfterDeploy": false,
+   "deployedAt": "2026-11-12T09:16:58Z"
+  },
+  {
+   "id": "6aed86143cbd706b6910fa8f",
+   "name": "Legal Document | Presence",
+   "live_version": 14,
+   "deployed_version": 8,
+   "saved_version": 14,
+   "savedAfterDeploy": false,
+   "deployedAt": "2026-11-18T19:44:41Z"
+  },
+  {
+   "id": "6aed5648ad938653b0173d49",
+   "name": "Legal Document | Propose Edit",
+   "live_version": 22,
+   "deployed_version": 10,
+   "saved_version": 22,
+   "savedAfterDeploy": false,
+   "deployedAt": "2026-11-18T19:44:43Z"
+  },
+  {
+   "id": "6aeb715fa3092015b2aa493a",
+   "name": "Legal Document | Propose Edits",
+   "live_version": 2,
+   "deployed_version": 2,
+   "saved_version": 3,
+   "savedAfterDeploy": true,
+   "deployedAt": "2026-11-16T21:43:29Z"
+  },
+  {
+   "id": "6aea050cad938653b0dc1951",
+   "name": "Legal Document | Record Edit",
+   "live_version": 18,
+   "deployed_version": 10,
+   "saved_version": 18,
+   "savedAfterDeploy": false,
+   "deployedAt": "2026-11-18T19:45:07Z"
+  },
+  {
+   "id": "6af4cc4eb9a14c13dd504e60",
+   "name": "Legal Document | Record Edit (LB-561 test)",
+   "live_version": 0,
+   "deployed_version": 1,
+   "saved_version": null,
+   "savedAfterDeploy": false,
+   "deployedAt": "2026-11-11T20:17:38Z"
+  },
+  {
+   "id": "6adf4d0a923f9d23880fb640",
+   "name": "Legal Document | Save Version",
+   "live_version": 21,
+   "deployed_version": 15,
+   "saved_version": 21,
+   "savedAfterDeploy": false,
+   "deployedAt": "2026-11-18T19:45:06Z"
+  },
+  {
+   "id": "6ae5fdc8bd879d1920878b09",
+   "name": "Legal Document | SharePoint",
+   "live_version": 57,
+   "deployed_version": 30,
+   "saved_version": null,
+   "savedAfterDeploy": false,
+   "deployedAt": "2026-11-18T19:44:46Z"
+  },
+  {
+   "id": "6af4ccacb9a14c13dd509086",
+   "name": "Legal Document | SharePoint (LB-561 test)",
+   "live_version": 2,
+   "deployed_version": 2,
+   "saved_version": null,
+   "savedAfterDeploy": false,
+   "deployedAt": "2026-11-12T07:01:26Z"
+  },
+  {
+   "id": "6ae5fdca6c50a7193cb0ca5a",
+   "name": "Legal Document | SharePoint Sync",
+   "live_version": 12,
+   "deployed_version": 8,
+   "saved_version": 14,
+   "savedAfterDeploy": true,
+   "deployedAt": "2026-11-17T12:03:46Z"
+  },
+  {
+   "id": "6af2b44dbee3263b44ea6eed",
+   "name": "Legal Document | Sync Now",
+   "live_version": 22,
+   "deployed_version": 15,
+   "saved_version": 22,
+   "savedAfterDeploy": false,
+   "deployedAt": "2026-11-18T19:45:09Z"
+  },
+  {
+   "id": "6af4cc9f791dfa57d5bf9bf7",
+   "name": "Legal Document | Sync Now (LB-561 test)",
+   "live_version": 1,
+   "deployed_version": 1,
+   "saved_version": null,
+   "savedAfterDeploy": false,
+   "deployedAt": "2026-11-11T20:17:38Z"
+  },
+  {
+   "id": "6af2f21a5fccb60184f194bb",
+   "name": "Legal Document | Word Add-in",
+   "live_version": 22,
+   "deployed_version": 16,
+   "saved_version": 24,
+   "savedAfterDeploy": true,
+   "deployedAt": "2026-11-17T12:16:19Z"
+  },
+  {
+   "id": "6af4ccc2b9a14c13dd509f6c",
+   "name": "Legal Document | Word Add-in (LB-561 test)",
+   "live_version": 1,
+   "deployed_version": 2,
+   "saved_version": null,
+   "savedAfterDeploy": false,
+   "deployedAt": "2026-11-12T07:00:51Z"
+  },
+  {
+   "id": "6aed7e12a3092015b2a682ee",
+   "name": "Legal Document | Word Clash",
+   "live_version": 18,
+   "deployed_version": 11,
+   "saved_version": 18,
+   "savedAfterDeploy": false,
+   "deployedAt": "2026-11-18T19:44:42Z"
+  },
+  {
+   "id": "6ae5dd923687116aedc93336",
+   "name": "Legal Document | Word Comments",
+   "live_version": 66,
+   "deployed_version": 28,
+   "saved_version": null,
+   "savedAfterDeploy": false,
+   "deployedAt": "2026-11-18T19:44:51Z"
+  },
+  {
+   "id": "6af4cbb1b9a14c13dd500680",
+   "name": "Legal Document | Word Comments (LB-561 test)",
+   "live_version": 3,
+   "deployed_version": 3,
+   "saved_version": null,
+   "savedAfterDeploy": false,
+   "deployedAt": "2026-11-12T09:15:18Z"
+  },
+  {
+   "id": "6ae729e2bd879d1920d2a8e5",
+   "name": "Legal Email | Check",
+   "live_version": 16,
+   "deployed_version": 11,
+   "saved_version": 18,
+   "savedAfterDeploy": true,
+   "deployedAt": "2026-11-17T12:16:15Z"
+  },
+  {
+   "id": "6ae729e13687116aed75546c",
+   "name": "Legal Email | Clean Copy",
+   "live_version": 19,
+   "deployed_version": 9,
+   "saved_version": 21,
+   "savedAfterDeploy": true,
+   "deployedAt": "2026-11-17T12:16:24Z"
+  },
+  {
+   "id": "6ae729e16db84f2d754854ee",
+   "name": "Legal Email | Create",
+   "live_version": 27,
+   "deployed_version": 16,
+   "saved_version": 27,
+   "savedAfterDeploy": false,
+   "deployedAt": "2026-11-18T19:45:19Z"
+  },
+  {
+   "id": "6ae729e0bd879d1920d2a88d",
+   "name": "Legal Email | Outlook",
+   "live_version": 12,
+   "deployed_version": 8,
+   "saved_version": 14,
+   "savedAfterDeploy": true,
+   "deployedAt": "2026-11-17T12:16:18Z"
+  },
+  {
+   "id": "6ae729e36db84f2d754854f6",
+   "name": "Legal Email | Reply To Version",
+   "live_version": 19,
+   "deployed_version": 11,
+   "saved_version": 19,
+   "savedAfterDeploy": false,
+   "deployedAt": "2026-11-18T19:45:18Z"
+  },
+  {
+   "id": "6ae729e36db84f2d754854f0",
+   "name": "Legal Email | Sync",
+   "live_version": 15,
+   "deployed_version": 10,
+   "saved_version": 17,
+   "savedAfterDeploy": true,
+   "deployedAt": "2026-11-17T12:11:12Z"
+  },
+  {
+   "id": "6ae729e1659a54485df3983a",
+   "name": "Legal Email | What Changed",
+   "live_version": 27,
+   "deployed_version": 16,
+   "saved_version": 27,
+   "savedAfterDeploy": false,
+   "deployedAt": "2026-11-18T19:45:16Z"
+  },
+  {
+   "id": "6add009a4c0e205463f23018",
+   "name": "Legal Intake | Add Note",
+   "live_version": 25,
+   "deployed_version": 19,
+   "saved_version": 25,
+   "savedAfterDeploy": false,
+   "deployedAt": "2026-11-18T12:54:12Z"
+  },
+  {
+   "id": "6adf523fdc9159704c39f9f3",
+   "name": "Legal Intake | After Turn",
+   "live_version": 16,
+   "deployed_version": 12,
+   "saved_version": 18,
+   "savedAfterDeploy": true,
+   "deployedAt": "2026-11-17T12:15:19Z"
+  },
+  {
+   "id": "6adcef0b3eb44e40e00be9a4",
+   "name": "Legal Intake | Before Turn",
+   "live_version": 36,
+   "deployed_version": 29,
+   "saved_version": 37,
+   "savedAfterDeploy": true,
+   "deployedAt": "2026-11-18T12:27:32Z"
+  },
+  {
+   "id": "6add009cf14ba609d4f88640",
+   "name": "Legal Intake | Change Comment",
+   "live_version": 23,
+   "deployed_version": 17,
+   "saved_version": 23,
+   "savedAfterDeploy": false,
+   "deployedAt": "2026-11-18T12:54:13Z"
+  },
+  {
+   "id": "6add009bf14ba609d4f885d9",
+   "name": "Legal Intake | Change Deal Team",
+   "live_version": 24,
+   "deployed_version": 16,
+   "saved_version": 24,
+   "savedAfterDeploy": false,
+   "deployedAt": "2026-11-19T05:05:28Z"
+  },
+  {
+   "id": "6ae30f909f98372f255c3544",
+   "name": "Legal Intake | Check Details",
+   "live_version": 16,
+   "deployed_version": 7,
+   "saved_version": 16,
+   "savedAfterDeploy": false,
+   "deployedAt": "2026-11-18T12:54:14Z"
+  },
+  {
+   "id": "6adca356a9322f77ca4a336b",
+   "name": "Legal Intake | Create Request",
+   "live_version": 42,
+   "deployed_version": 35,
+   "saved_version": null,
+   "savedAfterDeploy": true,
+   "deployedAt": "2026-11-19T11:12:08Z"
+  },
+  {
+   "id": "6ae307518ca2527ac1dab5bb",
+   "name": "Legal Intake | Create Request (gated)",
+   "live_version": 31,
+   "deployed_version": 15,
+   "saved_version": null,
+   "savedAfterDeploy": true,
+   "deployedAt": "2026-11-18T13:29:10Z"
+  },
+  {
+   "id": "6af4cb85b9a14c13dd4ff411",
+   "name": "Legal Intake | Create Request (gated) (LB-561 test)",
+   "live_version": 1,
+   "deployed_version": 1,
+   "saved_version": null,
+   "savedAfterDeploy": false,
+   "deployedAt": "2026-11-11T20:17:38Z"
+  },
+  {
+   "id": "6ae43df83687116aedfd403d",
+   "name": "Legal Intake | Delete Request",
+   "live_version": 22,
+   "deployed_version": 12,
+   "saved_version": 22,
+   "savedAfterDeploy": false,
+   "deployedAt": "2026-11-18T12:54:11Z"
+  },
+  {
+   "id": "6af4cb80b9a14c13dd4ff2f8",
+   "name": "Legal Intake | Delete Request (LB-561 test)",
+   "live_version": 0,
+   "deployed_version": 1,
+   "saved_version": null,
+   "savedAfterDeploy": true,
+   "deployedAt": "2026-11-11T20:17:37Z"
+  },
+  {
+   "id": "6ae5ad4f6db84f2d75f8c4c9",
+   "name": "Legal Intake | DocuSign",
+   "live_version": 37,
+   "deployed_version": 14,
+   "saved_version": 37,
+   "savedAfterDeploy": false,
+   "deployedAt": "2026-11-18T12:54:21Z"
+  },
+  {
+   "id": "6aeb73e2056184234463c9aa",
+   "name": "Legal Intake | DocuSign Event",
+   "live_version": 4,
+   "deployed_version": 1,
+   "saved_version": 5,
+   "savedAfterDeploy": true,
+   "deployedAt": "2026-11-11T19:43:50Z"
+  },
+  {
+   "id": "6af8a59ef26c5b449bbf156e",
+   "name": "Legal Intake | DocuSign Event Apply",
+   "live_version": 12,
+   "deployed_version": 9,
+   "saved_version": 14,
+   "savedAfterDeploy": true,
+   "deployedAt": "2026-11-17T12:02:00Z"
+  },
+  {
+   "id": "6af8a5b8f26c5b449bbf1d1b",
+   "name": "Legal Intake | DocuSign Event In",
+   "live_version": 13,
+   "deployed_version": 9,
+   "saved_version": 15,
+   "savedAfterDeploy": true,
+   "deployedAt": "2026-11-17T12:02:01Z"
+  },
+  {
+   "id": "6aeb7546a3092015b2aaa44c",
+   "name": "Legal Intake | DocuSign Event | a signer declined",
+   "live_version": 1,
+   "deployed_version": 1,
+   "saved_version": 2,
+   "savedAfterDeploy": true,
+   "deployedAt": "2026-11-11T19:43:56Z"
+  },
+  {
+   "id": "6aeb754803a4380110cdcd94",
+   "name": "Legal Intake | DocuSign Event | a signer opened it",
+   "live_version": 1,
+   "deployed_version": 1,
+   "saved_version": 2,
+   "savedAfterDeploy": true,
+   "deployedAt": "2026-11-11T19:43:53Z"
+  },
+  {
+   "id": "6aeb7544a3092015b2aaa423",
+   "name": "Legal Intake | DocuSign Event | a signer signed",
+   "live_version": 1,
+   "deployed_version": 1,
+   "saved_version": 2,
+   "savedAfterDeploy": true,
+   "deployedAt": "2026-11-11T19:43:55Z"
+  },
+  {
+   "id": "6aeb754903a4380110cdcda4",
+   "name": "Legal Intake | DocuSign Event | an email bounced",
+   "live_version": 1,
+   "deployed_version": 1,
+   "saved_version": 2,
+   "savedAfterDeploy": true,
+   "deployedAt": "2026-11-11T19:43:57Z"
+  },
+  {
+   "id": "6aeb754b03b6cd105ecc1f68",
+   "name": "Legal Intake | DocuSign Event | edited inside DocuSign",
+   "live_version": 2,
+   "deployed_version": 1,
+   "saved_version": 3,
+   "savedAfterDeploy": true,
+   "deployedAt": "2026-11-11T19:43:54Z"
+  },
+  {
+   "id": "6aeb754d03b6cd105ecc1f74",
+   "name": "Legal Intake | DocuSign Event | everyone signed",
+   "live_version": 1,
+   "deployed_version": 1,
+   "saved_version": 2,
+   "savedAfterDeploy": true,
+   "deployedAt": "2026-11-11T19:43:56Z"
+  },
+  {
+   "id": "6aeb740703b6cd105ecc062f",
+   "name": "Legal Intake | DocuSign Event | voided or expired in DocuSign",
+   "live_version": 2,
+   "deployed_version": 1,
+   "saved_version": 3,
+   "savedAfterDeploy": true,
+   "deployedAt": "2026-11-11T19:43:52Z"
+  },
+  {
+   "id": "6ae5ad503687116aeda74a8d",
+   "name": "Legal Intake | DocuSign Sync",
+   "live_version": 19,
+   "deployed_version": 9,
+   "saved_version": 21,
+   "savedAfterDeploy": true,
+   "deployedAt": "2026-11-17T12:16:17Z"
+  },
+  {
+   "id": "6af2bb475a29e6a9be4f9408",
+   "name": "Legal Intake | DocuSign actions",
+   "live_version": 48,
+   "deployed_version": 34,
+   "saved_version": null,
+   "savedAfterDeploy": true,
+   "deployedAt": "2026-11-18T18:02:59Z"
+  },
+  {
+   "id": "6adca357a9322f77ca4a339d",
+   "name": "Legal Intake | Get Request",
+   "live_version": 22,
+   "deployed_version": 16,
+   "saved_version": 23,
+   "savedAfterDeploy": true,
+   "deployedAt": "2026-11-18T12:27:25Z"
+  },
+  {
+   "id": "6ae72c41bd879d1920d323be",
+   "name": "Legal Intake | Get Request (gated)",
+   "live_version": 21,
+   "deployed_version": 11,
+   "saved_version": 22,
+   "savedAfterDeploy": true,
+   "deployedAt": "2026-11-18T12:27:24Z"
+  },
+  {
+   "id": "6ae7293a2d67f044dba61625",
+   "name": "Legal Intake | List Activity (gated)",
+   "live_version": 20,
+   "deployed_version": 9,
+   "saved_version": 21,
+   "savedAfterDeploy": true,
+   "deployedAt": "2026-11-18T12:27:26Z"
+  },
+  {
+   "id": "6ae7293f2d67f044dba616d4",
+   "name": "Legal Intake | List Comments (gated)",
+   "live_version": 20,
+   "deployed_version": 10,
+   "saved_version": 21,
+   "savedAfterDeploy": true,
+   "deployedAt": "2026-11-18T12:27:27Z"
+  },
+  {
+   "id": "6ae7293d2d67f044dba6168a",
+   "name": "Legal Intake | List Documents (gated)",
+   "live_version": 22,
+   "deployed_version": 12,
+   "saved_version": 23,
+   "savedAfterDeploy": true,
+   "deployedAt": "2026-11-18T12:27:26Z"
+  },
+  {
+   "id": "6adca4087922217b4163b707",
+   "name": "Legal Intake | List Requests",
+   "live_version": 18,
+   "deployed_version": 14,
+   "saved_version": 20,
+   "savedAfterDeploy": true,
+   "deployedAt": "2026-11-17T12:15:27Z"
+  },
+  {
+   "id": "6ae72a5f6c50a7193ca4b114",
+   "name": "Legal Intake | List Requests (gated)",
+   "live_version": 19,
+   "deployed_version": 9,
+   "saved_version": 20,
+   "savedAfterDeploy": true,
+   "deployedAt": "2026-11-18T12:27:23Z"
+  },
+  {
+   "id": "6add09274c0e205463f33859",
+   "name": "Legal Intake | List Templates",
+   "live_version": 16,
+   "deployed_version": 12,
+   "saved_version": 18,
+   "savedAfterDeploy": true,
+   "deployedAt": "2026-11-17T12:16:03Z"
+  },
+  {
+   "id": "6ae378a375c9f421854882ed",
+   "name": "Legal Intake | Mask at completion",
+   "live_version": 1,
+   "deployed_version": 1,
+   "saved_version": 2,
+   "savedAfterDeploy": true,
+   "deployedAt": "2026-11-11T19:43:55Z"
+  },
+  {
+   "id": "6ae500e33687116aedcd57db",
+   "name": "Legal Intake | Refresh Summary",
+   "live_version": 30,
+   "deployed_version": 18,
+   "saved_version": null,
+   "savedAfterDeploy": true,
+   "deployedAt": "2026-11-19T11:12:11Z"
+  },
+  {
+   "id": "6ae868b4fbdd550a9a51b0ff",
+   "name": "Legal Intake | Request Summary",
+   "live_version": 14,
+   "deployed_version": 9,
+   "saved_version": 15,
+   "savedAfterDeploy": true,
+   "deployedAt": "2026-11-18T12:27:28Z"
+  },
+  {
+   "id": "6ae3110f56c6807dc1e6dbdf",
+   "name": "Legal Intake | Route Request",
+   "live_version": 19,
+   "deployed_version": 11,
+   "saved_version": 19,
+   "savedAfterDeploy": false,
+   "deployedAt": "2026-11-18T12:54:15Z"
+  },
+  {
+   "id": "6afa18a6e8190f4d6232ac95",
+   "name": "Legal Intake | Save Settings",
+   "live_version": 1,
+   "deployed_version": 1,
+   "saved_version": 2,
+   "savedAfterDeploy": true,
+   "deployedAt": "2026-11-16T16:07:57Z"
+  },
+  {
+   "id": "6adde3a9fabd1f57db8a6177",
+   "name": "Legal Intake | Settings",
+   "live_version": 12,
+   "deployed_version": 9,
+   "saved_version": 14,
+   "savedAfterDeploy": true,
+   "deployedAt": "2026-11-17T12:17:47Z"
+  },
+  {
+   "id": "6ae4fdc7b8d22b2196987ba9",
+   "name": "Legal Intake | Show Request",
+   "live_version": 17,
+   "deployed_version": 12,
+   "saved_version": 18,
+   "savedAfterDeploy": true,
+   "deployedAt": "2026-11-18T12:27:30Z"
+  },
+  {
+   "id": "6addd56ffabd1f57db884308",
+   "name": "Legal Intake | Signing",
+   "live_version": 36,
+   "deployed_version": 28,
+   "saved_version": 36,
+   "savedAfterDeploy": false,
+   "deployedAt": "2026-11-18T12:54:20Z"
+  },
+  {
+   "id": "6af6980a256c981bec39a757",
+   "name": "Legal Intake | Signing (LB-561 test)",
+   "live_version": 0,
+   "deployed_version": 1,
+   "saved_version": null,
+   "savedAfterDeploy": true,
+   "deployedAt": "2026-11-13T04:55:19Z"
+  },
+  {
+   "id": "6afb046bd2aaf318a5db7891",
+   "name": "Legal Intake | Skills",
+   "live_version": 4,
+   "deployed_version": 1,
+   "saved_version": 5,
+   "savedAfterDeploy": true,
+   "deployedAt": "2026-11-16T16:07:56Z"
+  },
+  {
+   "id": "6afe128573a5015a610ed65c",
+   "name": "Legal Intake | Summary On Activity",
+   "live_version": 2,
+   "deployed_version": 3,
+   "saved_version": 3,
+   "savedAfterDeploy": true,
+   "deployedAt": "2026-11-19T11:12:11Z"
+  },
+  {
+   "id": "6adcfd7f230de622dde3affc",
+   "name": "Legal Intake | Update Draft",
+   "live_version": 34,
+   "deployed_version": 27,
+   "saved_version": 34,
+   "savedAfterDeploy": false,
+   "deployedAt": "2026-11-18T12:54:18Z"
+  },
+  {
+   "id": "6adca4097922217b4163b717",
+   "name": "Legal Intake | Update Field",
+   "live_version": 32,
+   "deployed_version": 24,
+   "saved_version": 32,
+   "savedAfterDeploy": false,
+   "deployedAt": "2026-11-18T12:54:09Z"
+  },
+  {
+   "id": "6ae85901f6f76639f80ab5ec",
+   "name": "Legal Playbook | Comments",
+   "live_version": 17,
+   "deployed_version": 9,
+   "saved_version": 18,
+   "savedAfterDeploy": true,
+   "deployedAt": "2026-11-18T07:38:14Z"
+  },
+  {
+   "id": "6ad0b3845b46b51bd731c983",
+   "name": "Legal Playbook | Doc Suggestions",
+   "live_version": 14,
+   "deployed_version": 10,
+   "saved_version": 16,
+   "savedAfterDeploy": true,
+   "deployedAt": "2026-11-17T12:04:42Z"
+  },
+  {
+   "id": "6ab30df1cb580b45d17b3a54",
+   "name": "Legal Playbook | Knowledge Base",
+   "live_version": 17,
+   "deployed_version": 10,
+   "saved_version": 19,
+   "savedAfterDeploy": true,
+   "deployedAt": "2026-11-17T12:15:40Z"
+  },
+  {
+   "id": "6ab4da6257877b064e8fe265",
+   "name": "Legal Playbook | Refine With AI",
+   "live_version": 77,
+   "deployed_version": 13,
+   "saved_version": 79,
+   "savedAfterDeploy": true,
+   "deployedAt": "2026-11-17T12:03:30Z"
+  },
+  {
+   "id": "6af6f0ea2b51f02afcc91098",
+   "name": "Legal Repository | Check",
+   "live_version": 68,
+   "deployed_version": 57,
+   "saved_version": null,
+   "savedAfterDeploy": true,
+   "deployedAt": "2026-11-19T11:13:55Z"
+  },
+  {
+   "id": "6af6f0ddf3a78544d06d13b3",
+   "name": "Legal Repository | Delete",
+   "live_version": 39,
+   "deployed_version": 30,
+   "saved_version": null,
+   "savedAfterDeploy": true,
+   "deployedAt": "2026-11-19T08:19:53Z"
+  },
+  {
+   "id": "6af6f0e72b51f02afcc90e53",
+   "name": "Legal Repository | Download",
+   "live_version": 36,
+   "deployed_version": 27,
+   "saved_version": null,
+   "savedAfterDeploy": true,
+   "deployedAt": "2026-11-19T08:19:53Z"
+  },
+  {
+   "id": "6afb456e3f798f3a6f5f5042",
+   "name": "Legal Repository | Filing",
+   "live_version": 7,
+   "deployed_version": 5,
+   "saved_version": 7,
+   "savedAfterDeploy": false,
+   "deployedAt": "2026-11-18T20:35:33Z"
+  },
+  {
+   "id": "6af6f0d72b51f02afcc908f1",
+   "name": "Legal Repository | Get",
+   "live_version": 41,
+   "deployed_version": 31,
+   "saved_version": null,
+   "savedAfterDeploy": true,
+   "deployedAt": "2026-11-19T08:19:53Z"
+  },
+  {
+   "id": "6af6f0e9f3a78544d06d173a",
+   "name": "Legal Repository | Import",
+   "live_version": 55,
+   "deployed_version": 44,
+   "saved_version": null,
+   "savedAfterDeploy": true,
+   "deployedAt": "2026-11-19T11:33:10Z"
+  },
+  {
+   "id": "6af6f0d52b51f02afcc9084b",
+   "name": "Legal Repository | List",
+   "live_version": 52,
+   "deployed_version": 39,
+   "saved_version": null,
+   "savedAfterDeploy": false,
+   "deployedAt": "2026-11-19T09:34:18Z"
+  },
+  {
+   "id": "6af9b6f1a8d78841dab06c2b",
+   "name": "Legal Repository | Share",
+   "live_version": 25,
+   "deployed_version": 16,
+   "saved_version": null,
+   "savedAfterDeploy": false,
+   "deployedAt": "2026-11-18T20:35:30Z"
+  },
+  {
+   "id": "6af6f0d8f3a78544d06d12fe",
+   "name": "Legal Repository | Update",
+   "live_version": 44,
+   "deployed_version": 32,
+   "saved_version": null,
+   "savedAfterDeploy": false,
+   "deployedAt": "2026-11-18T20:35:09Z"
+  },
+  {
+   "id": "6acf2c7d57eccf7a5e14f16b",
+   "name": "Playbook | Analyse document",
+   "live_version": 9,
+   "deployed_version": 7,
+   "saved_version": 10,
+   "savedAfterDeploy": true,
+   "deployedAt": "2026-11-14T20:22:29Z"
+  }
+ ],
+ "roles": [
+  {
+   "id": "6ae5d9479bb47a32e2e92165",
+   "name": "Admin",
+   "version": 6
+  },
+  {
+   "id": "6ae6e7c19bb47a32e2e9219a",
+   "name": "Admin_Clavia",
+   "version": 9
+  },
+  {
+   "id": "6ae5d94a9bb47a32e2e92167",
+   "name": "Commenter",
+   "version": 6
+  },
+  {
+   "id": "6ae5d9499bb47a32e2e92166",
+   "name": "Contributor",
+   "version": 6
+  },
+  {
+   "id": "6af396cb3663e369644c38f3",
+   "name": "Default Role",
+   "version": 3
+  },
+  {
+   "id": "6ae6e7c29bb47a32e2e9219b",
+   "name": "Junior",
+   "version": 4
+  },
+  {
+   "id": "6aff1028c101c8161008b7f9",
+   "name": "Legal access",
+   "version": 1
+  },
+  {
+   "id": "6aff1028c101c8161008b7fa",
+   "name": "Non-Legal access",
+   "version": 1
+  },
+  {
+   "id": "6ae6e7c1bb03e47586493e1e",
+   "name": "Senior",
+   "version": 4
+  }
+ ],
+ "teams": [
+  {
+   "id": "6ae8e96bfec2b67ee6e7ae8a",
+   "name": "Non Legal",
+   "app_roles": [],
+   "members": 4
+  },
+  {
+   "id": "6ae6e719bb03e47586493e1c",
+   "name": "Legal",
+   "app_roles": [],
+   "members": 15
+  },
+  {
+   "id": "6aff1030c101c8161008b7fb",
+   "name": "Legal Admins",
+   "app_roles": [
+    "Admin_Clavia",
+    "Legal access"
+   ],
+   "members": 0
+  },
+  {
+   "id": "6aff1030c101c8161008b7fc",
+   "name": "Legal Seniors",
+   "app_roles": [
+    "Senior",
+    "Legal access"
+   ],
+   "members": 0
+  },
+  {
+   "id": "6aff1031c101c8161008b7fd",
+   "name": "Legal Juniors",
+   "app_roles": [
+    "Junior",
+    "Legal access"
+   ],
+   "members": 0
+  },
+  {
+   "id": "6aff1031c101c8161008b7fe",
+   "name": "Non-Legal Admins",
+   "app_roles": [
+    "Admin_Clavia",
+    "Non-Legal access"
+   ],
+   "members": 0
+  },
+  {
+   "id": "6aff1031c101c8161008b7ff",
+   "name": "Non-Legal Seniors",
+   "app_roles": [
+    "Senior",
+    "Non-Legal access"
+   ],
+   "members": 0
+  },
+  {
+   "id": "6aff1032c101c8161008b800",
+   "name": "Non-Legal Juniors",
+   "app_roles": [
+    "Junior",
+    "Non-Legal access"
+   ],
+   "members": 0
+  },
+  {
+   "id": "6af396cb3663e369644c38f4",
+   "name": "All Application Users",
+   "app_roles": [
+    "Default Role"
+   ],
+   "members": 20
+  },
+  {
+   "id": "6afdfeaf328e7b2f95dd594b",
+   "name": null,
+   "app_roles": [
+    "Senior"
+   ],
+   "members": null
+  },
+  {
+   "id": "6afe9d1fa36ab336f7922303",
+   "name": null,
+   "app_roles": [
+    "Junior"
+   ],
+   "members": null
+  },
+  {
+   "id": "6afe9d3ea36ab336f7922308",
+   "name": null,
+   "app_roles": [
+    "Senior"
+   ],
+   "members": null
+  },
+  {
+   "id": "6afe9d57a36ab336f792230c",
+   "name": null,
+   "app_roles": [
+    "Junior"
+   ],
+   "members": null
+  }
+ ]
+}

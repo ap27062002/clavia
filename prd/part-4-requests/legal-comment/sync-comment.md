@@ -340,7 +340,7 @@ sources:
 ```
 
 #### legal-comment.sync-comment.r.only-legal-reads-who-a-word-tag-left-off-the-deal-team · Only legal admins and the assignee are asked about who a Word tag left off the deal team
-**When** someone reads a request's comments, **the system shall** draw the "Tagged in Word" prompt and its count only for a legal admin (an Admin role, or the Legal team's Admin) and for the request's assignee, who is legal; another lawyer sees the thread as it is, with no prompt and no count, and someone outside legal is given no list of who a Word tag left off the deal team at all. The PM: pm:answers.md "Lawyer admin and assignee". The gated comments read and Get Request (its comments, with `includeComments`) take `word.mentionsOutside` off every thread they give a reader outside legal, and the app draws the prompt once the session's roles are in. The mention itself is drawn as today (legal-comment.r.a-comment-is-legals-own-unless-you-are-mentioned).
+**When** someone reads a request's comments, **the system shall** draw the "Tagged in Word" prompt and its count only for a legal admin (read per legal-request.r.a-person-is-one-team-and-one-role, so no Non-Legal Admin is asked; the earlier reading "an Admin role, or the Legal team's Admin" let any Admin role through) and for the request's assignee, who is legal; another lawyer sees the thread as it is, with no prompt and no count, and someone outside legal is given no list of who a Word tag left off the deal team at all. The PM: pm:answers.md "Lawyer admin and assignee". The gated comments read and Get Request (its comments, with `includeComments`) take `word.mentionsOutside` off every thread they give a reader outside legal, and the app draws the prompt once the session's roles are in. The mention itself is drawn as today (legal-comment.r.a-comment-is-legals-own-unless-you-are-mentioned).
 
 ```rule
 id: legal-comment.sync-comment.r.only-legal-reads-who-a-word-tag-left-off-the-deal-team
@@ -358,7 +358,10 @@ sources:
   - be:docs/automations/exports/6adca357a9322f77ca4a339d_9.UAT.json "k != 'mentionsOutside'"
   - pm:answers.md "Lawyer admin and assignee"
   - fe:data/members.ts "export function asksAboutWordTags("
+  - pm:request-2026-11-19-side-and-level-access.md "So now I would like to get this implemented um, everywhere in the complete application."
 ```
+
+Today `asksAboutWordTags` reads the session's roles and teams against ids held in the code, any Admin role among them; until it reads the side and level roles from the settings row's `legalAccess` it does not meet this rule, a gap.
 
 #### legal-comment.sync-comment.r.dismissing-a-word-tag-prompt-keeps-the-mention · Dismiss hides the Word tag prompt and keeps the mention
 **When** a legal admin or the assignee presses Dismiss on a thread's "Tagged in Word" prompt, **the system shall** hide the prompt for that reader in that browser, and keep the mention stored, so the person still cannot read the thread until someone adds them to the deal team. The PM: pm:answers.md "Dismiss hides the prompt". Nothing is written. Another reader who is asked still sees the prompt.
@@ -721,7 +724,7 @@ rules: [legal-comment.sync-comment.r.a-word-tag-off-the-deal-team-asks-legal-to-
 case: outside
 states: []
 given:
-  - Priya asked for the request and Ana is its assignee; Mia is a lawyer (the Legal role) on neither the request nor its deal team
+  - Priya asked for the request and Ana is its assignee; Mia is a lawyer (the Legal access role) on neither the request nor its deal team
   - in the request's Word file Ana writes "Mia, can you take the indemnity?, @Mia" with Word's mention picker
 when: the file's comments are read in, and Lena, a legal admin, opens the request's Comments tab and presses Add to deal team on the thread
 then:

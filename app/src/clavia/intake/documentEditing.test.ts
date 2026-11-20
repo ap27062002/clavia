@@ -47,7 +47,7 @@ vi.mock('@/data', () => ({
   canEmail: () => false,
   editBlockedBy: ({ legal }: { legal: boolean }) => (legal ? null : 'Only legal can edit this document.'),
   failureMessage: () => '',
-  isLegalUser: (ids: string[]) => ids.includes('legal'),
+  isLegalUser: (me: { roleIds?: string[] }) => (me.roleIds ?? []).includes('legal'),
   useDocumentVersions: () => ({ data: [] }),
   useEmailCreate: () => ({ emailCreate: () => undefined }),
   useIntakeSettings: () => ({ data: [] }),

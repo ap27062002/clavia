@@ -54,7 +54,7 @@ sources:
 ```
 
 #### legal-intake-settings.save-company.r.only-a-legal-admin · Only a legal admin may change the company name; everyone else sees the box disabled
-**When** someone opens Settings › General, **the system shall** let only a legal admin, a person on the Legal team who also holds its Admin role, change the company name; for everyone else it **shall** show the Company name box with the stored name, greyed and disabled, and **if** a save still arrives from someone who is not a legal admin, **then the system shall** refuse it on the server with "Only a legal admin can change the company name. Nothing was saved." and write nothing.
+**When** someone opens Settings › General, **the system shall** let only a legal admin (legal-request.r.a-person-is-one-team-and-one-role) change the company name; for everyone else it **shall** show the Company name box with the stored name, greyed and disabled, and **if** a save still arrives from someone who is not a legal admin, **then the system shall** refuse it on the server with "Only a legal admin can change the company name. Nothing was saved." and write nothing. A failed read of the person's roles, or an empty or unreadable `legalAccess`, counts as not a legal admin.
 
 ```rule
 id: legal-intake-settings.save-company.r.only-a-legal-admin
@@ -74,12 +74,16 @@ sources:
   - be:entities/WORKFLOW_DEFINITION/6afa18a6e8190f4d6232ac95_1.json "Only a legal admin can change the company name. Nothing was saved."
 ```
 
-The server's test is fixed in the automation: on the Legal team (`6ae6e719bb03e47586493e1c`) and holding
-the Admin role (`6ae6e7c19bb47a32e2e9219a`), and a failed read of the roles counts as not an admin
+**Today the server's test is the old one, and that is a gap.** It is fixed in the automation: on the
+old Legal team (`6ae6e719bb03e47586493e1c`) and holding the Admin role (`6ae6e7c19bb47a32e2e9219a`),
+and a failed read of the roles counts as not an admin
 (be:entities/WORKFLOW_DEFINITION/6afa18a6e8190f4d6232ac95_1.json "boolean admin = asList(value('teams')).contains('6ae6e719bb03e47586493e1c') && asList(value('roles')).contains('6ae6e7c19bb47a32e2e9219a')").
-It does not read the settings row's `legalAccess`, which `Legal Intake \| Update Field` reads first; finding
-F-2026-11-16-104861 asks whether it should. The screen uses the app's own test
+It does not read the settings row's `legalAccess`. The screen uses the app's own test, which also
+reads the old team and ids written into the code
 (fe:data/members.ts "export function isLegalAdmin(").
+Under dec.2026-11-19.side-and-level-roles-given-by-six-teams both move to the Legal access and Admin
+roles read from `legalAccess` (legal-intake-settings.f.legal-access), with no fallback id. That also
+answers what finding F-2026-11-16-104861 asked: the save reads `legalAccess`.
 
 #### legal-intake-settings.save-company.r.trimmed-and-at-most-120 · A company name longer than 120 characters is refused
 **If** the company name is longer than 120 characters once the spaces at its ends are taken off, **then the system shall** refuse with "The company name can be at most 120 characters. Nothing was saved." and write nothing.
@@ -166,7 +170,7 @@ case: happy
 states: []
 given:
   - the settings row keyed default holds the company "Lumen Analytics Ltd"
-  - Ana is on the Legal team and holds its Admin role
+  - Ana is in the Legal Admins team, so she holds the Legal access side role and the Admin level role
 when: Ana opens Settings › General, types "  Northwind Ltd  " in Company name and clicks out of the box
 then:
   - the settings row's company is "Northwind Ltd"
@@ -194,7 +198,7 @@ case: who-may
 states: []
 given:
   - the settings row holds the company "Northwind Ltd"
-  - Ben is on the Legal team but does not hold its Admin role
+  - Ben is in the Legal Seniors team, so he holds Legal access and the Senior level, not the Admin level
 when: Ben opens Settings › General, and then sends a save of company "Ben Co" by hand
 then:
   - the Company name box shows "Northwind Ltd", greyed, and cannot be typed into

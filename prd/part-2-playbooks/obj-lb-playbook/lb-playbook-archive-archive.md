@@ -31,12 +31,13 @@ included among those refused
 status becomes archived, and nothing else on it changes. Reviews stop using it, and it can be
 restored to a draft (obj-lb-playbook.lb-playbook-archive-unarchive).
 
-**The title menu starts it (LB-303).** The owner's title menu offers Archive on a playbook that is
-not archived (fe:clavia/playbooks/playbookTitleMenu.ts "const archiveOrRestore = s.archived"), which
+**The title menu starts it (LB-303).** A Legal Admin's title menu offers Archive on a playbook that is
+not archived, and the owner's does not unless they are a Legal Admin
+(fe:clavia/playbooks/playbookTitleMenu.ts "Archive, on a playbook that is not archived, for a Legal Admin ALONE"), which
 calls the job `archive` of `LB | playbook.archive`
 (fe:clavia/artifact/viewers/PlaybookArtifact.tsx "await archive({ playbookKey: pb.id, action: 'archive' })").
-How the control reaches an Admin who is not the owner is the developers' and designers'; today the
-menu offers it to the owner alone, a gap (`f.playbook-row-menu-delete-owner-only`). Until 2026-11-09
+The screens read who may archive through `mayArchiveOrDeletePlaybook`
+(fe:data/playbookAccess.ts "export function mayArchiveOrDeletePlaybook(me: Viewer): boolean {"). Until 2026-11-09
 a playbook also became archived when a delete could not be real; the PM removed that guard, so a
 delete never archives any more
 (obj-lb-playbook.lb-playbook-archive-delete.r.a-delete-is-unconditional).
@@ -132,8 +133,8 @@ she had given it to both eight days earlier, and now only the second of
 them keeps it: obj-lb-playbook.lb-playbook-archive-archive.r.only-a-legal-admin-archives. The rule
 below is what the book said for those eight days, and is left here for anyone reading back.
 
-#### obj-lb-playbook.lb-playbook-archive-archive.r.only-a-legal-admin-archives · Only an Admin on the Legal team archives a playbook, never its owner
-**When** an Admin on the Legal team asks to archive a playbook, **the system shall** archive it, whoever owns it; **if** anybody else asks, its owner included, **then it shall** refuse and write nothing, so putting a playbook away is one circle's and the owner of a playbook cannot put their own away.
+#### obj-lb-playbook.lb-playbook-archive-archive.r.only-a-legal-admin-archives · Only a Legal Admin archives a playbook, never its owner
+**When** a Legal Admin asks to archive a playbook, **the system shall** archive it, whoever owns it; **if** anybody else asks, its owner included, **then it shall** refuse and write nothing, so putting a playbook away is one circle's and the owner of a playbook cannot put their own away. Who is a Legal Admin: obj-lb-playbook.r.a-legal-admin-does-everything-on-every-playbook.
 
 ```rule
 id: obj-lb-playbook.lb-playbook-archive-archive.r.only-a-legal-admin-archives
@@ -142,19 +143,20 @@ uses: [obj-lb-playbook.f.owner-user-id]
 cases: [who-may]
 states: []
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-11-19.side-and-level-roles-given-by-six-teams
 questions: [q.obj-lb-playbook-archive-and-delete-are-an-admins-alone]
 examples: [obj-lb-playbook.lb-playbook-archive-archive.x.an-owner-cannot-archive-their-own]
 proofs: []
 sources:
   - pm:answers.md "archiving and deleting a playbook belong to an Admin on the Legal team alone, and not to the owner"
   - pm:request-2026-11-17-playbook-roles-and-teams.md "archive or delete only a legal admin can do"
+  - pm:request-2026-11-19-side-and-level-access.md "I can have a person with legal, I can have a non-legal role, I can have an admin role"
 ```
 
-**What is deployed is now the opposite of what is owed.** The automation refuses everyone but the
-owner (`f.playbook-delete-still-conditioned-and-owner-only`) and the title menu offers Archive to the
-owner alone (`f.playbook-row-menu-delete-owner-only`). Both have to be turned around, not extended:
-the Admin is let in and the owner is shut out. An Admin who also owns a playbook archives it as an
+**The screens follow this; the deployed automation is the opposite.** The title menu now offers
+Archive to a Legal Admin alone, its owner included among those refused. The automation still refuses
+everyone but the owner (`f.playbook-delete-still-conditioned-and-owner-only`), and has to be turned
+around, not extended: the Admin is let in and the owner is shut out. An Admin who also owns a playbook archives it as an
 Admin, not as its owner, so nothing about them changes.
 
 ```example
@@ -163,8 +165,8 @@ rules: [obj-lb-playbook.lb-playbook-archive-archive.r.only-a-legal-admin-archive
 case: who-may
 states: [obj-lb-playbook.s.live]
 given:
-  - Ana, a Senior on the Legal team, owns the published playbook "Vendor MSA" and wants it out of the way
-  - Priya is an Admin on the Legal team
+  - Ana, a Legal Senior, owns the published playbook "Vendor MSA" and wants it out of the way
+  - Priya is a Legal Admin
 when: Ana chooses Archive in its title menu, and then asks Priya to do it
 then:
   - Ana is refused and nothing is written, because she owns it and is not an Admin
@@ -193,7 +195,7 @@ sources:
 ```
 
 #### obj-lb-playbook.lb-playbook-archive-archive.r.the-archive-item-sits-in-the-title-menu · Archive is an item in the playbook's title menu
-**When** the owner opens the title menu of a playbook that is not archived, **the system shall** offer Archive, and on its press archive the playbook and say so.
+**When** a Legal Admin opens the title menu of a playbook that is not archived, **the system shall** offer Archive, and on its press archive the playbook and say so; the owner, unless they are also a Legal Admin, is not offered it (obj-lb-playbook.lb-playbook-archive-archive.r.only-a-legal-admin-archives).
 
 ```rule
 id: obj-lb-playbook.lb-playbook-archive-archive.r.the-archive-item-sits-in-the-title-menu
@@ -209,6 +211,7 @@ proofs: []
 sources:
   - pm:answers.md "yes, an Archive item in the playbook's title menu"
   - fe:clavia/playbooks/playbookTitleMenu.ts "const archiveOrRestore = s.archived"
+  - fe:clavia/playbooks/playbookTitleMenu.ts "Archive, on a playbook that is not archived, for a Legal Admin ALONE"
   - fe:clavia/playbooks/playbookTitleMenu.ts "was archived."
   - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "Couldn't save your last changes, so the playbook was not archived. Try again."
 ```
@@ -258,7 +261,8 @@ case: keep
 states: [obj-lb-playbook.s.live]
 given:
   - Ana owns "Vendor MSA", published as v3 to the workspace, with 12 clauses and link name vendor-msa-a1b2c3
-when: Ana opens its title menu and chooses Archive
+  - Lena is a Legal Admin and does not own it
+when: Lena opens its title menu and chooses Archive
 then:
   - its status is archived; its 12 clauses, its 3 versions, its published version 3, its link name and its audience are unchanged
   - read back: the Playbooks list, read again, shows "Vendor MSA" as Archived, and the Archived status filter lists it
@@ -316,7 +320,7 @@ case: who-may
 states: [obj-lb-playbook.s.live]
 given:
   - Ana owns "Vendor MSA", published to the workspace
-  - Priya is an Admin on the Legal team and is not its owner
+  - Priya is a Legal Admin and is not its owner
 when: Priya archives "Vendor MSA"
 then:
   - its status is archived, and nothing else on it changes

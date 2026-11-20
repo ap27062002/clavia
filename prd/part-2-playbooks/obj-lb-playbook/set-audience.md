@@ -302,7 +302,7 @@ answer: the second option, not the recommended one — the owner and a Legal Adm
 ```question
 id: q.obj-lb-playbook-who-sets-the-audience
 blocks: [obj-lb-playbook.set-audience.r.only-the-owner-sets-who-can-view]
-ask: Who may pick who can view a playbook, and set its link name? This was asked together with who may publish, and on 2026-11-17 only the publishing half was answered: an Admin on the Legal team may publish any playbook. Whether the same Admin may change who a playbook is shared with was not said. Today's code: the owner alone.
+ask: Who may pick who can view a playbook, and set its link name? This was asked together with who may publish, and on 2026-11-17 only the publishing half was answered: a Legal Admin may publish any playbook. Whether the same Admin may change who a playbook is shared with was not said. Today's code: the owner alone.
 options: [the owner and a Legal Admin, matching who may publish it; the owner alone, so an Admin may publish a playbook but never change who it is shared with; any editor of the playbook]
 recommended: the owner and a Legal Admin, matching who may publish it
 default_if_no_answer: wait

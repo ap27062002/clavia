@@ -105,7 +105,7 @@ sources:
   - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "{publisher && sharingOn(sharing) && !archived && !viewingOld && ("
 ```
 
-**Withdrawn on 2026-11-17 as far as the Admin goes.** The PM ruled that an Admin on the Legal team
+**Withdrawn on 2026-11-17 as far as the Admin goes.** The PM ruled that a Legal Admin
 "can publish as well" (pm:request-2026-11-17-playbook-roles-and-teams.md), so being an Admin now
 does add the right to publish another person's playbook, which this rule denied. The owner's half of
 it stands and is carried on, with the Admin beside them, by
@@ -114,10 +114,10 @@ here as the record of what the code does and what was answered before.
 
 An editor who is not the owner may still change the clauses
 (obj-lb-playbook.r.editors-are-the-owner-and-chat-openers) and may not publish them, unless they are
-an Admin on the Legal team.
+a Legal Admin.
 
-#### obj-lb-playbook-version.lb-playbook-publish.r.the-owner-or-a-legal-admin-publishes · The owner, or an Admin on the Legal team, publishes a playbook
-**When** the person pressing Publish is the playbook's owner or an Admin on the Legal team, **the system shall** publish it; **if** they are neither, **then it shall** refuse, write nothing, and say so, so the Publish button is drawn for the owner and for every Admin and for nobody else.
+#### obj-lb-playbook-version.lb-playbook-publish.r.the-owner-or-a-legal-admin-publishes · The owner, or a Legal Admin, publishes a playbook
+**When** the person pressing Publish is the playbook's owner or a Legal Admin, **the system shall** publish it; **if** they are neither, **then it shall** refuse, write nothing, and say so, so the Publish button is drawn for the owner and for every Legal Admin and for nobody else. Who is a Legal Admin: obj-lb-playbook.r.a-legal-admin-does-everything-on-every-playbook.
 
 ```rule
 id: obj-lb-playbook-version.lb-playbook-publish.r.the-owner-or-a-legal-admin-publishes
@@ -126,13 +126,14 @@ uses: [obj-lb-playbook.f.owner-user-id, obj-lb-playbook.c.may-see]
 cases: [who-may]
 states: []
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-11-19.side-and-level-roles-given-by-six-teams
 questions: [q.playbook-sharing-who-publishes]
 examples: [obj-lb-playbook-version.lb-playbook-publish.x.an-admin-publishes-anothers-playbook]
 proofs: []
 sources:
   - pm:answers.md "an Admin on the Legal team may do every action on every playbook, their own and anybody else's"
   - pm:request-2026-11-17-playbook-roles-and-teams.md "all playbooks are shown to legal admins can publish as well"
+  - pm:request-2026-11-19-side-and-level-access.md "I can have a person with legal, I can have a non-legal role, I can have an admin role"
 ```
 
 **An editor is still not a publisher.** Only two kinds of person press Publish: the owner, and an
@@ -148,8 +149,8 @@ rules: [obj-lb-playbook-version.lb-playbook-publish.r.the-owner-or-a-legal-admin
 case: who-may
 states: []
 given:
-  - Ana, a Senior on the Legal team, owns the draft "Vendor MSA" and is on holiday
-  - Priya is an Admin on the Legal team and is not an editor of it
+  - Ana, a Legal Senior, owns the draft "Vendor MSA" and is on holiday
+  - Priya is a Legal Admin and is not an editor of it
   - Ben may edit it, because its chat is shared with him as a Contributor, and he is a Junior
 when: Priya presses Publish, and then Ben tries to
 then:
@@ -483,7 +484,7 @@ rules: [obj-lb-playbook-version.lb-playbook-publish.r.only-the-owner-publishes]
 case: who-may
 states: []
 given:
-  - Ana owns "Vendor MSA"; Ben is a Senior on the Legal team who may see it
+  - Ana owns "Vendor MSA"; Ben is a Legal Senior who may see it
 when: Ben opens "Vendor MSA", and then calls the publish automation directly for it
 then:
   - Ben sees no Publish button
@@ -687,7 +688,7 @@ into the draft only, and Publish Changes is offered again.
 | obj-lb-playbook-version.lb-playbook-publish.t.archived | screen.playbook-artifact.publish | Publish (on an archived playbook) | today it puts the archived playbook live again; the PM decided it is refused | obj-lb-playbook.r.publish-from-archived | no |
 | obj-lb-playbook-version.lb-playbook-publish.t.banner | screen.publish-playbook-dialog.publish-changes-publish | Published. Anyone signed in to your workspace can view this artifact. Everything else stays private. | the version is live, but today the server shows every playbook to anyone who asks round the screens | obj-lb-playbook.r.the-screens-hide-and-the-server-returns-everything | no |
 | obj-lb-playbook-version.lb-playbook-publish.t.nothing-new | screen.publish-playbook-dialog.publish-changes-publish | Nothing new to publish. Change the artifact or who can view it first. | the button is held back until the playbook or who can view it changes | obj-lb-playbook-version.lb-playbook-publish.r.nothing-new-holds-publish-changes-back | yes |
-| obj-lb-playbook-version.lb-playbook-publish.t.not-owner | screen.publish-playbook-dialog.publish-changes-publish | Only the owner of this playbook can publish it. Nothing was written. | nothing is written | obj-lb-playbook-version.lb-playbook-publish.r.only-the-owner-publishes | yes |
+| obj-lb-playbook-version.lb-playbook-publish.t.not-owner | screen.publish-playbook-dialog.publish-changes-publish | Only the owner of this playbook can publish it. Nothing was written. | nothing is written; today the automation says this to everyone but the owner, a Legal Admin included, and the decided rule lets a Legal Admin publish (dec.2026-11-19.side-and-level-roles-given-by-six-teams), so the words and the gate are owed | obj-lb-playbook-version.lb-playbook-publish.r.the-owner-or-a-legal-admin-publishes | no |
 
 ## 8. Open questions
 

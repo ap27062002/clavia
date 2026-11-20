@@ -1,50 +1,68 @@
 // Who may change a request from the screens
 // (q.legal-activity-update-field-who-may-change-status-assignee-done, answered 2026-11-02):
 // status, Mark as Completed and the due date are the assignee's or a legal admin's; assigning
-// is a legal admin's only. A legal admin is on the Legal TEAM and holds an Admin ROLE.
+// is a legal admin's only. A legal admin holds the Legal access side role AND the Admin level
+// role, both read from the settings' `legalAccess`
+// (dec.2026-11-19.side-and-level-roles-given-by-six-teams). No team is read.
 import { describe, expect, it } from 'vitest'
-import { canAssign, canWorkRequest, isLegalAdmin, onLegalTeam, requestView } from '@/data/members'
+import { canAssign, canWorkRequest, isLegalAdmin, isLegalUser, requestView } from '@/data/members'
+import { NO_ACCESS, type LegalAccess } from '@/data/access'
 
-const LEGAL_TEAM = '6ae6e719bb03e47586493e1c'
-const NON_LEGAL_TEAM = '6ae6e719bb03e47586493e1d'
-const LEGAL_ROLE = '6ae6e7c2bb03e47586493e1f'
-const ADMIN = '6ae6e7c19bb47a32e2e9219a' // the Teams by Roles Admin
-// The app's own Admin role (Clavia Legal App, app-7d0745e1e831), the one the chat-sharing dialog
-// also grants. It counts for Email with Outlook and Open in Word (ADMIN_ROLE_IDS), not here.
-const APP_ADMIN = '6ae5d9479bb47a32e2e92165'
+// made-up ids: the app holds no real role id
+const LEGAL = 'role-legal-access'
+const NON_LEGAL = 'role-non-legal-access'
+const ADMIN = 'role-admin-level'
+const SENIOR = 'role-senior-level'
+const SHARE_ADMIN = 'role-share-admin' // a share role on one chat, never a level
+const OLD_LEGAL_TEAM = '6ae6e719bb03e47586493e1c' // the retired Legal team: read by no gate
 
-const legalAdmin = { teamIds: [LEGAL_TEAM], roleIds: [ADMIN] }
+const access: LegalAccess = {
+  legalSideRoleIds: [LEGAL],
+  nonLegalSideRoleIds: [NON_LEGAL],
+  adminRoleIds: [ADMIN],
+  seniorRoleIds: [SENIOR],
+  juniorRoleIds: [],
+}
 
-describe('isLegalAdmin: Legal team and Admin role, both', () => {
-  it('is a legal admin on the Legal team with the Admin role', () => {
+const legalAdmin = { roleIds: [LEGAL, ADMIN], access }
+
+describe('isLegalAdmin: the Legal access side role and the Admin level role, both', () => {
+  it('is a legal admin with both roles', () => {
     expect(isLegalAdmin(legalAdmin)).toBe(true)
-    expect(isLegalAdmin({ teamIds: [NON_LEGAL_TEAM, LEGAL_TEAM], roleIds: [LEGAL_ROLE, ADMIN] })).toBe(true)
   })
-  it("is not with the app's Admin role (the chat-sharing Admin), even on the Legal team", () => {
-    expect(isLegalAdmin({ teamIds: [LEGAL_TEAM], roleIds: [APP_ADMIN] })).toBe(false)
+  it('is not with a share Admin role, even on the Legal side', () => {
+    expect(isLegalAdmin({ roleIds: [LEGAL, SHARE_ADMIN], access })).toBe(false)
+    expect(isLegalAdmin({ roleIds: [SHARE_ADMIN], access })).toBe(false)
   })
   it('is not with only one of the two', () => {
-    expect(isLegalAdmin({ teamIds: [], roleIds: [ADMIN] })).toBe(false) // Admin off the Legal team
-    expect(isLegalAdmin({ teamIds: [NON_LEGAL_TEAM], roleIds: [ADMIN] })).toBe(false) // Non-Legal Admin
-    expect(isLegalAdmin({ teamIds: [LEGAL_TEAM], roleIds: [LEGAL_ROLE] })).toBe(false) // Legal team, no Admin
-    expect(isLegalAdmin({ teamIds: [], roleIds: [LEGAL_ROLE, ADMIN] })).toBe(false) // Legal ROLE is not the team
+    expect(isLegalAdmin({ roleIds: [ADMIN], access })).toBe(false) // a level with no side
+    expect(isLegalAdmin({ roleIds: [NON_LEGAL, ADMIN], access })).toBe(false) // Non-Legal Admin
+    expect(isLegalAdmin({ roleIds: [LEGAL, SENIOR], access })).toBe(false) // a lawyer
     expect(isLegalAdmin({})).toBe(false)
+  })
+  it('is not when the setting is empty or was not read: nobody gets in by default', () => {
+    expect(isLegalAdmin({ roleIds: [LEGAL, ADMIN], access: NO_ACCESS })).toBe(false)
+    expect(isLegalAdmin({ roleIds: [LEGAL, ADMIN] })).toBe(false)
+  })
+  it('never reads a team: the old Legal team id is not a role', () => {
+    expect(isLegalAdmin({ roleIds: [OLD_LEGAL_TEAM, ADMIN], access })).toBe(false)
   })
 })
 
 describe('canWorkRequest: status, Mark as Completed, due date', () => {
-  it('lets the assignee, whatever their team or role', () => {
-    expect(canWorkRequest({ userId: '116396', roleIds: [], teamIds: [] }, '116396')).toBe(true)
+  it('lets the assignee, whatever their side or level', () => {
+    expect(canWorkRequest({ userId: '116396', roleIds: [], access }, '116396')).toBe(true)
+    expect(canWorkRequest({ userId: '116396', roleIds: [], access: NO_ACCESS }, '116396')).toBe(true)
   })
   it('lets a legal admin on any request, assigned or not', () => {
     expect(canWorkRequest({ userId: '1', ...legalAdmin }, '116396')).toBe(true)
     expect(canWorkRequest({ userId: '1', ...legalAdmin }, undefined)).toBe(true)
   })
   it('refuses everyone else', () => {
-    expect(canWorkRequest({ userId: '7', teamIds: [], roleIds: [ADMIN] }, '116396')).toBe(false)
-    expect(canWorkRequest({ userId: '7', teamIds: [LEGAL_TEAM], roleIds: [LEGAL_ROLE] }, '116396')).toBe(false)
-    expect(canWorkRequest({ userId: '7', teamIds: [NON_LEGAL_TEAM], roleIds: [ADMIN] }, '116396')).toBe(false)
-    expect(canWorkRequest({ userId: '7', teamIds: [], roleIds: [] }, '116396')).toBe(false)
+    expect(canWorkRequest({ userId: '7', roleIds: [ADMIN], access }, '116396')).toBe(false)
+    expect(canWorkRequest({ userId: '7', roleIds: [LEGAL, SENIOR], access }, '116396')).toBe(false)
+    expect(canWorkRequest({ userId: '7', roleIds: [NON_LEGAL, ADMIN], access }, '116396')).toBe(false)
+    expect(canWorkRequest({ userId: '7', roleIds: [], access }, '116396')).toBe(false)
     expect(canWorkRequest({}, undefined)).toBe(false)
   })
 })
@@ -53,48 +71,58 @@ describe('canAssign: legal admin only', () => {
   it('lets a legal admin', () => {
     expect(canAssign(legalAdmin)).toBe(true)
   })
-  it('refuses an Admin off the Legal team, a Legal member without Admin, and anyone else', () => {
-    expect(canAssign({ teamIds: [], roleIds: [ADMIN] })).toBe(false)
-    expect(canAssign({ teamIds: [LEGAL_TEAM], roleIds: [LEGAL_ROLE] })).toBe(false)
-    expect(canAssign({ teamIds: [NON_LEGAL_TEAM], roleIds: [ADMIN] })).toBe(false)
+  it('refuses a Non-Legal Admin, a lawyer, a share Admin, and anyone else', () => {
+    expect(canAssign({ roleIds: [ADMIN], access })).toBe(false)
+    expect(canAssign({ roleIds: [LEGAL, SENIOR], access })).toBe(false)
+    expect(canAssign({ roleIds: [NON_LEGAL, ADMIN], access })).toBe(false)
+    expect(canAssign({ roleIds: [LEGAL, SHARE_ADMIN], access })).toBe(false)
     expect(canAssign({})).toBe(false)
   })
 })
 
-describe('onLegalTeam: the team picks the legal view or the requester view (LB-442)', () => {
-  it('is on the Legal team whatever the role', () => {
-    expect(onLegalTeam({ teamIds: [LEGAL_TEAM] })).toBe(true)
-    expect(onLegalTeam({ teamIds: [NON_LEGAL_TEAM, LEGAL_TEAM] })).toBe(true)
+describe('isLegalUser: the side picks the legal view or the requester view (LB-442)', () => {
+  it('is on the Legal side at any level', () => {
+    expect(isLegalUser({ roleIds: [LEGAL], access })).toBe(true)
+    expect(isLegalUser({ roleIds: [LEGAL, SENIOR], access })).toBe(true)
+    expect(isLegalUser({ roleIds: [LEGAL, ADMIN], access })).toBe(true)
   })
-  it('is not for a Non-Legal member, a Legal role off the team, or nobody known', () => {
-    expect(onLegalTeam({ teamIds: [NON_LEGAL_TEAM] })).toBe(false)
-    expect(onLegalTeam({ teamIds: [] })).toBe(false)
-    expect(onLegalTeam({})).toBe(false)
+  it('is not for a Non-Legal person, a share Admin, an empty setting, or nobody known', () => {
+    expect(isLegalUser({ roleIds: [NON_LEGAL, ADMIN], access })).toBe(false)
+    expect(isLegalUser({ roleIds: [SHARE_ADMIN], access })).toBe(false)
+    expect(isLegalUser({ roleIds: [LEGAL], access: NO_ACCESS })).toBe(false)
+    expect(isLegalUser({ roleIds: [], access })).toBe(false)
+    expect(isLegalUser({})).toBe(false)
   })
 })
 
 describe('requestView: which view an open request draws (LB-442)', () => {
-  it('waits while the session is read, whatever it holds so far', () => {
-    expect(requestView({ loading: true, teamIds: [LEGAL_TEAM] })).toBe('wait')
-    expect(requestView({ loading: true, teamIds: [] })).toBe('wait')
+  it('waits while the session or the settings are read, whatever they hold so far', () => {
+    expect(requestView({ loading: true, roleIds: [LEGAL], access })).toBe('wait')
+    expect(requestView({ loading: true, roleIds: [] })).toBe('wait')
+    expect(requestView({ loading: false, accessLoading: true, userId: 'u1', roleIds: [LEGAL] })).toBe('wait')
   })
-  it('is the legal view for the Legal team, also on several teams', () => {
-    expect(requestView({ loading: false, userId: 'u1', teamIds: [NON_LEGAL_TEAM, LEGAL_TEAM] })).toBe('legal')
+  it('is the legal view for the Legal side', () => {
+    expect(requestView({ loading: false, userId: 'u1', roleIds: [LEGAL, SENIOR], access })).toBe('legal')
   })
-  it('is the requester view for anyone else: Non-Legal, no team, or an Admin role off the team', () => {
-    expect(requestView({ loading: false, userId: 'u1', teamIds: [NON_LEGAL_TEAM] })).toBe('requester')
-    expect(requestView({ loading: false, userId: 'u1', teamIds: [] })).toBe('requester')
+  it('is the requester view for anyone else: Non-Legal, no role, a share Admin, or an empty setting', () => {
+    expect(requestView({ loading: false, userId: 'u1', roleIds: [NON_LEGAL, ADMIN], access })).toBe('requester')
+    expect(requestView({ loading: false, userId: 'u1', roleIds: [], access })).toBe('requester')
+    expect(requestView({ loading: false, userId: 'u1', roleIds: [SHARE_ADMIN], access })).toBe('requester')
+    expect(requestView({ loading: false, userId: 'u1', roleIds: [LEGAL], access: NO_ACCESS })).toBe('requester')
     expect(requestView({ loading: false, userId: 'u1' })).toBe('requester')
   })
   it('still waits when no person was read and no error came: a paused read, not Non-Legal', () => {
-    expect(requestView({ loading: false, teamIds: [] })).toBe('wait')
+    expect(requestView({ loading: false, roleIds: [] })).toBe('wait')
     expect(requestView({ loading: false })).toBe('wait')
   })
   it('is unknown, never Non-Legal, when the session read failed and nothing is known', () => {
-    expect(requestView({ loading: false, error: new Error('401'), teamIds: [] })).toBe('unknown')
+    expect(requestView({ loading: false, error: new Error('401'), roleIds: [] })).toBe('unknown')
   })
-  it('keeps the teams already read when only a refetch failed', () => {
-    expect(requestView({ loading: false, error: new Error('x'), userId: 'u1', teamIds: [LEGAL_TEAM] })).toBe('legal')
-    expect(requestView({ loading: false, error: new Error('x'), userId: 'u1', teamIds: [NON_LEGAL_TEAM] })).toBe('requester')
+  it('is unknown, never Legal and never Non-Legal, when the settings read failed', () => {
+    expect(requestView({ loading: false, userId: 'u1', roleIds: [LEGAL], access: NO_ACCESS, accessError: new Error('x') })).toBe('unknown')
+  })
+  it('keeps the roles already read when only a refetch failed', () => {
+    expect(requestView({ loading: false, error: new Error('x'), userId: 'u1', roleIds: [LEGAL], access })).toBe('legal')
+    expect(requestView({ loading: false, error: new Error('x'), userId: 'u1', roleIds: [NON_LEGAL], access })).toBe('requester')
   })
 })

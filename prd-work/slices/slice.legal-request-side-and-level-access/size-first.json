@@ -1,0 +1,33 @@
+{
+ "build items": 63,
+ "data moves": 1,
+ "layers": 3,
+ "rows to cover": 211,
+ "rows that need no build": 137,
+ "rows to build": 74,
+ "proofs": 176,
+ "feature": "feat.intake-work",
+ "depth": "full",
+ "depth how": "chosen",
+ "feature part": "part-4-requests",
+ "rows per task at most": 3,
+ "range": [
+  240,
+  563
+ ],
+ "moves": [
+  {
+   "range": [
+    245,
+    563
+   ],
+   "changed": {
+    "build items": [
+     63,
+     68
+    ]
+   },
+   "why": "round 1 send-back: five QA automations (Share, change_owner, Propose Edits, two Filing) added as build items"
+  }
+ ]
+}

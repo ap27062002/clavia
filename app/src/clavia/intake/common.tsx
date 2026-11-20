@@ -893,6 +893,12 @@ function AssigneeMenu({
   const { data: rules } = useRoutingRules()
   // A routing rule's `assign_to` is a platform user id, the same id the picker offers; a
   // cleared one, or one who is not a user of this app, suggests nobody.
+  // TODO(obj-lb-request.assign.r.only-the-legal-side-may-be-picked): the picker must offer only
+  // people on the Legal side (a Legal access role from `legalAccess.legalSideRoleIds`). It cannot
+  // here: `people.users` comes from the platform's USER lookup (`useAppUsers`, at most 200), which
+  // returns no role ids for anyone but the signed-in person, so the browser cannot tell a lawyer
+  // from a requester. Filtering needs a server read that answers each user's side; until then the
+  // picker lists every app user and Update Field is the gate.
   const picker = people.users.map((u) => ({ id: u.id, name: u.name }))
   const rows = assigneeRows(picker, {
     assigneeId: r.assignee_user_id,

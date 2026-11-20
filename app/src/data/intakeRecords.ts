@@ -541,6 +541,10 @@ export interface LegalIntakeSettingsRow {
    *  switch turns sharing off for both. Same keys as `SharingConfig` (`sharingConfig.ts`); a
    *  key this row does not hold counts as on, same as that file's own defaults. */
   playbookSharing?: SharingConfig
+  /** this tenant's side and level role ids (legal-intake-settings.f.legal-access,
+   *  dec.2026-11-19.side-and-level-roles-given-by-six-teams). Read strictly by
+   *  `parseLegalAccess` (./access) through `useSignedInUser`; never a fallback id. */
+  legalAccess?: unknown
 }
 
 // ─── Rows, as the screens read them ──────────────────────────────────────────

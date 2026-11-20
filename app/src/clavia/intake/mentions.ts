@@ -16,7 +16,7 @@
 // Everything here is pure so the parts that can actually be wrong are testable: where the at sign
 // token starts, who the list offers, what survives an edit, and where the highlight falls. The
 // composer itself only holds the caret and the picked set.
-import { asksAboutWordTags } from '@/data/members'
+import { asksAboutWordTags, type AccessViewer } from '@/data/members'
 
 /** How many characters of a name may be typed after the at sign before the list gives up. */
 export const MENTION_MAX = 24
@@ -279,8 +279,9 @@ export function mentionGate<P extends { userId: string; email?: string }>(
  * outside legal is ever asked, since the gated read gives them no list.
  */
 export function wordTagsToAsk(
-  /** the signed-in reader; asked only once the session's roles are in */
-  reader: { userId?: string; roleIds?: readonly string[]; teamIds?: readonly string[]; rolesKnown?: boolean },
+  /** the signed-in reader with this tenant's `legalAccess`; asked only once the session's roles
+   *  and the settings are in */
+  reader: AccessViewer & { rolesKnown?: boolean },
   comment: { id: string; word_tags_outside?: readonly { user_id?: string; name?: string }[] },
   request: RequestParties | null | undefined,
   dismissed: ReadonlySet<string> = new Set(),

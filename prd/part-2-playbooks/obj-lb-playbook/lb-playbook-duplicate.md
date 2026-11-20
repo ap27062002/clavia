@@ -24,7 +24,7 @@ old_ids: []
 <!-- made by build.py: end -->
 
 ## 1. What it does
-Anyone on the Legal team who may see a playbook may copy it. The chat gate's Clone calls
+Anyone on the Legal side who may see a playbook may copy it. The chat gate's Clone calls
 `LB | playbook.duplicate`. The playbook view's title menu, on the canvas and on the link page, has no
 Clone: the PM took it out in LB-600 (obj-lb-playbook.lb-playbook-duplicate.r.the-title-menu-has-no-clone). The list's row menu has Duplicate
 too, which calls the same automation: it left the list in LB-309 and came back in LB-212
@@ -168,7 +168,7 @@ The version row still writes `by_label` "Unknown user" (live:playbook.duplicate.
 an old member field that goes with obj-lb-playbook.r.old-member-fields-go-after-the-move.
 
 #### obj-lb-playbook.lb-playbook-duplicate.r.clone-is-offered-only-where-it-can-run · Clone is offered only where the copy can run
-**While** the person is not the owner and the playbook was never published, **the system shall** not offer Clone, so nobody is offered a copy that is always refused; the owner, and anyone on the Legal team reading a playbook that has a published version, is offered it.
+**While** the person is not the owner and the playbook was never published, **the system shall** not offer Clone, so nobody is offered a copy that is always refused; the owner, and anyone on the Legal side reading a playbook that has a published version, is offered it.
 
 ```rule
 id: obj-lb-playbook.lb-playbook-duplicate.r.clone-is-offered-only-where-it-can-run
@@ -184,6 +184,7 @@ proofs: []
 sources:
   - pm:answers.md "yes, use the recommended option for each of the small two-way questions of part-2-playbooks"
   - live:playbook.duplicate.v2.ts "only its owner can copy an unpublished playbook. Nothing was written."
+  - pm:request-2026-11-19-side-and-level-access.md "I can have a person with legal, I can have a non-legal role, I can have an admin role"
 ```
 
 #### obj-lb-playbook.lb-playbook-duplicate.r.the-title-menu-has-no-clone · The playbook view's title menu offers no Clone
@@ -228,8 +229,8 @@ Who may see the source at all is obj-lb-playbook.r.who-may-see-a-playbook. Today
 not check that, so a direct call can copy the published version of a restricted playbook; the
 decided rule closes it on the server.
 
-#### obj-lb-playbook.lb-playbook-duplicate.r.only-legal-may-copy · Only someone on the Legal team may copy a playbook
-**If** a person who holds no Legal role asks to copy a playbook, **then the system shall** refuse and write nothing, because a copy is a new playbook; they may still view and download the playbooks shared with them.
+#### obj-lb-playbook.lb-playbook-duplicate.r.only-legal-may-copy · Only someone on the Legal side may copy a playbook
+**If** a person who does not hold the Legal access side role asks to copy a playbook, **then the system shall** refuse and write nothing, because a copy is a new playbook; they may still view and download the playbooks shared with them. The gate reads the Legal access role in `legalAccess`. A share role on a chat never counts.
 
 ```rule
 id: obj-lb-playbook.lb-playbook-duplicate.r.only-legal-may-copy
@@ -238,12 +239,13 @@ uses: [obj-lb-playbook.c.may-create]
 cases: [who-may]
 states: [obj-lb-playbook.s.live]
 status: decided
-decision: dec.2026-11-02.who-may-see-and-change-a-playbook
+decision: dec.2026-11-19.side-and-level-roles-given-by-six-teams
 questions: [q.obj-lb-playbook-non-legal-clone]
 examples: [obj-lb-playbook.lb-playbook-duplicate.x.nora-cannot-clone]
 proofs: []
 sources:
   - pm:answers.md "only Legal may clone: a clone is a kind of create, so a Non-Legal person cannot clone a playbook"
+  - pm:request-2026-11-19-side-and-level-access.md "I can have a person with legal, I can have a non-legal role, I can have an admin role"
 ```
 
 Today anyone who may see a playbook may clone it, and the chat gate offers Clone to everyone it
@@ -418,7 +420,7 @@ case: who-may
 states: [obj-lb-playbook.s.draft]
 given:
   - Ana owns the draft "Vendor MSA", never published
-  - Priya is an Admin on the Legal team and reads it
+  - Priya is a Legal Admin and reads it
 when: Priya opens its chat, which is Ana's
 then:
   - the chat gate offers no Clone
@@ -432,7 +434,7 @@ case: who-may
 states: [obj-lb-playbook.s.live]
 given:
   - Ana owns "Vendor MSA", published
-  - Ben is a Lawyer on the Legal team and may see it
+  - Ben is a lawyer on the Legal side and may see it
 when: Ana opens the title menu of "Vendor MSA", and Ben opens it on its link page
 then:
   - Ana's menu offers Rename, Versions, Archive and Delete, and no Clone
@@ -447,7 +449,7 @@ case: who-may
 states: [obj-lb-playbook.s.live]
 given:
   - Ana's "Vendor MSA" is published to the workspace
-  - Nora works in Sales, holds no Legal role, and may see it
+  - Nora works in Sales, does not hold the Legal access side role, and may see it
 when: Nora asks to clone "Vendor MSA"
 then:
   - the copy is refused, and nothing is written

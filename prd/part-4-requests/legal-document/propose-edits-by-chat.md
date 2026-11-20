@@ -240,7 +240,7 @@ rules: [legal-document.propose-edits-by-chat.r.clavia-proposes-from-both-chats]
 case: n/a: the main path, not a case
 states: [legal-document.s.live]
 given:
-  - RQ-1750's Northwind NDA says "two years" in its term clause; Ana has the Legal app role
+  - RQ-1750's Northwind NDA says "two years" in its term clause; Ana holds the Legal access role
 when: Ana asks Clavia in Ask about RQ-1750 "make the term three years"
 then:
   - the clause shows "two years" struck through and "three years" inserted, both marked as Clavia's
@@ -268,7 +268,7 @@ rules: [legal-document.propose-edits-by-chat.r.who-may-ask]
 case: who-may
 states: [legal-document.s.live]
 given:
-  - Priya asked for RQ-1750 and has no Legal role
+  - Priya asked for RQ-1750 and is on the Non-Legal side (no Legal access role)
 when: Priya asks Clavia in New Chat to change the Northwind NDA's term to three years
 then:
   - Clavia says only the legal team edits this document, and the document is unchanged
@@ -281,7 +281,7 @@ rules: [legal-document.propose-edits-by-chat.r.words-inside-a-pending-change]
 case: n/a: an edge of the main path, not a case
 states: [legal-document.s.live]
 given:
-  - Clavia proposed "1 December 2026" for "[Effective date]" in RQ-1750's Northwind NDA, and nobody has accepted or rejected it; Ana has the Legal app role
+  - Clavia proposed "1 December 2026" for "[Effective date]" in RQ-1750's Northwind NDA, and nobody has accepted or rejected it; Ana holds the Legal access role
 when: Ana asks Clavia in Ask about RQ-1750 "actually make the effective date 30 November 2026"
 then:
   - what q.legal-document-chat-edits-inside-a-pending-change decides; as built, the clause shows "[Effective date]" struck and "30 November 2026" inserted, one change of Clavia's
@@ -308,7 +308,7 @@ rules: [legal-document.propose-edits-by-chat.r.the-request-editor-opens-beside-t
 case: n/a: the main path, not a case
 states: [legal-document.s.live]
 given:
-  - Ana has the Legal app role and is the assignee of RQ-1750, whose Northwind NDA says "two years"
+  - Ana holds the Legal access role and is the assignee of RQ-1750, whose Northwind NDA says "two years"
 when: Ana asks Clavia in New Chat "change the Northwind NDA's term on RQ-1750 to three years", and the reply ends
 then:
   - beside the chat, the Northwind NDA opens in the request page's editor, v<n> of RQ-1750, with Show changes on and Clavia's change listed with Accept and Reject
@@ -336,7 +336,7 @@ rules: [legal-document.propose-edits-by-chat.r.a-document-clavia-adds-opens-besi
 case: n/a: the main path, not a case
 states: [legal-document.s.live]
 given:
-  - Ana has the Legal app role and is the assignee of RQ-1750, whose Northwind NDA has v1 and v2
+  - Ana holds the Legal access role and is the assignee of RQ-1750, whose Northwind NDA has v1 and v2
 when: Ana asks Clavia in RQ-1750's Ask chat to compare v1 with v2, answers Add it, and the reply ends
 then:
   - beside the chat, the new comparison opens in the request page's editor with Download, Email with Outlook, Open in Word and Open RQ-1750
@@ -379,7 +379,7 @@ case: n/a: the main path, not a case
 states: [legal-document.s.live]
 given:
   - Ana asks Clavia in New Chat to tighten the term clause of RQ-1750's Northwind NDA
-  - Ana has the Legal app role
+  - Ana holds the Legal access role
 when: Clavia writes its change into the NDA
 then:
   - the panel beside the chat shows the NDA's newest version as its Word file, Clavia's change marked by Clavia, and nothing can be typed

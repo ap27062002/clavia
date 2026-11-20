@@ -161,8 +161,8 @@ sources:
   - pm:request-2026-11-01-web-review-redline.md "History of decisions."
 ```
 
-#### obj-lb-contract-review-clause.r.who-may-redline · Only someone with an app Legal role may start, decide or complete a review
-**If** the caller is not signed in, or holds none of the app's Legal roles, **then the system shall** refuse to start a review, decide a clause or complete a review, and write nothing; the Review screen **shall** draw those controls only for a Legal role holder and tell anyone else why. Who is calling comes from the platform session alone, never from a member row (dec.2026-11-02.no-member-records). Whether this is who the PM wants to accept, reject, edit and restore clauses is still asked.
+#### obj-lb-contract-review-clause.r.who-may-redline · Only someone on the Legal side may start, decide or complete a review
+**If** the caller is not signed in, or is not on the Legal side, **then the system shall** refuse to start a review, decide a clause or complete a review, and write nothing; the Review screen **shall** draw those controls only for a person on the Legal side and tell anyone else why. Who is calling comes from the platform session alone, never from a member row (dec.2026-11-02.no-member-records). Whether this is who the PM wants to accept, reject, edit and restore clauses is still asked. Today the code counts a person as Legal when they hold one of three role ids kept in the code, the old Legal app role or one of two workspace Admin roles, so a Non-Legal workspace Admin passes; dec.2026-11-19.side-and-level-roles-given-by-six-teams has this gate read the Legal access side role from `legalAccess` like every other gate, so that read is a gap.
 
 ```rule
 id: obj-lb-contract-review-clause.r.who-may-redline
@@ -182,7 +182,7 @@ sources:
   - fe:clavia/screens/ReviewScreen.tsx "const canDecide = Boolean(me) && legal"
 ```
 
-Until 2026-11-02 every review write needed a member row: the decide-clause automation refused a call with no member key, and the screen said so. Since dec.2026-11-02.no-member-records the three review automations take the caller from the signed-in platform user, read their app roles (a failed read counts as not legal), and refuse anyone who is not signed in or holds no Legal role; a decision is recorded against the caller's platform user id, and `by_member_key` is no longer required. The screen draws Start, the clause decisions and Complete for Legal role holders only.
+Until 2026-11-02 every review write needed a member row: the decide-clause automation refused a call with no member key, and the screen said so. Since dec.2026-11-02.no-member-records the three review automations take the caller from the signed-in platform user, read their app roles (a failed read counts as not legal), and refuse anyone who is not signed in or holds none of the three role ids written into their code; a decision is recorded against the caller's platform user id, and `by_member_key` is no longer required. The screen draws Start, the clause decisions and Complete only for a person its own code counts as Legal. Since dec.2026-11-19.side-and-level-roles-given-by-six-teams the Review controls read the Legal side like every gate: the Legal access side role, from the settings row's `legalAccess.legalSideRoleIds`, with no id in the code, no fallback, and a refusal when the setting is empty. A share role on a chat or a document never counts. The ids kept in the three automations and the screen are a gap.
 
 #### obj-lb-contract-review-clause.r.a-stale-redline-is-refused · Two people deciding one clause at once
 **If** a person accepts, rejects, edits or restores a clause that someone else changed after the screen loaded it, **the system shall** do what the PM decides. The recommended answer is to refuse the second write and reload that clause, as dec.2026-10-29.a-stale-write-is-refused does elsewhere.
@@ -251,11 +251,11 @@ rules: [obj-lb-contract-review-clause.r.who-may-redline]
 case: who-may
 states: []
 given:
-  - Priya is signed in and holds none of the app's Legal roles
+  - Priya is signed in and does not hold the Legal access side role
 when: Priya opens the Review screen of a contract under review
 then:
   - no Accept, Reject, Start or Complete control is offered to her, and nothing is saved
-  - the screen tells her only someone with a Legal role can start, decide or complete a review
+  - the screen tells her only someone on the Legal side can start, decide or complete a review
   - read back: a call she sends by hand to decide clause 4 is refused with "Only a person with a Legal role in this app may" and clause 4 is unchanged
 proof: none
 ```
@@ -324,9 +324,9 @@ answer: none
 ```question
 id: q.obj-lb-contract-review-clause-who-may-redline
 blocks: [obj-lb-contract-review-clause.r.who-may-redline]
-ask: Who may accept, reject, edit and restore clauses on the web Review screen, and press Finish review? Since dec.2026-11-02.no-member-records no member row is read: the review automations and the screen let only a signed-in holder of an app Legal role start, decide or complete a review. Intake lets any signed-in user act (dec.2026-10-31.intake-people-are-platform-users). Is the Legal role who should redline?
-options: [only holders of an app Legal role, as the review automations and the screen do since dec.2026-11-02.no-member-records (recommended); any signed-in user, as Intake does; only the lawyer the contract or its request is assigned to]
-recommended: only holders of an app Legal role, as the review automations and the screen do since dec.2026-11-02.no-member-records
+ask: Who may accept, reject, edit and restore clauses on the web Review screen, and press Finish review? Since dec.2026-11-02.no-member-records no member row is read: the review automations and the screen let only a signed-in person on the Legal side start, decide or complete a review, and since dec.2026-11-19.side-and-level-roles-given-by-six-teams that gate reads the Legal access side role. Intake lets any signed-in user act (dec.2026-10-31.intake-people-are-platform-users). Is the Legal side who should redline?
+options: [only people on the Legal side, at any level, as the review automations and the screen do since dec.2026-11-02.no-member-records (recommended); any signed-in user, as Intake does; only the lawyer the contract or its request is assigned to]
+recommended: only people on the Legal side, at any level, as the review automations and the screen do since dec.2026-11-02.no-member-records
 default_if_no_answer: wait
 door: one-way
 who: the PM team

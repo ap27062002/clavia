@@ -4,15 +4,31 @@ import { describe, expect, it } from 'vitest'
 
 import { isLatestVersion, liveEditorFile, opensReadOnly } from '@/data/intakeRecords'
 import { isLegalUser } from '@/data/members'
+import { NO_ACCESS, type LegalAccess } from '@/data/access'
+
+// Open in Word is the Legal side's, at any level (legal-document.open-in-editor.r.who-may,
+// dec.2026-11-19.side-and-level-roles-given-by-six-teams). Made-up ids.
+const access: LegalAccess = {
+  legalSideRoleIds: ['role-legal'],
+  nonLegalSideRoleIds: ['role-non-legal'],
+  adminRoleIds: ['role-admin'],
+  seniorRoleIds: ['role-senior'],
+  juniorRoleIds: ['role-junior'],
+}
 
 describe('isLegalUser (r.who-may)', () => {
-  it('is true for the Legal or an Admin app role only', () => {
-    expect(isLegalUser(['6ad80beb1459405421d1ee80', '6ae6e7c2bb03e47586493e1f'])).toBe(true)
-    expect(isLegalUser(['6ae5d9479bb47a32e2e92165'])).toBe(true)
-    expect(isLegalUser(['6ae6e7c19bb47a32e2e9219a'])).toBe(true)
-    expect(isLegalUser(['6ad80beb1459405421d1ee80'])).toBe(false)
-    expect(isLegalUser([])).toBe(false)
-    expect(isLegalUser(undefined)).toBe(false)
+  it('is true for the Legal access side role, at any level', () => {
+    expect(isLegalUser({ roleIds: ['other', 'role-legal'], access })).toBe(true)
+    expect(isLegalUser({ roleIds: ['role-legal', 'role-admin'], access })).toBe(true)
+    expect(isLegalUser({ roleIds: ['role-legal', 'role-junior'], access })).toBe(true)
+  })
+  it('is false for a Non-Legal Admin, a share Admin, a level alone, an empty setting, or no roles', () => {
+    expect(isLegalUser({ roleIds: ['role-non-legal', 'role-admin'], access })).toBe(false)
+    expect(isLegalUser({ roleIds: ['role-share-admin'], access })).toBe(false)
+    expect(isLegalUser({ roleIds: ['role-admin'], access })).toBe(false)
+    expect(isLegalUser({ roleIds: ['role-legal'], access: NO_ACCESS })).toBe(false)
+    expect(isLegalUser({ roleIds: [], access })).toBe(false)
+    expect(isLegalUser({ roleIds: undefined, access })).toBe(false)
   })
 })
 

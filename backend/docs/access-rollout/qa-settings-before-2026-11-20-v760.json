@@ -1,0 +1,1338 @@
+{
+ "standard": false,
+ "modifiedTime": 1795125708910,
+ "deleted": false,
+ "lastPlatformUpdateBy": 19752,
+ "entityType": "legal_intake_settings",
+ "lastModifiedBy": 19752,
+ "ownerUserId": 195542,
+ "createdTime": 1792844782889,
+ "id": "e_6adca3ee45359d0b508ab722",
+ "lastPlatformUpdateOn": 1795125708910,
+ "version": 760,
+ "properties": {
+  "legalAccess": {
+   "seniorRoleIds": [
+    "6ae6e7c1bb03e47586493e1e"
+   ],
+   "adminRoleIds": [
+    "6ae5d9479bb47a32e2e92165",
+    "6ae6e7c19bb47a32e2e9219a"
+   ],
+   "legalTeamId": "6ae6e719bb03e47586493e1c",
+   "legalRoleIds": [
+    "6ae5d9479bb47a32e2e92165",
+    "6ae6e7c19bb47a32e2e9219a"
+   ],
+   "nonLegalSideRoleIds": [
+    "6aff1028c101c8161008b7fa"
+   ],
+   "juniorRoleIds": [
+    "6ae6e7c29bb47a32e2e9219b"
+   ],
+   "applicationId": "app-7d0745e1e831",
+   "teamAdminRoleId": "6ae6e7c19bb47a32e2e9219a",
+   "legalSideRoleIds": [
+    "6aff1028c101c8161008b7f9"
+   ]
+  },
+  "workingDays": [
+   "mon",
+   "tue",
+   "wed",
+   "thu",
+   "fri"
+  ],
+  "timezone": "Asia/Kolkata",
+  "ack": true,
+  "sharepoint": {
+   "host": "https://unifyapps.sharepoint.com",
+   "connectionId": "6a5dd9741001c143f099d23d",
+   "site": "sites/chargepointlegalusecase",
+   "library": "Clavia/QA",
+   "wordAddin": {
+    "id": "7da1bc28-ebb8-493b-b271-6c8054d7c2d6",
+    "version": "1.0.1.0",
+    "store": "developer",
+    "storeType": "Registry"
+   }
+  },
+  "updates": {
+   "waiting": true,
+   "picked": true,
+   "done": true
+  },
+  "split": true,
+  "holidays": [],
+  "design": {
+   "signRules": {
+    "fall": {
+     "svc": "Clavia e-sign",
+     "ppl": [
+      "Grace Coleman"
+     ],
+     "n": "Everything else"
+    },
+    "list": [
+     {
+      "n": "Standard NDAs",
+      "on": 1,
+      "cs": [
+       [
+        "Type",
+        "is",
+        "NDA"
+       ],
+       [
+        "Paper",
+        "is",
+        "Ours"
+       ]
+      ],
+      "ppl": [
+       "Lumen signs by itself"
+      ],
+      "svc": "Clavia e-sign",
+      "jn": []
+     },
+     {
+      "n": "Big deals",
+      "on": 1,
+      "cs": [
+       [
+        "Yearly value",
+        "is more than",
+        "\u00a31,000,000"
+       ]
+      ],
+      "ppl": [
+       "Grace Coleman",
+       "Tom Fisher"
+      ],
+      "svc": "Clavia e-sign",
+      "jn": []
+     },
+     {
+      "n": "Their paper",
+      "on": 1,
+      "cs": [
+       [
+        "Paper",
+        "is",
+        "Theirs"
+       ],
+       [
+        "Stage of document",
+        "is",
+        "Out for signature"
+       ]
+      ],
+      "ppl": [
+       "Grace Coleman",
+       "Tom Fisher"
+      ],
+      "svc": "Clavia e-sign",
+      "jn": []
+     },
+     {
+      "n": "Companies in the US",
+      "on": 1,
+      "cs": [
+       [
+        "Counterparty country",
+        "is",
+        "United States"
+       ]
+      ],
+      "ppl": [
+       "Grace Coleman"
+      ],
+      "svc": "DocuSign",
+      "jn": []
+     },
+     {
+      "n": "Companies in India",
+      "on": 1,
+      "cs": [
+       [
+        "Counterparty country",
+        "is",
+        "India"
+       ]
+      ],
+      "ppl": [
+       "Arjun Rao"
+      ],
+      "svc": "Clavia e-sign",
+      "jn": []
+     }
+    ]
+   },
+   "apRules": [
+    {
+     "n": "Big reseller deals",
+     "on": 1,
+     "cs": [
+      [
+       "Type",
+       "is",
+       "Reseller agreement"
+      ],
+      [
+       "Yearly value",
+       "is more than",
+       "\u00a3250,000"
+      ]
+     ],
+     "ppl": [
+      "Grace Coleman"
+     ],
+     "jn": [],
+     "rem": "2 working days"
+    },
+    {
+     "n": "Large customer deals",
+     "on": 1,
+     "cs": [
+      [
+       "Type",
+       "is",
+       "Customer contract"
+      ],
+      [
+       "Yearly value",
+       "is more than",
+       "\u00a31,000,000"
+      ]
+     ],
+     "ppl": [
+      "Grace Coleman",
+      "Tom Fisher"
+     ],
+     "jn": [
+      "",
+      "and"
+     ],
+     "rem": "2 working days"
+    },
+    {
+     "n": "Deals in India",
+     "on": 1,
+     "cs": [
+      [
+       "Counterparty country",
+       "is",
+       "India"
+      ]
+     ],
+     "ppl": [
+      "Arjun Rao"
+     ],
+     "jn": [],
+     "rem": "2 working days"
+    },
+    {
+     "n": "Law other than England and Wales",
+     "on": 1,
+     "cs": [
+      [
+       "Governing law",
+       "is not",
+       "England and Wales"
+      ]
+     ],
+     "ppl": [
+      "Ana Mehta",
+      "Elena Petrova",
+      "Grace Coleman"
+     ],
+     "jn": [
+      "",
+      "or",
+      "then"
+     ],
+     "rem": "1 working day"
+    },
+    {
+     "n": "Changed NDAs",
+     "on": 1,
+     "cs": [
+      [
+       "Type",
+       "is",
+       "NDA"
+      ],
+      [
+       "Version changes",
+       "is",
+       "Version upgraded"
+      ]
+     ],
+     "ppl": [
+      "Ana Mehta"
+     ],
+     "jn": [],
+     "rem": "1 working day"
+    },
+    {
+     "n": "Their paper at signing",
+     "on": 0,
+     "cs": [
+      [
+       "Paper",
+       "is",
+       "Theirs"
+      ],
+      [
+       "Stage of document",
+       "is",
+       "Out for signature"
+      ]
+     ],
+     "ppl": [
+      "Grace Coleman"
+     ],
+     "jn": [],
+     "rem": "2 working days"
+    }
+   ],
+   "settings": {
+    "rr": [
+     {
+      "n": "NDAs on our paper",
+      "on": 0,
+      "cs": [
+       [
+        "Type",
+        "is",
+        "NDA"
+       ],
+       [
+        "Paper",
+        "is",
+        "Ours"
+       ]
+      ],
+      "to": "No one: leave it in Unassigned",
+      "hb": "clavia",
+      "due": 2
+     },
+     {
+      "n": "Large deals",
+      "on": 0,
+      "cs": [
+       [
+        "Type",
+        "is",
+        "Customer contract"
+       ],
+       [
+        "Yearly value",
+        "is more than",
+        "\u00a31,000,000"
+       ]
+      ],
+      "to": "Grace Coleman",
+      "hb": "first",
+      "due": 3
+     },
+     {
+      "n": "Privacy",
+      "on": 0,
+      "cs": [
+       [
+        "Type",
+        "is",
+        "Privacy question"
+       ]
+      ],
+      "to": "Elena Petrova",
+      "hb": "first",
+      "due": 3
+     },
+     {
+      "n": "Order forms",
+      "on": 0,
+      "cs": [
+       [
+        "Type",
+        "is",
+        "Order form"
+       ]
+      ],
+      "to": "Ana Mehta",
+      "hb": "first",
+      "due": 2
+     },
+     {
+      "n": "Deals in India",
+      "on": 0,
+      "cs": [
+       [
+        "Counterparty country",
+        "is",
+        "India"
+       ]
+      ],
+      "to": "Arjun Rao",
+      "hb": "first",
+      "due": 3
+     },
+     {
+      "n": "Deal desk",
+      "on": 0,
+      "cs": [
+       [
+        "Intake channel",
+        "is",
+        "Salesforce"
+       ]
+      ],
+      "to": "Ana Mehta",
+      "hb": "first",
+      "due": 2
+     },
+     {
+      "n": "Questions from Teams",
+      "on": 0,
+      "cs": [
+       [
+        "Intake channel",
+        "is",
+        "Microsoft Teams"
+       ],
+       [
+        "Type",
+        "is",
+        "Advice"
+       ]
+      ],
+      "to": "Elena Petrova",
+      "hb": "lawyer",
+      "due": 4
+     },
+     {
+      "n": "US law",
+      "on": 0,
+      "cs": [
+       [
+        "Governing law",
+        "is",
+        "New York"
+       ]
+      ],
+      "to": "Grace Coleman",
+      "hb": "lawyer",
+      "due": 5
+     }
+    ],
+    "shared": [],
+    "types": [
+     {
+      "n": "SOW",
+      "fields": [
+       {
+        "n": "Companies signing",
+        "k": "Text",
+        "i": "Required"
+       },
+       {
+        "n": "What they need",
+        "k": "Pick from a list",
+        "i": "Required"
+       },
+       {
+        "n": "Start date",
+        "k": "Date",
+        "i": "Optional"
+       },
+       {
+        "n": "End date",
+        "k": "Date",
+        "i": "Not asked"
+       },
+       {
+        "n": "Yearly value",
+        "k": "Amount",
+        "i": "Optional"
+       },
+       {
+        "n": "Governing law",
+        "k": "Pick from a list",
+        "i": "Not asked"
+       }
+      ]
+     },
+     {
+      "n": "MSA",
+      "fields": [
+       {
+        "n": "Companies signing",
+        "k": "Text",
+        "i": "Required"
+       },
+       {
+        "n": "What they need",
+        "k": "Pick from a list",
+        "i": "Required"
+       },
+       {
+        "n": "Start date",
+        "k": "Date",
+        "i": "Optional"
+       },
+       {
+        "n": "End date",
+        "k": "Date",
+        "i": "Not asked"
+       },
+       {
+        "n": "Yearly value",
+        "k": "Amount",
+        "i": "Optional"
+       },
+       {
+        "n": "Governing law",
+        "k": "Pick from a list",
+        "i": "Not asked"
+       }
+      ]
+     },
+     {
+      "n": "NDA",
+      "fields": [
+       {
+        "n": "Companies signing",
+        "k": "Text",
+        "i": "Required"
+       },
+       {
+        "n": "What they need",
+        "k": "Pick from a list",
+        "i": "Required"
+       },
+       {
+        "n": "Start date",
+        "k": "Date",
+        "i": "Optional"
+       },
+       {
+        "n": "End date",
+        "k": "Date",
+        "i": "Not asked"
+       },
+       {
+        "n": "Yearly value",
+        "k": "Amount",
+        "i": "Optional"
+       },
+       {
+        "n": "Governing law",
+        "k": "Pick from a list",
+        "i": "Not asked"
+       }
+      ]
+     },
+     {
+      "n": "Customer contract",
+      "fields": [
+       {
+        "n": "Companies signing",
+        "k": "Text",
+        "i": "Required"
+       },
+       {
+        "n": "What they need",
+        "k": "Pick from a list",
+        "i": "Required"
+       },
+       {
+        "n": "Start date",
+        "k": "Date",
+        "i": "Optional"
+       },
+       {
+        "n": "End date",
+        "k": "Date",
+        "i": "Not asked"
+       },
+       {
+        "n": "Yearly value",
+        "k": "Amount",
+        "i": "Required"
+       },
+       {
+        "n": "Governing law",
+        "k": "Pick from a list",
+        "i": "Not asked"
+       }
+      ]
+     },
+     {
+      "n": "Reseller agreement",
+      "fields": [
+       {
+        "n": "Companies signing",
+        "k": "Text",
+        "i": "Required"
+       },
+       {
+        "n": "What they need",
+        "k": "Pick from a list",
+        "i": "Required"
+       },
+       {
+        "n": "Start date",
+        "k": "Date",
+        "i": "Optional"
+       },
+       {
+        "n": "End date",
+        "k": "Date",
+        "i": "Not asked"
+       },
+       {
+        "n": "Yearly value",
+        "k": "Amount",
+        "i": "Optional"
+       },
+       {
+        "n": "Governing law",
+        "k": "Pick from a list",
+        "i": "Not asked"
+       }
+      ]
+     },
+     {
+      "n": "Supplier agreement",
+      "fields": [
+       {
+        "n": "Budget holder",
+        "k": "Text",
+        "i": "Required"
+       },
+       {
+        "n": "Companies signing",
+        "k": "Text",
+        "i": "Required"
+       },
+       {
+        "n": "What they need",
+        "k": "Pick from a list",
+        "i": "Required"
+       },
+       {
+        "n": "Start date",
+        "k": "Date",
+        "i": "Optional"
+       },
+       {
+        "n": "End date",
+        "k": "Date",
+        "i": "Not asked"
+       },
+       {
+        "n": "Yearly value",
+        "k": "Amount",
+        "i": "Optional"
+       },
+       {
+        "n": "Governing law",
+        "k": "Pick from a list",
+        "i": "Not asked"
+       }
+      ]
+     },
+     {
+      "n": "Order form",
+      "fields": [
+       {
+        "n": "Companies signing",
+        "k": "Text",
+        "i": "Required"
+       },
+       {
+        "n": "What they need",
+        "k": "Pick from a list",
+        "i": "Required"
+       },
+       {
+        "n": "Start date",
+        "k": "Date",
+        "i": "Optional"
+       },
+       {
+        "n": "End date",
+        "k": "Date",
+        "i": "Not asked"
+       },
+       {
+        "n": "Yearly value",
+        "k": "Amount",
+        "i": "Optional"
+       },
+       {
+        "n": "Governing law",
+        "k": "Pick from a list",
+        "i": "Not asked"
+       }
+      ]
+     },
+     {
+      "n": "Advice",
+      "fields": []
+     },
+     {
+      "n": "Privacy question",
+      "fields": [
+       {
+        "n": "Counterparty",
+        "k": "Text",
+        "i": "Optional"
+       }
+      ]
+     }
+    ],
+    "tperm": {
+     "Approver": [
+      1,
+      0,
+      1,
+      0,
+      0
+     ],
+     "Lawyer": [
+      1,
+      1,
+      0,
+      1,
+      0
+     ],
+     "Admin": [
+      1,
+      1,
+      1,
+      1,
+      1
+     ],
+     "Member": [
+      1,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "teams": [
+     [
+      "Admin",
+      "Runs Clavia for everyone"
+     ],
+     [
+      "Lawyer",
+      "Drafts and sends contracts"
+     ],
+     [
+      "Approver",
+      "Says OK when asked"
+     ],
+     [
+      "Member",
+      "Asks legal for help"
+     ]
+    ],
+    "ty": [
+     {
+      "n": "SOW",
+      "c": 1,
+      "cnt": "640",
+      "spot": "A statement of work under an existing MSA.",
+      "sh": {},
+      "f": {
+       "Companies signing": {
+        "i": "Required",
+        "d": 1,
+        "c": 1
+       },
+       "What they need": {
+        "i": "Required",
+        "d": 0,
+        "c": 1
+       },
+       "Start date": {
+        "i": "Optional",
+        "d": 1,
+        "c": 1
+       },
+       "End date": {
+        "i": "Not asked",
+        "d": 1,
+        "c": 1
+       },
+       "Yearly value": {
+        "i": "Optional",
+        "d": 1,
+        "c": 1
+       },
+       "Governing law": {
+        "i": "Not asked",
+        "d": 1,
+        "c": 0
+       }
+      }
+     },
+     {
+      "n": "MSA",
+      "c": 1,
+      "cnt": "310",
+      "spot": "A master services agreement that later SOWs and order forms sit under.",
+      "sh": {},
+      "f": {
+       "Companies signing": {
+        "i": "Required",
+        "d": 1,
+        "c": 1
+       },
+       "What they need": {
+        "i": "Required",
+        "d": 0,
+        "c": 1
+       },
+       "Start date": {
+        "i": "Optional",
+        "d": 1,
+        "c": 1
+       },
+       "End date": {
+        "i": "Not asked",
+        "d": 1,
+        "c": 1
+       },
+       "Yearly value": {
+        "i": "Optional",
+        "d": 1,
+        "c": 1
+       },
+       "Governing law": {
+        "i": "Not asked",
+        "d": 1,
+        "c": 0
+       }
+      }
+     },
+     {
+      "n": "NDA",
+      "c": 1,
+      "cnt": "2,140",
+      "spot": "Someone wants to share private information with another company, or the other side sent an NDA.",
+      "sh": {},
+      "f": {
+       "Companies signing": {
+        "i": "Required",
+        "d": 1,
+        "c": 1
+       },
+       "What they need": {
+        "i": "Required",
+        "d": 0,
+        "c": 1
+       },
+       "Start date": {
+        "i": "Optional",
+        "d": 1,
+        "c": 1
+       },
+       "End date": {
+        "i": "Not asked",
+        "d": 1,
+        "c": 1
+       },
+       "Yearly value": {
+        "i": "Optional",
+        "d": 1,
+        "c": 1
+       },
+       "Governing law": {
+        "i": "Not asked",
+        "d": 1,
+        "c": 0
+       }
+      }
+     },
+     {
+      "n": "Customer contract",
+      "c": 1,
+      "cnt": "5,100",
+      "spot": "A deal with a customer, on our paper or theirs.",
+      "sh": {
+       "Yearly value": {
+        "i": "Required",
+        "d": 1,
+        "c": 1
+       }
+      },
+      "f": {
+       "Companies signing": {
+        "i": "Required",
+        "d": 1,
+        "c": 1
+       },
+       "What they need": {
+        "i": "Required",
+        "d": 0,
+        "c": 1
+       },
+       "Start date": {
+        "i": "Optional",
+        "d": 1,
+        "c": 1
+       },
+       "End date": {
+        "i": "Not asked",
+        "d": 1,
+        "c": 1
+       },
+       "Yearly value": {
+        "i": "Required",
+        "d": 1,
+        "c": 1
+       },
+       "Governing law": {
+        "i": "Not asked",
+        "d": 1,
+        "c": 0
+       }
+      }
+     },
+     {
+      "n": "Reseller agreement",
+      "c": 1,
+      "cnt": "37",
+      "spot": "A partner who will sell our products.",
+      "sh": {},
+      "f": {
+       "Companies signing": {
+        "i": "Required",
+        "d": 1,
+        "c": 1
+       },
+       "What they need": {
+        "i": "Required",
+        "d": 0,
+        "c": 1
+       },
+       "Start date": {
+        "i": "Optional",
+        "d": 1,
+        "c": 1
+       },
+       "End date": {
+        "i": "Not asked",
+        "d": 1,
+        "c": 1
+       },
+       "Yearly value": {
+        "i": "Optional",
+        "d": 1,
+        "c": 1
+       },
+       "Governing law": {
+        "i": "Not asked",
+        "d": 1,
+        "c": 0
+       }
+      }
+     },
+     {
+      "n": "Supplier agreement",
+      "c": 1,
+      "cnt": "1,206",
+      "spot": "Something Lumen is buying from another company.",
+      "sh": {},
+      "f": {
+       "Budget holder": {
+        "i": "Required",
+        "d": 0,
+        "c": 1
+       },
+       "Companies signing": {
+        "i": "Required",
+        "d": 1,
+        "c": 1
+       },
+       "What they need": {
+        "i": "Required",
+        "d": 0,
+        "c": 1
+       },
+       "Start date": {
+        "i": "Optional",
+        "d": 1,
+        "c": 1
+       },
+       "End date": {
+        "i": "Not asked",
+        "d": 1,
+        "c": 1
+       },
+       "Yearly value": {
+        "i": "Optional",
+        "d": 1,
+        "c": 1
+       },
+       "Governing law": {
+        "i": "Not asked",
+        "d": 1,
+        "c": 0
+       }
+      }
+     },
+     {
+      "n": "Order form",
+      "c": 1,
+      "cnt": "980",
+      "spot": "A short order under an existing customer contract.",
+      "sh": {},
+      "f": {
+       "Companies signing": {
+        "i": "Required",
+        "d": 1,
+        "c": 1
+       },
+       "What they need": {
+        "i": "Required",
+        "d": 0,
+        "c": 1
+       },
+       "Start date": {
+        "i": "Optional",
+        "d": 1,
+        "c": 1
+       },
+       "End date": {
+        "i": "Not asked",
+        "d": 1,
+        "c": 1
+       },
+       "Yearly value": {
+        "i": "Optional",
+        "d": 1,
+        "c": 1
+       },
+       "Governing law": {
+        "i": "Not asked",
+        "d": 1,
+        "c": 0
+       }
+      }
+     },
+     {
+      "n": "Advice",
+      "c": 0,
+      "cnt": "402",
+      "spot": "A question for legal that is not about one contract.",
+      "sh": {},
+      "f": {}
+     },
+     {
+      "n": "Privacy question",
+      "c": 0,
+      "cnt": "158",
+      "spot": "Questions about personal data, a DPA, or a security questionnaire.",
+      "sh": {},
+      "f": {
+       "Counterparty": {
+        "i": "Optional",
+        "d": 0,
+        "c": 1
+       }
+      }
+     }
+    ],
+    "fl": {
+     "Start date": {
+      "how": "The date the contract starts. If it says \"from signing\", use the last signature date.",
+      "shared": false,
+      "k": "Date"
+     },
+     "Counterparty": {
+      "how": "The other company, if there is one.",
+      "k": "Text"
+     },
+     "Companies signing": {
+      "how": "The legal names of everyone who signs, from the ask or the opening paragraph.",
+      "shared": false,
+      "k": "Text"
+     },
+     "End date": {
+      "how": "The date it ends if no one renews it. Work it out from the start date and length if needed.",
+      "shared": false,
+      "k": "Date"
+     },
+     "Budget holder": {
+      "how": "Who at Lumen owns the budget for this supplier.",
+      "k": "Text"
+     },
+     "What they need": {
+      "how": "Whether they want us to draft it, review their paper, end or renew it, or sign a final copy.",
+      "shared": false,
+      "opts": [
+       "NDA",
+       "MSA",
+       "SOW",
+       "Order form",
+       "Something else"
+      ],
+      "k": "Pick from a list"
+     },
+     "Yearly value": {
+      "how": "What the other side pays each year. Copied from Salesforce when there is a deal.",
+      "shared": false,
+      "k": "Amount"
+     },
+     "Governing law": {
+      "how": "The country whose law the contract follows. Usually near the end.",
+      "shared": false,
+      "opts": [
+       "India",
+       "England and Wales",
+       "New York",
+       "Delaware",
+       "Singapore"
+      ],
+      "k": "Pick from a list"
+     }
+    },
+    "nt": {
+     "ch": [
+      "In Clavia",
+      "Email"
+     ],
+     "on": 1
+    },
+    "members": [
+     [
+      "GC",
+      "Grace Coleman",
+      "grace.coleman@lumen.io",
+      "Admin"
+     ],
+     [
+      "RB",
+      "Roger Bennett",
+      "roger.bennett@lumen.io",
+      "Admin"
+     ],
+     [
+      "AM",
+      "Ana Mehta",
+      "ana.mehta@lumen.io",
+      "Lawyer"
+     ],
+     [
+      "EP",
+      "Elena Petrova",
+      "elena.petrova@lumen.io",
+      "Lawyer"
+     ],
+     [
+      "MR",
+      "Matt Rivera",
+      "matt.rivera@lumen.io",
+      "Lawyer"
+     ],
+     [
+      "AR",
+      "Aisha Rahman",
+      "aisha.rahman@lumen.io",
+      "Lawyer"
+     ],
+     [
+      "JW",
+      "James Whitfield",
+      "james.whitfield@lumen.io",
+      "Lawyer"
+     ],
+     [
+      "ML",
+      "Marcus Lee",
+      "marcus.lee@lumen.io",
+      "Lawyer"
+     ],
+     [
+      "NA",
+      "Nina Alvarez",
+      "nina.alvarez@lumen.io",
+      "Lawyer"
+     ],
+     [
+      "TF",
+      "Tom Fisher",
+      "tom.fisher@lumen.io",
+      "Approver"
+     ],
+     [
+      "AR",
+      "Arjun Rao",
+      "arjun.rao@lumen.io",
+      "Approver"
+     ],
+     [
+      "RV",
+      "Rahul Verma",
+      "rahul.verma@lumen.io",
+      "Member"
+     ],
+     [
+      "MI",
+      "Meera Iyer",
+      "meera.iyer@lumen.io",
+      "Member"
+     ]
+    ],
+    "rfall": {
+     "due": 3,
+     "hb": "lawyer",
+     "to": "No one: leave it in Unassigned",
+     "n": "Everything else"
+    }
+   }
+  },
+  "portalBaseUrl": "",
+  "ignore": true,
+  "currency": "GBP",
+  "company": "Chargepoint",
+  "key": "default",
+  "ackText": "Thanks {first}. This is {id}, with legal now. You can follow it here: {link}",
+  "whoMayAsk": "Anyone at the company",
+  "nextNumber": 1753,
+  "automationIds": {
+   "before_turn": "6adcef0b3eb44e40e00be9a4",
+   "note": "6add009a4c0e205463f23018",
+   "compare": "6add049d4c0e205463f2d4de",
+   "save_version": "6adf4d0a923f9d23880fb640",
+   "email_sync": "6ae729e36db84f2d754854f0",
+   "show": "6ae4fdc7b8d22b2196987ba9",
+   "sign": "6addd56ffabd1f57db884308",
+   "update": "6adca4097922217b4163b717",
+   "email_clean": "6ae729e13687116aed75546c",
+   "sharepoint": "6ae5fdc8bd879d1920878b09",
+   "document_card": "6aedb32703a4380110785a44",
+   "email_check": "6ae729e2bd879d1920d2a8e5",
+   "email_create": "6ae729e16db84f2d754854ee",
+   "email_outlook": "6ae729e0bd879d1920d2a88d",
+   "add_doc": "6add049cf14ba609d4f92000",
+   "sharepoint_sync": "6ae5fdca6c50a7193cb0ca5a",
+   "get": "6adca357a9322f77ca4a339d",
+   "docusign_sync": "6ae5ad503687116aeda74a8d",
+   "comment_change": "6add009cf14ba609d4f88640",
+   "create": "6adca356a9322f77ca4a336b",
+   "email_reply_version": "6ae729e36db84f2d754854f6",
+   "export": "6add049f4c0e205463f2d4f5",
+   "doc_change": "6add049ef14ba609d4f9200e",
+   "settings": "6adde3a9fabd1f57db8a6177",
+   "docusign": "6ae5ad4f6db84f2d75f8c4c9",
+   "approval": "6addd575fabd1f57db8843f2",
+   "update_draft": "6adcfd7f230de622dde3affc",
+   "templates": "6add09274c0e205463f33859",
+   "doc_api": "6adf4d01dc9159704c386e3d",
+   "team": "6add009bf14ba609d4f885d9",
+   "list": "6adca4087922217b4163b707",
+   "after_turn": "6adf523fdc9159704c39f9f3",
+   "word_comments": "6ae5dd923687116aedc93336",
+   "email_what_changed": "6ae729e1659a54485df3983a"
+  },
+  "detailsByType": [
+   {
+    "type": "NDA",
+    "fields": [
+     "Counterparty",
+     "Mutual or one-way",
+     "Who signs for them",
+     "What it's for"
+    ]
+   },
+   {
+    "type": "Contract review",
+    "fields": [
+     "Their document",
+     "Counterparty",
+     "Deal value",
+     "When it's needed"
+    ]
+   },
+   {
+    "type": "Drafting",
+    "fields": [
+     "Counterparty",
+     "The deal",
+     "What it's for",
+     "When it's needed"
+    ]
+   },
+   {
+    "type": "Advice",
+    "fields": [
+     "The question",
+     "When it's needed"
+    ]
+   },
+   {
+    "type": "Termination",
+    "fields": [
+     "The contract",
+     "Why we're ending it",
+     "Notice deadline"
+    ]
+   },
+   {
+    "type": "Privacy",
+    "fields": [
+     "Their DPA or questions",
+     "What personal data is involved",
+     "Counterparty"
+    ]
+   },
+   {
+    "type": "Signature",
+    "fields": [
+     "The final document",
+     "Who signs on each side"
+    ]
+   }
+  ],
+  "channels": {},
+  "ask": true,
+  "defaultDueIn": 5,
+  "cutoff": "17:00",
+  "playbookSharing": {
+   "workspaceUserGroupId": "all-app-users",
+   "enableArtifactSharing": true,
+   "publishDefaultScope": "workspace"
+  },
+  "signing": {
+   "provider": "docusign",
+   "docusign": {
+    "connectionId": "6a90288519330c5f1b6c023d"
+   },
+   "levels": [
+    {
+     "side": "them",
+     "rule": "all",
+     "who": [
+      "@contact"
+     ]
+    },
+    {
+     "side": "us",
+     "rule": "any",
+     "who": []
+    }
+   ],
+   "order": "sequential"
+  },
+  "outlook": {
+   "mode": "person"
+  }
+ }
+}

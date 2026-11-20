@@ -56,7 +56,7 @@ export default function RequestDocumentArtifact({ documentId, requestNumber }: {
   const { close, setExpanded } = useArtifactStore.getState()
   const navigate = useNavigate()
   const signedIn = useSignedInUser()
-  const legal = isLegalUser(signedIn.roleIds)
+  const legal = isLegalUser(signedIn)
   const refresh = useRefresh()
   const { data: found, loading, error } = useRequest(requestNumber)
   const r = found?.[0]

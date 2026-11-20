@@ -97,7 +97,7 @@ sources:
 ```
 
 #### legal-document.run-playbook.r.only-legal-runs · Only the legal side runs a playbook on a request's document
-**If** a person without the Legal or Admin app role asks to run a playbook on a request's document, **then the system shall** refuse it on the server for every call, not only by hiding Run, and run nothing.
+**If** a person without the Legal access role asks to run a playbook on a request's document, **then the system shall** refuse it on the server for every call, not only by hiding Run, and run nothing.
 
 ```rule
 id: legal-document.run-playbook.r.only-legal-runs
@@ -113,10 +113,11 @@ proofs: []
 sources:
   - fe:data/liveDoc.ts "if (!g.legal) return 'Only the legal team edits this document.'"
   - pm:answers.md "the legal side only (the Legal or Admin app role), checked on the server for every call"
+  - pm:request-2026-11-19-side-and-level-access.md "So now I would like to get this implemented um, everywhere in the complete application."
 ```
 
 #### legal-document.run-playbook.r.no-results-for-non-legal · A person who is not legal sees no playbook results
-**If** a person without the Legal or Admin app role opens a request document's side pane, **then the system shall** show them no playbook result of that document, and the server **shall** refuse them any read of one.
+**If** anyone off the Legal side opens a request document's side pane, **then the system shall** show them no playbook result of that document, and the server **shall** refuse them any read of one.
 
 ```rule
 id: legal-document.run-playbook.r.no-results-for-non-legal
@@ -131,10 +132,11 @@ examples: [legal-document.run-playbook.x.priya-sees-no-results]
 proofs: []
 sources:
   - pm:answers.md "no: a person who is not legal sees no playbook results at all"
+  - pm:request-2026-11-19-side-and-level-access.md "So now I would like to get this implemented um, everywhere in the complete application."
 ```
 
 #### legal-document.run-playbook.r.the-tab-for-non-legal · How the Playbook tab is drawn for a person who is not legal
-**While** a person without the Legal or Admin app role has a request document's side pane open, **the system shall not** draw its Playbook tab, and **shall** show them no result of any run.
+**While** a person outside Legal has a request document's side pane open, **the system shall not** draw its Playbook tab, and **shall** show them no result of any run.
 
 ```rule
 id: legal-document.run-playbook.r.the-tab-for-non-legal
@@ -150,6 +152,7 @@ proofs: []
 sources:
   - pm:answers.md "no: a person who is not legal sees no playbook results at all"
   - pm:answers.md "for a person who is not legal the pane shows Ask Clavia and Comments only"
+  - pm:request-2026-11-19-side-and-level-access.md "So now I would like to get this implemented um, everywhere in the complete application."
 ```
 
 #### legal-document.run-playbook.r.the-keyboard-is-words · The keyboard ways of both tabs are the Word add-in's
@@ -355,7 +358,7 @@ rules: [legal-document.run-playbook.r.a-run-checks-the-document-as-word-does, le
 case: n/a: the main path, not a case
 states: [legal-document.s.live]
 given:
-  - RQ-1750 has the Northwind NDA at v2; Ana has the Legal app role; the NDA playbook is live and Ana may see it
+  - RQ-1750 has the Northwind NDA at v2; Ana holds the Legal access role; the NDA playbook is live and Ana may see it
 when: Ana opens the NDA's Playbook tab, picks the NDA playbook and presses Run
 then:
   - a note at the foot of the list counts the clauses done while the run goes
@@ -399,7 +402,7 @@ rules: [legal-document.run-playbook.r.only-legal-runs]
 case: who-may
 states: [legal-document.s.live]
 given:
-  - Priya created RQ-1750 and has no Legal or Admin app role
+  - Priya created RQ-1750 and is a Non-Legal Admin: the Non-Legal access role and the Admin level role
 when: a call to run the NDA playbook on the Northwind NDA is made as Priya, from the screen or straight to the server
 then:
   - it is refused and nothing runs

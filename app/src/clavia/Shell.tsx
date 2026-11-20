@@ -135,8 +135,8 @@ export default function Shell() {
 
         <div className="rail-scroll">
           <div className="rail-group">
-            {/* Repository is for Legal roles only: nobody else sees it in the rail */}
-            {navFor(isLegalUser(me.roleIds)).map((item) => (
+            {/* Repository is for the Legal side only (`isLegalUser`): nobody else sees it in the rail */}
+            {navFor(isLegalUser(me)).map((item) => (
               <button
                 key={item.to}
                 className={`rail-item${item.primary ? ' rail-item-new' : ''}`}

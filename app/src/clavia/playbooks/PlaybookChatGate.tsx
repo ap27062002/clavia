@@ -5,7 +5,7 @@
 // (the chat's own header takes the composer away). Anyone else —
 // who reached it by a link or a typed address — is told so and offered a clone, which is
 // theirs to chat on: the agent never writes into a playbook its owner did not give it. Clone is
-// drawn only where it can run, and never for someone without a Legal role (`mayClonePlaybook`:
+// drawn only where it can run, and never for someone not on the Legal side (`mayClonePlaybook`:
 // obj-lb-playbook.lb-playbook-duplicate.r.only-legal-may-copy).
 //
 // ONE CHAT PER PLAYBOOK (LB-913, decided by Sujal, 17 Nov): the gate checks the STORED chat
@@ -96,7 +96,7 @@ export default function PlaybookChatGate({ playbookKey, children }: { playbookKe
   }, [refused, ready, opens, playbookKey, pathname])
   if (!ready) return <PageLoader label="Opening this chat…" />
   if (opens) return <>{children}</>
-  // an Admin on the Legal team sees the playbook, and may edit it in place, but may not open
+  // a Legal Admin sees the playbook, and may edit it in place, but may not open
   // someone else's chat unless they are also an actual chat editor
   // (obj-lb-playbook.r.editors-are-the-owner-and-chat-openers): the "owner's alone" message below
   if (refused) return <ArtifactBlocked kind="access" />

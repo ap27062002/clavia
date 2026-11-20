@@ -13,7 +13,7 @@ Each line names where its words come from. The action's own page is [part-1-chat
 ## In short
 
 - **Who may:** Clavia (`actor.clavia`).
-- **Started from:** Clavia (agent); the action Build the deck a chat job asks for, as the platform's own deck beside the chat.
+- **Started from:** the action Build the deck a chat job asks for, as the platform's own deck beside the chat.
 - **Its own rules:** 1 (1 decided).
 - **Linked things it reaches:** 0 rows. **People part way through:** 0 rows.
 

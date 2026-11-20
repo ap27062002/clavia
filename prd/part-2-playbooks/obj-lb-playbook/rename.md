@@ -319,7 +319,7 @@ pinned version's snapshot.
 | obj-lb-playbook.rename.t.name-taken | screen.rename-playbook-dialog.rename | Another live playbook already has this name. (not built) | today no rename is refused for a taken name, so nothing is said | obj-lb-playbook.rename.r.how-a-live-name-is-compared | no |
 | obj-lb-playbook.rename.t.renamed | screen.rename-playbook-dialog.rename | Renamed to “<name>” | the name is written, and Undo writes the old one back | obj-lb-playbook.rename.r.the-dialog-offers-undo | yes |
 | obj-lb-playbook.rename.t.failed-header | screen.playbook-artifact.name | Couldn't rename this artifact. Try again. | the word is artifact, while the dialog says playbook for the same failure | obj-lb-playbook.rename.r.a-failed-rename-says-so | no |
-| obj-lb-playbook.rename.t.list-item | screen.rename-playbook-dialog.rename | Rename (the list's row menu) | opens the Rename dialog; on the row for the owner only and not on an archived playbook, as the PM decided on 2026-11-04 | obj-lb-playbook.r.the-list-row-menu-holds-copy-link-and-download | yes |
+| obj-lb-playbook.rename.t.list-item | screen.rename-playbook-dialog.rename | Rename (the list's row menu) | opens the Rename dialog; on the row for the owner and for a Legal Admin on any row (obj-lb-playbook.r.a-legal-admin-does-everything-on-every-playbook, dec.2026-11-19.side-and-level-roles-given-by-six-teams), and not on an archived playbook | obj-lb-playbook.r.the-list-row-menu-holds-copy-link-and-download | yes |
 
 ## 8. Open questions
 

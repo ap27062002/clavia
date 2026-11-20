@@ -427,7 +427,7 @@ rules: [legal-document.apply-suggestion.r.apply-writes-into-the-live-document, l
 case: n/a: the main path, not a case
 states: [legal-document.s.live]
 given:
-  - Ana, who has the Legal app role, ran the NDA playbook on RQ-1750's Northwind NDA; the Term clause is red and its card offers Starting Position and Fallback 1
+  - Ana, who holds the Legal access role, ran the NDA playbook on RQ-1750's Northwind NDA; the Term clause is red and its card offers Starting Position and Fallback 1
 when: Ana picks Fallback 1 and presses Apply as tracked change
 then:
   - the Term clause shows its old words struck through and Fallback 1's words inserted, marked as Ana's with the time
@@ -606,7 +606,7 @@ rules: [legal-document.apply-suggestion.r.each-apply-choice-says-if-it-can-be-un
 case: n/a: the main path, not a case
 states: [legal-document.s.live]
 given:
-  - Ana, who has the Legal app role, has the Northwind NDA's Term clause card open, with its suggestion not yet applied
+  - Ana, who holds the Legal access role, has the Northwind NDA's Term clause card open, with its suggestion not yet applied
 when: Ana opens the Apply menu and moves the pointer over Apply without tracking
 then:
   - beside the menu she reads "Edits are applied permanently and can't be undone."

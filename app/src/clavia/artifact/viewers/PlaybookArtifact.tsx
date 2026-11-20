@@ -782,7 +782,7 @@ export default function PlaybookArtifactLive({ entityId: playbookKey }: { entity
     return <div className="pbv-gone">This playbook could not be loaded. Check your connection and try again.</div>
   }
   // a playbook this person may not see is not shown, however they got here (the app's
-  // rule: see `@/data/playbookAccess`); an Admin on the Legal team sees every playbook
+  // rule: see `@/data/playbookAccess`); a Legal Admin sees every playbook
   // (obj-lb-playbook.r.an-admin-reads-drafts-too)
   // nothing of the playbook shows until it is known whether this person may see it: drawn
   // while their chat rights load, a playbook they may not see flashed before the block

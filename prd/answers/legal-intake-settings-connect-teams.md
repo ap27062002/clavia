@@ -13,7 +13,7 @@ Each line names where its words come from. The action's own page is [part-9-sett
 ## In short
 
 - **Who may:** Legal admin (`actor.legal-admin`).
-- **Started from:** Legal admin (team × role: Legal team, Admin).
+- **Started from:** Legal admin (side × level: Legal access, Admin (the Legal Admins team)).
 - **Where the code starts it:** `actor.legal-admin`.
 - **Its own rules:** 2 (2 decided).
 - **Linked things it reaches:** 0 rows. **People part way through:** 0 rows.

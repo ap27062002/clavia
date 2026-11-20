@@ -25,7 +25,7 @@ old_ids: []
 <!-- made by build.py: end -->
 
 ## 1. What it does
-The owner, or an Admin on the Legal team, chooses Change owner in the playbook's title menu and
+The owner, or a Legal Admin, chooses Change owner in the playbook's title menu and
 picks a person. The playbook's owner becomes that person, and a history row records it. The old
 owner keeps no special rights.
 
@@ -38,7 +38,7 @@ not built.
 ## 2. Rules
 
 #### obj-lb-playbook.change-owner.r.the-owner-or-an-admin-hands-it-over · The owner, or a Legal Admin, may hand a playbook to a new owner
-**When** the owner or an Admin on the Legal team picks a new owner, **the system shall** make that person the playbook's owner, checking at the moment of the write that the one who asks is the owner then, or an Admin; **if** anyone else asks, **then it shall** refuse and write nothing.
+**When** the owner or a Legal Admin picks a new owner, **the system shall** make that person the playbook's owner, checking at the moment of the write that the one who asks is the owner then, or a Legal Admin; **if** anyone else asks, **then it shall** refuse and write nothing. Who is a Legal Admin: obj-lb-playbook.r.a-legal-admin-does-everything-on-every-playbook.
 
 ```rule
 id: obj-lb-playbook.change-owner.r.the-owner-or-an-admin-hands-it-over
@@ -47,12 +47,13 @@ uses: [obj-lb-playbook.f.owner-user-id]
 cases: [who-may, same-time]
 states: [obj-lb-playbook.s.draft, obj-lb-playbook.s.live, obj-lb-playbook.s.archived]
 status: decided
-decision: dec.2026-11-02.who-may-see-and-change-a-playbook
+decision: dec.2026-11-19.side-and-level-roles-given-by-six-teams
 questions: [q.obj-lb-playbook-owner-can-change]
 examples: [obj-lb-playbook.change-owner.x.ana-hands-it-to-ben, obj-lb-playbook.change-owner.x.two-hand-overs-at-once]
 proofs: []
 sources:
   - pm:answers.md "the owner, or an Admin on the Legal team, may hand a playbook to a new owner"
+  - pm:request-2026-11-19-side-and-level-access.md "I can have a person with legal, I can have a non-legal role, I can have an admin role"
 ```
 
 #### obj-lb-playbook.change-owner.r.the-old-owner-keeps-no-special-rights · The old owner keeps no special rights
@@ -95,7 +96,7 @@ sources:
 ```
 
 #### obj-lb-playbook.change-owner.r.change-owner-sits-in-the-title-menu · Change owner is an item in the playbook's title menu
-**When** the owner or an Admin on the Legal team opens the playbook's title menu, **the system shall** offer Change owner.
+**When** the owner or a Legal Admin opens the playbook's title menu, **the system shall** offer Change owner.
 
 ```rule
 id: obj-lb-playbook.change-owner.r.change-owner-sits-in-the-title-menu
@@ -110,10 +111,11 @@ examples: [obj-lb-playbook.change-owner.x.ana-hands-it-to-ben]
 proofs: []
 sources:
   - pm:answers.md "may hand a playbook to a new owner"
+  - pm:request-2026-11-19-side-and-level-access.md "I can have a person with legal, I can have a non-legal role, I can have an admin role"
 ```
 
-#### obj-lb-playbook.change-owner.r.who-may-be-the-new-owner · The new owner must hold a Legal role
-**If** the person picked as the new owner holds no Legal role (Admin, Senior or Junior), **then the system shall** refuse the hand-over and write nothing.
+#### obj-lb-playbook.change-owner.r.who-may-be-the-new-owner · The new owner must hold the Legal access side role
+**If** the person picked as the new owner does not hold the Legal access side role, at any level (Admin, Senior or Junior), **then the system shall** refuse the hand-over and write nothing. The new owner's Legal access role is read from `legalAccess`, like every gate.
 
 ```rule
 id: obj-lb-playbook.change-owner.r.who-may-be-the-new-owner
@@ -122,12 +124,13 @@ uses: [obj-lb-playbook.c.may-create]
 cases: [bad-input]
 states: []
 status: decided
-decision: dec.2026-11-02.who-may-see-and-change-a-playbook
+decision: dec.2026-11-19.side-and-level-roles-given-by-six-teams
 questions: [q.obj-lb-playbook-new-owner-who]
 examples: [obj-lb-playbook.change-owner.x.a-requester-picked]
 proofs: []
 sources:
   - pm:answers.md "the new owner must hold a Legal role (Admin, Senior or Junior), and anyone else is refused"
+  - pm:request-2026-11-19-side-and-level-access.md "I can have a person with legal, I can have a non-legal role, I can have an admin role"
 ```
 
 #### obj-lb-playbook.change-owner.r.the-chat-after-a-hand-over · A hand-over resets the playbook's chat
@@ -209,7 +212,7 @@ rules: [obj-lb-playbook.change-owner.r.the-owner-or-an-admin-hands-it-over, obj-
 case: hand-over
 states: [obj-lb-playbook.s.draft]
 given:
-  - Ana owns the draft "Vendor MSA"; Ben is a Junior on the Legal team
+  - Ana owns the draft "Vendor MSA"; Ben is a Legal Junior
 when: Ana chooses Change owner in its title menu and picks Ben
 then:
   - Ben is the owner, and one history row of kind owner-changed holds Ana's id, Ana's id as old owner, Ben's id as new owner, the key and the time
@@ -238,7 +241,7 @@ rules: [obj-lb-playbook.change-owner.r.who-may-be-the-new-owner]
 case: bad-input
 states: [obj-lb-playbook.s.draft]
 given:
-  - Raj works in Sales and holds no Legal role
+  - Raj works in Sales and does not hold the Legal access side role
 when: Ana picks Raj as the new owner of "Vendor MSA"
 then:
   - the hand-over is refused, and Ana stays the owner
@@ -262,7 +265,7 @@ proof: none
 ## 4. Ripple
 | id | link | answer | what happens to the linked thing | rule | status | source |
 |---|---|---|---|---|---|---|
-| obj-lb-playbook.change-owner~obj-lb-playbook.l.owner | obj-lb-playbook.l.owner | clear | the old owner is cleared from the playbook and the new owner put in; the old owner is kept only in the history row, by id | obj-lb-playbook.change-owner.r.the-owner-or-an-admin-hands-it-over | decided | see obj-lb-playbook.change-owner.r.the-owner-or-an-admin-hands-it-over |
+| obj-lb-playbook.change-owner~obj-lb-playbook.l.owner | obj-lb-playbook.l.owner | clear | the old owner is cleared from the playbook and the new owner put in; the old owner is kept only in the history row, by id (dec.2026-11-19.side-and-level-roles-given-by-six-teams decides who may ask) | obj-lb-playbook.change-owner.r.the-owner-or-an-admin-hands-it-over | decided | see obj-lb-playbook.change-owner.r.the-owner-or-an-admin-hands-it-over |
 | obj-lb-playbook.change-owner~obj-lb-playbook.l.chat | obj-lb-playbook.l.chat | clear | the playbook's chat id is cleared; the old chat stays in the old owner's history | obj-lb-playbook.change-owner.r.the-chat-after-a-hand-over | decided | see obj-lb-playbook.change-owner.r.the-chat-after-a-hand-over |
 
 ## 5. People part way through
