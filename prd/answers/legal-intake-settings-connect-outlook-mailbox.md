@@ -15,7 +15,7 @@ Each line names where its words come from. The action's own page is [part-9-sett
 - **Who may:** Legal admin (`actor.legal-admin`).
 - **Started from:** Legal admin (team × role: Legal team, Admin).
 - **Where the code starts it:** `actor.legal-admin`.
-- **Its own rules:** 3 (3 unknown).
+- **Its own rules:** 3 (3 decided).
 - **Linked things it reaches:** 0 rows. **People part way through:** 0 rows.
 
 ## 1. What it does
@@ -28,17 +28,17 @@ Not built yet (`ours: no-code-yet`). A legal admin connects legal's own Outlook 
 
 #### legal-intake-settings.connect-outlook-mailbox.r.listens-only-where-connected · It listens only while an Outlook mailbox is connected, and says so on Settings when it is not
 **While** legal's Outlook mailbox is unconnected, **the system shall** read no mail there; its Connectors row says Not connected.
-- Status: unknown; open: q.legal-request-channel-where-each-channel-is-connected.
+- Status: decided.
 - Example legal-intake-settings.connect-outlook-mailbox.x.not-connected: Given nobody has connected an Outlook mailbox. When Priya asks legal through an Outlook mailbox. Then nothing is noticed and nothing comes back; Settings › Connectors shows an Outlook mailbox as Not connected, with Ask your admin to set this up.; read back: after an admin connects an Outlook mailbox, Priya's next ask is noticed; the old one is not.
 
 #### legal-intake-settings.connect-outlook-mailbox.r.what-the-app-may-read · Connecting an Outlook mailbox gives the app only what the doorways need
 **When** Outlook grants access, **the system shall** take that one Outlook mailbox's new mail and the right to reply from it only.
-- Status: unknown; open: q.legal-request-channel-where-each-channel-is-connected.
+- Status: decided.
 - Example legal-intake-settings.connect-outlook-mailbox.x.what-is-granted: Given Lena, a legal admin, connects an Outlook mailbox on the platform. When the platform shows what the app asks to read. Then it lists the new mail of that one mailbox, and replying from it, and nothing else; read back: Settings › Connectors shows an Outlook mailbox as Connected.
 
 #### legal-intake-settings.connect-outlook-mailbox.r.which-mailbox · One legal mailbox on Outlook is connected
 **When** a legal admin connects Outlook for Intake, **the system shall** listen on legal's one shared mailbox, never on a person's own.
-- Status: unknown; open: q.legal-request-channel-which-mailbox-listens.
+- Status: decided.
 - Example legal-intake-settings.connect-outlook-mailbox.x.what-is-granted: Given Lena, a legal admin, connects an Outlook mailbox on the platform. When the platform shows what the app asks to read. Then it lists the new mail of that one mailbox, and replying from it, and nothing else; read back: Settings › Connectors shows an Outlook mailbox as Connected.
 
 ## 3. What happens to linked things
@@ -63,17 +63,17 @@ None: no history rule names this action.
 
 - **call-fails**: n/a, a failed connect on the platform leaves Not connected, and listens-only-where-connected holds.
 - **copy**: n/a, a connection is never copied.
-- **deleted-link**: [legal-intake-settings.connect-outlook-mailbox.r.listens-only-where-connected](../part-9-settings/legal-intake-settings/connect-outlook-mailbox.md) · It listens only while an Outlook mailbox is connected, and says so on Settings when it is not (unknown; open: q.legal-request-channel-where-each-channel-is-connected).
+- **deleted-link**: [legal-intake-settings.connect-outlook-mailbox.r.listens-only-where-connected](../part-9-settings/legal-intake-settings/connect-outlook-mailbox.md) · It listens only while an Outlook mailbox is connected, and says so on Settings when it is not (decided).
 - **empty-input**: n/a, the admin picks the workspace on the platform's own page.
-- **outside**: [legal-intake-settings.connect-outlook-mailbox.r.what-the-app-may-read](../part-9-settings/legal-intake-settings/connect-outlook-mailbox.md) · Connecting an Outlook mailbox gives the app only what the doorways need (unknown; open: q.legal-request-channel-where-each-channel-is-connected).
+- **outside**: [legal-intake-settings.connect-outlook-mailbox.r.what-the-app-may-read](../part-9-settings/legal-intake-settings/connect-outlook-mailbox.md) · Connecting an Outlook mailbox gives the app only what the doorways need (decided).
 - **outside-must-not-hold**: n/a, connecting sends nothing to people.
-- **outside-value**: [legal-intake-settings.connect-outlook-mailbox.r.what-the-app-may-read](../part-9-settings/legal-intake-settings/connect-outlook-mailbox.md) · Connecting an Outlook mailbox gives the app only what the doorways need (unknown; open: q.legal-request-channel-where-each-channel-is-connected).
+- **outside-value**: [legal-intake-settings.connect-outlook-mailbox.r.what-the-app-may-read](../part-9-settings/legal-intake-settings/connect-outlook-mailbox.md) · Connecting an Outlook mailbox gives the app only what the doorways need (decided).
 - **part-done**: n/a, it writes nothing of the app's.
 - **read-cap**: n/a, it reads nothing of the app.
-- **same-time**: [q.legal-request-channel-where-each-channel-is-connected](../part-9-settings/legal-intake-settings/connect-slack.md). Open question: Where is Slack, Teams and legal's mailbox connected, and who connects it? Today Settings › Connectors has only Outlook, SharePoint and DocuSign: on 2026-11-16 the PM kept those three and dropped the rest (q.settings-app-the-other-eight-connectors), so a channel row would be new. The platform makes each connection outside the app. A mention can come from anywhere, so the Slack and Teams apps must be in every channel where legal may be named.
-- **server-check**: [q.legal-request-channel-where-each-channel-is-connected](../part-9-settings/legal-intake-settings/connect-slack.md). Open question: Where is Slack, Teams and legal's mailbox connected, and who connects it? Today Settings › Connectors has only Outlook, SharePoint and DocuSign: on 2026-11-16 the PM kept those three and dropped the rest (q.settings-app-the-other-eight-connectors), so a channel row would be new. The platform makes each connection outside the app. A mention can come from anywhere, so the Slack and Teams apps must be in every channel where legal may be named.
+- **same-time**: [q.legal-request-channel-where-each-channel-is-connected](../part-9-settings/legal-intake-settings/connect-slack.md). Answered question: Where is Slack, Teams and legal's mailbox connected, and who connects it? Today Settings › Connectors has only Outlook, SharePoint and DocuSign: on 2026-11-16 the PM kept those three and dropped the rest (q.settings-app-the-other-eight-connectors), so a channel row would be new. The platform makes each connection outside the app. A mention can come from anywhere, so the Slack and Teams apps must be in every channel where legal may be named.
+- **server-check**: [q.legal-request-channel-where-each-channel-is-connected](../part-9-settings/legal-intake-settings/connect-slack.md). Answered question: Where is Slack, Teams and legal's mailbox connected, and who connects it? Today Settings › Connectors has only Outlook, SharePoint and DocuSign: on 2026-11-16 the PM kept those three and dropped the rest (q.settings-app-the-other-eight-connectors), so a channel row would be new. The platform makes each connection outside the app. A mention can come from anywhere, so the Slack and Teams apps must be in every channel where legal may be named.
 - **time**: n/a, a connection holds until an admin removes it on the platform.
-- **who-may**: [q.legal-request-channel-where-each-channel-is-connected](../part-9-settings/legal-intake-settings/connect-slack.md). Open question: Where is Slack, Teams and legal's mailbox connected, and who connects it? Today Settings › Connectors has only Outlook, SharePoint and DocuSign: on 2026-11-16 the PM kept those three and dropped the rest (q.settings-app-the-other-eight-connectors), so a channel row would be new. The platform makes each connection outside the app. A mention can come from anywhere, so the Slack and Teams apps must be in every channel where legal may be named.
+- **who-may**: [q.legal-request-channel-where-each-channel-is-connected](../part-9-settings/legal-intake-settings/connect-slack.md). Answered question: Where is Slack, Teams and legal's mailbox connected, and who connects it? Today Settings › Connectors has only Outlook, SharePoint and DocuSign: on 2026-11-16 the PM kept those three and dropped the rest (q.settings-app-the-other-eight-connectors), so a channel row would be new. The platform makes each connection outside the app. A mention can come from anywhere, so the Slack and Teams apps must be in every channel where legal may be named.
 
 ## 8. Where the screen says something else
 
@@ -86,7 +86,6 @@ None.
 
 ## 10. Open questions on the way
 
-- [q.legal-request-channel-where-each-channel-is-connected](../part-9-settings/legal-intake-settings/connect-slack.md) (one-way door, open): Where is Slack, Teams and legal's mailbox connected, and who connects it? Today Settings › Connectors has only Outlook, SharePoint and DocuSign: on 2026-11-16 the PM kept those three and dropped the rest (q.settings-app-the-other-eight-connectors), so a channel row would be new. The platform makes each connection outside the app. A mention can come from anywhere, so the Slack and Teams apps must be in every channel where legal may be named. If no answer: wait.
-- [q.legal-request-channel-which-mailbox-listens](../part-4-requests/legal-request/notice-channel-ask.md) (one-way door, open): Which mailbox does mail come in on? Outlook today is each person's own connection, for sending from Email with Outlook. A mail ask needs a mailbox that is legal's. The platform can read one mailbox for the whole company, on Outlook or on Gmail. If no answer: wait.
+- [q.legal-request-channel-where-each-channel-is-connected](../part-9-settings/legal-intake-settings/connect-slack.md) (one-way door, answered): Where is Slack, Teams and legal's mailbox connected, and who connects it? Today Settings › Connectors has only Outlook, SharePoint and DocuSign: on 2026-11-16 the PM kept those three and dropped the rest (q.settings-app-the-other-eight-connectors), so a channel row would be new. The platform makes each connection outside the app. A mention can come from anywhere, so the Slack and Teams apps must be in every channel where legal may be named. If no answer: wait.
 
 See also: [the legal-intake-settings page](../part-9-settings/legal-intake-settings/00-about.md), [points at me](../generated/points-at-me.md), [all answer pages](index.md).

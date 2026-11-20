@@ -38,13 +38,14 @@ ears: state
 uses: [legal-request.f.source]
 cases: [outside, deleted-link]
 states: []
-status: unknown
-decision: none
-questions: [q.legal-request-channel-where-each-channel-is-connected]
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
 examples: [legal-intake-settings.connect-slack.x.slack-not-connected]
 proofs: []
 sources:
   - pm:answers.md "SharePoint and DocuSign are the organization's connections and Outlook is each person's own"
+  - pm:answers.md "a Channels tab of its own in Settings, gated to a Legal Admin, leaving Connectors for the document tools"
 ```
 
 The recommended way reuses dec.2026-11-16.connector-levels: an organization connection, made by an
@@ -60,13 +61,14 @@ ears: event
 uses: [legal-request.f.source]
 cases: [outside]
 states: []
-status: unknown
-decision: none
-questions: [q.legal-request-channel-where-each-channel-is-connected]
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
 examples: [legal-intake-settings.connect-slack.x.what-is-granted]
 proofs: []
 sources:
   - pm:answers.md "Clavia must be able to see every channel where legal might be named, which is a wider connection than any other option needed"
+  - pm:answers.md "a Channels tab of its own in Settings, gated to a Legal Admin, leaving Connectors for the document tools"
 ```
 
 #### legal-intake-settings.connect-slack.r.which-channel-is-legals-own · Legal's own channel is named in one place
@@ -78,13 +80,14 @@ ears: ubiquitous
 uses: [legal-request.f.where]
 cases: [who-may]
 states: []
-status: unknown
-decision: none
-questions: [q.legal-request-channel-which-is-legals-own]
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
 examples: [legal-intake-settings.connect-slack.x.lena-names-ask-legal]
 proofs: []
 sources:
   - pm:answers.md "a specific channel of legal's own"
+  - pm:answers.md "exactly one channel, named by a Legal Admin when Slack is connected"
 ```
 
 ## 3. Examples
@@ -171,7 +174,8 @@ default_if_no_answer: wait
 door: one-way
 level: main
 who: the PM, Apoorva Ankit
-status: open
+status: answered
+answer: a tab of their own - pm:answers.md "a Channels tab of its own in Settings, gated to a Legal Admin, leaving Connectors for the document tools". Not rows on the existing Connectors tab, which is open to anyone signed in, so the gate comes with the tab rather than being retro-fitted to Connectors
 answer: none
 ```
 
@@ -185,7 +189,8 @@ default_if_no_answer: wait
 door: one-way
 level: main
 who: the PM, Apoorva Ankit
-status: open
+status: answered
+answer: exactly one - pm:answers.md "exactly one channel, named by a Legal Admin when Slack is connected". One room, one namer, and a company with regional legal teams gets one rather than one each
 answer: none
 ```
 

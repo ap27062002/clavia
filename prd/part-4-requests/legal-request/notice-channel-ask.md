@@ -104,13 +104,14 @@ ears: event
 uses: [legal-request.f.source, legal-request.f.where]
 cases: [outside]
 states: []
-status: unknown
-decision: none
-questions: [q.legal-request-channel-which-mailbox-listens]
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
 examples: [legal-request.notice-channel-ask.x.a-mail-copied-to-legal]
 proofs: []
 sources:
   - pm:answers.md "Email is the same shape, replying first basis the request type and confirmation"
+  - pm:answers.md "one shared legal mailbox, connected once by a Legal Admin, separate from the personal Outlook row that Email with Outlook uses"
 ```
 
 #### legal-request.notice-channel-ask.r.the-apps-own-messages-are-never-noticed · The app's own messages and other bots' messages are never an ask
@@ -359,7 +360,8 @@ default_if_no_answer: no: only a mention of Clavia counts, so legal is summoned 
 door: one-way
 level: main
 who: the PM, Apoorva Ankit
-status: open
+status: answered
+answer: no - pm:answers.md "no: only a mention of Clavia counts. Naming a lawyer or the legal team without tagging the app is not a doorway". This narrows her answer of 2026-11-18, which counted legal being mentioned as well as the app being tagged. It is what keeps Clavia from having to know who the lawyers are in every channel it can see
 ```
 
 ```question
@@ -372,7 +374,8 @@ default_if_no_answer: wait
 door: one-way
 level: main
 who: the PM, Apoorva Ankit
-status: open
+status: answered
+answer: one shared mailbox - pm:answers.md "one shared legal mailbox, connected once by a Legal Admin, separate from the personal Outlook row that Email with Outlook uses"
 answer: none
 ```
 

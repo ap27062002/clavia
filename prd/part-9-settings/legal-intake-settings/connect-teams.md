@@ -38,13 +38,14 @@ ears: state
 uses: [legal-request.f.source]
 cases: [outside, deleted-link]
 states: []
-status: unknown
-decision: none
-questions: [q.legal-request-channel-where-each-channel-is-connected]
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
 examples: [legal-intake-settings.connect-teams.x.not-connected]
 proofs: []
 sources:
   - pm:answers.md "SharePoint and DocuSign are the organization's connections and Outlook is each person's own"
+  - pm:answers.md "a Channels tab of its own in Settings, gated to a Legal Admin, leaving Connectors for the document tools"
 ```
 
 #### legal-intake-settings.connect-teams.r.what-the-app-may-read · Connecting Teams gives the app only what the doorways need
@@ -56,13 +57,14 @@ ears: event
 uses: [legal-request.f.source]
 cases: [outside]
 states: []
-status: unknown
-decision: none
-questions: [q.legal-request-channel-where-each-channel-is-connected]
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
 examples: [legal-intake-settings.connect-teams.x.what-is-granted]
 proofs: []
 sources:
   - pm:answers.md "Clavia must be able to see every channel where legal might be named, which is a wider connection than any other option needed"
+  - pm:answers.md "a Channels tab of its own in Settings, gated to a Legal Admin, leaving Connectors for the document tools"
 ```
 
 ## 3. Examples
