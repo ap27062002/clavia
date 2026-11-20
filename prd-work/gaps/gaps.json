@@ -15024,6 +15024,24 @@
    "keep_near": ""
   },
   {
+   "id": "rule-differs:legal-repository-document.r.the-list-loads-as-the-intake-list-does.columns-refit-on-sort",
+   "kind": "rule-differs",
+   "book_id": "legal-repository-document.r.the-list-loads-as-the-intake-list-does",
+   "part": "part-6-vault",
+   "target_says": "the Repository list re-sorts the way the Intake list does (screen.intake-list.column-sort: \"the column widths measured from the first rows are kept, so a press neither blanks the table nor resizes it\"); proof.repository-a-failed-read-and-a-re-sort: \"every column keeps its width within 1 px of its width before the press\"",
+   "code_does": "On origin/main the Repository refit its columns each time the list reloaded after a sort: a sort starts a new read, its batches reset, so list.rows is empty until the new first batch answers, and the fit's `list.rows.length > 0` dep flipped false then true and measured the new first page; grouped, the `keepGroups` dep did the same, and the table hidden while the read was out and shown again counted as a width change for the ResizeObserver. Columns moved up to 141px on a header press (Counterparty 335px to 476px on a Name sort, Atlas LB-932)",
+   "source": "fe:clavia/repository/RepositoryListScreen.tsx \"useFitColumns(tableRef, [showTable, cols.map((c) => c.key).join(), group])\"",
+   "severity": "normal",
+   "slice": "slice.lb-932-repository-column-widths",
+   "feature": "feat.repository-list.scope.same-as-intake",
+   "level": "",
+   "status": "confirmed",
+   "reason": "code error: the book is right. The rule says the list re-sorts as the Intake list does, Intake's column-sort row says the widths measured from the first rows are kept, and the agreed-in-draft proof fails a resize on a sort. The Repository ran its own fit with deps that changed on every reload, so it did not follow the shared rule. Missed by prove: proof.repository-a-failed-read-and-a-re-sort is still draft and was never run. Fixed by PR #810 (RepositoryListScreen.tsx, ListPage.tsx)",
+   "found_by": "dev-loop LB-932",
+   "hint": "Atlas LB-932",
+   "keep_near": ""
+  },
+  {
    "id": "rule-differs:legal-repository-document.r.the-list-loads-as-the-intake-list-does.group-switch",
    "kind": "rule-differs",
    "book_id": "legal-repository-document.r.the-list-loads-as-the-intake-list-does",

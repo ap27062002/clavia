@@ -1,0 +1,39 @@
+{
+ "slice": "slice.lb-932-repository-column-widths",
+ "book": "prd",
+ "inventory": "prd-work/inventory.json",
+ "made_at": "2026-11-19T19:59:40Z",
+ "seeds": [
+  "legal-repository-document.r.the-list-loads-as-the-intake-list-does",
+  "screen.repository-list.column-sort",
+  "legal-repository-document.r.the-list-loads-as-the-intake-list-does"
+ ],
+ "rows": [
+  {
+   "id": "legal-repository-document",
+   "kind": "thing",
+   "page": "part-6-vault/legal-repository-document/00-about.md",
+   "why": [
+    "thing of legal-repository-document.r.the-list-loads-as-the-intake-list-does"
+   ]
+  },
+  {
+   "id": "legal-repository-document.r.the-list-loads-as-the-intake-list-does",
+   "kind": "rule",
+   "page": "part-6-vault/legal-repository-document/00-about.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "screen.repository-list.column-sort",
+   "kind": "control",
+   "page": "screens/part-6-vault.md",
+   "why": [
+    "seed"
+   ]
+  }
+ ],
+ "code": [],
+ "json_paths": []
+}

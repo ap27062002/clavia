@@ -13,7 +13,7 @@
 // NOT IN THIS SLICE, and drawn off: a row's or a group's Download and Delete
 // (feat.repository-download-and-delete), and the SharePoint and Google Drive pickers. The details
 // page is a placeholder (RepositoryDocumentPage).
-import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner'
 import {
@@ -494,9 +494,10 @@ function ConnectedList() {
     // an empty answer is not held: its "nothing matches" would stand in for the next read's
     heldGroups.current = groups.length ? { group, groups, byKey: groupRows.current.byKey } : null
   }
+  const heldGroup = heldGroups.current?.group ?? ''
   const keepGroups = keepHeldGroups({
     group,
-    heldGroup: heldGroups.current?.group ?? '',
+    heldGroup,
     waiting,
     failed: list.failed,
     forbidden: !!first?.forbidden,
@@ -881,9 +882,26 @@ function ConnectedList() {
   const showTable = body === 'rows'
   // each column as wide as its widest content and the space left shared out evenly, as the
   // prototype's pbFitWatch does over RP_COLS (proto:src/repository.js); `--pb-cols` stays the
-  // start. Refit when the table shows, its columns change or the first rows arrive, never per batch.
+  // start. Measured once, when the table first shows, and kept while sorting and while more rows
+  // load, as Intake's server-sorted list keeps them (ListPage). A longer value than the first rows
+  // held is cut with "…". Refit only when the set of columns changes: grouping by Counterparty or
+  // Type hides that column. A sort keeps the old rows on screen (`stale`, `heldView`), so
+  // `showTable` stays true through it; `list.rows`, empty until the new first batch answers, made
+  // every sort refit to its new rows and the columns moved on each header click (LB-932).
   const tableRef = useRef<HTMLDivElement>(null)
-  useFitColumns(tableRef, [showTable, keepGroups, cols.map((c) => c.key).join(), list.rows.length > 0, group])
+  useFitColumns(tableRef, [showTable, cols.map((c) => c.key).join(), group])
+  // the groups last shown, held while a sort, filter or search is out, draw in the columns the
+  // table was fitted to. Not after a switch to another grouping: the table's tracks are for the
+  // columns it had, so the held groups keep the plain `--pb-cols` start until it is refitted.
+  const heldRef = useRef<HTMLDivElement>(null)
+  const heldFits = keepGroups && heldGroup === group
+  useLayoutEffect(() => {
+    const from = tableRef.current
+    const to = heldRef.current
+    if (!from || !to) return
+    for (const v of ['--pb-fit', '--pb-gap']) to.style.setProperty(v, heldFits ? from.style.getPropertyValue(v) : '')
+    for (const c of ['is-fit', 'is-wide']) to.classList.toggle(c, heldFits && from.classList.contains(c))
+  }, [keepGroups, heldFits])
 
   return (
     <div className="pb mx is-list rp">
@@ -942,7 +960,7 @@ function ConnectedList() {
         </div>
         {/* the groups last shown, while this grouping's new read is out (LB-850) */}
         {heldView && (
-          <div className="pb-table rp-table" role="table" aria-label="Repository" aria-busy="true" style={{ '--pb-cols': gridOf(cols) } as CSSProperties}>
+          <div ref={heldRef} className="pb-table rp-table" role="table" aria-label="Repository" aria-busy="true" style={{ '--pb-cols': gridOf(cols) } as CSSProperties}>
             {head}
             <div className="pb-tbody" role="rowgroup">
               <HeldGroups held={heldView} closed={closed} cols={cols} removedIds={removedIds} />

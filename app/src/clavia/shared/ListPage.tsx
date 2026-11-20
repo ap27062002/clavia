@@ -170,6 +170,8 @@ export function useFitColumns(tableRef: React.RefObject<HTMLDivElement | null>, 
   useLayoutEffect(() => {
     const table = tableRef.current
     if (!table) return
+    // the width the columns were last fitted at; -1 until a fit has run
+    let width = -1
     const fit = () => {
       const head = table.querySelector<HTMLElement>('.pb-thead')
       if (!head || !head.offsetWidth) return
@@ -204,6 +206,7 @@ export function useFitColumns(tableRef: React.RefObject<HTMLDivElement | null>, 
       table.style.setProperty('--pb-fit', tracks.join(' '))
       table.style.setProperty('--pb-gap', `${gap}px`)
       table.classList.add('is-fit')
+      width = table.getBoundingClientRect().width
       // still wider than the card once every column has given way: the table scrolls sideways
       // in its own box, with the ⋯ column pinned at its right edge, as the platform's lists do
       // (LB-358). Never the whole page, which ran the ⋯ out of sight.
@@ -222,12 +225,12 @@ export function useFitColumns(tableRef: React.RefObject<HTMLDivElement | null>, 
     fit()
     let raf = 0
     // only a change of WIDTH refits: a table that grows taller (more rows) or reorders has the
-    // same room, and refitting then made the columns jump on every sort and every batch
-    let width = table.getBoundingClientRect().width
+    // same room, and refitting then made the columns jump on every sort and every batch.
+    // Hidden is no change of width either: a table hidden while a read is out and shown again
+    // at the width it was fitted at keeps its columns (the Repository's grouped sort, LB-932).
     const ro = new ResizeObserver(() => {
       const now = table.getBoundingClientRect().width
-      if (now === width) return
-      width = now
+      if (now === 0 || now === width) return
       cancelAnimationFrame(raf)
       raf = requestAnimationFrame(fit)
     })
