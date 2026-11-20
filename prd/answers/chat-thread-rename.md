@@ -50,7 +50,7 @@ reaches this action now: the rail no longer lists those conversations.
 #### chat-thread.rename.r.sets-the-name · The name becomes what was typed
 **When** somebody presses Update, or Enter in the field, with a name in it, **the system shall** replace the conversation's name with the words in the field, with the blank space at each end dropped, close the dialog, and **shall** show the new name in the conversation's header at once.
 - Status: today.
-- Example chat-thread.rename.x.sets-the-name: Given Ana's conversation is called "Where does Acme's v3 liability cap…". When Ana chooses Rename, replaces the name with "  Acme cap  " and presses Enter. Then the dialog closes and the header reads Acme cap, without the spaces at either end; nothing else about the conversation changed; read back: Ana opens another screen and comes back with the browser's back button, and the header still reads Acme cap; after a reload it does not, because nothing is kept (chat-thread.r.nothing-is-stored).
+- Example chat-thread.rename.x.sets-the-name: Given Ana's conversation is called "Where does Acme's v3 liability cap…". When Ana chooses Rename, replaces the name with "  Acme cap  " and presses Enter. Then the dialog closes and the header reads Acme cap, without the spaces at either end; nothing else about the conversation changed; read back: Ana opens another screen and comes back with the browser's back button, and the header still reads Acme cap. What a reload keeps is chat-thread.r.a-conversation-is-kept, not this rule.
 
 #### chat-thread.rename.r.a-blank-name-is-not-saved · An empty field cannot be saved
 **If** the field holds nothing, or nothing but blank space, **then the system shall** keep Update off and make Enter do nothing, so the dialog stays open and the conversation keeps its name; no conversation can be left without one.
@@ -102,7 +102,7 @@ None: no history rule names this action.
 - **outside**: n/a, for a conversation of the chat store nothing leaves the browser, and nothing outside the page is told the name changed.
 - **same-time**: n/a, one person, one dialog. The dialog is the only way in, and only one can be open at a time, because it dims the page behind it.
 - **time**: n/a, the name changes at once, in the header.
-- **who-may**: [chat-thread.r.who-may](../part-1-chat/chat-thread/00-about.md) · Anyone with the app open may read, rename and delete any conversation (today; answered: q.chat-conversation-ownership).
+- **who-may**: [chat-thread.r.only-the-starter-may-read-it](../part-1-chat/chat-thread/00-about.md) · Only the person who started a conversation may read it, and only they can let anybody else in (decided).
 
 ## 8. Where the screen says something else
 
@@ -110,10 +110,11 @@ None: no row on its page says the screen and the system disagree.
 
 ## 9. Rules on other pages that decide part of this
 
-- [chat-thread.r.who-may](../part-1-chat/chat-thread/00-about.md) · Anyone with the app open may read, rename and delete any conversation (today; answered: q.chat-conversation-ownership).
+- [chat-thread.r.only-the-starter-may-read-it](../part-1-chat/chat-thread/00-about.md) · Only the person who started a conversation may read it, and only they can let anybody else in (decided).
 
 ## 10. Open questions on the way
 
-- [q.chat-conversation-ownership](../part-1-chat/chat-thread/00-about.md) (one-way door, answered): Once a conversation is kept at all, who does it belong to, and who may read, rename and delete one? Nothing records whose a conversation is today — the record has a handle, a name, a line of text and the turns, and no field for a person — and nothing is checked, because the list is in the reader's own page. A conversation in this surface can hold a counterparty's redline, what a lawyer thinks of it, and a request before anybody outside legal has seen it. If no answer: wait.
+None.
+
 
 See also: [the chat-thread page](../part-1-chat/chat-thread/00-about.md), [points at me](../generated/points-at-me.md), [all answer pages](index.md).

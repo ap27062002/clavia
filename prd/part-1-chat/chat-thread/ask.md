@@ -35,6 +35,8 @@ a reply. The third is the Submit button on the request sitting in the canvas, wh
 `Submit the request` as though somebody had typed them
 (`fe:clavia/intake/RequestArtifact.tsx "ask(threadId, 'Submit the request')"`).
 
+**No person reaches any of the three this phase** (2026-11-20). All three are drawn only in a conversation of the chat store, and no shown control makes one: see q.chat-ask-no-screen-reaches-the-chat-store-flows. The Submit button sits on the request canvas, which only an `rq-ses-` conversation opens, and nothing hands one out since LB-99, when Submit with AI began to open the agent. The three stay in `started_from` because the code still starts this action from them. The book has no way to mark a control as not reachable this phase.
+
 Where the flows go. The playbook flow bumps a version on the prototype's playbook store and marks a
 clause in the canvas; what a playbook, a version and a clause change are belongs to part-2-playbooks,
 which is not written. The intake flow reads what was said into a request draft, looks the company
@@ -66,7 +68,7 @@ sources:
 ```
 
 #### chat-thread.ask.r.dispatch-is-by-prefix · Which flow answers is decided by the first letters of the handle
-**When** a turn runs, **the system shall** choose the flow that answers it from the conversation's handle alone: a handle beginning `pb-ses-` runs the playbook flow, a handle beginning `rq-ses-` runs the intake flow, and every other handle is answered by the written planner — and **shall** test nothing else, not what was asked, not what screen the conversation was started from, and not what the conversation already holds.
+**When** a turn runs, **the system shall** choose the flow that answers it from the conversation's handle alone: a handle beginning `pb-ses-` runs the playbook flow, a handle beginning `rq-ses-` runs the intake flow, and every other handle is answered by the written planner — and **shall** test nothing else, not what was asked, not what screen the conversation was started from, and not what the conversation already holds. (This is the superseded behaviour; see below.)
 
 ```rule
 id: chat-thread.ask.r.dispatch-is-by-prefix
@@ -74,7 +76,7 @@ ears: event
 uses: [chat-thread.f.id]
 cases: []
 states: []
-status: today
+status: removed
 decision: none
 questions: []
 examples: [chat-thread.ask.x.dispatch-is-by-prefix]
@@ -95,6 +97,10 @@ of the prefix, so a prefix could not be renamed without finding all three. Both 
 number of characters are the kind of thing a reader would expect to find declared once, and they
 are not declared anywhere.
 
+**Marked removed in the book on 2026-11-20** (chg.2026-11-20.chat-rules-no-proof-can-test). The PM's chat-thread.r.how-chat-reaches-the-ai-flows
+replaced it: the words of the message pick the flow, whatever the handle. That rule says in its own
+words that it replaces this one. This rule stays as the record of what the code does today.
+
 #### chat-thread.ask.r.a-playbook-turn-with-no-playbook-leaves-the-reply-running-for-ever · A playbook turn whose editor is closed says so
 **If** a turn runs in a playbook conversation and there is no live playbook editor to write through, **then the system shall** land the reply with a message saying the playbook is closed, so the turn ends spoken rather than spinning.
 
@@ -104,9 +110,9 @@ ears: unwanted
 uses: [chat-turn.f.thinking]
 cases: [same-time]
 states: [chat-turn.s.running]
-status: today
+status: unknown
 decision: none
-questions: []
+questions: [q.chat-ask-no-screen-reaches-the-chat-store-flows]
 examples: [chat-thread.ask.x.a-playbook-turn-with-no-playbook-leaves-the-reply-running-for-ever]
 proofs: []
 sources:
@@ -132,9 +138,9 @@ ears: event
 uses: [chat-thread.f.id]
 cases: []
 states: []
-status: today
+status: unknown
 decision: none
-questions: []
+questions: [q.chat-ask-no-screen-reaches-the-chat-store-flows]
 examples: [chat-thread.ask.x.a-project-or-template-conversation-has-no-flow]
 proofs: []
 sources:
@@ -159,9 +165,9 @@ ears: event
 uses: [chat-thread.f.messages]
 cases: []
 states: []
-status: today
+status: unknown
 decision: none
-questions: []
+questions: [q.chat-ask-no-screen-reaches-the-chat-store-flows]
 examples: [chat-thread.ask.x.the-plan-is-the-first-written-one-that-matches]
 proofs: []
 sources:
@@ -185,9 +191,9 @@ ears: event
 uses: [chat-turn.f.steps, chat-turn.f.cites, chat-turn.f.suggest]
 cases: [outside]
 states: []
-status: today
+status: unknown
 decision: none
-questions: []
+questions: [q.chat-ask-no-screen-reaches-the-chat-store-flows]
 examples: [chat-thread.ask.x.the-trace-is-written-into-the-code]
 proofs: []
 sources:
@@ -214,9 +220,9 @@ ears: event
 uses: [chat-thread.f.messages]
 cases: []
 states: []
-status: today
+status: unknown
 decision: none
-questions: []
+questions: [q.chat-ask-no-screen-reaches-the-chat-store-flows]
 examples: [chat-thread.ask.x.the-fallback-says-it-found-nothing]
 proofs: []
 sources:
@@ -238,9 +244,9 @@ ears: complex
 uses: [chat-turn.f.thinking]
 cases: [same-time]
 states: [chat-turn.s.running]
-status: today
+status: unknown
 decision: none
-questions: []
+questions: [q.chat-ask-no-screen-reaches-the-chat-store-flows]
 examples: [chat-thread.ask.x.one-typed-message-at-a-time]
 proofs: []
 sources:
@@ -258,9 +264,9 @@ ears: complex
 uses: [chat-turn.f.suggest, chat-turn.f.thinking]
 cases: [same-time]
 states: [chat-turn.s.running]
-status: today
+status: unknown
 decision: none
-questions: []
+questions: [q.chat-ask-no-screen-reaches-the-chat-store-flows]
 examples: [chat-thread.ask.x.a-suggestion-is-not-refused-while-a-reply-runs]
 proofs: []
 sources:
@@ -285,9 +291,9 @@ ears: event
 uses: [chat-turn.f.steps, chat-turn.f.thinking]
 cases: [time]
 states: [chat-turn.s.running]
-status: today
+status: unknown
 decision: none
-questions: []
+questions: [q.chat-ask-no-screen-reaches-the-chat-store-flows]
 examples: [chat-thread.ask.x.the-pace-is-a-display-decision]
 proofs: []
 sources:
@@ -496,9 +502,9 @@ ears: unwanted
 uses: [chat-turn.f.suggest]
 cases: []
 states: []
-status: today
+status: unknown
 decision: none
-questions: []
+questions: [q.chat-ask-no-screen-reaches-the-chat-store-flows]
 examples: [chat-thread.ask.x.a-suggestion-that-names-a-request-opens-it-instead]
 proofs: []
 sources:
@@ -521,9 +527,9 @@ ears: event
 uses: [chat-thread.f.title]
 cases: [part-done]
 states: []
-status: today
+status: unknown
 decision: none
-questions: []
+questions: [q.chat-ask-no-screen-reaches-the-chat-store-flows]
 examples: [chat-thread.ask.x.the-intake-flow-renames-the-conversation]
 proofs: []
 sources:
@@ -859,7 +865,7 @@ chat-thread.l.draft, is written when the conversation is made and never again, s
 | chat-thread.ask.k.same-time | same-time | chat-thread.ask.r.a-suggestion-is-not-refused-while-a-reply-runs |
 | chat-thread.ask.k.copy | copy | n/a: nothing copies a turn or a conversation, so there is nothing for a copy to carry |
 | chat-thread.ask.k.outside | outside | chat-thread.ask.x.the-trace-is-written-into-the-code |
-| chat-thread.ask.k.who-may | who-may | chat-thread.r.who-may |
+| chat-thread.ask.k.who-may | who-may | chat-thread.r.only-the-starter-may-read-it |
 | chat-thread.ask.k.time | time | chat-thread.ask.r.the-pace-is-a-display-decision |
 | chat-thread.ask.k.part-done | part-done | chat-thread.ask.r.the-intake-flow-renames-the-conversation |
 | chat-thread.ask.k.changed-while-open | changed-while-open | chat-thread.ask.r.a-suggestion-is-not-refused-while-a-reply-runs |
@@ -880,7 +886,7 @@ of them had already fired — with the one certainty that the reply they were dr
 |---|---|---|---|---|---|
 | chat-thread.ask.t.still-answering | screen.composer.send | Clavia is still answering — send that once it lands. | true of the box, and not of the conversation: a suggestion under an older reply is taken at that same moment and starts a second reply | chat-thread.ask.r.a-suggestion-is-not-refused-while-a-reply-runs | no |
 | chat-thread.ask.t.apps-connected | screen.composer.apps | {n} connected | a count of ticks in one menu in one box, which is forgotten when the box is thrown away. Nothing is connected, and four of the five arrive ticked | chat-thread.ask.r.the-apps-menu-connects-nothing | no |
-| chat-thread.ask.t.submitted-is-with-legal | screen.composer.send | Submitted. {id} is with legal now | the request is added to a store in the page. No record is written anywhere, nothing reaches legal, and after a reload neither the request nor the conversation that claimed it exists. It is filed for the developers as the finding that Submit with AI reports a success it did not have | chat-thread.r.nothing-is-stored | no |
+| chat-thread.ask.t.submitted-is-with-legal | screen.composer.send | Submitted. {id} is with legal now | the request is added to a store in the page. No record is written anywhere, nothing reaches legal, and after a reload neither the request nor the conversation that claimed it exists. It is filed for the developers as the finding that Submit with AI reports a success it did not have. No person reaches this text this phase | q.chat-ask-no-screen-reaches-the-chat-store-flows | no |
 | chat-thread.ask.t.model-name | screen.composer.model | Claude Sonnet 5 | the name of whichever of the six models was last picked, which nothing reads. The description beside each one — hardest thinking, stays inside your own network, fastest at high volume — describes a choice that reaches nothing | chat-thread.ask.r.the-model-choice-never-reaches-the-turn | no |
 
 ## 8. Open questions
@@ -948,3 +954,17 @@ four systems nothing has ever reached.
 Scoping a single ask to chosen apps is a real and separate wish, and whoever takes this on should
 not fold the two together: it needs its own name on screen so that nobody reads it as the state of
 the company's connections.
+
+```question
+id: q.chat-ask-no-screen-reaches-the-chat-store-flows
+blocks: [canvas.set-version.r.with-nothing-open-it-changes-nothing, chat-thread.ask.r.one-typed-message-at-a-time, chat-thread.ask.r.a-suggestion-is-not-refused-while-a-reply-runs, chat-thread.ask.r.a-project-or-template-conversation-has-no-flow, chat-thread.ask.r.the-intake-flow-renames-the-conversation, chat-thread.ask.r.a-suggestion-that-names-a-request-opens-it-instead, chat-thread.ask.r.the-fallback-says-it-found-nothing, chat-thread.ask.r.the-pace-is-a-display-decision, chat-thread.ask.r.the-plan-is-the-first-written-one-that-matches, chat-thread.ask.r.the-trace-is-written-into-the-code, chat-thread.ask.r.a-playbook-turn-with-no-playbook-leaves-the-reply-running-for-ever, chat-thread.r.meta-is-the-word-now-for-ever]
+ask: These 12 rules say what a conversation of the chat store does, and what its playbook turn does to a closed canvas: its written planner, its intake flow, its playbook-turn branch, the time it says a time, and how its box and its suggestions behave while a reply runs. No screen reaches them this phase. chat-thread.start is removed, so nothing makes a conversation of the store from a message. chat-thread.seed is started only from Templates and Projects, which are hidden. Nothing hands out an `rq-ses-` handle since LB-99. A `pb-ses-` address draws the agent's chat, not the store's. The agent's chats from New Chat run on other code, and this page does not say whether they refuse a second message while a reply runs. So no proof row can test them. Should they stay in the book's target?
+options: [take them out of the book's target: mark them removed, keep them as the record of what the code does, and no proof row tests them | keep them as the target, and name the screen that reaches the chat store again, so a proof row can run | keep them unknown until a screen reaches the chat store again]
+recommended: take them out of the book's target: mark them removed, keep them as the record of what the code does, and no proof row tests them
+default_if_no_answer: take them out of the book's target: mark them removed, keep them as the record of what the code does, and no proof row tests them
+door: two-way
+level: edge
+who: [product]
+status: open
+answer: none
+```

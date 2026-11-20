@@ -40,7 +40,7 @@ back at the next reload (chat-thread.remove.r.a-seeded-conversation-comes-back, 
 #### chat-thread.remove.r.nothing-asks-first · Nobody is asked, and nothing is offered back
 **The system shall** delete a conversation as soon as the menu item is pressed, without asking anybody to confirm it, and **shall** offer no way of bringing it back — the message that says it is gone has nothing in it to undo with.
 - Status: today.
-- Example chat-thread.remove.x.nothing-asks-first: Given actor.link-guesser is Mo, who has the app open and no account of any kind. When Mo opens any conversation's title menu and presses Delete. Then it is gone at once, with nothing asked and nothing to press to bring it back; nobody but Mo is affected, because the list he deleted from is the one in his own page; nothing he had started would be back for him at the next reload.
+- Example chat-thread.remove.x.nothing-asks-first: Given actor.link-guesser is Mo, who has the app open and no account of any kind. When Mo opens any conversation's title menu and presses Delete. Then it is gone at once, with nothing asked and nothing to press to bring it back; nobody but Mo is affected, because the list he deleted from is the one in his own page; read back: the conversation's old address opens the page that says there is no conversation there.
 
 #### chat-thread.remove.r.takes-its-turns · Every turn goes with it, including one still running
 **When** a conversation is deleted, **the system shall** take every turn in it away with it, and **shall** leave a reply that was still being drawn with nowhere to be drawn into — its remaining steps and its answer are worked out on their own timers, find no conversation under that handle, and are never shown or recorded anywhere.

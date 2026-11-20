@@ -74,9 +74,9 @@ ears: event
 uses: []
 cases: [who-may]
 states: []
-status: decided
-decision: dec.2026-10-27.pm-is-the-reference
-questions: []
+status: unknown
+decision: none
+questions: [q.chat-turn-calendar-and-inbox-are-built-as]
 examples: [chat-turn.build-an-actionables-inbox.x.the-job-opens-its-inbox]
 proofs: []
 sources:
@@ -99,9 +99,9 @@ ears: ubiquitous
 uses: []
 cases: []
 states: []
-status: decided
-decision: dec.2026-10-27.pm-is-the-reference
-questions: [q.chat-thread-gather-my-actionables-what-each-due-group-holds, q.chat-thread-gather-my-actionables-what-the-tiles-count, q.chat-thread-gather-my-actionables-what-a-quick-action-starts, q.chat-thread-gather-my-actionables-undoing-a-done-tick, q.chat-thread-gather-my-actionables-narrowing-it-in-words, q.chat-thread-gather-my-actionables-snooze]
+status: unknown
+decision: none
+questions: [q.chat-turn-calendar-and-inbox-are-built-as, q.chat-thread-gather-my-actionables-what-each-due-group-holds, q.chat-thread-gather-my-actionables-what-the-tiles-count, q.chat-thread-gather-my-actionables-what-a-quick-action-starts, q.chat-thread-gather-my-actionables-undoing-a-done-tick, q.chat-thread-gather-my-actionables-narrowing-it-in-words, q.chat-thread-gather-my-actionables-snooze]
 examples: [chat-turn.build-an-actionables-inbox.x.an-ask-is-answered-from-the-inbox]
 proofs: []
 sources:
@@ -117,9 +117,9 @@ ears: event
 uses: []
 cases: []
 states: []
-status: decided
-decision: dec.2026-10-27.pm-is-the-reference
-questions: [q.chat-thread-gather-my-actionables-a-reply-to-an-email-ask]
+status: unknown
+decision: none
+questions: [q.chat-turn-calendar-and-inbox-are-built-as, q.chat-thread-gather-my-actionables-a-reply-to-an-email-ask]
 examples: [chat-turn.build-an-actionables-inbox.x.an-ask-is-answered-from-the-inbox]
 proofs: []
 sources:

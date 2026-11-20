@@ -148,7 +148,7 @@ proof: none
 | chat-thread.request-thread.k.same-time | same-time | n/a: two of these cannot collide. The draft's id carries the clock and a counter, so each gets its own, and each conversation goes in front of the list one at a time |
 | chat-thread.request-thread.k.copy | copy | n/a: a conversation is never copied, and a draft is never copied either: the draft store has a create and a patch and nothing else |
 | chat-thread.request-thread.k.outside | outside | n/a: nothing leaves the browser. The draft and the conversation are both written to stores in the page, and the Intake list is told nothing |
-| chat-thread.request-thread.k.who-may | who-may | chat-thread.r.who-may |
+| chat-thread.request-thread.k.who-may | who-may | chat-thread.r.only-the-starter-may-read-it |
 | chat-thread.request-thread.k.time | time | n/a: both the draft and the conversation exist the moment the menu item is pressed; the waiting begins with the first message, under chat-thread.ask.r.the-pace-is-a-display-decision |
 | chat-thread.request-thread.k.part-done | part-done | n/a: the draft and the conversation are made one line apart with nothing between them that can fail, so there is no half of this to be left behind. What a half-finished run of the flow afterwards leaves is chat-thread.ask.k.part-done |
 

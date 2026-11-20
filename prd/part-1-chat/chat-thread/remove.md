@@ -159,7 +159,7 @@ when: Mo opens any conversation's title menu and presses Delete
 then:
   - it is gone at once, with nothing asked and nothing to press to bring it back
   - nobody but Mo is affected, because the list he deleted from is the one in his own page
-  - nothing he had started would be back for him at the next reload
+  - read back: the conversation's old address opens the page that says there is no conversation there
 proof: none
 ```
 

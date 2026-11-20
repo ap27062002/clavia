@@ -15,7 +15,7 @@ Each line names where its words come from. The action's own page is [part-1-chat
 - **Who may:** Lawyer (`actor.lawyer`), Legal admin (`actor.legal-admin`).
 - **Started from:** "one version: v<n>, its own title, and the day and time it was taken, or Latest on the newest" on The canvas (the version menu under screen.canvas.version-history, and the owner's name menu's Versions on the full page; newest first, with the one on screen marked); "Versions, opening the list of versions, newest first" on Playbook header and title menu (the title menu, once there is a version. Decided: anyone who may see the playbook may open each older version (obj-lb-playbook-version.r.anyone-who-may-see-opens-every-version, dec.2026-11-02.playbook-versions-and-history), and Restore on it is for the owner and every editor (dec.2026-11-02.playbook-new-controls-place). Today the item is the owner's alone and others switch with screen.canvas.version-history, a gap); the action Send a message in a conversation, and get the turn it runs.
 - **Where the code starts it:** `screen.canvas.version-pick`.
-- **Its own rules:** 7 (2 removed, 5 today).
+- **Its own rules:** 7 (2 removed, 3 today, 2 unknown).
 - **Linked things it reaches:** 1 rows. **People part way through:** 0 rows.
 - **At a glance:** canvas.l.playbook → keep. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
 
@@ -61,12 +61,12 @@ playbook is, and what restoring one does to its clauses, is part-2-playbooks and
 
 #### canvas.set-version.r.with-nothing-open-it-changes-nothing · With no canvas open, setting a version does nothing
 **If** a version is set while nothing is open in the canvas, **then the system shall** leave the canvas exactly as it is, writing no version and opening nothing, so a turn that reports a new version into a conversation whose canvas has been closed changes nothing on the screen.
-- Status: today.
+- Status: unknown; open: q.chat-ask-no-screen-reaches-the-chat-store-flows.
 - Example canvas.set-version.x.with-nothing-open-it-changes-nothing: Given Priya is in playbook PB-1's own conversation and has closed the canvas. When Priya asks the conversation to change a clause. Then the turn says the playbook is not open beside the chat yet, so there is nothing for it to change; no canvas opens and no version is set; nothing on the screen changes except the turn's own words.
 
 #### canvas.set-version.r.only-a-playbook-canvas-ever-reads-a-version · A request canvas has no versions, and setting one on it is read by nothing
 **The system shall** keep the version being read on whatever is in the canvas without asking what kind it is, while only a playbook canvas reads the field — a request canvas has no version list, is drawn with its read-only mark off whatever the field says, and so can carry a version that nothing anywhere shows.
-- Status: today.
+- Status: unknown; open: q.canvas-open-request-no-screen-reaches-it.
 - Example canvas.set-version.x.only-a-playbook-canvas-ever-reads-a-version: Given Ana has request draft D1 in the canvas beside its conversation. When a version is set on the canvas while D1 is the thing open. Then the value is recorded on the open canvas; nothing on the screen changes: the request panel has no version list and is drawn editable whatever the value is; opening a playbook afterwards puts the value back to the latest, so it never reaches a canvas that would read it; read back: D1's header still shows no version tag, and its fields can still be typed into.
 
 #### canvas.set-version.r.the-chat-puts-it-back-to-the-latest · A turn in a playbook's conversation puts the canvas back to the latest, where its change is
@@ -116,6 +116,8 @@ None: no row on its page says the screen and the system disagree.
 
 ## 10. Open questions on the way
 
+- [q.canvas-open-request-no-screen-reaches-it](../part-1-chat/canvas/open-request.md) (two-way door, open): These 4 rules say what a request canvas does: three when a conversation with an `rq-ses-` handle opens, and canvas.set-version.r.only-a-playbook-canvas-ever-reads-a-version, which is about a version set on a request canvas. Nothing hands out such a handle since LB-99, and this page says nothing can reach it today. So no proof row can test them. Should they stay in the book's target? If no answer: take them out of the book's target: mark them removed, keep them as the record of what the code does, and no proof row tests them.
 - [q.canvas-playbook-panel-and-the-chat-read-two-stores](../part-1-chat/canvas/00-about.md) (two-way door, answered): On a playbook conversation the canvas is wired to the real records — every clause edit is saved to the stored clause table, and publish, archive and restore call real runs — while the turn in the conversation beside it changes the prototype's seeded playbook store and then puts the canvas back to the latest version. The two halves of one screen read two different databases, and the half that says it made a version is the half that cannot have. This is filed for the developers; what the book needs is which side the product is. Which store is the playbook conversation meant to change? If no answer: the live records: the turn calls the same playbook runs the panel does, so a change asked for in the conversation is a change the panel can show.
+- [q.chat-ask-no-screen-reaches-the-chat-store-flows](../part-1-chat/chat-thread/ask.md) (two-way door, open): These 12 rules say what a conversation of the chat store does, and what its playbook turn does to a closed canvas: its written planner, its intake flow, its playbook-turn branch, the time it says a time, and how its box and its suggestions behave while a reply runs. No screen reaches them this phase. chat-thread.start is removed, so nothing makes a conversation of the store from a message. chat-thread.seed is started only from Templates and Projects, which are hidden. Nothing hands out an `rq-ses-` handle since LB-99. A `pb-ses-` address draws the agent's chat, not the store's. The agent's chats from New Chat run on other code, and this page does not say whether they refuse a second message while a reply runs. So no proof row can test them. Should they stay in the book's target? If no answer: take them out of the book's target: mark them removed, keep them as the record of what the code does, and no proof row tests them.
 
 See also: [the canvas page](../part-1-chat/canvas/00-about.md), [points at me](../generated/points-at-me.md), [all answer pages](index.md).

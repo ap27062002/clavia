@@ -106,7 +106,7 @@ including on a window narrow enough to hide the conversation anyway
 (canvas.r.on-a-narrow-window-it-covers-the-conversation).
 
 #### canvas.set-width.r.the-line-can-be-reached-by-the-keyboard-and-not-used-by-it · The line can be tabbed to and cannot be moved from the keyboard
-**If** the line is reached by the keyboard, **then the system shall** take the focus, announce itself as a separator that resizes the canvas, and answer no key at all — so a person who does not use a pointer is told there is a resize and given no way to do it.
+**If** the line is reached by the keyboard, **then the system shall** take the focus, announce itself as a separator that resizes the canvas, and answer no key at all — so a person who does not use a pointer is told there is a resize and given no way to do it. (This is the superseded behaviour; see below.)
 
 ```rule
 id: canvas.set-width.r.the-line-can-be-reached-by-the-keyboard-and-not-used-by-it
@@ -114,7 +114,7 @@ ears: unwanted
 uses: [canvas.f.width]
 cases: []
 states: [canvas.s.beside]
-status: today
+status: removed
 decision: dec.2026-10-27.pm-is-the-reference
 questions: [q.canvas-the-resize-line-answers-no-key]
 examples: [canvas.set-width.x.the-line-can-be-reached-by-the-keyboard-and-not-used-by-it]
@@ -129,8 +129,9 @@ The line is given a focus stop, the separator role and a name that says what it 
 handler on it answers a pointer going down. There is no key handler anywhere on it and no other
 control that writes the width, so the width cannot be changed without a pointer.
 
-**Superseded as a requirement on 2026-10-29**, and kept because it is what a person without a pointer
-gets today: canvas.set-width.r.the-keyboard-moves-the-line is what the keys must do.
+**The book dropped it from the target on 2026-11-20** (chg.2026-11-20.chat-rules-no-proof-can-test), and kept because it is what a person without a
+pointer gets today. canvas.set-width.r.the-keyboard-moves-the-line is what the keys must do. It
+replaced this rule and says the opposite, so no proof row tests this one.
 
 #### canvas.set-width.r.the-keyboard-moves-the-line · The arrow keys move the line, and Home and End take it to each limit
 **When** the line between the conversation and the canvas has the focus and an arrow key is pressed, **the system shall** move the line by one step in that direction, and **when** Home or End is pressed, **the system shall** take it to that end's limit — so the resize the separator announces can be done from the keyboard alone, within the same two limits a drag is held to.
@@ -299,7 +300,7 @@ wait.
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |
 |---|---|---|---|---|---|
-| canvas.set-width.t.separator | screen.canvas.resize | Resize artifact panel, announced as a separator the person can focus | the name is true of what the line is for and false of what the person focusing it can do: the line answers a pointer only, so a person who reached it by the keyboard is told there is a resize and has no key that performs it. Under canvas.set-width.r.the-keyboard-moves-the-line the words stay exactly as they are and the keys catch up with them, so this row's mismatch closes by the behaviour changing and not by any wording | canvas.set-width.r.the-line-can-be-reached-by-the-keyboard-and-not-used-by-it | no |
+| canvas.set-width.t.separator | screen.canvas.resize | Resize artifact panel, announced as a separator the person can focus | the name is true of what the line is for and false of what the person focusing it can do: the line answers a pointer only, so a person who reached it by the keyboard is told there is a resize and has no key that performs it. Under canvas.set-width.r.the-keyboard-moves-the-line the words stay exactly as they are and the keys catch up with them, so this row's mismatch closes by the behaviour changing and not by any wording | canvas.set-width.r.the-keyboard-moves-the-line | no |
 | canvas.set-width.t.no-limit-shown | screen.canvas.resize | nothing: the line stops and says nothing | the drag stops at 380 pixels for the canvas and 360 for the conversation, and the only sign of either limit is the line refusing to move further. That is the right amount to say for a drag, and it is written here so the limits are not read as a bug | canvas.set-width.r.neither-side-may-be-squeezed-away | yes |
 
 ## 8. Open questions
@@ -314,5 +315,5 @@ default_if_no_answer: the arrow keys move the line by a step and Home and End ta
 door: two-way
 who: the PM, Apoorva Ankit, with whoever owns the design system
 status: answered
-answer: the arrow keys move the line by a step and Home and End take it to each limit (pm:answers.md "the arrow keys move the line by a step and Home and End take it to each limit"), because that is what a control announced as a separator is expected to answer (pm:answers.md "which is what a control announced as a separator is expected to answer"). Carried by canvas.set-width.r.the-keyboard-moves-the-line under dec.2026-10-27.pm-is-the-reference; canvas.set-width.r.the-line-can-be-reached-by-the-keyboard-and-not-used-by-it is kept as the record of today
+answer: the arrow keys move the line by a step and Home and End take it to each limit (pm:answers.md "the arrow keys move the line by a step and Home and End take it to each limit"), because that is what a control announced as a separator is expected to answer (pm:answers.md "which is what a control announced as a separator is expected to answer"). Carried by canvas.set-width.r.the-keyboard-moves-the-line under dec.2026-10-27.pm-is-the-reference; canvas.set-width.r.the-line-can-be-reached-by-the-keyboard-and-not-used-by-it is removed, and kept as the record of today
 ```

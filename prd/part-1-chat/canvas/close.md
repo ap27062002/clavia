@@ -97,7 +97,7 @@ conversation has the Close control only, shows the playbook's kind mark where th
 and navigates nowhere.
 
 #### canvas.close.r.escape-closes-only-a-playbook · Escape closes a playbook canvas and does nothing to a request one
-**While** a playbook is in the canvas, **when** Escape is pressed outside a text box, with no menu or question open and the Publish dialog not open, **the system shall** leave full screen if the canvas is full screen and was not opened from a list, and otherwise close the canvas; **while** a request is in the canvas, **the system shall** do nothing at all with the key, because the handler that answers it is part of the playbook half of the panel and is not on the screen.
+**While** a playbook is in the canvas, **when** Escape is pressed outside a text box, with no menu or question open and the Publish dialog not open, **the system shall** leave full screen if the canvas is full screen and was not opened from a list, and otherwise close the canvas; **while** a request is in the canvas, **the system shall** do nothing at all with the key, because the handler that answers it is part of the playbook half of the panel and is not on the screen. (This is the superseded behaviour; see below.)
 
 ```rule
 id: canvas.close.r.escape-closes-only-a-playbook
@@ -105,7 +105,7 @@ ears: complex
 uses: [canvas.f.kind, canvas.f.expanded, canvas.f.from-list]
 cases: []
 states: [canvas.s.full-screen, canvas.s.closed]
-status: today
+status: removed
 decision: dec.2026-10-27.pm-is-the-reference
 questions: [q.canvas-escape-is-playbook-only]
 examples: [canvas.close.x.escape-closes-only-a-playbook]
@@ -119,10 +119,10 @@ sources:
   - pm:answers.md "Escape closes nothing: the Close control is the only way out"
 ```
 
-**Superseded as a requirement on 2026-10-29, and still what the code does.** The PM settled that the
-key answers nothing at all: canvas.r.escape-answers-nothing is the requirement, and this rule is kept
-because it is what a person pressing Escape gets today and nothing has been removed from the code.
-Read the two together — what follows describes behaviour that is on its way out.
+**Taken out of the target on 2026-11-20, though the code still does it** (chg.2026-11-20.chat-rules-no-proof-can-test). The PM settled on
+2026-10-29 that the key answers nothing at all. canvas.r.escape-answers-nothing replaced this rule,
+and it says the opposite. The rule is kept as a record. No proof row tests it, because the target is
+the other rule. The code still answers Escape on a playbook canvas, and that gap is the code's.
 
 The three guards in front of it are worth saying because they are what stop the key being a trap: a
 person typing in a clause, a name or any other box keeps Escape for the box, a person with a menu or
@@ -288,12 +288,12 @@ canvas closed, which is said in the ripple row above and not repeated as a rule.
 | canvas.close.t.close | screen.canvas.close | Close | on a playbook opened from a list or from its link it closes the canvas **and** goes to the Playbooks list, which the label does not say; on every other canvas it closes and goes nowhere. One label, two outcomes | canvas.close.r.a-canvas-opened-from-a-list-closes-back-to-the-list | no |
 | canvas.close.t.back | screen.canvas.back | Back to Playbooks | true, and it does exactly what the Close control beside it does on the same canvas | canvas.close.r.a-canvas-opened-from-a-list-closes-back-to-the-list | yes |
 | canvas.close.t.route-change | screen.canvas.route-change | nothing: no label, no message and no warning — the canvas is simply not there any more | the canvas closes on every move to another page, including the one a card in the conversation starts. Nothing says it is about to happen and nothing says it has | canvas.close.r.any-route-change-closes-it | no |
-| canvas.close.t.escape | screen.canvas.escape | nothing: the key has no label anywhere on screen | Escape leaves full screen and then closes, on a playbook canvas only. A request canvas does not answer the key, and nothing says which of the two the person has. Under canvas.r.escape-answers-nothing the key is to do nothing on either, so there will be nothing to say and this row's mismatch goes by the behaviour going rather than by any words changing | canvas.close.r.escape-closes-only-a-playbook | no |
+| canvas.close.t.escape | screen.canvas.escape | nothing: the key has no label anywhere on screen | Escape leaves full screen and then closes, on a playbook canvas only. A request canvas does not answer the key, and nothing says which of the two the person has. Under canvas.r.escape-answers-nothing the key is to do nothing on either, so there will be nothing to say and this row's mismatch goes by the behaviour going rather than by any words changing | canvas.r.escape-answers-nothing | no |
 
 ## 8. Open questions
 None of its own, and one of the two that reach this page is now answered.
 q.canvas-escape-is-playbook-only was settled on 2026-10-29 — the key answers nothing, and Close is
-the only way out — so the Escape rule above holds as a record of today under
+the only way out — so the Escape rule above is removed, and kept as a record of today, under
 canvas.r.escape-answers-nothing. q.chat-three-card-kinds-leave-the-chat, which decides whether three
 of the five card kinds should go on tripping the route-change rule at all, **is still open**: the PM
 left it for later, so the route-change rule goes on closing the canvas for them. Both are on

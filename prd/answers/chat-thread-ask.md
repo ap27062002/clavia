@@ -15,7 +15,7 @@ Each line names where its words come from. The action's own page is [part-1-chat
 - **Who may:** Lawyer (`actor.lawyer`), Requester (`actor.requester`).
 - **Started from:** "the suggested question, in its own words, under the heading Suggestions" on One reply (under the reply, until one of them is taken); "Enter, without Shift" on The ask box (the box); "Send (the aria-label), and it is off until there is something to send" on The ask box (bottom right of the box); "Submit Request, or Open <request key> once it is sent" on Request preview in chat (the bottom of the preview panel. It sends the literal words Submit the request into the conversation, and the chat turn that follows is what reaches the automation. The action belongs to part-1-chat).
 - **Where the code starts it:** `screen.composer.send`, `screen.bot-turn.suggestion`, `screen.request-artifact.submit`.
-- **Its own rules:** 19 (3 decided, 16 today).
+- **Its own rules:** 19 (3 decided, 1 removed, 5 today, 10 unknown).
 - **Linked things it reaches:** 0 rows. **People part way through:** 1 rows.
 - **At a glance:** people in chat-turn.s.running → block. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
 
@@ -32,6 +32,8 @@ Three controls start it. One is the box docked under the conversation. Another i
 a reply. The third is the Submit button on the request sitting in the canvas, which sends the words
 `Submit the request` as though somebody had typed them
 (`fe:clavia/intake/RequestArtifact.tsx "ask(threadId, 'Submit the request')"`).
+
+**No person reaches any of the three this phase** (2026-11-20). All three are drawn only in a conversation of the chat store, and no shown control makes one: see q.chat-ask-no-screen-reaches-the-chat-store-flows. The Submit button sits on the request canvas, which only an `rq-ses-` conversation opens, and nothing hands one out since LB-99, when Submit with AI began to open the agent. The three stay in `started_from` because the code still starts this action from them. The book has no way to mark a control as not reachable this phase.
 
 Where the flows go. The playbook flow bumps a version on the prototype's playbook store and marks a
 clause in the canvas; what a playbook, a version and a clause change are belongs to part-2-playbooks,
@@ -51,48 +53,48 @@ section 4 has no rows.
 - Example chat-thread.ask.x.appends-and-runs: Given Ana has a conversation with four turns in it. When Ana sends "and what about termination?". Then her message is the fifth turn; an empty reply is the sixth, marked as running, with its trace open; the conversation scrolls to the bottom; read back: once the reply lands, Ana opens another screen and comes back through History, and the conversation holds six turns, the fifth being her message.
 
 #### chat-thread.ask.r.dispatch-is-by-prefix · Which flow answers is decided by the first letters of the handle
-**When** a turn runs, **the system shall** choose the flow that answers it from the conversation's handle alone: a handle beginning `pb-ses-` runs the playbook flow, a handle beginning `rq-ses-` runs the intake flow, and every other handle is answered by the written planner — and **shall** test nothing else, not what was asked, not what screen the conversation was started from, and not what the conversation already holds.
-- Status: today.
+**When** a turn runs, **the system shall** choose the flow that answers it from the conversation's handle alone: a handle beginning `pb-ses-` runs the playbook flow, a handle beginning `rq-ses-` runs the intake flow, and every other handle is answered by the written planner — and **shall** test nothing else, not what was asked, not what screen the conversation was started from, and not what the conversation already holds. (This is the superseded behaviour; see below.)
+- Status: removed.
 - Example chat-thread.ask.x.dispatch-is-by-prefix: Given Ana has three conversations open in turn: one handled pb-ses-dpa, one handled rq-ses-request-draft-k31, and one handled live-2. When Ana sends the words "what is our position on audits?" into each of the three. Then the first is answered by the playbook flow, which looks for a change to make to the DPA playbook; the second is answered by the intake flow, which reads the words into the draft and asks for the next thing; the third is answered by the written planner, which matches the word audit and gives its written DPA answer; the same words got three different answers, and the only thing that differed was the handle; read back: each conversation opened again from History holds the words as its newest turn of Ana's, with the reply its own flow gave under it.
 
 #### chat-thread.ask.r.a-playbook-turn-with-no-playbook-leaves-the-reply-running-for-ever · A playbook turn whose editor is closed says so
 **If** a turn runs in a playbook conversation and there is no live playbook editor to write through, **then the system shall** land the reply with a message saying the playbook is closed, so the turn ends spoken rather than spinning.
-- Status: today.
+- Status: unknown; open: q.chat-ask-no-screen-reaches-the-chat-store-flows.
 - Example chat-thread.ask.x.a-playbook-turn-with-no-playbook-leaves-the-reply-running-for-ever: Given Ana is in a playbook conversation whose playbook is not in the seeded store the flow searches. When Ana sends "drop the audit clause" and waits, then types something else and presses send. Then an empty reply appears under her message, marked as running, and stays that way for as long as the tab is open; no step is ever drawn and no answer ever lands, and nothing says anything went wrong; her second message is refused, because the box refuses while that reply is running; the only way she can send anything else into that conversation is a suggestion under an earlier reply.
 
 #### chat-thread.ask.r.a-project-or-template-conversation-has-no-flow · A project's chat and a template's draft look like flows and are not
 **When** a turn runs in a conversation opened from a project or from a template, **the system shall** answer it with the written planner, which reads nothing of that project and nothing of that template — because only two prefixes are tested, and neither of those two conversations carries one of them.
-- Status: today.
+- Status: unknown; open: q.chat-ask-no-screen-reaches-the-chat-store-flows.
 - Example chat-thread.ask.x.a-project-or-template-conversation-has-no-flow: Given Ana opens a chat inside the Northwind project, which arrives with an opening exchange about the project. When Ana asks "which of these documents is the riskiest?". Then the answer comes from the written planner, which matched none of its plans and used the fallback; the reply says nothing in the playbooks or vaults answers that directly; nothing of the Northwind project was read, and the project's own documents were never looked at; read back: the Northwind project's page shows the same documents it showed before she asked.
 
 #### chat-thread.ask.r.the-plan-is-the-first-written-one-that-matches · The written planner picks the first plan whose pattern matches
 **When** the written planner answers a turn, **the system shall** put the message into lower case, take the first of eight written plans whose pattern it matches, and use a ninth written answer when it matches none.
-- Status: today.
+- Status: unknown; open: q.chat-ask-no-screen-reaches-the-chat-store-flows.
 - Example chat-thread.ask.x.the-plan-is-the-first-written-one-that-matches: Given Ana is in a conversation with no flow prefix. When Ana sends "write back to Dana about the cap", and then, separately, "what does Acme's cap say?". Then the first gets the drafted-reply answer, because it names writing back and names the cap; the second gets the four-changes answer, because it names Acme but not writing back; neither question was read: each matched a pattern, and the pattern decided the whole reply; read back: the conversation opened again from History holds both replies, each under the question it matched.
 
 #### chat-thread.ask.r.the-trace-is-written-into-the-code · Every step, result and citation in a planned reply is a sentence somebody typed
 **When** the written planner answers a turn, **the system shall** show a trace whose every step, every result row, every count, every citation and every suggestion is a value written into the code beside that plan, and **shall** make no call of any kind — nothing is searched, nothing is read, and no system named in the trace is reached.
-- Status: today.
+- Status: unknown; open: q.chat-ask-no-screen-reaches-the-chat-store-flows.
 - Example chat-thread.ask.x.the-trace-is-written-into-the-code: Given the company has no connector to iManage set up anywhere, and the browser is offline. When Ana asks about Brightline's renewal. Then the trace shows a step that searched iManage, with its logo, and lists three documents and their dates; the reply names a notice deadline of 16 October 2026; no request left the browser, so none of it came from iManage, and being offline changed nothing; read back: the conversation opened again from History shows the same iManage step and the same three documents.
 
 #### chat-thread.ask.r.the-fallback-says-it-found-nothing · An unmatched message is answered by an answer that admits it found nothing
 **When** a message matches none of the written plans, **the system shall** answer it with the written fallback, which says that nothing in the company's own playbooks or vaults answers the question directly, names the one playbook it always names, and asks for a contract or a counterparty.
-- Status: today.
+- Status: unknown; open: q.chat-ask-no-screen-reaches-the-chat-store-flows.
 - Example chat-thread.ask.x.the-fallback-says-it-found-nothing: Given Ana is in a conversation with no flow prefix. When Ana asks "what is our policy on employee share options?". Then the reply says nothing in the playbooks or vaults answers that directly, and names the SaaS playbook; it asks her to name the contract or the counterparty; the trace above it still claims a search of the company's paper and a search of the web; read back: the conversation opened again from History holds that fallback reply under her question.
 
 #### chat-thread.ask.r.one-typed-message-at-a-time · A typed message is refused while the reply is still running
 **While** a reply in the open conversation is still running, **when** somebody sends a message from the box docked under it, **then the system shall** refuse to take it, leave what they typed in the box, and say that Clavia is still answering.
-- Status: today.
+- Status: unknown; open: q.chat-ask-no-screen-reaches-the-chat-store-flows.
 - Example chat-thread.ask.x.one-typed-message-at-a-time: Given Ana has just sent a message and the reply is three seconds into its run. When Ana types a second message and presses send. Then nothing is added to the conversation; her words are still in the box, so she does not have to type them again; a message says Clavia is still answering.
 
 #### chat-thread.ask.r.a-suggestion-is-not-refused-while-a-reply-runs · A suggestion under an older reply is taken even while a newer one runs
 **While** a reply in the open conversation is still running, **when** somebody presses a suggestion under an earlier reply whose own set has not been pressed before, **then the system shall** take it, send it as the next message and start a second reply, because the refusal is in the box and not in the action.
-- Status: today.
+- Status: unknown; open: q.chat-ask-no-screen-reaches-the-chat-store-flows.
 - Example chat-thread.ask.x.a-suggestion-is-not-refused-while-a-reply-runs: Given Ana's conversation has an earlier reply whose two suggestions are still on screen; she has just sent a new message, and its reply is running. When Ana presses one of the older reply's suggestions. Then it is taken, added as the next turn, and a second reply starts under it; two replies are now running in the same conversation, drawing into two different positions; the box would have refused the same words, and the suggestion did not; read back: once both replies land, the conversation opened again from History holds the suggestion as a turn of its own, with a finished reply under each message.
 
 #### chat-thread.ask.r.the-pace-is-a-display-decision · The reply is spread out on a clock that starts nothing
 **When** the written planner answers a turn, **the system shall** space the reply out on four fixed waits — before the first step goes out, while it is out, after it lands, and before the answer — and **shall** do nothing at each wait but draw the next line, since there is nothing running for it to wait on.
-- Status: today.
+- Status: unknown; open: q.chat-ask-no-screen-reaches-the-chat-store-flows.
 - Example chat-thread.ask.x.the-pace-is-a-display-decision: Given Ana asks something that matches a plan with three steps. When Ana presses send and watches. Then the first step appears after about a second and a half and sits there as if it were working; each step takes about four and a half seconds in all, and the answer lands about fifteen and a half seconds after she pressed send; nothing was waiting on anything: every one of those waits was only a wait before the next line was drawn; read back: the conversation opened again from History shows the finished answer at once, with every step already drawn and no wait.
 
 #### chat-thread.ask.r.pills-are-flattened-into-the-text · The pills above the box become words in front of the message, except a skill
@@ -133,12 +135,12 @@ section 4 has no rows.
 
 #### chat-thread.ask.r.a-suggestion-that-names-a-request-opens-it-instead · A suggestion that says Open and a request number leaves the conversation
 **If** a suggestion reads the word open followed by a request number, **then the system shall** go to that request's page instead of sending the suggestion as a message, so no turn is added and no reply runs.
-- Status: today.
+- Status: unknown; open: q.chat-ask-no-screen-reaches-the-chat-store-flows.
 - Example chat-thread.ask.x.a-suggestion-that-names-a-request-opens-it-instead: Given Ana has submitted a request in a chat and the reply offers a suggestion reading Open RQ-1053. When Ana presses it. Then the conversation is left for that request's page, and nothing is added to the conversation; after a reload the same press lands on a page for a request that is not there.
 
 #### chat-thread.ask.r.the-intake-flow-renames-the-conversation · The intake flow writes the draft's own title over the conversation's name
 **When** a turn in a request conversation works out a title for the draft, **the system shall** write that title over the conversation's name, so the name in the header and in the rail changes part way through the conversation without anybody renaming it.
-- Status: today.
+- Status: unknown; open: q.chat-ask-no-screen-reaches-the-chat-store-flows.
 - Example chat-thread.ask.x.the-intake-flow-renames-the-conversation: Given Roger is in a request conversation, so it is called New request; no control opens one today (feat.chat-flows.scope.the-intake-flow-has-no-door). When Roger describes an NDA with Northwind and the turn works out a title for the draft. Then the conversation is called by the draft's title in the header and in the rail; Roger did not rename it and was not told it had been renamed; a name he had typed himself earlier would have been written over in the same way; read back: the conversation's row in the rail's History reads the draft's own title.
 
 ## 3. What happens to linked things
@@ -162,33 +164,31 @@ None: no history rule names this action.
 ## 7. Other cases
 
 - **call-fails**: [chat-thread.ask.r.slash-opens-the-skill-library](../part-1-chat/chat-thread/ask.md) · A "/" in the New Chat message box opens the skill library (decided).
-- **changed-while-open**: [chat-thread.ask.r.a-suggestion-is-not-refused-while-a-reply-runs](../part-1-chat/chat-thread/ask.md) · A suggestion under an older reply is taken even while a newer one runs (today).
+- **changed-while-open**: [chat-thread.ask.r.a-suggestion-is-not-refused-while-a-reply-runs](../part-1-chat/chat-thread/ask.md) · A suggestion under an older reply is taken even while a newer one runs (unknown; open: q.chat-ask-no-screen-reaches-the-chat-store-flows).
 - **copy**: n/a, nothing copies a turn or a conversation, so there is nothing for a copy to carry.
 - **empty-input**: [chat-thread.ask.r.slash-opens-the-skill-library](../part-1-chat/chat-thread/ask.md) · A "/" in the New Chat message box opens the skill library (decided).
-- **input-while-busy**: [chat-thread.ask.r.a-suggestion-is-not-refused-while-a-reply-runs](../part-1-chat/chat-thread/ask.md) · A suggestion under an older reply is taken even while a newer one runs (today).
+- **input-while-busy**: [chat-thread.ask.r.a-suggestion-is-not-refused-while-a-reply-runs](../part-1-chat/chat-thread/ask.md) · A suggestion under an older reply is taken even while a newer one runs (unknown; open: q.chat-ask-no-screen-reaches-the-chat-store-flows).
 - **outside**: [chat-thread.ask.x.the-trace-is-written-into-the-code](../part-1-chat/chat-thread/ask.md). Given the company has no connector to iManage set up anywhere, and the browser is offline. When Ana asks about Brightline's renewal. Then the trace shows a step that searched iManage, with its logo, and lists three documents and their dates; the reply names a notice deadline of 16 October 2026; no request left the browser, so none of it came from iManage, and being offline changed nothing; read back: the conversation opened again from History shows the same iManage step and the same three documents.
-- **part-done**: [chat-thread.ask.r.the-intake-flow-renames-the-conversation](../part-1-chat/chat-thread/ask.md) · The intake flow writes the draft's own title over the conversation's name (today).
-- **same-time**: [chat-thread.ask.r.a-suggestion-is-not-refused-while-a-reply-runs](../part-1-chat/chat-thread/ask.md) · A suggestion under an older reply is taken even while a newer one runs (today).
-- **time**: [chat-thread.ask.r.the-pace-is-a-display-decision](../part-1-chat/chat-thread/ask.md) · The reply is spread out on a clock that starts nothing (today).
-- **who-may**: [chat-thread.r.who-may](../part-1-chat/chat-thread/00-about.md) · Anyone with the app open may read, rename and delete any conversation (today; answered: q.chat-conversation-ownership).
+- **part-done**: [chat-thread.ask.r.the-intake-flow-renames-the-conversation](../part-1-chat/chat-thread/ask.md) · The intake flow writes the draft's own title over the conversation's name (unknown; open: q.chat-ask-no-screen-reaches-the-chat-store-flows).
+- **same-time**: [chat-thread.ask.r.a-suggestion-is-not-refused-while-a-reply-runs](../part-1-chat/chat-thread/ask.md) · A suggestion under an older reply is taken even while a newer one runs (unknown; open: q.chat-ask-no-screen-reaches-the-chat-store-flows).
+- **time**: [chat-thread.ask.r.the-pace-is-a-display-decision](../part-1-chat/chat-thread/ask.md) · The reply is spread out on a clock that starts nothing (unknown; open: q.chat-ask-no-screen-reaches-the-chat-store-flows).
+- **who-may**: [chat-thread.r.only-the-starter-may-read-it](../part-1-chat/chat-thread/00-about.md) · Only the person who started a conversation may read it, and only they can let anybody else in (decided).
 
 ## 8. Where the screen says something else
 
 - screen.composer.send shows: Clavia is still answering — send that once it lands.. What really happens: true of the box, and not of the conversation: a suggestion under an older reply is taken at that same moment and starts a second reply (rule [chat-thread.ask.r.a-suggestion-is-not-refused-while-a-reply-runs](../part-1-chat/chat-thread/ask.md)).
 - screen.composer.apps shows: {n} connected. What really happens: a count of ticks in one menu in one box, which is forgotten when the box is thrown away. Nothing is connected, and four of the five arrive ticked (rule [chat-thread.ask.r.the-apps-menu-connects-nothing](../part-1-chat/chat-thread/ask.md)).
-- screen.composer.send shows: Submitted. {id} is with legal now. What really happens: the request is added to a store in the page. No record is written anywhere, nothing reaches legal, and after a reload neither the request nor the conversation that claimed it exists. It is filed for the developers as the finding that Submit with AI reports a success it did not have (rule [chat-thread.r.nothing-is-stored](../part-1-chat/chat-thread/00-about.md)).
+- screen.composer.send shows: Submitted. {id} is with legal now. What really happens: the request is added to a store in the page. No record is written anywhere, nothing reaches legal, and after a reload neither the request nor the conversation that claimed it exists. It is filed for the developers as the finding that Submit with AI reports a success it did not have. No person reaches this text this phase (rule [q.chat-ask-no-screen-reaches-the-chat-store-flows](../part-1-chat/chat-thread/ask.md)).
 - screen.composer.model shows: Claude Sonnet 5. What really happens: the name of whichever of the six models was last picked, which nothing reads. The description beside each one — hardest thinking, stays inside your own network, fastest at high volume — describes a choice that reaches nothing (rule [chat-thread.ask.r.the-model-choice-never-reaches-the-turn](../part-1-chat/chat-thread/ask.md)).
 
 ## 9. Rules on other pages that decide part of this
 
-- [chat-thread.r.who-may](../part-1-chat/chat-thread/00-about.md) · Anyone with the app open may read, rename and delete any conversation (today; answered: q.chat-conversation-ownership).
-- [chat-thread.r.nothing-is-stored](../part-1-chat/chat-thread/00-about.md) · Every conversation lives in the browser and nowhere else (today; answered: q.chat-is-not-stored).
+- [chat-thread.r.only-the-starter-may-read-it](../part-1-chat/chat-thread/00-about.md) · Only the person who started a conversation may read it, and only they can let anybody else in (decided).
 
 ## 10. Open questions on the way
 
-- [q.chat-conversation-ownership](../part-1-chat/chat-thread/00-about.md) (one-way door, answered): Once a conversation is kept at all, who does it belong to, and who may read, rename and delete one? Nothing records whose a conversation is today — the record has a handle, a name, a line of text and the turns, and no field for a person — and nothing is checked, because the list is in the reader's own page. A conversation in this surface can hold a counterparty's redline, what a lawyer thinks of it, and a request before anybody outside legal has seen it. If no answer: wait.
-- [q.chat-is-not-stored](../part-1-chat/chat-thread/00-about.md) (one-way door, answered): The master chat keeps nothing: reload the page and every conversation held in it is gone. Where should a conversation live, and in what shape? Two things turn on the answer and are worth holding apart while reading the options — whether a conversation survives a reload at all, and whether anybody other than the person who held it can ever reach one. Only the last three options buy the second. If no answer: wait.
 - [q.chat-apps-toggles-connect-nothing](../part-1-chat/chat-thread/ask.md) (two-way door, answered): The box's Apps menu lists five apps, arrives with four of them ticked, and reads "{n} connected". Nothing outside that menu reads the ticks, they reach no message, and they are forgotten when the box is thrown away — while the same five names appear in replies as systems that were searched. What should a tick mean? If no answer: the menu reads the workspace's own connectors and shows them, and connecting or disconnecting happens in Settings.
+- [q.chat-ask-no-screen-reaches-the-chat-store-flows](../part-1-chat/chat-thread/ask.md) (two-way door, open): These 12 rules say what a conversation of the chat store does, and what its playbook turn does to a closed canvas: its written planner, its intake flow, its playbook-turn branch, the time it says a time, and how its box and its suggestions behave while a reply runs. No screen reaches them this phase. chat-thread.start is removed, so nothing makes a conversation of the store from a message. chat-thread.seed is started only from Templates and Projects, which are hidden. Nothing hands out an `rq-ses-` handle since LB-99. A `pb-ses-` address draws the agent's chat, not the store's. The agent's chats from New Chat run on other code, and this page does not say whether they refuse a second message while a reply runs. So no proof row can test them. Should they stay in the book's target? If no answer: take them out of the book's target: mark them removed, keep them as the record of what the code does, and no proof row tests them.
 - [q.chat-model-picker-does-nothing](../part-1-chat/chat-thread/ask.md) (two-way door, answered): Six models are offered beside the box, each with a sentence about what it is for, and the one chosen is never used: the code that sends a message does not read the choice, no turn records which model answered, and the choice is forgotten when a different conversation is opened. Worse than inert, it is confirmable: one of the two tiers the price chip prices a reply at carries the name of one of the six, so somebody who picks that model, asks something short and sees the cheaper figure has every reason to conclude their pick did it — and the tier was decided by whether the reply produced a card or claimed more than four result rows. Should the choice reach the turn, or should the picker go? If no answer: take the picker out until a model really answers.
 
 See also: [the chat-thread page](../part-1-chat/chat-thread/00-about.md), [points at me](../generated/points-at-me.md), [all answer pages](index.md).

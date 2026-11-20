@@ -44,9 +44,9 @@ ears: event
 uses: [canvas.f.kind, canvas.f.id, canvas.f.route]
 cases: []
 states: [canvas.s.beside]
-status: today
+status: unknown
 decision: none
-questions: []
+questions: [q.canvas-open-request-no-screen-reaches-it]
 examples: [canvas.open-request.x.a-request-conversation-opens-its-own-draft]
 proofs: []
 sources:
@@ -70,9 +70,9 @@ ears: event
 uses: [canvas.f.expanded, canvas.f.from-list]
 cases: []
 states: [canvas.s.beside]
-status: today
+status: unknown
 decision: none
-questions: []
+questions: [q.canvas-open-request-no-screen-reaches-it]
 examples: [canvas.open-request.x.never-full-screen-and-never-from-a-list]
 proofs: []
 sources:
@@ -98,9 +98,9 @@ ears: state
 uses: [canvas.f.kind, canvas.f.id]
 cases: []
 states: [canvas.s.beside]
-status: today
+status: unknown
 decision: none
-questions: []
+questions: [q.canvas-open-request-no-screen-reaches-it]
 examples: [canvas.open-request.x.an-empty-draft-says-the-request-takes-shape-here]
 proofs: []
 sources:
@@ -257,6 +257,21 @@ status: answered
 answer: the first option — pm:answers.md "should come in the centre of the request modal" and pm:answers.md "remove the word read". Hitansh Chandra on Atlas LB-610, 2026-11-12. dec.2026-10-27.pm-is-the-reference carries it
 ```
 
-Answered, and nothing else of its own. What reaches this page is asked elsewhere: q.chat-is-not-stored decides whether a
+```question
+id: q.canvas-open-request-no-screen-reaches-it
+blocks: [canvas.open-request.r.a-request-conversation-opens-its-own-draft, canvas.open-request.r.never-full-screen-and-never-from-a-list, canvas.set-version.r.only-a-playbook-canvas-ever-reads-a-version, canvas.open-request.r.an-empty-draft-says-the-request-takes-shape-here]
+ask: These 4 rules say what a request canvas does: three when a conversation with an `rq-ses-` handle opens, and canvas.set-version.r.only-a-playbook-canvas-ever-reads-a-version, which is about a version set on a request canvas. Nothing hands out such a handle since LB-99, and this page says nothing can reach it today. So no proof row can test them. Should they stay in the book's target?
+options: [take them out of the book's target: mark them removed, keep them as the record of what the code does, and no proof row tests them | keep them as the target, and name the screen that opens a request conversation again | keep them unknown until a screen opens a request conversation again]
+recommended: take them out of the book's target: mark them removed, keep them as the record of what the code does, and no proof row tests them
+default_if_no_answer: take them out of the book's target: mark them removed, keep them as the record of what the code does, and no proof row tests them
+door: two-way
+level: edge
+who: [product]
+status: open
+answer: none
+```
+
+One more open question is this page's own: q.canvas-open-request-no-screen-reaches-it asks whether the
+four rules nothing reaches stay in the target. Nothing else of its own. What reaches this page is asked elsewhere: q.chat-is-not-stored decides whether a
 draft and its conversation survive a reload at all, and q.chat-three-card-kinds-leave-the-chat
 decides what the other four card kinds do, both named on the pages that ask them.

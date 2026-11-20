@@ -90,3 +90,60 @@ happen instead.
   - Fix: every row's issue, playbook position and proposed wording cells are not empty, per example chat-turn.build-a-table.x.a-pack-gets-its-table. Evidence: prd-work/proofs/feat.chat-flows-review.md pr3.04.
 - **gap** F-2026-11-19-311207 · The two template jobs of the Chat PRD, template from precedents (flow 16) and draft from a template (flows 5 and 6), have no action page. Their seven rules sit on canvas/00-about.md (canvas.r.a-template-from-precedents-starts-from-the-newest-and-says-what-it-took and the six after it), so no ticket is made from them.
   - Fix: write-prd Way 3: one chat-thread action per job on feat.chat-flows, with the seven rules moved by rename_ids.py. Evidence: chg.2026-11-19.chat-panel-actions.
+- **gap** F-2026-11-20-942219 · 6 of the 9 feat.chat-threads proof rows (the 4 chat-store rename rows and the 2 delete rows; the long-name rename row was moved to New Chat) make their conversation with Create Draft on a template page, but decided chat-thread.r.a-hidden-section-address-opens-new-chat hides Templates this phase, so no row can make a chat-store conversation and these rows cannot run.
+  - A person decides one of: (a) wait for Templates to come back, rows stay as they are until then; (b) bring Create Draft, or another way to make a chat-store conversation, back into this phase; (c) move the rename and delete rules onto agent conversations made from New Chat, after the book says what Delete does to an agent conversation and to a reply still running in it.
+  - Found in round 3 of the feat.chat-threads proof review (pr3.01), 2026-11-20.
+- **mismatch** F-2026-11-20-896695 · rename.md and the row of screen.rename-chat.update say renaming an agent's chat is not chat-thread.rename, but chat-thread.rename.r.update-waits-for-the-save and its example are only about an agent's chat. Found by the feat.chat-threads proof writer; the book is not fixed.
+- **mismatch** F-2026-11-20-155440 · The book says two things about the rail. chat-thread/00-about.md, chat-thread.f.title and chat-thread.r.meta-is-the-word-now-for-ever say the rail stopped listing chat-store conversations on 2026-10-31, but playbook-thread.md and the code list them by name again (fe:clavia/Shell.tsx "{threads.map((t) => (").
+  - So remove.md's read back "the rail's History has no row for it" can be right. The pages that say the rail lists none need the fix.
+- **gap** F-2026-11-20-335620 · The ripple row chat-thread.remove~chat-turn.l.artifact-thread has no case to prove it on. The card that points back at a conversation comes from the intake flow card, and no screen reaches the intake flow this phase (no rq-ses- handle since LB-99).
+- **mismatch** F-2026-11-20-148114 · The example of canvas.r.the-chat-and-the-panel-must-work-on-the-same-records says a chat turn makes a new version, but the example of canvas.set-version.r.the-chat-puts-it-back-to-the-latest says the turn makes no version and the tag still reads v5.
+- **mismatch** F-2026-11-20-755729 · canvas.r.nothing-stores-it says nothing keeps the canvas, but the Edit with chat example says a reload of /chat/pb-ses-<playbook> puts the playbook beside the chat again.
+  - The address may be what reopens it, not a stored canvas. The two pages should say which.
+- **mismatch** F-2026-11-20-530899 · canvas.open-request.r.building-the-request-shows-the-working-card sits on the canvas page, but it is about the request card of /assistant, which belongs to part-4-requests.
+- **mismatch** F-2026-11-20-752776 · The screens page says the greeting no longer draws screen.composer (New Chat is the agent's copilot, with a box of its own), but the ask box section still names New Chat's greeting box as one of its hosts.
+- **mismatch** F-2026-11-20-214407 · chat-thread.playbook-thread.r.today-each-browser-finds-the-chat (each browser finds the playbook's chat for itself) disagrees with the decided chat-thread.playbook-thread.r.the-playbooks-chat-id-picks-the-chat (the playbook keeps its chat's id). Only one branch of the first rule agrees: the chat named in the address.
+- **gap** F-2026-11-20-502454 · The chat-store proof rows need a template already on the tenant as their setup. Only actor.legal-admin may add a template, and that action is not built, so no proof row can make its own setup.
+- **gap** F-2026-11-20-371971 · proof.inbox-reply-counts-merges-and-groups-by-due cannot check the inbox reply's for-information count, the merge of one ask that arrives twice, or what overdue and today mean, because the book gives those meanings only in an unknown inbox rule.
+  - A person decides: what makes an ask only for information; what overdue and falls today mean (whose day, which time zone); when two asks are the same thing. That is answering q.chat-thread-gather-my-actionables-what-each-due-group-holds and q.chat-thread-gather-my-actionables-an-ask-that-became-a-request, or writing these meanings into the decided reply rule.
+  - Round 3 of the feat.chat-flows proof review (pr3.01), 2026-11-20.
+- **gap** F-2026-11-20-770024 · proof.calendar-tiles-grid-and-the-clause-behind-a-date passes a reply that gives a date past day 30 (cal-c3's end on day 200, cal-c2's renewal on day 83) as due within thirty days; the fix is one more fail-if part.
+  - Found in the last review round, so it is not fixed unreviewed. The next review of feat.chat-flows adds the part; no behaviour is open.
+  - Round 3 of the feat.chat-flows proof review (pr3.02), 2026-11-20.
+- **gap** F-2026-11-20-611217 · proof.submit-the-request-sends-it-as-a-typed-message uses RQ-1750, a key nothing makes, and no person can reach Submit on a request conversation this phase.
+  - A person decides if the request conversation is part of this phase. If no, write-prd takes screen.request-artifact.submit out of chat-thread.ask's started_from and the row is removed. If yes, the PM names the screen that makes a request conversation.
+  - Round 3 of the feat.chat-ask proof review (pr3.01), 2026-11-20.
+- **gap** F-2026-11-20-622558 · proof.refuses-a-second-typed-message-while-a-reply-runs proves only chat-thread.ask.r.one-typed-message-at-a-time, now unknown, and needs a chat-store conversation nothing makes; the row is still marked agreed.
+  - The PM answers q.chat-ask-no-screen-reaches-the-chat-store-flows. If the rules leave the book's target (the recommended answer), the row is removed; if they stay, the PM names the screen that makes a chat-store conversation.
+  - Round 3 of the feat.chat-ask proof review (pr3.02), 2026-11-20.
+- **gap** F-2026-11-20-206655 · proof.a-suggestion-is-taken-even-while-a-newer-reply-runs proves a rule now unknown, needs a chat-store conversation nothing makes, and is the only row that presses screen.bot-turn.suggestion.
+  - Same PM answer as q.chat-ask-no-screen-reaches-the-chat-store-flows, and the same started_from choice for screen.bot-turn.suggestion as for Submit.
+  - Round 3 of the feat.chat-ask proof review (pr3.03), 2026-11-20.
+- **gap** F-2026-11-20-767578 · chat-thread.r.when-the-words-are-read-wrongly has no proof row (P20), so feat.chat-ask cannot be agreed.
+  - If the rule is decided, a row must be written and reviewed, which needs a new review round after the 3 this feature had; if it is not settled, write-prd sets it unknown with a question and P20 skips it.
+  - Round 3 of the feat.chat-ask proof review (pr3.04), 2026-11-20.
+- **mismatch** F-2026-11-20-764655 · canvas.r.nothing-stores-it says a reload leaves no canvas open, but a reload of a New Chat conversation that holds a proposed edit opens the document again (fe:clavia/chat/ProposedEditPanel.tsx "openDocument(last)"), and /playbooks/<id> and /chat/pb-ses-<id> put the playbook back from the address. The rule stays today; its sentence needs a person to settle what a reload keeps.
+  - Found by the round 3 review of chg.2026-11-20.chat-rules-no-proof-can-test (r3.02).
+- **mismatch** F-2026-11-20-360423 · The code has 5 canvas kinds (fe:clavia/artifact/types.ts also lists ChatRequest, RequestDocument and PlaybookIncoming, each with a viewer), but canvas.f.kind and canvas.r.it-takes-two-of-the-five-kinds-a-turn-can-card say the canvas takes two kinds.
+  - Found by the round 3 review of chg.2026-11-20.chat-rules-no-proof-can-test (r3.03).
+- **gap** F-2026-11-20-423090 · proof.canvas-with-no-canvas-open-a-turn-changes-nothing proves only a rule that is now unknown.
+  - The PM answers q.chat-ask-no-screen-reaches-the-chat-store-flows: remove the closed-canvas turn rule (the row goes), or say what the agent's playbook chat does when its canvas is closed.
+  - Round 3 of the feat.chat-canvas proof review (pr3.01), 2026-11-20.
+- **gap** F-2026-11-20-568920 · proof.canvas-a-reload-keeps-no-width-and-no-hidden-clause-list proves only canvas.r.nothing-stores-it, now unknown.
+  - The PM answers q.canvas-the-playbook-chat-cards-only-its-own-playbook: remove the rule (the row goes), or name a canvas page that a reload leaves empty.
+  - Round 3 of the feat.chat-canvas proof review (pr3.02), 2026-11-20.
+- **gap** F-2026-11-20-630110 · proof.canvas-a-second-playbook-replaces-the-first-at-its-latest presses a card that never comes, and canvas.r.one-at-a-time is unknown; it is also the only row for canvas.open-playbook.r.always-starts-at-the-latest-version.
+  - The PM answers the same question for one-at-a-time. The next review can keep the latest-version rule with no person: Ana picks v3 after a reply ends, then presses that reply's card, and the tag reads v5.
+  - Round 3 of the feat.chat-canvas proof review (pr3.03), 2026-11-20.
+- **gap** F-2026-11-20-101459 · proof.request-submit-with-ai-shows-the-working-card-then-the-draft: its empty-draft parts rest on a rule now unknown (q.canvas-open-request-no-screen-reaches-it); its working-card parts rest on a decided rule.
+  - The PM answers q.canvas-open-request-no-screen-reaches-it, knowing the decided working-card rule says Submit with AI (/assistant) shows a draft beside its chat, so a screen may reach a request canvas after all.
+  - Round 3 of the feat.chat-canvas proof review (pr3.04), 2026-11-20.
+- **gap** F-2026-11-20-745786 · proof.editor-copy-clean-draft-and-issues-summary accepts 1 change first, then expects the issues summary to name §3, §5 and §8; the book does not say an accepted change stays in the summary.
+  - A person decides if Copy issues summary lists a change already accepted; or the next review loosens the row to every clause with an open change and no clause with no change.
+  - Round 3 of the feat.chat-canvas proof review (pr3.05), 2026-11-20.
+- **gap** F-2026-11-20-720629 · feat.chat-canvas P29 stays at 3: screen.thread-screen.artifact-shortcut, screen.project-page.open-playbook and screen.thread-screen.request-canvas are in started_from but no person can reach them this phase, so agree cannot pass.
+  - A person decides, with the questions above: take them out of started_from of canvas.open-playbook and canvas.open-request this phase, or name a screen that reaches them.
+  - Round 3 of the feat.chat-canvas proof review (pr3.14), 2026-11-20.
+- **stale** F-2026-11-20-540919 · proof.chat-delete-while-a-reply-runs tells its two replies apart with the written planner's trace and fallback answers, but chat-thread.ask.r.the-trace-is-written-into-the-code and chat-thread.ask.r.the-fallback-says-it-found-nothing are now unknown (q.chat-ask-no-screen-reaches-the-chat-store-flows); the row is set back to draft.
+  - Round 3 of the feat.chat-threads review (pr3.02) said it becomes blocking once those rules go unknown; the book change did that before agree. The PM's answer to that question decides what answers a message in a chat-store conversation; then the row is written again and reviewed.
+  - proof.refuses-a-second-typed-message-while-a-reply-runs is also back to draft: its only rule is now unknown (F-2026-11-20-622558).

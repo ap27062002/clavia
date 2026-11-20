@@ -278,6 +278,7 @@ Both rows stay on part-4-requests.md, which is the part that owns what they do n
 | screen.login | The sign-in page | route /login, drawn without the rail. Since Atlas LB-779 it is two halves: on the left the brand, over a photograph of a forest, and on the right one card that holds the sign-in. On a screen 980px wide or less the brand sits above the card. Inside the Word pane the pane's own sign-in screen is drawn instead, after a plain spinner while it loads, and LB-779 does not change it. The sign-in dialog Word opens is this same page with the provider named in its address; it starts that provider at once, and draws only the card, with no brand half, so its spinner and any reason are in view (dec.2026-11-14.word-dialog-shows-only-the-card). Until LB-779 the page was one white card in the middle of a grey page | fe:routes/Login.tsx "export default function Login()" · fe:routes/AuthLayout.tsx "export function AuthLayout({ children, cardOnly }" · fe:routes/Login.tsx "The Word pane keeps a plain spinner while it loads" |
 | screen.forgot-password | Forgot your password | route /forgot-password, opened by screen.login.forgot-password. Since Atlas LB-779 it sits in the same two halves as screen.login, and its card speaks in the platform's own words, from unify-apps/www (its i18n common.json ForgotPassword.* strings and its ForgotPasswordPage): Forgot your password, with Enter your username and we will send a link to reset your password. under it. What it does is as before. Until LB-779 it was a plain card titled Forgot your password?, with Enter your username and we’ll send you reset instructions. | fe:routes/ForgotPassword.tsx "export default function ForgotPassword()" · fe:routes/ForgotPassword.tsx "with the platform's own words" · fe:routes/ForgotPassword.tsx "Enter your username and we will send a link to reset your password." |
 | screen.update-password | Update password | route /update-password, where the platform sends a person whose password has to be changed before they go on. Since Atlas LB-779 it sits in the same two halves as screen.login, and its card speaks in the platform's own words, from unify-apps/www (its i18n common.json UpdatePassword.* strings and its update password page): Update password, with Please update your password on first sign-in under it. What it does is as before. Until LB-779 it was a plain card titled Set a new password, with Choose a new password to continue to your account. | fe:routes/UpdatePassword.tsx "export default function UpdatePassword()" · fe:routes/UpdatePassword.tsx "Please update your password on first sign-in" |
+| screen.project-page | One project's own page | other part: part-8-projects, which is not written. Route /projects/:projectId. Projects is a section hidden this phase, so its address opens New Chat instead (chat-thread.r.a-hidden-section-address-opens-new-chat), and no person reaches the page. Its two controls on this page, screen.project-page.open-playbook and screen.project-page.chat, can only be pressed from a project. No page of the book says how a project is made, or how a playbook or a chat is put in one, so no test can set one up | fe:App.tsx "element={<ProjectPage />}" |
 
 ## Controls
 
@@ -654,7 +655,8 @@ because two other documents have it the other way. The plan of 2026-10-29 and
 The code is an `if`/`else`, so exactly one of the two runs on any press. Which one, and under what
 condition, is canvas.close.r.escape-closes-only-a-playbook and
 canvas.set-expanded.r.escape-leaves-full-screen-on-a-playbook; this row only records that the cell
-is a branch.
+is a branch. Both rules are removed since 2026-11-20: the target is canvas.r.escape-answers-nothing,
+and the key is to do nothing.
 
 ### The panel beside the chat and the document editor, the target
 
@@ -865,3 +867,11 @@ reply are the three that come in pieces.
 | screen.canvas.k.figures | figures | n/a: the frame shows no number of its own; the version on a playbook's face is the playbook editor's, part-2-playbooks' |
 | screen.canvas.k.before-first-answer | before-first-answer | n/a: while a kind's viewer is loading the panel reads Opening…, or Opening the playbook… for a playbook (fe:clavia/artifact/ArtifactViewer.tsx "Opening…"), and what the viewer then reads is its own kind's |
 | screen.canvas.k.loads-in-pieces | loads-in-pieces | n/a: the frame reads nothing; each viewer's reads belong to the part that owns its kind |
+| screen.project-page.k.figures | figures | n/a: a stub of part-8-projects, which is not written; no person reaches the page this phase, because Projects is hidden |
+| screen.project-page.k.before-first-answer | before-first-answer | n/a: a stub of part-8-projects, which is not written. The page reads its project from a store in the browser, and its playbooks, contracts and clause counts from the server; what it shows while those load is not written, and no person reaches it this phase |
+| screen.project-page.k.loads-in-pieces | loads-in-pieces | n/a: a stub of part-8-projects, which is not written. Its playbooks, contracts and clause counts come from the server, and how they load is part-8's to write; no person reaches the page this phase |
+| screen.project-page.k.speed | speed | n/a: a stub of part-8-projects, hidden this phase, and no target is written for it |
+| screen.project-page.k.how-records-open | how-records-open | n/a: a stub of part-8-projects; what its items open is screen.project-page.open-playbook and screen.project-page.chat, and no person reaches them this phase |
+| screen.project-page.k.where-items-show | where-items-show | n/a: a stub of part-8-projects, which is not written, so where its items sit is not written either |
+| screen.project-page.k.keyboard | keyboard | n/a: a stub of part-8-projects, which is hidden this phase and not written |
+| screen.project-page.k.dialogs | dialogs | n/a: a stub of part-8-projects; the book writes no dialog for it, and no person reaches it this phase |

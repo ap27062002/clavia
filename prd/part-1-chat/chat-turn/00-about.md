@@ -251,9 +251,9 @@ ears: ubiquitous
 uses: [chat-turn.f.cost, chat-turn.f.steps, chat-turn.f.text, chat-turn.f.artifact]
 cases: []
 states: []
-status: today
+status: unknown
 decision: none
-questions: [q.chat-cost-is-invented]
+questions: [q.chat-turn-no-ask-makes-these-replies, q.chat-cost-is-invented]
 examples: [chat-turn.x.the-cost-is-worked-out-from-the-length-of-the-answer]
 proofs: []
 sources:
@@ -291,9 +291,9 @@ ears: event
 uses: [chat-turn.f.artifact]
 cases: []
 states: []
-status: today
+status: unknown
 decision: none
-questions: [q.chat-three-card-kinds-leave-the-chat]
+questions: [q.chat-turn-no-ask-makes-these-replies, q.chat-three-card-kinds-leave-the-chat]
 examples: [chat-turn.x.three-card-kinds-leave-the-chat]
 proofs: []
 sources:
@@ -318,9 +318,9 @@ ears: event
 uses: [chat-turn.f.cites, chat-turn.f.text]
 cases: []
 states: []
-status: today
+status: unknown
 decision: none
-questions: []
+questions: [q.chat-turn-no-ask-makes-these-replies]
 examples: [chat-turn.x.a-citation-is-counted-off-the-list]
 proofs: []
 sources:
@@ -338,9 +338,9 @@ ears: event
 uses: [chat-turn.f.steps]
 cases: []
 states: []
-status: today
+status: unknown
 decision: none
-questions: []
+questions: [q.chat-turn-no-ask-makes-these-replies]
 examples: [chat-turn.x.a-step-counts-its-own-results]
 proofs: []
 sources:
@@ -637,6 +637,20 @@ default_if_no_answer: the PRD: every reply offers two to six follow-ups, even wi
 door: two-way
 level: edge
 who: the PM, Apoorva Ankit
+status: open
+answer: none
+```
+
+```question
+id: q.chat-turn-no-ask-makes-these-replies
+blocks: [chat-turn.r.a-citation-is-counted-off-the-list, chat-turn.r.a-step-counts-its-own-results, chat-turn.r.the-cost-is-worked-out-from-the-length-of-the-answer, chat-turn.r.three-card-kinds-leave-the-chat]
+ask: These 4 rules say how a reply of the chat store is drawn: its citation chips, the count on a step, the price on a turn, and a template, contract or document card. Only the chat store's own flows make such a reply (the written planner, the intake flow and Edit with chat's written turns), and no screen draws a reply of the store this phase. The book names no message that makes a reply of that shape, and Templates is hidden. So no proof row can test them. Which ask makes such a reply, or should the rules leave the target?
+options: [take them out of the book's target: mark them removed, keep them as the record of what the code does, and no proof row tests them | keep them as the target, and name the ask that makes such a reply, so a proof row can run | keep them unknown until a screen reaches the chat store again]
+recommended: take them out of the book's target: mark them removed, keep them as the record of what the code does, and no proof row tests them
+default_if_no_answer: take them out of the book's target: mark them removed, keep them as the record of what the code does, and no proof row tests them
+door: two-way
+level: edge
+who: [product]
 status: open
 answer: none
 ```

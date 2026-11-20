@@ -15,7 +15,7 @@ Each line names where its words come from. The action's own page is [part-1-chat
 - **Who may:** Lawyer (`actor.lawyer`), Legal admin (`actor.legal-admin`).
 - **Started from:** "Resize artifact panel (the aria-label); it shows no words" on The canvas (the split line between the conversation and the canvas).
 - **Where the code starts it:** `screen.canvas.resize`.
-- **Its own rules:** 6 (1 decided, 5 today).
+- **Its own rules:** 6 (1 decided, 1 removed, 4 today).
 - **Linked things it reaches:** 0 rows. **People part way through:** 0 rows.
 
 ## 1. What it does
@@ -44,8 +44,8 @@ then applies to every canvas afterwards until it is dragged again or the page is
 - Example canvas.set-width.x.the-line-takes-no-pointer-with-nothing-open-or-while-full-screen: Given Priya has a conversation open with no canvas beside it. When Priya presses where the line would be, and then opens a canvas, puts it full screen and tries again. Then neither press starts a drag and no width is written; the width kept from an earlier drag is untouched; read back: putting the canvas back beside the conversation shows it at the width of that earlier drag.
 
 #### canvas.set-width.r.the-line-can-be-reached-by-the-keyboard-and-not-used-by-it · The line can be tabbed to and cannot be moved from the keyboard
-**If** the line is reached by the keyboard, **then the system shall** take the focus, announce itself as a separator that resizes the canvas, and answer no key at all — so a person who does not use a pointer is told there is a resize and given no way to do it.
-- Status: today; answered: q.canvas-the-resize-line-answers-no-key.
+**If** the line is reached by the keyboard, **then the system shall** take the focus, announce itself as a separator that resizes the canvas, and answer no key at all — so a person who does not use a pointer is told there is a resize and given no way to do it. (This is the superseded behaviour; see below.)
+- Status: removed; answered: q.canvas-the-resize-line-answers-no-key.
 - Example canvas.set-width.x.the-line-can-be-reached-by-the-keyboard-and-not-used-by-it: Given Priya has a canvas open beside a conversation and is working without a pointer. When Priya tabs to the line and presses the left and right arrows, Home, End, Page Up and Page Down. Then the line takes the focus and is announced as a separator for resizing the canvas; not one of the keys moves it, and no width is written; the canvas stays at whatever width the last pointer drag left it at, which may be a width Priya never chose.
 
 #### canvas.set-width.r.the-keyboard-moves-the-line · The arrow keys move the line, and Home and End take it to each limit
@@ -87,7 +87,7 @@ None: no kind runs it, it edits no kind list, it writes no history type, and no 
 
 ## 8. Where the screen says something else
 
-- screen.canvas.resize shows: Resize artifact panel, announced as a separator the person can focus. What really happens: the name is true of what the line is for and false of what the person focusing it can do: the line answers a pointer only, so a person who reached it by the keyboard is told there is a resize and has no key that performs it. Under canvas.set-width.r.the-keyboard-moves-the-line the words stay exactly as they are and the keys catch up with them, so this row's mismatch closes by the behaviour changing and not by any wording (rule [canvas.set-width.r.the-line-can-be-reached-by-the-keyboard-and-not-used-by-it](../part-1-chat/canvas/set-width.md)).
+- screen.canvas.resize shows: Resize artifact panel, announced as a separator the person can focus. What really happens: the name is true of what the line is for and false of what the person focusing it can do: the line answers a pointer only, so a person who reached it by the keyboard is told there is a resize and has no key that performs it. Under canvas.set-width.r.the-keyboard-moves-the-line the words stay exactly as they are and the keys catch up with them, so this row's mismatch closes by the behaviour changing and not by any wording (rule [canvas.set-width.r.the-keyboard-moves-the-line](../part-1-chat/canvas/set-width.md)).
 
 ## 9. Rules on other pages that decide part of this
 

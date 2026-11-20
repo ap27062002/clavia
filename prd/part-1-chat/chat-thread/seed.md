@@ -42,9 +42,9 @@ ears: event
 uses: [chat-thread.f.messages, chat-thread.f.title]
 cases: []
 states: []
-status: today
+status: unknown
 decision: none
-questions: []
+questions: [q.chat-thread-seed-waits-for-templates-and-projects]
 examples: [chat-thread.seed.x.takes-what-it-is-given]
 proofs: []
 sources:
@@ -69,9 +69,9 @@ ears: unwanted
 uses: [chat-thread.f.id]
 cases: [same-time]
 states: []
-status: today
+status: unknown
 decision: none
-questions: []
+questions: [q.chat-thread-seed-waits-for-templates-and-projects]
 examples: [chat-thread.seed.x.a-handle-already-in-the-list-is-left-alone]
 proofs: []
 sources:
@@ -94,9 +94,9 @@ ears: event
 uses: [chat-thread.f.id]
 cases: []
 states: []
-status: today
+status: unknown
 decision: none
-questions: []
+questions: [q.chat-thread-seed-waits-for-templates-and-projects]
 examples: [chat-thread.seed.x.a-template-draft-is-a-new-conversation-every-time]
 proofs: []
 sources:
@@ -173,7 +173,7 @@ no draft id, so neither chat-thread.l.playbook nor chat-thread.l.draft has anyth
 | chat-thread.seed.k.same-time | same-time | chat-thread.seed.r.a-handle-already-in-the-list-is-left-alone |
 | chat-thread.seed.k.copy | copy | n/a: a conversation is never copied; the two screens that hand one over build it from their own records every time |
 | chat-thread.seed.k.outside | outside | n/a: nothing reaches outside the browser. Taking a conversation in writes one list in the page and tells nothing else |
-| chat-thread.seed.k.who-may | who-may | chat-thread.r.who-may |
+| chat-thread.seed.k.who-may | who-may | chat-thread.r.only-the-starter-may-read-it |
 | chat-thread.seed.k.time | time | n/a: it takes effect at once, and starts nothing that has to be waited for |
 
 ## 7. Screen text that must match
@@ -182,7 +182,21 @@ no draft id, so neither chat-thread.l.playbook nor chat-thread.l.draft has anyth
 | chat-thread.seed.t.create-draft | screen.template-page.create-draft | Create draft | a conversation is opened whose written reply says the template has been filled in, and no draft and no document exists anywhere afterwards | chat-thread.seed.r.takes-what-it-is-given | no |
 
 ## 8. Open questions
-None of its own. What reaches this action is chat-thread.r.a-conversation-is-kept: a project's chat
+```question
+id: q.chat-thread-seed-waits-for-templates-and-projects
+blocks: [chat-thread.seed.r.takes-what-it-is-given, chat-thread.seed.r.a-handle-already-in-the-list-is-left-alone, chat-thread.seed.r.a-template-draft-is-a-new-conversation-every-time]
+ask: These 3 rules say how the chat store takes in a conversation that a project page or a template page wrote. Both pages are in sections hidden this phase: chat-thread.r.a-hidden-section-address-opens-new-chat sends their addresses to New Chat. So no proof row can reach them. Do they wait until Templates and Projects come back?
+options: [take them out of the book's target now, keep them as the record of what the code does, and write them again when Templates or Projects come back | keep them as the target, and prove them when Templates and Projects come back | keep them unknown until then]
+recommended: take them out of the book's target now, keep them as the record of what the code does, and write them again when Templates or Projects come back
+default_if_no_answer: take them out of the book's target now, keep them as the record of what the code does, and write them again when Templates or Projects come back
+door: two-way
+level: edge
+who: [product]
+status: open
+answer: none
+```
+
+What else reaches this action is chat-thread.r.a-conversation-is-kept: a project's chat
 and a template's draft are both built again from their own screens on every visit, and nothing of
 what was said in either is kept — which is what the requirement now forbids, and which these two
 screens will have to stop doing for it to hold.

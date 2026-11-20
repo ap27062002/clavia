@@ -25,7 +25,7 @@ conversation of this store is reached again only by its address or by the contro
 
 **Nothing writes one down.** The whole list lives in one store in the browser with no middleware
 under it, and it starts empty, so every conversation a person starts is gone the next time the
-page loads — see chat-thread.r.nothing-is-stored. Until LB-625 it started with five written sample
+page loads — see chat-thread.r.nothing-is-stored, now removed in favour of the PM's chat-thread.r.a-conversation-is-kept. Until LB-625 it started with five written sample
 conversations that nobody had held; they are gone (chat-thread.r.history-shows-no-sample-conversations). The four tables the platform has for a stored chat
 (`service_hub_case`, `service_hub_message`, `e_ai_agent_conversation_state`, `e_artifact_detail`)
 belong to the `/assistant` copilot and not to this surface; each has its reason in the Not written
@@ -39,9 +39,9 @@ that makes a conversation composes its own.
 ## 2. Fields
 | id | name | stored as | type | required | personal | holds ids of | meaning | source |
 |---|---|---|---|---|---|---|---|---|
-| chat-thread.f.id | handle | `id` on `Thread` | text | yes | no | n/a: the conversation's own handle, not a link to another record | the conversation's own key, and the one value that chooses its flow. Five shapes are handed out: `live-<n>` from the home screen, a vault and a request page; `rq-ses-<draft>` for Submit with AI, which nothing hands out since LB-99 took the caller off its maker; `pb-ses-<playbook>` for a playbook's address, which names the playbook and not its chat (which chat opens there is chat-thread.playbook-thread.r.the-playbooks-chat-id-picks-the-chat); `proj-ses-<project>-<chat>` from a project; `tpl-ses-<random>` from a template. Which of them run a flow is chat-thread.ask.r.dispatch-is-by-prefix | fe:clavia/chat/types.ts "id: string" · fe:clavia/chat/chatStore.ts "const id = `live-${++liveN}`" · fe:clavia/intake/draftStore.ts "threadId.startsWith('rq-ses-')" |
-| chat-thread.f.title | name | `title` | text | yes | no | n/a: not an id | the words the header shows for it (the rail showed them too until 2026-10-31, when it stopped listing this store's conversations). A conversation started from a message is named from that message, shortened (chat-thread.start.r.title-is-cut-at-38); one made elsewhere arrives with a name already on it; a person may type any name over it (chat-thread.rename.r.sets-the-name); and the intake flow writes the draft's own title over it part way through (chat-thread.ask.r.the-intake-flow-renames-the-conversation) | fe:clavia/chat/types.ts "title: string" · fe:clavia/chat/planner.ts "export function titleFor(text: string) {" |
-| chat-thread.f.meta | how long ago | `meta` | text | yes | no | n/a: not an id | the small grey line the rail printed beside the name until 2026-10-31; nothing draws it now. It is a finished piece of text and not a moment in time, so nothing can age it: all five makers write the word `now` into it and no code ever writes it again, which leaves every conversation a person starts reading `now` for as long as the tab is open. See chat-thread.r.meta-is-the-word-now-for-ever | fe:clavia/chat/types.ts "meta: string" · fe:clavia/chat/chatStore.ts "meta: 'now'" |
+| chat-thread.f.id | handle | `id` on `Thread` | text | yes | no | n/a: the conversation's own handle, not a link to another record | the conversation's own key. In the code it also chooses the flow, by how it begins. Five shapes exist in the code: `live-<n>` from the store's own start, which nothing calls now (chat-thread.start is removed); `rq-ses-<draft>` for Submit with AI, which nothing hands out since LB-99 took the caller off its maker; `pb-ses-<playbook>` for a playbook's address, which names the playbook and not its chat (which chat opens there is chat-thread.playbook-thread.r.the-playbooks-chat-id-picks-the-chat); `proj-ses-<project>-<chat>` from a project; `tpl-ses-<random>` from a template. Which of them ran a flow was chat-thread.ask.r.dispatch-is-by-prefix, removed since 2026-11-20; the words of the message pick the flow now (chat-thread.r.how-chat-reaches-the-ai-flows) | fe:clavia/chat/types.ts "id: string" · fe:clavia/chat/chatStore.ts "const id = `live-${++liveN}`" · fe:clavia/intake/draftStore.ts "threadId.startsWith('rq-ses-')" |
+| chat-thread.f.title | name | `title` | text | yes | no | n/a: not an id | the words the header shows for it. A conversation started from a message is named from that message, shortened (chat-thread.start.r.title-is-cut-at-38); a person may type any name over it in the Rename Chat dialog (chat-thread.rename.r.sets-the-name); the intake flow writes the draft's own title over it part way through (chat-thread.ask.r.the-intake-flow-renames-the-conversation); a conversation a project page or a template page hands over arrives with the name that page built from the project's chat or from the template's name and counterparty, and the app writes it with no title box on that screen (chat-thread.seed.r.takes-what-it-is-given); and Edit with chat names it after the playbook, so the app writes it and nobody types it there (chat-thread.playbook-thread.r.the-canvas-writes-turns-nothing-draws) | fe:clavia/chat/types.ts "title: string" · fe:clavia/chat/planner.ts "export function titleFor(text: string) {" |
+| chat-thread.f.meta | how long ago | `meta` | text | yes | no | n/a: not an id | the small grey line the rail printed beside the name until 2026-10-31; nothing draws it now. It is set by the app and no person types it: each maker writes it when it makes the conversation (chat-thread.seed.r.takes-what-it-is-given, chat-thread.playbook-thread.r.the-canvas-writes-turns-nothing-draws). It is a finished piece of text and not a moment in time, so nothing can age it: all five makers write the word `now` into it and no code ever writes it again, which leaves every conversation a person starts reading `now` for as long as the tab is open. See chat-thread.r.meta-is-the-word-now-for-ever | fe:clavia/chat/types.ts "meta: string" · fe:clavia/chat/chatStore.ts "meta: 'now'" |
 | chat-thread.f.messages | turns | `messages` | json | yes | yes | n/a: keys are role, text, files, steps, cites, artifact, suggest and thinking, and not one of them is an id | the turns of the conversation in the order they happened, each one a person's bubble or the assistant's reply. The shape of a turn, and everything hanging off it, is chat-turn. It is marked personal because a person's own words are in it, word for word as typed | fe:clavia/chat/types.ts "messages: Message[]" · fe:clavia/chat/types.ts "export type Message = UserMessage" |
 | chat-thread.f.cost | what the chat has cost | nothing: added up on read from the turns | number | no | no | n/a: not an id | the running total the header's dial shows, added up over the finished assistant turns of this conversation and compared against a budget of five dollars written into the code. It is stored nowhere and is worked out again on every draw. How each turn's share of it is arrived at, and why the figure is worth doubting, is chat-turn.r.the-cost-is-worked-out-from-the-length-of-the-answer | fe:clavia/chat/cost.ts "export const threadCost = (t: Thread) =>" · fe:clavia/chat/cost.ts "export const costBand = (n: number)" |
 
@@ -207,7 +207,7 @@ proof: none
 
 
 #### chat-thread.r.nothing-is-stored · Every conversation lives in the browser and nowhere else
-**The system shall** keep the whole list of conversations in one store in the page, with nothing behind it and nothing written down, and **shall** start that list empty every time the app loads — so a conversation started, renamed or deleted in one visit leaves no trace in the next.
+**The system shall** keep the whole list of conversations in one store in the page, with nothing behind it and nothing written down, and **shall** start that list empty every time the app loads — so a conversation started, renamed or deleted in one visit leaves no trace in the next. (This is the superseded behaviour; see below.)
 
 ```rule
 id: chat-thread.r.nothing-is-stored
@@ -215,7 +215,7 @@ ears: ubiquitous
 uses: [chat-thread.f.id, chat-thread.f.messages]
 cases: []
 states: []
-status: today
+status: removed
 decision: none
 questions: [q.chat-is-not-stored]
 examples: [chat-thread.x.nothing-is-stored]
@@ -232,7 +232,9 @@ and the code says in its own words that nothing answers
 (`fe:clavia/chat/chatStore.ts "There is no model behind this, so"`). What the PM has settled is
 only that this surface is the one the product must have, not that it stores anything today.
 The requirement that replaces this one is chat-thread.r.a-conversation-is-kept, settled by the PM on
-2026-10-29; what it deliberately does not settle is which store carries it.
+2026-10-29; what it deliberately does not settle is which store carries it. **Removed from the book on
+2026-11-20** (chg.2026-11-20.chat-rules-no-proof-can-test): the PM's rule says the opposite, so no proof row tests this one. It stays as the
+record of what runs.
 
 #### chat-thread.r.a-conversation-is-kept · A conversation survives a reload, and the store is the developers' to choose
 **The system shall** keep a conversation so that it is still there after the page is reloaded, and **shall** leave the choice of what keeps it — a browser store, a row of its own, a row per turn, or the platform's own chat runtime — to whoever builds it, because the requirement is that a conversation is not lost and not that it is held in any particular shape.
@@ -259,7 +261,7 @@ deliberately silent on the mechanism, and a reader must not take the recommendat
 q.chat-is-not-stored as the decision: it is what an agent put forward, and it was not what was
 taken.
 
-**Nothing in the code does this yet.** Every rule under chat-thread.r.nothing-is-stored still
+**Nothing in the code does this yet.** The removed chat-thread.r.nothing-is-stored still
 describes what runs, and what runs loses every conversation on reload. This rule is the requirement
 that replaces it, and the distance between the two is the whole of the work.
 
@@ -785,9 +787,9 @@ ears: ubiquitous
 uses: [chat-thread.f.meta]
 cases: []
 states: []
-status: today
+status: unknown
 decision: none
-questions: []
+questions: [q.chat-ask-no-screen-reaches-the-chat-store-flows]
 examples: [chat-thread.x.meta-is-the-word-now-for-ever]
 proofs: []
 sources:
@@ -887,9 +889,12 @@ case: bad-input
 states: []
 given:
   - Ana writes "I need the supplier terms sorted out" in a conversation
-when: the words are taken for a request when she meant a playbook
+when: Clavia cannot tell from those words whether she wants a request or a playbook
 then:
-  - not settled: whether she is asked which she meant before anything runs, whether she can send it back, or whether a draft she did not want is left behind
+  - Clavia asks her which she meant, before any flow runs
+  - nothing is made while she has not answered: no draft request for legal to see, and no draft playbook
+  - once she says a playbook, the playbook flow takes the message in that same conversation
+  - read back: Intake and Playbooks hold nothing new from the first message
 proof: none
 ```
 
@@ -955,7 +960,7 @@ answer: the words of the message pick the flow — pm:answers.md "the words of t
 ```
 
 #### chat-thread.r.who-may · Anyone with the app open may read, rename and delete any conversation
-**The system shall** let whoever has the app open open, rename and delete every conversation in the list, and **shall** check nothing before it does — no conversation records whose it is, no role is read, and no call leaves the page for anything to check.
+**The system shall** let whoever has the app open open, rename and delete every conversation in the list, and **shall** check nothing before it does — no conversation records whose it is, no role is read, and no call leaves the page for anything to check. (This is the superseded behaviour; see below.)
 
 ```rule
 id: chat-thread.r.who-may
@@ -963,7 +968,7 @@ ears: ubiquitous
 uses: [chat-thread.f.id]
 cases: [who-may]
 states: []
-status: today
+status: removed
 decision: none
 questions: [q.chat-conversation-ownership]
 examples: [chat-thread.x.who-may]
@@ -977,7 +982,7 @@ sources:
   - fe:clavia/chat/chatStore.ts "remove: (threadId) => set((s) => ({ threads: s.threads.filter((t) => t.id !== threadId) })),"
 ```
 
-**This rule is superseded as a requirement, and stays as a record of what runs.** What the product
+**This rule is removed from the book (2026-11-20, chg.2026-11-20.chat-rules-no-proof-can-test), and stays as a record of what runs.** What the product
 must do is chat-thread.r.only-the-starter-may-read-it: the starter alone may read a conversation, and
 nobody else without a grant from them. Storing conversations without that would be this rule again
 on a database instead of in a page, which is the one outcome the ownership answer rules out.

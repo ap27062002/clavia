@@ -121,7 +121,7 @@ whether a playbook taking the whole window should be able to be put beside its c
 q.canvas-a-list-canvas-can-never-leave-full-screen asks it.
 
 #### canvas.set-expanded.r.escape-leaves-full-screen-on-a-playbook · Escape is the one other way out of full screen, and only on a playbook
-**While** a playbook is in the canvas, full screen and not opened from a list, **when** Escape is pressed outside a text box, with no menu or question open and the Publish dialog not open, **the system shall** put the canvas back beside the conversation rather than closing it, so the first Escape gives the conversation back and only a second one closes the canvas.
+**While** a playbook is in the canvas, full screen and not opened from a list, **when** Escape is pressed outside a text box, with no menu or question open and the Publish dialog not open, **the system shall** put the canvas back beside the conversation rather than closing it, so the first Escape gives the conversation back and only a second one closes the canvas. (This is the superseded behaviour; see below.)
 
 ```rule
 id: canvas.set-expanded.r.escape-leaves-full-screen-on-a-playbook
@@ -129,7 +129,7 @@ ears: complex
 uses: [canvas.f.expanded, canvas.f.kind, canvas.f.from-list]
 cases: []
 states: [canvas.s.full-screen, canvas.s.beside]
-status: today
+status: removed
 decision: dec.2026-10-27.pm-is-the-reference
 questions: [q.canvas-escape-is-playbook-only]
 examples: [canvas.set-expanded.x.escape-leaves-full-screen-on-a-playbook]
@@ -143,8 +143,9 @@ sources:
 What the same key does when the canvas is not full screen, and what it does on a request canvas, is
 canvas.close.r.escape-closes-only-a-playbook.
 
-**Superseded as a requirement on 2026-10-29.** canvas.r.escape-answers-nothing is what the key must
-do, which is nothing, so this rule is kept as the record of today and the control row the screens
+**Marked removed on 2026-11-20** (chg.2026-11-20.chat-rules-no-proof-can-test). canvas.r.escape-answers-nothing is what the key must
+do, which is nothing. It took this rule's place with the opposite answer, so this one gets no proof row.
+It is kept as the record of today and the control row the screens
 page carries for the key needs the same treatment. Once it lands, the full-screen control is the only
 way in and out of full screen.
 
@@ -210,7 +211,7 @@ given:
 when: Priya looks for a way to put PB-1 beside something, and then presses Escape
 then:
   - there is no full-screen control on the header at all; Priya owns PB-1, so the controls offered are the back arrow, the name with its menu (where the versions are), Edit with Chat, Publish and Close
-  - Escape closes the canvas rather than shrinking it, and the list is behind it again
+  - Escape does nothing to the canvas (canvas.r.escape-answers-nothing); Close is the way out, and the list is behind it again
   - no sequence of actions puts PB-1 beside a conversation except Edit with Chat, which opens a different page
 proof: none
 ```

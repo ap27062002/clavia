@@ -240,7 +240,7 @@ when: Ana chooses Rename, replaces the name with "  Acme cap  " and presses Ente
 then:
   - the dialog closes and the header reads Acme cap, without the spaces at either end
   - nothing else about the conversation changed
-  - read back: Ana opens another screen and comes back with the browser's back button, and the header still reads Acme cap; after a reload it does not, because nothing is kept (chat-thread.r.nothing-is-stored)
+  - read back: Ana opens another screen and comes back with the browser's back button, and the header still reads Acme cap. What a reload keeps is chat-thread.r.a-conversation-is-kept, not this rule
 proof: none
 ```
 
@@ -334,7 +334,7 @@ never rewritten.
 | chat-thread.rename.k.same-time | same-time | n/a: one person, one dialog. The dialog is the only way in, and only one can be open at a time, because it dims the page behind it |
 | chat-thread.rename.k.copy | copy | n/a: a conversation is never copied, so no name is ever carried over |
 | chat-thread.rename.k.outside | outside | n/a: for a conversation of the chat store nothing leaves the browser, and nothing outside the page is told the name changed |
-| chat-thread.rename.k.who-may | who-may | chat-thread.r.who-may |
+| chat-thread.rename.k.who-may | who-may | chat-thread.r.only-the-starter-may-read-it |
 | chat-thread.rename.k.time | time | n/a: the name changes at once, in the header |
 | chat-thread.rename.k.changed-while-open | changed-while-open | n/a: the save maps the one row by its handle (`fe:clavia/chat/chatStore.ts "threads: s.threads.map((t) => (t.id === threadId ? { ...t, title } : t))"`), so a rename of a conversation deleted while the dialog was open writes nothing and breaks nothing; and a reply running in the same conversation writes the turns, not the title, so the two writes never meet |
 | chat-thread.rename.k.input-while-busy | input-while-busy | chat-thread.rename.r.update-waits-for-the-save |

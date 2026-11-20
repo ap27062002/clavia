@@ -94,3 +94,20 @@ slice: gaps
 | scan-gaps | find.py --only | todo.462646 |
 | write-prd | check | todo.212891 |
 | pm-loop | carry-in | todo.484280 |
+| dev-loop | sync_atlas.py plan-feature | todo.486000 |
+| dev-loop | sync_atlas.py plan-feature | todo.570240 |
+| dev-loop | sync_atlas.py plan-feature | todo.149951 |
+| write-prd | Way 3 / Way 2 step 4b, carry-in of a PRD | todo.425988 |
+| dev-loop | sync_atlas.py plan-feature / lead-loop sync | todo.828931 |
+| dev-loop | sync_atlas.py plan-feature, ready to build | todo.542317 |
+| dev-loop | sync_atlas.py plan-feature, priority and assignee | todo.692933 |
+| dev-loop | sync_atlas.py plan-feature, feature depth | todo.142293 |
+| dev-loop | gaps / sync step, proof rows before tickets | todo.734122 |
+| dev-loop | sync_atlas.py plan-feature, sides of a big job | todo.327489 |
+| write-prd | sources: the AI agent's tools and instructions | todo.505758 |
+| scan-gaps | find.py, actions built in the browser | todo.861443 |
+| next-step | slow or costly: agents not needed for the goal | todo.712381 |
+| write-prd | K47 | todo.812183 |
+| write-prd | templates/screens.md | todo.587022 |
+| write-prd | book/scripts/rename_ids.py | todo.817489 |
+| write-prd | Way 3 step 2 | todo.390159 |

@@ -365,7 +365,7 @@ proof: none
 | chat-thread.playbook-thread.k.same-time | same-time | obj-lb-playbook.save-chat-id.r.two-first-chats-at-once |
 | chat-thread.playbook-thread.k.copy | copy | obj-lb-playbook.lb-playbook-duplicate.r.a-copy-starts-with-no-chat |
 | chat-thread.playbook-thread.k.outside | outside | n/a: nothing leaves the app. The chat is the platform's own record in the same tenant |
-| chat-thread.playbook-thread.k.who-may | who-may | chat-thread.r.who-may |
+| chat-thread.playbook-thread.k.who-may | who-may | chat-thread.r.only-the-starter-may-read-it |
 | chat-thread.playbook-thread.k.time | time | n/a: the chat opens the moment the control is pressed, and nothing waits for a time |
 | chat-thread.playbook-thread.k.deleted-link | deleted-link | obj-lb-playbook.save-chat-id.r.a-deleted-chat-clears-the-id |
 | chat-thread.playbook-thread.k.empty-input | empty-input | n/a: Edit with chat takes no typed input; the first message is typed in the chat's own composer, which is chat-thread.ask |

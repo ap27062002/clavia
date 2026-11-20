@@ -75,9 +75,9 @@ ears: event
 uses: []
 cases: [who-may]
 states: []
-status: decided
-decision: dec.2026-10-27.pm-is-the-reference
-questions: []
+status: unknown
+decision: none
+questions: [q.chat-turn-calendar-and-inbox-are-built-as]
 examples: [chat-turn.build-a-calendar.x.the-job-opens-its-calendar]
 proofs: []
 sources:
@@ -100,9 +100,9 @@ ears: ubiquitous
 uses: []
 cases: []
 states: []
-status: decided
-decision: dec.2026-10-27.pm-is-the-reference
-questions: [q.chat-thread-build-a-renewal-calendar-which-dates-each-contract-gives, q.chat-thread-build-a-renewal-calendar-what-it-opens-on, q.chat-thread-build-a-renewal-calendar-what-the-tiles-count, q.chat-thread-build-a-renewal-calendar-the-grid-and-the-list, q.chat-thread-build-a-renewal-calendar-add-to-calendar-saves-a-file]
+status: unknown
+decision: none
+questions: [q.chat-turn-calendar-and-inbox-are-built-as, q.chat-thread-build-a-renewal-calendar-which-dates-each-contract-gives, q.chat-thread-build-a-renewal-calendar-what-it-opens-on, q.chat-thread-build-a-renewal-calendar-what-the-tiles-count, q.chat-thread-build-a-renewal-calendar-the-grid-and-the-list, q.chat-thread-build-a-renewal-calendar-add-to-calendar-saves-a-file]
 examples: [chat-thread.build-a-renewal-calendar.x.a-calendar-is-built-over-the-repository, chat-turn.build-a-calendar.x.the-tiles-and-the-grid]
 proofs: []
 sources:
@@ -122,9 +122,9 @@ ears: event
 uses: []
 cases: []
 states: []
-status: decided
-decision: dec.2026-10-27.pm-is-the-reference
-questions: [q.chat-thread-build-a-renewal-calendar-what-a-filter-in-words-means, q.chat-thread-build-a-renewal-calendar-asking-about-one-contract]
+status: unknown
+decision: none
+questions: [q.chat-turn-calendar-and-inbox-are-built-as, q.chat-thread-build-a-renewal-calendar-what-a-filter-in-words-means, q.chat-thread-build-a-renewal-calendar-asking-about-one-contract]
 examples: [chat-turn.build-a-calendar.x.the-calendar-is-narrowed-from-the-chat]
 proofs: []
 sources:
@@ -140,9 +140,9 @@ ears: ubiquitous
 uses: []
 cases: []
 states: []
-status: decided
-decision: dec.2026-10-27.pm-is-the-reference
-questions: [q.chat-thread-build-a-renewal-calendar-what-the-feed-carries]
+status: unknown
+decision: none
+questions: [q.chat-turn-calendar-and-inbox-are-built-as, q.chat-thread-build-a-renewal-calendar-what-the-feed-carries]
 examples: [chat-turn.build-a-calendar.x.the-calendar-is-narrowed-from-the-chat]
 proofs: []
 sources:
@@ -311,7 +311,7 @@ list say is asked in the questions on chat-thread.build-a-renewal-calendar.
 
 ```question
 id: q.chat-turn-calendar-and-inbox-are-built-as
-blocks: [chat-turn.build-a-calendar.r.the-agent-can-open-a-calendar-beside-the-chat, chat-turn.build-an-actionables-inbox.r.the-agent-can-open-an-inbox-beside-the-chat]
+blocks: [chat-turn.build-a-calendar.r.the-agent-can-open-a-calendar-beside-the-chat, chat-turn.build-an-actionables-inbox.r.the-agent-can-open-an-inbox-beside-the-chat, chat-turn.build-a-calendar.r.the-calendar-shows-tiles-a-grid-and-the-clause-behind-every-date, chat-turn.build-a-calendar.r.the-calendar-is-given-each-date-with-its-clause, chat-turn.build-a-calendar.r.a-filter-asked-for-in-the-chat-drives-the-calendar, chat-turn.build-a-calendar.r.a-calendar-leaves-as-a-feed-or-a-sheet-and-can-tell-the-owners, chat-turn.build-an-actionables-inbox.r.the-inbox-is-given-each-ask-with-where-it-came-from, chat-turn.build-an-actionables-inbox.r.the-inbox-groups-by-when-it-is-due-and-says-where-each-ask-came-from, chat-turn.build-an-actionables-inbox.r.a-reply-from-the-inbox-is-grounded-and-closes-the-ask]
 ask: The renewal calendar (R-9.3) and the actionables inbox (R-10.3) are panels beside the chat. No platform artifact type is a calendar or an inbox: the types are HTML, Markdown, a sheet, PDF, Word, PowerPoint, an email, the document editor and a few others. The platform has an interactive HTML artifact the agent can build (Build_App), but it is switched off. Both panels need live actions: Open contract, Draft notice and Add to calendar on a date; Start review, Reply, Post reply and the done tick on an ask. A file the agent makes cannot run those. For v1, what are the calendar and the inbox built as?
 options: [a page of Legal Brain's own beside the chat, which the agent fills with what the job read | an interactive HTML artifact the agent builds with Build_App, once it is switched on | a sheet artifact, view only, with no live actions]
 recommended: a page of Legal Brain's own beside the chat, which the agent fills with what the job read

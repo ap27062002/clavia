@@ -256,7 +256,7 @@ nothing else points at it until a reply in it produces a card.
 | chat-thread.start.k.same-time | same-time | chat-thread.start.r.the-handle-counts-up-and-starts-again |
 | chat-thread.start.k.copy | copy | n/a: a conversation is never copied, so there is nothing to carry over |
 | chat-thread.start.k.outside | outside | chat-thread.start.x.puts-the-message-first-and-then-runs |
-| chat-thread.start.k.who-may | who-may | chat-thread.r.who-may |
+| chat-thread.start.k.who-may | who-may | chat-thread.r.only-the-starter-may-read-it |
 | chat-thread.start.k.time | time | n/a: the conversation exists the moment the message is sent; what takes time afterwards is the reply, which is chat-thread.ask.r.the-pace-is-a-display-decision |
 | chat-thread.start.k.input-while-busy | input-while-busy | n/a: the start writes the new conversation into the browser store and navigates in the same tick, so it has no call of its own to be busy during. The reply that then runs inside the new conversation is chat-thread.ask's, and what a second message meets while it runs is that action's input-while-busy row |
 

@@ -9,14 +9,14 @@ status: generated
 
 Made by `build.py`. Do not edit by hand.
 
-Things: 26. Actions: 162. Rules: 1354 (conflict 1, decided 804, removed 174, today 250, unknown 125). Ripple rows: 127. Part-way rows: 32. Questions: 965.
+Things: 26. Actions: 162. Rules: 1354 (conflict 1, decided 797, removed 180, today 220, unknown 156). Ripple rows: 127. Part-way rows: 32. Questions: 970.
 
 ## Per part
 
 | part | rules | open | questions |
 |---|---|---|---|
 | part-0-front | 0 | 0 | 30 |
-| part-1-chat | 236 | 26 | 170 |
+| part-1-chat | 236 | 57 | 175 |
 | part-2-playbooks | 194 | 8 | 93 |
 | part-3-templates | 12 | 0 | 9 |
 | part-4-requests | 575 | 57 | 468 |
@@ -33,24 +33,24 @@ Things: 26. Actions: 162. Rules: 1354 (conflict 1, decided 804, removed 174, tod
 | part-0-front/features.md | 0 | 0 | 28 |
 | part-0-front/goals-duties-cost.md | 0 | 0 | 2 |
 | part-1-chat/kinds-panel-surface.md | 0 | 0 | 1 |
-| part-1-chat/canvas/00-about.md | 22 | 1 | 43 |
+| part-1-chat/canvas/00-about.md | 22 | 2 | 44 |
 | part-1-chat/canvas/close.md | 5 | 0 | 0 |
 | part-1-chat/canvas/copy-or-show-a-clean-copy.md | 2 | 0 | 0 |
 | part-1-chat/canvas/export-a-document.md | 2 | 1 | 0 |
 | part-1-chat/canvas/lay-out-the-chat-and-the-panel.md | 2 | 0 | 0 |
 | part-1-chat/canvas/open-an-output-from-its-card.md | 4 | 0 | 0 |
 | part-1-chat/canvas/open-playbook.md | 5 | 0 | 1 |
-| part-1-chat/canvas/open-request.md | 4 | 0 | 1 |
+| part-1-chat/canvas/open-request.md | 4 | 3 | 2 |
 | part-1-chat/canvas/open-the-clause-a-chip-cites.md | 3 | 1 | 0 |
 | part-1-chat/canvas/set-expanded.md | 5 | 0 | 1 |
-| part-1-chat/canvas/set-version.md | 7 | 0 | 0 |
+| part-1-chat/canvas/set-version.md | 7 | 2 | 0 |
 | part-1-chat/canvas/set-width.md | 6 | 0 | 1 |
 | part-1-chat/canvas/settle-a-change.md | 2 | 1 | 1 |
 | part-1-chat/canvas/settle-every-change.md | 1 | 0 | 0 |
 | part-1-chat/canvas/switch-show-or-track-changes.md | 3 | 0 | 0 |
 | part-1-chat/canvas/tag-a-document-to-a-request.md | 1 | 1 | 0 |
-| part-1-chat/chat-thread/00-about.md | 30 | 0 | 21 |
-| part-1-chat/chat-thread/ask.md | 19 | 0 | 2 |
+| part-1-chat/chat-thread/00-about.md | 30 | 1 | 21 |
+| part-1-chat/chat-thread/ask.md | 19 | 10 | 3 |
 | part-1-chat/chat-thread/build-a-deal-review-pack.md | 3 | 0 | 4 |
 | part-1-chat/chat-thread/build-a-renewal-calendar.md | 2 | 0 | 16 |
 | part-1-chat/chat-thread/compare-two-versions.md | 3 | 0 | 4 |
@@ -62,15 +62,15 @@ Things: 26. Actions: 162. Rules: 1354 (conflict 1, decided 804, removed 174, tod
 | part-1-chat/chat-thread/remove.md | 4 | 0 | 0 |
 | part-1-chat/chat-thread/rename.md | 7 | 0 | 0 |
 | part-1-chat/chat-thread/request-thread.md | 2 | 0 | 0 |
-| part-1-chat/chat-thread/seed.md | 3 | 0 | 0 |
+| part-1-chat/chat-thread/seed.md | 3 | 3 | 1 |
 | part-1-chat/chat-thread/start.md | 4 | 0 | 0 |
 | part-1-chat/chat-thread/summarise-a-contract.md | 3 | 0 | 5 |
 | part-1-chat/chat-thread/write-a-memo-on-a-document.md | 1 | 0 | 5 |
-| part-1-chat/chat-turn/00-about.md | 5 | 0 | 8 |
-| part-1-chat/chat-turn/build-a-calendar.md | 7 | 3 | 3 |
+| part-1-chat/chat-turn/00-about.md | 5 | 4 | 9 |
+| part-1-chat/chat-turn/build-a-calendar.md | 7 | 7 | 3 |
 | part-1-chat/chat-turn/build-a-deck.md | 2 | 1 | 1 |
 | part-1-chat/chat-turn/build-a-table.md | 6 | 1 | 3 |
-| part-1-chat/chat-turn/build-an-actionables-inbox.md | 5 | 2 | 0 |
+| part-1-chat/chat-turn/build-an-actionables-inbox.md | 5 | 5 | 0 |
 | part-1-chat/chat-turn/draft-an-email.md | 4 | 1 | 2 |
 | part-1-chat/chat-turn/draw-a-reply.md | 4 | 3 | 2 |
 | part-1-chat/chat-turn/hand-the-playbook-to-the-agent.md | 2 | 1 | 1 |

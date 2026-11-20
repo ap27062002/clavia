@@ -6,7 +6,7 @@ verb: domain
 title: Open a playbook in the canvas
 feature: feat.chat-canvas.scope.two-kinds
 who_may: [actor.lawyer, actor.legal-admin]
-started_from: [screen.bot-turn.artifact-card, screen.thread-screen.artifact-shortcut, screen.canvas.edit-with-chat, screen.playbooks-list-screen.open-playbook, screen.project-page.open-playbook]
+started_from: [screen.bot-turn.artifact-card, screen.thread-screen.artifact-shortcut, screen.canvas.edit-with-chat, screen.playbooks-list-screen.open-playbook, screen.project-page.open-playbook, screen.playbook-chat.reply-card]
 started_by: []
 touches: [canvas.l.playbook]
 writes_fields: [canvas.f.kind, canvas.f.id, canvas.f.vi, canvas.f.route, canvas.f.from-list, canvas.f.expanded]
@@ -70,7 +70,7 @@ sources:
 ```
 
 #### canvas.open-playbook.r.a-list-opens-it-full-screen · Opened from a list, a playbook takes the whole view and remembers the list
-**When** a playbook is opened from the Playbooks address, from its link `/playbooks/<name>/details`, or from a project page's own item, **the system shall** open it full screen over the list and mark it as having come from a list, so the header shows a way back instead of the kind mark, closing it returns to the Playbooks list, and the full-screen control is not drawn at all — for the owner, Edit with Chat is drawn in its place, as a separate control of its own. **If** the playbook was just deleted and is waiting out its Undo, **then the system shall** not open it and shall go to the Playbooks list instead.
+**When** a playbook is opened from the Playbooks address, from its link `/playbooks/<name>/details`, or from a project page's own item, **the system shall** open it full screen over the list and mark it as having come from a list, so the header shows a way back instead of the kind mark, closing it returns to the Playbooks list, and the full-screen control is not drawn at all — for the owner, Edit with Chat is drawn in its place, as a separate control of its own. **If** the playbook was just deleted from this list, and the list still hides it, **then the system shall** not open it and shall go to the Playbooks list instead. A delete has had no Undo since 2026-11-14 (feat.playbooks-archive-and-delete.scope.undo).
 
 ```rule
 id: canvas.open-playbook.r.a-list-opens-it-full-screen
@@ -268,7 +268,7 @@ versions and reviews put people part way through is part-2-playbooks', which is 
 | id | screen control | text shown | what really happens | rule | match |
 |---|---|---|---|---|---|
 | canvas.open-playbook.t.shortcut | screen.thread-screen.artifact-shortcut | Open \<the thing's name\> | the shortcut is the header's way to the last thing the conversation produced or pointed at, and it opens the canvas only when that thing is a playbook or a request; for a template or a contract the same control leaves the conversation instead, which the label does not say | canvas.r.it-takes-two-of-the-five-kinds-a-turn-can-card | no |
-| canvas.open-playbook.t.gone | screen.bot-turn.artifact-card | This playbook no longer exists. | true, and it is the only thing the person is told: the canvas stays open with the handle in it, nothing closes it, and the card that led there still looks like a card to a playbook | canvas.r.the-frame-never-checks-what-it-points-at | yes |
+| canvas.open-playbook.t.gone | screen.playbooks-list-screen.open-playbook | This playbook no longer exists. | true, and it is the only thing the person is told: the canvas stays open with the handle in it, and nothing closes it. This phase a person meets it through the address /playbooks/<key> of a playbook that is gone; the reply-card way in comes only from chat-store conversations no screen reaches | canvas.r.the-frame-never-checks-what-it-points-at | yes |
 | canvas.open-playbook.t.back-to-playbooks | screen.canvas.edit-with-chat | Open the conversation and change this | true. The control is drawn for the owner only, on the header and on the list's row menu alike, so nobody else can reach it from a screen | canvas.open-playbook.r.edit-with-chat-moves-the-canvas-to-the-conversation | yes |
 
 ## 8. Open questions

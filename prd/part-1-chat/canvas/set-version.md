@@ -147,9 +147,9 @@ ears: unwanted
 uses: [canvas.f.vi]
 cases: []
 states: [canvas.s.closed]
-status: today
+status: unknown
 decision: none
-questions: []
+questions: [q.chat-ask-no-screen-reaches-the-chat-store-flows]
 examples: [canvas.set-version.x.with-nothing-open-it-changes-nothing]
 proofs: []
 sources:
@@ -171,9 +171,9 @@ ears: ubiquitous
 uses: [canvas.f.vi, canvas.f.kind]
 cases: []
 states: [canvas.s.older-version]
-status: today
+status: unknown
 decision: none
-questions: []
+questions: [q.canvas-open-request-no-screen-reaches-it]
 examples: [canvas.set-version.x.only-a-playbook-canvas-ever-reads-a-version]
 proofs: []
 sources:
@@ -183,7 +183,9 @@ sources:
 ```
 
 It does not arise today, because the only ways in are the version pick on a playbook canvas and one
-turn in a playbook's own conversation. It is written because the field is declared on the canvas and
+turn in a playbook's own conversation. Its test needs a request canvas, and no conversation makes one
+since LB-99, so it waits on q.canvas-open-request-no-screen-reaches-it. What a playbook canvas does
+with the field is canvas.set-version.r.an-older-version-is-read-only. It is written because the field is declared on the canvas and
 not on the playbook half of it, so nothing in the shape itself keeps the two apart.
 
 #### canvas.set-version.r.the-chat-puts-it-back-to-the-latest · A turn in a playbook's conversation puts the canvas back to the latest, where its change is

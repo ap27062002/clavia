@@ -35,7 +35,7 @@ persistence, so a reload leaves no canvas open and no width behind
 | canvas.f.kind | what kind of thing is open | `open.artifact.type` | choice | yes | no | n/a: not an id; it decides which of the two links below the id belongs to | one of two values, `Playbook` or `RequestDraft`, and the whole of what the frame knows about what it is showing. One switch reads it and nothing else does: a playbook draws the live playbook editor, a request draft draws the request panel, and any other value draws nothing. The closed list is kind.canvas. A turn's own artifact card has **five** kinds, and the three the canvas has no value for leave the conversation instead of opening in it — see canvas.r.it-takes-two-of-the-five-kinds-a-turn-can-card | fe:clavia/artifact/types.ts "export const CanvasType = {" · fe:clavia/artifact/ArtifactViewer.tsx "switch (artifact.type) {" |
 | canvas.f.id | what it points at | `open.artifact.props.entityId` for a playbook, `open.artifact.props.draftId` for a request draft | id | yes | no | canvas.l.playbook, canvas.l.request-draft | the handle of the thing being shown. Which record it names depends on canvas.f.kind: for a playbook it is a `playbook_key`, the handle the whole app and all four playbook automations use rather than a stored row id; for a request it is the id of a draft that lives only in the browser. The frame never checks that a record with this handle exists (canvas.r.the-frame-never-checks-what-it-points-at) | fe:clavia/artifact/types.ts "`entityId` is its playbook_key" · fe:clavia/artifact/types.ts "props: { draftId: string }" |
 | canvas.f.vi | version being read | `open.vi` | number | no | no | n/a: not an id; it is a position in the thing's own version list | which version of the open thing is on screen, as a position in the list, with empty meaning the latest. Only a playbook has versions, so only a playbook canvas can carry a value here; the request panel is drawn with its read-only flag hardcoded off and has no version list to point into | fe:clavia/artifact/artifactStore.ts "The version being read; null is the latest." · fe:clavia/artifact/viewers/RequestDraftArtifact.tsx "its name, Submit, full screen and close" |
-| canvas.f.route | the page it belongs to | `open.route` | text | yes | no | n/a: not an id; it is the address of a page, not a record | the address the canvas was opened for. It is the whole of what ties a canvas to a conversation, and it is what closes it: the panel compares it with the page the router is on and closes the canvas when the two differ | fe:clavia/artifact/artifactStore.ts "The pathname it belongs to; navigating elsewhere closes it." · fe:clavia/artifact/ArtifactPanel.tsx "pathname !== o.route" |
+| canvas.f.route | the page it belongs to | `open.route` | text | yes | no | n/a: not an id; it is the address of a page, not a record | the address the canvas was opened for. It is set by the app from the page it opens on, and no person types it. It is the whole of what ties a canvas to a conversation, and it is what closes it: the panel compares it with the page the router is on and closes the canvas when the two differ | fe:clavia/artifact/artifactStore.ts "The pathname it belongs to; navigating elsewhere closes it." · fe:clavia/artifact/ArtifactPanel.tsx "pathname !== o.route" |
 | canvas.f.from-list | opened full screen from a list | `open.fromList` | bool | yes | no | n/a: not an id | true when the canvas was opened over a list rather than beside a conversation — from `/playbooks/<id>`, from a playbook's link `/playbooks/<name>/details`, or from a project page's own item. It changes three things and none of them is what is drawn: the header shows a back arrow instead of the kind mark, closing navigates back to the list, and the full-screen control is not drawn, with Edit with Chat in its place for the owner | fe:clavia/artifact/artifactStore.ts "Opened full screen from a list" · fe:clavia/artifact/viewers/PlaybookArtifact.tsx "open.fromList && expanded" |
 | canvas.f.expanded | full screen | `expanded` | bool | yes | no | n/a: not an id | true when the canvas covers the view instead of sitting beside it. It is kept outside the open object, and every open sets it from that call's own flag, which is off unless the call asks: so opening a playbook from a list turns it on, and opening a request always puts it back to false | fe:clavia/artifact/artifactStore.ts "expanded: false" · fe:clavia/artifact/artifactStore.ts "expanded: full" |
 | canvas.f.width | width once dragged | `width` | number | no | no | n/a: not an id | the canvas's width in pixels once somebody has dragged the separator, with empty meaning the layout's own 70% of the main area, never leaving the conversation under 360 pixels (Atlas LB-525: the PM asked for a wider canvas and a narrower chat). It is kept outside the open object and is never put back, so it outlives the canvas it was set on and applies to the next one (canvas.r.the-width-and-the-hidden-clause-list-outlive-it) | fe:clavia/artifact/artifactStore.ts "The panel's width in px once dragged" · fe:clavia/clavia.css "--artifact-w: min(70%, calc(100% - 360px));" |
@@ -599,11 +599,14 @@ sources:
   - fe:clavia/artifact/artifactStore.ts "width: null"
 ```
 
-One address is the exception that proves the shape: `/playbooks/<id>` puts a playbook back in the
+Two addresses are the exception that proves the shape. `/playbooks/<id>` puts a playbook back in the
 canvas on mount, because the handle is in the address and not in a record
 (`fe:clavia/screens/PlaybooksScreen.tsx "A playbook opened from the list takes the window"`). A
-canvas opened beside a conversation has no address of its own, so there is nothing to put it back
-from. q.chat-is-not-stored is where that is decided for the whole of the master chat, and this rule
+playbook's chat, `/chat/pb-ses-<id>`, does the same beside the chat
+(`fe:clavia/chat/ThreadScreen.tsx "if (pbId && pbId !== NEW_PLAYBOOK) openArtifact(playbookArtifact(pbId), { route: pathname })"`).
+A canvas opened beside a New Chat conversation has no address of its own. Whether a reload of such a
+conversation puts its document back is the finding F-2026-11-20-764655 in prd-work/findings/part-1-chat.md:
+the proposed-edit panel seems to reopen it. q.chat-is-not-stored is where that is decided for the whole of the master chat, and this rule
 is the canvas's share of it.
 
 #### canvas.r.the-canvas-follows-the-flow · The canvas shows whatever the running flow is working on
@@ -641,9 +644,9 @@ ears: ubiquitous
 uses: [canvas.f.kind]
 cases: []
 states: []
-status: today
+status: unknown
 decision: none
-questions: [q.chat-three-card-kinds-leave-the-chat, q.canvas-which-card-kinds-open-beside-the-conversation]
+questions: [q.canvas-a-chat-store-card-leaves-the-chat, q.chat-three-card-kinds-leave-the-chat, q.canvas-which-card-kinds-open-beside-the-conversation]
 examples: [canvas.x.it-takes-two-of-the-five-kinds-a-turn-can-card]
 proofs: []
 sources:
@@ -756,7 +759,8 @@ chose instead to take the key away, which answers the same complaint — one key
 without adding a second way out of the canvas. What the code does today is
 canvas.close.r.escape-closes-only-a-playbook and
 canvas.set-expanded.r.escape-leaves-full-screen-on-a-playbook, both of which this supersedes as
-requirements and neither of which has been removed from the code.
+requirements and neither of which has been removed from the code. Both are marked removed in the
+book since 2026-11-20 (chg.2026-11-20.chat-rules-no-proof-can-test).
 
 Nothing of the keyboard is lost by it: the separator gains the arrow keys, Home and End under
 canvas.set-width.r.the-keyboard-moves-the-line, which the PM answered on the same day, so a person
@@ -1049,6 +1053,20 @@ and it cannot be audited either.
 | canvas.conflict.the-email-says-nothing-of-when-it-was-built | canvas.r.a-derived-thing-says-when-it-was-built: every table, deck, memo and email built from a review says when it was built | the shared Chat prototype's pack email carries no build time, while its table, deck and memo do | q.canvas-a-job-email-says-when-it-was-built | pm:request-2026-11-18-chat-prd.md "derived artifacts read from the current review state, and say when they were built" |
 
 ## 14. Open questions
+```question
+id: q.canvas-a-chat-store-card-leaves-the-chat
+blocks: [canvas.r.it-takes-two-of-the-five-kinds-a-turn-can-card]
+ask: This rule is about the card under a reply of the chat store: a card for a template or a contract navigates to that thing's page and closes the canvas. Only a chat-store conversation draws that card (fe:clavia/chat/ThreadScreen.tsx "else navigate(a.href)"), and no screen makes one this phase. The agent's chats draw their own cards. So no proof row can test this rule. Should it stay as a rule to build and test?
+options: [no: mark it removed, keep it as the record of what the code does, and no proof row tests it | yes: keep it, and name the screen that draws a chat-store card for a template or a contract, so a proof row can run | keep it unknown until such a screen comes back]
+recommended: no: mark it removed, keep it as the record of what the code does, and no proof row tests it
+default_if_no_answer: no: mark it removed, keep it as the record of what the code does, and no proof row tests it
+door: two-way
+level: edge
+who: [product]
+status: open
+answer: none
+```
+
 
 ```question
 id: q.canvas-citation-a-click-opens-the-playbook-clause
