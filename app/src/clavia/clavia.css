@@ -5700,7 +5700,10 @@ img[src*="/enterprise-search/playbook-artifact"] { visibility: hidden; }
 }
 .sh-head-act { flex: none; display: flex; align-items: center; gap: 2px; }
 .sh-card-pub .sh-body { padding: 0 22px 6px; }
-.sh-card-pub .sh-foot { padding: 16px 22px 18px; border-top: 0; }
+/* the same foot as Publish Playbook's once published: a rule over it, its padding, and a lone
+   button at the right end (Copy Link) — with Cancel and Invite, Copy Link keeps the left */
+.sh-card-pub .sh-foot { padding: 18px 22px 20px; border-top: 1px solid var(--line-soft); }
+.sh-card-pub .sh-foot > :only-child { margin-left: auto; }
 .sh-card-pub .sh-add-field { border-radius: 14px; padding: 4px 6px 4px 14px; min-height: 46px; }
 .sh-card-pub .sh-search { padding: 9px 0; font-size: 14px; }
 .sh-card-pub .sh-sec { padding: 18px 2px 8px; }
