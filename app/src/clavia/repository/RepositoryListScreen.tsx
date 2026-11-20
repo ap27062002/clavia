@@ -63,7 +63,7 @@ import { FoldButton, GROUP_PICTURE_PATHS, GroupButtonIcon, SourceCell, SourceIco
 import { counterpartyCell } from '@/data/repository'
 import { RepositoryShareHost, openRepositoryShare } from './RepositoryShareDialog'
 import { rowMenuItems } from './repositoryRowMenu'
-import { REPOSITORY_ACCEPT, REPOSITORY_IMPORT } from '@/data/repositoryImport'
+import { REPOSITORY_ACCEPT, REPOSITORY_IMPORT, UPLOAD_OFF_WHILE_HIDDEN } from '@/data/repositoryImport'
 // the default order an upload puts the list back in (r.choosing-files-shows-the-card-at-once)
 import { DEFAULT_SORT } from '@/data/repository'
 import { UploadCornerCard } from './UploadCornerCard'
@@ -71,7 +71,7 @@ import { RepositorySharePointPicker } from './RepositorySharePointPicker'
 import { useSharePoint } from '@/clavia/chat/useSharePoint'
 import { SHAREPOINT_ROW_TEXT } from '@/data/sharePoint'
 import { useFitColumns } from '@/clavia/shared/ListPage'
-import { isProcessing, useRepositoryUploads, type UploadsApi } from './uploadsContext'
+import { isProcessing, useRepositoryUploads, useUploadsListInSight, type UploadsApi } from './uploadsContext'
 import {
   columnsFor,
   documentsWord,
@@ -252,10 +252,13 @@ function NotConnected() {
 function Head({
   uploads,
   uploadRef,
+  headingRef,
   onChosen,
 }: {
   uploads?: UploadsApi | null
   uploadRef?: React.RefObject<HTMLButtonElement | null>
+  /** the page heading: focus lands here after the card's × (dec.2026-11-19.focus-after-the-card-hides) */
+  headingRef?: React.RefObject<HTMLHeadingElement | null>
   /** an upload started: the list goes back to its default order (r.choosing-files-shows-the-card-at-once) */
   onChosen?: () => void
 }) {
@@ -264,6 +267,10 @@ function Head({
   const input = useRef<HTMLInputElement>(null)
   const busy = isProcessing(uploads?.card)
   const ready = !!uploads?.ready && !busy
+  // the card hidden with its × while the batch runs: Upload stays off, but as aria-disabled, so
+  // its tooltip shows and the keyboard reaches it; it opens no menu and gives no way back to the
+  // card (dec.2026-11-19.upload-off-while-the-card-is-hidden)
+  const offHidden = busy && !!uploads?.card?.hidden
   // the organization's SharePoint connection, exactly as the chat composer's "+" menu reads it
   // (useSharePoint.ts; legal-repository-import.r.files-come-through-the-one-company-connection,
   // dec.2026-11-16.connector-levels); read only while the Upload menu is open
@@ -298,17 +305,29 @@ function Head({
   }
   return (
     <header className="lib-head pb-head">
-      <h1 className="view-title">Repository</h1>
+      <h1 ref={headingRef} className="view-title" tabIndex={-1}>Repository</h1>
       <div className="mx-head-ctas">
         <button
           ref={uploadRef}
-          className="btn btn--primary pb-new rp-upload"
+          className={`btn btn--primary pb-new rp-upload${offHidden ? ' is-off' : ''}`}
           type="button"
-          disabled={!ready}
-          title={ready ? undefined : busy ? 'Wait until your upload finishes, or cancel it.' : REPOSITORY_IMPORT ? 'Upload is starting…' : 'Upload is not available yet.'}
+          disabled={!ready && !offHidden}
+          aria-disabled={offHidden || undefined}
+          title={
+            ready
+              ? undefined
+              : offHidden
+                ? UPLOAD_OFF_WHILE_HIDDEN
+                : busy
+                  ? 'Wait until your upload finishes, or cancel it.'
+                  : REPOSITORY_IMPORT
+                    ? 'Upload is starting…'
+                    : 'Upload is not available yet.'
+          }
           aria-haspopup="menu"
           aria-expanded={!!anchor}
           onClick={(e) => {
+            if (offHidden) return
             const el = e.currentTarget
             setAnchor((a) => (a ? null : el))
           }}
@@ -353,7 +372,10 @@ function Head({
 function ConnectedList() {
   const navigate = useNavigate()
   const uploads = useRepositoryUploads()
+  // while this list is on screen its card is in sight, unless hidden: an end here raises no notice
+  useUploadsListInSight()
   const uploadRef = useRef<HTMLButtonElement>(null)
+  const headingRef = useRef<HTMLHeadingElement>(null)
   const location = useLocation()
   // "Today" is the person's own date, taken when the list is opened
   // (legal-repository-document.r.today-is-the-persons-own-date, end-date-windows-count-from-today)
@@ -905,9 +927,10 @@ function ConnectedList() {
 
   return (
     <div className="pb mx is-list rp">
-      <Head uploads={uploads} uploadRef={uploadRef} onChosen={() => setList({ sort: DEFAULT_SORT })} />
-      {/* the upload, floating in the bottom-right corner, moving nothing on the list */}
-      {uploads && <UploadCornerCard api={uploads} onGone={() => uploadRef.current?.focus()} />}
+      <Head uploads={uploads} uploadRef={uploadRef} headingRef={headingRef} onChosen={() => setList({ sort: DEFAULT_SORT })} />
+      {/* the upload, floating in the bottom-right corner, moving nothing on the list; its × sends
+          focus to the page heading, since Upload is off while the batch runs */}
+      {uploads && <UploadCornerCard api={uploads} onGone={() => uploadRef.current?.focus()} onHidden={() => headingRef.current?.focus()} />}
       <div className={`pb-card has-filters rp-card${stale || heldView ? ' is-stale' : ''}`}>
         {toolbar}
         <div

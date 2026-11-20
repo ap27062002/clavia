@@ -11,7 +11,7 @@ vi.mock('@/clavia/shared/ClaviaDialog', () => ({
 
 const { UploadCornerCard, stepLine } = await import('./UploadCornerCard')
 const { UploadDetailsDialog } = await import('./UploadDetailsDialog')
-const { wantsStatus } = await import('./RepositoryUploads')
+const { wantsStatus, readCountsAll } = await import('./RepositoryUploads')
 const { isProcessing } = await import('./uploadsContext')
 type UploadBatch = import('./uploadsContext').UploadBatch
 type UploadsApi = import('./uploadsContext').UploadsApi
@@ -26,6 +26,10 @@ const api = (card: UploadBatch | null): UploadsApi => ({
   close: noop,
   retry: noop,
   retryAll: noop,
+  hide: noop,
+  notice: null,
+  closeNotice: noop,
+  openStatus: noop,
 })
 const batch = (over: Partial<UploadBatch>): UploadBatch => ({
   key: 'up-1',
@@ -98,10 +102,14 @@ describe('the corner card while the batch processes (r.progress-is-one-card-per-
   it('draws nothing with no upload', () => {
     expect(card(null)).toBe('')
   })
-  it('the title, Cancel, the time left, the bar at the batch progress, the current step and Show progress (LB-906)', () => {
+  it('the round × with its tooltip, the title, Cancel, the time left alone, the bar at the batch progress, the current step and Show progress (LB-906)', () => {
     const html = card(batch({ status: status({}) }))
     expect(html).toContain('class="rp-up"')
-    expect(text(html)).toBe('Uploading 5 files Cancel About 2 min left · We&#x27;ll notify you when it&#x27;s done Checking signatures Show progress')
+    expect(text(html)).toBe('Close. We&#x27;ll notify once completed Uploading 5 files Cancel About 2 min left Checking signatures Show progress')
+    // the × is named Close, its tooltip says a notice will come, and the time-left line has no notify words
+    expect(html).toMatch(/<button[^>]*class="rp-up-x"[^>]*aria-label="Close"[^>]*aria-describedby="rp-up-x-tip"/)
+    expect(html).toContain('id="rp-up-x-tip" class="rp-up-tip" role="tooltip"')
+    expect(html).toMatch(/<span class="rp-up-eta">About 2 min left<\/span>/)
     expect(html).not.toContain('Step 3 of 6')
     expect(html).toContain('aria-valuenow="40"')
     expect(html).toContain('width:40%')
@@ -111,7 +119,39 @@ describe('the corner card while the batch processes (r.progress-is-one-card-per-
   it('before the first read it shows step 1, and a SharePoint pick reads "Importing N files from SharePoint"', () => {
     const b = batch({ phase: 'sending', batch: '', source: 'sharepoint', n: 3 })
     expect(stepLine(b)).toEqual({ label: 'Reading files', n: 1 })
-    expect(text(card(b))).toBe('Importing 3 files from SharePoint Cancel Less than a minute left · We&#x27;ll notify you when it&#x27;s done Reading files Show progress')
+    expect(text(card(b))).toBe('Close. We&#x27;ll notify once completed Importing 3 files from SharePoint Cancel Less than a minute left Reading files Show progress')
+  })
+  it('a card rebuilt after a reload takes its title from the source the status answer names (hp.rebuilt-card-title)', () => {
+    // a rebuilt card has no chosen count of its own (n 0): the server's total names N
+    const rebuilt = batch({ n: 0, source: 'device-upload', status: status({ total: 3, source: 'sharepoint' }) })
+    expect(text(card(rebuilt))).toContain('Importing 3 files from SharePoint')
+    expect(text(card(batch({ n: 0, status: status({ total: 2, source: 'google-drive' }) })))).toContain('Importing 2 files from Google Drive')
+  })
+  it('N is the files chosen: a status that holds only some of them while parts are still sent does not change the title', () => {
+    const sending = batch({ n: 9, phase: 'sending', status: status({ total: 4 }) })
+    expect(text(card(sending))).toContain('Uploading 9 files')
+    expect(text(card(sending))).not.toContain('Uploading 4 files')
+    expect(text(card(batch({ n: 9, status: status({ total: 9 }) })))).toContain('Uploading 9 files')
+  })
+  it('after the move to checking, a read asked for while parts were sent (total 5) keeps the chosen N', () => {
+    expect(text(card(batch({ n: 9, phase: 'checking', status: status({ total: 5 }) })))).toContain('Uploading 9 files')
+  })
+  it('once a read asked for after every part was sent has landed, N follows the latest read: 9, or 8 after a delete (dec.2026-11-17)', () => {
+    expect(text(card(batch({ n: 9, phase: 'checking', counted: true, status: status({ total: 9 }) })))).toContain('Uploading 9 files')
+    expect(text(card(batch({ n: 9, phase: 'checking', counted: true, status: status({ total: 8 }) })))).toContain('Uploading 8 files')
+  })
+  it('only a read asked for after sending ended, for the same batch, counts the whole choice', () => {
+    expect(readCountsAll(batch({ phase: 'sending' }), batch({ phase: 'checking' }))).toBe(false)
+    expect(readCountsAll(batch({ phase: 'checking' }), batch({ phase: 'checking' }))).toBe(true)
+    expect(readCountsAll(batch({ phase: 'checking' }), batch({ phase: 'sending' }))).toBe(false)
+    expect(readCountsAll(batch({ phase: 'checking', batch: 'b1' }), batch({ phase: 'checking', batch: 'b2' }))).toBe(false)
+  })
+  it('hidden with its ×, it draws nothing, running or finished (r.hiding-the-card)', () => {
+    expect(card(batch({ hidden: true, status: status({}) }))).toBe('')
+    expect(card(batch({ hidden: true, phase: 'done', status: ended }))).toBe('')
+  })
+  it('the × is off while a Cancel is on its way', () => {
+    expect(card(batch({ phase: 'cancelling', status: status({}) }))).toMatch(/<button[^>]*class="rp-up-x"[^>]*disabled=""/)
   })
   it('the time left counts the files still in process, about 15 seconds each', () => {
     const lines = [localLine('A.pdf', 'added'), localLine('B.pdf', 'in-process'), localLine('C.pdf', 'in-process')]
@@ -136,6 +176,8 @@ describe('the finished card (r.the-finished-card)', () => {
     const html = card(batch({ phase: 'done', status: ended }))
     expect(text(html)).toBe('! Processing completed 2 of 5 files added · 3 failed View details Close')
     expect(html).toContain('rp-up-ic is-warn')
+    // the finished card has no round ×
+    expect(html).not.toContain('rp-up-x')
   })
   it('a tick and no View details when every file was added', () => {
     const html = card(batch({ phase: 'done', status: status({ done: true, title: 'Processing completed', added: 5, result: 'All 5 files added', progress: 100 }) }))
@@ -182,13 +224,34 @@ describe('Upload details (r.the-failed-files-summary-words, legal-repository-imp
     expect(html).not.toContain('role="tooltip"')
     expect(html).not.toContain('aria-describedby')
   })
-  it('while the batch runs (Show progress): the files in process with a spinner, the failures so far, and Retry off', () => {
+  it('while the batch runs (Show progress): the reasons first, then the label and the files in process with a spinner, and Retry off', () => {
     const lines = [localLine('A.pdf', 'added'), localLine('B.pdf', 'in-process')]
     const html = details(batch({ status: status({ lines, summary: [unreadable], retryAll: true }), local: [localLine('C.pdf', 'sending')] }))
-    expect(text(html)).toMatch(/^Upload details 2 files upload in process B\.pdf C\.pdf Could not be read · 2 documents failed Close Retry$/)
+    expect(text(html)).toMatch(/^Upload details 2 files upload in process · 2 failed Could not be read · 2 documents failed Uploading · 2 files B\.pdf C\.pdf Close Retry$/)
     expect(html).toContain('aria-label="Files in process"')
     expect(html.match(/aria-label="Uploading"/g)).toHaveLength(2)
     expect(html).toMatch(/<button[^>]*disabled=""[^>]*>Retry<\/button>/)
+  })
+  it('with no reason above, the files in process show with no Uploading label', () => {
+    const html = details(batch({ status: status({ lines: [localLine('B.pdf', 'in-process')] }) }))
+    expect(text(html)).toBe('Upload details 1 file upload in process B.pdf Close Retry')
+    expect(html).not.toContain('rp-ud-lbl')
+  })
+  it('more than five files in process: the first five, then "View all N files" with N every file in process; five or fewer: no link', () => {
+    const lines = Array.from({ length: 7 }, (_, i) => localLine(`Slow ${i + 1}.pdf`, 'in-process'))
+    const html = details(batch({ status: status({ lines }) }))
+    expect(html.match(/aria-label="Uploading"/g)).toHaveLength(5)
+    expect(text(html)).toContain('Slow 5.pdf View all 7 files Close')
+    expect(html).not.toContain('Slow 6.pdf')
+    expect(html).toMatch(/<button[^>]*aria-expanded="false"[^>]*>View all 7 files<\/button>/)
+    const five = details(batch({ status: status({ lines: lines.slice(0, 5) }) }))
+    expect(five.match(/aria-label="Uploading"/g)).toHaveLength(5)
+    expect(five).not.toMatch(/View all|Show fewer/)
+  })
+  it('each reason heading is headed by its mark: the red Terminated disc with a white × for Not signed, an amber ! for Could not be read', () => {
+    const html = details(batch({ phase: 'done', status: ended }))
+    expect(html).toMatch(/class="rp-ud-mk" style="color:#B4472F"[^>]*><svg[^]*M5\.9 5\.9l4\.2 4\.2[^]*Not signed by all parties · 1 document failed/)
+    expect(html).toMatch(/class="rp-ud-mk" style="color:#C28A1E"[^>]*><svg[^]*M8 4\.6v4\.2[^]*Could not be read · 2 documents failed/)
   })
   it('while the batch runs, the failures found so far, one section per reason, with no retry until it ends', () => {
     const lines = [
@@ -199,7 +262,7 @@ describe('Upload details (r.the-failed-files-summary-words, legal-repository-imp
     ]
     const html = details(batch({ status: status({ lines }) }))
     expect(text(html)).toBe(
-      'Upload details 1 file upload in process B.pdf Not signed by all parties · 1 document failed Could not be read · 1 document failed Close Retry Documents with signing errors cannot be retried. Re-upload with all signs.',
+      'Upload details 1 file upload in process · 2 failed Not signed by all parties · 1 document failed Could not be read · 1 document failed Uploading · 1 file B.pdf Close Retry Documents with signing errors cannot be retried. Re-upload with all signs.',
     )
     expect(html).toMatch(/<button[^>]*disabled=""[^>]*>Retry<\/button>/)
     expect(html).not.toContain('Retry Scan.pdf')

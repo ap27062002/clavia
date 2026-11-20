@@ -15,3 +15,6 @@ slice: feat.repository-add
 | write-proofs | agents/proof-reviewer.md, Reads | todo.541285 |
 | write-proofs | templates/proof-review.md | todo.879452 |
 | write-proofs | agents/proof-reviewer.md, method pass 1 and agents/proof-writer.md | todo.994821 |
+| write-proofs | proof-writer card, P24 stale rows | todo.413719 |
+| write-proofs | proof-writer card step 18 and proof-reviewer, where a rule is seen | todo.797635 |
+| write-proofs | feature_proofs.py agree (no --slice), review section 2 | todo.733337 |

@@ -1,16 +1,24 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import type { UploadedFile } from '@unifyapps/app-builder-sdk/hooks/upload'
 import {
   CANCELLED,
   CHECK_STEPS,
   DONE_TITLE,
+  HIDDEN_READ_FAILS_MS,
+  HIDE_TIP,
+  IN_PROCESS_SHOWN,
+  NOTICE_LINK,
+  NOTICE_WORDS,
   REPOSITORY_IMPORT,
+  STATUS_POLL_MS,
+  STATUS_READ_LIMIT_MS,
   SEND_FAILED,
   SEND_PART,
   addFilesParams,
   afterStatus,
   cardTitle,
   detailsSubtitle,
+  failedCount,
   fileView,
   filesFor,
   filesInProcess,
@@ -18,6 +26,7 @@ import {
   freshCopies,
   inProcessSubtitle,
   isAcceptedFile,
+  keepForward,
   isListQuery,
   localLine,
   mergeLines,
@@ -41,6 +50,9 @@ import {
   statesChanged,
   timeLeft,
   toImportFile,
+  uploadingLabel,
+  viewAllLabel,
+  withTimeLimit,
   type AddFilesAnswer,
   type DetailsSection,
   type ImportLine,
@@ -94,20 +106,54 @@ describe('the corner card\'s words (r.progress-is-one-card-per-batch, add-from-d
     expect(cardTitle(3, 'sharepoint')).toBe('Importing 3 files from SharePoint')
     expect(cardTitle(1, 'google-drive')).toBe('Importing 1 file from Google Drive')
   })
-  it('the six steps in order; the card says the time left, not "Step n of 6" (LB-906)', () => {
+  it('the six steps in order; the card says only the time left, not "Step n of 6" and no notify words (LB-906)', () => {
     expect(CHECK_STEPS).toHaveLength(6)
     expect(CHECK_STEPS[2]).toBe('Checking signatures')
-    expect(timeLeft(0)).toBe("Less than a minute left · We'll notify you when it's done")
-    expect(timeLeft(3)).toBe("Less than a minute left · We'll notify you when it's done")
-    expect(timeLeft(4)).toBe("About 1 min left · We'll notify you when it's done")
-    expect(timeLeft(5)).toBe("About 2 min left · We'll notify you when it's done")
+    expect(timeLeft(0)).toBe('Less than a minute left')
+    expect(timeLeft(3)).toBe('Less than a minute left')
+    expect(timeLeft(4)).toBe('About 1 min left')
+    expect(timeLeft(5)).toBe('About 2 min left')
+  })
+  it("the notify words are the round ×'s tooltip, and the notice reads 'Upload process completed · Check status'", () => {
+    expect(HIDE_TIP).toBe("Close. We'll notify once completed")
+    expect(`${NOTICE_WORDS}${NOTICE_LINK}`).toBe('Upload process completed · Check status')
+    expect(NOTICE_LINK).toBe('status')
+  })
+  it("Upload details' running subtitle adds ' · M failed' only once a file has failed", () => {
     expect(inProcessSubtitle(1)).toBe('1 file upload in process')
     expect(inProcessSubtitle(3)).toBe('3 files upload in process')
+    expect(inProcessSubtitle(3, 0)).toBe('3 files upload in process')
+    expect(inProcessSubtitle(6, 1)).toBe('6 files upload in process · 1 failed')
+    expect(inProcessSubtitle(7, 2)).toBe('7 files upload in process · 2 failed')
+  })
+  it('M counts the files under the reason headings; the label and View all count the files still being checked', () => {
+    const g = (n: number): DetailsSection => ({
+      reason: 'unreadable',
+      label: 'Could not be read',
+      heading: '',
+      retry: false,
+      left: 0,
+      files: Array.from({ length: n }, (_, i) => ({ importId: '', fileName: `f${i}`, retryable: false, result: '' as const })),
+    })
+    expect(failedCount([])).toBe(0)
+    expect(failedCount([g(1), g(2)])).toBe(3)
+    expect(IN_PROCESS_SHOWN).toBe(5)
+    expect(uploadingLabel(7)).toBe('Uploading · 7 files')
+    expect(uploadingLabel(1)).toBe('Uploading · 1 file')
+    expect(viewAllLabel(7)).toBe('View all 7 files')
   })
   it('the files still in process: the server\'s in-process lines and the ones still sending', () => {
     const st = { lines: [line('A.pdf', 'added'), line('B.pdf', 'in-process'), line('C.pdf', 'not-added')] } as StatusAnswer
     expect(filesInProcess(st, [localLine('D.pdf', 'sending'), localLine('B.pdf', 'sending')])).toEqual(['B.pdf', 'D.pdf'])
     expect(filesInProcess(undefined, [])).toEqual([])
+  })
+  it('counts files, not names: two files both named Signed.pdf are two, while the server holds one of them (hp.which-n)', () => {
+    const st = { lines: [line('Signed.pdf', 'in-process'), line('A.pdf', 'added')] } as StatusAnswer
+    const local = [localLine('Signed.pdf', 'in-process'), localLine('Signed.pdf', 'sending')]
+    expect(filesInProcess(st, local)).toEqual(['Signed.pdf', 'Signed.pdf'])
+    // once the server holds both, the local lines are covered one for one: still two, never four
+    const both = { lines: [line('Signed.pdf', 'in-process'), line('Signed.pdf', 'in-process')] } as StatusAnswer
+    expect(filesInProcess(both, local)).toEqual(['Signed.pdf', 'Signed.pdf'])
   })
   it('words the finished card and Upload details (r.the-finished-card, r.the-failed-files-summary-words)', () => {
     expect(DONE_TITLE).toBe('Processing completed')
@@ -399,6 +445,59 @@ describe('reading the answers: anything but ok === true is a refusal', () => {
     expect(stateOf('added')).toBe('added')
     expect(stateOf('in-process')).toBe('in-process')
     expect(stateOf(undefined)).toBe('in-process')
+  })
+})
+
+describe('a status read with a time limit (dec.2026-11-19.an-error-while-the-card-is-hidden, rv1.03)', () => {
+  it('gives up well under the minute, and the poll itself is unchanged', () => {
+    expect(STATUS_POLL_MS).toBe(3000)
+    expect(STATUS_READ_LIMIT_MS).toBeLessThan(HIDDEN_READ_FAILS_MS / 2)
+    expect(HIDDEN_READ_FAILS_MS).toBe(60_000)
+  })
+  it('a read that hangs fails with the words given once the limit passes; one that answers in time keeps its answer', async () => {
+    vi.useFakeTimers()
+    try {
+      const hung = withTimeLimit(new Promise<string>(() => undefined), 10_000, 'The upload could not be read.')
+      const caught = hung.catch((e: Error) => e.message)
+      vi.advanceTimersByTime(9_999)
+      vi.advanceTimersByTime(1)
+      expect(await caught).toBe('The upload could not be read.')
+      const quick = withTimeLimit(Promise.resolve('ok'), 10_000, 'late')
+      expect(await quick).toBe('ok')
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+  it("keeps the status answer's source, so a rebuilt card keeps its title; an unknown or empty source is left out", () => {
+    const sp = parseStatus({ response: { ok: true, batch: 'b1', total: 3, source: 'sharepoint' } })
+    expect(sp.ok && sp.source).toBe('sharepoint')
+    const gd = parseStatus({ response: { ok: true, batch: 'b1', total: 3, source: 'google-drive' } })
+    expect(gd.ok && gd.source).toBe('google-drive')
+    const none = parseStatus({ response: { ok: true, batch: 'b1', total: 3, source: '' } })
+    expect(none.ok && 'source' in none).toBe(false)
+    const odd = parseStatus({ response: { ok: true, batch: 'b1', total: 3, source: 'dropbox' } })
+    expect(odd.ok && 'source' in odd).toBe(false)
+  })
+})
+
+describe('the bar and the step only move forward (proof.repository-upload-card-shows-at-once-in-the-corner)', () => {
+  const st = (progress: number, stepNo: number, done = false) =>
+    ({ ...parseStatus({ response: { ok: true, progress, stepNo, done } }), ok: true }) as StatusAnswer & { ok: true }
+  it('a lower bar or an earlier step keeps the last; a higher one is taken', () => {
+    const kept = keepForward(st(33, 3), st(30, 1))
+    expect(kept.progress).toBe(33)
+    expect([kept.stepNo, kept.stepLabel]).toEqual([3, 'Checking signatures'])
+    const on = keepForward(st(33, 3), st(50, 4))
+    expect([on.progress, on.stepNo, on.stepLabel]).toEqual([50, 4, 'Checking for duplicates'])
+    // a running read with no step keeps the step reached
+    expect(keepForward(st(33, 3), st(40, 0)).stepNo).toBe(3)
+  })
+  it('a new batch (no last read) starts from what it reads', () => {
+    expect(keepForward(undefined, st(5, 1)).progress).toBe(5)
+  })
+  it('the end is taken as read', () => {
+    const end = keepForward(st(80, 6), st(100, 0, true))
+    expect([end.progress, end.stepNo, end.done]).toEqual([100, 0, true])
   })
 })
 

@@ -24,6 +24,12 @@
 .rp-group-ic svg { width: 15px; height: 15px; }
 .rp-group.is-on { color: var(--text); font-weight: 500; }
 .rp .btn[disabled] { opacity: .5; cursor: default; }
+/* Upload off while the card is hidden: aria-disabled, so its tooltip shows and Tab reaches it
+   (dec.2026-11-19.upload-off-while-the-card-is-hidden); it looks as off as a disabled one */
+.rp .btn.rp-upload.is-off { opacity: .5; cursor: default; }
+/* the page heading takes focus after the card's × (dec.2026-11-19.focus-after-the-card-hides):
+   a ring for the keyboard only */
+.rp .view-title:focus:not(:focus-visible) { outline: 0; }
 
 /* the Group menu, and the custom range row: a choice, and × beside the one in use */
 .rp-gpop { width: 220px; }
@@ -118,13 +124,16 @@
 .rp-up-mark { flex: none; width: 18px; height: 18px; }
 .rp-up-ic { flex: none; display: grid; place-items: center; width: 16px; height: 16px; margin-top: 1px; border-radius: 50%; font-size: 10px; font-weight: 700; line-height: 1; color: #fff; }
 .rp-up-ic.is-warn { background: #B07A1E; }
-.rp-up-ic.is-ok { background: #2F7D4F; }
-.rp-up-ic .wc-ic { width: 12px; height: 12px; margin: 0; color: #fff; }
+/* all added: a solid green disc with a white tick (LB-906 design). MARK.done draws the disc in
+   currentColor and the tick in --surface, so the disc takes the green and no white is set on it */
+.rp-up-ic.is-ok { background: none; color: #2F7D4F; }
+.rp-up-ic .wc-ic { width: 16px; height: 16px; margin: 0; }
 .rp-up-main { flex: 1; min-width: 0; display: grid; gap: 2px; }
 .rp-up-top { display: flex; align-items: center; gap: 8px; }
 .rp-up-t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; font-weight: 500; line-height: 18px; color: var(--text); }
-/* `.pb-btn` (clavia.css) loads later with the same weight, so these name it too, or its 34px and 13px win */
-.pb-btn.rp-up-btn { height: 24px; padding: 0 8px; border-radius: 8px; font-size: 12px; font-weight: 500; line-height: 16px; }
+/* `.pb-btn` (clavia.css) loads later with the same weight, so these name it too, or its 34px and 13px win;
+   the card's buttons take the line colour #E8E4DF as their border (LB-906 design), the shared .pb-btn is kept */
+.pb-btn.rp-up-btn { height: 24px; padding: 0 8px; border-color: var(--line); border-radius: 8px; font-size: 12px; font-weight: 500; line-height: 16px; }
 .pb-btn.rp-up-btn.is-primary { border-color: var(--rail-bg); background: var(--rail-bg); color: #fff; }
 .rp-up-bar { display: block; height: 4px; margin-top: 8px; border-radius: 999px; background: var(--line-soft); overflow: hidden; }
 .rp-up-fill { display: block; height: 100%; border-radius: inherit; background: #2F6B4E; transition: width .6s ease; }
@@ -137,8 +146,17 @@
 @media (prefers-reduced-motion: reduce) { .rp-spin { animation-duration: 2.4s; } }
 
 .rp-up-eta { display: block; margin-top: 2px; font-size: 11.5px; line-height: 16px; color: var(--text-faint); }
-.rp-up-link { flex: none; padding: 0; border: 0; background: none; font: inherit; font-size: 12px; line-height: 16px; color: var(--text); text-decoration: underline; text-decoration-color: #C9C4BB; text-underline-offset: 3px; cursor: pointer; }
-.rp-up-link:hover, .rp-up-link:focus-visible { text-decoration-color: var(--text); outline: 0; }
+/* Show progress: 11.5px in the soft text colour #6B6862 (LB-906 design) */
+.rp-up-link { flex: none; padding: 0; border: 0; background: none; font: inherit; font-size: 11.5px; line-height: 16px; color: var(--text-soft); text-decoration: underline; text-decoration-color: #C9C4BB; text-underline-offset: 3px; cursor: pointer; }
+.rp-up-link:hover, .rp-up-link:focus-visible { color: var(--text); text-decoration-color: var(--text); outline: 0; }
+/* the running card's round ×, half outside its top-right corner (legal-repository-import.r.hiding-the-card),
+   and its tooltip on hover or focus */
+.rp-up-xw { position: absolute; top: -10px; right: -10px; z-index: 1; display: inline-flex; }
+.rp-up-x { display: grid; place-items: center; width: 20px; height: 20px; padding: 0; border: 1px solid var(--line); border-radius: 50%; background: var(--surface); color: var(--text-soft); box-shadow: 0 2px 6px -2px rgba(20, 20, 19, .2); cursor: pointer; }
+.rp-up-x:hover, .rp-up-x:focus-visible { color: var(--text); outline: 0; box-shadow: 0 0 0 2px var(--focus, #3B6FD8); }
+.rp-up-x:disabled { opacity: .5; cursor: default; }
+.rp-up-tip { display: none; position: absolute; right: 0; bottom: calc(100% + 8px); z-index: 5; padding: 7px 10px; border-radius: 8px; background: #1A1A18; color: #fff; font-size: 12px; line-height: 17px; white-space: nowrap; pointer-events: none; }
+.rp-up-xw:hover .rp-up-tip, .rp-up-xw:focus-within .rp-up-tip { display: block; }
 .rp-up-sum, .rp-up-warn, .rp-up-err { margin: 0; font-size: 12px; line-height: 16px; color: var(--text-soft); }
 .rp-up-err { color: #B4483C; }
 .rp-up-acts { display: flex; justify-content: flex-end; gap: 6px; margin-top: 0; }
@@ -146,11 +164,23 @@
 /* Upload details: a centred dialog, one plain section per reason with no cards and no dividers,
    each failed file greyed out (legal-repository-import.r.the-failed-files-summary-words) */
 /* `.pb-dlg` (clavia.css) sets 600px with the same weight and loads later, so this names it too */
-.pb-dlg.rp-ud { width: min(448px, calc(100vw - 32px)); height: 290px; max-height: calc(100vh - 32px); box-sizing: border-box; display: flex; flex-direction: column; overflow: hidden; padding: 0; border-radius: 14px; box-shadow: 0 0 0 1px rgba(20, 20, 19, .08), 0 24px 64px -24px rgba(20, 20, 19, .4); }
-.rp-ud-head { padding: 16px 16px 12px; }
+.pb-dlg.rp-ud { width: min(448px, calc(100vw - 32px)); height: 248px; max-height: calc(100vh - 32px); box-sizing: border-box; display: flex; flex-direction: column; overflow: hidden; padding: 0; border-radius: 14px; box-shadow: 0 0 0 1px rgba(20, 20, 19, .08), 0 24px 64px -24px rgba(20, 20, 19, .4); }
+/* the title and footer stay put; a thin line under the title once the list is scrolled */
+.rp-ud-head { padding: 16px 16px 12px; border-bottom: 1px solid transparent; }
+.rp-ud-head.is-scrolled { border-bottom-color: var(--line-soft); }
 .rp-ud .pb-dlg-t { font-family: var(--font); font-size: 16px; font-weight: 500; line-height: 20px; letter-spacing: 0; color: var(--text); }
 .rp-ud-sub { margin: 6px 0 0; font-size: 13px; line-height: 18px; color: var(--text-soft); }
 .rp-ud-body { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 0 16px 12px; overflow-y: auto; }
+/* safe centring: auto margins centre what fits and fall to 0 when it is taller, so tall content
+   starts at the top and scrolls, with nothing cut off (justify-content: center would cut its top) */
+.rp-ud-in { margin: auto 0; }
+/* the label over the files still being checked, and View all N files / Show fewer */
+.rp-ud-lbl { margin: 8px 0 2px; font-size: 12px; line-height: 16px; color: var(--text-faint); }
+.rp-ud-more { padding: 4px 0; border: 0; background: none; font: inherit; font-size: 12px; line-height: 16px; color: var(--text-soft); text-decoration: underline; text-decoration-color: #C9C4BB; text-underline-offset: 3px; cursor: pointer; }
+.rp-ud-more:hover { color: var(--text); text-decoration-color: var(--text); }
+/* a reason's mark: the Repository's red Terminated disc, or an amber ! */
+.rp-ud-mk { flex: none; display: grid; width: 16px; height: 16px; }
+.rp-ud-mk svg { width: 16px; height: 16px; display: block; }
 .rp-ud-h { display: flex; align-items: center; gap: 10px; padding: 2px 0 6px; }
 .rp-ud-grp + .rp-ud-grp { padding-top: 8px; }
 .rp-ud-tog { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; height: 28px; padding: 0 4px; margin-left: -4px; border: 0; border-radius: 8px; background: none; font: inherit; font-size: 13px; font-weight: 500; line-height: 18px; color: var(--text); text-align: left; cursor: pointer; }
@@ -178,6 +208,17 @@
 .rp-ud-tipw { position: relative; display: inline-flex; }
 .rp-ud-tip { display: none; position: absolute; right: 0; bottom: calc(100% + 8px); z-index: 5; width: 240px; box-sizing: border-box; padding: 7px 10px; border-radius: 8px; background: #1A1A18; color: #fff; font-size: 12px; line-height: 17px; text-align: left; pointer-events: none; }
 .rp-ud-tipw:hover .rp-ud-tip, .rp-ud-tipw:focus-within .rp-ud-tip { display: block; }
+
+/* the upload notice (legal-repository-import.r.the-upload-notice): fixed in the top-right corner of
+   any Shell page, inside the window's width at phone width, its words wrapping before anything is cut */
+.rp-note { position: fixed; top: 16px; right: 16px; z-index: 80; display: flex; align-items: center; gap: 10px; max-width: calc(100vw - 32px); box-sizing: border-box; padding: 10px 8px 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); box-shadow: 0 8px 24px -12px rgba(20, 20, 19, .22); font-family: var(--font); animation: rise 240ms var(--ease-out) backwards; }
+.rp-note-ic { flex: none; display: grid; }
+.rp-note-t { flex: 1; min-width: 0; margin: 0; font-size: 13px; line-height: 18px; color: var(--text); overflow-wrap: anywhere; }
+.rp-note-link { color: var(--text); text-decoration: underline; text-decoration-color: #C9C4BB; text-underline-offset: 3px; }
+.rp-note-link:hover { text-decoration-color: var(--text); }
+.rp-note-link:focus-visible, .rp-note-x:focus-visible, .rp-ud-more:focus-visible { outline: 2px solid var(--focus, #3B6FD8); outline-offset: 2px; border-radius: 4px; }
+.rp-note-x { flex: none; display: grid; place-items: center; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 6px; background: none; color: var(--text-soft); cursor: pointer; }
+.rp-note-x:hover { background: var(--tint); color: var(--text); }
 
 /* ── the document details page (RepositoryDocumentPage, screen.repository-details) ──
    `.rqp`/`.rqp-left`/`.rqp-right`/`.rqd-c` etc. are the Intake request page's own classes

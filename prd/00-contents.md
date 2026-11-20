@@ -607,15 +607,18 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [A reopen while Word has the file says Word shows it once everyone closes the document](decisions/dec.2026-11-19.a-reopen-while-open-in-word-says-word-waits.md) | dec.2026-11-19.a-reopen-while-open-in-word-says-word-waits | decision | agreed | 0 | 0 | 0 |
 | [A reply under a note reaches legal, its writer and the people the reply names, nobody else](decisions/dec.2026-11-19.a-reply-reaches-only-the-people-it-names.md) | dec.2026-11-19.a-reply-reaches-only-the-people-it-names | decision | agreed | 0 | 0 | 0 |
 | [An edit that takes a name out takes that person off the comment](decisions/dec.2026-11-19.an-edit-replaces-the-mentions.md) | dec.2026-11-19.an-edit-replaces-the-mentions | decision | agreed | 0 | 0 | 0 |
+| [While the card is hidden, a refused part brings it back with its reason, and a failed status read stays silent while the page keeps reading](decisions/dec.2026-11-19.an-error-while-the-card-is-hidden.md) | dec.2026-11-19.an-error-while-the-card-is-hidden | decision | agreed | 0 | 0 | 0 |
 | [A signing handoff that is started and never sent changes nothing on the document or the request](decisions/dec.2026-11-19.an-unsent-handoff-changes-nothing.md) | dec.2026-11-19.an-unsent-handoff-changes-nothing | decision | agreed | 0 | 0 | 0 |
 | [The resolve, reopen and status gate is reverted: anyone who can reach the request may use them](decisions/dec.2026-11-19.anyone-on-the-request-may-resolve-or-reopen.md) | dec.2026-11-19.anyone-on-the-request-may-resolve-or-reopen | decision | agreed | 0 | 0 | 0 |
 | [The four outputs of a chat job are the platform's own artifacts, not panels Legal Brain builds](decisions/dec.2026-11-19.chat-outputs-are-platform-artifacts.md) | dec.2026-11-19.chat-outputs-are-platform-artifacts | decision | agreed | 0 | 0 | 0 |
 | [A note has no Internal or For them choice: every comment stays internal](decisions/dec.2026-11-19.every-comment-stays-internal.md) | dec.2026-11-19.every-comment-stays-internal | decision | agreed | 0 | 0 | 0 |
 | [Every version is its own file, so no version's words replace another's](decisions/dec.2026-11-19.every-version-is-its-own-file.md) | dec.2026-11-19.every-version-is-its-own-file | decision | agreed | 0 | 0 | 0 |
+| [After the card's ×, keyboard focus goes to the Repository list's page heading](decisions/dec.2026-11-19.focus-after-the-card-hides.md) | dec.2026-11-19.focus-after-the-card-hides | decision | agreed | 0 | 0 | 0 |
 | [Every open thread already assigned to a Non-Legal person tags that person, once](decisions/dec.2026-11-19.old-assigned-threads-are-tagged-once.md) | dec.2026-11-19.old-assigned-threads-are-tagged-once | decision | agreed | 0 | 0 | 0 |
 | [A note that names someone outside legal reaches them, however old it is](decisions/dec.2026-11-19.old-notes-reach-the-people-they-name.md) | dec.2026-11-19.old-notes-reach-the-people-they-name | decision | agreed | 0 | 0 | 0 |
 | [The list of people a note names gets no personal data mark on the object](decisions/dec.2026-11-19.the-mentions-list-gets-no-personal-mark.md) | dec.2026-11-19.the-mentions-list-gets-no-personal-mark | decision | agreed | 0 | 0 | 0 |
 | [While Word has the file, the request page re-reads on focus and once a minute](decisions/dec.2026-11-19.the-page-re-reads-on-focus-and-each-minute.md) | dec.2026-11-19.the-page-re-reads-on-focus-and-each-minute | decision | agreed | 0 | 0 | 0 |
+| [While the card is hidden, Upload stays off and its tooltip says the upload still runs and a notice will say when it ends](decisions/dec.2026-11-19.upload-off-while-the-card-is-hidden.md) | dec.2026-11-19.upload-off-while-the-card-is-hidden | decision | agreed | 0 | 0 | 0 |
 
 ## conventions
 

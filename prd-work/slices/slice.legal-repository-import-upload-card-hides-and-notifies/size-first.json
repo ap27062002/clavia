@@ -1,0 +1,33 @@
+{
+ "build items": 1,
+ "data moves": 0,
+ "layers": 1,
+ "rows to cover": 29,
+ "rows that need no build": 8,
+ "rows to build": 21,
+ "proofs": 27,
+ "feature": "feat.repository-add",
+ "depth": "full",
+ "depth how": "chosen",
+ "feature part": "part-6-vault",
+ "rows per task at most": 3,
+ "range": [
+  34,
+  72
+ ],
+ "moves": [
+  {
+   "range": [
+    44,
+    83
+   ],
+   "changed": {
+    "proofs": [
+     27,
+     37
+    ]
+   },
+   "why": "write-proofs agreed 10 more proof rows for the slice's hard parts and case rows (commit a91feecc), after the round-1 size check's f.1"
+  }
+ ]
+}

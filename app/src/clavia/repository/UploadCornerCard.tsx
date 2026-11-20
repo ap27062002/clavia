@@ -1,16 +1,17 @@
 // The upload in the Repository list's bottom-right corner (legal-repository-import.r.progress-is-one-card-per-batch,
 // r.the-finished-card), drawn as the prototype's rpUpPaint (proto:src/repository.js "class: 'rp-up'").
-// While the batch processes: the Clavia icon, "Uploading N files", Cancel, the time left, the
+// While the batch processes: the Clavia icon, "Uploading N files", Cancel, a round × on the card's
+// top-right corner that hides it until the batch ends (r.hiding-the-card), the time left, the
 // bar, and the one current step with Show progress, which opens Upload details on the files still
 // in process (LB-906: no "Step n of 6"). Once it ends: "Processing completed", the summary with a
-// tick or a warning mark, View details when a file failed, and Close. The list screen draws it, so it
-// shows on the list only (r.the-card-shows-on-the-list-only).
+// tick or a warning mark, View details when a file failed, and Close, and no ×. The list screen
+// draws it, so it shows on the list only (r.the-card-shows-on-the-list-only); hidden, it draws nothing.
 import { useRef, useState } from 'react'
 import { ClaviaQuill } from '@/clavia/Quill'
 import { MARK } from '@/clavia/shared/WorkingCard'
-import { CHECK_STEPS, DONE_TITLE, cardTitle, filesInProcess, finishedOf, skippedNote, timeLeft } from '@/data/repositoryImport'
+import { CHECK_STEPS, DONE_TITLE, HIDE_TIP, cardTitle, filesInProcess, finishedOf, skippedNote, timeLeft } from '@/data/repositoryImport'
 import { UploadDetailsDialog } from './UploadDetailsDialog'
-import type { UploadBatch, UploadsApi } from './uploadsContext'
+import { batchN, type UploadBatch, type UploadsApi } from './uploadsContext'
 
 /** The step the card shows before the first status read: the first, as the prototype starts. */
 export function stepLine(b: UploadBatch): { label: string; n: number } {
@@ -18,14 +19,19 @@ export function stepLine(b: UploadBatch): { label: string; n: number } {
   return { label: b.status?.stepLabel || CHECK_STEPS[n - 1]!, n }
 }
 
-export function UploadCornerCard({ api, onGone }: { api: UploadsApi; onGone: () => void }) {
+/**
+ * `onGone`: the finished card was closed. `onHidden`: its × hid the running card, so the list
+ * sends focus to its page heading (dec.2026-11-19.focus-after-the-card-hides).
+ */
+export function UploadCornerCard({ api, onGone, onHidden }: { api: UploadsApi; onGone: () => void; onHidden?: () => void }) {
   const b = api.card
-  if (!b) return null
+  // hidden with its ×: nothing until the batch ends and its notice closes (r.hiding-the-card)
+  if (!b || b.hidden) return null
   // a new card (Retry all moves the same card to a new batch) starts with Upload details shut
-  return <Card key={b.key} b={b} api={api} onGone={onGone} />
+  return <Card key={b.key} b={b} api={api} onGone={onGone} onHidden={onHidden} />
 }
 
-function Card({ b, api, onGone }: { b: UploadBatch; api: UploadsApi; onGone: () => void }) {
+function Card({ b, api, onGone, onHidden }: { b: UploadBatch; api: UploadsApi; onGone: () => void; onHidden?: () => void }) {
   const [details, setDetails] = useState(false)
   // View details, or Show progress while the batch runs: focus goes back to it on Close
   const viewRef = useRef<HTMLButtonElement>(null)
@@ -33,6 +39,7 @@ function Card({ b, api, onGone }: { b: UploadBatch; api: UploadsApi; onGone: () 
   const skipped = b.skipped > 0 && <p className="rp-up-warn">{skippedNote(b.skipped)}</p>
   const dialog = details && (
     <UploadDetailsDialog
+      key="details"
       b={b}
       api={api}
       onClosed={(how) => {
@@ -48,16 +55,46 @@ function Card({ b, api, onGone }: { b: UploadBatch; api: UploadsApi; onGone: () 
     </p>
   ))
 
+  // the running card and the finished one are the same section, and Upload details is keyed in it,
+  // so a batch that ends under an open Upload details keeps that dialog, with its open reasons and
+  // its View all choice, and does not play its opening again (hp.details-remounts-at-the-end); the
+  // card turns to Processing completed under it, in sight, so no notice (check.k.end-under-upload-details)
   if (b.phase !== 'done') {
-    // a resumed or busyBatch card starts with no local count of its own: the server's total,
-    // once a status read lands, says truly how many files it holds (Atlas LB-864)
-    const title = cardTitle(b.status?.total || b.n, b.source)
+    // N: the files chosen while parts are still sent, then the latest read's total (batchN); a
+    // resumed card has no chosen count of its own, and a busyBatch card's first read of the other
+    // upload replaces the count, so the server's total says how many files it holds (Atlas LB-864). Its source, as the server holds it, names where its
+    // files came from (hp.rebuilt-card-title)
+    const n = batchN(b)
+    const title = cardTitle(n, b.status?.source || b.source)
     const step = stepLine(b)
     const progress = b.status?.progress ?? 0
     const s = b.status
-    const left = filesInProcess(s, b.local).length || Math.max(0, (s?.total || b.n) - (s?.added ?? 0) - (s?.notAdded ?? 0))
+    const left = filesInProcess(s, b.local).length || Math.max(0, n - (s?.added ?? 0) - (s?.notAdded ?? 0))
     return (
-      <section ref={cardRef} className="rp-up" aria-label={title} tabIndex={-1}>
+      // data-sending: a file is still being sent or a part's add-files is still out (the leave
+      // warning holds exactly then), so a test can tell when sending ended
+      <section ref={cardRef} className="rp-up" aria-label={title} tabIndex={-1} data-sending={b.sending ? 'true' : 'false'}>
+        {/* the ×: hides the card until the batch ends; it cancels nothing and sends no call */}
+        <span className="rp-up-xw">
+          <button
+            type="button"
+            className="rp-up-x"
+            aria-label="Close"
+            aria-describedby="rp-up-x-tip"
+            disabled={b.phase === 'cancelling'}
+            onClick={() => {
+              api.hide(b.key)
+              onHidden?.()
+            }}
+          >
+            <svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
+              <path d="M6 6l12 12M18 6 6 18" />
+            </svg>
+          </button>
+          <span id="rp-up-x-tip" className="rp-up-tip" role="tooltip">
+            {HIDE_TIP}
+          </span>
+        </span>
         <div className="rp-up-row" role="status" aria-live="polite">
           <ClaviaQuill tone="paper" state="work" className="rp-up-mark" />
           <div className="rp-up-main">

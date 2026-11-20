@@ -42,6 +42,22 @@ export function StatusCell({ status, label }: { status: string; label: string })
   )
 }
 
+// Upload details' amber mark for Could not be read (LB-906 design, Hitansh Chandra 17 Nov): the
+// same filled disc with a white !
+const WARNING =
+  '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5" fill="currentColor"/><path d="M8 4.6v4.2" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><circle cx="8" cy="11.2" r="0.95" fill="#fff"/></svg>'
+export const WARNING_MARK = { color: '#C28A1E', svg: WARNING }
+
+/**
+ * A failure reason's mark in Upload details (screen.repository-upload-details.reason): Not signed
+ * by all parties takes the Repository's own red Terminated mark, not the Intake list's pale one
+ * (hp.red-terminated-mark); Could not be read an amber !.
+ */
+export function ReasonMark({ notSigned }: { notSigned: boolean }) {
+  const m = notSigned ? STATUS_MARK.terminated! : WARNING_MARK
+  return <span className="rp-ud-mk" style={{ color: m.color }} aria-hidden="true" dangerouslySetInnerHTML={{ __html: m.svg }} />
+}
+
 // LB-924, the design's Device upload mark: a laptop, a screen over a base line, on a 24 grid.
 const DEVICE_IC =
   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="11" rx="1.8"/><path d="M2.5 19.5h19"/></svg>'

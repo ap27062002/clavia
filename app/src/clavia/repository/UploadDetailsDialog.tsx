@@ -1,15 +1,34 @@
 // Upload details (legal-repository-import.r.the-failed-files-summary-words, legal-repository-import.retry),
 // drawn as the prototype's rpUpDetails (proto:src/repository.js "function rpUpDetails(b) {"): a
-// centred dialog over a dimmed page, the subtitle, the files still in process with a spinner while
-// the batch runs (Show progress, LB-906), one folded section per failure reason with each failed
-// file greyed out and a retry icon on each file that may be retried, then Close and Retry, with a
-// tip when a file failed for a missing signature (LB-906: no Retry on a reason's heading). It closes only through Close or Retry all: Escape and a click outside
-// do nothing (r.upload-details-closes-only-by-close-or-retry-all), where the prototype closes.
+// centred dialog of one fixed height over a dimmed page, the subtitle, one folded section per
+// failure reason, headed by its mark, with each failed file greyed out and a retry icon on each
+// file that may be retried; while the batch runs (Show progress, LB-906) the reasons come first,
+// then the files still in process with a spinner, five of them and then View all N files, under
+// the label "Uploading · N files" when a reason sits above; then Close and Retry, with a tip when
+// a file failed for a missing signature (LB-906: no Retry on a reason's heading). It closes only
+// through Close or Retry all: Escape and a click outside do nothing
+// (r.upload-details-closes-only-by-close-or-retry-all), where the prototype closes.
 import { useState } from 'react'
 import ClaviaDialog from '@/clavia/shared/ClaviaDialog'
 import { MARK } from '@/clavia/shared/WorkingCard'
-import { SIGNING_TIP, fileView, filesInProcess, finishedOf, inProcessSubtitle, retryAllNames, sectionsSoFar, type DetailsSection } from '@/data/repositoryImport'
-import { isProcessing, type UploadBatch, type UploadsApi } from './uploadsContext'
+import {
+  IN_PROCESS_SHOWN,
+  NOT_SIGNED,
+  SHOW_FEWER,
+  SIGNING_TIP,
+  failedCount,
+  fileView,
+  filesInProcess,
+  finishedOf,
+  inProcessSubtitle,
+  retryAllNames,
+  sectionsSoFar,
+  uploadingLabel,
+  viewAllLabel,
+  type DetailsSection,
+} from '@/data/repositoryImport'
+import { ReasonMark } from './marks'
+import { batchN, isProcessing, type UploadBatch, type UploadsApi } from './uploadsContext'
 
 // the glyphs as the 16 Nov board draws them (LB-906)
 const Chev = () => (
@@ -35,6 +54,10 @@ const RetryIc = () => (
 
 export function UploadDetailsDialog({ b, api, onClosed }: { b: UploadBatch; api: UploadsApi; onClosed: (how: 'close' | 'retry-all') => void }) {
   const [open, setOpen] = useState<Record<string, boolean>>({})
+  // View all N files: held until the dialog closes (screen.repository-upload-details.view-all)
+  const [viewAll, setViewAll] = useState(false)
+  // a thin line under the title once the list is scrolled
+  const [scrolled, setScrolled] = useState(false)
   const fin = finishedOf(b.status, b.local, b.n)
   const pending = new Set(b.pending)
   const all = b.status?.retryAll ? retryAllNames(fin.sections, pending) : []
@@ -44,44 +67,64 @@ export function UploadDetailsDialog({ b, api, onClosed }: { b: UploadBatch; api:
   // the failures so far while it runs (the server's summary comes once the batch ends)
   const sections = running && !fin.sections.length ? sectionsSoFar(b.status, b.local) : fin.sections
   const unsigned = sections.some((g) => g.reason === 'not-signed')
+  // only the heading first when the dialog opened takes focus: one that first shows during the run
+  // never pulls focus off View all or Close (hp.new-reason-steals-focus)
+  const [focusFirst] = useState(() => sections[0]?.label ?? '')
+  // five files, then the link; at five or fewer the link goes and every file shows, so N in the
+  // link is always the files it would show (hp.view-all-as-the-list-shrinks)
+  const capped = queue.length > IN_PROCESS_SHOWN
+  const shown = capped && !viewAll ? queue.slice(0, IN_PROCESS_SHOWN) : queue
   return (
     <ClaviaDialog label="Upload details" className="rp-ud" onClose={() => onClosed('close')} onEscape={() => {}} backdrop={false} dimClassName="pb-dim--center">
       {(close) => (
         <>
-          <header className="rp-ud-head">
+          <header className={`rp-ud-head${scrolled ? ' is-scrolled' : ''}`}>
             <h2 className="pb-dlg-t">Upload details</h2>
             <p className="rp-ud-sub" aria-live="polite">
-              {running ? inProcessSubtitle(queue.length || Math.max(0, (b.status?.total || b.n) - (b.status?.added ?? 0) - (b.status?.notAdded ?? 0))) : fin.subtitle}
+              {running
+                ? inProcessSubtitle(queue.length || Math.max(0, batchN(b) - (b.status?.added ?? 0) - (b.status?.notAdded ?? 0)), failedCount(sections))
+                : fin.subtitle}
             </p>
           </header>
-          <div className="rp-ud-body">
-            {queue.length > 0 && (
-              <ul className="rp-ud-list" aria-label="Files in process">
-                {queue.map((name, i) => (
-                  // keyed by the name and which copy of it this is, so a row keeps its key as others finish
-                  <li key={`${name}:${queue.slice(0, i).filter((n) => n === name).length}`} className="rp-ud-row">
-                    <FileIc />
-                    <span className="rp-ud-n" title={name}>
-                      {name}
-                    </span>
-                    <span className="rp-ud-st" role="img" aria-label="Uploading" title="Uploading">
-                      <span className="rp-spin" />
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            )}
-            {sections.map((g, i) => (
-              <Section
-                key={`${g.reason}:${g.label}`}
-                g={g}
-                first={i === 0}
-                isOpen={!!open[g.label]}
-                pending={pending}
-                onToggle={() => setOpen((o) => ({ ...o, [g.label]: !o[g.label] }))}
-                onRetry={(names) => api.retry(b.key, names)}
-              />
-            ))}
+          <div className="rp-ud-body" onScroll={(e) => setScrolled(e.currentTarget.scrollTop > 0)}>
+            {/* centred while it fits, from the top once it is taller: nothing is cut off (hp.centred-body-in-a-fixed-height) */}
+            <div className="rp-ud-in">
+              {sections.map((g) => (
+                <Section
+                  key={`${g.reason}:${g.label}`}
+                  g={g}
+                  first={!!focusFirst && g.label === focusFirst}
+                  isOpen={!!open[g.label]}
+                  pending={pending}
+                  onToggle={() => setOpen((o) => ({ ...o, [g.label]: !o[g.label] }))}
+                  onRetry={(names) => api.retry(b.key, names)}
+                />
+              ))}
+              {queue.length > 0 && (
+                <>
+                  {sections.length > 0 && <p className="rp-ud-lbl">{uploadingLabel(queue.length)}</p>}
+                  <ul className="rp-ud-list" aria-label="Files in process">
+                    {shown.map((name, i) => (
+                      // keyed by the name and which copy of it this is, so a row keeps its key as others finish
+                      <li key={`${name}:${shown.slice(0, i).filter((n) => n === name).length}`} className="rp-ud-row">
+                        <FileIc />
+                        <span className="rp-ud-n" title={name}>
+                          {name}
+                        </span>
+                        <span className="rp-ud-st" role="img" aria-label="Uploading" title="Uploading">
+                          <span className="rp-spin" />
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                  {capped && (
+                    <button type="button" className="rp-ud-more" aria-expanded={viewAll} onClick={() => setViewAll((v) => !v)}>
+                      {viewAll ? SHOW_FEWER : viewAllLabel(queue.length)}
+                    </button>
+                  )}
+                </>
+              )}
+            </div>
           </div>
           <footer className="rp-ud-foot">
             <button className="rp-ud-btn" type="button" onClick={close}>
@@ -135,6 +178,8 @@ function Section({
     <div className="rp-ud-grp">
       <div className="rp-ud-h">
         <button className="rp-ud-tog" type="button" aria-expanded={isOpen} aria-controls={id} autoFocus={first} onClick={onToggle}>
+          {/* the Repository's red Terminated mark for Not signed by all parties, an amber ! for Could not be read */}
+          <ReasonMark notSigned={g.reason === 'not-signed' || g.label === NOT_SIGNED} />
           <span>{g.heading}</span>
           <span className="rp-ud-chev">
             <Chev />

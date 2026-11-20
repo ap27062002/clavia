@@ -38,6 +38,21 @@ export const REPOSITORY_IMPORT: CallableBinding | null = LEGAL_REPOSITORY_IMPORT
 /** How often a batch's progress is read while its files are checked (the backend contract). */
 export const STATUS_POLL_MS = 3000
 
+/**
+ * How long one status read may take before the page gives up on it and counts it as a failed
+ * read with 'The upload could not be read.' The poll skips a tick while a read is out, so a read
+ * that hangs would otherwise stop every later read and the minute of failed reads would never be
+ * timed (dec.2026-11-19.an-error-while-the-card-is-hidden; S3 review rv1.03). Well under the minute.
+ */
+export const STATUS_READ_LIMIT_MS = 10_000
+
+/**
+ * How long status reads may fail in a row, timed from the first failed read (a read that works
+ * starts it again), before a card hidden with its × comes back showing the read's error
+ * (legal-repository-import.r.hiding-the-card, dec.2026-11-19.an-error-while-the-card-is-hidden).
+ */
+export const HIDDEN_READ_FAILS_MS = 60_000
+
 /** Who may read an uploaded file: users of this app, as an intake upload (intakeActions). */
 export const REPOSITORY_FILE_SCOPE = 'APPLICATION' as const
 
@@ -89,16 +104,42 @@ export function cardTitle(n: number, source: RepositoryImportSource = 'device-up
 /** About how long one file takes to check: the card's time left counts this per file still in process. */
 export const SECONDS_PER_FILE = 15
 
-/** The line under the running card's title, from the files still in process (LB-906,
- *  legal-repository-import.r.progress-is-one-card-per-batch). "We'll notify you" is the card
- *  itself turning to Processing completed: no other message is sent. */
+/** The line under the running card's title, from the files still in process: the time left
+ *  only (legal-repository-import.r.progress-is-one-card-per-batch). The notify words are the ×'s
+ *  tooltip (HIDE_TIP). */
 export function timeLeft(left: number): string {
   const secs = Math.max(0, left) * SECONDS_PER_FILE
-  return `${secs < 60 ? 'Less than a minute left' : `About ${Math.ceil(secs / 60)} min left`} · We'll notify you when it's done`
+  return secs < 60 ? 'Less than a minute left' : `About ${Math.ceil(secs / 60)} min left`
 }
 
-/** Upload details' subtitle while the batch still runs (LB-906). */
-export const inProcessSubtitle = (left: number) => `${files(left)} upload in process`
+/** The running card's round ×: its tooltip (legal-repository-import.r.hiding-the-card). */
+export const HIDE_TIP = "Close. We'll notify once completed"
+
+/** Upload's tooltip while the card is hidden and the batch runs: no way back to the card, and never
+ *  to cancel (add-from-device.r.a-second-upload-while-one-runs, dec.2026-11-19.upload-off-while-the-card-is-hidden). */
+export const UPLOAD_OFF_WHILE_HIDDEN = 'An upload is still running. A notice will say when it ends.'
+
+/** The upload notice's words before its link, and the link (legal-repository-import.r.the-upload-notice). */
+export const NOTICE_WORDS = 'Upload process completed · Check '
+export const NOTICE_LINK = 'status'
+
+/** Upload details' subtitle while the batch still runs: " · M failed" once any file has failed
+ *  (legal-repository-import.r.the-failed-files-summary-words). */
+export const inProcessSubtitle = (left: number, failed = 0) => `${files(left)} upload in process${failed > 0 ? ` · ${failed} failed` : ''}`
+
+/** How many files still being checked Upload details shows before "View all N files"
+ *  (screen.repository-upload-details.view-all). */
+export const IN_PROCESS_SHOWN = 5
+
+/** The label over the files still being checked, shown only when a reason sits above it. */
+export const uploadingLabel = (n: number) => `Uploading · ${files(n)}`
+
+/** The link under the first five files still being checked; N is every file still being checked. */
+export const viewAllLabel = (n: number) => `View all ${files(n)}`
+export const SHOW_FEWER = 'Show fewer'
+
+/** The files under the reason headings: the M of " · M failed". */
+export const failedCount = (sections: readonly DetailsSection[]) => sections.reduce((n, g) => n + g.files.length, 0)
 
 /** The Retry button's tip while a file failed for a missing signature: those are never retried (LB-906). */
 export const SIGNING_TIP = 'Documents with signing errors cannot be retried. Re-upload with all signs.'
@@ -219,7 +260,10 @@ export async function sendInParts<F extends { name: string }>(o: InParts<F>): Pr
     const sentNames = got.sent.map((s) => s.legal.name)
     const failedNames = got.failed.map((f) => f.name)
     if (!got.sent.length) {
-      o.onAdded(i, partLines([], failedNames, { ok: true, batch: '', imports: [], count: 0, message: '' }), null)
+      // nothing of this part reached the uploader: its lines still follow the add-files of the
+      // parts before it, so onAdded keeps the order of the parts and its last call means every
+      // add-files has answered
+      adding = adding.then(() => o.onAdded(i, partLines([], failedNames, { ok: true, batch: '', imports: [], count: 0, message: '' }), null))
       continue
     }
     adding = adding.then(async () => {
@@ -328,6 +372,9 @@ export interface StatusAnswer {
   detailsSubtitle: string
   retryAll: boolean
   sources?: ImportSources
+  /** where the batch's files came from, so a card rebuilt after a reload keeps its title
+   *  ("Importing N files from SharePoint"); absent when the server names none */
+  source?: RepositoryImportSource
   /** status with no `batch`: the caller's own upload still running, so its card can come back
    *  on a reload; '' when nothing of theirs is running (Atlas LB-864, Pranshu). */
   batch?: string
@@ -340,6 +387,8 @@ const str = (v: unknown) => (typeof v === 'string' ? v : typeof v === 'number' ?
 const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : 0)
 const arr = (v: unknown): unknown[] => (Array.isArray(v) ? v : [])
 const obj = (v: unknown): Raw | null => (v && typeof v === 'object' && !Array.isArray(v) ? (v as Raw) : null)
+const SOURCES: readonly RepositoryImportSource[] = ['device-upload', 'sharepoint', 'google-drive']
+const sourceOf = (v: unknown): RepositoryImportSource | undefined => SOURCES.find((s) => s === str(v))
 
 export function stateOf(v: unknown): Exclude<LineState, 'sending'> {
   const s = str(v).toLowerCase().replace(/[_\s]/g, '-')
@@ -441,8 +490,26 @@ export function parseStatus(envelope: unknown): ImportParsed<StatusAnswer> {
     detailsSubtitle: str(out.detailsSubtitle),
     retryAll: out.retryAll === true,
     ...(out.sources !== undefined ? { sources: toSources(out.sources) } : {}),
+    ...(sourceOf(out.source) ? { source: sourceOf(out.source) } : {}),
     ...(str(out.batch) ? { batch: str(out.batch) } : {}),
   }
+}
+
+/** A status read's words when the answer gives none (legal-repository-import.r.hiding-the-card). */
+export const READ_FAILED = 'The upload could not be read.'
+
+/**
+ * A status read as the card shows it: the bar never shrinks and the step never goes back for one
+ * batch (proof.repository-upload-card-shows-at-once-in-the-corner,
+ * proof.repository-upload-one-file-runs-the-six-steps-in-order), so a read that reports less than
+ * `prev` (the last read of the same batch) keeps prev's bar and step. Everything else is the new read's.
+ */
+export function keepForward(prev: StatusAnswer | undefined, next: StatusAnswer): StatusAnswer {
+  if (!prev) return next
+  const progress = Math.max(prev.progress, next.progress)
+  // a running read with no step (0) is not a step forward either; once done the card shows no step
+  const back = !next.done && prev.stepNo > 0 && next.stepNo < prev.stepNo
+  return back ? { ...next, progress, stepNo: prev.stepNo, stepLabel: prev.stepLabel } : { ...next, progress }
 }
 
 /** Cancel answers its message (legal-repository-import.r.cancel-adds-nothing). */
@@ -476,11 +543,20 @@ export function parseOk(envelope: unknown, fallback: string): ImportParsed<objec
 /**
  * The card's lines: the server's, then every line it cannot know: the files refused before
  * upload (only in add-files' `imports`, with no stored line) and the files the uploader itself
- * could not send. A server line wins over a local one of the same name.
+ * could not send. A server line wins over a local one of the same name, one line for one line:
+ * two files both named Signed.pdf are two files, so a local Signed.pdf still sending stays while
+ * the server holds only the other one (hp.which-n).
  */
 export function mergeLines(server: readonly ImportLine[], local: readonly ImportLine[]): ImportLine[] {
-  const seen = new Set(server.map((l) => l.fileName))
-  return [...server, ...local.filter((l) => !seen.has(l.fileName))]
+  const cover = new Map<string, number>()
+  for (const l of server) cover.set(l.fileName, (cover.get(l.fileName) ?? 0) + 1)
+  const rest = local.filter((l) => {
+    const n = cover.get(l.fileName) ?? 0
+    if (!n) return true
+    cover.set(l.fileName, n - 1)
+    return false
+  })
+  return [...server, ...rest]
 }
 
 /** A line the card draws for a file no server line covers. */
@@ -629,6 +705,15 @@ export interface ImportCalls {
   rereadList: () => void
 }
 
+/** A call that has not answered within `ms` fails with `why`, so a hung call counts as failed. */
+export function withTimeLimit<T>(work: Promise<T>, ms: number, why: string): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const late = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new Error(why)), ms)
+  })
+  return Promise.race([work, late]).finally(() => clearTimeout(timer))
+}
+
 /** A call that never landed is a refusal with the network's readable reason. */
 async function landed<T>(run: () => Promise<unknown>, parse: (e: unknown) => ImportParsed<T>, fallback: string): Promise<ImportParsed<T>> {
   try {
@@ -655,7 +740,9 @@ export function useImportCalls(): ImportCalls {
     }
     return {
       addFiles: (files, source, batch) => landed(() => send(addFilesParams(files, source, batch)), parseAddFiles, 'The files could not be added.'),
-      status: (batch) => landed(() => send(batch ? { op: 'status', batch } : { op: 'status' }), parseStatus, 'The upload could not be read.'),
+      // a read that has not answered within STATUS_READ_LIMIT_MS is a failed read (rv1.03)
+      status: (batch) =>
+        landed(() => withTimeLimit(send(batch ? { op: 'status', batch } : { op: 'status' }), STATUS_READ_LIMIT_MS, READ_FAILED), parseStatus, 'The upload could not be read.'),
       retry: (batch, files, all) =>
         landed(() => send(retryParams(batch, files, all)), parseRetry, 'The files could not be sent again.'),
       cancel: (batch) => landed(() => send({ op: 'cancel', batch }), parseCancel, 'The upload could not be cancelled.'),
