@@ -13,7 +13,7 @@ Each line names where its words come from. The action's own page is [part-2-play
 ## In short
 
 - **Who may:** Lawyer (`actor.lawyer`), Legal admin (`actor.legal-admin`).
-- **Started from:** "Publish, Publish Changes, Publishing… while it runs" on Publish Playbook (the foot of the dialog); the Published kind on Playbook history rows.
+- **Started from:** "Publish, Publish Changes, Publishing… while it runs; held back with a reason in its tooltip, left out when the line under the URL already gives the same reason" on Publish Playbook (the foot of the dialog); the Published kind on Playbook history rows.
 - **Where the code starts it:** `screen.publish-playbook-dialog.publish-changes-publish`.
 - **Its own rules:** 17 (6 decided, 1 removed, 10 today).
 - **Linked things it reaches:** 3 rows. **People part way through:** 0 rows.
@@ -105,9 +105,9 @@ gap is a findings row.
 - Example obj-lb-playbook-version.lb-playbook-publish.x.no-way-back-to-draft: Given "Vendor MSA" is published as v2. When Ana looks for a way to take it back to unpublished, in the Publish dialog and in the title menu. Then there is none; the menu offers Archive, not Unpublish; read back: the Playbooks list still shows "Vendor MSA" as Published, v2.
 
 #### obj-lb-playbook-version.lb-playbook-publish.r.nothing-new-holds-publish-changes-back · Publish Changes waits until there is something new to publish
-**While** a published playbook has no change since its newest version and who can view it is as it was published, **the system shall** hold the Publish Changes button back and say "Nothing new to publish. Change the artifact or who can view it first."; a playbook is changed when its last updated time is after its newest version's.
+**While** a published playbook has no change since its newest version and who can view it is as it was published, **the system shall** hold the Publish Changes button back and say "Nothing new to publish. Change the playbook or who can view it first."; a playbook is changed when its last updated time is after its newest version's.
 - Status: today.
-- Example obj-lb-playbook-version.lb-playbook-publish.x.nothing-new-since-v2: Given "Vendor MSA" was published as v2 an hour ago, and nobody has changed it or who can view it. When Ana opens Publish. Then Publish Changes is held back, and its tooltip says Nothing new to publish. Change the artifact or who can view it first.; read back: Versions still ends at v2.
+- Example obj-lb-playbook-version.lb-playbook-publish.x.nothing-new-since-v2: Given "Vendor MSA" was published as v2 an hour ago, and nobody has changed it or who can view it. When Ana opens Publish. Then Publish Changes is held back, and its tooltip says Nothing new to publish. Change the playbook or who can view it first.; read back: Versions still ends at v2.
 
 #### obj-lb-playbook-version.lb-playbook-publish.r.reviews-already-started-keep-their-version · Reviews already started keep the version they pinned
 **When** a playbook is published again, **the system shall** leave every contract review already started on the version it pinned when it started; only a review started after the publish uses the new version.
@@ -172,7 +172,7 @@ History types it writes, and the triggers that listen to them:
 ## 8. Where the screen says something else
 
 - screen.playbook-artifact.publish shows: Publish (on an archived playbook). What really happens: today it puts the archived playbook live again; the PM decided it is refused (rule [obj-lb-playbook.r.publish-from-archived](../part-2-playbooks/obj-lb-playbook/00-about.md)).
-- screen.publish-playbook-dialog.publish-changes-publish shows: Published. Anyone signed in to your workspace can view this artifact. Everything else stays private.. What really happens: the version is live, but today the server shows every playbook to anyone who asks round the screens (rule [obj-lb-playbook.r.the-screens-hide-and-the-server-returns-everything](../part-2-playbooks/obj-lb-playbook/00-about.md)).
+- screen.publish-playbook-dialog.publish-changes-publish shows: Published. Anyone signed in to your workspace can view this playbook. Everything else stays private.. What really happens: the version is live, but today the server shows every playbook to anyone who asks round the screens (rule [obj-lb-playbook.r.the-screens-hide-and-the-server-returns-everything](../part-2-playbooks/obj-lb-playbook/00-about.md)).
 - screen.publish-playbook-dialog.publish-changes-publish shows: Only the owner of this playbook can publish it. Nothing was written.. What really happens: nothing is written; today the automation says this to everyone but the owner, a Legal Admin included, and the decided rule lets a Legal Admin publish (dec.2026-11-19.side-and-level-roles-given-by-six-teams), so the words and the gate are owed (rule [obj-lb-playbook-version.lb-playbook-publish.r.the-owner-or-a-legal-admin-publishes](../part-2-playbooks/obj-lb-playbook-version/lb-playbook-publish.md)).
 
 ## 9. Rules on other pages that decide part of this

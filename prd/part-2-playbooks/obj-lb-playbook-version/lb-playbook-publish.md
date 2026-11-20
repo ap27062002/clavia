@@ -356,7 +356,7 @@ sources:
 The code has none today either. Archiving is obj-lb-playbook.lb-playbook-archive-archive.
 
 #### obj-lb-playbook-version.lb-playbook-publish.r.nothing-new-holds-publish-changes-back · Publish Changes waits until there is something new to publish
-**While** a published playbook has no change since its newest version and who can view it is as it was published, **the system shall** hold the Publish Changes button back and say "Nothing new to publish. Change the artifact or who can view it first."; a playbook is changed when its last updated time is after its newest version's.
+**While** a published playbook has no change since its newest version and who can view it is as it was published, **the system shall** hold the Publish Changes button back and say "Nothing new to publish. Change the playbook or who can view it first."; a playbook is changed when its last updated time is after its newest version's.
 
 ```rule
 id: obj-lb-playbook-version.lb-playbook-publish.r.nothing-new-holds-publish-changes-back
@@ -370,7 +370,7 @@ questions: []
 examples: [obj-lb-playbook-version.lb-playbook-publish.x.nothing-new-since-v2]
 proofs: []
 sources:
-  - fe:data/playbookAccess.ts "export const NOTHING_TO_PUBLISH = 'Nothing new to publish. Change the artifact or who can view it first.'"
+  - fe:data/playbookAccess.ts "export const NOTHING_TO_PUBLISH = 'Nothing new to publish. Change the playbook or who can view it first.'"
   - fe:clavia/playbooks/playbookModel.ts "return pb.updatedAt > newest"
   - fe:clavia/playbooks/PublishPlaybookDialog.tsx "if (contentChanged) await publish({ playbookKey: pb.id })"
 ```
@@ -599,7 +599,7 @@ given:
   - "Vendor MSA" was published as v2 an hour ago, and nobody has changed it or who can view it
 when: Ana opens Publish
 then:
-  - Publish Changes is held back, and its tooltip says Nothing new to publish. Change the artifact or who can view it first.
+  - Publish Changes is held back, and its tooltip says Nothing new to publish. Change the playbook or who can view it first.
   - read back: Versions still ends at v2
 proof: none
 ```
@@ -686,8 +686,8 @@ into the draft only, and Publish Changes is offered again.
 | obj-lb-playbook-version.lb-playbook-publish.t.button | screen.publish-playbook-dialog.publish-changes-publish | Publish, then Publish Changes once it has been published | the clauses are saved, then a new version is written and the playbook goes live at it | obj-lb-playbook-version.lb-playbook-publish.r.publish-writes-a-version-and-sets-it-live | yes |
 | obj-lb-playbook-version.lb-playbook-publish.t.finish-clauses | screen.publish-playbook-dialog.publish-changes-publish | Finish these 2 clauses: <titles>. | since publish version 8, a clause with no Starting Position is refused, nothing is published, and the line names each refused clause by title, or Untitled clause | obj-lb-playbook-version.lb-playbook-publish.r.a-clause-with-no-starting-position-is-refused | yes |
 | obj-lb-playbook-version.lb-playbook-publish.t.archived | screen.playbook-artifact.publish | Publish (on an archived playbook) | today it puts the archived playbook live again; the PM decided it is refused | obj-lb-playbook.r.publish-from-archived | no |
-| obj-lb-playbook-version.lb-playbook-publish.t.banner | screen.publish-playbook-dialog.publish-changes-publish | Published. Anyone signed in to your workspace can view this artifact. Everything else stays private. | the version is live, but today the server shows every playbook to anyone who asks round the screens | obj-lb-playbook.r.the-screens-hide-and-the-server-returns-everything | no |
-| obj-lb-playbook-version.lb-playbook-publish.t.nothing-new | screen.publish-playbook-dialog.publish-changes-publish | Nothing new to publish. Change the artifact or who can view it first. | the button is held back until the playbook or who can view it changes | obj-lb-playbook-version.lb-playbook-publish.r.nothing-new-holds-publish-changes-back | yes |
+| obj-lb-playbook-version.lb-playbook-publish.t.banner | screen.publish-playbook-dialog.publish-changes-publish | Published. Anyone signed in to your workspace can view this playbook. Everything else stays private. | the version is live, but today the server shows every playbook to anyone who asks round the screens | obj-lb-playbook.r.the-screens-hide-and-the-server-returns-everything | no |
+| obj-lb-playbook-version.lb-playbook-publish.t.nothing-new | screen.publish-playbook-dialog.publish-changes-publish | Nothing new to publish. Change the playbook or who can view it first. | the button is held back until the playbook or who can view it changes | obj-lb-playbook-version.lb-playbook-publish.r.nothing-new-holds-publish-changes-back | yes |
 | obj-lb-playbook-version.lb-playbook-publish.t.not-owner | screen.publish-playbook-dialog.publish-changes-publish | Only the owner of this playbook can publish it. Nothing was written. | nothing is written; today the automation says this to everyone but the owner, a Legal Admin included, and the decided rule lets a Legal Admin publish (dec.2026-11-19.side-and-level-roles-given-by-six-teams), so the words and the gate are owed | obj-lb-playbook-version.lb-playbook-publish.r.the-owner-or-a-legal-admin-publishes | no |
 
 ## 8. Open questions

@@ -32,6 +32,7 @@ import { usePlaybookEditor, type PlaybookEditor } from '@/clavia/playbooks/usePl
 import PublishPlaybookDialog from '@/clavia/playbooks/PublishPlaybookDialog'
 import { VIEWING_COPY } from '@/clavia/playbooks/useClonePlaybook'
 import ArtifactBlocked from '@/clavia/playbooks/ArtifactBlocked'
+import PlaybookOpening, { openingShown } from '@/clavia/playbooks/PlaybookOpening'
 import { archiveWords, NOT_CHANGED, oneAtATime, restoredVersionWords, titleMenuItems, unarchiveWords, type TitleMenuItem } from '@/clavia/playbooks/playbookTitleMenu'
 
 const PLACEHOLDER = 'Untitled playbook'
@@ -183,6 +184,8 @@ function VersionMenu({ anchor, versions, current, onPick, onClose }: { anchor: H
 }
 
 function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor }) {
+  // drawn over its opening frame: no fade-in of its own, or it blinks out and back (PlaybookOpening)
+  const [afterOpening] = useState(openingShown)
   const open = useArtifactStore((s) => s.open)!
   const expanded = useArtifactStore((s) => s.expanded)
   const { close, setExpanded, setVersion, openArtifact } = useArtifactStore.getState()
@@ -543,7 +546,7 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
   const banner = !!saveError || viewingOld || archived
 
   return (
-    <div className="deck-view" data-kind="playbook" data-banner={String(banner)}>
+    <div className="deck-view" data-kind="playbook" data-banner={String(banner)} data-in={afterOpening ? 'none' : undefined}>
       <header className="deck-top">
         <div className="deck-top-lead">
           {/* Home or Back on the link page, Back to Playbooks over the list (`leadButton`) */}
@@ -787,19 +790,19 @@ export default function PlaybookArtifactLive({ entityId: playbookKey }: { entity
   // nothing of the playbook shows until it is known whether this person may see it: drawn
   // while their chat rights load, a playbook they may not see flashed before the block
   if (playbook && (me.loading || (row && chat.loading))) {
-    return <div className="pbv-gone">Opening the playbook…</div>
+    return <PlaybookOpening>Opening the playbook…</PlaybookOpening>
   }
   if (playbook && row && !canSee(row, { userId: me.userId, admin: isLegalAdmin(me), chat: chat.rights })) {
     return <ArtifactBlocked kind="access" />
   }
   if (playbook && me.loading) {
-    return <div className="pbv-gone">Opening the playbook…</div>
+    return <PlaybookOpening>Opening the playbook…</PlaybookOpening>
   }
   if (playbook) {
     return <PlaybookArtifact key={playbookKey} pb={playbook} editor={editor} />
   }
   if (!playbookIsGone({ loading, row })) {
-    return <div className="pbv-gone">Opening the playbook…</div>
+    return <PlaybookOpening>Opening the playbook…</PlaybookOpening>
   }
   return <div className="pbv-gone">This playbook no longer exists.</div>
 }

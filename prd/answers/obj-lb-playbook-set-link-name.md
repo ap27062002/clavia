@@ -13,7 +13,7 @@ Each line names where its words come from. The action's own page is [part-2-play
 ## In short
 
 - **Who may:** Lawyer (`actor.lawyer`), Legal admin (`actor.legal-admin`).
-- **Started from:** "the link name after /playbooks/; fixed after the first publish" on Publish Playbook (Playbook URL); "Publish, Publish Changes, Publishing… while it runs" on Publish Playbook (the foot of the dialog).
+- **Started from:** "the link name after /playbooks/; fixed after the first publish" on Publish Playbook (Playbook URL); "Publish, Publish Changes, Publishing… while it runs; held back with a reason in its tooltip, left out when the line under the URL already gives the same reason" on Publish Playbook (the foot of the dialog).
 - **Where the code starts it:** `screen.publish-playbook-dialog.publish-changes-publish`, `screen.publish-playbook-dialog.link-name`.
 - **Its own rules:** 4 (4 decided).
 - **Linked things it reaches:** 0 rows. **People part way through:** 0 rows.

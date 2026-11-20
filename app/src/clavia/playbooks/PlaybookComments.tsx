@@ -219,6 +219,13 @@ export function PlaybookCommentsPane({
       <div key={t.id} className="pbc-item">
         {(t.clause || moved) && (
           <div className="pbc-on">
+            {/* which clause the thread is on, as a label for the card under it — lined up with the
+                card's own content and marked as a clause, not loose grey words at the edge (Slack, 20 Nov) */}
+            {t.clause && (
+              <svg className="pbc-on-ic" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true">
+                <path d="M3 4.5h10M3 8h10M3 11.5h6" />
+              </svg>
+            )}
             {t.clause &&
               (clause && !moved ? (
                 <button className="pbc-on-cl" type="button" onClick={() => onJump(clause.key)}>

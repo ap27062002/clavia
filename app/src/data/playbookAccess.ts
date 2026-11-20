@@ -269,7 +269,7 @@ export function audienceChanged(
 }
 
 /** What a Publish Changes with nothing to publish says, as the enterprise chat says it. */
-export const NOTHING_TO_PUBLISH = 'Nothing new to publish. Change the artifact or who can view it first.'
+export const NOTHING_TO_PUBLISH = 'Nothing new to publish. Change the playbook or who can view it first.'
 
 /**
  * May Publish go now, and if not, why (the button's tooltip). Before the link is set, it
@@ -292,10 +292,10 @@ export function publishGate(args: {
 
 /** What the Published banner says about who can see it now. */
 export function publishedWords(audience: Audience, people: number): string {
-  if (audience === 'workspace') return 'Anyone signed in to your workspace can view this artifact. Everything else stays private.'
+  if (audience === 'workspace') return 'Anyone signed in to your workspace can view this playbook. Everything else stays private.'
   return people > 0
-    ? 'Only you and the people you added can view this artifact. Everything else stays private.'
-    : 'Only you can view this artifact. Everything else stays private.'
+    ? 'Only you and the people you added can view this playbook. Everything else stays private.'
+    : 'Only you can view this playbook. Everything else stays private.'
 }
 
 /** A playbook's own page, inside the app, by its key. */
@@ -349,6 +349,10 @@ export const appUrl = (path: string) => `${location.origin}${appBase()}${path}`
  * buildArtifactUrl — the domain, the tenant's base path, /playbooks/<name>/details.
  */
 export const detailsUrl = (uniqueName: string) => appUrl(detailsPath(uniqueName))
+
+/** The start of the link as the Publish dialog shows it before the name: the app's host and mount
+ *  path with no scheme, so the field reads as the whole link Copy link copies, not a bare path. */
+export const linkHost = () => `${location.host}${appBase()}`
 
 export const LINK_COPIED = 'Link copied.'
 export const CLIPBOARD_FAILED = 'Could not reach the clipboard.'

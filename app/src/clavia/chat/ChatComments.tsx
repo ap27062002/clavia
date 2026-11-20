@@ -16,8 +16,10 @@ import { TRASH_ICON } from '@/clavia/intake/CommentsPane'
 
 const COMMENT_IC = (
   <svg className="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <path d="M20.5 11.4a7.9 7.9 0 0 1-8.5 7.9c-.9 0-1.8-.1-2.6-.4l-4.9 1.6 1.6-4.1a7.6 7.6 0 0 1-1.6-4.7 7.9 7.9 0 0 1 8.5-7.9 8 8 0 0 1 7.5 7.6z" />
-    <path d="M12 8.9v4.6M9.7 11.2h4.6" />
+    {/* the comment bubble with lines the playbook's and the request's Comment buttons draw; a
+        round bubble with a plus inside read as nothing in particular (Slack, 20 Nov) */}
+    <path d="M6.5 4.5h11a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H11l-4.2 3.3a.5.5 0 0 1-.8-.4v-2.9h.5a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2z" />
+    <path d="M8.5 9h7M8.5 12.3h4.5" />
   </svg>
 )
 

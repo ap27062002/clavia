@@ -374,7 +374,7 @@ proof: none
 ```
 
 #### obj-lb-playbook-clause.r.the-sheet-reads-up-to-300-clauses · The sheet reads a playbook's clauses in one read of up to 300
-**The system shall** read all of one playbook's clauses in a single read of up to 300 rows, in sheet order, and draw the whole sheet once it answers; while it waits it says "Opening the playbook…".
+**The system shall** read all of one playbook's clauses in a single read of up to 300 rows, in sheet order, and draw the whole sheet once it answers; while it waits it shows the playbook's own frame — the bar, the clause index and the sheet — in grey, shimmering, with "Opening the playbook…" on the sheet, and does not fade the frame or the drawn sheet in.
 
 ```rule
 id: obj-lb-playbook-clause.r.the-sheet-reads-up-to-300-clauses
@@ -391,6 +391,8 @@ sources:
   - fe:data/playbooks.ts "export const CLAUSES_LIMIT = 300"
   - fe:data/playbooks.ts "A playbook's clauses, in reading order: section, then clause."
   - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "Opening the playbook…"
+  - fe:clavia/clavia.css "its frame in grey, shimmering, with the words on the sheet"
+  - fe:clavia/clavia.css "the frame is there at once and stays put while one wait hands over to the next: no card"
 ```
 
 Past 300 clauses the sheet shows the first 300 and says nothing. Publish and restore stop at 500 and
@@ -405,8 +407,8 @@ given:
   - "Vendor MSA" has 40 clauses in 6 sections
 when: Ana opens it
 then:
-  - "Opening the playbook…" shows until the read answers
-  - all 40 clauses show at once, in section order
+  - the grey opening frame, with "Opening the playbook…" on its sheet, shows until the read answers
+  - all 40 clauses show at once, in section order, with no fade-in
 proof: none
 ```
 

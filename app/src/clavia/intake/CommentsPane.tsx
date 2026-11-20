@@ -63,6 +63,7 @@
 // Out of scope for this PR and deliberately absent: the Comments TAB (LB-160) and the counts on
 // the Intake list.
 
+import { Tip } from '@/clavia/shared/Tip'
 import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { onDocumentWrite } from '@/documentHost/web/written'
 import { toast } from 'sonner'
@@ -1436,22 +1437,32 @@ export function StatusFilter({
     <div className="rqp-cp-tools">
       <div className="rqp-cp-row rqp-cp-row2">
         <div className="pb-tabs rqp-cp-stabs" role="tablist" aria-label="Show one status only">
-          {tabs.map(([key, n]) => (
-            <button
-              key={key ?? 'all'}
-              className="pb-tab"
-              type="button"
-              role="tab"
-              aria-selected={only === key}
-              title={key ? COMMENT_STATUS_LABEL[key] : undefined}
-              aria-label={key ? `${n} ${COMMENT_STATUS_LABEL[key].toLowerCase()}` : `All, ${n}`}
-              onClick={() => onOnly(key)}
-            >
-              {key ? <StMark k={statusKey(key)} tab /> : null}
-              {key ? <span className="rqp-stab-w">{COMMENT_STATUS_LABEL[key]}</span> : 'All'}
-              <span className="pb-tab-n">{n}</span>
-            </button>
-          ))}
+          {tabs.map(([key, n]) => {
+            const tab = (
+              <button
+                key={key ?? 'all'}
+                className="pb-tab"
+                type="button"
+                role="tab"
+                aria-selected={only === key}
+                aria-label={key ? `${n} ${COMMENT_STATUS_LABEL[key].toLowerCase()}` : `All, ${n}`}
+                onClick={() => onOnly(key)}
+              >
+                {key ? <StMark k={statusKey(key)} tab /> : null}
+                {key ? <span className="rqp-stab-w">{COMMENT_STATUS_LABEL[key]}</span> : 'All'}
+                <span className="pb-tab-n">{n}</span>
+              </button>
+            )
+            // in a narrow pane a status tab is its mark alone, so hovering says what the mark
+            // means — a native title came too late to be seen (Slack, 20 Nov: "what does orange mean")
+            return key ? (
+              <Tip key={key} label={`${COMMENT_STATUS_LABEL[key]} threads`}>
+                {tab}
+              </Tip>
+            ) : (
+              tab
+            )
+          })}
         </div>
         <span className="pb-grow" />
         {children}

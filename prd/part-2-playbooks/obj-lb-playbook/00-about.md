@@ -1027,7 +1027,7 @@ proof: none
 ```
 
 #### obj-lb-playbook.r.a-link-opens-one-playbook · A playbook's own address and its link page open it, or say why not
-**The system shall** open a playbook full screen over the list at `/playbooks/<key>`, and the published version at `/playbooks/<link name>/details`; a key waiting out its Undo goes back to the list, a link name no published playbook holds shows the broken link page, a person who may not see it gets the no-access page, and a key that names no playbook says the playbook no longer exists when its reads have answered with no row; until the page knows which, it says "Opening the playbook…".
+**The system shall** open a playbook full screen over the list at `/playbooks/<key>`, and the published version at `/playbooks/<link name>/details`; a key waiting out its Undo goes back to the list, a link name no published playbook holds shows the broken link page, a person who may not see it gets the no-access page, and a key that names no playbook says the playbook no longer exists when its reads have answered with no row; until the page knows which, it shows the playbook's own frame — the bar, the clause index and the sheet — in grey, with "Opening the playbook…" on the sheet, drawn the same at every one of those waits so the whole open reads as one, with no fade-in of the frame or of the playbook drawn over it once it answers.
 
 ```rule
 id: obj-lb-playbook.r.a-link-opens-one-playbook
@@ -1046,6 +1046,9 @@ sources:
   - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "This playbook no longer exists."
   - fe:clavia/playbooks/PlaybookDetailsPage.tsx "Opening the playbook…"
   - fe:clavia/playbooks/playbookModel.ts "!read.loading && !read.row"
+  - fe:clavia/playbooks/PlaybookOpening.tsx "A playbook while it opens: its own frame — the bar, the clause index and the sheet — drawn"
+  - fe:clavia/playbooks/PlaybookOpening.tsx "The same in the docked canvas and on the link page, at each of the waits the page goes"
+  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "drawn over its opening frame: no fade-in of its own, or it blinks out and back (PlaybookOpening)"
 ```
 
 A read the browser has paused because it is offline has no answer and is not told apart today: the
@@ -1888,3 +1891,4 @@ who: the PM, Apoorva Ankit
 status: answered
 answer: the first option — pm:answers.md "option A: the Comments panel and the Comment button's count hold only the version on view". Apoorva Ankit, Atlas LB-602, 2026-11-11 (comment e_6af483c0fca19c09b4d159e8). Recorded as dec.2026-11-11.playbook-comments-show-the-version-on-view.
 ```
+

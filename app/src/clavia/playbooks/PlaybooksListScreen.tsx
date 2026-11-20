@@ -56,6 +56,7 @@ import { SOME_CHAT_RIGHTS, usePlaybooksChatAccess } from '@/data/chatShare'
 import PopMenu from '@/clavia/chat/PopMenu'
 import ListPage, { type ListColumn, type ListTab } from '@/clavia/shared/ListPage'
 import { DocStatus, NameCell, OwnerCell } from '@/clavia/shared/cells'
+import { StatusGlyph, type StatusMark } from '@/clavia/icons'
 import { whenOf } from '@/clavia/playbooks/playbookModel'
 import NewPlaybookDialog from '@/clavia/playbooks/NewPlaybookDialog'
 import { deletePlaybook, flash, playbookRow, useHiddenPlaybooks } from '@/clavia/playbooks/deletePlaybook'
@@ -96,6 +97,8 @@ const STATUSES: { key: PlaybookStatus | 'any'; label: string }[] = [
   { key: 'draft', label: 'Draft' },
   { key: 'archived', label: 'Archived' },
 ]
+// the filter's rows carry the mark each row's Status cell draws (DocStatus); Any status, an empty ring
+const STATUS_MARK: Record<PlaybookStatus | 'any', StatusMark> = { any: 'ring', live: 'done', draft: 'half', archived: 'dash' }
 
 const CHEV = (
   <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
@@ -461,7 +464,16 @@ export default function PlaybooksListScreen() {
         <PopMenu
           anchor={statusAt}
           onClose={() => setStatusAt(null)}
-          items={STATUSES.map((x) => ({ label: x.label, tick: x.key === status, run: () => setStatus(x.key) }))}
+          items={STATUSES.map((x) => ({
+            label: x.label,
+            mark: (
+              <span className="pb-st-mi" data-st={x.key}>
+                <StatusGlyph mark={STATUS_MARK[x.key]} />
+              </span>
+            ),
+            tick: x.key === status,
+            run: () => setStatus(x.key),
+          }))}
         />
       )}
     </ListPage>

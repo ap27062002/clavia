@@ -1,0 +1,100 @@
+{
+ "slice": "slice.pb828-playbook-polish",
+ "book": "prd",
+ "inventory": "prd-work/inventory.json",
+ "made_at": "2026-11-20T14:39:59Z",
+ "seeds": [
+  "obj-lb-playbook.r.a-link-opens-one-playbook",
+  "obj-lb-playbook-clause.r.the-sheet-reads-up-to-300-clauses",
+  "screen.canvas.k.before-first-answer",
+  "screen.playbooks-list-screen.status-filter",
+  "screen.thread-screen.comment",
+  "screen.url-field",
+  "screen.url-field.copied-copy-link",
+  "screen.publish-playbook-dialog.publish-changes-publish"
+ ],
+ "rows": [
+  {
+   "id": "obj-lb-playbook",
+   "kind": "thing",
+   "page": "part-2-playbooks/obj-lb-playbook/00-about.md",
+   "why": [
+    "thing of obj-lb-playbook.r.a-link-opens-one-playbook"
+   ]
+  },
+  {
+   "id": "obj-lb-playbook-clause",
+   "kind": "thing",
+   "page": "part-2-playbooks/obj-lb-playbook-clause/00-about.md",
+   "why": [
+    "thing of obj-lb-playbook-clause.r.the-sheet-reads-up-to-300-clauses"
+   ]
+  },
+  {
+   "id": "obj-lb-playbook-clause.r.the-sheet-reads-up-to-300-clauses",
+   "kind": "rule",
+   "page": "part-2-playbooks/obj-lb-playbook-clause/00-about.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "obj-lb-playbook.r.a-link-opens-one-playbook",
+   "kind": "rule",
+   "page": "part-2-playbooks/obj-lb-playbook/00-about.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "screen.canvas.k.before-first-answer",
+   "kind": "screen-case",
+   "page": "screens/part-1-chat.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "screen.playbooks-list-screen.status-filter",
+   "kind": "control",
+   "page": "screens/part-2-playbooks.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "screen.publish-playbook-dialog.publish-changes-publish",
+   "kind": "control",
+   "page": "screens/part-2-playbooks.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "screen.thread-screen.comment",
+   "kind": "control",
+   "page": "screens/part-1-chat.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "screen.url-field",
+   "kind": "screen",
+   "page": "screens/part-2-playbooks.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "screen.url-field.copied-copy-link",
+   "kind": "control",
+   "page": "screens/part-2-playbooks.md",
+   "why": [
+    "seed"
+   ]
+  }
+ ],
+ "code": [],
+ "json_paths": []
+}

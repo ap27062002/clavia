@@ -408,7 +408,7 @@ export function SharePlaybookDialog({ playbookKey, onClose }: { playbookKey: str
                             {p.name}
                             {p.key === selfId ? <span className="sh-you">you</span> : null}
                           </span>
-                          {p.email ? <span className="sh-sub">{p.email}</span> : null}
+                          {p.email && p.email !== p.name ? <span className="sh-sub">{p.email}</span> : null}
                         </span>
                         {p.owner ? (
                           <span className="sh-owner">Owner</span>

@@ -12,6 +12,7 @@ import {
   detailsPath,
   detailsUrl,
   listDetailsUrl,
+  linkHost,
   linkPageState,
   mayArchiveOrDeletePlaybook,
   mayPublishPlaybook,
@@ -223,6 +224,12 @@ describe('the link name', () => {
     const name = 'qa-wt-manual-nda-cqof3q'
     expect(`${LINK_PATH_BEFORE}${name}${LINK_PATH_AFTER}`).toBe(detailsPath(name))
   })
+  it('is shown whole, host first: with the scheme it is the link Copy link copies', () => {
+    vi.stubGlobal('location', { origin: 'https://clavia.example', host: 'clavia.example' })
+    const name = 'qa-wt-manual-nda-cqof3q'
+    expect(`https://${linkHost()}${LINK_PATH_BEFORE}${name}${LINK_PATH_AFTER}`).toBe(detailsUrl(name))
+    vi.unstubAllGlobals()
+  })
 })
 
 describe('the link status', () => {
@@ -257,7 +264,7 @@ describe('the audience', () => {
   it('says who can view it once published', () => {
     expect(publishedWords('workspace', 3)).toMatch(/^Anyone signed in to your workspace/)
     expect(publishedWords('restricted', 2)).toMatch(/^Only you and the people you added/)
-    expect(publishedWords('restricted', 0)).toBe('Only you can view this artifact. Everything else stays private.')
+    expect(publishedWords('restricted', 0)).toBe('Only you can view this playbook. Everything else stays private.')
   })
 })
 

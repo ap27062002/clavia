@@ -28,6 +28,7 @@ import {
   LINK_PATH_AFTER,
   LINK_PATH_BEFORE,
   LINK_STATUS_WORDS,
+  linkHost,
   audienceChanged,
   copyPlaybookLink,
   defaultAudience,
@@ -60,6 +61,7 @@ import {
 } from '@/data'
 import type { Playbook } from '@/clavia/data/playbooks'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import { Tip } from '@/clavia/shared/Tip'
 import ClaviaDialog, { DialogEscapeOwner } from '@/clavia/shared/ClaviaDialog'
 import { Face } from '@/clavia/shared/Face'
 import { hasUnpublishedChanges, refusedClauseNames } from '@/clavia/playbooks/playbookModel'
@@ -232,6 +234,11 @@ export default function PublishPlaybookDialog({
   const audienceDirty = audienceChanged({ audience, people }, baseline)
   const gate = publishGate({ linkSet, linkStatus: status, contentChanged, audienceChanged: audienceDirty })
   const canPublish = gate.canPublish && !busy
+  // the URL's status, as the line under the field shows it
+  const lineStatus = !(linkSet || busy) && showStatus ? status : undefined
+  // why Publish is held back, in its tooltip — unless the line under the URL already says it
+  // ("Checking availability…" twice was redundant, Slack 20 Nov)
+  const holdReason = gate.reason && !(lineStatus && gate.reason === LINK_STATUS_WORDS[lineStatus]) ? gate.reason : undefined
 
   /** The name as it is published: no dash at the end, and the offered name back when it was erased. */
   const commitName = (raw: string) => {
@@ -377,7 +384,7 @@ export default function PublishPlaybookDialog({
                   // open): a Legal Admin publishing someone else's playbook sees it, read only
                   readOnly={linkSet || busy || !viewerIsOwner}
                   copyName={linkSet ? link : undefined}
-                  status={!(linkSet || busy) && showStatus ? status : undefined}
+                  status={lineStatus}
                   onChange={(typed) => {
                     setName(normalizeLinkInput(typed))
                     setNameEdited(true)
@@ -422,7 +429,7 @@ export default function PublishPlaybookDialog({
                         {busy ? 'Publishing…' : published ? 'Publish Changes' : 'Publish'}
                       </button>
                     </TooltipTrigger>
-                    {!busy && gate.reason && <TooltipContent className="z-[200]">{gate.reason}</TooltipContent>}
+                    {!busy && holdReason && <TooltipContent className="z-[200]">{holdReason}</TooltipContent>}
                   </Tooltip>
                 )}
               </span>
@@ -538,6 +545,11 @@ function UrlField({
         </span>
         {/* a link reads left to right in every language */}
         <span className="pbp-url-addr" dir="ltr">
+          {/* the whole link, host first (Slack, 20 Nov: the field showed a bare path); the host gives
+              way to the name when the row is short */}
+          <span className="pbp-url-pre pbp-url-host" title={linkHost()}>
+            {linkHost()}
+          </span>
           <span className="pbp-url-pre">{LINK_PATH_BEFORE}</span>
           {readOnly ? (
             <span className="pbp-url-name">{name}</span>
@@ -571,10 +583,13 @@ function UrlField({
             {COPY_IC}
           </IconButton>
         ) : (
-          <button className="btn pbp-copy" type="button" disabled={!copyName} onClick={() => void copy()}>
-            {copied ? CHECK_IC : COPY_IC}
-            {copied ? 'Copied' : 'Copy link'}
-          </button>
+          // the same copy icon as before the first publish, now live; its words in the tooltip,
+          // not on a button of their own beside the link (Slack, 20 Nov: "why is it copy link")
+          <Tip label={copied ? 'Copied' : 'Copy link'}>
+            <button className="pb-icon-btn pbp-icon-btn pbp-copy" type="button" aria-label={copied ? 'Copied' : 'Copy link'} data-copied={copied || undefined} disabled={!copyName} onClick={() => void copy()}>
+              {copied ? CHECK_IC : COPY_IC}
+            </button>
+          </Tip>
         )}
       </div>
       {status && (

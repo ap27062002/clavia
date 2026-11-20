@@ -11,6 +11,7 @@ import { useArtifactStore } from '@/clavia/artifact/artifactStore'
 import ArtifactViewer from '@/clavia/artifact/ArtifactViewer'
 import { playbookArtifact } from '@/clavia/artifact/getArtifactState'
 import ArtifactBlocked from '@/clavia/playbooks/ArtifactBlocked'
+import PlaybookOpening from '@/clavia/playbooks/PlaybookOpening'
 import { isLegalAdmin, linkPageState, usePlaybookByUniqueName, useSignedInUser } from '@/data'
 import { usePlaybookChatRights } from '@/data/chatShare'
 
@@ -51,7 +52,7 @@ export default function PlaybookDetailsPage() {
       ) : state === 'shown' && open?.page && open.route === pathname ? (
         <ArtifactViewer artifact={open.artifact} />
       ) : (
-        <div className="pbv-gone">Opening the playbook…</div>
+        <PlaybookOpening>Opening the playbook…</PlaybookOpening>
       )}
     </div>
   )

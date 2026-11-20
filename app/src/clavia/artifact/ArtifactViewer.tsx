@@ -2,6 +2,7 @@
 // viewer, and each viewer is keyed so that opening another artifact starts it fresh rather
 // than carrying the last one's draft across.
 import { Suspense } from 'react'
+import PlaybookOpening from '@/clavia/playbooks/PlaybookOpening'
 import { getArtifactRemountKey } from '@/clavia/artifact/getArtifactState'
 import { CanvasType, type ArtifactState } from '@/clavia/artifact/types'
 import { ChatRequestArtifactLazy, PlaybookArtifactLazy, PlaybookIncomingArtifactLazy, RequestDocumentArtifactLazy, RequestDraftArtifactLazy } from '@/clavia/artifact/viewersLazy'
@@ -26,7 +27,7 @@ function Viewer({ artifact }: { artifact: ArtifactState }) {
 
 export default function ArtifactViewer({ artifact }: { artifact: ArtifactState }) {
   return (
-    <Suspense fallback={<div className="pbv-gone">{artifact.type === CanvasType.Playbook ? 'Opening the playbook…' : 'Opening…'}</div>}>
+    <Suspense fallback={artifact.type === CanvasType.Playbook ? <PlaybookOpening>Opening the playbook…</PlaybookOpening> : <div className="pbv-gone">Opening…</div>}>
       <Viewer artifact={artifact} />
     </Suspense>
   )

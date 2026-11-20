@@ -126,7 +126,7 @@ repeated under each one (LB-291).
 | screen.project-page.chat | the chat's own title | [answers/chat-thread-seed.md](../answers/chat-thread-seed.md) |
 | screen.project-page.open-playbook | the item's own name | [answers/canvas-open-playbook.md](../answers/canvas-open-playbook.md) |
 | screen.publish-playbook-dialog.link-name | the link name after /playbooks/; fixed after the first publish | [answers/obj-lb-playbook-set-link-name.md](../answers/obj-lb-playbook-set-link-name.md) |
-| screen.publish-playbook-dialog.publish-changes-publish | Publish, Publish Changes, Publishing… while it runs | [answers/obj-lb-playbook-set-link-name.md](../answers/obj-lb-playbook-set-link-name.md) or [answers/obj-lb-playbook-set-audience.md](../answers/obj-lb-playbook-set-audience.md) or [answers/obj-lb-playbook-version-lb-playbook-publish.md](../answers/obj-lb-playbook-version-lb-playbook-publish.md) |
+| screen.publish-playbook-dialog.publish-changes-publish | Publish, Publish Changes, Publishing… while it runs; held back with a reason in its tooltip, left out when the line under the URL already gives the same reason | [answers/obj-lb-playbook-set-link-name.md](../answers/obj-lb-playbook-set-link-name.md) or [answers/obj-lb-playbook-set-audience.md](../answers/obj-lb-playbook-set-audience.md) or [answers/obj-lb-playbook-version-lb-playbook-publish.md](../answers/obj-lb-playbook-version-lb-playbook-publish.md) |
 | screen.rename-chat.enter | Enter | [answers/chat-thread-rename.md](../answers/chat-thread-rename.md) |
 | screen.rename-chat.update | Update, drawn off while the field is empty or a save is running | [answers/chat-thread-rename.md](../answers/chat-thread-rename.md) |
 | screen.rename-playbook-dialog.name | Playbook name (the aria-label); Untitled playbook when empty | [answers/obj-lb-playbook-rename.md](../answers/obj-lb-playbook-rename.md) |
@@ -261,7 +261,7 @@ repeated under each one (LB-291).
 | screen.rename-playbook-dialog | Rename Playbook | a dialog over the list, from a row's Rename | fe:clavia/playbooks/playbookRowDialogs.tsx "<h2 className=" |
 | screen.share-playbook-dialog | Share “<name>” | a dialog over the list, from a row's Share | fe:clavia/playbooks/playbookRowDialogs.tsx "export function SharePlaybookDialog({ playbookKey, onClose }: { playbookKey: string; onClose: () => void }) {" |
 | screen.publish-playbook-dialog | Publish Playbook | a dialog over the playbook, from Publish in its header, or from Publish in the Share dialog | fe:clavia/playbooks/PublishPlaybookDialog.tsx "const TITLE = 'Publish Playbook'" |
-| screen.url-field | Playbook URL | the link row at the top of the Publish dialog | fe:clavia/playbooks/PublishPlaybookDialog.tsx "function UrlField({" |
+| screen.url-field | Playbook URL, shown whole: the app's host and mount path (no scheme), then /playbooks/<name>/details, the name editable until the first publish | the link row at the top of the Publish dialog | fe:clavia/playbooks/PublishPlaybookDialog.tsx "function UrlField({" · fe:data/playbookAccess.ts "path with no scheme, so the field reads as the whole link Copy link copies, not a bare path." |
 | screen.confirm-delete-playbook | Delete Playbook | a question over the list or the playbook, before a playbook is deleted | fe:clavia/playbooks/ConfirmDeletePlaybook.tsx "title=" |
 | screen.confirm-delete-section | Delete Section | a question over the sheet, before a section is deleted | fe:clavia/playbooks/PlaybookView.tsx "title=" |
 | screen.confirm-delete-clause | Delete Clause | a question over the sheet before a clause is deleted: This will delete “<clause>”. | fe:clavia/playbooks/playbookModel.ts "return { title: 'Delete Clause', lead:" |
@@ -295,7 +295,7 @@ kept), and 8 **not built**.
 | screen.playbooks-list-screen.tab-all | All, with its count | the tabs above the table; hidden while sharing is off | no action: shows every playbook of the read, in the browser | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/shared/ListPage.tsx "allLabel = 'All'," |
 | screen.playbooks-list-screen.tab-yours | Yours, with its count | the tabs above the table; hidden while sharing is off | no action: shows the playbooks this person owns, in the browser | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/playbooks/PlaybooksListScreen.tsx "{ key: 'yours', label: 'Yours', match: (p) => isOwner(p, me.userId) }," |
 | screen.playbooks-list-screen.tab-shared | Shared with you, with its count | the tabs above the table; hidden while sharing is off | no action: shows the playbooks others own that this person may see, in the browser | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/playbooks/PlaybooksListScreen.tsx "{ key: 'shared', label: 'Shared with you', match: (p) => !isOwner(p, me.userId) }," |
-| screen.playbooks-list-screen.status-filter | Any status, or the status picked: Published, Draft, Archived | beside the tabs | no action: narrows the table by status, in the browser | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/playbooks/PlaybooksListScreen.tsx "items={STATUSES.map((x) => ({ label: x.label, tick: x.key === status, run: () => setStatus(x.key) }))}" |
+| screen.playbooks-list-screen.status-filter | Any status, or the status picked: Published, Draft, Archived; each menu row carries the same mark as the table's Status cell for that status (Published a green ring, Draft an amber half-ring, Archived a grey dash), Any status an empty ring | beside the tabs | no action: narrows the table by status, in the browser | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/playbooks/PlaybooksListScreen.tsx "run: () => setStatus(x.key)," · fe:clavia/playbooks/PlaybooksListScreen.tsx "const STATUS_MARK: Record<PlaybookStatus \| 'any', StatusMark> = { any: 'ring', live: 'done', draft: 'half', archived: 'dash' }" |
 | screen.playbooks-list-screen.search | Search | the search box above the table | no action: narrows the table by name, owner and description, in the browser | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/playbooks/PlaybooksListScreen.tsx "searchText={(p) => [p.name, p.ownerName, p.description].filter(Boolean).join(' ')}" |
 | screen.playbooks-list-screen.sort | a column heading: Name, Status, Clauses, Version, Owner, Last updated | the table's head | no action: sorts the table in the browser; it starts on Last updated, newest first | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/shared/ListPage.tsx "aria-sort={on ?" |
 | screen.playbooks-list-screen.row | the playbook's name, and the rest of its row | each row of the table | canvas.open-playbook | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/playbooks/PlaybooksListScreen.tsx "onOpen={openRow}" |
@@ -462,7 +462,10 @@ and download once Download is built. Today Clone is shown to them too. The rule 
 ### Playbook comments panel
 
 - **Normal:** the threads of the version on view, newest first, with Open and Resolved and Mine
-  above them; no other version's thread is shown, and the Comment button counts that version's
+  above them, each tipped "Open threads" or "Resolved threads" on hover, so a narrow panel's tab
+  (its mark alone, with no room for the word) still says what it means
+  (fe:clavia/intake/CommentsPane.tsx "in a narrow pane a status tab is its mark alone, so hovering says what the mark"); no
+  other version's thread is shown, and the Comment button counts that version's
   only (obj-lb-playbook.r.the-comments-panel-shows-the-version-on-view); each thread has Reply,
   Resolve, and Edit and Delete for its author (dec.2026-11-02.playbook-comments-follow-chargepoint).
 - **Empty:** "No comments yet", with the way to start one.
@@ -480,7 +483,7 @@ so their rows are not in this table yet.
 
 - **Normal:** the published version, read only for everyone, its owner too, with Home (or Back from
   the list) and a name menu that holds Clone.
-- **Empty:** while it is read it says "Opening the playbook…" in the middle of the page
+- **Empty:** while it is read it shows the playbook's frame in grey — the bar, the clause index and the sheet — with "Opening the playbook…" on the sheet; nothing fades in, and the playbook takes the frame's place (obj-lb-playbook.r.a-link-opens-one-playbook)
   (obj-lb-playbook.r.a-link-opens-one-playbook).
 - **Error, and deleted linked item:** a link nobody holds says "This artifact link is broken" and
   "The artifact may have been deleted, or the link is invalid."; a person who may not see it gets
@@ -547,10 +550,10 @@ match where it goes.
 | screen.publish-playbook-dialog.link-name | the link name after /playbooks/; fixed after the first publish | Playbook URL | obj-lb-playbook.set-link-name | actor.lawyer, actor.legal-admin | fe:clavia/playbooks/PublishPlaybookDialog.tsx "onChange={(e) => onChange(e.target.value)}" |
 | screen.publish-playbook-dialog.who-can-view | Visible to: Restricted, or Everyone at <workspace>; it opens Who can view this? | under Playbook URL | no action: opens the Who can view this? panel; the choice is written only by Publish | actor.lawyer, actor.legal-admin | fe:clavia/playbooks/PublishPlaybookDialog.tsx "onOpen={() => {" |
 | screen.publish-playbook-dialog.add-people | Add people | the Restricted panel | no action: picks people, held in the dialog until Done and written only by Publish | actor.lawyer, actor.legal-admin | fe:clavia/playbooks/PublishPlaybookDialog.tsx "placeholder={picked.length ? undefined : 'Add people'}" |
-| screen.publish-playbook-dialog.publish-changes-publish | Publish, Publish Changes, Publishing… while it runs | the foot of the dialog | obj-lb-playbook.set-link-name, obj-lb-playbook.set-audience, obj-lb-playbook-version.lb-playbook-publish | actor.lawyer, actor.legal-admin | fe:clavia/playbooks/PublishPlaybookDialog.tsx "onClick={canPublish ? () => void run() : undefined" |
+| screen.publish-playbook-dialog.publish-changes-publish | Publish, Publish Changes, Publishing… while it runs; held back with a reason in its tooltip, left out when the line under the URL already gives the same reason | the foot of the dialog | obj-lb-playbook.set-link-name, obj-lb-playbook.set-audience, obj-lb-playbook-version.lb-playbook-publish | actor.lawyer, actor.legal-admin | fe:clavia/playbooks/PublishPlaybookDialog.tsx "onClick={canPublish ? () => void run() : undefined" · fe:clavia/playbooks/PublishPlaybookDialog.tsx "why Publish is held back, in its tooltip — unless the line under the URL already says it" |
 | screen.publish-playbook-dialog.back | Back (the aria-label), an arrow | the head of the Who can view this? and Restricted panels | no action: steps back one panel and throws away the panel's picks | actor.lawyer, actor.legal-admin | fe:clavia/playbooks/PublishPlaybookDialog.tsx "<PanelHeader onBack={() => setView('main')} onClose={close} autoFocusBack />" |
 | screen.publish-playbook-dialog.close | Close (the aria-label), an ×; held while a publish runs | the dialog's head, on every panel | no action: closes the dialog; nothing not yet published is written | actor.lawyer, actor.legal-admin | fe:clavia/playbooks/PublishPlaybookDialog.tsx "locked={busy} onClick={close}>" |
-| screen.url-field.copied-copy-link | Copy link, then Copied; held back until the first publish | the end of the Playbook URL row | no action: puts the playbook's link on the clipboard and writes nothing | actor.lawyer, actor.legal-admin | fe:clavia/playbooks/PublishPlaybookDialog.tsx "disabled={!copyName} onClick={() => void copy()}>" |
+| screen.url-field.copied-copy-link | the copy icon, held back until the first publish; tipped Copy link, then Copied once pressed | the end of the Playbook URL row | no action: puts the playbook's link on the clipboard and writes nothing | actor.lawyer, actor.legal-admin | fe:clavia/playbooks/PublishPlaybookDialog.tsx "aria-label={copied ? 'Copied' : 'Copy link'} data-copied={copied \|\| undefined} disabled={!copyName} onClick={() => void copy()}>" |
 
 Publish saves the typing first. Then it writes the link name and who can view it. Then it
 publishes. When only who can view it changed, it skips the publish and writes no version
@@ -622,7 +625,7 @@ delete page's.
 | screen.playbook-comments-pane.k.piece-fails | piece-fails | obj-lb-playbook.r.the-comments-panel-says-a-read-failed |
 | screen.playbook-details-page.k.figures | figures | n/a: the link page shows the published version's clauses and no number of its own; the sheet's count is screen.playbook-view's |
 | screen.playbook-details-page.k.before-first-answer | before-first-answer | obj-lb-playbook.r.a-link-opens-one-playbook |
-| screen.playbook-details-page.k.loads-in-pieces | loads-in-pieces | n/a: it says "Opening the playbook…" until the link name is read and the playbook has opened, then the published version whole |
+| screen.playbook-details-page.k.loads-in-pieces | loads-in-pieces | n/a: it shows the grey frame with "Opening the playbook…" until the link name is read and the playbook has opened, then the published version whole |
 | screen.artifact-blocked.k.figures | figures | n/a: the page shows no number |
 | screen.artifact-blocked.k.before-first-answer | before-first-answer | n/a: it is drawn only after the read that blocks it has answered |
 | screen.artifact-blocked.k.loads-in-pieces | loads-in-pieces | n/a: it reads nothing |

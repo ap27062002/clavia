@@ -536,7 +536,7 @@ message off the screen: a failed read says the playbook could not be loaded and 
 connection (`fe:clavia/artifact/viewers/PlaybookArtifact.tsx "This playbook could not be loaded."`),
 a playbook this person may not see draws the blocked page instead
 (`fe:clavia/artifact/viewers/PlaybookArtifact.tsx "return <ArtifactBlocked kind="`), a read still running
-says it is opening (`fe:clavia/artifact/viewers/PlaybookArtifact.tsx "Opening the playbook"`), a
+shows the playbook's grey opening frame with the words "Opening the playbook…" on it (`fe:clavia/artifact/viewers/PlaybookArtifact.tsx "<PlaybookOpening>Opening the playbook…</PlaybookOpening>"`), a
 record that is not there says it no longer exists
 (`fe:clavia/artifact/viewers/PlaybookArtifact.tsx "This playbook no longer exists."`), and only the
 fifth draws the playbook. **So "no longer exists" is what the person is shown for a handle with nothing

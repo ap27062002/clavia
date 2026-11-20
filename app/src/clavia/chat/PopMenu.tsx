@@ -62,6 +62,8 @@ export type MenuEntry =
       icon?: GlyphKey
       /** a picture in place of a glyph, e.g. a brand logo */
       img?: string
+      /** a drawn mark in place of a glyph, e.g. a status's own coloured circle */
+      mark?: ReactNode
       keyHint?: string
       danger?: boolean
       more?: boolean
@@ -191,6 +193,7 @@ export default function PopMenu({
           >
             {it.icon && <MI g={it.icon} />}
             {it.img && <img className="ic" src={it.img} alt="" width={16} height={16} />}
+            {it.mark}
             <span className="menu-label">{it.label}</span>
             {it.keyHint && <kbd className="menu-key">{it.keyHint}</kbd>}
             {/* the one already chosen is marked at the end of the row (app.js menu's tick) */}
