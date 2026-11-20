@@ -24,7 +24,7 @@
 // The copilot is mounted `size="sm"`: the narrow layout with no canvas of its own. `lg` would
 // open the platform's playbook viewer on the agent's record beside the chat, a second editor
 // next to ours, editing a record that is not the one Legal Brain keeps.
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { CopilotChat, CopilotProvider, useCopilotActions, useCopilotStatus } from '@unifyapps/app-builder-sdk/copilot'
 import type { CopilotProps } from '@unifyapps/app-builder-sdk/copilot'
@@ -160,13 +160,16 @@ function useLatestCase(playbookKey: string, skip: boolean, stored: string | null
 
 export default function PlaybookAgentThread({ playbookKey }: { playbookKey: string }) {
   const navigate = useNavigate()
-  const { pathname, state } = useLocation()
+  const { pathname, state, key: navKey } = useLocation()
   const [params] = useSearchParams()
   const isNew = playbookKey === NEW_PLAYBOOK
-  // Build with AI's brief, sent once by the copilot below
-  const brief = (state as { brief?: string } | null)?.brief
+  // Build with AI's brief, or Send to Clavia's, sent once by the copilot below. One already sent
+  // (a reload keeps the route's state) is no brief: the page opens the playbook's chat as usual
+  // rather than a new empty one. Read once per navigation, never again once it has been sent.
+  const unsent = useMemo(() => !wasSent(navKey), [navKey])
+  const brief = unsent ? (state as { brief?: string } | null)?.brief : undefined
   // the files the Create Playbook box sent with it
-  const briefFiles = (state as { extra?: ComposerExtra } | null)?.extra?.attachments
+  const briefFiles = unsent ? (state as { extra?: ComposerExtra } | null)?.extra?.attachments : undefined
   const asked = params.get('case') ?? undefined
   // the playbook's own chat id, read from its row (null once read with none)
   const { playbook: row, loading: rowLoading } = usePlaybook(isNew ? undefined : playbookKey)
@@ -249,8 +252,12 @@ export default function PlaybookAgentThread({ playbookKey }: { playbookKey: stri
         key={chatId ?? 'new'}
         playbookKey={playbookKey}
         chatId={chatId}
-        brief={chatId ? undefined : brief}
-        briefFiles={chatId ? undefined : briefFiles}
+        // Build with AI's brief starts a new chat; a comment thread's Send to Clavia lands on the
+        // chat already open here (the same route, so this page stays mounted on it) and goes into
+        // it — dropped there before, so the button seemed to do nothing (Slack, 20 Nov)
+        brief={brief}
+        briefFiles={briefFiles}
+        briefKey={navKey}
         onChat={onChat}
         onGone={() => {
           if (isNew) return navigate('/playbooks')
@@ -267,6 +274,7 @@ function PlaybookCopilot({
   chatId,
   brief,
   briefFiles,
+  briefKey,
   onChat,
   onGone,
 }: {
@@ -274,6 +282,8 @@ function PlaybookCopilot({
   chatId: string | undefined
   brief: string | undefined
   briefFiles: ComposerExtra['attachments']
+  /** the navigation that brought the brief: each one is sent once, a second Send to Clavia too */
+  briefKey: string
   onChat: (chatId: string) => void
   onGone: () => void
 }) {
@@ -385,7 +395,7 @@ function PlaybookCopilot({
             person the chat lets read but not write, and none while access is still being
             checked, unknown, or could not be checked (fails closed, same as the body above) */}
         <CopilotDock placeholder={isNew ? 'Describe the playbook you need…' : CONVERSATION_PLACEHOLDER} hidden={!canSend || hiding} />
-        {brief ? <SendOnce text={brief} files={briefFiles} host={host} /> : null}
+        {brief ? <SendOnce key={briefKey} sentKey={briefKey} text={brief} files={briefFiles} host={host} /> : null}
         <Report onChat={onChat} />
         <ImportAgentPlaybook playbookKey={playbookKey} mountedOn={chatId} generating={generating} openCard={openCard} />
       </CopilotProvider>
@@ -411,6 +421,24 @@ const PLAYBOOK_ADDONS: CopilotProps['addOns'] = {
     appearance: { justifyContent: 'flex-start' },
   },
 }
+const SENT_BRIEFS = 'lb.sentBriefs'
+/** whether this navigation's brief has gone already (this tab's session; a reload keeps it) */
+function wasSent(key: string): boolean {
+  try {
+    return (JSON.parse(sessionStorage.getItem(SENT_BRIEFS) || '[]') as string[]).includes(key)
+  } catch {
+    return false
+  }
+}
+function markSent(key: string) {
+  try {
+    const keys = (JSON.parse(sessionStorage.getItem(SENT_BRIEFS) || '[]') as string[]).filter((k) => k !== key)
+    sessionStorage.setItem(SENT_BRIEFS, JSON.stringify([...keys, key].slice(-20)))
+  } catch {
+    // no storage: a reload may send it again, as before
+  }
+}
+
 /**
  * Sends the brief once, as the person, the moment the chat can take it.
  * `useCopilotActions().sendMessage` is a silent no-op until `<CopilotChat />` has mounted, and
@@ -418,16 +446,19 @@ const PLAYBOOK_ADDONS: CopilotProps['addOns'] = {
  * AskOnce waits the same way).
  */
 function SendOnce({
+  sentKey,
   text,
   files,
   host,
 }: {
+  /** the navigation that carried the brief: a reload keeps its state, and must not send it again */
+  sentKey: string
   text: string
   files: ComposerExtra['attachments']
   host: React.RefObject<HTMLDivElement | null>
 }) {
   const { sendMessage } = useCopilotActions()
-  const sent = useRef(false)
+  const sent = useRef(wasSent(sentKey))
   useEffect(() => {
     if (sent.current) return
     let tries = 0
@@ -438,12 +469,13 @@ function SendOnce({
         return
       }
       sent.current = true
+      markSent(sentKey)
       clearInterval(t)
       // a message attachment is the copilot's own FileType for a finished upload
       sendMessage({ message: text, ...(files?.length ? { attachments: files } : {}) })
     }, 30)
     return () => clearInterval(t)
-  }, [text, files, host, sendMessage])
+  }, [sentKey, text, files, host, sendMessage])
   return null
 }
 

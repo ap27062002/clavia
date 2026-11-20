@@ -112,7 +112,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Publish a playbook and choose who sees it](part-2-playbooks/feature-playbooks-publish.md) | feat.playbooks-publish | feature | draft | 0 | 0 | 0 |
 | [Playbook history rows](part-2-playbooks/kinds-playbook-history.md) | kind.playbook-history | kinds | draft | 0 | 0 | 0 |
 | [The agent's playbook](part-2-playbooks/e-playbook/00-about.md) | e-playbook | thing | draft | 2 | 0 | 0 |
-| [Playbook](part-2-playbooks/obj-lb-playbook/00-about.md) | obj-lb-playbook | thing | draft | 26 | 1 | 30 |
+| [Playbook](part-2-playbooks/obj-lb-playbook/00-about.md) | obj-lb-playbook | thing | draft | 27 | 1 | 32 |
 | [Hand a playbook to a new owner](part-2-playbooks/obj-lb-playbook/change-owner.md) | obj-lb-playbook.change-owner | action | draft | 7 | 0 | 4 |
 | [Build a playbook by hand](part-2-playbooks/obj-lb-playbook/create.md) | obj-lb-playbook.create | action | draft | 5 | 0 | 3 |
 | [Write when a playbook should be used (its description)](part-2-playbooks/obj-lb-playbook/edit-description.md) | obj-lb-playbook.edit-description | action | draft | 3 | 0 | 0 |
