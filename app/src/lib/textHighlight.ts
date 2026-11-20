@@ -3,7 +3,9 @@
 // render's text nodes, one entry per fragment, in reading order) and marks it in the DOM.
 // Used by FileViewer (legal-repository-field.r.a-click-highlights-the-source-passage): a
 // sentence may be split across several spans and lines, and the stored text may differ from
-// the rendered text in whitespace, case or hyphen glyph, so matching is tolerant of all three.
+// the rendered text in whitespace, case or hyphen glyph, so matching is tolerant of all three —
+// including a space one side has and the other lacks (LB-905: a PDF text layer can join two
+// lines with no space, "information" + "received" → "informationreceived").
 
 /** One contiguous run of a match inside a single span, as character offsets into THAT span's
  * own (un-normalised) text — so a caller can wrap exactly the matched characters. */
@@ -23,10 +25,11 @@ interface SourceLoc {
 }
 
 /** Lowercases, folds dash glyphs to "-", and collapses any run of whitespace (including
- * across span boundaries) to a single space, trimming the ends. Returns the normalised text
+ * across span boundaries) to a single space, trimming the ends — or, with `dropSpaces`, drops
+ * every whitespace character and span boundary altogether. Returns the normalised text
  * together with a map from each of ITS characters back to where that character came from in
  * the original spans — the only way to later wrap the original, un-normalised text. */
-function buildNormalizedMap(spans: string[]): { text: string; map: SourceLoc[] } {
+function buildNormalizedMap(spans: string[], dropSpaces = false): { text: string; map: SourceLoc[] } {
   let text = ''
   const map: SourceLoc[] = []
   let lastWasSpace = true // collapses leading whitespace too
@@ -37,7 +40,7 @@ function buildNormalizedMap(spans: string[]): { text: string; map: SourceLoc[] }
     // never matching a needle that has a space there. Treat every span boundary as a potential
     // word break: skipped (via `lastWasSpace`) when the previous span already ended on one, so
     // this never adds a second space where a real one is already there.
-    if (spanIndex > 0 && !lastWasSpace) {
+    if (spanIndex > 0 && !lastWasSpace && !dropSpaces) {
       text += ' '
       map.push({ spanIndex, charIndex: 0 })
       lastWasSpace = true
@@ -46,7 +49,7 @@ function buildNormalizedMap(spans: string[]): { text: string; map: SourceLoc[] }
     for (let charIndex = 0; charIndex < folded.length; charIndex += 1) {
       const ch = folded[charIndex]
       if (/\s/.test(ch)) {
-        if (lastWasSpace) continue
+        if (lastWasSpace || dropSpaces) continue
         text += ' '
         map.push({ spanIndex, charIndex })
         lastWasSpace = true
@@ -64,17 +67,24 @@ function buildNormalizedMap(spans: string[]): { text: string; map: SourceLoc[] }
   return { text, map }
 }
 
-/** Finds `needle` across `spans`, tolerating different whitespace, case and dash glyphs on
- * either side. Returns one `MatchRange` per span the match touches (in order), or `null` when
- * `needle` is empty or not found anywhere in `spans`. */
-export function findSentenceAcrossSpans(spans: string[], needle: string): MatchRange[] | null {
-  const needleNorm = buildNormalizedMap([needle]).text
+/** Where `needle` sits in `spans` once both are normalised the same way, or null. */
+function locate(spans: string[], needle: string, dropSpaces: boolean): SourceLoc[] | null {
+  const needleNorm = buildNormalizedMap([needle], dropSpaces).text
   if (!needleNorm) return null
-  const { text, map } = buildNormalizedMap(spans)
-  if (!text) return null
+  const { text, map } = buildNormalizedMap(spans, dropSpaces)
   const at = text.indexOf(needleNorm)
   if (at === -1) return null
-  const touched = map.slice(at, at + needleNorm.length)
+  return map.slice(at, at + needleNorm.length)
+}
+
+/** Finds `needle` across `spans`, tolerating different whitespace, case and dash glyphs on
+ * either side. Returns one `MatchRange` per span the match touches (in order), or `null` when
+ * `needle` is empty or not found anywhere in `spans`. Words are matched space-for-space first;
+ * only when that finds nothing are spaces ignored entirely (LB-905), so a passage whose lines
+ * the file joins with no space is still found — and the first, stricter match always wins. */
+export function findSentenceAcrossSpans(spans: string[], needle: string): MatchRange[] | null {
+  const touched = locate(spans, needle, false) ?? locate(spans, needle, true)
+  if (!touched) return null
   const ranges: MatchRange[] = []
   for (const loc of touched) {
     const last = ranges[ranges.length - 1]

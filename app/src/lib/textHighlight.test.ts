@@ -59,6 +59,30 @@ describe('findSentenceAcrossSpans', () => {
     expect(matchedText(spans, ranges)).toBe('A thirty–day notice period applies.')
   })
 
+  // LB-905: the PDF text layer joins two lines with no space ("information" + "received" →
+  // "informationreceived"), so the stored sentence is in the file only once spaces are ignored
+  it('finds a passage whose words the file joins with no space, marking exactly the passage (LB-905)', () => {
+    const spans = ['6. Confidentiality. Each party shall protect all informationreceived from the other party', 'for 3 years from the date of this Agreement. Upon expiration, the duty ends.']
+    const needle = 'Each party shall protect all information received from the other party for 3 years from the date of this Agreement.'
+    const ranges = findSentenceAcrossSpans(spans, needle)
+    expect(ranges?.map((r) => r.index)).toEqual([0, 1])
+    expect(matchedText(spans, ranges)).toBe('Each party shall protect all informationreceived from the other party for 3 years from the date of this Agreement.')
+  })
+
+  it('finds a passage the stored text glues together while the file keeps the space (LB-905)', () => {
+    const spans = ['Customer may enter into a new Order Form', ' for any renewal term.']
+    const ranges = findSentenceAcrossSpans(spans, 'enter into a newOrder Form for any renewal term.')
+    expect(matchedText(spans, ranges)).toBe('enter into a new Order Form for any renewal term.')
+  })
+
+  it('prefers the space-for-space match over a space-free one elsewhere (LB-905)', () => {
+    // "notice period" with its space appears second; the glued "noticeperiod" first — the
+    // stricter match must win, so the mark never lands on the looser look-alike
+    const spans = ['The noticeperiod heading. ', 'The notice period is twelve (12) months.']
+    const ranges = findSentenceAcrossSpans(spans, 'notice period')
+    expect(ranges?.map((r) => r.index)).toEqual([1])
+  })
+
   it('returns null when the sentence is not found anywhere', () => {
     const spans = ['This document says nothing about notice periods.']
     expect(findSentenceAcrossSpans(spans, 'The notice period is 30 days from invoice.')).toBeNull()
