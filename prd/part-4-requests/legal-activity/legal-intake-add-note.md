@@ -359,8 +359,8 @@ in it, no mail node, and no call to another automation, so the word "reply" in i
 names a kind of line and not a delivery. Three sentences on the two screens say otherwise, and
 section 7 lists each of them.
 
-#### legal-activity.legal-intake-add-note.r.a-reply-is-delivered-where-the-person-asked · A reply goes back to the thread the person asked in; a note never goes anywhere
-**When** a reply is posted on a request, **the system shall** deliver it into the thread the person asked in, and **shall** send nothing outward for a note.
+#### legal-activity.legal-intake-add-note.r.a-reply-is-delivered-where-the-person-asked · A reply goes back to the thread the person asked in; a note goes nowhere unless it @-mentions the person who asked
+**When** a reply is posted on a request, **the system shall** deliver it into the thread the person asked in, and **shall** send nothing outward for a note, unless the note @-mentions the person who asked (legal-activity.send-reply-to-channel.r.a-note-naming-the-asker-goes-out).
 
 ```rule
 id: legal-activity.legal-intake-add-note.r.a-reply-is-delivered-where-the-person-asked
@@ -369,13 +369,14 @@ uses: [legal-activity.f.via, legal-activity.f.to]
 cases: [outside]
 states: []
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-11-21.an-at-mention-of-the-asker-goes-to-their-thread
 questions: []
 examples: [legal-activity.legal-intake-add-note.x.a-reply-is-delivered-where-the-person-asked]
 proofs: []
 sources:
   - pm:answers.md "a reply is sent back to the original thread the person asked in"
   - pm:answers.md "a comment and an internal note never are"
+  - pm:answers.md "an Activity comment that @-mentions the person who asked goes to their thread and their requester view, the same as Message [Requester], after the room is shown"
 ```
 
 This is a successor to obj-lb-request-activity.lb-intake-post-activity.r.a-reply-goes-back-to-the-thread,

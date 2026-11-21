@@ -7,7 +7,7 @@ title: Let a channel make a request though it is not a signed-in person
 feature: feat.intake-channels.scope.a-channel-may-create
 who_may: [actor.channel]
 started_from: []
-started_by: [legal-request.raise-from-channel, legal-request.lift-out-joined-ask]
+started_by: [legal-request.raise-from-channel, legal-request.lift-out-joined-ask, legal-request.submit-slack-form]
 touches: []
 writes_fields: []
 writes_history: []

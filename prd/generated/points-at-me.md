@@ -112,7 +112,9 @@ Actions of other things that change links this thing holds:
 
 | ripple row | answer | rule |
 |---|---|---|
+| legal-activity.take-channel-reply~legal-document.l.request | keep | legal-activity.take-channel-reply.r.a-file-in-a-reply-is-added-to-the-request |
 | legal-request.delete~legal-document.l.request | cascade | legal-request.delete.r.takes-the-documents-and-comments-and-waits-for-a-contract |
+| legal-request.submit-slack-form~legal-document.l.request | keep | legal-request.submit-slack-form.r.uploaded-files-become-documents |
 
 ## legal-email
 None.

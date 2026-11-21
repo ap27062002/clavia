@@ -15,7 +15,7 @@ edits_kinds: []
 reads: [obj-lb-playbook, obj-lb-playbook-clause, legal-template, legal-repository-document]
 ours: no-code-yet
 status: draft
-old_ids: []
+old_ids: [legal-request.reply-to-mail-ask.r.the-reply-goes-to-the-sender-only -> legal-request.reply-to-mail-ask.r.the-reply-goes-to-everyone-on-the-mail]
 ---
 
 # Reply to a mail ask first, by its kind, and raise it once the sender confirms
@@ -88,22 +88,23 @@ sources:
   - pm:answers.md "Email is the same shape, replying first basis the request type and confirmation"
 ```
 
-#### legal-request.reply-to-mail-ask.r.the-reply-goes-to-the-sender-only · The reply goes to the sender alone, not to everyone on the mail
-**When** Clavia replies to a mail ask, **the system shall** reply to the sender only, so the other people on To and Cc do not get Clavia's reading or answer.
+#### legal-request.reply-to-mail-ask.r.the-reply-goes-to-everyone-on-the-mail · The reply goes to everyone on the mail, as reply-all
+**When** Clavia replies to a mail ask, **the system shall** reply to everyone on the mail, as reply-all, so the people on To and Cc get Clavia's reading or answer too.
 
 ```rule
-id: legal-request.reply-to-mail-ask.r.the-reply-goes-to-the-sender-only
+id: legal-request.reply-to-mail-ask.r.the-reply-goes-to-everyone-on-the-mail
 ears: event
 uses: [legal-request.f.thread]
-cases: [outside-must-not-hold]
+cases: [outside]
 states: []
-status: unknown
-decision: none
+status: decided
+decision: dec.2026-11-21.a-mail-reply-goes-to-everyone-on-the-mail
 questions: [q.legal-request-channel-who-the-mail-reply-goes-to]
 examples: [legal-request.reply-to-mail-ask.x.a-supplier-on-copy]
 proofs: []
 sources:
   - pm:answers.md "Email is the same shape"
+  - pm:answers.md "everyone on the mail, as reply-all"
 ```
 
 ## 3. Examples
@@ -139,15 +140,15 @@ proof: none
 
 ```example
 id: legal-request.reply-to-mail-ask.x.a-supplier-on-copy
-rules: [legal-request.reply-to-mail-ask.r.the-reply-goes-to-the-sender-only]
-case: outside-must-not-hold
+rules: [legal-request.reply-to-mail-ask.r.the-reply-goes-to-everyone-on-the-mail]
+case: outside
 states: []
 given:
   - Omar mails a supplier and copies legal@acme.example
 when: Clavia replies to the ask
 then:
-  - the reply goes to Omar only; the supplier gets nothing from Clavia
-  - read back: the supplier's mail thread holds no message from legal@acme.example
+  - the reply goes to Omar and to the supplier, as reply-all
+  - read back: the supplier's mail thread holds Clavia's reply from legal@acme.example
 proof: none
 ```
 
@@ -166,11 +167,11 @@ None: a sender waiting on a confirmation is held by the mail thread, not by a st
 | legal-request.reply-to-mail-ask.k.who-may | who-may | legal-request.match-channel-sender.r.the-asker-is-matched-by-address |
 | legal-request.reply-to-mail-ask.k.server-check | server-check | n/a: no one is refused; an ask from any sender is taken, and the run is started only by the mailbox connection |
 | legal-request.reply-to-mail-ask.k.time | time | legal-request.answer-channel-ask.r.a-few-days-then-cold |
-| legal-request.reply-to-mail-ask.k.empty-input | empty-input | q.legal-request-channel-an-ask-with-no-words |
-| legal-request.reply-to-mail-ask.k.deleted-link | deleted-link | q.legal-request-channel-a-paper-that-is-gone |
+| legal-request.reply-to-mail-ask.k.empty-input | empty-input | legal-request.read-channel-ask.r.an-ask-with-no-words-is-asked-what-it-needs |
+| legal-request.reply-to-mail-ask.k.deleted-link | deleted-link | legal-request.answer-channel-ask.r.a-paper-that-is-gone-is-never-a-source |
 | legal-request.reply-to-mail-ask.k.read-cap | read-cap | q.legal-request-channel-how-much-the-answer-reads |
 | legal-request.reply-to-mail-ask.k.outside-value | outside-value | n/a: the reply goes to the sender's own address, read from the mail, and its words are read from the company's papers |
-| legal-request.reply-to-mail-ask.k.outside-must-not-hold | outside-must-not-hold | legal-request.reply-to-mail-ask.r.the-reply-goes-to-the-sender-only |
+| legal-request.reply-to-mail-ask.k.outside-must-not-hold | outside-must-not-hold | legal-request.reply-to-mail-ask.r.the-reply-goes-to-everyone-on-the-mail |
 | legal-request.reply-to-mail-ask.k.part-done | part-done | n/a: it writes nothing in the app |
 | legal-request.reply-to-mail-ask.k.call-fails | call-fails | q.legal-request-channel-a-reply-that-did-not-go-out |
 
@@ -196,7 +197,7 @@ answer: none
 
 ```question
 id: q.legal-request-channel-who-the-mail-reply-goes-to
-blocks: [legal-request.reply-to-mail-ask.r.the-reply-goes-to-the-sender-only]
+blocks: [legal-request.reply-to-mail-ask.r.the-reply-goes-to-everyone-on-the-mail]
 ask: A mail ask often has other people on To and Cc, some outside the company. Who gets Clavia's reply?
 options: [the sender only; everyone on the mail, as reply-all; the sender, and the others on the mail only when they are inside the company]
 recommended: the sender only
@@ -204,6 +205,6 @@ default_if_no_answer: wait
 door: one-way
 level: main
 who: the PM, Apoorva Ankit
-status: open
-answer: none
+status: answered
+answer: the second option, not the recommendation, Nishtha Sharma on 2026-11-21 - pm:answers.md "everyone on the mail, as reply-all". Carried by dec.2026-11-21.a-mail-reply-goes-to-everyone-on-the-mail
 ```

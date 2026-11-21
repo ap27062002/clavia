@@ -111,7 +111,16 @@ sources:
   - pm:answers.md "Clavia says what it read and waits, everywhere, before anything is made"
   - pm:answers.md "the reading runs in a direct message too, but it says what it read and lets the person change it before anything is made"
   - pm:answers.md "a negotiation is still never answered first, but the request now waits on the person seeing the reading and letting it stand"
+  - proto:slack-v2/slack.html "Here’s what I’ll raise with legal. Shall I send it?"
 ```
+
+How it looks: for an agreement or a negotiation, the reading is the confirm, one message laid out as
+legal-request.raise-from-channel.r.the-confirm-shows-title-type-and-details describes. For a tag
+with no words the prototype has only a help line, which is not taken: her answer is the question
+what the person needs.
+
+The Slack form is not read here: its submit raises the request at once, with no reading shown
+(dec.2026-11-21.the-slack-form-raises-at-once).
 
 #### legal-request.read-channel-ask.r.where-the-waiting-is-remembered · What the reading is waiting on is read back from the thread itself
 **While** a reading waits on the person, **the system shall** keep what it is waiting on as a record on the backend — the channel thread, Clavia's own last reply in it and that reply's time — and **shall not** show that record anywhere in the app.
@@ -133,7 +142,7 @@ sources:
 ```
 
 #### legal-request.read-channel-ask.r.a-changed-reading-goes-on-as-the-new-kind · A reading the person changes goes on as the kind they named
-**When** the person says the reading is wrong and names the other kind, **the system shall** go on as that kind: answer it when they say it is a question, and ask "Raise it as a request?" when they say it is an agreement.
+**When** the person says in words that the reading is wrong and names the other kind, **the system shall** go on as that kind: answer it when they say it is a question, and ask "Raise it as a request?" when they say it is an agreement.
 
 ```rule
 id: legal-request.read-channel-ask.r.a-changed-reading-goes-on-as-the-new-kind
@@ -141,15 +150,61 @@ ears: event
 uses: [legal-request.f.type]
 cases: [outside]
 states: []
-status: unknown
-decision: none
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
 questions: [q.legal-request-channel-how-a-reading-is-changed]
 level: edge
 examples: [legal-request.read-channel-ask.x.the-person-changes-the-reading]
 proofs: []
 sources:
   - pm:answers.md "lets the person change it before anything is made"
+  - pm:answers.md "they say the other kind in words, and Clavia goes on as that kind"
 ```
+
+#### legal-request.read-channel-ask.r.an-ask-with-no-words-is-asked-what-it-needs · A tag with no words, only a file or only the tag, is asked what the person needs
+**When** a message tags Clavia with no words, with only a file or with nothing else at all, **the system shall** offer no options, ask what the person needs from legal, and **shall** read their next line as the ask.
+
+```rule
+id: legal-request.read-channel-ask.r.an-ask-with-no-words-is-asked-what-it-needs
+ears: event
+uses: [legal-request.f.detail]
+cases: [empty-input]
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: [q.legal-request-channel-an-ask-with-no-words]
+level: edge
+examples: [legal-request.read-channel-ask.x.only-a-file]
+proofs: []
+sources:
+  - pm:answers.md "it asks what the person needs from legal, and reads their next line"
+  - pm:answers.md "a question asking what the person needs from legal, and Clavia reads their next line"
+```
+
+A tag with nothing else at all gets the same question, not the two options:
+legal-request.offer-two-ways-to-ask.r.a-bare-tag (dec.2026-11-21.a-bare-tag-is-asked-what-it-needs).
+
+#### legal-request.read-channel-ask.r.what-a-reply-must-not-hold · What a reply Clavia posts must never hold
+**When** Clavia posts a reply into a channel thread or a mail, **the system shall** put in it no internal link other than the request's own link, no other request's number or words, and no note written inside legal, and **shall** give a reading as no more than the reading, in one short message.
+
+```rule
+id: legal-request.read-channel-ask.r.what-a-reply-must-not-hold
+ears: event
+uses: [legal-request.f.thread]
+cases: [outside-must-not-hold]
+states: []
+status: decided
+decision: dec.2026-11-21.what-a-channel-reply-must-not-hold
+questions: [q.legal-request-channel-what-a-reply-must-not-hold]
+level: edge
+examples: [legal-request.read-channel-ask.x.a-reply-holds-only-the-reading]
+proofs: []
+sources:
+  - pm:answers.md "no internal link other than the request's own link, no other request's number or words, no note written inside legal, and no more than the reading in one short message"
+```
+
+This is Clavia's own replies. A message legal writes to the person who asked, and an Activity
+comment that @-mentions them, go out as legal-activity.send-reply-to-channel says.
 
 ## 3. Examples
 
@@ -254,6 +309,34 @@ then:
 proof: none
 ```
 
+```example
+id: legal-request.read-channel-ask.x.only-a-file
+rules: [legal-request.read-channel-ask.r.an-ask-with-no-words-is-asked-what-it-needs]
+case: empty-input
+states: []
+given:
+  - Slack is connected, and the app is in #deal-acme
+when: Priya tags Clavia with acme-nda.docx and no words
+then:
+  - Clavia asks what Priya needs from legal, and reads her next line as the ask
+  - read back: the Intake list shows no new request
+proof: none
+```
+
+```example
+id: legal-request.read-channel-ask.x.a-reply-holds-only-the-reading
+rules: [legal-request.read-channel-ask.r.what-a-reply-must-not-hold]
+case: outside-must-not-hold
+states: []
+given:
+  - Priya already has RQ-2133 open with Acme, and Sam wrote an internal note on it
+when: Priya tags Clavia in #deal-acme with "Acme sent their NDA, can legal review it?"
+then:
+  - Clavia replies with its reading only, in one short message, naming no other request and quoting no note
+  - read back: the thread's reply holds no RQ-2133 and no link but the one a raised request gets
+proof: none
+```
+
 ## 4. Ripple
 None: this action changes no link.
 
@@ -269,11 +352,11 @@ None: the person waiting on a reading is held by the channel thread, not by a st
 | legal-request.read-channel-ask.k.who-may | who-may | legal-request.match-channel-sender.r.the-asker-is-matched-by-address |
 | legal-request.read-channel-ask.k.server-check | server-check | n/a: no one is refused; the PM ruled that an ask from any sender is taken, and the run is started only by the channel connector |
 | legal-request.read-channel-ask.k.time | time | legal-request.read-channel-ask.r.where-the-waiting-is-remembered |
-| legal-request.read-channel-ask.k.empty-input | empty-input | q.legal-request-channel-an-ask-with-no-words |
+| legal-request.read-channel-ask.k.empty-input | empty-input | legal-request.read-channel-ask.r.an-ask-with-no-words-is-asked-what-it-needs |
 | legal-request.read-channel-ask.k.deleted-link | deleted-link | q.legal-request-channel-where-the-waiting-is-remembered |
 | legal-request.read-channel-ask.k.read-cap | read-cap | n/a: it reads one thread, and only Clavia's own last reply in it |
 | legal-request.read-channel-ask.k.outside-value | outside-value | legal-request.match-channel-sender.r.how-the-address-is-found |
-| legal-request.read-channel-ask.k.outside-must-not-hold | outside-must-not-hold | q.legal-request-channel-what-a-reply-must-not-hold |
+| legal-request.read-channel-ask.k.outside-must-not-hold | outside-must-not-hold | legal-request.read-channel-ask.r.what-a-reply-must-not-hold |
 | legal-request.read-channel-ask.k.part-done | part-done | n/a: it writes nothing in the app; a run that stops leaves only the replies already in the thread |
 | legal-request.read-channel-ask.k.call-fails | call-fails | q.legal-request-channel-a-reply-that-did-not-go-out |
 | legal-request.read-channel-ask.k.input-while-busy | input-while-busy | q.legal-request-channel-where-the-waiting-is-remembered |
@@ -308,8 +391,8 @@ default_if_no_answer: it asks what the person needs from legal, and reads their 
 door: two-way
 level: edge
 who: the PM, Apoorva Ankit
-status: open
-answer: none
+status: answered
+answer: the first option, Nishtha Sharma on 2026-11-21 - pm:answers.md "it asks what the person needs from legal, and reads their next line". For a tag with nothing else at all it meets her answer to q.legal-request-channel-what-counts-as-asking-to-create, which was asked again as q.legal-request-channel-a-bare-tag-of-clavia; her answer to that, pm:answers.md "a question asking what the person needs from legal, and Clavia reads their next line", gives a bare tag this same question
 ```
 
 ```question
@@ -322,8 +405,8 @@ default_if_no_answer: wait
 door: one-way
 level: edge
 who: the PM, Apoorva Ankit
-status: open
-answer: none
+status: answered
+answer: the first option, Nishtha Sharma on 2026-11-21 - pm:answers.md "no internal link other than the request's own link, no other request's number or words, no note written inside legal, and no more than the reading in one short message". Carried by dec.2026-11-21.what-a-channel-reply-must-not-hold
 ```
 
 ```question
@@ -350,7 +433,7 @@ default_if_no_answer: they say the other kind in words, and Clavia goes on as th
 door: two-way
 level: edge
 who: the PM, Apoorva Ankit
-status: open
-answer: none
+status: answered
+answer: the first option, Nishtha Sharma on 2026-11-21 - pm:answers.md "they say the other kind in words, and Clavia goes on as that kind"
 ```
 

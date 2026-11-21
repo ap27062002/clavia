@@ -26,7 +26,8 @@ old_ids: []
 
 ## 1. What it does
 Not built yet (`ours: no-code-yet`). Before a channel ask is raised, the raising looks for an open
-request from the same person about the same thing, asked within a short window. When it finds one,
+request from the same person about the same thing, which Clavia judges from the words alone; the
+window lasts as long as that request is open. When it finds one,
 no second request is made. The second ask is added as a line on the first request's thread instead.
 This is the one place where Clavia judges something nobody confirms, so a wrong join can be undone
 (legal-request.lift-out-joined-ask).
@@ -54,8 +55,8 @@ sources:
 This does not break legal-intake-settings.legal-intake-create-request.r.one-message-is-one-request:
 no message is split. Two messages become one request, and the second never reaches the create run.
 
-#### legal-request.join-channel-ask.r.how-short-the-window-is · The window is counted from the first request's arrival
-**When** the raising looks for a request to join, **the system shall** look only at open requests that arrived within the window before the second ask.
+#### legal-request.join-channel-ask.r.how-short-the-window-is · The window is for as long as the first request is open
+**When** the raising looks for a request to join, **the system shall** look at the asker's requests that are still open, however long ago they arrived, and **shall** join none that is closed or deleted.
 
 ```rule
 id: legal-request.join-channel-ask.r.how-short-the-window-is
@@ -63,17 +64,18 @@ ears: event
 uses: [legal-request.f.received, legal-request.f.status]
 cases: [time]
 states: []
-status: unknown
-decision: none
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
 questions: [q.legal-request-channel-how-short-the-window-is]
 examples: [legal-request.join-channel-ask.x.too-late-to-join]
 proofs: []
 sources:
   - pm:answers.md "within a short window"
+  - pm:answers.md "for as long as the first request is open"
 ```
 
-#### legal-request.join-channel-ask.r.what-is-the-same-person-and-thing · The same person is the same address, and the same thing is the same counterparty and kind of work
-**When** the raising compares two asks, **the system shall** count them as the same person when their sender addresses match, and as the same thing when Clavia's reading names the same counterparty and the same kind of work.
+#### legal-request.join-channel-ask.r.what-is-the-same-person-and-thing · Clavia judges from the words alone whether two asks are the same person and the same thing
+**When** the raising compares two asks, **the system shall** let Clavia judge from the words alone whether they are the same person and the same thing, whichever channel each came on.
 
 ```rule
 id: legal-request.join-channel-ask.r.what-is-the-same-person-and-thing
@@ -81,17 +83,18 @@ ears: event
 uses: [legal-request.f.submitter, legal-request.f.counterparty-name, legal-request.f.type]
 cases: [empty-input]
 states: []
-status: unknown
-decision: none
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
 questions: [q.legal-request-channel-what-is-the-same-thing]
 examples: [legal-request.join-channel-ask.x.slack-then-mail, legal-request.join-channel-ask.x.another-counterparty]
 proofs: []
 sources:
   - pm:answers.md "a second ask from the same person about the same thing"
+  - pm:answers.md "Clavia judges it from the words alone"
 ```
 
 #### legal-request.join-channel-ask.r.what-the-joined-line-is · The second ask is written as the asker's line, and the join as one event line
-**When** a second ask joins a request, **the system shall** write the ask's words as a line from the asker on the request's thread, marked with the channel it came on, and one line saying it was joined.
+**When** a second ask joins a request, **the system shall** write the ask's words as a reply line from the asker on the request's thread, marked with the channel it came on, and the join as one event line, both in one call, so neither is left without the other.
 
 ```rule
 id: legal-request.join-channel-ask.r.what-the-joined-line-is
@@ -99,18 +102,19 @@ ears: event
 uses: [legal-activity.f.ev, legal-activity.f.via, legal-activity.f.what]
 cases: [outside]
 states: []
-status: unknown
-decision: none
+status: decided
+decision: dec.2026-11-21.a-joined-ask-is-a-reply-line-and-an-event-line
 questions: [q.legal-request-channel-what-kind-a-joined-line-is]
 level: edge
 examples: [legal-request.join-channel-ask.x.slack-then-mail]
 proofs: []
 sources:
   - pm:answers.md "joins the first and adds a line to its thread"
+  - pm:answers.md "the ask is a reply line from the asker, via the channel it came on; the join is one event line; both are written in one call, so neither is left without the other"
 ```
 
 #### legal-request.join-channel-ask.r.the-asker-is-told-of-the-join · The second thread is told which request it joined
-**When** a second ask joins a request, **the system shall** reply in the second thread with the number and link of the request it joined, and **shall** keep that thread joined to the request too.
+**When** a second ask joins a request, **the system shall** post one reply in the second thread, "Added to RQ-n" with the request's link, and **shall** keep that thread joined to the request too.
 
 ```rule
 id: legal-request.join-channel-ask.r.the-asker-is-told-of-the-join
@@ -118,14 +122,15 @@ ears: event
 uses: [legal-request.f.number, legal-request.f.thread]
 cases: [outside]
 states: []
-status: unknown
-decision: none
+status: decided
+decision: dec.2026-11-21.the-asker-is-told-of-a-join
 questions: [q.legal-request-channel-is-the-asker-told-of-a-join]
 level: edge
 examples: [legal-request.join-channel-ask.x.slack-then-mail]
 proofs: []
 sources:
   - pm:answers.md "a reply in the thread with the request number and a link, and the thread stays joined"
+  - pm:answers.md "with its link, and the second thread stays joined too"
 ```
 
 #### legal-request.join-channel-ask.r.two-asks-at-once-make-one-request · Two asks from one person at the same moment make one request
@@ -171,7 +176,7 @@ rules: [legal-request.join-channel-ask.r.how-short-the-window-is]
 case: time
 states: []
 given:
-  - Priya's ask "NDA with Acme" became RQ-2140 on 1 March; the window is 48 hours
+  - Priya's ask "NDA with Acme" became RQ-2140 on 1 March, and Sam completed RQ-2140 on 8 March
 when: Priya asks the same on 10 March
 then:
   - a new request is raised; nothing is joined
@@ -224,11 +229,11 @@ None: the request joined to keeps its status and its owner; a joined line moves 
 | legal-request.join-channel-ask.k.who-may | who-may | n/a: started only by the raising, never by a person |
 | legal-request.join-channel-ask.k.time | time | legal-request.join-channel-ask.r.how-short-the-window-is |
 | legal-request.join-channel-ask.k.empty-input | empty-input | legal-request.join-channel-ask.r.what-is-the-same-person-and-thing |
-| legal-request.join-channel-ask.k.deleted-link | deleted-link | q.legal-request-channel-what-is-the-same-thing |
+| legal-request.join-channel-ask.k.deleted-link | deleted-link | legal-request.join-channel-ask.r.how-short-the-window-is |
 | legal-request.join-channel-ask.k.read-cap | read-cap | n/a: it reads only the open requests of one sender inside the window, which are few |
 | legal-request.join-channel-ask.k.outside-value | outside-value | n/a: the reply holds the request's own number and link, read from the request |
-| legal-request.join-channel-ask.k.outside-must-not-hold | outside-must-not-hold | q.legal-request-channel-what-a-reply-must-not-hold |
-| legal-request.join-channel-ask.k.part-done | part-done | q.legal-request-channel-what-kind-a-joined-line-is |
+| legal-request.join-channel-ask.k.outside-must-not-hold | outside-must-not-hold | legal-request.read-channel-ask.r.what-a-reply-must-not-hold |
+| legal-request.join-channel-ask.k.part-done | part-done | legal-request.join-channel-ask.r.what-the-joined-line-is |
 | legal-request.join-channel-ask.k.call-fails | call-fails | q.legal-request-channel-a-reply-that-did-not-go-out |
 
 ## 7. Screen text that must match
@@ -246,8 +251,8 @@ default_if_no_answer: 48 hours from the first ask, and only while the first requ
 door: two-way
 level: main
 who: the PM, Apoorva Ankit
-status: open
-answer: none
+status: answered
+answer: the third option, not the recommendation, Nishtha Sharma on 2026-11-21 - pm:answers.md "for as long as the first request is open". A deleted request is not open, so it takes no join
 ```
 
 ```question
@@ -260,8 +265,8 @@ default_if_no_answer: same person is the same sender address; same thing is Clav
 door: two-way
 level: edge
 who: the PM, Apoorva Ankit
-status: open
-answer: none
+status: answered
+answer: the third option, not the recommendation, Nishtha Sharma on 2026-11-21 - pm:answers.md "Clavia judges it from the words alone". A deleted first request takes no join, since only an open request does (q.legal-request-channel-how-short-the-window-is)
 ```
 
 ```question
@@ -274,8 +279,8 @@ default_if_no_answer: wait
 door: one-way
 level: edge
 who: the PM, Apoorva Ankit
-status: open
-answer: none
+status: answered
+answer: the first option, Nishtha Sharma on 2026-11-21 - pm:answers.md "the ask is a reply line from the asker, via the channel it came on; the join is one event line; both are written in one call, so neither is left without the other". Carried by dec.2026-11-21.a-joined-ask-is-a-reply-line-and-an-event-line
 ```
 
 ```question
@@ -288,8 +293,8 @@ default_if_no_answer: wait
 door: one-way
 level: edge
 who: the PM, Apoorva Ankit
-status: open
-answer: none
+status: answered
+answer: the first option, Nishtha Sharma on 2026-11-21 - pm:answers.md "with its link, and the second thread stays joined too". Carried by dec.2026-11-21.the-asker-is-told-of-a-join
 ```
 
 ```question

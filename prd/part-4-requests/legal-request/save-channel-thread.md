@@ -7,7 +7,7 @@ title: Keep the channel thread on the request, so replies reach the asker
 feature: feat.intake-channels.scope.what-goes-back
 who_may: [actor.channel]
 started_from: []
-started_by: [legal-request.raise-from-channel, legal-request.join-channel-ask]
+started_by: [legal-request.raise-from-channel, legal-request.join-channel-ask, legal-request.submit-slack-form]
 touches: []
 writes_fields: [legal-request.f.thread]
 writes_history: []
@@ -49,7 +49,7 @@ sources:
 ```
 
 #### legal-request.save-channel-thread.r.a-joined-second-thread-is-kept-too · A second thread joined to a request is kept beside the first
-**When** a second ask joins a request, **the system shall** keep its thread beside the first one, so the asker's answer from either comes in and legal's reply reaches the thread the asker last wrote in.
+**When** a second ask joins a request, **the system shall** keep its thread in the request's thread map, which holds a list of threads, so the asker's answer from any of them comes in and legal's reply goes to the one the asker last wrote in.
 
 ```rule
 id: legal-request.save-channel-thread.r.a-joined-second-thread-is-kept-too
@@ -57,17 +57,52 @@ ears: event
 uses: [legal-request.f.thread]
 cases: [outside]
 states: []
-status: unknown
-decision: none
+status: decided
+decision: dec.2026-11-21.the-thread-map-holds-a-list-of-threads
 questions: [q.legal-request-channel-where-a-second-thread-is-kept]
 level: edge
 examples: [legal-request.save-channel-thread.x.two-threads]
 proofs: []
 sources:
   - pm:answers.md "joins the first and adds a line to its thread"
+  - pm:answers.md "the thread map holds a list of threads; the asker's answer from any of them comes in; legal's reply goes to the one the asker last wrote in"
+```
+
+#### legal-request.save-channel-thread.r.a-form-request-is-joined-to-the-dm · A request raised from the Slack form is joined to the person's direct message with Clavia
+**When** a request is raised from the Slack request form, **the system shall** keep the person's direct message with Clavia as the request's thread, so the request-created message, legal's messages and the person's answers all pass through that direct message.
+
+```rule
+id: legal-request.save-channel-thread.r.a-form-request-is-joined-to-the-dm
+ears: event
+uses: [legal-request.f.thread]
+cases: [outside]
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+feature: feat.intake-channels.scope.the-request-created-message
+examples: [legal-request.save-channel-thread.x.the-form-thread-is-the-dm]
+proofs: []
+sources:
+  - pm:request-2026-11-21-slack-form-and-updates.md "or, for the form, in the person's direct message with Clavia."
+  - pm:request-2026-11-21-slack-form-and-updates.md "The thread stays joined to the request."
 ```
 
 ## 3. Examples
+
+```example
+id: legal-request.save-channel-thread.x.the-form-thread-is-the-dm
+rules: [legal-request.save-channel-thread.r.a-form-request-is-joined-to-the-dm]
+case: outside
+states: []
+given:
+  - Priya submits the Slack request form, Ask legal a question, and RQ-2160 is made
+when: the request-created message is posted in Priya's direct message with Clavia
+then:
+  - RQ-2160's thread map names that direct message
+  - read back: Sam's message to Priya on RQ-2160 lands in Priya's direct message with Clavia
+proof: none
+```
 
 ```example
 id: legal-request.save-channel-thread.x.the-map-for-priyas-thread
@@ -149,7 +184,7 @@ default_if_no_answer: wait
 door: one-way
 level: edge
 who: the PM, Apoorva Ankit
-status: open
-answer: none
+status: answered
+answer: the first option, Nishtha Sharma on 2026-11-21 - pm:answers.md "the thread map holds a list of threads; the asker's answer from any of them comes in; legal's reply goes to the one the asker last wrote in". Carried by dec.2026-11-21.the-thread-map-holds-a-list-of-threads
 ```
 

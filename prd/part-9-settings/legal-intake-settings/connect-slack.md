@@ -52,8 +52,8 @@ The recommended way reuses dec.2026-11-16.connector-levels: an organization conn
 admin on the platform, shown as a row on Settings › Connectors. Today the tab has three rows and
 Slack, Teams and Gmail are not among them (feat.settings-app.scope.connectors).
 
-#### legal-intake-settings.connect-slack.r.what-the-app-may-read · Connecting Slack gives the app only what the doorways need
-**When** Slack is connected, **the system shall** ask the workspace for the messages that tag it or legal's group, legal's own channel, its own direct messages, a channel's member list and a member's profile email, and for nothing more.
+#### legal-intake-settings.connect-slack.r.what-the-app-may-read · Connecting Slack gives the app what the doorways, the form and files need, and nothing more
+**When** Slack is connected, **the system shall** ask the workspace for the messages that tag it, legal's own channel, its own direct messages, a channel's member list and a member's profile email, and the four grants of legal-intake-settings.connect-slack.r.the-form-and-files-widen-the-grant, and for nothing more.
 
 ```rule
 id: legal-intake-settings.connect-slack.r.what-the-app-may-read
@@ -62,13 +62,15 @@ uses: [legal-request.f.source]
 cases: [outside]
 states: []
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-11-21.connecting-slack-asks-for-the-form-and-files-grant
 questions: []
 examples: [legal-intake-settings.connect-slack.x.what-is-granted]
 proofs: []
 sources:
   - pm:answers.md "Clavia must be able to see every channel where legal might be named, which is a wider connection than any other option needed"
   - pm:answers.md "a Channels tab of its own in Settings, gated to a Legal Admin, leaving Connectors for the document tools"
+  - pm:answers.md "no: only a mention of Clavia counts. Naming a lawyer or the legal team without tagging the app is not a doorway"
+  - pm:answers.md "yes: connecting Slack also asks for the create shortcut, presses on the app's messages, reading files in its joined threads and posting files, and nothing more"
 ```
 
 #### legal-intake-settings.connect-slack.r.which-channel-is-legals-own · Legal's own channel is named in one place
@@ -90,7 +92,46 @@ sources:
   - pm:answers.md "exactly one channel, named by a Legal Admin when Slack is connected"
 ```
 
+#### legal-intake-settings.connect-slack.r.the-form-and-files-widen-the-grant · Connecting Slack also gives the app the create shortcut, the form, and posting files
+**When** Slack is connected, **the system shall** also ask the workspace for the create shortcut, for presses on the app's messages, for reading files in its joined threads, and for posting files, and for nothing more.
+
+```rule
+id: legal-intake-settings.connect-slack.r.the-form-and-files-widen-the-grant
+ears: event
+uses: [legal-request.f.source]
+cases: [outside]
+states: []
+status: decided
+decision: dec.2026-11-21.connecting-slack-asks-for-the-form-and-files-grant
+questions: [q.legal-intake-settings-the-slack-grant-for-the-form-and-files]
+feature: feat.intake-channels.scope.the-slack-form
+examples: [legal-intake-settings.connect-slack.x.the-wider-grant]
+proofs: []
+sources:
+  - pm:request-2026-11-21-slack-form-and-updates.md "The form opens from Slack's create shortcut, or from the option Clavia gives in section 1."
+  - pm:request-2026-11-21-slack-form-and-updates.md "documents and new versions legal shares, with the file attached;"
+  - pm:answers.md "yes: connecting Slack also asks for the create shortcut, presses on the app's messages, reading files in its joined threads and posting files, and nothing more"
+```
+
+legal-intake-settings.connect-slack.r.what-the-app-may-read asked for what the five doorways need and
+nothing more. Nishtha Sharma's request of 2026-11-21 needed more than that, and she settled the wider
+grant on a card (dec.2026-11-21.connecting-slack-asks-for-the-form-and-files-grant).
+
 ## 3. Examples
+
+```example
+id: legal-intake-settings.connect-slack.x.the-wider-grant
+rules: [legal-intake-settings.connect-slack.r.the-form-and-files-widen-the-grant]
+case: outside
+states: []
+given:
+  - Lena, a Legal Admin, connects the company's Slack workspace
+when: Slack shows the list of what the app asks for
+then:
+  - the list holds, beside what the doorways need, the create shortcut for the request form, presses on the app's messages, reading files in its threads, and posting files
+  - read back: in Slack, Priya finds Clavia's request form under the create shortcut
+proof: none
+```
 
 ```example
 id: legal-intake-settings.connect-slack.x.slack-not-connected
@@ -116,7 +157,7 @@ given:
   - Lena, a legal admin, connects Slack on the platform
 when: the platform shows what the app asks to read
 then:
-  - it lists the messages that tag it or legal's group, the messages of legal's own channel, its own direct messages, the member list of a channel, and a member's profile email, and nothing else
+  - it lists the messages that tag it, the messages of legal's own channel, its own direct messages, the member list of a channel, and a member's profile email, and nothing else
   - read back: Settings › Connectors shows Slack as Connected
 proof: none
 ```
@@ -194,3 +235,16 @@ answer: exactly one - pm:answers.md "exactly one channel, named by a Legal Admin
 answer: none
 ```
 
+```question
+id: q.legal-intake-settings-the-slack-grant-for-the-form-and-files
+blocks: [legal-intake-settings.connect-slack.r.the-form-and-files-widen-the-grant]
+ask: Connecting Slack asks the workspace for what the doorways need and nothing more. The Slack request form, Clavia's buttons, files coming in from replies and files posted with updates each need a further grant from the workspace (a shortcut, presses on the app's messages, reading files, posting files). Does connecting Slack ask for them?
+options: [yes: connecting Slack also asks for the create shortcut, presses on the app's messages, reading files in its joined threads and posting files, and nothing more | only the shortcut and the presses; files are never read from or posted to Slack | each is a separate switch a Legal Admin turns on in Settings]
+recommended: yes: connecting Slack also asks for the create shortcut, presses on the app's messages, reading files in its joined threads and posting files, and nothing more
+default_if_no_answer: wait
+door: one-way
+level: main
+who: the PM, Nishtha Sharma
+status: answered
+answer: the first option, Nishtha Sharma on 2026-11-21 - pm:answers.md "yes: connecting Slack also asks for the create shortcut, presses on the app's messages, reading files in its joined threads and posting files, and nothing more". Carried by dec.2026-11-21.connecting-slack-asks-for-the-form-and-files-grant
+```

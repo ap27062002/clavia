@@ -9,7 +9,7 @@ status: generated
 
 Made by `build.py`. Do not edit by hand.
 
-Required pairs: 159. Full grid (every action x every link of its thing, in or out): 969 pairs, 860 not answered anywhere. The full grid is only counted.
+Required pairs: 163. Full grid (every action x every link of its thing, in or out): 1058 pairs, 946 not answered anywhere. The full grid is only counted.
 
 | action | link, state or kind | why required | answer |
 |---|---|---|---|
@@ -65,6 +65,7 @@ Required pairs: 159. Full grid (every action x every link of its thing, in or ou
 | legal-activity.legal-intake-update-field | legal-request.l.assignee | touches | keep n/a: the target of this key is outside this app and nothing of it is touched; q.legal-request-platform-user-target asks what stands behind the key |
 | legal-activity.legal-intake-update-field | legal-request.l.main-document | touches | keep n/a: the document row itself is not touched, and this book has no document action page yet: the seven are owed under dec.2026-10-30.intake-documents-back-in |
 | legal-activity.take-channel-reply | legal-activity.l.request | touches | keep legal-activity.take-channel-reply.r.the-askers-answer-comes-in |
+| legal-activity.take-channel-reply | legal-document.l.request | touches | keep legal-activity.take-channel-reply.r.a-file-in-a-reply-is-added-to-the-request |
 | legal-comment.sync-comment | legal-comment.l.document | touches | keep legal-comment.sync-comment.r.a-native-comment-becomes-a-thread |
 | legal-comment.sync-comment | legal-comment.l.request | touches | keep legal-comment.sync-comment.r.a-native-comment-becomes-a-thread |
 | legal-document.accept-reject-change | legal-document.l.artifact | touches | n/a: the app writes nothing; changes are settled in Word n/a: no rule writes it from the app since dec.2026-11-13.the-request-document-is-view-only |
@@ -109,6 +110,9 @@ Required pairs: 159. Full grid (every action x every link of its thing, in or ou
 | legal-request.legal-intake-update-draft | legal-request.l.templates | touches | keep legal-request.legal-intake-update-draft.r.the-turn-and-what-follows-from-it-are-written-and-a-value-it-cannot-read-is-reported |
 | legal-request.lift-out-joined-ask | legal-activity.l.request | touches | keep legal-request.lift-out-joined-ask.r.a-joined-line-becomes-its-own-request |
 | legal-request.raise-from-channel | legal-request.l.submitter | touches | keep legal-request.raise-from-channel.r.an-unmatched-sender-routes-like-any-other |
+| legal-request.submit-slack-form | legal-document.l.request | touches | keep legal-request.submit-slack-form.r.uploaded-files-become-documents |
+| legal-request.submit-slack-form | legal-request.l.submitter | touches | keep legal-request.open-slack-form.r.who-may-use-the-form |
+| legal-request.submit-slack-form | legal-request.l.templates | touches | keep legal-request.submit-slack-form.r.a-chosen-template-becomes-the-first-draft |
 | obj-lb-document-version.finish-review | obj-lb-document-version.l.document | touches | unknown q.obj-lb-contract-review-clause-where-redline-work-is-saved |
 | obj-lb-playbook-clause.add | obj-lb-playbook-clause.l.playbook | touches | keep obj-lb-playbook-clause.add.r.a-new-clause-lands-where-asked |
 | obj-lb-playbook-version.lb-playbook-publish | obj-lb-playbook-version.l.author | touches | keep obj-lb-playbook-version.r.the-author-is-the-platform-stamp |

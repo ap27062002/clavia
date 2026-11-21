@@ -620,3 +620,54 @@ Copy a question's answer line from questions.md into the table, then fill in who
 | q.legal-request-channel-a-mention-of-legal-without-clavia | Apoorva Ankit | 2026-11-20 | no: only a mention of Clavia counts. Naming a lawyer or the legal team without tagging the app is not a doorway. This narrows her answer of 2026-11-18, which was that legal being mentioned or the app being tagged both counted. What it buys is that Clavia never has to work out who the lawyers are in any channel it can see, and nobody raises a request by discussing legal in passing |
 | q.obj-lb-playbook-send-to-clavia-commenter | Sujal Aggarwal | 2026-11-20 | no, as today: only someone who may send in the playbook's chat (its owner, or an Admin or a Contributor on that chat) is offered Send to Clavia; a Commenter is not — "only where the person can chat then only he can send to clavia" |
 | q.obj-lb-playbook-send-to-clavia-from-link-page | Sujal Aggarwal | 2026-11-20 | no change: Send to Clavia stays off the published link page, the read-only view — "idts" (I don't think so) |
+| q.legal-request-channel-whose-name-a-reply-goes-out-under | Nishtha Sharma | 2026-11-21 | as the app, starting with the lawyer's name, such as "Sam (legal): ..." |
+| q.legal-request-channel-a-message-that-is-no-ask | Nishtha Sharma | 2026-11-21 | nothing at all |
+| q.legal-request-channel-when-nothing-covers-the-ask | Nishtha Sharma | 2026-11-21 | it says it cannot answer from the company's papers, and asks whether to raise it as a request |
+| q.legal-request-channel-who-the-mail-reply-goes-to | Nishtha Sharma | 2026-11-21 | everyone on the mail, as reply-all |
+| q.intake-channels-how-many-days-is-a-few | Nishtha Sharma | 2026-11-21 | seven, so a working week covers somebody who asked on a Friday and read it on the Monday |
+| q.intake-channels-load | Nishtha Sharma | 2026-11-21 | several times the form, on the reading that making asking free makes people ask more |
+| q.intake-channels-cost | Nishtha Sharma | 2026-11-21 | a figure per ask, with a ceiling a day for the whole workspace so a noisy channel cannot run away with it |
+| q.legal-request-channel-how-short-the-window-is | Nishtha Sharma | 2026-11-21 | for as long as the first request is open |
+| q.legal-request-channel-what-a-lifted-out-request-gets | Nishtha Sharma | 2026-11-21 | the asker of the line is the submitter, the call is made as actor.channel, and it is routed like any channel ask |
+| q.legal-request-channel-what-the-raised-request-holds | Nishtha Sharma | 2026-11-21 | the ask's words as the detail, the type the reading found as one of the request types (Other when none fits), and the message's files as documents |
+| q.legal-request-channel-a-file-in-the-thread | Nishtha Sharma | 2026-11-21 | Clavia replies to the requester: 'I see you have uploaded something, do you want me to add this in documents in the request' |
+| q.legal-request-channel-a-thread-whose-request-is-gone | Nishtha Sharma | 2026-11-21 | nothing, with no reply |
+| q.legal-request-channel-who-else-writes-in-the-thread | Nishtha Sharma | 2026-11-21 | show a pop up to add them to the deal team; if they are not added, their words do not count |
+| q.legal-request-channel-is-the-asker-told-of-a-join | Nishtha Sharma | 2026-11-21 | yes: one reply "Added to RQ-n" with its link, and the second thread stays joined too |
+| q.legal-request-channel-what-a-reply-must-not-hold | Nishtha Sharma | 2026-11-21 | no internal link other than the request's own link, no other request's number or words, no note written inside legal, and no more than the reading in one short message |
+| q.legal-request-channel-what-kind-a-joined-line-is | Nishtha Sharma | 2026-11-21 | the ask is a reply line from the asker, via the channel it came on; the join is one event line; both are written in one call, so neither is left without the other |
+| q.legal-request-channel-where-a-second-thread-is-kept | Nishtha Sharma | 2026-11-21 | the thread map holds a list of threads; the asker's answer from any of them comes in; legal's reply goes to the one the asker last wrote in |
+| q.legal-request-channel-who-may-lift-out | Nishtha Sharma | 2026-11-21 | the lawyer the request is assigned to, and a legal admin |
+| q.legal-request-channel-a-paper-that-is-gone | Nishtha Sharma | 2026-11-21 | archived and deleted ones are never a source |
+| q.legal-request-channel-an-ask-with-no-words | Nishtha Sharma | 2026-11-21 | it asks what the person needs from legal, and reads their next line |
+| q.legal-request-channel-how-a-reading-is-changed | Nishtha Sharma | 2026-11-21 | they say the other kind in words, and Clavia goes on as that kind |
+| q.legal-request-channel-what-counts-as-a-no | Nishtha Sharma | 2026-11-21 | both: any plain no from the person who asked, read by Clavia, or a button under the answer pressed by the person who asked; nobody else's line or press counts |
+| q.legal-request-channel-what-is-the-same-thing | Nishtha Sharma | 2026-11-21 | Clavia judges it from the words alone |
+| q.legal-request-channel-the-form-raises-without-a-reading | Nishtha Sharma | 2026-11-21 | yes: submitting the form raises the request at once, with no reading shown and no confirm, because the fields are the person's own words |
+| q.legal-request-channel-a-form-with-no-due-date | Nishtha Sharma | 2026-11-21 | a form with no due date makes a request with no due date, and legal sets one later |
+| q.legal-activity-channel-every-requester-view-update-goes-out | Nishtha Sharma | 2026-11-21 | every update the requester view shows is posted in the thread, as one line and at most one sentence, with no confirm |
+| q.legal-activity-channel-a-shared-file-posted-into-a-channel | Nishtha Sharma | 2026-11-21 | the file is attached only when the thread is the asker's direct message with Clavia; in a channel, a line and a link |
+| q.legal-activity-channel-a-file-becomes-the-next-version | Nishtha Sharma | 2026-11-21 | before storing, Clavia asks the person who posted the file in the thread whether this is a different version of the same document; only on their yes is it added as that document's next version |
+| q.legal-activity-channel-a-note-naming-the-asker-goes-out | Nishtha Sharma | 2026-11-21 | yes: an Activity comment that @-mentions the person who asked goes to their thread and their requester view, the same as Message [Requester], after the room is shown |
+| q.legal-intake-settings-the-slack-grant-for-the-form-and-files | Nishtha Sharma | 2026-11-21 | yes: connecting Slack also asks for the create shortcut, presses on the app's messages, reading files in its joined threads and posting files, and nothing more |
+| q.legal-request-channel-a-link-the-asker-cannot-open | Nishtha Sharma | 2026-11-21 | the message with no link for them |
+| q.legal-request-channel-who-may-use-the-form | Nishtha Sharma | 2026-11-21 | anybody in the connected workspace, matched to a user by address as on every doorway, and kept as a name and an address when no user has it |
+| q.legal-request-channel-the-only-message-with-an-action | Nishtha Sharma | 2026-11-21 | from the request-created message on, it is the only one with an action (its link to the requester view); the two options and the confirm before it keep their own buttons |
+| q.legal-request-channel-what-the-contract-form-requires | Nishtha Sharma | 2026-11-21 | yes, all three are required, and the form will not submit without them |
+| q.legal-request-channel-what-type-a-form-gets | Nishtha Sharma | 2026-11-21 | Ask legal a question is Advice; a contract form's type is read off its fields by the create run, as New Request's is |
+| q.legal-request-channel-where-the-forms-due-date-goes | Nishtha Sharma | 2026-11-21 | the date the person asked for, kept as needed-by, and the due date is the later of it and the rule's floor, as for every request |
+| q.legal-request-channel-which-key-details-the-message-shows | Nishtha Sharma | 2026-11-21 | the title, the type, who in legal has it (or Not assigned yet), the status, and the due date when there is one |
+| q.legal-request-channel-who-has-it-when-nobody-does | Nishtha Sharma | 2026-11-21 | the lawyer's name or Unassigned, and the status as legal's list names it |
+| q.legal-request-channel-a-form-file-the-request-cannot-hold | Nishtha Sharma | 2026-11-21 | the request is raised without it, and the request-created message names the file that did not come in |
+| q.legal-request-channel-a-form-template-that-is-gone | Nishtha Sharma | 2026-11-21 | the form stays open, says the template is no longer there, and raises nothing |
+| q.legal-request-channel-options-nobody-picks | Nishtha Sharma | 2026-11-21 | the same few days as an answered ask, after which a reply starts a fresh ask |
+| q.legal-request-channel-what-counts-as-an-ask-for-an-update | Nishtha Sharma | 2026-11-21 | Clavia's reading decides |
+| q.legal-request-channel-what-counts-as-asking-to-create | Nishtha Sharma | 2026-11-21 | it asks for a request and names no counterparty, document or question, so "create a request" or "I need legal" gets the options; a bare tag of Clavia with no other words gets the options too |
+| q.legal-request-channel-which-templates-the-form-offers | Nishtha Sharma | 2026-11-21 | the same templates the New Request form in the app lists, all of them, with a search box when there are more than Slack shows at once |
+| q.legal-request-channel-who-may-pick-an-option | Nishtha Sharma | 2026-11-21 | yes, and whoever picks becomes the asker |
+| q.legal-request-channel-a-bare-tag-of-clavia | Nishtha Sharma | 2026-11-21 | a question asking what the person needs from legal, and Clavia reads their next line |
+| q.legal-request-channel-who-sees-the-deal-team-pop-up | Nishtha Sharma | 2026-11-21 | the pop-up is shown to the legal admin, the assignee and the deal team |
+| q.legal-request-channel-a-thread-file-not-added | Nishtha Sharma | 2026-11-21 | the file stays on the reply line only, as a file sent on the requester view is kept; a no to the version question adds it as a document of its own; a file that cannot be fetched or is not Word leaves the line with its words and a note that the file did not come |
+| q.legal-request-channel-a-file-from-somebody-else-in-the-thread | Nishtha Sharma | 2026-11-21 | the person who posted it is asked both |
+| q.legal-request-channel-a-request-with-no-due-date-on-the-list | Nishtha Sharma | 2026-11-21 | the Due column shows No due date, it sorts after every dated request, and it is never overdue until legal sets a date |
+| q.legal-request-channel-where-the-deal-team-pop-up-shows | Nishtha Sharma | 2026-11-21 | the scope stays the same: only legal can change the deal team. Only the legal people on the deal team can update the deal team |

@@ -15,16 +15,28 @@ Each line names where its words come from. The action's own page is [part-4-requ
 - **Who may:** Channel (`actor.channel`).
 - **Started from:** Channel (outside).
 - **Where the code starts it:** `actor.channel`.
-- **Its own rules:** 5 (1 decided, 4 unknown).
-- **Linked things it reaches:** 1 rows. **People part way through:** 0 rows.
-- **At a glance:** legal-activity.l.request → keep. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
+- **Its own rules:** 12 (10 decided, 2 unknown).
+- **Linked things it reaches:** 2 rows. **People part way through:** 0 rows.
+- **At a glance:** legal-activity.l.request → keep; legal-document.l.request → keep. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
 
 ## 1. What it does
 
 Not built yet (`ours: no-code-yet`). A request raised from a channel stays joined to its thread.
 When the person who asked writes in that thread, or replies to the mail, their words come into the
 request as a reply line, marked with the channel. Legal reads it on the request page like any
-other line.
+other line. Somebody else who writes in the thread is offered to the request's deal team, and their
+words count only once they are on it (dec.2026-11-21.another-writer-is-offered-to-the-deal-team).
+A file in the requester's reply is added to the request's documents only after Clavia asks them
+(dec.2026-11-21.clavia-asks-before-adding-a-thread-file), and becomes the next version of a document
+only after Clavia asks the person who posted it (dec.2026-11-21.clavia-asks-before-filing-a-next-version).
+A file not added stays on the line only, and a no to the version question makes it a document of
+its own (dec.2026-11-21.a-thread-file-not-added-stays-on-the-line). A deal-team member who posts a
+file is asked both questions (dec.2026-11-21.whoever-posts-a-thread-file-is-asked-about-it). The
+pop-up to add a writer to the deal team is shown only to legal, the legal admin, the assignee and the
+legal members of the deal team, on the request page in the app; a deal-team member who is not legal
+cannot add the writer, since only legal changes a deal team
+(dec.2026-11-21.only-legal-acts-on-the-deal-team-pop-up, which narrows
+dec.2026-11-21.the-deal-team-pop-up-goes-to-legal-and-the-deal-team).
 
 (from [part-4-requests/legal-activity/take-channel-reply.md](../part-4-requests/legal-activity/take-channel-reply.md))
 
@@ -33,28 +45,66 @@ other line.
 #### legal-activity.take-channel-reply.r.the-askers-answer-comes-in · What the asker says back in the joined thread comes into the request
 **When** the person who asked writes in a thread joined to a request, **the system shall** write their words on the request's thread as a reply line from them, marked with the channel it came on.
 - Status: decided.
-- Example legal-activity.take-channel-reply.x.priya-sends-their-draft: Given RQ-2140 was raised from Priya's thread in #deal-acme, and Sam asked her for Acme's draft. When Priya posts in the thread "here it is" with acme-nda.docx. Then RQ-2140's thread gets a reply line from Priya, via Slack, "here it is", with acme-nda.docx; read back: Sam sees the line and the file on RQ-2140's Activity tab.
+- Example legal-activity.take-channel-reply.x.priya-sends-their-draft: Given RQ-2140 was raised from Priya's thread in #deal-acme, and Sam asked her for Acme's draft. When Priya posts in the thread "here it is" with acme-nda.docx. Then RQ-2140's thread gets a reply line from Priya, via Slack, "here it is"; Clavia replies in Priya's thread "Sent your answer to Sam on RQ-2140.", and asks "I see you have uploaded something, do you want me to add this in documents in the request"; read back: Sam sees the line on RQ-2140's Activity tab, and acme-nda.docx is on its Documents tab once Priya says yes.
 
-#### legal-activity.take-channel-reply.r.only-the-askers-lines-come-in · Lines from other people in the thread do not come in
-**When** somebody other than the person who asked writes in a joined thread, **the system shall** not bring their words into the request.
-- Status: unknown; open: q.legal-request-channel-who-else-writes-in-the-thread.
-- Example legal-activity.take-channel-reply.x.omar-writes-in-the-thread: Given RQ-2140 is joined to Priya's thread in #deal-acme. When Omar writes "I think they will push back" in the thread. Then nothing is written on RQ-2140; read back: RQ-2140's Activity tab holds no line from Omar.
-- Example legal-activity.take-channel-reply.x.priya-sends-their-draft: Given RQ-2140 was raised from Priya's thread in #deal-acme, and Sam asked her for Acme's draft. When Priya posts in the thread "here it is" with acme-nda.docx. Then RQ-2140's thread gets a reply line from Priya, via Slack, "here it is", with acme-nda.docx; read back: Sam sees the line and the file on RQ-2140's Activity tab.
+#### legal-activity.take-channel-reply.r.a-writer-off-the-deal-team-is-offered-to-it · Somebody off the deal team who writes in the thread is offered to it, and their words do not count unless they are added
+**When** somebody other than the person who asked writes in a joined thread, **the system shall** bring their words into the request only when they are on the request's deal team, and **shall** show a pop-up to add them to the deal team when they are not; if they are not added, their words **shall** not count.
+- Status: decided; answered: q.legal-request-channel-who-else-writes-in-the-thread.
+- Example legal-activity.take-channel-reply.x.omar-writes-in-the-thread: Given RQ-2140 is joined to Priya's thread in #deal-acme, and Omar is not on its deal team. When Omar writes "I think they will push back" in the thread, and nobody adds him to the deal team. Then a pop-up offering to add Omar to RQ-2140's deal team is shown on RQ-2140's request page in the app to the legal admin, RQ-2140's assignee and the legal members of its deal team, and not to its deal-team members who are not legal; nothing is written on RQ-2140; read back: RQ-2140's Activity tab holds no line from Omar.
+- Example legal-activity.take-channel-reply.x.priya-sends-their-draft: Given RQ-2140 was raised from Priya's thread in #deal-acme, and Sam asked her for Acme's draft. When Priya posts in the thread "here it is" with acme-nda.docx. Then RQ-2140's thread gets a reply line from Priya, via Slack, "here it is"; Clavia replies in Priya's thread "Sent your answer to Sam on RQ-2140.", and asks "I see you have uploaded something, do you want me to add this in documents in the request"; read back: Sam sees the line on RQ-2140's Activity tab, and acme-nda.docx is on its Documents tab once Priya says yes.
 
-#### legal-activity.take-channel-reply.r.a-file-comes-in-with-the-line · A file the asker posts in the thread comes in with the line
-**When** the asker's line in a joined thread holds a file, **the system shall** keep the file on the line, as a file sent on the requester view is kept.
-- Status: unknown; open: q.legal-request-channel-a-file-in-the-thread.
-- Example legal-activity.take-channel-reply.x.priya-sends-their-draft: Given RQ-2140 was raised from Priya's thread in #deal-acme, and Sam asked her for Acme's draft. When Priya posts in the thread "here it is" with acme-nda.docx. Then RQ-2140's thread gets a reply line from Priya, via Slack, "here it is", with acme-nda.docx; read back: Sam sees the line and the file on RQ-2140's Activity tab.
+#### legal-activity.take-channel-reply.r.who-sees-the-deal-team-pop-up · The pop-up to add a writer to the deal team is shown only to legal: the legal admin, the assignee and the legal members of the deal team
+**When** somebody off the deal team writes in a joined thread, **the system shall** show the pop-up offering to add them to the request's deal team only to legal, the legal admin, the assignee and the legal members of the deal team, and **shall not** show it to a deal-team member who is not legal.
+- Status: decided; answered: q.legal-request-channel-who-sees-the-deal-team-pop-up, q.legal-request-channel-where-the-deal-team-pop-up-shows.
+- Example legal-activity.take-channel-reply.x.omar-writes-in-the-thread: Given RQ-2140 is joined to Priya's thread in #deal-acme, and Omar is not on its deal team. When Omar writes "I think they will push back" in the thread, and nobody adds him to the deal team. Then a pop-up offering to add Omar to RQ-2140's deal team is shown on RQ-2140's request page in the app to the legal admin, RQ-2140's assignee and the legal members of its deal team, and not to its deal-team members who are not legal; nothing is written on RQ-2140; read back: RQ-2140's Activity tab holds no line from Omar.
+
+#### legal-activity.take-channel-reply.r.where-the-pop-up-shows · The pop-up shows on the request page in the app, and only legal may add the writer from it
+**When** somebody off the deal team writes in a joined thread, **the system shall** show the pop-up on the request page in the app, where legal changes a deal team, and **shall** let only legal, the legal admin, the assignee and the legal members of the deal team, add the writer from it; a deal-team member who is not legal **shall not** add them.
+- Status: decided; answered: q.legal-request-channel-where-the-deal-team-pop-up-shows.
+- Example legal-activity.take-channel-reply.x.omar-writes-in-the-thread: Given RQ-2140 is joined to Priya's thread in #deal-acme, and Omar is not on its deal team. When Omar writes "I think they will push back" in the thread, and nobody adds him to the deal team. Then a pop-up offering to add Omar to RQ-2140's deal team is shown on RQ-2140's request page in the app to the legal admin, RQ-2140's assignee and the legal members of its deal team, and not to its deal-team members who are not legal; nothing is written on RQ-2140; read back: RQ-2140's Activity tab holds no line from Omar.
+
+#### legal-activity.take-channel-reply.r.a-writers-line-once-they-are-added · Whether the line that set the pop-up off comes into the request once the writer is added
+**When** legal adds a writer to the deal team from the pop-up, **the system shall** bring the line that set the pop-up off into the request as a line from them.
+- Status: unknown; open: q.legal-request-channel-a-writers-line-once-they-are-added.
+- Example legal-activity.take-channel-reply.x.omar-writes-in-the-thread: Given RQ-2140 is joined to Priya's thread in #deal-acme, and Omar is not on its deal team. When Omar writes "I think they will push back" in the thread, and nobody adds him to the deal team. Then a pop-up offering to add Omar to RQ-2140's deal team is shown on RQ-2140's request page in the app to the legal admin, RQ-2140's assignee and the legal members of its deal team, and not to its deal-team members who are not legal; nothing is written on RQ-2140; read back: RQ-2140's Activity tab holds no line from Omar.
+
+#### legal-activity.take-channel-reply.r.a-file-comes-in-with-the-line · A file not added stays on the line; a no to the version question makes it a document of its own; a file that cannot come in leaves a note
+**When** a file on a line in a joined thread is not added to the request's documents, or cannot come in, **the system shall** keep the file on the reply line only, as a file sent on the requester view is kept, when the requester says no or does not answer; **shall** add it as a document of its own when the person who posted it says no to the version question; and **shall** leave the line with its words and a note that the file did not come when the file cannot be fetched or is not a Word file.
+- Status: decided; answered: q.legal-request-channel-a-thread-file-not-added.
+- Example legal-activity.take-channel-reply.x.priya-sends-their-draft: Given RQ-2140 was raised from Priya's thread in #deal-acme, and Sam asked her for Acme's draft. When Priya posts in the thread "here it is" with acme-nda.docx. Then RQ-2140's thread gets a reply line from Priya, via Slack, "here it is"; Clavia replies in Priya's thread "Sent your answer to Sam on RQ-2140.", and asks "I see you have uploaded something, do you want me to add this in documents in the request"; read back: Sam sees the line on RQ-2140's Activity tab, and acme-nda.docx is on its Documents tab once Priya says yes.
+- Example legal-activity.take-channel-reply.x.priya-says-no-to-the-file: Given RQ-2140 came from Priya's thread in #deal-acme. When Priya posts "old copy, for reference" with the 2019 Acme NDA as a Word file, and says no when Clavia asks whether to add it to the request's documents. Then her line comes in with the file on it, and no document is made; read back: RQ-2140's Activity tab shows Priya's line with the 2019 file on it, and its Documents tab is unchanged.
+- Example legal-activity.take-channel-reply.x.not-a-new-version: Given RQ-2140 holds the document Acme NDA at version 1, and came from Priya's thread. When Priya posts the Acme side letter as a Word file, says yes to adding it, and no when Clavia asks whether it is a different version of Acme NDA. Then the file is added as a document of its own, and Acme NDA stays at version 1; read back: RQ-2140's Documents tab shows Acme NDA at version 1 and the side letter as a second document.
+- Example legal-activity.take-channel-reply.x.a-pdf-in-the-thread: Given RQ-2140 came from Priya's thread in #deal-acme. When Priya posts "signed scan attached" with a scanned PDF, which is not a Word file. Then her words come in as a line, with a note that the file did not come; read back: RQ-2140's Activity tab shows "signed scan attached" and the note, and its Documents tab is unchanged.
 
 #### legal-activity.take-channel-reply.r.a-line-comes-in-once · The same message delivered twice comes in once
 **When** the channel delivers the asker's message again, **the system shall** write nothing the second time.
 - Status: unknown; open: q.legal-request-channel-a-second-delivery, q.legal-request-channel-what-the-thread-link-holds.
 - Example legal-activity.take-channel-reply.x.delivered-twice: Given Priya's "here it is" came into RQ-2140. When Slack delivers the same message again. Then nothing more is written; read back: RQ-2140's Activity tab holds one "here it is".
 
-#### legal-activity.take-channel-reply.r.a-deleted-request-takes-nothing · A thread whose request is gone brings nothing in
-**When** the asker writes in a thread whose request was deleted, **the system shall** write nothing and reply once that the request is gone and they may ask again.
-- Status: unknown; open: q.legal-request-channel-a-thread-whose-request-is-gone.
-- Example legal-activity.take-channel-reply.x.the-request-was-deleted: Given RQ-2140 was raised from Priya's thread and later deleted. When Priya writes "any news?" in the thread. Then nothing is written; Clavia replies once "That request is gone. Tag me to ask again."; read back: no request holds Priya's line.
+#### legal-activity.take-channel-reply.r.a-deleted-request-takes-nothing · A thread whose request is gone brings nothing in, and gets no reply
+**When** the asker writes in a thread whose request was deleted, **the system shall** write nothing and **shall not** reply.
+- Status: decided; answered: q.legal-request-channel-a-thread-whose-request-is-gone.
+- Example legal-activity.take-channel-reply.x.the-request-was-deleted: Given RQ-2140 was raised from Priya's thread and later deleted. When Priya writes "any news?" in the thread. Then nothing is written, and Clavia does not reply; read back: no request holds Priya's line, and the thread holds no reply after it.
+
+#### legal-activity.take-channel-reply.r.clavia-confirms-it-was-passed-on · Clavia says in the thread that the answer was passed on
+**When** the asker's line in a joined thread has been written on the request, **the system shall** reply in the thread that it was passed on to legal.
+- Status: decided.
+- Example legal-activity.take-channel-reply.x.priya-sends-their-draft: Given RQ-2140 was raised from Priya's thread in #deal-acme, and Sam asked her for Acme's draft. When Priya posts in the thread "here it is" with acme-nda.docx. Then RQ-2140's thread gets a reply line from Priya, via Slack, "here it is"; Clavia replies in Priya's thread "Sent your answer to Sam on RQ-2140.", and asks "I see you have uploaded something, do you want me to add this in documents in the request"; read back: Sam sees the line on RQ-2140's Activity tab, and acme-nda.docx is on its Documents tab once Priya says yes.
+
+#### legal-activity.take-channel-reply.r.a-file-in-a-reply-is-added-to-the-request · A file in the requester's reply: Clavia asks whether to add it to the request's documents
+**When** the requester's line in a joined thread holds a file, **the system shall** reply to the requester in the thread "I see you have uploaded something, do you want me to add this in documents in the request", and **shall** add the file to the request as one of its documents, through legal-document.add, on their yes.
+- Status: decided; answered: q.legal-request-channel-a-file-in-the-thread.
+- Example legal-activity.take-channel-reply.x.priya-sends-their-draft: Given RQ-2140 was raised from Priya's thread in #deal-acme, and Sam asked her for Acme's draft. When Priya posts in the thread "here it is" with acme-nda.docx. Then RQ-2140's thread gets a reply line from Priya, via Slack, "here it is"; Clavia replies in Priya's thread "Sent your answer to Sam on RQ-2140.", and asks "I see you have uploaded something, do you want me to add this in documents in the request"; read back: Sam sees the line on RQ-2140's Activity tab, and acme-nda.docx is on its Documents tab once Priya says yes.
+
+#### legal-activity.take-channel-reply.r.a-matching-file-becomes-the-next-version · A file that may be a new version: Clavia asks the person who posted it, and only on their yes is it the next version
+**When** a file in a joined thread may be a new version of one of the request's documents, **the system shall**, before storing it, ask the person who posted the file in the thread whether this is a different version of the same document, and **shall** add it as that document's next version only on their yes.
+- Status: decided; answered: q.legal-activity-channel-a-file-becomes-the-next-version.
+- Example legal-activity.take-channel-reply.x.priya-sends-version-2: Given RQ-2140 holds the document Acme NDA at version 1, and came from Priya's thread. When Priya posts the Word file of Acme's redline in the thread with "their comments", answers yes when Clavia asks whether to add it to the request's documents, and yes when Clavia asks whether it is a different version of Acme NDA. Then Clavia asks Priya both questions in the thread before anything is stored, and adds the file as version 2 of Acme NDA on her second yes; read back: RQ-2140's Documents tab shows Acme NDA at version 2.
+
+#### legal-activity.take-channel-reply.r.a-file-from-somebody-else-is-asked-about · A file from a deal-team member who is not the requester: whom Clavia asks
+**When** somebody on the deal team who is not the person who asked posts a file in a joined thread, **the system shall** put both questions, whether to add it to the request's documents and whether it is a different version of the same document, to the person who posted it.
+- Status: decided; answered: q.legal-request-channel-a-file-from-somebody-else-in-the-thread.
+- Example legal-activity.take-channel-reply.x.ken-posts-a-file: Given RQ-2140 came from Priya's thread in #deal-acme, and Ken is on its deal team. When Ken posts the Word file of Acme's redline in the thread. Then Clavia asks Ken whether to add it to the request's documents, and whether it is a different version of Acme NDA; read back: RQ-2140's Documents tab is unchanged until Ken answers.
 
 ## 3. What happens to linked things
 
@@ -62,6 +112,8 @@ other line.
 
 - **legal-activity.l.request** (legal-activity → legal-request): **keep**. The new line points at the joined request; the request gains only a newer last activity time.
   - Rule [legal-activity.take-channel-reply.r.the-askers-answer-comes-in](../part-4-requests/legal-activity/take-channel-reply.md) · What the asker says back in the joined thread comes into the request (its words are above).
+- **legal-document.l.request** (legal-document → legal-request): **keep**. A file the requester says to add becomes a document, or the next version of one when the person who posted it says so, pointing at the joined request; a no to the version question makes it a document of its own, and a file not added stays on the line only; no other document is touched (dec.2026-11-21.clavia-asks-before-adding-a-thread-file, dec.2026-11-21.a-thread-file-not-added-stays-on-the-line).
+  - Rule [legal-activity.take-channel-reply.r.a-file-in-a-reply-is-added-to-the-request](../part-4-requests/legal-activity/take-channel-reply.md) · A file in the requester's reply: Clavia asks whether to add it to the request's documents (its words are above).
 
 ## 4. People part way through
 
@@ -73,26 +125,28 @@ None: no part-way state reaches this action.
 History types it writes, and the triggers that listen to them:
 
 - Reply (kind.legal-activity-ev.reply). Triggers that listen: none.
+- Version (kind.legal-activity-ev.version). Triggers that listen: none.
 
 ## 6. History rows it writes
 
 - A person's history row of type Reply (kind.legal-activity-ev.reply); see [kind.legal-activity-ev.reply](../part-4-requests/kinds-legal-activity-ev.md).
+- A person's history row of type Version (kind.legal-activity-ev.version); see [kind.legal-activity-ev.version](../part-4-requests/kinds-legal-activity-ev.md).
 
 ## 7. Other cases
 
 - **call-fails**: [q.legal-request-channel-a-second-delivery](../part-4-requests/legal-request/notice-channel-ask.md). Open question: A channel can deliver the same message twice, and nothing on the platform drops the second one. How is the second delivery known?
 - **copy**: n/a, a line is never copied.
-- **deleted-link**: [legal-activity.take-channel-reply.r.a-deleted-request-takes-nothing](../part-4-requests/legal-activity/take-channel-reply.md) · A thread whose request is gone brings nothing in (unknown; open: q.legal-request-channel-a-thread-whose-request-is-gone).
-- **empty-input**: [q.legal-request-channel-a-file-in-the-thread](../part-4-requests/legal-activity/take-channel-reply.md). Open question: The asker posts a file in the joined thread, with or without words. What comes in, and what if the file cannot be fetched?
+- **deleted-link**: [legal-activity.take-channel-reply.r.a-deleted-request-takes-nothing](../part-4-requests/legal-activity/take-channel-reply.md) · A thread whose request is gone brings nothing in, and gets no reply (decided; answered: q.legal-request-channel-a-thread-whose-request-is-gone).
+- **empty-input**: [legal-activity.take-channel-reply.r.a-file-comes-in-with-the-line](../part-4-requests/legal-activity/take-channel-reply.md) · A file not added stays on the line; a no to the version question makes it a document of its own; a file that cannot come in leaves a note (decided; answered: q.legal-request-channel-a-thread-file-not-added).
 - **outside**: [legal-activity.take-channel-reply.r.the-askers-answer-comes-in](../part-4-requests/legal-activity/take-channel-reply.md) · What the asker says back in the joined thread comes into the request (decided).
-- **outside-must-not-hold**: [q.legal-request-channel-what-a-reply-must-not-hold](../part-4-requests/legal-request/read-channel-ask.md). Open question: Clavia's replies go into rooms with other people in them. Besides what the PM already allowed, what must a reply never hold?
+- **outside-must-not-hold**: [legal-request.read-channel-ask.r.what-a-reply-must-not-hold](../part-4-requests/legal-request/read-channel-ask.md) · What a reply Clavia posts must never hold (decided; answered: q.legal-request-channel-what-a-reply-must-not-hold).
 - **outside-value**: n/a, the words and the file are the asker's own, read from the channel.
-- **part-done**: [q.legal-request-channel-a-file-in-the-thread](../part-4-requests/legal-activity/take-channel-reply.md). Open question: The asker posts a file in the joined thread, with or without words. What comes in, and what if the file cannot be fetched?
+- **part-done**: [legal-activity.take-channel-reply.r.a-file-comes-in-with-the-line](../part-4-requests/legal-activity/take-channel-reply.md) · A file not added stays on the line; a no to the version question makes it a document of its own; a file that cannot come in leaves a note (decided; answered: q.legal-request-channel-a-thread-file-not-added).
 - **read-cap**: n/a, it reads the one request whose thread map names this thread.
 - **same-time**: [legal-activity.take-channel-reply.r.a-line-comes-in-once](../part-4-requests/legal-activity/take-channel-reply.md) · The same message delivered twice comes in once (unknown; open: q.legal-request-channel-a-second-delivery, q.legal-request-channel-what-the-thread-link-holds).
 - **server-check**: n/a, started only by the channel connection; nobody calls it from a browser.
 - **time**: n/a, the thread stays joined for as long as the request exists.
-- **who-may**: [legal-activity.take-channel-reply.r.only-the-askers-lines-come-in](../part-4-requests/legal-activity/take-channel-reply.md) · Lines from other people in the thread do not come in (unknown; open: q.legal-request-channel-who-else-writes-in-the-thread).
+- **who-may**: [legal-activity.take-channel-reply.r.a-writer-off-the-deal-team-is-offered-to-it](../part-4-requests/legal-activity/take-channel-reply.md) · Somebody off the deal team who writes in the thread is offered to it, and their words do not count unless they are added (decided; answered: q.legal-request-channel-who-else-writes-in-the-thread).
 
 ## 8. Where the screen says something else
 
@@ -100,16 +154,21 @@ None: no row on its page says the screen and the system disagree.
 
 ## 9. Rules on other pages that decide part of this
 
-None.
-
+- [legal-request.read-channel-ask.r.what-a-reply-must-not-hold](../part-4-requests/legal-request/read-channel-ask.md) · What a reply Clavia posts must never hold (decided; answered: q.legal-request-channel-what-a-reply-must-not-hold).
 
 ## 10. Open questions on the way
 
-- [q.legal-request-channel-a-file-in-the-thread](../part-4-requests/legal-activity/take-channel-reply.md) (one-way door, open): The asker posts a file in the joined thread, with or without words. What comes in, and what if the file cannot be fetched? If no answer: wait.
-- [q.legal-request-channel-a-thread-whose-request-is-gone](../part-4-requests/legal-activity/take-channel-reply.md) (one-way door, open): The asker writes in a thread whose request was deleted. What happens? If no answer: wait.
-- [q.legal-request-channel-what-a-reply-must-not-hold](../part-4-requests/legal-request/read-channel-ask.md) (one-way door, open): Clavia's replies go into rooms with other people in them. Besides what the PM already allowed, what must a reply never hold? If no answer: wait.
+- [q.legal-activity-channel-a-file-becomes-the-next-version](../part-4-requests/legal-activity/take-channel-reply.md) (one-way door, answered): Nishtha Sharma's request says a file in the asker's reply that is a new version of one of the request's documents is added as that document's next version. That is a judgement Clavia makes and nobody confirms - like the join of two asks, which Apoorva Ankit ruled must be undoable by the assignee or a Legal Admin. A wrong match puts somebody's file into the wrong document's history. Which holds? If no answer: wait.
+- [q.legal-request-channel-a-file-from-somebody-else-in-the-thread](../part-4-requests/legal-activity/take-channel-reply.md) (one-way door, answered): You answered that Clavia asks the requester whether to add an uploaded file to the request's documents, and asks the person who posted it whether it is a different version of the same document. Now a deal-team member's words count in the thread too, so somebody who is not the requester may post the file. Who is asked each question then? If no answer: wait.
+- [q.legal-request-channel-a-file-in-the-thread](../part-4-requests/legal-activity/take-channel-reply.md) (one-way door, answered): The asker posts a file in the joined thread, with or without words. What comes in, and what if the file cannot be fetched? If no answer: wait.
+- [q.legal-request-channel-a-thread-file-not-added](../part-4-requests/legal-activity/take-channel-reply.md) (one-way door, answered): You answered that Clavia asks the requester whether to add a file from their reply to the request's documents, and asks whoever posted it whether it is a different version of the same document before storing it. What happens to the file when they say no to either, or do not answer, and when the file cannot be fetched or is not a Word file, which is all a request's documents can be today? If no answer: wait.
+- [q.legal-request-channel-a-thread-whose-request-is-gone](../part-4-requests/legal-activity/take-channel-reply.md) (one-way door, answered): The asker writes in a thread whose request was deleted. What happens? If no answer: wait.
+- [q.legal-request-channel-a-writers-line-once-they-are-added](../part-4-requests/legal-activity/take-channel-reply.md) (one-way door, open): You answered that only legal, the legal admin, the assignee and the legal members of the deal team, may add somebody who writes in a joined thread to the deal team, from a pop-up on the request page. Their words do not count unless they are added. Once legal adds them, does the line that set the pop-up off come into the request? If no answer: wait.
+- [q.legal-request-channel-what-a-reply-must-not-hold](../part-4-requests/legal-request/read-channel-ask.md) (one-way door, answered): Clavia's replies go into rooms with other people in them. Besides what the PM already allowed, what must a reply never hold? If no answer: wait.
 - [q.legal-request-channel-what-the-thread-link-holds](../part-4-requests/legal-request/save-channel-thread.md) (one-way door, open): Which keys does the request's thread map hold for each channel? The store declares none (q.legal-request-undeclared-json-shapes was left to the developers). A reply needs, on Slack, the team, the channel and the thread's time; on Teams, the team, the channel or chat and the message id; on mail, the mailbox, the conversation or thread id and the message id. If no answer: wait.
-- [q.legal-request-channel-who-else-writes-in-the-thread](../part-4-requests/legal-activity/take-channel-reply.md) (one-way door, open): A joined thread is in a channel, and other people write in it too. Whose lines come into the request? If no answer: wait.
+- [q.legal-request-channel-where-the-deal-team-pop-up-shows](../part-4-requests/legal-activity/take-channel-reply.md) (one-way door, answered): You answered that the pop-up to add somebody who writes in a joined thread to the deal team is shown to the legal admin, the assignee and the deal team. Where does each of them see it, and does the line that set it off come into the request once the writer is added? Note that today only legal may change a deal team (legal-activity.legal-intake-change-deal-team), so letting a deal-team member add somebody from the pop-up is a permission change. If no answer: wait.
+- [q.legal-request-channel-who-else-writes-in-the-thread](../part-4-requests/legal-activity/take-channel-reply.md) (one-way door, answered): A joined thread is in a channel, and other people write in it too. Whose lines come into the request? If no answer: wait.
+- [q.legal-request-channel-who-sees-the-deal-team-pop-up](../part-4-requests/legal-activity/take-channel-reply.md) (one-way door, answered): You answered that when somebody else writes in a joined thread, a pop-up offers to add them to the deal team, and if they are not added their words do not count. A pop-up needs somebody in front of it. Only legal may change a deal team today (legal-activity.legal-intake-change-deal-team). Who is shown the pop-up, and does the line that set it off come into the request once they are added? If no answer: wait.
 - [q.legal-request-channel-a-second-delivery](../part-4-requests/legal-request/notice-channel-ask.md) (two-way door, open): A channel can deliver the same message twice, and nothing on the platform drops the second one. How is the second delivery known? If no answer: by the message's own id from the channel (Slack's event id, the Teams message id, the mail's message id), checked before anything is read or sent.
 
 See also: [the legal-activity page](../part-4-requests/legal-activity/00-about.md), [points at me](../generated/points-at-me.md), [all answer pages](index.md).

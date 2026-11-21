@@ -849,7 +849,7 @@ goal: hand an NDA to legal from the deal channel without opening the app, and an
 | 8 | legal-request.save-channel-thread | actor.channel | reader | RQ-2140's thread map names Priya's Slack thread | up to 1 minute; look again every 10 seconds |
 | 9 | legal-intake-settings.legal-intake-create-request | actor.channel | reader | RQ-2140 is on the Intake list with Source Slack, Submitted by Priya, routed to Sam | none |
 | 10 | legal-activity.legal-intake-add-note | actor.lawyer (Sam) | build for legal-activity.send-reply-to-channel; seen | Sam opens Message Priya on RQ-2140; the composer shows the others in #deal-acme with their names, and Post asks for a confirm because Ken is not on the deal team | none |
-| 11 | legal-activity.send-reply-to-channel | actor.lawyer (Sam) | reader | Priya's thread in #deal-acme shows Sam's words, under the app's name with Sam's (q.legal-request-channel-whose-name-a-reply-goes-out-under, recommended); a note Sam wrote earlier is not there | up to 1 minute; look again every 10 seconds |
+| 11 | legal-activity.send-reply-to-channel | actor.lawyer (Sam) | reader | Priya's thread in #deal-acme shows Sam's words, as Clavia, with Sam's name in the text (legal-activity.send-reply-to-channel.r.whose-name-it-goes-out-under); a note Sam wrote earlier is not there | up to 1 minute; look again every 10 seconds |
 | 12 | legal-activity.take-channel-reply | actor.requester (Priya) | reader | Priya posts "here it is" with acme-nda.docx in the thread; RQ-2140's Activity shows her line, via Slack, with the file | up to 1 minute; look again every 10 seconds |
 | 13 | legal-request.listen-to-slack | actor.channel (Slack) | lead-in | Omar writes "thanks all" in #ask-legal, legal's own channel, with no tag | up to 1 minute; look again every 10 seconds |
 | 14 | legal-request.notice-channel-ask | actor.channel | build for legal-request.read-channel-ask | the line is taken because it is in legal's own channel | up to 1 minute; look again every 10 seconds |
@@ -873,8 +873,8 @@ goal: get a question answered by mail, raise it when the answer is not enough, a
 | 9 | legal-request.notice-channel-ask | actor.channel | build for legal-request.read-channel-ask | the message is taken as a mention | up to 1 minute; look again every 10 seconds |
 | 10 | legal-request.read-channel-ask | actor.channel (Clavia) | reader | the thread shows the reading of a negotiation and "Raise it as a request?" | up to 1 minute; look again every 10 seconds |
 | 11 | legal-request.raise-from-channel | actor.requester (Omar) | twice | Omar replies "yes"; no second request is made | up to 1 minute; look again every 10 seconds |
-| 12 | legal-request.join-channel-ask | actor.channel | build for legal-request.save-channel-thread | RQ-2150's Activity shows Omar's Slack words as his line and "Joined from Slack"; the thread shows "Added to RQ-2150" (q.legal-request-channel-is-the-asker-told-of-a-join, recommended); the Intake list still shows one Globex request | none |
-| 13 | legal-request.save-channel-thread | actor.channel | reader | RQ-2150 keeps both the mail thread and the Slack thread (q.legal-request-channel-where-a-second-thread-is-kept, recommended) | none |
+| 12 | legal-request.join-channel-ask | actor.channel | build for legal-request.save-channel-thread | RQ-2150's Activity shows Omar's Slack words as his line and "Joined from Slack"; the thread shows "Added to RQ-2150" with its link (dec.2026-11-21.the-asker-is-told-of-a-join); the Intake list still shows one Globex request | none |
+| 13 | legal-request.save-channel-thread | actor.channel | reader | RQ-2150 keeps both the mail thread and the Slack thread (dec.2026-11-21.the-thread-map-holds-a-list-of-threads) | none |
 
 ## journey.omar-has-a-wrong-join-undone · Omar's DM question becomes a request, a different ask is wrongly joined to it, and Sam lifts it out
 
@@ -897,11 +897,11 @@ goal: undo a join Clavia got wrong, so each piece of work is its own request, an
 | 12 | legal-request.join-channel-ask | actor.channel | reader | Clavia reads the same counterparty and the renewal as the same work, and joins it: RQ-2160's Activity shows the SOW line and "Joined from Slack"; no new request | none |
 | 13 | legal-request.lift-out-joined-ask | actor.lawyer (Sam) | undo | Sam, who holds RQ-2160, presses Lift out into its own request on the SOW line | none |
 | 14 | legal-intake-settings.let-a-channel-caller-create | actor.channel (the lift-out) | build for legal-intake-settings.legal-intake-create-request | the create run takes the lift-out's call with Omar named as the submitter, not Sam (q.legal-request-channel-how-the-run-knows-the-channel-called, recommended) | none |
-| 15 | legal-intake-settings.legal-intake-create-request | actor.channel | reader | RQ-2161 is on the Intake list with Omar as the submitter (q.legal-request-channel-what-a-lifted-out-request-gets, recommended); RQ-2160 and RQ-2161 each show "Joined, then split"; the #deal-globex thread shows "Moved to RQ-2161" | none |
+| 15 | legal-intake-settings.legal-intake-create-request | actor.channel | reader | RQ-2161 is on the Intake list with Omar as the submitter (legal-request.lift-out-joined-ask.r.what-the-new-request-gets); RQ-2160 and RQ-2161 each show "Joined, then split"; the #deal-globex thread shows "Moved to RQ-2161" | none |
 | 16 | legal-activity.legal-intake-add-note | actor.lawyer (Sam) | build for legal-activity.send-reply-to-channel | Sam writes Omar on RQ-2161 "please send the SOW draft"; the composer shows who is in #deal-globex | none |
 | 17 | legal-activity.send-reply-to-channel | actor.lawyer (Sam) | reader | the #deal-globex thread shows Sam's words | up to 1 minute; look again every 10 seconds |
 | 18 | legal-request.delete | actor.legal-admin (Lena) | change for legal-activity.take-channel-reply | Lena deletes RQ-2160 after the renewal is handled on another request | none |
-| 19 | legal-activity.take-channel-reply | actor.requester (Omar) | reader | Omar writes "any news?" in the old DM thread; nothing is written anywhere, and Clavia replies once that the request is gone (q.legal-request-channel-a-thread-whose-request-is-gone, recommended) | up to 1 minute; look again every 10 seconds |
+| 19 | legal-activity.take-channel-reply | actor.requester (Omar) | reader | Omar writes "any news?" in the old DM thread; nothing is written anywhere, and Clavia does not reply (dec.2026-11-21.a-gone-request-thread-gets-nothing) | up to 1 minute; look again every 10 seconds |
 
 ## journey.lena-connects-teams-and-gmail · Lena connects Teams and the Gmail mailbox, and an ask through each is heard
 
@@ -919,4 +919,49 @@ goal: have asks heard in Teams and in the Gmail mailbox, and nothing heard befor
 | 7 | legal-request.listen-to-gmail | actor.channel (Gmail) | lead-in | Omar mails legal@acme-gmail.example "please review the Initech MSA"; his out-of-office reply to Clavia later is passed by | up to 5 minutes; look again every 30 seconds |
 | 8 | legal-request.notice-channel-ask | actor.channel | build for legal-request.reply-to-mail-ask | the mail is taken as a mail ask | up to 5 minutes; look again every 30 seconds |
 | 9 | legal-request.reply-to-mail-ask | actor.channel (Clavia) | reader | Omar gets one reply in the same mail thread with the reading and "Reply yes to raise it as a request." | up to 5 minutes; look again every 30 seconds |
+
+## journey.priya-asks-for-a-request-and-uses-the-slack-form · Priya asks Clavia for a request with no subject, picks the form, and Omar's typed ask is confirmed before it is raised
+
+actor: actor.requester
+goal: raise a contract request from Slack through the form, and see a typed ask confirmed with what it will raise before anything is made
+
+| n | action | who | scene | must be seen | wait |
+|---|---|---|---|---|---|
+| 1 | legal-intake-settings.connect-slack | actor.legal-admin (Lena) | lead-in | Slack shows Connected, and the grant lists the create shortcut and the file rights (dec.2026-11-21.connecting-slack-asks-for-the-form-and-files-grant) | none |
+| 2 | legal-request.listen-to-slack | actor.channel (Slack) | lead-in | Priya writes "@Clavia create a request" in #deal-acme | up to 1 minute; look again every 10 seconds |
+| 3 | legal-request.notice-channel-ask | actor.channel | build for legal-request.read-channel-ask | the message is taken as a tag of Clavia | up to 1 minute; look again every 10 seconds |
+| 4 | legal-request.read-channel-ask | actor.channel (Clavia) | build for legal-request.offer-two-ways-to-ask | the ask says nothing about what it is for, so no reading is said | up to 1 minute; look again every 10 seconds |
+| 5 | legal-request.offer-two-ways-to-ask | actor.channel (Clavia) | build for legal-request.open-slack-form | the thread shows two options, Type the details here and Fill in the request form; the Intake list shows nothing new | up to 1 minute; look again every 10 seconds |
+| 6 | legal-request.open-slack-form | actor.requester (Priya) | reader | Priya presses Fill in the request form; the form asks what she needs, Ask legal a question or Get a contract drafted or reviewed; she closes it | none |
+| 7 | legal-template.update | actor.legal-admin (Lena) | build for legal-request.submit-slack-form | Lena changes the wording of Mutual NDA and saves | none |
+| 8 | legal-template.reclaim-as-version | actor.editor-connector | change for legal-request.open-slack-form | Mutual NDA's open editor session is kept as its next version | up to 5 minutes; look again every 30 seconds |
+| 9 | legal-request.open-slack-form | actor.requester (Priya) | reader | Priya opens the form from Slack's create shortcut, picks Get a contract drafted or reviewed, and Mutual NDA is offered | none |
+| 10 | legal-request.submit-slack-form | actor.requester (Priya) | reader | Priya submits NDA with Acme, Mutual NDA, Acme Ltd, no due date; the form closes and no reading is shown (dec.2026-11-21.the-slack-form-raises-at-once) | up to 1 minute; look again every 10 seconds |
+| 11 | legal-intake-settings.let-a-channel-caller-create | actor.channel | reader | the create run takes the form's call as the channel, keeping Priya as the submitter | up to 1 minute; look again every 10 seconds |
+| 12 | legal-intake-settings.legal-intake-create-request | actor.channel | reader | RQ-2161 is on the Intake list with Source Slack, a first draft from Mutual NDA's newest version, and no due date (dec.2026-11-21.a-form-with-no-due-date-has-none) | none |
+| 13 | legal-request.listen-to-slack | actor.channel (Slack) | lead-in | Omar writes "@Clavia create a request to review the Globex MSA" in #ask-legal | up to 1 minute; look again every 10 seconds |
+| 14 | legal-request.notice-channel-ask | actor.channel | build for legal-request.read-channel-ask | the message is taken as a tag of Clavia | up to 1 minute; look again every 10 seconds |
+| 15 | legal-request.read-channel-ask | actor.channel (Clavia) | build for legal-request.raise-from-channel | no options are offered; the thread shows "I will raise: Globex MSA review. Type: Contract review. Details: review the Globex MSA. Raise it?" | up to 1 minute; look again every 10 seconds |
+| 16 | legal-request.raise-from-channel | actor.requester (Omar) | build for legal-request.post-request-created-message | Ken says yes and nothing is raised; Omar says yes and RQ-2162 is made with that title, type and details | up to 1 minute; look again every 10 seconds |
+| 17 | legal-request.post-request-created-message | actor.channel (Clavia) | seen | Omar's thread shows the one standard request-created message for RQ-2162, with its key details and a View request link to its requester view | up to 1 minute; look again every 10 seconds |
+
+## journey.priya-and-sam-talk-through-the-dm · Priya's form question becomes a request in her direct message, Sam asks her something, her answer and file come back, and she asks for news
+
+actor: actor.requester
+goal: follow a request raised from the Slack form without opening the app, and answer legal from the same direct message
+
+| n | action | who | scene | must be seen | wait |
+|---|---|---|---|---|---|
+| 1 | legal-request.open-slack-form | actor.requester (Priya) | lead-in | Priya opens the form from Slack's create shortcut and picks Ask legal a question | none |
+| 2 | legal-request.submit-slack-form | actor.requester (Priya) | build for legal-request.post-request-created-message | Priya submits "Can we share the Acme pricing sheet with their auditor under our current NDA?" with the Acme NDA Word file attached; RQ-2160 is made, titled from her words, with that file as its document | up to 1 minute; look again every 10 seconds |
+| 3 | legal-request.post-request-created-message | actor.channel (Clavia) | seen | Priya's direct message with Clavia shows the request-created message for RQ-2160, with Not assigned yet and no due date line | up to 1 minute; look again every 10 seconds |
+| 4 | legal-request.submit-slack-form | actor.channel (Slack) | change for legal-request.save-channel-thread | Slack delivers the same submission again; no second request is made (q.legal-request-channel-a-form-submitted-twice, recommended) | up to 1 minute; look again every 10 seconds |
+| 5 | legal-request.save-channel-thread | actor.channel | reader | RQ-2160's thread map names Priya's direct message with Clavia | up to 1 minute; look again every 10 seconds |
+| 6 | legal-activity.legal-intake-update-field | actor.lawyer (Sam) | build for legal-activity.post-update-to-channel | Sam assigns RQ-2160 to himself | none |
+| 7 | legal-activity.legal-intake-add-note | actor.lawyer (Sam) | build for legal-activity.send-reply-to-channel | Sam opens Message Priya and writes "Which auditor, and is there a signed NDA with them?"; a direct message has nobody else in the room, so no confirm is asked | none |
+| 8 | legal-activity.send-reply-to-channel | actor.lawyer (Sam) | reader | Priya's direct message shows, as Clavia, "Sam (legal): Which auditor, and is there a signed NDA with them?"; her requester view shows it under Messages | up to 1 minute; look again every 10 seconds |
+| 9 | legal-activity.take-channel-reply | actor.requester (Priya) | change for legal-activity.post-update-to-channel | Priya replies "Deloitte, NDA attached" with a Word file; RQ-2160's Activity shows her line marked Slack, Clavia says it was passed on, and asks her whether to add the file to the request's documents (dec.2026-11-21.clavia-asks-before-adding-a-thread-file) | up to 1 minute; look again every 10 seconds |
+| 10 | legal-activity.post-update-to-channel | actor.channel (Clavia) | reader | Priya's direct message shows "Sam picked up RQ-2160." as one line, with no confirm asked, and no internal note of Sam's (dec.2026-11-21.every-requester-view-update-goes-to-the-thread) | up to 1 minute; look again every 10 seconds |
+| 11 | legal-request.notice-channel-ask | actor.channel | build for legal-request.answer-update-ask | Priya writes "any update?" in the direct message | up to 1 minute; look again every 10 seconds |
+| 12 | legal-request.answer-update-ask | actor.channel (Clavia) | seen | Clavia replies "Sam has RQ-2160. It is New." and RQ-2160's Activity holds no new line | up to 1 minute; look again every 10 seconds |
 

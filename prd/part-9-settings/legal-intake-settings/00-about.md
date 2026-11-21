@@ -160,6 +160,7 @@ Nothing on another thing reaches it.
 | the action Let a channel make a request though it is not a signed-in person (`legal-intake-settings.let-a-channel-caller-create`) | legal-intake-settings.legal-intake-create-request | [open](../../answers/legal-intake-settings-legal-intake-create-request.md) |
 | the action Raise a request from a channel ask, and reply in the thread with its number and link (`legal-request.raise-from-channel`) | legal-intake-settings.let-a-channel-caller-create | [open](../../answers/legal-intake-settings-let-a-channel-caller-create.md) |
 | the action Lift a wrongly joined ask out into a request of its own (`legal-request.lift-out-joined-ask`) | legal-intake-settings.let-a-channel-caller-create | [open](../../answers/legal-intake-settings-let-a-channel-caller-create.md) |
+| the action Submit the Slack request form and raise the request from it (`legal-request.submit-slack-form`) | legal-intake-settings.let-a-channel-caller-create | [open](../../answers/legal-intake-settings-let-a-channel-caller-create.md) |
 
 <!-- made by build.py: end -->
 

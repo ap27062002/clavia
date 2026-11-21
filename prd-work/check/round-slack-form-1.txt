@@ -1,0 +1,285 @@
+K01 block 0
+K02 block 0
+K03 block 5 acme-draft.docx acme-nda-redline.docx acme-nda-v2.docx acme-redline.docx globex-msa.pdf
+    acme-draft.docx (in part-4-requests/legal-request/answer-update-ask.md)
+    acme-nda-redline.docx (in part-4-requests/legal-activity/take-channel-reply.md)
+    acme-nda-v2.docx (in part-4-requests/legal-activity/post-update-to-channel.md)
+    acme-redline.docx (in part-4-requests/legal-activity/send-reply-to-channel.md)
+    globex-msa.pdf (in part-4-requests/legal-request/submit-slack-form.md)
+K44 block 0
+K74 block 0
+K45 block 0
+K65 block 0
+K05 block 0
+K06 block 0
+K08 block 0
+K24 block 0
+R50 report 19 obj-lb-playbook-clause.keep.with-the-playbook obj-lb-playbook-clause.l.playbook obj-lb-playbook-version.keep.with-the-playbook obj-lb-playbook-version.l.playbook obj-lb-playbook-version.r.a-version-never-changes
+K07 block 0
+K73 block 0
+K93 block 0
+K08b block 0
+K09 block 0
+K12 block 6 legal-activity.post-update-to-channel legal-request.answer-update-ask legal-request.offer-two-ways-to-ask legal-request.open-slack-form legal-request.post-request-created-message
+    legal-activity.post-update-to-channel has a file but no row in legal-activity's actions table
+    legal-request.answer-update-ask has a file but no row in legal-request's actions table
+    legal-request.offer-two-ways-to-ask has a file but no row in legal-request's actions table
+    legal-request.open-slack-form has a file but no row in legal-request's actions table
+    legal-request.post-request-created-message has a file but no row in legal-request's actions table
+    legal-request.submit-slack-form has a file but no row in legal-request's actions table
+K13 block 0
+K95 warn 3 part-1-chat/feature-chat-flows.md part-4-requests/feature-intake-submit.md part-4-requests/feature-intake-submit.md
+K95 listed in known-faults.json at 3: it warns until it reaches 0, and blocks on any item above 3 (it fails 3 now)
+K14 block 0
+K15 block 0
+K15b block 0
+K17 block 0
+K18 block 0
+K19 block 0
+K20 block 0
+K21 block 1 legal-activity.send-reply-to-channel.r.legal-may-ask-at-any-stage
+    legal-activity.send-reply-to-channel.r.legal-may-ask-at-any-stage sentence does not start with ['When']: '**While** a request joined to a channel thread is '
+K22 block 0
+K23 block 0
+K26 block 0
+K77 warn 73 canvas.close.k.deleted-link canvas.close.k.empty-input canvas.open-playbook.k.deleted-link canvas.open-playbook.k.empty-input canvas.open-request.k.deleted-link
+K77 listed in known-faults.json at 80: it warns until it reaches 0, and blocks on any item above 80 (it fails 73 now)
+K82 warn 82 canvas.close.k.server-check canvas.open-playbook.k.server-check canvas.open-request.k.server-check canvas.set-expanded.k.server-check canvas.set-version.k.server-check
+K82 listed in known-faults.json at 83: it warns until it reaches 0, and blocks on any item above 83 (it fails 82 now)
+K91 warn 29 canvas.close.k.outside-value canvas.open-playbook.k.outside-value canvas.open-request.k.outside-value canvas.set-expanded.k.outside-value canvas.set-version.k.outside-value
+K91 listed in known-faults.json at 30: it warns until it reaches 0, and blocks on any item above 30 (it fails 29 now)
+K105 warn 32 canvas.close.k.outside-must-not-hold canvas.open-playbook.k.outside-must-not-hold canvas.open-request.k.outside-must-not-hold canvas.set-expanded.k.outside-must-not-hold canvas.set-version.k.outside-must-not-hold
+K105 listed in known-faults.json at 33: it warns until it reaches 0, and blocks on any item above 33 (it fails 32 now)
+K109 block 2 chat-thread.rename legal-activity.legal-intake-change-deal-team legal-email.create legal-email.log-reply legal-email.mark-sent
+    chat-thread.rename writes chat-thread, and no rule of chat-thread.rename names chat-thread.f.id in uses: chat-thread.r.only-the-starter-may-read-it says chat-thread.f.id decides who may see it; say if chat-thread.rename adds, replaces or leaves it
+    legal-activity.legal-intake-change-deal-team writes legal-activity, and no rule of legal-activity.legal-intake-change-deal-team names legal-activity.f.ev in uses: legal-activity.legal-intake-add-note.r.the-person-who-asked-may-answer-legals-message says legal-activity.f.ev decides who may see it; say if legal-activity.legal-intake-change-deal-team adds, replaces or leaves it
+    legal-email.create writes legal-activity, and no rule of legal-email.create names legal-activity.f.ev in uses: legal-activity.legal-intake-add-note.r.the-person-who-asked-may-answer-legals-message says legal-activity.f.ev decides who may see it; say if legal-email.create adds, replaces or leaves it
+    legal-email.log-reply writes legal-activity, and no rule of legal-email.log-reply names legal-activity.f.ev in uses: legal-activity.legal-intake-add-note.r.the-person-who-asked-may-answer-legals-message says legal-activity.f.ev decides who may see it; say if legal-email.log-reply adds, replaces or leaves it
+    legal-email.mark-sent writes legal-activity, and no rule of legal-email.mark-sent names legal-activity.f.ev in uses: legal-activity.legal-intake-add-note.r.the-person-who-asked-may-answer-legals-message says legal-activity.f.ev decides who may see it; say if legal-email.mark-sent adds, replaces or leaves it
+    legal-activity.legal-intake-change-deal-team writes legal-activity, and no rule of legal-activity.legal-intake-change-deal-team names legal-activity.f.request-id in uses: legal-activity.legal-intake-add-note.r.legal-or-the-person-who-asked says legal-activity.f.request-id decides who may see it; say if legal-activity.legal-intake-change-deal-team adds, replaces or leaves it
+    legal-email.create writes legal-activity, and no rule of legal-email.create names legal-activity.f.request-id in uses: legal-activity.legal-intake-add-note.r.legal-or-the-person-who-asked says legal-activity.f.request-id decides who may see it; say if legal-email.create adds, replaces or leaves it
+    legal-email.log-reply writes legal-activity, and no rule of legal-email.log-reply names legal-activity.f.request-id in uses: legal-activity.legal-intake-add-note.r.legal-or-the-person-who-asked says legal-activity.f.request-id decides who may see it; say if legal-email.log-reply adds, replaces or leaves it
+    legal-email.mark-sent writes legal-activity, and no rule of legal-email.mark-sent names legal-activity.f.request-id in uses: legal-activity.legal-intake-add-note.r.legal-or-the-person-who-asked says legal-activity.f.request-id decides who may see it; say if legal-email.mark-sent adds, replaces or leaves it
+    legal-activity.legal-intake-change-deal-team writes legal-activity, and no rule of legal-activity.legal-intake-change-deal-team names legal-activity.f.who in uses: legal-activity.legal-intake-add-note.r.legal-or-the-person-who-asked says legal-activity.f.who decides who may see it; say if legal-activity.legal-intake-change-deal-team adds, replaces or leaves it
+    legal-email.create writes legal-activity, and no rule of legal-email.create names legal-activity.f.who in uses: legal-activity.legal-intake-add-note.r.legal-or-the-person-who-asked says legal-activity.f.who decides who may see it; say if legal-email.create adds, replaces or leaves it
+    legal-email.log-reply writes legal-activity, and no rule of legal-email.log-reply names legal-activity.f.who in uses: legal-activity.legal-intake-add-note.r.legal-or-the-person-who-asked says legal-activity.f.who decides who may see it; say if legal-email.log-reply adds, replaces or leaves it
+    legal-email.mark-sent writes legal-activity, and no rule of legal-email.mark-sent names legal-activity.f.who in uses: legal-activity.legal-intake-add-note.r.legal-or-the-person-who-asked says legal-activity.f.who decides who may see it; say if legal-email.mark-sent adds, replaces or leaves it
+    legal-request.submit-slack-form writes legal-activity, and no rule of legal-request.submit-slack-form names legal-activity.f.who in uses: legal-activity.legal-intake-add-note.r.legal-or-the-person-who-asked says legal-activity.f.who decides who may see it; say if legal-request.submit-slack-form adds, replaces or leaves it
+    legal-comment.sync-comment writes legal-comment, and no rule of legal-comment.sync-comment names legal-comment.f.assignee in uses: legal-comment.r.a-non-legal-assignee-may-read-and-reply says legal-comment.f.assignee decides who may see it; say if legal-comment.sync-comment adds, replaces or leaves it
+    legal-document.update writes legal-document, and no rule of legal-document.update names legal-document.f.artifact-id in uses: legal-document.accept-reject-change.r.accept-or-reject-all-tracked-edits says legal-document.f.artifact-id decides who may see it; say if legal-document.update adds, replaces or leaves it
+    legal-document.add writes legal-document, and no rule of legal-document.add names legal-document.f.editor-file in uses: legal-document.edit-in-place.r.a-paragraph-word-changed-too-is-settled-on-it says legal-document.f.editor-file decides who may see it; say if legal-document.add adds, replaces or leaves it
+    legal-document.update writes legal-document, and no rule of legal-document.update names legal-document.f.editor-file in uses: legal-document.edit-in-place.r.a-paragraph-word-changed-too-is-settled-on-it says legal-document.f.editor-file decides who may see it; say if legal-document.update adds, replaces or leaves it
+    legal-document.add writes legal-document, and no rule of legal-document.add names legal-document.f.locked in uses: legal-document.edit-in-place.r.a-read-only-document-says-why says legal-document.f.locked decides who may see it; say if legal-document.add adds, replaces or leaves it
+    legal-document.update writes legal-document, and no rule of legal-document.update names legal-document.f.locked in uses: legal-document.edit-in-place.r.a-read-only-document-says-why says legal-document.f.locked decides who may see it; say if legal-document.update adds, replaces or leaves it
+    legal-document.update writes legal-document, and no rule of legal-document.update names legal-document.f.request-id in uses: legal-document.add.r.who-may-add says legal-document.f.request-id decides who may see it; say if legal-document.update adds, replaces or leaves it
+    legal-intake-settings.save-company writes legal-intake-settings, and no rule of legal-intake-settings.save-company names legal-intake-settings.f.template-library-folder in uses: legal-template.open-in-editor.r.the-library-folder-is-made-once says legal-intake-settings.f.template-library-folder decides who may see it; say if legal-intake-settings.save-company adds, replaces or leaves it
+    legal-repository-document.add writes legal-repository-field, and no rule of legal-repository-document.add names legal-repository-field.f.value in uses: legal-repository-field.r.values-are-edited-never-added-or-removed says legal-repository-field.f.value decides who may see it; say if legal-repository-document.add adds, replaces or leaves it
+    legal-repository-import.add-from-connection writes legal-repository-import, and no rule of legal-repository-import.add-from-connection names legal-repository-import.f.envelope-id in uses: legal-repository-import.add-signed-in-clavia.r.only-docusign-may-start-it says legal-repository-import.f.envelope-id decides who may see it; say if legal-repository-import.add-from-connection adds, replaces or leaves it
+    legal-repository-import.add-from-device writes legal-repository-import, and no rule of legal-repository-import.add-from-device names legal-repository-import.f.envelope-id in uses: legal-repository-import.add-signed-in-clavia.r.only-docusign-may-start-it says legal-repository-import.f.envelope-id decides who may see it; say if legal-repository-import.add-from-device adds, replaces or leaves it
+    legal-repository-import.add-signed-in-clavia writes legal-repository-import, and no rule of legal-repository-import.add-signed-in-clavia names legal-repository-import.f.started-by in uses: legal-repository-import.r.a-clavia-import-shows-no-in-process-row says legal-repository-import.f.started-by decides who may see it; say if legal-repository-import.add-signed-in-clavia adds, replaces or leaves it
+    legal-repository-import.retry writes legal-repository-import, and no rule of legal-repository-import.retry names legal-repository-import.f.started-by in uses: legal-repository-import.r.a-clavia-import-shows-no-in-process-row says legal-repository-import.f.started-by decides who may see it; say if legal-repository-import.retry adds, replaces or leaves it
+    legal-repository-import.add-from-connection writes legal-repository-import, and no rule of legal-repository-import.add-from-connection names legal-repository-import.f.state in uses: legal-repository-import.r.a-file-in-process-shows-in-no-row says legal-repository-import.f.state decides who may see it; say if legal-repository-import.add-from-connection adds, replaces or leaves it
+    legal-repository-import.add-from-device writes legal-repository-import, and no rule of legal-repository-import.add-from-device names legal-repository-import.f.state in uses: legal-repository-import.r.a-file-in-process-shows-in-no-row says legal-repository-import.f.state decides who may see it; say if legal-repository-import.add-from-device adds, replaces or leaves it
+    legal-repository-import.add-signed-in-clavia writes legal-repository-import, and no rule of legal-repository-import.add-signed-in-clavia names legal-repository-import.f.state in uses: legal-repository-import.r.a-file-in-process-shows-in-no-row says legal-repository-import.f.state decides who may see it; say if legal-repository-import.add-signed-in-clavia adds, replaces or leaves it
+    legal-intake-settings.legal-intake-create-request writes legal-request, and no rule of legal-intake-settings.legal-intake-create-request names legal-request.f.source in uses: legal-intake-settings.let-a-channel-caller-create.r.a-channel-call-keeps-its-sender says legal-request.f.source decides who may see it; say if legal-intake-settings.legal-intake-create-request adds, replaces or leaves it
+    legal-request.submit-slack-form writes legal-request, and no rule of legal-request.submit-slack-form names legal-request.f.submitter in uses: legal-activity.legal-intake-add-note.r.legal-or-the-person-who-asked says legal-request.f.submitter decides who may see it; say if legal-request.submit-slack-form adds, replaces or leaves it
+    legal-intake-settings.legal-intake-create-request writes legal-request, and no rule of legal-intake-settings.legal-intake-create-request names legal-request.f.thread in uses: legal-intake-settings.let-a-channel-caller-create.r.a-channel-call-keeps-its-sender says legal-request.f.thread decides who may see it; say if legal-intake-settings.legal-intake-create-request adds, replaces or leaves it
+    legal-intake-settings.legal-intake-create-request writes legal-request, and no rule of legal-intake-settings.legal-intake-create-request names legal-request.f.where in uses: legal-intake-settings.connect-slack.r.which-channel-is-legals-own says legal-request.f.where decides who may see it; say if legal-intake-settings.legal-intake-create-request adds, replaces or leaves it
+    legal-template.create writes legal-template, and no rule of legal-template.create names legal-template.f.editor-file in uses: legal-template.reclaim-as-version.r.a-closed-or-idle-session-becomes-a-version says legal-template.f.editor-file decides who may see it; say if legal-template.create adds, replaces or leaves it
+    legal-template.update writes legal-template, and no rule of legal-template.update names legal-template.f.editor-file in uses: legal-template.reclaim-as-version.r.a-closed-or-idle-session-becomes-a-version says legal-template.f.editor-file decides who may see it; say if legal-template.update adds, replaces or leaves it
+    legal-template.create writes legal-template, and no rule of legal-template.create names legal-template.f.versions in uses: legal-template.reclaim-as-version.r.a-closed-or-idle-session-becomes-a-version says legal-template.f.versions decides who may see it; say if legal-template.create adds, replaces or leaves it
+    legal-template.update writes legal-template, and no rule of legal-template.update names legal-template.f.versions in uses: legal-template.reclaim-as-version.r.a-closed-or-idle-session-becomes-a-version says legal-template.f.versions decides who may see it; say if legal-template.update adds, replaces or leaves it
+    obj-lb-contract-review-clause.accept-all writes obj-lb-contract-review-clause, and no rule of obj-lb-contract-review-clause.accept-all names obj-lb-contract-review-clause.f.decided-by in uses: obj-lb-contract-review-clause.r.who-may-redline says obj-lb-contract-review-clause.f.decided-by decides who may see it; say if obj-lb-contract-review-clause.accept-all adds, replaces or leaves it
+    obj-lb-contract-review-clause.accept-suggestion writes obj-lb-contract-review-clause, and no rule of obj-lb-contract-review-clause.accept-suggestion names obj-lb-contract-review-clause.f.decided-by in uses: obj-lb-contract-review-clause.r.who-may-redline says obj-lb-contract-review-clause.f.decided-by decides who may see it; say if obj-lb-contract-review-clause.accept-suggestion adds, replaces or leaves it
+    obj-lb-contract-review-clause.edit-clause writes obj-lb-contract-review-clause, and no rule of obj-lb-contract-review-clause.edit-clause names obj-lb-contract-review-clause.f.decided-by in uses: obj-lb-contract-review-clause.r.who-may-redline says obj-lb-contract-review-clause.f.decided-by decides who may see it; say if obj-lb-contract-review-clause.edit-clause adds, replaces or leaves it
+    obj-lb-contract-review-clause.reject-all writes obj-lb-contract-review-clause, and no rule of obj-lb-contract-review-clause.reject-all names obj-lb-contract-review-clause.f.decided-by in uses: obj-lb-contract-review-clause.r.who-may-redline says obj-lb-contract-review-clause.f.decided-by decides who may see it; say if obj-lb-contract-review-clause.reject-all adds, replaces or leaves it
+    obj-lb-contract-review-clause.reject-suggestion writes obj-lb-contract-review-clause, and no rule of obj-lb-contract-review-clause.reject-suggestion names obj-lb-contract-review-clause.f.decided-by in uses: obj-lb-contract-review-clause.r.who-may-redline says obj-lb-contract-review-clause.f.decided-by decides who may see it; say if obj-lb-contract-review-clause.reject-suggestion adds, replaces or leaves it
+    obj-lb-contract-review-clause.restore-original writes obj-lb-contract-review-clause, and no rule of obj-lb-contract-review-clause.restore-original names obj-lb-contract-review-clause.f.decided-by in uses: obj-lb-contract-review-clause.r.who-may-redline says obj-lb-contract-review-clause.f.decided-by decides who may see it; say if obj-lb-contract-review-clause.restore-original adds, replaces or leaves it
+    obj-lb-playbook.create writes obj-lb-playbook, and no rule of obj-lb-playbook.create names obj-lb-playbook.f.audience in uses: obj-lb-playbook.set-audience.r.only-the-owner-sets-who-can-view says obj-lb-playbook.f.audience decides who may see it; say if obj-lb-playbook.create adds, replaces or leaves it
+    obj-lb-playbook.lb-playbook-duplicate writes obj-lb-playbook, and no rule of obj-lb-playbook.lb-playbook-duplicate names obj-lb-playbook.f.audience in uses: obj-lb-playbook.set-audience.r.only-the-owner-sets-who-can-view says obj-lb-playbook.f.audience decides who may see it; say if obj-lb-playbook.lb-playbook-duplicate adds, replaces or leaves it
+    obj-lb-playbook.lb-playbook-import-from-eb writes obj-lb-playbook, and no rule of obj-lb-playbook.lb-playbook-import-from-eb names obj-lb-playbook.f.audience in uses: obj-lb-playbook.set-audience.r.only-the-owner-sets-who-can-view says obj-lb-playbook.f.audience decides who may see it; say if obj-lb-playbook.lb-playbook-import-from-eb adds, replaces or leaves it
+    obj-lb-playbook.lb-playbook-on-clause-change writes obj-lb-playbook, and no rule of obj-lb-playbook.lb-playbook-on-clause-change names obj-lb-playbook.f.audience in uses: obj-lb-playbook.set-audience.r.only-the-owner-sets-who-can-view says obj-lb-playbook.f.audience decides who may see it; say if obj-lb-playbook.lb-playbook-on-clause-change adds, replaces or leaves it
+    obj-lb-playbook.create writes obj-lb-playbook, and no rule of obj-lb-playbook.create names obj-lb-playbook.f.chat-id in uses: obj-lb-playbook.change-owner.r.the-chat-after-a-hand-over says obj-lb-playbook.f.chat-id decides who may see it; say if obj-lb-playbook.create adds, replaces or leaves it
+    obj-lb-playbook.lb-playbook-import-from-eb writes obj-lb-playbook, and no rule of obj-lb-playbook.lb-playbook-import-from-eb names obj-lb-playbook.f.chat-id in uses: obj-lb-playbook.change-owner.r.the-chat-after-a-hand-over says obj-lb-playbook.f.chat-id decides who may see it; say if obj-lb-playbook.lb-playbook-import-from-eb adds, replaces or leaves it
+    obj-lb-playbook.lb-playbook-on-clause-change writes obj-lb-playbook, and no rule of obj-lb-playbook.lb-playbook-on-clause-change names obj-lb-playbook.f.chat-id in uses: obj-lb-playbook.change-owner.r.the-chat-after-a-hand-over says obj-lb-playbook.f.chat-id decides who may see it; say if obj-lb-playbook.lb-playbook-on-clause-change adds, replaces or leaves it
+    obj-lb-playbook.create writes obj-lb-playbook, and no rule of obj-lb-playbook.create names obj-lb-playbook.f.owner-user-id in uses: obj-lb-playbook-version.lb-playbook-publish.r.the-owner-or-a-legal-admin-publishes says obj-lb-playbook.f.owner-user-id decides who may see it; say if obj-lb-playbook.create adds, replaces or leaves it
+    obj-lb-playbook.lb-playbook-import-from-eb writes obj-lb-playbook, and no rule of obj-lb-playbook.lb-playbook-import-from-eb names obj-lb-playbook.f.owner-user-id in uses: obj-lb-playbook-version.lb-playbook-publish.r.the-owner-or-a-legal-admin-publishes says obj-lb-playbook.f.owner-user-id decides who may see it; say if obj-lb-playbook.lb-playbook-import-from-eb adds, replaces or leaves it
+    obj-lb-playbook.lb-playbook-on-clause-change writes obj-lb-playbook, and no rule of obj-lb-playbook.lb-playbook-on-clause-change names obj-lb-playbook.f.owner-user-id in uses: obj-lb-playbook-version.lb-playbook-publish.r.the-owner-or-a-legal-admin-publishes says obj-lb-playbook.f.owner-user-id decides who may see it; say if obj-lb-playbook.lb-playbook-on-clause-change adds, replaces or leaves it
+    obj-lb-playbook.create writes obj-lb-playbook, and no rule of obj-lb-playbook.create names obj-lb-playbook.f.published-version in uses: obj-lb-playbook.lb-playbook-duplicate.r.clone-is-offered-only-where-it-can-run says obj-lb-playbook.f.published-version decides who may see it; say if obj-lb-playbook.create adds, replaces or leaves it
+    obj-lb-playbook.lb-playbook-import-from-eb writes obj-lb-playbook, and no rule of obj-lb-playbook.lb-playbook-import-from-eb names obj-lb-playbook.f.published-version in uses: obj-lb-playbook.lb-playbook-duplicate.r.clone-is-offered-only-where-it-can-run says obj-lb-playbook.f.published-version decides who may see it; say if obj-lb-playbook.lb-playbook-import-from-eb adds, replaces or leaves it
+    obj-lb-playbook.lb-playbook-on-clause-change writes obj-lb-playbook, and no rule of obj-lb-playbook.lb-playbook-on-clause-change names obj-lb-playbook.f.published-version in uses: obj-lb-playbook.lb-playbook-duplicate.r.clone-is-offered-only-where-it-can-run says obj-lb-playbook.f.published-version decides who may see it; say if obj-lb-playbook.lb-playbook-on-clause-change adds, replaces or leaves it
+    obj-lb-playbook.lb-playbook-duplicate writes obj-lb-playbook, and no rule of obj-lb-playbook.lb-playbook-duplicate names obj-lb-playbook.f.status in uses: obj-lb-playbook.r.the-list-row-menu-holds-copy-link-and-download says obj-lb-playbook.f.status decides who may see it; say if obj-lb-playbook.lb-playbook-duplicate adds, replaces or leaves it
+    obj-lb-playbook.lb-playbook-on-clause-change writes obj-lb-playbook, and no rule of obj-lb-playbook.lb-playbook-on-clause-change names obj-lb-playbook.f.status in uses: obj-lb-playbook.r.the-list-row-menu-holds-copy-link-and-download says obj-lb-playbook.f.status decides who may see it; say if obj-lb-playbook.lb-playbook-on-clause-change adds, replaces or leaves it
+    obj-lb-playbook.create writes obj-lb-playbook, and no rule of obj-lb-playbook.create names obj-lb-playbook.f.unique-name in uses: obj-lb-playbook.set-audience.r.only-the-owner-sets-who-can-view says obj-lb-playbook.f.unique-name decides who may see it; say if obj-lb-playbook.create adds, replaces or leaves it
+    obj-lb-playbook.lb-playbook-duplicate writes obj-lb-playbook, and no rule of obj-lb-playbook.lb-playbook-duplicate names obj-lb-playbook.f.unique-name in uses: obj-lb-playbook.set-audience.r.only-the-owner-sets-who-can-view says obj-lb-playbook.f.unique-name decides who may see it; say if obj-lb-playbook.lb-playbook-duplicate adds, replaces or leaves it
+    obj-lb-playbook.lb-playbook-import-from-eb writes obj-lb-playbook, and no rule of obj-lb-playbook.lb-playbook-import-from-eb names obj-lb-playbook.f.unique-name in uses: obj-lb-playbook.set-audience.r.only-the-owner-sets-who-can-view says obj-lb-playbook.f.unique-name decides who may see it; say if obj-lb-playbook.lb-playbook-import-from-eb adds, replaces or leaves it
+    obj-lb-playbook.lb-playbook-on-clause-change writes obj-lb-playbook, and no rule of obj-lb-playbook.lb-playbook-on-clause-change names obj-lb-playbook.f.unique-name in uses: obj-lb-playbook.set-audience.r.only-the-owner-sets-who-can-view says obj-lb-playbook.f.unique-name decides who may see it; say if obj-lb-playbook.lb-playbook-on-clause-change adds, replaces or leaves it
+    skill.create-skill writes skill, and no rule of skill.create-skill names skill.f.id in uses: skill.delete-skill.r.only-the-author-deletes-it says skill.f.id decides who may see it; say if skill.create-skill adds, replaces or leaves it
+    skill.create-skill writes skill, and no rule of skill.create-skill names skill.f.is-hidden in uses: skill.r.built-in-skills-are-never-listed says skill.f.is-hidden decides who may see it; say if skill.create-skill adds, replaces or leaves it
+    skill.edit-skill writes skill, and no rule of skill.edit-skill names skill.f.is-hidden in uses: skill.r.built-in-skills-are-never-listed says skill.f.is-hidden decides who may see it; say if skill.edit-skill adds, replaces or leaves it
+K109 listed in known-faults.json at 64: it warns until it reaches 0, and blocks on any item above 64 (it fails 66 now)
+K110 warn 126 legal-activity.legal-intake-update-field.r.a-move-into-done-masks-nothing legal-activity.legal-intake-update-field.r.a-move-to-cancelled-or-signed-is-not-offered-an-undo legal-activity.legal-intake-update-field.r.a-move-to-cancelled-or-signed-is-not-offered-an-undo legal-activity.legal-intake-update-field.r.a-side-needs-the-waiting-status legal-activity.legal-intake-update-field.r.a-status-may-follow-any-other-but-done-is-closed
+K110 listed in known-faults.json at 196: it warns until it reaches 0, and blocks on any item above 196 (it fails 126 now)
+K96 warn 25 canvas.close.k.numeric-range canvas.open-playbook.k.numeric-range canvas.open-request.k.numeric-range canvas.set-version.k.numeric-range canvas.set-width.k.numeric-range
+K96 listed in known-faults.json at 25: it warns until it reaches 0, and blocks on any item above 25 (it fails 25 now)
+K98 block 0
+K100 warn 16 chat-thread.playbook-thread.k.lands-where chat-thread.seed.k.lands-where legal-comment.sync-comment.k.read-when-run legal-document.add.k.lands-where legal-document.open-in-editor.k.read-when-run
+K100 listed in known-faults.json at 17: it warns until it reaches 0, and blocks on any item above 17 (it fails 16 now)
+K106 warn 11 chat-thread.playbook-thread.k.lost-answer chat-thread.seed.k.lost-answer legal-document.add.k.lost-answer legal-email.create.k.lost-answer legal-repository-import.add-from-connection.k.lost-answer
+K106 listed in known-faults.json at 11: it warns until it reaches 0, and blocks on any item above 11 (it fails 11 now)
+K108 block 0
+K78 block 0
+K111 block 0
+R53 report 0
+R47 report 0
+K79 warn 19 q.canvas-a-list-canvas-can-never-leave-full-screen q.intake-channels-how-many-days-is-a-few q.legal-intake-settings-create-request-write-order-against-nothing-left q.legal-intake-settings-notice-deadline-on-a-day-off q.legal-intake-settings-re-route-and-a-hand-set-due
+K79 listed in known-faults.json at 30: it warns until it reaches 0, and blocks on any item above 30 (it fails 19 now)
+K27 block 0
+K28 block 0
+K29 block 0
+K46 block 0
+K47 block 0
+K48 block 0
+K67 block 0
+K49 block 0
+K50 block 0
+K51 block 0
+K52 block 0
+K53 block 0
+F1 block 0
+F2 block 0
+F3 block 0
+F4 block 0
+K54 block 0
+K55 block 0
+K69 block 0
+K70 block 0
+K71 block 0
+K83 warn 37 screen.bot-turn.k.speed screen.canvas.k.speed screen.composer.k.speed screen.confirm-delete-clause.k.speed screen.confirm-delete-playbook.k.speed
+K83 listed in known-faults.json at 37: it warns until it reaches 0, and blocks on any item above 37 (it fails 37 now)
+K92 warn 38 screen.bot-turn.k.keyboard screen.canvas.k.keyboard screen.composer.k.keyboard screen.confirm-delete-clause.k.keyboard screen.confirm-delete-playbook.k.keyboard
+K92 listed in known-faults.json at 38: it warns until it reaches 0, and blocks on any item above 38 (it fails 38 now)
+K104 warn 51 screen.artifact-blocked.k.where-items-show screen.bot-turn.k.where-items-show screen.canvas.k.where-items-show screen.composer.k.where-items-show screen.confirm-delete-clause.k.where-items-show
+K104 listed in known-faults.json at 51: it warns until it reaches 0, and blocks on any item above 51 (it fails 51 now)
+K107 warn 51 screen.artifact-blocked.k.dialogs screen.bot-turn.k.dialogs screen.canvas.k.dialogs screen.composer.k.dialogs screen.confirm-delete-clause.k.dialogs
+K107 listed in known-faults.json at 51: it warns until it reaches 0, and blocks on any item above 51 (it fails 51 now)
+K87 warn 38 screen.bot-turn.k.how-records-open screen.canvas.k.how-records-open screen.composer.k.how-records-open screen.confirm-delete-clause.k.how-records-open screen.confirm-delete-playbook.k.how-records-open
+K87 listed in known-faults.json at 38: it warns until it reaches 0, and blocks on any item above 38 (it fails 38 now)
+K86 warn 34 feat.chat-ask feat.chat-ask feat.chat-canvas feat.chat-canvas feat.chat-flows
+K86 listed in known-faults.json at 34: it warns until it reaches 0, and blocks on any item above 34 (it fails 34 now)
+K85 block 0
+K75 block 0
+K76 block 0
+K80 warn 6 legal-activity.legal-intake-add-note.r.a-mention-outside-the-deal-team-is-refused-or-adds-them legal-document.delete.r.a-document-out-for-signature-or-signed-warns-first obj-lb-contract-review-clause.r.the-version-text-is-one-block obj-lb-playbook.edit-description.r.the-description-is-saved-when-typing-stops obj-lb-playbook.lb-playbook-archive-delete.r.a-confirmed-delete-goes-out-at-once
+K80 listed in known-faults.json at 6: it warns until it reaches 0, and blocks on any item above 6 (it fails 6 now)
+K81 block 0
+K72 block 0
+K89 block 0
+K90 block 0
+K56 block 0
+R29 report 14 legal-activity.legal-intake-update-field.t.row-mark-completed legal-activity.legal-intake-update-field.t.row-reopen legal-activity.legal-intake-update-field.t.status-option-cancelled legal-document.delete.t.delete-question legal-document.open-in-editor.t.menu-item
+K57 block 0
+K68 block 0
+K58 block 0
+K59 block 0
+K60 block 0
+K66 block 0
+K61 block 0
+K62 block 0
+K63 block 0
+R44 report 2 legal-repository-document.keep.seven-years-after-expiry obj-lb-request.keep.for-ever
+R51 report 41 conv.money.r.a-money-figure-is-a-dollar-sign-and-two-decimals canvas.open-an-output-from-its-card.r.a-memo-or-an-issues-list-carries-its-redline chat-thread.ask.r.the-trace-is-written-into-the-code chat-turn.r.the-cost-is-worked-out-from-the-length-of-the-answer chat-turn.r.a-turn-has-no-id
+R52 report 87 feat.chat-ask.scope.apps feat.chat-ask.scope.composer feat.chat-ask.scope.cost feat.chat-ask.scope.model-picker feat.chat-ask.scope.no-model
+K64 block 0
+K32 block 0
+K42 block 5 part-4-requests/legal-activity/post-update-to-channel.md:24 part-4-requests/legal-activity/take-channel-reply.md:32 part-4-requests/legal-request/answer-update-ask.md:27 part-4-requests/legal-request/answer-update-ask.md:27 part-4-requests/legal-request/offer-two-ways-to-ask.md:31
+    part-4-requests/legal-activity/post-update-to-channel.md:24 and part-4-requests/legal-request/answer-update-ask.md:27: 'Nishtha Sharma's request of 2026-11-21, section 5: every update'
+    part-4-requests/legal-activity/take-channel-reply.md:32 and part-4-requests/legal-request/answer-update-ask.md:24: 'When the person who asked writes in a thread joined to a request, the '
+    part-4-requests/legal-request/answer-update-ask.md:27 and part-4-requests/legal-request/offer-two-ways-to-ask.md:31: 'From Nishtha Sharma's request of 2026-11-21, section 7.'
+    part-4-requests/legal-request/answer-update-ask.md:27 and part-4-requests/legal-request/post-request-created-message.md:29: 'From Nishtha Sharma's request of 2026-11-21, section 7.'
+    part-4-requests/legal-request/offer-two-ways-to-ask.md:31 and part-4-requests/legal-request/post-request-created-message.md:29: 'Added by Nishtha Sharma's request of 2026-11-21, section 1.'
+K43 block 0
+K36 block 0
+INV1 block 0 skipped: no --inventory given
+INV2 block 0 skipped: no --inventory given
+INV3 block 0 skipped: no --inventory given
+INV4 block 0 skipped: no --inventory given
+INV5 block 0 skipped: no --inventory given
+R01 report 399 chat-thread.r.when-the-words-are-read-wrongly conv.deleted-link.r.a-name-still-loading-shows-no-name conv.deleted-link.r.a-person-with-no-name-reads-unknown-user conv.messages.r.every-message-uses-the-one-message-area conv.messages.r.repository-messages-copy-intakes
+R03 report 4 obj-lb-playbook.lb-playbook-import-from-eb~obj-lb-contract-review-clause.l.playbook-clause chat-thread.build-a-deal-review-pack~chat-turn.s.running legal-template.open-in-editor~kind.legal-template-editor.sharepoint legal-template.open-in-editor~kind.legal-template-editor.google
+R04 report 968 conv.deleted-link.r.a-deleted-link-reads-as-deleted conv.deleted-link.r.a-person-with-no-name-reads-unknown-user conv.deleted-link.r.a-name-still-loading-shows-no-name conv.messages.r.every-message-uses-the-one-message-area conv.messages.r.repository-messages-copy-intakes
+R05 report 5 conflict=1 decided=827 removed=180 today=220 unknown=185
+R06 report 79 q.canvas-what-a-reload-keeps q.canvas-citation-chips-on-export q.canvas-citation-a-reader-who-may-not-open-the-source q.canvas-a-redline-tag-writes-to-intake q.canvas-accept-all-also-takes-the-persons-own-edits
+R07 report 0
+R08 report 0
+R09 report 0
+R13 report 34 chat-thread.start chat-turn.build-a-calendar chat-turn.build-a-deck chat-turn.build-a-table chat-turn.build-an-actionables-inbox
+R14 report 0
+R31 report 16 legal-activity.history.thread legal-comment.history.activity-line legal-document.history.version-line legal-email.history.activity-line legal-request.history.activity
+R15 report 17 legal-activity.legal-intake-update-field.r.a-move-backwards-warns-the-person-first legal-activity.legal-intake-update-field.r.a-waiting-side-needs-the-waiting-status legal-activity.legal-intake-update-field.r.cancelled-comes-from-the-early-statuses-and-never-from-the-finished-one legal-activity.legal-intake-update-field.r.done-is-the-end-and-nothing-reopens-it legal-activity.legal-intake-update-field~legal-request.l.followers
+R43 report 3 changes/done/chg.2026-10-30.one-empty-state.md changes/done/chg.2026-11-02.playbook-comments.md changes/done/chg.2026-11-06.lb-498-reopen-playbook-thread.md
+R45 report 4 q.canvas-track-changes-starts-on-for-which-documents q.chat-thread-which-playbook-a-summary-memo-or-list-uses q.legal-request-channel-a-file-in-the-thread q.legal-request-channel-what-the-raised-request-holds
+R41 report 0
+R16 report 18 dec.2026-10-30.delete-is-reversible-for-now dec.2026-10-31.comment-word-sync-in-full dec.2026-10-31.legal-request-where-the-read-boundary-sits dec.2026-10-31.playbook-sharing-follows-the-enterprise-chat dec.2026-11-02.playbook-comments-are-legal-comments
+R17 report 171 dec.2026-10-28.delete-is-a-hard-delete dec.2026-10-28.history-keeps-a-name-until-erasure dec.2026-10-28.history-keeps-a-name-until-erasure dec.2026-10-28.history-keeps-a-name-until-erasure dec.2026-10-28.history-keeps-a-name-until-erasure
+R18 report 23 dec.2026-10-29.nothing-is-masked-access-is-the-protection dec.2026-10-31.intake-people-are-platform-users dec.2026-10-31.legal-request-where-the-read-boundary-sits dec.2026-10-31.playbook-sharing-follows-the-enterprise-chat dec.2026-10-31.simple-request-accessibility
+R19 report 1 dec.2026-10-29.a-stale-write-is-refused
+K84 warn 3 dec.2026-10-31.a-mention-is-an-id-and-a-name dec.2026-11-02.download-copies-are-swept-after-a-day dec.2026-11-02.editor-sync-runs-for-the-timer-or-a-caller-who-may-act
+K84 listed in known-faults.json at 3: it warns until it reaches 0, and blocks on any item above 3 (it fails 3 now)
+R38 report 68 duty.intake-keep-request legal-activity.history.thread legal-activity.keep.with-request legal-activity.r.a-thread-row-is-kept-whole-and-for-ever legal-comment.keep.with-request
+R20 report 191 ai-agent-user-setting.r.the-chat-reads-the-profile ai-agent-user-setting.save-profile-field.r.names-trimmed-instructions-as-typed canvas.export-a-document.r.a-chip-is-kept-as-a-footnote-when-the-work-leaves canvas.open-request.r.a-request-conversation-opens-its-own-draft canvas.open-request.r.an-empty-draft-says-the-request-takes-shape-here
+R21 report 3 legal-activity.post-update-to-channel.r.an-update-that-cannot-be-posted legal-email.r.never-sends-only-drafts legal-repository-document.set-terminated.r.the-dropdown-has-three-choices
+R22 report 59 chat-thread.r.chat-does-what-the-ai-flows-do legal-activity.legal-intake-change-deal-team.r.records-the-person-their-title-and-side legal-activity.r.the-routing-line-is-kept-and-not-shown legal-comment.r.old-assigned-threads-are-tagged-once legal-comment.r.phase-1-comments-are-read-only
+R24 report 5 legal-document.delete~legal-comment.l.document legal-repository-document.erase-after-retention~legal-repository-import.l.document legal-request.delete~legal-activity.l.request legal-request.delete~legal-comment.l.request legal-request.delete~legal-document.l.request
+R25 report 0
+R26 report 4 chat-turn.show-proposals-on-a-document.r.a-document-opened-to-edit-is-untouched legal-intake-settings.legal-intake-create-request.r.routing-sets-an-owner-and-not-the-status legal-repository-document.r.an-older-clavia-document-has-no-request legal-repository-document.r.the-keys-the-request-does-not-give
+R27 report 0
+R28 report 4 legal-document legal-email obj-lb-document-version skill
+R30 report 6 chat-thread.remove~obj-lb-playbook.l.chat legal-document.delete~legal-document.l.artifact legal-request.delete~legal-activity.l.request legal-request.delete~legal-comment.l.request legal-request.delete~legal-document.l.request
+R32 report 196 decisions/dec.2026-10-29.kept-for-ever-and-only-free-text-masked.md:21 decisions/dec.2026-10-29.masked-text-reads-masked-once-done.md:14 decisions/dec.2026-11-05.a-draft-declares-no-deal-and-draft-files.md:36 decisions/dec.2026-11-10.an-edit-clears-a-versions-approval.md:57 decisions/dec.2026-11-11.a-request-delete-is-refused-until-every-copy-can-be-erased.md:59
+R34 report 1 check-crashed
+R39 report 16 chat-thread.ask legal-activity.legal-intake-add-note legal-activity.legal-intake-update-field legal-comment.sync-comment legal-document.apply-suggestion
+J1 block 0
+J2 block 0
+J3 block 3 legal-activity.post-update-to-channel legal-request.open-slack-form legal-request.submit-slack-form
+    legal-activity.post-update-to-channel is never interrupted: no journey runs one of legal-activity.legal-intake-add-note, legal-activity.legal-intake-change-deal-team, legal-activity.legal-intake-update-field, legal-document.accept-reject-change, legal-document.add, legal-document.apply-suggestion, legal-document.ask-in-pane, legal-document.download, legal-document.edit-in-place, legal-document.open-in-editor, legal-document.reconnect-editor, legal-document.refine-suggestion, legal-document.run-playbook, legal-document.track-changes, legal-document.update, legal-request.answer-channel-ask, legal-request.answer-update-ask, legal-request.join-channel-ask, legal-request.match-channel-sender, legal-request.notice-channel-ask, legal-request.offer-two-ways-to-ask, legal-request.post-request-created-message, legal-request.read-channel-ask, legal-request.reply-to-mail-ask, legal-request.save-channel-thread, legal-request.start-channel-agent, then one of legal-activity.take-channel-reply, legal-document.delete, legal-document.propose-edits-by-chat, legal-document.reclaim-as-version, legal-document.undo-suggestion, legal-intake-settings.legal-intake-create-request, legal-request.delete, legal-request.legal-intake-update-draft, legal-request.lift-out-joined-ask, legal-request.listen-to-gmail, legal-request.listen-to-outlook, legal-request.listen-to-slack, legal-request.listen-to-teams, legal-request.open-slack-form, legal-request.raise-from-channel, legal-request.submit-slack-form, then legal-activity.post-update-to-channel, inside 8 steps
+    legal-request.open-slack-form is never interrupted: no journey runs one of legal-request.offer-two-ways-to-ask, legal-template.create, legal-template.open-in-editor, legal-template.update, then one of legal-template.reclaim-as-version, then legal-request.open-slack-form, inside 8 steps
+    legal-request.submit-slack-form is never interrupted: no journey runs one of legal-intake-settings.let-a-channel-caller-create, legal-intake-settings.save-company, legal-template.create, legal-template.open-in-editor, legal-template.update, then one of legal-intake-settings.connect-gmail-mailbox, legal-intake-settings.connect-outlook-mailbox, legal-intake-settings.connect-slack, legal-intake-settings.connect-teams, legal-intake-settings.legal-intake-create-request, legal-request.open-slack-form, legal-template.reclaim-as-version, then legal-request.submit-slack-form, inside 8 steps
+J4 block 8 legal-request.answer-update-ask legal-request.open-slack-form legal-request.submit-slack-form legal-request.post-request-created-message legal-request.offer-two-ways-to-ask
+    legal-request.answer-update-ask is started by legal-request.notice-channel-ask, and no journey runs legal-request.notice-channel-ask then legal-request.answer-update-ask back to back
+    legal-request.open-slack-form is started by legal-request.offer-two-ways-to-ask, and no journey runs legal-request.offer-two-ways-to-ask then legal-request.open-slack-form back to back
+    legal-request.submit-slack-form is started by legal-request.open-slack-form, and no journey runs legal-request.open-slack-form then legal-request.submit-slack-form back to back
+    legal-request.post-request-created-message is started by legal-request.raise-from-channel, and no journey runs legal-request.raise-from-channel then legal-request.post-request-created-message back to back
+    legal-request.offer-two-ways-to-ask is started by legal-request.read-channel-ask, and no journey runs legal-request.read-channel-ask then legal-request.offer-two-ways-to-ask back to back
+    legal-intake-settings.let-a-channel-caller-create is started by legal-request.submit-slack-form, and no journey runs legal-request.submit-slack-form then legal-intake-settings.let-a-channel-caller-create back to back
+    legal-request.post-request-created-message is started by legal-request.submit-slack-form, and no journey runs legal-request.submit-slack-form then legal-request.post-request-created-message back to back
+    legal-request.save-channel-thread is started by legal-request.submit-slack-form, and no journey runs legal-request.submit-slack-form then legal-request.save-channel-thread back to back
+J5 block 0
+J6 block 0
+J7 block 0
+J8 block 1 legal-request.answer-update-ask
+    legal-request.answer-update-ask is a read action that no journey runs
+J9 block 6 legal-activity.post-update-to-channel legal-request.answer-update-ask legal-request.offer-two-ways-to-ask legal-request.open-slack-form legal-request.post-request-created-message
+    legal-activity.post-update-to-channel runs in no journey
+    legal-request.answer-update-ask runs in no journey
+    legal-request.offer-two-ways-to-ask runs in no journey
+    legal-request.open-slack-form runs in no journey
+    legal-request.post-request-created-message runs in no journey
+    legal-request.submit-slack-form runs in no journey
+R35 report 17 canvas.close canvas.open-playbook canvas.open-request canvas.set-expanded canvas.set-version
+R36 report 0
+R37 report 0
+D1 block 0 skipped: no --done given
+D2 block 0 skipped: no --done given
+D3 block 0 skipped: no --done given
+D4 block 0 skipped: no --done given
+D5 block 0 skipped: no --done given
+R10 report 0 skipped: no --inventory given
+R11 report 0 skipped: no --inventory given
+R12 report 0 skipped: no --inventory given
+R23 report 0 skipped: no --inventory given
+R42 report 0 skipped: no --inventory given
+R46 report 0 skipped: no --inventory given
+R40 report 0 skipped: no --inventory given
+R48 report 0 skipped: no --inventory given
+R49 report 0 skipped: no --inventory given

@@ -1,4 +1,13 @@
 {
-  "returned": {},
+  "returned": {
+    "q.canvas-a-list-canvas-can-never-leave-full-screen": {
+      "after_line": 558,
+      "reason": "the question is still open in the book"
+    },
+    "q.canvas-which-card-kinds-open-beside-the-conversation": {
+      "after_line": 559,
+      "reason": "the question is still open in the book"
+    }
+  },
   "running": null
 }

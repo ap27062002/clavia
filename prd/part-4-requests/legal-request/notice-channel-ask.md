@@ -36,8 +36,8 @@ and which mailbox listens are questions below.
 
 ## 2. Rules
 
-#### legal-request.notice-channel-ask.r.a-mention-anywhere-is-a-doorway · A mention of legal or a tag of the app, anywhere the app can see, is a doorway
-**When** a new message in a connected Slack workspace or Teams tenant tags the app or mentions legal, in any channel, chat or thread, **the system shall** hand it to legal-request.read-channel-ask, and **shall not** raise anything itself.
+#### legal-request.notice-channel-ask.r.a-mention-anywhere-is-a-doorway · A tag of Clavia, anywhere the app can see, is a doorway
+**When** a new message in a connected Slack workspace or Teams tenant tags the app, in any channel, chat or thread, **the system shall** hand it to legal-request.read-channel-ask, and **shall not** raise anything itself.
 
 ```rule
 id: legal-request.notice-channel-ask.r.a-mention-anywhere-is-a-doorway
@@ -51,12 +51,12 @@ questions: []
 examples: [legal-request.notice-channel-ask.x.a-tag-in-a-deal-channel]
 proofs: []
 sources:
-  - pm:answers.md "a message becomes an ask when legal is mentioned in it or the app is tagged - anywhere, in any channel or thread or mail"
+  - pm:answers.md "no: only a mention of Clavia counts. Naming a lawyer or the legal team without tagging the app is not a doorway"
   - pm:answers.md "being tagged starts a reading and not a request"
 ```
 
 #### legal-request.notice-channel-ask.r.slack-has-three-doorways · In Slack, a mention, legal's own channel and a direct message are each a doorway
-**When** a new message arrives in Slack that tags the app or mentions legal, or is written in legal's own channel, or is a direct message to the app, **the system shall** hand it to legal-request.read-channel-ask with the doorway it came through.
+**When** a new message arrives in Slack that tags the app, or is written in legal's own channel, or is a direct message to the app, **the system shall** hand it to legal-request.read-channel-ask with the doorway it came through.
 
 ```rule
 id: legal-request.notice-channel-ask.r.slack-has-three-doorways
@@ -76,8 +76,8 @@ sources:
 In Teams, only the mention is written. Whether Teams has the same three doorways is the scope row
 feat.intake-channels.scope.the-three-in-teams, marked out until the PM says.
 
-#### legal-request.notice-channel-ask.r.what-counts-as-naming-legal · What counts as mentioning legal is a tag of the app or of legal's group
-**When** a message holds a tag, **the system shall** count it as a mention of legal when it tags the app, or tags the legal team's group handle in that workspace, and **shall not** count the plain word "legal" written in a sentence.
+#### legal-request.notice-channel-ask.r.what-counts-as-naming-legal · Only a tag of Clavia counts; naming a lawyer or the legal team does not
+**When** a message holds a tag, **the system shall** count it as an ask only when it tags the app, and **shall not** count a tag of a lawyer, a tag of the legal team's group handle, or the plain word "legal" written in a sentence.
 
 ```rule
 id: legal-request.notice-channel-ask.r.what-counts-as-naming-legal
@@ -91,8 +91,7 @@ questions: []
 examples: [legal-request.notice-channel-ask.x.the-word-legal-is-not-a-tag]
 proofs: []
 sources:
-  - pm:answers.md "a message becomes an ask when legal is mentioned in it or the app is tagged"
-  - pm:answers.md "only a mention of legal, a mention of Clavia, the replies inside those mention threads, and legal"
+  - pm:answers.md "no: only a mention of Clavia counts. Naming a lawyer or the legal team without tagging the app is not a doorway"
 ```
 
 #### legal-request.notice-channel-ask.r.a-mail-to-legals-mailbox-is-a-doorway · A mail sent or copied to legal's mailbox is a doorway
@@ -153,7 +152,7 @@ sources:
 ```
 
 #### legal-request.notice-channel-ask.r.nothing-is-kept-of-a-message-that-is-no-ask · A message that came through no doorway leaves no trace
-**When** a message came through no doorway, **the system shall** keep nothing of it, not its words, its sender or its time.
+**When** a message came through no doorway, **the system shall** keep nothing of it at all, not its words, its sender, its time or a count.
 
 ```rule
 id: legal-request.notice-channel-ask.r.nothing-is-kept-of-a-message-that-is-no-ask
@@ -161,16 +160,17 @@ ears: event
 uses: [legal-request.f.thread]
 cases: [outside]
 states: []
-status: unknown
-decision: none
+status: decided
+decision: dec.2026-11-21.nothing-is-kept-of-a-message-that-is-no-ask
 questions: [q.legal-request-channel-a-message-that-is-no-ask]
 examples: [legal-request.notice-channel-ask.x.chatter-in-a-deal-channel]
 proofs: []
 sources:
   - pm:answers.md "nothing is kept. An answer Clavia gives to a general ask lives in the channel thread it was given in and nowhere else"
+  - pm:answers.md "nothing at all"
 ```
 
-The PM's answer is about an answered ask, not about a message that is no ask; so this is asked.
+Nishtha Sharma settled it for a message that is no ask on 2026-11-21 (dec.2026-11-21.nothing-is-kept-of-a-message-that-is-no-ask).
 
 #### legal-request.notice-channel-ask.r.a-reply-in-a-waiting-or-joined-thread-is-a-doorway · A reply in a thread where Clavia waits, or that is joined to a request, is a doorway too
 **When** a message is written in a thread where Clavia's last reply waits on the person, or in a thread joined to a request, **the system shall** hand it on with no tag needed: to the reading when Clavia waits, and to legal-activity.take-channel-reply when the thread is joined.
@@ -190,6 +190,8 @@ sources:
   - pm:answers.md "the person has to say in the thread that the answer did not do it"
   - pm:answers.md "what the asker says back comes into the request"
 ```
+
+A line in a joined thread that asks for an update goes to legal-request.answer-update-ask instead, and adds nothing to the request.
 
 ## 3. Examples
 
@@ -228,12 +230,12 @@ rules: [legal-request.notice-channel-ask.r.what-counts-as-naming-legal]
 case: outside
 states: []
 given:
-  - Slack is connected, and the workspace has the group handle @legal
-when: Priya writes "legal will want to see this" with no tag, and Omar writes "@legal please check clause 9"
+  - Slack is connected, and the workspace has the group handle @legal and a lawyer, @sam
+when: Priya writes "legal will want to see this" with no tag, Omar writes "@legal please check clause 9", Lena writes "@sam can you look?", and Ken writes "@Clavia please check clause 9"
 then:
-  - Priya's message is passed by
-  - Omar's message is handed to the reading
-  - read back: only Omar's thread gets a reply from Clavia
+  - Priya's, Omar's and Lena's messages are passed by
+  - Ken's message is handed to the reading
+  - read back: only Ken's thread gets a reply from Clavia
 proof: none
 ```
 
@@ -383,9 +385,9 @@ answer: none
 id: q.legal-request-channel-how-a-mention-is-noticed
 blocks: [legal-request.notice-channel-ask.r.the-apps-own-messages-are-never-noticed]
 ask: The platform gives one listener for every new message in a workspace, with no listener for a mention or a direct message. How does the run pick the messages it keeps, and what does it do with an edited or deleted message?
-options: [one listener per workspace; the run keeps a message that tags the app or legal's group, is in legal's own channel, or is a direct message to the app; it passes by its own and other bots' messages, edits and deletes | one listener per channel the app is added to, and the same tests | the app's own deployment, which answers every message, and nothing passed by]
-recommended: one listener per workspace; the run keeps a message that tags the app or legal's group, is in legal's own channel, or is a direct message to the app; it passes by its own and other bots' messages, edits and deletes
-default_if_no_answer: one listener per workspace; the run keeps a message that tags the app or legal's group, is in legal's own channel, or is a direct message to the app; it passes by its own and other bots' messages, edits and deletes
+options: [one listener per workspace; the run keeps a message that tags the app, is in legal's own channel, or is a direct message to the app; it passes by its own and other bots' messages, edits and deletes | one listener per channel the app is added to, and the same tests | the app's own deployment, which answers every message, and nothing passed by]
+recommended: one listener per workspace; the run keeps a message that tags the app, is in legal's own channel, or is a direct message to the app; it passes by its own and other bots' messages, edits and deletes
+default_if_no_answer: one listener per workspace; the run keeps a message that tags the app, is in legal's own channel, or is a direct message to the app; it passes by its own and other bots' messages, edits and deletes
 door: two-way
 level: edge
 who: engineering
@@ -417,7 +419,7 @@ default_if_no_answer: wait
 door: one-way
 level: main
 who: the PM, Apoorva Ankit
-status: open
-answer: none
+status: answered
+answer: the first option, Nishtha Sharma on 2026-11-21 - pm:answers.md "nothing at all". Carried by dec.2026-11-21.nothing-is-kept-of-a-message-that-is-no-ask
 ```
 

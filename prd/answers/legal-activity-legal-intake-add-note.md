@@ -120,8 +120,8 @@ which legal-activity.legal-intake-add-note.r.a-mention-a-document-and-a-file-rea
 - Status: today.
 - Example legal-activity.legal-intake-add-note.x.nothing-leaves-the-app: Given RQ-1052 came in on Outlook, and Roger asked for it there. When Ana posts a reply on RQ-1052. Then the line is on the story and marked as not held inside legal; no mail leaves the app and Roger's Outlook thread is untouched; Roger learns of it only by opening his own view of RQ-1052 again.
 
-#### legal-activity.legal-intake-add-note.r.a-reply-is-delivered-where-the-person-asked · A reply goes back to the thread the person asked in; a note never goes anywhere
-**When** a reply is posted on a request, **the system shall** deliver it into the thread the person asked in, and **shall** send nothing outward for a note.
+#### legal-activity.legal-intake-add-note.r.a-reply-is-delivered-where-the-person-asked · A reply goes back to the thread the person asked in; a note goes nowhere unless it @-mentions the person who asked
+**When** a reply is posted on a request, **the system shall** deliver it into the thread the person asked in, and **shall** send nothing outward for a note, unless the note @-mentions the person who asked (legal-activity.send-reply-to-channel.r.a-note-naming-the-asker-goes-out).
 - Status: decided.
 - Example legal-activity.legal-intake-add-note.x.a-reply-is-delivered-where-the-person-asked: Given RQ-1052 came in on Outlook, in a thread Roger started. When Ana posts a reply, and then an internal note. Then the reply arrives in Roger's Outlook thread; nothing is sent for the note; today neither of the two sends anything at all, and no screen even passes the channel it would be sent on; read back: Roger's Outlook thread holds the reply and not the note, and the reopened RQ-1052 shows both on its Activity tab.
 

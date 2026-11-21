@@ -62,13 +62,14 @@ ears: unwanted
 uses: [legal-request.f.assignee]
 cases: [who-may, server-check]
 states: []
-status: unknown
-decision: none
+status: decided
+decision: dec.2026-11-21.the-assignee-or-a-legal-admin-lifts-out
 questions: [q.legal-request-channel-who-may-lift-out]
 examples: [legal-request.lift-out-joined-ask.x.a-requester-cannot-lift-out, legal-request.lift-out-joined-ask.x.sam-lifts-out-the-globex-ask]
 proofs: []
 sources:
   - pm:answers.md "the joined line can be lifted out into a request of its own"
+  - pm:answers.md "the lawyer the request is assigned to, and a legal admin"
 ```
 
 #### legal-request.lift-out-joined-ask.r.the-joined-thread-follows-the-new-request · The second thread is joined to the new request and told so
@@ -80,14 +81,15 @@ ears: event
 uses: [legal-request.f.thread, legal-request.f.number]
 cases: [outside]
 states: []
-status: unknown
-decision: none
+status: decided
+decision: dec.2026-11-21.the-asker-is-told-of-a-join
 questions: [q.legal-request-channel-is-the-asker-told-of-a-join]
 level: edge
 examples: [legal-request.lift-out-joined-ask.x.sam-lifts-out-the-globex-ask]
 proofs: []
 sources:
   - pm:answers.md "the thread says it was joined and then split"
+  - pm:answers.md "with its link, and the second thread stays joined too"
 ```
 
 #### legal-request.lift-out-joined-ask.r.a-line-is-lifted-out-once · A line already lifted out cannot be lifted out again
@@ -99,8 +101,8 @@ ears: event
 uses: [legal-activity.f.ev]
 cases: [same-time]
 states: []
-status: unknown
-decision: none
+status: decided
+decision: dec.2026-11-21.a-joined-ask-is-a-reply-line-and-an-event-line
 questions: [q.legal-request-channel-what-kind-a-joined-line-is]
 level: edge
 remembers: the split line on the first request, which names the new request, until the request is deleted
@@ -108,6 +110,7 @@ examples: [legal-request.lift-out-joined-ask.x.two-presses]
 proofs: []
 sources:
   - pm:answers.md "the joined line can be lifted out into a request of its own"
+  - pm:answers.md "the join is one event line"
 ```
 
 #### legal-request.lift-out-joined-ask.r.what-the-new-request-gets · The new request keeps the asker as its submitter and is routed like a channel ask
@@ -119,13 +122,14 @@ ears: event
 uses: [legal-request.f.submitter, legal-request.f.assignee]
 cases: [who-may]
 states: []
-status: unknown
-decision: none
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
 questions: [q.legal-request-channel-what-a-lifted-out-request-gets]
 examples: [legal-request.lift-out-joined-ask.x.sam-lifts-out-the-globex-ask]
 proofs: []
 sources:
   - pm:answers.md "the joined line can be lifted out into a request of its own"
+  - pm:answers.md "the asker of the line is the submitter, the call is made as actor.channel, and it is routed like any channel ask"
 ```
 
 ## 3. Examples
@@ -192,12 +196,12 @@ None: the first request keeps its status and its owner; the new request starts f
 | legal-request.lift-out-joined-ask.k.server-check | server-check | legal-request.lift-out-joined-ask.r.who-may-lift-out |
 | legal-request.lift-out-joined-ask.k.time | time | n/a: a joined line can be lifted out at any time while the request exists |
 | legal-request.lift-out-joined-ask.k.empty-input | empty-input | n/a: it takes no input; it acts on the joined line pressed |
-| legal-request.lift-out-joined-ask.k.deleted-link | deleted-link | q.legal-request-channel-what-kind-a-joined-line-is |
+| legal-request.lift-out-joined-ask.k.deleted-link | deleted-link | legal-request.join-channel-ask.r.what-the-joined-line-is |
 | legal-request.lift-out-joined-ask.k.read-cap | read-cap | n/a: it reads one line |
 | legal-request.lift-out-joined-ask.k.changed-while-open | changed-while-open | legal-request.lift-out-joined-ask.r.a-line-is-lifted-out-once |
 | legal-request.lift-out-joined-ask.k.input-while-busy | input-while-busy | n/a: settled by dec.2026-10-29.one-call-at-a-time-per-control |
 | legal-request.lift-out-joined-ask.k.outside-value | outside-value | n/a: the reply holds the new request's own number and link |
-| legal-request.lift-out-joined-ask.k.outside-must-not-hold | outside-must-not-hold | q.legal-request-channel-what-a-reply-must-not-hold |
+| legal-request.lift-out-joined-ask.k.outside-must-not-hold | outside-must-not-hold | legal-request.read-channel-ask.r.what-a-reply-must-not-hold |
 | legal-request.lift-out-joined-ask.k.part-done | part-done | legal-intake-settings.legal-intake-create-request.r.a-failed-run-leaves-nothing-behind |
 | legal-request.lift-out-joined-ask.k.call-fails | call-fails | legal-intake-settings.legal-intake-create-request.r.a-failed-run-leaves-nothing-behind |
 | legal-request.lift-out-joined-ask.k.confirm-first | confirm-first | n/a: it deletes nothing; the line stays and the split can be read on both requests |
@@ -219,8 +223,8 @@ default_if_no_answer: wait
 door: one-way
 level: edge
 who: the PM, Apoorva Ankit
-status: open
-answer: none
+status: answered
+answer: the first option, Nishtha Sharma on 2026-11-21 - pm:answers.md "the lawyer the request is assigned to, and a legal admin". Carried by dec.2026-11-21.the-assignee-or-a-legal-admin-lifts-out
 ```
 
 ```question
@@ -233,7 +237,7 @@ default_if_no_answer: the asker of the line is the submitter, the call is made a
 door: two-way
 level: main
 who: the PM, Apoorva Ankit
-status: open
-answer: none
+status: answered
+answer: the first option, Nishtha Sharma on 2026-11-21 - pm:answers.md "the asker of the line is the submitter, the call is made as actor.channel, and it is routed like any channel ask"
 ```
 

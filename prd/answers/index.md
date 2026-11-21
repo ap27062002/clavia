@@ -127,6 +127,7 @@ Thing page: [part-4-requests/legal-activity/00-about.md](../part-4-requests/lega
 - [Say something on a request: a reply the person who asked will read, or a note that stays inside legal](legal-activity-legal-intake-add-note.md) (`legal-activity.legal-intake-add-note`)
 - [Add a person to a request's deal team, or take them off](legal-activity-legal-intake-change-deal-team.md) (`legal-activity.legal-intake-change-deal-team`)
 - [Change one field of a request](legal-activity-legal-intake-update-field.md) (`legal-activity.legal-intake-update-field`)
+- [Post each update the requester view shows into the request's joined Slack thread](legal-activity-post-update-to-channel.md) (`legal-activity.post-update-to-channel`)
 - [Send legal's reply to the asker out to the joined channel thread or mail](legal-activity-send-reply-to-channel.md) (`legal-activity.send-reply-to-channel`)
 - [Bring the asker's answer in a joined thread back into the request](legal-activity-take-channel-reply.md) (`legal-activity.take-channel-reply`)
 
@@ -171,6 +172,7 @@ Thing page: [part-4-requests/legal-email/00-about.md](../part-4-requests/legal-e
 Thing page: [part-4-requests/legal-request/00-about.md](../part-4-requests/legal-request/00-about.md)
 
 - [Answer a general ask in the thread, and ask whether it did](legal-request-answer-channel-ask.md) (`legal-request.answer-channel-ask`)
+- [Answer an ask for an update in the joined thread with who has the request and its status](legal-request-answer-update-ask.md) (`legal-request.answer-update-ask`)
 - [Delete a request for good](legal-request-delete.md) (`legal-request.delete`)
 - [Join a second ask from the same person about the same thing to the first request](legal-request-join-channel-ask.md) (`legal-request.join-channel-ask`)
 - [Make and fill the assistant's draft request in a chat](legal-request-legal-intake-update-draft.md) (`legal-request.legal-intake-update-draft`)
@@ -181,11 +183,15 @@ Thing page: [part-4-requests/legal-request/00-about.md](../part-4-requests/legal
 - [Hear each new message on Teams](legal-request-listen-to-teams.md) (`legal-request.listen-to-teams`)
 - [Match the sender of a channel ask to an app user](legal-request-match-channel-sender.md) (`legal-request.match-channel-sender`)
 - [Notice a message in Slack, Teams or a mailbox that may be an ask for legal](legal-request-notice-channel-ask.md) (`legal-request.notice-channel-ask`)
+- [Offer two ways in when somebody asks Clavia to create a request without saying what it is for](legal-request-offer-two-ways-to-ask.md) (`legal-request.offer-two-ways-to-ask`)
+- [Open the Slack request form, from Slack's create shortcut or from Clavia's option](legal-request-open-slack-form.md) (`legal-request.open-slack-form`)
+- [Post the one standard "request created" message, in the thread or in the form's direct message](legal-request-post-request-created-message.md) (`legal-request.post-request-created-message`)
 - [Raise a request from a channel ask, and reply in the thread with its number and link](legal-request-raise-from-channel.md) (`legal-request.raise-from-channel`)
 - [Read a channel ask, say what it is, and wait for the person to let it stand](legal-request-read-channel-ask.md) (`legal-request.read-channel-ask`)
 - [Reply to a mail ask first, by its kind, and raise it once the sender confirms](legal-request-reply-to-mail-ask.md) (`legal-request.reply-to-mail-ask`)
 - [Keep the channel thread on the request, so replies reach the asker](legal-request-save-channel-thread.md) (`legal-request.save-channel-thread`)
 - [Start the channel agent, with its tools and its instructions](legal-request-start-channel-agent.md) (`legal-request.start-channel-agent`)
+- [Submit the Slack request form and raise the request from it](legal-request-submit-slack-form.md) (`legal-request.submit-slack-form`)
 
 ## obj-lb-request-activity
 

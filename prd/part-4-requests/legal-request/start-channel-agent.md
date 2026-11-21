@@ -95,8 +95,8 @@ None: nobody is part way through anything when the agent starts.
 | legal-request.start-channel-agent.k.outside | outside | legal-request.start-channel-agent.r.its-tools-are-the-papers-and-the-thread |
 | legal-request.start-channel-agent.k.who-may | who-may | n/a: started only by the doorway test, never by a person |
 | legal-request.start-channel-agent.k.time | time | q.legal-request-channel-where-the-waiting-is-remembered |
-| legal-request.start-channel-agent.k.empty-input | empty-input | q.legal-request-channel-an-ask-with-no-words |
-| legal-request.start-channel-agent.k.deleted-link | deleted-link | q.legal-request-channel-a-paper-that-is-gone |
+| legal-request.start-channel-agent.k.empty-input | empty-input | legal-request.read-channel-ask.r.an-ask-with-no-words-is-asked-what-it-needs |
+| legal-request.start-channel-agent.k.deleted-link | deleted-link | legal-request.answer-channel-ask.r.a-paper-that-is-gone-is-never-a-source |
 | legal-request.start-channel-agent.k.read-cap | read-cap | q.legal-request-channel-how-much-the-answer-reads |
 | legal-request.start-channel-agent.k.outside-value | outside-value | legal-request.start-channel-agent.r.its-tools-are-the-papers-and-the-thread |
 | legal-request.start-channel-agent.k.outside-must-not-hold | outside-must-not-hold | legal-request.start-channel-agent.r.its-tools-are-the-papers-and-the-thread |

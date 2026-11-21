@@ -89,7 +89,7 @@ None: this thing has no part-way state, so nothing reaches one through it.
 Made by the script into [generated/points-at-me.md](../../generated/points-at-me.md). Not written here.
 
 <!-- made by build.py: start. Do not edit by hand. -->
-**What happens when someone acts on it:** [Say something on a request: a reply the person who asked will read, or a note that stays inside legal](../../answers/legal-activity-legal-intake-add-note.md), [Add a person to a request's deal team, or take them off](../../answers/legal-activity-legal-intake-change-deal-team.md), [Change one field of a request](../../answers/legal-activity-legal-intake-update-field.md), [Send legal's reply to the asker out to the joined channel thread or mail](../../answers/legal-activity-send-reply-to-channel.md), [Bring the asker's answer in a joined thread back into the request](../../answers/legal-activity-take-channel-reply.md).
+**What happens when someone acts on it:** [Say something on a request: a reply the person who asked will read, or a note that stays inside legal](../../answers/legal-activity-legal-intake-add-note.md), [Add a person to a request's deal team, or take them off](../../answers/legal-activity-legal-intake-change-deal-team.md), [Change one field of a request](../../answers/legal-activity-legal-intake-update-field.md), [Post each update the requester view shows into the request's joined Slack thread](../../answers/legal-activity-post-update-to-channel.md), [Send legal's reply to the asker out to the joined channel thread or mail](../../answers/legal-activity-send-reply-to-channel.md), [Bring the asker's answer in a joined thread back into the request](../../answers/legal-activity-take-channel-reply.md).
 
 **Everything that reaches me.** Every action on another thing that changes this thing. The answer and its rule live on the page in the last column.
 
@@ -139,6 +139,7 @@ Made by the script into [generated/points-at-me.md](../../generated/points-at-me
 | the Counterparty kind on Who a legal request waits on (`kind.legal-request-waiting-on.counterparty`) | legal-activity.legal-intake-update-field | [open](../../answers/legal-activity-legal-intake-update-field.md) |
 | the Legal kind on Who a legal request waits on (`kind.legal-request-waiting-on.legal`) | legal-activity.legal-intake-update-field | [open](../../answers/legal-activity-legal-intake-update-field.md) |
 | the Requester kind on Who a legal request waits on (`kind.legal-request-waiting-on.requester`) | legal-activity.legal-intake-update-field | [open](../../answers/legal-activity-legal-intake-update-field.md) |
+| Channel (outside) (`actor.channel`) | legal-activity.post-update-to-channel | [open](../../answers/legal-activity-post-update-to-channel.md) |
 | the action Say something on a request: a reply the person who asked will read, or a note that stays inside legal (`legal-activity.legal-intake-add-note`) | legal-activity.send-reply-to-channel | [open](../../answers/legal-activity-send-reply-to-channel.md) |
 | Channel (outside) (`actor.channel`) | legal-activity.take-channel-reply | [open](../../answers/legal-activity-take-channel-reply.md) |
 
@@ -732,6 +733,7 @@ Three of the automations that write a line change nothing else but the request, 
 | change the deal team | legal-activity.legal-intake-change-deal-team | be:entities/WORKFLOW_DEFINITION/6add009bf14ba609d4f885d9_7.json "Legal Intake \| Change Deal Team" |
 | bring the asker's answer in from a joined channel thread | legal-activity.take-channel-reply | pm:answers.md "what the asker says back comes into the request" |
 | send a reply to the asker out to the joined channel thread | legal-activity.send-reply-to-channel | pm:answers.md "only a reply somebody addresses to the asker travels out to the channel" |
+| post each requester-view update to the joined thread | legal-activity.post-update-to-channel | pm:request-2026-11-21-slack-form-and-updates.md "Every update that appears on the request's requester view in Intake is posted in the thread." |
 
 **Why no core verb names an action.** Read from this object's own side nothing updates a line at
 all: of the saved automations that name it, every write node is a create and every other node only

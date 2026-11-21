@@ -13,9 +13,9 @@ Each line names where its words come from. The action's own page is [part-4-requ
 ## In short
 
 - **Who may:** Lawyer (`actor.lawyer`), Legal admin (`actor.legal-admin`).
-- **Started from:** "Lift out into its own request" on Request page (**not built**: on a line of the Activity tab that Clavia joined from a second channel ask (legal-request.join-channel-ask), for whoever q.legal-request-channel-who-may-lift-out names; gone from a line once it is lifted out).
+- **Started from:** "Lift out into its own request" on Request page (**not built**: on a line of the Activity tab that Clavia joined from a second channel ask (legal-request.join-channel-ask), for the lawyer the request is assigned to and a legal admin (dec.2026-11-21.the-assignee-or-a-legal-admin-lifts-out); gone from a line once it is lifted out).
 - **Where the code starts it:** `screen.request-page.lift-out-joined-ask`.
-- **Its own rules:** 5 (1 decided, 4 unknown).
+- **Its own rules:** 5 (5 decided).
 - **Linked things it reaches:** 1 rows. **People part way through:** 0 rows.
 - **At a glance:** legal-activity.l.request → keep. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
 
@@ -37,23 +37,23 @@ ask's words, sender and thread. Both threads say it was joined and then split.
 
 #### legal-request.lift-out-joined-ask.r.who-may-lift-out · Only the request's assignee or a legal admin may lift a line out, checked on the server
 **If** anybody other than the lawyer the request is assigned to, or a legal admin, asks to lift a line out, **then the system shall** refuse on the server and change nothing; the screen **shall** not offer Lift out to them.
-- Status: unknown; open: q.legal-request-channel-who-may-lift-out.
+- Status: decided; answered: q.legal-request-channel-who-may-lift-out.
 - Example legal-request.lift-out-joined-ask.x.a-requester-cannot-lift-out: Given Priya, a requester, opens RQ-2140 in her own view. When her browser calls the lift-out with the joined line's id. Then the server refuses and nothing changes; read back: RQ-2140 still holds the joined line, and no new request exists.
 - Example legal-request.lift-out-joined-ask.x.sam-lifts-out-the-globex-ask: Given RQ-2140 (Acme NDA) is assigned to Sam; Priya's later ask "Globex SOW" was joined to it by mistake. When Sam presses Lift out on the joined line. Then RQ-2145 is made from the Globex line, with Priya as the submitter and her second thread; RQ-2140 and RQ-2145 each get a line "Joined, then split"; Priya's second thread gets "Moved to RQ-2145" with its link; read back: the Intake list shows RQ-2145, and RQ-2140's Activity shows the split line.
 
 #### legal-request.lift-out-joined-ask.r.the-joined-thread-follows-the-new-request · The second thread is joined to the new request and told so
 **When** a line is lifted out, **the system shall** join the second ask's channel thread to the new request, and reply in it with the new request's number and link.
-- Status: unknown; open: q.legal-request-channel-is-the-asker-told-of-a-join.
+- Status: decided; answered: q.legal-request-channel-is-the-asker-told-of-a-join.
 - Example legal-request.lift-out-joined-ask.x.sam-lifts-out-the-globex-ask: Given RQ-2140 (Acme NDA) is assigned to Sam; Priya's later ask "Globex SOW" was joined to it by mistake. When Sam presses Lift out on the joined line. Then RQ-2145 is made from the Globex line, with Priya as the submitter and her second thread; RQ-2140 and RQ-2145 each get a line "Joined, then split"; Priya's second thread gets "Moved to RQ-2145" with its link; read back: the Intake list shows RQ-2145, and RQ-2140's Activity shows the split line.
 
 #### legal-request.lift-out-joined-ask.r.a-line-is-lifted-out-once · A line already lifted out cannot be lifted out again
 **When** a joined line has already been lifted out, **the system shall** offer Lift out on it no more, and a second call **shall** change nothing and say which request it became.
-- Status: unknown; open: q.legal-request-channel-what-kind-a-joined-line-is.
+- Status: decided; answered: q.legal-request-channel-what-kind-a-joined-line-is.
 - Example legal-request.lift-out-joined-ask.x.two-presses: Given Sam and Lena both have RQ-2140 open. When both press Lift out on the same joined line. Then one new request is made; the second call says "Already moved to RQ-2145"; read back: the Intake list shows one new request.
 
 #### legal-request.lift-out-joined-ask.r.what-the-new-request-gets · The new request keeps the asker as its submitter and is routed like a channel ask
 **When** a line is lifted out, **the system shall** make the new request with the asker of that line as its submitter, called as actor.channel, and route it like any channel ask, not as a request somebody in legal raised.
-- Status: unknown; open: q.legal-request-channel-what-a-lifted-out-request-gets.
+- Status: decided; answered: q.legal-request-channel-what-a-lifted-out-request-gets.
 - Example legal-request.lift-out-joined-ask.x.sam-lifts-out-the-globex-ask: Given RQ-2140 (Acme NDA) is assigned to Sam; Priya's later ask "Globex SOW" was joined to it by mistake. When Sam presses Lift out on the joined line. Then RQ-2145 is made from the Globex line, with Priya as the submitter and her second thread; RQ-2140 and RQ-2145 each get a line "Joined, then split"; Priya's second thread gets "Moved to RQ-2145" with its link; read back: the Intake list shows RQ-2145, and RQ-2140's Activity shows the split line.
 
 ## 3. What happens to linked things
@@ -81,21 +81,21 @@ History types it writes, and the triggers that listen to them:
 ## 7. Other cases
 
 - **call-fails**: [legal-intake-settings.legal-intake-create-request.r.a-failed-run-leaves-nothing-behind](../part-9-settings/legal-intake-settings/legal-intake-create-request.md) · A submission that cannot finish is undone and the person is told it failed (decided).
-- **changed-while-open**: [legal-request.lift-out-joined-ask.r.a-line-is-lifted-out-once](../part-4-requests/legal-request/lift-out-joined-ask.md) · A line already lifted out cannot be lifted out again (unknown; open: q.legal-request-channel-what-kind-a-joined-line-is).
+- **changed-while-open**: [legal-request.lift-out-joined-ask.r.a-line-is-lifted-out-once](../part-4-requests/legal-request/lift-out-joined-ask.md) · A line already lifted out cannot be lifted out again (decided; answered: q.legal-request-channel-what-kind-a-joined-line-is).
 - **confirm-first**: n/a, it deletes nothing; the line stays and the split can be read on both requests.
 - **copy**: n/a, the line's words are carried to the new request once; nothing else is copied.
-- **deleted-link**: [q.legal-request-channel-what-kind-a-joined-line-is](../part-4-requests/legal-request/join-channel-ask.md). Open question: Which kind of thread line holds a joined ask, and the join itself? A new kind would change the stored list.
+- **deleted-link**: [legal-request.join-channel-ask.r.what-the-joined-line-is](../part-4-requests/legal-request/join-channel-ask.md) · The second ask is written as the asker's line, and the join as one event line (decided; answered: q.legal-request-channel-what-kind-a-joined-line-is).
 - **empty-input**: n/a, it takes no input; it acts on the joined line pressed.
 - **input-while-busy**: n/a, settled by dec.2026-10-29.one-call-at-a-time-per-control.
-- **outside**: [legal-request.lift-out-joined-ask.r.the-joined-thread-follows-the-new-request](../part-4-requests/legal-request/lift-out-joined-ask.md) · The second thread is joined to the new request and told so (unknown; open: q.legal-request-channel-is-the-asker-told-of-a-join).
-- **outside-must-not-hold**: [q.legal-request-channel-what-a-reply-must-not-hold](../part-4-requests/legal-request/read-channel-ask.md). Open question: Clavia's replies go into rooms with other people in them. Besides what the PM already allowed, what must a reply never hold?
+- **outside**: [legal-request.lift-out-joined-ask.r.the-joined-thread-follows-the-new-request](../part-4-requests/legal-request/lift-out-joined-ask.md) · The second thread is joined to the new request and told so (decided; answered: q.legal-request-channel-is-the-asker-told-of-a-join).
+- **outside-must-not-hold**: [legal-request.read-channel-ask.r.what-a-reply-must-not-hold](../part-4-requests/legal-request/read-channel-ask.md) · What a reply Clavia posts must never hold (decided; answered: q.legal-request-channel-what-a-reply-must-not-hold).
 - **outside-value**: n/a, the reply holds the new request's own number and link.
 - **part-done**: [legal-intake-settings.legal-intake-create-request.r.a-failed-run-leaves-nothing-behind](../part-9-settings/legal-intake-settings/legal-intake-create-request.md) · A submission that cannot finish is undone and the person is told it failed (decided).
 - **read-cap**: n/a, it reads one line.
-- **same-time**: [legal-request.lift-out-joined-ask.r.a-line-is-lifted-out-once](../part-4-requests/legal-request/lift-out-joined-ask.md) · A line already lifted out cannot be lifted out again (unknown; open: q.legal-request-channel-what-kind-a-joined-line-is).
-- **server-check**: [legal-request.lift-out-joined-ask.r.who-may-lift-out](../part-4-requests/legal-request/lift-out-joined-ask.md) · Only the request's assignee or a legal admin may lift a line out, checked on the server (unknown; open: q.legal-request-channel-who-may-lift-out).
+- **same-time**: [legal-request.lift-out-joined-ask.r.a-line-is-lifted-out-once](../part-4-requests/legal-request/lift-out-joined-ask.md) · A line already lifted out cannot be lifted out again (decided; answered: q.legal-request-channel-what-kind-a-joined-line-is).
+- **server-check**: [legal-request.lift-out-joined-ask.r.who-may-lift-out](../part-4-requests/legal-request/lift-out-joined-ask.md) · Only the request's assignee or a legal admin may lift a line out, checked on the server (decided; answered: q.legal-request-channel-who-may-lift-out).
 - **time**: n/a, a joined line can be lifted out at any time while the request exists.
-- **who-may**: [legal-request.lift-out-joined-ask.r.who-may-lift-out](../part-4-requests/legal-request/lift-out-joined-ask.md) · Only the request's assignee or a legal admin may lift a line out, checked on the server (unknown; open: q.legal-request-channel-who-may-lift-out).
+- **who-may**: [legal-request.lift-out-joined-ask.r.who-may-lift-out](../part-4-requests/legal-request/lift-out-joined-ask.md) · Only the request's assignee or a legal admin may lift a line out, checked on the server (decided; answered: q.legal-request-channel-who-may-lift-out).
 
 ## 8. Where the screen says something else
 
@@ -104,13 +104,15 @@ None: no row on its page says the screen and the system disagree.
 ## 9. Rules on other pages that decide part of this
 
 - [legal-intake-settings.legal-intake-create-request.r.a-failed-run-leaves-nothing-behind](../part-9-settings/legal-intake-settings/legal-intake-create-request.md) · A submission that cannot finish is undone and the person is told it failed (decided).
+- [legal-request.join-channel-ask.r.what-the-joined-line-is](../part-4-requests/legal-request/join-channel-ask.md) · The second ask is written as the asker's line, and the join as one event line (decided; answered: q.legal-request-channel-what-kind-a-joined-line-is).
+- [legal-request.read-channel-ask.r.what-a-reply-must-not-hold](../part-4-requests/legal-request/read-channel-ask.md) · What a reply Clavia posts must never hold (decided; answered: q.legal-request-channel-what-a-reply-must-not-hold).
 
 ## 10. Open questions on the way
 
-- [q.legal-request-channel-is-the-asker-told-of-a-join](../part-4-requests/legal-request/join-channel-ask.md) (one-way door, open): When a second ask is joined, is the asker told in the second thread, and does that thread stay joined too? Telling them sends a message to a real person. If no answer: wait.
-- [q.legal-request-channel-what-a-reply-must-not-hold](../part-4-requests/legal-request/read-channel-ask.md) (one-way door, open): Clavia's replies go into rooms with other people in them. Besides what the PM already allowed, what must a reply never hold? If no answer: wait.
-- [q.legal-request-channel-what-kind-a-joined-line-is](../part-4-requests/legal-request/join-channel-ask.md) (one-way door, open): Which kind of thread line holds a joined ask, and the join itself? A new kind would change the stored list. If no answer: wait.
-- [q.legal-request-channel-who-may-lift-out](../part-4-requests/legal-request/lift-out-joined-ask.md) (one-way door, open): Who may lift a joined line out into its own request? If no answer: wait.
-- [q.legal-request-channel-what-a-lifted-out-request-gets](../part-4-requests/legal-request/lift-out-joined-ask.md) (two-way door, open): Sam lifts a line out. The create run gives a request somebody in legal raises to that person and skips routing, and refuses filing for somebody else from a browser. Who is the new request's submitter, and is it routed? If no answer: the asker of the line is the submitter, the call is made as actor.channel, and it is routed like any channel ask.
+- [q.legal-request-channel-is-the-asker-told-of-a-join](../part-4-requests/legal-request/join-channel-ask.md) (one-way door, answered): When a second ask is joined, is the asker told in the second thread, and does that thread stay joined too? Telling them sends a message to a real person. If no answer: wait.
+- [q.legal-request-channel-what-a-reply-must-not-hold](../part-4-requests/legal-request/read-channel-ask.md) (one-way door, answered): Clavia's replies go into rooms with other people in them. Besides what the PM already allowed, what must a reply never hold? If no answer: wait.
+- [q.legal-request-channel-what-kind-a-joined-line-is](../part-4-requests/legal-request/join-channel-ask.md) (one-way door, answered): Which kind of thread line holds a joined ask, and the join itself? A new kind would change the stored list. If no answer: wait.
+- [q.legal-request-channel-who-may-lift-out](../part-4-requests/legal-request/lift-out-joined-ask.md) (one-way door, answered): Who may lift a joined line out into its own request? If no answer: wait.
+- [q.legal-request-channel-what-a-lifted-out-request-gets](../part-4-requests/legal-request/lift-out-joined-ask.md) (two-way door, answered): Sam lifts a line out. The create run gives a request somebody in legal raises to that person and skips routing, and refuses filing for somebody else from a browser. Who is the new request's submitter, and is it routed? If no answer: the asker of the line is the submitter, the call is made as actor.channel, and it is routed like any channel ask.
 
 See also: [the legal-request page](../part-4-requests/legal-request/00-about.md), [points at me](../generated/points-at-me.md), [all answer pages](index.md).

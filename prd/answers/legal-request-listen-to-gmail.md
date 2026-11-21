@@ -64,7 +64,7 @@ None: no history rule names this action.
 - **call-fails**: [q.legal-request-channel-a-second-delivery](../part-4-requests/legal-request/notice-channel-ask.md). Open question: A channel can deliver the same message twice, and nothing on the platform drops the second one. How is the second delivery known?
 - **copy**: n/a, nothing is stored, so nothing can be copied.
 - **deleted-link**: [legal-intake-settings.connect-gmail-mailbox.r.listens-only-where-connected](../part-9-settings/legal-intake-settings/connect-gmail-mailbox.md) · It listens only while a Gmail mailbox is connected, and says so on Settings when it is not (decided).
-- **empty-input**: [legal-request.notice-channel-ask.r.what-counts-as-naming-legal](../part-4-requests/legal-request/notice-channel-ask.md) · What counts as mentioning legal is a tag of the app or of legal's group (decided).
+- **empty-input**: [legal-request.notice-channel-ask.r.what-counts-as-naming-legal](../part-4-requests/legal-request/notice-channel-ask.md) · Only a tag of Clavia counts; naming a lawyer or the legal team does not (decided).
 - **mail-loop**: [legal-request.listen-to-gmail.r.a-machine-mail-is-no-ask](../part-4-requests/legal-request/listen-to-gmail.md) · An auto-reply, a bounce, or a mail from legal's own mailbox is never an ask (unknown; open: q.legal-request-channel-a-mail-that-is-a-machine).
 - **outside**: [legal-request.listen-to-gmail.r.hears-each-new-message](../part-4-requests/legal-request/listen-to-gmail.md) · Each new message on Gmail is heard and handed to the doorway test (unknown; open: q.legal-request-channel-how-mail-arrives).
 - **outside-must-not-hold**: n/a, it sends nothing out.
@@ -82,7 +82,7 @@ None: no row on its page says the screen and the system disagree.
 ## 9. Rules on other pages that decide part of this
 
 - [legal-intake-settings.connect-gmail-mailbox.r.listens-only-where-connected](../part-9-settings/legal-intake-settings/connect-gmail-mailbox.md) · It listens only while a Gmail mailbox is connected, and says so on Settings when it is not (decided).
-- [legal-request.notice-channel-ask.r.what-counts-as-naming-legal](../part-4-requests/legal-request/notice-channel-ask.md) · What counts as mentioning legal is a tag of the app or of legal's group (decided).
+- [legal-request.notice-channel-ask.r.what-counts-as-naming-legal](../part-4-requests/legal-request/notice-channel-ask.md) · Only a tag of Clavia counts; naming a lawyer or the legal team does not (decided).
 
 ## 10. Open questions on the way
 

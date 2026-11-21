@@ -77,6 +77,9 @@ sources:
 
 In legal's own channel the first question, "was this for legal?", needs only "somebody" to say yes
 (pm:answers.md "nothing is raised until somebody says yes"). This rule is about the later question.
+Somebody who picked one of Clavia's two options for another person's ask is the asker from then on
+(legal-request.offer-two-ways-to-ask.r.whoever-picks-becomes-the-asker), so their yes is the one that
+counts.
 
 #### legal-request.raise-from-channel.r.goes-through-the-one-create-run · The request is made by the one create run, called as the channel, so it is an ordinary request
 **When** a channel ask is raised, **the system shall** make it through legal-intake-settings.legal-intake-create-request called as actor.channel, so it takes a number, a type, a pipeline, a due date, routing and an opening thread like any request.
@@ -194,7 +197,7 @@ sources:
 ```
 
 #### legal-request.raise-from-channel.r.what-the-request-holds · The request holds the ask's words, the type the reading found, and the message's files
-**When** a channel ask is raised, **the system shall** send the create run the words of the ask as the detail, the type the reading found as one of the request types, and the files the message carried.
+**When** a channel ask is raised, **the system shall** send the create run the words of the ask as the detail, the type the reading found as one of the request types (Other when none fits), and the message's files as documents.
 
 ```rule
 id: legal-request.raise-from-channel.r.what-the-request-holds
@@ -202,13 +205,14 @@ ears: event
 uses: [legal-request.f.detail, legal-request.f.type]
 cases: [empty-input]
 states: []
-status: unknown
-decision: none
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
 questions: [q.legal-request-channel-what-the-raised-request-holds]
 examples: [legal-request.raise-from-channel.x.priya-says-yes]
 proofs: []
 sources:
   - pm:answers.md "an agreement negotiation"
+  - pm:answers.md "the ask's words as the detail, the type the reading found as one of the request types (Other when none fits), and the message's files as documents"
 ```
 
 #### legal-request.raise-from-channel.r.a-made-request-whose-reply-fails · A request is made, and the reply with its number fails
@@ -230,7 +234,123 @@ sources:
   - pm:answers.md "a reply in the thread with the request number and a link"
 ```
 
+#### legal-request.raise-from-channel.r.the-confirm-shows-title-type-and-details · The confirm shows the title, the type and the details it read, and the request is raised with them
+**When** Clavia asks the person who asked to confirm a channel ask, **the system shall** show the title, the type and the details it read, and **shall** raise the request with that title, type and details when the person confirms.
+
+```rule
+id: legal-request.raise-from-channel.r.the-confirm-shows-title-type-and-details
+ears: event
+uses: [legal-request.f.title, legal-request.f.type, legal-request.f.detail]
+cases: [outside]
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+feature: feat.intake-channels.scope.the-confirm-shows-what-will-be-raised
+examples: [legal-request.raise-from-channel.x.the-confirm-shows-what-will-be-raised]
+proofs: []
+sources:
+  - pm:request-2026-11-21-slack-form-and-updates.md "Before raising, Clavia shows what it will raise: the title, type and the details it read."
+  - pm:request-2026-11-21-slack-form-and-updates.md "A request that comes from a conversation is only raised after the person confirms it."
+  - proto:slack-v2/slack.html "Here’s what I’ll raise with legal. Shall I send it?"
+  - proto:slack-v2/slack.html "Raise request"
+  - proto:slack-v2/slack.html "Not now"
+```
+
+How it looks: one message in the thread. Its lead line reads Here’s what I’ll raise with legal. Shall
+I send it?; under it, as labelled fields, Request (the title), Type and the details read; then two
+buttons, Raise request as the main one, and Not now. Only the person who asked may press them
+(legal-request.raise-from-channel.r.who-may-let-it-stand), though the prototype lets anybody; and
+the prototype's rewriting of the message once pressed is not taken.
+
+#### legal-request.raise-from-channel.r.a-no-raises-nothing · A person who declines raises nothing
+**If** the person who asked declines the confirm, **then the system shall** raise nothing.
+
+```rule
+id: legal-request.raise-from-channel.r.a-no-raises-nothing
+ears: unwanted
+uses: [legal-request.f.thread]
+cases: [outside]
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+feature: feat.intake-channels.scope.the-confirm-shows-what-will-be-raised
+examples: [legal-request.raise-from-channel.x.priya-declines, legal-request.raise-from-channel.x.the-confirm-shows-what-will-be-raised]
+proofs: []
+sources:
+  - pm:request-2026-11-21-slack-form-and-updates.md "If they decline, nothing is raised."
+  - proto:slack-v2/slack.html "Okay, I haven’t raised it. Ask again here any time."
+```
+
+How it looks: Clavia answers a no, or a press of Not now, with Okay, I haven’t raised it. Ask again
+here any time.
+
+#### legal-request.raise-from-channel.r.an-unanswerable-question-waits-on-a-confirm · A question Clavia cannot answer is raised only after the person confirms
+**When** Clavia cannot answer a general ask and offers to raise it as a request, **the system shall** raise it only after the person who asked confirms, showing the title, type and details as for any confirm.
+
+```rule
+id: legal-request.raise-from-channel.r.an-unanswerable-question-waits-on-a-confirm
+ears: event
+uses: [legal-request.f.detail]
+cases: [outside]
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+feature: feat.intake-channels.scope.the-confirm-shows-what-will-be-raised
+examples: [legal-request.raise-from-channel.x.a-question-nothing-covers]
+proofs: []
+sources:
+  - pm:request-2026-11-21-slack-form-and-updates.md "A question Clavia can't answer is also only raised after the person confirms."
+```
+
+The message posted once the request is made is legal-request.post-request-created-message.
+
 ## 3. Examples
+
+```example
+id: legal-request.raise-from-channel.x.the-confirm-shows-what-will-be-raised
+rules: [legal-request.raise-from-channel.r.the-confirm-shows-title-type-and-details, legal-request.raise-from-channel.r.a-no-raises-nothing]
+case: outside
+states: []
+given:
+  - Priya tagged the app in #deal-acme with "we need a mutual NDA with Acme before Friday's call"
+when: Clavia asks her to confirm
+then:
+  - the thread shows "Here’s what I’ll raise with legal. Shall I send it?" with Request NDA with Acme, Type NDA and the details a mutual NDA with Acme before Friday's call, and the buttons Raise request and Not now
+  - Priya confirms, and RQ-2140 is made with that title, type and details
+  - read back: RQ-2140's page shows the title NDA with Acme, the type NDA and those details
+proof: none
+```
+
+```example
+id: legal-request.raise-from-channel.x.priya-declines
+rules: [legal-request.raise-from-channel.r.a-no-raises-nothing]
+case: outside
+states: []
+given:
+  - Clavia showed Priya what it will raise in #deal-acme
+when: Priya replies "no"
+then:
+  - nothing is raised, and Clavia replies "Okay, I haven’t raised it. Ask again here any time."
+  - read back: the Intake list shows no request for that thread
+proof: none
+```
+
+```example
+id: legal-request.raise-from-channel.x.a-question-nothing-covers
+rules: [legal-request.raise-from-channel.r.an-unanswerable-question-waits-on-a-confirm]
+case: outside
+states: []
+given:
+  - Omar asked in #ask-legal whether a Brazilian supplier needs a local data addendum, and no playbook, clause or signed contract covers it
+when: Clavia says it found nothing and offers to raise a request
+then:
+  - nothing is raised until Omar confirms the title, type and details Clavia shows
+  - read back: the Intake list shows the request only after Omar's confirm
+proof: none
+```
 
 ```example
 id: legal-request.raise-from-channel.x.priya-says-yes
@@ -339,9 +459,10 @@ None: a request is made here, so nobody is yet part way through it.
 | legal-request.raise-from-channel.k.deleted-link | deleted-link | legal-request.raise-from-channel.r.an-unmatched-sender-routes-like-any-other |
 | legal-request.raise-from-channel.k.read-cap | read-cap | n/a: it reads the one settings row, through the create run |
 | legal-request.raise-from-channel.k.outside-value | outside-value | legal-request.raise-from-channel.r.says-where-it-came-from |
-| legal-request.raise-from-channel.k.outside-must-not-hold | outside-must-not-hold | q.legal-request-channel-what-a-reply-must-not-hold |
+| legal-request.raise-from-channel.k.outside-must-not-hold | outside-must-not-hold | legal-request.read-channel-ask.r.what-a-reply-must-not-hold |
 | legal-request.raise-from-channel.k.part-done | part-done | legal-request.raise-from-channel.r.a-made-request-whose-reply-fails |
 | legal-request.raise-from-channel.k.call-fails | call-fails | legal-request.raise-from-channel.r.a-failed-raise-says-so |
+| legal-request.raise-from-channel.k.declined | declined | legal-request.raise-from-channel.r.a-no-raises-nothing |
 | legal-request.raise-from-channel.k.lands-where | lands-where | n/a: a request is filed in no folder; it lands in the Intake list and routing picks its owner |
 
 ## 7. Screen text that must match
@@ -430,7 +551,8 @@ default_if_no_answer: the ask's words as the detail, the type the reading found 
 door: two-way
 level: main
 who: the PM, Apoorva Ankit
-status: open
-answer: none
+status: answered
+seen: pm:request-2026-11-21-slack-form-and-updates.md "Before raising, Clavia shows what it will raise: the title, type and the details it read."
+answer: the first option, Nishtha Sharma on 2026-11-21 - pm:answers.md "the ask's words as the detail, the type the reading found as one of the request types (Other when none fits), and the message's files as documents"
 ```
 
