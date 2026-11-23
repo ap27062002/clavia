@@ -1,0 +1,17 @@
+{
+  "createdTime": 1794578773236,
+  "deleted": false,
+  "entityType": "solution_document",
+  "id": "e_6af71955d45a0f294f94d3c0",
+  "lastModifiedBy": 201467,
+  "lastPlatformUpdateBy": 201467,
+  "lastPlatformUpdateOn": 1794578773236,
+  "modifiedTime": 1794578773236,
+  "ownerUserId": 201467,
+  "properties": {
+    "document": "---\nnebula: 3\nslug: \"lb-playbook-restore-version-access-lb-637\"\nname: \"LB playbook.restore_version access (LB-637)\"\nsummary: \"Restores a playbook's clauses from one of its versions, for its owner or a chat Admin/Contributor.\"\nentities: [{\"kind\":\"automation\",\"name\":\"LB | playbook.restore_version\"}]\nplanIds: []\nupdatedAt: \"2026-11-13T14:06:10.787Z\"\n---\n# LB playbook.restore_version\n\nAutomation `6ae185a8dd4a2e2af451e16b`, v7 (deployed 2026-11-13). Restores a playbook's clauses from one of its versions, for its owner or a chat Admin/Contributor.\n\n## Who may change a playbook (LB-637)\n\nBook rule `obj-lb-playbook.r.editors-are-the-owner-and-chat-openers`: a playbook may be changed by its **owner**, or by anyone holding **Admin** (`6ae5d9479bb47a32e2e92165`) or **Contributor** (`6ae5d9499bb47a32e2e92166`) on the playbook's own chat. **Commenter** (`6ae5d94a9bb47a32e2e92167`) never may. On QA these are roles of app `app-7d0745e1e831`.\n\n- The chat is the `service_hub_case` named by the playbook row's `properties.chat_id`, and only that one. No caller input is used.\n- The chat is read with `includeRoleMappings: true`. A mapping counts only when its id ends `_service_hub_case_<chat_id>`, and the principal type is the id prefix:\n  - `u_<userId>_…` counts when the user id is the caller.\n  - `g_…` is the link grant and counts for anyone.\n  - `ug_`, `s_` and every `*_GLOBAL` row never count.\n- The caller is `RUN.userId`. The check fails closed: if the chat is missing, deleted or the read fails, the caller is refused.\n- `LB | playbook.publish`, `archive`, `save_chat_id` and `change-owner` stay owner-only.\n- On QA these automations were packaged (`standard: true`). The flag was cleared on 2026-11-13 so they could be edited. The UAT/source copies are still owner-only, so a later UAT→QA changeset would overwrite this change.\n\n## In this automation\n\nRefusal: \"Only the owner of this playbook, or an Admin or Contributor on its chat, can restore one of its versions. Nothing was written.\" How the chat is read: an IF (chat_id is set and the owner is not the caller), then `storage_by_unifyapps_get_record_by_id` on `service_hub_case` with `includeRoleMappings: true` and `onError: CONTINUE`. The Groovy step also requires the returned record's id to equal chat_id.\n",
+    "solutionId": "e_6af4bf612d067e7ff85c719f"
+  },
+  "standard": false,
+  "version": 0
+}

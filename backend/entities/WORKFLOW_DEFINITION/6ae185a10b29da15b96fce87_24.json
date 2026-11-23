@@ -1,0 +1,1847 @@
+{
+  "schemaVersion": 1,
+  "key": "WORKFLOW_DEFINITION:6ae185a10b29da15b96fce87",
+  "entityType": "WORKFLOW_DEFINITION",
+  "id": "6ae185a10b29da15b96fce87",
+  "version": 24,
+  "cachedAt": "2026-11-23T16:45:44.724Z",
+  "source": "solution-refresh",
+  "ref": {
+    "id": "6ae185a10b29da15b96fce87",
+    "type": "WORKFLOW_DEFINITION",
+    "state": "COMPLETED"
+  },
+  "entity": {
+    "appsUsed": [],
+    "createdTime": 1794322906336,
+    "deleted": false,
+    "deployedVersion": 9,
+    "deploymentState": {
+      "deployedAt": 1795136445526,
+      "deployedBy": 19752,
+      "deployedDefinitionId": "6aff9bbde15fcc3bcc2ff267",
+      "deploymentNotes": "Side-and-level access (dec.2026-11-19.side-and-level-roles-given-by-six-teams): gates read legalAccess side+level roles; no team/role ids in code.",
+      "status": "DEPLOYED",
+      "version": 9,
+      "workflowVersion": 24
+    },
+    "description": "Publishes a playbook. Only its owner or a legal admin may; a legal admin who is not the owner leaves audience and link name as the owner set them. Refuses a playbook with no clauses, a clause with no starting position, or a name another live playbook already has. Snapshots the clause rows into a new OBJ_lb_playbook_version row, and sets the playbook live at that version number.",
+    "edges": [
+      {
+        "fromNodeId": "n_tza4v",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_rfikp",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_rfikp",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_ohfh1",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_ohfh1",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_cz19l",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_ohfh1",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_zr4b7",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_cz19l",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_zr4b7",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_zr4b7",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_sn9rq",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_sn9rq",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_rxd9d",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_rxd9d",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_p2zyi",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_p2zyi",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_r1bqf",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_r1bqf",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_saeqi",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_saeqi",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_ni43o",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_ni43o",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_5m98y",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_ni43o",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_ivbj7",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_5m98y",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_ivbj7",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_ivbj7",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_f7b1r",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_f7b1r",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_7aivr",
+        "type": "loop"
+      },
+      {
+        "fromNodeId": "n_f7b1r",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_k4jx0",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_7aivr",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_9dr5d",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_9dr5d",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_ogb0w",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_ogb0w",
+        "name": "loopback",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_f7b1r",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_k4jx0",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_ou61i",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_k4jx0",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_oltbt",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_ou61i",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_oltbt",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_oltbt",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_3h2qo",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_3h2qo",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_vtj2g",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_vtj2g",
+        "name": "success",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_keue4",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_vtj2g",
+        "name": "error",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_3r6wz",
+        "type": "error"
+      },
+      {
+        "fromNodeId": "n_3r6wz",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_qbxly",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_qbxly",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_1657v",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_1657v",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_elj66",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_elj66",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_keue4",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_keue4",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_8we9c",
+        "type": "next"
+      }
+    ],
+    "grants": {
+      "configs": [
+        {
+          "permissions": [
+            "CE",
+            "VIEW_RUNS",
+            "V"
+          ],
+          "principalType": "GLOBAL"
+        }
+      ]
+    },
+    "id": "6ae185a10b29da15b96fce87",
+    "lastModifiedBy": 19752,
+    "lastPlatformUpdateBy": 19752,
+    "lastPlatformUpdateOn": 1795136445528,
+    "lcName": "lb | playbook.publish",
+    "modifiedTime": 1795136445528,
+    "name": "LB | playbook.publish",
+    "nodes": [
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_from_automation"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "t05ig-1",
+        "id": "n_tza4v",
+        "index": 1,
+        "inputs": {
+          "result": {
+            "properties": {
+              "message": {
+                "title": "Message",
+                "type": "string"
+              },
+              "playbook_key": {
+                "title": "Playbook key",
+                "type": "string"
+              },
+              "problems": {
+                "items": {
+                  "type": "object"
+                },
+                "title": "Problems",
+                "type": "array"
+              },
+              "success": {
+                "title": "Success",
+                "type": "boolean"
+              },
+              "version_key": {
+                "title": "Version key",
+                "type": "string"
+              },
+              "version_number": {
+                "title": "Version number",
+                "type": "number"
+              }
+            },
+            "required": [
+              "success",
+              "message"
+            ],
+            "type": "object"
+          },
+          "setup": {
+            "properties": {
+              "change_note": {
+                "title": "Change note",
+                "type": "string"
+              },
+              "playbook_key": {
+                "title": "Playbook key",
+                "type": "string"
+              }
+            },
+            "required": [
+              "playbook_key"
+            ],
+            "type": "object"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Trigger from automation",
+        "trigger": {
+          "type": "CALLABLE"
+        },
+        "type": "START"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "t05ig-1",
+        "id": "n_rfikp",
+        "index": 2,
+        "inputs": {
+          "output": {
+            "properties": {
+              "change_note": {
+                "title": "Change note",
+                "type": "string"
+              },
+              "message": {
+                "title": "Message",
+                "type": "string"
+              },
+              "ok": {
+                "title": "Ok",
+                "type": "string"
+              },
+              "playbook_key": {
+                "title": "Playbook key",
+                "type": "string"
+              }
+            },
+            "required": [
+              "ok",
+              "message",
+              "playbook_key",
+              "change_note"
+            ],
+            "type": "object"
+          },
+          "input": {
+            "properties": {
+              "change_note": {
+                "title": "Change note",
+                "type": "string"
+              },
+              "playbook_key": {
+                "title": "Playbook key",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "code": "def val = { String n -> binding.hasVariable(n) ? binding.getVariable(n) : null }\ndef txt = { v -> v == null ? '' : v.toString().trim() }\ndef key = txt(val('playbook_key'))\ndef ok = 'yes'\ndef message = 'Inputs accepted.'\nif (key.isEmpty()) {\n  ok = 'no'\n  message = 'Refused: playbook_key is required.'\n} else if (key.length() > 120) {\n  ok = 'no'\n  message = 'Refused: playbook_key must be at most 120 characters.'\n}\nresult = [ok: ok.toString(), message: message.toString(), playbook_key: key.toString(),\n  change_note: txt(val('change_note')).toString()]",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "change_note": "{{ n_tza4v.outputs.change_note }}",
+            "playbook_key": "{{ n_tza4v.outputs.playbook_key }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Check the inputs",
+        "title": "Execute Groovy code",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "t05ig-1",
+        "id": "n_ohfh1",
+        "index": 3,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_rfikp.outputs.result.ok }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "no"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Inputs refused?",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_ohfh1@t05ig-1@y",
+        "id": "n_cz19l",
+        "index": 4,
+        "inputs": {
+          "result": {
+            "message": "{{ n_rfikp.outputs.result.message }}",
+            "playbook_key": "{{ n_rfikp.outputs.result.playbook_key }}",
+            "problems": [],
+            "success": false,
+            "version_key": "=\"\"",
+            "version_number": 0
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Report the bad input",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "t05ig-1",
+        "id": "n_zr4b7",
+        "index": 5,
+        "inputs": {
+          "triggerInputCondition": {
+            "operator": "AND",
+            "filters": [
+              {
+                "property": "properties_key",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "default"
+                }
+              }
+            ]
+          },
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "legal_intake_settings",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "page": {
+            "limit": 1,
+            "offset": 0,
+            "paginateBy": "OFFSET"
+          },
+          "fields": [
+            "properties.legalAccess"
+          ],
+          "includeTotalCount": false,
+          "numberOfRecordsToFetch": "MULTIPLE",
+          "readThroughSessionVariables": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Read who counts as a legal admin on this tenant (Settings legalAccess)",
+        "title": "Fetch records",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "standard_entities",
+          "resourceName": "standard_entities_fetch_users_roles",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "t05ig-1",
+        "id": "n_sn9rq",
+        "index": 6,
+        "inputs": {
+          "applicationId": "=IF(ISBLANK({{ n_zr4b7.outputs.objects[0].properties.legalAccess.applicationId }}), \"app-7d0745e1e831\", {{ n_zr4b7.outputs.objects[0].properties.legalAccess.applicationId }})",
+          "user": "{{ __RUN__.outputs.userId }}"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Read the caller's app roles (a failed read counts as no roles)",
+        "title": "Fetch users roles",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "t05ig-1",
+        "id": "n_rxd9d",
+        "index": 7,
+        "inputs": {
+          "triggerInputCondition": {
+            "operator": "AND",
+            "filters": [
+              {
+                "property": "properties_playbook_key",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "{{ n_rfikp.outputs.result.playbook_key }}"
+                }
+              }
+            ]
+          },
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "OBJ_lb_playbook",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "page": {
+            "limit": 1,
+            "offset": 0,
+            "paginateBy": "OFFSET"
+          },
+          "includeTotalCount": false,
+          "numberOfRecordsToFetch": "MULTIPLE",
+          "readThroughSessionVariables": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Read the playbook",
+        "title": "Fetch records",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "t05ig-1",
+        "id": "n_p2zyi",
+        "index": 8,
+        "inputs": {
+          "triggerInputCondition": {
+            "operator": "AND",
+            "filters": [
+              {
+                "property": "properties_playbook",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "{{ n_rfikp.outputs.result.playbook_key }}"
+                }
+              }
+            ]
+          },
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "OBJ_lb_playbook_clause",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "sortBy": [
+            {
+              "field": "properties_section_order",
+              "order": "ASC"
+            },
+            {
+              "field": "properties_clause_order",
+              "order": "ASC"
+            }
+          ],
+          "translationsOption": "DEFAULT",
+          "page": {
+            "limit": 500,
+            "offset": 0,
+            "paginateBy": "OFFSET"
+          },
+          "includeTotalCount": false,
+          "numberOfRecordsToFetch": "MULTIPLE",
+          "readThroughSessionVariables": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Read its clauses",
+        "title": "Fetch records",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "t05ig-1",
+        "id": "n_r1bqf",
+        "index": 9,
+        "inputs": {
+          "triggerInputCondition": {
+            "operator": "AND",
+            "filters": [
+              {
+                "property": "properties_playbook",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "{{ n_rfikp.outputs.result.playbook_key }}"
+                }
+              }
+            ]
+          },
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "OBJ_lb_playbook_version",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "page": {
+            "limit": 500,
+            "offset": 0,
+            "paginateBy": "OFFSET"
+          },
+          "fields": [
+            "properties.version_key",
+            "properties.number"
+          ],
+          "includeTotalCount": false,
+          "numberOfRecordsToFetch": "MULTIPLE",
+          "readThroughSessionVariables": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Read its existing versions, to find the highest number",
+        "title": "Fetch records",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "t05ig-1",
+        "id": "n_saeqi",
+        "index": 10,
+        "inputs": {
+          "output": {
+            "properties": {
+              "check_name": {
+                "title": "Check name",
+                "type": "string"
+              },
+              "clause_count": {
+                "title": "Clause count",
+                "type": "integer"
+              },
+              "message": {
+                "title": "Message",
+                "type": "string"
+              },
+              "name": {
+                "title": "Name",
+                "type": "string"
+              },
+              "next_number": {
+                "title": "Next number",
+                "type": "integer"
+              },
+              "now": {
+                "title": "Now",
+                "type": "integer"
+              },
+              "ok": {
+                "title": "Ok",
+                "type": "string"
+              },
+              "problems": {
+                "items": {
+                  "type": "object"
+                },
+                "title": "Problems",
+                "type": "array"
+              },
+              "snapshot": {
+                "title": "Snapshot",
+                "type": "string"
+              },
+              "version_key": {
+                "title": "Version key",
+                "type": "string"
+              },
+              "version_name": {
+                "title": "Version name",
+                "type": "string"
+              }
+            },
+            "required": [
+              "ok",
+              "message",
+              "snapshot",
+              "next_number",
+              "version_key",
+              "version_name",
+              "now"
+            ],
+            "type": "object"
+          },
+          "input": {
+            "properties": {
+              "change_note": {
+                "title": "Change note",
+                "type": "string"
+              },
+              "clauses": {
+                "items": {
+                  "type": "object"
+                },
+                "title": "Clauses",
+                "type": "array"
+              },
+              "clauses_truncated": {
+                "title": "Clauses truncated",
+                "type": "boolean"
+              },
+              "playbook_key": {
+                "title": "Playbook key",
+                "type": "string"
+              },
+              "playbooks": {
+                "items": {
+                  "type": "object"
+                },
+                "title": "Playbooks",
+                "type": "array"
+              },
+              "user_id": {
+                "title": "User id",
+                "type": "string"
+              },
+              "legal_access": {
+                "additionalProperties": true,
+                "title": "Legal access",
+                "type": "object"
+              },
+              "roles": {
+                "items": {
+                  "type": "string"
+                },
+                "title": "Roles",
+                "type": "array"
+              },
+              "teams": {
+                "items": {
+                  "type": "string"
+                },
+                "title": "Teams",
+                "type": "array"
+              },
+              "versions": {
+                "items": {
+                  "type": "object"
+                },
+                "title": "Versions",
+                "type": "array"
+              }
+            },
+            "type": "object"
+          },
+          "code": "import groovy.json.JsonOutput\ndef val = { String n -> binding.hasVariable(n) ? binding.getVariable(n) : null }\ndef txt = { v -> v == null ? '' : v.toString().trim() }\ndef num = { v ->\n  if (v == null) return null\n  if (v instanceof Number) return (v as Number).longValue()\n  def s = txt(v)\n  return s.isLong() ? (s as Long) : null\n}\ndef props = { r -> (r instanceof Map && r['properties'] instanceof Map) ? r['properties'] : [:] }\n\ndef now = System.currentTimeMillis()\ndef key = txt(val('playbook_key'))\ndef note = txt(val('change_note'))\ndef caller = txt(val('user_id'))\ndef pbs = (val('playbooks') ?: []) as List\ndef rows = (val('clauses') ?: []) as List\ndef vers = (val('versions') ?: []) as List\ndef truncated = txt(val('clauses_truncated')).equalsIgnoreCase('true')\n// A legal admin holds a Legal side role AND an Admin level role (Settings legalAccess only, no fallback).\n// Ids are compared as strings; a failed or empty settings or roles read counts as not an admin (fail closed).\ndef asList = { v -> (v instanceof Collection || v instanceof Object[]) ? v.collect { it == null ? '' : it.toString().trim() } : [] }\ndef la = (val('legal_access') instanceof Map) ? val('legal_access') : [:]\n// side and level come only from legal_intake_settings.legalAccess (dec.2026-11-19.side-and-level-roles-given-by-six-teams): never a team, never an id kept in code,\n// no fallback; an empty or unreadable key counts nobody in. Share roles (Admin, Contributor, Commenter on one item) are never a side or a level.\nACC_IDS_Z = { Object y -> y == null ? ([] as Set) : ((String.valueOf(y) =~ /\\b[0-9a-fA-F]{24}\\b/).collect { it.toString().toLowerCase() } as Set) }\nLEGAL_SIDE_Z = ACC_IDS_Z(((la instanceof Map) ? (Map) la : [:]).get('legalSideRoleIds'))\nADMIN_LEVEL_Z = ACC_IDS_Z(((la instanceof Map) ? (Map) la : [:]).get('adminRoleIds'))\nROLES_IN_Z = val('roles')\nMY_ROLES_Z = ACC_IDS_Z((ROLES_IN_Z instanceof Map && ((Map) ROLES_IN_Z).containsKey('userRoles')) ? ((Map) ROLES_IN_Z).get('userRoles') : ROLES_IN_Z)\nON_LEGAL_SIDE_Z = !LEGAL_SIDE_Z.isEmpty() && MY_ROLES_Z.any { it in LEGAL_SIDE_Z }\nLEGAL_ADMIN_Z = ON_LEGAL_SIDE_Z && !ADMIN_LEVEL_Z.isEmpty() && MY_ROLES_Z.any { it in ADMIN_LEVEL_Z }\ndef hasId = !caller.isEmpty() && caller != '0' && caller != '-1'\ndef isAdmin = hasId && LEGAL_ADMIN_Z\ndef isOwner = hasId && !pbs.isEmpty() && txt((pbs[0] instanceof Map) ? pbs[0]['ownerUserId'] : null) == caller\n\ndef WORDING = ['title', 'covers', 'starting_position', 'starting_drafting', 'not_acceptable',\n  'not_acceptable_drafting', 'fallback_1', 'fallback_1_drafting', 'fallback_2',\n  'fallback_2_drafting', 'fallback_3', 'fallback_3_drafting', 'fallback_4', 'fallback_4_drafting']\n\n// Publish refuses a playbook with no clauses, and every clause whose starting_position is empty\n// after trim. Refused clauses are named by title, in sheet order. Only starting_position is required.\ndef ok = 'yes'\ndef message = ''\ndef problems = []\ndef snapshot = ''\ndef nextNumber = 1L\ndef versionKey = ''\ndef versionName = ''\ndef clauseCount = 0\ndef pbName = ''\n\nif (pbs.isEmpty()) {\n  ok = 'no'\n  message = 'Refused: No playbook found with key ' + key + '.'\n} else if (!isOwner && !isAdmin) {\n  // Only the playbook's owner or a legal admin may publish it (PM, 17 Nov); a chat editor who is neither is refused.\n  ok = 'no'\n  message = 'Refused: only the owner or a legal admin can publish this playbook. Nothing was written.'\n} else if (txt(props(pbs[0])['status']) == 'archived') {\n  // obj-lb-playbook.r.publish-from-archived: an archived playbook must be restored to a draft first.\n  ok = 'no'\n  message = 'Refused: This playbook is archived. Restore it to a draft first, then publish. Nothing was written.'\n} else if (truncated) {\n  ok = 'no'\n  message = 'Refused: Playbook ' + key + ' has more than 500 clauses, which this automation does not publish.'\n} else if (rows.isEmpty()) {\n  ok = 'no'\n  message = 'Refused: Add at least one clause before you publish. This playbook has no clauses, so nothing was written.'\n} else {\n  def pb = props(pbs[0])\n  pbName = txt(pb['name'])\n  def pbDescription = txt(pb['description'])\n  def sorted = rows.collect { props(it) }.sort { a, b ->\n    def sa = num(a['section_order']) ?: 0L\n    def sb = num(b['section_order']) ?: 0L\n    if (sa != sb) return sa <=> sb\n    def ca = num(a['clause_order']) ?: 0L\n    def cb = num(b['clause_order']) ?: 0L\n    if (ca != cb) return ca <=> cb\n    return txt(a['clause_key']) <=> txt(b['clause_key'])\n  }\n  def snapClauses = []\n  sorted.each { c ->\n    def ck = txt(c['clause_key'])\n    def id = (ck.startsWith(key + '-') && ck.length() > key.length() + 1) ? ck.substring(key.length() + 1) : ck\n    def m = [:]\n    m['id'] = id.toString()\n    m['section'] = txt(c['section']).toString()\n    m['section_order'] = num(c['section_order']) ?: 0L\n    m['clause_order'] = num(c['clause_order']) ?: 0L\n    WORDING.each { f ->\n      def v = txt(c[f])\n      if (!v.isEmpty()) m[f] = v.toString()\n    }\n    snapClauses << m\n    if (txt(c['starting_position']).isEmpty()) {\n      def ct = txt(c['title'])\n      problems << [clause_key: ck.toString(), clause_title: (ct.isEmpty() ? 'Untitled clause' : ct).toString(),\n        missing: ['starting_position']]\n    }\n  }\n  clauseCount = snapClauses.size()\n  if (!problems.isEmpty()) {\n    ok = 'no'\n    def names = problems.collect { it['clause_title'] }.join(', ')\n    message = problems.size() == 1 ?\n      ('Refused: Finish this clause before you publish: ' + names + '. Nothing was written.') :\n      ('Refused: Finish these ' + problems.size() + ' clauses before you publish: ' + names + '. Nothing was written.')\n  } else {\n    snapshot = JsonOutput.toJson([name: pbName.toString(), description: pbDescription.toString(), clauses: snapClauses])\n    def maxN = 0L\n    vers.each { v ->\n      def n = num(props(v)['number'])\n      if (n != null && n > maxN) maxN = n\n    }\n    nextNumber = maxN + 1L\n    versionKey = key + '-v' + nextNumber\n    versionName = note.isEmpty() ? ('Version ' + nextNumber) : note\n    message = 'Published ' + key + ' as version ' + nextNumber + ' with ' + clauseCount + ' clauses.'\n    // Publish never writes audience, shared_with or unique_name; a non-owner admin is told they stay as the owner set them.\n    if (!isOwner) message = message + ' You published as a legal admin: audience and link name are kept as the owner set them.'\n  }\n}\n\nresult = [ok: ok.toString(), message: message.toString(), problems: problems, snapshot: snapshot.toString(),\n  next_number: nextNumber, version_key: versionKey.toString(), version_name: versionName.toString(),\n  clause_count: clauseCount, now: now, name: pbName.toString(),\n  check_name: (ok == 'yes') ? 'yes' : 'no']",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "change_note": "{{ n_rfikp.outputs.result.change_note }}",
+            "clauses": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_p2zyi.outputs.objects }}",
+              "items": "{{ n_p2zyi.outputs.objects[0] }}"
+            },
+            "clauses_truncated": "{{ n_p2zyi.outputs.hasMore }}",
+            "playbook_key": "{{ n_rfikp.outputs.result.playbook_key }}",
+            "playbooks": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_rxd9d.outputs.objects }}",
+              "items": "{{ n_rxd9d.outputs.objects[0] }}"
+            },
+            "user_id": "{{ __RUN__.outputs.userId }}",
+            "legal_access": "{{ n_zr4b7.outputs.objects[0].properties.legalAccess }}",
+            "roles": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_sn9rq.outputs.userRoles }}",
+              "items": "{{ n_sn9rq.outputs.userRoles[0] }}"
+            },
+            "versions": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_r1bqf.outputs.objects }}",
+              "items": "{{ n_r1bqf.outputs.objects[0] }}"
+            }
+          }
+        },
+        "options": {
+          "disableLogging": true,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Validate the clauses and build the snapshot",
+        "title": "Execute Groovy code",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "t05ig-1",
+        "id": "n_ni43o",
+        "index": 11,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_saeqi.outputs.result.ok }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "no"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Validation failed?",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_ni43o@t05ig-1@y",
+        "id": "n_5m98y",
+        "index": 12,
+        "inputs": {
+          "result": {
+            "message": "{{ n_saeqi.outputs.result.message }}",
+            "playbook_key": "{{ n_rfikp.outputs.result.playbook_key }}",
+            "problems": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_saeqi.outputs.result.problems }}",
+              "items": "{{ n_saeqi.outputs.result.problems[0] }}"
+            },
+            "success": false,
+            "version_key": "=\"\"",
+            "version_number": 0
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Report the problems without writing anything",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "variable_by_unifyapps",
+          "resourceName": "variable_by_unifyapps_create_variables",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "t05ig-1",
+        "id": "n_ivbj7",
+        "index": 13,
+        "inputSchema": {
+          "type": "SCHEMA_AND_LAYOUT",
+          "dynamic": false,
+          "layout": {},
+          "schema": {
+            "additionalProperties": false,
+            "type": "object",
+            "properties": {
+              "more": {
+                "default": "{{ n_saeqi.outputs.result.check_name }}",
+                "title": "More",
+                "type": "string"
+              },
+              "offset": {
+                "default": 0,
+                "title": "Offset",
+                "type": "integer"
+              },
+              "taken_name": {
+                "default": "",
+                "title": "Taken name",
+                "type": "string"
+              }
+            },
+            "required": [
+              "offset",
+              "more",
+              "taken_name"
+            ]
+          }
+        },
+        "inputs": {
+          "offset": 0,
+          "more": "{{ n_saeqi.outputs.result.check_name }}",
+          "taken_name": "=\"\""
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "outputSchema": {
+          "type": "SCHEMA",
+          "dynamic": false,
+          "schema": {
+            "additionalProperties": false,
+            "type": "object",
+            "properties": {
+              "more": {
+                "default": "{{ n_saeqi.outputs.result.check_name }}",
+                "title": "More",
+                "type": "string"
+              },
+              "offset": {
+                "default": 0,
+                "title": "Offset",
+                "type": "integer"
+              },
+              "taken_name": {
+                "default": "",
+                "title": "Taken name",
+                "type": "string"
+              }
+            },
+            "required": [
+              "offset",
+              "more",
+              "taken_name"
+            ]
+          }
+        },
+        "skip": false,
+        "subTitle": "Hold the state of the live-name check",
+        "title": "Create variables",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "loop",
+          "resourceName": "loop_while",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "t05ig-1",
+        "id": "n_f7b1r",
+        "index": 14,
+        "inputs": {
+          "condition": {
+            "operator": "AND",
+            "filters": [
+              {
+                "property": "{{ n_ivbj7.outputs.more }}",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "yes"
+                }
+              },
+              {
+                "property": "{{ n_ivbj7.outputs.taken_name }}",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "=\"\""
+                }
+              }
+            ]
+          },
+          "captureIterations": true
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Page through every other live playbook",
+        "title": "While loop",
+        "type": "LOOP"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_f7b1r@t05ig-1@l",
+        "id": "n_7aivr",
+        "index": 15,
+        "inputs": {
+          "triggerInputCondition": {
+            "operator": "AND",
+            "filters": [
+              {
+                "property": "properties_status",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "live"
+                }
+              },
+              {
+                "property": "properties_playbook_key",
+                "filter": {
+                  "operator": "NOT_EQUAL",
+                  "value": "{{ n_rfikp.outputs.result.playbook_key }}"
+                }
+              }
+            ]
+          },
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "OBJ_lb_playbook",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "sortBy": [
+            {
+              "field": "properties_playbook_key",
+              "order": "ASC"
+            }
+          ],
+          "translationsOption": "DEFAULT",
+          "page": {
+            "limit": 200,
+            "offset": "{{ n_ivbj7.outputs.offset }}",
+            "paginateBy": "OFFSET"
+          },
+          "fields": [
+            "properties.playbook_key",
+            "properties.name",
+            "properties.status"
+          ],
+          "includeTotalCount": false,
+          "numberOfRecordsToFetch": "MULTIPLE",
+          "readThroughSessionVariables": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Read a page of other live playbooks",
+        "title": "Fetch records",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_f7b1r@t05ig-1@l",
+        "id": "n_9dr5d",
+        "index": 16,
+        "inputs": {
+          "output": {
+            "properties": {
+              "more": {
+                "title": "More",
+                "type": "string"
+              },
+              "taken_name": {
+                "title": "Taken name",
+                "type": "string"
+              }
+            },
+            "required": [
+              "taken_name",
+              "more"
+            ],
+            "type": "object"
+          },
+          "input": {
+            "properties": {
+              "has_more": {
+                "title": "Has more",
+                "type": "boolean"
+              },
+              "name": {
+                "title": "Name",
+                "type": "string"
+              },
+              "others": {
+                "items": {
+                  "type": "object"
+                },
+                "title": "Others",
+                "type": "array"
+              },
+              "playbook_key": {
+                "title": "Playbook key",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "code": "def val = { String n -> binding.hasVariable(n) ? binding.getVariable(n) : null }\ndef txt = { v -> v == null ? '' : v.toString().trim() }\ndef props = { r -> (r instanceof Map && r['properties'] instanceof Map) ? r['properties'] : [:] }\ndef key = txt(val('playbook_key'))\ndef name = txt(val('name'))\ndef rows = (val('others') ?: []) as List\ndef hasMore = txt(val('has_more')).equalsIgnoreCase('true')\n// A live name is compared after trim and ignoring case. An empty name is compared too: two empty names are the same name,\n// and a taken empty name is reported as the screen shows it, Untitled playbook.\n// The read takes every other live playbook (no name filter: an ICONTAINS filter on a long name missed rows),\n// and each row is compared exactly here.\ndef takenName = ''\ndef mine = name.toLowerCase(Locale.ROOT)\nfor (r in rows) {\n  def p = props(r)\n  def other = txt(p['name'])\n  if (txt(p['playbook_key']) != key && txt(p['status']) == 'live' &&\n      other.toLowerCase(Locale.ROOT) == mine) {\n    takenName = other.isEmpty() ? 'Untitled playbook' : other\n    break\n  }\n}\nresult = [taken_name: takenName.toString(), more: (hasMore && takenName.isEmpty()) ? 'yes' : 'no']\n",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "has_more": "{{ n_7aivr.outputs.hasMore }}",
+            "name": "{{ n_saeqi.outputs.result.name }}",
+            "others": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_7aivr.outputs.objects }}",
+              "items": "{{ n_7aivr.outputs.objects[0] }}"
+            },
+            "playbook_key": "{{ n_rfikp.outputs.result.playbook_key }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Compare each name exactly, after trim and ignoring case",
+        "title": "Execute Groovy code",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "variable_by_unifyapps",
+          "resourceName": "variable_by_unifyapps_update_variables",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_f7b1r@t05ig-1@l",
+        "id": "n_ogb0w",
+        "index": 17,
+        "inputs": {
+          "variables": [
+            {
+              "source": "{{ n_ivbj7.outputs.offset }}",
+              "value": "=SUM({{ n_ivbj7.outputs.offset }},200)"
+            },
+            {
+              "source": "{{ n_ivbj7.outputs.more }}",
+              "value": "{{ n_9dr5d.outputs.result.more }}"
+            },
+            {
+              "source": "{{ n_ivbj7.outputs.taken_name }}",
+              "value": "{{ n_9dr5d.outputs.result.taken_name }}"
+            }
+          ]
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Move to the next page",
+        "title": "Update variables",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "t05ig-1",
+        "id": "n_k4jx0",
+        "index": 18,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_ivbj7.outputs.taken_name }}",
+              "filter": {
+                "operator": "NOT_EQUAL",
+                "value": "=\"\""
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Name taken?",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_k4jx0@t05ig-1@y",
+        "id": "n_ou61i",
+        "index": 19,
+        "inputs": {
+          "result": {
+            "message": "Refused: This name is taken: another published playbook is already named “{{ n_ivbj7.outputs.taken_name }}”. Rename this playbook, then publish. Nothing was written.",
+            "playbook_key": "{{ n_rfikp.outputs.result.playbook_key }}",
+            "problems": [],
+            "success": false,
+            "version_key": "=\"\"",
+            "version_number": 0
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Report the name clash without writing anything",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "variable_by_unifyapps",
+          "resourceName": "variable_by_unifyapps_create_variables",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "t05ig-1",
+        "id": "n_oltbt",
+        "index": 20,
+        "inputSchema": {
+          "type": "SCHEMA_AND_LAYOUT",
+          "dynamic": false,
+          "layout": {},
+          "schema": {
+            "additionalProperties": false,
+            "type": "object",
+            "properties": {
+              "version_key": {
+                "default": "",
+                "title": "Version key",
+                "type": "string"
+              },
+              "version_name": {
+                "default": "",
+                "title": "Version name",
+                "type": "string"
+              },
+              "version_number": {
+                "default": 0,
+                "title": "Version number",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "version_number",
+              "version_key",
+              "version_name"
+            ]
+          }
+        },
+        "inputs": {
+          "version_name": "=\"\"",
+          "version_number": 0,
+          "version_key": "=\"\""
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "outputSchema": {
+          "type": "SCHEMA",
+          "dynamic": false,
+          "schema": {
+            "additionalProperties": false,
+            "type": "object",
+            "properties": {
+              "version_key": {
+                "default": "",
+                "title": "Version key",
+                "type": "string"
+              },
+              "version_name": {
+                "default": "",
+                "title": "Version name",
+                "type": "string"
+              },
+              "version_number": {
+                "default": 0,
+                "title": "Version number",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "version_number",
+              "version_key",
+              "version_name"
+            ]
+          }
+        },
+        "skip": false,
+        "subTitle": "Hold the version number this run writes",
+        "title": "Create variables",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "variable_by_unifyapps",
+          "resourceName": "variable_by_unifyapps_update_variables",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "t05ig-1",
+        "id": "n_3h2qo",
+        "index": 21,
+        "inputs": {
+          "variables": [
+            {
+              "source": "{{ n_oltbt.outputs.version_number }}",
+              "value": "{{ n_saeqi.outputs.result.next_number }}"
+            },
+            {
+              "source": "{{ n_oltbt.outputs.version_key }}",
+              "value": "{{ n_saeqi.outputs.result.version_key }}"
+            },
+            {
+              "source": "{{ n_oltbt.outputs.version_name }}",
+              "value": "{{ n_saeqi.outputs.result.version_name }}"
+            }
+          ]
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Set the planned version",
+        "title": "Update variables",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_create_record",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "MANUAL",
+        "groupId": "t05ig-1",
+        "id": "n_vtj2g",
+        "index": 22,
+        "inputs": {
+          "useRawPayload": false,
+          "writeThroughSessionVariables": false,
+          "inlineRefresh": false,
+          "object_type": "OBJ_lb_playbook_version",
+          "skipIfBlank": true,
+          "record": {
+            "by_label": "Unknown user",
+            "created_at": "{{ n_saeqi.outputs.result.now }}",
+            "name": "{{ n_oltbt.outputs.version_name }}",
+            "number": "{{ n_oltbt.outputs.version_number }}",
+            "playbook": "{{ n_rfikp.outputs.result.playbook_key }}",
+            "snapshot": "{{ n_saeqi.outputs.result.snapshot }}",
+            "version_key": "{{ n_oltbt.outputs.version_key }}"
+          },
+          "skipSchemaValidation": false,
+          "useUuid": false,
+          "batching": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "MANUAL"
+        },
+        "skip": false,
+        "subTitle": "Write the version snapshot",
+        "title": "Create record",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_vtj2g@t05ig-1@error",
+        "id": "n_3r6wz",
+        "index": 23,
+        "inputs": {
+          "triggerInputCondition": {
+            "operator": "AND",
+            "filters": [
+              {
+                "property": "properties_playbook",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "{{ n_rfikp.outputs.result.playbook_key }}"
+                }
+              }
+            ]
+          },
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "OBJ_lb_playbook_version",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "page": {
+            "limit": 500,
+            "offset": 0,
+            "paginateBy": "OFFSET"
+          },
+          "fields": [
+            "properties.version_key",
+            "properties.number"
+          ],
+          "includeTotalCount": false,
+          "numberOfRecordsToFetch": "MULTIPLE",
+          "readThroughSessionVariables": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Read the version numbers again",
+        "title": "Fetch records",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_vtj2g@t05ig-1@error",
+        "id": "n_qbxly",
+        "index": 24,
+        "inputs": {
+          "output": {
+            "properties": {
+              "next_number": {
+                "title": "Next number",
+                "type": "integer"
+              },
+              "version_key": {
+                "title": "Version key",
+                "type": "string"
+              },
+              "version_name": {
+                "title": "Version name",
+                "type": "string"
+              }
+            },
+            "required": [
+              "next_number",
+              "version_key",
+              "version_name"
+            ],
+            "type": "object"
+          },
+          "input": {
+            "properties": {
+              "change_note": {
+                "title": "Change note",
+                "type": "string"
+              },
+              "playbook_key": {
+                "title": "Playbook key",
+                "type": "string"
+              },
+              "versions": {
+                "items": {
+                  "type": "object"
+                },
+                "title": "Versions",
+                "type": "array"
+              }
+            },
+            "type": "object"
+          },
+          "code": "def val = { String n -> binding.hasVariable(n) ? binding.getVariable(n) : null }\ndef txt = { v -> v == null ? '' : v.toString().trim() }\ndef num = { v ->\n  if (v == null) return null\n  if (v instanceof Number) return (v as Number).longValue()\n  def s = txt(v)\n  return s.isLong() ? (s as Long) : null\n}\ndef key = txt(val('playbook_key'))\ndef note = txt(val('change_note'))\ndef vers = (val('versions') ?: []) as List\ndef maxN = 0L\nvers.each { v ->\n  def p = (v instanceof Map && v['properties'] instanceof Map) ? v['properties'] : [:]\n  def n = num(p['number'])\n  if (n != null && n > maxN) maxN = n\n}\ndef next = maxN + 1L\nresult = [next_number: next, version_key: (key + '-v' + next).toString(),\n  version_name: (note.isEmpty() ? ('Version ' + next) : note).toString()]",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "change_note": "{{ n_rfikp.outputs.result.change_note }}",
+            "playbook_key": "{{ n_rfikp.outputs.result.playbook_key }}",
+            "versions": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_3r6wz.outputs.objects }}",
+              "items": "{{ n_3r6wz.outputs.objects[0] }}"
+            }
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Pick the next free number",
+        "title": "Execute Groovy code",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "variable_by_unifyapps",
+          "resourceName": "variable_by_unifyapps_update_variables",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_vtj2g@t05ig-1@error",
+        "id": "n_1657v",
+        "index": 25,
+        "inputs": {
+          "variables": [
+            {
+              "source": "{{ n_oltbt.outputs.version_number }}",
+              "value": "{{ n_qbxly.outputs.result.next_number }}"
+            },
+            {
+              "source": "{{ n_oltbt.outputs.version_key }}",
+              "value": "{{ n_qbxly.outputs.result.version_key }}"
+            },
+            {
+              "source": "{{ n_oltbt.outputs.version_name }}",
+              "value": "{{ n_qbxly.outputs.result.version_name }}"
+            }
+          ]
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Carry the fresh number forward",
+        "title": "Update variables",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_create_record",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_vtj2g@t05ig-1@error",
+        "id": "n_elj66",
+        "index": 26,
+        "inputs": {
+          "useRawPayload": false,
+          "writeThroughSessionVariables": false,
+          "inlineRefresh": false,
+          "object_type": "OBJ_lb_playbook_version",
+          "skipIfBlank": true,
+          "record": {
+            "by_label": "Unknown user",
+            "created_at": "{{ n_saeqi.outputs.result.now }}",
+            "name": "{{ n_oltbt.outputs.version_name }}",
+            "number": "{{ n_oltbt.outputs.version_number }}",
+            "playbook": "{{ n_rfikp.outputs.result.playbook_key }}",
+            "snapshot": "{{ n_saeqi.outputs.result.snapshot }}",
+            "version_key": "{{ n_oltbt.outputs.version_key }}"
+          },
+          "skipSchemaValidation": false,
+          "useUuid": false,
+          "batching": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Write the version snapshot again",
+        "title": "Create record",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_update_record_fields_by_id",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "t05ig-1",
+        "id": "n_keue4",
+        "index": 27,
+        "inputs": {
+          "recordId": "{{ n_rfikp.outputs.result.playbook_key }}",
+          "writeThroughSessionVariables": false,
+          "object_type": "OBJ_lb_playbook",
+          "skipIfBlank": false,
+          "skipPermissionCheck": false,
+          "updateFields": [
+            {
+              "actionType": "SET",
+              "fieldName": "properties.status",
+              "setValue": "live"
+            },
+            {
+              "actionType": "SET",
+              "fieldName": "properties.version",
+              "setValue": "{{ n_oltbt.outputs.version_number }}"
+            },
+            {
+              "actionType": "SET",
+              "fieldName": "properties.published_version",
+              "setValue": "{{ n_oltbt.outputs.version_number }}"
+            },
+            {
+              "actionType": "SET",
+              "fieldName": "properties.updated_at",
+              "setValue": "{{ n_saeqi.outputs.result.now }}"
+            }
+          ],
+          "skipSchemaValidation": true,
+          "unsetIfNull": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Set the playbook live at the new version",
+        "title": "Update an existing record's fields",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "t05ig-1",
+        "id": "n_8we9c",
+        "index": 28,
+        "inputs": {
+          "result": {
+            "message": "{{ n_saeqi.outputs.result.message }}",
+            "playbook_key": "{{ n_rfikp.outputs.result.playbook_key }}",
+            "problems": [],
+            "success": true,
+            "version_key": "{{ n_oltbt.outputs.version_key }}",
+            "version_number": "{{ n_oltbt.outputs.version_number }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Report the published version",
+        "title": "Respond to automation",
+        "type": "STOP"
+      }
+    ],
+    "ownerUserId": -1,
+    "settings": {
+      "enableNodeLevelLogging": true,
+      "enableRunLogging": true,
+      "enableVariableLogging": true,
+      "route": {
+        "default": false,
+        "tierName": "global"
+      }
+    },
+    "standard": false,
+    "tags": [
+      "AI Generated",
+      "Nebula",
+      "Clavia-legal"
+    ],
+    "version": 24,
+    "entityType": "WORKFLOW_DEFINITION"
+  }
+}

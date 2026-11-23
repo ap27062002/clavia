@@ -1,0 +1,375 @@
+{
+  "schemaVersion": 1,
+  "key": "WORKFLOW_DEFINITION:6af71820ad137d342f6e0c88",
+  "entityType": "WORKFLOW_DEFINITION",
+  "id": "6af71820ad137d342f6e0c88",
+  "version": 0,
+  "cachedAt": "2026-11-23T16:45:44.517Z",
+  "source": "solution-refresh",
+  "ref": {
+    "id": "6af71820ad137d342f6e0c88",
+    "type": "WORKFLOW_DEFINITION",
+    "state": "COMPLETED"
+  },
+  "entity": {
+    "appsUsed": [],
+    "createdTime": 1794578464434,
+    "deleted": false,
+    "description": "Temporary QA-only helper: clears the standard flag on one of three allow-listed LB playbook workflow definitions. Not deployed.",
+    "edges": [
+      {
+        "fromNodeId": "n_hut28",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_hbf1w",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_hbf1w",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_hgep1",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_hbf1w",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_9ozoc",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_hgep1",
+        "name": "success",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_cps0i",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_hgep1",
+        "name": "error",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_7vm8g",
+        "type": "error"
+      },
+      {
+        "fromNodeId": "n_cps0i",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_9ozoc",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_7vm8g",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_9ozoc",
+        "type": "next"
+      }
+    ],
+    "id": "6af71820ad137d342f6e0c88",
+    "lastModifiedBy": 201467,
+    "lastPlatformUpdateBy": 201467,
+    "lastPlatformUpdateOn": 1794578464434,
+    "lcName": "lb-637 qa unstandard (temp)",
+    "modifiedTime": 1794578464434,
+    "name": "LB-637 QA unstandard (temp)",
+    "nodes": [
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_from_automation"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "1mxor-1",
+        "id": "n_hut28",
+        "index": 1,
+        "inputs": {
+          "result": {
+            "type": "object",
+            "properties": {
+              "ok": {
+                "type": "boolean"
+              },
+              "error": {
+                "type": "string"
+              },
+              "status": {
+                "type": "number"
+              },
+              "body": {
+                "type": "object"
+              }
+            }
+          },
+          "setup": {
+            "type": "object",
+            "properties": {
+              "workflow_id": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "workflow_id"
+            ]
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Trigger from automation",
+        "trigger": {
+          "type": "CALLABLE"
+        },
+        "type": "START"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "1mxor-1",
+        "id": "n_hbf1w",
+        "index": 2,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_hut28.outputs.workflow_id }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "6ae9162c9be7ac5b0797fb4b"
+              }
+            },
+            {
+              "property": "{{ n_hut28.outputs.workflow_id }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "6ae1a3d90b29da15b98ab40e"
+              }
+            },
+            {
+              "property": "{{ n_hut28.outputs.workflow_id }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "6ae185a8dd4a2e2af451e16b"
+              }
+            }
+          ],
+          "operator": "OR"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Only the three allow-listed LB playbook automations may be changed",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "custom_http_endpoint",
+          "resourceName": "custom_http_endpoint_execute",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "MANUAL",
+        "groupId": "n_hbf1w@1mxor-1@y",
+        "id": "n_hgep1",
+        "index": 3,
+        "inputs": {
+          "isAsync": false,
+          "enableProxy": false,
+          "requestTimeoutInSecs": -1,
+          "httpMethod": "POST",
+          "body": {
+            "resourceType": "WORKFLOW",
+            "collectionName": "WorkflowDefinition",
+            "limit": 1,
+            "query": {
+              "$expr": {
+                "$eq": [
+                  "$_id",
+                  {
+                    "$toObjectId": "{{ n_hut28.outputs.workflow_id }}"
+                  }
+                ]
+              }
+            },
+            "update": {
+              "$set": {
+                "standard": false
+              }
+            }
+          },
+          "connectionType": "DIRECT",
+          "sslVerify": true,
+          "path": "/internal/mongo-internal/update/1",
+          "baseUrl": "http://internal-global-svc",
+          "httpVersion": "HTTP_2",
+          "bodySchema": {
+            "type": "object",
+            "properties": {
+              "resourceType": {
+                "type": "string"
+              },
+              "collectionName": {
+                "type": "string"
+              },
+              "query": {
+                "type": "object"
+              },
+              "update": {
+                "type": "object"
+              },
+              "limit": {
+                "type": "integer"
+              }
+            }
+          },
+          "queryParamsList": [],
+          "responseContentType": "application/json",
+          "followRedirects": "NORMAL",
+          "headersList": [],
+          "usePfxFileDetails": true,
+          "authType": "CUSTOM",
+          "requestContentType": "application/json",
+          "ignoreTrailingSlashes": false,
+          "certificateType": "CERT_STRING"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "MANUAL"
+        },
+        "skip": false,
+        "subTitle": "Set standard=false on the workflow definition",
+        "title": "Execute REST request",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_hgep1@n_hbf1w@1mxor-1@y@success",
+        "id": "n_cps0i",
+        "index": 4,
+        "inputs": {
+          "result": {
+            "ok": true,
+            "error": "=\"\"",
+            "status": "{{ n_hgep1.outputs.status }}",
+            "body": "{{ n_hgep1.outputs.result }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Return the update response",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_hgep1@n_hbf1w@1mxor-1@y@error",
+        "id": "n_7vm8g",
+        "index": 5,
+        "inputs": {
+          "result": {
+            "ok": false,
+            "error": "HTTP call failed",
+            "status": "{{ n_hgep1.outputs.status }}",
+            "body": "{{ n_hgep1.outputs.result }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Return the failed HTTP status",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "1mxor-1",
+        "id": "n_9ozoc",
+        "index": 6,
+        "inputs": {
+          "result": {
+            "ok": false,
+            "error": "workflow_id not in allow-list",
+            "status": 0,
+            "body": {}
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Refuse any id outside the allow-list",
+        "title": "Respond to automation",
+        "type": "STOP"
+      }
+    ],
+    "ownerUserId": 201467,
+    "settings": {
+      "enableNodeLevelLogging": true,
+      "enableRunLogging": true,
+      "enableVariableLogging": true,
+      "route": {
+        "default": false,
+        "tierName": "global"
+      }
+    },
+    "standard": false,
+    "tags": [
+      "AI Generated",
+      "UnifyApps Headless"
+    ],
+    "version": 0,
+    "entityType": "WORKFLOW_DEFINITION"
+  }
+}

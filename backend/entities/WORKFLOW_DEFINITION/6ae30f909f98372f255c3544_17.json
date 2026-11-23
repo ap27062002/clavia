@@ -1,0 +1,1011 @@
+{
+  "schemaVersion": 1,
+  "key": "WORKFLOW_DEFINITION:6ae30f909f98372f255c3544",
+  "entityType": "WORKFLOW_DEFINITION",
+  "id": "6ae30f909f98372f255c3544",
+  "version": 17,
+  "cachedAt": "2026-11-23T16:45:44.891Z",
+  "source": "solution-refresh",
+  "ref": {
+    "id": "6ae30f909f98372f255c3544",
+    "type": "WORKFLOW_DEFINITION",
+    "state": "COMPLETED"
+  },
+  "entity": {
+    "appsUsed": [],
+    "createdTime": 1794322904922,
+    "deleted": false,
+    "deployedVersion": 8,
+    "deploymentState": {
+      "deployedAt": 1795137216131,
+      "deployedBy": 19752,
+      "deployedDefinitionId": "6aff9ebfe15fcc3bcc3e07c8",
+      "deploymentNotes": "Side-and-level access (dec.2026-11-19.side-and-level-roles-given-by-six-teams): gates read legalAccess side+level roles; no team/role ids in code.",
+      "status": "DEPLOYED",
+      "version": 8,
+      "workflowVersion": 17
+    },
+    "description": "Request page > What legal still needs: reads the checklist the workspace holds for this request's type, tests the request against the labels it knows how to test, and stores the labels it still does not have on the request. A date label counts as given only when the due source is the requester. A label it has no test for is reported as not checked, never as missing. A run that could test nothing leaves the stored list exactly as it found it and says nothing was checked. Gated: the caller gate is the signed-in platform user (RUN.userId and the session's name and email): no OBJ_lb_member record is read for it and no role is checked; roles come later (dec.2026-10-31).",
+    "edges": [
+      {
+        "fromNodeId": "n_66cqj",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_u81od",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_u81od",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_iim0m",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_u81od",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_tuic3",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_iim0m",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_tuic3",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_tuic3",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_pjp57",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_pjp57",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_rvzvv",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_rvzvv",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_mnb7j",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_mnb7j",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_2vbtl",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_2vbtl",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_qrdj7",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_2vbtl",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_t33pq",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_qrdj7",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_t33pq",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_t33pq",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_l8bf9",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_l8bf9",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_kxx8z",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_kxx8z",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_6br5e",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_6br5e",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_lycw7",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_6br5e",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_iph2k",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_lycw7",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_iph2k",
+        "type": "next"
+      }
+    ],
+    "grants": {
+      "configs": [
+        {
+          "permissions": [
+            "CE",
+            "VIEW_RUNS",
+            "V"
+          ],
+          "principalType": "GLOBAL"
+        }
+      ]
+    },
+    "id": "6ae30f909f98372f255c3544",
+    "lastModifiedBy": 19752,
+    "lastPlatformUpdateBy": 19752,
+    "lastPlatformUpdateOn": 1795137216141,
+    "lcName": "legal intake | check details",
+    "modifiedTime": 1795137216141,
+    "name": "Legal Intake | Check Details",
+    "nodes": [
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_from_automation"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "ilsgm-1",
+        "id": "n_66cqj",
+        "index": 1,
+        "inputs": {
+          "result": {
+            "additionalProperties": false,
+            "properties": {
+              "checked": {
+                "description": "The labels this run was able to test",
+                "items": {
+                  "type": "string"
+                },
+                "title": "Checked",
+                "type": "array"
+              },
+              "checkedNothing": {
+                "description": "true when the run could test nothing, so the stored list was left alone",
+                "title": "Nothing was checked",
+                "type": "boolean"
+              },
+              "errors": {
+                "items": {
+                  "type": "string"
+                },
+                "title": "Errors",
+                "type": "array"
+              },
+              "message": {
+                "title": "Message",
+                "type": "string"
+              },
+              "missing": {
+                "description": "The workspace's own labels for what is still missing, word for word",
+                "items": {
+                  "type": "string"
+                },
+                "title": "Still missing",
+                "type": "array"
+              },
+              "notChecked": {
+                "description": "Checklist labels this run has no test for; a lawyer must look at these",
+                "items": {
+                  "type": "string"
+                },
+                "title": "Not checked",
+                "type": "array"
+              },
+              "ok": {
+                "type": "boolean"
+              },
+              "ready": {
+                "title": "Ready",
+                "type": "boolean"
+              },
+              "requestId": {
+                "title": "Request",
+                "type": "string"
+              },
+              "stored": {
+                "description": "true when this run wrote the result onto the request",
+                "title": "Stored",
+                "type": "boolean"
+              },
+              "type": {
+                "title": "Type",
+                "type": "string"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "setup": {
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "title": "Request",
+                "type": "string"
+              }
+            },
+            "required": [
+              "id"
+            ],
+            "type": "object"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Trigger from automation",
+        "trigger": {
+          "type": "CALLABLE"
+        },
+        "type": "START"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "ilsgm-1",
+        "id": "n_u81od",
+        "index": 2,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_66cqj.outputs.id }}",
+              "filter": {
+                "operator": "MISSING"
+              }
+            },
+            {
+              "property": "{{ n_66cqj.outputs.id }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "=\"\""
+              }
+            }
+          ],
+          "operator": "OR"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Reject a blank request id",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_u81od@ilsgm-1@y",
+        "id": "n_iim0m",
+        "index": 3,
+        "inputs": {
+          "result": {
+            "checked": [],
+            "checkedNothing": true,
+            "errors": [
+              "id is required"
+            ],
+            "message": "No request was named, so nothing was checked.",
+            "missing": [],
+            "notChecked": [],
+            "ok": false,
+            "ready": false,
+            "requestId": "=\"\"",
+            "stored": false,
+            "type": "=\"\""
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Report the missing input",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_get_record_by_id",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "ilsgm-1",
+        "id": "n_tuic3",
+        "index": 4,
+        "inputs": {
+          "object_type": "legal_request",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "id": "{{ n_66cqj.outputs.id }}",
+          "readThroughSessionVariables": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Read the request being acted on",
+        "title": "Fetch record by ID",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "ilsgm-1",
+        "id": "n_pjp57",
+        "index": 5,
+        "inputs": {
+          "triggerInputCondition": {
+            "operator": "AND",
+            "filters": [
+              {
+                "property": "properties_key",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "default"
+                }
+              }
+            ]
+          },
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "legal_intake_settings",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "page": {
+            "limit": 1,
+            "offset": 0,
+            "paginateBy": "OFFSET"
+          },
+          "fields": [
+            "properties.legalAccess"
+          ],
+          "includeTotalCount": false,
+          "numberOfRecordsToFetch": "MULTIPLE",
+          "readThroughSessionVariables": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Read who is on which side and at which level (Settings legalAccess; a failed read counts nobody in)",
+        "title": "Fetch records",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "standard_entities",
+          "resourceName": "standard_entities_fetch_users_roles",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "ilsgm-1",
+        "id": "n_rvzvv",
+        "index": 6,
+        "inputs": {
+          "applicationId": "=IF(ISBLANK({{ n_pjp57.outputs.objects[0].properties.legalAccess.applicationId }}), \"app-7d0745e1e831\", {{ n_pjp57.outputs.objects[0].properties.legalAccess.applicationId }})",
+          "user": "{{ __RUN__.outputs.userId }}"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Read the caller's roles in the app (a failed read holds no role)",
+        "title": "Fetch users roles",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "ilsgm-1",
+        "id": "n_mnb7j",
+        "index": 7,
+        "inputs": {
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "full_name": {
+                "type": "string"
+              },
+              "may_act": {
+                "type": "boolean"
+              },
+              "member_key": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              },
+              "resolved_by": {
+                "type": "string"
+              },
+              "role": {
+                "type": "string"
+              },
+              "verdict": {
+                "type": "string"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "need_request": {
+                "type": "string"
+              },
+              "request": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "user_email": {
+                "type": "string"
+              },
+              "user_id": {
+                "type": "string"
+              },
+              "user_name": {
+                "type": "string"
+              },
+              "roles": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "legalAccess": {
+                "additionalProperties": true,
+                "type": "object"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "code": "// The caller is the signed-in platform user (dec.2026-10-31): no member record is read and no role is checked; roles come later.\ndef value = { String n -> binding.hasVariable(n) ? binding.getVariable(n) : null }\ndef text = { v -> v == null ? '' : v.toString().trim() }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\n// who is on which side and at which level: the role ids in legal_intake_settings.legalAccess, with no id in code and no fallback (dec.2026-11-19.side-and-level-roles-given-by-six-teams)\nLEGAL_ACCESS_T = (binding.hasVariable('legalAccess') && binding.getVariable('legalAccess') instanceof Map) ? (Map) binding.getVariable('legalAccess') : [:]\nROLE_IDS_T = { Object o -> (o instanceof Collection || o instanceof Object[]) ? o.collect { it == null ? '' : it.toString().trim() }.findAll { it } : [] }\nLEGAL_SIDE_T = ROLE_IDS_T(LEGAL_ACCESS_T.legalSideRoleIds); NON_LEGAL_SIDE_T = ROLE_IDS_T(LEGAL_ACCESS_T.nonLegalSideRoleIds)\nADMIN_LEVEL_T = ROLE_IDS_T(LEGAL_ACCESS_T.adminRoleIds); SENIOR_LEVEL_T = ROLE_IDS_T(LEGAL_ACCESS_T.seniorRoleIds); JUNIOR_LEVEL_T = ROLE_IDS_T(LEGAL_ACCESS_T.juniorRoleIds)\n// an empty or unreadable setting refuses: nobody counts as on a side or at a level by default\nACCESS_SET_T = !LEGAL_SIDE_T.isEmpty() && !NON_LEGAL_SIDE_T.isEmpty() && !ADMIN_LEVEL_T.isEmpty() && !SENIOR_LEVEL_T.isEmpty() && !JUNIOR_LEVEL_T.isEmpty()\n// the caller's app roles (standard_entities_fetch_users_roles) as text: userRoles may not arrive as a Groovy List, so ids are matched against its text; a failed read holds no role\nROLE_TEXT_T = { Object rolesIn_T -> try { if (rolesIn_T == null) return ''; if (rolesIn_T instanceof Collection || rolesIn_T instanceof Object[]) return String.valueOf(rolesIn_T as List); Object ur = (rolesIn_T instanceof Map) ? ((Map) rolesIn_T).get('userRoles') : rolesIn_T.userRoles; return ur == null ? '' : String.valueOf(ur) } catch (Exception e) { return '' } }\nHOLDS_T = { String t, List ids -> t != '' && ids.any { t.contains(it) } }\n\ndef uid = text(value('user_id'))\ndef email = text(value('user_email'))\ndef name = text(value('user_name'))\nboolean needRequest = text(value('need_request')) == 'true'\nMap req = asMap(value('request'))\nString reqId = text(req.id)\n\nboolean hasId = uid != '' && uid != '0' && uid != '-1'\nboolean signedIn = hasId || email != ''\nString who = name != '' ? name : (email != '' ? email : uid)\n\n// legal does this (who_may: lawyer, legal admin, Clavia; no automation calls it): the Legal side role\nboolean legalOrRun = ACCESS_SET_T && HOLDS_T(ROLE_TEXT_T(value('roles')), LEGAL_SIDE_T)\nboolean mayAct = false\nString message = ''\n\nif (!signedIn) {\n  message = 'You are not signed in, so nothing was recorded.'\n} else if (needRequest && reqId == '') {\n  message = 'That request could not be read, so nothing was done.'\n} else if (!legalOrRun) {\n  message = 'Only legal can check a request\\'s details, so nothing was done.'\n} else {\n  mayAct = true\n  message = 'Acting as ' + who + '.'\n}\n\nresult = [\n  may_act: mayAct,\n  verdict: mayAct ? 'allow' : 'deny',\n  message: message.toString(),\n  member_key: '',\n  full_name: (signedIn ? who : '').toString(),\n  role: '',\n  resolved_by: (signedIn ? 'session' : '').toString()\n]",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "need_request": "true",
+            "request": "{{ n_tuic3.outputs }}",
+            "user_email": "{{ __USER__.outputs.contactDetails.email }}",
+            "user_id": "{{ __RUN__.outputs.userId }}",
+            "user_name": "{{ __USER__.outputs.name }}",
+            "roles": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_rvzvv.outputs.userRoles }}",
+              "items": "{{ n_rvzvv.outputs.userRoles[0] }}"
+            },
+            "legalAccess": "{{ n_pjp57.outputs.objects[0].properties.legalAccess }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Resolve the acting member and decide whether they may act on this request",
+        "title": "Execute Groovy code",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "ilsgm-1",
+        "id": "n_2vbtl",
+        "index": 8,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_mnb7j.outputs.result.verdict }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "deny"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Not allowed to act?",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_2vbtl@ilsgm-1@y",
+        "id": "n_qrdj7",
+        "index": 9,
+        "inputs": {
+          "result": {
+            "checked": [],
+            "checkedNothing": true,
+            "errors": [
+              "{{ n_mnb7j.outputs.result.message }}"
+            ],
+            "message": "{{ n_mnb7j.outputs.result.message }}",
+            "missing": [],
+            "notChecked": [],
+            "ok": false,
+            "ready": false,
+            "requestId": "{{ n_66cqj.outputs.id }}",
+            "stored": false,
+            "type": "=\"\""
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Refuse without writing anything",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "ilsgm-1",
+        "id": "n_t33pq",
+        "index": 10,
+        "inputs": {
+          "triggerInputCondition": {
+            "operator": "AND",
+            "filters": [
+              {
+                "property": "properties_key",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "default"
+                }
+              }
+            ]
+          },
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "legal_intake_settings",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "page": {
+            "limit": 1,
+            "offset": 0,
+            "paginateBy": "OFFSET"
+          },
+          "includeTotalCount": false,
+          "numberOfRecordsToFetch": "MULTIPLE",
+          "readThroughSessionVariables": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Read the workspace request detail settings",
+        "title": "Fetch records",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "ilsgm-1",
+        "id": "n_l8bf9",
+        "index": 11,
+        "inputs": {
+          "triggerInputCondition": {
+            "operator": "AND",
+            "filters": [
+              {
+                "property": "properties_requestId",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "{{ n_66cqj.outputs.id }}"
+                }
+              }
+            ]
+          },
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "legal_document",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "page": {
+            "limit": 100,
+            "offset": 0,
+            "paginateBy": "OFFSET"
+          },
+          "includeTotalCount": false,
+          "numberOfRecordsToFetch": "MULTIPLE",
+          "readThroughSessionVariables": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Read the documents already on the request",
+        "title": "Fetch records",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "ilsgm-1",
+        "id": "n_kxx8z",
+        "index": 12,
+        "inputs": {
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "checked": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "checked_nothing": {
+                "type": "boolean"
+              },
+              "did_check": {
+                "type": "boolean"
+              },
+              "message": {
+                "type": "string"
+              },
+              "missing": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "not_checked": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "note": {
+                "type": "string"
+              },
+              "ready": {
+                "type": "boolean"
+              },
+              "type": {
+                "type": "string"
+              },
+              "write_missing": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "write_ready": {
+                "type": "boolean"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "docs": {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "request": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "settings_rows": {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "code": "def value = { String n -> binding.hasVariable(n) ? binding.getVariable(n) : null }\ndef text = { v -> v == null ? '' : v.toString().trim() }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef CURLY = String.valueOf((char) 8217)\n// labels are compared case-insensitively, with a curly apostrophe read as a straight one,\n// so the stored and returned labels stay word for word what the workspace wrote\ndef key = { v -> text(v).replace(CURLY, \"'\").toLowerCase().replace('_', ' ').replaceAll(/\\s+/, ' ') }\n// ready means nothing BLOCKING is still missing - legal-request.f.ready: 'true when nothing blocking is\n// still missing from the draft'. This list and the two-line blocking test below are word for word the ones\n// Legal Intake | Update Draft runs (set.ready = n.blocking.isEmpty()); the two automations cannot share\n// code, so they are kept textually identical instead. missing is unaffected: it stays every unmet label.\ndef BLOCKING_LABELS = ['Their document', 'The final document', 'Their DPA or questions']\n\nMap req = asMap(value('request'))\nMap p = asMap(req.properties)\nString typeRaw = text(p.type)\nList settingsRows = asList(value('settings_rows'))\nList docs = asList(value('docs'))\n\n// ---- the checklist the workspace holds for this request's type\nList wanted = []\nString note = ''\nString typeLabel = typeRaw\nif (typeRaw == '') {\n  note = 'This request has no type, so there is no detail list for it and nothing was checked.'\n} else if (settingsRows.isEmpty()) {\n  note = 'The workspace has no request detail settings, so nothing was checked.'\n} else {\n  def byType = asMap(settingsRows[0]).detailsByType\n  if (!(byType instanceof List)) {\n    note = 'The workspace request detail settings could not be read, so nothing was checked.'\n  } else {\n    def row = asList(byType).find { it instanceof Map && key(asMap(it).type) == key(typeRaw) }\n    if (row == null) {\n      note = 'The workspace settings list no details for ' + typeRaw + ', so nothing was checked.'\n    } else {\n      typeLabel = text(asMap(row).type) ?: typeRaw\n      def fields = asMap(row).fields\n      if (!(fields instanceof List)) {\n        note = 'The workspace settings list no details for ' + typeLabel + ', so nothing was checked.'\n      } else {\n        wanted = asList(fields).collect { text(it) }.findAll { it != '' }\n        if (wanted.isEmpty()) {\n          note = 'The workspace settings list no details for ' + typeLabel + ', so nothing was checked.'\n        }\n      }\n    }\n  }\n}\n\n// ---- what the request itself says\ndef liveDocs = docs.findAll { it != null && asMap(it).removed != true }\nboolean anyDoc = text(p.mainDocumentId) != '' || !liveDocs.isEmpty()\nboolean theirDoc = liveDocs.any { d ->\n  asList(asMap(d).versions).any { v -> ['theirs', 'their', 'them'].contains(key(asMap(v).whose)) }\n}\n// a date detail counts as given only when the due source is the requester, because every\n// request carries a provisional date the run worked out for itself\nboolean dueByRequester = key(p.dueSource) == 'requester' && (text(p.neededBy) != '' || text(p.due) != '')\ndef dealValue = asMap(p.deal).value\nboolean hasDealValue = dealValue != null && text(dealValue) != ''\nboolean hasCounterparty = text(p.counterpartyName) != '' || text(asMap(p.counterparty).name) != ''\n\ndef satisfied = [:]\nsatisfied['counterparty'] = hasCounterparty\nsatisfied['their document'] = theirDoc\nsatisfied['deal value'] = hasDealValue\nsatisfied[\"when it's needed\"] = dueByRequester\nsatisfied['notice deadline'] = dueByRequester\nsatisfied['the question'] = text(p.detail) != ''\nsatisfied['the final document'] = anyDoc\nsatisfied[\"what it's for\"] = text(p.purpose) != ''\n\n// ---- test each label the run knows how to test; the rest are reported as not checked, never as missing\ndef missingList = []\ndef checkedList = []\ndef notCheckedList = []\nwanted.each { lbl ->\n  def k = key(lbl)\n  if (satisfied.containsKey(k)) {\n    checkedList << lbl\n    if (!satisfied[k]) { missingList << lbl }\n  } else {\n    notCheckedList << lbl\n  }\n}\n\n// ---- which of the unmet labels actually block a submission: the same two lines Update Draft runs.\n// anyDoc is this run's reading of Update Draft's has(d, 'files') (any file at all): that run sees a draft's\n// untyped draftFiles, this one sees real legal_document rows. The checklist label 'Their document' keeps its\n// own stricter test above (a version marked theirs), which feeds missing and is left exactly as it was.\ndef blockingList = missingList.findAll { BLOCKING_LABELS.contains(it) }\nif (text(p.paper) == 'theirs' && !anyDoc && !blockingList.contains('Their document')) blockingList << 'Their document'\n\n// a run that tested nothing leaves the stored list alone\nboolean didCheck = !checkedList.isEmpty()\nif (!didCheck && note == '') {\n  note = 'None of the ' + wanted.size() + ' detail(s) the workspace lists for ' + typeLabel + ' is one this run can test, so nothing was checked.'\n}\n\ndef msg\nif (!didCheck) {\n  msg = note\n} else if (missingList.isEmpty()) {\n  msg = 'Nothing missing. Checked ' + checkedList.size() + ' of ' + wanted.size() + ' details for ' + typeLabel + '.'\n} else {\n  msg = missingList.size() + ' detail(s) still missing for ' + typeLabel + ': ' + missingList.join(', ') + '.'\n}\nif (!notCheckedList.isEmpty()) {\n  msg = msg + ' Not checked automatically: ' + notCheckedList.join(', ') + '.'\n}\n\n// when nothing was checked the stored list is left alone, so the reply echoes what is\n// still stored: the panel shows those labels and says nothing was checked\nList storedMissing = asList(p.missing).collect { text(it) }.findAll { it != '' }\nboolean storedReady = (p.ready == true)\n\nresult = [\n  did_check: didCheck,\n  checked_nothing: !didCheck,\n  missing: (didCheck ? missingList : storedMissing).collect { it.toString() },\n  checked: checkedList.collect { it.toString() },\n  not_checked: notCheckedList.collect { it.toString() },\n  write_missing: missingList.collect { it.toString() },\n  write_ready: didCheck && blockingList.isEmpty(),\n  ready: didCheck ? (blockingList.isEmpty()) : storedReady,\n  message: msg.toString(),\n  type: typeLabel.toString(),\n  note: note.toString()\n]",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "docs": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_l8bf9.outputs.objects }}",
+              "items": {
+                "id": "{{ n_l8bf9.outputs.objects[0].id }}",
+                "removed": "{{ n_l8bf9.outputs.objects[0].properties.removed }}",
+                "versions": "{{ n_l8bf9.outputs.objects[0].properties.versions }}"
+              }
+            },
+            "request": "{{ n_tuic3.outputs }}",
+            "settings_rows": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_t33pq.outputs.objects }}",
+              "items": {
+                "detailsByType": "{{ n_t33pq.outputs.objects[0].properties.detailsByType }}",
+                "key": "{{ n_t33pq.outputs.objects[0].properties.key }}"
+              }
+            }
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Work out which of the type's required details are still missing",
+        "title": "Execute Groovy code",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "ilsgm-1",
+        "id": "n_6br5e",
+        "index": 13,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_kxx8z.outputs.result.did_check }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "true"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Did the run actually check anything?",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_update_record_fields_by_id",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_6br5e@ilsgm-1@y",
+        "id": "n_lycw7",
+        "index": 14,
+        "inputs": {
+          "recordId": "{{ n_66cqj.outputs.id }}",
+          "writeThroughSessionVariables": false,
+          "object_type": "legal_request",
+          "skipIfBlank": false,
+          "skipPermissionCheck": false,
+          "updateFields": [
+            {
+              "actionType": "SET",
+              "fieldName": "properties.missing",
+              "setValue": "{{ n_kxx8z.outputs.result.write_missing }}"
+            },
+            {
+              "actionType": "SET",
+              "fieldName": "properties.ready",
+              "setValue": "{{ n_kxx8z.outputs.result.write_ready }}"
+            }
+          ],
+          "skipSchemaValidation": true,
+          "unsetIfNull": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Store what is still missing on the request",
+        "title": "Update an existing record's fields",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "ilsgm-1",
+        "id": "n_iph2k",
+        "index": 15,
+        "inputs": {
+          "result": {
+            "checked": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_kxx8z.outputs.result.checked }}",
+              "items": "{{ n_kxx8z.outputs.result.checked[0] }}"
+            },
+            "checkedNothing": "{{ n_kxx8z.outputs.result.checked_nothing }}",
+            "errors": [],
+            "message": "{{ n_kxx8z.outputs.result.message }}",
+            "missing": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_kxx8z.outputs.result.missing }}",
+              "items": "{{ n_kxx8z.outputs.result.missing[0] }}"
+            },
+            "notChecked": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_kxx8z.outputs.result.not_checked }}",
+              "items": "{{ n_kxx8z.outputs.result.not_checked[0] }}"
+            },
+            "ok": true,
+            "ready": "{{ n_kxx8z.outputs.result.ready }}",
+            "requestId": "{{ n_66cqj.outputs.id }}",
+            "stored": "{{ n_kxx8z.outputs.result.did_check }}",
+            "type": "{{ n_kxx8z.outputs.result.type }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Return what is missing, or say nothing was checked",
+        "title": "Respond to automation",
+        "type": "STOP"
+      }
+    ],
+    "ownerUserId": -1,
+    "settings": {
+      "enableNodeLevelLogging": true,
+      "enableRunLogging": true,
+      "enableVariableLogging": true,
+      "route": {
+        "default": false,
+        "tierName": "global"
+      }
+    },
+    "standard": false,
+    "tags": [
+      "AI Generated",
+      "Nebula",
+      "Clavia-legal"
+    ],
+    "version": 17,
+    "entityType": "WORKFLOW_DEFINITION"
+  }
+}

@@ -1,0 +1,814 @@
+{
+  "schemaVersion": 1,
+  "key": "WORKFLOW_DEFINITION:6af4cbaab9a14c13dd5003fc",
+  "entityType": "WORKFLOW_DEFINITION",
+  "id": "6af4cbaab9a14c13dd5003fc",
+  "version": 2,
+  "cachedAt": "2026-11-23T16:45:44.558Z",
+  "source": "solution-refresh",
+  "ref": {
+    "id": "6af4cbaab9a14c13dd5003fc",
+    "type": "WORKFLOW_DEFINITION",
+    "state": "COMPLETED"
+  },
+  "entity": {
+    "appsUsed": [],
+    "createdTime": 1794427818471,
+    "deleted": false,
+    "deployedVersion": 2,
+    "deploymentState": {
+      "deployedAt": 1794466852920,
+      "deployedBy": 201467,
+      "deployedDefinitionId": "6af56424eda0d11386389c53",
+      "deploymentNotes": "LB-561 test copy merged onto Naman's QA code (12 Nov) + PM rulings of 9 Nov",
+      "status": "DEPLOYED",
+      "version": 2,
+      "workflowVersion": 2
+    },
+    "description": "LB-561: the clash is settled on the session of the version it is in (version, else the session whose clash list holds the paragraph), and Word's words go into that version's own doc. LB-507: settles a paragraph Word and the request page both changed. keep word puts Word's words on it, keep page leaves the page's; the clash leaves editorFile.clashes. Legal only.",
+    "edges": [
+      {
+        "fromNodeId": "n_c1npu",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_3tkbd",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_3tkbd",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_952u9",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_952u9",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_54zxw",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_54zxw",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_4mh4x",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_4mh4x",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_iayet",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_iayet",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_fenlq",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_iayet",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_ys9gx",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_fenlq",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_b6uik",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_fenlq",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_sk7pa",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_b6uik",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_trjri",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_trjri",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_85c2b",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_85c2b",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_sk7pa",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_sk7pa",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_vznqk",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_vznqk",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_l5mnj",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_l5mnj",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_ys9gx",
+        "type": "next"
+      }
+    ],
+    "id": "6af4cbaab9a14c13dd5003fc",
+    "lastModifiedBy": 201467,
+    "lastPlatformUpdateBy": 201467,
+    "lastPlatformUpdateOn": 1794466852922,
+    "lcName": "legal document | word clash (lb-561 test)",
+    "modifiedTime": 1794466852922,
+    "name": "Legal Document | Word Clash (LB-561 test)",
+    "nodes": [
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_from_automation"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "oz24j-1",
+        "id": "n_c1npu",
+        "index": 1,
+        "inputs": {
+          "result": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [],
+            "properties": {
+              "ok": {
+                "type": "boolean"
+              },
+              "error": {
+                "type": "string"
+              },
+              "revision": {
+                "type": "integer"
+              },
+              "clashes": {
+                "type": "array"
+              }
+            }
+          },
+          "setup": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "documentId",
+              "blockId",
+              "keep"
+            ],
+            "properties": {
+              "documentId": {
+                "type": "string",
+                "title": "Document"
+              },
+              "blockId": {
+                "type": "string",
+                "title": "Paragraph",
+                "description": "The clash's blockId, from editorFile.clashes"
+              },
+              "keep": {
+                "type": "string",
+                "title": "Keep",
+                "description": "word: Word's words go onto the paragraph; page: the page's words stay"
+              },
+              "version": {
+                "type": "integer",
+                "title": "Version",
+                "description": "LB-561: the version whose Word session holds the clash (default: the session whose clash list has the paragraph)"
+              }
+            }
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Trigger from automation",
+        "trigger": {
+          "type": "CALLABLE"
+        },
+        "type": "START"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "oz24j-1",
+        "id": "n_3tkbd",
+        "index": 2,
+        "inputs": {
+          "triggerInputCondition": {
+            "operator": "AND",
+            "filters": [
+              {
+                "property": "properties_key",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "default"
+                }
+              }
+            ]
+          },
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "legal_intake_settings",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "page": {
+            "limit": 1,
+            "offset": 0,
+            "paginateBy": "OFFSET"
+          },
+          "fields": [
+            "properties.legalAccess"
+          ],
+          "includeTotalCount": false,
+          "numberOfRecordsToFetch": "MULTIPLE",
+          "readThroughSessionVariables": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Read who counts as legal on this tenant (Settings legalAccess)",
+        "title": "Fetch records",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_get_record_by_id",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "oz24j-1",
+        "id": "n_952u9",
+        "index": 3,
+        "inputs": {
+          "object_type": "legal_document",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "id": "{{ n_c1npu.outputs.documentId }}",
+          "readThroughSessionVariables": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Storage",
+        "title": "Fetch record by ID",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "standard_entities",
+          "resourceName": "standard_entities_fetch_users_roles",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "oz24j-1",
+        "id": "n_54zxw",
+        "index": 4,
+        "inputs": {
+          "applicationId": "=IF(ISBLANK({{ n_3tkbd.outputs.objects[0].properties.legalAccess.applicationId }}), \"app-7d0745e1e831\", {{ n_3tkbd.outputs.objects[0].properties.legalAccess.applicationId }})",
+          "user": "{{ __RUN__.outputs.userId }}"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Standard entities",
+        "title": "Fetch users roles",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "oz24j-1",
+        "id": "n_4mh4x",
+        "index": 5,
+        "inputs": {
+          "output": {
+            "type": "object",
+            "additionalProperties": true,
+            "required": [],
+            "properties": {
+              "path": {
+                "type": "string"
+              },
+              "was": {
+                "type": "array"
+              },
+              "ok": {
+                "type": "boolean"
+              },
+              "error": {
+                "type": "string"
+              },
+              "artifactId": {
+                "type": "string"
+              },
+              "useWord": {
+                "type": "boolean"
+              },
+              "word": {
+                "type": "string"
+              },
+              "left": {
+                "type": "array"
+              },
+              "readPath": {
+                "type": "string"
+              },
+              "writePath": {
+                "type": "string"
+              },
+              "readBody": {
+                "type": "object"
+              }
+            }
+          },
+          "input": {
+            "additionalProperties": true,
+            "properties": {
+              "blockId": {},
+              "caller": {},
+              "doc": {},
+              "keep": {},
+              "legalAccess": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "roles": {},
+              "version": {}
+            },
+            "required": [],
+            "type": "object"
+          },
+          "code": "// who counts as legal on this tenant: legal_intake_settings.legalAccess, else Orbit's ids\nLEGAL_ACCESS_T = (binding.hasVariable('legalAccess') && binding.getVariable('legalAccess') instanceof Map) ? (Map) binding.getVariable('legalAccess') : [:]\nLEGAL_ROLE_IDS_T = (LEGAL_ACCESS_T.legalRoleIds instanceof Collection && !((Collection) LEGAL_ACCESS_T.legalRoleIds).isEmpty()) ? ((Collection) LEGAL_ACCESS_T.legalRoleIds).collect { String.valueOf(it) } : ['6ae6e7c2bb03e47586493e1f', '66f6619ee1b7374cd11869e1', '69d62dc61f85b1915f7de6fd']\nADMIN_ROLE_IDS_T = (LEGAL_ACCESS_T.adminRoleIds instanceof Collection && !((Collection) LEGAL_ACCESS_T.adminRoleIds).isEmpty()) ? ((Collection) LEGAL_ACCESS_T.adminRoleIds).collect { String.valueOf(it) } : ['66f6619ee1b7374cd11869e1', '69d62dc61f85b1915f7de6fd']\nLEGAL_TEAM_T = LEGAL_ACCESS_T.legalTeamId ? String.valueOf(LEGAL_ACCESS_T.legalTeamId) : '6ae6e719bb03e47586493e1c'\nTEAM_ADMIN_T = LEGAL_ACCESS_T.teamAdminRoleId ? String.valueOf(LEGAL_ACCESS_T.teamAdminRoleId) : '6ae6e7c19bb47a32e2e9219a'\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : ((v instanceof Object[]) ? (v as List) : []) }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef given = { String name -> binding.hasVariable(name) && !(binding.getVariable(name) instanceof String && str(binding.getVariable(name)).startsWith('{' + '{')) ? binding.getVariable(name) : null }\n\n// LB-561: one Word session per version (legal-document.open-in-editor.r.each-version-opens-as-its-own-working-word-file). Each\n// version's session is kept at editorFile.versions[\"<n>\"], with the same keys editorFile held before; a session opened before\n// LB-561 stays at the top of editorFile, as the session of its version (editorFile.version). lbSess gives version n's session and\n// the path its fields are written under; with no version, the session opened last. The lease (syncLease, syncToken, syncDoneAt)\n// stays one per document, at the top\ndef lbN = { Object lbx -> lbx instanceof Number ? ((Number) lbx).intValue() : (lbx != null && lbx.toString().trim() ==~ /\\d+/ ? (lbx.toString().trim() as int) : 0) }\ndef lbL = { Object lbx -> lbx instanceof Number ? ((Number) lbx).longValue() : (lbx != null && lbx.toString().trim() ==~ /\\d+/ ? (lbx.toString().trim() as long) : 0L) }\ndef lbM = { Object lbx -> (lbx instanceof Map) ? (Map) lbx : [:] }\ndef lbTop = { Map lbe -> lbe.findAll { lbk, lbv -> !(lbk in ['versions', 'syncLease', 'syncToken', 'syncDoneAt']) } }\ndef lbHas = { Map lbe -> lbe.uniqueId != null && lbe.uniqueId.toString().trim() != '' }\ndef lbAll = { Map lbe -> List lbOut = []\n    lbM(lbe.versions).each { lbk, lbv -> if (lbv instanceof Map && lbHas((Map) lbv)) lbOut << [n: lbN(lbk) ?: lbN(((Map) lbv).version), ef: (Map) lbv, path: 'editorFile.versions.' + lbk, top: false, isNew: false] }\n    if (lbHas(lbe) && !lbOut.any { it.n == lbN(lbe.version) }) lbOut << [n: lbN(lbe.version), ef: lbTop(lbe), path: 'editorFile', top: true, isNew: false]\n    lbOut.sort { it.n } }\ndef lbSess = { Map lbe, Object lbvn -> int lbk = lbN(lbvn); Map lbvs = lbM(lbe.versions)\n    if (lbk <= 0) { List lbA = lbAll(lbe); return lbA ? lbA.max { lbL(lbM(it.ef).openedAt) } : [n: 0, ef: [:], path: 'editorFile.versions.0', top: false, isNew: true] }\n    Map lbOwn = lbM(lbvs[lbk.toString()])\n    if (lbHas(lbOwn)) return [n: lbk, ef: lbOwn, path: 'editorFile.versions.' + lbk, top: false, isNew: false]\n    if (lbHas(lbe) && lbN(lbe.version) == lbk) return [n: lbk, ef: lbTop(lbe), path: 'editorFile', top: true, isNew: false]\n    return [n: lbk, ef: lbOwn, path: 'editorFile.versions.' + lbk, top: false, isNew: true] }\ndef lbFS = { Object lbp, String lbk, Object lbv -> [actionType: 'SET', fieldName: 'properties.' + lbp.toString() + '.' + lbk, setValue: lbv] }\n// a session written back: only the keys this step changed, field by field, so another version's session is never touched\ndef lbWD = { Object lbp, Map lbBefore, Map lbAfter -> lbAfter.findAll { lbk, lbv -> !(lbk in ['versions']) && (!lbBefore.containsKey(lbk) || lbBefore[lbk] != lbv) }.collect { lbk, lbv -> lbFS(lbp, lbk.toString(), lbv) } }\n// the editable doc of version n: its own (versions[n].artifactId, written by Legal Document | Add), else the row's for the\n// newest; a version stored before every version was editable has none\ndef lbDoc = { Map lbd, Object lbvn -> List lbvs = (lbd.versions instanceof List) ? (List) lbd.versions : []; int lbk = lbN(lbvn)\n    Map lbv = (lbk >= 1 && lbk <= lbvs.size()) ? lbM(lbvs[lbk - 1]) : [:]\n    String lbOwn = lbv.artifactId != null ? lbv.artifactId.toString().trim() : ''\n    lbOwn ?: ((lbk == lbvs.size() && lbd.artifactId != null) ? lbd.artifactId.toString().trim() : '') }\n\nSet LEGAL_ROLES = LEGAL_ROLE_IDS_T as Set\nMap rec = asMap(given('doc'))\nMap d = [id: str(rec.id)] + asMap(rec.properties)\nString me = str(given('caller'))\nList myRoles = asList(given('roles')).collect { str(it) }\nString bid = str(given('blockId')), keep = str(given('keep')).toLowerCase()\n// LB-561: the session of the version the clash is in: the one asked for, else the one whose clash list has this paragraph\nMap efTop = asMap(d.editorFile)\nMap sess = lbN(given('version')) > 0 ? lbSess(efTop, given('version')) :\n    (lbAll(efTop).find { Map s0 -> asList(asMap(s0.ef).clashes).any { str(asMap(it).blockId) == str(given('blockId')) } } ?: lbSess(efTop, null))\nMap ef = asMap(sess.ef)\nList clashes = asList(ef.clashes).collect { asMap(it) }\n// Word's words go into the version's own editable doc\nMap out = [ok: false, error: '', artifactId: lbDoc(d, sess.n ?: ef.version), useWord: false, word: '', left: clashes, was: clashes, path: str(sess.path) ?: 'editorFile']\nif (!d.id || d.removed == true) { out.error = 'That document is not on the request any more.'; return out }\nif (!(me && me != '-1' && myRoles.any { it in LEGAL_ROLES })) { out.error = 'Only the legal team edits this document.'; return out }\nif (!(keep in ['word', 'page'])) { out.error = 'Say which words stay: keep is word or page.'; return out }\nMap c = clashes.find { str(it.blockId) == bid }\nif (!c) { out.error = 'That paragraph has no change from Word waiting.'; return out }\nout.left = clashes.findAll { str(it.blockId) != bid }\nif (keep == 'word') {\n    // PM ruling 5 (9 Nov): only the version sent is read only: its own signing state, or the document-level flag when it names\n    // this version (signing.v / signing.versions) or names none (written before the version-scoped lock)\n    String sg = str(asMap(d.signing).state)\n    int vk = lbN(sess.n ?: ef.version) ?: asList(d.versions).size()\n    Map vv = (vk >= 1 && vk <= asList(d.versions).size()) ? asMap(asList(d.versions)[vk - 1]) : [:]\n    List named = (asList(asMap(d.signing).versions) + (asMap(d.signing).v != null ? [asMap(d.signing).v] : [])).collect { lbN(it) }.findAll { it > 0 }\n    boolean docLock = d.locked == true || sg in ['signed', 'out', 'expired']\n    String vsg = str(asMap(vv.signing).state)\n    if ((docLock && (named ? named.contains(vk) : true)) || vv.locked == true || vsg in ['signed', 'out']) { out.error = 'v' + vk + ' is out for signature or signed, so it is read only.'; out.left = clashes; return out }\n    if (!out.artifactId) { out.error = 'This document has no live doc to write into.'; out.left = clashes; return out }\n    out.useWord = true\n    out.word = str(c.word)\n    out.readPath = '/api/doc/' + out.artifactId + '/read'\n    out.writePath = '/api/doc/' + out.artifactId + '/ops'\n    out.readBody = [mode: 'blocks', ids: [bid]]\n}\nout.ok = true\nreturn out",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "blockId": "{{ n_c1npu.outputs.blockId }}",
+            "caller": "{{ __RUN__.outputs.userId }}",
+            "doc": "{{ n_952u9.outputs }}",
+            "keep": "{{ n_c1npu.outputs.keep }}",
+            "legalAccess": "{{ n_3tkbd.outputs.objects[0].properties.legalAccess }}",
+            "roles": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_54zxw.outputs.userRoles }}",
+              "items": "{{ n_54zxw.outputs.userRoles[0] }}"
+            },
+            "version": "{{ n_c1npu.outputs.version }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Groovy",
+        "title": "Execute Groovy code",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "oz24j-1",
+        "id": "n_iayet",
+        "index": 6,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_4mh4x.outputs.result.ok }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "true"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Condition",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_iayet@oz24j-1@y",
+        "id": "n_fenlq",
+        "index": 7,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_4mh4x.outputs.result.useWord }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "true"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Condition",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_call_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "n_fenlq@n_iayet@oz24j-1@y@y",
+        "id": "n_b6uik",
+        "index": 8,
+        "inputs": {
+          "automationId": "6af4cb72b9a14c13dd4fe8cd",
+          "runtimeConnections": {},
+          "synchronous": true,
+          "version": "-1",
+          "parameters": {
+            "method": "POST",
+            "path": "{{ n_4mh4x.outputs.result.readPath }}",
+            "body": "{{ n_4mh4x.outputs.result.readBody }}"
+          },
+          "executeOnSameVM": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Call {{moduleDefs.WORKFLOW_DEFINITION.name.toLowerCase()}}",
+        "type": "CALL_WORKFLOW"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_fenlq@n_iayet@oz24j-1@y@y",
+        "id": "n_trjri",
+        "index": 9,
+        "inputs": {
+          "output": {
+            "type": "object",
+            "additionalProperties": true,
+            "required": [],
+            "properties": {
+              "ok": {
+                "type": "boolean"
+              },
+              "error": {
+                "type": "string"
+              },
+              "body": {
+                "type": "object"
+              }
+            }
+          },
+          "input": {
+            "type": "object",
+            "additionalProperties": true,
+            "required": [],
+            "properties": {
+              "check": {},
+              "read": {},
+              "blockId": {}
+            }
+          },
+          "code": "def asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : ((v instanceof Object[]) ? (v as List) : []) }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef given = { String name -> binding.hasVariable(name) && !(binding.getVariable(name) instanceof String && str(binding.getVariable(name)).startsWith('{' + '{')) ? binding.getVariable(name) : null }\n\nMap chk = asMap(given('check'))\nMap rb = asMap(asMap(given('read')).body)\nString bid = str(given('blockId'))\nMap blk = asList(rb.blocks).collect { asMap(it) }.find { str(it.id) == bid }\nif (!blk) return [ok: false, error: 'That paragraph is not in the document any more.', body: [readRevision: 0, ops: []]]\nObject rv = rb.revision\nlong rev = rv instanceof Number ? ((Number) rv).longValue() : (str(rv) ==~ /\\d+/ ? (str(rv) as long) : 0L)\nString w = str(chk.word)\n// Word took the paragraph out: Use Word's takes it out too\nMap op = w ? [op: 'replace', target: [ids: [bid]], with: [kind: 'markdown', content: w], ifRev: rev, ifHash: str(blk.hash)]\n           : [op: 'delete', target: [ids: [bid]], ifRev: rev, ifHash: str(blk.hash)]\nreturn [ok: true, error: '', body: [readRevision: rev, ops: [op]]]",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "check": "{{ n_4mh4x.outputs.result }}",
+            "read": "{{ n_b6uik.outputs }}",
+            "blockId": "{{ n_c1npu.outputs.blockId }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Groovy",
+        "title": "Execute Groovy code",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_call_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "n_fenlq@n_iayet@oz24j-1@y@y",
+        "id": "n_85c2b",
+        "index": 10,
+        "inputs": {
+          "automationId": "6af4cb72b9a14c13dd4fe8cd",
+          "runtimeConnections": {},
+          "synchronous": true,
+          "version": "-1",
+          "parameters": {
+            "method": "POST",
+            "path": "{{ n_4mh4x.outputs.result.writePath }}",
+            "body": "{{ n_trjri.outputs.result.body }}"
+          },
+          "executeOnSameVM": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Call {{moduleDefs.WORKFLOW_DEFINITION.name.toLowerCase()}}",
+        "type": "CALL_WORKFLOW"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_iayet@oz24j-1@y",
+        "id": "n_sk7pa",
+        "index": 11,
+        "inputs": {
+          "output": {
+            "type": "object",
+            "additionalProperties": true,
+            "required": [],
+            "properties": {
+              "ok": {
+                "type": "boolean"
+              },
+              "error": {
+                "type": "string"
+              },
+              "revision": {
+                "type": "integer"
+              },
+              "clashes": {
+                "type": "array"
+              },
+              "updates": {
+                "type": "array"
+              }
+            }
+          },
+          "input": {
+            "type": "object",
+            "additionalProperties": true,
+            "required": [],
+            "properties": {
+              "check": {},
+              "ops": {},
+              "write": {},
+              "doc": {}
+            }
+          },
+          "code": "def asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : ((v instanceof Object[]) ? (v as List) : []) }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef given = { String name -> binding.hasVariable(name) && !(binding.getVariable(name) instanceof String && str(binding.getVariable(name)).startsWith('{' + '{')) ? binding.getVariable(name) : null }\n\nMap chk = asMap(given('check'))\nMap ops = asMap(given('ops'))\nMap wr = asMap(given('write'))\nboolean wrote = chk.useWord == true\nString err = ''\nif (wrote) {\n    Map r = asList(asMap(wr.body).results).collect { asMap(it) }.find { true } ?: [:]\n    err = str(ops.error) ?: (wr.ok != true ? ('the document did not take it: ' + str(wr.error)) :\n          (r.ok == true ? '' : (str(r.refused).contains('guard') ? 'Someone changed this paragraph a moment ago. Look at it again, then choose.' :\n          'the document did not take it' + (str(r.refused) ? ' (' + str(r.refused) + ')' : ''))))\n}\n// a write that did not land leaves the clash as it was, so the page can offer it again\nList left = err ? asList(chk.was) : asList(chk.left)\nObject rv = asMap(wr.body).revision\nreturn [ok: !err, error: err, revision: rv instanceof Number ? ((Number) rv).longValue() : null, clashes: left,\n        updates: [[actionType: 'SET', fieldName: 'properties.' + (str(chk.path) ?: 'editorFile') + '.clashes', setValue: left]]]",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "check": "{{ n_4mh4x.outputs.result }}",
+            "ops": "{{ n_trjri.outputs.result }}",
+            "write": "{{ n_85c2b.outputs }}",
+            "doc": "{{ n_952u9.outputs }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Groovy",
+        "title": "Execute Groovy code",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_update_record_fields_by_id",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_iayet@oz24j-1@y",
+        "id": "n_vznqk",
+        "index": 12,
+        "inputs": {
+          "recordId": "{{ n_c1npu.outputs.documentId }}",
+          "writeThroughSessionVariables": false,
+          "object_type": "legal_document",
+          "skipIfBlank": false,
+          "skipPermissionCheck": false,
+          "updateFields": {
+            "ua:type": "mappedArray",
+            "source": "{{ n_sk7pa.outputs.result.updates }}",
+            "items": {
+              "fieldName": "{{ n_sk7pa.outputs.result.updates[0].fieldName }}",
+              "actionType": "{{ n_sk7pa.outputs.result.updates[0].actionType }}",
+              "setValue": "{{ n_sk7pa.outputs.result.updates[0].setValue }}"
+            }
+          },
+          "skipSchemaValidation": true,
+          "unsetIfNull": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Storage",
+        "title": "Update an existing record's fields",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_iayet@oz24j-1@y",
+        "id": "n_l5mnj",
+        "index": 13,
+        "inputs": {
+          "result": {
+            "ok": "{{ n_sk7pa.outputs.result.ok }}",
+            "error": "{{ n_sk7pa.outputs.result.error }}",
+            "revision": "{{ n_sk7pa.outputs.result.revision }}",
+            "clashes": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_sk7pa.outputs.result.clashes }}",
+              "items": "{{ n_sk7pa.outputs.result.clashes[0] }}"
+            }
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "oz24j-1",
+        "id": "n_ys9gx",
+        "index": 14,
+        "inputs": {
+          "result": {
+            "clashes": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_4mh4x.outputs.result.left }}",
+              "items": "{{ n_4mh4x.outputs.result.left[0] }}"
+            },
+            "error": "{{ n_4mh4x.outputs.result.error }}",
+            "ok": false
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Respond to automation",
+        "type": "STOP"
+      }
+    ],
+    "ownerUserId": 201467,
+    "settings": {
+      "enableNodeLevelLogging": true,
+      "enableRunLogging": true,
+      "enableVariableLogging": true,
+      "route": {
+        "default": false,
+        "tierName": "global"
+      }
+    },
+    "standard": false,
+    "tags": [
+      "AI Generated",
+      "UnifyApps Headless"
+    ],
+    "version": 2,
+    "entityType": "WORKFLOW_DEFINITION"
+  }
+}

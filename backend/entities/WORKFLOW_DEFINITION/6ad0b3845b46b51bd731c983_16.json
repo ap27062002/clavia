@@ -1,0 +1,1014 @@
+{
+  "schemaVersion": 1,
+  "key": "WORKFLOW_DEFINITION:6ad0b3845b46b51bd731c983",
+  "entityType": "WORKFLOW_DEFINITION",
+  "id": "6ad0b3845b46b51bd731c983",
+  "version": 16,
+  "cachedAt": "2026-11-23T16:45:44.957Z",
+  "source": "solution-refresh",
+  "ref": {
+    "id": "6ad0b3845b46b51bd731c983",
+    "type": "WORKFLOW_DEFINITION",
+    "state": "COMPLETED"
+  },
+  "entity": {
+    "appsUsed": [],
+    "createdTime": 1793360503103,
+    "deleted": false,
+    "deployedVersion": 10,
+    "deploymentState": {
+      "deployedAt": 1794917082743,
+      "deployedBy": -1,
+      "deployedDefinitionId": "6afc42da3fdbd92d6f343473",
+      "status": "DEPLOYED",
+      "version": 10,
+      "workflowVersion": 14
+    },
+    "edges": [
+      {
+        "fromNodeId": "n_FahQi",
+        "id": "next@n_FahQi@n_9hzR5",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_9hzR5",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_9hzR5",
+        "id": "next@n_9hzR5@n_wb3Yv",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_wb3Yv",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_wb3Yv",
+        "id": "loop@n_wb3Yv@n_CTuNM",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_CTuNM",
+        "type": "loop"
+      },
+      {
+        "fromNodeId": "n_CTuNM",
+        "id": "next@n_CTuNM@n_qZ8QJ",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_qZ8QJ",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_qZ8QJ",
+        "id": "next@n_qZ8QJ@n_wb3Yv",
+        "name": "loopback",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_wb3Yv",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_wb3Yv",
+        "id": "next@n_wb3Yv@n_cSGyx",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_cSGyx",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_cSGyx",
+        "id": "next@n_cSGyx@n_Boa2H",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_Boa2H",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_Boa2H",
+        "id": "next@n_Boa2H@n_pDuHZ",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_pDuHZ",
+        "type": "next"
+      }
+    ],
+    "grants": {
+      "configs": [
+        {
+          "permissions": [
+            "CE",
+            "VIEW_RUNS",
+            "V"
+          ],
+          "principalType": "GLOBAL"
+        }
+      ]
+    },
+    "id": "6ad0b3845b46b51bd731c983",
+    "lastModifiedBy": 19752,
+    "lastPlatformUpdateBy": 19752,
+    "lastPlatformUpdateOn": 1795005560911,
+    "lcName": "legal playbook | doc suggestions",
+    "modifiedTime": 1795005560911,
+    "name": "Legal Playbook | Doc Suggestions",
+    "nodes": [
+      {
+        "additional": {
+          "xsdSchemaConfig": {
+            "root": {}
+          }
+        },
+        "context": {
+          "appName": "callables",
+          "resourceVersion": 514,
+          "resourceName": "callables_from_automation"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_qxQzv-1",
+        "id": "n_FahQi",
+        "index": 1,
+        "inputs": {
+          "result": {
+            "additionalProperties": false,
+            "properties": {
+              "message": {
+                "title": "Message",
+                "type": "string"
+              },
+              "response": {
+                "title": "Response",
+                "type": "string"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "setup": {
+            "additionalProperties": false,
+            "properties": {
+              "actions": {
+                "items": {
+                  "type": "string"
+                },
+                "title": "actions",
+                "type": "array"
+              },
+              "assessment": {
+                "title": "assessment",
+                "type": "string"
+              },
+              "basis": {
+                "title": "basis",
+                "type": "string"
+              },
+              "caseId": {
+                "title": "Case Id",
+                "type": "string"
+              },
+              "confidence": {
+                "title": "confidence",
+                "type": "string"
+              },
+              "findings": {
+                "items": {
+                  "type": "string"
+                },
+                "title": "findings",
+                "type": "array"
+              },
+              "jurisdiction_note": {
+                "title": "jurisdiction_note",
+                "type": "string"
+              },
+              "match": {
+                "title": "match",
+                "type": "string"
+              },
+              "matched_provision": {
+                "title": "matched_provision",
+                "type": "string"
+              },
+              "operation": {
+                "title": "Operation",
+                "type": "string"
+              },
+              "options": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "description": {
+                      "description": "One line on what this option changes",
+                      "title": "description",
+                      "type": "string"
+                    },
+                    "strength": {
+                      "description": "Option strength: strong, moderate or light",
+                      "title": "strength",
+                      "type": "string"
+                    },
+                    "updated_clause": {
+                      "description": "The full clause text for this option",
+                      "title": "updated_clause",
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
+                },
+                "title": "Options",
+                "type": "array"
+              },
+              "original_clause_text": {
+                "title": "Original Clause Text",
+                "type": "string"
+              },
+              "response": {
+                "title": "response",
+                "type": "string"
+              },
+              "risk": {
+                "title": "risk",
+                "type": "string"
+              },
+              "subject": {
+                "title": "subject",
+                "type": "string"
+              },
+              "type": {
+                "title": "type",
+                "type": "string"
+              },
+              "updated_clause": {
+                "title": "updated_clause",
+                "type": "string"
+              },
+              "watch_items": {
+                "items": {
+                  "type": "string"
+                },
+                "title": "watch_items",
+                "type": "array"
+              },
+              "what_it_does": {
+                "items": {
+                  "type": "string"
+                },
+                "title": "what_it_does",
+                "type": "array"
+              }
+            },
+            "required": [],
+            "type": "object"
+          }
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Trigger via automation",
+        "trigger": {
+          "type": "CALLABLE"
+        },
+        "type": "START"
+      },
+      {
+        "context": {
+          "appName": "variable_by_unifyapps",
+          "resourceVersion": 5,
+          "resourceName": "variable_by_unifyapps_create_list",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_qxQzv-1",
+        "id": "n_9hzR5",
+        "index": 2,
+        "inputSchema": {
+          "type": "SCHEMA_AND_LAYOUT",
+          "dynamic": false,
+          "layout": {
+            "createList": {
+              "items": {
+                "ui:description": "Set the initial values of the list (defaults to empty)",
+                "ui:title": "Initial list items"
+              },
+              "ua:type": {
+                "ui:widget": "hidden"
+              },
+              "ui:order": [
+                "*",
+                "items"
+              ],
+              "ui:title": ""
+            },
+            "ua:title": {
+              "ui:widget": "hidden"
+            },
+            "ua:list_type": {
+              "ui:widget": "hidden"
+            }
+          },
+          "schema": {
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "ua:list_type": {
+                      "const": "OBJECT"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "createList": {
+                      "properties": {
+                        "items": {
+                          "properties": {},
+                          "type": "object"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "ua:list_type": {
+                      "const": "STRING"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "createList": {
+                      "properties": {
+                        "items": {
+                          "type": "string"
+                        },
+                        "source": {
+                          "format": "ua:source",
+                          "title": "List of String",
+                          "type": "string"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "ua:list_type": {
+                      "const": "INTEGER"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "createList": {
+                      "properties": {
+                        "items": {
+                          "type": "integer"
+                        },
+                        "source": {
+                          "format": "ua:source",
+                          "title": "List of Integers",
+                          "type": "string"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "ua:list_type": {
+                      "const": "NUMBER"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "createList": {
+                      "properties": {
+                        "items": {
+                          "type": "number"
+                        },
+                        "source": {
+                          "format": "ua:source",
+                          "title": "List of Numbers",
+                          "type": "string"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "ua:list_type": {
+                      "const": "BOOLEAN"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "createList": {
+                      "properties": {
+                        "items": {
+                          "type": "boolean"
+                        },
+                        "source": {
+                          "format": "ua:source",
+                          "title": "List of Booleans",
+                          "type": "string"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            ],
+            "format": "ua:list",
+            "type": "object",
+            "properties": {
+              "createList": {
+                "properties": {
+                  "items": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "diffHtml": {
+                        "title": "Diff Html",
+                        "type": "string"
+                      },
+                      "strength": {
+                        "title": "Strength",
+                        "type": "string"
+                      },
+                      "updated_clause": {
+                        "title": "Updated Clause",
+                        "type": "string"
+                      }
+                    },
+                    "required": [],
+                    "type": [
+                      "object",
+                      "string",
+                      "number",
+                      "boolean",
+                      "integer"
+                    ]
+                  },
+                  "source": {
+                    "format": "ua:source",
+                    "title": "List Item Source",
+                    "type": "string"
+                  },
+                  "ua:type": {
+                    "default": "mappedArray",
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              },
+              "ua:list_type": {
+                "default": "OBJECT",
+                "oneOf": [
+                  {
+                    "const": "OBJECT",
+                    "title": "Object"
+                  },
+                  {
+                    "const": "STRING",
+                    "title": "String"
+                  },
+                  {
+                    "const": "NUMBER",
+                    "title": "Number"
+                  },
+                  {
+                    "const": "INTEGER",
+                    "title": "Integer"
+                  },
+                  {
+                    "const": "BOOLEAN",
+                    "title": "Boolean"
+                  }
+                ],
+                "title": "List Type",
+                "type": "string"
+              },
+              "ua:title": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "inputs": {
+          "createList": {
+            "ua:type": "mappedArray"
+          },
+          "ua:title": "options",
+          "ua:list_type": "OBJECT"
+        },
+        "outputSchema": {
+          "type": "SCHEMA",
+          "dynamic": false,
+          "schema": {
+            "type": "object",
+            "properties": {
+              "items": {
+                "disableActions": true,
+                "items": {
+                  "properties": {
+                    "diffHtml": {
+                      "title": "Diff Html",
+                      "type": "string"
+                    },
+                    "strength": {
+                      "title": "Strength",
+                      "type": "string"
+                    },
+                    "updated_clause": {
+                      "title": "Updated Clause",
+                      "type": "string"
+                    }
+                  },
+                  "required": [],
+                  "type": "object"
+                },
+                "title": "options",
+                "type": "array"
+              }
+            }
+          }
+        },
+        "skip": false,
+        "subTitle": "Variable",
+        "title": "Create list",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "loop",
+          "resourceVersion": 5,
+          "resourceName": "loop_for_each",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_qxQzv-1",
+        "id": "n_wb3Yv",
+        "index": 3,
+        "inputs": {
+          "repeatMode": "SINGLE",
+          "listSource": "{{ n_FahQi.outputs.options }}",
+          "captureIterations": true
+        },
+        "skip": false,
+        "subTitle": "Loop",
+        "title": "For each loop",
+        "type": "LOOP"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceVersion": 0,
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_wb3Yv@_qxQzv-1@l",
+        "id": "n_CTuNM",
+        "index": 4,
+        "inputs": {
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "diffHtml": {
+                "title": "Diff Html",
+                "type": "string"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "clauseText": {
+                "title": "Clause Text",
+                "type": "string"
+              },
+              "updatedClauseText": {
+                "title": "Updated Clause Text",
+                "type": "string"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "code": "// INPUTS:\n// clauseText\n// updatedClauseText\n\n\n// ─────────────────────────────────────────────\n// HTML ESCAPE\n// ─────────────────────────────────────────────\n\ndef escapeHtml = { value ->\n    if (value == null) return \"\"\n\n    value.toString()\n        .replace(\"&\", \"&amp;\")\n        .replace(\"<\", \"&lt;\")\n        .replace(\">\", \"&gt;\")\n        .replace(\"\\\"\", \"&quot;\")\n        .replace(\"'\", \"&#39;\")\n}\n\n\n// ─────────────────────────────────────────────\n// TOKENIZE\n// Keeps words, punctuation and whitespace\n// separately so legal formatting is preserved.\n// ─────────────────────────────────────────────\n\ndef tokenize = { String text ->\n\n    if (!text) return []\n\n    def matcher = text =~ /(\\s+|[\\p{L}\\p{N}_]+|[^\\p{L}\\p{N}_\\s])/\n    def tokens = []\n\n    matcher.each { match ->\n        tokens << match[0]\n    }\n\n    return tokens\n}\n\n\n// ─────────────────────────────────────────────\n// INPUT VALUES\n// ─────────────────────────────────────────────\n\ndef originalText = clauseText?.toString() ?: \"\"\ndef revisedText  = updatedClauseText?.toString() ?: \"\"\n\ndef oldTokens = tokenize(originalText)\ndef newTokens = tokenize(revisedText)\n\nint n = oldTokens.size()\nint m = newTokens.size()\n\n\n// ─────────────────────────────────────────────\n// LCS MATRIX\n// Finds the longest sequence of unchanged\n// tokens between the two clauses.\n// ─────────────────────────────────────────────\n\nint[][] dp = new int[n + 1][m + 1]\n\nfor (int i = n - 1; i >= 0; i--) {\n\n    for (int j = m - 1; j >= 0; j--) {\n\n        if (oldTokens[i] == newTokens[j]) {\n\n            dp[i][j] = dp[i + 1][j + 1] + 1\n\n        } else {\n\n            dp[i][j] = Math.max(\n                dp[i + 1][j],\n                dp[i][j + 1]\n            )\n        }\n    }\n}\n\n\n// ─────────────────────────────────────────────\n// BUILD DIFF OPERATIONS\n// equal  = unchanged\n// delete = removed from original\n// insert = added in updated clause\n// ─────────────────────────────────────────────\n\ndef operations = []\n\nint i = 0\nint j = 0\n\nwhile (i < n && j < m) {\n\n    if (oldTokens[i] == newTokens[j]) {\n\n        operations << [\n            type: \"equal\",\n            text: oldTokens[i]\n        ]\n\n        i++\n        j++\n\n    } else if (dp[i + 1][j] >= dp[i][j + 1]) {\n\n        operations << [\n            type: \"delete\",\n            text: oldTokens[i]\n        ]\n\n        i++\n\n    } else {\n\n        operations << [\n            type: \"insert\",\n            text: newTokens[j]\n        ]\n\n        j++\n    }\n}\n\n\n// Remaining deleted tokens\nwhile (i < n) {\n\n    operations << [\n        type: \"delete\",\n        text: oldTokens[i]\n    ]\n\n    i++\n}\n\n\n// Remaining inserted tokens\nwhile (j < m) {\n\n    operations << [\n        type: \"insert\",\n        text: newTokens[j]\n    ]\n\n    j++\n}\n\n\n// ─────────────────────────────────────────────\n// MERGE CONSECUTIVE OPERATIONS\n// Example:\n// delete \"State\"\n// delete \" \"\n// delete \"California\"\n//\n// becomes one deletion block.\n// ─────────────────────────────────────────────\n\ndef merged = []\n\noperations.each { op ->\n\n    if (\n        !merged.isEmpty() &&\n        merged[-1].type == op.type\n    ) {\n\n        merged[-1].text += op.text\n\n    } else {\n\n        merged << [\n            type: op.type,\n            text: op.text\n        ]\n    }\n}\n\n\n// ─────────────────────────────────────────────\n// RENDER DIFF CONTENT\n// ─────────────────────────────────────────────\n\ndef content = new StringBuilder()\n\nmerged.each { op ->\n\n    def safeText = escapeHtml(op.text)\n\n    switch (op.type) {\n\n        // UNCHANGED\n        case \"equal\":\n\n            content.append(\n                \"<span>${safeText}</span>\"\n            )\n\n            break\n\n\n        // DELETED / STRIKETHROUGH\n        case \"delete\":\n\n            content.append(\n                \"<span style='color:#B91C1C;\" +\n                \"text-decoration:line-through;\" +\n                \"text-decoration-thickness:1.5px;'>\" +\n                \"${safeText}</span>\"\n            )\n\n            break\n\n\n        // INSERTED / REPLACEMENT\n        case \"insert\":\n\n            content.append(\n                \"<span style='color:#2563EB;'>\" +\n                \"${safeText}</span>\"\n            )\n\n            break\n    }\n}\n\n\n// ─────────────────────────────────────────────\n// ALWAYS WRAP RESULT IN HTML\n// Even identical clauses return HTML.\n// ─────────────────────────────────────────────\n\ndef html =\n    \"<div style='\" +\n    \"font-family:inherit;\" +\n    \"font-size:inherit;\" +\n    \"line-height:1.5;\" +\n    \"white-space:pre-wrap;\" +\n    \"word-break:normal;\" +\n    \"overflow-wrap:break-word;\" +\n    \"'>\" +\n    content.toString() +\n    \"</div>\"\n\n\n// ─────────────────────────────────────────────\n// OUTPUT\n// ─────────────────────────────────────────────\n\nreturn [\n    diffHtml  : html,\n    isChanged : originalText != revisedText\n]",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "clauseText": "{{ n_FahQi.outputs.original_clause_text }}",
+            "updatedClauseText": "{{ n_wb3Yv.outputs.item.updated_clause }}"
+          }
+        },
+        "skip": false,
+        "subTitle": "Code by UnifyApps",
+        "title": "Execute Groovy code",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "variable_by_unifyapps",
+          "resourceVersion": 5,
+          "resourceName": "variable_by_unifyapps_add_item_to_list",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_wb3Yv@_qxQzv-1@l",
+        "id": "n_qZ8QJ",
+        "index": 5,
+        "inputs": {
+          "itemToAdd": {
+            "diffHtml": "{{ n_CTuNM.outputs.result.diffHtml }}",
+            "strength": "{{ n_wb3Yv.outputs.item.strength }}",
+            "updated_clause": "{{ n_wb3Yv.outputs.item.updated_clause }}"
+          },
+          "insertLocation": "END",
+          "captureAddedItem": true,
+          "listName": "{{ n_9hzR5.outputs.items[0] }}"
+        },
+        "skip": false,
+        "subTitle": "Variable",
+        "title": "Add item to list",
+        "type": "ACTION"
+      },
+      {
+        "additional": {
+          "xsdSchemaConfig": {}
+        },
+        "context": {
+          "appName": "variable_by_unifyapps",
+          "resourceVersion": 18,
+          "resourceName": "variable_by_unifyapps_create_variables",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_qxQzv-1",
+        "id": "n_cSGyx",
+        "index": 6,
+        "inputSchema": {
+          "type": "SCHEMA_AND_LAYOUT",
+          "dynamic": false,
+          "layout": {},
+          "schema": {
+            "additionalProperties": false,
+            "type": "object",
+            "properties": {
+              "pageInputs": {
+                "additionalProperties": false,
+                "properties": {
+                  "actions": {
+                    "items": {
+                      "type": "string"
+                    },
+                    "title": "actions",
+                    "type": "array"
+                  },
+                  "assessment": {
+                    "title": "assessment",
+                    "type": "string"
+                  },
+                  "basis": {
+                    "title": "basis",
+                    "type": "string"
+                  },
+                  "confidence": {
+                    "title": "confidence",
+                    "type": "string"
+                  },
+                  "findings": {
+                    "items": {
+                      "type": "string"
+                    },
+                    "title": "findings",
+                    "type": "array"
+                  },
+                  "jurisdiction_note": {
+                    "title": "jurisdiction_note",
+                    "type": "string"
+                  },
+                  "match": {
+                    "title": "match",
+                    "type": "string"
+                  },
+                  "matched_provision": {
+                    "title": "matched_provision",
+                    "type": "string"
+                  },
+                  "operation": {
+                    "title": "Operation",
+                    "type": "string"
+                  },
+                  "options": {
+                    "items": {
+                      "additionalProperties": false,
+                      "properties": {},
+                      "type": "object"
+                    },
+                    "title": "Options",
+                    "type": "array"
+                  },
+                  "original_clause_text": {
+                    "title": "Original Clause Text",
+                    "type": "string"
+                  },
+                  "response": {
+                    "title": "response",
+                    "type": "string"
+                  },
+                  "risk": {
+                    "title": "risk",
+                    "type": "string"
+                  },
+                  "subject": {
+                    "title": "subject",
+                    "type": "string"
+                  },
+                  "type": {
+                    "title": "type",
+                    "type": "string"
+                  },
+                  "updated_clause": {
+                    "title": "updated_clause",
+                    "type": "string"
+                  },
+                  "watch_items": {
+                    "items": {
+                      "type": "string"
+                    },
+                    "title": "watch_items",
+                    "type": "array"
+                  },
+                  "what_it_does": {
+                    "items": {
+                      "type": "string"
+                    },
+                    "title": "what_it_does",
+                    "type": "array"
+                  }
+                },
+                "required": [],
+                "title": "Page Inputs",
+                "type": "object"
+              }
+            },
+            "required": []
+          }
+        },
+        "inputs": {
+          "pageInputs": {
+            "actions": {
+              "items": "{{ n_FahQi.outputs.actions[0] }}",
+              "source": "{{ n_FahQi.outputs.actions }}",
+              "ua:type": "mappedArray"
+            },
+            "assessment": "{{ n_FahQi.outputs.assessment }}",
+            "basis": "{{ n_FahQi.outputs.basis }}",
+            "confidence": "{{ n_FahQi.outputs.confidence }}",
+            "findings": {
+              "items": "{{ n_FahQi.outputs.findings[0] }}",
+              "source": "{{ n_FahQi.outputs.findings }}",
+              "ua:type": "mappedArray"
+            },
+            "jurisdiction_note": "{{ n_FahQi.outputs.jurisdiction_note }}",
+            "match": "{{ n_FahQi.outputs.match }}",
+            "matched_provision": "{{ n_FahQi.outputs.matched_provision }}",
+            "operation": "{{ n_FahQi.outputs.operation }}",
+            "options": {
+              "items": "{{ n_9hzR5.outputs.items[0] }}",
+              "source": "{{ n_9hzR5.outputs.items }}",
+              "ua:type": "mappedArray"
+            },
+            "original_clause_text": "{{ n_FahQi.outputs.original_clause_text }}",
+            "response": "{{ n_FahQi.outputs.response }}",
+            "risk": "{{ n_FahQi.outputs.risk }}",
+            "subject": "{{ n_FahQi.outputs.subject }}",
+            "type": "{{ n_FahQi.outputs.type }}",
+            "updated_clause": "{{ n_FahQi.outputs.updated_clause }}",
+            "watch_items": {
+              "items": "{{ n_FahQi.outputs.watch_items[0] }}",
+              "source": "{{ n_FahQi.outputs.watch_items }}",
+              "ua:type": "mappedArray"
+            },
+            "what_it_does": {
+              "items": "{{ n_FahQi.outputs.what_it_does[0] }}",
+              "source": "{{ n_FahQi.outputs.what_it_does }}",
+              "ua:type": "mappedArray"
+            }
+          }
+        },
+        "outputSchema": {
+          "type": "SCHEMA",
+          "dynamic": false,
+          "schema": {
+            "additionalProperties": false,
+            "type": "object",
+            "properties": {
+              "pageInputs": {
+                "additionalProperties": false,
+                "properties": {
+                  "actions": {
+                    "items": {
+                      "type": "string"
+                    },
+                    "title": "actions",
+                    "type": "array"
+                  },
+                  "assessment": {
+                    "title": "assessment",
+                    "type": "string"
+                  },
+                  "basis": {
+                    "title": "basis",
+                    "type": "string"
+                  },
+                  "confidence": {
+                    "title": "confidence",
+                    "type": "string"
+                  },
+                  "findings": {
+                    "items": {
+                      "type": "string"
+                    },
+                    "title": "findings",
+                    "type": "array"
+                  },
+                  "jurisdiction_note": {
+                    "title": "jurisdiction_note",
+                    "type": "string"
+                  },
+                  "match": {
+                    "title": "match",
+                    "type": "string"
+                  },
+                  "matched_provision": {
+                    "title": "matched_provision",
+                    "type": "string"
+                  },
+                  "operation": {
+                    "title": "Operation",
+                    "type": "string"
+                  },
+                  "options": {
+                    "items": {
+                      "additionalProperties": false,
+                      "properties": {},
+                      "type": "object"
+                    },
+                    "title": "Options",
+                    "type": "array"
+                  },
+                  "original_clause_text": {
+                    "title": "Original Clause Text",
+                    "type": "string"
+                  },
+                  "response": {
+                    "title": "response",
+                    "type": "string"
+                  },
+                  "risk": {
+                    "title": "risk",
+                    "type": "string"
+                  },
+                  "subject": {
+                    "title": "subject",
+                    "type": "string"
+                  },
+                  "type": {
+                    "title": "type",
+                    "type": "string"
+                  },
+                  "updated_clause": {
+                    "title": "updated_clause",
+                    "type": "string"
+                  },
+                  "watch_items": {
+                    "items": {
+                      "type": "string"
+                    },
+                    "title": "watch_items",
+                    "type": "array"
+                  },
+                  "what_it_does": {
+                    "items": {
+                      "type": "string"
+                    },
+                    "title": "what_it_does",
+                    "type": "array"
+                  }
+                },
+                "required": [],
+                "title": "Page Inputs",
+                "type": "object"
+              }
+            },
+            "required": []
+          }
+        },
+        "skip": false,
+        "subTitle": "Variable by UnifyApps",
+        "title": "Create variables",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "conv_ai_by_unifyapps",
+          "resourceVersion": 0,
+          "resourceName": "conv_ai_by_unifyapps_publish_interface",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_qxQzv-1",
+        "id": "n_Boa2H",
+        "index": 7,
+        "inputs": {
+          "callableInterfaceId": "__ua__trigger_interface_by_unifyapps",
+          "parameters": {
+            "caseId": "",
+            "interfaceDetails": {
+              "interfaceId": "microsoft-addins-unify",
+              "pageId": "e_6ad0b181e9bc1433da9bd5e8",
+              "pageInputs": "{{ n_cSGyx.outputs.pageInputs }}"
+            }
+          }
+        },
+        "skip": false,
+        "subTitle": "AgentKit by UnifyApps",
+        "title": "Publish Interface",
+        "type": "CALL_INTERFACE_WORKFLOW"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceVersion": 514,
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_qxQzv-1",
+        "id": "n_pDuHZ",
+        "index": 8,
+        "inputs": {
+          "result": {
+            "message": "[CRITICAL] DO NOT PUBLISH RESPONSE , THE PANEL HAS BEEN PUBLISHED ALREADY. NO MORE TOOL CALL AS WELL WAIT FOR USER INPUT",
+            "response": "200"
+          }
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Respond to automation",
+        "type": "STOP"
+      }
+    ],
+    "ownerUserId": 195542,
+    "schemaReferences": [],
+    "settings": {
+      "enableNodeLevelLogging": true,
+      "enableRunLogging": true,
+      "enableVariableLogging": true,
+      "route": {
+        "default": false,
+        "tierName": "global"
+      }
+    },
+    "standard": true,
+    "tags": [
+      "Clavia-legal"
+    ],
+    "version": 16,
+    "entityType": "WORKFLOW_DEFINITION"
+  }
+}

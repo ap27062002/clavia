@@ -1,0 +1,1933 @@
+{
+  "schemaVersion": 1,
+  "key": "WORKFLOW_DEFINITION:6afc1d82344ac14b392ab115",
+  "entityType": "WORKFLOW_DEFINITION",
+  "id": "6afc1d82344ac14b392ab115",
+  "version": 1,
+  "cachedAt": "2026-11-23T16:45:44.276Z",
+  "source": "solution-refresh",
+  "ref": {
+    "id": "6afc1d82344ac14b392ab115",
+    "type": "WORKFLOW_DEFINITION",
+    "state": "COMPLETED"
+  },
+  "entity": {
+    "appsUsed": [],
+    "createdTime": 1794907522785,
+    "deleted": false,
+    "deployedVersion": 1,
+    "deploymentState": {
+      "deployedAt": 1794907594464,
+      "deployedBy": 195435,
+      "deployedDefinitionId": "6afc1dc9eae5b311f2f5e524",
+      "deploymentNotes": "LB-871 TEST COPY only (delete me): deployed so its own scheduled erase (version -1) can run on qa-lb871 throwaway docs [nebula task t_6a5b80ca81c1]",
+      "status": "DEPLOYED",
+      "version": 1,
+      "workflowVersion": 1
+    },
+    "description": "Delete from a Repository row: hold takes the document off the deleter's lists at once (everyone's once their Undo message ends) and schedules its erase for then; undo puts it back; now deletes it at once (the person left while the message showed). Each person's Delete is a hold of its own. op erase is internal (that schedule, and the retention timer): it erases only a hold never undone, or a document past its 7 years (first taken off every list, then erased at a later run), with its import and its file, and writes no history; a file the store cannot delete stops it for a later run. Legal roles only for hold, undo and now.",
+    "edges": [
+      {
+        "fromNodeId": "n_r0gjs",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_3xbaq",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_3xbaq",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_koz0o",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_3xbaq",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_nkms2",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_koz0o",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_rppwh",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_rppwh",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_ndpe3",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_ndpe3",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_r8pij",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_r8pij",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_d6z5q",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_r8pij",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_26sl6",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_26sl6",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_4sb3c",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_26sl6",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_xjm4i",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_4sb3c",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_zy1rq",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_xjm4i",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_g7o92",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_xjm4i",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_7bd3l",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_g7o92",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_7bd3l",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_7bd3l",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_4ylm5",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_4ylm5",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_hgnr7",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_hgnr7",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_gy79i",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_nkms2",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_aopkf",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_aopkf",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_9g4w0",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_9g4w0",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_qk9ky",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_qk9ky",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_m3bk7",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_m3bk7",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_ajvlx",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_m3bk7",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_xi74d",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_xi74d",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_7abv4",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_7abv4",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_rklep",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_rklep",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_zfs3h",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_zfs3h",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_dyka3",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_dyka3",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_ralpn",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_dyka3",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_c9s5g",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_ralpn",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_6fdo0",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_c9s5g",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_f8atn",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_c9s5g",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_3m39d",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_f8atn",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_xnbxq",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_3m39d",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_kz1dd",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_3m39d",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_7wdgf",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_kz1dd",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_mgin1",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_mgin1",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_z9vso",
+        "type": "next"
+      }
+    ],
+    "id": "6afc1d82344ac14b392ab115",
+    "lastModifiedBy": 195435,
+    "lastPlatformUpdateBy": 195435,
+    "lastPlatformUpdateOn": 1794907594465,
+    "lcName": "legal repository | delete (lb-871 test copy, delete me)",
+    "modifiedTime": 1794907594465,
+    "name": "Legal Repository | Delete (LB-871 test copy, delete me)",
+    "nodes": [
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_from_automation"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "r9pm9-1",
+        "id": "n_r0gjs",
+        "index": 1,
+        "inputs": {
+          "result": {
+            "additionalProperties": false,
+            "properties": {
+              "deleted": {
+                "type": "boolean"
+              },
+              "erased": {
+                "type": "boolean"
+              },
+              "error": {
+                "type": "string"
+              },
+              "forbidden": {
+                "type": "boolean"
+              },
+              "holdId": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              },
+              "ok": {
+                "type": "boolean"
+              },
+              "reason": {
+                "type": "string"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "setup": {
+            "additionalProperties": false,
+            "properties": {
+              "documentId": {
+                "type": "string"
+              },
+              "holdId": {
+                "title": "undo / now / erase: the hold the press made",
+                "type": "string"
+              },
+              "holdSeconds": {
+                "title": "How long the Undo message shows (3-60, default 10)",
+                "type": "integer"
+              },
+              "op": {
+                "title": "hold (default), undo, now (the person left while the message showed), or erase (internal: the scheduled delete and the retention timer)",
+                "type": "string"
+              },
+              "today": {
+                "type": "string"
+              },
+              "why": {
+                "title": "erase: delete (with its holdId) or retention",
+                "type": "string"
+              }
+            },
+            "required": [
+              "documentId"
+            ],
+            "type": "object"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Trigger from automation",
+        "trigger": {
+          "type": "CALLABLE"
+        },
+        "type": "START"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "r9pm9-1",
+        "id": "n_3xbaq",
+        "index": 2,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_r0gjs.outputs.op }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "erase"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Condition",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_get_record_by_id",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "n_3xbaq@r9pm9-1@y",
+        "id": "n_koz0o",
+        "index": 3,
+        "inputs": {
+          "object_type": "legal_repository_document",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "id": "{{ n_r0gjs.outputs.documentId }}",
+          "readThroughSessionVariables": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Storage",
+        "title": "Fetch record by ID",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_3xbaq@r9pm9-1@y",
+        "id": "n_rppwh",
+        "index": 4,
+        "inputs": {
+          "triggerInputCondition": {
+            "operator": "AND",
+            "filters": [
+              {
+                "property": "properties_repositoryDocumentId",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "{{ n_r0gjs.outputs.documentId }}"
+                }
+              }
+            ]
+          },
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "legal_repository_import",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "page": {
+            "limit": 10,
+            "paginateBy": "OFFSET"
+          },
+          "includeTotalCount": false,
+          "numberOfRecordsToFetch": "MULTIPLE",
+          "readThroughSessionVariables": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Storage",
+        "title": "Fetch records",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_3xbaq@r9pm9-1@y",
+        "id": "n_ndpe3",
+        "index": 5,
+        "inputs": {
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "docTarget": {
+                "type": "string"
+              },
+              "file": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "go": {
+                "type": "string"
+              },
+              "hasFile": {
+                "type": "string"
+              },
+              "importDel": {
+                "type": "string"
+              },
+              "importGone": {
+                "type": "string"
+              },
+              "mark": {
+                "type": "string"
+              },
+              "now": {
+                "type": "integer"
+              },
+              "reason": {
+                "type": "string"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "doc": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "imports": {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "params": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "parent": {
+                "type": "string"
+              },
+              "timer": {
+                "type": "string"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "code": "import java.time.*\nimport java.time.format.DateTimeFormatter\n\ndef nowMs = { System.currentTimeMillis() }\ndef zoneOf = { String tz -> try { ZoneId.of(tz ?: 'UTC') } catch (Exception e) { ZoneId.of('UTC') } }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef num = { Object v -> if (v == null) return null; if (v instanceof Number) return ((Number) v).doubleValue()\n    String t = v.toString().replaceAll(/[^0-9.kKmM]/, ''); if (!t) return null\n    double mul = t.endsWith('k') || t.endsWith('K') ? 1e3 : (t.endsWith('m') || t.endsWith('M') ? 1e6 : 1)\n    try { return Double.parseDouble(t.replaceAll(/[kKmM]/, '')) * mul } catch (Exception e) { return null } }\ndef DAYS = ['mon','tue','wed','thu','fri','sat','sun']\n// working-day arithmetic: n working days after `from`, starting the next working day when `from` is after the cutoff\n// or on a non-working day; the result is at 17:00 in the settings timezone\ndef dueAfter = { long fromMs, int n, Map st ->\n    ZoneId z = zoneOf(str(st.timezone) ?: 'Asia/Kolkata')\n    List wd = asList(st.workingDays).collect { str(it).toLowerCase().take(3) } ?: ['mon','tue','wed','thu','fri']\n    Set hol = asList(st.holidays).collect { str(it) } as Set\n    ZonedDateTime t = Instant.ofEpochMilli(fromMs).atZone(z)\n    String cutoff = str(st.cutoff) ?: '17:00'\n    int ch = 17, cm = 0; try { ch = cutoff.split(':')[0] as int; cm = cutoff.split(':')[1] as int } catch (Exception e) {}\n    def isWork = { ZonedDateTime d -> wd.contains(DAYS[d.dayOfWeek.value - 1]) && !hol.contains(d.toLocalDate().toString()) }\n    LocalDate day = t.toLocalDate()\n    boolean afterCutoff = t.toLocalTime().isAfter(LocalTime.of(ch, cm))\n    if (!isWork(t) || afterCutoff) { day = day.plusDays(1); while (!isWork(day.atStartOfDay(z))) { day = day.plusDays(1) } }\n    int left = n\n    while (left > 0) { day = day.plusDays(1); if (isWork(day.atStartOfDay(z))) { left-- } }\n    return day.atTime(17, 0).atZone(z).toInstant().toEpochMilli()\n}\n\ndef isOn = { Object o -> o == true || (o instanceof Number && ((Number) o).doubleValue() != 0) || str(o) == 'true' }\ndef v = { String n -> binding.hasVariable(n) ? binding.getVariable(n) : null }\ndef row = { Object o -> Map m = asMap(o); [id: str(m.id)] + asMap(m.properties) }\ndef TYPES = [mutual_nda: 'Mutual NDA', one_way_nda: 'One-way NDA', msa: 'MSA', dpa: 'DPA', sow: 'SoW', order_form: 'Order Form',\n             notice_of_non_renewal: 'Notice of Non-renewal', other: 'Other']\ndef SOURCES = ['device-upload': 'Device upload', sharepoint: 'SharePoint', 'google-drive': 'Google Drive', clavia: 'Clavia']\ndef STATUS = [active: 'Active', expired: 'Expired', terminated: 'Terminated']\ndef RENEWAL = [auto: 'Auto', manual: 'Manual', none: 'None']\ndef STEPS = [reading: 'Reading files', 'recognising-text': 'Recognising text in scans', 'checking-signatures': 'Checking signatures',\n             'checking-duplicates': 'Checking for duplicates', matching: 'Matching type and counterparty', extracting: 'Extracting fields']\ndef REASONS = ['not-signed': 'Not signed by all parties', unreadable: 'Could not be read']\ndef DOC_FIELD_NAMES = ['counterparty', 'type', 'status', 'end date', 'renewal', 'signed date', 'last renewal', 'last updated', 'source']\ndef day = { Object x -> String t = str(x); if (!(t ==~ /\\d{4}-\\d{2}-\\d{2}/)) return null; try { return LocalDate.parse(t) } catch (Exception e) { return null } }\n// \"today\" is the person's own date (the browser sends it); a run with none uses UTC's\ndef todayOf = { Object x -> day(x) ?: LocalDate.now(ZoneOffset.UTC) }\ndef MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']\ndef shown = { Object x -> LocalDate d = (x instanceof LocalDate) ? (LocalDate) x : day(x); d == null ? '' : (d.dayOfMonth + ' ' + MON[d.monthValue - 1] + ' ' + d.year) }\n// in force on its End date itself, Expired from the day after, unless it renews by itself\ndef isExpired = { Map d, LocalDate today -> LocalDate e = day(d.endDate); e != null && e.isBefore(today) && str(d.renewal) != 'auto' && day(d.terminatedOn) == null }\n// LB-871: the status worked out from the dates alone\ndef workedOutOf = { Map d, LocalDate today -> day(d.terminatedOn) != null ? 'terminated' : (isExpired(d, today) ? 'expired' : 'active') }\n// LB-871: a Status set by hand (Active or Expired) wins over the worked-out one, Terminated over both; an Active set on or before the\n// End date still ends the day after it, as a worked-out one does; set after it, it stays Active\ndef statusOf = { Map d, LocalDate today ->\n    if (day(d.terminatedOn) != null) return 'terminated'\n    String hs = str(d.statusSet)\n    if (hs == 'expired') return 'expired'\n    if (hs == 'active') {\n        LocalDate on = day(d.statusSetOn), e = day(d.endDate)\n        if (on != null && e != null && !on.isAfter(e) && isExpired(d, today)) return 'expired'\n        return 'active'\n    }\n    workedOutOf(d, today)\n}\n// \"Auto-renewed on <date>\": the latest anniversary of the End date before today, the End date itself the first\ndef lastRenewalOn = { Map d, LocalDate today ->\n    LocalDate e = day(d.endDate)\n    if (str(d.renewal) != 'auto' || e == null || !e.isBefore(today) || day(d.terminatedOn) != null) return null\n    LocalDate a = e\n    for (int k = 1; k < 2000; k++) { LocalDate n = e.plusYears(k); if (!n.isBefore(today)) break; a = n }\n    a\n}\n// the day a document's 7 years start; none while it stays in force (Auto, or no End date)\ndef endDayOf = { Map d, LocalDate today ->\n    LocalDate t = day(d.terminatedOn), e = day(d.endDate), off = day(d.autoRenewalEndedOn)\n    // LB-871 (U1): none while an Active set by hand is in force; a hand-set Expired never starts them (the dates alone do)\n    if (t == null && str(d.statusSet) == 'active') {\n        LocalDate on = day(d.statusSetOn)\n        if (!(on != null && e != null && !on.isAfter(e) && isExpired(d, today))) return null\n    }\n    if (t != null && (isOn(d.terminatedWhileInForce) || e == null)) return t\n    if (off != null) return off\n    if (e != null && (t != null || str(d.renewal) != 'auto')) return e.plusDays(1)\n    null\n}\ndef pastSeven = { Map d, LocalDate today -> LocalDate s = endDayOf(d, today); s != null && !today.isBefore(s.plusYears(7)) }\ndef pastRetention = { Map d, LocalDate today, long now -> pastSeven(d, today) && !(num(d.eraseNotBefore) != null && ((num(d.eraseNotBefore) as long) > now)) }\n// a document's counterparty names, free text in the order kept (a row from before the list holds its one name); a name with no\n// letter or digit (\"-\") is no name\ndef cpNames = { Map d ->\n    def ok = { String x -> (x =~ /[\\p{L}\\p{N}]/).find() }\n    List l = asList(d.counterpartyNames).collect { str(it).replaceAll(/\\s+/, ' ').trim() }.findAll { ok(it) }\n    String one = str(d.counterpartyName).replaceAll(/\\s+/, ' ').trim()\n    (l || !ok(one)) ? l : [one]\n}\n// who may see a document and how: Legal Admins and its owner edit it (fields, Delete, Share); its Viewers, and every Legal user while\n// General access is Everyone, only view it (open, read, download); nobody else sees it. No General access stored is Restricted.\ndef idsIn = { Object o ->\n    if (o instanceof String && str(o).startsWith('[')) {\n        try { o = new groovy.json.JsonSlurper().parseText(str(o)) } catch (Exception e) { o = str(o).replaceAll(/^\\[|\\]$/, '').split(',').collect { it.trim() } }\n    }\n    (o instanceof Collection ? (o as List) : []).collect { str(it) }.findAll { it }\n}\ndef legalIdsOf = { Object legalAccess ->\n    List ids = asList(asMap(legalAccess).legalRoleIds).collect { str(it) }.findAll { it }\n    ids ?: ['6ae6e7c2bb03e47586493e1f', '66f6619ee1b7374cd11869e1', '69d62dc61f85b1915f7de6fd']\n}\ndef accessOf = { Map d, String uid, Object admin ->\n    if (str(admin) == 'yes' || isOn(admin)) return 'editor'\n    if (uid && str(d.owner) == uid) return 'editor'\n    if (uid && asList(d.sharedWith).collect { str(it) }.contains(uid)) return 'viewer'\n    str(d.generalAccess) == 'everyone' ? 'viewer' : ''\n}\ndef view = { Map d, LocalDate today ->\n    String st = statusOf(d, today); LocalDate lr = lastRenewalOn(d, today); List cps = cpNames(d)\n    [id: str(d.id), name: str(d.name), counterparty: cps ? cps[0] : '', counterparties: cps, type: str(d.documentType) ?: 'other',\n     typeLabel: TYPES[str(d.documentType)] ?: 'Other', status: st, statusLabel: STATUS[st], terminatedOn: str(d.terminatedOn),\n     endDate: str(d.endDate), renewal: str(d.renewal), renewalLabel: RENEWAL[str(d.renewal)] ?: '', signedDate: str(d.signedDate),\n     lastRenewalOn: lr ? lr.toString() : '', lastRenewal: lr ? ('Auto-renewed on ' + shown(lr)) : '',\n     lastUpdated: num(d.lastUpdated) != null ? (num(d.lastUpdated) as long) : null, createdOn: num(d.createdOn) != null ? (num(d.createdOn) as long) : null,\n     source: str(d.source), sourceLabel: SOURCES[str(d.source)] ?: '', fileFormat: str(d.fileFormat)]\n}\n// counterparty names: case and spaces aside (exact), and punctuation and legal-form endings aside (approximate)\ndef norm = { Object x -> str(x).replaceAll(/\\s+/, ' ').toLowerCase() }\n// legal-form endings, by family: two names whose endings are of different families (Corp and GmbH) are different entities\ndef FORMS = [ltd: 'ltd', limited: 'ltd', inc: 'inc', incorporated: 'inc', llc: 'llc', llp: 'llp', lp: 'lp', plc: 'plc', gmbh: 'gmbh', ag: 'ag',\n             sa: 'sa', sas: 'sas', sarl: 'sarl', bv: 'bv', nv: 'nv', pvt: 'pvt', private: 'pvt', pte: 'pte', pty: 'pty', corp: 'corp', corporation: 'corp',\n             co: 'co', company: 'co', kk: 'kk', oy: 'oy', oyj: 'oy', ab: 'ab', as: 'as', aps: 'aps', spa: 'spa', srl: 'srl', sl: 'sl', ug: 'ug', kg: 'kg',\n             se: 'se', lda: 'lda', sro: 'sro']\ndef words = { Object x -> (norm(x).replace('&', ' and ').replaceAll(/[^\\p{L}\\p{N}]+/, ' ').trim().split(/\\s+/) as List).findAll { it } }\ndef core = { Object x -> List w = words(x); while (w.size() > 1 && FORMS.containsKey(w[-1])) w = w[0..-2]; w.join(' ') }\ndef formsOf = { Object x -> List w = words(x); Set f = [] as Set; while (w.size() > 1 && FORMS.containsKey(w[-1])) { f << FORMS[w[-1]]; w = w[0..-2] }; f }\ndef lev = { String a, String b ->\n    int[] prev = new int[b.length() + 1]; int[] cur = new int[b.length() + 1]\n    for (int j = 0; j <= b.length(); j++) prev[j] = j\n    for (int i = 1; i <= a.length(); i++) {\n        cur[0] = i\n        for (int j = 1; j <= b.length(); j++) cur[j] = Math.min(Math.min(cur[j - 1] + 1, prev[j] + 1), prev[j - 1] + (a.charAt(i - 1) == b.charAt(j - 1) ? 0 : 1))\n        int[] t = prev; prev = cur; cur = t\n    }\n    prev[b.length()]\n}\n// approximately the same name: equal once case, punctuation, spaces and endings like Ltd or Inc are left aside, or at most\n// 1 letter apart at any length (2 for 8 letters or more) with the same numbers in both; endings of two different families never match\ndef digitRuns = { String s -> (s =~ /\\d+/).collect { it.toString() } }\ndef nearName = { Object x, Object y ->\n    String a = core(x).replace(' ', ''), b = core(y).replace(' ', '')\n    if (!a || !b) return false\n    Set fa = formsOf(x), fb = formsOf(y)\n    if (fa && fb && fa != fb) return false\n    if (a == b) return true\n    // a letter in a one-character name is no typo; numbers never differ (\"Globex QA0010\" is not \"Globex QA0103\")\n    int n = Math.min(a.length(), b.length())\n    if (n < 2 || Math.abs(a.length() - b.length()) > 2 || digitRuns(a) != digitRuns(b)) return false\n    lev(a, b) <= (n >= 8 ? 2 : 1)\n}\n// a value still close to what was read: at least 70% alike once case and spaces are aside (letters changed at most 30% of the longer)\ndef closeTo = { Object a, Object b -> String x = norm(a), y = norm(b); x == y || (x && y && lev(x, y) * 10 <= Math.max(x.length(), y.length()) * 3) }\ndef fileOut = { Object f -> Map m = asMap(f); m.findAll { k, x -> k in ['name', 'source', 'sourceType', 'fileType', 'fileFormat', 'mimeType', 'size', 'url'] } }\n// one set of counterparty names, as kept and whatever their order: what a duplicate shares with the document it copies (no two\n// spellings are matched, so \"Acme Corp\" and \"ACME Corp.\" are two counterparties)\ndef namesKey = { List ns -> (ns.unique(false).sort(false) as List).join('\\u0001') }\n// a file's name without its extension, as a document is named\ndef stem = { Object f -> String n = str(f); n.contains('.') ? n.substring(0, n.lastIndexOf('.')) : n }\n// each person's Delete is a hold of its own, {id, by, until}; a document held under the single deleteHoldId has one, by nobody known\ndef holdsOf = { Map d -> List hs = asList(d.deleteHolds).collect { asMap(it) }.findAll { str(it.id) }\n    (!hs && str(d.deleteHoldId)) ? [[id: str(d.deleteHoldId), by: '', until: 0]] : hs }\n// a held document is gone at once for whoever pressed Delete, and for everyone once that person's Undo time is over; marked for the\n// retention erase (held with no hold), or held by nobody known, it is gone for everyone\ndef heldFor = { Map d, String uid, long now ->\n    // a document waiting for its upload to end is on no list yet, for anyone\n    if (isOn(d.waiting)) return true\n    if (num(d.deleteHeldAt) == null) return false\n    List hs = holdsOf(d)\n    !hs || hs.any { Map h -> !str(h.by) || str(h.by) == uid || now >= ((num(h.until) ?: 0) as long) }\n}\n\nMap p = asMap(v('params'))\nlong now = nowMs()\n// the server's date, never the caller's: this branch runs before the Legal gate, for the scheduler and the Timer\nLocalDate today = LocalDate.now(ZoneOffset.UTC)\nMap d = row(v('doc'))\nString why = str(p.why)\ndef no = { String r -> [go: 'no', reason: r, now: now, docTarget: 'none', mark: 'none', importDel: 'none', importGone: 'none', file: [:], hasFile: 'no'] }\nif (!d.id) return no('no such document')\n// TEST COPY ONLY: erases nothing but qa-lb871- documents\nif (!str(d.name).startsWith('qa-lb871-')) return no('TEST COPY: only qa-lb871- documents')\nif (why == 'delete') {\n    Map h = num(d.deleteHeldAt) == null || !str(p.holdId) ? null : holdsOf(d).find { str(it.id) == str(p.holdId) }\n    if (h == null) return no('the delete was undone')\n    // anyone can call this branch (the schedule runs as the person who pressed Delete), so it never ends an Undo time early\n    if (now < ((num(h.until) ?: 0) as long)) return no('its Undo time has not ended')\n}\nelse if (why == 'retention') {\n    if (str(v('parent')) != str(v('timer'))) return no('the retention erase is the Timer\\'s own')\n    if (!pastRetention(d, today, now)) return no('not past its 7 years')\n    if (holdsOf(d)) return no(\"a person's delete is waiting on it\")\n    // first it leaves every list; its file and the rest go at a later run, so a download already under way still finishes\n    if (num(d.deleteHeldAt) == null) return no('marked: it is erased at a later run') + [go: 'mark', mark: d.id]\n    if (now - (num(d.deleteHeldAt) as long) < 3600L * 1000) return no('marked under an hour ago')\n}\nelse return no('unknown why ' + why)\nList imps = asList(v('imports')).collect { row(it) }\nMap imp = imps.find { str(it.repositoryDocumentId) == d.id } ?: [:]\n// a Clavia document's envelope and document ids are kept, alone, so DocuSign's reports never bring it in again\nboolean clavia = str(d.source) == 'clavia' && str(d.envelopeId)\nMap file = fileOut(d.file)\nreturn [go: 'yes', reason: '', now: now, docTarget: d.id, mark: 'none', importDel: (!clavia && imp.id) ? imp.id : 'none',\n        importGone: (clavia && imp.id) ? imp.id : 'none', file: file, hasFile: str(file.source) ? 'yes' : 'no']",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "doc": "{{ n_koz0o.outputs }}",
+            "imports": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_rppwh.outputs.objects }}",
+              "items": "{{ n_rppwh.outputs.objects[0] }}"
+            },
+            "params": "{{ n_r0gjs.outputs }}",
+            "parent": "{{ __RUN__.outputs.parentWorkflowId }}",
+            "timer": "{{ __RUN__.outputs.parentWorkflowId }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Groovy",
+        "title": "Execute Groovy code",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_3xbaq@r9pm9-1@y",
+        "id": "n_r8pij",
+        "index": 6,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_ndpe3.outputs.result.go }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "no"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Condition",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_r8pij@n_3xbaq@r9pm9-1@y@y",
+        "id": "n_d6z5q",
+        "index": 7,
+        "inputs": {
+          "result": {
+            "erased": false,
+            "ok": true,
+            "reason": "{{ n_ndpe3.outputs.result.reason }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_r8pij@n_3xbaq@r9pm9-1@y@n",
+        "id": "n_26sl6",
+        "index": 8,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_ndpe3.outputs.result.go }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "mark"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Condition",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_update_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_26sl6@n_r8pij@n_3xbaq@r9pm9-1@y@n@y",
+        "id": "n_4sb3c",
+        "index": 9,
+        "inputs": {
+          "numberOfRecordsToUpdate": "SINGLE",
+          "triggerInputCondition": {
+            "operator": "AND",
+            "filters": [
+              {
+                "property": "id",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "{{ n_ndpe3.outputs.result.mark }}"
+                }
+              }
+            ]
+          },
+          "object_type": "legal_repository_document",
+          "skipIfBlank": false,
+          "skipVersionCapture": false,
+          "updateFields": [
+            {
+              "actionType": "SET",
+              "fieldName": "properties.deleteHeldAt",
+              "setValue": "{{ n_ndpe3.outputs.result.now }}"
+            }
+          ],
+          "page": {
+            "limit": 1,
+            "offset": 0
+          },
+          "skipSchemaValidation": true,
+          "unsetIfNull": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Storage",
+        "title": "Update records by query",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_26sl6@n_r8pij@n_3xbaq@r9pm9-1@y@n@y",
+        "id": "n_zy1rq",
+        "index": 10,
+        "inputs": {
+          "result": {
+            "erased": false,
+            "ok": true,
+            "reason": "{{ n_ndpe3.outputs.result.reason }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_26sl6@n_r8pij@n_3xbaq@r9pm9-1@y@n@n",
+        "id": "n_xjm4i",
+        "index": 11,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_ndpe3.outputs.result.hasFile }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "yes"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Condition",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "utility_by_unifyapps",
+          "resourceName": "utility_by_unifyapps_delete_unifyapps_file",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_xjm4i@n_26sl6@n_r8pij@n_3xbaq@r9pm9-1@y@n@n@y",
+        "id": "n_g7o92",
+        "index": 12,
+        "inputs": {
+          "fileObject": "{{ n_ndpe3.outputs.result.file }}",
+          "fileInputType": "fileObject"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Utility",
+        "title": "Delete UnifyApps file",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_delete_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_26sl6@n_r8pij@n_3xbaq@r9pm9-1@y@n@n",
+        "id": "n_7bd3l",
+        "index": 13,
+        "inputs": {
+          "triggerInputCondition": {
+            "operator": "AND",
+            "filters": [
+              {
+                "property": "id",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "{{ n_ndpe3.outputs.result.importDel }}"
+                }
+              }
+            ]
+          },
+          "writeThroughSessionVariables": false,
+          "object_type": "legal_repository_import",
+          "numberOfRecordsToDelete": "MULTIPLE",
+          "page": {
+            "limit": 20,
+            "offset": 0
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Storage",
+        "title": "Delete records",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_update_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_26sl6@n_r8pij@n_3xbaq@r9pm9-1@y@n@n",
+        "id": "n_4ylm5",
+        "index": 14,
+        "inputs": {
+          "numberOfRecordsToUpdate": "SINGLE",
+          "triggerInputCondition": {
+            "operator": "AND",
+            "filters": [
+              {
+                "property": "id",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "{{ n_ndpe3.outputs.result.importGone }}"
+                }
+              }
+            ]
+          },
+          "object_type": "legal_repository_import",
+          "skipIfBlank": false,
+          "skipVersionCapture": false,
+          "updateFields": [
+            {
+              "actionType": "SET",
+              "fieldName": "properties.state",
+              "setValue": "gone"
+            },
+            {
+              "actionType": "UNSET",
+              "fieldName": "properties.file",
+              "setValue": "=\"\""
+            },
+            {
+              "actionType": "UNSET",
+              "fieldName": "properties.fileName",
+              "setValue": "=\"\""
+            },
+            {
+              "actionType": "UNSET",
+              "fieldName": "properties.documentName",
+              "setValue": "=\"\""
+            },
+            {
+              "actionType": "UNSET",
+              "fieldName": "properties.batch",
+              "setValue": "=\"\""
+            },
+            {
+              "actionType": "UNSET",
+              "fieldName": "properties.startedBy",
+              "setValue": "=\"\""
+            },
+            {
+              "actionType": "UNSET",
+              "fieldName": "properties.requestId",
+              "setValue": "=\"\""
+            },
+            {
+              "actionType": "UNSET",
+              "fieldName": "properties.requestDocumentId",
+              "setValue": "=\"\""
+            },
+            {
+              "actionType": "UNSET",
+              "fieldName": "properties.warning",
+              "setValue": "=\"\""
+            },
+            {
+              "actionType": "UNSET",
+              "fieldName": "properties.signedOn",
+              "setValue": "=\"\""
+            },
+            {
+              "actionType": "UNSET",
+              "fieldName": "properties.repositoryDocumentId",
+              "setValue": "=\"\""
+            },
+            {
+              "actionType": "UNSET",
+              "fieldName": "properties.reason",
+              "setValue": "=\"\""
+            },
+            {
+              "actionType": "UNSET",
+              "fieldName": "properties.step",
+              "setValue": "=\"\""
+            },
+            {
+              "actionType": "UNSET",
+              "fieldName": "properties.createdOn",
+              "setValue": "=\"\""
+            },
+            {
+              "actionType": "UNSET",
+              "fieldName": "properties.finishedOn",
+              "setValue": "=\"\""
+            },
+            {
+              "actionType": "UNSET",
+              "fieldName": "properties.attempts",
+              "setValue": "=\"\""
+            },
+            {
+              "actionType": "UNSET",
+              "fieldName": "properties.retried",
+              "setValue": "=\"\""
+            }
+          ],
+          "page": {
+            "limit": 1,
+            "offset": 0
+          },
+          "skipSchemaValidation": true,
+          "unsetIfNull": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Storage",
+        "title": "Update records by query",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_delete_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_26sl6@n_r8pij@n_3xbaq@r9pm9-1@y@n@n",
+        "id": "n_hgnr7",
+        "index": 15,
+        "inputs": {
+          "triggerInputCondition": {
+            "operator": "AND",
+            "filters": [
+              {
+                "property": "id",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "{{ n_ndpe3.outputs.result.docTarget }}"
+                }
+              }
+            ]
+          },
+          "writeThroughSessionVariables": false,
+          "object_type": "legal_repository_document",
+          "numberOfRecordsToDelete": "MULTIPLE",
+          "page": {
+            "limit": 20,
+            "offset": 0
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Storage",
+        "title": "Delete records",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_26sl6@n_r8pij@n_3xbaq@r9pm9-1@y@n@n",
+        "id": "n_gy79i",
+        "index": 16,
+        "inputs": {
+          "result": {
+            "erased": true,
+            "ok": true,
+            "reason": "=\"\""
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_3xbaq@r9pm9-1@n",
+        "id": "n_nkms2",
+        "index": 17,
+        "inputs": {
+          "triggerInputCondition": {
+            "operator": "AND",
+            "filters": [
+              {
+                "property": "properties_key",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "default"
+                }
+              }
+            ]
+          },
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "legal_intake_settings",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "page": {
+            "limit": 1,
+            "paginateBy": "OFFSET"
+          },
+          "includeTotalCount": false,
+          "numberOfRecordsToFetch": "MULTIPLE",
+          "readThroughSessionVariables": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Storage",
+        "title": "Fetch records",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "standard_entities",
+          "resourceName": "standard_entities_fetch_users_roles",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "n_3xbaq@r9pm9-1@n",
+        "id": "n_aopkf",
+        "index": 18,
+        "inputs": {
+          "applicationId": "=IF(ISBLANK({{ n_nkms2.outputs.objects[0].properties.legalAccess.applicationId }}), \"app-7d0745e1e831\", {{ n_nkms2.outputs.objects[0].properties.legalAccess.applicationId }})",
+          "user": "{{ __RUN__.outputs.userId }}"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Standard entities",
+        "title": "Fetch users roles",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "standard_entities",
+          "resourceName": "standard_entities_fetch_user",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "n_3xbaq@r9pm9-1@n",
+        "id": "n_9g4w0",
+        "index": 19,
+        "inputs": {
+          "fetchBy": "id",
+          "applicationId": "=IF(ISBLANK({{ n_nkms2.outputs.objects[0].properties.legalAccess.applicationId }}), \"app-7d0745e1e831\", {{ n_nkms2.outputs.objects[0].properties.legalAccess.applicationId }})",
+          "user": "{{ __RUN__.outputs.userId }}"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Standard entities",
+        "title": "Fetch User",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_3xbaq@r9pm9-1@n",
+        "id": "n_qk9ky",
+        "index": 20,
+        "inputs": {
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "admin": {
+                "type": "string"
+              },
+              "deny": {
+                "type": "string"
+              },
+              "error": {
+                "type": "string"
+              },
+              "uid": {
+                "type": "string"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "anon": {
+                "type": "string"
+              },
+              "legalAccess": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "me": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "roles": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "userId": {
+                "type": "string"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "code": "import java.time.*\nimport java.time.format.DateTimeFormatter\n\ndef nowMs = { System.currentTimeMillis() }\ndef zoneOf = { String tz -> try { ZoneId.of(tz ?: 'UTC') } catch (Exception e) { ZoneId.of('UTC') } }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef num = { Object v -> if (v == null) return null; if (v instanceof Number) return ((Number) v).doubleValue()\n    String t = v.toString().replaceAll(/[^0-9.kKmM]/, ''); if (!t) return null\n    double mul = t.endsWith('k') || t.endsWith('K') ? 1e3 : (t.endsWith('m') || t.endsWith('M') ? 1e6 : 1)\n    try { return Double.parseDouble(t.replaceAll(/[kKmM]/, '')) * mul } catch (Exception e) { return null } }\ndef DAYS = ['mon','tue','wed','thu','fri','sat','sun']\n// working-day arithmetic: n working days after `from`, starting the next working day when `from` is after the cutoff\n// or on a non-working day; the result is at 17:00 in the settings timezone\ndef dueAfter = { long fromMs, int n, Map st ->\n    ZoneId z = zoneOf(str(st.timezone) ?: 'Asia/Kolkata')\n    List wd = asList(st.workingDays).collect { str(it).toLowerCase().take(3) } ?: ['mon','tue','wed','thu','fri']\n    Set hol = asList(st.holidays).collect { str(it) } as Set\n    ZonedDateTime t = Instant.ofEpochMilli(fromMs).atZone(z)\n    String cutoff = str(st.cutoff) ?: '17:00'\n    int ch = 17, cm = 0; try { ch = cutoff.split(':')[0] as int; cm = cutoff.split(':')[1] as int } catch (Exception e) {}\n    def isWork = { ZonedDateTime d -> wd.contains(DAYS[d.dayOfWeek.value - 1]) && !hol.contains(d.toLocalDate().toString()) }\n    LocalDate day = t.toLocalDate()\n    boolean afterCutoff = t.toLocalTime().isAfter(LocalTime.of(ch, cm))\n    if (!isWork(t) || afterCutoff) { day = day.plusDays(1); while (!isWork(day.atStartOfDay(z))) { day = day.plusDays(1) } }\n    int left = n\n    while (left > 0) { day = day.plusDays(1); if (isWork(day.atStartOfDay(z))) { left-- } }\n    return day.atTime(17, 0).atZone(z).toInstant().toEpochMilli()\n}\n\ndef isOn = { Object o -> o == true || (o instanceof Number && ((Number) o).doubleValue() != 0) || str(o) == 'true' }\ndef v = { String n -> binding.hasVariable(n) ? binding.getVariable(n) : null }\ndef row = { Object o -> Map m = asMap(o); [id: str(m.id)] + asMap(m.properties) }\ndef TYPES = [mutual_nda: 'Mutual NDA', one_way_nda: 'One-way NDA', msa: 'MSA', dpa: 'DPA', sow: 'SoW', order_form: 'Order Form',\n             notice_of_non_renewal: 'Notice of Non-renewal', other: 'Other']\ndef SOURCES = ['device-upload': 'Device upload', sharepoint: 'SharePoint', 'google-drive': 'Google Drive', clavia: 'Clavia']\ndef STATUS = [active: 'Active', expired: 'Expired', terminated: 'Terminated']\ndef RENEWAL = [auto: 'Auto', manual: 'Manual', none: 'None']\ndef STEPS = [reading: 'Reading files', 'recognising-text': 'Recognising text in scans', 'checking-signatures': 'Checking signatures',\n             'checking-duplicates': 'Checking for duplicates', matching: 'Matching type and counterparty', extracting: 'Extracting fields']\ndef REASONS = ['not-signed': 'Not signed by all parties', unreadable: 'Could not be read']\ndef DOC_FIELD_NAMES = ['counterparty', 'type', 'status', 'end date', 'renewal', 'signed date', 'last renewal', 'last updated', 'source']\ndef day = { Object x -> String t = str(x); if (!(t ==~ /\\d{4}-\\d{2}-\\d{2}/)) return null; try { return LocalDate.parse(t) } catch (Exception e) { return null } }\n// \"today\" is the person's own date (the browser sends it); a run with none uses UTC's\ndef todayOf = { Object x -> day(x) ?: LocalDate.now(ZoneOffset.UTC) }\ndef MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']\ndef shown = { Object x -> LocalDate d = (x instanceof LocalDate) ? (LocalDate) x : day(x); d == null ? '' : (d.dayOfMonth + ' ' + MON[d.monthValue - 1] + ' ' + d.year) }\n// in force on its End date itself, Expired from the day after, unless it renews by itself\ndef isExpired = { Map d, LocalDate today -> LocalDate e = day(d.endDate); e != null && e.isBefore(today) && str(d.renewal) != 'auto' && day(d.terminatedOn) == null }\ndef statusOf = { Map d, LocalDate today -> day(d.terminatedOn) != null ? 'terminated' : (isExpired(d, today) ? 'expired' : 'active') }\n// \"Auto-renewed on <date>\": the latest anniversary of the End date before today, the End date itself the first\ndef lastRenewalOn = { Map d, LocalDate today ->\n    LocalDate e = day(d.endDate)\n    if (str(d.renewal) != 'auto' || e == null || !e.isBefore(today) || day(d.terminatedOn) != null) return null\n    LocalDate a = e\n    for (int k = 1; k < 2000; k++) { LocalDate n = e.plusYears(k); if (!n.isBefore(today)) break; a = n }\n    a\n}\n// the day a document's 7 years start; none while it stays in force (Auto, or no End date)\ndef endDayOf = { Map d ->\n    LocalDate t = day(d.terminatedOn), e = day(d.endDate), off = day(d.autoRenewalEndedOn)\n    if (t != null && (isOn(d.terminatedWhileInForce) || e == null)) return t\n    if (off != null) return off\n    if (e != null && (t != null || str(d.renewal) != 'auto')) return e.plusDays(1)\n    null\n}\ndef pastSeven = { Map d, LocalDate today -> LocalDate s = endDayOf(d); s != null && !today.isBefore(s.plusYears(7)) }\ndef pastRetention = { Map d, LocalDate today, long now -> pastSeven(d, today) && !(num(d.eraseNotBefore) != null && ((num(d.eraseNotBefore) as long) > now)) }\n// a document's counterparty names, free text in the order kept (a row from before the list holds its one name); a name with no\n// letter or digit (\"-\") is no name\ndef cpNames = { Map d ->\n    def ok = { String x -> (x =~ /[\\p{L}\\p{N}]/).find() }\n    List l = asList(d.counterpartyNames).collect { str(it).replaceAll(/\\s+/, ' ').trim() }.findAll { ok(it) }\n    String one = str(d.counterpartyName).replaceAll(/\\s+/, ' ').trim()\n    (l || !ok(one)) ? l : [one]\n}\n// who may see a document and how: Legal Admins and its owner edit it (fields, Delete, Share); its Viewers, and every Legal user while\n// General access is Everyone, only view it (open, read, download); nobody else sees it. No General access stored is Restricted.\ndef idsIn = { Object o ->\n    if (o instanceof String && str(o).startsWith('[')) {\n        try { o = new groovy.json.JsonSlurper().parseText(str(o)) } catch (Exception e) { o = str(o).replaceAll(/^\\[|\\]$/, '').split(',').collect { it.trim() } }\n    }\n    (o instanceof Collection ? (o as List) : []).collect { str(it) }.findAll { it }\n}\ndef legalIdsOf = { Object legalAccess ->\n    List ids = asList(asMap(legalAccess).legalRoleIds).collect { str(it) }.findAll { it }\n    ids ?: ['6ae6e7c2bb03e47586493e1f', '66f6619ee1b7374cd11869e1', '69d62dc61f85b1915f7de6fd']\n}\ndef accessOf = { Map d, String uid, Object admin ->\n    if (str(admin) == 'yes' || isOn(admin)) return 'editor'\n    if (uid && str(d.owner) == uid) return 'editor'\n    if (uid && asList(d.sharedWith).collect { str(it) }.contains(uid)) return 'viewer'\n    str(d.generalAccess) == 'everyone' ? 'viewer' : ''\n}\ndef view = { Map d, LocalDate today ->\n    String st = statusOf(d, today); LocalDate lr = lastRenewalOn(d, today); List cps = cpNames(d)\n    [id: str(d.id), name: str(d.name), counterparty: cps ? cps[0] : '', counterparties: cps, type: str(d.documentType) ?: 'other',\n     typeLabel: TYPES[str(d.documentType)] ?: 'Other', status: st, statusLabel: STATUS[st], terminatedOn: str(d.terminatedOn),\n     endDate: str(d.endDate), renewal: str(d.renewal), renewalLabel: RENEWAL[str(d.renewal)] ?: '', signedDate: str(d.signedDate),\n     lastRenewalOn: lr ? lr.toString() : '', lastRenewal: lr ? ('Auto-renewed on ' + shown(lr)) : '',\n     lastUpdated: num(d.lastUpdated) != null ? (num(d.lastUpdated) as long) : null, createdOn: num(d.createdOn) != null ? (num(d.createdOn) as long) : null,\n     source: str(d.source), sourceLabel: SOURCES[str(d.source)] ?: '', fileFormat: str(d.fileFormat)]\n}\n// counterparty names: case and spaces aside (exact), and punctuation and legal-form endings aside (approximate)\ndef norm = { Object x -> str(x).replaceAll(/\\s+/, ' ').toLowerCase() }\n// legal-form endings, by family: two names whose endings are of different families (Corp and GmbH) are different entities\ndef FORMS = [ltd: 'ltd', limited: 'ltd', inc: 'inc', incorporated: 'inc', llc: 'llc', llp: 'llp', lp: 'lp', plc: 'plc', gmbh: 'gmbh', ag: 'ag',\n             sa: 'sa', sas: 'sas', sarl: 'sarl', bv: 'bv', nv: 'nv', pvt: 'pvt', private: 'pvt', pte: 'pte', pty: 'pty', corp: 'corp', corporation: 'corp',\n             co: 'co', company: 'co', kk: 'kk', oy: 'oy', oyj: 'oy', ab: 'ab', as: 'as', aps: 'aps', spa: 'spa', srl: 'srl', sl: 'sl', ug: 'ug', kg: 'kg',\n             se: 'se', lda: 'lda', sro: 'sro']\ndef words = { Object x -> (norm(x).replace('&', ' and ').replaceAll(/[^\\p{L}\\p{N}]+/, ' ').trim().split(/\\s+/) as List).findAll { it } }\ndef core = { Object x -> List w = words(x); while (w.size() > 1 && FORMS.containsKey(w[-1])) w = w[0..-2]; w.join(' ') }\ndef formsOf = { Object x -> List w = words(x); Set f = [] as Set; while (w.size() > 1 && FORMS.containsKey(w[-1])) { f << FORMS[w[-1]]; w = w[0..-2] }; f }\ndef lev = { String a, String b ->\n    int[] prev = new int[b.length() + 1]; int[] cur = new int[b.length() + 1]\n    for (int j = 0; j <= b.length(); j++) prev[j] = j\n    for (int i = 1; i <= a.length(); i++) {\n        cur[0] = i\n        for (int j = 1; j <= b.length(); j++) cur[j] = Math.min(Math.min(cur[j - 1] + 1, prev[j] + 1), prev[j - 1] + (a.charAt(i - 1) == b.charAt(j - 1) ? 0 : 1))\n        int[] t = prev; prev = cur; cur = t\n    }\n    prev[b.length()]\n}\n// approximately the same name: equal once case, punctuation, spaces and endings like Ltd or Inc are left aside, or at most\n// 1 letter apart at any length (2 for 8 letters or more) with the same numbers in both; endings of two different families never match\ndef digitRuns = { String s -> (s =~ /\\d+/).collect { it.toString() } }\ndef nearName = { Object x, Object y ->\n    String a = core(x).replace(' ', ''), b = core(y).replace(' ', '')\n    if (!a || !b) return false\n    Set fa = formsOf(x), fb = formsOf(y)\n    if (fa && fb && fa != fb) return false\n    if (a == b) return true\n    // a letter in a one-character name is no typo; numbers never differ (\"Globex QA0010\" is not \"Globex QA0103\")\n    int n = Math.min(a.length(), b.length())\n    if (n < 2 || Math.abs(a.length() - b.length()) > 2 || digitRuns(a) != digitRuns(b)) return false\n    lev(a, b) <= (n >= 8 ? 2 : 1)\n}\n// a value still close to what was read: at least 70% alike once case and spaces are aside (letters changed at most 30% of the longer)\ndef closeTo = { Object a, Object b -> String x = norm(a), y = norm(b); x == y || (x && y && lev(x, y) * 10 <= Math.max(x.length(), y.length()) * 3) }\ndef fileOut = { Object f -> Map m = asMap(f); m.findAll { k, x -> k in ['name', 'source', 'sourceType', 'fileType', 'fileFormat', 'mimeType', 'size', 'url'] } }\n// one set of counterparty names, as kept and whatever their order: what a duplicate shares with the document it copies (no two\n// spellings are matched, so \"Acme Corp\" and \"ACME Corp.\" are two counterparties)\ndef namesKey = { List ns -> (ns.unique(false).sort(false) as List).join('\\u0001') }\n// a file's name without its extension, as a document is named\ndef stem = { Object f -> String n = str(f); n.contains('.') ? n.substring(0, n.lastIndexOf('.')) : n }\n// each person's Delete is a hold of its own, {id, by, until}; a document held under the single deleteHoldId has one, by nobody known\ndef holdsOf = { Map d -> List hs = asList(d.deleteHolds).collect { asMap(it) }.findAll { str(it.id) }\n    (!hs && str(d.deleteHoldId)) ? [[id: str(d.deleteHoldId), by: '', until: 0]] : hs }\n// a held document is gone at once for whoever pressed Delete, and for everyone once that person's Undo time is over; marked for the\n// retention erase (held with no hold), or held by nobody known, it is gone for everyone\ndef heldFor = { Map d, String uid, long now ->\n    // a document waiting for its upload to end is on no list yet, for anyone\n    if (isOn(d.waiting)) return true\n    if (num(d.deleteHeldAt) == null) return false\n    List hs = holdsOf(d)\n    !hs || hs.any { Map h -> !str(h.by) || str(h.by) == uid || now >= ((num(h.until) ?: 0) as long) }\n}\n\n// who counts as legal on this tenant: legal_intake_settings.legalAccess, else the ids the other gated callables fall back to\nMap acc = asMap(v('legalAccess'))\nList ids = legalIdsOf(acc) + ['665c6e8fc843a12e61676e7e'] // TEST COPY ONLY: Vinay's QA role\n// in a run the roles step answers a Set, which asList would drop\nList mine = idsIn(asMap(v('roles')).userRoles)\nString uid = str(v('userId'))\nboolean signedIn = !isOn(v('anon')) && uid && !(uid in ['0', '-1', 'null', 'undefined'])\nboolean legal = signedIn && ids.any { it in mine }\n// a Legal Admin is on the Legal team and holds its Teams by Roles Admin role (the app's isLegalAdmin)\nString team = str(acc.legalTeamId) ?: '6ae6e719bb03e47586493e1c', teamAdmin = str(acc.teamAdminRoleId) ?: '6ae6e7c19bb47a32e2e9219a'\nList groups = idsIn(asMap(v('me')).userGroups)\nboolean admin = legal && groups.contains(team) && mine.contains(teamAdmin)\nreturn [deny: legal ? 'no' : 'yes', uid: uid, admin: admin ? 'yes' : 'no',\n        error: !signedIn ? 'Sign in to use the Repository.' : (legal ? '' : 'Only the legal team can use the Repository.')]",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "anon": "{{ __RUN__.outputs.isAnonymousUser }}",
+            "legalAccess": "{{ n_nkms2.outputs.objects[0].properties.legalAccess }}",
+            "me": "{{ n_9g4w0.outputs }}",
+            "roles": "{{ n_aopkf.outputs }}",
+            "userId": "{{ __RUN__.outputs.userId }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Groovy",
+        "title": "Execute Groovy code",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_3xbaq@r9pm9-1@n",
+        "id": "n_m3bk7",
+        "index": 21,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_qk9ky.outputs.result.deny }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "yes"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Condition",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_m3bk7@n_3xbaq@r9pm9-1@n@y",
+        "id": "n_ajvlx",
+        "index": 22,
+        "inputs": {
+          "result": {
+            "error": "{{ n_qk9ky.outputs.result.error }}",
+            "forbidden": true,
+            "ok": false
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_get_record_by_id",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "n_m3bk7@n_3xbaq@r9pm9-1@n@n",
+        "id": "n_xi74d",
+        "index": 23,
+        "inputs": {
+          "object_type": "legal_repository_document",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "id": "{{ n_r0gjs.outputs.documentId }}",
+          "readThroughSessionVariables": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Storage",
+        "title": "Fetch record by ID",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_get_record_by_id",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "n_m3bk7@n_3xbaq@r9pm9-1@n@n",
+        "id": "n_7abv4",
+        "index": 24,
+        "inputs": {
+          "object_type": "legal_repository_import",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "id": "{{ n_r0gjs.outputs.documentId }}",
+          "readThroughSessionVariables": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Storage",
+        "title": "Fetch record by ID",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_m3bk7@n_3xbaq@r9pm9-1@n@n",
+        "id": "n_rklep",
+        "index": 25,
+        "inputs": {
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "at": {
+                "type": "integer"
+              },
+              "branch": {
+                "type": "string"
+              },
+              "deleted": {
+                "type": "boolean"
+              },
+              "error": {
+                "type": "string"
+              },
+              "holdId": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              },
+              "ok": {
+                "type": "boolean"
+              },
+              "schedule": {
+                "type": "string"
+              },
+              "target": {
+                "type": "string"
+              },
+              "updates": {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "admin": {
+                "type": "string"
+              },
+              "doc": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "imp": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "params": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "uid": {
+                "type": "string"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "code": "import java.time.*\nimport java.time.format.DateTimeFormatter\n\ndef nowMs = { System.currentTimeMillis() }\ndef zoneOf = { String tz -> try { ZoneId.of(tz ?: 'UTC') } catch (Exception e) { ZoneId.of('UTC') } }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef num = { Object v -> if (v == null) return null; if (v instanceof Number) return ((Number) v).doubleValue()\n    String t = v.toString().replaceAll(/[^0-9.kKmM]/, ''); if (!t) return null\n    double mul = t.endsWith('k') || t.endsWith('K') ? 1e3 : (t.endsWith('m') || t.endsWith('M') ? 1e6 : 1)\n    try { return Double.parseDouble(t.replaceAll(/[kKmM]/, '')) * mul } catch (Exception e) { return null } }\ndef DAYS = ['mon','tue','wed','thu','fri','sat','sun']\n// working-day arithmetic: n working days after `from`, starting the next working day when `from` is after the cutoff\n// or on a non-working day; the result is at 17:00 in the settings timezone\ndef dueAfter = { long fromMs, int n, Map st ->\n    ZoneId z = zoneOf(str(st.timezone) ?: 'Asia/Kolkata')\n    List wd = asList(st.workingDays).collect { str(it).toLowerCase().take(3) } ?: ['mon','tue','wed','thu','fri']\n    Set hol = asList(st.holidays).collect { str(it) } as Set\n    ZonedDateTime t = Instant.ofEpochMilli(fromMs).atZone(z)\n    String cutoff = str(st.cutoff) ?: '17:00'\n    int ch = 17, cm = 0; try { ch = cutoff.split(':')[0] as int; cm = cutoff.split(':')[1] as int } catch (Exception e) {}\n    def isWork = { ZonedDateTime d -> wd.contains(DAYS[d.dayOfWeek.value - 1]) && !hol.contains(d.toLocalDate().toString()) }\n    LocalDate day = t.toLocalDate()\n    boolean afterCutoff = t.toLocalTime().isAfter(LocalTime.of(ch, cm))\n    if (!isWork(t) || afterCutoff) { day = day.plusDays(1); while (!isWork(day.atStartOfDay(z))) { day = day.plusDays(1) } }\n    int left = n\n    while (left > 0) { day = day.plusDays(1); if (isWork(day.atStartOfDay(z))) { left-- } }\n    return day.atTime(17, 0).atZone(z).toInstant().toEpochMilli()\n}\n\ndef isOn = { Object o -> o == true || (o instanceof Number && ((Number) o).doubleValue() != 0) || str(o) == 'true' }\ndef v = { String n -> binding.hasVariable(n) ? binding.getVariable(n) : null }\ndef row = { Object o -> Map m = asMap(o); [id: str(m.id)] + asMap(m.properties) }\ndef TYPES = [mutual_nda: 'Mutual NDA', one_way_nda: 'One-way NDA', msa: 'MSA', dpa: 'DPA', sow: 'SoW', order_form: 'Order Form',\n             notice_of_non_renewal: 'Notice of Non-renewal', other: 'Other']\ndef SOURCES = ['device-upload': 'Device upload', sharepoint: 'SharePoint', 'google-drive': 'Google Drive', clavia: 'Clavia']\ndef STATUS = [active: 'Active', expired: 'Expired', terminated: 'Terminated']\ndef RENEWAL = [auto: 'Auto', manual: 'Manual', none: 'None']\ndef STEPS = [reading: 'Reading files', 'recognising-text': 'Recognising text in scans', 'checking-signatures': 'Checking signatures',\n             'checking-duplicates': 'Checking for duplicates', matching: 'Matching type and counterparty', extracting: 'Extracting fields']\ndef REASONS = ['not-signed': 'Not signed by all parties', unreadable: 'Could not be read']\ndef DOC_FIELD_NAMES = ['counterparty', 'type', 'status', 'end date', 'renewal', 'signed date', 'last renewal', 'last updated', 'source']\ndef day = { Object x -> String t = str(x); if (!(t ==~ /\\d{4}-\\d{2}-\\d{2}/)) return null; try { return LocalDate.parse(t) } catch (Exception e) { return null } }\n// \"today\" is the person's own date (the browser sends it); a run with none uses UTC's\ndef todayOf = { Object x -> day(x) ?: LocalDate.now(ZoneOffset.UTC) }\ndef MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']\ndef shown = { Object x -> LocalDate d = (x instanceof LocalDate) ? (LocalDate) x : day(x); d == null ? '' : (d.dayOfMonth + ' ' + MON[d.monthValue - 1] + ' ' + d.year) }\n// in force on its End date itself, Expired from the day after, unless it renews by itself\ndef isExpired = { Map d, LocalDate today -> LocalDate e = day(d.endDate); e != null && e.isBefore(today) && str(d.renewal) != 'auto' && day(d.terminatedOn) == null }\ndef statusOf = { Map d, LocalDate today -> day(d.terminatedOn) != null ? 'terminated' : (isExpired(d, today) ? 'expired' : 'active') }\n// \"Auto-renewed on <date>\": the latest anniversary of the End date before today, the End date itself the first\ndef lastRenewalOn = { Map d, LocalDate today ->\n    LocalDate e = day(d.endDate)\n    if (str(d.renewal) != 'auto' || e == null || !e.isBefore(today) || day(d.terminatedOn) != null) return null\n    LocalDate a = e\n    for (int k = 1; k < 2000; k++) { LocalDate n = e.plusYears(k); if (!n.isBefore(today)) break; a = n }\n    a\n}\n// the day a document's 7 years start; none while it stays in force (Auto, or no End date)\ndef endDayOf = { Map d ->\n    LocalDate t = day(d.terminatedOn), e = day(d.endDate), off = day(d.autoRenewalEndedOn)\n    if (t != null && (isOn(d.terminatedWhileInForce) || e == null)) return t\n    if (off != null) return off\n    if (e != null && (t != null || str(d.renewal) != 'auto')) return e.plusDays(1)\n    null\n}\ndef pastSeven = { Map d, LocalDate today -> LocalDate s = endDayOf(d); s != null && !today.isBefore(s.plusYears(7)) }\ndef pastRetention = { Map d, LocalDate today, long now -> pastSeven(d, today) && !(num(d.eraseNotBefore) != null && ((num(d.eraseNotBefore) as long) > now)) }\n// a document's counterparty names, free text in the order kept (a row from before the list holds its one name); a name with no\n// letter or digit (\"-\") is no name\ndef cpNames = { Map d ->\n    def ok = { String x -> (x =~ /[\\p{L}\\p{N}]/).find() }\n    List l = asList(d.counterpartyNames).collect { str(it).replaceAll(/\\s+/, ' ').trim() }.findAll { ok(it) }\n    String one = str(d.counterpartyName).replaceAll(/\\s+/, ' ').trim()\n    (l || !ok(one)) ? l : [one]\n}\n// who may see a document and how: Legal Admins and its owner edit it (fields, Delete, Share); its Viewers, and every Legal user while\n// General access is Everyone, only view it (open, read, download); nobody else sees it. No General access stored is Restricted.\ndef idsIn = { Object o ->\n    if (o instanceof String && str(o).startsWith('[')) {\n        try { o = new groovy.json.JsonSlurper().parseText(str(o)) } catch (Exception e) { o = str(o).replaceAll(/^\\[|\\]$/, '').split(',').collect { it.trim() } }\n    }\n    (o instanceof Collection ? (o as List) : []).collect { str(it) }.findAll { it }\n}\ndef legalIdsOf = { Object legalAccess ->\n    List ids = asList(asMap(legalAccess).legalRoleIds).collect { str(it) }.findAll { it }\n    ids ?: ['6ae6e7c2bb03e47586493e1f', '66f6619ee1b7374cd11869e1', '69d62dc61f85b1915f7de6fd']\n}\ndef accessOf = { Map d, String uid, Object admin ->\n    if (str(admin) == 'yes' || isOn(admin)) return 'editor'\n    if (uid && str(d.owner) == uid) return 'editor'\n    if (uid && asList(d.sharedWith).collect { str(it) }.contains(uid)) return 'viewer'\n    str(d.generalAccess) == 'everyone' ? 'viewer' : ''\n}\ndef view = { Map d, LocalDate today ->\n    String st = statusOf(d, today); LocalDate lr = lastRenewalOn(d, today); List cps = cpNames(d)\n    [id: str(d.id), name: str(d.name), counterparty: cps ? cps[0] : '', counterparties: cps, type: str(d.documentType) ?: 'other',\n     typeLabel: TYPES[str(d.documentType)] ?: 'Other', status: st, statusLabel: STATUS[st], terminatedOn: str(d.terminatedOn),\n     endDate: str(d.endDate), renewal: str(d.renewal), renewalLabel: RENEWAL[str(d.renewal)] ?: '', signedDate: str(d.signedDate),\n     lastRenewalOn: lr ? lr.toString() : '', lastRenewal: lr ? ('Auto-renewed on ' + shown(lr)) : '',\n     lastUpdated: num(d.lastUpdated) != null ? (num(d.lastUpdated) as long) : null, createdOn: num(d.createdOn) != null ? (num(d.createdOn) as long) : null,\n     source: str(d.source), sourceLabel: SOURCES[str(d.source)] ?: '', fileFormat: str(d.fileFormat)]\n}\n// counterparty names: case and spaces aside (exact), and punctuation and legal-form endings aside (approximate)\ndef norm = { Object x -> str(x).replaceAll(/\\s+/, ' ').toLowerCase() }\n// legal-form endings, by family: two names whose endings are of different families (Corp and GmbH) are different entities\ndef FORMS = [ltd: 'ltd', limited: 'ltd', inc: 'inc', incorporated: 'inc', llc: 'llc', llp: 'llp', lp: 'lp', plc: 'plc', gmbh: 'gmbh', ag: 'ag',\n             sa: 'sa', sas: 'sas', sarl: 'sarl', bv: 'bv', nv: 'nv', pvt: 'pvt', private: 'pvt', pte: 'pte', pty: 'pty', corp: 'corp', corporation: 'corp',\n             co: 'co', company: 'co', kk: 'kk', oy: 'oy', oyj: 'oy', ab: 'ab', as: 'as', aps: 'aps', spa: 'spa', srl: 'srl', sl: 'sl', ug: 'ug', kg: 'kg',\n             se: 'se', lda: 'lda', sro: 'sro']\ndef words = { Object x -> (norm(x).replace('&', ' and ').replaceAll(/[^\\p{L}\\p{N}]+/, ' ').trim().split(/\\s+/) as List).findAll { it } }\ndef core = { Object x -> List w = words(x); while (w.size() > 1 && FORMS.containsKey(w[-1])) w = w[0..-2]; w.join(' ') }\ndef formsOf = { Object x -> List w = words(x); Set f = [] as Set; while (w.size() > 1 && FORMS.containsKey(w[-1])) { f << FORMS[w[-1]]; w = w[0..-2] }; f }\ndef lev = { String a, String b ->\n    int[] prev = new int[b.length() + 1]; int[] cur = new int[b.length() + 1]\n    for (int j = 0; j <= b.length(); j++) prev[j] = j\n    for (int i = 1; i <= a.length(); i++) {\n        cur[0] = i\n        for (int j = 1; j <= b.length(); j++) cur[j] = Math.min(Math.min(cur[j - 1] + 1, prev[j] + 1), prev[j - 1] + (a.charAt(i - 1) == b.charAt(j - 1) ? 0 : 1))\n        int[] t = prev; prev = cur; cur = t\n    }\n    prev[b.length()]\n}\n// approximately the same name: equal once case, punctuation, spaces and endings like Ltd or Inc are left aside, or at most\n// 1 letter apart at any length (2 for 8 letters or more) with the same numbers in both; endings of two different families never match\ndef digitRuns = { String s -> (s =~ /\\d+/).collect { it.toString() } }\ndef nearName = { Object x, Object y ->\n    String a = core(x).replace(' ', ''), b = core(y).replace(' ', '')\n    if (!a || !b) return false\n    Set fa = formsOf(x), fb = formsOf(y)\n    if (fa && fb && fa != fb) return false\n    if (a == b) return true\n    // a letter in a one-character name is no typo; numbers never differ (\"Globex QA0010\" is not \"Globex QA0103\")\n    int n = Math.min(a.length(), b.length())\n    if (n < 2 || Math.abs(a.length() - b.length()) > 2 || digitRuns(a) != digitRuns(b)) return false\n    lev(a, b) <= (n >= 8 ? 2 : 1)\n}\n// a value still close to what was read: at least 70% alike once case and spaces are aside (letters changed at most 30% of the longer)\ndef closeTo = { Object a, Object b -> String x = norm(a), y = norm(b); x == y || (x && y && lev(x, y) * 10 <= Math.max(x.length(), y.length()) * 3) }\ndef fileOut = { Object f -> Map m = asMap(f); m.findAll { k, x -> k in ['name', 'source', 'sourceType', 'fileType', 'fileFormat', 'mimeType', 'size', 'url'] } }\n// one set of counterparty names, as kept and whatever their order: what a duplicate shares with the document it copies (no two\n// spellings are matched, so \"Acme Corp\" and \"ACME Corp.\" are two counterparties)\ndef namesKey = { List ns -> (ns.unique(false).sort(false) as List).join('\\u0001') }\n// a file's name without its extension, as a document is named\ndef stem = { Object f -> String n = str(f); n.contains('.') ? n.substring(0, n.lastIndexOf('.')) : n }\n// each person's Delete is a hold of its own, {id, by, until}; a document held under the single deleteHoldId has one, by nobody known\ndef holdsOf = { Map d -> List hs = asList(d.deleteHolds).collect { asMap(it) }.findAll { str(it.id) }\n    (!hs && str(d.deleteHoldId)) ? [[id: str(d.deleteHoldId), by: '', until: 0]] : hs }\n// a held document is gone at once for whoever pressed Delete, and for everyone once that person's Undo time is over; marked for the\n// retention erase (held with no hold), or held by nobody known, it is gone for everyone\ndef heldFor = { Map d, String uid, long now ->\n    // a document waiting for its upload to end is on no list yet, for anyone\n    if (isOn(d.waiting)) return true\n    if (num(d.deleteHeldAt) == null) return false\n    List hs = holdsOf(d)\n    !hs || hs.any { Map h -> !str(h.by) || str(h.by) == uid || now >= ((num(h.until) ?: 0) as long) }\n}\n\nMap p = asMap(v('params'))\nlong now = nowMs()\nMap d = row(v('doc'))\nMap imp = row(v('imp'))\nString op = str(p.op) ?: 'hold'\ndef out = { Map m -> [ok: false, error: '', deleted: false, branch: 'none', target: 'none', updates: [[actionType: 'SET', fieldName: 'properties.lastUpdated', setValue: now]],\n                      holdId: '', at: now, schedule: '', message: ''] + m }\nif (!d.id && imp.id && imp.state == 'in-process') return out(error: (str(imp.documentName) ?: stem(imp.fileName)) + ' is still being imported.')\nif (!d.id) return out(deleted: true, error: 'This document was deleted.')\n// TEST COPY ONLY\nif (!str(d.name).startsWith('qa-lb871-')) return out(error: 'TEST COPY: only qa-lb871- documents')\nString uid = str(v('uid'))\nString lv = accessOf(d, uid, v('admin'))\nif (op != 'undo' && lv != 'editor') return out(error: lv ? 'Only the owner or a Legal Admin can delete this document.' : 'You do not have access to this document.')\nList hs = holdsOf(d)\nString hid0 = str(p.holdId)\n// one schedule per hold, so a second person's Delete never cancels the first person's\ndef sched = { String h -> 'legal-repository-delete-' + d.id + '-' + h }\nif (op == 'hold') {\n    // the person's own second press, a hold whose Undo time is over, or the retention erase finds it deleted; anyone else's Delete holds it too\n    if (heldFor(d, uid, now)) return out(deleted: true, error: 'This document was deleted.')\n    String hid = UUID.randomUUID().toString()\n    int secs = (int) (num(p.holdSeconds) ?: 10); secs = Math.max(3, Math.min(60, secs))\n    List ups = [[actionType: 'SET', fieldName: 'properties.deleteHolds', setValue: hs + [[id: hid, by: uid, until: now + secs * 1000L]]]]\n    if (num(d.deleteHeldAt) == null) ups << [actionType: 'SET', fieldName: 'properties.deleteHeldAt', setValue: now]\n    return out(ok: true, branch: 'hold', target: d.id, holdId: hid, at: now + (secs + 2) * 1000L, schedule: sched(hid), message: str(d.name) + ' deleted.', updates: ups)\n}\nif (num(d.deleteHeldAt) == null || !hid0 || !hs.any { str(it.id) == hid0 && (op != 'undo' || str(it.by) == uid) })\n    return out(error: op == 'undo' ? 'This delete can no longer be undone.' : 'Nothing is waiting to be deleted.')\nif (op == 'undo') {\n    // the document comes back as it was; another person's hold on it stays\n    List rest = hs.findAll { str(it.id) != hid0 }\n    return out(ok: true, branch: 'undo', target: d.id, schedule: sched(hid0), message: str(d.name) + ' is back.',\n               updates: rest ? [[actionType: 'SET', fieldName: 'properties.deleteHolds', setValue: rest]] :\n                   [[actionType: 'UNSET', fieldName: 'properties.deleteHeldAt'], [actionType: 'UNSET', fieldName: 'properties.deleteHoldId'],\n                    [actionType: 'UNSET', fieldName: 'properties.deleteHolds']])\n}\n// its Undo time ends now, so the erase that follows takes it\nif (op == 'now') return out(ok: true, branch: 'now', target: d.id, holdId: hid0, schedule: sched(hid0), message: str(d.name) + ' deleted.',\n                            updates: [[actionType: 'SET', fieldName: 'properties.deleteHolds', setValue: hs.collect { str(it.id) == hid0 ? it + [until: now] : it }]])\nreturn out(error: 'unknown op ' + op)",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "admin": "{{ n_qk9ky.outputs.result.admin }}",
+            "doc": "{{ n_xi74d.outputs }}",
+            "imp": "{{ n_7abv4.outputs }}",
+            "params": "{{ n_r0gjs.outputs }}",
+            "uid": "{{ n_qk9ky.outputs.result.uid }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Groovy",
+        "title": "Execute Groovy code",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_update_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_m3bk7@n_3xbaq@r9pm9-1@n@n",
+        "id": "n_zfs3h",
+        "index": 26,
+        "inputs": {
+          "numberOfRecordsToUpdate": "SINGLE",
+          "triggerInputCondition": {
+            "operator": "AND",
+            "filters": [
+              {
+                "property": "id",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "{{ n_rklep.outputs.result.target }}"
+                }
+              }
+            ]
+          },
+          "object_type": "legal_repository_document",
+          "skipIfBlank": false,
+          "skipVersionCapture": false,
+          "updateFields": {
+            "ua:type": "mappedArray",
+            "source": "{{ n_rklep.outputs.result.updates }}",
+            "items": {
+              "fieldName": "{{ n_rklep.outputs.result.updates[0].fieldName }}",
+              "actionType": "{{ n_rklep.outputs.result.updates[0].actionType }}",
+              "setValue": "{{ n_rklep.outputs.result.updates[0].setValue }}"
+            }
+          },
+          "page": {
+            "limit": 1,
+            "offset": 0
+          },
+          "skipSchemaValidation": true,
+          "unsetIfNull": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Storage",
+        "title": "Update records by query",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_m3bk7@n_3xbaq@r9pm9-1@n@n",
+        "id": "n_dyka3",
+        "index": 27,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_rklep.outputs.result.branch }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "hold"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Condition",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_schedule_a_callable",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_dyka3@n_m3bk7@n_3xbaq@r9pm9-1@n@n@y",
+        "id": "n_ralpn",
+        "index": 28,
+        "inputs": {
+          "automation_id": "6afc1d82344ac14b392ab115",
+          "schedule_method": {
+            "schedule_type": "ONE_TIME",
+            "setup_config": {
+              "start_time": "{{ n_rklep.outputs.result.at }}",
+              "timezone": "UTC"
+            }
+          },
+          "runtimeConnections": {},
+          "infinite_retries": false,
+          "cancel_existing": true,
+          "runtimeType": "DEFAULT",
+          "version": "-1",
+          "schedule_name": "{{ n_rklep.outputs.result.schedule }}",
+          "parameters": {
+            "documentId": "{{ n_r0gjs.outputs.documentId }}",
+            "holdId": "{{ n_rklep.outputs.result.holdId }}",
+            "op": "erase",
+            "why": "delete"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Schedule callable",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_dyka3@n_m3bk7@n_3xbaq@r9pm9-1@n@n@y",
+        "id": "n_6fdo0",
+        "index": 29,
+        "inputs": {
+          "result": {
+            "deleted": "{{ n_rklep.outputs.result.deleted }}",
+            "error": "{{ n_rklep.outputs.result.error }}",
+            "holdId": "{{ n_rklep.outputs.result.holdId }}",
+            "message": "{{ n_rklep.outputs.result.message }}",
+            "ok": "{{ n_rklep.outputs.result.ok }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_dyka3@n_m3bk7@n_3xbaq@r9pm9-1@n@n@n",
+        "id": "n_c9s5g",
+        "index": 30,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_rklep.outputs.result.branch }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "undo"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Condition",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_cancel_scheduled_callable",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "n_c9s5g@n_dyka3@n_m3bk7@n_3xbaq@r9pm9-1@n@n@n@y",
+        "id": "n_f8atn",
+        "index": 31,
+        "inputs": {
+          "schedule_name": "{{ n_rklep.outputs.result.schedule }}"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Cancel scheduled callable",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_c9s5g@n_dyka3@n_m3bk7@n_3xbaq@r9pm9-1@n@n@n@y",
+        "id": "n_xnbxq",
+        "index": 32,
+        "inputs": {
+          "result": {
+            "deleted": "{{ n_rklep.outputs.result.deleted }}",
+            "error": "{{ n_rklep.outputs.result.error }}",
+            "holdId": "{{ n_rklep.outputs.result.holdId }}",
+            "message": "{{ n_rklep.outputs.result.message }}",
+            "ok": "{{ n_rklep.outputs.result.ok }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_c9s5g@n_dyka3@n_m3bk7@n_3xbaq@r9pm9-1@n@n@n@n",
+        "id": "n_3m39d",
+        "index": 33,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_rklep.outputs.result.branch }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "now"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Condition",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_cancel_scheduled_callable",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "n_3m39d@n_c9s5g@n_dyka3@n_m3bk7@n_3xbaq@r9pm9-1@n@n@n@n@y",
+        "id": "n_kz1dd",
+        "index": 34,
+        "inputs": {
+          "schedule_name": "{{ n_rklep.outputs.result.schedule }}"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Cancel scheduled callable",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_call_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "n_3m39d@n_c9s5g@n_dyka3@n_m3bk7@n_3xbaq@r9pm9-1@n@n@n@n@y",
+        "id": "n_mgin1",
+        "index": 35,
+        "inputs": {
+          "automationId": "6afc1d82344ac14b392ab115",
+          "runtimeConnections": {},
+          "synchronous": true,
+          "parameters": {
+            "documentId": "{{ n_r0gjs.outputs.documentId }}",
+            "holdId": "{{ n_rklep.outputs.result.holdId }}",
+            "op": "erase",
+            "why": "delete"
+          },
+          "version": "-1",
+          "executeOnSameVM": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Call {{moduleDefs.WORKFLOW_DEFINITION.name.toLowerCase()}}",
+        "type": "CALL_WORKFLOW"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_3m39d@n_c9s5g@n_dyka3@n_m3bk7@n_3xbaq@r9pm9-1@n@n@n@n@y",
+        "id": "n_z9vso",
+        "index": 36,
+        "inputs": {
+          "result": {
+            "deleted": "{{ n_rklep.outputs.result.deleted }}",
+            "error": "{{ n_rklep.outputs.result.error }}",
+            "holdId": "{{ n_rklep.outputs.result.holdId }}",
+            "message": "{{ n_rklep.outputs.result.message }}",
+            "ok": "{{ n_rklep.outputs.result.ok }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_3m39d@n_c9s5g@n_dyka3@n_m3bk7@n_3xbaq@r9pm9-1@n@n@n@n@n",
+        "id": "n_7wdgf",
+        "index": 37,
+        "inputs": {
+          "result": {
+            "deleted": "{{ n_rklep.outputs.result.deleted }}",
+            "error": "{{ n_rklep.outputs.result.error }}",
+            "holdId": "{{ n_rklep.outputs.result.holdId }}",
+            "message": "{{ n_rklep.outputs.result.message }}",
+            "ok": "{{ n_rklep.outputs.result.ok }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Respond to automation",
+        "type": "STOP"
+      }
+    ],
+    "ownerUserId": 195435,
+    "settings": {
+      "enableNodeLevelLogging": true,
+      "enableRunLogging": true,
+      "enableVariableLogging": true,
+      "route": {
+        "default": false,
+        "tierName": "global"
+      }
+    },
+    "standard": false,
+    "tags": [
+      "AI Generated",
+      "UnifyApps Headless"
+    ],
+    "version": 1,
+    "entityType": "WORKFLOW_DEFINITION"
+  }
+}

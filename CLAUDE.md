@@ -119,10 +119,12 @@ Every blocking count must be 0. Never edit `prd/00-contents.md`, `prd/answers/` 
 
 ## Every backend entity is linked and saved
 
-Legal Brain's backend lives on orbit, in the solution "Legal Brain" (`e_6ad809ea14919005cd488483`).
-`backend/` is that solution's folder in this repo.
+Legal Brain's backend is built on the QA tenant (`qa.unifyapps.com`), in the solution "Legal Brain"
+(`e_6af4bf612d067e7ff85c719f`). `backend/` is that solution's folder in this repo. Automations are
+built and tested on QA, then moved to orbit UAT (solution `e_6ad809ea14919005cd488483`) by changeset.
+Never change UAT by hand.
 
-- **Link it the same day.** Every object, automation or AI agent you make or change on orbit for
+- **Link it the same day.** Every object, automation or AI agent you make or change on QA for
   this app is linked to the "Legal Brain" solution before the work is called done. Reading an
   entity you only use is not linking it.
 - **The usual way:** UnifyApps Headless in `backend/` (`/ua:setup` once, then `solution locate

@@ -1,0 +1,784 @@
+{
+  "schemaVersion": 1,
+  "key": "ENTITY_TYPE:OBJ_lb_contract_review_clause",
+  "entityType": "ENTITY_TYPE",
+  "id": "OBJ_lb_contract_review_clause",
+  "version": 4,
+  "cachedAt": "2026-11-23T16:45:34.847Z",
+  "source": "solution-refresh",
+  "ref": {
+    "id": "OBJ_lb_contract_review_clause",
+    "type": "ENTITY_TYPE",
+    "state": "COMPLETED"
+  },
+  "entity": {
+    "columnCounts": 29,
+    "createdTime": 1794321867995,
+    "deleted": false,
+    "description": "One clause of a contract's playbook review: its wording, where it lands against the playbook, the reasoning and the wordings on offer. Copied from OBJ_clavia_contract_review_clause (schema only).",
+    "grants": {
+      "configs": [
+        {
+          "permissions": [
+            "A"
+          ],
+          "principalType": "GLOBAL"
+        }
+      ]
+    },
+    "id": "OBJ_lb_contract_review_clause",
+    "input": {
+      "type": "SCHEMA_AND_LAYOUT",
+      "dynamic": false,
+      "layout": {
+        "ui:order": [
+          "clause_key",
+          "contract",
+          "playbook_clause",
+          "n",
+          "heading",
+          "text",
+          "original",
+          "status",
+          "decision",
+          "decided_by",
+          "decided_at",
+          "topic",
+          "summary",
+          "why",
+          "issue",
+          "need",
+          "concede",
+          "escalate",
+          "their_text",
+          "position",
+          "before",
+          "segments",
+          "deep_summary",
+          "reasoning",
+          "options",
+          "rule",
+          "insert_after_number",
+          "insert_after_title",
+          "should_add"
+        ]
+      },
+      "schema": {
+        "type": "object",
+        "properties": {
+          "before": {
+            "title": "Position before their edit",
+            "type": "object"
+          },
+          "clause_key": {
+            "primaryKey": true,
+            "searchable": true,
+            "title": "Clause key",
+            "type": "string"
+          },
+          "concede": {
+            "format": "textarea",
+            "title": "Can concede to",
+            "type": "string"
+          },
+          "contract": {
+            "foreignKey": {
+              "reference": "ENTITY_ID:OBJ_lb_contract"
+            },
+            "format": "single-select",
+            "title": "Contract",
+            "type": "string"
+          },
+          "decided_at": {
+            "dateFormat": "epoch",
+            "format": "date-time",
+            "title": "Decided",
+            "type": "integer"
+          },
+          "decided_by": {
+            "foreignKey": {
+              "reference": "ENTITY_ID:OBJ_lb_member"
+            },
+            "format": "single-select",
+            "title": "Decided by",
+            "type": "string"
+          },
+          "decision": {
+            "default": "open",
+            "format": "single-select",
+            "oneOf": [
+              {
+                "const": "open",
+                "title": "Open"
+              },
+              {
+                "const": "tracked",
+                "title": "Tracked"
+              },
+              {
+                "const": "clean",
+                "title": "Clean"
+              },
+              {
+                "const": "comment",
+                "title": "Comment"
+              },
+              {
+                "const": "accepted",
+                "title": "Accepted"
+              },
+              {
+                "const": "dismissed",
+                "title": "Dismissed"
+              }
+            ],
+            "title": "Decision",
+            "type": "string"
+          },
+          "deep_summary": {
+            "format": "textarea",
+            "title": "Deep summary",
+            "type": "string"
+          },
+          "escalate": {
+            "title": "Escalate to",
+            "type": "string"
+          },
+          "heading": {
+            "nameField": true,
+            "searchable": true,
+            "title": "Heading",
+            "type": "string"
+          },
+          "insert_after_number": {
+            "help": "For a missing clause: the section number of the document section it should follow, as the document numbers it (e.g. 9.2). Empty when no good place was found or the clause is not missing; the app then adds it at the end of the document.",
+            "title": "Insert after (number)",
+            "type": "string"
+          },
+          "insert_after_title": {
+            "help": "For a missing clause: the title of the document section it should follow, as the document titles it (e.g. Termination). Empty when no place was found or the clause is not missing.",
+            "title": "Insert after (title)",
+            "type": "string"
+          },
+          "issue": {
+            "format": "textarea",
+            "title": "Issue",
+            "type": "string"
+          },
+          "n": {
+            "sortable": true,
+            "title": "Number",
+            "type": "integer"
+          },
+          "need": {
+            "format": "textarea",
+            "title": "We need",
+            "type": "string"
+          },
+          "options": {
+            "items": {
+              "properties": {
+                "key": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "lands": {
+                  "type": "string"
+                },
+                "note": {
+                  "type": "string"
+                },
+                "summary": {
+                  "type": "string"
+                },
+                "text": {
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "title": "Options",
+            "type": "array"
+          },
+          "original": {
+            "format": "textarea",
+            "title": "Original",
+            "type": "string"
+          },
+          "playbook_clause": {
+            "foreignKey": {
+              "reference": "ENTITY_ID:OBJ_lb_playbook_clause"
+            },
+            "format": "single-select",
+            "title": "Playbook clause",
+            "type": "string"
+          },
+          "position": {
+            "help": "{position, confidence, probabilities, red_flag, beyond}",
+            "title": "Position",
+            "type": "object"
+          },
+          "reasoning": {
+            "items": {
+              "properties": {
+                "quote": {
+                  "type": "string"
+                },
+                "text": {
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "title": "Reasoning",
+            "type": "array"
+          },
+          "rule": {
+            "properties": {
+              "fallback": {
+                "type": "string"
+              },
+              "preferred": {
+                "type": "string"
+              },
+              "walkaway": {
+                "type": "string"
+              }
+            },
+            "title": "Playbook rule",
+            "type": "object"
+          },
+          "segments": {
+            "items": {
+              "properties": {
+                "kind": {
+                  "type": "string"
+                },
+                "text": {
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "title": "Tracked changes",
+            "type": "array"
+          },
+          "should_add": {
+            "description": "LB-632: for a missing clause only — true when the playbook wants the clause added, false when the playbook's starting position is that it should be absent or no insertion is needed. Unset on every other row.",
+            "title": "Should add",
+            "type": "boolean"
+          },
+          "status": {
+            "format": "single-select",
+            "oneOf": [
+              {
+                "const": "walkaway",
+                "title": "Not acceptable"
+              },
+              {
+                "const": "fallback",
+                "title": "Fallback"
+              },
+              {
+                "const": "preferred",
+                "title": "Starting position"
+              },
+              {
+                "const": "missing",
+                "title": "Missing"
+              },
+              {
+                "const": "not_in_playbook",
+                "title": "Not in playbook"
+              },
+              {
+                "const": "unscored",
+                "title": "Not graded yet"
+              }
+            ],
+            "sortable": true,
+            "title": "Status",
+            "type": "string"
+          },
+          "summary": {
+            "format": "textarea",
+            "title": "Summary",
+            "type": "string"
+          },
+          "text": {
+            "format": "textarea",
+            "searchable": true,
+            "title": "Text",
+            "type": "string"
+          },
+          "their_text": {
+            "format": "textarea",
+            "title": "Their text",
+            "type": "string"
+          },
+          "topic": {
+            "searchable": true,
+            "title": "Topic",
+            "type": "string"
+          },
+          "why": {
+            "format": "textarea",
+            "help": "The playbook's position",
+            "title": "Why",
+            "type": "string"
+          }
+        },
+        "required": [
+          "clause_key",
+          "contract",
+          "n",
+          "heading",
+          "status"
+        ]
+      }
+    },
+    "lastModifiedBy": -1,
+    "lcName": "lb contract review clause",
+    "metadata": {
+      "additionalSearchStoreEnabled": false,
+      "auditable": false,
+      "autoGeneratedFields": [],
+      "cacheable": false,
+      "captureActivity": false,
+      "captureReferences": false,
+      "captureReporting": true,
+      "customIndexDefinitions": [
+        {
+          "indexFieldMetadataList": [
+            {
+              "field": "properties.contract",
+              "type": 1
+            },
+            {
+              "field": "properties.n",
+              "type": 1
+            }
+          ],
+          "name": "contract_n",
+          "status": "SUCCESS"
+        },
+        {
+          "indexFieldMetadataList": [
+            {
+              "field": "properties.playbook_clause",
+              "type": 1
+            },
+            {
+              "field": "properties.status",
+              "type": 1
+            }
+          ],
+          "name": "playbook_clause_status",
+          "status": "SUCCESS"
+        }
+      ],
+      "dateFields": [
+        "decided_at"
+      ],
+      "deleteStaleEntitiesOnConfigSync": false,
+      "deployable": false,
+      "derivedEdgeEntity": false,
+      "encryptedFields": [],
+      "external": false,
+      "filterableFields": [
+        "before",
+        "clause_key",
+        "concede",
+        "contract",
+        "decided_at",
+        "decided_by",
+        "decision",
+        "deep_summary",
+        "escalate",
+        "heading",
+        "insert_after_number",
+        "insert_after_title",
+        "issue",
+        "n",
+        "need",
+        "options",
+        "options.summary",
+        "options.note",
+        "options.lands",
+        "options.label",
+        "options.text",
+        "options.key",
+        "original",
+        "playbook_clause",
+        "position",
+        "reasoning",
+        "reasoning.quote",
+        "reasoning.text",
+        "rule",
+        "rule.walkaway",
+        "rule.fallback",
+        "rule.preferred",
+        "segments",
+        "segments.kind",
+        "segments.text",
+        "should_add",
+        "status",
+        "summary",
+        "text",
+        "their_text",
+        "topic",
+        "why"
+      ],
+      "graphType": "LEGACY_MDM",
+      "hasTimeSeriesRecords": true,
+      "hashedFields": [],
+      "inaccessibleFromUI": false,
+      "includeInDependency": false,
+      "nameField": "heading",
+      "partFields": [],
+      "piiFields": [],
+      "primaryKeyField": "clause_key",
+      "referenceKeys": [
+        {
+          "key": "properties.contract",
+          "referenceType": "OBJ_lb_contract"
+        },
+        {
+          "key": "properties.decided_by",
+          "referenceType": "OBJ_lb_member"
+        },
+        {
+          "key": "properties.playbook_clause",
+          "referenceType": "OBJ_lb_playbook_clause"
+        }
+      ],
+      "scdType2Enabled": false,
+      "schemaValidationEnabled": true,
+      "searchableFields": [
+        "clause_key",
+        "heading",
+        "heading",
+        "text",
+        "topic"
+      ],
+      "sessionBackedStorageEnabled": false,
+      "skipConfigSyncIfModified": false,
+      "skipDeletedEntityBackup": false,
+      "skipFetchBeforeUpdate": false,
+      "skipIndexLimitValidation": false,
+      "skipPermissionCheckForAggregation": false,
+      "skipPermissionsFilter": false,
+      "skipReportingEventsOrdering": false,
+      "skipRoutineLoad": false,
+      "skipTotalHitsInAggregation": false,
+      "skipVersionIncrementOnUpdate": false,
+      "storeDetails": {
+        "store": "MONGO",
+        "uniqueKeySupported": true
+      },
+      "supportsDistinctValues": false,
+      "supportsWebhook": false,
+      "syncFromSourceCustomer": false,
+      "translateStandardRecordsOnly": false,
+      "translationsEnabled": false,
+      "uniqueKeyFields": [],
+      "urlValidationEnabledFields": [],
+      "useCachedEntityStoreForAutomations": false,
+      "userLevelEncryption": false,
+      "vectorFields": [],
+      "versioningEnabled": false
+    },
+    "modifiedTime": 1794916601350,
+    "name": "LB Contract Review Clause",
+    "ownerUserId": -1,
+    "packaged": true,
+    "pluralName": "LB Contract Review Clauses",
+    "schema": {
+      "type": "SCHEMA",
+      "dynamic": false,
+      "schema": {
+        "type": "object",
+        "properties": {
+          "before": {
+            "title": "Position before their edit",
+            "type": "object"
+          },
+          "clause_key": {
+            "primaryKey": true,
+            "searchable": true,
+            "title": "Clause key",
+            "type": "string"
+          },
+          "concede": {
+            "format": "textarea",
+            "title": "Can concede to",
+            "type": "string"
+          },
+          "contract": {
+            "foreignKey": {
+              "reference": "ENTITY_ID:OBJ_lb_contract"
+            },
+            "format": "single-select",
+            "title": "Contract",
+            "type": "string"
+          },
+          "decided_at": {
+            "dateFormat": "epoch",
+            "format": "date-time",
+            "title": "Decided",
+            "type": "integer"
+          },
+          "decided_by": {
+            "foreignKey": {
+              "reference": "ENTITY_ID:OBJ_lb_member"
+            },
+            "format": "single-select",
+            "title": "Decided by",
+            "type": "string"
+          },
+          "decision": {
+            "default": "open",
+            "format": "single-select",
+            "oneOf": [
+              {
+                "const": "open",
+                "title": "Open"
+              },
+              {
+                "const": "tracked",
+                "title": "Tracked"
+              },
+              {
+                "const": "clean",
+                "title": "Clean"
+              },
+              {
+                "const": "comment",
+                "title": "Comment"
+              },
+              {
+                "const": "accepted",
+                "title": "Accepted"
+              },
+              {
+                "const": "dismissed",
+                "title": "Dismissed"
+              }
+            ],
+            "title": "Decision",
+            "type": "string"
+          },
+          "deep_summary": {
+            "format": "textarea",
+            "title": "Deep summary",
+            "type": "string"
+          },
+          "escalate": {
+            "title": "Escalate to",
+            "type": "string"
+          },
+          "heading": {
+            "nameField": true,
+            "searchable": true,
+            "title": "Heading",
+            "type": "string"
+          },
+          "insert_after_number": {
+            "help": "For a missing clause: the section number of the document section it should follow, as the document numbers it (e.g. 9.2). Empty when no good place was found or the clause is not missing; the app then adds it at the end of the document.",
+            "title": "Insert after (number)",
+            "type": "string"
+          },
+          "insert_after_title": {
+            "help": "For a missing clause: the title of the document section it should follow, as the document titles it (e.g. Termination). Empty when no place was found or the clause is not missing.",
+            "title": "Insert after (title)",
+            "type": "string"
+          },
+          "issue": {
+            "format": "textarea",
+            "title": "Issue",
+            "type": "string"
+          },
+          "n": {
+            "sortable": true,
+            "title": "Number",
+            "type": "integer"
+          },
+          "need": {
+            "format": "textarea",
+            "title": "We need",
+            "type": "string"
+          },
+          "options": {
+            "items": {
+              "properties": {
+                "key": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "lands": {
+                  "type": "string"
+                },
+                "note": {
+                  "type": "string"
+                },
+                "summary": {
+                  "type": "string"
+                },
+                "text": {
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "title": "Options",
+            "type": "array"
+          },
+          "original": {
+            "format": "textarea",
+            "title": "Original",
+            "type": "string"
+          },
+          "playbook_clause": {
+            "foreignKey": {
+              "reference": "ENTITY_ID:OBJ_lb_playbook_clause"
+            },
+            "format": "single-select",
+            "title": "Playbook clause",
+            "type": "string"
+          },
+          "position": {
+            "help": "{position, confidence, probabilities, red_flag, beyond}",
+            "title": "Position",
+            "type": "object"
+          },
+          "reasoning": {
+            "items": {
+              "properties": {
+                "quote": {
+                  "type": "string"
+                },
+                "text": {
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "title": "Reasoning",
+            "type": "array"
+          },
+          "rule": {
+            "properties": {
+              "fallback": {
+                "type": "string"
+              },
+              "preferred": {
+                "type": "string"
+              },
+              "walkaway": {
+                "type": "string"
+              }
+            },
+            "title": "Playbook rule",
+            "type": "object"
+          },
+          "segments": {
+            "items": {
+              "properties": {
+                "kind": {
+                  "type": "string"
+                },
+                "text": {
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "title": "Tracked changes",
+            "type": "array"
+          },
+          "should_add": {
+            "description": "LB-632: for a missing clause only — true when the playbook wants the clause added, false when the playbook's starting position is that it should be absent or no insertion is needed. Unset on every other row.",
+            "title": "Should add",
+            "type": "boolean"
+          },
+          "status": {
+            "format": "single-select",
+            "oneOf": [
+              {
+                "const": "walkaway",
+                "title": "Not acceptable"
+              },
+              {
+                "const": "fallback",
+                "title": "Fallback"
+              },
+              {
+                "const": "preferred",
+                "title": "Starting position"
+              },
+              {
+                "const": "missing",
+                "title": "Missing"
+              },
+              {
+                "const": "not_in_playbook",
+                "title": "Not in playbook"
+              },
+              {
+                "const": "unscored",
+                "title": "Not graded yet"
+              }
+            ],
+            "sortable": true,
+            "title": "Status",
+            "type": "string"
+          },
+          "summary": {
+            "format": "textarea",
+            "title": "Summary",
+            "type": "string"
+          },
+          "text": {
+            "format": "textarea",
+            "searchable": true,
+            "title": "Text",
+            "type": "string"
+          },
+          "their_text": {
+            "format": "textarea",
+            "title": "Their text",
+            "type": "string"
+          },
+          "topic": {
+            "searchable": true,
+            "title": "Topic",
+            "type": "string"
+          },
+          "why": {
+            "format": "textarea",
+            "help": "The playbook's position",
+            "title": "Why",
+            "type": "string"
+          }
+        },
+        "required": [
+          "clause_key",
+          "contract",
+          "n",
+          "heading",
+          "status"
+        ]
+      }
+    },
+    "standard": true,
+    "tags": [
+      "Nebula"
+    ],
+    "version": 4,
+    "entityType": "ENTITY_TYPE"
+  }
+}

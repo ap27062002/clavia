@@ -1,0 +1,172 @@
+{
+  "schemaVersion": 1,
+  "key": "WORKFLOW_DEFINITION:6afb3332055fd40d8fb14465",
+  "entityType": "WORKFLOW_DEFINITION",
+  "id": "6afb3332055fd40d8fb14465",
+  "version": 0,
+  "cachedAt": "2026-11-23T16:45:44.399Z",
+  "source": "solution-refresh",
+  "ref": {
+    "id": "6afb3332055fd40d8fb14465",
+    "type": "WORKFLOW_DEFINITION",
+    "state": "COMPLETED"
+  },
+  "entity": {
+    "appsUsed": [],
+    "createdTime": 1794847538100,
+    "deleted": false,
+    "description": "Temporary QA-only probe for LB-862: calls the deployed Legal Document | Word Comments with op write and hands back its answer. Writes nothing itself. Not deployed.",
+    "edges": [
+      {
+        "fromNodeId": "n_pxe4p",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_o124n",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_o124n",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_tr4ga",
+        "type": "next"
+      }
+    ],
+    "id": "6afb3332055fd40d8fb14465",
+    "lastModifiedBy": 195435,
+    "lastPlatformUpdateBy": 195435,
+    "lastPlatformUpdateOn": 1794847538100,
+    "lcName": "lb-862 go-live probe (claude, delete me)",
+    "modifiedTime": 1794847538100,
+    "name": "LB-862 go-live probe (Claude, delete me)",
+    "nodes": [
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_from_automation"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "pugrp-1",
+        "id": "n_pxe4p",
+        "index": 1,
+        "inputs": {
+          "result": {
+            "type": "object",
+            "properties": {
+              "answer": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          },
+          "setup": {
+            "type": "object",
+            "properties": {
+              "documentId": {
+                "type": "string"
+              },
+              "version": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "documentId"
+            ]
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Trigger from automation",
+        "trigger": {
+          "type": "CALLABLE"
+        },
+        "type": "START"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_call_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "pugrp-1",
+        "id": "n_o124n",
+        "index": 2,
+        "inputs": {
+          "automationId": "6ae5dd923687116aedc93336",
+          "runtimeConnections": {},
+          "synchronous": true,
+          "parameters": {
+            "documentId": "{{ n_pxe4p.outputs.documentId }}",
+            "op": "write",
+            "version": "{{ n_pxe4p.outputs.version }}"
+          },
+          "version": "-1",
+          "executeOnSameVM": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "The deployed Word Comments, op write",
+        "title": "Call {{moduleDefs.WORKFLOW_DEFINITION.name.toLowerCase()}}",
+        "type": "CALL_WORKFLOW"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "pugrp-1",
+        "id": "n_tr4ga",
+        "index": 3,
+        "inputs": {
+          "result": {
+            "answer": "{{ n_o124n.outputs }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Respond to automation",
+        "type": "STOP"
+      }
+    ],
+    "ownerUserId": 195435,
+    "settings": {
+      "enableNodeLevelLogging": true,
+      "enableRunLogging": true,
+      "enableVariableLogging": true,
+      "route": {
+        "default": false,
+        "tierName": "global"
+      }
+    },
+    "standard": false,
+    "tags": [
+      "AI Generated",
+      "UnifyApps Headless"
+    ],
+    "version": 0,
+    "entityType": "WORKFLOW_DEFINITION"
+  }
+}

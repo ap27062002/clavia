@@ -1,0 +1,1081 @@
+{
+  "schemaVersion": 1,
+  "key": "WORKFLOW_DEFINITION:6ae914b59be7ac5b0797cd3c",
+  "entityType": "WORKFLOW_DEFINITION",
+  "id": "6ae914b59be7ac5b0797cd3c",
+  "version": 17,
+  "cachedAt": "2026-11-23T16:45:45.118Z",
+  "source": "solution-refresh",
+  "ref": {
+    "id": "6ae914b59be7ac5b0797cd3c",
+    "type": "WORKFLOW_DEFINITION",
+    "state": "COMPLETED"
+  },
+  "entity": {
+    "appsUsed": [],
+    "createdTime": 1794322903050,
+    "deleted": false,
+    "deployedVersion": 9,
+    "deploymentState": {
+      "deployedAt": 1795136455351,
+      "deployedBy": 19752,
+      "deployedDefinitionId": "6aff9bc7e15fcc3bcc302838",
+      "deploymentNotes": "Side-and-level access (dec.2026-11-19.side-and-level-roles-given-by-six-teams): gates read legalAccess side+level roles; no team/role ids in code.",
+      "status": "DEPLOYED",
+      "version": 9,
+      "workflowVersion": 17
+    },
+    "description": "Stores the id of a playbook's chat on the playbook (OBJ_lb_playbook.chat_id), so every editor on any device opens the same chat. Only the playbook's owner may. The first stored id stays: a playbook that already keeps a chat id is not changed, and the stored id is returned.",
+    "edges": [
+      {
+        "fromNodeId": "n_uw3k5",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_70lv5",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_70lv5",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_jk13k",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_jk13k",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_98xc9",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_jk13k",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_1lnec",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_98xc9",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_1lnec",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_1lnec",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_b5set",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_b5set",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_b5rol",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_b5rol",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_b5cht",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_b5cht",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_k4t9w",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_k4t9w",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_2wyeg",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_2wyeg",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_i44yk",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_2wyeg",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_fkzr4",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_i44yk",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_fkzr4",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_fkzr4",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_5yzts",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_fkzr4",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_pff36",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_5yzts",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_pff36",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_pff36",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_mnlnm",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_mnlnm",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_4rx6k",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_4rx6k",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_2x92v",
+        "type": "next"
+      }
+    ],
+    "grants": {
+      "configs": [
+        {
+          "permissions": [
+            "CE",
+            "VIEW_RUNS",
+            "V"
+          ],
+          "principalType": "GLOBAL"
+        }
+      ]
+    },
+    "id": "6ae914b59be7ac5b0797cd3c",
+    "lastModifiedBy": 19752,
+    "lastPlatformUpdateBy": 19752,
+    "lastPlatformUpdateOn": 1795136455353,
+    "lcName": "lb | playbook.save_chat_id",
+    "modifiedTime": 1795136455353,
+    "name": "LB | playbook.save_chat_id",
+    "nodes": [
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_from_automation"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "ycs10-1",
+        "id": "n_uw3k5",
+        "index": 1,
+        "inputs": {
+          "result": {
+            "properties": {
+              "action_taken": {
+                "title": "Action taken",
+                "type": "string"
+              },
+              "chat_id": {
+                "title": "Stored chat id",
+                "type": "string"
+              },
+              "message": {
+                "title": "Message",
+                "type": "string"
+              },
+              "playbook_key": {
+                "title": "Playbook key",
+                "type": "string"
+              },
+              "success": {
+                "title": "Success",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "success",
+              "message",
+              "action_taken"
+            ],
+            "type": "object"
+          },
+          "setup": {
+            "properties": {
+              "chat_id": {
+                "title": "Chat id",
+                "type": "string"
+              },
+              "playbook_key": {
+                "title": "Playbook key",
+                "type": "string"
+              }
+            },
+            "required": [
+              "playbook_key",
+              "chat_id"
+            ],
+            "type": "object"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Trigger from automation",
+        "trigger": {
+          "type": "CALLABLE"
+        },
+        "type": "START"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "ycs10-1",
+        "id": "n_70lv5",
+        "index": 2,
+        "inputs": {
+          "output": {
+            "properties": {
+              "chat_id": {
+                "title": "Chat id",
+                "type": "string"
+              },
+              "message": {
+                "title": "Message",
+                "type": "string"
+              },
+              "ok": {
+                "title": "Ok",
+                "type": "string"
+              },
+              "playbook_key": {
+                "title": "Playbook key",
+                "type": "string"
+              }
+            },
+            "required": [
+              "ok",
+              "message",
+              "playbook_key",
+              "chat_id"
+            ],
+            "type": "object"
+          },
+          "input": {
+            "properties": {
+              "chat_id": {
+                "title": "Chat id",
+                "type": "string"
+              },
+              "is_anonymous": {
+                "title": "Is anonymous",
+                "type": "string"
+              },
+              "playbook_key": {
+                "title": "Playbook key",
+                "type": "string"
+              },
+              "user_id": {
+                "title": "User id",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "code": "def val = { String n -> binding.hasVariable(n) ? binding.getVariable(n) : null }\ndef txt = { v -> v == null ? '' : v.toString().trim() }\ndef key = txt(val('playbook_key'))\ndef chat = txt(val('chat_id'))\ndef caller = txt(val('user_id'))\ndef anon = txt(val('is_anonymous')).equalsIgnoreCase('true')\ndef ok = 'yes'\ndef message = 'Inputs accepted.'\nif (anon || caller.isEmpty() || caller == '0' || caller == '-1') {\n  ok = 'no'\n  message = 'Sign in to save a playbook chat. Nothing was written.'\n} else if (key.isEmpty()) {\n  ok = 'no'\n  message = 'playbook_key is required.'\n} else if (key.length() > 120) {\n  ok = 'no'\n  message = 'playbook_key must be at most 120 characters.'\n} else if (chat.isEmpty()) {\n  ok = 'no'\n  message = 'chat_id is required.'\n} else if (chat.length() > 200) {\n  ok = 'no'\n  message = 'chat_id must be at most 200 characters.'\n}\nresult = [ok: ok.toString(), message: message.toString(), playbook_key: key.toString(), chat_id: chat.toString()]",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "chat_id": "{{ n_uw3k5.outputs.chat_id }}",
+            "is_anonymous": "{{ __RUN__.outputs.isAnonymousUser }}",
+            "playbook_key": "{{ n_uw3k5.outputs.playbook_key }}",
+            "user_id": "{{ __RUN__.outputs.userId }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Check the caller and the inputs",
+        "title": "Execute Groovy code",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "ycs10-1",
+        "id": "n_jk13k",
+        "index": 3,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_70lv5.outputs.result.ok }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "no"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Inputs refused?",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_jk13k@ycs10-1@y",
+        "id": "n_98xc9",
+        "index": 4,
+        "inputs": {
+          "result": {
+            "action_taken": "none",
+            "chat_id": "=\"\"",
+            "message": "{{ n_70lv5.outputs.result.message }}",
+            "playbook_key": "{{ n_70lv5.outputs.result.playbook_key }}",
+            "success": false
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Report the bad input",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "ycs10-1",
+        "id": "n_1lnec",
+        "index": 5,
+        "inputs": {
+          "triggerInputCondition": {
+            "operator": "AND",
+            "filters": [
+              {
+                "property": "properties_playbook_key",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "{{ n_70lv5.outputs.result.playbook_key }}"
+                }
+              }
+            ]
+          },
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "OBJ_lb_playbook",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "page": {
+            "limit": 1,
+            "offset": 0,
+            "paginateBy": "OFFSET"
+          },
+          "includeTotalCount": false,
+          "numberOfRecordsToFetch": "MULTIPLE",
+          "readThroughSessionVariables": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Read the playbook",
+        "title": "Fetch records",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "ycs10-1",
+        "id": "n_b5set",
+        "index": 6,
+        "inputs": {
+          "triggerInputCondition": {
+            "operator": "AND",
+            "filters": [
+              {
+                "property": "properties_key",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "default"
+                }
+              }
+            ]
+          },
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "legal_intake_settings",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "page": {
+            "limit": 1,
+            "offset": 0,
+            "paginateBy": "OFFSET"
+          },
+          "includeTotalCount": false,
+          "numberOfRecordsToFetch": "MULTIPLE",
+          "readThroughSessionVariables": false,
+          "fields": [
+            "properties.legalAccess"
+          ]
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Read who counts as legal on this tenant (Settings legalAccess)",
+        "title": "Fetch records",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "standard_entities",
+          "resourceName": "standard_entities_fetch_users_roles",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "ycs10-1",
+        "id": "n_b5rol",
+        "index": 7,
+        "inputs": {
+          "applicationId": "=IF(ISBLANK({{ n_b5set.outputs.objects[0].properties.legalAccess.applicationId }}), \"app-7d0745e1e831\", {{ n_b5set.outputs.objects[0].properties.legalAccess.applicationId }})",
+          "user": "{{ __RUN__.outputs.userId }}"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Read the caller's roles (a failed read counts as not a Legal Admin)",
+        "title": "Their roles in the app",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "ycs10-1",
+        "id": "n_b5cht",
+        "index": 8,
+        "inputs": {
+          "triggerInputCondition": {
+            "operator": "AND",
+            "filters": [
+              {
+                "property": "id",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "=IF(ISBLANK({{ n_1lnec.outputs.objects[0].properties.chat_id }}), \"__lb_none__\", {{ n_1lnec.outputs.objects[0].properties.chat_id }})"
+                }
+              }
+            ]
+          },
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "service_hub_case",
+          "includeRoleMappings": true,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "page": {
+            "limit": 1,
+            "offset": 0,
+            "paginateBy": "OFFSET"
+          },
+          "includeTotalCount": false,
+          "numberOfRecordsToFetch": "MULTIPLE",
+          "readThroughSessionVariables": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Read the playbook's own chat with its role mappings",
+        "title": "Fetch records",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "ycs10-1",
+        "id": "n_k4t9w",
+        "index": 9,
+        "inputs": {
+          "output": {
+            "properties": {
+              "has_chat": {
+                "title": "Has chat",
+                "type": "string"
+              },
+              "message": {
+                "title": "Message",
+                "type": "string"
+              },
+              "ok": {
+                "title": "Ok",
+                "type": "string"
+              },
+              "stored_chat_id": {
+                "title": "Stored chat id",
+                "type": "string"
+              }
+            },
+            "required": [
+              "ok",
+              "message",
+              "stored_chat_id",
+              "has_chat"
+            ],
+            "type": "object"
+          },
+          "input": {
+            "properties": {
+              "playbook_key": {
+                "title": "Playbook key",
+                "type": "string"
+              },
+              "playbooks": {
+                "items": {
+                  "type": "object"
+                },
+                "title": "Playbooks",
+                "type": "array"
+              },
+              "user_id": {
+                "title": "User id",
+                "type": "string"
+              },
+              "teams": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "roles": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "legal_access": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "chats": {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "type": "object"
+          },
+          "code": "def val = { String n -> binding.hasVariable(n) ? binding.getVariable(n) : null }\ndef txt = { v -> v == null ? '' : v.toString().trim() }\ndef props = { r -> (r instanceof Map && r['properties'] instanceof Map) ? r['properties'] : [:] }\ndef key = txt(val('playbook_key'))\ndef caller = txt(val('user_id'))\ndef pbs = (val('playbooks') ?: []) as List\n// any editor stores it: the owner, an Admin or Contributor on the playbook's own chat (a user grant u_<caller>_service_hub_case_<chat>\n// or the link grant g_service_hub_case_<chat>), or a Legal Admin; anything unreadable refuses\n// a Legal user holds a Legal side role; a Legal Admin also holds an Admin level role (legal_intake_settings.legalAccess ids only)\ndef idsOf = { v -> (v instanceof Collection || v instanceof Object[]) ? v.collect { it == null ? '' : it.toString().trim() } : [] }\ndef la = (val('legal_access') instanceof Map) ? val('legal_access') : [:]\n// side and level come only from legal_intake_settings.legalAccess (dec.2026-11-19.side-and-level-roles-given-by-six-teams): never a team, never an id kept in code,\n// no fallback; an empty or unreadable key counts nobody in. Share roles (Admin, Contributor, Commenter on one item) are never a side or a level.\nACC_IDS_Z = { Object y -> y == null ? ([] as Set) : ((String.valueOf(y) =~ /\\b[0-9a-fA-F]{24}\\b/).collect { it.toString().toLowerCase() } as Set) }\nLEGAL_SIDE_Z = ACC_IDS_Z(((la instanceof Map) ? (Map) la : [:]).get('legalSideRoleIds'))\nADMIN_LEVEL_Z = ACC_IDS_Z(((la instanceof Map) ? (Map) la : [:]).get('adminRoleIds'))\nROLES_IN_Z = val('roles')\nMY_ROLES_Z = ACC_IDS_Z((ROLES_IN_Z instanceof Map && ((Map) ROLES_IN_Z).containsKey('userRoles')) ? ((Map) ROLES_IN_Z).get('userRoles') : ROLES_IN_Z)\nON_LEGAL_SIDE_Z = !LEGAL_SIDE_Z.isEmpty() && MY_ROLES_Z.any { it in LEGAL_SIDE_Z }\nLEGAL_ADMIN_Z = ON_LEGAL_SIDE_Z && !ADMIN_LEVEL_Z.isEmpty() && MY_ROLES_Z.any { it in ADMIN_LEVEL_Z }\ndef isLegal = ON_LEGAL_SIDE_Z\ndef isAdmin = LEGAL_ADMIN_Z\ndef EDIT_ROLES = ['6ae5d9479bb47a32e2e92165', '6ae5d9499bb47a32e2e92166'] as Set\ndef chatEditor = { String chatId ->\n  if (!chatId || caller.isEmpty()) return false\n  String suffix = '_service_hub_case_' + chatId\n  Map chat = (Map) ((val('chats') ?: []) as List).find { it instanceof Map && txt(it.id) == chatId }\n  if (chat == null || txt(chat.deleted).toLowerCase() == 'true') return false\n  ((chat.roleMappings instanceof Collection) ? (List) chat.roleMappings : []).any { m ->\n    if (!(m instanceof Map)) return false\n    String mid = txt(m.id)\n    int cut = mid.indexOf('_')\n    if (cut <= 0 || !mid.endsWith(suffix)) return false\n    if (!((m.roleIds instanceof Collection) ? ((Collection) m.roleIds).collect { txt(it) } : []).any { it in EDIT_ROLES }) return false\n    String type = mid.substring(0, cut)\n    if (type == 'g') return true\n    if (type != 'u' || mid.length() < cut + 1 + suffix.length()) return false\n    String principal = mid.substring(cut + 1, mid.length() - suffix.length()) ?: txt(m.userId)\n    principal && principal.replaceAll(/\\.0+$/, '') == caller\n  }\n}\ndef ok = 'yes'\ndef message = ''\ndef stored = ''\nif (pbs.isEmpty()) {\n  ok = 'no'\n  message = 'No playbook found with key ' + key + '.'\n} else if (caller.isEmpty() || !(txt((pbs[0] instanceof Map) ? pbs[0]['ownerUserId'] : null) == caller || isAdmin ||\n    chatEditor(txt(props(pbs[0])['chat_id'])))) {\n  ok = 'no'\n  message = 'Only an editor of this playbook can save its chat. Nothing was written.'\n} else {\n  stored = txt(props(pbs[0])['chat_id'])\n}\nresult = [ok: ok.toString(), message: message.toString(), stored_chat_id: stored.toString(), has_chat: (stored.isEmpty() ? 'no' : 'yes')]",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "playbook_key": "{{ n_70lv5.outputs.result.playbook_key }}",
+            "playbooks": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_1lnec.outputs.objects }}",
+              "items": "{{ n_1lnec.outputs.objects[0] }}"
+            },
+            "user_id": "{{ __RUN__.outputs.userId }}",
+            "roles": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_b5rol.outputs.userRoles }}",
+              "items": "{{ n_b5rol.outputs.userRoles[0] }}"
+            },
+            "legal_access": "{{ n_b5set.outputs.objects[0].properties.legalAccess }}",
+            "chats": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_b5cht.outputs.objects }}",
+              "items": "{{ n_b5cht.outputs.objects[0] }}"
+            }
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Check the playbook exists and the caller owns it",
+        "title": "Execute Groovy code",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "ycs10-1",
+        "id": "n_2wyeg",
+        "index": 10,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_k4t9w.outputs.result.ok }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "no"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Not found, or not the owner?",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_2wyeg@ycs10-1@y",
+        "id": "n_i44yk",
+        "index": 11,
+        "inputs": {
+          "result": {
+            "action_taken": "none",
+            "chat_id": "=\"\"",
+            "message": "{{ n_k4t9w.outputs.result.message }}",
+            "playbook_key": "{{ n_70lv5.outputs.result.playbook_key }}",
+            "success": false
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Report the refusal without writing anything",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "ycs10-1",
+        "id": "n_fkzr4",
+        "index": 12,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_k4t9w.outputs.result.has_chat }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "yes"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "The first stored id stays: a chat id is already stored?",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_fkzr4@ycs10-1@y",
+        "id": "n_5yzts",
+        "index": 13,
+        "inputs": {
+          "result": {
+            "action_taken": "already_saved",
+            "chat_id": "{{ n_k4t9w.outputs.result.stored_chat_id }}",
+            "message": "This playbook already keeps a chat, so its stored chat id was kept.",
+            "playbook_key": "{{ n_70lv5.outputs.result.playbook_key }}",
+            "success": true
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Keep the stored chat and report it",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_update_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "ycs10-1",
+        "id": "n_pff36",
+        "index": 14,
+        "inputs": {
+          "numberOfRecordsToUpdate": "SINGLE",
+          "triggerInputCondition": {
+            "operator": "AND",
+            "filters": [
+              {
+                "property": "properties_playbook_key",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "{{ n_70lv5.outputs.result.playbook_key }}"
+                }
+              },
+              {
+                "operator": "OR",
+                "filters": [
+                  {
+                    "property": "properties_chat_id",
+                    "filter": {
+                      "operator": "MISSING"
+                    }
+                  },
+                  {
+                    "property": "properties_chat_id",
+                    "filter": {
+                      "operator": "EQUAL",
+                      "value": "=\"\""
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "object_type": "OBJ_lb_playbook",
+          "skipIfBlank": false,
+          "skipVersionCapture": false,
+          "updateFields": [
+            {
+              "actionType": "SET",
+              "fieldName": "properties.chat_id",
+              "setValue": "{{ n_70lv5.outputs.result.chat_id }}"
+            }
+          ],
+          "skipSchemaValidation": true,
+          "unsetIfNull": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Store the chat id only while the playbook still keeps none",
+        "title": "Update records by query",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "ycs10-1",
+        "id": "n_mnlnm",
+        "index": 15,
+        "inputs": {
+          "triggerInputCondition": {
+            "operator": "AND",
+            "filters": [
+              {
+                "property": "properties_playbook_key",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "{{ n_70lv5.outputs.result.playbook_key }}"
+                }
+              }
+            ]
+          },
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "OBJ_lb_playbook",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "page": {
+            "limit": 1,
+            "offset": 0,
+            "paginateBy": "OFFSET"
+          },
+          "fields": [
+            "properties.playbook_key",
+            "properties.chat_id"
+          ],
+          "includeTotalCount": false,
+          "numberOfRecordsToFetch": "MULTIPLE",
+          "readThroughSessionVariables": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Read the stored chat id back",
+        "title": "Fetch records",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "ycs10-1",
+        "id": "n_4rx6k",
+        "index": 16,
+        "inputs": {
+          "output": {
+            "properties": {
+              "action_taken": {
+                "title": "Action taken",
+                "type": "string"
+              },
+              "chat_id": {
+                "title": "Stored chat id",
+                "type": "string"
+              },
+              "message": {
+                "title": "Message",
+                "type": "string"
+              },
+              "success": {
+                "title": "Success",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "success",
+              "message",
+              "action_taken",
+              "chat_id"
+            ],
+            "type": "object"
+          },
+          "input": {
+            "properties": {
+              "chat_id": {
+                "title": "Chat id",
+                "type": "string"
+              },
+              "playbooks": {
+                "items": {
+                  "type": "object"
+                },
+                "title": "Playbooks",
+                "type": "array"
+              }
+            },
+            "type": "object"
+          },
+          "code": "def val = { String n -> binding.hasVariable(n) ? binding.getVariable(n) : null }\ndef txt = { v -> v == null ? '' : v.toString().trim() }\ndef props = { r -> (r instanceof Map && r['properties'] instanceof Map) ? r['properties'] : [:] }\ndef wanted = txt(val('chat_id'))\ndef pbs = (val('playbooks') ?: []) as List\ndef stored = pbs.isEmpty() ? '' : txt(props(pbs[0])['chat_id'])\ndef success = true\ndef action = 'saved'\ndef message = 'Saved the chat on the playbook.'\nif (pbs.isEmpty()) {\n  success = false\n  action = 'none'\n  message = 'The playbook was removed while its chat was being saved. Nothing was kept.'\n} else if (stored.isEmpty()) {\n  success = false\n  action = 'none'\n  message = 'The chat id could not be saved on the playbook. Try again.'\n} else if (stored != wanted) {\n  // Another chat was stored first; the first stored id stays.\n  action = 'already_saved'\n  message = 'This playbook already keeps a chat, so its stored chat id was kept.'\n}\nresult = [success: success, message: message.toString(), action_taken: action.toString(), chat_id: stored.toString()]",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "chat_id": "{{ n_70lv5.outputs.result.chat_id }}",
+            "playbooks": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_mnlnm.outputs.objects }}",
+              "items": "{{ n_mnlnm.outputs.objects[0] }}"
+            }
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Say which chat id the playbook keeps now",
+        "title": "Execute Groovy code",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "ycs10-1",
+        "id": "n_2x92v",
+        "index": 17,
+        "inputs": {
+          "result": {
+            "action_taken": "{{ n_4rx6k.outputs.result.action_taken }}",
+            "chat_id": "{{ n_4rx6k.outputs.result.chat_id }}",
+            "message": "{{ n_4rx6k.outputs.result.message }}",
+            "playbook_key": "{{ n_70lv5.outputs.result.playbook_key }}",
+            "success": "{{ n_4rx6k.outputs.result.success }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Report the stored chat id",
+        "title": "Respond to automation",
+        "type": "STOP"
+      }
+    ],
+    "ownerUserId": -1,
+    "settings": {
+      "enableNodeLevelLogging": true,
+      "enableRunLogging": true,
+      "enableVariableLogging": true,
+      "route": {
+        "default": false,
+        "tierName": "global"
+      }
+    },
+    "standard": false,
+    "tags": [
+      "AI Generated",
+      "Nebula",
+      "Clavia-legal"
+    ],
+    "version": 17,
+    "entityType": "WORKFLOW_DEFINITION"
+  }
+}

@@ -1,0 +1,995 @@
+{
+  "schemaVersion": 1,
+  "key": "WORKFLOW_DEFINITION:6af8a59ef26c5b449bbf156e",
+  "entityType": "WORKFLOW_DEFINITION",
+  "id": "6af8a59ef26c5b449bbf156e",
+  "version": 14,
+  "cachedAt": "2026-11-23T16:45:44.163Z",
+  "source": "solution-refresh",
+  "ref": {
+    "id": "6af8a59ef26c5b449bbf156e",
+    "type": "WORKFLOW_DEFINITION",
+    "state": "COMPLETED"
+  },
+  "entity": {
+    "appsUsed": [],
+    "createdTime": 1794680222867,
+    "deleted": false,
+    "deployedVersion": 9,
+    "deploymentState": {
+      "deployedAt": 1794916920827,
+      "deployedBy": -1,
+      "deployedDefinitionId": "6afc42383fdbd92d6f34252e",
+      "deploymentNotes": "LB-620: records a DocuSign post for one request at a time",
+      "status": "DEPLOYED",
+      "version": 9,
+      "workflowVersion": 12
+    },
+    "edges": [
+      {
+        "fromNodeId": "n_TXT68",
+        "id": "next@n_TXT68@n_Artyx",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_Artyx",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_Artyx",
+        "id": "next@n_Artyx@n_gAUYu",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_gAUYu",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_gAUYu",
+        "id": "next@n_gAUYu@n_K8KNx",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_K8KNx",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_K8KNx",
+        "id": "next@n_K8KNx@n_eWJbI",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_eWJbI",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_eWJbI",
+        "id": "next@n_eWJbI@n_z6Fqr",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_z6Fqr",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_z6Fqr",
+        "id": "next@n_z6Fqr@n_lO4Z8",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_lO4Z8",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_lO4Z8",
+        "id": "next@n_lO4Z8@n_2bT8y",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_2bT8y",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_2bT8y",
+        "id": "if@n_2bT8y@n_AZoUN",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_AZoUN",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_AZoUN",
+        "id": "next@n_AZoUN@n_FJC1P",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_FJC1P",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_FJC1P",
+        "id": "next@n_FJC1P@n_tell",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_tell",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_2bT8y",
+        "id": "next@n_2bT8y@n_still",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_still",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_8Uhis",
+        "id": "next@n_8Uhis@n_PWb4L",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_PWb4L",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_tell",
+        "id": "next@n_tell@n_jqkpC",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_jqkpC",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_still",
+        "id": "next@n_still@n_stillQ",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_stillQ",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_stillQ",
+        "id": "if@n_stillQ@n_8Uhis",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_8Uhis",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_stillQ",
+        "id": "next@n_stillQ@n_gone",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_gone",
+        "type": "next"
+      }
+    ],
+    "grants": {
+      "configs": [
+        {
+          "permissions": [
+            "CE",
+            "VIEW_RUNS",
+            "V"
+          ],
+          "principalType": "GLOBAL"
+        }
+      ]
+    },
+    "id": "6af8a59ef26c5b449bbf156e",
+    "lastModifiedBy": 19752,
+    "lastPlatformUpdateBy": 19752,
+    "lastPlatformUpdateOn": 1795005553462,
+    "lcName": "legal intake | docusign event apply",
+    "modifiedTime": 1795005553462,
+    "name": "Legal Intake | DocuSign Event Apply",
+    "nodes": [
+      {
+        "context": {
+          "appName": "callables",
+          "resourceVersion": 1394,
+          "resourceName": "callables_from_automation"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_jLonu-1",
+        "id": "n_TXT68",
+        "index": 1,
+        "inputs": {
+          "result": {
+            "additionalProperties": false,
+            "properties": {
+              "applied": {
+                "type": "boolean"
+              },
+              "error": {
+                "type": "string"
+              },
+              "later": {
+                "type": "boolean"
+              },
+              "ok": {
+                "type": "boolean"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "setup": {
+            "additionalProperties": false,
+            "properties": {
+              "appId": {
+                "description": "The app the envelope was sent from (Event In reads it off the envelope); its open request page is told to read again",
+                "title": "The app it was sent from",
+                "type": "string"
+              },
+              "dsEvent": {
+                "additionalProperties": true,
+                "title": "DocuSign's post",
+                "type": "object"
+              },
+              "envelopeId": {
+                "title": "Our envelope",
+                "type": "string"
+              },
+              "event": {
+                "title": "Event",
+                "type": "string"
+              },
+              "requestId": {
+                "title": "Request",
+                "type": "string"
+              }
+            },
+            "required": [],
+            "type": "object"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Trigger via automation",
+        "trigger": {
+          "type": "CALLABLE"
+        },
+        "type": "START"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceVersion": 1673,
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_jLonu-1",
+        "id": "n_Artyx",
+        "index": 2,
+        "inputs": {
+          "triggerInputCondition": {
+            "filters": [
+              {
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "default"
+                },
+                "property": "properties_key"
+              }
+            ],
+            "operator": "AND"
+          },
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "legal_intake_settings",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "page": {
+            "limit": 1,
+            "paginateBy": "OFFSET"
+          },
+          "includeTotalCount": false,
+          "numberOfRecordsToFetch": "MULTIPLE",
+          "readThroughSessionVariables": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Storage",
+        "title": "Settings (automation ids)",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "standard_entities",
+          "resourceVersion": 0,
+          "resourceName": "standard_entities_get_connections",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_jLonu-1",
+        "id": "n_gAUYu",
+        "index": 3,
+        "inputs": {
+          "triggerInputCondition": {
+            "filters": [
+              {
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "docusign"
+                },
+                "property": "appName"
+              },
+              {
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "true"
+                },
+                "property": "active"
+              }
+            ],
+            "operator": "AND"
+          },
+          "offset": 0,
+          "size": 50
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Get connections",
+        "title": "The tenant's active DocuSign connections",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_jLonu-1",
+        "id": "n_K8KNx",
+        "index": 4,
+        "inputs": {
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "appId": {
+                "type": "string"
+              },
+              "connectionId": {
+                "title": "connectionId",
+                "type": "string"
+              },
+              "now": {
+                "title": "now",
+                "type": "integer"
+              },
+              "retryAt": {
+                "title": "retryAt",
+                "type": "integer"
+              },
+              "until": {
+                "title": "until",
+                "type": "integer"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "appId": {
+                "type": "string"
+              },
+              "connections": {
+                "items": {
+                  "type": "object"
+                },
+                "title": "connections",
+                "type": "array"
+              },
+              "settings": {
+                "title": "settings",
+                "type": "object"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "code": "// the company's DocuSign connection, picked as Legal Intake | DocuSign picks it: the one chosen in Settings › Signing, else the only one\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\nMap st = asMap(binding.hasVariable('settings') ? settings : null)\nString chosen = str(asMap(asMap(st.signing).docusign).connectionId)\nList active = (binding.hasVariable('connections') && connections instanceof List ? connections : []).findAll { it instanceof Map && it.id }\nlong now = System.currentTimeMillis()\n// the claim on the request lasts two minutes, so a run that died never holds it for long\n// the app whose open request page is told to read again: the one the envelope was sent from, else Settings' Clavia app\nString app = str(binding.hasVariable('appId') ? appId : null) ?: str(asMap(st.legalAccess).applicationId)\nreturn [appId: app, connectionId: chosen ?: (active.size() == 1 ? str(active[0].id) : ''), now: now, until: now + 120000L, retryAt: now + 30000L]",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "appId": "{{ n_TXT68.outputs.appId }}",
+            "connections": "{{ n_gAUYu.outputs.connections }}",
+            "settings": "{{ n_Artyx.outputs.objects[0].properties }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Groovy",
+        "title": "The DocuSign connection and the claim's times",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceVersion": 3079,
+          "resourceName": "storage_by_unifyapps_update_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_jLonu-1",
+        "id": "n_eWJbI",
+        "index": 5,
+        "inputs": {
+          "numberOfRecordsToUpdate": "SINGLE",
+          "triggerInputCondition": {
+            "filters": [
+              {
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "{{ n_TXT68.outputs.requestId }}"
+                },
+                "property": "id"
+              },
+              {
+                "filter": {
+                  "operator": "MISSING"
+                },
+                "property": "properties_dsEventLock"
+              }
+            ],
+            "operator": "AND"
+          },
+          "object_type": "legal_request",
+          "skipIfBlank": false,
+          "updateFields": [
+            {
+              "actionType": "SET",
+              "fieldName": "properties.dsEventLock",
+              "setValue": "{{ n_K8KNx.outputs.result.until }}"
+            }
+          ],
+          "page": {
+            "limit": 1,
+            "offset": 0
+          },
+          "skipSchemaValidation": true,
+          "unsetIfNull": false
+        },
+        "skip": false,
+        "subTitle": "Storage",
+        "title": "Claim the request: no one holds it",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceVersion": 3079,
+          "resourceName": "storage_by_unifyapps_update_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_jLonu-1",
+        "id": "n_z6Fqr",
+        "index": 6,
+        "inputs": {
+          "numberOfRecordsToUpdate": "SINGLE",
+          "triggerInputCondition": {
+            "filters": [
+              {
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "{{ n_TXT68.outputs.requestId }}"
+                },
+                "property": "id"
+              },
+              {
+                "filter": {
+                  "operator": "LT",
+                  "value": "{{ n_K8KNx.outputs.result.now }}"
+                },
+                "property": "properties_dsEventLock"
+              }
+            ],
+            "operator": "AND"
+          },
+          "object_type": "legal_request",
+          "skipIfBlank": false,
+          "updateFields": [
+            {
+              "actionType": "SET",
+              "fieldName": "properties.dsEventLock",
+              "setValue": "{{ n_K8KNx.outputs.result.until }}"
+            }
+          ],
+          "page": {
+            "limit": 1,
+            "offset": 0
+          },
+          "skipSchemaValidation": true,
+          "unsetIfNull": false
+        },
+        "skip": false,
+        "subTitle": "Storage",
+        "title": "Claim the request: its last claim ran out",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_jLonu-1",
+        "id": "n_lO4Z8",
+        "index": 7,
+        "inputs": {
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "claimed": {
+                "title": "claimed",
+                "type": "string"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "first": {
+                "title": "first",
+                "type": "string"
+              },
+              "second": {
+                "title": "second",
+                "type": "string"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "code": "// the request is this run's when either claim took it: free, or held past its two minutes\ndef yes = { String n -> binding.hasVariable(n) && String.valueOf(binding.getVariable(n)) == 'true' }\nreturn [claimed: (yes('first') || yes('second')) ? 'true' : 'false']",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "first": "{{ n_eWJbI.outputs.result }}",
+            "second": "{{ n_z6Fqr.outputs.result }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Groovy",
+        "title": "Is the request this run's?",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_jLonu-1",
+        "id": "n_2bT8y",
+        "index": 8,
+        "inputs": {
+          "filters": [
+            {
+              "filter": {
+                "operator": "EQUAL",
+                "value": "true"
+              },
+              "property": "{{ n_lO4Z8.outputs.result.claimed }}"
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Condition",
+        "title": "Claimed?",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceVersion": 524,
+          "resourceName": "callables_call_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "n_2bT8y@_jLonu-1@y",
+        "id": "n_AZoUN",
+        "index": 9,
+        "inputs": {
+          "automationId": "6af2bb475a29e6a9be4f9408",
+          "runtimeConnections": {
+            "docusign": "{{ n_K8KNx.outputs.result.connectionId }}"
+          },
+          "synchronous": true,
+          "parameters": {
+            "dsConnectionId": "{{ n_K8KNx.outputs.result.connectionId }}",
+            "dsEvent": "{{ n_TXT68.outputs.dsEvent }}",
+            "envelopeId": "{{ n_TXT68.outputs.envelopeId }}",
+            "op": "sync",
+            "requestId": "{{ n_TXT68.outputs.requestId }}"
+          },
+          "version": "-1",
+          "executeOnSameVM": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Record DocuSign's post (DocuSign actions, op sync)",
+        "type": "CALL_WORKFLOW"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceVersion": 3079,
+          "resourceName": "storage_by_unifyapps_update_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_2bT8y@_jLonu-1@y",
+        "id": "n_FJC1P",
+        "index": 10,
+        "inputs": {
+          "numberOfRecordsToUpdate": "SINGLE",
+          "triggerInputCondition": {
+            "filters": [
+              {
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "{{ n_TXT68.outputs.requestId }}"
+                },
+                "property": "id"
+              },
+              {
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "{{ n_K8KNx.outputs.result.until }}"
+                },
+                "property": "properties_dsEventLock"
+              }
+            ],
+            "operator": "AND"
+          },
+          "object_type": "legal_request",
+          "skipIfBlank": false,
+          "updateFields": [
+            {
+              "actionType": "SET",
+              "fieldName": "properties.dsEventLock",
+              "setValue": 0
+            }
+          ],
+          "page": {
+            "limit": 1,
+            "offset": 0
+          },
+          "skipSchemaValidation": true,
+          "unsetIfNull": false
+        },
+        "skip": false,
+        "subTitle": "Storage",
+        "title": "Let the request go (only this run's claim)",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceVersion": 1395,
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_2bT8y@_jLonu-1@y",
+        "id": "n_jqkpC",
+        "index": 11,
+        "inputs": {
+          "result": {
+            "applied": true,
+            "error": "{{ n_AZoUN.outputs.error }}",
+            "later": false,
+            "ok": true
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Recorded",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceVersion": 62,
+          "resourceName": "callables_schedule_a_callable",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_stillQ@n_2bT8y@_jLonu-1@n@y",
+        "id": "n_8Uhis",
+        "index": 12,
+        "inputs": {
+          "automation_id": "{{ __RUN__.outputs.workflowId }}",
+          "start_time": "{{ n_K8KNx.outputs.result.retryAt }}",
+          "runtimeConnections": {},
+          "schedule_type": "ONE_TIME",
+          "cancel_existing": true,
+          "parameters": {
+            "appId": "{{ n_TXT68.outputs.appId }}",
+            "dsEvent": "{{ n_TXT68.outputs.dsEvent }}",
+            "envelopeId": "{{ n_TXT68.outputs.envelopeId }}",
+            "event": "{{ n_TXT68.outputs.event }}",
+            "requestId": "{{ n_TXT68.outputs.requestId }}"
+          },
+          "schedule_name": "docusign-event-{{ n_TXT68.outputs.envelopeId }}",
+          "version": "-1"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Busy: try again in 30 seconds (a newer post for this envelope replaces it)",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceVersion": 1395,
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_stillQ@n_2bT8y@_jLonu-1@n@y",
+        "id": "n_PWb4L",
+        "index": 13,
+        "inputs": {
+          "result": {
+            "applied": false,
+            "error": "=\"\"",
+            "later": true,
+            "ok": true
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Busy, tried again later",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "utility_by_unifyapps",
+          "resourceName": "utility_by_unifyapps_send_mqtt_request",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "n_2bT8y@_jLonu-1@y",
+        "id": "n_tell",
+        "index": 14,
+        "inputs": {
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "envelopeId": {
+                "type": "string"
+              },
+              "event": {
+                "type": "string"
+              },
+              "requestId": {
+                "type": "string"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "topicName": "legal_request_changed_{{ n_TXT68.outputs.requestId }}",
+          "applicationId": "{{ n_K8KNx.outputs.result.appId }}",
+          "parameters": {
+            "envelopeId": "{{ n_TXT68.outputs.envelopeId }}",
+            "event": "{{ n_TXT68.outputs.event }}",
+            "requestId": "{{ n_TXT68.outputs.requestId }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "on the app it was sent from; a failed send changes nothing, the page also reads every 45 seconds",
+        "title": "Tell the open request page to read again",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceVersion": 1673,
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_2bT8y@_jLonu-1@n",
+        "id": "n_still",
+        "index": 15,
+        "inputs": {
+          "triggerInputCondition": {
+            "filters": [
+              {
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "{{ n_TXT68.outputs.requestId }}"
+                },
+                "property": "id"
+              }
+            ],
+            "operator": "AND"
+          },
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "legal_request",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "sortBy": [],
+          "translationsOption": "DEFAULT",
+          "page": {
+            "limit": 1,
+            "paginateBy": "OFFSET"
+          },
+          "includeTotalCount": false,
+          "numberOfRecordsToFetch": "MULTIPLE",
+          "readThroughSessionVariables": false
+        },
+        "skip": false,
+        "subTitle": "one deleted while its post waited has nothing to record",
+        "title": "Is the request still there?",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_2bT8y@_jLonu-1@n",
+        "id": "n_stillQ",
+        "index": 16,
+        "inputs": {
+          "filters": [
+            {
+              "filter": {
+                "operator": "EXISTS"
+              },
+              "property": "{{ n_still.outputs.objects[0].id }}"
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Condition",
+        "title": "Still there?",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceVersion": 1395,
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_stillQ@n_2bT8y@_jLonu-1@n@n",
+        "id": "n_gone",
+        "index": 17,
+        "inputs": {
+          "result": {
+            "applied": false,
+            "error": "the request no longer exists",
+            "later": false,
+            "ok": true
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Gone: nothing to record",
+        "type": "STOP"
+      }
+    ],
+    "ownerUserId": 197426,
+    "settings": {
+      "enableNodeLevelLogging": true,
+      "enableRunLogging": true,
+      "enableVariableLogging": true,
+      "route": {
+        "default": false,
+        "tierName": "global"
+      }
+    },
+    "standard": true,
+    "tags": [
+      "Clavia-legal"
+    ],
+    "version": 14,
+    "entityType": "WORKFLOW_DEFINITION"
+  }
+}

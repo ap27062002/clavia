@@ -1,0 +1,797 @@
+{
+  "schemaVersion": 1,
+  "key": "ENTITY_TYPE:legal_comment",
+  "entityType": "ENTITY_TYPE",
+  "id": "legal_comment",
+  "version": 11,
+  "cachedAt": "2026-11-23T16:45:34.896Z",
+  "source": "solution-refresh",
+  "ref": {
+    "id": "legal_comment",
+    "type": "ENTITY_TYPE",
+    "state": "COMPLETED"
+  },
+  "entity": {
+    "columnCounts": 19,
+    "createdTime": 1792867265556,
+    "deleted": false,
+    "description": "A comment thread on one version of a request document: the quoted words it is about, who it is for, who has it, and the replies.",
+    "grants": {
+      "configs": [
+        {
+          "permissions": [
+            "V"
+          ],
+          "principalType": "GLOBAL"
+        }
+      ]
+    },
+    "id": "legal_comment",
+    "input": {
+      "type": "SCHEMA_AND_LAYOUT",
+      "dynamic": false,
+      "layout": {
+        "requestId": {
+          "ui:options": {
+            "multiple": false,
+            "ua:payload": {
+              "lookupType": "ENTITY_ID:legal_request",
+              "type": "ByQuery"
+            }
+          },
+          "ui:widget": "LookupWidget"
+        },
+        "documentId": {
+          "ui:options": {
+            "multiple": false,
+            "ua:payload": {
+              "lookupType": "ENTITY_ID:legal_document",
+              "type": "ByQuery"
+            }
+          },
+          "ui:widget": "LookupWidget"
+        },
+        "ui:order": [
+          "requestId",
+          "documentId",
+          "version",
+          "quote",
+          "blockId",
+          "clause",
+          "author",
+          "text",
+          "mentions",
+          "assignee",
+          "assigneeName",
+          "status",
+          "replies",
+          "at",
+          "editedAt",
+          "removed",
+          "playbookId",
+          "playbookClauseId"
+        ],
+        "assignee": {
+          "ui:options": {
+            "multiple": false,
+            "ua:payload": {
+              "lookupType": "USER",
+              "type": "ByQuery"
+            }
+          },
+          "ui:widget": "LookupWidget"
+        }
+      },
+      "schema": {
+        "additionalProperties": false,
+        "type": "object",
+        "properties": {
+          "assignee": {
+            "filterable": true,
+            "foreignKey": {
+              "reference": "USER"
+            },
+            "foreignKeyConstraintEnforced": false,
+            "format": "single-select",
+            "searchable": true,
+            "sortable": true,
+            "title": "Assigned to",
+            "type": "string"
+          },
+          "assigneeName": {
+            "filterable": true,
+            "searchable": true,
+            "sortable": true,
+            "title": "Assigned to (name)",
+            "type": "string"
+          },
+          "at": {
+            "dateFormat": "epoch",
+            "filterable": true,
+            "format": "date-time",
+            "sortable": true,
+            "title": "Written at",
+            "type": "integer"
+          },
+          "author": {
+            "additionalProperties": true,
+            "properties": {
+              "email": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "team": {
+                "type": "string"
+              },
+              "userId": {
+                "type": "string"
+              }
+            },
+            "title": "Person",
+            "type": "object"
+          },
+          "blockId": {
+            "filterable": true,
+            "searchable": true,
+            "sortable": true,
+            "title": "Paragraph",
+            "type": "string"
+          },
+          "clause": {
+            "filterable": true,
+            "searchable": true,
+            "sortable": true,
+            "title": "Clause",
+            "type": "string"
+          },
+          "documentId": {
+            "filterable": true,
+            "foreignKey": {
+              "reference": "ENTITY_ID:legal_document"
+            },
+            "foreignKeyConstraintEnforced": false,
+            "format": "single-select",
+            "searchable": true,
+            "sortable": true,
+            "title": "Document",
+            "type": "string"
+          },
+          "editedAt": {
+            "dateFormat": "epoch",
+            "filterable": true,
+            "format": "date-time",
+            "sortable": true,
+            "title": "Edited at",
+            "type": "integer"
+          },
+          "mentions": {
+            "items": {
+              "additionalProperties": true,
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "userId": {
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "title": "Mentioned",
+            "type": "array"
+          },
+          "playbookClauseId": {
+            "filterable": true,
+            "foreignKey": {
+              "reference": "ENTITY_ID:OBJ_lb_playbook_clause"
+            },
+            "foreignKeyConstraintEnforced": false,
+            "format": "single-select",
+            "searchable": true,
+            "sortable": true,
+            "title": "Playbook clause",
+            "type": "string"
+          },
+          "playbookId": {
+            "filterable": true,
+            "foreignKey": {
+              "reference": "ENTITY_ID:OBJ_lb_playbook"
+            },
+            "foreignKeyConstraintEnforced": false,
+            "format": "single-select",
+            "searchable": true,
+            "sortable": true,
+            "title": "Playbook",
+            "type": "string"
+          },
+          "quote": {
+            "format": "textarea",
+            "searchable": true,
+            "title": "Quoted words",
+            "type": "string"
+          },
+          "removed": {
+            "filterable": true,
+            "sortable": true,
+            "title": "Removed",
+            "type": "boolean"
+          },
+          "replies": {
+            "items": {
+              "additionalProperties": true,
+              "properties": {
+                "at": {
+                  "type": "integer"
+                },
+                "author": {
+                  "additionalProperties": true,
+                  "properties": {
+                    "email": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "team": {
+                      "type": "string"
+                    },
+                    "userId": {
+                      "type": "string"
+                    }
+                  },
+                  "title": "Person",
+                  "type": "object"
+                },
+                "edited": {
+                  "type": "boolean"
+                },
+                "id": {
+                  "type": "string"
+                },
+                "text": {
+                  "type": "string"
+                }
+              },
+              "title": "Reply",
+              "type": "object"
+            },
+            "title": "Replies",
+            "type": "array"
+          },
+          "requestId": {
+            "filterable": true,
+            "foreignKey": {
+              "reference": "ENTITY_ID:legal_request"
+            },
+            "foreignKeyConstraintEnforced": false,
+            "format": "single-select",
+            "searchable": true,
+            "sortable": true,
+            "title": "Request",
+            "type": "string"
+          },
+          "status": {
+            "filterable": true,
+            "format": "single-select",
+            "oneOf": [
+              {
+                "const": "open",
+                "title": "Open"
+              },
+              {
+                "const": "replied",
+                "title": "Replied"
+              },
+              {
+                "const": "resolved",
+                "title": "Resolved"
+              }
+            ],
+            "searchable": true,
+            "sortable": true,
+            "title": "Status",
+            "type": "string"
+          },
+          "text": {
+            "format": "textarea",
+            "searchable": true,
+            "title": "Comment",
+            "type": "string"
+          },
+          "version": {
+            "filterable": true,
+            "sortable": true,
+            "title": "Version",
+            "type": "integer"
+          },
+          "word": {
+            "additionalProperties": true,
+            "description": "Set on a thread read from a Word file (key, its Word id, the file and version it came from, where in the text, who brought it in), and on any thread whose words a later version's Word file also carries (versions)",
+            "properties": {
+              "at": {
+                "type": "integer"
+              },
+              "file": {
+                "type": "string"
+              },
+              "id": {
+                "type": "string"
+              },
+              "importedBy": {
+                "additionalProperties": true,
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "userId": {
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              },
+              "key": {
+                "type": "string"
+              },
+              "occurrence": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "place": {
+                "description": "which place in the text the quoted words are, counting from 0, when the same words occur more than once",
+                "type": "integer"
+              },
+              "version": {
+                "type": "integer"
+              },
+              "versions": {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              }
+            },
+            "title": "From Word",
+            "type": "object"
+          }
+        },
+        "required": []
+      }
+    },
+    "lastModifiedBy": 19752,
+    "lastPlatformUpdateBy": 19752,
+    "lastPlatformUpdateOn": 1795005539240,
+    "lcName": "legal | comment",
+    "metadata": {
+      "additionalSearchStoreEnabled": false,
+      "auditable": false,
+      "autoGeneratedFields": [],
+      "cacheable": false,
+      "captureActivity": false,
+      "captureReferences": false,
+      "captureReporting": false,
+      "dateFields": [
+        "at",
+        "editedAt"
+      ],
+      "deleteStaleEntitiesOnConfigSync": false,
+      "deployable": false,
+      "derivedEdgeEntity": false,
+      "encryptedFields": [],
+      "external": false,
+      "filterableFields": [
+        "assignee",
+        "assigneeName",
+        "at",
+        "author",
+        "author.name",
+        "author.team",
+        "author.userId",
+        "author.email",
+        "blockId",
+        "clause",
+        "documentId",
+        "editedAt",
+        "mentions",
+        "mentions.name",
+        "mentions.userId",
+        "playbookClauseId",
+        "playbookId",
+        "quote",
+        "removed",
+        "replies",
+        "replies.at",
+        "replies.edited",
+        "replies.author",
+        "replies.author.name",
+        "replies.author.team",
+        "replies.author.userId",
+        "replies.author.email",
+        "replies.id",
+        "replies.text",
+        "requestId",
+        "status",
+        "text",
+        "version",
+        "word",
+        "word.at",
+        "word.file",
+        "word.versions",
+        "word.id",
+        "word.occurrence",
+        "word.place",
+        "word.version",
+        "word.key",
+        "word.importedBy",
+        "word.importedBy.name",
+        "word.importedBy.userId"
+      ],
+      "graphType": "LEGACY_MDM",
+      "hasTimeSeriesRecords": true,
+      "hashedFields": [],
+      "inaccessibleFromUI": false,
+      "includeInDependency": false,
+      "nameField": "",
+      "partFields": [],
+      "piiFields": [],
+      "primaryKeyField": "",
+      "referenceKeys": [
+        {
+          "key": "properties.documentId",
+          "referenceType": "legal_document"
+        },
+        {
+          "key": "properties.playbookClauseId",
+          "referenceType": "OBJ_lb_playbook_clause"
+        },
+        {
+          "key": "properties.playbookId",
+          "referenceType": "OBJ_lb_playbook"
+        },
+        {
+          "key": "properties.requestId",
+          "referenceType": "legal_request"
+        }
+      ],
+      "scdType2Enabled": false,
+      "schemaValidationEnabled": true,
+      "searchableFields": [
+        "assignee",
+        "assigneeName",
+        "blockId",
+        "clause",
+        "documentId",
+        "playbookClauseId",
+        "playbookId",
+        "quote",
+        "requestId",
+        "status",
+        "text"
+      ],
+      "sessionBackedStorageEnabled": false,
+      "skipConfigSyncIfModified": false,
+      "skipDeletedEntityBackup": false,
+      "skipFetchBeforeUpdate": false,
+      "skipIndexLimitValidation": false,
+      "skipPermissionCheckForAggregation": false,
+      "skipPermissionsFilter": false,
+      "skipReportingEventsOrdering": false,
+      "skipRoutineLoad": false,
+      "skipTotalHitsInAggregation": false,
+      "skipVersionIncrementOnUpdate": false,
+      "storeDetails": {
+        "store": "MONGO",
+        "uniqueKeySupported": true
+      },
+      "supportsDistinctValues": false,
+      "supportsWebhook": true,
+      "syncFromSourceCustomer": false,
+      "translateStandardRecordsOnly": false,
+      "translationsEnabled": false,
+      "uniqueKeyFields": [],
+      "urlValidationEnabledFields": [],
+      "useCachedEntityStoreForAutomations": false,
+      "userLevelEncryption": false,
+      "vectorFields": [],
+      "versioningEnabled": false
+    },
+    "modifiedTime": 1795005539240,
+    "name": "Legal | Comment",
+    "ownerUserId": 195542,
+    "packaged": true,
+    "pluralName": "Legal | Comments",
+    "schema": {
+      "type": "SCHEMA",
+      "dynamic": false,
+      "schema": {
+        "additionalProperties": false,
+        "type": "object",
+        "properties": {
+          "assignee": {
+            "filterable": true,
+            "foreignKey": {
+              "reference": "USER"
+            },
+            "foreignKeyConstraintEnforced": false,
+            "format": "single-select",
+            "searchable": true,
+            "sortable": true,
+            "title": "Assigned to",
+            "type": "string"
+          },
+          "assigneeName": {
+            "filterable": true,
+            "searchable": true,
+            "sortable": true,
+            "title": "Assigned to (name)",
+            "type": "string"
+          },
+          "at": {
+            "dateFormat": "epoch",
+            "filterable": true,
+            "format": "date-time",
+            "sortable": true,
+            "title": "Written at",
+            "type": "integer"
+          },
+          "author": {
+            "additionalProperties": true,
+            "properties": {
+              "email": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "team": {
+                "type": "string"
+              },
+              "userId": {
+                "type": "string"
+              }
+            },
+            "title": "Person",
+            "type": "object"
+          },
+          "blockId": {
+            "filterable": true,
+            "searchable": true,
+            "sortable": true,
+            "title": "Paragraph",
+            "type": "string"
+          },
+          "clause": {
+            "filterable": true,
+            "searchable": true,
+            "sortable": true,
+            "title": "Clause",
+            "type": "string"
+          },
+          "documentId": {
+            "filterable": true,
+            "foreignKey": {
+              "reference": "ENTITY_ID:legal_document"
+            },
+            "foreignKeyConstraintEnforced": false,
+            "format": "single-select",
+            "searchable": true,
+            "sortable": true,
+            "title": "Document",
+            "type": "string"
+          },
+          "editedAt": {
+            "dateFormat": "epoch",
+            "filterable": true,
+            "format": "date-time",
+            "sortable": true,
+            "title": "Edited at",
+            "type": "integer"
+          },
+          "mentions": {
+            "items": {
+              "additionalProperties": true,
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "userId": {
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "title": "Mentioned",
+            "type": "array"
+          },
+          "playbookClauseId": {
+            "filterable": true,
+            "foreignKey": {
+              "reference": "ENTITY_ID:OBJ_lb_playbook_clause"
+            },
+            "foreignKeyConstraintEnforced": false,
+            "format": "single-select",
+            "searchable": true,
+            "sortable": true,
+            "title": "Playbook clause",
+            "type": "string"
+          },
+          "playbookId": {
+            "filterable": true,
+            "foreignKey": {
+              "reference": "ENTITY_ID:OBJ_lb_playbook"
+            },
+            "foreignKeyConstraintEnforced": false,
+            "format": "single-select",
+            "searchable": true,
+            "sortable": true,
+            "title": "Playbook",
+            "type": "string"
+          },
+          "quote": {
+            "format": "textarea",
+            "searchable": true,
+            "title": "Quoted words",
+            "type": "string"
+          },
+          "removed": {
+            "filterable": true,
+            "sortable": true,
+            "title": "Removed",
+            "type": "boolean"
+          },
+          "replies": {
+            "items": {
+              "additionalProperties": true,
+              "properties": {
+                "at": {
+                  "type": "integer"
+                },
+                "author": {
+                  "additionalProperties": true,
+                  "properties": {
+                    "email": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "team": {
+                      "type": "string"
+                    },
+                    "userId": {
+                      "type": "string"
+                    }
+                  },
+                  "title": "Person",
+                  "type": "object"
+                },
+                "edited": {
+                  "type": "boolean"
+                },
+                "id": {
+                  "type": "string"
+                },
+                "text": {
+                  "type": "string"
+                }
+              },
+              "title": "Reply",
+              "type": "object"
+            },
+            "title": "Replies",
+            "type": "array"
+          },
+          "requestId": {
+            "filterable": true,
+            "foreignKey": {
+              "reference": "ENTITY_ID:legal_request"
+            },
+            "foreignKeyConstraintEnforced": false,
+            "format": "single-select",
+            "searchable": true,
+            "sortable": true,
+            "title": "Request",
+            "type": "string"
+          },
+          "status": {
+            "filterable": true,
+            "format": "single-select",
+            "oneOf": [
+              {
+                "const": "open",
+                "title": "Open"
+              },
+              {
+                "const": "replied",
+                "title": "Replied"
+              },
+              {
+                "const": "resolved",
+                "title": "Resolved"
+              }
+            ],
+            "searchable": true,
+            "sortable": true,
+            "title": "Status",
+            "type": "string"
+          },
+          "text": {
+            "format": "textarea",
+            "searchable": true,
+            "title": "Comment",
+            "type": "string"
+          },
+          "version": {
+            "filterable": true,
+            "sortable": true,
+            "title": "Version",
+            "type": "integer"
+          },
+          "word": {
+            "additionalProperties": true,
+            "description": "Set on a thread read from a Word file (key, its Word id, the file and version it came from, where in the text, who brought it in), and on any thread whose words a later version's Word file also carries (versions)",
+            "properties": {
+              "at": {
+                "type": "integer"
+              },
+              "file": {
+                "type": "string"
+              },
+              "id": {
+                "type": "string"
+              },
+              "importedBy": {
+                "additionalProperties": true,
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "userId": {
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              },
+              "key": {
+                "type": "string"
+              },
+              "occurrence": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "place": {
+                "description": "which place in the text the quoted words are, counting from 0, when the same words occur more than once",
+                "type": "integer"
+              },
+              "version": {
+                "type": "integer"
+              },
+              "versions": {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              }
+            },
+            "title": "From Word",
+            "type": "object"
+          }
+        },
+        "required": []
+      }
+    },
+    "standard": false,
+    "tags": [
+      "legal",
+      "intake",
+      "Clavia-legal"
+    ],
+    "version": 11,
+    "entityType": "ENTITY_TYPE"
+  }
+}

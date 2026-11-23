@@ -1,0 +1,658 @@
+{
+  "schemaVersion": 1,
+  "key": "ENTITY_TYPE:legal_email",
+  "entityType": "ENTITY_TYPE",
+  "id": "legal_email",
+  "version": 10,
+  "cachedAt": "2026-11-23T16:45:34.758Z",
+  "source": "solution-refresh",
+  "ref": {
+    "id": "legal_email",
+    "type": "ENTITY_TYPE",
+    "state": "COMPLETED"
+  },
+  "entity": {
+    "columnCounts": 22,
+    "createdTime": 1794322033342,
+    "deleted": false,
+    "description": "An email Clavia handed to Outlook as a draft in the sender's mailbox: who it is to, which document versions it attaches, and whether it was sent. Clavia never sends; it notices the send and the replies.",
+    "grants": {
+      "configs": [
+        {
+          "permissions": [
+            "V"
+          ],
+          "principalType": "GLOBAL"
+        }
+      ]
+    },
+    "id": "legal_email",
+    "input": {
+      "type": "SCHEMA_AND_LAYOUT",
+      "dynamic": false,
+      "layout": {
+        "requestId": {
+          "ui:options": {
+            "multiple": false,
+            "ua:payload": {
+              "lookupType": "ENTITY_ID:legal_request",
+              "type": "ByQuery"
+            }
+          },
+          "ui:widget": "LookupWidget"
+        },
+        "documentId": {
+          "ui:options": {
+            "multiple": false,
+            "ua:payload": {
+              "lookupType": "ENTITY_ID:legal_document",
+              "type": "ByQuery"
+            }
+          },
+          "ui:widget": "LookupWidget"
+        },
+        "ui:order": [
+          "requestId",
+          "documentId",
+          "to",
+          "subject",
+          "message",
+          "attachments",
+          "status",
+          "provider",
+          "mailbox",
+          "connectionId",
+          "outlookId",
+          "webLink",
+          "internetMessageId",
+          "conversationId",
+          "sentAt",
+          "sentTo",
+          "createdBy",
+          "createdAt",
+          "lockKey",
+          "replyIds",
+          "lastCheckedAt"
+        ]
+      },
+      "schema": {
+        "additionalProperties": false,
+        "type": "object",
+        "properties": {
+          "attachments": {
+            "items": {
+              "additionalProperties": true,
+              "properties": {
+                "docId": {
+                  "type": "string"
+                },
+                "fileName": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "version": {
+                  "type": "integer"
+                }
+              },
+              "type": "object"
+            },
+            "title": "Attachments",
+            "type": "array"
+          },
+          "connectionId": {
+            "filterable": true,
+            "searchable": true,
+            "sortable": true,
+            "title": "Connection",
+            "type": "string"
+          },
+          "conversationId": {
+            "filterable": true,
+            "searchable": true,
+            "sortable": true,
+            "title": "Conversation id",
+            "type": "string"
+          },
+          "createdAt": {
+            "dateFormat": "epoch",
+            "filterable": true,
+            "format": "date-time",
+            "sortable": true,
+            "title": "Created at",
+            "type": "integer"
+          },
+          "createdBy": {
+            "additionalProperties": true,
+            "properties": {
+              "email": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "userId": {
+                "type": "string"
+              }
+            },
+            "title": "Person",
+            "type": "object"
+          },
+          "documentId": {
+            "description": "The document the email was opened from",
+            "filterable": true,
+            "foreignKey": {
+              "reference": "ENTITY_ID:legal_document"
+            },
+            "foreignKeyConstraintEnforced": false,
+            "format": "single-select",
+            "searchable": true,
+            "sortable": true,
+            "title": "Document",
+            "type": "string"
+          },
+          "internetMessageId": {
+            "filterable": true,
+            "searchable": true,
+            "sortable": true,
+            "title": "Internet message id",
+            "type": "string"
+          },
+          "lastCheckedAt": {
+            "dateFormat": "epoch",
+            "filterable": true,
+            "format": "date-time",
+            "sortable": true,
+            "title": "Last checked in Outlook",
+            "type": "integer"
+          },
+          "lockKey": {
+            "description": "request|document while the handoff runs, the row id after",
+            "filterable": true,
+            "searchable": true,
+            "sortable": true,
+            "title": "One handoff at a time",
+            "type": "string"
+          },
+          "mailbox": {
+            "description": "The Outlook mailbox the draft was made in",
+            "filterable": true,
+            "searchable": true,
+            "sortable": true,
+            "title": "Mailbox",
+            "type": "string"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "outlookId": {
+            "filterable": true,
+            "searchable": true,
+            "sortable": true,
+            "title": "Outlook draft id",
+            "type": "string"
+          },
+          "provider": {
+            "filterable": true,
+            "searchable": true,
+            "sortable": true,
+            "title": "Provider",
+            "type": "string"
+          },
+          "replyIds": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Replies logged",
+            "type": "array"
+          },
+          "requestId": {
+            "filterable": true,
+            "foreignKey": {
+              "reference": "ENTITY_ID:legal_request"
+            },
+            "foreignKeyConstraintEnforced": false,
+            "format": "single-select",
+            "searchable": true,
+            "sortable": true,
+            "title": "Request",
+            "type": "string"
+          },
+          "sentAt": {
+            "dateFormat": "epoch",
+            "filterable": true,
+            "format": "date-time",
+            "sortable": true,
+            "title": "Sent at",
+            "type": "integer"
+          },
+          "sentTo": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Sent to",
+            "type": "array"
+          },
+          "status": {
+            "filterable": true,
+            "format": "single-select",
+            "oneOf": [
+              {
+                "const": "pending",
+                "title": "Being handed to Outlook"
+              },
+              {
+                "const": "draft",
+                "title": "Draft"
+              },
+              {
+                "const": "sent",
+                "title": "Sent"
+              }
+            ],
+            "searchable": true,
+            "sortable": true,
+            "title": "Status",
+            "type": "string"
+          },
+          "subject": {
+            "filterable": true,
+            "searchable": true,
+            "sortable": true,
+            "title": "Subject",
+            "type": "string"
+          },
+          "to": {
+            "items": {
+              "additionalProperties": true,
+              "properties": {
+                "email": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "userId": {
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "title": "To",
+            "type": "array"
+          },
+          "webLink": {
+            "title": "Outlook link",
+            "type": "string"
+          }
+        },
+        "required": []
+      }
+    },
+    "lastModifiedBy": 19752,
+    "lastPlatformUpdateBy": 19752,
+    "lastPlatformUpdateOn": 1795005539608,
+    "lcName": "legal | email",
+    "metadata": {
+      "additionalSearchStoreEnabled": false,
+      "auditable": false,
+      "autoGeneratedFields": [],
+      "cacheable": false,
+      "captureActivity": false,
+      "captureReferences": false,
+      "captureReporting": false,
+      "dateFields": [
+        "createdAt",
+        "lastCheckedAt",
+        "sentAt"
+      ],
+      "deleteStaleEntitiesOnConfigSync": false,
+      "deployable": false,
+      "derivedEdgeEntity": false,
+      "encryptedFields": [],
+      "external": false,
+      "filterableFields": [
+        "attachments",
+        "attachments.fileName",
+        "attachments.docId",
+        "attachments.title",
+        "attachments.version",
+        "connectionId",
+        "connectionIssue",
+        "conversationId",
+        "createdAt",
+        "createdBy",
+        "createdBy.name",
+        "createdBy.userId",
+        "createdBy.email",
+        "documentId",
+        "internetMessageId",
+        "lastCheckedAt",
+        "lockKey",
+        "mailbox",
+        "message",
+        "outlookId",
+        "provider",
+        "replyIds",
+        "requestId",
+        "sentAt",
+        "sentTo",
+        "status",
+        "subject",
+        "to",
+        "to.kind",
+        "to.name",
+        "to.userId",
+        "to.email",
+        "webLink"
+      ],
+      "graphType": "LEGACY_MDM",
+      "hasTimeSeriesRecords": true,
+      "hashedFields": [],
+      "inaccessibleFromUI": false,
+      "includeInDependency": false,
+      "nameField": "",
+      "partFields": [],
+      "piiFields": [],
+      "primaryKeyField": "",
+      "referenceKeys": [
+        {
+          "key": "properties.documentId",
+          "referenceType": "legal_document"
+        },
+        {
+          "key": "properties.requestId",
+          "referenceType": "legal_request"
+        }
+      ],
+      "scdType2Enabled": false,
+      "schemaValidationEnabled": true,
+      "searchableFields": [
+        "connectionId",
+        "conversationId",
+        "documentId",
+        "internetMessageId",
+        "lockKey",
+        "mailbox",
+        "outlookId",
+        "provider",
+        "requestId",
+        "status",
+        "subject"
+      ],
+      "sessionBackedStorageEnabled": false,
+      "skipConfigSyncIfModified": false,
+      "skipDeletedEntityBackup": false,
+      "skipFetchBeforeUpdate": false,
+      "skipIndexLimitValidation": false,
+      "skipPermissionCheckForAggregation": false,
+      "skipPermissionsFilter": false,
+      "skipReportingEventsOrdering": false,
+      "skipRoutineLoad": false,
+      "skipTotalHitsInAggregation": false,
+      "skipVersionIncrementOnUpdate": false,
+      "storeDetails": {
+        "store": "MONGO",
+        "uniqueKeySupported": true
+      },
+      "supportsDistinctValues": false,
+      "supportsWebhook": true,
+      "syncFromSourceCustomer": false,
+      "translateStandardRecordsOnly": false,
+      "translationsEnabled": false,
+      "uniqueKeyFields": [],
+      "urlValidationEnabledFields": [],
+      "useCachedEntityStoreForAutomations": false,
+      "userLevelEncryption": false,
+      "vectorFields": [],
+      "versioningEnabled": false
+    },
+    "modifiedTime": 1795005539608,
+    "name": "Legal | Email",
+    "ownerUserId": -1,
+    "packaged": true,
+    "pluralName": "Legal | Emails",
+    "schema": {
+      "type": "SCHEMA",
+      "dynamic": false,
+      "schema": {
+        "additionalProperties": false,
+        "type": "object",
+        "properties": {
+          "attachments": {
+            "items": {
+              "additionalProperties": true,
+              "properties": {
+                "docId": {
+                  "type": "string"
+                },
+                "fileName": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "version": {
+                  "type": "integer"
+                }
+              },
+              "type": "object"
+            },
+            "title": "Attachments",
+            "type": "array"
+          },
+          "connectionId": {
+            "filterable": true,
+            "searchable": true,
+            "sortable": true,
+            "title": "Connection",
+            "type": "string"
+          },
+          "connectionIssue": {
+            "description": "Legal Email | Check: the Outlook connection needs its person (outlook-reconnect, outlook-consent, outlook-wrong-account); empty once it answers",
+            "title": "Connection issue",
+            "type": "string"
+          },
+          "conversationId": {
+            "filterable": true,
+            "searchable": true,
+            "sortable": true,
+            "title": "Conversation id",
+            "type": "string"
+          },
+          "createdAt": {
+            "dateFormat": "epoch",
+            "filterable": true,
+            "format": "date-time",
+            "sortable": true,
+            "title": "Created at",
+            "type": "integer"
+          },
+          "createdBy": {
+            "additionalProperties": true,
+            "properties": {
+              "email": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "userId": {
+                "type": "string"
+              }
+            },
+            "title": "Person",
+            "type": "object"
+          },
+          "documentId": {
+            "description": "The document the email was opened from",
+            "filterable": true,
+            "foreignKey": {
+              "reference": "ENTITY_ID:legal_document"
+            },
+            "foreignKeyConstraintEnforced": false,
+            "format": "single-select",
+            "searchable": true,
+            "sortable": true,
+            "title": "Document",
+            "type": "string"
+          },
+          "internetMessageId": {
+            "filterable": true,
+            "searchable": true,
+            "sortable": true,
+            "title": "Internet message id",
+            "type": "string"
+          },
+          "lastCheckedAt": {
+            "dateFormat": "epoch",
+            "filterable": true,
+            "format": "date-time",
+            "sortable": true,
+            "title": "Last checked in Outlook",
+            "type": "integer"
+          },
+          "lockKey": {
+            "description": "request|document while the handoff runs, the row id after",
+            "filterable": true,
+            "searchable": true,
+            "sortable": true,
+            "title": "One handoff at a time",
+            "type": "string"
+          },
+          "mailbox": {
+            "description": "The Outlook mailbox the draft was made in",
+            "filterable": true,
+            "searchable": true,
+            "sortable": true,
+            "title": "Mailbox",
+            "type": "string"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "outlookId": {
+            "filterable": true,
+            "searchable": true,
+            "sortable": true,
+            "title": "Outlook draft id",
+            "type": "string"
+          },
+          "provider": {
+            "filterable": true,
+            "searchable": true,
+            "sortable": true,
+            "title": "Provider",
+            "type": "string"
+          },
+          "replyIds": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Replies logged",
+            "type": "array"
+          },
+          "requestId": {
+            "filterable": true,
+            "foreignKey": {
+              "reference": "ENTITY_ID:legal_request"
+            },
+            "foreignKeyConstraintEnforced": false,
+            "format": "single-select",
+            "searchable": true,
+            "sortable": true,
+            "title": "Request",
+            "type": "string"
+          },
+          "sentAt": {
+            "dateFormat": "epoch",
+            "filterable": true,
+            "format": "date-time",
+            "sortable": true,
+            "title": "Sent at",
+            "type": "integer"
+          },
+          "sentTo": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Sent to",
+            "type": "array"
+          },
+          "status": {
+            "filterable": true,
+            "format": "single-select",
+            "oneOf": [
+              {
+                "const": "pending",
+                "title": "Being handed to Outlook"
+              },
+              {
+                "const": "draft",
+                "title": "Draft"
+              },
+              {
+                "const": "sent",
+                "title": "Sent"
+              }
+            ],
+            "searchable": true,
+            "sortable": true,
+            "title": "Status",
+            "type": "string"
+          },
+          "subject": {
+            "filterable": true,
+            "searchable": true,
+            "sortable": true,
+            "title": "Subject",
+            "type": "string"
+          },
+          "to": {
+            "items": {
+              "additionalProperties": true,
+              "properties": {
+                "email": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "userId": {
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "title": "To",
+            "type": "array"
+          },
+          "webLink": {
+            "title": "Outlook link",
+            "type": "string"
+          }
+        },
+        "required": []
+      }
+    },
+    "standard": false,
+    "tags": [
+      "legal",
+      "intake",
+      "Clavia-legal"
+    ],
+    "version": 10,
+    "entityType": "ENTITY_TYPE"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "id": "clavia_word_addin_skill",
+  "name": "word-add-in",
+  "description": "Document tools only: load it only when your tools include get_doc_overview and get_doc_selection (document tools: Microsoft Word, or a request document open in the app). Without them (a new chat, Submit with AI, a chat about a request with no document open) never load it. Working with the legal team on the open contract, in Word or on a request document: reading the document, the playbook, the red-line gate, routing between a clause card, a review of their tracked changes and a prose answer, and the card rules.",
+  "tenant": "qa.unifyapps.com",
+  "fromAgent": "solution:e_6af4bf612d067e7ff85c719f",
+  "version": 53,
+  "fetchedAt": "2026-11-23T16:45:46.156Z",
+  "tools": 0,
+  "writeTools": 1,
+  "files": []
+}

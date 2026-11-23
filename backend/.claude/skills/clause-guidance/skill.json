@@ -1,0 +1,12 @@
+{
+  "id": "clavia_clause_guidance_skill",
+  "name": "clause-guidance",
+  "description": "Document tools only: load it only when your tools include get_doc_overview and get_doc_selection (document tools: Microsoft Word, or a request document open in the app). Without them (a new chat, Submit with AI, a chat about a request with no document open) never load it: documents sent there are for a request (intake-drafting). Ad hoc clause guidance. Analyses highlighted or named contract text against the playbook and the document. For type:answer replies in chat only, with no tool call, written from the findings logic. For type:analysis calls the card tool with the proposed change and no chat response. Tool call fields and chat replies are plain text only.\nargument-hint: [selected_text] [prompt]",
+  "tenant": "qa.unifyapps.com",
+  "fromAgent": "solution:e_6af4bf612d067e7ff85c719f",
+  "version": 48,
+  "fetchedAt": "2026-11-23T16:45:46.156Z",
+  "tools": 0,
+  "writeTools": 0,
+  "files": []
+}

@@ -1,0 +1,425 @@
+{
+  "schemaVersion": 1,
+  "key": "WORKFLOW_DEFINITION:6af8a5b8f26c5b449bbf1d1b",
+  "entityType": "WORKFLOW_DEFINITION",
+  "id": "6af8a5b8f26c5b449bbf1d1b",
+  "version": 15,
+  "cachedAt": "2026-11-23T16:45:44.133Z",
+  "source": "solution-refresh",
+  "ref": {
+    "id": "6af8a5b8f26c5b449bbf1d1b",
+    "type": "WORKFLOW_DEFINITION",
+    "state": "COMPLETED"
+  },
+  "entity": {
+    "appsUsed": [],
+    "createdTime": 1794680248811,
+    "deleted": false,
+    "deployedVersion": 9,
+    "deploymentState": {
+      "deployedAt": 1794916921006,
+      "deployedBy": -1,
+      "deployedDefinitionId": "6afc42383fdbd92d6f342531",
+      "deploymentNotes": "LB-620: receives DocuSign's per-envelope posts",
+      "status": "DEPLOYED",
+      "version": 9,
+      "workflowVersion": 13
+    },
+    "edges": [
+      {
+        "fromNodeId": "n_ZhgIh",
+        "id": "next@n_ZhgIh@n_AGcdE",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_AGcdE",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_AGcdE",
+        "id": "next@n_AGcdE@n_984Z8",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_984Z8",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_984Z8",
+        "id": "next@n_984Z8@n_dibGz",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_dibGz",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_dibGz",
+        "id": "if@n_dibGz@n_X2hp9",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_X2hp9",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_dibGz",
+        "id": "next@n_dibGz@n_notDs",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_notDs",
+        "type": "next"
+      }
+    ],
+    "grants": {
+      "configs": [
+        {
+          "permissions": [
+            "CE",
+            "VIEW_RUNS",
+            "V"
+          ],
+          "principalType": "GLOBAL"
+        }
+      ]
+    },
+    "id": "6af8a5b8f26c5b449bbf1d1b",
+    "lastModifiedBy": 19752,
+    "lastPlatformUpdateBy": 19752,
+    "lastPlatformUpdateOn": 1795005549455,
+    "lcName": "legal intake | docusign event in",
+    "modifiedTime": 1795005549455,
+    "name": "Legal Intake | DocuSign Event In",
+    "nodes": [
+      {
+        "context": {
+          "appName": "webhooks",
+          "resourceVersion": 42,
+          "resourceName": "webhooks_default"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_IZaoA-1",
+        "id": "n_ZhgIh",
+        "index": 1,
+        "inputs": {
+          "request": {
+            "body": {
+              "additionalProperties": true,
+              "properties": {
+                "data": {
+                  "additionalProperties": true,
+                  "properties": {},
+                  "title": "Data",
+                  "type": "object"
+                },
+                "event": {
+                  "title": "Event",
+                  "type": "string"
+                },
+                "generatedDateTime": {
+                  "title": "Generated Date Time",
+                  "type": "string"
+                }
+              },
+              "required": [],
+              "type": "object"
+            },
+            "contentType": "application/json",
+            "queryParams": {
+              "additionalProperties": false,
+              "properties": {
+                "k": {
+                  "title": "Key",
+                  "type": "string"
+                }
+              },
+              "required": [],
+              "type": "object"
+            }
+          }
+        },
+        "skip": false,
+        "subTitle": "Webhook",
+        "title": "DocuSign posts a change of an envelope",
+        "trigger": {
+          "type": "WEBHOOK"
+        },
+        "type": "START"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceVersion": 1673,
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_IZaoA-1",
+        "id": "n_AGcdE",
+        "index": 2,
+        "inputs": {
+          "triggerInputCondition": {
+            "filters": [
+              {
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "{{ n_ZhgIh.outputs.body.data.envelopeId }}"
+                },
+                "property": "properties.envelopes.docusign.envelopeId"
+              }
+            ],
+            "operator": "AND"
+          },
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "legal_request",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "sortBy": [
+            {
+              "field": "mTm",
+              "order": "DESC"
+            }
+          ],
+          "translationsOption": "DEFAULT",
+          "page": {
+            "limit": 2,
+            "paginateBy": "OFFSET"
+          },
+          "includeTotalCount": false,
+          "numberOfRecordsToFetch": "MULTIPLE",
+          "readThroughSessionVariables": false
+        },
+        "skip": false,
+        "subTitle": "Storage",
+        "title": "The request with this DocuSign envelope",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_IZaoA-1",
+        "id": "n_984Z8",
+        "index": 3,
+        "inputs": {
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "appId": {
+                "type": "string"
+              },
+              "envId": {
+                "title": "envId",
+                "type": "string"
+              },
+              "ok": {
+                "title": "ok",
+                "type": "string"
+              },
+              "requestId": {
+                "title": "requestId",
+                "type": "string"
+              },
+              "why": {
+                "title": "why",
+                "type": "string"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "dsId": {
+                "title": "dsId",
+                "type": "string"
+              },
+              "ev": {
+                "title": "ev",
+                "type": "object"
+              },
+              "k": {
+                "title": "k",
+                "type": "string"
+              },
+              "objects": {
+                "items": {
+                  "type": "object"
+                },
+                "title": "objects",
+                "type": "array"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "code": "// LB-620: a post is DocuSign's only if it carries the key our envelope was made with; any other post changes nothing\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef v = { String n -> binding.hasVariable(n) ? binding.getVariable(n) : null }\nString dsId = str(v('dsId')), k = str(v('k'))\nMap ev = asMap(v('ev'))\nfor (Object o : asList(v('objects'))) {\n    Map rq = asMap(o)\n    Map e = asList(asMap(rq.properties).envelopes).collect { asMap(it) }.find { str(asMap(it.docusign).envelopeId) == dsId }\n    if (!e) continue\n    String key = str(asMap(e.docusign).eventKeyHash)\n    String got = k ? String.format('%064x', new BigInteger(1, java.security.MessageDigest.getInstance('SHA-256').digest(k.getBytes('UTF-8')))) : ''\n    boolean ok = key && got && java.security.MessageDigest.isEqual(key.getBytes('UTF-8'), got.getBytes('UTF-8')) && str(ev.envelopeId) == dsId\n    return [ok: ok ? 'true' : 'false', requestId: str(rq.id), envId: str(e.id), appId: str(asMap(e.docusign).appId), why: ok ? '' : (key ? 'the key does not match' : 'this envelope was made without events')]\n}\nreturn [ok: 'false', requestId: '', envId: '', why: 'no request has this DocuSign envelope']",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "dsId": "{{ n_ZhgIh.outputs.body.data.envelopeId }}",
+            "ev": "{{ n_ZhgIh.outputs.body.data.envelopeSummary }}",
+            "k": "{{ n_ZhgIh.outputs.queryParams.k }}",
+            "objects": "{{ n_AGcdE.outputs.objects }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Groovy",
+        "title": "Is it DocuSign's? (the envelope's key)",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_IZaoA-1",
+        "id": "n_dibGz",
+        "index": 4,
+        "inputs": {
+          "filters": [
+            {
+              "filter": {
+                "operator": "EQUAL",
+                "value": "true"
+              },
+              "property": "{{ n_984Z8.outputs.result.ok }}"
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Condition",
+        "title": "DocuSign's?",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceVersion": 524,
+          "resourceName": "callables_call_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_dibGz@_IZaoA-1@y",
+        "id": "n_X2hp9",
+        "index": 5,
+        "inputs": {
+          "automationId": "6af8a59ef26c5b449bbf156e",
+          "runtimeConnections": {},
+          "synchronous": true,
+          "parameters": {
+            "appId": "{{ n_984Z8.outputs.result.appId }}",
+            "dsEvent": "{{ n_ZhgIh.outputs.body.data.envelopeSummary }}",
+            "envelopeId": "{{ n_984Z8.outputs.result.envId }}",
+            "event": "{{ n_ZhgIh.outputs.body.event }}",
+            "requestId": "{{ n_984Z8.outputs.result.requestId }}"
+          },
+          "version": "-1",
+          "executeOnSameVM": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Record it (Legal Intake | DocuSign Event Apply)",
+        "type": "CALL_WORKFLOW"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_dibGz@_IZaoA-1@n",
+        "id": "n_notDs",
+        "index": 6,
+        "inputs": {
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "why": {
+                "title": "why",
+                "type": "string"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "why": {
+                "title": "why",
+                "type": "string"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "code": "// a post without the envelope's key (or for an envelope we did not make) is left alone; why is in this step's output\nreturn [why: binding.hasVariable('why') ? why : '']",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "why": "{{ n_984Z8.outputs.result.why }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Groovy",
+        "title": "Not DocuSign's: nothing changes",
+        "type": "ACTION"
+      }
+    ],
+    "ownerUserId": 197426,
+    "settings": {
+      "enableNodeLevelLogging": true,
+      "enableRunLogging": true,
+      "enableVariableLogging": true,
+      "route": {
+        "default": false,
+        "tierName": "global"
+      }
+    },
+    "standard": true,
+    "tags": [
+      "Clavia-legal"
+    ],
+    "version": 15,
+    "entityType": "WORKFLOW_DEFINITION"
+  }
+}

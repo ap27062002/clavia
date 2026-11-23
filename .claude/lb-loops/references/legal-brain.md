@@ -11,7 +11,8 @@
 - Atlas team `8646676203` ("Legal BRAIN", prefix LB). Status names and field ids: `product-book.json` → `atlas`.
   Never copy an id from an old ticket.
 - People: PM is Apoorva Ankit (Atlas user 511370). Backend is Naman Kumar.
-- Backend lives on orbit (UAT), solution "Legal Brain" `e_6ad809ea14919005cd488483`. QA is `qa.unifyapps.com`.
+- Backend is built on QA (`qa.unifyapps.com`), solution "Legal Brain" `e_6af4bf612d067e7ff85c719f`, folder `backend/`.
+  It moves QA → orbit UAT (solution `e_6ad809ea14919005cd488483`) by changeset; never change UAT by hand.
 - Deployed app: orbit `https://app-7d0745e1e831-orbit.tensor-uat.unifyapps.com`, QA
   `https://app-7d0745e1e831-qa.tensor-qa.unifyapps.com`. A deployed app is only as new as its last publish.
 - Prototype (screens only): `prototype/` (`node prototype/dev-server.mjs`, port 4325) and https://clavia-ten.vercel.app.
@@ -30,7 +31,7 @@
   (`today.md`, `chg.md`, `size.json`) + `write_short_slice.py`; full = S1 to S5. Never add a gap row by hand.
 - Tickets and comments go through `python3 .claude/skills/dev-loop/scripts/sync_atlas.py ticket|comment`,
   then exactly the call it prints. Status moves and fields use `update_issue`.
-- Every backend entity made or changed on orbit is linked to the solution, exported to `backend/entities/`,
+- Every backend entity made or changed on QA is linked to the solution, exported to `backend/entities/`,
   and listed in the PR with its id and why.
 - Commits end with `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`. PR bodies end with
   `🤖 Generated with [Claude Code](https://claude.com/claude-code)`.

@@ -1,0 +1,12 @@
+{
+  "id": "clavia_intake_drafting_skill",
+  "name": "intake-drafting",
+  "description": "Building a new legal request in a chat, one question at a time, with the form beside the chat.",
+  "tenant": "qa.unifyapps.com",
+  "fromAgent": "solution:e_6af4bf612d067e7ff85c719f",
+  "version": 39,
+  "fetchedAt": "2026-11-23T16:45:46.158Z",
+  "tools": 0,
+  "writeTools": 3,
+  "files": []
+}

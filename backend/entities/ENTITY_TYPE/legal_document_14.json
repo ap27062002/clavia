@@ -1,0 +1,782 @@
+{
+  "schemaVersion": 1,
+  "key": "ENTITY_TYPE:legal_document",
+  "entityType": "ENTITY_TYPE",
+  "id": "legal_document",
+  "version": 14,
+  "cachedAt": "2026-11-23T16:45:34.874Z",
+  "source": "solution-refresh",
+  "ref": {
+    "id": "legal_document",
+    "type": "ENTITY_TYPE",
+    "state": "COMPLETED"
+  },
+  "entity": {
+    "columnCounts": 15,
+    "createdTime": 1792844587410,
+    "deleted": false,
+    "description": "A document on a request (their paper, our draft, a comparison) with its versions, newest last; its text is the editable doc artifactId names.",
+    "grants": {
+      "configs": [
+        {
+          "permissions": [
+            "V"
+          ],
+          "principalType": "GLOBAL"
+        }
+      ]
+    },
+    "id": "legal_document",
+    "input": {
+      "type": "SCHEMA_AND_LAYOUT",
+      "dynamic": false,
+      "layout": {
+        "requestId": {
+          "ui:options": {
+            "multiple": false,
+            "ua:payload": {
+              "lookupType": "ENTITY_ID:legal_request",
+              "type": "ByQuery"
+            }
+          },
+          "ui:widget": "LookupWidget"
+        },
+        "ui:order": [
+          "requestId",
+          "title",
+          "kind",
+          "source",
+          "shared",
+          "currentVersion",
+          "signing",
+          "locked",
+          "artifactId",
+          "lastEdited",
+          "removed",
+          "versions",
+          "contractId"
+        ]
+      },
+      "schema": {
+        "additionalProperties": false,
+        "type": "object",
+        "properties": {
+          "artifactId": {
+            "filterable": true,
+            "searchable": true,
+            "sortable": true,
+            "title": "Artifact",
+            "type": "string"
+          },
+          "contractId": {
+            "filterable": true,
+            "foreignKey": {
+              "reference": "ENTITY_ID:OBJ_lb_contract"
+            },
+            "foreignKeyConstraintEnforced": false,
+            "format": "single-select",
+            "searchable": true,
+            "sortable": true,
+            "title": "Contract",
+            "type": "string"
+          },
+          "currentVersion": {
+            "filterable": true,
+            "sortable": true,
+            "title": "Current version",
+            "type": "integer"
+          },
+          "kind": {
+            "filterable": true,
+            "format": "single-select",
+            "oneOf": [
+              {
+                "const": "document",
+                "title": "Document"
+              },
+              {
+                "const": "comparison",
+                "title": "Comparison"
+              }
+            ],
+            "searchable": true,
+            "sortable": true,
+            "title": "Kind",
+            "type": "string"
+          },
+          "lastEdited": {
+            "additionalProperties": true,
+            "properties": {
+              "at": {
+                "type": "integer"
+              },
+              "n": {
+                "type": "integer"
+              },
+              "name": {
+                "type": "string"
+              },
+              "userId": {
+                "type": "string"
+              }
+            },
+            "title": "Last edited",
+            "type": "object"
+          },
+          "locked": {
+            "filterable": true,
+            "sortable": true,
+            "title": "Locked",
+            "type": "boolean"
+          },
+          "removed": {
+            "filterable": true,
+            "sortable": true,
+            "title": "Removed",
+            "type": "boolean"
+          },
+          "requestId": {
+            "filterable": true,
+            "foreignKey": {
+              "reference": "ENTITY_ID:legal_request"
+            },
+            "foreignKeyConstraintEnforced": false,
+            "format": "single-select",
+            "searchable": true,
+            "sortable": true,
+            "title": "Request",
+            "type": "string"
+          },
+          "shared": {
+            "filterable": true,
+            "sortable": true,
+            "title": "Shared with the requester",
+            "type": "boolean"
+          },
+          "signing": {
+            "additionalProperties": true,
+            "properties": {
+              "envelopeId": {
+                "type": "string"
+              },
+              "state": {
+                "type": "string"
+              }
+            },
+            "title": "Signing",
+            "type": "object"
+          },
+          "source": {
+            "filterable": true,
+            "searchable": true,
+            "sortable": true,
+            "title": "Source",
+            "type": "string"
+          },
+          "title": {
+            "filterable": true,
+            "searchable": true,
+            "sortable": true,
+            "title": "Title",
+            "type": "string"
+          },
+          "versions": {
+            "items": {
+              "additionalProperties": true,
+              "properties": {
+                "ap": {
+                  "additionalProperties": true,
+                  "title": "Approval",
+                  "type": "object"
+                },
+                "artifactId": {
+                  "title": "Editable doc",
+                  "type": "string"
+                },
+                "at": {
+                  "type": "integer"
+                },
+                "by": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "changes": {
+                  "items": {
+                    "additionalProperties": true,
+                    "type": "object"
+                  },
+                  "title": "Their tracked changes",
+                  "type": "array"
+                },
+                "cmp": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "docVersion": {
+                  "title": "Doc version",
+                  "type": "integer"
+                },
+                "driveItem": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "edited": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "file": {
+                  "additionalProperties": true,
+                  "properties": {
+                    "fileType": {
+                      "type": "string"
+                    },
+                    "mimeType": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "size": {
+                      "type": "number"
+                    },
+                    "source": {
+                      "type": "string"
+                    },
+                    "sourceType": {
+                      "type": "string"
+                    },
+                    "url": {
+                      "type": "string"
+                    }
+                  },
+                  "title": "File",
+                  "type": "object"
+                },
+                "n": {
+                  "type": "integer"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "note": {
+                  "type": "string"
+                },
+                "pdf": {
+                  "type": "boolean"
+                },
+                "previewFile": {
+                  "additionalProperties": true,
+                  "properties": {
+                    "fileType": {
+                      "type": "string"
+                    },
+                    "mimeType": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "size": {
+                      "type": "number"
+                    },
+                    "source": {
+                      "type": "string"
+                    },
+                    "sourceType": {
+                      "type": "string"
+                    },
+                    "url": {
+                      "type": "string"
+                    }
+                  },
+                  "title": "Preview file",
+                  "type": "object"
+                },
+                "redline": {
+                  "items": {
+                    "additionalProperties": true,
+                    "type": "object"
+                  },
+                  "title": "Comparison",
+                  "type": "array"
+                },
+                "revision": {
+                  "type": "integer"
+                },
+                "sentIn": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "signedCopy": {
+                  "title": "Signed in",
+                  "type": "string"
+                },
+                "whose": {
+                  "type": "string"
+                }
+              },
+              "title": "Version",
+              "type": "object"
+            },
+            "title": "Versions",
+            "type": "array"
+          }
+        },
+        "required": []
+      }
+    },
+    "lastModifiedBy": 19752,
+    "lastPlatformUpdateBy": 19752,
+    "lastPlatformUpdateOn": 1795005539419,
+    "lcName": "legal | document",
+    "metadata": {
+      "additionalSearchStoreEnabled": false,
+      "auditable": false,
+      "autoGeneratedFields": [],
+      "cacheable": false,
+      "captureActivity": false,
+      "captureReferences": false,
+      "captureReporting": false,
+      "customIndexDefinitions": [
+        {
+          "indexFieldMetadataList": [
+            {
+              "field": "properties.requestId",
+              "type": 1
+            }
+          ],
+          "name": "request",
+          "status": "SUCCESS"
+        },
+        {
+          "indexFieldMetadataList": [
+            {
+              "field": "properties.contractId",
+              "type": 1
+            }
+          ],
+          "name": "contract",
+          "status": "SUCCESS"
+        }
+      ],
+      "dateFields": [],
+      "deleteStaleEntitiesOnConfigSync": false,
+      "deployable": false,
+      "derivedEdgeEntity": false,
+      "encryptedFields": [],
+      "external": false,
+      "filterableFields": [
+        "artifactId",
+        "contractId",
+        "currentVersion",
+        "editorFile",
+        "inSharePoint",
+        "kind",
+        "lastEdited",
+        "lastEdited.at",
+        "lastEdited.name",
+        "lastEdited.userId",
+        "lastEdited.n",
+        "locked",
+        "removed",
+        "requestId",
+        "shared",
+        "signing",
+        "signing.envelopeId",
+        "signing.state",
+        "source",
+        "title",
+        "versions",
+        "versions.driveItem",
+        "versions.note",
+        "versions.signedCopy",
+        "versions.edited",
+        "versions.cmp",
+        "versions.previewFile",
+        "versions.previewFile.size",
+        "versions.previewFile.sourceType",
+        "versions.previewFile.name",
+        "versions.previewFile.mimeType",
+        "versions.previewFile.source",
+        "versions.previewFile.fileType",
+        "versions.previewFile.url",
+        "versions.changes",
+        "versions.whose",
+        "versions.n",
+        "versions.ap",
+        "versions.revision",
+        "versions.at",
+        "versions.file",
+        "versions.file.size",
+        "versions.file.sourceType",
+        "versions.file.name",
+        "versions.file.mimeType",
+        "versions.file.source",
+        "versions.file.fileType",
+        "versions.file.url",
+        "versions.pdf",
+        "versions.redline",
+        "versions.by",
+        "versions.name",
+        "versions.artifactId",
+        "versions.sentIn",
+        "versions.docVersion"
+      ],
+      "graphType": "LEGACY_MDM",
+      "hasTimeSeriesRecords": true,
+      "hashedFields": [],
+      "inaccessibleFromUI": false,
+      "includeInDependency": false,
+      "nameField": "",
+      "partFields": [],
+      "piiFields": [],
+      "primaryKeyField": "",
+      "referenceKeys": [
+        {
+          "key": "properties.contractId",
+          "referenceType": "OBJ_lb_contract"
+        },
+        {
+          "key": "properties.requestId",
+          "referenceType": "legal_request"
+        }
+      ],
+      "scdType2Enabled": false,
+      "schemaValidationEnabled": true,
+      "searchableFields": [
+        "artifactId",
+        "contractId",
+        "kind",
+        "requestId",
+        "source",
+        "title"
+      ],
+      "sessionBackedStorageEnabled": false,
+      "skipConfigSyncIfModified": false,
+      "skipDeletedEntityBackup": false,
+      "skipFetchBeforeUpdate": false,
+      "skipIndexLimitValidation": false,
+      "skipPermissionCheckForAggregation": false,
+      "skipPermissionsFilter": false,
+      "skipReportingEventsOrdering": false,
+      "skipRoutineLoad": false,
+      "skipTotalHitsInAggregation": false,
+      "skipVersionIncrementOnUpdate": false,
+      "storeDetails": {
+        "store": "MONGO",
+        "uniqueKeySupported": true
+      },
+      "supportsDistinctValues": false,
+      "supportsWebhook": true,
+      "syncFromSourceCustomer": false,
+      "translateStandardRecordsOnly": false,
+      "translationsEnabled": false,
+      "uniqueKeyFields": [],
+      "urlValidationEnabledFields": [],
+      "useCachedEntityStoreForAutomations": false,
+      "userLevelEncryption": false,
+      "vectorFields": [],
+      "versioningEnabled": false
+    },
+    "modifiedTime": 1795005539419,
+    "name": "Legal | Document",
+    "ownerUserId": 195542,
+    "packaged": true,
+    "pluralName": "Legal | Documents",
+    "schema": {
+      "type": "SCHEMA",
+      "dynamic": false,
+      "schema": {
+        "additionalProperties": false,
+        "type": "object",
+        "properties": {
+          "artifactId": {
+            "filterable": true,
+            "searchable": true,
+            "sortable": true,
+            "title": "Artifact",
+            "type": "string"
+          },
+          "contractId": {
+            "filterable": true,
+            "foreignKey": {
+              "reference": "ENTITY_ID:OBJ_lb_contract"
+            },
+            "foreignKeyConstraintEnforced": false,
+            "format": "single-select",
+            "searchable": true,
+            "sortable": true,
+            "title": "Contract",
+            "type": "string"
+          },
+          "currentVersion": {
+            "filterable": true,
+            "sortable": true,
+            "title": "Current version",
+            "type": "integer"
+          },
+          "editorFile": {
+            "additionalProperties": true,
+            "description": "The document's working copy in the editor (SharePoint): where it is, its Word links, which version it holds, who opened it, when it was last synced",
+            "title": "Editor file",
+            "type": "object"
+          },
+          "inSharePoint": {
+            "description": "A version of this document has a working copy in the SharePoint library (Open in Word)",
+            "filterable": true,
+            "title": "In SharePoint",
+            "type": "boolean"
+          },
+          "kind": {
+            "filterable": true,
+            "format": "single-select",
+            "oneOf": [
+              {
+                "const": "document",
+                "title": "Document"
+              },
+              {
+                "const": "comparison",
+                "title": "Comparison"
+              }
+            ],
+            "searchable": true,
+            "sortable": true,
+            "title": "Kind",
+            "type": "string"
+          },
+          "lastEdited": {
+            "additionalProperties": true,
+            "properties": {
+              "at": {
+                "type": "integer"
+              },
+              "n": {
+                "type": "integer"
+              },
+              "name": {
+                "type": "string"
+              },
+              "userId": {
+                "type": "string"
+              }
+            },
+            "title": "Last edited",
+            "type": "object"
+          },
+          "locked": {
+            "filterable": true,
+            "sortable": true,
+            "title": "Locked",
+            "type": "boolean"
+          },
+          "removed": {
+            "filterable": true,
+            "sortable": true,
+            "title": "Removed",
+            "type": "boolean"
+          },
+          "requestId": {
+            "filterable": true,
+            "foreignKey": {
+              "reference": "ENTITY_ID:legal_request"
+            },
+            "foreignKeyConstraintEnforced": false,
+            "format": "single-select",
+            "searchable": true,
+            "sortable": true,
+            "title": "Request",
+            "type": "string"
+          },
+          "shared": {
+            "filterable": true,
+            "sortable": true,
+            "title": "Shared with the requester",
+            "type": "boolean"
+          },
+          "signing": {
+            "additionalProperties": true,
+            "properties": {
+              "envelopeId": {
+                "type": "string"
+              },
+              "state": {
+                "type": "string"
+              }
+            },
+            "title": "Signing",
+            "type": "object"
+          },
+          "source": {
+            "filterable": true,
+            "searchable": true,
+            "sortable": true,
+            "title": "Source",
+            "type": "string"
+          },
+          "title": {
+            "filterable": true,
+            "searchable": true,
+            "sortable": true,
+            "title": "Title",
+            "type": "string"
+          },
+          "versions": {
+            "items": {
+              "additionalProperties": true,
+              "properties": {
+                "ap": {
+                  "additionalProperties": true,
+                  "title": "Approval",
+                  "type": "object"
+                },
+                "artifactId": {
+                  "title": "Editable doc",
+                  "type": "string"
+                },
+                "at": {
+                  "type": "integer"
+                },
+                "by": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "changes": {
+                  "items": {
+                    "additionalProperties": true,
+                    "type": "object"
+                  },
+                  "title": "Their tracked changes",
+                  "type": "array"
+                },
+                "cmp": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "docVersion": {
+                  "title": "Doc version",
+                  "type": "integer"
+                },
+                "driveItem": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "edited": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "file": {
+                  "additionalProperties": true,
+                  "properties": {
+                    "fileType": {
+                      "type": "string"
+                    },
+                    "mimeType": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "size": {
+                      "type": "number"
+                    },
+                    "source": {
+                      "type": "string"
+                    },
+                    "sourceType": {
+                      "type": "string"
+                    },
+                    "url": {
+                      "type": "string"
+                    }
+                  },
+                  "title": "File",
+                  "type": "object"
+                },
+                "n": {
+                  "type": "integer"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "note": {
+                  "type": "string"
+                },
+                "pdf": {
+                  "type": "boolean"
+                },
+                "previewFile": {
+                  "additionalProperties": true,
+                  "properties": {
+                    "fileType": {
+                      "type": "string"
+                    },
+                    "mimeType": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "size": {
+                      "type": "number"
+                    },
+                    "source": {
+                      "type": "string"
+                    },
+                    "sourceType": {
+                      "type": "string"
+                    },
+                    "url": {
+                      "type": "string"
+                    }
+                  },
+                  "title": "Preview file",
+                  "type": "object"
+                },
+                "redline": {
+                  "items": {
+                    "additionalProperties": true,
+                    "type": "object"
+                  },
+                  "title": "Comparison",
+                  "type": "array"
+                },
+                "revision": {
+                  "type": "integer"
+                },
+                "sentIn": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "signedCopy": {
+                  "title": "Signed in",
+                  "type": "string"
+                },
+                "whose": {
+                  "type": "string"
+                }
+              },
+              "title": "Version",
+              "type": "object"
+            },
+            "title": "Versions",
+            "type": "array"
+          }
+        },
+        "required": []
+      }
+    },
+    "standard": false,
+    "tags": [
+      "legal",
+      "intake",
+      "Clavia-legal"
+    ],
+    "version": 14,
+    "entityType": "ENTITY_TYPE"
+  }
+}

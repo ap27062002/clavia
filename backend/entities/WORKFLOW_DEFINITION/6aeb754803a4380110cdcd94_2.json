@@ -1,0 +1,157 @@
+{
+  "schemaVersion": 1,
+  "key": "WORKFLOW_DEFINITION:6aeb754803a4380110cdcd94",
+  "entityType": "WORKFLOW_DEFINITION",
+  "id": "6aeb754803a4380110cdcd94",
+  "version": 2,
+  "cachedAt": "2026-11-23T16:45:44.678Z",
+  "source": "solution-refresh",
+  "ref": {
+    "id": "6aeb754803a4380110cdcd94",
+    "type": "WORKFLOW_DEFINITION",
+    "state": "COMPLETED"
+  },
+  "entity": {
+    "appsUsed": [
+      "docusign"
+    ],
+    "createdTime": 1794426232307,
+    "deleted": false,
+    "deployedVersion": 1,
+    "deploymentState": {
+      "deployedAt": 1794426233577,
+      "deployedBy": 201467,
+      "deployedDefinitionId": "6af4c57878523c27ca295841",
+      "deploymentNotes": "Round 5: asks 17 minutes later, so a signature right after the opening is read first",
+      "status": "DEPLOYED",
+      "version": 1,
+      "workflowVersion": 1
+    },
+    "edges": [
+      {
+        "fromNodeId": "n_RJcJR",
+        "id": "next@n_RJcJR@n_wait17",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_wait17",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_wait17",
+        "id": "next@n_wait17@n_ZcrVy",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_ZcrVy",
+        "type": "next"
+      }
+    ],
+    "id": "6aeb754803a4380110cdcd94",
+    "lastModifiedBy": 19752,
+    "lastPlatformUpdateBy": 19752,
+    "lastPlatformUpdateOn": 1795005560878,
+    "lcName": "legal intake | docusign event | a signer opened it",
+    "modifiedTime": 1795005560878,
+    "name": "Legal Intake | DocuSign Event | a signer opened it",
+    "nodes": [
+      {
+        "context": {
+          "appName": "docusign",
+          "connectionId": "6a90288519330c5f1b6c023d",
+          "resourceName": "docusign_on_new_recipient_event",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_OTLAp-1",
+        "id": "n_RJcJR",
+        "index": 1,
+        "inputs": {
+          "account_id": "f4f50466-717f-47ea-8c14-3c214a111f1a",
+          "domain": "https://demo.docusign.net",
+          "event": "recipient-delivered"
+        },
+        "skip": false,
+        "subTitle": "DocuSign",
+        "title": "DocuSign: a signer opened it",
+        "trigger": {
+          "type": "EVENT"
+        },
+        "type": "START"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceVersion": 524,
+          "resourceName": "callables_call_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "_OTLAp-1",
+        "id": "n_ZcrVy",
+        "index": 2,
+        "inputs": {
+          "automationId": "6aeb73e2056184234463c9aa",
+          "runtimeConnections": {},
+          "synchronous": true,
+          "version": "-1",
+          "parameters": {
+            "dsEnvelopeId": "{{ n_RJcJR.outputs.data.envelopeId }}",
+            "event": "{{ n_RJcJR.outputs.event }}",
+            "eventAt": "{{ n_RJcJR.outputs.generatedDateTime }}"
+          },
+          "executeOnSameVM": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Clavia reads it back",
+        "type": "CALL_WORKFLOW"
+      },
+      {
+        "context": {
+          "appName": "delay",
+          "resourceVersion": 349,
+          "resourceName": "delay_for",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_OTLAp-1",
+        "id": "n_wait17",
+        "index": 3,
+        "inputs": {
+          "duration": 17,
+          "unit": "MINUTES"
+        },
+        "skip": false,
+        "subTitle": "Delay",
+        "title": "Wait 17 minutes: a signature right after it is read first",
+        "type": "DELAY"
+      }
+    ],
+    "ownerUserId": 201467,
+    "settings": {
+      "enableNodeLevelLogging": true,
+      "enableRunLogging": true,
+      "enableVariableLogging": true,
+      "route": {
+        "default": false,
+        "tierName": "global"
+      }
+    },
+    "standard": false,
+    "tags": [
+      "Clavia-legal"
+    ],
+    "version": 2,
+    "entityType": "WORKFLOW_DEFINITION"
+  }
+}

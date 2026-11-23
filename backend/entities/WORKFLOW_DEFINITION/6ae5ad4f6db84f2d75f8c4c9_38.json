@@ -1,0 +1,760 @@
+{
+  "schemaVersion": 1,
+  "key": "WORKFLOW_DEFINITION:6ae5ad4f6db84f2d75f8c4c9",
+  "entityType": "WORKFLOW_DEFINITION",
+  "id": "6ae5ad4f6db84f2d75f8c4c9",
+  "version": 38,
+  "cachedAt": "2026-11-23T16:45:45.033Z",
+  "source": "solution-refresh",
+  "ref": {
+    "id": "6ae5ad4f6db84f2d75f8c4c9",
+    "type": "WORKFLOW_DEFINITION",
+    "state": "COMPLETED"
+  },
+  "entity": {
+    "appsUsed": [],
+    "createdTime": 1794322908069,
+    "deleted": false,
+    "deployedVersion": 15,
+    "deploymentState": {
+      "deployedAt": 1795137249441,
+      "deployedBy": 19752,
+      "deployedDefinitionId": "6aff9ee1e15fcc3bcc3e9e78",
+      "deploymentNotes": "Side-and-level access (dec.2026-11-19.side-and-level-roles-given-by-six-teams): gates read legalAccess side+level roles; no team/role ids in code.",
+      "status": "DEPLOYED",
+      "version": 15,
+      "workflowVersion": 38
+    },
+    "description": "Finds the tenant's DocuSign connection (the one Settings › Signing names in signing.docusign.connectionId, else the only active one) and runs Legal Intake | DocuSign actions on it, so the connection set in Connections is the only setup; refuses with \"DocuSign is not connected yet. Ask an admin to add a DocuSign connection under Connections, then try again.\" when there is none. Send for signature through DocuSign (op send: what Signing would refuse refused first, one DocuSign envelope with each document at the version sent, then our signature request through Signing), read it back (op sync: who signed, a decline, a void, and once complete DocuSign's signed PDF as each document's next version) and remind (op remind).",
+    "edges": [
+      {
+        "fromNodeId": "n_start",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_settings",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_settings",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_dsReq",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_dsReq",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_dsRol",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_dsRol",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_conn",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_conn",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_dsById",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_dsById",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_args",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_args",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_has",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_has",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_work",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_has",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_none",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_work",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_done",
+        "type": "next"
+      }
+    ],
+    "grants": {
+      "configs": [
+        {
+          "permissions": [
+            "CE",
+            "VIEW_RUNS",
+            "V"
+          ],
+          "principalType": "GLOBAL"
+        }
+      ]
+    },
+    "id": "6ae5ad4f6db84f2d75f8c4c9",
+    "lastModifiedBy": 19752,
+    "lastPlatformUpdateBy": 19752,
+    "lastPlatformUpdateOn": 1795137249443,
+    "lcName": "legal intake | docusign",
+    "modifiedTime": 1795137249443,
+    "name": "Legal Intake | DocuSign",
+    "nodes": [
+      {
+        "context": {
+          "appName": "callables",
+          "resourceVersion": 1394,
+          "resourceName": "callables_from_automation"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_start",
+        "index": 1,
+        "inputs": {
+          "result": {
+            "additionalProperties": false,
+            "properties": {
+              "deferred": {
+                "description": "sync: envelopes DocuSign was read for in the last 16 minutes, each with readAfter (ms)",
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "title": "Not read yet",
+                "type": "array"
+              },
+              "documents": {
+                "additionalProperties": true,
+                "description": "read: the envelope's documents, as DocuSign lists them",
+                "type": "object"
+              },
+              "docusignEnvelopeId": {
+                "type": "string"
+              },
+              "envelope": {
+                "additionalProperties": true,
+                "description": "read: the envelope, as DocuSign has it",
+                "type": "object"
+              },
+              "envelopeId": {
+                "type": "string"
+              },
+              "error": {
+                "type": "string"
+              },
+              "file": {
+                "additionalProperties": true,
+                "description": "download: the document",
+                "type": "object"
+              },
+              "ok": {
+                "type": "boolean"
+              },
+              "prepareUrl": {
+                "description": "handoff: DocuSign's page where the person names the signers, places the fields and sends",
+                "type": "string"
+              },
+              "recipients": {
+                "additionalProperties": true,
+                "description": "read: the envelope's signers and other recipients",
+                "type": "object"
+              },
+              "synced": {
+                "type": "integer"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "setup": {
+            "additionalProperties": false,
+            "properties": {
+              "documentId": {
+                "description": "download: DocuSign's id of one document in that envelope",
+                "title": "Document",
+                "type": "string"
+              },
+              "documents": {
+                "description": "send: [{documentId, v}], v the version sent (default the latest)",
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "title": "Documents",
+                "type": "array"
+              },
+              "docusignEnvelopeId": {
+                "description": "read / download: DocuSign's own id of the envelope",
+                "title": "DocuSign envelope",
+                "type": "string"
+              },
+              "draft": {
+                "description": "send: true makes the envelope in DocuSign without emailing anyone",
+                "title": "As a DocuSign draft",
+                "type": "boolean"
+              },
+              "emailSubject": {
+                "description": "send: default Please sign: <the documents>",
+                "title": "Email subject",
+                "type": "string"
+              },
+              "envelopeId": {
+                "description": "sync / remind: one of ours (default: every one out with DocuSign)",
+                "title": "Signature request",
+                "type": "string"
+              },
+              "levels": {
+                "description": "send: [{side, rule: all | any}]",
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "title": "Levels",
+                "type": "array"
+              },
+              "note": {
+                "description": "S-41: legal's optional message in DocuSign's email",
+                "title": "Note to the signers",
+                "type": "string"
+              },
+              "op": {
+                "description": "send | handoff | sync | remind | void | change_signer; handoff: the documents go to DocuSign as a draft, prepareUrl is where the person sends it | read (the envelope, its signers and its documents, as DocuSign has them) | download (one document of it, documentId); every DocuSign call goes through here, on the connection chosen here",
+                "title": "Op",
+                "type": "string"
+              },
+              "reason": {
+                "description": "void: why it is voided (required; DocuSign shows it to the signers, 200 characters at most)",
+                "title": "Reason",
+                "type": "string"
+              },
+              "requestId": {
+                "title": "Request",
+                "type": "string"
+              },
+              "signer": {
+                "description": "change_signer: their place in the list, from 0",
+                "title": "Signer",
+                "type": "integer"
+              },
+              "signers": {
+                "description": "send: [{name, title, email, side: them | us, level}]",
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "title": "Signers",
+                "type": "array"
+              },
+              "to": {
+                "additionalProperties": true,
+                "description": "change_signer: {name, email, title}",
+                "title": "New signer",
+                "type": "object"
+              }
+            },
+            "required": [
+              "requestId",
+              "op"
+            ],
+            "type": "object"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Trigger via automation",
+        "trigger": {
+          "type": "CALLABLE"
+        },
+        "type": "START"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceVersion": 1673,
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_settings",
+        "index": 2,
+        "inputs": {
+          "triggerInputCondition": {
+            "operator": "AND",
+            "filters": [
+              {
+                "property": "properties_key",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "default"
+                }
+              }
+            ]
+          },
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "legal_intake_settings",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "page": {
+            "limit": 1,
+            "paginateBy": "OFFSET"
+          },
+          "includeTotalCount": false,
+          "numberOfRecordsToFetch": "MULTIPLE",
+          "readThroughSessionVariables": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Storage",
+        "title": "Settings (the DocuSign connection chosen for signing)",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_get_record_by_id",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "_rr-1",
+        "id": "n_dsReq",
+        "index": 3,
+        "inputs": {
+          "object_type": "legal_request",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "id": "{{ n_start.outputs.requestId }}",
+          "readThroughSessionVariables": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Who it is assigned to (a failed read counts as nobody)",
+        "title": "The request",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "standard_entities",
+          "resourceName": "standard_entities_fetch_users_roles",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "_rr-1",
+        "id": "n_dsRol",
+        "index": 4,
+        "inputs": {
+          "applicationId": "=IF(ISBLANK({{ n_settings.outputs.objects[0].properties.legalAccess.applicationId }}), \"app-7d0745e1e831\", {{ n_settings.outputs.objects[0].properties.legalAccess.applicationId }})",
+          "user": "{{ __RUN__.outputs.userId }}"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Read the caller's roles (a failed read counts as not a legal admin)",
+        "title": "Their roles in the app",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "standard_entities",
+          "resourceVersion": 0,
+          "resourceName": "standard_entities_get_connections",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_conn",
+        "index": 5,
+        "inputs": {
+          "triggerInputCondition": {
+            "operator": "AND",
+            "filters": [
+              {
+                "property": "appName",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "docusign"
+                }
+              },
+              {
+                "property": "active",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "true"
+                }
+              }
+            ]
+          },
+          "offset": 0,
+          "size": 50
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Get connections",
+        "title": "The tenant's active DocuSign connections",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "standard_entities",
+          "resourceVersion": 0,
+          "resourceName": "standard_entities_get_connections",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "_rr-1",
+        "id": "n_dsById",
+        "index": 6,
+        "inputs": {
+          "triggerInputCondition": {
+            "operator": "AND",
+            "filters": [
+              {
+                "property": "id",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "{{ n_settings.outputs.objects[0].properties.signing.docusign.connectionId }}"
+                }
+              }
+            ]
+          },
+          "offset": 0,
+          "size": 50
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "The connection Settings › Signing names, as this person sees it",
+        "title": "Get connections",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceVersion": 1072,
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_args",
+        "index": 7,
+        "inputs": {
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "connectionId": {
+                "type": "string"
+              },
+              "error": {
+                "type": "string"
+              },
+              "found": {
+                "type": "boolean"
+              },
+              "params": {
+                "additionalProperties": true,
+                "type": "object"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "connections": {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "named": {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "params": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "settings": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "roles": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "parent": {
+                "type": "string"
+              },
+              "userId": {
+                "type": "string"
+              },
+              "request": {
+                "additionalProperties": true,
+                "type": "object"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "code": "// who may use the company's DocuSign account from the app (as Legal Intake | Signing): the request's assignee or a legal\n// admin; another automation calling (Signing, DocuSign's sync and actions, Update Field, the Repository) passes as before\nString parentD = String.valueOf(binding.hasVariable('parent') && parent != null ? parent : '').trim()\nif (!['6addd56ffabd1f57db884308', '6af6f0e9f3a78544d06d173a', '6ae5ad503687116aeda74a8d', '6af2bb475a29e6a9be4f9408', '6aeb73e2056184234463c9aa', '6adca4097922217b4163b717'].contains(parentD)) {\n    Map setD = (binding.hasVariable('settings') && settings instanceof Map) ? (Map) settings : [:]\n    Map laD = setD.legalAccess instanceof Map ? (Map) setD.legalAccess : [:]\n    // who is on which side and at which level: the role ids in legal_intake_settings.legalAccess, with no id in code and no fallback (dec.2026-11-19.side-and-level-roles-given-by-six-teams)\n    LEGAL_ACCESS_T = laD\n    ROLE_IDS_T = { Object o -> (o instanceof Collection || o instanceof Object[]) ? o.collect { it == null ? '' : it.toString().trim() }.findAll { it } : [] }\n    LEGAL_SIDE_T = ROLE_IDS_T(LEGAL_ACCESS_T.legalSideRoleIds); NON_LEGAL_SIDE_T = ROLE_IDS_T(LEGAL_ACCESS_T.nonLegalSideRoleIds)\n    ADMIN_LEVEL_T = ROLE_IDS_T(LEGAL_ACCESS_T.adminRoleIds); SENIOR_LEVEL_T = ROLE_IDS_T(LEGAL_ACCESS_T.seniorRoleIds); JUNIOR_LEVEL_T = ROLE_IDS_T(LEGAL_ACCESS_T.juniorRoleIds)\n    // an empty or unreadable setting refuses: nobody counts as on a side or at a level by default\n    ACCESS_SET_T = !LEGAL_SIDE_T.isEmpty() && !NON_LEGAL_SIDE_T.isEmpty() && !ADMIN_LEVEL_T.isEmpty() && !SENIOR_LEVEL_T.isEmpty() && !JUNIOR_LEVEL_T.isEmpty()\n    // the caller's app roles (standard_entities_fetch_users_roles) as text: userRoles may not arrive as a Groovy List, so ids are matched against its text; a failed read holds no role\n    ROLE_TEXT_T = { Object rolesIn_T -> try { if (rolesIn_T == null) return ''; if (rolesIn_T instanceof Collection || rolesIn_T instanceof Object[]) return String.valueOf(rolesIn_T as List); Object ur = (rolesIn_T instanceof Map) ? ((Map) rolesIn_T).get('userRoles') : rolesIn_T.userRoles; return ur == null ? '' : String.valueOf(ur) } catch (Exception e) { return '' } }\n    HOLDS_T = { String t, List ids -> t != '' && ids.any { t.contains(it) } }\n    String meD = String.valueOf(binding.hasVariable('userId') && userId != null ? userId : '').trim()\n    Map reqD = (binding.hasVariable('request') && request instanceof Map) ? (Map) request : [:]\n    String asgD = String.valueOf(((reqD.properties instanceof Map) ? ((Map) reqD.properties).assignee : null) ?: '').trim()\n    // a legal admin: the Legal side role and the Admin level role\n    String rolesD = ROLE_TEXT_T(binding.hasVariable('roles') ? roles : null)\n    boolean adminD = ACCESS_SET_T && HOLDS_T(rolesD, LEGAL_SIDE_T) && HOLDS_T(rolesD, ADMIN_LEVEL_T)\n    if (!(adminD || (meD && asgD == meD)))\n        return [found: false, connectionId: '', error: 'Only the person this request is assigned to, or a legal admin, can send it for signature or change a signature request.', params: [:]]\n}\ndef chosen = String.valueOf(settings?.signing?.docusign?.connectionId ?: '').trim()\ndef active = (connections ?: []).findAll { it?.id }\n// The company's one DocuSign account (org level): the connection chosen in Settings is used as it is. The platform drops a\n// runtime connection it cannot find, or of another app, without a word and runs the steps on the one they were built with,\n// so what can be seen to be wrong is refused here; one the person who clicked cannot see is not listed, so it is tried\ndef seen = (binding.hasVariable('named') && named instanceof List ? named : []).find { it instanceof Map && String.valueOf(it.id) == chosen }\n// typed String: a GString with ${...} reaches the caller as an object (bytes, strings, values), not as text\nString bad = !chosen ? '' : !(chosen ==~ /[0-9a-f]{24}/) ? \"Settings › Signing names \\\"${chosen}\\\" as the DocuSign connection, which is not a connection id.\"\n        : (seen && seen.appName && seen.appName != 'docusign') ? \"Settings › Signing names a ${seen.appName} connection (${chosen}) for DocuSign.\"\n        : (seen && String.valueOf(seen.active) == 'false') ? \"The DocuSign connection Settings › Signing names (${seen.name ?: chosen}) is inactive. Reconnect it under Connections, or name another one there.\"\n        : ''\ndef conn = bad ? null : chosen ? [id: chosen] : (active.size() == 1 ? active[0] : null)\nString error = conn ? '' : bad ?: active ? \"This tenant has ${active.size()} DocuSign connections. An admin chooses the one for signing in Settings › Signing.\"\n        : 'DocuSign is not connected yet. Ask an admin to add a DocuSign connection under Connections, then try again.'\ndef out = [:]\n(params ?: [:]).each { k, v -> if (v != null && !String.valueOf(k).startsWith('__')) out[k] = v }\nif (conn) out.dsConnectionId = String.valueOf(conn.id)\nreturn [found: conn != null, connectionId: conn ? String.valueOf(conn.id) : '', error: error, params: out]",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "connections": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_conn.outputs.connections }}",
+              "items": "{{ n_conn.outputs.connections[0] }}"
+            },
+            "named": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_dsById.outputs.connections }}",
+              "items": "{{ n_dsById.outputs.connections[0] }}"
+            },
+            "params": "{{ n_start.outputs }}",
+            "settings": "{{ n_settings.outputs.objects[0].properties }}",
+            "roles": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_dsRol.outputs.userRoles }}",
+              "items": "{{ n_dsRol.outputs.userRoles[0] }}"
+            },
+            "parent": "{{ __RUN__.outputs.parentWorkflowId }}",
+            "userId": "{{ __RUN__.outputs.userId }}",
+            "request": "{{ n_dsReq.outputs }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Execute Groovy code",
+        "title": "What the DocuSign steps get",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_has",
+        "index": 8,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_args.outputs.result.found }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "true"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Condition",
+        "title": "Connected to DocuSign?",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceVersion": 524,
+          "resourceName": "callables_call_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_has@_rr-1@y",
+        "id": "n_work",
+        "index": 9,
+        "inputs": {
+          "automationId": "6af2bb475a29e6a9be4f9408",
+          "runtimeConnections": {
+            "docusign": "{{ n_args.outputs.result.connectionId }}"
+          },
+          "inheritParentRuntimeConnections": false,
+          "synchronous": true,
+          "version": "-1",
+          "parameters": "{{ n_args.outputs.result.params }}",
+          "executeOnSameVM": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "On that connection (DocuSign actions)",
+        "type": "CALL_WORKFLOW"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceVersion": 1395,
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_has@_rr-1@y",
+        "id": "n_done",
+        "index": 10,
+        "inputs": {
+          "result": {
+            "deferred": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_work.outputs.deferred }}",
+              "items": "{{ n_work.outputs.deferred[0] }}"
+            },
+            "documents": "{{ n_work.outputs.documents }}",
+            "docusignEnvelopeId": "{{ n_work.outputs.docusignEnvelopeId }}",
+            "envelope": "{{ n_work.outputs.envelope }}",
+            "envelopeId": "{{ n_work.outputs.envelopeId }}",
+            "error": "{{ n_work.outputs.error }}",
+            "file": "{{ n_work.outputs.file }}",
+            "ok": "{{ n_work.outputs.ok }}",
+            "prepareUrl": "{{ n_work.outputs.prepareUrl }}",
+            "recipients": "{{ n_work.outputs.recipients }}",
+            "synced": "{{ n_work.outputs.synced }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceVersion": 1395,
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_has@_rr-1@n",
+        "id": "n_none",
+        "index": 11,
+        "inputs": {
+          "result": {
+            "error": "{{ n_args.outputs.result.error }}",
+            "ok": false
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Respond to automation",
+        "type": "STOP"
+      }
+    ],
+    "ownerUserId": -1,
+    "settings": {
+      "enableNodeLevelLogging": true,
+      "enableRunLogging": true,
+      "enableVariableLogging": true,
+      "route": {
+        "default": false,
+        "tierName": "global"
+      }
+    },
+    "standard": false,
+    "tags": [
+      "AI Generated",
+      "Clavia-legal"
+    ],
+    "version": 38,
+    "entityType": "WORKFLOW_DEFINITION"
+  }
+}

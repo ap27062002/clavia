@@ -1,0 +1,1854 @@
+{
+  "schemaVersion": 1,
+  "key": "WORKFLOW_DEFINITION:6af4ccc2b9a14c13dd509f6c",
+  "entityType": "WORKFLOW_DEFINITION",
+  "id": "6af4ccc2b9a14c13dd509f6c",
+  "version": 1,
+  "cachedAt": "2026-11-23T16:45:44.534Z",
+  "source": "solution-refresh",
+  "ref": {
+    "id": "6af4ccc2b9a14c13dd509f6c",
+    "type": "WORKFLOW_DEFINITION",
+    "state": "COMPLETED"
+  },
+  "entity": {
+    "appsUsed": [],
+    "createdTime": 1794428098666,
+    "deleted": false,
+    "deployedVersion": 2,
+    "deploymentState": {
+      "deployedAt": 1794466851687,
+      "deployedBy": 201467,
+      "deployedDefinitionId": "6af56422eda0d1138638949a",
+      "deploymentNotes": "LB-561 test copy merged onto Naman's QA code (12 Nov) + PM rulings of 9 Nov",
+      "status": "DEPLOYED",
+      "version": 2,
+      "workflowVersion": 1
+    },
+    "description": "LB-561: a version's own working file is found with its version (find answers version and that version's doc); apply, changes and comments take that version and work on its session and its own doc (default: the document's first session). LB-535: what the Clavia Word add-in calls. op find: Word's file address (Office.context.document.url) gives the document; op apply: Word's current file (getFileAsync, base64) goes onto the page through Legal Document | Sync Now (source addin), one sync of a document at a time; op changes: the page's changes Word does not have yet (set against Word's text as last taken in, editorFile.wordBase), each found in Word by its unchanged neighbours and given as Word XML with the page's tracked changes, for the add-in to write into the open document; op apply with comments true also reads Word's comments (LB-433); op comments: the comment changes Word does not have yet (resolve, reopen, reply, add, delete), matched the way Word Comments matches a file's.",
+    "edges": [
+      {
+        "fromNodeId": "n_i6lbu",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_eysjy",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_eysjy",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_t4l1p",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_eysjy",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_f86bo",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_t4l1p",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_236nr",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_236nr",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_f1v6v",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_f1v6v",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_h3zc4",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_h3zc4",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_f86bo",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_f86bo",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_ijh05",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_f86bo",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_cnig1",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_ijh05",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_as1zy",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_as1zy",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_20p3e",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_20p3e",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_hj0l7",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_20p3e",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_zvlpe",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_hj0l7",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_zvlpe",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_zvlpe",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_o2nkc",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_zvlpe",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_dwvap",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_o2nkc",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_dwvap",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_dwvap",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_5ky0o",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_5ky0o",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_t1vqa",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_t1vqa",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_2hu2i",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_2hu2i",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_g4u30",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_g4u30",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_s559q",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_g4u30",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_0n44h",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_s559q",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_t0ry7",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_t0ry7",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_0n44h",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_0n44h",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_cnig1",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_cnig1",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_1m0tz",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_cnig1",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_n77zc",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_1m0tz",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_rbhdg",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_rbhdg",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_xgog2",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_xgog2",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_ddvu6",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_ddvu6",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_tonj9",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_tonj9",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_hiwe9",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_hiwe9",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_n77zc",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_n77zc",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_3bn4g",
+        "type": "next"
+      }
+    ],
+    "id": "6af4ccc2b9a14c13dd509f6c",
+    "lastModifiedBy": 201467,
+    "lastPlatformUpdateBy": 201467,
+    "lastPlatformUpdateOn": 1794466851722,
+    "lcName": "legal document | word add-in (lb-561 test)",
+    "modifiedTime": 1794466851722,
+    "name": "Legal Document | Word Add-in (LB-561 test)",
+    "nodes": [
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_from_automation"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "a1nqi-1",
+        "id": "n_i6lbu",
+        "index": 1,
+        "inputs": {
+          "result": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [],
+            "properties": {
+              "ok": {
+                "type": "boolean"
+              },
+              "error": {
+                "type": "string"
+              },
+              "documentId": {
+                "type": "string"
+              },
+              "artifactId": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "readOnly": {
+                "type": "boolean"
+              },
+              "live": {
+                "type": "boolean"
+              },
+              "requestId": {
+                "type": "string"
+              },
+              "version": {
+                "type": "integer"
+              },
+              "action": {
+                "type": "string"
+              },
+              "busy": {
+                "type": "boolean"
+              },
+              "rev": {
+                "type": "integer"
+              },
+              "needApply": {
+                "type": "boolean"
+              },
+              "hasEdits": {
+                "type": "boolean"
+              },
+              "inStep": {
+                "type": "boolean"
+              },
+              "reason": {
+                "type": "string"
+              },
+              "edits": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              },
+              "skipped": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              },
+              "ops": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              },
+              "waits": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              },
+              "counts": {
+                "type": "object",
+                "additionalProperties": true
+              },
+              "hasOps": {
+                "type": "boolean"
+              },
+              "at": {
+                "type": "integer"
+              },
+              "comments": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          },
+          "setup": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op"
+            ],
+            "properties": {
+              "op": {
+                "type": "string",
+                "title": "Op",
+                "description": "find: the document a Word file is | apply: Word's current file onto the page | changes: the page's changes Word does not have yet, as Word XML | comments: the comment changes Word does not have yet"
+              },
+              "url": {
+                "type": "string",
+                "title": "Word file address",
+                "description": "find: Office.context.document.url"
+              },
+              "documentId": {
+                "type": "string",
+                "title": "Document",
+                "description": "apply, changes, comments: from find"
+              },
+              "fileB64": {
+                "type": "string",
+                "title": "Word file",
+                "description": "apply: the open document as a .docx, base64 (Office getFileAsync, Compressed)"
+              },
+              "comments": {
+                "type": "boolean",
+                "title": "Comments too",
+                "description": "apply: Word's comments in fileB64 are read too (send when Word's comments changed)"
+              },
+              "version": {
+                "type": "integer",
+                "title": "Version",
+                "description": "LB-561: apply, changes, comments: the version find gave for this file"
+              },
+              "word": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": true
+                },
+                "title": "Word's comments",
+                "description": "comments: [{id, author, text, quote, resolved, replies: [{author, text}]}] as Word's comment API gives them (replies without the comment itself)"
+              }
+            }
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Trigger from automation",
+        "trigger": {
+          "type": "CALLABLE"
+        },
+        "type": "START"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "a1nqi-1",
+        "id": "n_eysjy",
+        "index": 2,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_i6lbu.outputs.op }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "find"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Condition",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_eysjy@a1nqi-1@y",
+        "id": "n_t4l1p",
+        "index": 3,
+        "inputs": {
+          "output": {
+            "type": "object",
+            "additionalProperties": true,
+            "required": [],
+            "properties": {
+              "versionField": {
+                "type": "string"
+              },
+              "topField": {
+                "type": "string"
+              },
+              "path": {
+                "type": "string"
+              },
+              "ok": {
+                "type": "boolean"
+              }
+            }
+          },
+          "input": {
+            "type": "object",
+            "additionalProperties": true,
+            "required": [],
+            "properties": {
+              "url": {}
+            }
+          },
+          "code": "def str = { Object v -> v == null ? '' : v.toString().trim() }\n// Word's address for the open file (Office.context.document.url) is the SharePoint host and the file's path, as text\n// (Word for the web gives it unencoded); the document records the same path as editorFile.serverRelativeUrl\nString url = str(binding.hasVariable('url') ? url : null)\nString path = url.replaceFirst(/^https?:\\/\\/[^\\/]+/, '').replaceFirst(/[?#].*$/, '')\nif (path =~ /%[0-9A-Fa-f]{2}/) { try { path = java.net.URLDecoder.decode(path.replace('+', '%2B'), 'UTF-8') } catch (Exception e) { } }\n// LB-561: a version's own working file is named <title> v<n>.docx, and its session is kept at editorFile.versions.<n>; a file\n// made before LB-561 is the session at the top of editorFile. The field names go to the filter as values: the save check\n// refuses editorFile's keys as filter columns (editorFile is not mirrored on legal_document), though the store filters on them\ndef vm = (path =~ /(?i)\\sv(\\d+)\\.docx$/)\nString vn = vm.find() ? vm.group(1) : '0'\nreturn [path: path, ok: path.startsWith('/') && path.toLowerCase().endsWith('.docx'), topField: 'properties.editorFile.serverRelativeUrl',\n        versionField: 'properties.editorFile.versions.' + vn + '.serverRelativeUrl']\n",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "url": "{{ n_i6lbu.outputs.url }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Code",
+        "title": "Execute Groovy code",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "n_eysjy@a1nqi-1@y",
+        "id": "n_236nr",
+        "index": 4,
+        "inputs": {
+          "triggerInputCondition": {
+            "operator": "AND",
+            "filters": [
+              {
+                "operator": "OR",
+                "filters": [
+                  {
+                    "property": "{{ n_t4l1p.outputs.result.topField }}",
+                    "filter": {
+                      "operator": "EQUAL",
+                      "value": "{{ n_t4l1p.outputs.result.path }}"
+                    }
+                  },
+                  {
+                    "property": "{{ n_t4l1p.outputs.result.versionField }}",
+                    "filter": {
+                      "operator": "EQUAL",
+                      "value": "{{ n_t4l1p.outputs.result.path }}"
+                    }
+                  }
+                ]
+              },
+              {
+                "property": "properties_removed",
+                "filter": {
+                  "operator": "NOT_EQUAL",
+                  "value": true
+                }
+              }
+            ]
+          },
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "legal_document",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "page": {
+            "limit": 2,
+            "paginateBy": "OFFSET"
+          },
+          "numberOfRecordsToFetch": "MULTIPLE",
+          "includeTotalCount": false,
+          "fields": [
+            "properties.title",
+            "properties.artifactId",
+            "properties.editorFile",
+            "properties.locked",
+            "properties.versions",
+            "properties.requestId"
+          ],
+          "readThroughSessionVariables": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Storage",
+        "title": "Fetch records",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_eysjy@a1nqi-1@y",
+        "id": "n_f1v6v",
+        "index": 5,
+        "inputs": {
+          "output": {
+            "type": "object",
+            "additionalProperties": true,
+            "required": [],
+            "properties": {
+              "ok": {
+                "type": "boolean"
+              },
+              "error": {
+                "type": "string"
+              },
+              "documentId": {
+                "type": "string"
+              },
+              "artifactId": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "readOnly": {
+                "type": "boolean"
+              },
+              "live": {
+                "type": "boolean"
+              },
+              "requestId": {
+                "type": "string"
+              },
+              "version": {
+                "type": "integer"
+              }
+            }
+          },
+          "input": {
+            "type": "object",
+            "additionalProperties": true,
+            "required": [],
+            "properties": {
+              "path": {},
+              "rows": {}
+            }
+          },
+          "code": "def asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\n\n// LB-561: one Word session per version (legal-document.open-in-editor.r.each-version-opens-as-its-own-working-word-file). Each\n// version's session is kept at editorFile.versions[\"<n>\"], with the same keys editorFile held before; a session opened before\n// LB-561 stays at the top of editorFile, as the session of its version (editorFile.version). lbSess gives version n's session and\n// the path its fields are written under; with no version, the session opened last. The lease (syncLease, syncToken, syncDoneAt)\n// stays one per document, at the top\ndef lbN = { Object lbx -> lbx instanceof Number ? ((Number) lbx).intValue() : (lbx != null && lbx.toString().trim() ==~ /\\d+/ ? (lbx.toString().trim() as int) : 0) }\ndef lbL = { Object lbx -> lbx instanceof Number ? ((Number) lbx).longValue() : (lbx != null && lbx.toString().trim() ==~ /\\d+/ ? (lbx.toString().trim() as long) : 0L) }\ndef lbM = { Object lbx -> (lbx instanceof Map) ? (Map) lbx : [:] }\ndef lbTop = { Map lbe -> lbe.findAll { lbk, lbv -> !(lbk in ['versions', 'syncLease', 'syncToken', 'syncDoneAt']) } }\ndef lbHas = { Map lbe -> lbe.uniqueId != null && lbe.uniqueId.toString().trim() != '' }\ndef lbAll = { Map lbe -> List lbOut = []\n    lbM(lbe.versions).each { lbk, lbv -> if (lbv instanceof Map && lbHas((Map) lbv)) lbOut << [n: lbN(lbk) ?: lbN(((Map) lbv).version), ef: (Map) lbv, path: 'editorFile.versions.' + lbk, top: false, isNew: false] }\n    if (lbHas(lbe) && !lbOut.any { it.n == lbN(lbe.version) }) lbOut << [n: lbN(lbe.version), ef: lbTop(lbe), path: 'editorFile', top: true, isNew: false]\n    lbOut.sort { it.n } }\ndef lbSess = { Map lbe, Object lbvn -> int lbk = lbN(lbvn); Map lbvs = lbM(lbe.versions)\n    if (lbk <= 0) { List lbA = lbAll(lbe); return lbA ? lbA.max { lbL(lbM(it.ef).openedAt) } : [n: 0, ef: [:], path: 'editorFile.versions.0', top: false, isNew: true] }\n    Map lbOwn = lbM(lbvs[lbk.toString()])\n    if (lbHas(lbOwn)) return [n: lbk, ef: lbOwn, path: 'editorFile.versions.' + lbk, top: false, isNew: false]\n    if (lbHas(lbe) && lbN(lbe.version) == lbk) return [n: lbk, ef: lbTop(lbe), path: 'editorFile', top: true, isNew: false]\n    return [n: lbk, ef: lbOwn, path: 'editorFile.versions.' + lbk, top: false, isNew: true] }\ndef lbFS = { Object lbp, String lbk, Object lbv -> [actionType: 'SET', fieldName: 'properties.' + lbp.toString() + '.' + lbk, setValue: lbv] }\n// a session written back: only the keys this step changed, field by field, so another version's session is never touched\ndef lbWD = { Object lbp, Map lbBefore, Map lbAfter -> lbAfter.findAll { lbk, lbv -> !(lbk in ['versions']) && (!lbBefore.containsKey(lbk) || lbBefore[lbk] != lbv) }.collect { lbk, lbv -> lbFS(lbp, lbk.toString(), lbv) } }\n// the editable doc of version n: its own (versions[n].artifactId, written by Legal Document | Add), else the row's for the\n// newest; a version stored before every version was editable has none\ndef lbDoc = { Map lbd, Object lbvn -> List lbvs = (lbd.versions instanceof List) ? (List) lbd.versions : []; int lbk = lbN(lbvn)\n    Map lbv = (lbk >= 1 && lbk <= lbvs.size()) ? lbM(lbvs[lbk - 1]) : [:]\n    String lbOwn = lbv.artifactId != null ? lbv.artifactId.toString().trim() : ''\n    lbOwn ?: ((lbk == lbvs.size() && lbd.artifactId != null) ? lbd.artifactId.toString().trim() : '') }\n// the document this Word file belongs to, as the caller may see it. Read only: out for signature or signed (the file opens\n// read only and Word's changes are not taken back). live: a Word session is open on it\nList rows = asList(binding.hasVariable('rows') ? rows : null).collect { asMap(it) }.findAll { str(it.id) }\nif (rows.size() != 1) return [ok: false, error: rows ? 'more than one document has this Word file' : 'this Word file is not a document of yours in Clavia']\nMap r = rows[0]; Map p = asMap(r.properties)\n// LB-561: the session whose file this is, and that version's own doc\nString path = str(binding.hasVariable('path') ? path : null)\nMap sess = lbAll(asMap(p.editorFile)).find { str(asMap(it.ef).serverRelativeUrl).equalsIgnoreCase(path) } ?: lbSess(asMap(p.editorFile), null)\nMap ef = asMap(sess.ef)\nMap dd = [id: str(r.id)] + p\nList vs = asList(p.versions).collect { asMap(it) }; Map cur = vs ? vs[-1] : [:]\n// PM ruling 5 (9 Nov): read only only when this file's version is the one out for signature or signed\ndef vLockedOf = { Map pp, Object vn -> List lv = asList(pp.versions).collect { asMap(it) }\n    int k = (vn instanceof Number) ? ((Number) vn).intValue() : (str(vn) ==~ /\\d+/ ? (str(vn) as int) : lv.size())\n    Map cv0 = (k >= 1 && k <= lv.size()) ? lv[k - 1] : (lv ? lv[-1] : [:])\n    def stOf = { Object sg -> str(sg instanceof Map ? ((Map) sg).state : sg).toLowerCase() }\n    Map dsg = asMap(pp.signing)\n    List named = (asList(dsg.versions) + (dsg.v != null ? [dsg.v] : [])).collect { str(it) }.findAll { it ==~ /\\d+/ }.collect { it as int }\n    boolean docLock = pp.locked == true || str(pp.locked) == 'true' || stOf(pp.signing) in ['out', 'signed']\n    (docLock && (named ? named.contains(k) : true)) || cv0.locked == true || stOf(cv0.signing) in ['out', 'signed'] || str(cv0.signedCopy) != '' || cv0.pdf == true }\nboolean ro = vLockedOf(p, sess.n)\nlong rc = (ef.reclaimedAt instanceof Number) ? ((Number) ef.reclaimedAt).longValue() : 0L\nlong op = (ef.openedAt instanceof Number) ? ((Number) ef.openedAt).longValue() : 0L\nreturn [ok: true, error: '', documentId: str(r.id), artifactId: lbDoc(dd, sess.n) ?: str(p.artifactId), title: str(p.title), readOnly: ro, live: rc == 0L || op > rc,\n        requestId: str(p.requestId), version: lbN(sess.n) ?: lbN(ef.version)]\n",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "path": "{{ n_t4l1p.outputs.result.path }}",
+            "rows": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_236nr.outputs.objects }}",
+              "items": "{{ n_236nr.outputs.objects[0] }}"
+            }
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Code",
+        "title": "Execute Groovy code",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_eysjy@a1nqi-1@y",
+        "id": "n_h3zc4",
+        "index": 6,
+        "inputs": {
+          "result": {
+            "ok": "{{ n_f1v6v.outputs.result.ok }}",
+            "error": "{{ n_f1v6v.outputs.result.error }}",
+            "documentId": "{{ n_f1v6v.outputs.result.documentId }}",
+            "artifactId": "{{ n_f1v6v.outputs.result.artifactId }}",
+            "title": "{{ n_f1v6v.outputs.result.title }}",
+            "readOnly": "{{ n_f1v6v.outputs.result.readOnly }}",
+            "live": "{{ n_f1v6v.outputs.result.live }}",
+            "requestId": "{{ n_f1v6v.outputs.result.requestId }}",
+            "version": "{{ n_f1v6v.outputs.result.version }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Return",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "a1nqi-1",
+        "id": "n_f86bo",
+        "index": 7,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_i6lbu.outputs.op }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "changes"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Condition",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_get_record_by_id",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "n_f86bo@a1nqi-1@y",
+        "id": "n_ijh05",
+        "index": 8,
+        "inputs": {
+          "object_type": "legal_document",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "id": "{{ n_i6lbu.outputs.documentId }}",
+          "readThroughSessionVariables": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Storage",
+        "title": "Fetch record by ID",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "n_f86bo@a1nqi-1@y",
+        "id": "n_as1zy",
+        "index": 9,
+        "inputs": {
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "due": {
+                "type": "boolean"
+              },
+              "now": {
+                "type": "integer"
+              },
+              "reopen": {
+                "type": "boolean"
+              },
+              "seenField": {
+                "type": "string"
+              },
+              "reopenUpdates": {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "doc": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "now": {
+                "type": "integer"
+              },
+              "me": {
+                "type": "string"
+              },
+              "version": {
+                "type": "integer"
+              },
+              "meName": {
+                "type": "string"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "compile_static": false,
+          "code": "def asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef num = { Object v -> v instanceof Number ? ((Number) v).longValue() : (str(v) ==~ /\\d+/ ? (str(v) as long) : 0L) }\n// LB-561 on Naman's LB-535 (12 Nov): every stamp below is on the session of the version whose file the pane has open\n// (editorFile.versions[\"<n>\"], or the top of editorFile for a session opened before LB-561), never another version's\ndef lbN = { Object lbx -> lbx instanceof Number ? ((Number) lbx).intValue() : (lbx != null && lbx.toString().trim() ==~ /\\d+/ ? (lbx.toString().trim() as int) : 0) }\ndef lbL = { Object lbx -> lbx instanceof Number ? ((Number) lbx).longValue() : (lbx != null && lbx.toString().trim() ==~ /\\d+/ ? (lbx.toString().trim() as long) : 0L) }\ndef lbM = { Object lbx -> (lbx instanceof Map) ? (Map) lbx : [:] }\ndef lbTop = { Map lbe -> lbe.findAll { lbk, lbv -> !(lbk in ['versions', 'syncLease', 'syncToken', 'syncDoneAt']) } }\ndef lbHas = { Map lbe -> lbe.uniqueId != null && lbe.uniqueId.toString().trim() != '' }\ndef lbAll = { Map lbe -> List lbOut = []\n    lbM(lbe.versions).each { lbk, lbv -> if (lbv instanceof Map && lbHas((Map) lbv)) lbOut << [n: lbN(lbk) ?: lbN(((Map) lbv).version), ef: (Map) lbv, path: 'editorFile.versions.' + lbk, top: false, isNew: false] }\n    if (lbHas(lbe) && !lbOut.any { it.n == lbN(lbe.version) }) lbOut << [n: lbN(lbe.version), ef: lbTop(lbe), path: 'editorFile', top: true, isNew: false]\n    lbOut.sort { it.n } }\ndef lbSess = { Map lbe, Object lbvn -> int lbk = lbN(lbvn); Map lbvs = lbM(lbe.versions)\n    if (lbk <= 0) { List lbA = lbAll(lbe); return lbA ? lbA.max { lbL(lbM(it.ef).openedAt) } : [n: 0, ef: [:], path: 'editorFile.versions.0', top: false, isNew: true] }\n    Map lbOwn = lbM(lbvs[lbk.toString()])\n    if (lbHas(lbOwn)) return [n: lbk, ef: lbOwn, path: 'editorFile.versions.' + lbk, top: false, isNew: false]\n    if (lbHas(lbe) && lbN(lbe.version) == lbk) return [n: lbk, ef: lbTop(lbe), path: 'editorFile', top: true, isNew: false]\n    return [n: lbk, ef: lbOwn, path: 'editorFile.versions.' + lbk, top: false, isNew: true] }\n// LB-535: the open pane polls every 2 s; it is stamped as seen at most every 15 s, so the idle close (30 s) and Open in Word's\n// someone-in-Word check see a reader who is not typing. addinAt stays the pane's last send\nMap d = (binding.hasVariable('doc') && binding.getVariable('doc') instanceof Map) ? (Map) binding.getVariable('doc') : [:]\nMap p = asMap(d.properties)\nMap sess = lbSess(asMap(p.editorFile), binding.hasVariable('version') ? binding.getVariable('version') : null)\nMap ef = asMap(sess.ef)\nString sp = str(sess.path) ?: 'editorFile'\ndef F = { String k, Object v -> [actionType: 'SET', fieldName: 'properties.' + sp + '.' + k, setValue: v] }\nlong t = num(binding.hasVariable('now') ? binding.getVariable('now') : null) ?: System.currentTimeMillis()\nboolean fileUp = str(d.id) != '' && str(ef.uniqueId) != '' && str(ef.gone).toLowerCase() != 'true'\n// LB-535: a session closed while Word stayed open (a hidden pane does not poll, so the idle close fired) opens again on the\n// pane's next poll, as SharePoint does when the file gets new text. Only that version's own file (LB-561: every version has\n// one; Naman's rule was the current version's), never a version out for signature or signed, and only for someone who opened\n// this file with Open in Word (openedBy; only legal can)\nString me = str(binding.hasVariable('me') ? binding.getVariable('me') : null)\nString meName = str(binding.hasVariable('meName') ? binding.getVariable('meName') : null)\nList vs = asList(p.versions).collect { asMap(it) }\nlong n = lbN(sess.n) ?: lbN(ef.version) ?: (num(p.currentVersion) ?: (vs.size() as long))\nMap cur = (n >= 1 && n <= vs.size()) ? vs[(int) n - 1] : (vs ? vs[-1] : [:])\n// PM ruling 5 (9 Nov): only the version sent is locked (as Legal Document | Doc API and SharePoint read it)\ndef stOf = { Object sg -> str(sg instanceof Map ? ((Map) sg).state : sg).toLowerCase() }\nMap dsg = asMap(p.signing)\nList named = (asList(dsg.versions) + (dsg.v != null ? [dsg.v] : [])).collect { str(it) }.findAll { it ==~ /\\d+/ }.collect { it as long }\nboolean docLock = p.locked == true || str(p.locked) == 'true' || stOf(p.signing) in ['out', 'signed']\nboolean locked = (docLock && (named ? named.contains(n) : true)) || cur.locked == true || stOf(cur.signing) in ['out', 'signed'] || str(cur.signedCopy) != '' || cur.pdf == true\nlong rc = num(ef.reclaimedAt), op = num(ef.openedAt)\nList ob = asList(ef.openedBy).collect { [:] + asMap(it) }\nint mine = me ==~ /[1-9][0-9]*/ ? ob.findIndexOf { str(it.userId) == me } : -1\nboolean sameFile = sess.top == true ? (num(ef.version) == n || num(ef.version) == 0L) : true\nboolean reopen = fileUp && rc > 0L && op <= rc && !locked && sameFile && mine >= 0\nif (reopen) ob[mine] = ob[mine] + [at: t] + (meName ? [name: meName] : [:])\nreturn [due: fileUp && t - num(ef.addinSeenAt) >= 15000L, now: t, reopen: reopen, seenField: 'properties.' + sp + '.addinSeenAt',\n        reopenUpdates: reopen ? [F('openedAt', t), F('openedBy', ob)] : []]\n",
+          "captureStdOutput": false,
+          "parameters": {
+            "doc": "{{ n_ijh05.outputs }}",
+            "now": "{{ __RUN__.outputs.currentTime }}",
+            "me": "{{ __RUN__.outputs.userId }}",
+            "meName": "{{ __USER__.outputs.name }}",
+            "version": "{{ n_i6lbu.outputs.version }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "A heartbeat due? (the pane was last seen 15 s ago or more)",
+        "title": "Execute Groovy code",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_f86bo@a1nqi-1@y",
+        "id": "n_20p3e",
+        "index": 10,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_as1zy.outputs.result.due }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "true"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Stamp the pane as seen?",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_update_record_fields_by_id",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "n_20p3e@n_f86bo@a1nqi-1@y@y",
+        "id": "n_hj0l7",
+        "index": 11,
+        "inputs": {
+          "recordId": "{{ n_i6lbu.outputs.documentId }}",
+          "writeThroughSessionVariables": false,
+          "object_type": "legal_document",
+          "skipIfBlank": false,
+          "skipPermissionCheck": false,
+          "updateFields": [
+            {
+              "actionType": "SET",
+              "fieldName": "{{ n_as1zy.outputs.result.seenField }}",
+              "setValue": "{{ n_as1zy.outputs.result.now }}"
+            }
+          ],
+          "skipSchemaValidation": true,
+          "unsetIfNull": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "The pane is seen: sets only its version session's addinSeenAt (not addinAt, the last send)",
+        "title": "Update an existing record's fields",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_f86bo@a1nqi-1@y",
+        "id": "n_zvlpe",
+        "index": 12,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_as1zy.outputs.result.reopen }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "true"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Reopen a session closed while Word stayed open?",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_update_record_fields_by_id",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "n_zvlpe@n_f86bo@a1nqi-1@y@y",
+        "id": "n_o2nkc",
+        "index": 13,
+        "inputs": {
+          "recordId": "{{ n_i6lbu.outputs.documentId }}",
+          "writeThroughSessionVariables": false,
+          "object_type": "legal_document",
+          "skipIfBlank": false,
+          "skipPermissionCheck": false,
+          "updateFields": {
+            "ua:type": "mappedArray",
+            "source": "{{ n_as1zy.outputs.result.reopenUpdates }}",
+            "items": {
+              "actionType": "{{ n_as1zy.outputs.result.reopenUpdates[0].actionType }}",
+              "fieldName": "{{ n_as1zy.outputs.result.reopenUpdates[0].fieldName }}",
+              "setValue": "{{ n_as1zy.outputs.result.reopenUpdates[0].setValue }}"
+            }
+          },
+          "skipSchemaValidation": true,
+          "unsetIfNull": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Reopen: sets only editorFile.openedAt and this person's openedBy stamp",
+        "title": "Update an existing record's fields",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_f86bo@a1nqi-1@y",
+        "id": "n_dwvap",
+        "index": 14,
+        "inputs": {
+          "triggerInputCondition": {
+            "operator": "AND",
+            "filters": [
+              {
+                "property": "properties_key",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "default"
+                }
+              }
+            ]
+          },
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "legal_intake_settings",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "page": {
+            "limit": 1,
+            "paginateBy": "OFFSET"
+          },
+          "includeTotalCount": false,
+          "numberOfRecordsToFetch": "MULTIPLE",
+          "readThroughSessionVariables": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Storage",
+        "title": "Fetch records",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_f86bo@a1nqi-1@y",
+        "id": "n_5ky0o",
+        "index": 15,
+        "inputs": {
+          "output": {
+            "type": "object",
+            "additionalProperties": true,
+            "required": [],
+            "properties": {
+              "n": {
+                "type": "integer"
+              },
+              "docId": {
+                "type": "string"
+              }
+            }
+          },
+          "input": {
+            "type": "object",
+            "additionalProperties": true,
+            "required": [],
+            "properties": {
+              "doc": {},
+              "version": {}
+            }
+          },
+          "code": "\n// LB-561: one Word session per version (legal-document.open-in-editor.r.each-version-opens-as-its-own-working-word-file). Each\n// version's session is kept at editorFile.versions[\"<n>\"], with the same keys editorFile held before; a session opened before\n// LB-561 stays at the top of editorFile, as the session of its version (editorFile.version). lbSess gives version n's session and\n// the path its fields are written under; with no version, the session opened last. The lease (syncLease, syncToken, syncDoneAt)\n// stays one per document, at the top\ndef lbN = { Object lbx -> lbx instanceof Number ? ((Number) lbx).intValue() : (lbx != null && lbx.toString().trim() ==~ /\\d+/ ? (lbx.toString().trim() as int) : 0) }\ndef lbL = { Object lbx -> lbx instanceof Number ? ((Number) lbx).longValue() : (lbx != null && lbx.toString().trim() ==~ /\\d+/ ? (lbx.toString().trim() as long) : 0L) }\ndef lbM = { Object lbx -> (lbx instanceof Map) ? (Map) lbx : [:] }\ndef lbTop = { Map lbe -> lbe.findAll { lbk, lbv -> !(lbk in ['versions', 'syncLease', 'syncToken', 'syncDoneAt']) } }\ndef lbHas = { Map lbe -> lbe.uniqueId != null && lbe.uniqueId.toString().trim() != '' }\ndef lbAll = { Map lbe -> List lbOut = []\n    lbM(lbe.versions).each { lbk, lbv -> if (lbv instanceof Map && lbHas((Map) lbv)) lbOut << [n: lbN(lbk) ?: lbN(((Map) lbv).version), ef: (Map) lbv, path: 'editorFile.versions.' + lbk, top: false, isNew: false] }\n    if (lbHas(lbe) && !lbOut.any { it.n == lbN(lbe.version) }) lbOut << [n: lbN(lbe.version), ef: lbTop(lbe), path: 'editorFile', top: true, isNew: false]\n    lbOut.sort { it.n } }\ndef lbSess = { Map lbe, Object lbvn -> int lbk = lbN(lbvn); Map lbvs = lbM(lbe.versions)\n    if (lbk <= 0) { List lbA = lbAll(lbe); return lbA ? lbA.max { lbL(lbM(it.ef).openedAt) } : [n: 0, ef: [:], path: 'editorFile.versions.0', top: false, isNew: true] }\n    Map lbOwn = lbM(lbvs[lbk.toString()])\n    if (lbHas(lbOwn)) return [n: lbk, ef: lbOwn, path: 'editorFile.versions.' + lbk, top: false, isNew: false]\n    if (lbHas(lbe) && lbN(lbe.version) == lbk) return [n: lbk, ef: lbTop(lbe), path: 'editorFile', top: true, isNew: false]\n    return [n: lbk, ef: lbOwn, path: 'editorFile.versions.' + lbk, top: false, isNew: true] }\ndef lbFS = { Object lbp, String lbk, Object lbv -> [actionType: 'SET', fieldName: 'properties.' + lbp.toString() + '.' + lbk, setValue: lbv] }\n// a session written back: only the keys this step changed, field by field, so another version's session is never touched\ndef lbWD = { Object lbp, Map lbBefore, Map lbAfter -> lbAfter.findAll { lbk, lbv -> !(lbk in ['versions']) && (!lbBefore.containsKey(lbk) || lbBefore[lbk] != lbv) }.collect { lbk, lbv -> lbFS(lbp, lbk.toString(), lbv) } }\n// the editable doc of version n: its own (versions[n].artifactId, written by Legal Document | Add), else the row's for the\n// newest; a version stored before every version was editable has none\ndef lbDoc = { Map lbd, Object lbvn -> List lbvs = (lbd.versions instanceof List) ? (List) lbd.versions : []; int lbk = lbN(lbvn)\n    Map lbv = (lbk >= 1 && lbk <= lbvs.size()) ? lbM(lbvs[lbk - 1]) : [:]\n    String lbOwn = lbv.artifactId != null ? lbv.artifactId.toString().trim() : ''\n    lbOwn ?: ((lbk == lbvs.size() && lbd.artifactId != null) ? lbd.artifactId.toString().trim() : '') }\n\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\n// the version the add-in names (from find), else the document's session opened last; and that version's own doc\nMap doc = asMap(binding.hasVariable('doc') ? doc : null)\nMap d = [id: doc.id] + asMap(doc.properties)\nObject given = binding.hasVariable('version') ? version : null\nMap sess = lbSess(asMap(d.editorFile), lbN(given) > 0 ? given : null)\nint n = lbN(given) ?: lbN(sess.n) ?: lbN(asMap(sess.ef).version) ?: lbN(d.currentVersion)\nreturn [n: n, docId: lbDoc(d, n) ?: (d.artifactId == null ? '' : d.artifactId.toString())]\n",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "doc": "{{ n_ijh05.outputs }}",
+            "version": "{{ n_i6lbu.outputs.version }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "LB-561: the version's own doc and its session",
+        "title": "Execute Groovy code",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_call_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "n_f86bo@a1nqi-1@y",
+        "id": "n_t1vqa",
+        "index": 16,
+        "inputs": {
+          "automationId": "6af4cb72b9a14c13dd4fe8cd",
+          "runtimeConnections": {},
+          "synchronous": true,
+          "parameters": {
+            "body": {},
+            "method": "GET",
+            "path": "/api/doc/{{ n_5ky0o.outputs.result.docId }}"
+          },
+          "version": "-1",
+          "executeOnSameVM": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Call {{moduleDefs.WORKFLOW_DEFINITION.name.toLowerCase()}}",
+        "type": "CALL_WORKFLOW"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_f86bo@a1nqi-1@y",
+        "id": "n_2hu2i",
+        "index": 17,
+        "inputs": {
+          "output": {
+            "type": "object",
+            "additionalProperties": true,
+            "required": [],
+            "properties": {
+              "ok": {
+                "type": "boolean"
+              },
+              "error": {
+                "type": "string"
+              },
+              "rev": {
+                "type": "integer"
+              },
+              "liveRev": {
+                "type": "integer"
+              },
+              "readOnly": {
+                "type": "boolean"
+              },
+              "needApply": {
+                "type": "boolean"
+              },
+              "reason": {
+                "type": "string"
+              },
+              "hasEdits": {
+                "type": "boolean"
+              },
+              "inStep": {
+                "type": "boolean"
+              },
+              "edits": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              },
+              "skipped": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "input": {
+            "type": "object",
+            "additionalProperties": true,
+            "required": [],
+            "properties": {
+              "version": {},
+              "doc": {},
+              "current": {}
+            }
+          },
+          "code": "import java.security.MessageDigest\n\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef num = { Object v -> v instanceof Number ? ((Number) v).longValue() : (str(v) ==~ /\\d+/ ? (str(v) as long) : null) }\ndef given = { String name -> binding.hasVariable(name) && !(binding.getVariable(name) instanceof String && str(binding.getVariable(name)).startsWith('{' + '{')) ? binding.getVariable(name) : null }\n\n// LB-561: one Word session per version (legal-document.open-in-editor.r.each-version-opens-as-its-own-working-word-file). Each\n// version's session is kept at editorFile.versions[\"<n>\"], with the same keys editorFile held before; a session opened before\n// LB-561 stays at the top of editorFile, as the session of its version (editorFile.version). lbSess gives version n's session and\n// the path its fields are written under; with no version, the session opened last. The lease (syncLease, syncToken, syncDoneAt)\n// stays one per document, at the top\ndef lbN = { Object lbx -> lbx instanceof Number ? ((Number) lbx).intValue() : (lbx != null && lbx.toString().trim() ==~ /\\d+/ ? (lbx.toString().trim() as int) : 0) }\ndef lbL = { Object lbx -> lbx instanceof Number ? ((Number) lbx).longValue() : (lbx != null && lbx.toString().trim() ==~ /\\d+/ ? (lbx.toString().trim() as long) : 0L) }\ndef lbM = { Object lbx -> (lbx instanceof Map) ? (Map) lbx : [:] }\ndef lbTop = { Map lbe -> lbe.findAll { lbk, lbv -> !(lbk in ['versions', 'syncLease', 'syncToken', 'syncDoneAt']) } }\ndef lbHas = { Map lbe -> lbe.uniqueId != null && lbe.uniqueId.toString().trim() != '' }\ndef lbAll = { Map lbe -> List lbOut = []\n    lbM(lbe.versions).each { lbk, lbv -> if (lbv instanceof Map && lbHas((Map) lbv)) lbOut << [n: lbN(lbk) ?: lbN(((Map) lbv).version), ef: (Map) lbv, path: 'editorFile.versions.' + lbk, top: false, isNew: false] }\n    if (lbHas(lbe) && !lbOut.any { it.n == lbN(lbe.version) }) lbOut << [n: lbN(lbe.version), ef: lbTop(lbe), path: 'editorFile', top: true, isNew: false]\n    lbOut.sort { it.n } }\ndef lbSess = { Map lbe, Object lbvn -> int lbk = lbN(lbvn); Map lbvs = lbM(lbe.versions)\n    if (lbk <= 0) { List lbA = lbAll(lbe); return lbA ? lbA.max { lbL(lbM(it.ef).openedAt) } : [n: 0, ef: [:], path: 'editorFile.versions.0', top: false, isNew: true] }\n    Map lbOwn = lbM(lbvs[lbk.toString()])\n    if (lbHas(lbOwn)) return [n: lbk, ef: lbOwn, path: 'editorFile.versions.' + lbk, top: false, isNew: false]\n    if (lbHas(lbe) && lbN(lbe.version) == lbk) return [n: lbk, ef: lbTop(lbe), path: 'editorFile', top: true, isNew: false]\n    return [n: lbk, ef: lbOwn, path: 'editorFile.versions.' + lbk, top: false, isNew: true] }\ndef lbFS = { Object lbp, String lbk, Object lbv -> [actionType: 'SET', fieldName: 'properties.' + lbp.toString() + '.' + lbk, setValue: lbv] }\n// a session written back: only the keys this step changed, field by field, so another version's session is never touched\ndef lbWD = { Object lbp, Map lbBefore, Map lbAfter -> lbAfter.findAll { lbk, lbv -> !(lbk in ['versions']) && (!lbBefore.containsKey(lbk) || lbBefore[lbk] != lbv) }.collect { lbk, lbv -> lbFS(lbp, lbk.toString(), lbv) } }\n// the editable doc of version n: its own (versions[n].artifactId, written by Legal Document | Add), else the row's for the\n// newest; a version stored before every version was editable has none\ndef lbDoc = { Map lbd, Object lbvn -> List lbvs = (lbd.versions instanceof List) ? (List) lbd.versions : []; int lbk = lbN(lbvn)\n    Map lbv = (lbk >= 1 && lbk <= lbvs.size()) ? lbM(lbvs[lbk - 1]) : [:]\n    String lbOwn = lbv.artifactId != null ? lbv.artifactId.toString().trim() : ''\n    lbOwn ?: ((lbk == lbvs.size() && lbd.artifactId != null) ? lbd.artifactId.toString().trim() : '') }\n// LB-535: the page's changes Word does not have yet, for the Clavia add-in to write into the open document. Word's text as last\n// taken in (editorFile.wordBase, kept by every merge) is set against the page: paragraphs both have in the same words and marks\n// stay as they are, and each run of other paragraphs between two of them is one edit, found in Word by those two neighbours\nMap d = asMap(given('doc')); Map p = asMap(d.properties)\n// LB-561: the session of the version whose file the add-in has open\nMap ef = asMap(lbSess(asMap(p.editorFile), given('version')).ef)\nMap body = asMap(given('current'))\nif (!str(d.id)) return [ok: false, error: 'this document could not be read', edits: [], skipped: [], hasEdits: false]\nList vs = asList(p.versions).collect { asMap(it) }; Map cv = vs ? vs[-1] : [:]\n// PM ruling 5 (9 Nov): only the version sent is read only\ndef vLockedOf = { Map pp, Object vn -> List lv = asList(pp.versions).collect { asMap(it) }\n    int k = (vn instanceof Number) ? ((Number) vn).intValue() : (str(vn) ==~ /\\d+/ ? (str(vn) as int) : lv.size())\n    Map cv0 = (k >= 1 && k <= lv.size()) ? lv[k - 1] : (lv ? lv[-1] : [:])\n    def stOf = { Object sg -> str(sg instanceof Map ? ((Map) sg).state : sg).toLowerCase() }\n    Map dsg = asMap(pp.signing)\n    List named = (asList(dsg.versions) + (dsg.v != null ? [dsg.v] : [])).collect { str(it) }.findAll { it ==~ /\\d+/ }.collect { it as int }\n    boolean docLock = pp.locked == true || str(pp.locked) == 'true' || stOf(pp.signing) in ['out', 'signed']\n    (docLock && (named ? named.contains(k) : true)) || cv0.locked == true || stOf(cv0.signing) in ['out', 'signed'] || str(cv0.signedCopy) != '' || cv0.pdf == true }\nif (vLockedOf(p, given('version')))\n    return [ok: true, error: '', readOnly: true, edits: [], skipped: [], hasEdits: false, rev: num(body.revision)]\nList cur = []\nasList(asMap(body.doc).tabs).collect { asMap(it) }.each { Map t ->\n    asList(t.blocks).collect { asMap(it) }.each { Map b -> if (str(b.id)) cur << [id: str(b.id), content: b.content == null ? '' : b.content.toString()] } }\nLong rev = num(body.revision)\nif (rev == null || !cur) return [ok: false, error: 'the page could not be read', edits: [], skipped: [], hasEdits: false]\n\n// the same reading of a paragraph as Legal Document | Add's merge: its words and its tracked changes, not how they are written\ndef sha = { String s -> MessageDigest.getInstance('SHA-1').digest(s.getBytes('UTF-8')).encodeHex().toString().take(16) }\ndef norm = { String s ->\n    String t = s.replaceAll(/<[^>]*>/, ' ').replaceAll(/\\\\(.)/, '$1')\n    t = t.replace('’', \"'\").replace('‘', \"'\").replace('“', '\"').replace('”', '\"').replace(' ', ' ')\n    t = t.readLines().collect { it.replaceFirst(/^\\s*(?:[-*+•]|\\d+[.)])\\s+/, '').replaceFirst(/^\\s*#{1,6}\\s+/, '').replaceFirst(/^\\s*>\\s?/, '') }.join(' ')\n    t.replaceAll(/[*_~`|#>\\s]+/, '').toLowerCase()\n}\ndef marked = { String s -> s.replaceAll('(?s)<ins\\\\b[^>]*>(.*?)</ins>', '⁅+$1+⁆').replaceAll('(?s)<del\\\\b[^>]*>(.*?)</del>', '⁅-$1-⁆') }\ndef exact = { String s -> sha(norm(marked(s))) }\n\nMap wb = asMap(ef.wordBase)\nLong lr = num(ef.liveRev)\nif (lr == null || num(wb.liveRev) == null || (num(wb.liveRev) as long) != (lr as long) || !(wb.items instanceof List))\n    return [ok: true, error: '', rev: rev, edits: [], skipped: [], hasEdits: false, needApply: true,\n            reason: 'Word\\'s text is not known for this file yet: send Word\\'s file (op apply) first']\nList base = asList(wb.items).collect { asMap(it) }.findAll { str(it.i) }.collect { [i: str(it.i), b: str(it.b), t: str(it.t)] }\n\n// a paragraph as Word shows it (Office.js paragraph.text): its words with inserted and deleted ones alike, no markdown. The key\n// is its last 60 letters and digits, so a clause number Word draws by itself (and the page holds as text) does not count\ndef plain = { String s ->\n    String t = s.replaceAll(/\\[([^\\]]*)\\]\\([^)\\s]*\\)/, '$1').replaceAll(/<br\\s*\\/?>/, '\\n').replaceAll(/<[^>]*>/, '')\n    t = t.replace('&amp;', '&').replace('&lt;', '<').replace('&gt;', '>').replace('&quot;', '\"').replace('&#39;', \"'\").replaceAll(/\\\\(.)/, '$1')\n    t.replaceAll(/\\*\\*|__|`/, '').replaceFirst(/^#{1,6}\\s+/, '').trim()\n}\ndef key = { String s -> String k = s.toLowerCase().replaceAll(/[^\\p{L}\\p{N}]+/, ''); k.size() > 60 ? k.substring(k.size() - 60) : k }\ndef isTable = { String c -> c.trim().startsWith(\"|\") }\n// the Word paragraphs of a block, in order: a bullet list is one per item, a table one per cell line, anything else one\ndef paras = { String c ->\n    String s = c.trim()\n    if (s.startsWith('|')) {\n        List rows = s.split('\\n').findAll { !(it.trim() ==~ /^\\|?\\s*:?-{2,}.*/) }\n        return rows.collectMany { String r -> (r.trim().replaceAll(/^\\||\\|$/, '').split(/(?<!\\\\)\\|/) as List).collectMany { String cell -> cell.split(/<br\\s*\\/?>/) as List } }\n                   .collect { plain(it) }.findAll { it }\n    }\n    List lines = s.split('\\n') as List\n    if (lines.every { it ==~ /^\\s*[-*+]\\s+.*/ }) return lines.collect { plain(it.replaceFirst(/^\\s*[-*+]\\s+/, '')) }.findAll { it }\n    return [plain(s)].findAll { it }\n}\ndef anchor = { String id, boolean last ->\n    String c = cur.find { it.id == id }.content\n    List ps = paras(c)\n    if (!ps) return null\n    String t = last ? ps[-1] : ps[0]\n    [blockId: id, text: t.take(300), key: key(t)]\n}\n\nMap curById = [:]; cur.eachWithIndex { Map b, int k -> curById[b.id] = b + [k: k] }\nMap wPos = [:]; base.eachWithIndex { Map x, int k -> if (!wPos.containsKey(x.i)) wPos[x.i] = k }\nSet clashIds = asList(ef.clashes).collect { str(asMap(it).blockId) }.findAll { it } as Set\n// in step: Word and the page have it in the same words and marks; one with no letters to find it by is no use as a neighbour\nList same = cur.findAll { Map c -> wPos.containsKey(c.id) && exact(c.content) == base[wPos[c.id] as int].b && anchor(c.id, true) && key(anchor(c.id, true).text) }\n// the neighbours: the in-step paragraphs that stand in the same order in Word and on the page (the longest such run)\nList seq = same.collect { wPos[it.id] as int }\nint nS = seq.size(); int[] len = new int[nS]; int[] prev = new int[nS]; int best = -1\nfor (int x = 0; x < nS; x++) {\n    len[x] = 1; prev[x] = -1\n    for (int y = 0; y < x; y++) if (seq[y] < seq[x] && len[y] + 1 > len[x]) { len[x] = len[y] + 1; prev[x] = y }\n    if (best < 0 || len[x] > len[best]) best = x\n}\nList anchors = []\nfor (int x = best; x >= 0; x = prev[x]) anchors.add(0, same[x].id)\n\nList edits = [], skipped = []\nList bounds = [null] + anchors + [null]\nfor (int g = 0; g + 1 < bounds.size(); g++) {\n    String a = bounds[g], b = bounds[g + 1]\n    int pFrom = a ? (curById[a].k as int) + 1 : 0, pTo = b ? (curById[b].k as int) : cur.size()\n    int wFrom = a ? (wPos[a] as int) + 1 : 0, wTo = b ? (wPos[b] as int) : base.size()\n    List pg = pFrom < pTo ? cur.subList(pFrom, pTo) : []\n    List wg = wFrom < wTo ? base.subList(wFrom, wTo) : []\n    // a paragraph both have alike, out of order: written again where the page has it\n    if (!pg && !wg) continue\n    if (pg && wg && pg.size() == wg.size() && (0..<pg.size()).every { int z -> pg[z].id == wg[z].i && exact(pg[z].content) == wg[z].b }) continue\n    List ids = (pg.collect { it.id } + wg.collect { it.i }).unique()\n    Map out = [blocks: pg.collect { it.id }, wordBlocks: wg.collect { it.i }, wordWas: wg.collect { it.t },\n               after: a ? anchor(a, true) : null, before: b ? anchor(b, false) : null]\n    // a paragraph Word and the page both changed (a clash) waits for the page's clash card; a table is not rewritten here\n    if (ids.any { clashIds.contains(it) }) { skipped << (out + [why: 'clash']); continue }\n    if (pg.any { isTable(it.content) } || wg.any { it.t.trim().startsWith('|') }) { skipped << (out + [why: 'table']); continue }\n    edits << (out + [kind: pg ? (wg ? 'replace' : 'insert') : 'delete', markdown: pg.collect { it.content }.join('\\n\\n')])\n}\nreturn [ok: true, error: '', rev: rev, liveRev: lr, edits: edits, skipped: skipped, hasEdits: !edits.isEmpty(), needApply: false,\n        inStep: edits.isEmpty() && skipped.isEmpty()]\n",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "version": "{{ n_5ky0o.outputs.result.n }}",
+            "doc": "{{ n_ijh05.outputs }}",
+            "current": "{{ n_t1vqa.outputs.body }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Code",
+        "title": "Execute Groovy code",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_f86bo@a1nqi-1@y",
+        "id": "n_g4u30",
+        "index": 18,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_2hu2i.outputs.result.hasEdits }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "true"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Condition",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceName": "code_by_unifyapps_python",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "n_g4u30@n_f86bo@a1nqi-1@y@y",
+        "id": "n_s559q",
+        "index": 19,
+        "inputs": {
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "edits": {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "error": {
+                "type": "string"
+              },
+              "ok": {
+                "type": "boolean"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "configurationMode": "DEFAULT",
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "plan": {
+                "additionalProperties": true,
+                "type": "object"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "code": "# LB-535: the page's changes for the Clavia add-in to write into the open document. Each block comes as Word paragraphs of\n# runs (words, bold/italic/underline, and whether the page has them as a tracked insertion or deletion, by whom and when), which\n# Office.js writes in milliseconds; and as Word XML (insertOoxml) with real tracked changes and their authors, which Word for\n# the web takes 7-16 s per call behind a blocking dialog, so it is for desktop Word. The block reading is the writer Legal\n# Document | Export uses, so Word's copy reads back as the same words and marks. Standard library + python-docx only.\nimport base64 as _b64\n# A Word file made from the live doc's markdown, or from a comparison's redline, with every <ins>/<del> as a real\n# Word tracked change (w:ins / w:del, author and date) that Review › Accept / Reject works on (LB-492, LB-518).\nimport html as _html\nimport io as _io\nimport itertools as _it\nimport re as _re\nfrom datetime import datetime as _dt, timezone as _tz\n\n_WW_TAG = (r'(<ins\\b[^>]*>|</ins>|<del\\b[^>]*>|</del>|<u>|</u>|<br\\s*/?>|<span\\b[^>]*>|</span>|<mark>|</mark>'\n                   r'|\\*\\*|__|\\\\[\\\\`*_{}\\[\\]()#+\\-.!~<>|]|`[^`]*`|\\[[^\\]]*\\]\\([^)\\s]*\\)|\\*)')\n_WW_TAG_ONLY = (r'(<ins\\b[^>]*>|</ins>|<del\\b[^>]*>|</del>|<u>|</u>|<br\\s*/?>|<span\\b[^>]*>|</span>|<mark>|</mark>)')\n\n\ndef _ww_attr(tag, name):\n    m = _re.search(r'\\b%s=\"([^\"]*)\"' % name, tag)\n    return _html.unescape(m.group(1)) if m else ''\n\n\ndef _ww_iso(ms):\n    try:\n        return _dt.fromtimestamp(int(ms) / 1000, _tz.utc).strftime('%Y-%m-%dT%H:%M:%SZ')\n    except Exception:\n        return _dt.now(_tz.utc).strftime('%Y-%m-%dT%H:%M:%SZ')\n\n\ndef _ww_pieces(text, markdown=True, author='', at=None):\n    \"\"\"The inline text as (words, bold, italic, underline, mark) pieces; a line break is the words '\\\\n'.\"\"\"\n    out, b, i, u, mark = [], False, False, False, None\n    for tok in _re.split(_WW_TAG if markdown else _WW_TAG_ONLY, text or '', flags=_re.I):\n        if not tok:\n            continue\n        low = tok.lower()\n        if low.startswith('<ins') or low.startswith('<del'):\n            mark = ('ins' if low.startswith('<ins') else 'del', _ww_attr(tok, 'data-name') or\n                    ('Clavia' if _ww_attr(tok, 'data-kind') == 'clavia' else (author or 'Unknown')),\n                    _ww_iso(_ww_attr(tok, 'data-at')) if _ww_attr(tok, 'data-at').isdigit() else (at or _ww_iso(None)))\n        elif low in ('</ins>', '</del>'):\n            mark = None\n        elif low == '<u>' or low == '</u>':\n            u = low == '<u>'\n        elif low.startswith('<br'):\n            out.append(('\\n', b, i, u, mark))\n        elif low.startswith('<span') or low in ('</span>', '<mark>', '</mark>'):\n            continue\n        elif markdown and tok in ('**', '__'):\n            b = not b\n        elif markdown and tok == '*':\n            i = not i\n        elif markdown and tok.startswith('\\\\') and len(tok) == 2:\n            out.append((tok[1], b, i, u, mark))\n        elif markdown and tok.startswith('`') and tok.endswith('`') and len(tok) >= 2:\n            out.append((tok[1:-1], b, i, u, mark))\n        elif markdown and tok.startswith('[') and '](' in tok:\n            out.append((tok[1:tok.index('](')], b, i, u, mark))\n        else:\n            out.append((_html.unescape(tok), b, i, u, mark))\n    return out\n\n\nclass _WWriter:\n    def __init__(self, author='', at=None):\n        import docx\n        from docx.oxml import OxmlElement\n        from docx.oxml.ns import qn\n        self.docx, self.E, self.qn = docx, OxmlElement, qn\n        self.doc = docx.Document()\n        self.ids = _it.count(1)\n        self.author, self.at = author or '', at\n        self.changes = 0\n\n    def _run(self, words, b, i, u, deleted):\n        E, qn = self.E, self.qn\n        r = E('w:r')\n        if b or i or u:\n            rpr = E('w:rPr')\n            if b:\n                rpr.append(E('w:b'))\n            if i:\n                rpr.append(E('w:i'))\n            if u:\n                ul = E('w:u')\n                ul.set(qn('w:val'), 'single')\n                rpr.append(ul)\n            r.append(rpr)\n        parts = words.split('\\n')\n        for k, part in enumerate(parts):\n            if k:\n                r.append(E('w:br'))\n            if part:\n                t = E('w:delText' if deleted else 'w:t')\n                t.set(qn('xml:space'), 'preserve')\n                t.text = part\n                r.append(t)\n        return r\n\n    def fill(self, par_el, pieces):\n        \"\"\"Each piece as a run; a marked piece inside w:ins / w:del with its author and date.\"\"\"\n        E, qn = self.E, self.qn\n        group, gkey = None, None\n        for words, b, i, u, mark in pieces:\n            if mark:\n                if group is None or gkey != mark:\n                    group = E('w:' + mark[0])\n                    group.set(qn('w:id'), str(next(self.ids)))\n                    group.set(qn('w:author'), mark[1])\n                    group.set(qn('w:date'), mark[2])\n                    par_el.append(group)\n                    gkey = mark\n                    self.changes += 1\n                group.append(self._run(words, b, i, u, mark[0] == 'del'))\n            else:\n                group, gkey = None, None\n                par_el.append(self._run(words, b, i, u, False))\n\n    def para(self, text, style=None, markdown=True, look=''):\n        p = self.doc.add_paragraph(style=style) if style else self.doc.add_paragraph()\n        if look:\n            from docx.enum.text import WD_ALIGN_PARAGRAPH\n            from docx.shared import Pt\n            al = _re.search(r'text-align:\\s*(left|center|right|justify)', look)\n            if al:\n                p.paragraph_format.alignment = {'left': WD_ALIGN_PARAGRAPH.LEFT, 'center': WD_ALIGN_PARAGRAPH.CENTER,\n                                                'right': WD_ALIGN_PARAGRAPH.RIGHT, 'justify': WD_ALIGN_PARAGRAPH.JUSTIFY}[al.group(1)]\n            ml = _re.search(r'margin-left:\\s*([\\d.]+)(pt|px)', look)\n            if ml:\n                p.paragraph_format.left_indent = Pt(float(ml.group(1)) * (0.75 if ml.group(2) == 'px' else 1))\n        self.fill(p._p, _ww_pieces(text, markdown, self.author, self.at))\n        return p\n\n    def heading(self, text, level, markdown=True):\n        p = self.doc.add_heading('', level=max(1, min(int(level), 6)))\n        self.fill(p._p, _ww_pieces(text, markdown, self.author, self.at))\n\n    def table(self, rows, markdown=True):\n        width = max(len(r) for r in rows)\n        t = self.doc.add_table(rows=len(rows), cols=width)\n        try:\n            t.style = 'Table Grid'\n        except Exception:\n            pass\n        for ri, r in enumerate(rows):\n            for ci in range(width):\n                self.fill(t.cell(ri, ci).paragraphs[0]._p, _ww_pieces(r[ci] if ci < len(r) else '', markdown, self.author, self.at))\n\n    def bytes(self):\n        out = _io.BytesIO()\n        self.doc.save(out)\n        return out.getvalue()\n\n\ndef _ww_cells(line):\n    s = line.strip()\n    s = s[1:] if s.startswith('|') else s\n    s = s[:-1] if s.endswith('|') and not s.endswith('\\\\|') else s\n    return [c.strip() for c in _re.split(r'(?<!\\\\)\\|', s)]\n\n\ndef docx_from_markdown(md, title='', author='', at=None):\n    \"\"\"The live doc's markdown (blocks split by a blank line) as a Word file: headings, paragraphs (their alignment and\n    left indent from <p style>), lists, tables, bold, italic, underline, line breaks, and tracked changes.\"\"\"\n    w = _WWriter(author, at)\n    for block in _re.split(r'\\n\\s*\\n', (md or '').replace('\\r\\n', '\\n')):\n        block = block.strip('\\n')\n        if not block.strip():\n            continue\n        lines = block.split('\\n')\n        look = ''\n        m = _re.match(r'^<p\\s+style=\"([^\"]*)\">([\\s\\S]*)</p>$', block.strip())\n        if m:\n            look, block = m.group(1), m.group(2)\n            lines = block.split('\\n')\n        h = _re.match(r'^(#{1,6})\\s+([\\s\\S]*)$', block.strip())\n        if h and len(lines) == 1:\n            w.heading(h.group(2), len(h.group(1)))\n        elif len(lines) > 1 and all(l.strip().startswith('|') for l in lines) and _re.match(r'^\\|?\\s*:?-{2,}', lines[1].strip()):\n            w.table([_ww_cells(l) for k, l in enumerate(lines) if k != 1])\n        elif all(_re.match(r'^\\s*[-*+]\\s+', l) for l in lines):\n            for l in lines:\n                w.para(_re.sub(r'^\\s*[-*+]\\s+', '', l), style='List Bullet')\n        elif all(_re.match(r'^\\s*\\d+[.)]\\s+', l) for l in lines):\n            for l in lines:\n                w.para(_re.sub(r'^\\s*\\d+[.)]\\s+', '', l), style='List Number')\n        else:\n            w.para('<br>'.join(l.strip() for l in lines), look=look)\n    return w.bytes()\n\n\nimport zipfile as _zip\n\n_PKG = ('<pkg:package xmlns:pkg=\"http://schemas.microsoft.com/office/2006/xmlPackage\">'\n        '<pkg:part pkg:name=\"/_rels/.rels\" pkg:contentType=\"application/vnd.openxmlformats-package.relationships+xml\"><pkg:xmlData>'\n        '<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\"><Relationship Id=\"rId1\" '\n        'Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument\" Target=\"word/document.xml\"/>'\n        '</Relationships></pkg:xmlData></pkg:part><pkg:part pkg:name=\"/word/document.xml\" '\n        'pkg:contentType=\"application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml\"><pkg:xmlData>%s'\n        '</pkg:xmlData></pkg:part></pkg:package>')\n\n\ndef _ooxml(md):\n    \"\"\"The blocks as one Word XML package: their paragraphs only, the open document keeps its own page setup and styles.\"\"\"\n    xml = _zip.ZipFile(_io.BytesIO(docx_from_markdown(md))).read('word/document.xml').decode('utf-8')\n    xml = _re.sub(r'^<\\?xml[^>]*\\?>\\s*', '', xml)\n    xml = _re.sub(r'<w:sectPr\\b[^>]*/>|<w:sectPr\\b.*?</w:sectPr>', '', xml, flags=_re.S)\n    return _PKG % xml, len(_re.findall(r'<w:p[ >]', xml))\n\n\ndef _runs(text, markdown=True):\n    \"\"\"A paragraph's words as runs: adjacent words alike in look and mark go together; a line break is Word's vertical tab.\"\"\"\n    out = []\n    for words, b, i, u, mark in _ww_pieces(text, markdown):\n        words = words.replace('\\n', '\\u000b')\n        key = (bool(b), bool(i), bool(u), mark)\n        if out and out[-1]['_k'] == key:\n            out[-1]['t'] += words\n            continue\n        r = {'t': words, '_k': key}\n        if b: r['b'] = True\n        if i: r['i'] = True\n        if u: r['u'] = True\n        if mark: r.update(mark=mark[0], by=mark[1], at=mark[2])\n        out.append(r)\n    for r in out:\n        r.pop('_k')\n    return [r for r in out if r['t']]\n\n\ndef _paras(md):\n    \"\"\"The blocks as Word paragraphs, read the way docx_from_markdown writes them: style (Word's built-in name), alignment, runs.\"\"\"\n    out = []\n    for block in _re.split(r'\\n\\s*\\n', (md or '').replace('\\r\\n', '\\n')):\n        block = block.strip('\\n')\n        if not block.strip():\n            continue\n        lines = block.split('\\n')\n        look = ''\n        m = _re.match(r'^<p\\s+style=\"([^\"]*)\">([\\s\\S]*)</p>$', block.strip())\n        if m:\n            look, block = m.group(1), m.group(2)\n            lines = block.split('\\n')\n        h = _re.match(r'^(#{1,6})\\s+([\\s\\S]*)$', block.strip())\n        if h and len(lines) == 1:\n            out.append({'style': 'Heading%d' % max(1, min(len(h.group(1)), 6)), 'runs': _runs(h.group(2))})\n        elif all(_re.match(r'^\\s*[-*+]\\s+', l) for l in lines):\n            out += [{'style': 'ListBullet', 'runs': _runs(_re.sub(r'^\\s*[-*+]\\s+', '', l))} for l in lines]\n        elif all(_re.match(r'^\\s*\\d+[.)]\\s+', l) for l in lines):\n            out += [{'style': 'ListNumber', 'runs': _runs(_re.sub(r'^\\s*\\d+[.)]\\s+', '', l))} for l in lines]\n        else:\n            p = {'style': 'Normal', 'runs': _runs('<br>'.join(l.strip() for l in lines))}\n            al = _re.search(r'text-align:\\s*(left|center|right|justify)', look)\n            if al:\n                p['align'] = {'left': 'Left', 'center': 'Centered', 'right': 'Right', 'justify': 'Justified'}[al.group(1)]\n            out.append(p)\n    return out\n\n\ndef _ch_run():\n    plan = globals().get('plan') or {}\n    out = []\n    for e in plan.get('edits') or []:\n        e = dict(e)\n        md = str(e.get('markdown') or '')\n        e['paragraphs'] = _paras(md) if md.strip() else []\n        e['ooxml'] = _ooxml(md)[0] if md.strip() else ''\n        out.append(e)\n    return {\"ok\": True, \"error\": \"\", \"edits\": out}\n\n\ntry:\n    result = _ch_run()\nexcept Exception as e:\n    result = {\"ok\": False, \"error\": \"the page's changes could not be made into Word XML: %s\" % str(e)[:300], \"edits\": []}\n",
+          "isAsync": false,
+          "python_version": "3.12",
+          "outputFilesGlob": "=\"\"",
+          "captureStdOutput": false,
+          "parameters": {
+            "plan": "{{ n_2hu2i.outputs.result }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Python",
+        "title": "Execute Python script",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_g4u30@n_f86bo@a1nqi-1@y@y",
+        "id": "n_t0ry7",
+        "index": 20,
+        "inputs": {
+          "result": {
+            "edits": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_s559q.outputs.result.edits }}",
+              "items": "{{ n_s559q.outputs.result.edits[0] }}"
+            },
+            "error": "{{ n_s559q.outputs.result.error }}",
+            "hasEdits": "{{ n_s559q.outputs.result.ok }}",
+            "inStep": "{{ n_2hu2i.outputs.result.inStep }}",
+            "needApply": "{{ n_2hu2i.outputs.result.needApply }}",
+            "ok": "{{ n_s559q.outputs.result.ok }}",
+            "readOnly": "{{ n_2hu2i.outputs.result.readOnly }}",
+            "reason": "{{ n_2hu2i.outputs.result.reason }}",
+            "rev": "{{ n_2hu2i.outputs.result.rev }}",
+            "skipped": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_2hu2i.outputs.result.skipped }}",
+              "items": "{{ n_2hu2i.outputs.result.skipped[0] }}"
+            }
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Return",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_f86bo@a1nqi-1@y",
+        "id": "n_0n44h",
+        "index": 21,
+        "inputs": {
+          "result": {
+            "edits": [],
+            "error": "{{ n_2hu2i.outputs.result.error }}",
+            "hasEdits": false,
+            "inStep": "{{ n_2hu2i.outputs.result.inStep }}",
+            "needApply": "{{ n_2hu2i.outputs.result.needApply }}",
+            "ok": "{{ n_2hu2i.outputs.result.ok }}",
+            "readOnly": "{{ n_2hu2i.outputs.result.readOnly }}",
+            "reason": "{{ n_2hu2i.outputs.result.reason }}",
+            "rev": "{{ n_2hu2i.outputs.result.rev }}",
+            "skipped": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_2hu2i.outputs.result.skipped }}",
+              "items": "{{ n_2hu2i.outputs.result.skipped[0] }}"
+            }
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Return",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "a1nqi-1",
+        "id": "n_cnig1",
+        "index": 22,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_i6lbu.outputs.op }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "comments"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Condition",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_get_record_by_id",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "n_cnig1@a1nqi-1@y",
+        "id": "n_1m0tz",
+        "index": 23,
+        "inputs": {
+          "object_type": "legal_document",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "id": "{{ n_i6lbu.outputs.documentId }}",
+          "readThroughSessionVariables": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Storage",
+        "title": "Fetch record by ID",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_cnig1@a1nqi-1@y",
+        "id": "n_rbhdg",
+        "index": 24,
+        "inputs": {
+          "triggerInputCondition": {
+            "operator": "AND",
+            "filters": [
+              {
+                "property": "properties_key",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "default"
+                }
+              }
+            ]
+          },
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "legal_intake_settings",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "page": {
+            "limit": 1,
+            "paginateBy": "OFFSET"
+          },
+          "includeTotalCount": false,
+          "numberOfRecordsToFetch": "MULTIPLE",
+          "readThroughSessionVariables": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Storage",
+        "title": "Fetch records",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_cnig1@a1nqi-1@y",
+        "id": "n_xgog2",
+        "index": 25,
+        "inputs": {
+          "output": {
+            "type": "object",
+            "additionalProperties": true,
+            "required": [],
+            "properties": {
+              "n": {
+                "type": "integer"
+              },
+              "docId": {
+                "type": "string"
+              }
+            }
+          },
+          "input": {
+            "type": "object",
+            "additionalProperties": true,
+            "required": [],
+            "properties": {
+              "doc": {},
+              "version": {}
+            }
+          },
+          "code": "\n// LB-561: one Word session per version (legal-document.open-in-editor.r.each-version-opens-as-its-own-working-word-file). Each\n// version's session is kept at editorFile.versions[\"<n>\"], with the same keys editorFile held before; a session opened before\n// LB-561 stays at the top of editorFile, as the session of its version (editorFile.version). lbSess gives version n's session and\n// the path its fields are written under; with no version, the session opened last. The lease (syncLease, syncToken, syncDoneAt)\n// stays one per document, at the top\ndef lbN = { Object lbx -> lbx instanceof Number ? ((Number) lbx).intValue() : (lbx != null && lbx.toString().trim() ==~ /\\d+/ ? (lbx.toString().trim() as int) : 0) }\ndef lbL = { Object lbx -> lbx instanceof Number ? ((Number) lbx).longValue() : (lbx != null && lbx.toString().trim() ==~ /\\d+/ ? (lbx.toString().trim() as long) : 0L) }\ndef lbM = { Object lbx -> (lbx instanceof Map) ? (Map) lbx : [:] }\ndef lbTop = { Map lbe -> lbe.findAll { lbk, lbv -> !(lbk in ['versions', 'syncLease', 'syncToken', 'syncDoneAt']) } }\ndef lbHas = { Map lbe -> lbe.uniqueId != null && lbe.uniqueId.toString().trim() != '' }\ndef lbAll = { Map lbe -> List lbOut = []\n    lbM(lbe.versions).each { lbk, lbv -> if (lbv instanceof Map && lbHas((Map) lbv)) lbOut << [n: lbN(lbk) ?: lbN(((Map) lbv).version), ef: (Map) lbv, path: 'editorFile.versions.' + lbk, top: false, isNew: false] }\n    if (lbHas(lbe) && !lbOut.any { it.n == lbN(lbe.version) }) lbOut << [n: lbN(lbe.version), ef: lbTop(lbe), path: 'editorFile', top: true, isNew: false]\n    lbOut.sort { it.n } }\ndef lbSess = { Map lbe, Object lbvn -> int lbk = lbN(lbvn); Map lbvs = lbM(lbe.versions)\n    if (lbk <= 0) { List lbA = lbAll(lbe); return lbA ? lbA.max { lbL(lbM(it.ef).openedAt) } : [n: 0, ef: [:], path: 'editorFile.versions.0', top: false, isNew: true] }\n    Map lbOwn = lbM(lbvs[lbk.toString()])\n    if (lbHas(lbOwn)) return [n: lbk, ef: lbOwn, path: 'editorFile.versions.' + lbk, top: false, isNew: false]\n    if (lbHas(lbe) && lbN(lbe.version) == lbk) return [n: lbk, ef: lbTop(lbe), path: 'editorFile', top: true, isNew: false]\n    return [n: lbk, ef: lbOwn, path: 'editorFile.versions.' + lbk, top: false, isNew: true] }\ndef lbFS = { Object lbp, String lbk, Object lbv -> [actionType: 'SET', fieldName: 'properties.' + lbp.toString() + '.' + lbk, setValue: lbv] }\n// a session written back: only the keys this step changed, field by field, so another version's session is never touched\ndef lbWD = { Object lbp, Map lbBefore, Map lbAfter -> lbAfter.findAll { lbk, lbv -> !(lbk in ['versions']) && (!lbBefore.containsKey(lbk) || lbBefore[lbk] != lbv) }.collect { lbk, lbv -> lbFS(lbp, lbk.toString(), lbv) } }\n// the editable doc of version n: its own (versions[n].artifactId, written by Legal Document | Add), else the row's for the\n// newest; a version stored before every version was editable has none\ndef lbDoc = { Map lbd, Object lbvn -> List lbvs = (lbd.versions instanceof List) ? (List) lbd.versions : []; int lbk = lbN(lbvn)\n    Map lbv = (lbk >= 1 && lbk <= lbvs.size()) ? lbM(lbvs[lbk - 1]) : [:]\n    String lbOwn = lbv.artifactId != null ? lbv.artifactId.toString().trim() : ''\n    lbOwn ?: ((lbk == lbvs.size() && lbd.artifactId != null) ? lbd.artifactId.toString().trim() : '') }\n\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\n// the version the add-in names (from find), else the document's session opened last; and that version's own doc\nMap doc = asMap(binding.hasVariable('doc') ? doc : null)\nMap d = [id: doc.id] + asMap(doc.properties)\nObject given = binding.hasVariable('version') ? version : null\nMap sess = lbSess(asMap(d.editorFile), lbN(given) > 0 ? given : null)\nint n = lbN(given) ?: lbN(sess.n) ?: lbN(asMap(sess.ef).version) ?: lbN(d.currentVersion)\nreturn [n: n, docId: lbDoc(d, n) ?: (d.artifactId == null ? '' : d.artifactId.toString())]\n",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "doc": "{{ n_1m0tz.outputs }}",
+            "version": "{{ n_i6lbu.outputs.version }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "LB-561: the version whose file the add-in has open",
+        "title": "Execute Groovy code",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_call_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "n_cnig1@a1nqi-1@y",
+        "id": "n_ddvu6",
+        "index": 26,
+        "inputs": {
+          "automationId": "6af4cbb1b9a14c13dd500680",
+          "runtimeConnections": {},
+          "synchronous": true,
+          "parameters": {
+            "op": "list",
+            "documentId": "{{ n_i6lbu.outputs.documentId }}",
+            "version": "{{ n_xgog2.outputs.result.n }}"
+          },
+          "version": "-1",
+          "executeOnSameVM": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Call {{moduleDefs.WORKFLOW_DEFINITION.name.toLowerCase()}}",
+        "type": "CALL_WORKFLOW"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_cnig1@a1nqi-1@y",
+        "id": "n_tonj9",
+        "index": 27,
+        "inputs": {
+          "output": {
+            "type": "object",
+            "additionalProperties": true,
+            "required": [],
+            "properties": {
+              "ok": {
+                "type": "boolean"
+              },
+              "error": {
+                "type": "string"
+              },
+              "ops": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              },
+              "waits": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              },
+              "counts": {
+                "type": "object",
+                "additionalProperties": true
+              },
+              "hasOps": {
+                "type": "boolean"
+              },
+              "version": {
+                "type": "integer"
+              },
+              "at": {
+                "type": "integer"
+              }
+            }
+          },
+          "input": {
+            "type": "object",
+            "additionalProperties": true,
+            "required": [],
+            "properties": {
+              "listed": {},
+              "word": {},
+              "userName": {}
+            }
+          },
+          "code": "def asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef given = { String name -> binding.hasVariable(name) && !(binding.getVariable(name) instanceof String && str(binding.getVariable(name)).startsWith('{' + '{')) ? binding.getVariable(name) : null }\n// LB-433: the comment changes the open Word document does not have yet, for the Clavia add-in to make with Word's comment API.\n// Word's comments (as the add-in reads them) are matched to Clavia's threads the way Legal Document | Word Comments matches a\n// file's: author, words and quoted text, then any two of them, then words and quoted text under another author (one the add-in\n// wrote carries the Word user's name). Word's own changes go the other way (op apply with comments): a thread whose resolved\n// state Word changed since the last read (word.seen) is left for that\nMap listed = asMap(given('listed'))\nif (listed.ok != true) return [ok: false, error: str(listed.error) ?: 'the comments could not be read', ops: [], counts: [:]]\nList threads = asList(listed.threads).collect { asMap(it) }\nList stored = asList(listed.stored).collect { asMap(it) }\nList word = asList(given('word')).collect { asMap(it) }\nString me = str(given('userName')).replaceAll(/\\s+/, ' ').toLowerCase()\ndef nk = { Object s -> str(s).replaceAll(/\\s+/, ' ').toLowerCase() }\ndef norm = { Object s ->\n    String t = str(s).replace(' ', ' ').replace('‘', \"'\").replace('’', \"'\").replace('“', '\"').replace('”', '\"')\n    t = t.replace('–', '-').replace('—', '-').replaceAll(/\\\\([\\\\`*_{}\\[\\]()#+\\-.!>|~])/, '$1')\n    t.replaceAll(/\\s+/, ' ').trim().toLowerCase()\n}\ndef keys = { Object a, Object t, Object q -> String aa = nk(a), tt = nk(t).take(300), qq = norm(q).take(200)\n    [aa + '|' + tt + '|' + qq, tt ? aa + '|' + tt : '', qq ? aa + '|' + qq : ''] }\ndef tq = { Object t, Object q -> String tt = nk(t).take(300), qq = norm(q).take(200); tt && qq ? tt + '|' + qq : '' }\nList sk = stored.collect { Map s -> [s, keys(s.who, s.text, s.quote) + [([tq(s.text, s.quote), tq(str(s.who) + ': ' + str(s.text), s.quote)] - ['']) as Set]] }\nList wk = word.collect { Map w -> keys(w.author, w.text, w.quote) + [tq(w.text, w.quote)] }\nMap match = [:]; Set used = [] as Set\nfor (int p = 0; p < 4; p++) {\n    wk.eachWithIndex { List k, int i ->\n        if (match.containsKey(i) || !k[p]) return\n        Set ids = [] as Set; List cands = []\n        sk.each { List e -> Map s = e[0]; List ks = e[1]; String id = str(s.id)\n            if (!used.contains(id) && !ids.contains(id) && (p == 3 ? ((Set) ks[3]).contains(k[p]) : ks[p] == k[p])) { ids << id; cands << s } }\n        if (cands && (p == 0 || cands.size() == 1)) { match[i] = str(cands[0].id); used << str(cands[0].id) }\n    }\n}\nMap byId = threads.collectEntries { [(str(it.id)): it] }\nSet removed = stored.findAll { it.removed == true }.collect { str(it.id) } as Set\n// words a person wrote, as the add-in puts them in Word under the Word user's name: their own name in front, unless it is the\n// Word user's own\ndef say = { String name, String text -> nk(name) == me || !str(name) ? text : (name + ': ' + text) }\nList ops = [], waits = []\nSet inWord = [] as Set\nword.eachWithIndex { Map w, int i ->\n    String id = match[i]\n    if (!id) return\n    inWord << id\n    if (removed.contains(id)) { ops << [op: 'delete', id: str(w.id), threadId: id]; return }\n    Map c = byId[id]\n    if (!c) return\n    boolean wordRes = w.resolved == true, clRes = str(c.status) == 'resolved'\n    Map seen = asMap(c.seen)\n    if (wordRes != clRes) {\n        // Clavia's change is the newer one only while Word shows what it had at the last read\n        if (seen.containsKey('resolved') && (seen.resolved == true) == wordRes) ops << [op: clRes ? 'resolve' : 'reopen', id: str(w.id), threadId: id]\n        else waits << [threadId: id, why: 'Word changed it since the last read: send Word\\'s file (op apply, comments true) first']\n    }\n    Set have = asList(w.replies).collect { nk(asMap(it).text) } as Set\n    asList(c.replies).collect { asMap(it) }.each { Map r ->\n        String nm = str(asMap(r.author).name), t = str(r.text)\n        if (t && !have.contains(nk(t)) && !have.contains(nk(nm + ': ' + t))) ops << [op: 'reply', id: str(w.id), threadId: id, text: say(nm, t)]\n    }\n}\n// a thread Word does not have: added on its quoted words, unless Word had it at a read (deleted in Word: that is Word's to say)\nthreads.each { Map c ->\n    String id = str(c.id)\n    if (inWord.contains(id)) return\n    if (asMap(c.seen).containsKey('resolved')) { waits << [threadId: id, why: 'not in Word, which had it at the last read']; return }\n    String q = str(c.quote)\n    ops << [op: 'add', threadId: id, quote: q, search: q.replaceAll(/\\s+/, ' ').take(250), occurrence: c.occurrence,\n            text: say(str(asMap(c.author).name), str(c.text)), resolved: str(c.status) == 'resolved',\n            replies: asList(c.replies).collect { Map r = asMap(it); say(str(asMap(r.author).name), str(r.text)) }]\n}\nMap counts = ops.groupBy { it.op }.collectEntries { k, v -> [(k): v.size()] }\nreturn [ok: true, error: '', ops: ops, waits: waits, counts: counts, hasOps: !ops.isEmpty(), version: listed.version, at: System.currentTimeMillis()]\n",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "listed": "{{ n_ddvu6.outputs }}",
+            "word": "{{ n_i6lbu.outputs.word }}",
+            "userName": "{{ __USER__.outputs.name }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Code",
+        "title": "Execute Groovy code",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_cnig1@a1nqi-1@y",
+        "id": "n_hiwe9",
+        "index": 28,
+        "inputs": {
+          "result": {
+            "at": "{{ n_tonj9.outputs.result.at }}",
+            "counts": "{{ n_tonj9.outputs.result.counts }}",
+            "error": "{{ n_tonj9.outputs.result.error }}",
+            "hasOps": "{{ n_tonj9.outputs.result.hasOps }}",
+            "ok": "{{ n_tonj9.outputs.result.ok }}",
+            "ops": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_tonj9.outputs.result.ops }}",
+              "items": "{{ n_tonj9.outputs.result.ops[0] }}"
+            },
+            "waits": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_tonj9.outputs.result.waits }}",
+              "items": "{{ n_tonj9.outputs.result.waits[0] }}"
+            }
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Return",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_call_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "a1nqi-1",
+        "id": "n_n77zc",
+        "index": 29,
+        "inputs": {
+          "automationId": "6af4cc9f791dfa57d5bf9bf7",
+          "runtimeConnections": {},
+          "synchronous": true,
+          "version": "-1",
+          "parameters": {
+            "documentId": "{{ n_i6lbu.outputs.documentId }}",
+            "source": "addin",
+            "fileB64": "{{ n_i6lbu.outputs.fileB64 }}",
+            "withComments": "{{ n_i6lbu.outputs.comments }}",
+            "version": "{{ n_i6lbu.outputs.version }}"
+          },
+          "executeOnSameVM": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Call {{moduleDefs.WORKFLOW_DEFINITION.name.toLowerCase()}}",
+        "type": "CALL_WORKFLOW"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "a1nqi-1",
+        "id": "n_3bn4g",
+        "index": 30,
+        "inputs": {
+          "result": {
+            "action": "{{ n_n77zc.outputs.action }}",
+            "busy": "{{ n_n77zc.outputs.busy }}",
+            "comments": "{{ n_n77zc.outputs.comments }}",
+            "error": "{{ n_n77zc.outputs.error }}",
+            "ok": "{{ n_n77zc.outputs.ok }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Return",
+        "title": "Respond to automation",
+        "type": "STOP"
+      }
+    ],
+    "ownerUserId": 201467,
+    "settings": {
+      "enableNodeLevelLogging": true,
+      "enableRunLogging": true,
+      "enableVariableLogging": true,
+      "route": {
+        "default": false,
+        "tierName": "global"
+      }
+    },
+    "standard": false,
+    "tags": [
+      "AI Generated",
+      "UnifyApps Headless"
+    ],
+    "version": 1,
+    "entityType": "WORKFLOW_DEFINITION"
+  }
+}

@@ -1,0 +1,2490 @@
+{
+  "schemaVersion": 1,
+  "key": "WORKFLOW_DEFINITION:6ae182ccf0959a6e5a711f6f",
+  "entityType": "WORKFLOW_DEFINITION",
+  "id": "6ae182ccf0959a6e5a711f6f",
+  "version": 21,
+  "cachedAt": "2026-11-23T16:45:44.712Z",
+  "source": "solution-refresh",
+  "ref": {
+    "id": "6ae182ccf0959a6e5a711f6f",
+    "type": "WORKFLOW_DEFINITION",
+    "state": "COMPLETED"
+  },
+  "entity": {
+    "appsUsed": [],
+    "createdTime": 1794322907912,
+    "deleted": false,
+    "deployedVersion": 11,
+    "deploymentState": {
+      "deployedAt": 1795136413652,
+      "deployedBy": 19752,
+      "deployedDefinitionId": "6aff9b9de15fcc3bcc2f4ae7",
+      "deploymentNotes": "Side-and-level access (dec.2026-11-19.side-and-level-roles-given-by-six-teams): gates read legalAccess side+level roles; no team/role ids in code.",
+      "status": "DEPLOYED",
+      "version": 11,
+      "workflowVersion": 21
+    },
+    "description": "Archives, unarchives or deletes a playbook safely. Archive and delete are for a legal admin only (Legal team plus the Teams by Roles Admin role); unarchive is for the owner or a legal admin. A delete is always complete (LB-642, PM 2026-11-09): published or not, named by contracts or not, it removes the clauses, the versions and the playbook, and is never turned into an archive.",
+    "edges": [
+      {
+        "fromNodeId": "n_gnnmw",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_4hr6u",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_4hr6u",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_q6rqp",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_4hr6u",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_ofs9q",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_q6rqp",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_ofs9q",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_ofs9q",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_ww8qs",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_ofs9q",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_xx8cy",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_ww8qs",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_xx8cy",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_xx8cy",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_fambx",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_xx8cy",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_tmmdy",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_fambx",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_tmmdy",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_tmmdy",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_za0eg",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_za0eg",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_5w6yy",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_5w6yy",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_wci0k",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_wci0k",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_0gqj3",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_wci0k",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_rds4g",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_0gqj3",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_rds4g",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_rds4g",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_z6ka3",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_z6ka3",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_pbxw9",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_z6ka3",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_hv0w6",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_pbxw9",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_hv0w6",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_hv0w6",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_neqr1",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_hv0w6",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_twm7e",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_neqr1",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_twm7e",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_twm7e",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_8swjb",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_8swjb",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_b7c9o",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_b7c9o",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_7bxxa",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_7bxxa",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_k3830",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_7bxxa",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_uztzd",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_k3830",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_2dk76",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_k3830",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_7jjbl",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_2dk76",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_7jjbl",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_7jjbl",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_xqv8c",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_xqv8c",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_d8a1c",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_uztzd",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_yx4s2",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_uztzd",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_jd6pt",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_yx4s2",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_w9p5m",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_w9p5m",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_yde2w",
+        "type": "loop"
+      },
+      {
+        "fromNodeId": "n_w9p5m",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_92qa2",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_yde2w",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_zcwmr",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_zcwmr",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_j8qzh",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_j8qzh",
+        "name": "loopback",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_w9p5m",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_92qa2",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_lk35z",
+        "type": "loop"
+      },
+      {
+        "fromNodeId": "n_92qa2",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_exu6j",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_lk35z",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_9sbw6",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_9sbw6",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_eedh8",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_eedh8",
+        "name": "loopback",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_92qa2",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_exu6j",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_qfytc",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_exu6j",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_jr4bp",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_qfytc",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_jr4bp",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_jr4bp",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_15odz",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_15odz",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_d8a1c",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_jd6pt",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_lx7kk",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_jd6pt",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_nzwga",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_lx7kk",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_nzwga",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_nzwga",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_c7up4",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_c7up4",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_swg64",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_c7up4",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_azbad",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_swg64",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_d8a1c",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_azbad",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_d8a1c",
+        "type": "next"
+      }
+    ],
+    "grants": {
+      "configs": [
+        {
+          "permissions": [
+            "CE",
+            "VIEW_RUNS",
+            "V"
+          ],
+          "principalType": "GLOBAL"
+        }
+      ]
+    },
+    "id": "6ae182ccf0959a6e5a711f6f",
+    "lastModifiedBy": 19752,
+    "lastPlatformUpdateBy": 19752,
+    "lastPlatformUpdateOn": 1795136413653,
+    "lcName": "lb | playbook.archive",
+    "modifiedTime": 1795136413653,
+    "name": "LB | playbook.archive",
+    "nodes": [
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_from_automation"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "om7dp-1",
+        "id": "n_gnnmw",
+        "index": 1,
+        "inputs": {
+          "result": {
+            "properties": {
+              "action_taken": {
+                "type": "string"
+              },
+              "downgraded_to": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              },
+              "open_contracts": {
+                "type": "number"
+              },
+              "playbook_key": {
+                "type": "string"
+              },
+              "success": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "success",
+              "message",
+              "playbook_key",
+              "action_taken",
+              "open_contracts"
+            ],
+            "type": "object"
+          },
+          "setup": {
+            "properties": {
+              "action": {
+                "enum": [
+                  "archive",
+                  "delete",
+                  "unarchive"
+                ],
+                "type": "string"
+              },
+              "playbook_key": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "playbook_key",
+              "action"
+            ],
+            "type": "object"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Trigger from automation",
+        "trigger": {
+          "type": "CALLABLE"
+        },
+        "type": "START"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "om7dp-1",
+        "id": "n_4hr6u",
+        "index": 2,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ __RUN__.outputs.isAnonymousUser }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": true
+              }
+            },
+            {
+              "property": "{{ __RUN__.outputs.userId }}",
+              "filter": {
+                "operator": "MISSING"
+              }
+            },
+            {
+              "property": "{{ __RUN__.outputs.userId }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": 0
+              }
+            },
+            {
+              "property": "{{ __RUN__.outputs.userId }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": -1
+              }
+            }
+          ],
+          "operator": "OR"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Refuse a guest or a run with no real signed-in user",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_4hr6u@om7dp-1@y",
+        "id": "n_q6rqp",
+        "index": 3,
+        "inputs": {
+          "result": {
+            "action_taken": "none",
+            "downgraded_to": "=\"\"",
+            "message": "Refused: Not signed in. Nothing was written.",
+            "open_contracts": 0,
+            "playbook_key": "=\"\"",
+            "success": false
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "om7dp-1",
+        "id": "n_ofs9q",
+        "index": 4,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_gnnmw.outputs.playbook_key }}",
+              "filter": {
+                "operator": "MISSING"
+              }
+            },
+            {
+              "property": "{{ n_gnnmw.outputs.playbook_key }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "=\"\""
+              }
+            }
+          ],
+          "operator": "OR"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Reject a missing playbook key",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_ofs9q@om7dp-1@y",
+        "id": "n_ww8qs",
+        "index": 5,
+        "inputs": {
+          "result": {
+            "action_taken": "none",
+            "downgraded_to": "=\"\"",
+            "message": "Refused: playbook_key is required",
+            "open_contracts": 0,
+            "playbook_key": "=\"\"",
+            "success": false
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "om7dp-1",
+        "id": "n_xx8cy",
+        "index": 6,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_gnnmw.outputs.action }}",
+              "filter": {
+                "operator": "NOT_EQUAL",
+                "value": "archive"
+              }
+            },
+            {
+              "property": "{{ n_gnnmw.outputs.action }}",
+              "filter": {
+                "operator": "NOT_EQUAL",
+                "value": "delete"
+              }
+            },
+            {
+              "property": "{{ n_gnnmw.outputs.action }}",
+              "filter": {
+                "operator": "NOT_EQUAL",
+                "value": "unarchive"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Reject an unknown action",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_xx8cy@om7dp-1@y",
+        "id": "n_fambx",
+        "index": 7,
+        "inputs": {
+          "result": {
+            "action_taken": "none",
+            "downgraded_to": "=\"\"",
+            "message": "Refused: action must be one of archive, delete, unarchive",
+            "open_contracts": 0,
+            "playbook_key": "{{ n_gnnmw.outputs.playbook_key }}",
+            "success": false
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "om7dp-1",
+        "id": "n_tmmdy",
+        "index": 8,
+        "inputs": {
+          "triggerInputCondition": {
+            "operator": "AND",
+            "filters": [
+              {
+                "property": "properties_key",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "default"
+                }
+              }
+            ]
+          },
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "legal_intake_settings",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "page": {
+            "limit": 1,
+            "offset": 0,
+            "paginateBy": "OFFSET"
+          },
+          "fields": [
+            "properties.legalAccess"
+          ],
+          "includeTotalCount": false,
+          "numberOfRecordsToFetch": "MULTIPLE",
+          "readThroughSessionVariables": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Read who counts as legal on this tenant (Settings legalAccess)",
+        "title": "Fetch records",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "standard_entities",
+          "resourceName": "standard_entities_fetch_users_roles",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "om7dp-1",
+        "id": "n_za0eg",
+        "index": 9,
+        "inputs": {
+          "applicationId": "=IF(ISBLANK({{ n_tmmdy.outputs.objects[0].properties.legalAccess.applicationId }}), \"app-7d0745e1e831\", {{ n_tmmdy.outputs.objects[0].properties.legalAccess.applicationId }})",
+          "user": "{{ __RUN__.outputs.userId }}"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Read the caller's roles in the Legal Brain app",
+        "title": "Fetch users roles",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "om7dp-1",
+        "id": "n_5w6yy",
+        "index": 10,
+        "inputs": {
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "is_admin": {
+                "type": "boolean"
+              },
+              "on_team": {
+                "type": "boolean"
+              },
+              "has_role": {
+                "type": "boolean"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "legalAccess": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "roles": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "teams": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "code": "// A legal admin holds a Legal side role AND an Admin level role (same test as the app's isLegalAdmin).\n// Ids come only from legal_intake_settings.legalAccess. A failed or empty read counts as not an admin.\ndef value = { String n -> binding.hasVariable(n) ? binding.getVariable(n) : null }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof Collection || v instanceof Object[]) ? v.collect { it instanceof Map ? String.valueOf(((Map) it).id ?: '').trim() : (it == null ? '' : it.toString().trim()) } : [] }\nMap la = asMap(value('legalAccess'))\n// side and level come only from legal_intake_settings.legalAccess (dec.2026-11-19.side-and-level-roles-given-by-six-teams): never a team, never an id kept in code,\n// no fallback; an empty or unreadable key counts nobody in. Share roles (Admin, Contributor, Commenter on one item) are never a side or a level.\nACC_IDS_Z = { Object y -> y == null ? ([] as Set) : ((String.valueOf(y) =~ /\\b[0-9a-fA-F]{24}\\b/).collect { it.toString().toLowerCase() } as Set) }\nLEGAL_SIDE_Z = ACC_IDS_Z((la).get('legalSideRoleIds'))\nADMIN_LEVEL_Z = ACC_IDS_Z((la).get('adminRoleIds'))\nROLES_IN_Z = value('roles')\nMY_ROLES_Z = ACC_IDS_Z((ROLES_IN_Z instanceof Map && ((Map) ROLES_IN_Z).containsKey('userRoles')) ? ((Map) ROLES_IN_Z).get('userRoles') : ROLES_IN_Z)\nON_LEGAL_SIDE_Z = !LEGAL_SIDE_Z.isEmpty() && MY_ROLES_Z.any { it in LEGAL_SIDE_Z }\nLEGAL_ADMIN_Z = ON_LEGAL_SIDE_Z && !ADMIN_LEVEL_Z.isEmpty() && MY_ROLES_Z.any { it in ADMIN_LEVEL_Z }\nboolean onTeam = ON_LEGAL_SIDE_Z\nboolean hasRole = !ADMIN_LEVEL_Z.isEmpty() && MY_ROLES_Z.any { it in ADMIN_LEVEL_Z }\nreturn [is_admin: LEGAL_ADMIN_Z, on_team: onTeam, has_role: hasRole]",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "legalAccess": "{{ n_tmmdy.outputs.objects[0].properties.legalAccess }}",
+            "roles": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_za0eg.outputs.userRoles }}",
+              "items": "{{ n_za0eg.outputs.userRoles[0] }}"
+            }
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Is the caller a legal admin? (fails closed)",
+        "title": "Execute Groovy code",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "om7dp-1",
+        "id": "n_wci0k",
+        "index": 11,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_gnnmw.outputs.action }}",
+              "filter": {
+                "operator": "NOT_EQUAL",
+                "value": "unarchive"
+              }
+            },
+            {
+              "property": "{{ n_5w6yy.outputs.result.is_admin }}",
+              "filter": {
+                "operator": "NOT_EQUAL",
+                "value": true
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Archive or delete by someone who is not a legal admin?",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_wci0k@om7dp-1@y",
+        "id": "n_0gqj3",
+        "index": 12,
+        "inputs": {
+          "result": {
+            "action_taken": "none",
+            "downgraded_to": "=\"\"",
+            "message": "Refused: only a legal admin can archive or delete a playbook. Nothing was written.",
+            "open_contracts": 0,
+            "playbook_key": "{{ n_gnnmw.outputs.playbook_key }}",
+            "success": false
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Refuse without writing anything",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "om7dp-1",
+        "id": "n_rds4g",
+        "index": 13,
+        "inputs": {
+          "triggerInputCondition": {
+            "operator": "AND",
+            "filters": [
+              {
+                "property": "properties_playbook_key",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "{{ n_gnnmw.outputs.playbook_key }}"
+                }
+              }
+            ]
+          },
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "OBJ_lb_playbook",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "page": {
+            "limit": 1,
+            "offset": 0,
+            "paginateBy": "OFFSET"
+          },
+          "includeTotalCount": false,
+          "numberOfRecordsToFetch": "MULTIPLE",
+          "readThroughSessionVariables": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Read the playbook",
+        "title": "Fetch records",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "om7dp-1",
+        "id": "n_z6ka3",
+        "index": 14,
+        "inputs": {
+          "filters": [
+            {
+              "property": "=LEN({{ n_rds4g.outputs.objects }})",
+              "filter": {
+                "operator": "EQUAL",
+                "value": 0
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "No such playbook?",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_z6ka3@om7dp-1@y",
+        "id": "n_pbxw9",
+        "index": 15,
+        "inputs": {
+          "result": {
+            "action_taken": "none",
+            "downgraded_to": "=\"\"",
+            "message": "Refused: No playbook found with key {{ n_gnnmw.outputs.playbook_key }}",
+            "open_contracts": 0,
+            "playbook_key": "{{ n_gnnmw.outputs.playbook_key }}",
+            "success": false
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "om7dp-1",
+        "id": "n_hv0w6",
+        "index": 16,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_gnnmw.outputs.action }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "unarchive"
+              }
+            },
+            {
+              "property": "{{ n_rds4g.outputs.objects[0].ownerUserId }}",
+              "filter": {
+                "operator": "NOT_EQUAL",
+                "value": "{{ __RUN__.outputs.userId }}"
+              }
+            },
+            {
+              "property": "{{ n_5w6yy.outputs.result.is_admin }}",
+              "filter": {
+                "operator": "NOT_EQUAL",
+                "value": true
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Unarchive by someone who is neither the owner nor a legal admin?",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_hv0w6@om7dp-1@y",
+        "id": "n_neqr1",
+        "index": 17,
+        "inputs": {
+          "result": {
+            "action_taken": "none",
+            "downgraded_to": "=\"\"",
+            "message": "Refused: only the owner or a legal admin can restore this playbook. Nothing was written.",
+            "open_contracts": 0,
+            "playbook_key": "{{ n_gnnmw.outputs.playbook_key }}",
+            "success": false
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Refuse without writing anything",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_count_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "om7dp-1",
+        "id": "n_twm7e",
+        "index": 18,
+        "inputs": {
+          "triggerInputCondition": {
+            "operator": "OR",
+            "filters": [
+              {
+                "property": "properties_playbook",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "{{ n_gnnmw.outputs.playbook_key }}"
+                }
+              },
+              {
+                "property": "properties_playbook_key",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "{{ n_gnnmw.outputs.playbook_key }}"
+                }
+              }
+            ]
+          },
+          "object_type": "OBJ_lb_contract"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Count every contract that references the playbook",
+        "title": "Count records",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_count_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "om7dp-1",
+        "id": "n_8swjb",
+        "index": 19,
+        "inputs": {
+          "triggerInputCondition": {
+            "operator": "AND",
+            "filters": [
+              {
+                "operator": "OR",
+                "filters": [
+                  {
+                    "property": "properties_playbook",
+                    "filter": {
+                      "operator": "EQUAL",
+                      "value": "{{ n_gnnmw.outputs.playbook_key }}"
+                    }
+                  },
+                  {
+                    "property": "properties_playbook_key",
+                    "filter": {
+                      "operator": "EQUAL",
+                      "value": "{{ n_gnnmw.outputs.playbook_key }}"
+                    }
+                  }
+                ]
+              },
+              {
+                "operator": "OR",
+                "filters": [
+                  {
+                    "property": "properties_status",
+                    "filter": {
+                      "operator": "EQUAL",
+                      "value": "new"
+                    }
+                  },
+                  {
+                    "property": "properties_status",
+                    "filter": {
+                      "operator": "EQUAL",
+                      "value": "progress"
+                    }
+                  },
+                  {
+                    "property": "properties_status",
+                    "filter": {
+                      "operator": "EQUAL",
+                      "value": "waiting"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "object_type": "OBJ_lb_contract"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Count the open contracts among them",
+        "title": "Count records",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "variable_by_unifyapps",
+          "resourceName": "variable_by_unifyapps_create_variables",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "om7dp-1",
+        "id": "n_b7c9o",
+        "index": 20,
+        "inputSchema": {
+          "type": "SCHEMA_AND_LAYOUT",
+          "dynamic": false,
+          "layout": {},
+          "schema": {
+            "additionalProperties": false,
+            "type": "object",
+            "properties": {
+              "action_taken": {
+                "default": "none",
+                "title": "Action taken",
+                "type": "string"
+              },
+              "downgraded_to": {
+                "default": "",
+                "title": "Downgraded to",
+                "type": "string"
+              },
+              "message": {
+                "default": "",
+                "title": "Message",
+                "type": "string"
+              },
+              "success": {
+                "default": false,
+                "title": "Success",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "action_taken",
+              "downgraded_to",
+              "message",
+              "success"
+            ]
+          }
+        },
+        "inputs": {
+          "success": false,
+          "action_taken": "none",
+          "downgraded_to": "=\"\"",
+          "message": "=\"\""
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "outputSchema": {
+          "type": "SCHEMA",
+          "dynamic": false,
+          "schema": {
+            "additionalProperties": false,
+            "type": "object",
+            "properties": {
+              "action_taken": {
+                "default": "none",
+                "title": "Action taken",
+                "type": "string"
+              },
+              "downgraded_to": {
+                "default": "",
+                "title": "Downgraded to",
+                "type": "string"
+              },
+              "message": {
+                "default": "",
+                "title": "Message",
+                "type": "string"
+              },
+              "success": {
+                "default": false,
+                "title": "Success",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "action_taken",
+              "downgraded_to",
+              "message",
+              "success"
+            ]
+          }
+        },
+        "skip": false,
+        "subTitle": "Hold the outcome",
+        "title": "Create variables",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "om7dp-1",
+        "id": "n_7bxxa",
+        "index": 21,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_gnnmw.outputs.action }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "unarchive"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Unarchiving?",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_7bxxa@om7dp-1@y",
+        "id": "n_k3830",
+        "index": 22,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_rds4g.outputs.objects[0].properties.status }}",
+              "filter": {
+                "operator": "NOT_EQUAL",
+                "value": "archived"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Not archived?",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_k3830@n_7bxxa@om7dp-1@y@y",
+        "id": "n_2dk76",
+        "index": 23,
+        "inputs": {
+          "result": {
+            "action_taken": "none",
+            "downgraded_to": "=\"\"",
+            "message": "Refused: Playbook {{ n_gnnmw.outputs.playbook_key }} is not archived, so there is nothing to unarchive. Nothing was written.",
+            "open_contracts": "{{ n_8swjb.outputs.count }}",
+            "playbook_key": "{{ n_gnnmw.outputs.playbook_key }}",
+            "success": false
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Refuse an unarchive of a playbook that is not archived",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_update_record_fields_by_id",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_7bxxa@om7dp-1@y",
+        "id": "n_7jjbl",
+        "index": 24,
+        "inputs": {
+          "recordId": "{{ n_rds4g.outputs.objects[0].id }}",
+          "writeThroughSessionVariables": false,
+          "object_type": "OBJ_lb_playbook",
+          "skipIfBlank": false,
+          "skipPermissionCheck": false,
+          "updateFields": [
+            {
+              "actionType": "SET",
+              "fieldName": "properties.status",
+              "setValue": "draft"
+            },
+            {
+              "actionType": "SET",
+              "fieldName": "properties.updated_at",
+              "setValue": "{{ __RUN__.outputs.currentTime }}"
+            }
+          ],
+          "skipSchemaValidation": true,
+          "unsetIfNull": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Put the playbook back to draft",
+        "title": "Update an existing record's fields",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "variable_by_unifyapps",
+          "resourceName": "variable_by_unifyapps_update_variables",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_7bxxa@om7dp-1@y",
+        "id": "n_xqv8c",
+        "index": 25,
+        "inputs": {
+          "variables": [
+            {
+              "source": "{{ n_b7c9o.outputs.action_taken }}",
+              "value": "unarchive"
+            },
+            {
+              "source": "{{ n_b7c9o.outputs.success }}",
+              "value": true
+            },
+            {
+              "source": "{{ n_b7c9o.outputs.message }}",
+              "value": "Playbook {{ n_gnnmw.outputs.playbook_key }} was unarchived and restored to drafts."
+            }
+          ]
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Record the draft outcome",
+        "title": "Update variables",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_7bxxa@om7dp-1@n",
+        "id": "n_uztzd",
+        "index": 26,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_gnnmw.outputs.action }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "delete"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Delete allowed?",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "variable_by_unifyapps",
+          "resourceName": "variable_by_unifyapps_create_variables",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_uztzd@n_7bxxa@om7dp-1@n@y",
+        "id": "n_yx4s2",
+        "index": 27,
+        "inputSchema": {
+          "type": "SCHEMA_AND_LAYOUT",
+          "dynamic": false,
+          "layout": {},
+          "schema": {
+            "additionalProperties": false,
+            "type": "object",
+            "properties": {
+              "clauses_left": {
+                "default": 1,
+                "title": "Clauses left",
+                "type": "integer"
+              },
+              "passes": {
+                "default": 0,
+                "title": "Passes",
+                "type": "integer"
+              },
+              "versions_left": {
+                "default": 1,
+                "title": "Versions left",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "clauses_left",
+              "versions_left",
+              "passes"
+            ]
+          }
+        },
+        "inputs": {
+          "clauses_left": 1,
+          "passes": 0,
+          "versions_left": 1
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "outputSchema": {
+          "type": "SCHEMA",
+          "dynamic": false,
+          "schema": {
+            "additionalProperties": false,
+            "type": "object",
+            "properties": {
+              "clauses_left": {
+                "default": 1,
+                "title": "Clauses left",
+                "type": "integer"
+              },
+              "passes": {
+                "default": 0,
+                "title": "Passes",
+                "type": "integer"
+              },
+              "versions_left": {
+                "default": 1,
+                "title": "Versions left",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "clauses_left",
+              "versions_left",
+              "passes"
+            ]
+          }
+        },
+        "skip": false,
+        "subTitle": "Track the clause and version rows still to remove",
+        "title": "Create variables",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "loop",
+          "resourceName": "loop_while",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_uztzd@n_7bxxa@om7dp-1@n@y",
+        "id": "n_w9p5m",
+        "index": 28,
+        "inputs": {
+          "condition": {
+            "operator": "AND",
+            "filters": [
+              {
+                "property": "{{ n_yx4s2.outputs.clauses_left }}",
+                "filter": {
+                  "operator": "GT",
+                  "value": 0
+                }
+              },
+              {
+                "property": "{{ n_yx4s2.outputs.passes }}",
+                "filter": {
+                  "operator": "LT",
+                  "value": 200
+                }
+              }
+            ]
+          },
+          "captureIterations": true
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "While clause rows are left",
+        "title": "While loop",
+        "type": "LOOP"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_delete_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_w9p5m@n_uztzd@n_7bxxa@om7dp-1@n@y@l",
+        "id": "n_yde2w",
+        "index": 29,
+        "inputs": {
+          "triggerInputCondition": {
+            "operator": "AND",
+            "filters": [
+              {
+                "property": "properties_playbook",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "{{ n_gnnmw.outputs.playbook_key }}"
+                }
+              }
+            ]
+          },
+          "writeThroughSessionVariables": false,
+          "object_type": "OBJ_lb_playbook_clause",
+          "numberOfRecordsToDelete": "MULTIPLE",
+          "page": {
+            "limit": 500,
+            "offset": 0
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Remove a page of its clause rows",
+        "title": "Delete records",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_count_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_w9p5m@n_uztzd@n_7bxxa@om7dp-1@n@y@l",
+        "id": "n_zcwmr",
+        "index": 30,
+        "inputs": {
+          "triggerInputCondition": {
+            "operator": "AND",
+            "filters": [
+              {
+                "property": "properties_playbook",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "{{ n_gnnmw.outputs.playbook_key }}"
+                }
+              }
+            ]
+          },
+          "object_type": "OBJ_lb_playbook_clause"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Count the clause rows still left",
+        "title": "Count records",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "variable_by_unifyapps",
+          "resourceName": "variable_by_unifyapps_update_variables",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_w9p5m@n_uztzd@n_7bxxa@om7dp-1@n@y@l",
+        "id": "n_j8qzh",
+        "index": 31,
+        "inputs": {
+          "variables": [
+            {
+              "source": "{{ n_yx4s2.outputs.clauses_left }}",
+              "value": "{{ n_zcwmr.outputs.count }}"
+            },
+            {
+              "source": "{{ n_yx4s2.outputs.passes }}",
+              "value": "=SUM({{ n_yx4s2.outputs.passes }},1)"
+            }
+          ]
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Carry the clause count forward",
+        "title": "Update variables",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "loop",
+          "resourceName": "loop_while",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_uztzd@n_7bxxa@om7dp-1@n@y",
+        "id": "n_92qa2",
+        "index": 32,
+        "inputs": {
+          "condition": {
+            "operator": "AND",
+            "filters": [
+              {
+                "property": "{{ n_yx4s2.outputs.versions_left }}",
+                "filter": {
+                  "operator": "GT",
+                  "value": 0
+                }
+              },
+              {
+                "property": "{{ n_yx4s2.outputs.clauses_left }}",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": 0
+                }
+              },
+              {
+                "property": "{{ n_yx4s2.outputs.passes }}",
+                "filter": {
+                  "operator": "LT",
+                  "value": 400
+                }
+              }
+            ]
+          },
+          "captureIterations": true
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "While version rows are left",
+        "title": "While loop",
+        "type": "LOOP"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_delete_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_92qa2@n_uztzd@n_7bxxa@om7dp-1@n@y@l",
+        "id": "n_lk35z",
+        "index": 33,
+        "inputs": {
+          "triggerInputCondition": {
+            "operator": "AND",
+            "filters": [
+              {
+                "property": "properties_playbook",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "{{ n_gnnmw.outputs.playbook_key }}"
+                }
+              }
+            ]
+          },
+          "writeThroughSessionVariables": false,
+          "object_type": "OBJ_lb_playbook_version",
+          "numberOfRecordsToDelete": "MULTIPLE",
+          "page": {
+            "limit": 500,
+            "offset": 0
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Remove a page of its version rows",
+        "title": "Delete records",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_count_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_92qa2@n_uztzd@n_7bxxa@om7dp-1@n@y@l",
+        "id": "n_9sbw6",
+        "index": 34,
+        "inputs": {
+          "triggerInputCondition": {
+            "operator": "AND",
+            "filters": [
+              {
+                "property": "properties_playbook",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "{{ n_gnnmw.outputs.playbook_key }}"
+                }
+              }
+            ]
+          },
+          "object_type": "OBJ_lb_playbook_version"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Count the version rows still left",
+        "title": "Count records",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "variable_by_unifyapps",
+          "resourceName": "variable_by_unifyapps_update_variables",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_92qa2@n_uztzd@n_7bxxa@om7dp-1@n@y@l",
+        "id": "n_eedh8",
+        "index": 35,
+        "inputs": {
+          "variables": [
+            {
+              "source": "{{ n_yx4s2.outputs.versions_left }}",
+              "value": "{{ n_9sbw6.outputs.count }}"
+            },
+            {
+              "source": "{{ n_yx4s2.outputs.passes }}",
+              "value": "=SUM({{ n_yx4s2.outputs.passes }},1)"
+            }
+          ]
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Carry the version count forward",
+        "title": "Update variables",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_uztzd@n_7bxxa@om7dp-1@n@y",
+        "id": "n_exu6j",
+        "index": 36,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_yx4s2.outputs.clauses_left }}",
+              "filter": {
+                "operator": "GT",
+                "value": 0
+              }
+            },
+            {
+              "property": "{{ n_yx4s2.outputs.versions_left }}",
+              "filter": {
+                "operator": "GT",
+                "value": 0
+              }
+            }
+          ],
+          "operator": "OR"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Rows still left after the page limit?",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_exu6j@n_uztzd@n_7bxxa@om7dp-1@n@y@y",
+        "id": "n_qfytc",
+        "index": 37,
+        "inputs": {
+          "result": {
+            "action_taken": "none",
+            "downgraded_to": "=\"\"",
+            "message": "Refused: Playbook {{ n_gnnmw.outputs.playbook_key }} was not deleted: some of its clause or version rows are still left. Delete again to finish.",
+            "open_contracts": "{{ n_8swjb.outputs.count }}",
+            "playbook_key": "{{ n_gnnmw.outputs.playbook_key }}",
+            "success": false
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Refuse to remove the playbook row while rows still name it",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_delete_record_by_id",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_uztzd@n_7bxxa@om7dp-1@n@y",
+        "id": "n_jr4bp",
+        "index": 38,
+        "inputs": {
+          "writeThroughSessionVariables": false,
+          "object_type": "OBJ_lb_playbook",
+          "entityId": "{{ n_rds4g.outputs.objects[0].id }}"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Remove the playbook row",
+        "title": "Delete record by ID",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "variable_by_unifyapps",
+          "resourceName": "variable_by_unifyapps_update_variables",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_uztzd@n_7bxxa@om7dp-1@n@y",
+        "id": "n_15odz",
+        "index": 39,
+        "inputs": {
+          "variables": [
+            {
+              "source": "{{ n_b7c9o.outputs.action_taken }}",
+              "value": "delete"
+            },
+            {
+              "source": "{{ n_b7c9o.outputs.success }}",
+              "value": true
+            },
+            {
+              "source": "{{ n_b7c9o.outputs.message }}",
+              "value": "Playbook {{ n_gnnmw.outputs.playbook_key }} was deleted, with its clause rows and its version rows."
+            }
+          ]
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Record the delete outcome",
+        "title": "Update variables",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_uztzd@n_7bxxa@om7dp-1@n@n",
+        "id": "n_jd6pt",
+        "index": 40,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_gnnmw.outputs.action }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "archive"
+              }
+            },
+            {
+              "property": "{{ n_rds4g.outputs.objects[0].properties.status }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "archived"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Archiving a playbook that is already archived?",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_jd6pt@n_uztzd@n_7bxxa@om7dp-1@n@n@y",
+        "id": "n_lx7kk",
+        "index": 41,
+        "inputs": {
+          "result": {
+            "action_taken": "none",
+            "downgraded_to": "=\"\"",
+            "message": "Refused: Playbook {{ n_gnnmw.outputs.playbook_key }} is already archived. Nothing was written.",
+            "open_contracts": "{{ n_8swjb.outputs.count }}",
+            "playbook_key": "{{ n_gnnmw.outputs.playbook_key }}",
+            "success": false
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Refuse to archive it again",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_update_record_fields_by_id",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_uztzd@n_7bxxa@om7dp-1@n@n",
+        "id": "n_nzwga",
+        "index": 42,
+        "inputs": {
+          "recordId": "{{ n_rds4g.outputs.objects[0].id }}",
+          "writeThroughSessionVariables": false,
+          "object_type": "OBJ_lb_playbook",
+          "skipIfBlank": false,
+          "skipPermissionCheck": false,
+          "updateFields": [
+            {
+              "actionType": "SET",
+              "fieldName": "properties.status",
+              "setValue": "archived"
+            },
+            {
+              "actionType": "SET",
+              "fieldName": "properties.updated_at",
+              "setValue": "{{ __RUN__.outputs.currentTime }}"
+            }
+          ],
+          "skipSchemaValidation": true,
+          "unsetIfNull": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Archive the playbook",
+        "title": "Update an existing record's fields",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_uztzd@n_7bxxa@om7dp-1@n@n",
+        "id": "n_c7up4",
+        "index": 43,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_gnnmw.outputs.action }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "delete"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Was a delete asked for?",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "variable_by_unifyapps",
+          "resourceName": "variable_by_unifyapps_update_variables",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_c7up4@n_uztzd@n_7bxxa@om7dp-1@n@n@y",
+        "id": "n_swg64",
+        "index": 44,
+        "inputs": {
+          "variables": [
+            {
+              "source": "{{ n_b7c9o.outputs.action_taken }}",
+              "value": "archive"
+            },
+            {
+              "source": "{{ n_b7c9o.outputs.downgraded_to }}",
+              "value": "archive"
+            },
+            {
+              "source": "{{ n_b7c9o.outputs.success }}",
+              "value": true
+            },
+            {
+              "source": "{{ n_b7c9o.outputs.message }}",
+              "value": "Playbook {{ n_gnnmw.outputs.playbook_key }} could not be deleted, because it has a published version or is referenced by {{ n_twm7e.outputs.count }} contract(s), {{ n_8swjb.outputs.count }} of them open. It was archived instead."
+            }
+          ]
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Record the downgraded outcome",
+        "title": "Update variables",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "variable_by_unifyapps",
+          "resourceName": "variable_by_unifyapps_update_variables",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_c7up4@n_uztzd@n_7bxxa@om7dp-1@n@n@n",
+        "id": "n_azbad",
+        "index": 45,
+        "inputs": {
+          "variables": [
+            {
+              "source": "{{ n_b7c9o.outputs.action_taken }}",
+              "value": "archive"
+            },
+            {
+              "source": "{{ n_b7c9o.outputs.success }}",
+              "value": true
+            },
+            {
+              "source": "{{ n_b7c9o.outputs.message }}",
+              "value": "Playbook {{ n_gnnmw.outputs.playbook_key }} was archived. {{ n_8swjb.outputs.count }} open contract(s) still reference it."
+            }
+          ]
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Record the archive outcome",
+        "title": "Update variables",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "om7dp-1",
+        "id": "n_d8a1c",
+        "index": 46,
+        "inputs": {
+          "result": {
+            "action_taken": "{{ n_b7c9o.outputs.action_taken }}",
+            "downgraded_to": "{{ n_b7c9o.outputs.downgraded_to }}",
+            "message": "{{ n_b7c9o.outputs.message }}",
+            "open_contracts": "{{ n_8swjb.outputs.count }}",
+            "playbook_key": "{{ n_gnnmw.outputs.playbook_key }}",
+            "success": "{{ n_b7c9o.outputs.success }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Report what was done",
+        "title": "Respond to automation",
+        "type": "STOP"
+      }
+    ],
+    "ownerUserId": -1,
+    "settings": {
+      "enableNodeLevelLogging": true,
+      "enableRunLogging": true,
+      "enableVariableLogging": true,
+      "route": {
+        "default": false,
+        "tierName": "global"
+      }
+    },
+    "standard": false,
+    "tags": [
+      "AI Generated",
+      "Nebula",
+      "Clavia-legal"
+    ],
+    "version": 21,
+    "entityType": "WORKFLOW_DEFINITION"
+  }
+}

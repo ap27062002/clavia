@@ -1,0 +1,667 @@
+{
+  "schemaVersion": 1,
+  "key": "WORKFLOW_DEFINITION:6af83d5f20fee3154360e6a4",
+  "entityType": "WORKFLOW_DEFINITION",
+  "id": "6af83d5f20fee3154360e6a4",
+  "version": 0,
+  "cachedAt": "2026-11-23T16:45:44.511Z",
+  "source": "solution-refresh",
+  "ref": {
+    "id": "6af83d5f20fee3154360e6a4",
+    "type": "WORKFLOW_DEFINITION",
+    "state": "COMPLETED"
+  },
+  "entity": {
+    "appsUsed": [],
+    "createdTime": 1794653535045,
+    "deleted": false,
+    "description": "Temporary QA-only helper: probes (find) then clears the standard flag on one allow-listed entity type (object) definition. Not deployed. Refuses any entity_id outside the allow-list.",
+    "edges": [
+      {
+        "fromNodeId": "n_f3w69",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_n9jmq",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_n9jmq",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_kcqis",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_n9jmq",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_bwjli",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_kcqis",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_tlkrq",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_kcqis",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_18qwq",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_tlkrq",
+        "name": "success",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_mamn0",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_tlkrq",
+        "name": "error",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_97tid",
+        "type": "error"
+      },
+      {
+        "fromNodeId": "n_mamn0",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_18qwq",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_97tid",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_18qwq",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_18qwq",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_sk7vv",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_18qwq",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_39uet",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_sk7vv",
+        "name": "success",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_5xokq",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_sk7vv",
+        "name": "error",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_m95k0",
+        "type": "error"
+      },
+      {
+        "fromNodeId": "n_5xokq",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_39uet",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_m95k0",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_39uet",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_39uet",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_bwjli",
+        "type": "next"
+      }
+    ],
+    "id": "6af83d5f20fee3154360e6a4",
+    "lastModifiedBy": 201467,
+    "lastPlatformUpdateBy": 201467,
+    "lastPlatformUpdateOn": 1794653535045,
+    "lcName": "lb-632 qa unstandard object (temp)",
+    "modifiedTime": 1794653535045,
+    "name": "LB-632 QA unstandard object (temp)",
+    "nodes": [
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_from_automation"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "vouw2-1",
+        "id": "n_f3w69",
+        "index": 1,
+        "inputs": {
+          "result": {
+            "type": "object",
+            "properties": {
+              "ok": {
+                "type": "boolean"
+              },
+              "error": {
+                "type": "string"
+              },
+              "status": {
+                "type": "number"
+              },
+              "body": {
+                "type": "object"
+              }
+            }
+          },
+          "setup": {
+            "type": "object",
+            "properties": {
+              "entity_id": {
+                "title": "Entity type id",
+                "type": "string"
+              },
+              "mode": {
+                "title": "find or update",
+                "type": "string"
+              },
+              "resourceType": {
+                "title": "resourceType for the internal call",
+                "type": "string"
+              },
+              "collectionName": {
+                "title": "Mongo collection name",
+                "type": "string"
+              },
+              "query": {
+                "title": "Mongo query (for find or update)",
+                "type": "object"
+              },
+              "update": {
+                "title": "Mongo $set update (for update mode only)",
+                "type": "object"
+              }
+            },
+            "required": [
+              "entity_id",
+              "mode",
+              "resourceType",
+              "collectionName",
+              "query"
+            ]
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Trigger from automation",
+        "trigger": {
+          "type": "CALLABLE"
+        },
+        "type": "START"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "vouw2-1",
+        "id": "n_n9jmq",
+        "index": 2,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_f3w69.outputs.entity_id }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "OBJ_lb_contract_review_clause"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Only this one allow-listed entity type may be probed or changed",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_n9jmq@vouw2-1@y",
+        "id": "n_kcqis",
+        "index": 3,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_f3w69.outputs.mode }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "find"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "find: read-only probe, never writes",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "custom_http_endpoint",
+          "resourceName": "custom_http_endpoint_execute",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "MANUAL",
+        "groupId": "n_kcqis@n_n9jmq@vouw2-1@y@y",
+        "id": "n_tlkrq",
+        "index": 4,
+        "inputs": {
+          "isAsync": false,
+          "enableProxy": false,
+          "requestTimeoutInSecs": -1,
+          "httpMethod": "POST",
+          "body": {
+            "resourceType": "{{ n_f3w69.outputs.resourceType }}",
+            "collectionName": "{{ n_f3w69.outputs.collectionName }}",
+            "query": "{{ n_f3w69.outputs.query }}",
+            "limit": 5
+          },
+          "connectionType": "DIRECT",
+          "sslVerify": true,
+          "path": "/internal/mongo-internal/find/1",
+          "baseUrl": "http://internal-global-svc",
+          "httpVersion": "HTTP_2",
+          "bodySchema": {
+            "type": "object",
+            "properties": {
+              "resourceType": {
+                "type": "string"
+              },
+              "collectionName": {
+                "type": "string"
+              },
+              "query": {
+                "type": "object"
+              },
+              "limit": {
+                "type": "integer"
+              }
+            }
+          },
+          "queryParamsList": [],
+          "responseContentType": "application/json",
+          "followRedirects": "NORMAL",
+          "headersList": [],
+          "usePfxFileDetails": true,
+          "authType": "CUSTOM",
+          "requestContentType": "application/json",
+          "ignoreTrailingSlashes": false,
+          "certificateType": "CERT_STRING"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "MANUAL"
+        },
+        "skip": false,
+        "subTitle": "Probe the internal service for the matching document(s)",
+        "title": "Execute REST request",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_tlkrq@n_kcqis@n_n9jmq@vouw2-1@y@y@success",
+        "id": "n_mamn0",
+        "index": 5,
+        "inputs": {
+          "result": {
+            "ok": true,
+            "error": "=\"\"",
+            "status": "{{ n_tlkrq.outputs.status }}",
+            "body": "{{ n_tlkrq.outputs.result }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Return the find response",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_tlkrq@n_kcqis@n_n9jmq@vouw2-1@y@y@error",
+        "id": "n_97tid",
+        "index": 6,
+        "inputs": {
+          "result": {
+            "ok": false,
+            "error": "HTTP call failed (find)",
+            "status": 0,
+            "body": {}
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Return the failed HTTP status",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_n9jmq@vouw2-1@y",
+        "id": "n_18qwq",
+        "index": 7,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_f3w69.outputs.mode }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "update"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "update: only once the find probe confirmed exactly one match",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "custom_http_endpoint",
+          "resourceName": "custom_http_endpoint_execute",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "MANUAL",
+        "groupId": "n_18qwq@n_n9jmq@vouw2-1@y@y",
+        "id": "n_sk7vv",
+        "index": 8,
+        "inputs": {
+          "isAsync": false,
+          "enableProxy": false,
+          "requestTimeoutInSecs": -1,
+          "httpMethod": "POST",
+          "body": {
+            "resourceType": "{{ n_f3w69.outputs.resourceType }}",
+            "collectionName": "{{ n_f3w69.outputs.collectionName }}",
+            "query": "{{ n_f3w69.outputs.query }}",
+            "update": "{{ n_f3w69.outputs.update }}",
+            "limit": 1
+          },
+          "connectionType": "DIRECT",
+          "sslVerify": true,
+          "path": "/internal/mongo-internal/update/1",
+          "baseUrl": "http://internal-global-svc",
+          "httpVersion": "HTTP_2",
+          "bodySchema": {
+            "type": "object",
+            "properties": {
+              "resourceType": {
+                "type": "string"
+              },
+              "collectionName": {
+                "type": "string"
+              },
+              "query": {
+                "type": "object"
+              },
+              "update": {
+                "type": "object"
+              },
+              "limit": {
+                "type": "integer"
+              }
+            }
+          },
+          "queryParamsList": [],
+          "responseContentType": "application/json",
+          "followRedirects": "NORMAL",
+          "headersList": [],
+          "usePfxFileDetails": true,
+          "authType": "CUSTOM",
+          "requestContentType": "application/json",
+          "ignoreTrailingSlashes": false,
+          "certificateType": "CERT_STRING"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "MANUAL"
+        },
+        "skip": false,
+        "subTitle": "Set standard=false on the entity type definition",
+        "title": "Execute REST request",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_sk7vv@n_18qwq@n_n9jmq@vouw2-1@y@y@success",
+        "id": "n_5xokq",
+        "index": 9,
+        "inputs": {
+          "result": {
+            "ok": true,
+            "error": "=\"\"",
+            "status": "{{ n_sk7vv.outputs.status }}",
+            "body": "{{ n_sk7vv.outputs.result }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Return the update response",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_sk7vv@n_18qwq@n_n9jmq@vouw2-1@y@y@error",
+        "id": "n_m95k0",
+        "index": 10,
+        "inputs": {
+          "result": {
+            "ok": false,
+            "error": "HTTP call failed (update)",
+            "status": 0,
+            "body": {}
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Return the failed HTTP status",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_n9jmq@vouw2-1@y",
+        "id": "n_39uet",
+        "index": 11,
+        "inputs": {
+          "result": {
+            "ok": false,
+            "error": "mode must be find or update",
+            "status": 0,
+            "body": {}
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Refuse any mode other than find/update",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "vouw2-1",
+        "id": "n_bwjli",
+        "index": 12,
+        "inputs": {
+          "result": {
+            "ok": false,
+            "error": "entity_id not in allow-list",
+            "status": 0,
+            "body": {}
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Refuse any id outside the allow-list",
+        "title": "Respond to automation",
+        "type": "STOP"
+      }
+    ],
+    "ownerUserId": 201467,
+    "settings": {
+      "enableNodeLevelLogging": true,
+      "enableRunLogging": true,
+      "enableVariableLogging": true,
+      "route": {
+        "default": false,
+        "tierName": "global"
+      }
+    },
+    "standard": false,
+    "tags": [
+      "AI Generated",
+      "Nebula",
+      "temp",
+      "UnifyApps Headless"
+    ],
+    "version": 0,
+    "entityType": "WORKFLOW_DEFINITION"
+  }
+}

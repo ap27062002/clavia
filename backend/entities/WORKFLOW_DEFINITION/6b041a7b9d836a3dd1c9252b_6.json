@@ -1,0 +1,575 @@
+{
+  "schemaVersion": 1,
+  "key": "WORKFLOW_DEFINITION:6b041a7b9d836a3dd1c9252b",
+  "entityType": "WORKFLOW_DEFINITION",
+  "id": "6b041a7b9d836a3dd1c9252b",
+  "version": 6,
+  "cachedAt": "2026-11-23T16:45:44.074Z",
+  "source": "solution-refresh",
+  "ref": {
+    "id": "6b041a7b9d836a3dd1c9252b",
+    "type": "WORKFLOW_DEFINITION",
+    "state": "COMPLETED"
+  },
+  "entity": {
+    "appsUsed": [
+      "slack"
+    ],
+    "createdTime": 1795431035882,
+    "deleted": false,
+    "deployedVersion": 5,
+    "deploymentState": {
+      "deployedAt": 1795433305644,
+      "deployedBy": 197426,
+      "deployedDefinitionId": "6b0423599d836a3dd1cd8e02",
+      "deploymentNotes": "Slack request form (Path R): button presses",
+      "status": "DEPLOYED",
+      "version": 5,
+      "workflowVersion": 6
+    },
+    "edges": [
+      {
+        "fromNodeId": "n_VPnDz",
+        "id": "next@n_VPnDz@n_OZcKK",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_OZcKK",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_OZcKK",
+        "id": "next@n_OZcKK@n_jcIQr",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_jcIQr",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_jcIQr",
+        "id": "next@n_jcIQr@n_RQ6Zi",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_RQ6Zi",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_RQ6Zi",
+        "id": "if@n_RQ6Zi@n_ml3Ta",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_ml3Ta",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_ml3Ta",
+        "id": "next@n_ml3Ta@n_l0uac",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_l0uac",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_l0uac",
+        "id": "if@n_l0uac@n_jDqWm",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_jDqWm",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_jDqWm",
+        "id": "next@n_jDqWm@n_IEPoK",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_IEPoK",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_l0uac",
+        "id": "next@n_l0uac@n_e4Et5",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_e4Et5",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_RQ6Zi",
+        "id": "next@n_RQ6Zi@n_kJFhh",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_kJFhh",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_kJFhh",
+        "id": "if@n_kJFhh@n_il2El",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_il2El",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_il2El",
+        "id": "next@n_il2El@n_GT6Jp",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_GT6Jp",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_kJFhh",
+        "id": "next@n_kJFhh@n_PSAVF",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_PSAVF",
+        "type": "next"
+      }
+    ],
+    "id": "6b041a7b9d836a3dd1c9252b",
+    "lastModifiedBy": 197426,
+    "lastPlatformUpdateBy": 197426,
+    "lastPlatformUpdateOn": 1795433305645,
+    "lcName": "legal intake | slack form",
+    "modifiedTime": 1795433305645,
+    "name": "Legal Intake | Slack Form",
+    "nodes": [
+      {
+        "context": {
+          "appName": "slack",
+          "resourceVersion": 3019,
+          "connectionId": "6afec1237758030c417ef761",
+          "resourceName": "slack_on_button_click"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_PvPqW-1",
+        "id": "n_VPnDz",
+        "index": 1,
+        "inputs": {},
+        "skip": false,
+        "subTitle": "Slack",
+        "title": "On button click or form submit",
+        "trigger": {
+          "type": "EVENT"
+        },
+        "type": "START"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceVersion": 1381,
+          "resourceName": "storage_by_unifyapps_get_record_by_id",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "_PvPqW-1",
+        "id": "n_OZcKK",
+        "index": 2,
+        "inputs": {
+          "object_type": "legal_request",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "id": "{{ n_VPnDz.outputs.actions[0].value }}",
+          "readThroughSessionVariables": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "e_ai_agent_conversation_state",
+        "title": "Read the request (Edit details)",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceVersion": 56,
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_PvPqW-1",
+        "id": "n_jcIQr",
+        "index": 3,
+        "inputs": {
+          "output": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [],
+            "properties": {
+              "action": {
+                "type": "string",
+                "title": "action"
+              },
+              "title": {
+                "type": "string",
+                "title": "title"
+              },
+              "submit": {
+                "type": "string",
+                "title": "submit"
+              },
+              "blocks": {
+                "type": "array",
+                "title": "blocks",
+                "items": {
+                  "type": "object"
+                }
+              },
+              "refuse": {
+                "type": "string",
+                "title": "refuse"
+              },
+              "verb": {
+                "type": "string",
+                "title": "verb"
+              }
+            }
+          },
+          "input": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [],
+            "properties": {
+              "payload": {
+                "type": "object",
+                "title": "payload"
+              },
+              "request": {
+                "type": "object",
+                "title": "request"
+              }
+            }
+          },
+          "code": "// Legal Intake | Slack Form: what a button press does. Path R: a modal is opened only with the press's own trigger_id,\n// and context rides in block ids (Open View sends private_metadata as the submit automation's id and appends _<action_id>).\ndef m = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef l = { Object v -> (v instanceof List) ? (List) v : [] }\ndef s = { Object v -> String t = v == null ? '' : v.toString().trim(); t.startsWith('{{') ? '' : t }\nMap p = m(binding.hasVariable('payload') ? payload : null)\nMap req = m(binding.hasVariable('request') ? request : null)\nMap rp = m(req.properties)\nList tpls = l(binding.hasVariable('templates') ? templates : null)\nMap set = m(binding.hasVariable('settings') ? settings : null)\nString teamWanted = s(m(m(set.channels).slack).teamId)\nString appWanted = s(m(m(set.channels).slack).appId)\n\nMap act = m(l(p.actions) ? l(p.actions)[0] : null)\n// the button's action_id suffix is the verb (_1 open, _2 edit, _3 view in Clavia); its value is the request id\nString suffix = s(act.action_id).replaceAll(/^.*_(\\d+)$/, '$1')\nString verb = [ '1': 'open', '2': 'edit', '3': 'view' ][suffix] ?: ''\nString id = s(act.value)\nString who = s(m(p.user).id)\n\ndef pt = { String t -> [type: 'plain_text', text: t] }\ndef opt = { String t, String v -> [text: pt(t), value: v] }\n// every block goes in Open View's plainTextInput wrapper: the template forwards the wrapped object whole\ndef wrap = { Map b -> [blockType: 'plainTextInput', plainTextInputBlock: b] }\ndef input = { String bid, String label, Map el, boolean optional -> wrap([type: 'input', block_id: bid, optional: optional, label: pt(label), element: el + [action_id: 'v']]) }\ndef text = { String ph, boolean multi, String init -> Map e = [type: 'plain_text_input', multiline: multi]; if (ph) e.placeholder = pt(ph); if (init) e.initial_value = init; e }\ndef date = { String init -> Map e = [type: 'datepicker', placeholder: pt('Select a date')]; if (init) e.initial_date = init; e }\ndef files = { boolean docs -> Map e = [type: 'file_input', max_files: 5]; if (docs) e.filetypes = ['docx', 'pdf']; e }\ndef tplOptions = { -> tpls.collect { Object o -> Map tp = m(m(o).properties); String k = s(tp.key); String n = s(tp.name) ?: s(tp.title) ?: k; k ? opt(n.take(75), k) : null }.findAll { it }.take(100) }\n\n// a contract or question form for one kind; mode is the block id prefix the submit automation reads back\ndef kindForm = { String mode, String kind, Map v ->\n    List b = []\n    String day = s(v.neededDay)\n    if (kind == 'ask') {\n        b << input(mode + '~description', 'Details', text('What do you need from legal? Add whatever context helps.', true, s(v.detail)), false)\n        b << input(mode + '~needed_by', 'Needed by', date(day), true)\n        if (!mode.startsWith('edit:')) b << input(mode + '~files', 'Attachment', files(false), true)\n    } else {\n        b << input(mode + '~title', 'Request title', text('e.g. Fleetwise Mobility — Enterprise MNDA', false, s(v.title)), false)\n        b << input(mode + '~counterparty', 'Counterparty name', text('e.g. Northwind EV Infrastructure', false, s(v.counterparty)), false)\n        b << input(mode + '~needed_by', 'Needed by', date(day), true)\n        b << input(mode + '~address', 'Counterparty address', text('e.g. 14 Calder Street, Leeds LS1 4AB', false, s(v.address)), true)\n        b << input(mode + '~description', 'Details', text('Anything legal should know: the deal, the timing, what matters', true, s(v.detail)), true)\n    }\n    b\n}\n\nString action = 'stop', title = '', submit = '', refuse = ''\nList blocks = []\nboolean trusted = (!teamWanted || s(m(p.team).id) == teamWanted) && (!appWanted || s(p.api_app_id) == appWanted)\nif (!trusted) {\n    action = 'stop'\n} else if (verb == 'open') {\n    action = 'open'; title = 'Create request'; submit = 'Next'\n    Map radio = [type: 'radio_buttons', options: [opt('Ask legal a question', 'ask'), opt('Get a contract drafted from our template', 'ours'), opt('Get their paper reviewed', 'theirs')]]\n    blocks = [input('pick~kind', 'What do you need?', radio, false)]\n} else if (verb == 'edit') {\n    Map th = m(rp.thread)\n    String number = s(rp.number) ?: 'this request'\n    if (!rp) {\n        action = 'refuse'; refuse = 'That request could not be found.'\n    } else if (s(th.slackUserId) && s(th.slackUserId) != who) {\n        action = 'refuse'; refuse = 'Only the person who raised ' + number + ' can edit its details.'\n    } else if (!s(th.slackUserId)) {\n        action = 'refuse'; refuse = number + ' was not raised with the Slack form, so its details are edited in Clavia.'\n    } else if (s(rp.status) && s(rp.status) != 'new') {\n        action = 'refuse'; refuse = 'Legal is already working on ' + number + '. Reply in its thread to add anything.'\n    } else {\n        String kind = s(rp.type) == 'Advice' ? 'ask' : (s(rp.paper) == 'theirs' ? 'theirs' : 'ours')\n        long nb = (rp.neededBy instanceof Number) ? (rp.neededBy as long) : 0L\n        // Create Request keeps the requester's date as the due date (dueSource requester) and may leave neededBy empty\n        if (nb == 0L && s(rp.dueSource) == 'requester' && rp.due instanceof Number) nb = rp.due as long\n        String tz = s(set.timezone) ?: 'Asia/Kolkata'\n        String day = nb > 0 ? java.time.Instant.ofEpochMilli(nb).atZone(java.time.ZoneId.of(tz)).toLocalDate().toString() : ''\n        Map v = [title: s(rp.title), detail: s(rp.detail), counterparty: s(rp.counterpartyName) ?: s(m(rp.counterparty).name),\n                 address: s(m(rp.counterparty).address), template: l(rp.templateIds) ? s(l(rp.templateIds)[0]) : '', neededDay: day,\n                 hadFile: (rp.documentCount instanceof Number && (rp.documentCount as int) > 0)]\n        action = 'open'; title = 'Edit details'; submit = 'Save'\n        // no dots in a block id: the stored payload reads a dotted key as a path\n        blocks = kindForm('edit:' + s(req.id) + ':' + kind, kind, v)\n    }\n}\nreturn [action: action, title: title, submit: submit, blocks: blocks, refuse: refuse, verb: verb]\n",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "payload": "{{ n_VPnDz.outputs }}",
+            "request": "{{ n_OZcKK.outputs }}"
+          }
+        },
+        "options": {
+          "bulkheadConfig": {
+            "enabled": false,
+            "maxLeaseTimeUnit": "SECONDS",
+            "maxWaitDurationUnit": "SECONDS"
+          },
+          "businessHoursConfig": {
+            "enabled": false,
+            "waitForNextWindow": false
+          },
+          "circuitBreakerConfig": {
+            "enabled": false
+          },
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "hookConfig": {
+            "enabled": false,
+            "postHooks": [],
+            "preHooks": []
+          },
+          "logConfig": {
+            "enabled": false,
+            "logPolicies": []
+          },
+          "rateLimitConfig": {
+            "enabled": false,
+            "waitForNextWindow": false
+          },
+          "retryConfig": {
+            "captureRetries": false,
+            "enabled": false
+          },
+          "stepError": "STOP",
+          "telemetryConfig": {
+            "enableTelemetry": false,
+            "metricConfigs": []
+          },
+          "timeoutConfig": {
+            "enabled": false
+          }
+        },
+        "skip": false,
+        "subTitle": "Execute Groovy code",
+        "title": "What the press asks for",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceVersion": 869,
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_PvPqW-1",
+        "id": "n_RQ6Zi",
+        "index": 4,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_jcIQr.outputs.result.action }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "open"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "skip": false,
+        "subTitle": "Condition",
+        "title": "Open a form?",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "slack",
+          "resourceVersion": 3060,
+          "connectionId": "6afec1237758030c417ef761",
+          "resourceName": "slack_open_view",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "n_RQ6Zi@_PvPqW-1@y",
+        "id": "n_ml3Ta",
+        "index": 5,
+        "inputs": {
+          "submitText": "{{ n_jcIQr.outputs.result.submit }}",
+          "Blocks": "{{ n_jcIQr.outputs.result.blocks }}",
+          "trigger_id": "{{ n_VPnDz.outputs.trigger_id }}",
+          "closeText": "Cancel",
+          "private_metadata": "6b041a7c9d836a3dd1c9253e",
+          "type": "modal",
+          "title": "{{ n_jcIQr.outputs.result.title }}",
+          "clear_on_close": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Slack",
+        "title": "Open the form",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceVersion": 869,
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_RQ6Zi@_PvPqW-1@y",
+        "id": "n_l0uac",
+        "index": 6,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_ml3Ta.outputs.ok }}",
+              "filter": {
+                "operator": "NOT_EQUAL",
+                "value": "true"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "skip": false,
+        "subTitle": "Condition",
+        "title": "Did Slack refuse to open it?",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "slack",
+          "resourceVersion": 3060,
+          "connectionId": "6afec1237758030c417ef761",
+          "resourceName": "slack_respond_to_button_click",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "n_l0uac@n_RQ6Zi@_PvPqW-1@y@y",
+        "id": "n_jDqWm",
+        "index": 7,
+        "inputs": {
+          "payload": {
+            "response_type": "ephemeral",
+            "replace_original": false,
+            "text": "The form did not open in time. Press the button again."
+          },
+          "buttonURL": "{{ n_VPnDz.outputs.response_url }}"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Slack",
+        "title": "Tell the presser to press again",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "stop"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_l0uac@n_RQ6Zi@_PvPqW-1@y@y",
+        "id": "n_IEPoK",
+        "index": 8,
+        "skip": false,
+        "subTitle": "Stop",
+        "title": "Stop",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "stop"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_RQ6Zi@_PvPqW-1@y",
+        "id": "n_e4Et5",
+        "index": 9,
+        "skip": false,
+        "subTitle": "Stop",
+        "title": "Stop",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceVersion": 869,
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_RQ6Zi@_PvPqW-1@n",
+        "id": "n_kJFhh",
+        "index": 10,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_jcIQr.outputs.result.action }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "refuse"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "skip": false,
+        "subTitle": "Condition",
+        "title": "Refused?",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "slack",
+          "resourceVersion": 3060,
+          "connectionId": "6afec1237758030c417ef761",
+          "resourceName": "slack_respond_to_button_click",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "n_kJFhh@n_RQ6Zi@_PvPqW-1@n@y",
+        "id": "n_il2El",
+        "index": 11,
+        "inputs": {
+          "payload": {
+            "response_type": "ephemeral",
+            "replace_original": false,
+            "text": "{{ n_jcIQr.outputs.result.refuse }}"
+          },
+          "buttonURL": "{{ n_VPnDz.outputs.response_url }}"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Slack",
+        "title": "Tell only the presser why not",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "stop"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_kJFhh@n_RQ6Zi@_PvPqW-1@n@y",
+        "id": "n_GT6Jp",
+        "index": 12,
+        "skip": false,
+        "subTitle": "Stop",
+        "title": "Stop",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "stop"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_RQ6Zi@_PvPqW-1@n",
+        "id": "n_PSAVF",
+        "index": 13,
+        "skip": false,
+        "subTitle": "Stop",
+        "title": "Stop",
+        "type": "STOP"
+      }
+    ],
+    "ownerUserId": 197426,
+    "settings": {
+      "enableNodeLevelLogging": true,
+      "enableRunLogging": true,
+      "enableVariableLogging": true,
+      "route": {
+        "default": false,
+        "tierName": "global"
+      }
+    },
+    "standard": false,
+    "version": 6,
+    "entityType": "WORKFLOW_DEFINITION"
+  }
+}

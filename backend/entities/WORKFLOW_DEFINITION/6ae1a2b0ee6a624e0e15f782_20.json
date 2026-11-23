@@ -1,0 +1,1576 @@
+{
+  "schemaVersion": 1,
+  "key": "WORKFLOW_DEFINITION:6ae1a2b0ee6a624e0e15f782",
+  "entityType": "WORKFLOW_DEFINITION",
+  "id": "6ae1a2b0ee6a624e0e15f782",
+  "version": 20,
+  "cachedAt": "2026-11-23T16:45:44.741Z",
+  "source": "solution-refresh",
+  "ref": {
+    "id": "6ae1a2b0ee6a624e0e15f782",
+    "type": "WORKFLOW_DEFINITION",
+    "state": "COMPLETED"
+  },
+  "entity": {
+    "appsUsed": [],
+    "createdTime": 1794322903990,
+    "deleted": false,
+    "deployedVersion": 11,
+    "deploymentState": {
+      "deployedAt": 1795201046270,
+      "deployedBy": 19752,
+      "deployedDefinitionId": "6b0098159546517022c84344",
+      "deploymentNotes": "RBAC audit 2026-11-21: mayReview now internal || is_legal=='yes' (was !fromRequest || is_admin || assignee || internal); refusal text updated. Legal side any level per open-in-editor.r.who-may / delete.r.only-legal-may-delete / review-clause.r.who-may-redline. Revert: before/before_6ae1a2b0ee6a624e0e15f782_deployed_v10.ts",
+      "status": "DEPLOYED",
+      "version": 11,
+      "workflowVersion": 20
+    },
+    "description": "Completes the first pass of a contract review: refuses while any review clause is unscored, then writes first_pass_flags from the non-preferred clauses and a first_pass_summary from the counts, and logs a first-pass activity row.",
+    "edges": [
+      {
+        "fromNodeId": "n_8newc",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_lgAcc",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_lgAcc",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_huxrw",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_huxrw",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_hs115",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_hs115",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_zqc23",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_hs115",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_gtnm3",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_zqc23",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_gtnm3",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_gtnm3",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_ayz9n",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_ayz9n",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_gtn6a",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_gtn6a",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_w0tpx",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_gtn6a",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_6j83y",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_w0tpx",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_6j83y",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_6j83y",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_b5req",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_b5req",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_nvbqq",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_nvbqq",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_eu5jp",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_eu5jp",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_1bd46",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_1bd46",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_yzty7",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_yzty7",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_kd78q",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_kd78q",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_odblz",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_kd78q",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_jkse1",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_odblz",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_jkse1",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_jkse1",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_1tken",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_1tken",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_s8dm7",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_s8dm7",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_ps1qi",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_ps1qi",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_1lt9u",
+        "type": "next"
+      }
+    ],
+    "grants": {
+      "configs": [
+        {
+          "permissions": [
+            "CE",
+            "VIEW_RUNS",
+            "V"
+          ],
+          "principalType": "GLOBAL"
+        }
+      ]
+    },
+    "id": "6ae1a2b0ee6a624e0e15f782",
+    "lastModifiedBy": 19752,
+    "lastPlatformUpdateBy": 19752,
+    "lastPlatformUpdateOn": 1795201046291,
+    "lcName": "lb | review.complete",
+    "modifiedTime": 1795201046291,
+    "name": "LB | review.complete",
+    "nodes": [
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_from_automation"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "so9lb-1",
+        "id": "n_8newc",
+        "index": 1,
+        "inputs": {
+          "result": {
+            "properties": {
+              "first_pass_summary": {
+                "title": "First pass summary",
+                "type": "string"
+              },
+              "flags": {
+                "items": {
+                  "type": "object"
+                },
+                "title": "Flags",
+                "type": "array"
+              },
+              "message": {
+                "title": "Message",
+                "type": "string"
+              },
+              "success": {
+                "title": "Success",
+                "type": "boolean"
+              },
+              "unscored": {
+                "title": "Unscored clauses",
+                "type": "number"
+              }
+            },
+            "required": [
+              "success",
+              "message"
+            ],
+            "type": "object"
+          },
+          "setup": {
+            "properties": {
+              "by_member_key": {
+                "title": "By member key",
+                "type": "string"
+              },
+              "contract_key": {
+                "title": "Contract key",
+                "type": "string"
+              }
+            },
+            "required": [
+              "contract_key"
+            ],
+            "type": "object"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Trigger from automation",
+        "trigger": {
+          "type": "CALLABLE"
+        },
+        "type": "START"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "so9lb-1",
+        "id": "n_lgAcc",
+        "index": 2,
+        "inputs": {
+          "triggerInputCondition": {
+            "operator": "AND",
+            "filters": [
+              {
+                "property": "properties_key",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "default"
+                }
+              }
+            ]
+          },
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "legal_intake_settings",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "page": {
+            "limit": 1,
+            "offset": 0,
+            "paginateBy": "OFFSET"
+          },
+          "fields": [
+            "properties.legalAccess"
+          ],
+          "includeTotalCount": false,
+          "numberOfRecordsToFetch": "MULTIPLE",
+          "readThroughSessionVariables": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Read who counts as legal on this tenant (Settings legalAccess)",
+        "title": "Fetch records",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "so9lb-1",
+        "id": "n_huxrw",
+        "index": 3,
+        "inputs": {
+          "output": {
+            "properties": {
+              "by_member_key": {
+                "title": "By member key",
+                "type": "string"
+              },
+              "contract_key": {
+                "title": "Contract key",
+                "type": "string"
+              },
+              "message": {
+                "title": "Message",
+                "type": "string"
+              },
+              "ok": {
+                "title": "Ok",
+                "type": "string"
+              }
+            },
+            "required": [
+              "ok",
+              "message",
+              "contract_key",
+              "by_member_key"
+            ],
+            "type": "object"
+          },
+          "input": {
+            "properties": {
+              "by_member_key": {
+                "title": "By member key",
+                "type": "string"
+              },
+              "contract_key": {
+                "title": "Contract key",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "code": "def val = { String n -> binding.hasVariable(n) ? binding.getVariable(n) : null }\ndef txt = { v -> v == null ? '' : v.toString().trim() }\ndef num = { v ->\n  if (v == null) return null\n  if (v instanceof Number) return (v as Number).longValue()\n  def s = txt(v)\n  return s.isLong() ? (s as Long) : null\n}\ndef props = { r -> (r instanceof Map && r['properties'] instanceof Map) ? r['properties'] : [:] }\ndef list = { String n -> def v = val(n); (v instanceof List) ? v : [] }\ndef key = txt(val('contract_key'))\ndef who = txt(val('by_member_key'))\ndef ok = 'yes'\ndef message = 'Inputs accepted.'\nif (key.isEmpty()) {\n  ok = 'no'; message = 'contract_key is required.'\n} else if (key.length() > 120) {\n  ok = 'no'; message = 'contract_key must be at most 120 characters.'\n} else if (who.length() > 120) {\n  ok = 'no'; message = 'by_member_key must be at most 120 characters.'\n}\nresult = [ok: ok, message: message.toString(), contract_key: key.toString(), by_member_key: who.toString()]\n",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "by_member_key": "{{ n_8newc.outputs.by_member_key }}",
+            "contract_key": "{{ n_8newc.outputs.contract_key }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Check the inputs",
+        "title": "Execute Groovy code",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "so9lb-1",
+        "id": "n_hs115",
+        "index": 4,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_huxrw.outputs.result.ok }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "no"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Inputs refused?",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_hs115@so9lb-1@y",
+        "id": "n_zqc23",
+        "index": 5,
+        "inputs": {
+          "result": {
+            "first_pass_summary": "=\"\"",
+            "flags": [],
+            "message": "{{ n_huxrw.outputs.result.message }}",
+            "success": false,
+            "unscored": 0
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Report the bad input",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "standard_entities",
+          "resourceName": "standard_entities_fetch_users_roles",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "so9lb-1",
+        "id": "n_gtnm3",
+        "index": 6,
+        "inputs": {
+          "applicationId": "=IF(ISBLANK({{ n_lgAcc.outputs.objects[0].properties.legalAccess.applicationId }}), \"app-7d0745e1e831\", {{ n_lgAcc.outputs.objects[0].properties.legalAccess.applicationId }})",
+          "user": "{{ __RUN__.outputs.userId }}"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Read the caller's app roles (a failed read counts as not legal)",
+        "title": "Fetch users roles",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "so9lb-1",
+        "id": "n_ayz9n",
+        "index": 7,
+        "inputs": {
+          "output": {
+            "properties": {
+              "by_email": {
+                "title": "By email",
+                "type": "string"
+              },
+              "by_key": {
+                "title": "By user id",
+                "type": "string"
+              },
+              "by_label": {
+                "title": "By label",
+                "type": "string"
+              },
+              "found": {
+                "title": "Found",
+                "type": "string"
+              },
+              "is_legal": {
+                "title": "Is legal",
+                "type": "string"
+              },
+              "message": {
+                "title": "Message",
+                "type": "string"
+              },
+              "is_admin": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "found",
+              "message",
+              "by_key",
+              "by_label",
+              "by_email",
+              "is_legal"
+            ],
+            "type": "object"
+          },
+          "input": {
+            "properties": {
+              "action": {
+                "title": "Action",
+                "type": "string"
+              },
+              "anonymous": {
+                "title": "Anonymous",
+                "type": "string"
+              },
+              "legalAccess": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "roles": {
+                "title": "Roles",
+                "type": "object"
+              },
+              "user_email": {
+                "title": "User email",
+                "type": "string"
+              },
+              "user_id": {
+                "title": "User id",
+                "type": "string"
+              },
+              "user_name": {
+                "title": "User name",
+                "type": "string"
+              },
+              "teams": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            },
+            "type": "object"
+          },
+          "code": "// a Legal user holds a Legal side role; a Legal Admin also holds an Admin level role (legal_intake_settings.legalAccess ids only)\nLEGAL_ACCESS_T = (binding.hasVariable('legalAccess') && binding.getVariable('legalAccess') instanceof Map) ? (Map) binding.getVariable('legalAccess') : [:]\n// side and level come only from legal_intake_settings.legalAccess (dec.2026-11-19.side-and-level-roles-given-by-six-teams): never a team, never an id kept in code,\n// no fallback; an empty or unreadable key counts nobody in. Share roles (Admin, Contributor, Commenter on one item) are never a side or a level.\nACC_IDS_Z = { Object y -> y == null ? ([] as Set) : ((String.valueOf(y) =~ /\\b[0-9a-fA-F]{24}\\b/).collect { it.toString().toLowerCase() } as Set) }\ndef val = { String n -> binding.hasVariable(n) ? binding.getVariable(n) : null }\ndef txt = { v -> v == null ? '' : v.toString().trim() }\ndef action = txt(val('action'))\ndef uid = txt(val('user_id'))\nif (uid.endsWith('.0') && uid[0..-3].isLong()) uid = uid[0..-3]\ndef anon = txt(val('anonymous')).equalsIgnoreCase('true')\nLEGAL_SIDE_Z = ACC_IDS_Z((LEGAL_ACCESS_T).get('legalSideRoleIds'))\nADMIN_LEVEL_Z = ACC_IDS_Z((LEGAL_ACCESS_T).get('adminRoleIds'))\nROLES_IN_Z = val('roles')\nMY_ROLES_Z = ACC_IDS_Z((ROLES_IN_Z instanceof Map && ((Map) ROLES_IN_Z).containsKey('userRoles')) ? ((Map) ROLES_IN_Z).get('userRoles') : ROLES_IN_Z)\nON_LEGAL_SIDE_Z = !LEGAL_SIDE_Z.isEmpty() && MY_ROLES_Z.any { it in LEGAL_SIDE_Z }\nLEGAL_ADMIN_Z = ON_LEGAL_SIDE_Z && !ADMIN_LEVEL_Z.isEmpty() && MY_ROLES_Z.any { it in ADMIN_LEVEL_Z }\ndef isLegal = ON_LEGAL_SIDE_Z\ndef isAdmin = LEGAL_ADMIN_Z\ndef cn = val('user_name')\ndef name = ''\nif (cn instanceof Map) {\n  name = [txt(cn['firstName']), txt(cn['lastName'])].findAll { !it.isEmpty() }.join(' ')\n  if (name.isEmpty()) name = txt(cn['name'] ?: cn['fullName'] ?: cn['displayName'])\n} else {\n  name = txt(cn)\n}\ndef email = txt(val('user_email'))\ndef label = name.isEmpty() ? (email.isEmpty() ? uid : email) : name\ndef found = 'yes'\ndef message = 'Caller accepted.'\nif (anon || uid.isEmpty() || uid == '0' || uid == '-1') {\n  found = 'no'\n  message = 'Sign in to ' + action + '. A guest or a run with no signed-in user cannot ' + action + '.'\n}\nresult = [found: found, message: message.toString(), by_key: uid.toString(), by_label: label.toString(),\n  by_email: email.toString(), is_legal: (isLegal ? 'yes' : 'no'), is_admin: (isAdmin ? 'yes' : 'no')]\n",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "action": "complete a review",
+            "anonymous": "{{ __RUN__.outputs.isAnonymousUser }}",
+            "legalAccess": "{{ n_lgAcc.outputs.objects[0].properties.legalAccess }}",
+            "roles": "{{ n_gtnm3.outputs }}",
+            "user_email": "{{ __USER__.outputs.contactDetails.email }}",
+            "user_id": "{{ __RUN__.outputs.userId }}",
+            "user_name": "{{ __USER__.outputs.name }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Check the caller is signed in and holds a Legal role",
+        "title": "Execute Groovy code",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "so9lb-1",
+        "id": "n_gtn6a",
+        "index": 8,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_ayz9n.outputs.result.found }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "no"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Caller not signed in or not legal?",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_gtn6a@so9lb-1@y",
+        "id": "n_w0tpx",
+        "index": 9,
+        "inputs": {
+          "result": {
+            "first_pass_summary": "=\"\"",
+            "flags": [],
+            "message": "{{ n_ayz9n.outputs.result.message }}",
+            "success": false,
+            "unscored": 0
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Report the refused caller",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "so9lb-1",
+        "id": "n_6j83y",
+        "index": 10,
+        "inputs": {
+          "triggerInputCondition": {
+            "operator": "AND",
+            "filters": [
+              {
+                "property": "properties_contract_key",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "{{ n_huxrw.outputs.result.contract_key }}"
+                }
+              }
+            ]
+          },
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "OBJ_lb_contract",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "page": {
+            "limit": 1,
+            "offset": 0,
+            "paginateBy": "OFFSET"
+          },
+          "fields": [
+            "properties.contract_key",
+            "properties.request",
+            "properties.playbook",
+            "properties.review_playbook_key",
+            "properties.review_playbook_version",
+            "properties.legalRequestId"
+          ],
+          "includeTotalCount": false,
+          "numberOfRecordsToFetch": "MULTIPLE",
+          "readThroughSessionVariables": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Read the contract",
+        "title": "Fetch records",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "so9lb-1",
+        "id": "n_b5req",
+        "index": 11,
+        "inputs": {
+          "triggerInputCondition": {
+            "operator": "OR",
+            "filters": [
+              {
+                "property": "properties_contractId",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "=IF(ISBLANK({{ n_huxrw.outputs.result.contract_key }}), \"__lb_none__\", {{ n_huxrw.outputs.result.contract_key }})"
+                }
+              },
+              {
+                "property": "id",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "=IF(ISBLANK({{ n_6j83y.outputs.objects[0].properties.legalRequestId }}), \"__lb_none__\", {{ n_6j83y.outputs.objects[0].properties.legalRequestId }})"
+                }
+              }
+            ]
+          },
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "legal_request",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "page": {
+            "limit": 1,
+            "offset": 0,
+            "paginateBy": "OFFSET"
+          },
+          "includeTotalCount": false,
+          "numberOfRecordsToFetch": "MULTIPLE",
+          "readThroughSessionVariables": false,
+          "fields": [
+            "properties.assignee",
+            "properties.contractId"
+          ]
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Read the request the contract came from (its assignee may review it)",
+        "title": "Fetch records",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "so9lb-1",
+        "id": "n_nvbqq",
+        "index": 12,
+        "inputs": {
+          "triggerInputCondition": {
+            "operator": "AND",
+            "filters": [
+              {
+                "property": "properties_contract",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "{{ n_huxrw.outputs.result.contract_key }}"
+                }
+              }
+            ]
+          },
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "OBJ_lb_contract_review_clause",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "sortBy": [
+            {
+              "field": "properties_n",
+              "order": "ASC"
+            }
+          ],
+          "translationsOption": "DEFAULT",
+          "page": {
+            "limit": 500,
+            "offset": 0,
+            "paginateBy": "OFFSET"
+          },
+          "fields": [
+            "properties.clause_key",
+            "properties.n",
+            "properties.heading",
+            "properties.status",
+            "properties.topic",
+            "properties.summary",
+            "properties.issue",
+            "properties.why"
+          ],
+          "includeTotalCount": false,
+          "numberOfRecordsToFetch": "MULTIPLE",
+          "readThroughSessionVariables": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Read the contract's review clauses",
+        "title": "Fetch records",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "so9lb-1",
+        "id": "n_eu5jp",
+        "index": 13,
+        "inputs": {
+          "output": {
+            "properties": {
+              "playbook_key": {
+                "title": "Playbook key",
+                "type": "string"
+              },
+              "review_playbook_key": {
+                "title": "Review playbook key",
+                "type": "string"
+              }
+            },
+            "required": [
+              "review_playbook_key",
+              "playbook_key"
+            ],
+            "type": "object"
+          },
+          "input": {
+            "properties": {
+              "contracts": {
+                "items": {
+                  "type": "object"
+                },
+                "title": "Contracts",
+                "type": "array"
+              }
+            },
+            "type": "object"
+          },
+          "code": "def val = { String n -> binding.hasVariable(n) ? binding.getVariable(n) : null }\ndef txt = { v -> v == null ? '' : v.toString().trim() }\ndef num = { v ->\n  if (v == null) return null\n  if (v instanceof Number) return (v as Number).longValue()\n  def s = txt(v)\n  return s.isLong() ? (s as Long) : null\n}\ndef props = { r -> (r instanceof Map && r['properties'] instanceof Map) ? r['properties'] : [:] }\ndef list = { String n -> def v = val(n); (v instanceof List) ? v : [] }\ndef rows = list('contracts')\ndef c = rows.isEmpty() ? [:] : props(rows[0])\ndef a = txt(c['review_playbook_key'])\ndef b = txt(c['playbook'])\nresult = [review_playbook_key: (a.isEmpty() ? '__lb_no_playbook__' : a).toString(),\n  playbook_key: (b.isEmpty() ? '__lb_no_playbook__' : b).toString()]\n",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "contracts": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_6j83y.outputs.objects }}",
+              "items": "{{ n_6j83y.outputs.objects[0] }}"
+            }
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Pick the contract's playbook keys",
+        "title": "Execute Groovy code",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "so9lb-1",
+        "id": "n_1bd46",
+        "index": 14,
+        "inputs": {
+          "triggerInputCondition": {
+            "operator": "OR",
+            "filters": [
+              {
+                "property": "properties_playbook_key",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "{{ n_eu5jp.outputs.result.review_playbook_key }}"
+                }
+              },
+              {
+                "property": "properties_playbook_key",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "{{ n_eu5jp.outputs.result.playbook_key }}"
+                }
+              }
+            ]
+          },
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "OBJ_lb_playbook",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "page": {
+            "limit": 2,
+            "offset": 0,
+            "paginateBy": "OFFSET"
+          },
+          "fields": [
+            "properties.playbook_key",
+            "properties.name"
+          ],
+          "includeTotalCount": false,
+          "numberOfRecordsToFetch": "MULTIPLE",
+          "readThroughSessionVariables": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Read the review's playbook",
+        "title": "Fetch records",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "so9lb-1",
+        "id": "n_yzty7",
+        "index": 15,
+        "inputs": {
+          "output": {
+            "properties": {
+              "by_member_key": {
+                "title": "By member key",
+                "type": "string"
+              },
+              "contract_key": {
+                "title": "Contract key",
+                "type": "string"
+              },
+              "fallback": {
+                "title": "Fallback",
+                "type": "integer"
+              },
+              "flags": {
+                "items": {
+                  "type": "object"
+                },
+                "title": "Flags",
+                "type": "array"
+              },
+              "message": {
+                "title": "Message",
+                "type": "string"
+              },
+              "missing": {
+                "title": "Missing",
+                "type": "integer"
+              },
+              "not_in_playbook": {
+                "title": "Not in playbook",
+                "type": "integer"
+              },
+              "now": {
+                "title": "Now",
+                "type": "integer"
+              },
+              "ok": {
+                "title": "Ok",
+                "type": "string"
+              },
+              "preferred": {
+                "title": "Preferred",
+                "type": "integer"
+              },
+              "request_key": {
+                "title": "Request key",
+                "type": "string"
+              },
+              "summary": {
+                "title": "Summary",
+                "type": "string"
+              },
+              "unscored": {
+                "title": "Unscored",
+                "type": "integer"
+              },
+              "walkaway": {
+                "title": "Walkaway",
+                "type": "integer"
+              },
+              "what": {
+                "title": "What",
+                "type": "string"
+              }
+            },
+            "required": [
+              "ok",
+              "message",
+              "summary",
+              "flags",
+              "unscored",
+              "walkaway",
+              "fallback",
+              "preferred",
+              "missing",
+              "not_in_playbook",
+              "contract_key",
+              "by_member_key",
+              "request_key",
+              "now",
+              "what"
+            ],
+            "type": "object"
+          },
+          "input": {
+            "properties": {
+              "by_member_key": {
+                "title": "By member key",
+                "type": "string"
+              },
+              "clauses": {
+                "items": {
+                  "type": "object"
+                },
+                "title": "Clauses",
+                "type": "array"
+              },
+              "contract_key": {
+                "title": "Contract key",
+                "type": "string"
+              },
+              "contracts": {
+                "items": {
+                  "type": "object"
+                },
+                "title": "Contracts",
+                "type": "array"
+              },
+              "playbooks": {
+                "items": {
+                  "type": "object"
+                },
+                "title": "Playbooks",
+                "type": "array"
+              },
+              "is_admin": {
+                "type": "string"
+              },
+              "is_legal": {
+                "type": "string"
+              },
+              "uid": {
+                "type": "string"
+              },
+              "req_rows": {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "parentExec": {
+                "type": "string"
+              },
+              "parent": {
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "code": "def val = { String n -> binding.hasVariable(n) ? binding.getVariable(n) : null }\ndef txt = { v -> v == null ? '' : v.toString().trim() }\ndef num = { v ->\n  if (v == null) return null\n  if (v instanceof Number) return (v as Number).longValue()\n  def s = txt(v)\n  return s.isLong() ? (s as Long) : null\n}\ndef props = { r -> (r instanceof Map && r['properties'] instanceof Map) ? r['properties'] : [:] }\ndef list = { String n -> def v = val(n); (v instanceof List) ? v : [] }\ndef key = txt(val('contract_key'))\ndef who = txt(val('by_member_key'))\ndef contracts = list('contracts')\ndef rows = list('clauses')\ndef pbs = list('playbooks')\ndef now = System.currentTimeMillis()\n// a contract is reviewed by anyone on the Legal side at any level (obj-lb-contract-review-clause.r.who-may-redline,\n// PM 2026-11-19); nobody else, assignee or not\ndef reqRow = ((val('req_rows') ?: []) as List).find { it instanceof Map }\n// analyse_document writes its first pass through review.complete, as a child run of it (a call from the app has no parent run)\nboolean internal = !txt(val('parentExec')).isEmpty() && txt(val('parent')) == '6ae6c2536c50a7193c1c20dc'\ndef mayReview = { Map con ->\n  boolean fromRequest = !txt(con['legalRequestId']).isEmpty() || !txt(con['request']).isEmpty() || reqRow != null\n  String me = txt(val('uid')).replaceAll(/\\.0+$/, '')\n  String assignee = txt(props(reqRow)['assignee']).replaceAll(/\\.0+$/, '')\n  txt(val('is_legal')) == 'yes' || internal\n}\ndef REVIEW_REFUSED = 'Only someone on the Legal side can review this contract. Nothing was written.'\ndef ok = 'yes'\ndef message = ''\ndef summary = ''\ndef flags = []\ndef counts = [walkaway: 0, fallback: 0, preferred: 0, missing: 0, not_in_playbook: 0]\ndef unscored = 0\ndef req = ''\nif (key.isEmpty()) {\n  ok = 'no'; message = 'contract_key is required.'\n} else if (key.length() > 120 || who.length() > 120) {\n  ok = 'no'; message = 'contract_key and by_member_key must be at most 120 characters.'\n} else if (contracts.isEmpty()) {\n  ok = 'no'; message = 'No contract found with key ' + key + '.'\n} else if (rows.isEmpty()) {\n  ok = 'no'; message = 'Contract ' + key + ' has no review clauses. Start the review first.'\n} else if (!mayReview(props(contracts[0]))) {\n  ok = 'no'; message = REVIEW_REFUSED\n} else {\n  def c = props(contracts[0])\n  req = txt(c['request'])\n  def pv = num(c['review_playbook_version'])\n  def pk = txt(c['review_playbook_key'])\n  if (pk.isEmpty()) pk = txt(c['playbook'])\n  def pname = pbs.isEmpty() ? '' : txt(props(pbs[0])['name'])\n  if (pname.isEmpty()) pname = pk.isEmpty() ? 'the playbook' : pk\n  def sorted = rows.collect { props(it) }.sort { a, b -> (num(a['n']) ?: 0L) <=> (num(b['n']) ?: 0L) }\n  sorted.each { p ->\n    def s = txt(p['status'])\n    if (counts.containsKey(s)) counts[s] = counts[s] + 1 else unscored++\n  }\n  if (unscored > 0) {\n    ok = 'no'\n    message = 'Contract ' + key + ' still has ' + unscored + ' unscored review clause' + (unscored == 1 ? '' : 's') +\n      ' of ' + rows.size() + '. Score every clause before completing the first pass.'\n  } else {\n    def LABEL = [walkaway: 'not acceptable', fallback: 'inside a fallback', missing: 'missing',\n      not_in_playbook: 'not in the playbook', preferred: 'at our starting position']\n    sorted.each { p ->\n      def s = txt(p['status'])\n      if (s != 'preferred') {\n        def topic = txt(p['topic'])\n        if (topic.isEmpty()) topic = txt(p['heading'])\n        def text = ['summary', 'issue', 'why'].collect { txt(p[it]) }.find { !it.isEmpty() }\n        if (text == null) text = txt(p['heading']) + ' is ' + LABEL[s] + '.'\n        flags << [k: s.toString(), topic: topic.toString(), text: text.toString()]\n      }\n    }\n    def parts = ['walkaway', 'fallback', 'missing', 'not_in_playbook', 'preferred'].findAll { counts[it] > 0 }\n      .collect { counts[it] + ' ' + LABEL[it] }\n    summary = rows.size() + ' clause' + (rows.size() == 1 ? '' : 's') + ' against ' + pname +\n      (pv != null ? (' v' + pv) : '') + ': ' + parts.join(', ') + '.'\n    message = 'First pass complete for ' + key + ': ' + flags.size() + ' flag' + (flags.size() == 1 ? '' : 's') + '.'\n  }\n}\nresult = [ok: ok, message: message.toString(), summary: summary.toString(), flags: flags, unscored: unscored,\n  walkaway: counts.walkaway, fallback: counts.fallback, preferred: counts.preferred, missing: counts.missing,\n  not_in_playbook: counts.not_in_playbook, contract_key: key.toString(), by_member_key: who.toString(),\n  request_key: (req.isEmpty() ? '__lb_no_request__' : req).toString(), now: now,\n  what: ('First pass ready: ' + summary).toString()]\n",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "by_member_key": "{{ n_ayz9n.outputs.result.by_key }}",
+            "clauses": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_nvbqq.outputs.objects }}",
+              "items": "{{ n_nvbqq.outputs.objects[0] }}"
+            },
+            "contract_key": "{{ n_huxrw.outputs.result.contract_key }}",
+            "contracts": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_6j83y.outputs.objects }}",
+              "items": "{{ n_6j83y.outputs.objects[0] }}"
+            },
+            "playbooks": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_1bd46.outputs.objects }}",
+              "items": "{{ n_1bd46.outputs.objects[0] }}"
+            },
+            "is_admin": "{{ n_ayz9n.outputs.result.is_admin }}",
+            "is_legal": "{{ n_ayz9n.outputs.result.is_legal }}",
+            "uid": "{{ n_ayz9n.outputs.result.by_key }}",
+            "req_rows": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_b5req.outputs.objects }}",
+              "items": "{{ n_b5req.outputs.objects[0] }}"
+            },
+            "parentExec": "{{ __RUN__.outputs.parentExecutionId }}",
+            "parent": "{{ __RUN__.outputs.parentWorkflowId }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Build the first pass",
+        "title": "Execute Groovy code",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "so9lb-1",
+        "id": "n_kd78q",
+        "index": 16,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_yzty7.outputs.result.ok }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "no"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Not ready to complete?",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_kd78q@so9lb-1@y",
+        "id": "n_odblz",
+        "index": 17,
+        "inputs": {
+          "result": {
+            "first_pass_summary": "=\"\"",
+            "flags": [],
+            "message": "{{ n_yzty7.outputs.result.message }}",
+            "success": false,
+            "unscored": "{{ n_yzty7.outputs.result.unscored }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Report what is still open",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_update_record_fields_by_id",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "so9lb-1",
+        "id": "n_jkse1",
+        "index": 18,
+        "inputs": {
+          "recordId": "{{ n_huxrw.outputs.result.contract_key }}",
+          "writeThroughSessionVariables": false,
+          "object_type": "OBJ_lb_contract",
+          "skipIfBlank": false,
+          "skipPermissionCheck": false,
+          "updateFields": [
+            {
+              "actionType": "SET",
+              "fieldName": "properties.first_pass_summary",
+              "setValue": "{{ n_yzty7.outputs.result.summary }}"
+            },
+            {
+              "actionType": "SET",
+              "fieldName": "properties.first_pass_flags",
+              "setValue": "{{ n_yzty7.outputs.result.flags }}"
+            },
+            {
+              "actionType": "SET",
+              "fieldName": "properties.review_counts.walkaway",
+              "setValue": "{{ n_yzty7.outputs.result.walkaway }}"
+            },
+            {
+              "actionType": "SET",
+              "fieldName": "properties.review_counts.fallback",
+              "setValue": "{{ n_yzty7.outputs.result.fallback }}"
+            },
+            {
+              "actionType": "SET",
+              "fieldName": "properties.review_counts.preferred",
+              "setValue": "{{ n_yzty7.outputs.result.preferred }}"
+            },
+            {
+              "actionType": "SET",
+              "fieldName": "properties.review_counts.missing",
+              "setValue": "{{ n_yzty7.outputs.result.missing }}"
+            },
+            {
+              "actionType": "SET",
+              "fieldName": "properties.review_counts.not_in_playbook",
+              "setValue": "{{ n_yzty7.outputs.result.not_in_playbook }}"
+            },
+            {
+              "actionType": "SET",
+              "fieldName": "properties.updated_at",
+              "setValue": "{{ n_yzty7.outputs.result.now }}"
+            }
+          ],
+          "skipSchemaValidation": true,
+          "unsetIfNull": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Write the first pass on the contract",
+        "title": "Update an existing record's fields",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "so9lb-1",
+        "id": "n_1tken",
+        "index": 19,
+        "inputs": {
+          "triggerInputCondition": {
+            "operator": "AND",
+            "filters": [
+              {
+                "property": "properties_contractId",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "{{ n_huxrw.outputs.result.contract_key }}"
+                }
+              }
+            ]
+          },
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "legal_request",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "page": {
+            "limit": 1,
+            "offset": 0,
+            "paginateBy": "OFFSET"
+          },
+          "fields": [
+            "properties.contractId"
+          ],
+          "includeTotalCount": false,
+          "numberOfRecordsToFetch": "MULTIPLE",
+          "readThroughSessionVariables": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Find the legal request on this contract",
+        "title": "Fetch records",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "so9lb-1",
+        "id": "n_s8dm7",
+        "index": 20,
+        "inputs": {
+          "output": {
+            "properties": {
+              "now": {
+                "title": "Now",
+                "type": "integer"
+              },
+              "request_id": {
+                "title": "Request id",
+                "type": "string"
+              },
+              "what": {
+                "title": "What",
+                "type": "string"
+              },
+              "who_email": {
+                "title": "Who email",
+                "type": "string"
+              },
+              "who_name": {
+                "title": "Who name",
+                "type": "string"
+              }
+            },
+            "required": [
+              "request_id",
+              "who_name",
+              "who_email",
+              "what",
+              "now"
+            ],
+            "type": "object"
+          },
+          "input": {
+            "properties": {
+              "requests": {
+                "items": {
+                  "type": "object"
+                },
+                "title": "Requests",
+                "type": "array"
+              },
+              "what": {
+                "title": "What",
+                "type": "string"
+              },
+              "who_email": {
+                "title": "Who email",
+                "type": "string"
+              },
+              "who_name": {
+                "title": "Who name",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "code": "def val = { String n -> binding.hasVariable(n) ? binding.getVariable(n) : null }\ndef txt = { v -> v == null ? '' : v.toString().trim() }\ndef list = { String n -> def v = val(n); (v instanceof List) ? v : [] }\ndef reqs = list('requests')\ndef what = txt(val('what'))\ndef note = txt(val('note'))\nif (!note.isEmpty()) what = what + (what.isEmpty() ? '' : ' ') + 'Note: ' + note\ndef requestId = (!reqs.isEmpty() && reqs[0] instanceof Map) ? txt(reqs[0]['id']) : ''\ndef name = txt(val('who_name'))\ndef email = txt(val('who_email'))\nif (name.isEmpty()) name = email.isEmpty() ? 'Clavia' : email\nresult = [request_id: requestId.toString(), who_name: name.toString(), who_email: email.toString(),\n  what: what.toString(), now: System.currentTimeMillis()]\n",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "requests": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_1tken.outputs.objects }}",
+              "items": "{{ n_1tken.outputs.objects[0] }}"
+            },
+            "what": "{{ n_yzty7.outputs.result.what }}",
+            "who_email": "{{ n_ayz9n.outputs.result.by_email }}",
+            "who_name": "{{ n_ayz9n.outputs.result.by_label }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Build the activity row",
+        "title": "Execute Groovy code",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_create_record",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "so9lb-1",
+        "id": "n_ps1qi",
+        "index": 21,
+        "inputs": {
+          "useRawPayload": false,
+          "writeThroughSessionVariables": false,
+          "object_type": "legal_activity",
+          "skipIfBlank": true,
+          "inlineRefresh": false,
+          "record": {
+            "at": "{{ n_s8dm7.outputs.result.now }}",
+            "contractId": "{{ n_huxrw.outputs.result.contract_key }}",
+            "ev": "clavia",
+            "requestId": "{{ n_s8dm7.outputs.result.request_id }}",
+            "what": "{{ n_s8dm7.outputs.result.what }}",
+            "who": {
+              "email": "{{ n_s8dm7.outputs.result.who_email }}",
+              "name": "{{ n_s8dm7.outputs.result.who_name }}"
+            }
+          },
+          "skipSchemaValidation": false,
+          "useUuid": false,
+          "batching": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Log the activity",
+        "title": "Create record",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "so9lb-1",
+        "id": "n_1lt9u",
+        "index": 22,
+        "inputs": {
+          "result": {
+            "first_pass_summary": "{{ n_yzty7.outputs.result.summary }}",
+            "flags": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_yzty7.outputs.result.flags }}",
+              "items": "{{ n_yzty7.outputs.result.flags[0] }}"
+            },
+            "message": "{{ n_yzty7.outputs.result.message }}",
+            "success": true,
+            "unscored": 0
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Report the first pass",
+        "title": "Respond to automation",
+        "type": "STOP"
+      }
+    ],
+    "ownerUserId": -1,
+    "settings": {
+      "enableNodeLevelLogging": true,
+      "enableRunLogging": true,
+      "enableVariableLogging": true,
+      "route": {
+        "default": false,
+        "tierName": "global"
+      }
+    },
+    "standard": false,
+    "tags": [
+      "AI Generated",
+      "Nebula",
+      "Clavia-legal"
+    ],
+    "version": 20,
+    "entityType": "WORKFLOW_DEFINITION"
+  }
+}
