@@ -1113,6 +1113,116 @@
    "why": "R-28 picker + R-16",
    "revert": "done",
    "status": "done"
+  },
+  {
+   "when": "2026-11-23",
+   "kind": "automation",
+   "id": "6add009bf14ba609d4f885d9",
+   "name": "Legal Intake | Change Deal Team",
+   "before": "v26 (legal-only gate)",
+   "after": "v29: add by the assignee or a deal-team member; remove by the assignee or a legal requester; never the requester; the assignee's row unassigns (also clears assigneeName)",
+   "why": "LB-1021, R-16, PR #845 rule",
+   "revert": "redeploy v26 on QA (the version history keeps it)",
+   "status": "done"
+  },
+  {
+   "when": "2026-11-23",
+   "kind": "automation",
+   "id": "6ae43df83687116aedfd403d",
+   "name": "Legal Intake | Delete Request",
+   "before": "v23 (legal admin only)",
+   "after": "v24: a legal admin or the assignee",
+   "why": "LB-1022, R-15",
+   "revert": "redeploy v23 on QA (the version history keeps it)",
+   "status": "done"
+  },
+  {
+   "when": "2026-11-23",
+   "kind": "automation",
+   "id": "6ae72a5f6c50a7193ca4b114",
+   "name": "Legal Intake | List Requests (gated)",
+   "before": "v21: legal side or an Admin reads every request",
+   "after": "v22: an Admin (either side) reads every request; everyone else only requests they raised, are assigned or are on the deal team",
+   "why": "LB-1023, R-01/R-30",
+   "revert": "redeploy v21 on QA (the version history keeps it)",
+   "status": "done"
+  },
+  {
+   "when": "2026-11-23",
+   "kind": "automation",
+   "id": "6ae72c41bd879d1920d323be",
+   "name": "Legal Intake | Get Request (gated)",
+   "before": "v23: legal side or an Admin reads every request",
+   "after": "v24: an Admin (either side) reads every request; everyone else only requests they raised, are assigned or are on the deal team",
+   "why": "LB-1023, R-01/R-30",
+   "revert": "redeploy v23 on QA (the version history keeps it)",
+   "status": "done"
+  },
+  {
+   "when": "2026-11-23",
+   "kind": "automation",
+   "id": "6ae7293a2d67f044dba61625",
+   "name": "Legal Intake | List Activity (gated)",
+   "before": "v22: legal side or an Admin reads every request",
+   "after": "v23: an Admin (either side) reads every request; everyone else only requests they raised, are assigned or are on the deal team",
+   "why": "LB-1023, R-01/R-30",
+   "revert": "redeploy v22 on QA (the version history keeps it)",
+   "status": "done"
+  },
+  {
+   "when": "2026-11-23",
+   "kind": "automation",
+   "id": "6ae7293d2d67f044dba6168a",
+   "name": "Legal Intake | List Documents (gated)",
+   "before": "v24: legal side or an Admin reads every request",
+   "after": "v25: an Admin (either side) reads every request; everyone else only requests they raised, are assigned or are on the deal team",
+   "why": "LB-1023, R-01/R-30",
+   "revert": "redeploy v24 on QA (the version history keeps it)",
+   "status": "done"
+  },
+  {
+   "when": "2026-11-23",
+   "kind": "automation",
+   "id": "6ae7293f2d67f044dba616d4",
+   "name": "Legal Intake | List Comments (gated)",
+   "before": "v22: legal side or an Admin reads every request",
+   "after": "v23: an Admin (either side) reads every request; everyone else only requests they raised, are assigned or are on the deal team",
+   "why": "LB-1023, R-01/R-30",
+   "revert": "redeploy v22 on QA (the version history keeps it)",
+   "status": "done"
+  },
+  {
+   "when": "2026-11-24",
+   "kind": "test",
+   "id": "RQ-1800",
+   "name": "LB-1021 deal-team checks on RQ-1800",
+   "before": "assigned to hk, empty deal team",
+   "after": "Nishtha Sharma (518514) added by hk as assignee; hk removed self (unassigned); hk as admin refused add and remove; hk reassigned, removed 518514, unassigned self: unassigned, empty team",
+   "why": "LB-1021 R-16",
+   "revert": "done",
+   "status": "done"
+  },
+  {
+   "when": "2026-11-23",
+   "kind": "user",
+   "id": "520375",
+   "name": "hk role test",
+   "before": "before/hk-520375-roles-2026-11-23.json (in wt-lb-995)",
+   "after": "teams restored (All Application Users + Legal Admins) via apply_user_group_membership_edits; direct 'Legal access' role 6aff1028c101c8161008b7f9 not re-added, still given by Legal Admins team",
+   "why": "LB-1021 test as non-legal",
+   "revert": "re-add direct role in app settings if wanted",
+   "status": "open"
+  },
+  {
+   "when": "2026-11-24",
+   "kind": "automation",
+   "id": "7 automations of PR #846",
+   "name": "Change Deal Team, Delete Request, 5 gated reads",
+   "before": "overwritten ~1795459891-1795460347 by an older copy (changeset import, standard=true)",
+   "after": "standard cleared with helper 6afb30065d7fcf776683ccb1 (test run, action clear); PR #846 code redeployed: Change Deal Team v32 (also skipPermissionCheck on the update), Delete Request v27, List Requests v25, Get Request v27, List Activity v26, List Documents v29, List Comments v27",
+   "why": "restore LB-1021/1022/1023 after the import",
+   "revert": "redeploy the import's versions",
+   "status": "done"
   }
  ]
 }

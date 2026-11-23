@@ -1,0 +1,30 @@
+{
+ "slice": "slice.obj-lb-playbook-admin-edit-with-chat",
+ "book": "prd",
+ "inventory": "prd-work/inventory.json",
+ "made_at": "2026-11-23T19:45:25Z",
+ "seeds": [
+  "obj-lb-playbook.r.a-legal-admin-does-everything-on-every-playbook",
+  "obj-lb-playbook.r.a-legal-admin-does-everything-on-every-playbook"
+ ],
+ "rows": [
+  {
+   "id": "obj-lb-playbook",
+   "kind": "thing",
+   "page": "part-2-playbooks/obj-lb-playbook/00-about.md",
+   "why": [
+    "thing of obj-lb-playbook.r.a-legal-admin-does-everything-on-every-playbook"
+   ]
+  },
+  {
+   "id": "obj-lb-playbook.r.a-legal-admin-does-everything-on-every-playbook",
+   "kind": "rule",
+   "page": "part-2-playbooks/obj-lb-playbook/00-about.md",
+   "why": [
+    "seed"
+   ]
+  }
+ ],
+ "code": [],
+ "json_paths": []
+}

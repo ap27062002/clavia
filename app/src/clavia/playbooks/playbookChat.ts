@@ -35,7 +35,7 @@ export function greetsOnOpen(s: { isNew: boolean; chatId: string | undefined; br
 /**
  * The chats a playbook's chat tries first, best first: the one the playbook keeps
  * (obj-lb-playbook.save-chat-id, the same for every editor on every device), then the one this
- * browser remembers (`lb.playbookCase.<key>`, from before the playbook kept one). Each is read
+ * browser remembers for this person (`lb.playbookCase.<key>.<userId>`). Each is read
  * before it is opened, so a deleted one falls through to the next.
  */
 export function chatsToTry(stored: string | undefined, remembered: string | undefined): string[] {

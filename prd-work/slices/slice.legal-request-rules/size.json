@@ -1,0 +1,17 @@
+{
+  "slice": "slice.legal-request-rules",
+  "decision": "full",
+  "reasons": [
+    "2 confirmed gap row(s), within 1 to 3",
+    "severity ['privacy'] is not all 'normal'",
+    "gap row kind ['access'] changes who may reach a record",
+    "no changed automation has more than 1 caller",
+    "chg.md hits door word(s): [('stored data', 'rewrites'), ('permissions', 'role')]",
+    "chg.md's change block names no field or thing"
+  ],
+  "gap_row_ids": [
+    "rule-differs:legal-request.r.roles-widen-who-may-read",
+    "rule-differs:legal-request.r.who-may-read-a-request"
+  ],
+  "gap_row_count": 2
+}

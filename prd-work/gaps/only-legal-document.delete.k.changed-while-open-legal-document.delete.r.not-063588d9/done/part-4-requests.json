@@ -1,0 +1,19 @@
+[
+ {
+  "id": "missing-action:legal-document.delete",
+  "kind": "missing-action",
+  "book_id": "legal-document.delete",
+  "part": "part-4-requests",
+  "target_says": "Delete a document. `Legal Document | Change`, called with `op: 'delete'`, first reads the caller's app roles and refuses anyone without a Legal role. It then deletes the document's comment threads, then the document row with every version on it, clears the request's main document when it named this one, and writes one activity line, \"deleted {title}\". `op: 'restore'` is refused. Who may delete is now read as the Legal side: the Legal access role, read against `legalSideRoleIds` in the settings row's `legalAccess` (dec.2026-11-19.side-and-level-roles-given-by-six-teams, which answers q.legal-request-whether-the-role-gated-actions-move-to-the-team for a document's Delete). Until the code reads that role, its check is a gap. Since 2026-11-03 (LB-329) the server does what [legal-document.r.a-documents-own-delete-is-permanent](00-about.md) decided, under dec.2026-11-03.a-document-delete-is-permanent-and-legal-only. Started from: screen.request-page.delete-document.",
+  "code_does": "the inventory has no action legal-document.delete. Also: legal-repository-document.delete, legal-repository-document.erase-after-retention settle crossing on a delete; this page never mentions it.",
+  "source": "",
+  "severity": "normal",
+  "slice": "slice.legal-document-delete",
+  "feature": "feat.intake-work.scope.tabs",
+  "level": "",
+  "status": "dropped",
+  "reason": "code does what the target says; the inventory holds the document delete under action legal-document.change (Legal Document | Change v26, op delete), started from screen.request-page.do-delete-doc at fe:clavia/intake/RequestPage.tsx \"onConfirm={() => void doDeleteDoc(confirmDeleteDoc)}\"; v26 deletes the comment threads (n_cmtGone) and the document row by id (n_docGone). The full list's drop of this row still holds.",
+  "found_by": "gap-confirmer-lb1020",
+  "hint": ""
+ }
+]

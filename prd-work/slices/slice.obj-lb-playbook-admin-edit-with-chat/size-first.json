@@ -1,0 +1,45 @@
+{
+ "build items": 1,
+ "data moves": 0,
+ "layers": 1,
+ "rows to cover": 12,
+ "rows that need no build": 4,
+ "rows to build": 8,
+ "proofs": 13,
+ "feature": "feat.playbooks-build",
+ "depth": "full",
+ "depth how": "chosen",
+ "feature part": "part-2-playbooks",
+ "rows per task at most": 3,
+ "range": [
+  16,
+  32
+ ],
+ "moves": [
+  {
+   "range": [
+    15,
+    28
+   ],
+   "changed": {
+    "rows to cover": [
+     12,
+     19
+    ],
+    "rows that need no build": [
+     4,
+     17
+    ],
+    "rows to build": [
+     8,
+     2
+    ],
+    "proofs": [
+     13,
+     14
+    ]
+   },
+   "why": "the build moved to option 2 (c10321ab) and the starter rule joined the change, so rows to cover, build rows and proofs changed"
+  }
+ ]
+}

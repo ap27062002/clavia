@@ -1,0 +1,23 @@
+[
+ {
+  "id": "rule-differs:legal-activity.legal-intake-change-deal-team.r.the-deal-team-adds-and-the-assignee-or-a-legal-requester-removes",
+  "kind": "access",
+  "book_id": "legal-activity.legal-intake-change-deal-team.r.the-deal-team-adds-and-the-assignee-or-a-legal-requester-removes",
+  "part": "part-4-requests",
+  "target_says": "[decided] The deal team and the assignee add; only the assignee, or a requester who is on the legal side, removes: When somebody is added to the deal team, the system shall carry the change out for the person the request is assigned to or for anybody already on its deal team, and shall refuse it for anybody else, writing nothing. When somebody is removed, the system shall carry it out only for the person the request is assigned to, or for the person who raised the request when that person is on the legal side, and shall refuse every other caller, a legal admin who is neither of those included; and shall refuse, for every caller, a removal of the person who raised the request. If the caller may not make the change, then the system shall write nothing at all.",
+  "code_does": "Change Deal Team v27 runs one caller test for both add and remove: the caller must be the assignee or hold a Legal side role. So a deal-team member who is not legal is refused an add the rule allows, a legal person who is neither assignee nor on the deal team may add, any legal person (a legal admin who is neither assignee nor requester included) may remove, and the person who raised the request is never read (no submitter test), so removing them is not refused when they are on the deal team.",
+  "source": "be:entities/WORKFLOW_DEFINITION/6add009bf14ba609d4f885d9_27.json \"boolean callerIsAssignee = meId && meId\"",
+  "severity": "normal",
+  "slice": "slice.legal-activity-legal-intake-change-deal-team",
+  "feature": "feat.intake-work.scope.prototype-controls",
+  "level": "",
+  "status": "confirmed",
+  "reason": "",
+  "found_by": "gap-confirmer-lb1021-p4",
+  "hint": "",
+  "keep_near": [
+   "be:entities/WORKFLOW_DEFINITION/6add009bf14ba609d4f885d9_27.json \"an empty or unreadable setting refuses\"",
+   "be:entities/WORKFLOW_DEFINITION/6add009bf14ba609d4f885d9_27.json \"if (!r.id) return [ok: false, error:\""
+  ]
+ }
+]

@@ -1,0 +1,18 @@
+---
+slice: slice.legal-activity-legal-intake-change-deal-team
+round: 1
+status: done
+checked: [legal-activity.legal-intake-change-deal-team~legal-activity.history.thread, legal-activity.legal-intake-change-deal-team.k.whose-side, legal-activity.legal-intake-change-deal-team.k.a-legal-writer-who-may-not-add, legal-activity.legal-intake-change-deal-team.k.remove-and-add-words, legal-activity.legal-intake-change-deal-team.k.the-assignee-takes-themselves-off, legal-activity.legal-intake-change-deal-team.k.whom-a-member-may-add, legal-activity.legal-intake-change-deal-team~legal-activity.l.request]
+skill_version: git:746d10f0 files:882d9a07
+---
+
+# Review of cases: slice.legal-activity-legal-intake-change-deal-team, round 1
+
+Rows checked: 7. One-way rows checked: 6 of 6. No `no one is part way through` line in section 1. Sample: the other rows in file order, sections 3 to 7, are 4 (three ripple rows and `k.a-requester-kept-by-email`), fewer than 5, so number 1 (`~legal-activity.l.request`) is checked.
+
+Read for every row: the v29 source (`be:docs/access-rollout/after/6add009bf14ba609d4f885d9_v29.ts`), `fe:clavia/intake/RequestPage.tsx`, `fe:clavia/intake/dealTeamAccess.ts`, `fe:clavia/intake/dealTeamStep.tsx`, `fe:clavia/intake/mentions.ts`, and the book page `part-4-requests/legal-activity/legal-intake-change-deal-team.md`. Holds: the history row (who and what copied, a refusal returns `ok: false` and the else branch writes no line), whose-side (the side comes from `addedRoles`, `t.side` is ignored), remove-and-add words (the quote and the book's tooltip both match), whom-a-member-may-add (the add test is assignee or on the team, nothing about whom), and the sampled ripple row (a refusal returns before either write).
+
+| id | row id | kind | evidence | blocking | status |
+|---|---|---|---|---|---|
+| r1.01 | legal-activity.legal-intake-change-deal-team.k.a-legal-writer-who-may-not-add | unclear | The row covers the legal writer the run now refuses. The other half, a Non-Legal deal-team member whom the run now lets add (be:docs/access-rollout/after/6add009bf14ba609d4f885d9_v29.ts "if (op == 'add' && !callerIsAssignee && !callerOnTeam)") but the step still refuses (fe:clavia/intake/mentions.ts "return writer.legal ? { kind: 'offer', outside } : { kind: 'refuse', outside }"), is already a kept hard part routed out of slice (slice:hard-parts.md "add-note and the channel pop-up still refuse them"). That hard part names add-note and the channel pop-up only; the comment hand-over refusal goes through the same step and the same book words, book:part-4-requests/legal-comment/00-about.md "a Non-Legal writer hands a thread to somebody off the deal team, **the system shall** refuse it". Not blocking for this slice, since the miss is routed; the hard part `hp.non-legal-member-refused-elsewhere` should also name the comment hand-over, so the later slice does not miss it. | no | open |
+| r1.02 | legal-activity.legal-intake-change-deal-team.k.the-assignee-takes-themselves-off | unclear | The reason and the question say the assignee may take themselves off. That fails when the assignee is also the person who raised the request: the requester test runs on the removed person after the caller test, be:docs/access-rollout/after/6add009bf14ba609d4f885d9_v29.ts "if (op == 'remove' && isRequester(uid, [u.email, u.username]))". Given a legal person who raised a request and is assigned it, When they remove their own row, Then it is refused and the request stays assigned to them. The answer stays `unknown` with its question, so this is not blocking, but the question should name this case so the PM decides it too. | no | open |

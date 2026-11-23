@@ -101,8 +101,8 @@ describe("a row's menu (obj-lb-playbook.r.the-list-row-menu-holds-copy-link-and-
   // obj-lb-playbook.lb-playbook-archive-archive.r.only-a-legal-admin-archives,
   // obj-lb-playbook.lb-playbook-archive-delete.r.only-a-legal-admin-deletes
   it('gives Archive and Delete to a Legal Admin alone, on someone else\'s draft, published or archived playbook', () => {
-    expect(labels({ row: row({ ownerUserId: OTHER, status: 'draft' }), me: ADMIN })).toEqual(['View', 'Rename', 'Archive', 'Copy Link', 'Download', 'Delete'])
-    expect(labels({ row: row({ ownerUserId: OTHER, status: 'live', published_version: 1 }), me: ADMIN })).toEqual(['View', 'Rename', 'Duplicate', 'Archive', 'Copy Link', 'Download', 'Delete'])
+    expect(labels({ row: row({ ownerUserId: OTHER, status: 'draft' }), me: ADMIN })).toEqual(['View', 'Edit with Chat', 'Rename', 'Archive', 'Copy Link', 'Download', 'Delete'])
+    expect(labels({ row: row({ ownerUserId: OTHER, status: 'live', published_version: 1 }), me: ADMIN })).toEqual(['View', 'Edit with Chat', 'Rename', 'Duplicate', 'Archive', 'Copy Link', 'Download', 'Delete'])
     expect(labels({ row: row({ ownerUserId: OTHER, status: 'archived', published_version: 1 }), me: ADMIN })).toEqual(['View', 'Duplicate', 'Restore', 'Copy Link', 'Download', 'Delete'])
   })
   it('gives no Archive or Delete on another\'s playbook to a Non-Legal Admin, a share Admin, or a Legal Senior', () => {
@@ -149,8 +149,10 @@ describe("a row's menu (obj-lb-playbook.r.the-list-row-menu-holds-copy-link-and-
     it('does not show for a Commenter on the row\'s chat', () => {
       expect(labels({ row: row({ ownerUserId: OTHER, status: 'draft' }), chat: COMMENTER })).not.toContain('Edit with Chat')
     })
-    it('does not show for a Legal Admin who is not also a chat editor, even though they may edit it in place', () => {
-      expect(labels({ row: row({ ownerUserId: OTHER, status: 'draft' }), me: ADMIN })).not.toContain('Edit with Chat')
+    // obj-lb-playbook.r.a-legal-admin-does-everything-on-every-playbook, decided 2026-11-23 (LB-997)
+    it('shows for a Legal Admin on every playbook, without a share on its chat', () => {
+      expect(labels({ row: row({ ownerUserId: OTHER, status: 'draft' }), me: ADMIN })).toContain('Edit with Chat')
+      expect(labels({ row: row({ ownerUserId: OTHER, status: 'archived', published_version: 1 }), me: ADMIN })).not.toContain('Edit with Chat')
     })
     it('shows for a Legal Admin who is ALSO a Contributor on the row\'s chat', () => {
       expect(labels({ row: row({ ownerUserId: OTHER, status: 'draft' }), me: ADMIN, chat: CONTRIBUTOR })).toContain('Edit with Chat')

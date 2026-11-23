@@ -1,0 +1,22 @@
+---
+finder: code
+slice: slice.legal-document-delete
+status: done
+skill_version: git:746d10f0 files:882d9a07
+---
+
+# Hard parts found by reading: code
+
+The change in one sentence: once Legal Document | Change answers ok on the request page, the deleted document is gone from the Documents tab at once, even if the next documents read is late, still returns it, or fails (legal-document.delete.k.changed-while-open).
+
+| id | hard part | why it is hard for this change | evidence |
+|---|---|---|---|
+| code.1 | The deleted row stays on screen for the whole re-read, and for good when the re-read still returns it: after an ok delete the page only marks the documents read stale, and the tab draws nothing but that read's rows. | The fix has to take the id out of what is drawn on the ok answer itself, not wait for a read; a re-read that still carries the row (as R-20 saw) must not put it back. | fe:lib/data.ts "queryClient.invalidateQueries({ predicate: (query) => readsObjects(query, objects) })" |
+| code.2 | A re-read that fails on the network keeps the old rows, the deleted one included, under an error line, because React Query keeps the last data and docsView turns rows plus an error into a list. | The case "the next read fails" is exactly the branch that keeps the deleted row; a fix that only filters a fresh answer misses it. | fe:clavia/intake/docsView.ts "return rows?.length ? { kind: 'list', reason }" |
+| code.3 | The documents are read again many more times after the delete: on window focus and tab return, every minute while a Word session or the Comments tab is open, on the editor's remote-change reports (remoteDocs), and after envelope events. A hide that lasts only until the next read lets any later stale read bring the row back. | The deleted id has to be dropped for as long as the page lives (or until a read without it is seen), not for one read. | fe:clavia/intake/remoteDocs.ts "the request page reads its documents again" |
+| code.4 | The same cached read (useRequestDocuments, same automation and parameters) is drawn by other surfaces: the chat's RequestDocumentArtifact viewer, the requester view and RequestDetailPage. A filter kept only inside RequestPage leaves the deleted document on those while the cache still holds the row. | Whether the drop is written into the shared query cache or kept page-local decides if the chat viewer open on that same document still shows it as alive. | fe:clavia/artifact/viewers/RequestDocumentArtifact.tsx "const doc = docs.find((d) => d.id === documentId) ?? null" |
+| code.5 | When the deleted document is the one open in the pane, the pane keeps it (and its LiveDocEditor, editable, still saving and sending presence for a documentId that no longer exists) until docs drop it; then it silently falls to docs[0] while the address still says doc=<deleted id>. | Dropping the id makes the pane jump to another document with no word; the old editor must not keep saving into the deleted document's live doc in the gap. | fe:clavia/intake/RequestPage.tsx "docs.find((d) => d.id === docId) ?? docs[0]" |
+| code.6 | Several things beside the Documents list are built from the same docs: the Overview's Documents count cell, the Overview's recent documents (recentDocs), the pane fallback, and the activity lines' links to a document (kept as links only while the id is in docs). A drop applied only to docList in the Documents tab leaves the count and the Overview row showing the deleted document. | The drop has to happen where docRows become docs, so every surface agrees at once. | fe:clavia/intake/RequestPage.tsx "cell('Documents', docs.length ? plural(docs.length, 'document')" |
+| code.7 | Legal Document \| Change deletes the document row first, then unsets the request's main document with stepError STOP; if that later step fails the call answers not ok although the row is already gone, so changeDocument throws, no refresh runs, the row stays and a second Delete gets not found. | The change is worded "once the delete answers ok"; this half-way failure leaves a deleted document on screen with an error toast, outside the new rule. | be:entities/WORKFLOW_DEFINITION/6add049ef14ba609d4f9200e_26.json "Delete the document" |
+
+Not a row: the request's main-document field is cleared by the same call (step UNSET properties.mainDocumentId), but no screen in fe draws it (only fe:data/automationTypes.ts names it), so it cannot keep a deleted document on screen.

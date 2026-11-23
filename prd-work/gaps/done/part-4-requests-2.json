@@ -442,16 +442,21 @@
   "kind": "rule-differs",
   "book_id": "legal-activity.legal-intake-change-deal-team.t.remove",
   "part": "part-4-requests",
-  "target_says": "screen text: \"Remove, inside the ⋯ (More for <name>)\". Real effect: on a deal-team row the person's entry is taken off, and if they had the request it is unassigned too, which the item does not say. On the row of the person who has the request the same item unassigns them through legal-activity.legal-intake-update-field instead, and on the row of the person who asked it is shown and cannot be picked",
-  "code_does": "the screen's own text does not match what the action really does (match: no)",
-  "source": "fe:clavia/intake/RequestPage.tsx \".filter((p) => p.name !== assignee && p.name !== submitter)\"",
+  "target_says": "screen text: \"Remove, inside the ⋯ (More for <name>)\". Real effect: on a deal-team row the person's entry is taken off, and if they had the request it is unassigned too, which the item does not say. On the row of the person who has the request the same item unassigns them through legal-activity.legal-intake-update-field instead, for a legal admin only, which since 2026-11-23 is the wrong gate at both ends; anyone else sees it greyed with the tooltip Only a legal admin can assign a request., which names the wrong action and, under dec.2026-11-23.who-changes-the-deal-team-and-what-a-removal-takes-away, the wrong person — removing is the assignee's, or a legal requester's, and an admin who is neither does not remove. The words and the gate both have to be rewritten (f.2026-11-23-remove-tooltip-names-the-wrong-gate); On the row of the person who asked it is shown and cannot be picked",
+  "code_does": "On the assignee's row the Remove item is gated by canAssign (a legal admin) and unassigns through Update Field (assign(r, null)), not the deal-team remove; anyone else sees it greyed with the tooltip Only a legal admin can assign a request. So the assignee who is not an admin cannot take themselves off, a legal admin who is neither assignee nor legal requester can, and the item's word Remove does not say it unassigns.",
+  "source": "fe:clavia/intake/RequestPage.tsx \"Only a legal admin can assign a request.\"",
   "severity": "normal",
   "slice": "slice.legal-activity-legal-intake-change-deal-team",
   "feature": "feat.intake-work.scope.prototype-controls",
-  "status": "dropped",
-  "reason": "the Remove item does what each row says: a deal-team row calls Change Deal Team remove and toasts Removed from the deal team; the assignee's row is drawn apart as Has this request and its Remove unassigns; the asker's row is disabled with its reason. The unassign-on-remove branch inside the run is not reached from a deal-team row, because the screen leaves the assignee out of those rows at fe:clavia/intake/RequestPage.tsx \".filter((p) => p.name !== assignee && p.name !== submitter)\".",
-  "found_by": "find.py",
-  "hint": ""
+  "level": "",
+  "status": "confirmed",
+  "reason": "",
+  "found_by": "gap-confirmer-lb1021-p4",
+  "hint": "",
+  "keep_near": [
+   "fe:clavia/intake/RequestPage.tsx \"past canAssign (LB-995)\"",
+   "fe:clavia/intake/RequestPage.tsx \"They asked for this request, so they stay on it.\""
+  ]
  },
  {
   "id": "rule-differs:legal-activity.legal-intake-update-field.t.row-mark-completed",

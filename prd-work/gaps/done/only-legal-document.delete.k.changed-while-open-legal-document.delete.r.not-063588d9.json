@@ -1,0 +1,24 @@
+[
+ {
+  "id": "seed:f-2026-11-21-a-deleted",
+  "kind": "rule-differs",
+  "book_id": "legal-document.delete.k.changed-while-open",
+  "part": "unplaced",
+  "target_says": "n/a: the request page reloads its document list after the delete call, so the deleted document simply disappears from the tab",
+  "code_does": "After Legal Document | Change answers ok, doDeleteDoc only marks the documents read stale (refresh, a React Query invalidate of the gated Legal Intake | List Documents read); nothing takes the deleted document out of what the tab shows. The tab draws only the rows of that re-read, so a re-read that still returns the row (as QA saw in R-20) keeps it on screen, and a re-read that fails keeps the old rows, the deleted one included, under an error line (docsView: rows?.length gives kind list with a reason).",
+  "source": "fe:clavia/intake/RequestPage.tsx \"refresh(ENTITY.legalDocument, ENTITY.legalActivity, ENTITY.legalComment, ENTITY.legalRequest)\"",
+  "severity": "normal",
+  "slice": "slice.legal-document-delete",
+  "feature": "feat.intake-work.scope.tabs",
+  "level": "",
+  "status": "confirmed",
+  "reason": "",
+  "found_by": "gap-confirmer-lb1020",
+  "hint": "/private/tmp/claude-501/-Users-harshalkotti-Desktop-Legal-brain-legal-brain/89a3b6ed-8939-4d81-9dbb-b19f81123c11/scratchpad/main-clean/prd-work/findings/part-4-requests.md:52 · section:  · word: gap",
+  "keep_near": [
+   "fe:clavia/intake/RequestPage.tsx \"// the request too: the delete clears its main document when it named this one\"",
+   "fe:clavia/intake/docsView.ts \"if (loading && !rows) return { kind: 'loading' }\"",
+   "fe:data/intakeActions.ts \"if (!result.ok) {\""
+  ]
+ }
+]

@@ -30,7 +30,7 @@ import { CopilotChat, CopilotProvider, useCopilotActions, useCopilotStatus } fro
 import type { CopilotProps } from '@unifyapps/app-builder-sdk/copilot'
 import '@unifyapps/app-builder-sdk/copilot.css'
 import { CopilotConfigType, useCopilotConfig } from '@unifyapps/app-builder-sdk/hooks/copilot'
-import { ENTITY, isOwner, usePlaybook, usePlaybookClauses, usePlaybookVersions, useRefresh, useSavePlaybookChatId, useSignedInUser } from '@/data'
+import { ENTITY, isLegalAdmin, isOwner, usePlaybook, usePlaybookClauses, usePlaybookVersions, useRefresh, useSavePlaybookChatId, useSignedInUser } from '@/data'
 import { useReadConversation } from '@/data/copilotCase'
 import type { ComposerExtra } from '@/data/composerAttachments'
 import { useRecentCases, useRereadCaseLists, type CaseListTag } from '@/data/chatCase'
@@ -48,27 +48,33 @@ import ImportAgentPlaybook from '@/clavia/playbooks/ImportAgentPlaybook'
 import { toPlaybook } from '@/clavia/playbooks/playbookModel'
 import { CURRENT_PLAYBOOK_NOTE, playbookForAgent } from '@/clavia/playbooks/agentPlaybook'
 import PageLoader from '@/clavia/shared/PageLoader'
+import type { ChatCapabilities } from '@/data/chatShare'
+
+/** what a Legal Admin may do in someone else's playbook chat: work in it, never delete, rename or share it (LB-997) */
+const ADMIN_IN_PLAYBOOK_CHAT: ChatCapabilities = { canSend: true, canComment: true, canEdit: false, canDelete: false, canShare: false }
 import { GUARD_TIMEOUT_MS, useAccessCheckTimedOut, useGiveUpAfter } from '@/clavia/shared/useGiveUpAfter'
 
-/** The conversation a playbook was last worked in, kept per browser so a reopen reads none. */
-const CASE_KEY = (playbookKey: string) => `lb.playbookCase.${playbookKey}`
-function knownCase(playbookKey: string) {
+/** The conversation a playbook was last worked in, kept per browser and per person so a reopen reads none. Per person
+ * because two people on one browser each have their own chat, and one person's would refuse the other (LB-997 rv3.01). */
+const caseMemory = (playbookKey: string, userId: unknown) => (userId != null ? `${playbookKey}.${String(userId)}` : playbookKey)
+const CASE_KEY = (memory: string) => `lb.playbookCase.${memory}`
+function knownCase(memory: string) {
   try {
-    return localStorage.getItem(CASE_KEY(playbookKey)) ?? undefined
+    return localStorage.getItem(CASE_KEY(memory)) ?? undefined
   } catch {
     return undefined
   }
 }
-function rememberCase(playbookKey: string, caseId: string) {
+function rememberCase(memory: string, caseId: string) {
   try {
-    localStorage.setItem(CASE_KEY(playbookKey), caseId)
+    localStorage.setItem(CASE_KEY(memory), caseId)
   } catch {
     // storage blocked: the next open looks it up again
   }
 }
-function forgetCase(playbookKey: string) {
+function forgetCase(memory: string) {
   try {
-    localStorage.removeItem(CASE_KEY(playbookKey))
+    localStorage.removeItem(CASE_KEY(memory))
   } catch {
     // storage blocked: nothing was kept
   }
@@ -102,7 +108,7 @@ const LOOKUP_TIMEOUT_MS = 5000
  * carry it), or for the chat that built it (`sourceId`, LB-527: see `pickPlaybookChat`).
  * `stored` is `undefined` until the playbook row has been read, and the look waits for it.
  */
-function useLatestCase(playbookKey: string, skip: boolean, stored: string | null | undefined, sourceId: string | undefined): string | null | undefined {
+function useLatestCase(playbookKey: string, memory: string, skip: boolean, stored: string | null | undefined, sourceId: string | undefined): string | null | undefined {
   // a playbook's chat is never New Chat's: only the untagged conversations can be it
   const { cases, isLoading } = useRecentCases(20, { newChat: false })
   const readConversation = useReadConversation()
@@ -127,17 +133,17 @@ function useLatestCase(playbookKey: string, skip: boolean, stored: string | null
     const timer = setTimeout(() => {
       if (!alive.current) return
       looked.current = true
-      setFound((f) => (f === undefined ? (stored || knownCase(playbookKey) || null) : f))
+      setFound((f) => (f === undefined ? (stored || knownCase(memory) || null) : f))
     }, LOOKUP_TIMEOUT_MS)
     return () => clearTimeout(timer)
-  }, [skip, stored, playbookKey])
+  }, [skip, stored, memory])
   useEffect(() => {
     if (looked.current || isLoading || configLoading || stored === undefined) return
     looked.current = true
     const tagged = cases.find((c) => c.additional?.runtimeContext?.playbookId === playbookKey)
     // kept on the playbook, or remembered from the last visit: each read itself, as the cached
     // list can trail a conversation made moments ago, and a deleted one reads back as nothing
-    const known = knownCase(playbookKey)
+    const known = knownCase(memory)
     const first = chatsToTry(stored ?? undefined, known)
     const newest = cases.filter((c) => !first.includes(c.caseId)).slice(0, 12)
     const ids = [...first, ...(tagged ? [] : newest.map((c) => c.caseId))]
@@ -147,14 +153,14 @@ function useLatestCase(playbookKey: string, skip: boolean, stored: string | null
     ).then((reads) => {
       const chat = pickPlaybookChat(ids, reads, playbookKey, sourceId, first.length)
       if (!alive.current) return
-      if (known && !chat) forgetCase(playbookKey)
+      if (known && !chat) forgetCase(memory)
       // the fallback above may have already resolved this (LOOKUP_TIMEOUT_MS passed before this
       // read did); a late answer here never overwrites it, right or not — the chat is already
       // open, and swapping it under the person mid-read would remount the copilot and drop
       // whatever they are doing in it
       setFound((f) => (f === undefined ? (chat ?? tagged?.caseId ?? null) : f))
     })
-  }, [cases, isLoading, configLoading, playbookKey, readConversation, stored, sourceId])
+  }, [cases, isLoading, configLoading, playbookKey, memory, readConversation, stored, sourceId])
   return found
 }
 
@@ -173,8 +179,16 @@ export default function PlaybookAgentThread({ playbookKey }: { playbookKey: stri
   const asked = params.get('case') ?? undefined
   // the playbook's own chat id, read from its row (null once read with none)
   const { playbook: row, loading: rowLoading } = usePlaybook(isNew ? undefined : playbookKey)
+  // A Legal Admin is let into the chat kept on every playbook to edit there, without being shared on it
+  // (obj-lb-playbook.r.a-legal-admin-does-everything-on-every-playbook, decided 2026-11-23, LB-997): the app grants
+  // them sending in it on top of whatever the chat's own sharing gives. The chat stays the owner's (only the owner
+  // saves `chat_id`), and the Admin never deletes, renames or shares it. The grant is for that one chat only: any
+  // other chat (a `?case=` typed into the address, one this browser remembers) is opened on its own sharing.
+  const viewer = useSignedInUser()
   const stored = isNew ? null : rowLoading ? undefined : (row?.chat_id?.trim() || null)
-  const latest = useLatestCase(playbookKey, isNew || !!asked || !!brief, stored, row?.source_eb_playbook_id?.trim() || undefined)
+  const adminMayWorkIn = !isNew && !!row && !isOwner(row, viewer.userId) && isLegalAdmin(viewer) ? stored : undefined
+  const memory = caseMemory(playbookKey, viewer.userId)
+  const latest = useLatestCase(playbookKey, memory, isNew || !!asked || !!brief, stored, row?.source_eb_playbook_id?.trim() || undefined)
 
   // The conversation the copilot is mounted on. The copilot reads `chatId` once, when it
   // mounts, so another conversation is a fresh mount. The id a new conversation gets is
@@ -193,12 +207,21 @@ export default function PlaybookAgentThread({ playbookKey }: { playbookKey: stri
   // the last visit, else a new one. The lookup then corrects it, unless a conversation has
   // started here meanwhile (`live`): moving off it would drop the reply streaming in.
   const [found, setFound] = useState<string | null | undefined>(() =>
-    isNew || asked || brief ? undefined : knownCase(playbookKey),
+    isNew || asked || brief ? undefined : knownCase(memory),
   )
+  const remembered = useRef(found)
   useEffect(() => {
     if (latest === undefined || live.current) return
     setFound(latest)
   }, [latest])
+  // The chat kept on the playbook wins over the one this browser remembers, as the lookup tries it first: once the
+  // row names it, a remembered other chat shown meanwhile is swapped for it, unless a new chat has started here.
+  useEffect(() => {
+    if (!stored || !remembered.current || asked || mounted || found === stored || found !== remembered.current) return
+    if (live.current && live.current !== remembered.current) return
+    live.current = undefined
+    setFound(stored)
+  }, [stored, asked, mounted, found])
   const chatId = mounted ?? found ?? undefined
   // Nothing is known here yet (this browser has nothing in `lb.playbookCase`, so `found` is
   // still `undefined`), nothing is already live, and the authoritative lookup for this
@@ -221,10 +244,10 @@ export default function PlaybookAgentThread({ playbookKey }: { playbookKey: stri
     (id: string) => {
       live.current = id
       setReported(id)
-      if (!isNew) rememberCase(playbookKey, id)
+      if (!isNew) rememberCase(memory, id)
       if (params.get('case') !== id) navigate(`${pathname}?case=${id}`, { replace: true, state: null })
     },
-    [isNew, playbookKey, params, pathname, navigate],
+    [isNew, memory, params, pathname, navigate],
   )
   const session = useSignedInUser()
   const me = session.userId != null ? String(session.userId) : undefined
@@ -259,9 +282,10 @@ export default function PlaybookAgentThread({ playbookKey }: { playbookKey: stri
         briefFiles={briefFiles}
         briefKey={navKey}
         onChat={onChat}
+        grant={adminMayWorkIn && chatId === adminMayWorkIn ? ADMIN_IN_PLAYBOOK_CHAT : undefined}
         onGone={() => {
           if (isNew) return navigate('/playbooks')
-          forgetCase(playbookKey)
+          forgetCase(memory)
           navigate(`/playbooks/${playbookKey}`)
         }}
       />
@@ -277,7 +301,10 @@ function PlaybookCopilot({
   briefKey,
   onChat,
   onGone,
+  grant,
 }: {
+  /** a Legal Admin's grant in this playbook's chat (LB-997) */
+  grant?: ChatCapabilities
   playbookKey: string
   chatId: string | undefined
   brief: string | undefined
@@ -362,6 +389,7 @@ function PlaybookCopilot({
         <CaseChatHeader
           key={retryTick}
           resumeId={chatId}
+          grant={grant}
           onCanSend={setCanSend}
           onGone={onGone}
           onHide={setHiding}

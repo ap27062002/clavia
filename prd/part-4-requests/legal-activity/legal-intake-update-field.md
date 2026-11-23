@@ -804,7 +804,6 @@ sources:
   - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_34.json "if (!uid) { unset('assignee'); unset('assigneeName'); act('unassigned this', 'assign')"
   - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_34.json "Clavia stops working it alone"
   - fe:clavia/intake/common.tsx "export function useAssign()"
-  - fe:clavia/intake/RequestPage.tsx "? { ...base, run: () => void assign(r, null) }"
 ```
 
 Since dec.2026-10-31.intake-people-are-platform-users every screen that assigns picks a user of the

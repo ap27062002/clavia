@@ -173,7 +173,6 @@ import {
   isLegalAdmin,
   canEmail,
   canWorkRequest,
-  canAssign,
   requestView,
   useIntakeSettings,
   useEmailCreate,
@@ -225,6 +224,8 @@ import { LEGAL_INTAKE_DOCUSIGN_CALL, openDocuSignTab, sendBindingFor, useDocuSig
 import type { LegalEnvelope } from '@/data/intakeRecords'
 import { Tip } from '@/clavia/shared/Tip'
 import { useEmailOutlookButton } from './useEmailOutlookButton'
+import { withoutDeleted } from './deletedDocs'
+import { dealTeamPowers } from './dealTeamAccess'
 
 type Tab = 'summary' | 'docs' | 'comments' | 'details' | 'team' | 'activity'
 
@@ -929,7 +930,10 @@ export default function RequestPage() {
 
   // LB-342: the read's error is read too. A refused or failed documents read is not "No
   // documents yet" — see `docsView`.
-  const { data: docRows, loading: docsLoading, error: docsError, refetch: refetchDocs } = useRequestDocuments(r?.id)
+  const { data: readDocRows, loading: docsLoading, error: docsError, refetch: refetchDocs } = useRequestDocuments(r?.id)
+  // a document whose delete answered is gone at once, whatever the next read says (LB-1020, ./deletedDocs)
+  const [deletedDocIds, setDeletedDocIds] = useState<ReadonlySet<string>>(() => new Set())
+  const docRows = useMemo(() => withoutDeleted(readDocRows, deletedDocIds), [readDocRows, deletedDocIds])
   const docsShown = docsView({ loading: docsLoading, error: docsError, rows: docRows })
   const { data: versionRows } = useDocumentVersions(docRows)
   // How far back the thread has been asked for. 1 is the most recent page; each press of
@@ -1062,12 +1066,11 @@ export default function RequestPage() {
   const [rounds, setRounds] = useState<Record<string, Round[]>>({})
   const [openRound, setOpenRound] = useState<{ docId: string; v: number } | null>(null)
   const [decisions, setDecisions] = useState<Record<string, Record<number, Decision>>>({})
-  // WHO SEES DELETE: a legal admin only, and nobody else sees it at all
-  // (pm:answers.md "a legal admin only, and nobody else sees Delete at all"). `Legal Intake |
-  // Delete Request` refuses everyone else. A legal admin is the Legal access side role and the
-  // Admin level role (obj-lb-request.delete.r.only-an-admin-deletes); the server's own test still
-  // reads the old Legal team, a gap the book names (legal-request.delete).
-  const mayDelete = isLegalAdmin(signedIn)
+  // WHO SEES DELETE: a legal admin, or the person the request is assigned to whatever their level,
+  // and nobody else sees it (legal-request.delete.r.only-a-legal-admin-may-delete,
+  // dec.2026-11-23.the-assignee-may-delete-the-request-assigned-to-them). `Legal Intake | Delete Request`
+  // refuses everyone else, with the same test.
+  const mayDelete = isLegalAdmin(signedIn) || (!!r?.assignee_user_id && r.assignee_user_id === followerId(people.me))
 
   /*
    * THE AI SUMMARY BOX (LB-129, LB-174) IS THE SERVER'S. `Legal Intake | Request Summary`
@@ -1219,6 +1222,7 @@ export default function RequestPage() {
       const title = d.title || 'This document'
       try {
         await changeDocument({ documentId: d.id, op: 'delete' })
+        setDeletedDocIds((ids) => new Set(ids).add(d.id))
         // the request too: the delete clears its main document when it named this one
         refresh(ENTITY.legalDocument, ENTITY.legalActivity, ENTITY.legalComment, ENTITY.legalRequest)
         toast.success(`${title} deleted`)
@@ -3135,18 +3139,25 @@ export default function RequestPage() {
   // Every row reads as Clavia's teamOf() does — name, then title — and every row has a ⋯.
   // What its Remove can do differs, because the store keeps the three kinds apart:
   //   * a deal-team row with a `user_id` → `Change Deal Team` remove
-  //   * the assignee → unassign, as Clavia's Remove does for the attorney
-  //     (proto:src/modules-work.js:2369 "removed … as assignee")
+  //   * the assignee → `Change Deal Team` remove, which unassigns them, as Clavia's Remove does for
+  //     the attorney (proto:src/modules-work.js:2369 "removed … as assignee")
   //   * the submitter, or a deal-team row stored without an id → nothing can remove it, so
   //     Remove is shown but not pickable, with the reason as its tooltip
+  // who may add and remove here (LB-1021, ./dealTeamAccess); Change Deal Team refuses the same callers
+  const teamPowers = dealTeamPowers(
+    { userId: followerId(people.me), email: people.me.email, legal: isLegalUser(signedIn) },
+    r,
+  )
+  // words await the PM (f.2026-11-23-remove-tooltip-names-the-wrong-gate)
+  const noRemoveWhy = 'Only the person this request is assigned to, or a legal requester, can remove people.'
+  const noAddWhy = 'Only the person this request is assigned to, or someone on its deal team, can add people.'
   const teamNames: TeamRow[] = [
     // the assignee and the submitter carry no line under the name: the "Has this request" and
     // "Asked for it" lines are gone at the PM's ask (LB-429)
     ...(assignee ? [{ name: assignee, role: '', remove: 'assignee' as const }] : []),
     ...(submitter ? [{ name: submitter, role: '', remove: null }] : []),
     ...(r.deal_team ?? [])
-      // the assignee's own entry folds into their row by id too: kept under another name it would
-      // carry a live Remove that unassigns through Change Deal Team, past canAssign (LB-995)
+      // the assignee's own entry folds into their row by id too, so they are listed once (LB-995)
       .filter(
         (p) =>
           p.name !== assignee &&
@@ -3199,22 +3210,19 @@ export default function RequestPage() {
 
   const teamRemove = (row: TeamRow): MenuEntry => {
     const base = { label: 'Remove', icon: 'trash' as const, danger: true }
-    // the assignee's row unassigns through Update Field, which is a legal admin's only (canAssign):
-    // anyone else sees it and cannot pick it, as the assignee button itself
-    if (row.remove === 'assignee')
-      return canAssign(signedIn)
-        ? { ...base, run: () => void assign(r, null) }
+    // the assignee's row and a deal-team row both remove through Change Deal Team, which also unassigns
+    // the assignee (r.removing-the-assignee-unassigns); only the assignee or a legal requester may
+    const removing = row.remove === 'assignee' ? r.assignee_user_id : row.remove?.userId
+    if (removing && row.name !== submitter)
+      return teamPowers.mayRemove
+        ? { ...base, run: () => void changeTeam('remove', removing) }
         : {
             ...base,
             disabled: true,
-            // no reason while the session loads, as the assignee button: a legal admin is not told no
-            why: signedIn.loading ? undefined : 'Only a legal admin can assign a request.',
+            // no reason while the session loads: someone who may is not told no
+            why: signedIn.loading ? undefined : noRemoveWhy,
             run: () => {},
           }
-    if (row.remove) {
-      const { userId } = row.remove
-      return { ...base, run: () => void changeTeam('remove', userId) }
-    }
     return {
       ...base,
       disabled: true,
@@ -3596,7 +3604,14 @@ export default function RequestPage() {
         </div>
         {/* The prototype's own stakeholder control (proto:src/modules-work.js:2349): a pill
             that opens the mx-ap people card, one click to add. */}
-        <button className="rqp-addsh" type="button" aria-haspopup="dialog" disabled={teamPending || teamGate.busy} onClick={addTeam.toggle}>
+        <button
+          className="rqp-addsh"
+          type="button"
+          aria-haspopup="dialog"
+          disabled={teamPending || teamGate.busy || !teamPowers.mayAdd}
+          title={!teamPowers.mayAdd && !signedIn.loading ? noAddWhy : undefined}
+          onClick={addTeam.toggle}
+        >
           <span className="rqp-addsh-ic">
             <I d={PLUS} size={14} />
           </span>

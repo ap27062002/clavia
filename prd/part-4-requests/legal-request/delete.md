@@ -178,8 +178,8 @@ proofs: []
 sources:
   - pm:answers.md "a legal admin may delete any request, and the person a request is assigned to may delete that one whatever their level; this withdraws the legal-admin-only answer of 2026-10-29"
   - be:entities/WORKFLOW_DEFINITION/6ae43df83687116aedfd403d_23.json "Only a legal admin can delete a request, so nothing was deleted."
-  - fe:clavia/intake/RequestPage.tsx "const mayDelete = isLegalAdmin(signedIn)"
-  - fe:clavia/intake/IntakeListScreen.tsx "const mayDelete = isLegalAdmin(signedIn)"
+  - fe:clavia/intake/RequestPage.tsx "const mayDelete = isLegalAdmin(signedIn) || (!!r?.assignee_user_id && r.assignee_user_id === followerId(people.me))"
+  - fe:clavia/intake/IntakeListScreen.tsx "const mayDelete = (row: RequestRow) => isLegalAdmin(signedIn) || (!!meId && row.assignee_user_id === meId)"
 ```
 
 **Written on 2026-11-23, and built narrower.** The id above is kept for the thirty-odd

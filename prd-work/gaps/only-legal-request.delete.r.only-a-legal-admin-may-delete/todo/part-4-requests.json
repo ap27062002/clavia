@@ -1,0 +1,19 @@
+[
+ {
+  "id": "missing-action:legal-request.delete",
+  "kind": "missing-action",
+  "book_id": "legal-request.delete",
+  "part": "part-4-requests",
+  "target_says": "Delete a request for good. dec.2026-10-28.delete-is-a-hard-delete settles that Delete takes a request away for good, with its thread, its documents and its comments, refuses while a contract opened from it exists, and never hands its number out again. The PM confirmed on 2026-10-29 that this stands and that the code was the gap. Started from: screen.intake-list.row-delete, screen.request-page.more-delete.",
+  "code_does": "the inventory has no action legal-request.delete. Also: legal-repository-document.delete, legal-repository-document.erase-after-retention settle crossing on a delete; this page never mentions it. Also: chat-thread.remove, legal-document.delete, legal-repository-document.delete and others settle no-change on a delete; this page never mentions it.",
+  "source": "",
+  "severity": "part-way",
+  "slice": "slice.legal-request-delete",
+  "feature": "feat.intake-work.scope.prototype-controls",
+  "level": "",
+  "status": "candidate",
+  "reason": "",
+  "found_by": "find.py",
+  "hint": ""
+ }
+]

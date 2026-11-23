@@ -1,0 +1,881 @@
+{
+ "slice": "slice.legal-activity-legal-intake-change-deal-team",
+ "book": "prd",
+ "inventory": "prd-work/inventory.json",
+ "made_at": "2026-11-23T19:45:12Z",
+ "seeds": [
+  "legal-activity.legal-intake-change-deal-team.r.the-deal-team-adds-and-the-assignee-or-a-legal-requester-removes",
+  "legal-activity.legal-intake-change-deal-team.t.remove",
+  "legal-activity.legal-intake-change-deal-team.r.add-a-known-user-once",
+  "legal-activity.legal-intake-change-deal-team.r.records-the-person-their-title-and-side",
+  "legal-activity.legal-intake-change-deal-team.r.the-deal-team-adds-and-the-assignee-or-a-legal-requester-removes",
+  "legal-activity.legal-intake-change-deal-team.r.add-a-known-user-once",
+  "legal-activity.legal-intake-change-deal-team.t.remove",
+  "legal-activity.legal-intake-change-deal-team.r.records-the-person-their-title-and-side"
+ ],
+ "rows": [
+  {
+   "id": "dec.2026-10-29.people-are-lists-on-the-request",
+   "kind": "decision",
+   "page": "decisions/dec.2026-10-29.people-are-lists-on-the-request.md",
+   "why": [
+    "named by legal-activity.legal-intake-change-deal-team.r.records-the-person-their-title-and-side"
+   ]
+  },
+  {
+   "id": "dec.2026-11-23.who-changes-the-deal-team-and-what-a-removal-takes-away",
+   "kind": "decision",
+   "page": "decisions/dec.2026-11-23.who-changes-the-deal-team-and-what-a-removal-takes-away.md",
+   "why": [
+    "named by legal-activity.legal-intake-change-deal-team.r.the-deal-team-adds-and-the-assignee-or-a-legal-requester-removes"
+   ]
+  },
+  {
+   "id": "legal-activity",
+   "kind": "thing",
+   "page": "part-4-requests/legal-activity/00-about.md",
+   "why": [
+    "thing of legal-activity.legal-intake-change-deal-team.r.the-deal-team-adds-and-the-assignee-or-a-legal-requester-removes",
+    "thing of legal-activity.legal-intake-change-deal-team.t.remove",
+    "thing of legal-activity.legal-intake-change-deal-team.r.add-a-known-user-once",
+    "thing of legal-activity.legal-intake-change-deal-team.r.records-the-person-their-title-and-side"
+   ]
+  },
+  {
+   "id": "legal-activity.legal-intake-change-deal-team",
+   "kind": "action",
+   "page": "part-4-requests/legal-activity/legal-intake-change-deal-team.md",
+   "why": [
+    "action of legal-activity.legal-intake-change-deal-team.r.the-deal-team-adds-and-the-assignee-or-a-legal-requester-removes",
+    "action of legal-activity.legal-intake-change-deal-team.t.remove",
+    "action of legal-activity.legal-intake-change-deal-team.r.add-a-known-user-once",
+    "action of legal-activity.legal-intake-change-deal-team.r.records-the-person-their-title-and-side"
+   ]
+  },
+  {
+   "id": "legal-activity.legal-intake-change-deal-team.k.who-may",
+   "kind": "case",
+   "page": "part-4-requests/legal-activity/legal-intake-change-deal-team.md",
+   "why": [
+    "names legal-activity.legal-intake-change-deal-team.r.the-deal-team-adds-and-the-assignee-or-a-legal-requester-removes"
+   ]
+  },
+  {
+   "id": "legal-activity.legal-intake-change-deal-team.r.add-a-known-user-once",
+   "kind": "rule",
+   "page": "part-4-requests/legal-activity/legal-intake-change-deal-team.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-activity.legal-intake-change-deal-team.r.records-the-person-their-title-and-side",
+   "kind": "rule",
+   "page": "part-4-requests/legal-activity/legal-intake-change-deal-team.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-activity.legal-intake-change-deal-team.r.the-deal-team-adds-and-the-assignee-or-a-legal-requester-removes",
+   "kind": "rule",
+   "page": "part-4-requests/legal-activity/legal-intake-change-deal-team.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-activity.legal-intake-change-deal-team.t.remove",
+   "kind": "screen-text",
+   "page": "part-4-requests/legal-activity/legal-intake-change-deal-team.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-activity.legal-intake-change-deal-team.x.a-stakeholder-adds-but-may-not-remove",
+   "kind": "example",
+   "page": "part-4-requests/legal-activity/legal-intake-change-deal-team.md",
+   "why": [
+    "named by legal-activity.legal-intake-change-deal-team.r.the-deal-team-adds-and-the-assignee-or-a-legal-requester-removes"
+   ]
+  },
+  {
+   "id": "legal-activity.legal-intake-change-deal-team.x.raj-is-added",
+   "kind": "example",
+   "page": "part-4-requests/legal-activity/legal-intake-change-deal-team.md",
+   "why": [
+    "named by legal-activity.legal-intake-change-deal-team.r.records-the-person-their-title-and-side"
+   ]
+  },
+  {
+   "id": "legal-activity.legal-intake-change-deal-team.x.raj-is-added-with-no-title",
+   "kind": "example",
+   "page": "part-4-requests/legal-activity/legal-intake-change-deal-team.md",
+   "why": [
+    "named by legal-activity.legal-intake-change-deal-team.r.add-a-known-user-once"
+   ]
+  },
+  {
+   "id": "legal-activity.legal-intake-change-deal-team~legal-activity.l.request",
+   "kind": "ripple",
+   "page": "part-4-requests/legal-activity/legal-intake-change-deal-team.md",
+   "why": [
+    "names legal-activity.legal-intake-change-deal-team.r.add-a-known-user-once"
+   ]
+  },
+  {
+   "id": "legal-activity.legal-intake-change-deal-team~legal-request.l.deal-team-member",
+   "kind": "ripple",
+   "page": "part-4-requests/legal-activity/legal-intake-change-deal-team.md",
+   "why": [
+    "names legal-activity.legal-intake-change-deal-team.r.add-a-known-user-once"
+   ]
+  },
+  {
+   "id": "legal-request.f.assignee",
+   "kind": "field",
+   "page": "part-4-requests/legal-request/00-about.md",
+   "why": [
+    "named by legal-activity.legal-intake-change-deal-team.r.the-deal-team-adds-and-the-assignee-or-a-legal-requester-removes"
+   ]
+  },
+  {
+   "id": "legal-request.f.deal-team",
+   "kind": "field",
+   "page": "part-4-requests/legal-request/00-about.md",
+   "why": [
+    "named by legal-activity.legal-intake-change-deal-team.r.the-deal-team-adds-and-the-assignee-or-a-legal-requester-removes",
+    "named by legal-activity.legal-intake-change-deal-team.r.add-a-known-user-once",
+    "named by legal-activity.legal-intake-change-deal-team.r.records-the-person-their-title-and-side"
+   ]
+  },
+  {
+   "id": "legal-request.f.submitter",
+   "kind": "field",
+   "page": "part-4-requests/legal-request/00-about.md",
+   "why": [
+    "named by legal-activity.legal-intake-change-deal-team.r.the-deal-team-adds-and-the-assignee-or-a-legal-requester-removes"
+   ]
+  },
+  {
+   "id": "q.legal-activity-change-deal-team-title-from-the-member-row",
+   "kind": "question",
+   "page": "part-4-requests/legal-activity/legal-intake-change-deal-team.md",
+   "why": [
+    "named by legal-activity.legal-intake-change-deal-team.r.records-the-person-their-title-and-side"
+   ]
+  },
+  {
+   "id": "q.legal-activity-change-deal-team-who-may-add-and-who-may-remove",
+   "kind": "question",
+   "page": "part-4-requests/legal-activity/legal-intake-change-deal-team.md",
+   "why": [
+    "named by legal-activity.legal-intake-change-deal-team.r.the-deal-team-adds-and-the-assignee-or-a-legal-requester-removes"
+   ]
+  },
+  {
+   "id": "q.legal-request-who-the-owner-is-when-no-legal-person-raised-it",
+   "kind": "question",
+   "page": "part-4-requests/legal-activity/legal-intake-change-deal-team.md",
+   "why": [
+    "named by legal-activity.legal-intake-change-deal-team.r.the-deal-team-adds-and-the-assignee-or-a-legal-requester-removes"
+   ]
+  },
+  {
+   "id": "q.legal-request-who-the-owner-of-a-request-is",
+   "kind": "question",
+   "page": "part-4-requests/legal-activity/legal-intake-change-deal-team.md",
+   "why": [
+    "named by legal-activity.legal-intake-change-deal-team.r.the-deal-team-adds-and-the-assignee-or-a-legal-requester-removes"
+   ]
+  }
+ ],
+ "code": [
+  {
+   "file": "be:entities/ENTITY_TYPE/legal_activity_16.json",
+   "why": [
+    "names table legal_activity"
+   ],
+   "version": 16,
+   "highest": 16
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_49.json",
+   "why": [
+    "writes legal_intake_settings, legal_request, which a seed or called automation reads (inventory version 49)",
+    "names table legal_activity"
+   ],
+   "version": 49,
+   "highest": 49
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6adca357a9322f77ca4a339d_24.json",
+   "why": [
+    "names table legal_activity"
+   ],
+   "version": 24,
+   "highest": 24
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_34.json",
+   "why": [
+    "writes legal_request, which a seed or called automation reads (inventory version 34)",
+    "names table legal_activity"
+   ],
+   "version": 34,
+   "highest": 34
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6adcef0b3eb44e40e00be9a4_53.json",
+   "why": [
+    "names table legal_activity"
+   ],
+   "version": 53,
+   "highest": 53
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_41.json",
+   "why": [
+    "writes legal_request, which a seed or called automation reads (inventory version 41)"
+   ],
+   "version": 41,
+   "highest": 41
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_30.json",
+   "why": [
+    "writes legal_request, which a seed or called automation reads (inventory version 30)",
+    "names table legal_activity"
+   ],
+   "version": 30,
+   "highest": 30
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6add009bf14ba609d4f885d9_27.json",
+   "why": [
+    "holds legal-activity.legal-intake-change-deal-team",
+    "runs legal-activity.legal-intake-change-deal-team (inventory version 27)",
+    "names table legal_activity",
+    "names automation 6add009bf14ba609d4f885d9"
+   ],
+   "version": 27,
+   "highest": 27
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_24.json",
+   "why": [
+    "names table legal_activity"
+   ],
+   "version": 24,
+   "highest": 24
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_42.json",
+   "why": [
+    "names table legal_activity"
+   ],
+   "version": 42,
+   "highest": 42
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6add049d4c0e205463f2d4de_38.json",
+   "why": [
+    "names table legal_activity"
+   ],
+   "version": 38,
+   "highest": 38
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6add049ef14ba609d4f9200e_26.json",
+   "why": [
+    "writes legal_request, which a seed or called automation reads (inventory version 26)",
+    "names table legal_activity"
+   ],
+   "version": 26,
+   "highest": 26
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6addd56ffabd1f57db884308_37.json",
+   "why": [
+    "writes legal_request, which a seed or called automation reads (inventory version 37)",
+    "names table legal_activity"
+   ],
+   "version": 37,
+   "highest": 37
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6addd575fabd1f57db8843f2_22.json",
+   "why": [
+    "names table legal_activity"
+   ],
+   "version": 22,
+   "highest": 22
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6adde3a9fabd1f57db8a6177_14.json",
+   "why": [
+    "writes legal_intake_settings, which a seed or called automation reads (inventory version 14)"
+   ],
+   "version": 14,
+   "highest": 14
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6adf4d0a923f9d23880fb640_22.json",
+   "why": [
+    "names table legal_activity"
+   ],
+   "version": 22,
+   "highest": 22
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6adf523fdc9159704c39f9f3_18.json",
+   "why": [
+    "names table legal_activity"
+   ],
+   "version": 18,
+   "highest": 18
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae1a1900b29da15b974fb0c_17.json",
+   "why": [
+    "writes legal_request, which a seed or called automation reads (inventory version 17)",
+    "names table legal_activity"
+   ],
+   "version": 17,
+   "highest": 17
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae1a21ce88be842a131aa2f_25.json",
+   "why": [
+    "names table legal_activity"
+   ],
+   "version": 25,
+   "highest": 25
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae1a26a0b29da15b9799184_19.json",
+   "why": [
+    "names table legal_activity"
+   ],
+   "version": 19,
+   "highest": 19
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae1a2b0ee6a624e0e15f782_20.json",
+   "why": [
+    "names table legal_activity"
+   ],
+   "version": 20,
+   "highest": 20
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae307518ca2527ac1dab5bb_46.json",
+   "why": [
+    "writes legal_intake_settings, legal_request, which a seed or called automation reads (inventory version 46)",
+    "names table legal_activity"
+   ],
+   "version": 46,
+   "highest": 46
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae30f909f98372f255c3544_17.json",
+   "why": [
+    "writes legal_request, which a seed or called automation reads (inventory version 17)"
+   ],
+   "version": 17,
+   "highest": 17
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae3110f56c6807dc1e6dbdf_23.json",
+   "why": [
+    "writes legal_request, which a seed or called automation reads (inventory version 23)",
+    "names table legal_activity"
+   ],
+   "version": 23,
+   "highest": 23
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae34f098ca2527ac107ac01_0.json",
+   "why": [
+    "writes legal_request, which a seed or called automation reads (inventory version 0)",
+    "names table legal_activity"
+   ],
+   "version": 0,
+   "highest": 0
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae378a375c9f421854882ed_2.json",
+   "why": [
+    "writes legal_request, which a seed or called automation reads (inventory version 2)",
+    "names table legal_activity"
+   ],
+   "version": 2,
+   "highest": 2
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae43df83687116aedfd403d_23.json",
+   "why": [
+    "writes legal_request, which a seed or called automation reads (inventory version 23)",
+    "names table legal_activity"
+   ],
+   "version": 23,
+   "highest": 23
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae4fdc7b8d22b2196987ba9_19.json",
+   "why": [
+    "writes legal_request, which a seed or called automation reads (inventory version 19)"
+   ],
+   "version": 19,
+   "highest": 19
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae500e33687116aedcd57db_35.json",
+   "why": [
+    "writes legal_request, which a seed or called automation reads (inventory version 35)",
+    "names table legal_activity"
+   ],
+   "version": 35,
+   "highest": 35
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_69.json",
+   "why": [
+    "names table legal_activity"
+   ],
+   "version": 69,
+   "highest": 69
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae7293a2d67f044dba61625_22.json",
+   "why": [
+    "names table legal_activity"
+   ],
+   "version": 22,
+   "highest": 22
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae729e16db84f2d754854ee_28.json",
+   "why": [
+    "names table legal_activity"
+   ],
+   "version": 28,
+   "highest": 28
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae729e2bd879d1920d2a8e5_18.json",
+   "why": [
+    "names table legal_activity"
+   ],
+   "version": 18,
+   "highest": 18
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae868b4fbdd550a9a51b0ff_16.json",
+   "why": [
+    "names table legal_activity"
+   ],
+   "version": 16,
+   "highest": 16
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6aea050cad938653b0dc1951_19.json",
+   "why": [
+    "names table legal_activity"
+   ],
+   "version": 19,
+   "highest": 19
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6aeb715fa3092015b2aa493a_4.json",
+   "why": [
+    "names table legal_activity"
+   ],
+   "version": 4,
+   "highest": 4
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af2bb475a29e6a9be4f9408_49.json",
+   "why": [
+    "writes legal_request, which a seed or called automation reads (inventory version 49)",
+    "names table legal_activity"
+   ],
+   "version": 49,
+   "highest": 49
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af4cafff8b9735b89995537_0.json",
+   "why": [
+    "names table legal_activity"
+   ],
+   "version": 0,
+   "highest": 0
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af4cb7bb9a14c13dd4fea65_1.json",
+   "why": [
+    "writes legal_request, which a seed or called automation reads (inventory version 1)",
+    "names table legal_activity"
+   ],
+   "version": 1,
+   "highest": 1
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af4cb80b9a14c13dd4ff2f8_6.json",
+   "why": [
+    "writes legal_request, which a seed or called automation reads (inventory version 6)",
+    "names table legal_activity"
+   ],
+   "version": 6,
+   "highest": 6
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af4cb85b9a14c13dd4ff411_1.json",
+   "why": [
+    "writes legal_intake_settings, legal_request, which a seed or called automation reads (inventory version 1)",
+    "names table legal_activity"
+   ],
+   "version": 1,
+   "highest": 1
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af4cbb1b9a14c13dd500680_3.json",
+   "why": [
+    "names table legal_activity"
+   ],
+   "version": 3,
+   "highest": 3
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af4cc4eb9a14c13dd504e60_0.json",
+   "why": [
+    "names table legal_activity"
+   ],
+   "version": 0,
+   "highest": 0
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af4cc5ab9a14c13dd505758_3.json",
+   "why": [
+    "writes legal_request, which a seed or called automation reads (inventory version 3)",
+    "names table legal_activity"
+   ],
+   "version": 3,
+   "highest": 3
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af4ccd3b9a14c13dd50b281_3.json",
+   "why": [
+    "names table legal_activity"
+   ],
+   "version": 3,
+   "highest": 3
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af6980a256c981bec39a757_1.json",
+   "why": [
+    "writes legal_request, which a seed or called automation reads (inventory version 1)",
+    "names table legal_activity"
+   ],
+   "version": 1,
+   "highest": 1
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af86e8c7740815173e5e6da_0.json",
+   "why": [
+    "names table legal_activity"
+   ],
+   "version": 0,
+   "highest": 0
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af86eea7740815173e602c0_1.json",
+   "why": [
+    "names table legal_activity"
+   ],
+   "version": 1,
+   "highest": 1
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af873796201ab116dd82039_6.json",
+   "why": [
+    "names automation 6add009bf14ba609d4f885d9"
+   ],
+   "version": 6,
+   "highest": 6
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af87f46f26c5b449bb1e845_0.json",
+   "why": [
+    "names table legal_activity"
+   ],
+   "version": 0,
+   "highest": 0
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af8805cf26c5b449bb23f13_0.json",
+   "why": [
+    "writes legal_request, which a seed or called automation reads (inventory version 0)",
+    "names table legal_activity"
+   ],
+   "version": 0,
+   "highest": 0
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af8a59ef26c5b449bbf156e_14.json",
+   "why": [
+    "writes legal_request, which a seed or called automation reads (inventory version 14)"
+   ],
+   "version": 14,
+   "highest": 14
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af991e04f492f67cf96b53c_0.json",
+   "why": [
+    "names table legal_activity"
+   ],
+   "version": 0,
+   "highest": 0
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6afa18a6e8190f4d6232ac95_3.json",
+   "why": [
+    "writes legal_intake_settings, which a seed or called automation reads (inventory version 3)"
+   ],
+   "version": 3,
+   "highest": 3
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6afae96a805f3f5004372076_0.json",
+   "why": [
+    "names table legal_activity"
+   ],
+   "version": 0,
+   "highest": 0
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6afb2fd3055fd40d8fa453e8_0.json",
+   "why": [
+    "names table legal_activity"
+   ],
+   "version": 0,
+   "highest": 0
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6afb30065d7fcf776683ccb1_3.json",
+   "why": [
+    "names automation 6add009bf14ba609d4f885d9"
+   ],
+   "version": 3,
+   "highest": 3
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6afb41035d7fcf7766b33e57_1.json",
+   "why": [
+    "writes legal_intake_settings, legal_request, which a seed or called automation reads (inventory version 1)",
+    "names table legal_activity"
+   ],
+   "version": 1,
+   "highest": 1
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6afb410b5d7fcf7766b33ff9_0.json",
+   "why": [
+    "writes legal_intake_settings, legal_request, which a seed or called automation reads (inventory version 0)",
+    "names table legal_activity"
+   ],
+   "version": 0,
+   "highest": 0
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6afb41105d7fcf7766b34258_1.json",
+   "why": [
+    "writes legal_intake_settings, legal_request, which a seed or called automation reads (inventory version 1)",
+    "names table legal_activity"
+   ],
+   "version": 1,
+   "highest": 1
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6afc40367be01c18daea091a_0.json",
+   "why": [
+    "writes legal_intake_settings, legal_request, which a seed or called automation reads (inventory version 0)",
+    "names table legal_activity"
+   ],
+   "version": 0,
+   "highest": 0
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6afe128573a5015a610ed65c_3.json",
+   "why": [
+    "names table legal_activity"
+   ],
+   "version": 3,
+   "highest": 3
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6b016e524116f0432c093de3_4.json",
+   "why": [
+    "writes legal_request, which a seed or called automation reads (inventory version 4)",
+    "names table legal_activity"
+   ],
+   "version": 4,
+   "highest": 4
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6b0173984116f0432c0945c3_2.json",
+   "why": [
+    "names table legal_activity"
+   ],
+   "version": 2,
+   "highest": 2
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6b01764e4116f0432c0948c6_2.json",
+   "why": [
+    "writes legal_request, which a seed or called automation reads (inventory version 2)",
+    "names table legal_activity"
+   ],
+   "version": 2,
+   "highest": 2
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6b0177b24116f0432c094bd6_2.json",
+   "why": [
+    "writes legal_request, which a seed or called automation reads (inventory version 2)",
+    "names table legal_activity"
+   ],
+   "version": 2,
+   "highest": 2
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6b041a7c9d836a3dd1c9253e_6.json",
+   "why": [
+    "writes legal_request, which a seed or called automation reads (inventory version 6)",
+    "names table legal_activity"
+   ],
+   "version": 6,
+   "highest": 6
+  },
+  {
+   "file": "fe:clavia/intake/RequestPage.tsx",
+   "why": [
+    "starts legal-activity.legal-intake-change-deal-team",
+    "names table legal_activity"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:clavia/intake/dealTeamStep.tsx",
+   "why": [
+    "starts legal-activity.legal-intake-change-deal-team"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:clavia/intake/wordTagPrompt.tsx",
+   "why": [
+    "starts legal-activity.legal-intake-change-deal-team"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:clavia/review/noteAudience.ts",
+   "why": [
+    "names table legal_activity"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:clavia/screens/ReviewScreen.tsx",
+   "why": [
+    "names table legal_activity"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:data/bindings.ts",
+   "why": [
+    "names table legal_activity"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:data/callables.ts",
+   "why": [
+    "names automation 6add009bf14ba609d4f885d9"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:data/contracts.ts",
+   "why": [
+    "names table legal_activity"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:data/intakeRecords.ts",
+   "why": [
+    "names table legal_activity"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:data/reviewActions.ts",
+   "why": [
+    "names table legal_activity"
+   ],
+   "version": null,
+   "highest": null
+  }
+ ],
+ "json_paths": [
+  {
+   "holder": "legal-activity",
+   "path": "mentions[].userId",
+   "points_to": "unknown",
+   "source": "be:entities/ENTITY_TYPE/legal_activity_16.json \"userId\""
+  },
+  {
+   "holder": "legal-activity",
+   "path": "msg.sentId",
+   "points_to": "unknown",
+   "source": "be:entities/ENTITY_TYPE/legal_activity_16.json \"sentId\""
+  },
+  {
+   "holder": "legal-activity",
+   "path": "msg.caseId",
+   "points_to": "service-hub-case",
+   "source": "be:entities/ENTITY_TYPE/legal_activity_16.json \"caseId\""
+  },
+  {
+   "holder": "legal-activity",
+   "path": "ref.docId",
+   "points_to": "unknown",
+   "source": "be:entities/ENTITY_TYPE/legal_activity_16.json \"docId\""
+  },
+  {
+   "holder": "legal-activity",
+   "path": "who.onBehalfOf.userId",
+   "points_to": "unknown",
+   "source": "be:entities/ENTITY_TYPE/legal_activity_16.json \"userId\""
+  },
+  {
+   "holder": "legal-activity",
+   "path": "who.userId",
+   "points_to": "unknown",
+   "source": "be:entities/ENTITY_TYPE/legal_activity_16.json \"userId\""
+  }
+ ]
+}

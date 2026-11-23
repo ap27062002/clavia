@@ -1,0 +1,63 @@
+[
+ {
+  "id": "rule-differs:legal-activity.legal-intake-change-deal-team.r.a-removal-takes-the-request-away",
+  "kind": "access",
+  "book_id": "legal-activity.legal-intake-change-deal-team.r.a-removal-takes-the-request-away",
+  "part": "part-4-requests",
+  "target_says": "[decided] Taking somebody off the deal team takes the request away from them: When somebody is removed from a request's deal team, the system shall leave them unable to read that request, unless they are still on it some other way — they raised it, it is assigned to them, or their level reaches it (legal-request.r.who-may-read-a-request, legal-request.r.roles-widen-who-may-read) — so the request leaves their list, and its page and any direct call refuse them, telling them nothing, not even whether it exists. What happens to the assignment when the person removed held it is the separate legal-activity.legal-intake-change-deal-team.r.removing-the-assignee-unassigns, which is built already and which this rule does not restate.",
+  "code_does": "every gated read tests deal-team membership afresh on each call, so a person taken off the deal team who is on neither side by level is refused; a removed Legal-side person keeps reading only because the gate lets the whole Legal side read every request",
+  "source": "be:entities/WORKFLOW_DEFINITION/6ae72c41bd879d1920d323be_23.json \"boolean team = me && asList(p.dealTeam).any\"",
+  "severity": "normal",
+  "slice": "slice.legal-activity-legal-intake-change-deal-team",
+  "feature": "feat.intake-work.scope.prototype-controls",
+  "level": "",
+  "status": "dropped",
+  "reason": "same as rule-differs:legal-request.r.who-may-read-a-request: the removal itself is honoured, since List Requests (gated) v21 filters on properties_dealTeam_userId and Get Request (gated) v23 at \"boolean team = me && asList(p.dealTeam).any\" re-test the stored deal team on every read (List Activity, Documents and Comments (gated) the same), and the one way a removed person still reads the request is the blanket Legal-side read that row confirms; the fix is the same line, so no separate gap",
+  "found_by": "find.py",
+  "hint": ""
+ },
+ {
+  "id": "rule-differs:legal-request.r.roles-widen-who-may-read",
+  "kind": "access",
+  "book_id": "legal-request.r.roles-widen-who-may-read",
+  "part": "part-4-requests",
+  "target_says": "[decided] A level says how far past the requests you are on you read: an Admin reads every request, a Senior adds their reportees', a Junior adds none: The system shall give each person, on either side, the requests their level adds on top of [legal-request.r.who-may-read-a-request](00-about.md): an Admin shall see every request and all the things inside each; a Senior shall see the requests they are on and their reportees' requests, and all the things inside those; a Junior shall see only the requests they are on, and the level adds them nothing; and each of the three levels may raise a request. A Legal Senior and a Legal Junior read no further than this, so neither reads a request they are not on. What a request shows once it is open is the person's side: Legal gets the legal view, Non-Legal gets the requester view and may read and reply on the activity — per the matrix on dec.2026-11-01.teams-and-roles-decide-visibility, which this rule does not restate.",
+  "code_does": "The gates read the Senior and Junior level role ids only to check the setting is filled; no read uses the Senior level, so no Senior gets their reportees' requests (no reporting-line store exists). And level is ignored on the Legal side: a Legal Senior or Legal Junior reads every request, because seesAll is true for anyone holding the Legal side role; only a Non-Legal Admin is widened by level.",
+  "source": "be:entities/WORKFLOW_DEFINITION/6ae72a5f6c50a7193ca4b114_21.json \"SENIOR_LEVEL = roleIds(LEGAL_ACCESS_T\"",
+  "severity": "privacy",
+  "slice": "slice.legal-request-rules",
+  "feature": "feat.intake-work.scope.prototype-controls",
+  "level": "",
+  "status": "confirmed",
+  "reason": "",
+  "found_by": "find.py",
+  "hint": "",
+  "keep_near": [
+   "be:entities/WORKFLOW_DEFINITION/6ae72a5f6c50a7193ca4b114_21.json \"if (!ACCESS_SET) { out.error\"",
+   "be:entities/WORKFLOW_DEFINITION/6ae72a5f6c50a7193ca4b114_21.json \"filters.push({ op: 'NOT_EQUAL', field: 'properties_removed'\"",
+   "be:entities/WORKFLOW_DEFINITION/6ae72c41bd879d1920d323be_23.json \"if (draft ? (legal || mine) : (all || mine || team))\""
+  ]
+ },
+ {
+  "id": "rule-differs:legal-request.r.who-may-read-a-request",
+  "kind": "access",
+  "book_id": "legal-request.r.who-may-read-a-request",
+  "part": "part-4-requests",
+  "target_says": "[decided] Everybody reads the requests they are on, legal included; a level adds more on top; everyone else reads nothing: The system shall let a person read a request when they are on it — the person who asked, the person it is assigned to, or somebody on its deal team or stakeholders — and with it its whole thread and every document on it, at the row level: whether a request shows up for them at all. A person on the legal side shall read a request on the same test and no other, so being a lawyer is not by itself a reason to see a request. The system shall let nobody else read it, and shall tell them nothing, not even whether it exists; what a level role adds on top of this is legal-request.r.roles-widen-who-may-read. What sub-parts of a readable request each of those readers sees further in — an internal note, a comment, a document marked for the requester's side — is the separate, already-settled split this rule does not reopen.",
+  "code_does": "Every gated read (List Requests v21, Get Request v23, List Activity v22, List Documents v24, List Comments v22) lets anyone holding the Legal side role read every request, its thread and documents, whether or not they are on it; the base test for everyone else is submitter or deal team only, and never the assignee.",
+  "source": "be:entities/WORKFLOW_DEFINITION/6ae72a5f6c50a7193ca4b114_21.json \"var seesAll = out.isLegal || (holds(ADMIN_LEVEL)\"",
+  "severity": "privacy",
+  "slice": "slice.legal-request-rules",
+  "feature": "feat.intake-work.scope.prototype-controls",
+  "level": "",
+  "status": "confirmed",
+  "reason": "",
+  "found_by": "find.py",
+  "hint": "",
+  "keep_near": [
+   "be:entities/WORKFLOW_DEFINITION/6ae72a5f6c50a7193ca4b114_21.json \"if (!ACCESS_SET) { out.error\"",
+   "be:entities/WORKFLOW_DEFINITION/6ae72a5f6c50a7193ca4b114_21.json \"filters.push({ op: 'NOT_EQUAL', field: 'properties_removed'\"",
+   "be:entities/WORKFLOW_DEFINITION/6ae72c41bd879d1920d323be_23.json \"if (draft ? (legal || mine) : (all || mine || team))\""
+  ]
+ }
+]

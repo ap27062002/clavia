@@ -1,0 +1,41 @@
+{
+ "slice": "slice.legal-request-rules",
+ "book": "prd",
+ "inventory": "prd-work/inventory.json",
+ "made_at": "2026-11-23T19:45:41Z",
+ "seeds": [
+  "legal-request.r.who-may-read-a-request",
+  "legal-request.r.roles-widen-who-may-read",
+  "legal-request.r.roles-widen-who-may-read",
+  "legal-request.r.who-may-read-a-request"
+ ],
+ "rows": [
+  {
+   "id": "legal-request",
+   "kind": "thing",
+   "page": "part-4-requests/legal-request/00-about.md",
+   "why": [
+    "thing of legal-request.r.who-may-read-a-request",
+    "thing of legal-request.r.roles-widen-who-may-read"
+   ]
+  },
+  {
+   "id": "legal-request.r.roles-widen-who-may-read",
+   "kind": "rule",
+   "page": "part-4-requests/legal-request/00-about.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-request.r.who-may-read-a-request",
+   "kind": "rule",
+   "page": "part-4-requests/legal-request/00-about.md",
+   "why": [
+    "seed"
+   ]
+  }
+ ],
+ "code": [],
+ "json_paths": []
+}

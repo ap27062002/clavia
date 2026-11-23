@@ -80,6 +80,50 @@
    ]
   },
   {
+   "id": "rule-differs:legal-request.r.roles-widen-who-may-read",
+   "kind": "access",
+   "book_id": "legal-request.r.roles-widen-who-may-read",
+   "part": "part-4-requests",
+   "target_says": "[decided] A level says how far past the requests you are on you read: an Admin reads every request, a Senior adds their reportees', a Junior adds none: The system shall give each person, on either side, the requests their level adds on top of [legal-request.r.who-may-read-a-request](00-about.md): an Admin shall see every request and all the things inside each; a Senior shall see the requests they are on and their reportees' requests, and all the things inside those; a Junior shall see only the requests they are on, and the level adds them nothing; and each of the three levels may raise a request. A Legal Senior and a Legal Junior read no further than this, so neither reads a request they are not on. What a request shows once it is open is the person's side: Legal gets the legal view, Non-Legal gets the requester view and may read and reply on the activity — per the matrix on dec.2026-11-01.teams-and-roles-decide-visibility, which this rule does not restate.",
+   "code_does": "The gates read the Senior and Junior level role ids only to check the setting is filled; no read uses the Senior level, so no Senior gets their reportees' requests (no reporting-line store exists). And level is ignored on the Legal side: a Legal Senior or Legal Junior reads every request, because seesAll is true for anyone holding the Legal side role; only a Non-Legal Admin is widened by level.",
+   "source": "be:entities/WORKFLOW_DEFINITION/6ae72a5f6c50a7193ca4b114_21.json \"SENIOR_LEVEL = roleIds(LEGAL_ACCESS_T\"",
+   "severity": "privacy",
+   "slice": "slice.legal-request-rules",
+   "feature": "feat.intake-work.scope.prototype-controls",
+   "level": "",
+   "status": "confirmed",
+   "reason": "",
+   "found_by": "find.py",
+   "hint": "",
+   "keep_near": [
+    "be:entities/WORKFLOW_DEFINITION/6ae72a5f6c50a7193ca4b114_21.json \"if (!ACCESS_SET) { out.error\"",
+    "be:entities/WORKFLOW_DEFINITION/6ae72a5f6c50a7193ca4b114_21.json \"filters.push({ op: 'NOT_EQUAL', field: 'properties_removed'\"",
+    "be:entities/WORKFLOW_DEFINITION/6ae72c41bd879d1920d323be_23.json \"if (draft ? (legal || mine) : (all || mine || team))\""
+   ]
+  },
+  {
+   "id": "rule-differs:legal-request.r.who-may-read-a-request",
+   "kind": "access",
+   "book_id": "legal-request.r.who-may-read-a-request",
+   "part": "part-4-requests",
+   "target_says": "[decided] Everybody reads the requests they are on, legal included; a level adds more on top; everyone else reads nothing: The system shall let a person read a request when they are on it — the person who asked, the person it is assigned to, or somebody on its deal team or stakeholders — and with it its whole thread and every document on it, at the row level: whether a request shows up for them at all. A person on the legal side shall read a request on the same test and no other, so being a lawyer is not by itself a reason to see a request. The system shall let nobody else read it, and shall tell them nothing, not even whether it exists; what a level role adds on top of this is legal-request.r.roles-widen-who-may-read. What sub-parts of a readable request each of those readers sees further in — an internal note, a comment, a document marked for the requester's side — is the separate, already-settled split this rule does not reopen.",
+   "code_does": "Every gated read (List Requests v21, Get Request v23, List Activity v22, List Documents v24, List Comments v22) lets anyone holding the Legal side role read every request, its thread and documents, whether or not they are on it; the base test for everyone else is submitter or deal team only, and never the assignee.",
+   "source": "be:entities/WORKFLOW_DEFINITION/6ae72a5f6c50a7193ca4b114_21.json \"var seesAll = out.isLegal || (holds(ADMIN_LEVEL)\"",
+   "severity": "privacy",
+   "slice": "slice.legal-request-rules",
+   "feature": "feat.intake-work.scope.prototype-controls",
+   "level": "",
+   "status": "confirmed",
+   "reason": "",
+   "found_by": "find.py",
+   "hint": "",
+   "keep_near": [
+    "be:entities/WORKFLOW_DEFINITION/6ae72a5f6c50a7193ca4b114_21.json \"if (!ACCESS_SET) { out.error\"",
+    "be:entities/WORKFLOW_DEFINITION/6ae72a5f6c50a7193ca4b114_21.json \"filters.push({ op: 'NOT_EQUAL', field: 'properties_removed'\"",
+    "be:entities/WORKFLOW_DEFINITION/6ae72c41bd879d1920d323be_23.json \"if (draft ? (legal || mine) : (all || mine || team))\""
+   ]
+  },
+  {
    "id": "seed:legal-request-no-read-of-a",
    "kind": "access",
    "book_id": "legal-request.r.a-read-asks-who-is-reading",
@@ -3673,6 +3717,29 @@
    "found_by": "find.py",
    "hint": "",
    "keep_near": ""
+  },
+  {
+   "id": "rule-differs:obj-lb-playbook.r.a-legal-admin-does-everything-on-every-playbook",
+   "kind": "access",
+   "book_id": "obj-lb-playbook.r.a-legal-admin-does-everything-on-every-playbook",
+   "part": "part-2-playbooks",
+   "target_says": "[decided] A Legal Admin does every action on every playbook: The system shall count editing through the playbook's chat as one of those controls: an Admin shall be offered it on every playbook and shall be let into the chat kept on it (`chat_id`) to edit there, without being shared on that chat and whatever share role the chat holds for them.",
+   "code_does": "A Legal Admin who does not own a playbook and holds no Admin or Contributor share on its chat is never offered Edit with Chat: the list row menu draws it only for the owner or a chat editor (chatOpener), the playbook panel's Edit with chat button, Send to Clavia and the from-list open use canOpenChat (owner or chat canSend only), and the chat page's gate (PlaybookChatGate opens) does not let the Admin in, showing This chat is the owner's with Clone instead. Each place says on purpose never a bare Legal Admin. The server edit automation LB | playbook.edit v29 already lets a Legal Admin edit (if (!allowed && !isAdmin)), so the gap is in the screens only.",
+   "source": "fe:clavia/playbooks/playbookListRules.ts \"const chatOpener = mine || !!s.chat?.canSend\"",
+   "severity": "normal",
+   "slice": "slice.obj-lb-playbook-admin-edit-with-chat",
+   "feature": "feat.playbooks-build.scope.save-chat-id",
+   "level": "",
+   "status": "confirmed",
+   "reason": "",
+   "found_by": "gap-confirmer-lb997",
+   "hint": "",
+   "keep_near": [
+    "fe:clavia/playbooks/playbookListRules.ts \"...(chatOpener && !archived ? (['edit-with-chat'] as const) : []),\"",
+    "fe:clavia/artifact/viewers/PlaybookArtifact.tsx \"if (!canOpenChat || archived) return\"",
+    "fe:clavia/artifact/viewers/PlaybookArtifact.tsx \"const canOpenChat = !!row && (isOwner(row, me.userId) || !!chat.rights?.canSend) && !open.published\"",
+    "fe:clavia/playbooks/PlaybookChatGate.tsx \"const opens = !row || isOwner(row, me.userId) || !!(chatRights && (chatRights.canSend || chatRights.canComment))\""
+   ]
   },
   {
    "id": "rule-differs:obj-lb-playbook.r.an-admin-reads-drafts-too",
@@ -7640,6 +7707,87 @@
    "keep_near": ""
   },
   {
+   "id": "rule-differs:legal-activity.legal-intake-change-deal-team.r.a-removal-takes-the-request-away",
+   "kind": "access",
+   "book_id": "legal-activity.legal-intake-change-deal-team.r.a-removal-takes-the-request-away",
+   "part": "part-4-requests",
+   "target_says": "[decided] Taking somebody off the deal team takes the request away from them: When somebody is removed from a request's deal team, the system shall leave them unable to read that request, unless they are still on it some other way — they raised it, it is assigned to them, or their level reaches it (legal-request.r.who-may-read-a-request, legal-request.r.roles-widen-who-may-read) — so the request leaves their list, and its page and any direct call refuse them, telling them nothing, not even whether it exists. What happens to the assignment when the person removed held it is the separate legal-activity.legal-intake-change-deal-team.r.removing-the-assignee-unassigns, which is built already and which this rule does not restate.",
+   "code_does": "every gated read tests deal-team membership afresh on each call, so a person taken off the deal team who is on neither side by level is refused; a removed Legal-side person keeps reading only because the gate lets the whole Legal side read every request",
+   "source": "be:entities/WORKFLOW_DEFINITION/6ae72c41bd879d1920d323be_23.json \"boolean team = me && asList(p.dealTeam).any\"",
+   "severity": "normal",
+   "slice": "slice.legal-activity-legal-intake-change-deal-team",
+   "feature": "feat.intake-work.scope.prototype-controls",
+   "level": "",
+   "status": "dropped",
+   "reason": "same as rule-differs:legal-request.r.who-may-read-a-request: the removal itself is honoured, since List Requests (gated) v21 filters on properties_dealTeam_userId and Get Request (gated) v23 at \"boolean team = me && asList(p.dealTeam).any\" re-test the stored deal team on every read (List Activity, Documents and Comments (gated) the same), and the one way a removed person still reads the request is the blanket Legal-side read that row confirms; the fix is the same line, so no separate gap",
+   "found_by": "find.py",
+   "hint": "",
+   "keep_near": ""
+  },
+  {
+   "id": "rule-differs:legal-activity.legal-intake-change-deal-team.r.the-deal-team-adds-and-the-assignee-or-a-legal-requester-removes",
+   "kind": "access",
+   "book_id": "legal-activity.legal-intake-change-deal-team.r.the-deal-team-adds-and-the-assignee-or-a-legal-requester-removes",
+   "part": "part-4-requests",
+   "target_says": "[decided] The deal team and the assignee add; only the assignee, or a requester who is on the legal side, removes: When somebody is added to the deal team, the system shall carry the change out for the person the request is assigned to or for anybody already on its deal team, and shall refuse it for anybody else, writing nothing. When somebody is removed, the system shall carry it out only for the person the request is assigned to, or for the person who raised the request when that person is on the legal side, and shall refuse every other caller, a legal admin who is neither of those included; and shall refuse, for every caller, a removal of the person who raised the request. If the caller may not make the change, then the system shall write nothing at all.",
+   "code_does": "Change Deal Team v27 runs one caller test for both add and remove: the caller must be the assignee or hold a Legal side role. So a deal-team member who is not legal is refused an add the rule allows, a legal person who is neither assignee nor on the deal team may add, any legal person (a legal admin who is neither assignee nor requester included) may remove, and the person who raised the request is never read (no submitter test), so removing them is not refused when they are on the deal team.",
+   "source": "be:entities/WORKFLOW_DEFINITION/6add009bf14ba609d4f885d9_27.json \"boolean callerIsAssignee = meId && meId\"",
+   "severity": "normal",
+   "slice": "slice.legal-activity-legal-intake-change-deal-team",
+   "feature": "feat.intake-work.scope.prototype-controls",
+   "level": "",
+   "status": "confirmed",
+   "reason": "",
+   "found_by": "gap-confirmer-lb1021-p4",
+   "hint": "",
+   "keep_near": [
+    "be:entities/WORKFLOW_DEFINITION/6add009bf14ba609d4f885d9_27.json \"an empty or unreadable setting refuses\"",
+    "be:entities/WORKFLOW_DEFINITION/6add009bf14ba609d4f885d9_27.json \"if (!r.id) return [ok: false, error:\""
+   ]
+  },
+  {
+   "id": "seed:f-2026-11-23-delete-gate-dec-2026-11",
+   "kind": "access",
+   "book_id": "legal-request.delete.r.only-a-legal-admin-may-delete",
+   "part": "part-4-requests",
+   "target_says": "A legal admin deletes any request, the assignee deletes the one assigned to them, and nobody else sees Delete. If the caller is neither a legal admin nor the person the request is assigned to, the system shall refuse the delete with \"Only a legal admin, or the person this request is assigned to, can delete a request, so nothing was deleted.\" before it deletes anything, and shall show Delete, on the request menu and on a list row, to nobody but those two.",
+   "code_does": "Legal Intake | Delete Request v23 allows only a caller holding both the Legal side role and the Admin level role; it never reads the request's assignee, so a Senior or Junior assignee is refused, and the refusal says 'Only a legal admin can delete a request', naming the admin alone. Both screens draw Delete from isLegalAdmin(signedIn) alone (RequestPage.tsx and IntakeListScreen.tsx: const mayDelete = isLegalAdmin(signedIn)), so the assignee never sees Delete.",
+   "source": "be:entities/WORKFLOW_DEFINITION/6ae43df83687116aedfd403d_23.json \"Only a legal admin can delete a request\"",
+   "severity": "normal",
+   "slice": "slice.legal-request-delete",
+   "feature": "feat.intake-work.scope.prototype-controls",
+   "level": "",
+   "status": "confirmed",
+   "reason": "",
+   "found_by": "gap-confirmer-lb1022-unplaced",
+   "hint": "/private/tmp/claude-501/-Users-harshalkotti-Desktop-Legal-brain-legal-brain/89a3b6ed-8939-4d81-9dbb-b19f81123c11/scratchpad/main-clean/prd-work/findings/part-4-requests.md:54 · section:  · word: gap · also names: legal-request.delete.r.only-a-legal-admin-may-delete",
+   "keep_near": [
+    "be:entities/WORKFLOW_DEFINITION/6ae43df83687116aedfd403d_23.json \"errors << ACCESS_UNSET_T\"",
+    "be:entities/WORKFLOW_DEFINITION/6ae43df83687116aedfd403d_23.json \"a failed roles read counts as not one\"",
+    "be:entities/WORKFLOW_DEFINITION/6ae43df83687116aedfd403d_23.json \"S-29: a request with a signature request out\"",
+    "fe:clavia/intake/RequestPage.tsx \"disabled: liveEnvelopes(r.envelopes).length > 0,\"",
+    "fe:clavia/intake/IntakeListScreen.tsx \"const deleteGate = useOneAtATime()\""
+   ]
+  },
+  {
+   "id": "seed:f-2026-11-23-delete-gate-legal-request-delete",
+   "kind": "access",
+   "book_id": "legal-request.delete.r.only-a-legal-admin-may-delete",
+   "part": "part-4-requests",
+   "target_says": "A legal admin deletes any request, the assignee deletes the one assigned to them, and nobody else sees Delete. If the caller is neither a legal admin nor the person the request is assigned to, the system shall refuse the delete with \"Only a legal admin, or the person this request is assigned to, can delete a request, so nothing was deleted.\" before it deletes anything, and shall show Delete, on the request menu and on a list row, to nobody but those two.",
+   "code_does": "f.2026-11-23-delete-gate-is-still-admin-only · legal-request.delete.r.only-a-legal-admin-may-delete was widened on 2026-11-23 (dec.2026-11-23.the-assignee-may-delete-the-request-assigned-to-them) and nothing in the code has moved. Three things are owed: the caller test in Legal Intake | Delete Request, which refuses anyone who is not both on the Legal team and holding its Admin role; the two screens, which draw Delete from `isLegalAdmin` alone (fe:clavia/intake/RequestPage.tsx, fe:clavia/intake/IntakeListScreen.tsx); and the refusal's words, which name the admin alone. This is an **undo of a gate built to this book's own instruction** of 2026-10-29, not a defect — the devs should see it as a deliberate reversal. Worth flagging with it: the page's own note says the delete is not atomic and a failure part way through leaves rows gone for good, and this hands that reach to a Senior or Junior assignee for the first time.",
+   "source": "",
+   "severity": "normal",
+   "slice": "slice.legal-request-delete",
+   "feature": "feat.intake-work.scope.prototype-controls",
+   "level": "",
+   "status": "dropped",
+   "reason": "same as seed:f-2026-11-23-delete-gate-dec-2026-11 (one finding, f.2026-11-23-delete-gate-is-still-admin-only, seeded twice from its two named ids)",
+   "found_by": "gap-confirmer-lb1022-unplaced",
+   "hint": "/private/tmp/claude-501/-Users-harshalkotti-Desktop-Legal-brain-legal-brain/89a3b6ed-8939-4d81-9dbb-b19f81123c11/scratchpad/main-clean/prd-work/findings/part-4-requests.md:54 · section:  · word: gap · also names: dec.2026-11-23.the-assignee-may-delete-the-request-assigned-to-them",
+   "keep_near": ""
+  },
+  {
    "id": "seed:legal-activity-add-a-stakeholder-fails",
    "kind": "access",
    "book_id": "legal-activity.legal-intake-change-deal-team.r.add-a-known-user-once",
@@ -9096,18 +9244,21 @@
    "kind": "rule-differs",
    "book_id": "legal-activity.legal-intake-change-deal-team.t.remove",
    "part": "part-4-requests",
-   "target_says": "screen text: \"Remove, inside the ⋯ (More for <name>)\". Real effect: on a deal-team row the person's entry is taken off, and if they had the request it is unassigned too, which the item does not say. On the row of the person who has the request the same item unassigns them through legal-activity.legal-intake-update-field instead, and on the row of the person who asked it is shown and cannot be picked",
-   "code_does": "the screen's own text does not match what the action really does (match: no)",
-   "source": "fe:clavia/intake/RequestPage.tsx \".filter((p) => p.name !== assignee && p.name !== submitter)\"",
+   "target_says": "screen text: \"Remove, inside the ⋯ (More for <name>)\". Real effect: on a deal-team row the person's entry is taken off, and if they had the request it is unassigned too, which the item does not say. On the row of the person who has the request the same item unassigns them through legal-activity.legal-intake-update-field instead, for a legal admin only, which since 2026-11-23 is the wrong gate at both ends; anyone else sees it greyed with the tooltip Only a legal admin can assign a request., which names the wrong action and, under dec.2026-11-23.who-changes-the-deal-team-and-what-a-removal-takes-away, the wrong person — removing is the assignee's, or a legal requester's, and an admin who is neither does not remove. The words and the gate both have to be rewritten (f.2026-11-23-remove-tooltip-names-the-wrong-gate); On the row of the person who asked it is shown and cannot be picked",
+   "code_does": "On the assignee's row the Remove item is gated by canAssign (a legal admin) and unassigns through Update Field (assign(r, null)), not the deal-team remove; anyone else sees it greyed with the tooltip Only a legal admin can assign a request. So the assignee who is not an admin cannot take themselves off, a legal admin who is neither assignee nor legal requester can, and the item's word Remove does not say it unassigns.",
+   "source": "fe:clavia/intake/RequestPage.tsx \"Only a legal admin can assign a request.\"",
    "severity": "normal",
    "slice": "slice.legal-activity-legal-intake-change-deal-team",
    "feature": "feat.intake-work.scope.prototype-controls",
    "level": "",
-   "status": "dropped",
-   "reason": "the Remove item does what each row says: a deal-team row calls Change Deal Team remove and toasts Removed from the deal team; the assignee's row is drawn apart as Has this request and its Remove unassigns; the asker's row is disabled with its reason. The unassign-on-remove branch inside the run is not reached from a deal-team row, because the screen leaves the assignee out of those rows at fe:clavia/intake/RequestPage.tsx \".filter((p) => p.name !== assignee && p.name !== submitter)\".",
-   "found_by": "find.py",
+   "status": "confirmed",
+   "reason": "",
+   "found_by": "gap-confirmer-lb1021-p4",
    "hint": "",
-   "keep_near": ""
+   "keep_near": [
+    "fe:clavia/intake/RequestPage.tsx \"past canAssign (LB-995)\"",
+    "fe:clavia/intake/RequestPage.tsx \"They asked for this request, so they stay on it.\""
+   ]
   },
   {
    "id": "rule-differs:legal-activity.legal-intake-update-field.r.most-changes-write-their-own-activity-line.field-date-drops-year",
@@ -17953,6 +18104,28 @@
    "found_by": "find.py",
    "hint": "",
    "keep_near": ""
+  },
+  {
+   "id": "seed:f-2026-11-21-a-deleted",
+   "kind": "rule-differs",
+   "book_id": "legal-document.delete.k.changed-while-open",
+   "part": "unplaced",
+   "target_says": "n/a: the request page reloads its document list after the delete call, so the deleted document simply disappears from the tab",
+   "code_does": "After Legal Document | Change answers ok, doDeleteDoc only marks the documents read stale (refresh, a React Query invalidate of the gated Legal Intake | List Documents read); nothing takes the deleted document out of what the tab shows. The tab draws only the rows of that re-read, so a re-read that still returns the row (as QA saw in R-20) keeps it on screen, and a re-read that fails keeps the old rows, the deleted one included, under an error line (docsView: rows?.length gives kind list with a reason).",
+   "source": "fe:clavia/intake/RequestPage.tsx \"refresh(ENTITY.legalDocument, ENTITY.legalActivity, ENTITY.legalComment, ENTITY.legalRequest)\"",
+   "severity": "normal",
+   "slice": "slice.legal-document-delete",
+   "feature": "feat.intake-work.scope.tabs",
+   "level": "",
+   "status": "confirmed",
+   "reason": "",
+   "found_by": "gap-confirmer-lb1020",
+   "hint": "/private/tmp/claude-501/-Users-harshalkotti-Desktop-Legal-brain-legal-brain/89a3b6ed-8939-4d81-9dbb-b19f81123c11/scratchpad/main-clean/prd-work/findings/part-4-requests.md:52 · section:  · word: gap",
+   "keep_near": [
+    "fe:clavia/intake/RequestPage.tsx \"// the request too: the delete clears its main document when it named this one\"",
+    "fe:clavia/intake/docsView.ts \"if (loading && !rows) return { kind: 'loading' }\"",
+    "fe:data/intakeActions.ts \"if (!result.ok) {\""
+   ]
   }
  ]
 }
