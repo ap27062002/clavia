@@ -1,0 +1,19 @@
+{
+  "createdTime": 1794894940514,
+  "deleted": false,
+  "entityType": "solution_linked_assets",
+  "id": "e_6afbec5c1c228f6aa164ec6b",
+  "lastModifiedBy": 195435,
+  "lastPlatformUpdateBy": 195435,
+  "lastPlatformUpdateOn": 1794894940514,
+  "modifiedTime": 1794894940514,
+  "ownerUserId": 195435,
+  "properties": {
+    "asset_class": "ENTITY_TYPE",
+    "asset_id": "legal_repository_document",
+    "state": "COMPLETED",
+    "solution_id": "e_6af4bf612d067e7ff85c719f"
+  },
+  "standard": false,
+  "version": 0
+}

@@ -60,7 +60,7 @@ Every lawyer and legal admin with a document open in Word, on every request, unt
 The PM team is the reference. pm:answers.md "popup with instructions on what to do".
 
 ### 4. What our code does today
-Legal Document | SharePoint names one connection on every SharePoint step: be:entities/WORKFLOW_DEFINITION/6ae5fdc8bd879d1920878b09_26.json "6a5dd9741001c143f099d23d". The platform reads it as the Microsoft SharePoint connection "sharepoint_INT" (connection list_connections, 2026-11-11). `legal_request`, `legal_document` and `legal_intake_settings` store no connection. Draft v40 (not deployed) marks a version's session paused on an expired sign-in and has `op: "reconnect"`, which catches up each paused session of one document.
+Legal Document | SharePoint names one connection on every SharePoint step: be:entities/WORKFLOW_DEFINITION/6ae5fdc8bd879d1920878b09_62.json "6a5dd9741001c143f099d23d". The platform reads it as the Microsoft SharePoint connection "sharepoint_INT" (connection list_connections, 2026-11-11). `legal_request`, `legal_document` and `legal_intake_settings` store no connection. Draft v40 (not deployed) marks a version's session paused on an expired sign-in and has `op: "reconnect"`, which catches up each paused session of one document.
 
 ### 5. Options
 1. The plan as asked: a Reconnect button renews the shared login.

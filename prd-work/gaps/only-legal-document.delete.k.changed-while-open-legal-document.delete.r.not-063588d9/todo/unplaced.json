@@ -1,0 +1,19 @@
+[
+ {
+  "id": "seed:f-2026-11-21-a-deleted",
+  "kind": "missing-action",
+  "book_id": "",
+  "part": "unplaced",
+  "target_says": "unknown: the confirm agent finds the target book row",
+  "code_does": "f.2026-11-21-a-deleted-document-needs-a-reload · The role test of 21 November 2026 (R-20) found a deleted document still in the request's Documents tab until the page was reloaded by hand. This is not a book gap: legal-document.delete.k.changed-while-open already says \"the request page reloads its document list after the delete call, so the deleted document simply disappears from the tab\", and prd/answers/legal-document-delete.md says the same. So the written expectation is the opposite of what QA saw — the delete call returns and the list is not read again, or is read from a cache. A code defect against a written rule, for the devs rather than the PM.",
+  "source": "",
+  "severity": "normal",
+  "slice": "",
+  "feature": "",
+  "level": "",
+  "status": "candidate",
+  "reason": "",
+  "found_by": "seed",
+  "hint": "/private/tmp/claude-501/-Users-harshalkotti-Desktop-Legal-brain-legal-brain/89a3b6ed-8939-4d81-9dbb-b19f81123c11/scratchpad/main-clean/prd-work/findings/part-4-requests.md:52 · section:  · word: gap"
+ }
+]

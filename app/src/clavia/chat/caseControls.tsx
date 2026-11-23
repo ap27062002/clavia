@@ -45,7 +45,10 @@ export interface CaseControls {
  * platform gives a new conversation are read again once it stops. `onGone` runs after the
  * conversation was archived or deleted, to take the person somewhere that still exists.
  */
-export function useCaseControls(caseId: string | undefined, { busy, onGone }: { busy: boolean; onGone: () => void }): CaseControls | undefined {
+export function useCaseControls(
+  caseId: string | undefined,
+  { busy, onGone, grant }: { busy: boolean; onGone: () => void; grant?: ChatCapabilities },
+): CaseControls | undefined {
   const { record, missing, refetch } = useChatCase(caseId)
   const access = useCaseAccess(caseId)
   const { cases: pinnedCases } = usePinnedCases()
@@ -107,9 +110,11 @@ export function useCaseControls(caseId: string | undefined, { busy, onGone }: { 
       ),
     askDelete: () => setConfirming(true),
     ownerId: access.ownerId,
-    can: access,
+    // `grant`: what the app itself lets this person do here on top of the chat's own sharing — a Legal Admin
+    // in a playbook's kept chat (LB-997); never less than the sharing gives
+    can: grant ? widen(access, grant) : access,
     // not while the first reply runs: the case may not be written yet
-    denied: access.denied || (missing && !busy),
+    denied: (access.denied && !grant) || (missing && !busy),
     loading: access.loading,
     dialog: (
       confirming ? (
@@ -136,5 +141,15 @@ export function useCaseControls(caseId: string | undefined, { busy, onGone }: { 
         />
       ) : null
     ),
+  }
+}
+
+function widen(a: ChatCapabilities, b: ChatCapabilities): ChatCapabilities {
+  return {
+    canSend: a.canSend || b.canSend,
+    canComment: a.canComment || b.canComment,
+    canEdit: a.canEdit || b.canEdit,
+    canDelete: a.canDelete || b.canDelete,
+    canShare: a.canShare || b.canShare,
   }
 }

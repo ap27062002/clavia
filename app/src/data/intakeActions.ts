@@ -1489,6 +1489,60 @@ export function useEmailReplyToVersion() {
   return { replyToVersion, isPending }
 }
 
+// ─── Legal Intake | Lift Out Joined Ask (LB-945) ─────────────────────────────
+
+export interface LiftOutJoinedAskResult {
+  ok?: boolean
+  error?: string
+  /** the new request's number; on a refusal, the one it became when it was lifted out before */
+  number?: string
+  /** `lifting` while another lift of this line runs, `lifted` once done */
+  status?: string
+}
+
+/**
+ * Lift a second ask Clavia joined to a request out into a request of its own
+ * (legal-request.lift-out-joined-ask). The automation makes the new request through the one
+ * create run, writes the split line on both requests and tells the asker in their thread. It
+ * refuses anybody but the request's assignee or a legal admin, a line that was not joined, and
+ * one lifted out already, always on an HTTP 200 with `ok: false` and a reason for a person, so
+ * the answer is returned whole and read by `liftOutOutcome`.
+ */
+/**
+ * The app data source that calls Legal Intake | Lift Out Joined Ask (6b0177b24116f0432c094bd6).
+ * NOT MADE YET: the automation is live on QA only, and no data source on the app calls it. Until
+ * one is made (and its generated binding pasted into callables.ts and named here) this stays
+ * null, and the page offers no Lift out: `liftOutReady` is false.
+ */
+export const LIFT_OUT_JOINED_ASK: CallableBinding | null = null
+
+/** Whether the app can lift an ask out: its data source is bound. */
+export const liftOutReady = LIFT_OUT_JOINED_ASK !== null
+
+export function useLiftOutJoinedAsk() {
+  const { mutateAsync, isPending } = useExecuteWorkflowNodeMutation()
+  const liftOut = useCallback(
+    async (input: { requestId: string; lineId: string }): Promise<LiftOutJoinedAskResult> => {
+      const binding = LIFT_OUT_JOINED_ASK
+      if (!binding) throw new Error('Lift out is not available yet.')
+      const envelope = await mutateAsync({
+        data: {
+          context: binding.context,
+          id: binding.id,
+          inputs: {
+            ...(binding.storedInputs as Record<string, unknown>),
+            parameters: { __internals__: internals(), ...only(input) },
+          },
+          options: {},
+        },
+      })
+      return responseOf<LiftOutJoinedAskResult>(envelope)
+    },
+    [mutateAsync],
+  )
+  return { liftOut, isPending }
+}
+
 // ─── Legal Document | Doc API, Legal Document | Save Version (LB-76) ─────────
 
 /**

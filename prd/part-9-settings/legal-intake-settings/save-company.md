@@ -49,7 +49,7 @@ examples: [legal-intake-settings.save-company.x.ana-renames-the-company, legal-i
 proofs: []
 sources:
   - pm:answers.md "the company name comes from Settings › General, editable by legal admins"
-  - be:entities/WORKFLOW_DEFINITION/6afa18a6e8190f4d6232ac95_1.json "properties.company"
+  - be:entities/WORKFLOW_DEFINITION/6afa18a6e8190f4d6232ac95_3.json "properties.company"
   - fe:data/saveSettings.ts "/** Saves the field, then reads the settings row again so every screen shows the new value. */"
 ```
 
@@ -71,7 +71,7 @@ sources:
   - pm:answers.md "the company name comes from Settings › General, editable by legal admins"
   - pm:request-2026-11-16-settings-general.md "For non-admin role, the company name field should not be even editable. It should be disabled."
   - fe:clavia/settings/SettingsTabs.tsx "disabled={!admin}"
-  - be:entities/WORKFLOW_DEFINITION/6afa18a6e8190f4d6232ac95_1.json "Only a legal admin can change the company name. Nothing was saved."
+  - be:entities/WORKFLOW_DEFINITION/6afa18a6e8190f4d6232ac95_3.json "Only a legal admin can change the company name. Nothing was saved."
 ```
 
 **Today the server's test is the old one, and that is a gap.** It is fixed in the automation: on the
@@ -100,7 +100,7 @@ questions: [q.settings-app-length-limits]
 examples: [legal-intake-settings.save-company.x.a-name-too-long, legal-intake-settings.save-company.x.ana-renames-the-company]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6afa18a6e8190f4d6232ac95_1.json "The company name can be at most 120 characters. Nothing was saved."
+  - be:entities/WORKFLOW_DEFINITION/6afa18a6e8190f4d6232ac95_3.json "The company name can be at most 120 characters. Nothing was saved."
 ```
 
 #### legal-intake-settings.save-company.r.a-blank-name-is-saved-blank · An emptied company name is saved blank, and the requester view shows the quill alone
@@ -118,7 +118,7 @@ questions: []
 examples: [legal-intake-settings.save-company.x.emptied]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6afa18a6e8190f4d6232ac95_1.json "skipIfBlank"
+  - be:entities/WORKFLOW_DEFINITION/6afa18a6e8190f4d6232ac95_3.json "skipIfBlank"
   - fe:clavia/intake/RequesterPortal.tsx "{company && <span>{company}</span>}"
 ```
 
@@ -137,7 +137,7 @@ questions: []
 examples: [legal-intake-settings.save-company.x.no-row]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6afa18a6e8190f4d6232ac95_1.json "This environment has no settings row yet. Nothing was saved."
+  - be:entities/WORKFLOW_DEFINITION/6afa18a6e8190f4d6232ac95_3.json "This environment has no settings row yet. Nothing was saved."
 ```
 
 This is the same as legal-intake-settings.r.one-row-keyed-default: a run with no row refuses.
@@ -285,7 +285,7 @@ read it fresh each time; nothing stores a copy of it.
 ## 5. People part way through
 None: the settings row has no part-way state. An envelope already sent keeps the name it was sent
 with, because `Legal Intake | DocuSign actions` reads the name when it runs, not afterwards
-(be:entities/WORKFLOW_DEFINITION/6af2bb475a29e6a9be4f9408_7.json "String usOrg = str(st.company)").
+(be:entities/WORKFLOW_DEFINITION/6af2bb475a29e6a9be4f9408_49.json "String usOrg = str(st.company)").
 
 ## 6. Other cases
 | id | case | rule, example or reason |

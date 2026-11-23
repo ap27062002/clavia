@@ -1,0 +1,1631 @@
+{
+  "schemaVersion": 1,
+  "key": "WORKFLOW_DEFINITION:6b018d594116f0432c096093",
+  "entityType": "WORKFLOW_DEFINITION",
+  "id": "6b018d594116f0432c096093",
+  "version": 4,
+  "cachedAt": "2026-11-23T16:45:44.184Z",
+  "source": "solution-refresh",
+  "ref": {
+    "id": "6b018d594116f0432c096093",
+    "type": "WORKFLOW_DEFINITION",
+    "state": "COMPLETED"
+  },
+  "entity": {
+    "appsUsed": [],
+    "createdTime": 1795263876247,
+    "deleted": false,
+    "deployedVersion": 4,
+    "deploymentState": {
+      "deployedAt": 1795434590125,
+      "deployedBy": -1,
+      "deployedDefinitionId": "6b04285ee48e110f11689349",
+      "deploymentNotes": "Intake channels (LB-944/945/946/953): Legal Intake | Channel Room (gated)",
+      "status": "DEPLOYED",
+      "version": 4,
+      "workflowVersion": 3
+    },
+    "edges": [
+      {
+        "fromNodeId": "n_start",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_req",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_req",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_set",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_set",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_roles",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_roles",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_gate",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_gate",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_slIf",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_slIf",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_sl",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_sl",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_em",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_em",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_users",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_users",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_umap",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_umap",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_lList",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_lList",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_lLoop",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_lLoop",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_urole",
+        "type": "loop"
+      },
+      {
+        "fromNodeId": "n_urole",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_uleg",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_uleg",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_lAdd",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_lAdd",
+        "name": "loopback",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_lLoop",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_lLoop",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_cls",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_cls",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_stopY",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_slIf",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_stopN",
+        "type": "next"
+      }
+    ],
+    "grants": {
+      "configs": [
+        {
+          "permissions": [
+            "CE",
+            "VIEW_RUNS",
+            "V"
+          ],
+          "principalType": "GLOBAL"
+        }
+      ]
+    },
+    "id": "6b018d594116f0432c096093",
+    "lastModifiedBy": -1,
+    "lastPlatformUpdateBy": 195542,
+    "lastPlatformUpdateOn": 1795263993139,
+    "lcName": "legal intake | channel room (gated)",
+    "modifiedTime": 1795434595956,
+    "name": "Legal Intake | Channel Room (gated)",
+    "nodes": [
+      {
+        "context": {
+          "appName": "callables",
+          "resourceVersion": 1394,
+          "resourceName": "callables_from_automation"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_start",
+        "index": 1,
+        "inputs": {
+          "result": {
+            "additionalProperties": false,
+            "properties": {
+              "app": {
+                "type": "string"
+              },
+              "error": {
+                "type": "string"
+              },
+              "inside": {
+                "description": "[{name, why: asker | deal team | legal}]",
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "known": {
+                "description": "false: who is there could not be read; show no warning",
+                "type": "boolean"
+              },
+              "more": {
+                "type": "boolean"
+              },
+              "ok": {
+                "type": "boolean"
+              },
+              "outside": {
+                "description": "[{name, email, otherCompany}]",
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "total": {
+                "type": "integer"
+              },
+              "where": {
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "setup": {
+            "additionalProperties": false,
+            "properties": {
+              "requestId": {
+                "title": "Request",
+                "type": "string"
+              }
+            },
+            "required": [],
+            "type": "object"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Trigger via automation",
+        "trigger": {
+          "type": "CALLABLE"
+        },
+        "type": "START"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceVersion": 1381,
+          "resourceName": "storage_by_unifyapps_get_record_by_id",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "_rr-1",
+        "id": "n_req",
+        "index": 2,
+        "inputs": {
+          "object_type": "legal_request",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "id": "{{ n_start.outputs.requestId }}",
+          "readThroughSessionVariables": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "e_ai_agent_conversation_state",
+        "title": "The request",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceVersion": 1673,
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_set",
+        "index": 3,
+        "inputs": {
+          "triggerInputCondition": {
+            "filters": [
+              {
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "default"
+                },
+                "property": "properties_key"
+              }
+            ],
+            "operator": "AND"
+          },
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "legal_intake_settings",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "page": {
+            "limit": 1,
+            "paginateBy": "OFFSET"
+          },
+          "includeTotalCount": false,
+          "numberOfRecordsToFetch": "MULTIPLE",
+          "readThroughSessionVariables": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Storage",
+        "title": "Intake settings",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "standard_entities",
+          "resourceName": "standard_entities_fetch_users_roles",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "_rr-1",
+        "id": "n_roles",
+        "index": 4,
+        "inputs": {
+          "applicationId": "=IF(ISBLANK({{ n_set.outputs.objects[0].properties.legalAccess.applicationId }}), \"app-7d0745e1e831\", {{ n_set.outputs.objects[0].properties.legalAccess.applicationId }})",
+          "user": "{{ __RUN__.outputs.userId }}"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Who is calling: their roles (LB-561: read for every call, since only legal may add; LB-493 read them only for Word)",
+        "title": "Their roles in the app",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceVersion": 56,
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_gate",
+        "index": 5,
+        "inputs": {
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "app": {
+                "type": "string"
+              },
+              "channel": {
+                "type": "string"
+              },
+              "error": {
+                "type": "string"
+              },
+              "inside": {
+                "description": "[{name, why: asker | deal team | legal}]",
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "known": {
+                "description": "false: who is there could not be read; show no warning",
+                "type": "boolean"
+              },
+              "more": {
+                "type": "boolean"
+              },
+              "ok": {
+                "type": "boolean"
+              },
+              "outside": {
+                "description": "[{name, email, otherCompany}]",
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "overrides": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "route": {
+                "type": "string"
+              },
+              "total": {
+                "type": "integer"
+              },
+              "where": {
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "caller": {
+                "type": "string"
+              },
+              "groups": {
+                "items": {},
+                "type": "array"
+              },
+              "legalAccess": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "request": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "roles": {
+                "additionalProperties": true,
+                "type": "object"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "code": "def asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof Collection) ? (v as List) : (v instanceof Object[] ? (v as List) : []) }\ndef str = { Object v -> String s = v == null ? '' : v.toString().trim(); (s.startsWith('{{') || s == 'null') ? '' : s }\ndef g = { String k -> binding.hasVariable(k) ? binding.getVariable(k) : null }\nMap rq = asMap(g('request')), pr = asMap(rq.properties), th = asMap(pr.thread), la = asMap(g('legalAccess'))\nString caller = str(g('caller'))\n// the caller's app roles as text: they may arrive as a Set of ids or of role objects\nString rolesT = { Object r -> try { Object ur = (r instanceof Map) ? ((Map) r).get('userRoles') : r; ur == null ? '' : String.valueOf(ur instanceof Object[] ? (ur as List) : ur) } catch (e) { '' } }(g('roles'))\nList side = (asList(la.legalSideRoleIds) ?: asList(la.legalRoleIds)).collect { str(it) }.findAll { it }\nList groups = asList(g('groups')).collect { str(it instanceof Map ? (((Map) it).id ?: it) : it) }\nboolean legal = caller && caller != '-1' && (side.any { rolesT.contains(it) } || (!side && str(la.legalTeamId) && str(la.legalTeamId) in groups))\ndef out = { Map m -> [ok: true, error: '', known: false, app: str(th.app), where: '', total: 0, inside: [], outside: [], more: false, route: 'none',\n                      overrides: [:], channel: ''] + m }\nif (!caller || caller == '-1') return out(ok: false, error: 'You are not signed in.')\nif (!str(rq.id)) return out(ok: false, error: 'That request could not be read.')\nif (str(pr.assignee) != caller && !legal) return out(ok: false, error: 'Only legal can see who is in the room.')\nString app = str(th.app).toLowerCase()\nif (!app) return out(error: 'This request was not raised from a channel.')\nString asker = str(asMap(pr.submitter).name) ?: str(asMap(pr.submitter).email) ?: 'the requester'\nif (app == 'slack') {\n    String ch = str(th.channel)\n    if (ch.startsWith('D')) return out(known: true, where: 'Direct message', total: 1, inside: [[name: asker, why: 'asker']])\n    if (!str(th.connectionId)) return out(error: 'The Slack connection is not known for this request.')\n    return out(route: 'slack', channel: ch, overrides: [slack: str(th.connectionId)])\n}\nreturn out(error: 'Who is in the room is not built for ' + app + ' yet.')\n",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "caller": "{{ __RUN__.outputs.userId }}",
+            "groups": "{{ __USER__.outputs.userGroups }}",
+            "legalAccess": "{{ n_set.outputs.objects[0].properties.legalAccess }}",
+            "request": "{{ n_req.outputs }}",
+            "roles": {
+              "userRoles": "{{ n_roles.outputs.userRoles }}"
+            }
+          }
+        },
+        "options": {
+          "bulkheadConfig": {
+            "enabled": false,
+            "maxLeaseTimeUnit": "SECONDS",
+            "maxWaitDurationUnit": "SECONDS"
+          },
+          "businessHoursConfig": {
+            "enabled": false,
+            "waitForNextWindow": false
+          },
+          "cacheConfig": {
+            "enabled": false,
+            "usagePolicy": "ALWAYS",
+            "useInMemoryCache": false
+          },
+          "circuitBreakerConfig": {
+            "enabled": false
+          },
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "hookConfig": {
+            "enabled": false,
+            "postHooks": [],
+            "preHooks": []
+          },
+          "logConfig": {
+            "enabled": false,
+            "logPolicies": []
+          },
+          "rateLimitConfig": {
+            "enabled": false,
+            "waitForNextWindow": false
+          },
+          "retryConfig": {
+            "captureRetries": false,
+            "enabled": false
+          },
+          "stepError": "STOP",
+          "telemetryConfig": {
+            "enableTelemetry": false,
+            "metricConfigs": []
+          },
+          "timeoutConfig": {
+            "enabled": false
+          }
+        },
+        "skip": false,
+        "subTitle": "Execute Groovy code",
+        "title": "May they see it, and where to look",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "conditions",
+          "resourceVersion": 195,
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_slIf",
+        "index": 6,
+        "inputs": {
+          "filters": [
+            {
+              "filter": {
+                "operator": "EQUAL",
+                "value": "slack"
+              },
+              "property": "{{ n_gate.outputs.result.route }}"
+            }
+          ],
+          "operator": "AND"
+        },
+        "skip": false,
+        "subTitle": "Condition",
+        "title": "A Slack channel to read?",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceVersion": 89,
+          "resourceName": "callables_call_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_slIf@_rr-1@y",
+        "id": "n_sl",
+        "index": 7,
+        "inputs": {
+          "automationId": "6b018d584116f0432c09607c",
+          "runtimeConnections": "{{ n_gate.outputs.result.overrides }}",
+          "synchronous": true,
+          "parameters": {
+            "channel": "{{ n_gate.outputs.result.channel }}"
+          }
+        },
+        "options": {
+          "bulkheadConfig": {
+            "enabled": false,
+            "maxLeaseTimeUnit": "SECONDS",
+            "maxWaitDurationUnit": "SECONDS"
+          },
+          "businessHoursConfig": {
+            "enabled": false,
+            "waitForNextWindow": false
+          },
+          "cacheConfig": {
+            "enabled": false,
+            "usagePolicy": "ALWAYS",
+            "useInMemoryCache": false
+          },
+          "circuitBreakerConfig": {
+            "enabled": false
+          },
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "hookConfig": {
+            "enabled": false,
+            "postHooks": [],
+            "preHooks": []
+          },
+          "logConfig": {
+            "enabled": false,
+            "logPolicies": []
+          },
+          "rateLimitConfig": {
+            "enabled": false,
+            "waitForNextWindow": false
+          },
+          "retryConfig": {
+            "captureRetries": false,
+            "enabled": false
+          },
+          "stepError": "CONTINUE",
+          "telemetryConfig": {
+            "enableTelemetry": false,
+            "metricConfigs": []
+          },
+          "timeoutConfig": {
+            "enabled": false
+          }
+        },
+        "skip": false,
+        "subTitle": "Case management",
+        "title": "Its members",
+        "type": "CALL_WORKFLOW"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceVersion": 56,
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_slIf@_rr-1@y",
+        "id": "n_em",
+        "index": 8,
+        "inputs": {
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "emails": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "ok": {
+                "type": "boolean"
+              }
+            },
+            "type": "object"
+          },
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "room": {
+                "additionalProperties": true,
+                "type": "object"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "code": "def asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof Collection) ? (v as List) : [] }\ndef str = { Object v -> String s = v == null ? '' : v.toString().trim(); (s.startsWith('{{') || s == 'null') ? '' : s }\nMap room = asMap(binding.hasVariable('room') ? room : null)\nList emails = asList(room.members).collect { asMap(it) }.findAll { !(str(it.bot) == 'true') && str(it.email) }.collect { str(it.email).toLowerCase() }.unique()\nreturn [emails: emails ?: ['-'], ok: room.ok == true || str(room.ok) == 'true']\n",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "room": "{{ n_sl.outputs }}"
+          }
+        },
+        "options": {
+          "bulkheadConfig": {
+            "enabled": false,
+            "maxLeaseTimeUnit": "SECONDS",
+            "maxWaitDurationUnit": "SECONDS"
+          },
+          "businessHoursConfig": {
+            "enabled": false,
+            "waitForNextWindow": false
+          },
+          "cacheConfig": {
+            "enabled": false,
+            "usagePolicy": "ALWAYS",
+            "useInMemoryCache": false
+          },
+          "circuitBreakerConfig": {
+            "enabled": false
+          },
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "hookConfig": {
+            "enabled": false,
+            "postHooks": [],
+            "preHooks": []
+          },
+          "logConfig": {
+            "enabled": false,
+            "logPolicies": []
+          },
+          "rateLimitConfig": {
+            "enabled": false,
+            "waitForNextWindow": false
+          },
+          "retryConfig": {
+            "captureRetries": false,
+            "enabled": false
+          },
+          "stepError": "STOP",
+          "telemetryConfig": {
+            "enableTelemetry": false,
+            "metricConfigs": []
+          },
+          "timeoutConfig": {
+            "enabled": false
+          }
+        },
+        "skip": false,
+        "subTitle": "Execute Groovy code",
+        "title": "Their addresses",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "standard_entities",
+          "resourceVersion": 2,
+          "resourceName": "standard_entities_fetch_users_by_criteria",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "n_slIf@_rr-1@y",
+        "id": "n_users",
+        "index": 9,
+        "inputs": {
+          "projections": [
+            "id",
+            "name",
+            "contactDetails"
+          ],
+          "criteria": {
+            "field": "contactDetails.email",
+            "op": "IN",
+            "values": "{{ n_em.outputs.result.emails }}"
+          }
+        },
+        "options": {
+          "bulkheadConfig": {
+            "enabled": false,
+            "maxLeaseTimeUnit": "SECONDS",
+            "maxWaitDurationUnit": "SECONDS"
+          },
+          "businessHoursConfig": {
+            "enabled": false,
+            "waitForNextWindow": false
+          },
+          "cacheConfig": {
+            "enabled": false,
+            "usagePolicy": "ALWAYS",
+            "useInMemoryCache": false
+          },
+          "circuitBreakerConfig": {
+            "enabled": false
+          },
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "hookConfig": {
+            "enabled": false,
+            "postHooks": [],
+            "preHooks": []
+          },
+          "logConfig": {
+            "enabled": false,
+            "logPolicies": []
+          },
+          "rateLimitConfig": {
+            "enabled": false,
+            "waitForNextWindow": false
+          },
+          "retryConfig": {
+            "captureRetries": false,
+            "enabled": false
+          },
+          "stepError": "CONTINUE",
+          "telemetryConfig": {
+            "enableTelemetry": false,
+            "metricConfigs": []
+          },
+          "timeoutConfig": {
+            "enabled": false
+          }
+        },
+        "skip": false,
+        "subTitle": "Standard entities",
+        "title": "Their platform users",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceVersion": 56,
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_slIf@_rr-1@y",
+        "id": "n_umap",
+        "index": 10,
+        "inputs": {
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "users": {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "type": "object"
+          },
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "users": {
+                "items": {},
+                "type": "array"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "code": "def asList = { Object v -> (v instanceof Collection) ? (v as List) : [] }\ndef str = { Object v -> String s = v == null ? '' : v.toString().trim(); (s.startsWith('{{') || s == 'null') ? '' : s }\n// Fetch Users By Criteria hands over User beans on a live run, maps only in a test\ndef field = { Object o, String f -> try { o instanceof Map ? o.get(f) : o?.\"$f\" } catch (ignored) { null } }\nList us = asList(binding.hasVariable('users') ? users : null).collect { Object u ->\n    [id: str(field(u, 'id')), name: str(field(u, 'name')), email: (str(field(u, 'email')) ?: str(field(field(u, 'contactDetails'), 'email'))).toLowerCase()] }.findAll { it.id }\nreturn [users: us.take(50)]\n",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "users": "{{ n_users.outputs.users }}"
+          }
+        },
+        "options": {
+          "bulkheadConfig": {
+            "enabled": false,
+            "maxLeaseTimeUnit": "SECONDS",
+            "maxWaitDurationUnit": "SECONDS"
+          },
+          "businessHoursConfig": {
+            "enabled": false,
+            "waitForNextWindow": false
+          },
+          "cacheConfig": {
+            "enabled": false,
+            "usagePolicy": "ALWAYS",
+            "useInMemoryCache": false
+          },
+          "circuitBreakerConfig": {
+            "enabled": false
+          },
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "hookConfig": {
+            "enabled": false,
+            "postHooks": [],
+            "preHooks": []
+          },
+          "logConfig": {
+            "enabled": false,
+            "logPolicies": []
+          },
+          "rateLimitConfig": {
+            "enabled": false,
+            "waitForNextWindow": false
+          },
+          "retryConfig": {
+            "captureRetries": false,
+            "enabled": false
+          },
+          "stepError": "STOP",
+          "telemetryConfig": {
+            "enableTelemetry": false,
+            "metricConfigs": []
+          },
+          "timeoutConfig": {
+            "enabled": false
+          }
+        },
+        "skip": false,
+        "subTitle": "Execute Groovy code",
+        "title": "As plain values",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "variable_by_unifyapps",
+          "resourceVersion": 711,
+          "resourceName": "variable_by_unifyapps_create_list",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_slIf@_rr-1@y",
+        "id": "n_lList",
+        "index": 11,
+        "inputSchema": {
+          "type": "SCHEMA_AND_LAYOUT",
+          "dynamic": false,
+          "layout": {
+            "createList": {
+              "items": {
+                "ui:description": "Set the initial values of the list (defaults to empty)",
+                "ui:title": "Initial list items"
+              },
+              "ua:type": {
+                "ui:widget": "hidden"
+              },
+              "ui:order": [
+                "*",
+                "items"
+              ],
+              "ui:title": ""
+            },
+            "ua:title": {
+              "ui:widget": "hidden"
+            },
+            "ua:list_type": {
+              "ui:widget": "hidden"
+            }
+          },
+          "schema": {
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "ua:list_type": {
+                      "const": "OBJECT"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "createList": {
+                      "properties": {
+                        "items": {
+                          "properties": {},
+                          "type": "object"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "ua:list_type": {
+                      "const": "STRING"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "createList": {
+                      "properties": {
+                        "items": {
+                          "type": "string"
+                        },
+                        "source": {
+                          "format": "ua:source",
+                          "title": "List of String",
+                          "type": "string"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "ua:list_type": {
+                      "const": "INTEGER"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "createList": {
+                      "properties": {
+                        "items": {
+                          "type": "integer"
+                        },
+                        "source": {
+                          "format": "ua:source",
+                          "title": "List of Integers",
+                          "type": "string"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "ua:list_type": {
+                      "const": "NUMBER"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "createList": {
+                      "properties": {
+                        "items": {
+                          "type": "number"
+                        },
+                        "source": {
+                          "format": "ua:source",
+                          "title": "List of Numbers",
+                          "type": "string"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "ua:list_type": {
+                      "const": "BOOLEAN"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "createList": {
+                      "properties": {
+                        "items": {
+                          "type": "boolean"
+                        },
+                        "source": {
+                          "format": "ua:source",
+                          "title": "List of Booleans",
+                          "type": "string"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            ],
+            "format": "ua:list",
+            "type": "object",
+            "properties": {
+              "createList": {
+                "properties": {
+                  "items": {
+                    "additionalProperties": false,
+                    "properties": {},
+                    "type": [
+                      "object",
+                      "string",
+                      "number",
+                      "boolean",
+                      "integer"
+                    ]
+                  },
+                  "source": {
+                    "format": "ua:source",
+                    "title": "List Item Source",
+                    "type": "string"
+                  },
+                  "ua:type": {
+                    "default": "mappedArray",
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              },
+              "ua:list_type": {
+                "default": "OBJECT",
+                "oneOf": [
+                  {
+                    "const": "OBJECT",
+                    "title": "Object"
+                  },
+                  {
+                    "const": "STRING",
+                    "title": "String"
+                  },
+                  {
+                    "const": "NUMBER",
+                    "title": "Number"
+                  },
+                  {
+                    "const": "INTEGER",
+                    "title": "Integer"
+                  },
+                  {
+                    "const": "BOOLEAN",
+                    "title": "Boolean"
+                  }
+                ],
+                "title": "List Type",
+                "type": "string"
+              },
+              "ua:title": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "inputs": {
+          "createList": {
+            "ua:type": "mappedArray"
+          },
+          "ua:title": "l",
+          "ua:list_type": "OBJECT"
+        },
+        "outputSchema": {
+          "type": "SCHEMA",
+          "dynamic": false,
+          "schema": {
+            "type": "object",
+            "properties": {
+              "items": {
+                "disableActions": true,
+                "items": {
+                  "properties": {
+                    "fileType": {
+                      "type": "string"
+                    },
+                    "mimeType": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "size": {
+                      "type": "integer"
+                    },
+                    "source": {
+                      "type": "string"
+                    },
+                    "sourceType": {
+                      "type": "string"
+                    },
+                    "url": {
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
+                },
+                "title": "attachments",
+                "type": "array"
+              }
+            }
+          }
+        },
+        "skip": false,
+        "subTitle": "Variable by UnifyApps",
+        "title": "The list",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "loop",
+          "resourceVersion": 493,
+          "resourceName": "loop_for_each",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_slIf@_rr-1@y",
+        "id": "n_lLoop",
+        "index": 12,
+        "inputs": {
+          "repeatMode": "SINGLE",
+          "listSource": "{{ n_umap.outputs.result.users }}",
+          "captureIterations": false
+        },
+        "skip": false,
+        "subTitle": "Loop",
+        "title": "For each",
+        "type": "LOOP"
+      },
+      {
+        "context": {
+          "appName": "standard_entities",
+          "resourceName": "standard_entities_fetch_users_roles",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "n_lLoop@n_slIf@_rr-1@y@l",
+        "id": "n_urole",
+        "index": 13,
+        "inputs": {
+          "applicationId": "=IF(ISBLANK({{ n_set.outputs.objects[0].properties.legalAccess.applicationId }}), \"app-7d0745e1e831\", {{ n_set.outputs.objects[0].properties.legalAccess.applicationId }})",
+          "user": "{{ n_lLoop.outputs.item.id }}"
+        },
+        "options": {
+          "bulkheadConfig": {
+            "enabled": false,
+            "maxLeaseTimeUnit": "SECONDS",
+            "maxWaitDurationUnit": "SECONDS"
+          },
+          "businessHoursConfig": {
+            "enabled": false,
+            "waitForNextWindow": false
+          },
+          "cacheConfig": {
+            "enabled": false,
+            "usagePolicy": "ALWAYS",
+            "useInMemoryCache": false
+          },
+          "circuitBreakerConfig": {
+            "enabled": false
+          },
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "hookConfig": {
+            "enabled": false,
+            "postHooks": [],
+            "preHooks": []
+          },
+          "logConfig": {
+            "enabled": false,
+            "logPolicies": []
+          },
+          "rateLimitConfig": {
+            "enabled": false,
+            "waitForNextWindow": false
+          },
+          "retryConfig": {
+            "captureRetries": false,
+            "enabled": false
+          },
+          "stepError": "CONTINUE",
+          "telemetryConfig": {
+            "enableTelemetry": false,
+            "metricConfigs": []
+          },
+          "timeoutConfig": {
+            "enabled": false
+          }
+        },
+        "skip": false,
+        "subTitle": "Who is calling: their roles (LB-561: read for every call, since only legal may add; LB-493 read them only for Word)",
+        "title": "Their roles in the app",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceVersion": 56,
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_lLoop@n_slIf@_rr-1@y@l",
+        "id": "n_uleg",
+        "index": 14,
+        "inputs": {
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "legal": {
+                "type": "boolean"
+              }
+            },
+            "type": "object"
+          },
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "roles": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "sideNew": {
+                "items": {},
+                "type": "array"
+              },
+              "sideOld": {
+                "items": {},
+                "type": "array"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "code": "def asList = { Object v -> (v instanceof Collection) ? (v as List) : (v instanceof Object[] ? (v as List) : []) }\ndef str = { Object v -> String s = v == null ? '' : v.toString().trim(); (s.startsWith('{{') || s == 'null') ? '' : s }\nString rolesT = { Object r -> try { Object ur = (r instanceof Map) ? ((Map) r).get('userRoles') : r; ur == null ? '' : String.valueOf(ur instanceof Object[] ? (ur as List) : ur) } catch (e) { '' } }(binding.hasVariable('roles') ? roles : null)\nList side = (asList(binding.hasVariable('sideNew') ? sideNew : null) ?: asList(binding.hasVariable('sideOld') ? sideOld : null)).collect { str(it) }.findAll { it }\nreturn [legal: side.any { rolesT.contains(it) }]\n",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "roles": {
+              "userRoles": "{{ n_urole.outputs.userRoles }}"
+            },
+            "sideNew": "{{ n_set.outputs.objects[0].properties.legalAccess.legalSideRoleIds }}",
+            "sideOld": "{{ n_set.outputs.objects[0].properties.legalAccess.legalRoleIds }}"
+          }
+        },
+        "options": {
+          "bulkheadConfig": {
+            "enabled": false,
+            "maxLeaseTimeUnit": "SECONDS",
+            "maxWaitDurationUnit": "SECONDS"
+          },
+          "businessHoursConfig": {
+            "enabled": false,
+            "waitForNextWindow": false
+          },
+          "cacheConfig": {
+            "enabled": false,
+            "usagePolicy": "ALWAYS",
+            "useInMemoryCache": false
+          },
+          "circuitBreakerConfig": {
+            "enabled": false
+          },
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "hookConfig": {
+            "enabled": false,
+            "postHooks": [],
+            "preHooks": []
+          },
+          "logConfig": {
+            "enabled": false,
+            "logPolicies": []
+          },
+          "rateLimitConfig": {
+            "enabled": false,
+            "waitForNextWindow": false
+          },
+          "retryConfig": {
+            "captureRetries": false,
+            "enabled": false
+          },
+          "stepError": "STOP",
+          "telemetryConfig": {
+            "enableTelemetry": false,
+            "metricConfigs": []
+          },
+          "timeoutConfig": {
+            "enabled": false
+          }
+        },
+        "skip": false,
+        "subTitle": "Execute Groovy code",
+        "title": "On the legal side?",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "variable_by_unifyapps",
+          "resourceVersion": 0,
+          "resourceName": "variable_by_unifyapps_add_item_to_list",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_lLoop@n_slIf@_rr-1@y@l",
+        "id": "n_lAdd",
+        "index": 15,
+        "inputs": {
+          "itemToAdd": {
+            "email": "{{ n_lLoop.outputs.item.email }}",
+            "id": "{{ n_lLoop.outputs.item.id }}",
+            "legal": "{{ n_uleg.outputs.result.legal }}",
+            "name": "{{ n_lLoop.outputs.item.name }}"
+          },
+          "insertLocation": "END",
+          "captureAddedItem": false,
+          "listName": "{{ n_lList.outputs.items[0] }}"
+        },
+        "skip": false,
+        "subTitle": "Variable by UnifyApps",
+        "title": "Keep it",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceVersion": 56,
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_slIf@_rr-1@y",
+        "id": "n_cls",
+        "index": 20,
+        "inputs": {
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "app": {
+                "type": "string"
+              },
+              "error": {
+                "type": "string"
+              },
+              "inside": {
+                "description": "[{name, why: asker | deal team | legal}]",
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "known": {
+                "description": "false: who is there could not be read; show no warning",
+                "type": "boolean"
+              },
+              "more": {
+                "type": "boolean"
+              },
+              "ok": {
+                "type": "boolean"
+              },
+              "outside": {
+                "description": "[{name, email, otherCompany}]",
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "total": {
+                "type": "integer"
+              },
+              "where": {
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "ourTeam": {
+                "type": "string"
+              },
+              "people": {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "request": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "room": {
+                "additionalProperties": true,
+                "type": "object"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "code": "def asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof Collection) ? (v as List) : [] }\ndef str = { Object v -> String s = v == null ? '' : v.toString().trim(); (s.startsWith('{{') || s == 'null') ? '' : s }\nMap rq = asMap(binding.hasVariable('request') ? request : null), pr = asMap(rq.properties)\nMap room = asMap(binding.hasVariable('room') ? room : null)\nif (!(room.ok == true || str(room.ok) == 'true')) return [ok: true, error: 'Slack did not say who is in the channel: ' + (str(room.error) ?: 'no answer'), known: false,\n    app: 'slack', where: '', total: 0, inside: [], outside: [], more: false]\n// one person can have several users with one address (platform and app users): any of them counts\nMap byEmail = asList(binding.hasVariable('people') ? people : null).collect { asMap(it) }.groupBy { str(it.email) }\nMap sub = asMap(pr.submitter)\nList team = asList(pr.dealTeam).collect { Object t -> t instanceof Map ? str(((Map) t).userId) : str(t) }.findAll { it }\nString ourTeam = str(binding.hasVariable('ourTeam') ? ourTeam : null)\nList inside = [], outside = []\nasList(room.members).collect { asMap(it) }.findAll { str(it.bot) != 'true' && str(it.deleted) != 'true' }.each { Map m ->\n    String email = str(m.email).toLowerCase()\n    List us = asList(byEmail[email]).collect { asMap(it) }\n    List uids = us.collect { str(it.id) }.findAll { it }\n    String name = str(m.name) ?: (us ? str(us[0].name) : '') ?: email\n    String why = (email && str(sub.email).equalsIgnoreCase(email)) || (str(sub.userId) && str(sub.userId) in uids) ? 'asker' :\n                 uids.any { it in team } ? 'deal team' : (us.any { str(it.legal) == 'true' } ? 'legal' : '')\n    if (why) inside << [name: name, why: why]\n    else outside << [name: name, email: email, otherCompany: ourTeam && str(m.team) && str(m.team) != ourTeam]\n}\nint total = (room.total instanceof Number) ? (room.total as int) : (inside.size() + outside.size())\nreturn [ok: true, error: '', known: true, app: 'slack', where: '#' + str(room.name), total: total, inside: inside, outside: outside,\n        more: total > 50]\n",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "ourTeam": "{{ n_req.outputs.properties.thread.team }}",
+            "people": "{{ n_lList.outputs.items }}",
+            "request": "{{ n_req.outputs }}",
+            "room": "{{ n_sl.outputs }}"
+          }
+        },
+        "options": {
+          "bulkheadConfig": {
+            "enabled": false,
+            "maxLeaseTimeUnit": "SECONDS",
+            "maxWaitDurationUnit": "SECONDS"
+          },
+          "businessHoursConfig": {
+            "enabled": false,
+            "waitForNextWindow": false
+          },
+          "cacheConfig": {
+            "enabled": false,
+            "usagePolicy": "ALWAYS",
+            "useInMemoryCache": false
+          },
+          "circuitBreakerConfig": {
+            "enabled": false
+          },
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "hookConfig": {
+            "enabled": false,
+            "postHooks": [],
+            "preHooks": []
+          },
+          "logConfig": {
+            "enabled": false,
+            "logPolicies": []
+          },
+          "rateLimitConfig": {
+            "enabled": false,
+            "waitForNextWindow": false
+          },
+          "retryConfig": {
+            "captureRetries": false,
+            "enabled": false
+          },
+          "stepError": "STOP",
+          "telemetryConfig": {
+            "enableTelemetry": false,
+            "metricConfigs": []
+          },
+          "timeoutConfig": {
+            "enabled": false
+          }
+        },
+        "skip": false,
+        "subTitle": "Execute Groovy code",
+        "title": "Inside and outside",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceVersion": 1395,
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_slIf@_rr-1@y",
+        "id": "n_stopY",
+        "index": 21,
+        "inputs": {
+          "result": {
+            "app": "{{ n_cls.outputs.result.app }}",
+            "error": "{{ n_cls.outputs.result.error }}",
+            "inside": "{{ n_cls.outputs.result.inside }}",
+            "known": "{{ n_cls.outputs.result.known }}",
+            "more": "{{ n_cls.outputs.result.more }}",
+            "ok": "{{ n_cls.outputs.result.ok }}",
+            "outside": "{{ n_cls.outputs.result.outside }}",
+            "total": "{{ n_cls.outputs.result.total }}",
+            "where": "{{ n_cls.outputs.result.where }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceVersion": 1395,
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_slIf@_rr-1@n",
+        "id": "n_stopN",
+        "index": 22,
+        "inputs": {
+          "result": {
+            "app": "{{ n_gate.outputs.result.app }}",
+            "error": "{{ n_gate.outputs.result.error }}",
+            "inside": "{{ n_gate.outputs.result.inside }}",
+            "known": "{{ n_gate.outputs.result.known }}",
+            "more": "{{ n_gate.outputs.result.more }}",
+            "ok": "{{ n_gate.outputs.result.ok }}",
+            "outside": "{{ n_gate.outputs.result.outside }}",
+            "total": "{{ n_gate.outputs.result.total }}",
+            "where": "{{ n_gate.outputs.result.where }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Respond to automation",
+        "type": "STOP"
+      }
+    ],
+    "ownerUserId": 195542,
+    "settings": {
+      "enableNodeLevelLogging": true,
+      "enableRunLogging": true,
+      "enableVariableLogging": true,
+      "route": {
+        "default": false,
+        "tierName": "global"
+      }
+    },
+    "standard": true,
+    "version": 4,
+    "entityType": "WORKFLOW_DEFINITION"
+  }
+}

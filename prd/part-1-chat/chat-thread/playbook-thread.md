@@ -79,7 +79,7 @@ examples: [chat-thread.playbook-thread.x.today-another-device-opens-another-chat
 proofs: []
 sources:
   - fe:clavia/playbooks/PlaybookAgentThread.tsx "const asked = params.get('case') ?? undefined"
-  - fe:clavia/playbooks/PlaybookAgentThread.tsx "The conversation a playbook was last worked in, kept per browser so a reopen reads none."
+  - fe:clavia/playbooks/PlaybookAgentThread.tsx "The conversation a playbook was last worked in, kept per browser and per person so a reopen reads none."
   - fe:clavia/playbooks/PlaybookAgentThread.tsx "const { cases, isLoading } = useRecentCases(20, { newChat: false })"
   - fe:clavia/playbooks/playbookChat.ts "if (got.runtimeContext?.playbookId === playbookKey) return ids[i]!"
   - fe:clavia/playbooks/playbookChat.ts "if (sourceId && agentPlaybookOf(got.messages)?.entityId === sourceId) return ids[i]!"

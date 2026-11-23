@@ -1,0 +1,876 @@
+{
+  "schemaVersion": 1,
+  "key": "WORKFLOW_DEFINITION:6ae9156156566c7449e7fec5",
+  "entityType": "WORKFLOW_DEFINITION",
+  "id": "6ae9156156566c7449e7fec5",
+  "version": 19,
+  "cachedAt": "2026-11-23T16:45:45.087Z",
+  "source": "solution-refresh",
+  "ref": {
+    "id": "6ae9156156566c7449e7fec5",
+    "type": "WORKFLOW_DEFINITION",
+    "state": "COMPLETED"
+  },
+  "entity": {
+    "appsUsed": [],
+    "createdTime": 1794322905473,
+    "deleted": false,
+    "deployedVersion": 11,
+    "deploymentState": {
+      "deployedAt": 1795136419163,
+      "deployedBy": 19752,
+      "deployedDefinitionId": "6aff9ba39e61322df8d1dcd5",
+      "deploymentNotes": "Side-and-level access (dec.2026-11-19.side-and-level-roles-given-by-six-teams): gates read legalAccess side+level roles; no team/role ids in code.",
+      "status": "DEPLOYED",
+      "version": 11,
+      "workflowVersion": 19
+    },
+    "description": "Creates a blank draft playbook (version 1, no name or description) with one empty clause under General, for a caller who holds the Legal role or an Admin role. The caller becomes the owner. Refuses anyone else and writes nothing. LB-300.",
+    "edges": [
+      {
+        "fromNodeId": "n_2zn93",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_lgAcc",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_lgAcc",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_yvt5x",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_yvt5x",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_uv10o",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_yvt5x",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_6yava",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_uv10o",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_6yava",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_6yava",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_env9k",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_env9k",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_t1loj",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_t1loj",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_nlz0s",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_t1loj",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_qondr",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_nlz0s",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_qondr",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_qondr",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_g9woy",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_g9woy",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_kbx16",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_g9woy",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_xnkm4",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_kbx16",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_xnkm4",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_xnkm4",
+        "name": "success",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_qw0fi",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_xnkm4",
+        "name": "error",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_o8087",
+        "type": "error"
+      },
+      {
+        "fromNodeId": "n_qw0fi",
+        "name": "success",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_9wxg0",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_qw0fi",
+        "name": "error",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_q82t1",
+        "type": "error"
+      }
+    ],
+    "grants": {
+      "configs": [
+        {
+          "permissions": [
+            "CE",
+            "VIEW_RUNS",
+            "V"
+          ],
+          "principalType": "GLOBAL"
+        }
+      ]
+    },
+    "id": "6ae9156156566c7449e7fec5",
+    "lastModifiedBy": 19752,
+    "lastPlatformUpdateBy": 19752,
+    "lastPlatformUpdateOn": 1795136419164,
+    "lcName": "lb | playbook.create",
+    "modifiedTime": 1795136419164,
+    "name": "LB | playbook.create",
+    "nodes": [
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_from_automation"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "um6vf-1",
+        "id": "n_2zn93",
+        "index": 1,
+        "inputs": {
+          "result": {
+            "properties": {
+              "id": {
+                "title": "Record id",
+                "type": "string"
+              },
+              "message": {
+                "title": "Message",
+                "type": "string"
+              },
+              "playbook_key": {
+                "title": "Playbook key",
+                "type": "string"
+              },
+              "success": {
+                "title": "Success",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "success",
+              "message"
+            ],
+            "type": "object"
+          },
+          "setup": {
+            "properties": {
+              "playbook_key": {
+                "title": "Playbook key (optional; the server makes one when blank)",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Trigger from automation",
+        "trigger": {
+          "type": "CALLABLE"
+        },
+        "type": "START"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "um6vf-1",
+        "id": "n_lgAcc",
+        "index": 2,
+        "inputs": {
+          "triggerInputCondition": {
+            "operator": "AND",
+            "filters": [
+              {
+                "property": "properties_key",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "default"
+                }
+              }
+            ]
+          },
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "legal_intake_settings",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "page": {
+            "limit": 1,
+            "offset": 0,
+            "paginateBy": "OFFSET"
+          },
+          "fields": [
+            "properties.legalAccess"
+          ],
+          "includeTotalCount": false,
+          "numberOfRecordsToFetch": "MULTIPLE",
+          "readThroughSessionVariables": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Read who counts as legal on this tenant (Settings legalAccess)",
+        "title": "Fetch records",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "um6vf-1",
+        "id": "n_yvt5x",
+        "index": 3,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ __RUN__.outputs.isAnonymousUser }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": true
+              }
+            },
+            {
+              "property": "{{ __RUN__.outputs.userId }}",
+              "filter": {
+                "operator": "MISSING"
+              }
+            },
+            {
+              "property": "{{ __RUN__.outputs.userId }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": 0
+              }
+            },
+            {
+              "property": "{{ __RUN__.outputs.userId }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": -1
+              }
+            }
+          ],
+          "operator": "OR"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Rule 1: refuse an anonymous or missing caller before anything else",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_yvt5x@um6vf-1@y",
+        "id": "n_uv10o",
+        "index": 4,
+        "inputs": {
+          "result": {
+            "id": "=\"\"",
+            "message": "Only the Legal team can create a playbook. Nothing was written.",
+            "playbook_key": "=\"\"",
+            "success": false
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Refuse: not signed in",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "standard_entities",
+          "resourceName": "standard_entities_fetch_users_roles",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "um6vf-1",
+        "id": "n_6yava",
+        "index": 5,
+        "inputs": {
+          "applicationId": "=IF(ISBLANK({{ n_lgAcc.outputs.objects[0].properties.legalAccess.applicationId }}), \"app-7d0745e1e831\", {{ n_lgAcc.outputs.objects[0].properties.legalAccess.applicationId }})",
+          "user": "{{ __RUN__.outputs.userId }}"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Read the caller's roles (a failed read counts as not legal)",
+        "title": "Fetch users roles",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceName": "code_by_unifyapps_javascript",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "um6vf-1",
+        "id": "n_env9k",
+        "index": 6,
+        "inputs": {
+          "output": {
+            "properties": {
+              "clause_key": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              },
+              "now": {
+                "type": "integer"
+              },
+              "ok": {
+                "type": "boolean"
+              },
+              "playbook_key": {
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "input": {
+            "properties": {
+              "anon": {
+                "type": "boolean"
+              },
+              "legalAccess": {
+                "type": "object"
+              },
+              "playbook_key": {
+                "type": "string"
+              },
+              "roles": {
+                "type": "object"
+              },
+              "userId": {
+                "type": "string"
+              },
+              "teams": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            },
+            "type": "object"
+          },
+          "code": "// a Legal user holds a Legal side role named in legal_intake_settings.legalAccess (obj-lb-playbook.create.r.only-the-legal-team-creates)\nvar LEGAL_ACCESS_T = (typeof legalAccess !== 'undefined' && legalAccess !== null && typeof legalAccess === 'object') ? legalAccess : null;\nif (LEGAL_ACCESS_T !== null && typeof LEGAL_ACCESS_T.toJSONString === 'function') LEGAL_ACCESS_T = JSON.parse(String(LEGAL_ACCESS_T.toJSONString()));\n// side and level come only from legal_intake_settings.legalAccess (dec.2026-11-19.side-and-level-roles-given-by-six-teams): never a team, never an id kept in code,\n// no fallback; an empty or unreadable key counts nobody in.\nfunction idsIn(v) { var s = ''; try { v = plain(v); s = (v !== null && typeof v === 'object') ? JSON.stringify(v) : String(v === undefined || v === null ? '' : v); } catch (e) { s = String(v); } return (s.match(/\\b[0-9a-fA-F]{24}\\b/g) || []).map(function (x) { return x.toLowerCase(); }); }\nvar LEGAL_SIDE = idsIn(LEGAL_ACCESS_T ? LEGAL_ACCESS_T.legalSideRoleIds : null);\nvar KEY_RE = /^playbook-[a-z0-9]{1,40}$/;\nfunction plain(v) { if (v !== null && typeof v === 'object' && typeof v.toJSONString === 'function') return JSON.parse(String(v.toJSONString())); if (Array.isArray(v)) return v.map(plain); return v; }\nfunction list(v) { v = plain(v); if (Array.isArray(v)) return v.map(String); var out = []; if (v !== null && typeof v === 'object' && typeof v.length === 'number') { for (var i = 0; i < v.length; i++) out.push(String(v[i])); } else if (v !== null && typeof v === 'object' && typeof v.size === 'function') { for (var j = 0; j < v.size(); j++) out.push(String(v.get(j))); } return out; }\nfunction given(v) { return typeof v !== 'undefined' && v !== null && String(v).trim() !== ''; }\nfunction token() { var a = 'abcdefghijklmnopqrstuvwxyz0123456789'; var s = ''; for (var i = 0; i < 6; i++) s += a.charAt(Math.floor(Math.random() * a.length)); return s; }\nvar IN = {\n  userId: typeof userId !== 'undefined' ? userId : null,\n  anon: typeof anon !== 'undefined' ? anon : null,\n  roles: typeof roles !== 'undefined' ? roles : null,\n  playbook_key: typeof playbook_key !== 'undefined' ? playbook_key : null\n};\nfunction main() {\n  var out = { ok: false, message: 'Only the Legal team can create a playbook. Nothing was written.', playbook_key: '', clause_key: '', now: Date.now() };\n  var uid = given(IN.userId) ? String(IN.userId).trim() : '';\n  var isAnon = given(IN.anon) && String(IN.anon) === 'true';\n  if (isAnon || uid === '' || uid === '0' || uid === '-1' || uid === 'undefined' || uid === 'null') return out;\n  var rolesIn = plain(IN.roles);\n  var myRoles = idsIn(rolesIn !== null && typeof rolesIn === 'object' && rolesIn.userRoles !== undefined ? rolesIn.userRoles : rolesIn);\n  var isLegal = LEGAL_SIDE.length > 0 && myRoles.some(function (r) { return LEGAL_SIDE.indexOf(r) >= 0; });\n  if (!isLegal) return out;\n  var key = given(IN.playbook_key) ? String(IN.playbook_key).trim() : ('playbook-' + token());\n  if (!KEY_RE.test(key)) { out.message = 'playbook_key must be playbook- followed by 1 to 40 lowercase letters or digits. Nothing was written.'; return out; }\n  out.ok = true;\n  out.message = 'Created draft playbook ' + key + '.';\n  out.playbook_key = key;\n  out.clause_key = key + '-' + token();\n  return out;\n}\nresult = main();",
+          "isAsync": false,
+          "parameters": {
+            "anon": "{{ __RUN__.outputs.isAnonymousUser }}",
+            "legalAccess": "{{ n_lgAcc.outputs.objects[0].properties.legalAccess }}",
+            "playbook_key": "{{ n_2zn93.outputs.playbook_key }}",
+            "roles": "{{ n_6yava.outputs }}",
+            "userId": "{{ __RUN__.outputs.userId }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Rule 2 and 3: check the caller is Legal and the key, and make the keys",
+        "title": "Execute Javascript",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "um6vf-1",
+        "id": "n_t1loj",
+        "index": 7,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_env9k.outputs.result.ok }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": false
+              }
+            },
+            {
+              "property": "{{ n_env9k.outputs.result.ok }}",
+              "filter": {
+                "operator": "MISSING"
+              }
+            }
+          ],
+          "operator": "OR"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Refused?",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_t1loj@um6vf-1@y",
+        "id": "n_nlz0s",
+        "index": 8,
+        "inputs": {
+          "result": {
+            "id": "=\"\"",
+            "message": "{{ n_env9k.outputs.result.message }}",
+            "playbook_key": "=\"\"",
+            "success": false
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Report the refusal, writing nothing",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "um6vf-1",
+        "id": "n_qondr",
+        "index": 9,
+        "inputs": {
+          "triggerInputCondition": {
+            "operator": "AND",
+            "filters": [
+              {
+                "property": "properties_playbook_key",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "{{ n_env9k.outputs.result.playbook_key }}"
+                }
+              }
+            ]
+          },
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "OBJ_lb_playbook",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "page": {
+            "limit": 1,
+            "offset": 0,
+            "paginateBy": "OFFSET"
+          },
+          "fields": [
+            "properties.playbook_key"
+          ],
+          "includeTotalCount": false,
+          "numberOfRecordsToFetch": "MULTIPLE",
+          "readThroughSessionVariables": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Look for a playbook that already has this key",
+        "title": "Fetch records",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "um6vf-1",
+        "id": "n_g9woy",
+        "index": 10,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_qondr.outputs.objects[0].id }}",
+              "filter": {
+                "operator": "EXISTS"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Key already taken?",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_g9woy@um6vf-1@y",
+        "id": "n_kbx16",
+        "index": 11,
+        "inputs": {
+          "result": {
+            "id": "=\"\"",
+            "message": "A playbook with this key already exists. Nothing was written.",
+            "playbook_key": "=\"\"",
+            "success": false
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Refuse a key in use, writing nothing",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_create_record",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "MANUAL",
+        "groupId": "um6vf-1",
+        "id": "n_xnkm4",
+        "index": 12,
+        "inputs": {
+          "useRawPayload": false,
+          "writeThroughSessionVariables": false,
+          "object_type": "OBJ_lb_playbook",
+          "skipIfBlank": false,
+          "inlineRefresh": false,
+          "record": {
+            "description": "=\"\"",
+            "name": "=\"\"",
+            "playbook_key": "{{ n_env9k.outputs.result.playbook_key }}",
+            "status": "draft",
+            "updated_at": "{{ n_env9k.outputs.result.now }}",
+            "version": 1
+          },
+          "skipSchemaValidation": false,
+          "useUuid": false,
+          "batching": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "MANUAL"
+        },
+        "skip": false,
+        "subTitle": "Rule 4: create the blank draft playbook (the platform stamps the caller as owner)",
+        "title": "Create record",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_create_record",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "MANUAL",
+        "groupId": "n_xnkm4@um6vf-1@success",
+        "id": "n_qw0fi",
+        "index": 13,
+        "inputs": {
+          "useRawPayload": false,
+          "writeThroughSessionVariables": false,
+          "object_type": "OBJ_lb_playbook_clause",
+          "skipIfBlank": false,
+          "inlineRefresh": false,
+          "record": {
+            "clause_key": "{{ n_env9k.outputs.result.clause_key }}",
+            "clause_order": 1,
+            "covers": "=\"\"",
+            "fallback_1": "=\"\"",
+            "fallback_1_drafting": "=\"\"",
+            "fallback_2": "=\"\"",
+            "fallback_2_drafting": "=\"\"",
+            "fallback_3": "=\"\"",
+            "fallback_3_drafting": "=\"\"",
+            "fallback_4": "=\"\"",
+            "fallback_4_drafting": "=\"\"",
+            "not_acceptable": "=\"\"",
+            "not_acceptable_drafting": "=\"\"",
+            "playbook": "{{ n_env9k.outputs.result.playbook_key }}",
+            "section": "General",
+            "section_order": 1,
+            "starting_drafting": "=\"\"",
+            "starting_position": "=\"\"",
+            "title": "=\"\""
+          },
+          "skipSchemaValidation": false,
+          "useUuid": false,
+          "batching": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "MANUAL"
+        },
+        "skip": false,
+        "subTitle": "Rule 5: create the one empty clause under General",
+        "title": "Create record",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_qw0fi@n_xnkm4@um6vf-1@success@success",
+        "id": "n_9wxg0",
+        "index": 14,
+        "inputs": {
+          "result": {
+            "id": "{{ n_xnkm4.outputs.id }}",
+            "message": "{{ n_env9k.outputs.result.message }}",
+            "playbook_key": "{{ n_env9k.outputs.result.playbook_key }}",
+            "success": true
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Report the new draft",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_qw0fi@n_xnkm4@um6vf-1@success@error",
+        "id": "n_q82t1",
+        "index": 15,
+        "inputs": {
+          "result": {
+            "id": "{{ n_xnkm4.outputs.id }}",
+            "message": "This playbook could not be created.",
+            "playbook_key": "{{ n_env9k.outputs.result.playbook_key }}",
+            "success": false
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "The draft stays with no clause: say so, with its key so the sheet can offer Add Clause",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_xnkm4@um6vf-1@error",
+        "id": "n_o8087",
+        "index": 16,
+        "inputs": {
+          "result": {
+            "id": "=\"\"",
+            "message": "This playbook could not be created. Nothing was written.",
+            "playbook_key": "=\"\"",
+            "success": false
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "The playbook row was not written",
+        "title": "Respond to automation",
+        "type": "STOP"
+      }
+    ],
+    "ownerUserId": -1,
+    "settings": {
+      "enableNodeLevelLogging": true,
+      "enableRunLogging": true,
+      "enableVariableLogging": true,
+      "route": {
+        "default": false,
+        "tierName": "global"
+      }
+    },
+    "standard": false,
+    "tags": [
+      "AI Generated",
+      "Nebula",
+      "Clavia-legal"
+    ],
+    "version": 19,
+    "entityType": "WORKFLOW_DEFINITION"
+  }
+}

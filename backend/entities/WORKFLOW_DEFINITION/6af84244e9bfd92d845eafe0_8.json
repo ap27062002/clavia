@@ -1,0 +1,2726 @@
+{
+  "schemaVersion": 1,
+  "key": "WORKFLOW_DEFINITION:6af84244e9bfd92d845eafe0",
+  "entityType": "WORKFLOW_DEFINITION",
+  "id": "6af84244e9bfd92d845eafe0",
+  "version": 8,
+  "cachedAt": "2026-11-23T16:45:44.485Z",
+  "source": "solution-refresh",
+  "ref": {
+    "id": "6af84244e9bfd92d845eafe0",
+    "type": "WORKFLOW_DEFINITION",
+    "state": "COMPLETED"
+  },
+  "entity": {
+    "appsUsed": [],
+    "createdTime": 1794654788099,
+    "deleted": false,
+    "description": "LB-762 one-off move, run once per tenant by a developer. Copies each OBJ_lb_playbook_clause row's fallback_1..fallback_4 (with drafting) into its `fallbacks` list once, straight to the clause store (never through LB | playbook.edit), closing up a fallback whose words and drafting are both empty, splitting a folded Fallback 4 at its line breaks only where the playbook holds an Enterprise Brain id, restoring each touched playbook's updated_at to its value before the move, and ending with a count check. A clause whose `fallbacks` list is already non-empty is left as it is. Pass only_playbook_keys to limit the move to named playbooks (used for testing); leave it empty for the real, tenant-wide run.",
+    "edges": [
+      {
+        "fromNodeId": "n_c1o37",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_37fwg",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_37fwg",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_hzw4p",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_hzw4p",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_r5575",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_r5575",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_iew98",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_iew98",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_0mjus",
+        "type": "loop"
+      },
+      {
+        "fromNodeId": "n_iew98",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_jdoxa",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_0mjus",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_ea0gz",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_ea0gz",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_ons9y",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_ons9y",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_kt1lp",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_ons9y",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_qilc6",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_kt1lp",
+        "name": "loopback",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_iew98",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_qilc6",
+        "name": "loopback",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_iew98",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_jdoxa",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_ci7r8",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_ci7r8",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_9i051",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_9i051",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_bm67x",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_bm67x",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_441hq",
+        "type": "loop"
+      },
+      {
+        "fromNodeId": "n_bm67x",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_cijqi",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_441hq",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_bgws9",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_bgws9",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_ha499",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_ha499",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_30epu",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_ha499",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_sioqz",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_30epu",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_sioqz",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_sioqz",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_vdmit",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_vdmit",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_l8heg",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_vdmit",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_fci0c",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_l8heg",
+        "name": "loopback",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_bm67x",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_fci0c",
+        "name": "loopback",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_bm67x",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_cijqi",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_zg2h9",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_zg2h9",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_py1u0",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_zg2h9",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_vd0j8",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_py1u0",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_vd0j8",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_vd0j8",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_87ruc",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_87ruc",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_pbzrs",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_pbzrs",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_j8wu1",
+        "type": "loop"
+      },
+      {
+        "fromNodeId": "n_pbzrs",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_a6zbn",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_j8wu1",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_wg4ri",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_wg4ri",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_n4cmx",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_n4cmx",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_qo1tv",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_qo1tv",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_3jbgm",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_3jbgm",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_hwu7d",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_3jbgm",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_vl1uw",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_hwu7d",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_vl1uw",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_vl1uw",
+        "name": "loopback",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_pbzrs",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_a6zbn",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_plas8",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_plas8",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_eyl6q",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_eyl6q",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_ovy8c",
+        "type": "loop"
+      },
+      {
+        "fromNodeId": "n_eyl6q",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_01315",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_ovy8c",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_9bq25",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_9bq25",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_810h5",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_810h5",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_w1bo7",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_810h5",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_e8u8s",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_w1bo7",
+        "name": "loopback",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_eyl6q",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_e8u8s",
+        "name": "loopback",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_eyl6q",
+        "type": "next"
+      }
+    ],
+    "id": "6af84244e9bfd92d845eafe0",
+    "lastModifiedBy": 201467,
+    "lastPlatformUpdateBy": 201467,
+    "lastPlatformUpdateOn": 1794655772493,
+    "lcName": "lb | playbook.fallback_move",
+    "modifiedTime": 1794655772493,
+    "name": "LB | playbook.fallback_move",
+    "nodes": [
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_from_automation"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "8uz58-1",
+        "id": "n_c1o37",
+        "index": 1,
+        "inputs": {
+          "result": {
+            "type": "object",
+            "properties": {
+              "scanned": {
+                "type": "number"
+              },
+              "already_list": {
+                "type": "number"
+              },
+              "moved": {
+                "type": "number"
+              },
+              "split_fold": {
+                "type": "number"
+              },
+              "left_empty": {
+                "type": "number"
+              },
+              "stamp_restored": {
+                "type": "number"
+              },
+              "stamp_mismatch": {
+                "type": "number"
+              },
+              "check_violations": {
+                "type": "number"
+              },
+              "dry_run": {
+                "type": "boolean"
+              }
+            }
+          },
+          "setup": {
+            "type": "object",
+            "properties": {
+              "dry_run": {
+                "type": "boolean",
+                "description": "true (default): count only, write nothing. false: write for real."
+              },
+              "only_playbook_keys": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "When non-empty, only clauses whose playbook key is in this list are touched."
+              },
+              "page_size": {
+                "type": "number",
+                "description": "Page size for paging through OBJ_lb_playbook and OBJ_lb_playbook_clause. Default 200."
+              }
+            }
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Trigger from automation",
+        "trigger": {
+          "type": "CALLABLE"
+        },
+        "type": "START"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceName": "code_by_unifyapps_javascript",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "8uz58-1",
+        "id": "n_37fwg",
+        "index": 2,
+        "inputs": {
+          "output": {
+            "type": "object",
+            "properties": {
+              "dryRun": {
+                "type": "boolean"
+              },
+              "onlyKeys": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "pageSize": {
+                "type": "number"
+              },
+              "hasScope": {
+                "type": "boolean"
+              }
+            }
+          },
+          "input": {
+            "type": "object",
+            "properties": {
+              "dryRunIn": {
+                "type": "boolean"
+              },
+              "onlyKeysIn": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "pageSizeIn": {
+                "type": "number"
+              }
+            }
+          },
+          "code": "const dryRun = (dryRunIn === undefined || dryRunIn === null) ? true : dryRunIn;\nconst onlyKeys = Array.isArray(onlyKeysIn) ? onlyKeysIn.filter((k) => typeof k === 'string' && k.length > 0) : [];\nconst pageSize = (pageSizeIn === undefined || pageSizeIn === null || pageSizeIn <= 0) ? 200 : pageSizeIn;\nresult = { dryRun: dryRun, onlyKeys: onlyKeys, pageSize: pageSize, hasScope: onlyKeys.length > 0 };",
+          "isAsync": false,
+          "parameters": {
+            "dryRunIn": "{{ n_c1o37.outputs.dry_run }}",
+            "onlyKeysIn": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_c1o37.outputs.only_playbook_keys }}",
+              "items": "{{ n_c1o37.outputs.only_playbook_keys[0] }}"
+            },
+            "pageSizeIn": "{{ n_c1o37.outputs.page_size }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "dry_run defaults true, only_playbook_keys defaults [], page_size defaults 200",
+        "title": "Execute Javascript",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "variable_by_unifyapps",
+          "resourceName": "variable_by_unifyapps_create_variables",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "8uz58-1",
+        "id": "n_hzw4p",
+        "index": 3,
+        "inputSchema": {
+          "type": "SCHEMA_AND_LAYOUT",
+          "dynamic": false,
+          "layout": {},
+          "schema": {
+            "additionalProperties": false,
+            "type": "object",
+            "properties": {
+              "offset": {
+                "type": "integer",
+                "default": 0,
+                "title": "Offset"
+              },
+              "hasMore": {
+                "type": "boolean",
+                "default": true,
+                "title": "Has More"
+              },
+              "info": {
+                "type": "object",
+                "properties": {},
+                "additionalProperties": false,
+                "required": [],
+                "default": {},
+                "title": "Info"
+              }
+            },
+            "required": [
+              "offset",
+              "hasMore",
+              "info"
+            ]
+          }
+        },
+        "inputs": {
+          "offset": 0,
+          "hasMore": true,
+          "info": {}
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "outputSchema": {
+          "type": "SCHEMA",
+          "dynamic": false,
+          "schema": {
+            "additionalProperties": false,
+            "type": "object",
+            "properties": {
+              "offset": {
+                "type": "integer",
+                "default": 0,
+                "title": "Offset"
+              },
+              "hasMore": {
+                "type": "boolean",
+                "default": true,
+                "title": "Has More"
+              },
+              "info": {
+                "type": "object",
+                "properties": {},
+                "additionalProperties": false,
+                "required": [],
+                "default": {},
+                "title": "Info"
+              }
+            },
+            "required": [
+              "offset",
+              "hasMore",
+              "info"
+            ]
+          }
+        },
+        "skip": false,
+        "subTitle": "--- Phase 1: page OBJ_lb_playbook to the end. Build the EB-id set and each playbook's updated_at before the move ---",
+        "title": "Create variables",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "variable_by_unifyapps",
+          "resourceName": "variable_by_unifyapps_update_variables",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "8uz58-1",
+        "id": "n_r5575",
+        "index": 4,
+        "inputs": {
+          "variables": [
+            {
+              "source": "{{ n_hzw4p.outputs.info }}",
+              "value": {
+                "__seed": true
+              }
+            }
+          ]
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "keys are read out.",
+        "title": "Update variables",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "loop",
+          "resourceName": "loop_while",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "8uz58-1",
+        "id": "n_iew98",
+        "index": 5,
+        "inputs": {
+          "condition": {
+            "filters": [
+              {
+                "property": "{{ n_hzw4p.outputs.hasMore }}",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": true
+                }
+              }
+            ],
+            "operator": "AND"
+          },
+          "captureIterations": true
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Loop",
+        "title": "While loop",
+        "type": "LOOP"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_iew98@8uz58-1@l",
+        "id": "n_0mjus",
+        "index": 6,
+        "inputs": {
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "OBJ_lb_playbook",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "sortBy": [
+            {
+              "field": "properties_playbook_key",
+              "order": "ASC"
+            }
+          ],
+          "translationsOption": "DEFAULT",
+          "page": {
+            "paginateBy": "OFFSET",
+            "limit": "{{ n_37fwg.outputs.result.pageSize }}",
+            "offset": "{{ n_hzw4p.outputs.offset }}"
+          },
+          "numberOfRecordsToFetch": "MULTIPLE",
+          "readThroughSessionVariables": false,
+          "fields": [
+            "properties.playbook_key",
+            "properties.source_eb_playbook_id",
+            "properties.updated_at"
+          ],
+          "includeTotalCount": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Fetch one page of playbooks, only the fields this move reads",
+        "title": "Fetch records",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceName": "code_by_unifyapps_javascript",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_iew98@8uz58-1@l",
+        "id": "n_ea0gz",
+        "index": 7,
+        "inputs": {
+          "output": {
+            "type": "object",
+            "properties": {
+              "info": {
+                "type": "object"
+              },
+              "debugError": {
+                "type": "string"
+              }
+            }
+          },
+          "input": {
+            "type": "object",
+            "properties": {
+              "rows": {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                }
+              },
+              "prevInfo": {
+                "type": "object"
+              }
+            }
+          },
+          "code": "const info = Object.assign({}, prevInfo);\nfor (const row of rows) {\n  const p = row.properties || {};\n  const key = p.playbook_key || row.id;\n  info[key] = {\n    ebId: !!(p.source_eb_playbook_id && String(p.source_eb_playbook_id).trim() !== ''),\n    before: (typeof p.updated_at === 'number') ? p.updated_at : null,\n  };\n}\nresult = { info: info, debugError: '' };",
+          "isAsync": false,
+          "parameters": {
+            "rows": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_0mjus.outputs.objects }}",
+              "items": "{{ n_0mjus.outputs.objects[0] }}"
+            },
+            "prevInfo": "{{ n_hzw4p.outputs.info }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Merge this page into the running playbook-info map (key -> { ebId, before })",
+        "title": "Execute Javascript",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_iew98@8uz58-1@l",
+        "id": "n_ons9y",
+        "index": 8,
+        "inputs": {
+          "filters": [
+            {
+              "property": "=LEN({{ n_0mjus.outputs.objects }})",
+              "filter": {
+                "operator": "LT",
+                "value": "{{ n_37fwg.outputs.result.pageSize }}"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Advance paging, or stop on a short page",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "variable_by_unifyapps",
+          "resourceName": "variable_by_unifyapps_update_variables",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_ons9y@n_iew98@8uz58-1@l@y",
+        "id": "n_kt1lp",
+        "index": 9,
+        "inputs": {
+          "variables": [
+            {
+              "source": "{{ n_hzw4p.outputs.info }}",
+              "value": "{{ n_ea0gz.outputs.result.info }}"
+            },
+            {
+              "source": "{{ n_hzw4p.outputs.hasMore }}",
+              "value": false
+            }
+          ]
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Variable by UnifyApps",
+        "title": "Update variables",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "variable_by_unifyapps",
+          "resourceName": "variable_by_unifyapps_update_variables",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_ons9y@n_iew98@8uz58-1@l@n",
+        "id": "n_qilc6",
+        "index": 10,
+        "inputs": {
+          "variables": [
+            {
+              "source": "{{ n_hzw4p.outputs.info }}",
+              "value": "{{ n_ea0gz.outputs.result.info }}"
+            },
+            {
+              "source": "{{ n_hzw4p.outputs.offset }}",
+              "value": "=SUM({{ n_hzw4p.outputs.offset }},{{ n_37fwg.outputs.result.pageSize }})"
+            }
+          ]
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Variable by UnifyApps",
+        "title": "Update variables",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "variable_by_unifyapps",
+          "resourceName": "variable_by_unifyapps_create_variables",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "8uz58-1",
+        "id": "n_jdoxa",
+        "index": 11,
+        "inputSchema": {
+          "type": "SCHEMA_AND_LAYOUT",
+          "dynamic": false,
+          "layout": {},
+          "schema": {
+            "additionalProperties": false,
+            "type": "object",
+            "properties": {
+              "scanned": {
+                "type": "integer",
+                "default": 0,
+                "title": "Scanned"
+              },
+              "alreadyList": {
+                "type": "integer",
+                "default": 0,
+                "title": "Already List"
+              },
+              "moved": {
+                "type": "integer",
+                "default": 0,
+                "title": "Moved"
+              },
+              "splitFold": {
+                "type": "integer",
+                "default": 0,
+                "title": "Split Fold"
+              },
+              "leftEmpty": {
+                "type": "integer",
+                "default": 0,
+                "title": "Left Empty"
+              },
+              "touched": {
+                "type": "object",
+                "properties": {},
+                "additionalProperties": false,
+                "required": [],
+                "default": {},
+                "title": "Touched"
+              }
+            },
+            "required": [
+              "scanned",
+              "alreadyList",
+              "moved",
+              "splitFold",
+              "leftEmpty",
+              "touched"
+            ]
+          }
+        },
+        "inputs": {
+          "touched": {},
+          "leftEmpty": 0,
+          "scanned": 0,
+          "alreadyList": 0,
+          "moved": 0,
+          "splitFold": 0
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "outputSchema": {
+          "type": "SCHEMA",
+          "dynamic": false,
+          "schema": {
+            "additionalProperties": false,
+            "type": "object",
+            "properties": {
+              "scanned": {
+                "type": "integer",
+                "default": 0,
+                "title": "Scanned"
+              },
+              "alreadyList": {
+                "type": "integer",
+                "default": 0,
+                "title": "Already List"
+              },
+              "moved": {
+                "type": "integer",
+                "default": 0,
+                "title": "Moved"
+              },
+              "splitFold": {
+                "type": "integer",
+                "default": 0,
+                "title": "Split Fold"
+              },
+              "leftEmpty": {
+                "type": "integer",
+                "default": 0,
+                "title": "Left Empty"
+              },
+              "touched": {
+                "type": "object",
+                "properties": {},
+                "additionalProperties": false,
+                "required": [],
+                "default": {},
+                "title": "Touched"
+              }
+            },
+            "required": [
+              "scanned",
+              "alreadyList",
+              "moved",
+              "splitFold",
+              "leftEmpty",
+              "touched"
+            ]
+          }
+        },
+        "skip": false,
+        "subTitle": "--- Phase 2: page OBJ_lb_playbook_clause to the end, on a fixed sort, and move each in-scope clause ---",
+        "title": "Create variables",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "variable_by_unifyapps",
+          "resourceName": "variable_by_unifyapps_update_variables",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "8uz58-1",
+        "id": "n_ci7r8",
+        "index": 12,
+        "inputs": {
+          "variables": [
+            {
+              "source": "{{ n_jdoxa.outputs.touched }}",
+              "value": {
+                "__seed": true
+              }
+            }
+          ]
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Same empty-object fix as pbState.info above",
+        "title": "Update variables",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "variable_by_unifyapps",
+          "resourceName": "variable_by_unifyapps_create_variables",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "8uz58-1",
+        "id": "n_9i051",
+        "index": 13,
+        "inputSchema": {
+          "type": "SCHEMA_AND_LAYOUT",
+          "dynamic": false,
+          "layout": {},
+          "schema": {
+            "additionalProperties": false,
+            "type": "object",
+            "properties": {
+              "offset": {
+                "type": "integer",
+                "default": 0,
+                "title": "Offset"
+              },
+              "hasMore": {
+                "type": "boolean",
+                "default": true,
+                "title": "Has More"
+              }
+            },
+            "required": [
+              "offset",
+              "hasMore"
+            ]
+          }
+        },
+        "inputs": {
+          "offset": 0,
+          "hasMore": true
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "outputSchema": {
+          "type": "SCHEMA",
+          "dynamic": false,
+          "schema": {
+            "additionalProperties": false,
+            "type": "object",
+            "properties": {
+              "offset": {
+                "type": "integer",
+                "default": 0,
+                "title": "Offset"
+              },
+              "hasMore": {
+                "type": "boolean",
+                "default": true,
+                "title": "Has More"
+              }
+            },
+            "required": [
+              "offset",
+              "hasMore"
+            ]
+          }
+        },
+        "skip": false,
+        "subTitle": "Variable by UnifyApps",
+        "title": "Create variables",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "loop",
+          "resourceName": "loop_while",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "8uz58-1",
+        "id": "n_bm67x",
+        "index": 14,
+        "inputs": {
+          "condition": {
+            "filters": [
+              {
+                "property": "{{ n_9i051.outputs.hasMore }}",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": true
+                }
+              }
+            ],
+            "operator": "AND"
+          },
+          "captureIterations": true
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Loop",
+        "title": "While loop",
+        "type": "LOOP"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_bm67x@8uz58-1@l",
+        "id": "n_441hq",
+        "index": 15,
+        "inputs": {
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "OBJ_lb_playbook_clause",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "sortBy": [
+            {
+              "field": "properties_clause_key",
+              "order": "ASC"
+            }
+          ],
+          "translationsOption": "DEFAULT",
+          "page": {
+            "paginateBy": "OFFSET",
+            "limit": "{{ n_37fwg.outputs.result.pageSize }}",
+            "offset": "{{ n_9i051.outputs.offset }}"
+          },
+          "numberOfRecordsToFetch": "MULTIPLE",
+          "readThroughSessionVariables": false,
+          "fields": [
+            "properties.clause_key",
+            "properties.playbook",
+            "properties.fallback_1",
+            "properties.fallback_1_drafting",
+            "properties.fallback_2",
+            "properties.fallback_2_drafting",
+            "properties.fallback_3",
+            "properties.fallback_3_drafting",
+            "properties.fallback_4",
+            "properties.fallback_4_drafting",
+            "properties.fallbacks"
+          ],
+          "includeTotalCount": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Fetch one page of clauses, only the fields this move reads, on a fixed sort so the pass reaches every row once",
+        "title": "Fetch records",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceName": "code_by_unifyapps_javascript",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_bm67x@8uz58-1@l",
+        "id": "n_bgws9",
+        "index": 16,
+        "inputs": {
+          "output": {
+            "type": "object",
+            "properties": {
+              "toWrite": {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                }
+              },
+              "touchedKeys": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "scanned": {
+                "type": "number"
+              },
+              "alreadyList": {
+                "type": "number"
+              },
+              "moved": {
+                "type": "number"
+              },
+              "splitFold": {
+                "type": "number"
+              },
+              "leftEmpty": {
+                "type": "number"
+              }
+            }
+          },
+          "input": {
+            "type": "object",
+            "properties": {
+              "rows": {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                }
+              },
+              "onlyKeys": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "hasScope": {
+                "type": "boolean"
+              },
+              "pbInfo": {
+                "type": "object"
+              }
+            }
+          },
+          "code": "const scopeSet = new Set(hasScope ? onlyKeys : []);\nconst nonEmpty = (v) => v !== undefined && v !== null && String(v).trim() !== '';\nlet scanned = 0, alreadyList = 0, moved = 0, splitFold = 0, leftEmpty = 0;\nconst toWrite = [];\nconst touched = {};\nfor (const row of rows) {\n  const p = row.properties || {};\n  const pbKey = p.playbook;\n  if (hasScope && !scopeSet.has(pbKey)) continue;\n  scanned++;\n  const existing = p.fallbacks;\n  if (Array.isArray(existing) && existing.length > 0) { alreadyList++; continue; }\n  const pbEntry = (pbInfo && pbInfo[pbKey]) || {};\n  const hasEbId = !!pbEntry.ebId;\n  const items = [];\n  let foldedThisClause = false;\n  for (let i = 1; i <= 4; i++) {\n    const text = String(p['fallback_' + i] || '');\n    const drafting = String(p['fallback_' + i + '_drafting'] || '');\n    if (i === 4 && hasEbId && text.trim() !== '') {\n      const pieces = text.split(/\\r?\\n/).map((s) => s.trim()).filter((s) => s.length > 0);\n      if (pieces.length > 1) foldedThisClause = true;\n      pieces.forEach((piece, idx) => { items.push({ text: piece, drafting: idx === 0 ? drafting : '' }); });\n      continue;\n    }\n    if (text.trim() === '' && drafting.trim() === '') continue;\n    items.push({ text: text, drafting: drafting });\n  }\n  if (items.length === 0) { leftEmpty++; continue; }\n  toWrite.push({ recordId: row.id, fallbacks: items });\n  touched[pbKey] = true;\n  moved++;\n  if (foldedThisClause) splitFold++;\n}\nresult = { toWrite: toWrite, touchedKeys: Object.keys(touched), scanned: scanned, alreadyList: alreadyList, moved: moved, splitFold: splitFold, leftEmpty: leftEmpty };",
+          "isAsync": false,
+          "parameters": {
+            "rows": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_441hq.outputs.objects }}",
+              "items": "{{ n_441hq.outputs.objects[0] }}"
+            },
+            "onlyKeys": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_37fwg.outputs.result.onlyKeys }}",
+              "items": "{{ n_37fwg.outputs.result.onlyKeys[0] }}"
+            },
+            "hasScope": "{{ n_37fwg.outputs.result.hasScope }}",
+            "pbInfo": "{{ n_hzw4p.outputs.info }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Build each in-scope clause's fallbacks list in memory; leave an already-filled list as it is",
+        "title": "Execute Javascript",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_bm67x@8uz58-1@l",
+        "id": "n_ha499",
+        "index": 17,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_37fwg.outputs.result.dryRun }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": false
+              }
+            },
+            {
+              "property": "=LEN({{ n_bgws9.outputs.result.toWrite }})",
+              "filter": {
+                "operator": "GT",
+                "value": 0
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Write the whole page's changes, straight to the clause store, only for a real (non-dry) run with rows to write",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_bulk_update_record_by_id",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_ha499@n_bm67x@8uz58-1@l@y",
+        "id": "n_30epu",
+        "index": 18,
+        "inputs": {
+          "object_type": "OBJ_lb_playbook_clause",
+          "skipIfBlank": false,
+          "skipSchemaValidation": true,
+          "updates": {
+            "ua:type": "mappedArray",
+            "source": "{{ n_bgws9.outputs.result.toWrite }}",
+            "items": {
+              "id": "{{ n_bgws9.outputs.result.toWrite[0].recordId }}",
+              "updateFields": [
+                {
+                  "fieldName": "fallbacks",
+                  "actionType": "SET",
+                  "setValue": "{{ n_bgws9.outputs.result.toWrite[0].fallbacks }}"
+                }
+              ]
+            }
+          },
+          "unsetIfNull": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Storage by UnifyApps",
+        "title": "Bulk update records via primary key",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceName": "code_by_unifyapps_javascript",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_bm67x@8uz58-1@l",
+        "id": "n_sioqz",
+        "index": 19,
+        "inputs": {
+          "output": {
+            "type": "object",
+            "properties": {
+              "scanned": {
+                "type": "number"
+              },
+              "alreadyList": {
+                "type": "number"
+              },
+              "moved": {
+                "type": "number"
+              },
+              "splitFold": {
+                "type": "number"
+              },
+              "leftEmpty": {
+                "type": "number"
+              },
+              "touched": {
+                "type": "object"
+              }
+            }
+          },
+          "input": {
+            "type": "object",
+            "properties": {
+              "prevScanned": {
+                "type": "number"
+              },
+              "prevAlreadyList": {
+                "type": "number"
+              },
+              "prevMoved": {
+                "type": "number"
+              },
+              "prevSplitFold": {
+                "type": "number"
+              },
+              "prevLeftEmpty": {
+                "type": "number"
+              },
+              "prevTouched": {
+                "type": "object"
+              },
+              "isDryRun": {
+                "type": "boolean"
+              },
+              "deltaScanned": {
+                "type": "number"
+              },
+              "deltaAlreadyList": {
+                "type": "number"
+              },
+              "deltaMoved": {
+                "type": "number"
+              },
+              "deltaSplitFold": {
+                "type": "number"
+              },
+              "deltaLeftEmpty": {
+                "type": "number"
+              },
+              "deltaTouchedKeys": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "code": "const mergedTouched = Object.assign({}, prevTouched);\nif (!isDryRun) { for (const k of (deltaTouchedKeys || [])) mergedTouched[k] = true; }\nresult = {\n  scanned: prevScanned + deltaScanned,\n  alreadyList: prevAlreadyList + deltaAlreadyList,\n  moved: prevMoved + deltaMoved,\n  splitFold: prevSplitFold + deltaSplitFold,\n  leftEmpty: prevLeftEmpty + deltaLeftEmpty,\n  touched: mergedTouched,\n};",
+          "isAsync": false,
+          "parameters": {
+            "prevScanned": "{{ n_jdoxa.outputs.scanned }}",
+            "prevAlreadyList": "{{ n_jdoxa.outputs.alreadyList }}",
+            "prevMoved": "{{ n_jdoxa.outputs.moved }}",
+            "prevSplitFold": "{{ n_jdoxa.outputs.splitFold }}",
+            "prevLeftEmpty": "{{ n_jdoxa.outputs.leftEmpty }}",
+            "prevTouched": "{{ n_jdoxa.outputs.touched }}",
+            "isDryRun": "{{ n_37fwg.outputs.result.dryRun }}",
+            "deltaScanned": "{{ n_bgws9.outputs.result.scanned }}",
+            "deltaAlreadyList": "{{ n_bgws9.outputs.result.alreadyList }}",
+            "deltaMoved": "{{ n_bgws9.outputs.result.moved }}",
+            "deltaSplitFold": "{{ n_bgws9.outputs.result.splitFold }}",
+            "deltaLeftEmpty": "{{ n_bgws9.outputs.result.leftEmpty }}",
+            "deltaTouchedKeys": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_bgws9.outputs.result.touchedKeys }}",
+              "items": "{{ n_bgws9.outputs.result.touchedKeys[0] }}"
+            }
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Merge this page's totals and touched playbooks into the running state",
+        "title": "Execute Javascript",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_bm67x@8uz58-1@l",
+        "id": "n_vdmit",
+        "index": 20,
+        "inputs": {
+          "filters": [
+            {
+              "property": "=LEN({{ n_441hq.outputs.objects }})",
+              "filter": {
+                "operator": "LT",
+                "value": "{{ n_37fwg.outputs.result.pageSize }}"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Condition",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "variable_by_unifyapps",
+          "resourceName": "variable_by_unifyapps_update_variables",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_vdmit@n_bm67x@8uz58-1@l@y",
+        "id": "n_l8heg",
+        "index": 21,
+        "inputs": {
+          "variables": [
+            {
+              "source": "{{ n_jdoxa.outputs.scanned }}",
+              "value": "{{ n_sioqz.outputs.result.scanned }}"
+            },
+            {
+              "source": "{{ n_jdoxa.outputs.alreadyList }}",
+              "value": "{{ n_sioqz.outputs.result.alreadyList }}"
+            },
+            {
+              "source": "{{ n_jdoxa.outputs.moved }}",
+              "value": "{{ n_sioqz.outputs.result.moved }}"
+            },
+            {
+              "source": "{{ n_jdoxa.outputs.splitFold }}",
+              "value": "{{ n_sioqz.outputs.result.splitFold }}"
+            },
+            {
+              "source": "{{ n_jdoxa.outputs.leftEmpty }}",
+              "value": "{{ n_sioqz.outputs.result.leftEmpty }}"
+            },
+            {
+              "source": "{{ n_jdoxa.outputs.touched }}",
+              "value": "{{ n_sioqz.outputs.result.touched }}"
+            },
+            {
+              "source": "{{ n_9i051.outputs.hasMore }}",
+              "value": false
+            }
+          ]
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Variable by UnifyApps",
+        "title": "Update variables",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "variable_by_unifyapps",
+          "resourceName": "variable_by_unifyapps_update_variables",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_vdmit@n_bm67x@8uz58-1@l@n",
+        "id": "n_fci0c",
+        "index": 22,
+        "inputs": {
+          "variables": [
+            {
+              "source": "{{ n_jdoxa.outputs.scanned }}",
+              "value": "{{ n_sioqz.outputs.result.scanned }}"
+            },
+            {
+              "source": "{{ n_jdoxa.outputs.alreadyList }}",
+              "value": "{{ n_sioqz.outputs.result.alreadyList }}"
+            },
+            {
+              "source": "{{ n_jdoxa.outputs.moved }}",
+              "value": "{{ n_sioqz.outputs.result.moved }}"
+            },
+            {
+              "source": "{{ n_jdoxa.outputs.splitFold }}",
+              "value": "{{ n_sioqz.outputs.result.splitFold }}"
+            },
+            {
+              "source": "{{ n_jdoxa.outputs.leftEmpty }}",
+              "value": "{{ n_sioqz.outputs.result.leftEmpty }}"
+            },
+            {
+              "source": "{{ n_jdoxa.outputs.touched }}",
+              "value": "{{ n_sioqz.outputs.result.touched }}"
+            },
+            {
+              "source": "{{ n_9i051.outputs.offset }}",
+              "value": "=SUM({{ n_9i051.outputs.offset }},{{ n_37fwg.outputs.result.pageSize }})"
+            }
+          ]
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Variable by UnifyApps",
+        "title": "Update variables",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceName": "code_by_unifyapps_javascript",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "8uz58-1",
+        "id": "n_cijqi",
+        "index": 23,
+        "inputs": {
+          "output": {
+            "type": "object",
+            "properties": {
+              "pendingIds": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "beforeMap": {
+                "type": "object"
+              },
+              "updates": {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "input": {
+            "type": "object",
+            "properties": {
+              "touched": {
+                "type": "object"
+              },
+              "pbInfo": {
+                "type": "object"
+              }
+            }
+          },
+          "code": "const pendingIds = Object.keys(touched || {}).filter((k) => k !== '__seed');\nconst beforeMap = {};\nconst updates = [];\nfor (const key of pendingIds) {\n  const entry = (pbInfo && pbInfo[key]) || {};\n  const before = (typeof entry.before === 'number') ? entry.before : null;\n  beforeMap[key] = before;\n  if (before !== null) updates.push({ id: key, updateFields: [{ fieldName: 'updated_at', actionType: 'SET', setValue: before }] });\n}\nresult = { pendingIds: pendingIds, beforeMap: beforeMap, updates: updates };",
+          "isAsync": false,
+          "parameters": {
+            "touched": "{{ n_jdoxa.outputs.touched }}",
+            "pbInfo": "{{ n_hzw4p.outputs.info }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "--- Phase 3: restore each touched playbook's updated_at to its value before the move ---",
+        "title": "Execute Javascript",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "8uz58-1",
+        "id": "n_zg2h9",
+        "index": 24,
+        "inputs": {
+          "filters": [
+            {
+              "property": "=LEN({{ n_cijqi.outputs.result.updates }})",
+              "filter": {
+                "operator": "GT",
+                "value": 0
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Condition",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_bulk_update_record_by_id",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_zg2h9@8uz58-1@y",
+        "id": "n_py1u0",
+        "index": 25,
+        "inputs": {
+          "object_type": "OBJ_lb_playbook",
+          "skipIfBlank": false,
+          "skipSchemaValidation": true,
+          "updates": {
+            "ua:type": "mappedArray",
+            "source": "{{ n_cijqi.outputs.result.updates }}",
+            "items": {
+              "id": "{{ n_cijqi.outputs.result.updates[0].id }}",
+              "updateFields": {
+                "ua:type": "mappedArray",
+                "source": "{{ n_cijqi.outputs.result.updates[0].updateFields }}",
+                "items": {
+                  "fieldName": "{{ n_cijqi.outputs.result.updates[0].updateFields[0].fieldName }}",
+                  "actionType": "{{ n_cijqi.outputs.result.updates[0].updateFields[0].actionType }}",
+                  "setValue": "{{ n_cijqi.outputs.result.updates[0].updateFields[0].setValue }}"
+                }
+              }
+            }
+          },
+          "unsetIfNull": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Storage by UnifyApps",
+        "title": "Bulk update records via primary key",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "variable_by_unifyapps",
+          "resourceName": "variable_by_unifyapps_create_variables",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "8uz58-1",
+        "id": "n_vd0j8",
+        "index": 26,
+        "inputSchema": {
+          "type": "SCHEMA_AND_LAYOUT",
+          "dynamic": false,
+          "layout": {},
+          "schema": {
+            "additionalProperties": false,
+            "type": "object",
+            "properties": {
+              "pendingIds": {
+                "type": "array",
+                "items": {},
+                "default": [],
+                "title": "Pending Ids"
+              },
+              "beforeMap": {
+                "type": "object",
+                "properties": {},
+                "additionalProperties": false,
+                "required": [],
+                "default": {},
+                "title": "Before Map"
+              }
+            },
+            "required": [
+              "pendingIds",
+              "beforeMap"
+            ]
+          }
+        },
+        "inputs": {
+          "beforeMap": {},
+          "pendingIds": []
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "outputSchema": {
+          "type": "SCHEMA",
+          "dynamic": false,
+          "schema": {
+            "additionalProperties": false,
+            "type": "object",
+            "properties": {
+              "pendingIds": {
+                "type": "array",
+                "items": {},
+                "default": [],
+                "title": "Pending Ids"
+              },
+              "beforeMap": {
+                "type": "object",
+                "properties": {},
+                "additionalProperties": false,
+                "required": [],
+                "default": {},
+                "title": "Before Map"
+              }
+            },
+            "required": [
+              "pendingIds",
+              "beforeMap"
+            ]
+          }
+        },
+        "skip": false,
+        "subTitle": "Variable by UnifyApps",
+        "title": "Create variables",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "variable_by_unifyapps",
+          "resourceName": "variable_by_unifyapps_update_variables",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "8uz58-1",
+        "id": "n_87ruc",
+        "index": 27,
+        "inputs": {
+          "variables": [
+            {
+              "source": "{{ n_vd0j8.outputs.pendingIds }}",
+              "value": "{{ n_cijqi.outputs.result.pendingIds }}"
+            },
+            {
+              "source": "{{ n_vd0j8.outputs.beforeMap }}",
+              "value": "{{ n_cijqi.outputs.result.beforeMap }}"
+            }
+          ]
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Variable by UnifyApps",
+        "title": "Update variables",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "loop",
+          "resourceName": "loop_for",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "8uz58-1",
+        "id": "n_pbzrs",
+        "index": 28,
+        "inputs": {
+          "start": 0,
+          "limit": 5,
+          "step": 1,
+          "captureIterations": true
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "The on_clause_change trigger stamps updated_at asynchronously: wait and recheck, bounded retries",
+        "title": "For loop",
+        "type": "LOOP"
+      },
+      {
+        "context": {
+          "appName": "break",
+          "resourceName": "break",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_pbzrs@8uz58-1@l",
+        "id": "n_j8wu1",
+        "index": 29,
+        "inputs": {
+          "loop": "n_pbzrs",
+          "conditions": {
+            "filters": [
+              {
+                "property": "=LEN({{ n_vd0j8.outputs.pendingIds }})",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": 0
+                }
+              }
+            ],
+            "operator": "AND"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Break",
+        "title": "Break",
+        "type": "BREAK"
+      },
+      {
+        "context": {
+          "appName": "delay",
+          "resourceName": "delay_for",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_pbzrs@8uz58-1@l",
+        "id": "n_wg4ri",
+        "index": 30,
+        "inputs": {
+          "duration": 3,
+          "unit": "SECONDS"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Wait for the trigger's stamp to land before rechecking",
+        "title": "Set delay duration",
+        "type": "DELAY"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_get_records_by_ids",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_pbzrs@8uz58-1@l",
+        "id": "n_n4cmx",
+        "index": 31,
+        "inputs": {
+          "object_type": "OBJ_lb_playbook",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "ids": {
+            "ua:type": "mappedArray",
+            "source": "{{ n_vd0j8.outputs.pendingIds }}",
+            "items": "{{ n_vd0j8.outputs.pendingIds[0] }}"
+          },
+          "translationsOption": "DEFAULT",
+          "readThroughSessionVariables": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Storage by UnifyApps",
+        "title": "Get records by IDs",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceName": "code_by_unifyapps_javascript",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_pbzrs@8uz58-1@l",
+        "id": "n_qo1tv",
+        "index": 32,
+        "inputs": {
+          "output": {
+            "type": "object",
+            "properties": {
+              "stillMismatched": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "updates": {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "input": {
+            "type": "object",
+            "properties": {
+              "rows": {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                }
+              },
+              "beforeMap": {
+                "type": "object"
+              }
+            }
+          },
+          "code": "const stillMismatched = [];\nconst updates = [];\nfor (const row of rows) {\n  const p = row.properties || {};\n  const key = p.playbook_key || row.id;\n  const expected = (beforeMap && typeof beforeMap[key] === 'number') ? beforeMap[key] : null;\n  const current = (typeof p.updated_at === 'number') ? p.updated_at : null;\n  if (expected !== null && current !== expected) {\n    stillMismatched.push(key);\n    updates.push({ id: key, updateFields: [{ fieldName: 'updated_at', actionType: 'SET', setValue: expected }] });\n  }\n}\nresult = { stillMismatched: stillMismatched, updates: updates };",
+          "isAsync": false,
+          "parameters": {
+            "rows": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_n4cmx.outputs.objects }}",
+              "items": "{{ n_n4cmx.outputs.objects[0] }}"
+            },
+            "beforeMap": "{{ n_vd0j8.outputs.beforeMap }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Code by UnifyApps",
+        "title": "Execute Javascript",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_pbzrs@8uz58-1@l",
+        "id": "n_3jbgm",
+        "index": 33,
+        "inputs": {
+          "filters": [
+            {
+              "property": "=LEN({{ n_qo1tv.outputs.result.updates }})",
+              "filter": {
+                "operator": "GT",
+                "value": 0
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Condition",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_bulk_update_record_by_id",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_3jbgm@n_pbzrs@8uz58-1@l@y",
+        "id": "n_hwu7d",
+        "index": 34,
+        "inputs": {
+          "object_type": "OBJ_lb_playbook",
+          "skipIfBlank": false,
+          "skipSchemaValidation": true,
+          "updates": {
+            "ua:type": "mappedArray",
+            "source": "{{ n_qo1tv.outputs.result.updates }}",
+            "items": {
+              "id": "{{ n_qo1tv.outputs.result.updates[0].id }}",
+              "updateFields": {
+                "ua:type": "mappedArray",
+                "source": "{{ n_qo1tv.outputs.result.updates[0].updateFields }}",
+                "items": {
+                  "fieldName": "{{ n_qo1tv.outputs.result.updates[0].updateFields[0].fieldName }}",
+                  "actionType": "{{ n_qo1tv.outputs.result.updates[0].updateFields[0].actionType }}",
+                  "setValue": "{{ n_qo1tv.outputs.result.updates[0].updateFields[0].setValue }}"
+                }
+              }
+            }
+          },
+          "unsetIfNull": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Storage by UnifyApps",
+        "title": "Bulk update records via primary key",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "variable_by_unifyapps",
+          "resourceName": "variable_by_unifyapps_update_variables",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_pbzrs@8uz58-1@l",
+        "id": "n_vl1uw",
+        "index": 35,
+        "inputs": {
+          "variables": [
+            {
+              "source": "{{ n_vd0j8.outputs.pendingIds }}",
+              "value": "{{ n_qo1tv.outputs.result.stillMismatched }}"
+            }
+          ]
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Variable by UnifyApps",
+        "title": "Update variables",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceName": "code_by_unifyapps_javascript",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "8uz58-1",
+        "id": "n_a6zbn",
+        "index": 36,
+        "inputs": {
+          "output": {
+            "type": "object",
+            "properties": {
+              "restored": {
+                "type": "number"
+              },
+              "mismatch": {
+                "type": "number"
+              }
+            }
+          },
+          "input": {
+            "type": "object",
+            "properties": {
+              "totalTouched": {
+                "type": "number"
+              },
+              "stillPending": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "code": "const mismatch = (stillPending || []).length;\nresult = { restored: totalTouched - mismatch, mismatch: mismatch };",
+          "isAsync": false,
+          "parameters": {
+            "totalTouched": "=LEN({{ n_cijqi.outputs.result.pendingIds }})",
+            "stillPending": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_vd0j8.outputs.pendingIds }}",
+              "items": "{{ n_vd0j8.outputs.pendingIds[0] }}"
+            }
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Code by UnifyApps",
+        "title": "Execute Javascript",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "variable_by_unifyapps",
+          "resourceName": "variable_by_unifyapps_create_variables",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "8uz58-1",
+        "id": "n_plas8",
+        "index": 37,
+        "inputSchema": {
+          "type": "SCHEMA_AND_LAYOUT",
+          "dynamic": false,
+          "layout": {},
+          "schema": {
+            "additionalProperties": false,
+            "type": "object",
+            "properties": {
+              "offset": {
+                "type": "integer",
+                "default": 0,
+                "title": "Offset"
+              },
+              "hasMore": {
+                "type": "boolean",
+                "default": true,
+                "title": "Has More"
+              },
+              "violations": {
+                "type": "integer",
+                "default": 0,
+                "title": "Violations"
+              }
+            },
+            "required": [
+              "offset",
+              "hasMore",
+              "violations"
+            ]
+          }
+        },
+        "inputs": {
+          "offset": 0,
+          "violations": 0,
+          "hasMore": true
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "outputSchema": {
+          "type": "SCHEMA",
+          "dynamic": false,
+          "schema": {
+            "additionalProperties": false,
+            "type": "object",
+            "properties": {
+              "offset": {
+                "type": "integer",
+                "default": 0,
+                "title": "Offset"
+              },
+              "hasMore": {
+                "type": "boolean",
+                "default": true,
+                "title": "Has More"
+              },
+              "violations": {
+                "type": "integer",
+                "default": 0,
+                "title": "Violations"
+              }
+            },
+            "required": [
+              "offset",
+              "hasMore",
+              "violations"
+            ]
+          }
+        },
+        "skip": false,
+        "subTitle": "--- Phase 4: count check. Re-page the in-scope clauses and count any still-filled column with an empty list ---",
+        "title": "Create variables",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "loop",
+          "resourceName": "loop_while",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "8uz58-1",
+        "id": "n_eyl6q",
+        "index": 38,
+        "inputs": {
+          "condition": {
+            "filters": [
+              {
+                "property": "{{ n_plas8.outputs.hasMore }}",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": true
+                }
+              }
+            ],
+            "operator": "AND"
+          },
+          "captureIterations": true
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Loop",
+        "title": "While loop",
+        "type": "LOOP"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_eyl6q@8uz58-1@l",
+        "id": "n_ovy8c",
+        "index": 39,
+        "inputs": {
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "OBJ_lb_playbook_clause",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "sortBy": [
+            {
+              "field": "properties_clause_key",
+              "order": "ASC"
+            }
+          ],
+          "translationsOption": "DEFAULT",
+          "page": {
+            "paginateBy": "OFFSET",
+            "limit": "{{ n_37fwg.outputs.result.pageSize }}",
+            "offset": "{{ n_plas8.outputs.offset }}"
+          },
+          "numberOfRecordsToFetch": "MULTIPLE",
+          "readThroughSessionVariables": false,
+          "fields": [
+            "properties.playbook",
+            "properties.fallback_1",
+            "properties.fallback_1_drafting",
+            "properties.fallback_2",
+            "properties.fallback_2_drafting",
+            "properties.fallback_3",
+            "properties.fallback_3_drafting",
+            "properties.fallback_4",
+            "properties.fallback_4_drafting",
+            "properties.fallbacks"
+          ],
+          "includeTotalCount": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Storage by UnifyApps",
+        "title": "Fetch records",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceName": "code_by_unifyapps_javascript",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_eyl6q@8uz58-1@l",
+        "id": "n_9bq25",
+        "index": 40,
+        "inputs": {
+          "output": {
+            "type": "object",
+            "properties": {
+              "violations": {
+                "type": "number"
+              }
+            }
+          },
+          "input": {
+            "type": "object",
+            "properties": {
+              "rows": {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                }
+              },
+              "onlyKeys": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "hasScope": {
+                "type": "boolean"
+              }
+            }
+          },
+          "code": "const scopeSet = new Set(hasScope ? onlyKeys : []);\nconst nonEmpty = (v) => v !== undefined && v !== null && String(v).trim() !== '';\nlet violations = 0;\nfor (const row of rows) {\n  const p = row.properties || {};\n  if (hasScope && !scopeSet.has(p.playbook)) continue;\n  let hasAnyColumn = false;\n  for (let i = 1; i <= 4; i++) {\n    if (nonEmpty(p['fallback_' + i]) || nonEmpty(p['fallback_' + i + '_drafting'])) { hasAnyColumn = true; break; }\n  }\n  const list = p.fallbacks;\n  const listEmpty = !Array.isArray(list) || list.length === 0;\n  if (hasAnyColumn && listEmpty) violations++;\n}\nresult = { violations: violations };",
+          "isAsync": false,
+          "parameters": {
+            "rows": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_ovy8c.outputs.objects }}",
+              "items": "{{ n_ovy8c.outputs.objects[0] }}"
+            },
+            "onlyKeys": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_37fwg.outputs.result.onlyKeys }}",
+              "items": "{{ n_37fwg.outputs.result.onlyKeys[0] }}"
+            },
+            "hasScope": "{{ n_37fwg.outputs.result.hasScope }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Code by UnifyApps",
+        "title": "Execute Javascript",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_eyl6q@8uz58-1@l",
+        "id": "n_810h5",
+        "index": 41,
+        "inputs": {
+          "filters": [
+            {
+              "property": "=LEN({{ n_ovy8c.outputs.objects }})",
+              "filter": {
+                "operator": "LT",
+                "value": "{{ n_37fwg.outputs.result.pageSize }}"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Condition",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "variable_by_unifyapps",
+          "resourceName": "variable_by_unifyapps_update_variables",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_810h5@n_eyl6q@8uz58-1@l@y",
+        "id": "n_w1bo7",
+        "index": 42,
+        "inputs": {
+          "variables": [
+            {
+              "source": "{{ n_plas8.outputs.violations }}",
+              "value": "=SUM({{ n_plas8.outputs.violations }},{{ n_9bq25.outputs.result.violations }})"
+            },
+            {
+              "source": "{{ n_plas8.outputs.hasMore }}",
+              "value": false
+            }
+          ]
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Variable by UnifyApps",
+        "title": "Update variables",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "variable_by_unifyapps",
+          "resourceName": "variable_by_unifyapps_update_variables",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_810h5@n_eyl6q@8uz58-1@l@n",
+        "id": "n_e8u8s",
+        "index": 43,
+        "inputs": {
+          "variables": [
+            {
+              "source": "{{ n_plas8.outputs.violations }}",
+              "value": "=SUM({{ n_plas8.outputs.violations }},{{ n_9bq25.outputs.result.violations }})"
+            },
+            {
+              "source": "{{ n_plas8.outputs.offset }}",
+              "value": "=SUM({{ n_plas8.outputs.offset }},{{ n_37fwg.outputs.result.pageSize }})"
+            }
+          ]
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Variable by UnifyApps",
+        "title": "Update variables",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "8uz58-1",
+        "id": "n_01315",
+        "index": 44,
+        "inputs": {
+          "result": {
+            "scanned": "{{ n_jdoxa.outputs.scanned }}",
+            "already_list": "{{ n_jdoxa.outputs.alreadyList }}",
+            "moved": "{{ n_jdoxa.outputs.moved }}",
+            "split_fold": "{{ n_jdoxa.outputs.splitFold }}",
+            "left_empty": "{{ n_jdoxa.outputs.leftEmpty }}",
+            "stamp_restored": "{{ n_a6zbn.outputs.result.restored }}",
+            "stamp_mismatch": "{{ n_a6zbn.outputs.result.mismatch }}",
+            "check_violations": "{{ n_plas8.outputs.violations }}",
+            "dry_run": "{{ n_37fwg.outputs.result.dryRun }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Respond to automation",
+        "type": "STOP"
+      }
+    ],
+    "ownerUserId": 201467,
+    "settings": {
+      "enableNodeLevelLogging": true,
+      "enableRunLogging": true,
+      "enableVariableLogging": true,
+      "route": {
+        "default": false,
+        "tierName": "global"
+      }
+    },
+    "standard": false,
+    "tags": [
+      "AI Generated",
+      "Nebula",
+      "UnifyApps Headless"
+    ],
+    "version": 8,
+    "entityType": "WORKFLOW_DEFINITION"
+  }
+}

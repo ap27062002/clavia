@@ -17,7 +17,7 @@ old_ids: []
 ## 1. What it is
 One saved version of a playbook: v1, v2 and on. It is one row in `OBJ_lb_playbook_version`, written
 once and never changed. It holds the playbook as it read at that moment, as JSON text: its name, its
-description and every clause (be:entities/ENTITY_TYPE/OBJ_lb_playbook_version_1.json "One saved version of a playbook (v1, v2 ...)").
+description and every clause (be:entities/ENTITY_TYPE/OBJ_lb_playbook_version_10.json "One saved version of a playbook (v1, v2 ...)").
 
 A version is made when a playbook is published, and when a playbook is copied. Reviews of contracts
 use the version the playbook's `published_version` names. An older version can be opened to read, and
@@ -27,14 +27,14 @@ restored into the draft (obj-lb-playbook.lb-playbook-restore-version).
 | id | name | stored as | type | required | personal | holds ids of | meaning | source |
 |---|---|---|---|---|---|---|---|---|
 | obj-lb-playbook-version.f.record-id | record id | `id` | text | yes | no | n/a: the row's own record id, not a link to another record | the id the platform gives the row | fe:data/playbooks.ts "id: string" |
-| obj-lb-playbook-version.f.version-key | version key | `version_key` | text | yes | no | n/a: the row's own key, not a link to another record | the playbook's key, `-v`, and the number | be:entities/ENTITY_TYPE/OBJ_lb_playbook_version_1.json "<playbook>-v<n>, e.g. saas-v4." |
-| obj-lb-playbook-version.f.playbook | playbook | `playbook` | id | yes | no | obj-lb-playbook-version.l.playbook | the key of the playbook this is a version of | be:entities/ENTITY_TYPE/OBJ_lb_playbook_version_1.json "ENTITY_ID:OBJ_lb_playbook" |
-| obj-lb-playbook-version.f.number | number | `number` | number | yes | no | n/a: a number, not an id | the version number, from 1. Unique within one playbook | be:entities/ENTITY_TYPE/OBJ_lb_playbook_version_1.json "playbook_number_unique" |
-| obj-lb-playbook-version.f.name | name | `name` | text | yes | no | n/a: words, not an id | what changed. Publish writes the change note it is given, or "Version" and the number when there is none. On publish no person types it: no screen types a version name or change note, since the dialog never sends one, so every published version is "Version <number>" | be:entities/ENTITY_TYPE/OBJ_lb_playbook_version_1.json "What changed, e.g. First draft." · live:playbook.publish.v3.ts "versionName = note.isEmpty() ? ('Version ' + nextNumber) : note" |
-| obj-lb-playbook-version.f.by | by (old) | `by` | id | no | yes | obj-lb-playbook-version.l.by | once a member key, now a platform user id; nothing reads it. It is to be dropped (obj-lb-playbook.r.old-member-fields-go-after-the-move) | be:entities/ENTITY_TYPE/OBJ_lb_playbook_version_1.json "ENTITY_ID:OBJ_lb_member" · fe:data/playbooks.ts "NOT READ: a platform user id since dec 2026-11-02 (was a member key)." |
-| obj-lb-playbook-version.f.by-label | by, as words (old) | `by_label` | text | yes | yes | n/a: words, not an id | meant to hold "Assistant" or the person's name, so it is personal. Every version written now holds "Unknown user". The Versions list reads it only when the platform cannot name the author, and never reads the "Unknown user" placeholder as a name. It is to be dropped after any value still needed is moved (obj-lb-playbook.r.old-member-fields-go-after-the-move) | be:entities/ENTITY_TYPE/OBJ_lb_playbook_version_1.json "Assistant, or the person's name." · live:playbook.publish.v3.ts "Unknown user" · fe:clavia/playbooks/playbookModel.ts "person(row.ownerUserId, row.by_label)" |
-| obj-lb-playbook-version.f.created-at | created | `created_at` | date | yes | no | n/a: a time, not an id | when the version was written, in epoch milliseconds | be:entities/ENTITY_TYPE/OBJ_lb_playbook_version_1.json "epoch" |
-| obj-lb-playbook-version.f.snapshot | snapshot | `snapshot` | json | yes | no | obj-lb-playbook-version.l.snapshot-clauses | the playbook as it read, as JSON text: `name`, `description` and `clauses`. Each clause has `id` (its clause key without the playbook key and the dash), `section`, `section_order`, `clause_order`, and each wording field that is not blank, up to `fallback_4_drafting` (the last wording column of today's clause store; the product puts no ceiling on fallbacks, obj-lb-playbook-clause.r.any-number-of-fallbacks) | be:entities/ENTITY_TYPE/OBJ_lb_playbook_version_1.json "JSON {name, description, clauses}; clauses use the Clavia Playbook Clause field names plus id." · live:playbook.publish.v3.ts "m['id'] = id.toString()" |
+| obj-lb-playbook-version.f.version-key | version key | `version_key` | text | yes | no | n/a: the row's own key, not a link to another record | the playbook's key, `-v`, and the number | be:entities/ENTITY_TYPE/OBJ_lb_playbook_version_10.json "<playbook>-v<n>, e.g. saas-v4." |
+| obj-lb-playbook-version.f.playbook | playbook | `playbook` | id | yes | no | obj-lb-playbook-version.l.playbook | the key of the playbook this is a version of | be:entities/ENTITY_TYPE/OBJ_lb_playbook_version_10.json "ENTITY_ID:OBJ_lb_playbook" |
+| obj-lb-playbook-version.f.number | number | `number` | number | yes | no | n/a: a number, not an id | the version number, from 1. Unique within one playbook | be:entities/ENTITY_TYPE/OBJ_lb_playbook_version_10.json "playbook_number_unique" |
+| obj-lb-playbook-version.f.name | name | `name` | text | yes | no | n/a: words, not an id | what changed. Publish writes the change note it is given, or "Version" and the number when there is none. On publish no person types it: no screen types a version name or change note, since the dialog never sends one, so every published version is "Version <number>" | be:entities/ENTITY_TYPE/OBJ_lb_playbook_version_10.json "What changed, e.g. First draft." · live:playbook.publish.v3.ts "versionName = note.isEmpty() ? ('Version ' + nextNumber) : note" |
+| obj-lb-playbook-version.f.by | by (old) | `by` | id | no | yes | obj-lb-playbook-version.l.by | once a member key, now a platform user id; nothing reads it. It is to be dropped (obj-lb-playbook.r.old-member-fields-go-after-the-move) | be:entities/ENTITY_TYPE/OBJ_lb_playbook_version_10.json "ENTITY_ID:OBJ_lb_member" · fe:data/playbooks.ts "NOT READ: a platform user id since dec 2026-11-02 (was a member key)." |
+| obj-lb-playbook-version.f.by-label | by, as words (old) | `by_label` | text | yes | yes | n/a: words, not an id | meant to hold "Assistant" or the person's name, so it is personal. Every version written now holds "Unknown user". The Versions list reads it only when the platform cannot name the author, and never reads the "Unknown user" placeholder as a name. It is to be dropped after any value still needed is moved (obj-lb-playbook.r.old-member-fields-go-after-the-move) | be:entities/ENTITY_TYPE/OBJ_lb_playbook_version_10.json "Assistant, or the person's name." · live:playbook.publish.v3.ts "Unknown user" · fe:clavia/playbooks/playbookModel.ts "person(row.ownerUserId, row.by_label)" |
+| obj-lb-playbook-version.f.created-at | created | `created_at` | date | yes | no | n/a: a time, not an id | when the version was written, in epoch milliseconds | be:entities/ENTITY_TYPE/OBJ_lb_playbook_version_10.json "epoch" |
+| obj-lb-playbook-version.f.snapshot | snapshot | `snapshot` | json | yes | no | obj-lb-playbook-version.l.snapshot-clauses | the playbook as it read, as JSON text: `name`, `description` and `clauses`. Each clause has `id` (its clause key without the playbook key and the dash), `section`, `section_order`, `clause_order`, and each wording field that is not blank, up to `fallback_4_drafting` (the last wording column of today's clause store; the product puts no ceiling on fallbacks, obj-lb-playbook-clause.r.any-number-of-fallbacks) | be:entities/ENTITY_TYPE/OBJ_lb_playbook_version_10.json "JSON {name, description, clauses}; clauses use the Clavia Playbook Clause field names plus id." · live:playbook.publish.v3.ts "m['id'] = id.toString()" |
 | obj-lb-playbook-version.f.author | author | `ownerUserId` | id | yes | no | obj-lb-playbook-version.l.author | the platform user whose run wrote the version. The platform stamps it. The Versions list shows this person as the author | fe:data/playbooks.ts "The platform user whose run wrote this version — its author. Stamped by the platform." |
 
 ## 3. States
@@ -51,14 +51,14 @@ None: this thing has no part-way state.
 ## 6. Links it stores
 | id | to | stored at | how many | enforced by | depends on | if target deleted | if target archived | if target merged | if holder copied | source |
 |---|---|---|---|---|---|---|---|---|---|---|
-| obj-lb-playbook-version.l.playbook | obj-lb-playbook | `playbook` (the playbook's `playbook_key`) | one | nothing | id only | cascade obj-lb-playbook.lb-playbook-archive-delete.r.a-real-delete-takes-clauses-and-versions | keep obj-lb-playbook.lb-playbook-archive-archive.r.archive-keeps-clauses-and-versions | n/a: playbooks are never merged; no automation folds two into one | n/a: a version is never copied; a playbook copy writes its own version 1 for the new playbook (obj-lb-playbook.lb-playbook-duplicate) | be:entities/ENTITY_TYPE/OBJ_lb_playbook_version_1.json "ENTITY_ID:OBJ_lb_playbook" · be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_5.json "Remove a page of its version rows" |
-| obj-lb-playbook-version.l.by | n/a: a platform user, not a record of this app, since dec.2026-11-02.no-member-records; the stored field still declares a foreign key into `OBJ_lb_member`, which nothing reads any more | `by` | one | nothing | id only | n/a: no action in this book deletes a member, and nothing reads this field | n/a: no action in this book archives a member | n/a: members are never merged | n/a: a version is never copied | be:entities/ENTITY_TYPE/OBJ_lb_playbook_version_1.json "ENTITY_ID:OBJ_lb_member" |
+| obj-lb-playbook-version.l.playbook | obj-lb-playbook | `playbook` (the playbook's `playbook_key`) | one | nothing | id only | cascade obj-lb-playbook.lb-playbook-archive-delete.r.a-real-delete-takes-clauses-and-versions | keep obj-lb-playbook.lb-playbook-archive-archive.r.archive-keeps-clauses-and-versions | n/a: playbooks are never merged; no automation folds two into one | n/a: a version is never copied; a playbook copy writes its own version 1 for the new playbook (obj-lb-playbook.lb-playbook-duplicate) | be:entities/ENTITY_TYPE/OBJ_lb_playbook_version_10.json "ENTITY_ID:OBJ_lb_playbook" · be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_21.json "Remove a page of its version rows" |
+| obj-lb-playbook-version.l.by | n/a: a platform user, not a record of this app, since dec.2026-11-02.no-member-records; the stored field still declares a foreign key into `OBJ_lb_member`, which nothing reads any more | `by` | one | nothing | id only | n/a: no action in this book deletes a member, and nothing reads this field | n/a: no action in this book archives a member | n/a: members are never merged | n/a: a version is never copied | be:entities/ENTITY_TYPE/OBJ_lb_playbook_version_10.json "ENTITY_ID:OBJ_lb_member" |
 | obj-lb-playbook-version.l.author | n/a: a platform user of the tenant, which is not a record of this app and has no page | `ownerUserId` | one | nothing | id only | keep conv.deleted-link.r.a-deleted-link-reads-as-deleted | n/a: a platform user has no archived state in this app | n/a: platform users are never merged by this app | n/a: a version is never copied | fe:data/playbooks.ts "Stamped by the platform." · fe:data/users.ts "export function personLabel(" |
-| obj-lb-playbook-version.l.snapshot-clauses | obj-lb-playbook-clause | `snapshot.clauses[].id` (the clause key without the playbook key and the dash) | many | nothing | id only | keep obj-lb-playbook-clause.remove.r.versions-keep-a-removed-clause | n/a: a clause has no archived state | n/a: clauses are never merged | n/a: a version is never copied | live:playbook.publish.v3.ts "def id = (ck.startsWith(key + '-')" · be:entities/WORKFLOW_DEFINITION/6ae185a8dd4a2e2af451e16b_5.json "def ck = key + '-' + id" |
+| obj-lb-playbook-version.l.snapshot-clauses | obj-lb-playbook-clause | `snapshot.clauses[].id` (the clause key without the playbook key and the dash) | many | nothing | id only | keep obj-lb-playbook-clause.remove.r.versions-keep-a-removed-clause | n/a: a clause has no archived state | n/a: clauses are never merged | n/a: a version is never copied | live:playbook.publish.v3.ts "def id = (ck.startsWith(key + '-')" · be:entities/WORKFLOW_DEFINITION/6ae185a8dd4a2e2af451e16b_23.json "def ck = key + '-' + id" |
 
 A snapshot keeps the clause's wording, not only its id. So when a clause is deleted, its version
 still reads as it was, and restoring that version writes the clause again under the same key
-(be:entities/WORKFLOW_DEFINITION/6ae185a8dd4a2e2af451e16b_5.json "upserts the snapshot's clause rows").
+(be:entities/WORKFLOW_DEFINITION/6ae185a8dd4a2e2af451e16b_23.json "upserts the snapshot's clause rows").
 
 ## 7. Points at me
 Made by the script into [generated/points-at-me.md](../../generated/points-at-me.md). Not written here.
@@ -111,7 +111,7 @@ sources:
   - pm:answers.md "a version is saved only on publish and on duplicate; an agent edit, and bringing the agent's playbook in, change the draft and make no version"
   - live:playbook.publish.v3.ts "Snapshots the clause rows into a new OBJ_lb_playbook_version row"
   - live:playbook.duplicate.v2.ts "and records a version 1 snapshot."
-  - be:entities/WORKFLOW_DEFINITION/6ae1a3d90b29da15b98ab40e_7.json "It writes no version: a version is what a publish takes (LB-209)."
+  - be:entities/WORKFLOW_DEFINITION/6ae1a3d90b29da15b98ab40e_25.json "It writes no version: a version is what a publish takes (LB-209)."
 ```
 
 The live code saved on the tenant already does this. **What runs for the import is not known**: v3
@@ -185,8 +185,8 @@ questions: []
 examples: [obj-lb-playbook-version.x.restore-leaves-v2-alone]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6ae185a8dd4a2e2af451e16b_5.json "and leaves version and published_version untouched."
-  - be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_5.json "Remove a page of its version rows"
+  - be:entities/WORKFLOW_DEFINITION/6ae185a8dd4a2e2af451e16b_23.json "and leaves version and published_version untouched."
+  - be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_21.json "Remove a page of its version rows"
 ```
 
 ```example
@@ -218,7 +218,7 @@ questions: []
 examples: [obj-lb-playbook-version.x.two-publishes-at-once]
 proofs: []
 sources:
-  - be:entities/ENTITY_TYPE/OBJ_lb_playbook_version_1.json "playbook_number_unique"
+  - be:entities/ENTITY_TYPE/OBJ_lb_playbook_version_10.json "playbook_number_unique"
   - live:playbook.publish.v3.ts "Read the version numbers again"
   - live:playbook.publish.v3.ts "Pick the next free number"
 ```
@@ -350,13 +350,13 @@ proof: none
 | verb | action | source |
 |---|---|---|
 | create | n/a: a version is written by publish, the domain row below, and as version 1 by obj-lb-playbook.lb-playbook-duplicate, whose page sits on the playbook because it makes a playbook | live:playbook.duplicate.v2.ts "Record the starting version" |
-| update | n/a: a version is never changed (obj-lb-playbook-version.r.a-version-never-changes) | be:entities/WORKFLOW_DEFINITION/6ae185a8dd4a2e2af451e16b_5.json "and leaves version and published_version untouched." |
-| delete | n/a: a version is deleted only with its playbook, by obj-lb-playbook.lb-playbook-archive-delete | be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_5.json "Remove a page of its version rows" |
-| archive | n/a: a version has no archived state; archiving puts away the playbook, not its versions | be:entities/ENTITY_TYPE/OBJ_lb_playbook_version_1.json "One saved version of a playbook (v1, v2 ...)" |
-| restore | n/a: restoring a version writes the playbook's clause rows, not a version; it is obj-lb-playbook.lb-playbook-restore-version | be:entities/WORKFLOW_DEFINITION/6ae185a8dd4a2e2af451e16b_5.json "upserts the snapshot's clause rows" |
-| move | n/a: a version belongs to one playbook for good | be:entities/ENTITY_TYPE/OBJ_lb_playbook_version_1.json "<playbook>-v<n>, e.g. saas-v4." |
+| update | n/a: a version is never changed (obj-lb-playbook-version.r.a-version-never-changes) | be:entities/WORKFLOW_DEFINITION/6ae185a8dd4a2e2af451e16b_23.json "and leaves version and published_version untouched." |
+| delete | n/a: a version is deleted only with its playbook, by obj-lb-playbook.lb-playbook-archive-delete | be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_21.json "Remove a page of its version rows" |
+| archive | n/a: a version has no archived state; archiving puts away the playbook, not its versions | be:entities/ENTITY_TYPE/OBJ_lb_playbook_version_10.json "One saved version of a playbook (v1, v2 ...)" |
+| restore | n/a: restoring a version writes the playbook's clause rows, not a version; it is obj-lb-playbook.lb-playbook-restore-version | be:entities/WORKFLOW_DEFINITION/6ae185a8dd4a2e2af451e16b_23.json "upserts the snapshot's clause rows" |
+| move | n/a: a version belongs to one playbook for good | be:entities/ENTITY_TYPE/OBJ_lb_playbook_version_10.json "<playbook>-v<n>, e.g. saas-v4." |
 | copy | n/a: a version is never copied; a playbook copy writes a new version 1 | live:playbook.duplicate.v2.ts "Record the starting version" |
-| merge | n/a: versions are never merged | be:entities/ENTITY_TYPE/OBJ_lb_playbook_version_1.json "One saved version of a playbook (v1, v2 ...)" |
+| merge | n/a: versions are never merged | be:entities/ENTITY_TYPE/OBJ_lb_playbook_version_10.json "One saved version of a playbook (v1, v2 ...)" |
 | publish | obj-lb-playbook-version.lb-playbook-publish | live:playbook.publish.v3.ts "Publishes a playbook." |
 
 ## 11. History rule
@@ -371,7 +371,7 @@ f.playbook-publish-writes-no-history-and-allows-empty.
 ## 12. Keep and erase rule
 | id | rule | duty | source |
 |---|---|---|---|
-| obj-lb-playbook-version.keep.with-the-playbook | A version is kept as long as its playbook. Archiving the playbook keeps every version. A real delete of the playbook erases every version with it. Nothing removes a version on a timer. The two personal fields are old: `by` holds a member key that nothing writes now, and `by_label` holds "Unknown user" on every new row. Both go with obj-lb-playbook.r.old-member-fields-go-after-the-move, and a real delete of the playbook erases them with the row | n/a: no duty in part-0-front/goals-duties-cost.md names playbook versions | pm:answers.md "a real delete erases the playbook, its clause rows and its version rows" · be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_5.json "Remove a page of its version rows" |
+| obj-lb-playbook-version.keep.with-the-playbook | A version is kept as long as its playbook. Archiving the playbook keeps every version. A real delete of the playbook erases every version with it. Nothing removes a version on a timer. The two personal fields are old: `by` holds a member key that nothing writes now, and `by_label` holds "Unknown user" on every new row. Both go with obj-lb-playbook.r.old-member-fields-go-after-the-move, and a real delete of the playbook erases them with the row | n/a: no duty in part-0-front/goals-duties-cost.md names playbook versions | pm:answers.md "a real delete erases the playbook, its clause rows and its version rows" · be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_21.json "Remove a page of its version rows" |
 
 ## 13. Conflicts
 None: the doubt about which import runs is a findings row, f.playbook-import-deployed-version-unknown,

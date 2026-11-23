@@ -1,0 +1,1695 @@
+{
+ "slice": "slice.legal-request-join-channel-ask",
+ "book": "prd",
+ "inventory": "prd-work/inventory.json",
+ "made_at": "2026-11-23T12:07:26Z",
+ "seeds": [
+  "legal-request.join-channel-ask",
+  "legal-request.join-channel-ask"
+ ],
+ "rows": [
+  {
+   "id": "legal-activity.l.request",
+   "kind": "link",
+   "page": "part-4-requests/legal-activity/00-about.md",
+   "why": [
+    "points at legal-request"
+   ]
+  },
+  {
+   "id": "legal-activity.legal-intake-add-note",
+   "kind": "action",
+   "page": "part-4-requests/legal-activity/legal-intake-add-note.md",
+   "why": [
+    "changes a link to legal-request"
+   ]
+  },
+  {
+   "id": "legal-activity.legal-intake-add-note~legal-activity.l.request",
+   "kind": "ripple",
+   "page": "part-4-requests/legal-activity/legal-intake-add-note.md",
+   "why": [
+    "ripple on a link to legal-request"
+   ]
+  },
+  {
+   "id": "legal-activity.legal-intake-change-deal-team",
+   "kind": "action",
+   "page": "part-4-requests/legal-activity/legal-intake-change-deal-team.md",
+   "why": [
+    "changes a link to legal-request"
+   ]
+  },
+  {
+   "id": "legal-activity.legal-intake-change-deal-team~legal-activity.l.request",
+   "kind": "ripple",
+   "page": "part-4-requests/legal-activity/legal-intake-change-deal-team.md",
+   "why": [
+    "ripple on a link to legal-request"
+   ]
+  },
+  {
+   "id": "legal-activity.legal-intake-update-field",
+   "kind": "action",
+   "page": "part-4-requests/legal-activity/legal-intake-update-field.md",
+   "why": [
+    "changes a link to legal-request"
+   ]
+  },
+  {
+   "id": "legal-activity.legal-intake-update-field~legal-activity.l.request",
+   "kind": "ripple",
+   "page": "part-4-requests/legal-activity/legal-intake-update-field.md",
+   "why": [
+    "ripple on a link to legal-request"
+   ]
+  },
+  {
+   "id": "legal-activity.take-channel-reply",
+   "kind": "action",
+   "page": "part-4-requests/legal-activity/take-channel-reply.md",
+   "why": [
+    "changes a link to legal-request"
+   ]
+  },
+  {
+   "id": "legal-activity.take-channel-reply~legal-activity.l.request",
+   "kind": "ripple",
+   "page": "part-4-requests/legal-activity/take-channel-reply.md",
+   "why": [
+    "ripple on a link to legal-request"
+   ]
+  },
+  {
+   "id": "legal-activity.take-channel-reply~legal-document.l.request",
+   "kind": "ripple",
+   "page": "part-4-requests/legal-activity/take-channel-reply.md",
+   "why": [
+    "ripple on a link to legal-request"
+   ]
+  },
+  {
+   "id": "legal-comment.l.request",
+   "kind": "link",
+   "page": "part-4-requests/legal-comment/00-about.md",
+   "why": [
+    "points at legal-request"
+   ]
+  },
+  {
+   "id": "legal-comment.sync-comment",
+   "kind": "action",
+   "page": "part-4-requests/legal-comment/sync-comment.md",
+   "why": [
+    "changes a link to legal-request"
+   ]
+  },
+  {
+   "id": "legal-comment.sync-comment~legal-comment.l.request",
+   "kind": "ripple",
+   "page": "part-4-requests/legal-comment/sync-comment.md",
+   "why": [
+    "ripple on a link to legal-request"
+   ]
+  },
+  {
+   "id": "legal-document.add",
+   "kind": "action",
+   "page": "part-4-requests/legal-document/add.md",
+   "why": [
+    "changes a link to legal-request"
+   ]
+  },
+  {
+   "id": "legal-document.add~legal-activity.l.request",
+   "kind": "ripple",
+   "page": "part-4-requests/legal-document/add.md",
+   "why": [
+    "ripple on a link to legal-request"
+   ]
+  },
+  {
+   "id": "legal-document.add~legal-document.l.request",
+   "kind": "ripple",
+   "page": "part-4-requests/legal-document/add.md",
+   "why": [
+    "ripple on a link to legal-request"
+   ]
+  },
+  {
+   "id": "legal-document.download",
+   "kind": "action",
+   "page": "part-4-requests/legal-document/download.md",
+   "why": [
+    "changes a link to legal-request"
+   ]
+  },
+  {
+   "id": "legal-document.download~legal-document.l.request",
+   "kind": "ripple",
+   "page": "part-4-requests/legal-document/download.md",
+   "why": [
+    "ripple on a link to legal-request"
+   ]
+  },
+  {
+   "id": "legal-document.edit-in-place",
+   "kind": "action",
+   "page": "part-4-requests/legal-document/edit-in-place.md",
+   "why": [
+    "changes a link to legal-request"
+   ]
+  },
+  {
+   "id": "legal-document.edit-in-place~legal-activity.l.request",
+   "kind": "ripple",
+   "page": "part-4-requests/legal-document/edit-in-place.md",
+   "why": [
+    "ripple on a link to legal-request"
+   ]
+  },
+  {
+   "id": "legal-document.l.request",
+   "kind": "link",
+   "page": "part-4-requests/legal-document/00-about.md",
+   "why": [
+    "points at legal-request"
+   ]
+  },
+  {
+   "id": "legal-document.open-in-editor",
+   "kind": "action",
+   "page": "part-4-requests/legal-document/open-in-editor.md",
+   "why": [
+    "changes a link to legal-request"
+   ]
+  },
+  {
+   "id": "legal-document.open-in-editor~legal-document.l.request",
+   "kind": "ripple",
+   "page": "part-4-requests/legal-document/open-in-editor.md",
+   "why": [
+    "ripple on a link to legal-request"
+   ]
+  },
+  {
+   "id": "legal-document.reclaim-as-version",
+   "kind": "action",
+   "page": "part-4-requests/legal-document/reclaim-as-version.md",
+   "why": [
+    "changes a link to legal-request"
+   ]
+  },
+  {
+   "id": "legal-document.reclaim-as-version~legal-document.l.request",
+   "kind": "ripple",
+   "page": "part-4-requests/legal-document/reclaim-as-version.md",
+   "why": [
+    "ripple on a link to legal-request"
+   ]
+  },
+  {
+   "id": "legal-document.reconnect-editor",
+   "kind": "action",
+   "page": "part-4-requests/legal-document/reconnect-editor.md",
+   "why": [
+    "changes a link to legal-request"
+   ]
+  },
+  {
+   "id": "legal-document.reconnect-editor~legal-document.l.request",
+   "kind": "ripple",
+   "page": "part-4-requests/legal-document/reconnect-editor.md",
+   "why": [
+    "ripple on a link to legal-request"
+   ]
+  },
+  {
+   "id": "legal-document.save-version",
+   "kind": "action",
+   "page": "part-4-requests/legal-document/save-version.md",
+   "why": [
+    "changes a link to legal-request"
+   ]
+  },
+  {
+   "id": "legal-document.save-version~legal-activity.l.request",
+   "kind": "ripple",
+   "page": "part-4-requests/legal-document/save-version.md",
+   "why": [
+    "ripple on a link to legal-request"
+   ]
+  },
+  {
+   "id": "legal-document.save-version~legal-document.l.request",
+   "kind": "ripple",
+   "page": "part-4-requests/legal-document/save-version.md",
+   "why": [
+    "ripple on a link to legal-request"
+   ]
+  },
+  {
+   "id": "legal-email.create",
+   "kind": "action",
+   "page": "part-4-requests/legal-email/create.md",
+   "why": [
+    "changes a link to legal-request"
+   ]
+  },
+  {
+   "id": "legal-email.create~legal-email.l.request",
+   "kind": "ripple",
+   "page": "part-4-requests/legal-email/create.md",
+   "why": [
+    "ripple on a link to legal-request"
+   ]
+  },
+  {
+   "id": "legal-email.l.request",
+   "kind": "link",
+   "page": "part-4-requests/legal-email/00-about.md",
+   "why": [
+    "points at legal-request"
+   ]
+  },
+  {
+   "id": "legal-email.log-reply",
+   "kind": "action",
+   "page": "part-4-requests/legal-email/log-reply.md",
+   "why": [
+    "changes a link to legal-request"
+   ]
+  },
+  {
+   "id": "legal-email.log-reply~legal-email.l.request",
+   "kind": "ripple",
+   "page": "part-4-requests/legal-email/log-reply.md",
+   "why": [
+    "ripple on a link to legal-request"
+   ]
+  },
+  {
+   "id": "legal-email.mark-sent",
+   "kind": "action",
+   "page": "part-4-requests/legal-email/mark-sent.md",
+   "why": [
+    "changes a link to legal-request"
+   ]
+  },
+  {
+   "id": "legal-email.mark-sent~legal-email.l.request",
+   "kind": "ripple",
+   "page": "part-4-requests/legal-email/mark-sent.md",
+   "why": [
+    "ripple on a link to legal-request"
+   ]
+  },
+  {
+   "id": "legal-intake-settings.legal-intake-create-request",
+   "kind": "action",
+   "page": "part-9-settings/legal-intake-settings/legal-intake-create-request.md",
+   "why": [
+    "changes a link to legal-request"
+   ]
+  },
+  {
+   "id": "legal-intake-settings.legal-intake-create-request~legal-activity.l.request",
+   "kind": "ripple",
+   "page": "part-9-settings/legal-intake-settings/legal-intake-create-request.md",
+   "why": [
+    "ripple on a link to legal-request"
+   ]
+  },
+  {
+   "id": "legal-repository-document.l.request",
+   "kind": "link",
+   "page": "part-6-vault/legal-repository-document/00-about.md",
+   "why": [
+    "points at legal-request"
+   ]
+  },
+  {
+   "id": "legal-request",
+   "kind": "thing",
+   "page": "part-4-requests/legal-request/00-about.md",
+   "why": [
+    "thing of a seed"
+   ]
+  },
+  {
+   "id": "legal-request.delete",
+   "kind": "action",
+   "page": "part-4-requests/legal-request/delete.md",
+   "why": [
+    "changes a link to legal-request"
+   ]
+  },
+  {
+   "id": "legal-request.delete~legal-activity.l.request",
+   "kind": "ripple",
+   "page": "part-4-requests/legal-request/delete.md",
+   "why": [
+    "ripple on a link to legal-request"
+   ]
+  },
+  {
+   "id": "legal-request.delete~legal-comment.l.request",
+   "kind": "ripple",
+   "page": "part-4-requests/legal-request/delete.md",
+   "why": [
+    "ripple on a link to legal-request"
+   ]
+  },
+  {
+   "id": "legal-request.delete~legal-document.l.request",
+   "kind": "ripple",
+   "page": "part-4-requests/legal-request/delete.md",
+   "why": [
+    "ripple on a link to legal-request"
+   ]
+  },
+  {
+   "id": "legal-request.delete~legal-email.l.request",
+   "kind": "ripple",
+   "page": "part-4-requests/legal-request/delete.md",
+   "why": [
+    "ripple on a link to legal-request"
+   ]
+  },
+  {
+   "id": "legal-request.delete~legal-repository-document.l.request",
+   "kind": "ripple",
+   "page": "part-4-requests/legal-request/delete.md",
+   "why": [
+    "ripple on a link to legal-request"
+   ]
+  },
+  {
+   "id": "legal-request.history.activity",
+   "kind": "history",
+   "page": "part-4-requests/legal-request/00-about.md",
+   "why": [
+    "history rule of legal-request"
+   ]
+  },
+  {
+   "id": "legal-request.join-channel-ask",
+   "kind": "action",
+   "page": "part-4-requests/legal-request/join-channel-ask.md",
+   "why": [
+    "seed",
+    "seed action",
+    "changes a link to legal-request"
+   ]
+  },
+  {
+   "id": "legal-request.join-channel-ask.k.call-fails",
+   "kind": "case",
+   "page": "part-4-requests/legal-request/join-channel-ask.md",
+   "why": [
+    "row of legal-request.join-channel-ask"
+   ]
+  },
+  {
+   "id": "legal-request.join-channel-ask.k.copy",
+   "kind": "case",
+   "page": "part-4-requests/legal-request/join-channel-ask.md",
+   "why": [
+    "row of legal-request.join-channel-ask"
+   ]
+  },
+  {
+   "id": "legal-request.join-channel-ask.k.deleted-link",
+   "kind": "case",
+   "page": "part-4-requests/legal-request/join-channel-ask.md",
+   "why": [
+    "row of legal-request.join-channel-ask"
+   ]
+  },
+  {
+   "id": "legal-request.join-channel-ask.k.empty-input",
+   "kind": "case",
+   "page": "part-4-requests/legal-request/join-channel-ask.md",
+   "why": [
+    "row of legal-request.join-channel-ask"
+   ]
+  },
+  {
+   "id": "legal-request.join-channel-ask.k.outside",
+   "kind": "case",
+   "page": "part-4-requests/legal-request/join-channel-ask.md",
+   "why": [
+    "row of legal-request.join-channel-ask"
+   ]
+  },
+  {
+   "id": "legal-request.join-channel-ask.k.outside-must-not-hold",
+   "kind": "case",
+   "page": "part-4-requests/legal-request/join-channel-ask.md",
+   "why": [
+    "row of legal-request.join-channel-ask"
+   ]
+  },
+  {
+   "id": "legal-request.join-channel-ask.k.outside-value",
+   "kind": "case",
+   "page": "part-4-requests/legal-request/join-channel-ask.md",
+   "why": [
+    "row of legal-request.join-channel-ask"
+   ]
+  },
+  {
+   "id": "legal-request.join-channel-ask.k.part-done",
+   "kind": "case",
+   "page": "part-4-requests/legal-request/join-channel-ask.md",
+   "why": [
+    "row of legal-request.join-channel-ask"
+   ]
+  },
+  {
+   "id": "legal-request.join-channel-ask.k.read-cap",
+   "kind": "case",
+   "page": "part-4-requests/legal-request/join-channel-ask.md",
+   "why": [
+    "row of legal-request.join-channel-ask"
+   ]
+  },
+  {
+   "id": "legal-request.join-channel-ask.k.same-time",
+   "kind": "case",
+   "page": "part-4-requests/legal-request/join-channel-ask.md",
+   "why": [
+    "row of legal-request.join-channel-ask"
+   ]
+  },
+  {
+   "id": "legal-request.join-channel-ask.k.time",
+   "kind": "case",
+   "page": "part-4-requests/legal-request/join-channel-ask.md",
+   "why": [
+    "row of legal-request.join-channel-ask"
+   ]
+  },
+  {
+   "id": "legal-request.join-channel-ask.k.who-may",
+   "kind": "case",
+   "page": "part-4-requests/legal-request/join-channel-ask.md",
+   "why": [
+    "row of legal-request.join-channel-ask"
+   ]
+  },
+  {
+   "id": "legal-request.join-channel-ask.r.how-short-the-window-is",
+   "kind": "rule",
+   "page": "part-4-requests/legal-request/join-channel-ask.md",
+   "why": [
+    "row of legal-request.join-channel-ask"
+   ]
+  },
+  {
+   "id": "legal-request.join-channel-ask.r.the-asker-is-told-of-the-join",
+   "kind": "rule",
+   "page": "part-4-requests/legal-request/join-channel-ask.md",
+   "why": [
+    "row of legal-request.join-channel-ask"
+   ]
+  },
+  {
+   "id": "legal-request.join-channel-ask.r.the-same-ask-joins-the-first",
+   "kind": "rule",
+   "page": "part-4-requests/legal-request/join-channel-ask.md",
+   "why": [
+    "row of legal-request.join-channel-ask"
+   ]
+  },
+  {
+   "id": "legal-request.join-channel-ask.r.two-asks-at-once-make-one-request",
+   "kind": "rule",
+   "page": "part-4-requests/legal-request/join-channel-ask.md",
+   "why": [
+    "row of legal-request.join-channel-ask"
+   ]
+  },
+  {
+   "id": "legal-request.join-channel-ask.r.what-is-the-same-person-and-thing",
+   "kind": "rule",
+   "page": "part-4-requests/legal-request/join-channel-ask.md",
+   "why": [
+    "row of legal-request.join-channel-ask"
+   ]
+  },
+  {
+   "id": "legal-request.join-channel-ask.r.what-the-joined-line-is",
+   "kind": "rule",
+   "page": "part-4-requests/legal-request/join-channel-ask.md",
+   "why": [
+    "row of legal-request.join-channel-ask"
+   ]
+  },
+  {
+   "id": "legal-request.join-channel-ask~legal-activity.l.request",
+   "kind": "ripple",
+   "page": "part-4-requests/legal-request/join-channel-ask.md",
+   "why": [
+    "row of legal-request.join-channel-ask",
+    "ripple on a link to legal-request"
+   ]
+  },
+  {
+   "id": "legal-request.keep.for-ever",
+   "kind": "keep",
+   "page": "part-4-requests/legal-request/00-about.md",
+   "why": [
+    "keep rule of legal-request"
+   ]
+  },
+  {
+   "id": "legal-request.l.assignee",
+   "kind": "link",
+   "page": "part-4-requests/legal-request/00-about.md",
+   "why": [
+    "row of legal-request"
+   ]
+  },
+  {
+   "id": "legal-request.l.contact-crm",
+   "kind": "link",
+   "page": "part-4-requests/legal-request/00-about.md",
+   "why": [
+    "row of legal-request"
+   ]
+  },
+  {
+   "id": "legal-request.l.contract",
+   "kind": "link",
+   "page": "part-4-requests/legal-request/00-about.md",
+   "why": [
+    "row of legal-request"
+   ]
+  },
+  {
+   "id": "legal-request.l.deal-crm",
+   "kind": "link",
+   "page": "part-4-requests/legal-request/00-about.md",
+   "why": [
+    "row of legal-request"
+   ]
+  },
+  {
+   "id": "legal-request.l.deal-owner",
+   "kind": "link",
+   "page": "part-4-requests/legal-request/00-about.md",
+   "why": [
+    "row of legal-request"
+   ]
+  },
+  {
+   "id": "legal-request.l.deal-team-member",
+   "kind": "link",
+   "page": "part-4-requests/legal-request/00-about.md",
+   "why": [
+    "row of legal-request"
+   ]
+  },
+  {
+   "id": "legal-request.l.draft-case",
+   "kind": "link",
+   "page": "part-4-requests/legal-request/00-about.md",
+   "why": [
+    "row of legal-request"
+   ]
+  },
+  {
+   "id": "legal-request.l.followers",
+   "kind": "link",
+   "page": "part-4-requests/legal-request/00-about.md",
+   "why": [
+    "row of legal-request"
+   ]
+  },
+  {
+   "id": "legal-request.l.main-document",
+   "kind": "link",
+   "page": "part-4-requests/legal-request/00-about.md",
+   "why": [
+    "row of legal-request"
+   ]
+  },
+  {
+   "id": "legal-request.l.playbook",
+   "kind": "link",
+   "page": "part-4-requests/legal-request/00-about.md",
+   "why": [
+    "row of legal-request"
+   ]
+  },
+  {
+   "id": "legal-request.l.submitter",
+   "kind": "link",
+   "page": "part-4-requests/legal-request/00-about.md",
+   "why": [
+    "row of legal-request"
+   ]
+  },
+  {
+   "id": "legal-request.l.templates",
+   "kind": "link",
+   "page": "part-4-requests/legal-request/00-about.md",
+   "why": [
+    "row of legal-request"
+   ]
+  },
+  {
+   "id": "legal-request.lift-out-joined-ask",
+   "kind": "action",
+   "page": "part-4-requests/legal-request/lift-out-joined-ask.md",
+   "why": [
+    "changes a link to legal-request"
+   ]
+  },
+  {
+   "id": "legal-request.lift-out-joined-ask~legal-activity.l.request",
+   "kind": "ripple",
+   "page": "part-4-requests/legal-request/lift-out-joined-ask.md",
+   "why": [
+    "ripple on a link to legal-request"
+   ]
+  },
+  {
+   "id": "legal-request.s.cancelled",
+   "kind": "state",
+   "page": "part-4-requests/legal-request/00-about.md",
+   "why": [
+    "row of legal-request"
+   ]
+  },
+  {
+   "id": "legal-request.s.done",
+   "kind": "state",
+   "page": "part-4-requests/legal-request/00-about.md",
+   "why": [
+    "row of legal-request"
+   ]
+  },
+  {
+   "id": "legal-request.s.draft",
+   "kind": "state",
+   "page": "part-4-requests/legal-request/00-about.md",
+   "why": [
+    "row of legal-request"
+   ]
+  },
+  {
+   "id": "legal-request.s.drafting",
+   "kind": "state",
+   "page": "part-4-requests/legal-request/00-about.md",
+   "why": [
+    "row of legal-request"
+   ]
+  },
+  {
+   "id": "legal-request.s.negotiation",
+   "kind": "state",
+   "page": "part-4-requests/legal-request/00-about.md",
+   "why": [
+    "row of legal-request"
+   ]
+  },
+  {
+   "id": "legal-request.s.new",
+   "kind": "state",
+   "page": "part-4-requests/legal-request/00-about.md",
+   "why": [
+    "row of legal-request"
+   ]
+  },
+  {
+   "id": "legal-request.s.signature",
+   "kind": "state",
+   "page": "part-4-requests/legal-request/00-about.md",
+   "why": [
+    "row of legal-request"
+   ]
+  },
+  {
+   "id": "legal-request.s.waiting",
+   "kind": "state",
+   "page": "part-4-requests/legal-request/00-about.md",
+   "why": [
+    "row of legal-request"
+   ]
+  },
+  {
+   "id": "legal-request.s.waiting-on-counterparty",
+   "kind": "state",
+   "page": "part-4-requests/legal-request/00-about.md",
+   "why": [
+    "row of legal-request"
+   ]
+  },
+  {
+   "id": "legal-request.s.waiting-on-legal",
+   "kind": "state",
+   "page": "part-4-requests/legal-request/00-about.md",
+   "why": [
+    "row of legal-request"
+   ]
+  },
+  {
+   "id": "legal-request.s.waiting-on-requester",
+   "kind": "state",
+   "page": "part-4-requests/legal-request/00-about.md",
+   "why": [
+    "row of legal-request"
+   ]
+  },
+  {
+   "id": "legal-request.submit-slack-form",
+   "kind": "action",
+   "page": "part-4-requests/legal-request/submit-slack-form.md",
+   "why": [
+    "changes a link to legal-request"
+   ]
+  },
+  {
+   "id": "legal-request.submit-slack-form~legal-document.l.request",
+   "kind": "ripple",
+   "page": "part-4-requests/legal-request/submit-slack-form.md",
+   "why": [
+    "ripple on a link to legal-request"
+   ]
+  }
+ ],
+ "code": [
+  {
+   "file": "be:entities/ENTITY_TYPE/OBJ_lb_contract_3.json",
+   "why": [
+    "names table legal_request"
+   ],
+   "version": 3,
+   "highest": 3
+  },
+  {
+   "file": "be:entities/ENTITY_TYPE/legal_activity_5.json",
+   "why": [
+    "names table legal_activity, legal_request"
+   ],
+   "version": 5,
+   "highest": 5
+  },
+  {
+   "file": "be:entities/ENTITY_TYPE/legal_comment_4.json",
+   "why": [
+    "names table legal_comment, legal_document, legal_request"
+   ],
+   "version": 4,
+   "highest": 4
+  },
+  {
+   "file": "be:entities/ENTITY_TYPE/legal_document_5.json",
+   "why": [
+    "names table legal_document, legal_request"
+   ],
+   "version": 5,
+   "highest": 5
+  },
+  {
+   "file": "be:entities/ENTITY_TYPE/legal_email_0.json",
+   "why": [
+    "names table legal_document, legal_email, legal_request"
+   ],
+   "version": 0,
+   "highest": 0
+  },
+  {
+   "file": "be:entities/ENTITY_TYPE/legal_repository_document_3.json",
+   "why": [
+    "names table legal_repository_document"
+   ],
+   "version": 3,
+   "highest": 3
+  },
+  {
+   "file": "be:entities/ENTITY_TYPE/legal_repository_import_3.json",
+   "why": [
+    "names table legal_repository_document, legal_request"
+   ],
+   "version": 3,
+   "highest": 3
+  },
+  {
+   "file": "be:entities/ENTITY_TYPE/legal_request_5.json",
+   "why": [
+    "names table legal_request"
+   ],
+   "version": 5,
+   "highest": 5
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_7.json",
+   "why": [
+    "names table legal_activity, legal_request"
+   ],
+   "version": 7,
+   "highest": 7
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6adca357a9322f77ca4a339d_7.json",
+   "why": [
+    "names table legal_activity, legal_comment, legal_document, legal_request"
+   ],
+   "version": 7,
+   "highest": 7
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6adca4087922217b4163b707_0.json",
+   "why": [
+    "names table legal_request"
+   ],
+   "version": 0,
+   "highest": 0
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_12.json",
+   "why": [
+    "names table legal_activity, legal_request"
+   ],
+   "version": 12,
+   "highest": 12
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6adcef0b3eb44e40e00be9a4_6.json",
+   "why": [
+    "names table legal_activity, legal_comment, legal_document, legal_request"
+   ],
+   "version": 6,
+   "highest": 6
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_30.json",
+   "why": [
+    "names table legal_request"
+   ],
+   "version": 30,
+   "highest": 30
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_7.json",
+   "why": [
+    "names table legal_activity, legal_request"
+   ],
+   "version": 7,
+   "highest": 7
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6add009bf14ba609d4f885d9_7.json",
+   "why": [
+    "names table legal_activity, legal_request"
+   ],
+   "version": 7,
+   "highest": 7
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_18.json",
+   "why": [
+    "names table legal_activity, legal_comment, legal_document"
+   ],
+   "version": 18,
+   "highest": 18
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_27.json",
+   "why": [
+    "names table legal_activity, legal_document, legal_request"
+   ],
+   "version": 27,
+   "highest": 27
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6add049d4c0e205463f2d4de_10.json",
+   "why": [
+    "names table legal_activity, legal_document"
+   ],
+   "version": 10,
+   "highest": 10
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6add049ef14ba609d4f9200e_2.json",
+   "why": [
+    "names table legal_activity, legal_comment, legal_document, legal_request"
+   ],
+   "version": 2,
+   "highest": 2
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6add049f4c0e205463f2d4f5_4.json",
+   "why": [
+    "names table legal_document"
+   ],
+   "version": 4,
+   "highest": 4
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6addd56ffabd1f57db884308_18.json",
+   "why": [
+    "names table legal_activity, legal_document, legal_request"
+   ],
+   "version": 18,
+   "highest": 18
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6addd575fabd1f57db8843f2_0.json",
+   "why": [
+    "names table legal_activity, legal_document, legal_request"
+   ],
+   "version": 0,
+   "highest": 0
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6adf4d01dc9159704c386e3d_0.json",
+   "why": [
+    "names table legal_document"
+   ],
+   "version": 0,
+   "highest": 0
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6adf4d0a923f9d23880fb640_0.json",
+   "why": [
+    "names table legal_activity, legal_document"
+   ],
+   "version": 0,
+   "highest": 0
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6adf523fdc9159704c39f9f3_0.json",
+   "why": [
+    "names table legal_activity, legal_document, legal_request"
+   ],
+   "version": 0,
+   "highest": 0
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae1a13d557e6b6abcc046bf_1.json",
+   "why": [
+    "names table legal_request"
+   ],
+   "version": 1,
+   "highest": 1
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae1a1900b29da15b974fb0c_3.json",
+   "why": [
+    "names table legal_activity, legal_document, legal_request"
+   ],
+   "version": 3,
+   "highest": 3
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae1a21ce88be842a131aa2f_6.json",
+   "why": [
+    "names table legal_activity, legal_request"
+   ],
+   "version": 6,
+   "highest": 6
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae1a26a0b29da15b9799184_2.json",
+   "why": [
+    "names table legal_activity, legal_request"
+   ],
+   "version": 2,
+   "highest": 2
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae1a2b0ee6a624e0e15f782_3.json",
+   "why": [
+    "names table legal_activity, legal_request"
+   ],
+   "version": 3,
+   "highest": 3
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae307518ca2527ac1dab5bb_7.json",
+   "why": [
+    "names table legal_activity, legal_document, legal_request"
+   ],
+   "version": 7,
+   "highest": 7
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae30f909f98372f255c3544_3.json",
+   "why": [
+    "names table legal_document, legal_request"
+   ],
+   "version": 3,
+   "highest": 3
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae3110f56c6807dc1e6dbdf_4.json",
+   "why": [
+    "names table legal_activity, legal_request"
+   ],
+   "version": 4,
+   "highest": 4
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae34f098ca2527ac107ac01_5.json",
+   "why": [
+    "names table legal_activity, legal_document, legal_request"
+   ],
+   "version": 5,
+   "highest": 5
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae378a375c9f421854882ed_1.json",
+   "why": [
+    "names table legal_activity, legal_request"
+   ],
+   "version": 1,
+   "highest": 1
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae43df83687116aedfd403d_2.json",
+   "why": [
+    "names table legal_activity, legal_comment, legal_document, legal_request"
+   ],
+   "version": 2,
+   "highest": 2
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae4fdc7b8d22b2196987ba9_10.json",
+   "why": [
+    "names table legal_request"
+   ],
+   "version": 10,
+   "highest": 10
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae500e33687116aedcd57db_5.json",
+   "why": [
+    "names table legal_activity, legal_comment, legal_document, legal_request"
+   ],
+   "version": 5,
+   "highest": 5
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae5ad503687116aeda74a8d_5.json",
+   "why": [
+    "names table legal_request"
+   ],
+   "version": 5,
+   "highest": 5
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_35.json",
+   "why": [
+    "names table legal_activity, legal_comment, legal_document, legal_request"
+   ],
+   "version": 35,
+   "highest": 35
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae5fdc8bd879d1920878b09_26.json",
+   "why": [
+    "names table legal_comment, legal_document, legal_request"
+   ],
+   "version": 26,
+   "highest": 26
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae5fdca6c50a7193cb0ca5a_4.json",
+   "why": [
+    "names table legal_document"
+   ],
+   "version": 4,
+   "highest": 4
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae7293a2d67f044dba61625_6.json",
+   "why": [
+    "names table legal_activity, legal_request"
+   ],
+   "version": 6,
+   "highest": 6
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae7293d2d67f044dba6168a_2.json",
+   "why": [
+    "names table legal_document, legal_request"
+   ],
+   "version": 2,
+   "highest": 2
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae7293f2d67f044dba616d4_5.json",
+   "why": [
+    "names table legal_comment, legal_document, legal_request"
+   ],
+   "version": 5,
+   "highest": 5
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae729e13687116aed75546c_5.json",
+   "why": [
+    "names table legal_document"
+   ],
+   "version": 5,
+   "highest": 5
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae729e1659a54485df3983a_3.json",
+   "why": [
+    "names table legal_document, legal_email"
+   ],
+   "version": 3,
+   "highest": 3
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae729e16db84f2d754854ee_4.json",
+   "why": [
+    "names table legal_activity, legal_document, legal_email, legal_request"
+   ],
+   "version": 4,
+   "highest": 4
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae729e2bd879d1920d2a8e5_0.json",
+   "why": [
+    "names table legal_activity, legal_email"
+   ],
+   "version": 0,
+   "highest": 0
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae729e36db84f2d754854f0_0.json",
+   "why": [
+    "names table legal_email"
+   ],
+   "version": 0,
+   "highest": 0
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae729e36db84f2d754854f6_1.json",
+   "why": [
+    "names table legal_email"
+   ],
+   "version": 1,
+   "highest": 1
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae72a5f6c50a7193ca4b114_5.json",
+   "why": [
+    "names table legal_request"
+   ],
+   "version": 5,
+   "highest": 5
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae72c41bd879d1920d323be_3.json",
+   "why": [
+    "names table legal_request"
+   ],
+   "version": 3,
+   "highest": 3
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae81b0ba34aee0d4eefa93d_7.json",
+   "why": [
+    "names table legal_document"
+   ],
+   "version": 7,
+   "highest": 7
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae85901f6f76639f80ab5ec_3.json",
+   "why": [
+    "names table legal_comment"
+   ],
+   "version": 3,
+   "highest": 3
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae868b4fbdd550a9a51b0ff_0.json",
+   "why": [
+    "names table legal_activity, legal_document, legal_request"
+   ],
+   "version": 0,
+   "highest": 0
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6aea050cad938653b0dc1951_1.json",
+   "why": [
+    "names table legal_activity, legal_document"
+   ],
+   "version": 1,
+   "highest": 1
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6aeb715fa3092015b2aa493a_1.json",
+   "why": [
+    "names table legal_activity, legal_document, legal_request"
+   ],
+   "version": 1,
+   "highest": 1
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6aeb73e2056184234463c9aa_4.json",
+   "why": [
+    "names table legal_request"
+   ],
+   "version": 4,
+   "highest": 4
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6aed5648ad938653b0173d49_9.json",
+   "why": [
+    "names table legal_document, legal_request"
+   ],
+   "version": 9,
+   "highest": 9
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6aed7e12a3092015b2a682ee_0.json",
+   "why": [
+    "names table legal_document"
+   ],
+   "version": 0,
+   "highest": 0
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6aed86143cbd706b6910fa8f_0.json",
+   "why": [
+    "names table legal_document"
+   ],
+   "version": 0,
+   "highest": 0
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6aedb32703a4380110785a44_1.json",
+   "why": [
+    "names table legal_document, legal_request"
+   ],
+   "version": 1,
+   "highest": 1
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af2b44dbee3263b44ea6eed_7.json",
+   "why": [
+    "names table legal_document"
+   ],
+   "version": 7,
+   "highest": 7
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af2bb475a29e6a9be4f9408_7.json",
+   "why": [
+    "names table legal_activity, legal_document, legal_request"
+   ],
+   "version": 7,
+   "highest": 7
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af2f21a5fccb60184f194bb_4.json",
+   "why": [
+    "names table legal_document"
+   ],
+   "version": 4,
+   "highest": 4
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af6f0d52b51f02afcc9084b_8.json",
+   "why": [
+    "names table legal_repository_document, legal_request"
+   ],
+   "version": 8,
+   "highest": 8
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af6f0d72b51f02afcc908f1_8.json",
+   "why": [
+    "names table legal_repository_document"
+   ],
+   "version": 8,
+   "highest": 8
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af6f0d8f3a78544d06d12fe_8.json",
+   "why": [
+    "names table legal_repository_document"
+   ],
+   "version": 8,
+   "highest": 8
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af6f0ddf3a78544d06d13b3_11.json",
+   "why": [
+    "names table legal_repository_document"
+   ],
+   "version": 11,
+   "highest": 11
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af6f0e72b51f02afcc90e53_7.json",
+   "why": [
+    "names table legal_repository_document"
+   ],
+   "version": 7,
+   "highest": 7
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af6f0e9f3a78544d06d173a_13.json",
+   "why": [
+    "names table legal_document, legal_repository_document, legal_request"
+   ],
+   "version": 13,
+   "highest": 13
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af6f0ea2b51f02afcc91098_14.json",
+   "why": [
+    "names table legal_repository_document, legal_request"
+   ],
+   "version": 14,
+   "highest": 14
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af6f0ec2b51f02afcc911ad_7.json",
+   "why": [
+    "names table legal_repository_document, legal_request"
+   ],
+   "version": 7,
+   "highest": 7
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af9b6f1a8d78841dab06c2b_12.json",
+   "why": [
+    "names table legal_repository_document"
+   ],
+   "version": 12,
+   "highest": 12
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6afb456e3f798f3a6f5f5042_6.json",
+   "why": [
+    "names table legal_request"
+   ],
+   "version": 6,
+   "highest": 6
+  },
+  {
+   "file": "fe:App.tsx",
+   "why": [
+    "names table legal_request"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:clavia/artifact/viewers/ChatRequestArtifact.tsx",
+   "why": [
+    "names table legal_request"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:clavia/assistant/useChatDraft.ts",
+   "why": [
+    "names table legal_request"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:clavia/chat/ProposedEditPanel.tsx",
+   "why": [
+    "names table legal_document"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:clavia/data/intake.ts",
+   "why": [
+    "names table legal_document"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:clavia/intake/IntakeListScreen.tsx",
+   "why": [
+    "names table legal_request"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:clavia/intake/LiveDocEditor.tsx",
+   "why": [
+    "names table legal_document"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:clavia/intake/RequestPage.tsx",
+   "why": [
+    "names table legal_activity, legal_document, legal_request"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:clavia/intake/RequesterPortal.tsx",
+   "why": [
+    "names table legal_document"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:clavia/intake/requestPaper.ts",
+   "why": [
+    "names table legal_request"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:clavia/intake/reviewRound.ts",
+   "why": [
+    "names table legal_document"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:clavia/intake/whoHasIt.ts",
+   "why": [
+    "names table legal_request"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:clavia/intake/wordSessions.ts",
+   "why": [
+    "names table legal_document"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:clavia/intake/wordTagPrompt.tsx",
+   "why": [
+    "names table legal_request"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:clavia/review/noteAudience.ts",
+   "why": [
+    "names table legal_activity, legal_comment"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:clavia/screens/ReviewScreen.tsx",
+   "why": [
+    "names table legal_activity, legal_comment"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:data/__fixtures__/propose-edit-message.json",
+   "why": [
+    "names table legal_document"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:data/automationTypes.ts",
+   "why": [
+    "names table legal_comment, legal_document, legal_request"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:data/bindings.ts",
+   "why": [
+    "names table legal_activity, legal_comment, legal_document, legal_request"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:data/contracts.ts",
+   "why": [
+    "names table legal_activity, legal_document, legal_request"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:data/copilotCase.ts",
+   "why": [
+    "names table legal_request"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:data/intakeActions.ts",
+   "why": [
+    "names table legal_request"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:data/intakeRecords.ts",
+   "why": [
+    "names table legal_activity, legal_comment, legal_document, legal_request"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:data/liveDoc.ts",
+   "why": [
+    "names table legal_document"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:data/liveSync.ts",
+   "why": [
+    "names table legal_document"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:data/playbookComments.ts",
+   "why": [
+    "names table legal_comment"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:data/proposeEdit.ts",
+   "why": [
+    "names table legal_document, legal_request"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:data/reviewActions.ts",
+   "why": [
+    "names table legal_activity, legal_request"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:data/signing.ts",
+   "why": [
+    "names table legal_request"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:documentHost/types.ts",
+   "why": [
+    "names table legal_document, legal_request"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:documentHost/web/read.ts",
+   "why": [
+    "names table legal_document, legal_request"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:documentHost/web/written.ts",
+   "why": [
+    "names table legal_document"
+   ],
+   "version": null,
+   "highest": null
+  }
+ ],
+ "json_paths": [
+  {
+   "holder": "legal-request",
+   "path": "contact.crmId",
+   "points_to": "unknown",
+   "source": "be:entities/ENTITY_TYPE/legal_request_5.json \"crmId\""
+  },
+  {
+   "holder": "legal-request",
+   "path": "deal.ownerUserId",
+   "points_to": "unknown",
+   "source": "be:entities/ENTITY_TYPE/legal_request_5.json \"ownerUserId\""
+  },
+  {
+   "holder": "legal-request",
+   "path": "deal.crmId",
+   "points_to": "unknown",
+   "source": "be:entities/ENTITY_TYPE/legal_request_5.json \"crmId\""
+  },
+  {
+   "holder": "legal-request",
+   "path": "dealTeam[].userId",
+   "points_to": "unknown",
+   "source": "be:entities/ENTITY_TYPE/legal_request_5.json \"userId\""
+  },
+  {
+   "holder": "legal-request",
+   "path": "submitter.userId",
+   "points_to": "unknown",
+   "source": "be:entities/ENTITY_TYPE/legal_request_5.json \"userId\""
+  },
+  {
+   "holder": "legal-request",
+   "path": "templateIds[]",
+   "points_to": "legal-template",
+   "source": "be:entities/ENTITY_TYPE/legal_request_5.json \"templateIds\""
+  }
+ ]
+}

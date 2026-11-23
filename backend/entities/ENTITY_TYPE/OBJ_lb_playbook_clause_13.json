@@ -1,0 +1,455 @@
+{
+  "schemaVersion": 1,
+  "key": "ENTITY_TYPE:OBJ_lb_playbook_clause",
+  "entityType": "ENTITY_TYPE",
+  "id": "OBJ_lb_playbook_clause",
+  "version": 13,
+  "cachedAt": "2026-11-23T16:45:34.831Z",
+  "source": "solution-refresh",
+  "ref": {
+    "id": "OBJ_lb_playbook_clause",
+    "type": "ENTITY_TYPE",
+    "state": "COMPLETED"
+  },
+  "entity": {
+    "columnCounts": 20,
+    "createdTime": 1793614065103,
+    "deleted": false,
+    "description": "One clause of a playbook, in sheet order, with its section, starting position, not-acceptable line, and its fallbacks as an ordered list `fallbacks` of {text, drafting} (the four fallback_N / fallback_N_drafting columns are kept until a one-off move). Copied from OBJ_clavia_playbook_clause (schema only).",
+    "grants": {
+      "configs": [
+        {
+          "permissions": [
+            "V"
+          ],
+          "principalType": "GLOBAL"
+        }
+      ]
+    },
+    "id": "OBJ_lb_playbook_clause",
+    "input": {
+      "type": "SCHEMA_AND_LAYOUT",
+      "dynamic": false,
+      "layout": {
+        "ui:order": [
+          "clause_key",
+          "playbook",
+          "section",
+          "section_order",
+          "clause_order",
+          "title",
+          "covers",
+          "starting_position",
+          "starting_drafting",
+          "not_acceptable",
+          "not_acceptable_drafting",
+          "fallback_1",
+          "fallback_1_drafting",
+          "fallback_2",
+          "fallback_2_drafting",
+          "fallback_3",
+          "fallback_3_drafting",
+          "fallback_4",
+          "fallback_4_drafting",
+          "fallbacks"
+        ]
+      },
+      "schema": {
+        "type": "object",
+        "properties": {
+          "clause_key": {
+            "help": "<playbook>-<clause id>, e.g. saas-liability.",
+            "primaryKey": true,
+            "searchable": true,
+            "sortable": true,
+            "title": "Clause key",
+            "type": "string"
+          },
+          "clause_order": {
+            "help": "Order within the playbook (sheet order).",
+            "sortable": true,
+            "title": "Clause order",
+            "type": "integer"
+          },
+          "covers": {
+            "format": "textarea",
+            "help": "What the clause covers. Stored, not shown.",
+            "title": "Covers",
+            "type": "string"
+          },
+          "fallback_1": {
+            "format": "textarea",
+            "title": "Fallback",
+            "type": "string"
+          },
+          "fallback_1_drafting": {
+            "format": "textarea",
+            "title": "Fallback drafting",
+            "type": "string"
+          },
+          "fallback_2": {
+            "format": "textarea",
+            "title": "Fallback 2",
+            "type": "string"
+          },
+          "fallback_2_drafting": {
+            "format": "textarea",
+            "title": "Fallback 2 drafting",
+            "type": "string"
+          },
+          "fallback_3": {
+            "format": "textarea",
+            "title": "Fallback 3",
+            "type": "string"
+          },
+          "fallback_3_drafting": {
+            "format": "textarea",
+            "title": "Fallback 3 drafting",
+            "type": "string"
+          },
+          "fallback_4": {
+            "format": "textarea",
+            "title": "Fallback 4",
+            "type": "string"
+          },
+          "fallback_4_drafting": {
+            "format": "textarea",
+            "title": "Fallback 4 drafting",
+            "type": "string"
+          },
+          "fallbacks": {
+            "help": "Ordered list of fallbacks, each with its text and drafting wording.",
+            "items": {
+              "properties": {
+                "drafting": {
+                  "title": "Drafting",
+                  "type": "string"
+                },
+                "text": {
+                  "title": "Text",
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "title": "Fallbacks",
+            "type": "array"
+          },
+          "not_acceptable": {
+            "format": "textarea",
+            "title": "Not acceptable",
+            "type": "string"
+          },
+          "not_acceptable_drafting": {
+            "format": "textarea",
+            "title": "Not acceptable drafting",
+            "type": "string"
+          },
+          "playbook": {
+            "foreignKey": {
+              "reference": "ENTITY_ID:OBJ_lb_playbook"
+            },
+            "format": "single-select",
+            "title": "Playbook",
+            "type": "string"
+          },
+          "section": {
+            "help": "Section name; unique within a playbook. A section exists while it has clauses.",
+            "searchable": true,
+            "title": "Section",
+            "type": "string"
+          },
+          "section_order": {
+            "sortable": true,
+            "title": "Section order",
+            "type": "integer"
+          },
+          "starting_drafting": {
+            "format": "textarea",
+            "title": "Starting Position drafting",
+            "type": "string"
+          },
+          "starting_position": {
+            "format": "textarea",
+            "title": "Starting Position",
+            "type": "string"
+          },
+          "title": {
+            "help": "Shown as Untitled clause when empty.",
+            "nameField": true,
+            "searchable": true,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "clause_key",
+          "playbook",
+          "section",
+          "section_order",
+          "clause_order"
+        ]
+      }
+    },
+    "lastModifiedBy": 19752,
+    "lastPlatformUpdateBy": 19752,
+    "lastPlatformUpdateOn": 1795005537418,
+    "lcName": "lb playbook clause",
+    "metadata": {
+      "additionalSearchStoreEnabled": false,
+      "auditable": false,
+      "autoGeneratedFields": [],
+      "cacheable": false,
+      "captureActivity": false,
+      "captureReferences": false,
+      "captureReporting": true,
+      "customIndexDefinitions": [
+        {
+          "indexFieldMetadataList": [
+            {
+              "field": "properties.playbook",
+              "type": 1
+            },
+            {
+              "field": "properties.clause_order",
+              "type": 1
+            }
+          ],
+          "name": "playbook_clause_order",
+          "status": "SUCCESS"
+        }
+      ],
+      "dateFields": [],
+      "deleteStaleEntitiesOnConfigSync": false,
+      "deployable": false,
+      "derivedEdgeEntity": false,
+      "encryptedFields": [],
+      "external": false,
+      "filterableFields": [
+        "clause_key",
+        "clause_order",
+        "covers",
+        "fallback_1",
+        "fallback_1_drafting",
+        "fallback_2",
+        "fallback_2_drafting",
+        "fallback_3",
+        "fallback_3_drafting",
+        "fallback_4",
+        "fallback_4_drafting",
+        "fallbacks",
+        "fallbacks.drafting",
+        "fallbacks.text",
+        "not_acceptable",
+        "not_acceptable_drafting",
+        "playbook",
+        "section",
+        "section_order",
+        "starting_drafting",
+        "starting_position",
+        "title"
+      ],
+      "graphType": "LEGACY_MDM",
+      "hasTimeSeriesRecords": true,
+      "hashedFields": [],
+      "inaccessibleFromUI": false,
+      "includeInDependency": false,
+      "nameField": "title",
+      "partFields": [],
+      "piiFields": [],
+      "primaryKeyField": "clause_key",
+      "referenceKeys": [
+        {
+          "key": "properties.playbook",
+          "referenceType": "OBJ_lb_playbook"
+        }
+      ],
+      "scdType2Enabled": false,
+      "schemaValidationEnabled": true,
+      "searchableFields": [
+        "clause_key",
+        "section",
+        "title",
+        "title"
+      ],
+      "sessionBackedStorageEnabled": false,
+      "skipConfigSyncIfModified": false,
+      "skipDeletedEntityBackup": false,
+      "skipFetchBeforeUpdate": false,
+      "skipIndexLimitValidation": false,
+      "skipPermissionCheckForAggregation": false,
+      "skipPermissionsFilter": false,
+      "skipReportingEventsOrdering": false,
+      "skipRoutineLoad": false,
+      "skipTotalHitsInAggregation": false,
+      "skipVersionIncrementOnUpdate": false,
+      "storeDetails": {
+        "store": "MONGO",
+        "uniqueKeySupported": true
+      },
+      "supportsDistinctValues": false,
+      "supportsWebhook": true,
+      "syncFromSourceCustomer": false,
+      "translateStandardRecordsOnly": false,
+      "translationsEnabled": false,
+      "uniqueKeyFields": [],
+      "urlValidationEnabledFields": [],
+      "useCachedEntityStoreForAutomations": false,
+      "userLevelEncryption": false,
+      "vectorFields": [],
+      "versioningEnabled": false
+    },
+    "modifiedTime": 1795005537418,
+    "name": "LB Playbook Clause",
+    "ownerUserId": 197426,
+    "packaged": true,
+    "pluralName": "LB Playbook Clauses",
+    "schema": {
+      "type": "SCHEMA",
+      "dynamic": false,
+      "schema": {
+        "type": "object",
+        "properties": {
+          "clause_key": {
+            "help": "<playbook>-<clause id>, e.g. saas-liability.",
+            "primaryKey": true,
+            "searchable": true,
+            "sortable": true,
+            "title": "Clause key",
+            "type": "string"
+          },
+          "clause_order": {
+            "help": "Order within the playbook (sheet order).",
+            "sortable": true,
+            "title": "Clause order",
+            "type": "integer"
+          },
+          "covers": {
+            "format": "textarea",
+            "help": "What the clause covers. Stored, not shown.",
+            "title": "Covers",
+            "type": "string"
+          },
+          "fallback_1": {
+            "format": "textarea",
+            "title": "Fallback",
+            "type": "string"
+          },
+          "fallback_1_drafting": {
+            "format": "textarea",
+            "title": "Fallback drafting",
+            "type": "string"
+          },
+          "fallback_2": {
+            "format": "textarea",
+            "title": "Fallback 2",
+            "type": "string"
+          },
+          "fallback_2_drafting": {
+            "format": "textarea",
+            "title": "Fallback 2 drafting",
+            "type": "string"
+          },
+          "fallback_3": {
+            "format": "textarea",
+            "title": "Fallback 3",
+            "type": "string"
+          },
+          "fallback_3_drafting": {
+            "format": "textarea",
+            "title": "Fallback 3 drafting",
+            "type": "string"
+          },
+          "fallback_4": {
+            "format": "textarea",
+            "title": "Fallback 4",
+            "type": "string"
+          },
+          "fallback_4_drafting": {
+            "format": "textarea",
+            "title": "Fallback 4 drafting",
+            "type": "string"
+          },
+          "fallbacks": {
+            "help": "Ordered list of fallbacks, each with its text and drafting wording.",
+            "items": {
+              "properties": {
+                "drafting": {
+                  "title": "Drafting",
+                  "type": "string"
+                },
+                "text": {
+                  "title": "Text",
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "title": "Fallbacks",
+            "type": "array"
+          },
+          "not_acceptable": {
+            "format": "textarea",
+            "title": "Not acceptable",
+            "type": "string"
+          },
+          "not_acceptable_drafting": {
+            "format": "textarea",
+            "title": "Not acceptable drafting",
+            "type": "string"
+          },
+          "playbook": {
+            "foreignKey": {
+              "reference": "ENTITY_ID:OBJ_lb_playbook"
+            },
+            "format": "single-select",
+            "title": "Playbook",
+            "type": "string"
+          },
+          "section": {
+            "help": "Section name; unique within a playbook. A section exists while it has clauses.",
+            "searchable": true,
+            "title": "Section",
+            "type": "string"
+          },
+          "section_order": {
+            "sortable": true,
+            "title": "Section order",
+            "type": "integer"
+          },
+          "starting_drafting": {
+            "format": "textarea",
+            "title": "Starting Position drafting",
+            "type": "string"
+          },
+          "starting_position": {
+            "format": "textarea",
+            "title": "Starting Position",
+            "type": "string"
+          },
+          "title": {
+            "help": "Shown as Untitled clause when empty.",
+            "nameField": true,
+            "searchable": true,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "clause_key",
+          "playbook",
+          "section",
+          "section_order",
+          "clause_order"
+        ]
+      }
+    },
+    "standard": false,
+    "tags": [
+      "Nebula",
+      "Clavia-legal"
+    ],
+    "version": 13,
+    "entityType": "ENTITY_TYPE"
+  }
+}

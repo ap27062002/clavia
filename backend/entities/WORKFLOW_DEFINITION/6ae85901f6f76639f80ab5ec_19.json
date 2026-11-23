@@ -1,0 +1,1475 @@
+{
+  "schemaVersion": 1,
+  "key": "WORKFLOW_DEFINITION:6ae85901f6f76639f80ab5ec",
+  "entityType": "WORKFLOW_DEFINITION",
+  "id": "6ae85901f6f76639f80ab5ec",
+  "version": 19,
+  "cachedAt": "2026-11-23T16:45:45.063Z",
+  "source": "solution-refresh",
+  "ref": {
+    "id": "6ae85901f6f76639f80ab5ec",
+    "type": "WORKFLOW_DEFINITION",
+    "state": "COMPLETED"
+  },
+  "entity": {
+    "appsUsed": [],
+    "createdTime": 1794322907806,
+    "deleted": false,
+    "deployedVersion": 10,
+    "deploymentState": {
+      "deployedAt": 1795136739883,
+      "deployedBy": 19752,
+      "deployedDefinitionId": "6aff9ce3e15fcc3bcc358229",
+      "deploymentNotes": "Side-and-level access (dec.2026-11-19.side-and-level-roles-given-by-six-teams): gates read legalAccess side+level roles; no team/role ids in code.",
+      "status": "DEPLOYED",
+      "version": 10,
+      "workflowVersion": 19
+    },
+    "description": "Lists, adds, replies to, edits, deletes, resolves and reopens comments (legal_comment rows) on a Legal Brain playbook. Runs as the signed-in person: the playbook must be theirs, published and visible to them, kept on a chat shared with them (any chat role, LB-621), or the person is a legal admin (any playbook); only a comment's author may change or delete it. Deliberate refusals start with 'Refused: '.",
+    "edges": [
+      {
+        "fromNodeId": "n_z6vww",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_iithw",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_iithw",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_7se5e",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_7se5e",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_w1gk6",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_w1gk6",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_drvmy",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_drvmy",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_uwcop",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_uwcop",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_k599p",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_uwcop",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_4vvqs",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_k599p",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_pq9q5",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_pq9q5",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_klo4f",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_klo4f",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_4vvqs",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_4vvqs",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_xvvb0",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_4vvqs",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_fyz71",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_xvvb0",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_xq6l9",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_xq6l9",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_fyz71",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_fyz71",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_9hkfw",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_fyz71",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_9scr7",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_9hkfw",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_xl4tx",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_9hkfw",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_m49x7",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_xl4tx",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_m49x7",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_m49x7",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_5iytv",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_5iytv",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_ifhkn",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_ifhkn",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_9scr7",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_9scr7",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_djccd",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_djccd",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_h4t2q",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_h4t2q",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_2ug0o",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_2ug0o",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_6avcy",
+        "type": "next"
+      }
+    ],
+    "grants": {
+      "configs": [
+        {
+          "permissions": [
+            "CE",
+            "VIEW_RUNS",
+            "V"
+          ],
+          "principalType": "GLOBAL"
+        }
+      ]
+    },
+    "id": "6ae85901f6f76639f80ab5ec",
+    "lastModifiedBy": 19752,
+    "lastPlatformUpdateBy": 19752,
+    "lastPlatformUpdateOn": 1795136739884,
+    "lcName": "legal playbook | comments",
+    "modifiedTime": 1795136739884,
+    "name": "Legal Playbook | Comments",
+    "nodes": [
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_from_automation"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "f8768-1",
+        "id": "n_z6vww",
+        "index": 1,
+        "inputs": {
+          "result": {
+            "properties": {
+              "comment": {
+                "additionalProperties": true,
+                "title": "Comment",
+                "type": "object"
+              },
+              "current_version": {
+                "title": "Current playbook version",
+                "type": "integer"
+              },
+              "is_owner": {
+                "title": "Is owner",
+                "type": "boolean"
+              },
+              "rows": {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "title": "Comments",
+                "type": "array"
+              },
+              "success": {
+                "title": "Success",
+                "type": "boolean"
+              }
+            },
+            "type": "object"
+          },
+          "setup": {
+            "additionalProperties": false,
+            "properties": {
+              "clause_id": {
+                "description": "op add, optional: an OBJ_lb_playbook_clause record id of this playbook",
+                "title": "Playbook clause",
+                "type": "string"
+              },
+              "comment_id": {
+                "description": "The legal_comment id; every op but list and add",
+                "title": "Comment",
+                "type": "string"
+              },
+              "op": {
+                "description": "list | add | reply | edit | edit_reply | delete | delete_reply | resolve | reopen",
+                "title": "Op",
+                "type": "string"
+              },
+              "playbook_id": {
+                "description": "The OBJ_lb_playbook record id",
+                "title": "Playbook",
+                "type": "string"
+              },
+              "quote": {
+                "description": "op add, optional",
+                "title": "Quoted words",
+                "type": "string"
+              },
+              "reply_id": {
+                "description": "op edit_reply and delete_reply",
+                "title": "Reply",
+                "type": "string"
+              },
+              "text": {
+                "description": "op add, reply, edit and edit_reply",
+                "title": "Text",
+                "type": "string"
+              }
+            },
+            "required": [],
+            "type": "object"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Trigger from automation",
+        "trigger": {
+          "type": "CALLABLE"
+        },
+        "type": "START"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "f8768-1",
+        "id": "n_iithw",
+        "index": 2,
+        "inputs": {
+          "output": {
+            "properties": {
+              "caller": {
+                "type": "string"
+              },
+              "clauseId": {
+                "type": "string"
+              },
+              "commentId": {
+                "type": "string"
+              },
+              "op": {
+                "type": "string"
+              },
+              "playbookId": {
+                "type": "string"
+              },
+              "quote": {
+                "type": "string"
+              },
+              "replyId": {
+                "type": "string"
+              },
+              "text": {
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "input": {
+            "properties": {
+              "clauseId": {
+                "type": "string"
+              },
+              "commentId": {
+                "type": "string"
+              },
+              "isAnonymous": {
+                "type": "string"
+              },
+              "op": {
+                "type": "string"
+              },
+              "playbookId": {
+                "type": "string"
+              },
+              "quote": {
+                "type": "string"
+              },
+              "replyId": {
+                "type": "string"
+              },
+              "runCaller": {
+                "type": "string"
+              },
+              "text": {
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "code": "def v = { String n -> binding.hasVariable(n) ? binding.getVariable(n) : null }\ndef str = { Object o -> o == null ? '' : o.toString().trim() }\ndef refuse = { String m -> throw new IllegalArgumentException(m) }\nString op = str(v('op')).toLowerCase()\nif (!(op in ['list', 'add', 'reply', 'edit', 'edit_reply', 'delete', 'delete_reply', 'resolve', 'reopen'])) refuse('Refused: Unknown op')\nlong uid = 0\ntry { uid = new BigDecimal(str(v('runCaller'))).longValue() } catch (Exception e) { uid = 0 }\nif (str(v('isAnonymous')).toLowerCase() == 'true' || uid <= 0) refuse('Refused: Only a signed-in person can use playbook comments.')\nString pb = str(v('playbookId'))\nif (!pb) refuse('Refused: A playbook id (playbook_id) is required.')\nString cid = str(v('commentId'))\nString rid = str(v('replyId'))\nString text = str(v('text'))\nString quote = str(v('quote'))\nString clause = str(v('clauseId'))\nif (op in ['reply', 'edit', 'edit_reply', 'delete', 'delete_reply', 'resolve', 'reopen'] && !cid) refuse('Refused: A comment id (comment_id) is required.')\nif (op in ['edit_reply', 'delete_reply'] && !rid) refuse('Refused: A reply id (reply_id) is required.')\nif (op in ['add', 'reply', 'edit', 'edit_reply']) {\n    if (!text) refuse('Refused: A comment cannot be empty.')\n    if (text.length() > 10000) refuse('Refused: A comment can be at most 10000 characters.')\n}\nif (quote.length() > 10000) refuse('Refused: Quoted words can be at most 10000 characters.')\nreturn [op: op, playbookId: pb, commentId: cid, replyId: rid, clauseId: clause, quote: quote, text: text, caller: String.valueOf(uid)]",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "clauseId": "{{ n_z6vww.outputs.clause_id }}",
+            "commentId": "{{ n_z6vww.outputs.comment_id }}",
+            "isAnonymous": "{{ __RUN__.outputs.isAnonymousUser }}",
+            "op": "{{ n_z6vww.outputs.op }}",
+            "playbookId": "{{ n_z6vww.outputs.playbook_id }}",
+            "quote": "{{ n_z6vww.outputs.quote }}",
+            "replyId": "{{ n_z6vww.outputs.reply_id }}",
+            "runCaller": "{{ __RUN__.outputs.userId }}",
+            "text": "{{ n_z6vww.outputs.text }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Check the inputs against the signed-in person",
+        "title": "Execute Groovy code",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "f8768-1",
+        "id": "n_7se5e",
+        "index": 3,
+        "inputs": {
+          "triggerInputCondition": {
+            "operator": "AND",
+            "filters": [
+              {
+                "property": "id",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "{{ n_iithw.outputs.result.playbookId }}"
+                }
+              }
+            ]
+          },
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "OBJ_lb_playbook",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "page": {
+            "limit": 1,
+            "offset": 0,
+            "paginateBy": "OFFSET"
+          },
+          "includeTotalCount": false,
+          "numberOfRecordsToFetch": "MULTIPLE",
+          "readThroughSessionVariables": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Read the playbook",
+        "title": "Fetch records",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "f8768-1",
+        "id": "n_w1gk6",
+        "index": 4,
+        "inputs": {
+          "triggerInputCondition": {
+            "operator": "AND",
+            "filters": [
+              {
+                "property": "id",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "{{ n_7se5e.outputs.objects[0].properties.chat_id }}"
+                }
+              }
+            ]
+          },
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "service_hub_case",
+          "includeRoleMappings": true,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "page": {
+            "limit": 1,
+            "offset": 0,
+            "paginateBy": "OFFSET"
+          },
+          "includeTotalCount": false,
+          "numberOfRecordsToFetch": "MULTIPLE",
+          "readThroughSessionVariables": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Read the playbook's own chat with its role mappings (LB-621)",
+        "title": "Fetch records",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "f8768-1",
+        "id": "n_drvmy",
+        "index": 5,
+        "inputs": {
+          "output": {
+            "properties": {
+              "access": {
+                "type": "string"
+              },
+              "isOwner": {
+                "type": "boolean"
+              },
+              "playbookKey": {
+                "type": "string"
+              },
+              "version": {
+                "type": "integer"
+              }
+            },
+            "type": "object"
+          },
+          "input": {
+            "properties": {
+              "caller": {
+                "type": "string"
+              },
+              "chats": {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "playbookId": {
+                "type": "string"
+              },
+              "playbooks": {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "type": "object"
+          },
+          "code": "def v = { String n -> binding.hasVariable(n) ? binding.getVariable(n) : null }\ndef str = { Object o -> o == null ? '' : o.toString().trim() }\ndef asMap = { Object o -> (o instanceof Map) ? (Map) o : [:] }\ndef idOf = { Object o -> try { new BigDecimal(str(o)).longValue().toString() } catch (Exception e) { str(o) } }\nString notFound = 'Refused: This playbook was not found, or you cannot see it.'\nList rows = (v('playbooks') instanceof Collection) ? (List) v('playbooks') : []\nString pb = str(v('playbookId'))\nString me = idOf(v('caller'))\nMap hit = rows.find { it instanceof Map && str(it.id) == pb }\nif (!pb || !me || me == '0' || me == '-1' || !hit || hit.deleted == true) throw new IllegalArgumentException(notFound)\nMap p = asMap(hit.properties)\nboolean callerOwns = idOf(hit.ownerUserId) == me\nList shared = ((p.shared_with instanceof Collection) ? p.shared_with : []).collect { idOf(it) }\nboolean visible = str(p.status) == 'live' && (str(p.audience) != 'restricted' || shared.contains(me))\n// LB-621: anyone the playbook's own chat (properties.chat_id) is shared with, as Admin, Contributor or Commenter,\n// reads and comments, as the chat's Comments do: a user grant (u_<caller>_service_hub_case_<chat>) or the link\n// grant (g_service_hub_case_<chat>). Team, space and *_GLOBAL rows never do; anything unreadable refuses.\ndef CHAT_ROLES = ['6ae5d9479bb47a32e2e92165', '6ae5d9499bb47a32e2e92166', '6ae5d94a9bb47a32e2e92167'] as Set\nString chatId = str(p.chat_id)\nboolean onChat = false\nif (!callerOwns && !visible && chatId) {\n  List chats = (v('chats') instanceof Collection) ? (List) v('chats') : []\n  Map chat = (Map) chats.find { it instanceof Map && str(it.id) == chatId }\n  if (chat != null && chat.deleted != true && str(chat.deleted).toLowerCase() != 'true') {\n    String suffix = '_service_hub_case_' + chatId\n    List maps = (chat.roleMappings instanceof Collection) ? (List) chat.roleMappings : []\n    onChat = maps.any { m ->\n      if (!(m instanceof Map)) return false\n      String mid = str(m.id)\n      int cut = mid.indexOf('_')\n      if (cut <= 0 || !mid.endsWith(suffix)) return false\n      List roles = (m.roleIds instanceof Collection) ? ((Collection) m.roleIds).collect { str(it) } : []\n      if (!roles.any { it in CHAT_ROLES }) return false\n      String type = mid.substring(0, cut)\n      if (type == 'g') return true\n      if (type == 'u') {\n        if (mid.length() < cut + 1 + suffix.length()) return false\n        String principal = mid.substring(cut + 1, mid.length() - suffix.length())\n        if (!principal) principal = str(m.userId)\n        return principal && idOf(principal) == me\n      }\n      return false\n    }\n  }\n}\n// Not the owner, not visible, not on the chat: the next step lets a legal admin in (PM 17 Nov) and refuses everyone else.\nString access = (callerOwns || visible || onChat) ? 'granted' : 'admin_check'\nint ver = 1\ntry { ver = new BigDecimal(str(p.version)).intValue() } catch (Exception e) { ver = 1 }\nreturn [playbookKey: str(p.playbook_key) ?: str(hit.id), version: ver, isOwner: callerOwns, access: access]",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "caller": "{{ n_iithw.outputs.result.caller }}",
+            "chats": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_w1gk6.outputs.objects }}",
+              "items": "{{ n_w1gk6.outputs.objects[0] }}"
+            },
+            "playbookId": "{{ n_iithw.outputs.result.playbookId }}",
+            "playbooks": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_7se5e.outputs.objects }}",
+              "items": "{{ n_7se5e.outputs.objects[0] }}"
+            }
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Check the person may see the playbook",
+        "title": "Execute Groovy code",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "f8768-1",
+        "id": "n_uwcop",
+        "index": 6,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_drvmy.outputs.result.access }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "admin_check"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Not otherwise allowed: only a legal admin may go on",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "n_uwcop@f8768-1@y",
+        "id": "n_k599p",
+        "index": 7,
+        "inputs": {
+          "triggerInputCondition": {
+            "operator": "AND",
+            "filters": [
+              {
+                "property": "properties_key",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "default"
+                }
+              }
+            ]
+          },
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "legal_intake_settings",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "page": {
+            "limit": 1,
+            "offset": 0,
+            "paginateBy": "OFFSET"
+          },
+          "fields": [
+            "properties.legalAccess"
+          ],
+          "includeTotalCount": false,
+          "numberOfRecordsToFetch": "MULTIPLE",
+          "readThroughSessionVariables": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Read who counts as legal on this tenant (Settings legalAccess)",
+        "title": "Fetch records",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "standard_entities",
+          "resourceName": "standard_entities_fetch_users_roles",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "n_uwcop@f8768-1@y",
+        "id": "n_pq9q5",
+        "index": 8,
+        "inputs": {
+          "applicationId": "=IF(ISBLANK({{ n_k599p.outputs.objects[0].properties.legalAccess.applicationId }}), \"app-7d0745e1e831\", {{ n_k599p.outputs.objects[0].properties.legalAccess.applicationId }})",
+          "user": "{{ __RUN__.outputs.userId }}"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Read the signed-in person's roles in the Legal Brain app",
+        "title": "Fetch users roles",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_uwcop@f8768-1@y",
+        "id": "n_klo4f",
+        "index": 9,
+        "inputs": {
+          "output": {
+            "properties": {
+              "admin": {
+                "type": "boolean"
+              }
+            },
+            "type": "object"
+          },
+          "input": {
+            "properties": {
+              "legalAccess": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "roles": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            },
+            "type": "object"
+          },
+          "code": "// A legal admin holds the Legal access side role AND the Admin level role (same test as the app's isLegalAdmin and\n// Legal Intake | Delete Request). Ids only from legal_intake_settings.legalAccess, never from code. A failed read counts as not one.\n// who is on which side and at which level: the role ids in legal_intake_settings.legalAccess, with no id in code and no fallback (legal-request.r.a-person-is-one-team-and-one-role, dec.2026-11-19.side-and-level-roles-given-by-six-teams)\nLEGAL_ACCESS_T = (binding.hasVariable('legalAccess') && binding.getVariable('legalAccess') instanceof Map) ? (Map) binding.getVariable('legalAccess') : [:]\nROLE_IDS_T = { Object o -> (o instanceof Collection || o instanceof Object[]) ? o.collect { it == null ? '' : it.toString().trim() }.findAll { it } : [] }\nLEGAL_SIDE_T = ROLE_IDS_T(LEGAL_ACCESS_T.legalSideRoleIds); NON_LEGAL_SIDE_T = ROLE_IDS_T(LEGAL_ACCESS_T.nonLegalSideRoleIds)\nADMIN_LEVEL_T = ROLE_IDS_T(LEGAL_ACCESS_T.adminRoleIds); SENIOR_LEVEL_T = ROLE_IDS_T(LEGAL_ACCESS_T.seniorRoleIds); JUNIOR_LEVEL_T = ROLE_IDS_T(LEGAL_ACCESS_T.juniorRoleIds)\n// an empty or unreadable setting refuses: nobody gets in by default\nACCESS_SET_T = !LEGAL_SIDE_T.isEmpty() && !NON_LEGAL_SIDE_T.isEmpty() && !ADMIN_LEVEL_T.isEmpty() && !SENIOR_LEVEL_T.isEmpty() && !JUNIOR_LEVEL_T.isEmpty()\nACCESS_UNSET_T = 'Who counts as Legal is not set up on this tenant (Settings, legalAccess), so nothing was done.'\n// the caller's app roles (standard_entities_fetch_users_roles) as text: userRoles may not arrive as a Groovy List, so ids are matched against its text; a failed read holds no role\nROLE_TEXT_T = { Object r -> try { if (r == null) return ''; if (r instanceof Collection || r instanceof Object[]) return String.valueOf(r as List); Object ur = (r instanceof Map) ? ((Map) r).get('userRoles') : r.userRoles; return ur == null ? '' : String.valueOf(ur) } catch (Exception e) { return '' } }\nHOLDS_T = { String t, List ids -> t != '' && ids.any { t.contains(it) } }\ndef v = { String n -> binding.hasVariable(n) ? binding.getVariable(n) : null }\ndef asMap = { Object o -> (o instanceof Map) ? (Map) o : [:] }\ndef asList = { Object o -> (o instanceof Collection || o instanceof Object[]) ? o.collect { it == null ? '' : it.toString().trim() } : [] }\nString roleText = ROLE_TEXT_T(v('roles'))\nboolean admin = ACCESS_SET_T && HOLDS_T(roleText, LEGAL_SIDE_T) && HOLDS_T(roleText, ADMIN_LEVEL_T)\nif (!admin) throw new IllegalArgumentException('Refused: This playbook was not found, or you cannot see it.')\nreturn [admin: true]",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "legalAccess": "{{ n_k599p.outputs.objects[0].properties.legalAccess }}",
+            "roles": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_pq9q5.outputs.userRoles }}",
+              "items": "{{ n_pq9q5.outputs.userRoles[0] }}"
+            }
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Let a legal admin in, refuse everyone else",
+        "title": "Execute Groovy code",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "f8768-1",
+        "id": "n_4vvqs",
+        "index": 10,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_iithw.outputs.result.op }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "list"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "List?",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_4vvqs@f8768-1@y",
+        "id": "n_xvvb0",
+        "index": 11,
+        "inputs": {
+          "triggerInputCondition": {
+            "operator": "AND",
+            "filters": [
+              {
+                "property": "properties_playbookId",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "{{ n_iithw.outputs.result.playbookId }}"
+                }
+              },
+              {
+                "property": "properties_removed",
+                "filter": {
+                  "operator": "NOT_EQUAL",
+                  "value": true
+                }
+              }
+            ]
+          },
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "legal_comment",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "sortBy": [
+            {
+              "field": "properties_at",
+              "order": "DESC"
+            }
+          ],
+          "translationsOption": "DEFAULT",
+          "page": {
+            "limit": 200,
+            "offset": 0,
+            "paginateBy": "OFFSET"
+          },
+          "includeTotalCount": false,
+          "numberOfRecordsToFetch": "MULTIPLE",
+          "readThroughSessionVariables": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Read the playbook's comments, newest first",
+        "title": "Fetch records",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_4vvqs@f8768-1@y",
+        "id": "n_xq6l9",
+        "index": 12,
+        "inputs": {
+          "result": {
+            "current_version": "{{ n_drvmy.outputs.result.version }}",
+            "is_owner": "{{ n_drvmy.outputs.result.isOwner }}",
+            "rows": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_xvvb0.outputs.objects }}",
+              "items": "{{ n_xvvb0.outputs.objects[0] }}"
+            },
+            "success": true
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Return the comments",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "f8768-1",
+        "id": "n_fyz71",
+        "index": 13,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_iithw.outputs.result.op }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "add"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Add?",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_fyz71@f8768-1@y",
+        "id": "n_9hkfw",
+        "index": 14,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_iithw.outputs.result.clauseId }}",
+              "filter": {
+                "operator": "NOT_EQUAL",
+                "value": "=\"\""
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "A clause given?",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_9hkfw@n_fyz71@f8768-1@y@y",
+        "id": "n_xl4tx",
+        "index": 15,
+        "inputs": {
+          "triggerInputCondition": {
+            "operator": "AND",
+            "filters": [
+              {
+                "property": "id",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "{{ n_iithw.outputs.result.clauseId }}"
+                }
+              }
+            ]
+          },
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "OBJ_lb_playbook_clause",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "page": {
+            "limit": 1,
+            "offset": 0,
+            "paginateBy": "OFFSET"
+          },
+          "fields": [
+            "id",
+            "properties.playbook",
+            "properties.title"
+          ],
+          "includeTotalCount": false,
+          "numberOfRecordsToFetch": "MULTIPLE",
+          "readThroughSessionVariables": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Read the clause the comment is on",
+        "title": "Fetch records",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_fyz71@f8768-1@y",
+        "id": "n_m49x7",
+        "index": 16,
+        "inputs": {
+          "output": {
+            "properties": {
+              "comment": {
+                "additionalProperties": true,
+                "type": "object"
+              }
+            },
+            "type": "object"
+          },
+          "input": {
+            "properties": {
+              "caller": {
+                "type": "string"
+              },
+              "callerName": {
+                "type": "string"
+              },
+              "clauseId": {
+                "type": "string"
+              },
+              "clauses": {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "playbookId": {
+                "type": "string"
+              },
+              "playbookKey": {
+                "type": "string"
+              },
+              "quote": {
+                "type": "string"
+              },
+              "text": {
+                "type": "string"
+              },
+              "version": {
+                "type": "integer"
+              }
+            },
+            "type": "object"
+          },
+          "code": "def v = { String n -> binding.hasVariable(n) ? binding.getVariable(n) : null }\ndef str = { Object o -> o == null ? '' : o.toString().trim() }\ndef asMap = { Object o -> (o instanceof Map) ? (Map) o : [:] }\nList rows = (v('clauses') instanceof Collection) ? (List) v('clauses') : []\nString clauseId = str(v('clauseId'))\nString key = str(v('playbookKey'))\nString title = ''\nif (clauseId) {\n    Map hit = rows.find { it instanceof Map && (!str(it.id) || str(it.id) == clauseId) }\n    if (!hit || !key || str(asMap(hit.properties).playbook) != key) throw new IllegalArgumentException('Refused: That clause is not on this playbook.')\n    title = str(asMap(hit.properties).title)\n}\nint ver = 1\ntry { ver = new BigDecimal(str(v('version'))).intValue() } catch (Exception e) { ver = 1 }\nMap c = [playbookId: str(v('playbookId')), version: ver, quote: str(v('quote')), text: str(v('text')),\n         author: [userId: str(v('caller')), name: str(v('callerName'))], status: 'open', replies: [],\n         at: System.currentTimeMillis(), removed: false]\nif (clauseId) { c.playbookClauseId = clauseId; c.clause = title }\nreturn [comment: c]",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "caller": "{{ n_iithw.outputs.result.caller }}",
+            "callerName": "{{ __USER__.outputs.name }}",
+            "clauseId": "{{ n_iithw.outputs.result.clauseId }}",
+            "clauses": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_xl4tx.outputs.objects }}",
+              "items": "{{ n_xl4tx.outputs.objects[0] }}"
+            },
+            "playbookId": "{{ n_iithw.outputs.result.playbookId }}",
+            "playbookKey": "{{ n_drvmy.outputs.result.playbookKey }}",
+            "quote": "{{ n_iithw.outputs.result.quote }}",
+            "text": "{{ n_iithw.outputs.result.text }}",
+            "version": "{{ n_drvmy.outputs.result.version }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Build the new comment",
+        "title": "Execute Groovy code",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_create_record",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_fyz71@f8768-1@y",
+        "id": "n_5iytv",
+        "index": 17,
+        "inputs": {
+          "useRawPayload": true,
+          "rawPayload": "{{ n_m49x7.outputs.result.comment }}",
+          "writeThroughSessionVariables": false,
+          "inlineRefresh": false,
+          "object_type": "legal_comment",
+          "skipIfBlank": false,
+          "skipSchemaValidation": false,
+          "useUuid": false,
+          "batching": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Create the comment",
+        "title": "Create record",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_fyz71@f8768-1@y",
+        "id": "n_ifhkn",
+        "index": 18,
+        "inputs": {
+          "result": {
+            "comment": {
+              "createdTime": "{{ n_5iytv.outputs.createdTime }}",
+              "id": "{{ n_5iytv.outputs.id }}",
+              "ownerUserId": "{{ n_5iytv.outputs.ownerUserId }}",
+              "properties": "{{ n_5iytv.outputs.properties }}"
+            },
+            "current_version": "{{ n_drvmy.outputs.result.version }}",
+            "is_owner": "{{ n_drvmy.outputs.result.isOwner }}",
+            "success": true
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Return the new comment",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "f8768-1",
+        "id": "n_9scr7",
+        "index": 19,
+        "inputs": {
+          "triggerInputCondition": {
+            "operator": "AND",
+            "filters": [
+              {
+                "property": "id",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "{{ n_iithw.outputs.result.commentId }}"
+                }
+              }
+            ]
+          },
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "legal_comment",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "page": {
+            "limit": 1,
+            "offset": 0,
+            "paginateBy": "OFFSET"
+          },
+          "includeTotalCount": false,
+          "numberOfRecordsToFetch": "MULTIPLE",
+          "readThroughSessionVariables": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Read the comment",
+        "title": "Fetch records",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "f8768-1",
+        "id": "n_djccd",
+        "index": 20,
+        "inputs": {
+          "output": {
+            "properties": {
+              "updates": {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "type": "object"
+          },
+          "input": {
+            "properties": {
+              "caller": {
+                "type": "string"
+              },
+              "callerName": {
+                "type": "string"
+              },
+              "commentId": {
+                "type": "string"
+              },
+              "comments": {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "op": {
+                "type": "string"
+              },
+              "playbookId": {
+                "type": "string"
+              },
+              "replyId": {
+                "type": "string"
+              },
+              "text": {
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "code": "def v = { String n -> binding.hasVariable(n) ? binding.getVariable(n) : null }\ndef str = { Object o -> o == null ? '' : o.toString().trim() }\ndef asMap = { Object o -> (o instanceof Map) ? (Map) o : [:] }\ndef refuse = { String m -> throw new IllegalArgumentException(m) }\nString op = str(v('op'))\nString me = str(v('caller'))\nString pb = str(v('playbookId'))\nString cid = str(v('commentId'))\nString rid = str(v('replyId'))\nString text = str(v('text'))\nList rows = (v('comments') instanceof Collection) ? (List) v('comments') : []\nMap hit = rows.find { it instanceof Map && str(it.id) == cid }\nMap c = asMap(hit?.properties)\nif (!hit || !pb || str(c.playbookId) != pb || str(c.removed).toLowerCase() == 'true') refuse('Refused: This comment was not found.')\ndef mine = { Object a -> me && str(asMap(a).userId) == me }\nString notAuthor = 'Refused: Only the person who wrote a comment can change it.'\nlong now = System.currentTimeMillis()\nList ups = []\ndef set = { String f, Object val -> ups << [fieldName: 'properties.' + f, actionType: 'SET', setValue: val] }\nList replies = ((c.replies instanceof Collection) ? c.replies : []).collect { asMap(it) }\nswitch (op) {\n    case 'reply':\n        ups << [fieldName: 'properties.replies', actionType: 'ADD',\n                setValue: [id: 'r-' + UUID.randomUUID().toString(), author: [userId: me, name: str(v('callerName'))], text: text, at: now]]\n        break\n    case 'resolve':\n        set('status', 'resolved')\n        break\n    case 'reopen':\n        set('status', 'open')\n        break\n    case 'edit':\n        if (!mine(c.author)) refuse(notAuthor)\n        set('text', text); set('editedAt', now)\n        break\n    case 'delete':\n        if (!mine(c.author)) refuse(notAuthor)\n        set('removed', true)\n        break\n    case 'edit_reply':\n    case 'delete_reply':\n        Map r = replies.find { str(it.id) == rid }\n        if (!r) refuse('Refused: This reply was not found.')\n        if (!mine(r.author)) refuse(notAuthor)\n        if (op == 'edit_reply') { r.text = text; r.edited = true; r.editedAt = now } else { replies.remove(r) }\n        set('replies', replies)\n        break\n    default:\n        refuse('Refused: Unknown op')\n}\nreturn [updates: ups]",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "caller": "{{ n_iithw.outputs.result.caller }}",
+            "callerName": "{{ __USER__.outputs.name }}",
+            "commentId": "{{ n_iithw.outputs.result.commentId }}",
+            "comments": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_9scr7.outputs.objects }}",
+              "items": "{{ n_9scr7.outputs.objects[0] }}"
+            },
+            "op": "{{ n_iithw.outputs.result.op }}",
+            "playbookId": "{{ n_iithw.outputs.result.playbookId }}",
+            "replyId": "{{ n_iithw.outputs.result.replyId }}",
+            "text": "{{ n_iithw.outputs.result.text }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Check the change is allowed and work out what changes",
+        "title": "Execute Groovy code",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_update_record_fields_by_id",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "f8768-1",
+        "id": "n_h4t2q",
+        "index": 21,
+        "inputs": {
+          "recordId": "{{ n_iithw.outputs.result.commentId }}",
+          "writeThroughSessionVariables": false,
+          "object_type": "legal_comment",
+          "skipIfBlank": false,
+          "skipPermissionCheck": false,
+          "updateFields": {
+            "ua:type": "mappedArray",
+            "source": "{{ n_djccd.outputs.result.updates }}",
+            "items": {
+              "actionType": "{{ n_djccd.outputs.result.updates[0].actionType }}",
+              "fieldName": "{{ n_djccd.outputs.result.updates[0].fieldName }}",
+              "setValue": "{{ n_djccd.outputs.result.updates[0].setValue }}"
+            }
+          },
+          "skipSchemaValidation": true,
+          "unsetIfNull": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Save the change",
+        "title": "Update an existing record's fields",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "f8768-1",
+        "id": "n_2ug0o",
+        "index": 22,
+        "inputs": {
+          "triggerInputCondition": {
+            "operator": "AND",
+            "filters": [
+              {
+                "property": "id",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "{{ n_iithw.outputs.result.commentId }}"
+                }
+              }
+            ]
+          },
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "legal_comment",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "page": {
+            "limit": 1,
+            "offset": 0,
+            "paginateBy": "OFFSET"
+          },
+          "includeTotalCount": false,
+          "numberOfRecordsToFetch": "MULTIPLE",
+          "readThroughSessionVariables": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Read the changed comment back",
+        "title": "Fetch records",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "f8768-1",
+        "id": "n_6avcy",
+        "index": 23,
+        "inputs": {
+          "result": {
+            "comment": {
+              "id": "{{ n_2ug0o.outputs.objects[0].id }}",
+              "modifiedTime": "{{ n_2ug0o.outputs.objects[0].modifiedTime }}",
+              "ownerUserId": "{{ n_2ug0o.outputs.objects[0].ownerUserId }}",
+              "properties": "{{ n_2ug0o.outputs.objects[0].properties }}"
+            },
+            "current_version": "{{ n_drvmy.outputs.result.version }}",
+            "is_owner": "{{ n_drvmy.outputs.result.isOwner }}",
+            "success": "{{ n_h4t2q.outputs.success }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Return the changed comment",
+        "title": "Respond to automation",
+        "type": "STOP"
+      }
+    ],
+    "ownerUserId": -1,
+    "settings": {
+      "enableNodeLevelLogging": true,
+      "enableRunLogging": true,
+      "enableVariableLogging": true,
+      "route": {
+        "default": false,
+        "tierName": "global"
+      }
+    },
+    "standard": false,
+    "tags": [
+      "AI Generated",
+      "Nebula",
+      "Clavia-legal"
+    ],
+    "version": 19,
+    "entityType": "WORKFLOW_DEFINITION"
+  }
+}

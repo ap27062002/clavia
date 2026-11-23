@@ -1,0 +1,1057 @@
+{
+  "schemaVersion": 1,
+  "key": "WORKFLOW_DEFINITION:6b01764e4116f0432c0948c6",
+  "entityType": "WORKFLOW_DEFINITION",
+  "id": "6b01764e4116f0432c0948c6",
+  "version": 2,
+  "cachedAt": "2026-11-23T16:45:44.113Z",
+  "source": "solution-refresh",
+  "ref": {
+    "id": "6b01764e4116f0432c0948c6",
+    "type": "WORKFLOW_DEFINITION",
+    "state": "COMPLETED"
+  },
+  "entity": {
+    "appsUsed": [],
+    "createdTime": 1795259716695,
+    "deleted": false,
+    "deployedVersion": 2,
+    "deploymentState": {
+      "deployedAt": 1795434590822,
+      "deployedBy": -1,
+      "deployedDefinitionId": "6b04285ee48e110f11689351",
+      "deploymentNotes": "Intake channels (LB-944/945/946/953): Legal Intake | Join Channel Ask",
+      "status": "DEPLOYED",
+      "version": 2,
+      "workflowVersion": 1
+    },
+    "edges": [
+      {
+        "fromNodeId": "n_start",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_draft",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_draft",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_chan",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_chan",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_cands",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_cands",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_pick",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_pick",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_docs",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_docs",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_plan",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_plan",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_go",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_go",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_wFirst",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_wFirst",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_wDraft",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_wDraft",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_line",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_line",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_dIf",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_dIf",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_dAdd",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_dAdd",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_stopY",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_dIf",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_stopY",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_go",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_stopN",
+        "type": "next"
+      }
+    ],
+    "grants": {
+      "configs": [
+        {
+          "permissions": [
+            "CE",
+            "VIEW_RUNS",
+            "V"
+          ],
+          "principalType": "GLOBAL"
+        }
+      ]
+    },
+    "id": "6b01764e4116f0432c0948c6",
+    "lastModifiedBy": -1,
+    "lastPlatformUpdateBy": 195542,
+    "lastPlatformUpdateOn": 1795259717095,
+    "lcName": "legal intake | join channel ask",
+    "modifiedTime": 1795434595946,
+    "name": "Legal Intake | Join Channel Ask",
+    "nodes": [
+      {
+        "context": {
+          "appName": "callables",
+          "resourceVersion": 1394,
+          "resourceName": "callables_from_automation"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_start",
+        "index": 1,
+        "inputs": {
+          "result": {
+            "additionalProperties": false,
+            "properties": {
+              "docs": {
+                "type": "integer"
+              },
+              "draftId": {
+                "type": "string"
+              },
+              "joined": {
+                "type": "boolean"
+              },
+              "number": {
+                "type": "string"
+              },
+              "requestId": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "why": {
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "setup": {
+            "additionalProperties": false,
+            "properties": {
+              "caseId": {
+                "description": "The second ask's chat",
+                "title": "Chat",
+                "type": "string"
+              }
+            },
+            "required": [],
+            "type": "object"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Trigger via automation",
+        "trigger": {
+          "type": "CALLABLE"
+        },
+        "type": "START"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceVersion": 1673,
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_draft",
+        "index": 2,
+        "inputs": {
+          "triggerInputCondition": {
+            "filters": [
+              {
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "{{ n_start.outputs.caseId }}"
+                },
+                "property": "properties_draftCaseId"
+              }
+            ],
+            "operator": "AND"
+          },
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "legal_request",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "sortBy": [],
+          "translationsOption": "DEFAULT",
+          "page": {
+            "limit": 1,
+            "paginateBy": "OFFSET"
+          },
+          "includeTotalCount": false,
+          "numberOfRecordsToFetch": "MULTIPLE",
+          "readThroughSessionVariables": false
+        },
+        "skip": false,
+        "subTitle": "Storage",
+        "title": "The draft of this chat",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceVersion": 89,
+          "resourceName": "callables_call_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_chan",
+        "index": 3,
+        "inputs": {
+          "automationId": "6aff2881265d1d43be5f8aa9",
+          "runtimeConnections": {},
+          "synchronous": true,
+          "parameters": {
+            "caseId": "{{ n_start.outputs.caseId }}"
+          }
+        },
+        "options": {
+          "bulkheadConfig": {
+            "enabled": false,
+            "maxLeaseTimeUnit": "SECONDS",
+            "maxWaitDurationUnit": "SECONDS"
+          },
+          "businessHoursConfig": {
+            "enabled": false,
+            "waitForNextWindow": false
+          },
+          "cacheConfig": {
+            "enabled": false,
+            "usagePolicy": "ALWAYS",
+            "useInMemoryCache": false
+          },
+          "circuitBreakerConfig": {
+            "enabled": false
+          },
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "hookConfig": {
+            "enabled": false,
+            "postHooks": [],
+            "preHooks": []
+          },
+          "logConfig": {
+            "enabled": false,
+            "logPolicies": []
+          },
+          "rateLimitConfig": {
+            "enabled": false,
+            "waitForNextWindow": false
+          },
+          "retryConfig": {
+            "captureRetries": false,
+            "enabled": false
+          },
+          "stepError": "CONTINUE",
+          "telemetryConfig": {
+            "enableTelemetry": false,
+            "metricConfigs": []
+          },
+          "timeoutConfig": {
+            "enabled": false
+          }
+        },
+        "skip": false,
+        "subTitle": "Case management",
+        "title": "Who sent it, and where",
+        "type": "CALL_WORKFLOW"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceVersion": 1673,
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_cands",
+        "index": 4,
+        "inputs": {
+          "triggerInputCondition": {
+            "filters": [
+              {
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "{{ n_chan.outputs.submitter.email }}"
+                },
+                "property": "properties.submitter.email"
+              }
+            ],
+            "operator": "AND"
+          },
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "legal_request",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "sortBy": [
+            {
+              "field": "cTm",
+              "order": "DESC"
+            }
+          ],
+          "translationsOption": "DEFAULT",
+          "page": {
+            "limit": 50,
+            "paginateBy": "OFFSET"
+          },
+          "includeTotalCount": false,
+          "numberOfRecordsToFetch": "MULTIPLE",
+          "readThroughSessionVariables": false
+        },
+        "skip": false,
+        "subTitle": "Storage",
+        "title": "Open requests from the same sender",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceVersion": 56,
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_pick",
+        "index": 5,
+        "inputs": {
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "docCalls": {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "docs": {
+                "type": "integer"
+              },
+              "draftId": {
+                "type": "string"
+              },
+              "draftUpdates": {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "firstUpdates": {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "hasDocs": {
+                "type": "boolean"
+              },
+              "joined": {
+                "type": "boolean"
+              },
+              "line": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "number": {
+                "type": "string"
+              },
+              "requestId": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "why": {
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "cands": {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "caseId": {
+                "type": "string"
+              },
+              "channel": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "draft": {
+                "additionalProperties": true,
+                "type": "object"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "code": "def asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof Collection) ? (v as List) : [] }\ndef str = { Object v -> String s = v == null ? '' : v.toString().trim(); (s.startsWith('{{') || s == 'null') ? '' : s }\ndef g = { String k -> binding.hasVariable(k) ? binding.getVariable(k) : null }\nlong now = System.currentTimeMillis()\nMap d = asMap(g('draft')), dp = asMap(d.properties)\nMap ch = asMap(g('channel'))\nString did = str(d.id)\ndef no = { String why -> [joined: false, why: why, requestId: '', number: '', title: '', draftId: did, line: [:], firstUpdates: [], draftUpdates: [], docCalls: [], docs: 0, hasDocs: false] }\nif (!did) return no('no draft in this chat')\n// joined before (a second submit from the same thread): the same answer, nothing written again\nString already = str(asMap(dp.thread).joinedTo)\nif (already) {\n    Map a = asList(g('cands')).collect { asMap(it) }.find { str(it.id) == already } ?: [:]\n    return no('already joined') + [joined: true, requestId: already, number: str(asMap(a.properties).number), title: str(asMap(a.properties).title), why: 'already joined']\n}\nif (str(dp.status) != 'draft') return no('the draft is already filed')\nString email = str(asMap(ch.submitter).email) ?: str(asMap(dp.submitter).email)\nif (str(ch.isChannel) != 'true' || !email) return no('not a channel ask')\n// the same thing: Clavia's reading names the same counterparty and the same kind of work\ndef norm = { String s -> str(s).toLowerCase().replaceAll(/[“”\"'’.,()&]/, ' ')\n    .replaceAll(/\\b(the|ltd|limited|llc|inc|incorporated|plc|gmbh|corp|corporation|co|company|lp|llp|sa|ag|bv|pvt|private|holdings?)\\b/, ' ')\n    .replaceAll(/\\s+/, ' ').trim() }\nString cp = norm(str(dp.counterpartyName) ?: str(asMap(dp.counterparty).name))\nString type = str(dp.type).toLowerCase()\nif (!cp || !type) return no('the ask names no counterparty or kind of work yet')\nMap hit = asList(g('cands')).collect { asMap(it) }.find { Map r ->\n    Map p = asMap(r.properties)\n    str(r.id) != did && p.removed != true && str(p.number) && !(str(p.status) in ['draft', 'done', 'cancelled']) &&\n        str(asMap(p.submitter).email).equalsIgnoreCase(email) && str(p.type).toLowerCase() == type &&\n        norm(str(p.counterpartyName) ?: str(asMap(p.counterparty).name)) == cp }\nif (!hit) return no('no open request from this sender about the same thing')\nMap hp = asMap(hit.properties)\nString rid = str(hit.id)\nMap th = asMap(ch.thread) ?: asMap(dp.thread)\n// Q3: one line, the asker's words; it names the draft it came from, so it can be lifted out (LB-945)\nMap who = [name: str(asMap(ch.submitter).name) ?: email, email: email, via: str(ch.source) ?: 'slack']\nif (str(asMap(ch.submitter).userId)) who.userId = str(asMap(ch.submitter).userId)\nString words = str(dp.detail) ?: str(dp.title)\nMap line = [requestId: rid, who: who, ev: 'reply', internal: false, at: now, via: str(ch.source) ?: 'slack',\n            what: words ?: 'Asked again in another thread.',\n            msg: [channel: str(ch.source) ?: 'slack', id: 'join:' + did, state: 'received', joinedFrom: did, thread: th, caseId: str(g('caseId'))]]\n// Q5: the ask's files become documents on the first request, only those it does not hold yet (Word files: LB-192)\ndef stem = { String n -> str(n).toLowerCase().replaceAll(/\\.docx$/, '').replaceAll(/[\\s_-]*(v|version)\\s*\\d+$/, '').replaceAll(/[\\s._-]+/, ' ').trim() }\nList held = [].collect { stem(str(asMap(asMap(it).properties).title)) }\nList files = (asList(dp.draftFiles) + asList(dp.heldFiles)).collect { asMap(it) }.collect { Map f -> asMap(f.file) ?: f }.findAll { str(it.name) || str(it.source) }\nList docCalls = files.findAll { str(it.name).toLowerCase().endsWith('.docx') && !(stem(str(it.name)) in held) }.unique { stem(str(it.name)) }.collect { Map f ->\n    [requestId: rid, whose: 'theirs', file: [name: str(f.name), mimeType: str(f.mimeType), source: str(f.source) ?: str(f.url), sourceType: str(f.sourceType), size: f.size]] }\nif (files) line.attachments = files.collect { Map f -> [name: str(f.name), mimeType: str(f.mimeType), source: str(f.source) ?: str(f.url), sourceType: str(f.sourceType), size: f.size] }\nList joined = asList(asMap(hp.thread).joined).collect { asMap(it) }.findAll { str(it.draftId) != did } + [th + [draftId: did, caseId: str(g('caseId')), at: now]]\nList firstUpdates = [[actionType: 'SET', fieldName: 'properties.thread.joined', setValue: joined], [actionType: 'SET', fieldName: 'properties.lastActivityAt', setValue: now]]\n// the second draft stays, hidden, naming the request it joined: the second thread's replies follow it there\nList draftUpdates = [[actionType: 'SET', fieldName: 'properties.removed', setValue: true], [actionType: 'SET', fieldName: 'properties.thread.joinedTo', setValue: rid],\n                     [actionType: 'SET', fieldName: 'properties.thread.joinedAt', setValue: now]]\nreturn [joined: true, why: 'same sender, counterparty and kind of work', requestId: rid, number: str(hp.number), title: str(hp.title), draftId: did,\n        line: line, firstUpdates: firstUpdates, draftUpdates: draftUpdates, docCalls: docCalls, docs: docCalls.size(), hasDocs: !docCalls.isEmpty()]\n",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "cands": "{{ n_cands.outputs.objects }}",
+            "caseId": "{{ n_start.outputs.caseId }}",
+            "channel": "{{ n_chan.outputs }}",
+            "draft": "{{ n_draft.outputs.objects[0] }}"
+          }
+        },
+        "options": {
+          "bulkheadConfig": {
+            "enabled": false,
+            "maxLeaseTimeUnit": "SECONDS",
+            "maxWaitDurationUnit": "SECONDS"
+          },
+          "businessHoursConfig": {
+            "enabled": false,
+            "waitForNextWindow": false
+          },
+          "cacheConfig": {
+            "enabled": false,
+            "usagePolicy": "ALWAYS",
+            "useInMemoryCache": false
+          },
+          "circuitBreakerConfig": {
+            "enabled": false
+          },
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "hookConfig": {
+            "enabled": false,
+            "postHooks": [],
+            "preHooks": []
+          },
+          "logConfig": {
+            "enabled": false,
+            "logPolicies": []
+          },
+          "rateLimitConfig": {
+            "enabled": false,
+            "waitForNextWindow": false
+          },
+          "retryConfig": {
+            "captureRetries": false,
+            "enabled": false
+          },
+          "stepError": "STOP",
+          "telemetryConfig": {
+            "enableTelemetry": false,
+            "metricConfigs": []
+          },
+          "timeoutConfig": {
+            "enabled": false
+          }
+        },
+        "skip": false,
+        "subTitle": "Execute Groovy code",
+        "title": "The open request it matches",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceVersion": 1673,
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_docs",
+        "index": 6,
+        "inputs": {
+          "triggerInputCondition": {
+            "filters": [
+              {
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "{{ n_pick.outputs.result.requestId }}"
+                },
+                "property": "properties_requestId"
+              }
+            ],
+            "operator": "AND"
+          },
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "legal_document",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "sortBy": [],
+          "translationsOption": "DEFAULT",
+          "page": {
+            "limit": 100,
+            "paginateBy": "OFFSET"
+          },
+          "includeTotalCount": false,
+          "numberOfRecordsToFetch": "MULTIPLE",
+          "readThroughSessionVariables": false
+        },
+        "skip": false,
+        "subTitle": "Storage",
+        "title": "Its documents",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceVersion": 56,
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_plan",
+        "index": 7,
+        "inputs": {
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "docCalls": {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "docs": {
+                "type": "integer"
+              },
+              "draftId": {
+                "type": "string"
+              },
+              "draftUpdates": {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "firstUpdates": {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "hasDocs": {
+                "type": "boolean"
+              },
+              "joined": {
+                "type": "boolean"
+              },
+              "line": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "number": {
+                "type": "string"
+              },
+              "requestId": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "why": {
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "cands": {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "caseId": {
+                "type": "string"
+              },
+              "channel": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "docs": {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "draft": {
+                "additionalProperties": true,
+                "type": "object"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "code": "def asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof Collection) ? (v as List) : [] }\ndef str = { Object v -> String s = v == null ? '' : v.toString().trim(); (s.startsWith('{{') || s == 'null') ? '' : s }\ndef g = { String k -> binding.hasVariable(k) ? binding.getVariable(k) : null }\nlong now = System.currentTimeMillis()\nMap d = asMap(g('draft')), dp = asMap(d.properties)\nMap ch = asMap(g('channel'))\nString did = str(d.id)\ndef no = { String why -> [joined: false, why: why, requestId: '', number: '', title: '', draftId: did, line: [:], firstUpdates: [], draftUpdates: [], docCalls: [], docs: 0, hasDocs: false] }\nif (!did) return no('no draft in this chat')\n// joined before (a second submit from the same thread): the same answer, nothing written again\nString already = str(asMap(dp.thread).joinedTo)\nif (already) {\n    Map a = asList(g('cands')).collect { asMap(it) }.find { str(it.id) == already } ?: [:]\n    return no('already joined') + [joined: true, requestId: already, number: str(asMap(a.properties).number), title: str(asMap(a.properties).title), why: 'already joined']\n}\nif (str(dp.status) != 'draft') return no('the draft is already filed')\nString email = str(asMap(ch.submitter).email) ?: str(asMap(dp.submitter).email)\nif (str(ch.isChannel) != 'true' || !email) return no('not a channel ask')\n// the same thing: Clavia's reading names the same counterparty and the same kind of work\ndef norm = { String s -> str(s).toLowerCase().replaceAll(/[“”\"'’.,()&]/, ' ')\n    .replaceAll(/\\b(the|ltd|limited|llc|inc|incorporated|plc|gmbh|corp|corporation|co|company|lp|llp|sa|ag|bv|pvt|private|holdings?)\\b/, ' ')\n    .replaceAll(/\\s+/, ' ').trim() }\nString cp = norm(str(dp.counterpartyName) ?: str(asMap(dp.counterparty).name))\nString type = str(dp.type).toLowerCase()\nif (!cp || !type) return no('the ask names no counterparty or kind of work yet')\nMap hit = asList(g('cands')).collect { asMap(it) }.find { Map r ->\n    Map p = asMap(r.properties)\n    str(r.id) != did && p.removed != true && str(p.number) && !(str(p.status) in ['draft', 'done', 'cancelled']) &&\n        str(asMap(p.submitter).email).equalsIgnoreCase(email) && str(p.type).toLowerCase() == type &&\n        norm(str(p.counterpartyName) ?: str(asMap(p.counterparty).name)) == cp }\nif (!hit) return no('no open request from this sender about the same thing')\nMap hp = asMap(hit.properties)\nString rid = str(hit.id)\nMap th = asMap(ch.thread) ?: asMap(dp.thread)\n// Q3: one line, the asker's words; it names the draft it came from, so it can be lifted out (LB-945)\nMap who = [name: str(asMap(ch.submitter).name) ?: email, email: email, via: str(ch.source) ?: 'slack']\nif (str(asMap(ch.submitter).userId)) who.userId = str(asMap(ch.submitter).userId)\nString words = str(dp.detail) ?: str(dp.title)\nMap line = [requestId: rid, who: who, ev: 'reply', internal: false, at: now, via: str(ch.source) ?: 'slack',\n            what: words ?: 'Asked again in another thread.',\n            msg: [channel: str(ch.source) ?: 'slack', id: 'join:' + did, state: 'received', joinedFrom: did, thread: th, caseId: str(g('caseId'))]]\n// Q5: the ask's files become documents on the first request, only those it does not hold yet (Word files: LB-192)\ndef stem = { String n -> str(n).toLowerCase().replaceAll(/\\.docx$/, '').replaceAll(/[\\s_-]*(v|version)\\s*\\d+$/, '').replaceAll(/[\\s._-]+/, ' ').trim() }\nList held = asList(g('docs')).collect { stem(str(asMap(asMap(it).properties).title)) }\nList files = (asList(dp.draftFiles) + asList(dp.heldFiles)).collect { asMap(it) }.collect { Map f -> asMap(f.file) ?: f }.findAll { str(it.name) || str(it.source) }\nList docCalls = files.findAll { str(it.name).toLowerCase().endsWith('.docx') && !(stem(str(it.name)) in held) }.unique { stem(str(it.name)) }.collect { Map f ->\n    [requestId: rid, whose: 'theirs', file: [name: str(f.name), mimeType: str(f.mimeType), source: str(f.source) ?: str(f.url), sourceType: str(f.sourceType), size: f.size]] }\nif (files) line.attachments = files.collect { Map f -> [name: str(f.name), mimeType: str(f.mimeType), source: str(f.source) ?: str(f.url), sourceType: str(f.sourceType), size: f.size] }\nList joined = asList(asMap(hp.thread).joined).collect { asMap(it) }.findAll { str(it.draftId) != did } + [th + [draftId: did, caseId: str(g('caseId')), at: now]]\nList firstUpdates = [[actionType: 'SET', fieldName: 'properties.thread.joined', setValue: joined], [actionType: 'SET', fieldName: 'properties.lastActivityAt', setValue: now]]\n// the second draft stays, hidden, naming the request it joined: the second thread's replies follow it there\nList draftUpdates = [[actionType: 'SET', fieldName: 'properties.removed', setValue: true], [actionType: 'SET', fieldName: 'properties.thread.joinedTo', setValue: rid],\n                     [actionType: 'SET', fieldName: 'properties.thread.joinedAt', setValue: now]]\nreturn [joined: true, why: 'same sender, counterparty and kind of work', requestId: rid, number: str(hp.number), title: str(hp.title), draftId: did,\n        line: line, firstUpdates: firstUpdates, draftUpdates: draftUpdates, docCalls: docCalls, docs: docCalls.size(), hasDocs: !docCalls.isEmpty()]\n",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "cands": "{{ n_cands.outputs.objects }}",
+            "caseId": "{{ n_start.outputs.caseId }}",
+            "channel": "{{ n_chan.outputs }}",
+            "docs": "{{ n_docs.outputs.objects }}",
+            "draft": "{{ n_draft.outputs.objects[0] }}"
+          }
+        },
+        "options": {
+          "bulkheadConfig": {
+            "enabled": false,
+            "maxLeaseTimeUnit": "SECONDS",
+            "maxWaitDurationUnit": "SECONDS"
+          },
+          "businessHoursConfig": {
+            "enabled": false,
+            "waitForNextWindow": false
+          },
+          "cacheConfig": {
+            "enabled": false,
+            "usagePolicy": "ALWAYS",
+            "useInMemoryCache": false
+          },
+          "circuitBreakerConfig": {
+            "enabled": false
+          },
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "hookConfig": {
+            "enabled": false,
+            "postHooks": [],
+            "preHooks": []
+          },
+          "logConfig": {
+            "enabled": false,
+            "logPolicies": []
+          },
+          "rateLimitConfig": {
+            "enabled": false,
+            "waitForNextWindow": false
+          },
+          "retryConfig": {
+            "captureRetries": false,
+            "enabled": false
+          },
+          "stepError": "STOP",
+          "telemetryConfig": {
+            "enableTelemetry": false,
+            "metricConfigs": []
+          },
+          "timeoutConfig": {
+            "enabled": false
+          }
+        },
+        "skip": false,
+        "subTitle": "Execute Groovy code",
+        "title": "What the join writes",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "conditions",
+          "resourceVersion": 195,
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_go",
+        "index": 8,
+        "inputs": {
+          "filters": [
+            {
+              "filter": {
+                "operator": "EQUAL",
+                "value": "true"
+              },
+              "property": "{{ n_plan.outputs.result.joined }}"
+            },
+            {
+              "filter": {
+                "operator": "NOT_EQUAL",
+                "value": "already joined"
+              },
+              "property": "{{ n_plan.outputs.result.why }}"
+            }
+          ],
+          "operator": "AND"
+        },
+        "skip": false,
+        "subTitle": "Condition",
+        "title": "Does it join?",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceVersion": 3079,
+          "resourceName": "storage_by_unifyapps_update_record_fields_by_id",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_go@_rr-1@y",
+        "id": "n_wFirst",
+        "index": 9,
+        "inputs": {
+          "recordId": "{{ n_plan.outputs.result.requestId }}",
+          "writeThroughSessionVariables": false,
+          "object_type": "legal_request",
+          "skipIfBlank": false,
+          "skipPermissionCheck": false,
+          "updateFields": {
+            "items": {
+              "actionType": "{{ n_plan.outputs.result.firstUpdates[0].actionType }}",
+              "fieldName": "{{ n_plan.outputs.result.firstUpdates[0].fieldName }}",
+              "setValue": "{{ n_plan.outputs.result.firstUpdates[0].setValue }}"
+            },
+            "source": "{{ n_plan.outputs.result.firstUpdates }}",
+            "ua:type": "mappedArray"
+          },
+          "skipSchemaValidation": true,
+          "unsetIfNull": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Storage",
+        "title": "The request it joins keeps the second thread",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceVersion": 3079,
+          "resourceName": "storage_by_unifyapps_update_record_fields_by_id",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_go@_rr-1@y",
+        "id": "n_wDraft",
+        "index": 10,
+        "inputs": {
+          "recordId": "{{ n_plan.outputs.result.draftId }}",
+          "writeThroughSessionVariables": false,
+          "object_type": "legal_request",
+          "skipIfBlank": false,
+          "skipPermissionCheck": false,
+          "updateFields": {
+            "items": {
+              "actionType": "{{ n_plan.outputs.result.draftUpdates[0].actionType }}",
+              "fieldName": "{{ n_plan.outputs.result.draftUpdates[0].fieldName }}",
+              "setValue": "{{ n_plan.outputs.result.draftUpdates[0].setValue }}"
+            },
+            "source": "{{ n_plan.outputs.result.draftUpdates }}",
+            "ua:type": "mappedArray"
+          },
+          "skipSchemaValidation": true,
+          "unsetIfNull": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Storage",
+        "title": "The second draft stays, hidden, naming it",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceVersion": 2959,
+          "resourceName": "storage_by_unifyapps_create_record",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_go@_rr-1@y",
+        "id": "n_line",
+        "index": 11,
+        "inputs": {
+          "useRawPayload": true,
+          "rawPayload": "{{ n_plan.outputs.result.line }}",
+          "writeThroughSessionVariables": false,
+          "inlineRefresh": false,
+          "object_type": "legal_activity",
+          "skipIfBlank": false,
+          "useUuid": false,
+          "batching": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Storage",
+        "title": "The ask, as a line on it",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "conditions",
+          "resourceVersion": 195,
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_go@_rr-1@y",
+        "id": "n_dIf",
+        "index": 12,
+        "inputs": {
+          "filters": [
+            {
+              "filter": {
+                "operator": "EQUAL",
+                "value": "true"
+              },
+              "property": "{{ n_plan.outputs.result.hasDocs }}"
+            }
+          ],
+          "operator": "AND"
+        },
+        "skip": false,
+        "subTitle": "Condition",
+        "title": "New Word files?",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_call_automation_batch",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "n_dIf@n_go@_rr-1@y@y",
+        "id": "n_dAdd",
+        "index": 13,
+        "inputs": {
+          "automationId": "6add049cf14ba609d4f92000",
+          "synchronous": true,
+          "distributeWorkflowLoad": false,
+          "parametersList": {
+            "items": {
+              "file": "{{ n_plan.outputs.result.docCalls[0].file }}",
+              "requestId": "{{ n_plan.outputs.result.docCalls[0].requestId }}",
+              "whose": "{{ n_plan.outputs.result.docCalls[0].whose }}"
+            },
+            "source": "{{ n_plan.outputs.result.docCalls }}",
+            "ua:type": "mappedArray"
+          },
+          "version": "-1"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Add each paper through Legal Document | Add, this run being its caller",
+        "title": "Add them as documents",
+        "type": "CALL_WORKFLOW"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceVersion": 1395,
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_go@_rr-1@y",
+        "id": "n_stopY",
+        "index": 14,
+        "inputs": {
+          "result": {
+            "docs": "{{ n_plan.outputs.result.docs }}",
+            "draftId": "{{ n_plan.outputs.result.draftId }}",
+            "joined": "{{ n_plan.outputs.result.joined }}",
+            "number": "{{ n_plan.outputs.result.number }}",
+            "requestId": "{{ n_plan.outputs.result.requestId }}",
+            "title": "{{ n_plan.outputs.result.title }}",
+            "why": "{{ n_plan.outputs.result.why }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceVersion": 1395,
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_go@_rr-1@n",
+        "id": "n_stopN",
+        "index": 15,
+        "inputs": {
+          "result": {
+            "docs": "{{ n_plan.outputs.result.docs }}",
+            "draftId": "{{ n_plan.outputs.result.draftId }}",
+            "joined": "{{ n_plan.outputs.result.joined }}",
+            "number": "{{ n_plan.outputs.result.number }}",
+            "requestId": "{{ n_plan.outputs.result.requestId }}",
+            "title": "{{ n_plan.outputs.result.title }}",
+            "why": "{{ n_plan.outputs.result.why }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Respond to automation",
+        "type": "STOP"
+      }
+    ],
+    "ownerUserId": 195542,
+    "settings": {
+      "enableNodeLevelLogging": true,
+      "enableRunLogging": true,
+      "enableVariableLogging": true,
+      "route": {
+        "default": false,
+        "tierName": "global"
+      }
+    },
+    "standard": true,
+    "version": 2,
+    "entityType": "WORKFLOW_DEFINITION"
+  }
+}

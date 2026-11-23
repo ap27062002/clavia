@@ -62,7 +62,7 @@ sources:
   - be:entities/WORKFLOW_DEFINITION/6ae1a3c8e88be842a131fa90_2.json "satisfied['counterparty']"
   - be:entities/WORKFLOW_DEFINITION/6ae1a3c8e88be842a131fa90_2.json "missing_details: missingList.collect { it.toString() }"
   - be:entities/WORKFLOW_DEFINITION/6ae1a3c8e88be842a131fa90_2.json "properties.missing_details"
-  - be:entities/WORKFLOW_DEFINITION/6ae868b4fbdd550a9a51b0ff_0.json "List miss = asList(req.missing)"
+  - be:entities/WORKFLOW_DEFINITION/6ae868b4fbdd550a9a51b0ff_16.json "List miss = asList(req.missing)"
   - be:entities/WORKFLOW_DEFINITION/6ae1a3c8e88be842a131fa90_2.json "Store the missing details on the request"
 ```
 

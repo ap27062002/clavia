@@ -1,0 +1,291 @@
+{
+  "schemaVersion": 1,
+  "key": "WORKFLOW_DEFINITION:6afb353a055fd40d8fba857d",
+  "entityType": "WORKFLOW_DEFINITION",
+  "id": "6afb353a055fd40d8fba857d",
+  "version": 0,
+  "cachedAt": "2026-11-23T16:45:44.366Z",
+  "source": "solution-refresh",
+  "ref": {
+    "id": "6afb353a055fd40d8fba857d",
+    "type": "WORKFLOW_DEFINITION",
+    "state": "COMPLETED"
+  },
+  "entity": {
+    "appsUsed": [],
+    "createdTime": 1794848058425,
+    "deleted": false,
+    "description": "Temporary QA-only probe for LB-862: calls the deployed Legal Repository | Filing and hands back its answer, as the caller or as asUser. Writes nothing itself. Not deployed.",
+    "edges": [
+      {
+        "fromNodeId": "n_osjxh",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_s5yxf",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_s5yxf",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_kvl11",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_s5yxf",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_h0o39",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_kvl11",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_1m7ze",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_h0o39",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_j1f9x",
+        "type": "next"
+      }
+    ],
+    "id": "6afb353a055fd40d8fba857d",
+    "lastModifiedBy": 195435,
+    "lastPlatformUpdateBy": 195435,
+    "lastPlatformUpdateOn": 1794848058425,
+    "lcName": "lb-862 filing go-live probe (claude, delete me)",
+    "modifiedTime": 1794848058425,
+    "name": "LB-862 Filing go-live probe (Claude, delete me)",
+    "nodes": [
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_from_automation"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "4lkb2-1",
+        "id": "n_osjxh",
+        "index": 1,
+        "inputs": {
+          "result": {
+            "type": "object",
+            "properties": {
+              "answer": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          },
+          "setup": {
+            "type": "object",
+            "properties": {
+              "envelopeId": {
+                "type": "string"
+              },
+              "asUser": {
+                "type": "string"
+              }
+            },
+            "required": []
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Trigger from automation",
+        "trigger": {
+          "type": "CALLABLE"
+        },
+        "type": "START"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "4lkb2-1",
+        "id": "n_s5yxf",
+        "index": 2,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_osjxh.outputs.asUser }}",
+              "filter": {
+                "operator": "EXISTS"
+              }
+            },
+            {
+              "property": "{{ n_osjxh.outputs.asUser }}",
+              "filter": {
+                "operator": "NOT_EQUAL",
+                "value": "=\"\""
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "As another user?",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_call_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_s5yxf@4lkb2-1@y",
+        "id": "n_kvl11",
+        "index": 3,
+        "inputs": {
+          "automationId": "6afb34bf055fd40d8fb81e56",
+          "runtimeConnections": {},
+          "synchronous": true,
+          "runInUserContext": "{{ n_osjxh.outputs.asUser }}",
+          "parameters": {
+            "envelopeId": "{{ n_osjxh.outputs.envelopeId }}"
+          },
+          "version": "-1",
+          "executeOnSameVM": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "The deployed Filing, as asUser",
+        "title": "Call {{moduleDefs.WORKFLOW_DEFINITION.name.toLowerCase()}}",
+        "type": "CALL_WORKFLOW"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_s5yxf@4lkb2-1@y",
+        "id": "n_1m7ze",
+        "index": 4,
+        "inputs": {
+          "result": {
+            "answer": "{{ n_kvl11.outputs }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_call_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_s5yxf@4lkb2-1@n",
+        "id": "n_h0o39",
+        "index": 5,
+        "inputs": {
+          "automationId": "6afb34bf055fd40d8fb81e56",
+          "runtimeConnections": {},
+          "synchronous": true,
+          "parameters": {
+            "envelopeId": "{{ n_osjxh.outputs.envelopeId }}"
+          },
+          "version": "-1",
+          "executeOnSameVM": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "The deployed Filing",
+        "title": "Call {{moduleDefs.WORKFLOW_DEFINITION.name.toLowerCase()}}",
+        "type": "CALL_WORKFLOW"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_s5yxf@4lkb2-1@n",
+        "id": "n_j1f9x",
+        "index": 6,
+        "inputs": {
+          "result": {
+            "answer": "{{ n_h0o39.outputs }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Respond to automation",
+        "type": "STOP"
+      }
+    ],
+    "ownerUserId": 195435,
+    "settings": {
+      "enableNodeLevelLogging": true,
+      "enableRunLogging": true,
+      "enableVariableLogging": true,
+      "route": {
+        "default": false,
+        "tierName": "global"
+      }
+    },
+    "standard": false,
+    "tags": [
+      "AI Generated",
+      "UnifyApps Headless"
+    ],
+    "version": 0,
+    "entityType": "WORKFLOW_DEFINITION"
+  }
+}

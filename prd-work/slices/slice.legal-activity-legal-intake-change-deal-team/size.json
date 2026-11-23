@@ -1,0 +1,18 @@
+{
+  "slice": "slice.legal-activity-legal-intake-change-deal-team",
+  "decision": "full",
+  "reasons": [
+    "4 confirmed gap rows (max for short path is 3)",
+    "severity is normal",
+    "gap row kind ['access'] changes who may reach a record",
+    "changes an automation with 2 or more callers: {'Legal Intake | Change Deal Team': 4}",
+    "chg.md not read yet (door-word check not run); re-run with --chg once S1 has written it"
+  ],
+  "gap_row_ids": [
+    "rule-differs:legal-activity.legal-intake-change-deal-team.r.the-deal-team-adds-and-the-assignee-or-a-legal-requester-removes",
+    "rule-differs:legal-activity.legal-intake-change-deal-team.t.remove",
+    "seed:legal-activity-a-deal-team-entry-dec-2026-10",
+    "seed:legal-activity-add-a-stakeholder-fails"
+  ],
+  "gap_row_count": 4
+}

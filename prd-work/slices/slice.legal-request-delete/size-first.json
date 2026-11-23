@@ -1,0 +1,78 @@
+{
+ "build items": 2,
+ "data moves": 0,
+ "layers": 2,
+ "rows to cover": 10,
+ "rows that need no build": 6,
+ "rows to build": 4,
+ "proofs": 5,
+ "feature": "feat.intake-work",
+ "depth": "full",
+ "depth how": "chosen",
+ "feature part": "part-4-requests",
+ "rows per task at most": 3,
+ "range": [
+  7,
+  18
+ ],
+ "moves": [
+  {
+   "range": [
+    7,
+    20
+   ],
+   "changed": {
+    "rows that need no build": [
+     6,
+     5
+    ],
+    "rows to build": [
+     4,
+     5
+    ]
+   },
+   "why": "the Repository ripple row moved from no build to build after the case review found the cascade was never built (r1.01)"
+  },
+  {
+   "range": [
+    8,
+    26
+   ],
+   "changed": {
+    "build items": [
+     null,
+     2
+    ],
+    "data moves": [
+     null,
+     0
+    ],
+    "layers": [
+     null,
+     2
+    ],
+    "rows to cover": [
+     null,
+     10
+    ],
+    "rows that need no build": [
+     null,
+     2
+    ],
+    "rows to build": [
+     null,
+     8
+    ],
+    "proofs": [
+     null,
+     5
+    ],
+    "rows per task at most": [
+     null,
+     3
+    ]
+   },
+   "why": "the three cascade rows moved from no build to a paging task after size check round 1 found the delete nodes read one page (f.2)"
+  }
+ ]
+}

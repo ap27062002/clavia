@@ -1,0 +1,830 @@
+{
+  "schemaVersion": 1,
+  "key": "WORKFLOW_DEFINITION:6af4cb7bb9a14c13dd4fea65",
+  "entityType": "WORKFLOW_DEFINITION",
+  "id": "6af4cb7bb9a14c13dd4fea65",
+  "version": 1,
+  "cachedAt": "2026-11-23T16:45:44.643Z",
+  "source": "solution-refresh",
+  "ref": {
+    "id": "6af4cb7bb9a14c13dd4fea65",
+    "type": "WORKFLOW_DEFINITION",
+    "state": "COMPLETED"
+  },
+  "entity": {
+    "appsUsed": [],
+    "createdTime": 1794427771115,
+    "deleted": false,
+    "deployedVersion": 2,
+    "deploymentState": {
+      "deployedAt": 1794467502121,
+      "deployedBy": 201467,
+      "deployedDefinitionId": "6af566adeda0d11386417131",
+      "deploymentNotes": "LB-561 test copy merged onto Naman's QA code (12 Nov) + PM rulings of 9 Nov",
+      "status": "DEPLOYED",
+      "version": 2,
+      "workflowVersion": 1
+    },
+    "description": "Renames a document or a version, deletes or restores a document. Deleting a document hides its live comment threads (removedWith = the document); restoring it brings back exactly those threads.",
+    "edges": [
+      {
+        "fromNodeId": "n_d8aiq",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_eepqj",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_eepqj",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_cdajw",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_cdajw",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_60pl8",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_60pl8",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_vgkpl",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_vgkpl",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_92ygb",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_92ygb",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_6zzhs",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_92ygb",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_p8qo2",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_6zzhs",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_2r6cm",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_6zzhs",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_j7vza",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_2r6cm",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_8n7vk",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_8n7vk",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_6d3k3",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_6d3k3",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_7y28s",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_7y28s",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_2kqxo",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_j7vza",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_nxh2e",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_nxh2e",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_yilw0",
+        "type": "next"
+      }
+    ],
+    "id": "6af4cb7bb9a14c13dd4fea65",
+    "lastModifiedBy": 201467,
+    "lastPlatformUpdateBy": 201467,
+    "lastPlatformUpdateOn": 1794467502122,
+    "lcName": "legal document | change (lb-561 test)",
+    "modifiedTime": 1794467502122,
+    "name": "Legal Document | Change (LB-561 test)",
+    "nodes": [
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_from_automation"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "t1c51-1",
+        "id": "n_d8aiq",
+        "index": 1,
+        "inputs": {
+          "result": {
+            "additionalProperties": false,
+            "properties": {
+              "error": {
+                "type": "string"
+              },
+              "ok": {
+                "type": "boolean"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "setup": {
+            "additionalProperties": false,
+            "properties": {
+              "documentId": {
+                "title": "Document",
+                "type": "string"
+              },
+              "name": {
+                "title": "New version name",
+                "type": "string"
+              },
+              "op": {
+                "description": "rename | delete | restore",
+                "title": "Op",
+                "type": "string"
+              },
+              "title": {
+                "title": "New title",
+                "type": "string"
+              },
+              "version": {
+                "description": "rename this version's name instead of the title",
+                "title": "Version",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "documentId"
+            ],
+            "type": "object"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Trigger from automation",
+        "trigger": {
+          "type": "CALLABLE"
+        },
+        "type": "START"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "t1c51-1",
+        "id": "n_eepqj",
+        "index": 2,
+        "inputs": {
+          "triggerInputCondition": {
+            "operator": "AND",
+            "filters": [
+              {
+                "property": "properties_key",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "default"
+                }
+              }
+            ]
+          },
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "legal_intake_settings",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "page": {
+            "limit": 1,
+            "offset": 0,
+            "paginateBy": "OFFSET"
+          },
+          "fields": [
+            "properties.legalAccess"
+          ],
+          "includeTotalCount": false,
+          "numberOfRecordsToFetch": "MULTIPLE",
+          "readThroughSessionVariables": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Read who counts as legal on this tenant (Settings legalAccess)",
+        "title": "Fetch records",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_get_record_by_id",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "t1c51-1",
+        "id": "n_cdajw",
+        "index": 3,
+        "inputs": {
+          "object_type": "legal_document",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "id": "{{ n_d8aiq.outputs.documentId }}",
+          "readThroughSessionVariables": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Storage",
+        "title": "Fetch record by ID",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "standard_entities",
+          "resourceName": "standard_entities_fetch_users_roles",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "t1c51-1",
+        "id": "n_60pl8",
+        "index": 4,
+        "inputs": {
+          "applicationId": "=IF(ISBLANK({{ n_eepqj.outputs.objects[0].properties.legalAccess.applicationId }}), \"app-7d0745e1e831\", {{ n_eepqj.outputs.objects[0].properties.legalAccess.applicationId }})",
+          "user": "{{ __RUN__.outputs.userId }}"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Standard entities",
+        "title": "Fetch users roles",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "t1c51-1",
+        "id": "n_vgkpl",
+        "index": 5,
+        "inputs": {
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "activity": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "docId": {
+                "type": "string"
+              },
+              "error": {
+                "type": "string"
+              },
+              "isDelete": {
+                "type": "string"
+              },
+              "ok": {
+                "type": "boolean"
+              },
+              "requestId": {
+                "type": "string"
+              },
+              "updates": {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "document": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "legalAccess": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "params": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "roles": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "userId": {
+                "type": "string"
+              },
+              "userName": {
+                "type": "string"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "code": "import java.time.*\nimport java.time.format.DateTimeFormatter\n\n// who counts as legal on this tenant: legal_intake_settings.legalAccess, else Orbit's ids\nLEGAL_ACCESS_T = (binding.hasVariable('legalAccess') && binding.getVariable('legalAccess') instanceof Map) ? (Map) binding.getVariable('legalAccess') : [:]\nLEGAL_ROLE_IDS_T = (LEGAL_ACCESS_T.legalRoleIds instanceof Collection && !((Collection) LEGAL_ACCESS_T.legalRoleIds).isEmpty()) ? ((Collection) LEGAL_ACCESS_T.legalRoleIds).collect { String.valueOf(it) } : ['6ae6e7c2bb03e47586493e1f', '66f6619ee1b7374cd11869e1', '69d62dc61f85b1915f7de6fd']\nADMIN_ROLE_IDS_T = (LEGAL_ACCESS_T.adminRoleIds instanceof Collection && !((Collection) LEGAL_ACCESS_T.adminRoleIds).isEmpty()) ? ((Collection) LEGAL_ACCESS_T.adminRoleIds).collect { String.valueOf(it) } : ['66f6619ee1b7374cd11869e1', '69d62dc61f85b1915f7de6fd']\nLEGAL_TEAM_T = LEGAL_ACCESS_T.legalTeamId ? String.valueOf(LEGAL_ACCESS_T.legalTeamId) : '6ae6e719bb03e47586493e1c'\nTEAM_ADMIN_T = LEGAL_ACCESS_T.teamAdminRoleId ? String.valueOf(LEGAL_ACCESS_T.teamAdminRoleId) : '6ae6e7c19bb47a32e2e9219a'\ndef nowMs = { System.currentTimeMillis() }\ndef zoneOf = { String tz -> try { ZoneId.of(tz ?: 'UTC') } catch (Exception e) { ZoneId.of('UTC') } }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef num = { Object v -> if (v == null) return null; if (v instanceof Number) return ((Number) v).doubleValue()\n    String t = v.toString().replaceAll(/[^0-9.kKmM]/, ''); if (!t) return null\n    double mul = t.endsWith('k') || t.endsWith('K') ? 1e3 : (t.endsWith('m') || t.endsWith('M') ? 1e6 : 1)\n    try { return Double.parseDouble(t.replaceAll(/[kKmM]/, '')) * mul } catch (Exception e) { return null } }\ndef DAYS = ['mon','tue','wed','thu','fri','sat','sun']\n// working-day arithmetic: n working days after `from`, starting the next working day when `from` is after the cutoff\n// or on a non-working day; the result is at 17:00 in the settings timezone\ndef dueAfter = { long fromMs, int n, Map st ->\n    ZoneId z = zoneOf(str(st.timezone) ?: 'Asia/Kolkata')\n    List wd = asList(st.workingDays).collect { str(it).toLowerCase().take(3) } ?: ['mon','tue','wed','thu','fri']\n    Set hol = asList(st.holidays).collect { str(it) } as Set\n    ZonedDateTime t = Instant.ofEpochMilli(fromMs).atZone(z)\n    String cutoff = str(st.cutoff) ?: '17:00'\n    int ch = 17, cm = 0; try { ch = cutoff.split(':')[0] as int; cm = cutoff.split(':')[1] as int } catch (Exception e) {}\n    def isWork = { ZonedDateTime d -> wd.contains(DAYS[d.dayOfWeek.value - 1]) && !hol.contains(d.toLocalDate().toString()) }\n    LocalDate day = t.toLocalDate()\n    boolean afterCutoff = t.toLocalTime().isAfter(LocalTime.of(ch, cm))\n    if (!isWork(t) || afterCutoff) { day = day.plusDays(1); while (!isWork(day.atStartOfDay(z))) { day = day.plusDays(1) } }\n    int left = n\n    while (left > 0) { day = day.plusDays(1); if (isWork(day.atStartOfDay(z))) { left-- } }\n    return day.atTime(17, 0).atZone(z).toInstant().toEpochMilli()\n}\n\ndef row = { Object o -> Map m = asMap(o); [id: str(m.id)] + asMap(m.properties) }\nMap p = asMap(binding.hasVariable('params') ? params : null)\nMap d = row(binding.hasVariable('document') ? document : null)\nString who = str(binding.hasVariable('userName') ? userName : null)\nString uid = str(binding.hasVariable('userId') ? userId : null)\nlong now = nowMs()\nList LEGAL_ROLE_IDS = LEGAL_ROLE_IDS_T\ndef userRoles = asMap(binding.hasVariable('roles') ? roles : null).userRoles\nList roleIds = (userRoles instanceof Collection || userRoles instanceof Object[]) ? userRoles.collect { str(it) } : []\nboolean legal = LEGAL_ROLE_IDS.any { roleIds.contains(it) }\nif (!d.id) return [ok: false, error: 'no such document']\nString op = str(p.op)\nList ups = []\nString what = ''\nif (op == 'rename') {\n    if (num(p.version)) {\n        List vs = asList(d.versions).collect { asMap(it) }\n        int n = num(p.version) as int\n        if (n < 1 || n > vs.size()) return [ok: false, error: 'no version ' + n]\n        if (!str(p.name)) return [ok: false, error: 'the new name is empty']\n        String old = str(vs[n - 1].name)\n        vs[n - 1].name = str(p.name)\n        ups << [actionType: 'SET', fieldName: 'properties.versions', setValue: vs]\n        what = 'renamed v' + n + ' from ' + old + ' to ' + str(p.name)\n    } else {\n        if (!str(p.title)) return [ok: false, error: 'the new title is empty']\n        ups << [actionType: 'SET', fieldName: 'properties.title', setValue: str(p.title)]\n        what = 'renamed ' + str(d.title) + ' to ' + str(p.title)\n    }\n} else if (op == 'restore') {\n    return [ok: false, error: 'A deleted document cannot be brought back.']\n} else if (op == 'delete') {\n    if (!legal) return [ok: false, error: 'Only legal can delete a document.']\n    if (d.removed == true) return [ok: false, error: 'already deleted']\n    // S-29: a document out for signature stays until the signature request is voided\n    // PM ruling 5 (9 Nov): the lock is kept per version (versions[n].signing), so a version out for signature also keeps it\n    List outV = (d.versions instanceof List ? (List) d.versions : []).findAll { Object vv -> str(asMap(asMap(vv).signing).state) in ['out', 'expired'] }\n    if ((d.locked == true && str(asMap(d.signing).state) in ['out', 'expired']) || outV) return [ok: false, error: str(d.title) + ' is out for signature. Void the signature request first, then delete it.']\n    // LB-561 (legal-document.delete.r.refused-until-every-copy-can-be-erased, PM answer 9B): the platform's erase of a version's own\n    // editable doc is not proven (today.md o.06), so a document any of whose versions keeps its own doc handle is refused before\n    // anything is deleted, with the reason; one with no per-version copy (every version stored before) is deleted as today\n    if (asList(d.versions).collect { asMap(it) }.any { str(it.artifactId) }) return [ok: false, error: 'This document cannot be deleted yet: one of its versions\\' copies cannot be fully erased.']\n    // permanent (LB-329): the row, with every version on it, and its comment threads go\n    return [ok: true, error: '', isDelete: 'true', docId: d.id, requestId: str(d.requestId), updates: [],\n            activity: [requestId: str(d.requestId), who: [userId: uid, name: who], ev: 'version',\n                       what: 'deleted ' + str(d.title), at: now]]\n} else return [ok: false, error: 'op must be rename, delete or restore']\nreturn [ok: true, error: '', isDelete: 'false', docId: d.id, requestId: str(d.requestId), updates: ups,\n        activity: [requestId: str(d.requestId), who: [userId: uid, name: who], ev: 'version', what: what,\n        ref: [docId: d.id], at: now]]\n",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "document": "{{ n_cdajw.outputs }}",
+            "legalAccess": "{{ n_eepqj.outputs.objects[0].properties.legalAccess }}",
+            "params": "{{ n_d8aiq.outputs }}",
+            "roles": "{{ n_60pl8.outputs }}",
+            "userId": "{{ __RUN__.outputs.userId }}",
+            "userName": "{{ __USER__.outputs.name }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Groovy",
+        "title": "Execute Groovy code",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "t1c51-1",
+        "id": "n_92ygb",
+        "index": 6,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_vgkpl.outputs.result.ok }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "true"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Condition",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_92ygb@t1c51-1@y",
+        "id": "n_6zzhs",
+        "index": 7,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_vgkpl.outputs.result.isDelete }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "true"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Condition",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_delete_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_6zzhs@n_92ygb@t1c51-1@y@y",
+        "id": "n_2r6cm",
+        "index": 8,
+        "inputs": {
+          "triggerInputCondition": {
+            "operator": "AND",
+            "filters": [
+              {
+                "property": "properties_documentId",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "{{ n_vgkpl.outputs.result.docId }}"
+                }
+              }
+            ]
+          },
+          "writeThroughSessionVariables": false,
+          "object_type": "legal_comment",
+          "numberOfRecordsToDelete": "MULTIPLE",
+          "page": {
+            "limit": 1000,
+            "offset": 0
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Storage",
+        "title": "Delete records",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_delete_record_by_id",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_6zzhs@n_92ygb@t1c51-1@y@y",
+        "id": "n_8n7vk",
+        "index": 9,
+        "inputs": {
+          "writeThroughSessionVariables": false,
+          "object_type": "legal_document",
+          "entityId": "{{ n_vgkpl.outputs.result.docId }}"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Storage",
+        "title": "Delete record by ID",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_update_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_6zzhs@n_92ygb@t1c51-1@y@y",
+        "id": "n_6d3k3",
+        "index": 10,
+        "inputs": {
+          "numberOfRecordsToUpdate": "MULTIPLE",
+          "triggerInputCondition": {
+            "operator": "AND",
+            "filters": [
+              {
+                "property": "id",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "{{ n_vgkpl.outputs.result.requestId }}"
+                }
+              },
+              {
+                "property": "properties_mainDocumentId",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "{{ n_vgkpl.outputs.result.docId }}"
+                }
+              }
+            ]
+          },
+          "object_type": "legal_request",
+          "skipIfBlank": false,
+          "skipVersionCapture": false,
+          "updateFields": [
+            {
+              "actionType": "UNSET",
+              "fieldName": "properties.mainDocumentId",
+              "setValue": "=\"\""
+            }
+          ],
+          "page": {
+            "limit": 1,
+            "offset": 0
+          },
+          "skipSchemaValidation": true,
+          "unsetIfNull": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Storage",
+        "title": "Update records by query",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_create_record",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_6zzhs@n_92ygb@t1c51-1@y@y",
+        "id": "n_7y28s",
+        "index": 11,
+        "inputs": {
+          "useRawPayload": true,
+          "writeThroughSessionVariables": false,
+          "rawPayload": "{{ n_vgkpl.outputs.result.activity }}",
+          "object_type": "legal_activity",
+          "skipIfBlank": false,
+          "inlineRefresh": false,
+          "skipSchemaValidation": false,
+          "useUuid": false,
+          "batching": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Storage",
+        "title": "Create record",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_6zzhs@n_92ygb@t1c51-1@y@y",
+        "id": "n_2kqxo",
+        "index": 12,
+        "inputs": {
+          "result": {
+            "error": "=\"\"",
+            "ok": true
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_update_record_fields_by_id",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_6zzhs@n_92ygb@t1c51-1@y@n",
+        "id": "n_j7vza",
+        "index": 13,
+        "inputs": {
+          "recordId": "{{ n_d8aiq.outputs.documentId }}",
+          "writeThroughSessionVariables": false,
+          "object_type": "legal_document",
+          "skipIfBlank": false,
+          "skipPermissionCheck": false,
+          "updateFields": {
+            "ua:type": "mappedArray",
+            "source": "{{ n_vgkpl.outputs.result.updates }}",
+            "items": {
+              "fieldName": "{{ n_vgkpl.outputs.result.updates[0].fieldName }}",
+              "actionType": "{{ n_vgkpl.outputs.result.updates[0].actionType }}",
+              "setValue": "{{ n_vgkpl.outputs.result.updates[0].setValue }}"
+            }
+          },
+          "skipSchemaValidation": true,
+          "unsetIfNull": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Storage",
+        "title": "Update an existing record's fields",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_create_record",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_6zzhs@n_92ygb@t1c51-1@y@n",
+        "id": "n_nxh2e",
+        "index": 14,
+        "inputs": {
+          "useRawPayload": true,
+          "writeThroughSessionVariables": false,
+          "rawPayload": "{{ n_vgkpl.outputs.result.activity }}",
+          "object_type": "legal_activity",
+          "skipIfBlank": false,
+          "inlineRefresh": false,
+          "skipSchemaValidation": false,
+          "useUuid": false,
+          "batching": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Storage",
+        "title": "Create record",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_6zzhs@n_92ygb@t1c51-1@y@n",
+        "id": "n_yilw0",
+        "index": 15,
+        "inputs": {
+          "result": {
+            "error": "=\"\"",
+            "ok": true
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_92ygb@t1c51-1@n",
+        "id": "n_p8qo2",
+        "index": 16,
+        "inputs": {
+          "result": {
+            "error": "{{ n_vgkpl.outputs.result.error }}",
+            "ok": false
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Respond to automation",
+        "type": "STOP"
+      }
+    ],
+    "ownerUserId": 201467,
+    "settings": {
+      "enableNodeLevelLogging": true,
+      "enableRunLogging": true,
+      "enableVariableLogging": true,
+      "route": {
+        "default": false,
+        "tierName": "global"
+      }
+    },
+    "standard": false,
+    "tags": [
+      "AI Generated",
+      "UnifyApps Headless"
+    ],
+    "version": 1,
+    "entityType": "WORKFLOW_DEFINITION"
+  }
+}

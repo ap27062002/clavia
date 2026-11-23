@@ -1,5 +1,6 @@
 {
  "_about": "Checks that only warn in this book, each with its count when it started to warn. scripts/copy_to_app.py lists a check here when a skills update brings a check this book fails. A listed check blocks when its count goes above the number, and for good once a full check.py run sees it at 0: that run takes it off this list.",
+ "_K24": "16 quotes the 23 Nov QA export refresh (#844) left with no words to point at: the code changed or the export is gone. Each is a stale finding dated 2026-11-24 in prd-work/findings (part-2-playbooks, part-4-requests, part-9-settings), for write-prd to fix.",
  "K100": 17,
  "K104": 51,
  "K105": 33,
@@ -7,6 +8,7 @@
  "K107": 51,
  "K109": 64,
  "K110": 196,
+ "K24": 16,
  "K77": 80,
  "K79": 30,
  "K80": 6,

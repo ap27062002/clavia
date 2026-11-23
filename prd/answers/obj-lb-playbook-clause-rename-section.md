@@ -28,7 +28,7 @@ no-code-yet`: the new name is to reach the clause rows through an editor-checked
 (obj-lb-playbook.r.every-write-checks-the-editor). Today the browser renames them with no check
 (obj-lb-playbook-clause.r.the-browser-writes-clause-rows-itself).
 Op `rename_section` of the edit automation now does the rename on the server, refusing a blank or
-taken name (be:entities/WORKFLOW_DEFINITION/6ae9162c9be7ac5b0797fb4b_3.json "No section named "). The app has not moved onto it, so `ours: no-code-yet` stays here.
+taken name (be:entities/WORKFLOW_DEFINITION/6ae9162c9be7ac5b0797fb4b_29.json "No section named "). The app has not moved onto it, so `ours: no-code-yet` stays here.
 
 Each clause write starts obj-lb-playbook.lb-playbook-on-clause-change, which stamps the playbook's
 last updated time.

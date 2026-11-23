@@ -1,0 +1,1176 @@
+{
+  "schemaVersion": 1,
+  "key": "WORKFLOW_DEFINITION:6aeb715fa3092015b2aa493a",
+  "entityType": "WORKFLOW_DEFINITION",
+  "id": "6aeb715fa3092015b2aa493a",
+  "version": 4,
+  "cachedAt": "2026-11-23T16:45:44.637Z",
+  "source": "solution-refresh",
+  "ref": {
+    "id": "6aeb715fa3092015b2aa493a",
+    "type": "WORKFLOW_DEFINITION",
+    "state": "COMPLETED"
+  },
+  "entity": {
+    "appsUsed": [],
+    "createdTime": 1794426229719,
+    "deleted": false,
+    "deployedVersion": 3,
+    "deploymentState": {
+      "deployedAt": 1795137131712,
+      "deployedBy": 19752,
+      "deployedDefinitionId": "6aff9e689e61322df8e8f888",
+      "deploymentNotes": "Side-and-level access (dec.2026-11-19.side-and-level-roles-given-by-six-teams): gates read legalAccess side+level roles; no team/role ids in code.",
+      "status": "DEPLOYED",
+      "version": 3,
+      "workflowVersion": 4
+    },
+    "description": "LB-461. Clavia's tool to propose edits to a request's document: each edit lands in the live document as a tracked change in Clavia's name (del + ins) for a lawyer to accept or reject. Legal or Admin callers only; never changes words outright.",
+    "edges": [
+      {
+        "fromNodeId": "n_y51q0",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_sysmq",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_sysmq",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_z7j6u",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_z7j6u",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_z5eq1",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_z5eq1",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_yxklq",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_yxklq",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_mq40a",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_mq40a",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_mqve7",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_mqve7",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_yio9c",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_mqve7",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_ey89y",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_yio9c",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_ey89y",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_ey89y",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_n05zv",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_n05zv",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_ec5pv",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_ec5pv",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_2hwei",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_2hwei",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_melga",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_2hwei",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_jk0t2",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_melga",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_jk0t2",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_jk0t2",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_j9rpg",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_jk0t2",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_gzu0k",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_j9rpg",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_gzu0k",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_gzu0k",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_2v19y",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_2v19y",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_wyyvu",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_2v19y",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_c8ygj",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_wyyvu",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_c8ygj",
+        "type": "next"
+      }
+    ],
+    "id": "6aeb715fa3092015b2aa493a",
+    "lastModifiedBy": 19752,
+    "lastPlatformUpdateBy": 19752,
+    "lastPlatformUpdateOn": 1795137131721,
+    "lcName": "legal document | propose edits",
+    "modifiedTime": 1795137131721,
+    "name": "Legal Document | Propose Edits",
+    "nodes": [
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_from_automation"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "2hua4-1",
+        "id": "n_y51q0",
+        "index": 1,
+        "inputs": {
+          "result": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "ok": {
+                "type": "boolean"
+              },
+              "error": {
+                "type": "string"
+              },
+              "applied": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              },
+              "refused": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              },
+              "documentId": {
+                "type": "string"
+              },
+              "version": {
+                "type": "integer"
+              },
+              "revision": {
+                "type": "integer"
+              },
+              "title": {
+                "type": "string"
+              },
+              "requestKey": {
+                "type": "string"
+              },
+              "requestId": {
+                "type": "string"
+              }
+            },
+            "required": []
+          },
+          "setup": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "documentId": {
+                "type": "string",
+                "title": "Document",
+                "description": "The legal_document record id of the request's document."
+              },
+              "edits": {
+                "type": "array",
+                "title": "Edits",
+                "description": "The changes to propose, at most 25. Each: find = the exact words now in the document, enough of them to be in one place only; replace = the new words ('' deletes them); why = optional reason.",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "find": {
+                      "type": "string"
+                    },
+                    "replace": {
+                      "type": "string"
+                    },
+                    "why": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "find",
+                    "replace"
+                  ]
+                }
+              },
+              "version": {
+                "type": "integer",
+                "title": "Version",
+                "description": "Optional. The version being edited; only the newest can be edited. Leave out for the newest."
+              }
+            },
+            "required": [
+              "documentId",
+              "edits"
+            ]
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Trigger from automation",
+        "trigger": {
+          "type": "CALLABLE"
+        },
+        "type": "START"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "2hua4-1",
+        "id": "n_sysmq",
+        "index": 2,
+        "inputs": {
+          "triggerInputCondition": {
+            "operator": "AND",
+            "filters": [
+              {
+                "property": "properties_key",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "default"
+                }
+              }
+            ]
+          },
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "legal_intake_settings",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "page": {
+            "limit": 1,
+            "offset": 0,
+            "paginateBy": "OFFSET"
+          },
+          "fields": [
+            "properties.legalAccess"
+          ],
+          "includeTotalCount": false,
+          "numberOfRecordsToFetch": "MULTIPLE",
+          "readThroughSessionVariables": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Read who counts as legal on this tenant (Settings legalAccess)",
+        "title": "Fetch records",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "standard_entities",
+          "resourceName": "standard_entities_fetch_users_roles",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "2hua4-1",
+        "id": "n_z7j6u",
+        "index": 3,
+        "inputs": {
+          "applicationId": "=IF(ISBLANK({{ n_sysmq.outputs.objects[0].properties.legalAccess.applicationId }}), \"app-7d0745e1e831\", {{ n_sysmq.outputs.objects[0].properties.legalAccess.applicationId }})",
+          "user": "{{ __RUN__.outputs.userId }}"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Who is asking: their app roles",
+        "title": "Fetch users roles",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_get_record_by_id",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "2hua4-1",
+        "id": "n_z5eq1",
+        "index": 4,
+        "inputs": {
+          "object_type": "legal_document",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "id": "{{ n_y51q0.outputs.documentId }}",
+          "readThroughSessionVariables": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "The document record",
+        "title": "Fetch record by ID",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_get_record_by_id",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "2hua4-1",
+        "id": "n_yxklq",
+        "index": 5,
+        "inputs": {
+          "object_type": "legal_request",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "id": "{{ n_z5eq1.outputs.properties.requestId }}",
+          "readThroughSessionVariables": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "The document's request (its RQ number)",
+        "title": "Fetch record by ID",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "2hua4-1",
+        "id": "n_mq40a",
+        "index": 6,
+        "inputs": {
+          "output": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "ok": {
+                "type": "boolean"
+              },
+              "error": {
+                "type": "string"
+              },
+              "code": {
+                "type": "string"
+              },
+              "artifactId": {
+                "type": "string"
+              },
+              "n": {
+                "type": "integer"
+              },
+              "title": {
+                "type": "string"
+              },
+              "requestKey": {
+                "type": "string"
+              },
+              "requestId": {
+                "type": "string"
+              }
+            },
+            "required": []
+          },
+          "input": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "roles": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "legalAccess": {
+                "type": "object",
+                "additionalProperties": true
+              },
+              "userId": {
+                "type": "string"
+              },
+              "documentId": {
+                "type": "string"
+              },
+              "document": {
+                "type": "object",
+                "additionalProperties": true
+              },
+              "request": {
+                "type": "object",
+                "additionalProperties": true
+              },
+              "edits": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              },
+              "version": {
+                "type": "integer"
+              }
+            },
+            "required": []
+          },
+          "code": "def asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef num = { Object v -> if (v == null) return null; if (v instanceof Number) return ((Number) v).doubleValue(); try { return Double.parseDouble(v.toString().trim()) } catch (Exception e) { return null } }\n\n// LB-461: only the legal side may ask Clavia to edit a document (a Legal side role in legal_intake_settings.legalAccess)\nString me = str(binding.hasVariable('userId') ? userId : null)\n// side and level come only from legal_intake_settings.legalAccess (dec.2026-11-19.side-and-level-roles-given-by-six-teams): never a team, never an id kept in code,\n// no fallback; an empty or unreadable key counts nobody in. Share roles (Admin, Contributor, Commenter on one item) are never a side or a level.\nACC_IDS_Z = { Object y -> y == null ? ([] as Set) : ((String.valueOf(y) =~ /\\b[0-9a-fA-F]{24}\\b/).collect { it.toString().toLowerCase() } as Set) }\nLEGAL_SIDE_Z = ACC_IDS_Z((asMap(binding.hasVariable('legalAccess') ? legalAccess : null)).get('legalSideRoleIds'))\nADMIN_LEVEL_Z = ACC_IDS_Z((asMap(binding.hasVariable('legalAccess') ? legalAccess : null)).get('adminRoleIds'))\nROLES_IN_Z = binding.hasVariable('roles') ? roles : null\nMY_ROLES_Z = ACC_IDS_Z((ROLES_IN_Z instanceof Map && ((Map) ROLES_IN_Z).containsKey('userRoles')) ? ((Map) ROLES_IN_Z).get('userRoles') : ROLES_IN_Z)\nON_LEGAL_SIDE_Z = !LEGAL_SIDE_Z.isEmpty() && MY_ROLES_Z.any { it in LEGAL_SIDE_Z }\nLEGAL_ADMIN_Z = ON_LEGAL_SIDE_Z && !ADMIN_LEVEL_Z.isEmpty() && MY_ROLES_Z.any { it in ADMIN_LEVEL_Z }\nboolean legal = me != '' && me != '-1' && ON_LEGAL_SIDE_Z\nMap known = [title: '', requestKey: '', requestId: '']\ndef fail = { String e, String c -> [ok: false, error: e, code: c, artifactId: '', n: 0] + known }\nif (!legal) return fail('Only the legal team can ask Clavia to edit a document.', 'not-legal')\n\nString docId = str(binding.hasVariable('documentId') ? documentId : null)\nif (!(docId ==~ /^[A-Za-z0-9_]{1,64}$/)) return fail('documentId is required.', 'bad-input')\nList eds = asList(binding.hasVariable('edits') ? edits : null)\nif (!eds) return fail('edits is required: a list of { find, replace }.', 'bad-input')\nif (eds.size() > 25) return fail('At most 25 edits at a time.', 'bad-input')\n\nMap rec = asMap(binding.hasVariable('document') ? document : null)\nMap d = asMap(rec.properties)\nif (!str(rec.id) || rec.deleted == true || d.removed == true) return fail('No such document.', 'not-found')\n// the request this document belongs to, so the app can link from a chat to it (LB-461)\nMap rq = asMap(binding.hasVariable('request') ? request : null)\nString rqId = str(d.requestId)\nknown = [title: str(d.title), requestKey: str(rq.id) == rqId && rqId ? str(asMap(rq.properties).number) : '', requestId: rqId]\nif (str(d.kind) == 'comparison') return fail('A comparison cannot be edited; edit the document itself.', 'comparison')\nList vs = asList(d.versions).collect { asMap(it) }\nint n = num(d.currentVersion) != null ? (num(d.currentVersion) as int) : vs.size()\nif (n < 1 || n > vs.size()) return fail(str(d.title) + ' has no version yet.', 'no-version')\nMap cur = vs[n - 1]\nObject rl = cur.redline\nif ((rl instanceof Map && !((Map) rl).isEmpty()) || (!(rl instanceof Map) && str(rl) != '')) return fail('A redline cannot be edited; edit the document itself.', 'comparison')\n// out for signature or signed: read only (the same test Legal Document | SharePoint uses)\nif (d.locked == true || str(cur.signedCopy) != '' || cur.pdf == true) return fail(str(d.title) + ' is out for signature or signed, so it cannot be changed.', 'locked')\nObject askedV = binding.hasVariable('version') ? version : null\nif (str(askedV) != '' && num(askedV) != null && (num(askedV) as int) != n) return fail('Only the newest version (v' + n + ') of ' + str(d.title) + ' can be edited.', 'not-newest')\nif (!str(d.artifactId)) return fail(str(d.title) + ' has no editable text (it is a file only).', 'no-doc')\nreturn [ok: true, error: '', code: '', artifactId: str(d.artifactId), n: n] + known\n",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "roles": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_z7j6u.outputs.userRoles }}",
+              "items": "{{ n_z7j6u.outputs.userRoles[0] }}"
+            },
+            "legalAccess": "{{ n_sysmq.outputs.objects[0].properties.legalAccess }}",
+            "userId": "{{ __RUN__.outputs.userId }}",
+            "documentId": "{{ n_y51q0.outputs.documentId }}",
+            "document": "{{ n_z5eq1.outputs }}",
+            "request": "{{ n_yxklq.outputs }}",
+            "edits": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_y51q0.outputs.edits }}",
+              "items": "{{ n_y51q0.outputs.edits[0] }}"
+            },
+            "version": "{{ n_y51q0.outputs.version }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Check the caller is legal, the input, and that the document can be edited",
+        "title": "Execute Groovy code",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "2hua4-1",
+        "id": "n_mqve7",
+        "index": 7,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_mq40a.outputs.result.ok }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "false"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Refused: nothing is changed",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_mqve7@2hua4-1@y",
+        "id": "n_yio9c",
+        "index": 8,
+        "inputs": {
+          "result": {
+            "ok": false,
+            "error": "{{ n_mq40a.outputs.result.error }}",
+            "applied": [],
+            "refused": [],
+            "documentId": "{{ n_y51q0.outputs.documentId }}",
+            "version": "{{ n_mq40a.outputs.result.n }}",
+            "revision": 0,
+            "title": "{{ n_mq40a.outputs.result.title }}",
+            "requestKey": "{{ n_mq40a.outputs.result.requestKey }}",
+            "requestId": "{{ n_mq40a.outputs.result.requestId }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_call_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "2hua4-1",
+        "id": "n_ey89y",
+        "index": 9,
+        "inputs": {
+          "automationId": "6adf4d01dc9159704c386e3d",
+          "runtimeConnections": {},
+          "inheritParentRuntimeConnections": false,
+          "synchronous": true,
+          "version": "-1",
+          "parameters": {
+            "method": "GET",
+            "path": "/api/doc/{{ n_mq40a.outputs.result.artifactId }}",
+            "body": {}
+          },
+          "executeOnSameVM": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Doc API: the blocks' markdown",
+        "title": "Call {{moduleDefs.WORKFLOW_DEFINITION.name.toLowerCase()}}",
+        "type": "CALL_WORKFLOW"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_call_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "2hua4-1",
+        "id": "n_n05zv",
+        "index": 10,
+        "inputs": {
+          "automationId": "6adf4d01dc9159704c386e3d",
+          "runtimeConnections": {},
+          "inheritParentRuntimeConnections": false,
+          "synchronous": true,
+          "version": "-1",
+          "parameters": {
+            "method": "GET",
+            "path": "/api/doc/{{ n_mq40a.outputs.result.artifactId }}/outline",
+            "body": {}
+          },
+          "executeOnSameVM": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Doc API: the outline (block ids, hashes, plain text)",
+        "title": "Call {{moduleDefs.WORKFLOW_DEFINITION.name.toLowerCase()}}",
+        "type": "CALL_WORKFLOW"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "2hua4-1",
+        "id": "n_ec5pv",
+        "index": 11,
+        "inputs": {
+          "output": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "ok": {
+                "type": "boolean"
+              },
+              "error": {
+                "type": "string"
+              },
+              "hasOps": {
+                "type": "boolean"
+              },
+              "path": {
+                "type": "string"
+              },
+              "body": {
+                "type": "object",
+                "additionalProperties": true
+              },
+              "applied": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              },
+              "refused": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              },
+              "plan": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              },
+              "revision": {
+                "type": "integer"
+              }
+            },
+            "required": []
+          },
+          "input": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "doc": {
+                "type": "object",
+                "additionalProperties": true
+              },
+              "outline": {
+                "type": "object",
+                "additionalProperties": true
+              },
+              "edits": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              },
+              "artifactId": {
+                "type": "string"
+              }
+            },
+            "required": []
+          },
+          "code": "import java.util.regex.Matcher\nimport java.util.regex.Pattern\n\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString() }\ndef num = { Object v -> if (v == null) return null; if (v instanceof Number) return ((Number) v).doubleValue(); try { return Double.parseDouble(v.toString().trim()) } catch (Exception e) { return null } }\n\n// typed words as the app writes them (app/src/data/liveDocMd.ts escMd): a no-break space is a space, and \\ ` * _ [ ] ~ < are escaped\nString ESC = '\\\\`*_[]~<'\ndef escMd = { String s ->\n    StringBuilder b = new StringBuilder()\n    for (char ch : s.toCharArray()) {\n        char c = ch == ((char) 0xA0) ? ((char) 32) : ch\n        if (ESC.indexOf((int) c) >= 0) b.append('\\\\')\n        b.append(c)\n    }\n    b.toString()\n}\n// the words as they can appear in a block's markdown: a character the app escapes only as escaped, other punctuation with or without a backslash\ndef wordsPattern = { String s ->\n    StringBuilder b = new StringBuilder()\n    for (char c : s.toCharArray()) {\n        String q = Pattern.quote(String.valueOf(c))\n        if (ESC.indexOf((int) c) >= 0) b.append(Pattern.quote('\\\\' + c))\n        else if ((c >= ((char) 33) && c <= ((char) 47)) || (c >= ((char) 58) && c <= ((char) 64)) || (c >= ((char) 91) && c <= ((char) 96)) || (c >= ((char) 123) && c <= ((char) 126))) b.append('(?:\\\\\\\\)?').append(q)\n        else b.append(q)\n    }\n    Pattern.compile(b.toString())\n}\ndef countIn = { String hay, String needle -> int k = 0; int i = hay.indexOf(needle); while (i >= 0) { k++; i = hay.indexOf(needle, i + needle.length()) }; k }\n\nMap docRes = asMap(asMap(binding.hasVariable('doc') ? doc : null))\nMap outRes = asMap(asMap(binding.hasVariable('outline') ? outline : null))\nMap docBody = asMap(docRes.body)\nMap outBody = asMap(outRes.body)\nList eds = asList(binding.hasVariable('edits') ? edits : null).collect { asMap(it) }\nString aid = str(binding.hasVariable('artifactId') ? artifactId : null).trim()\nlong now = System.currentTimeMillis()\nList refused = []\nList applied = []\nif (docRes.ok != true || outRes.ok != true || !asList(outBody.blocks)) {\n    String why = str(docRes.error) ?: str(outRes.error) ?: 'the document is empty'\n    return [ok: false, error: 'Clavia could not read the document: ' + why.take(300), hasOps: false, path: '', body: [:], applied: [], refused: [], plan: [], revision: 0]\n}\nlong rev = num(outBody.revision) != null ? (num(outBody.revision) as long) : 0L\nList outBlocks = asList(outBody.blocks).collect { asMap(it) }.findAll { str(it.id) }\nMap mdById = [:]\nasList(asMap(docBody.doc).tabs).each { Object tb -> asList(asMap(tb).blocks).each { Object bk -> Map m = asMap(bk); if (str(m.id)) mdById[str(m.id)] = str(m.content) } }\n\nString ATTRS = ' data-by=\"0\" data-name=\"Clavia\" data-at=\"' + now + '\" data-kind=\"clavia\"'\nMap newMd = [:]       // block id -> its markdown with every edit so far\nMap plannedBy = [:]   // block id -> the edits written into it\nList order = []\neds.each { Map e ->\n    String find = str(e.find)\n    String repl = str(e.replace).replaceAll(/\\r?\\n/, ' ')\n    Map out = [find: find, replace: repl]\n    if (!find.trim()) { refused << [find: find, reason: 'find is empty']; return }\n    if (find.length() > 2000 || repl.length() > 5000) { refused << [find: find, reason: 'the words are too long for one change']; return }\n    if (find == repl) { refused << [find: find, reason: 'the new words are the same as the old ones']; return }\n    // the words must be in exactly one place in the whole document's plain text\n    int total = 0\n    List hits = []\n    outBlocks.each { Map b -> int k = countIn(str(b.text), find); if (k > 0) { total += k; hits << b } }\n    if (total == 0) { refused << [find: find, reason: 'those words are not in the document']; return }\n    if (total > 1) { refused << [find: find, reason: 'those words are in the document ' + total + ' times; give more words so they are in one place']; return }\n    Map blk = hits[0]\n    String id = str(blk.id)\n    if (str(blk.type) == 'table') { refused << [find: find, reason: 'the words are in a table; Clavia does not edit tables yet']; return }\n    if (!mdById.containsKey(id) && !newMd.containsKey(id)) { refused << [find: find, reason: 'the paragraph could not be read; try again']; return }\n    String md = newMd.containsKey(id) ? (String) newMd[id] : (String) mdById[id]\n    if (md =~ /!\\[[^\\]]*\\]\\(/ || md.split('\\n').any { it =~ /^\\s{2,}([-*+]|\\d+[.)])\\s/ } || (md.split('\\n').size() > 1 && md.split('\\n').every { it.trim().startsWith('|') })) {\n        refused << [find: find, reason: 'that part of the document is shown as it is (an image, a table or a list inside a list); Clavia does not edit it']; return\n    }\n    // places Clavia must not write into: a tag, and the words of a tracked change already there\n    List guarded = []\n    Matcher tm = Pattern.compile('(?is)<(ins|del)\\\\b[^>]*>.*?</\\\\1>').matcher(md)\n    while (tm.find()) guarded << [tm.start(), tm.end()]\n    Matcher tg = Pattern.compile('<[^>]*>').matcher(md)\n    while (tg.find()) guarded << [tg.start(), tg.end()]\n    List found = []\n    boolean inMark = false\n    Matcher wm = wordsPattern(find).matcher(md)\n    int from = 0\n    while (from <= md.length() && wm.find(from)) {\n        int s = wm.start(), en = wm.end()\n        from = Math.max(en, s + 1)\n        int bs = 0; int j = s - 1; while (j >= 0 && md.charAt(j) == ((char) 92)) { bs++; j-- }\n        if (bs % 2 == 1) continue\n        if (guarded.any { List g -> s < (g[1] as int) && en > (g[0] as int) }) { inMark = true; continue }\n        found << [s, en]\n    }\n    if (!found) {\n        refused << [find: find, reason: inMark ? 'those words are inside a change already waiting for review; accept or reject it first' : 'those words are styled or split in the document, so Clavia cannot mark them exactly; give fewer words']\n        return\n    }\n    if (found.size() > 1) { refused << [find: find, reason: 'those words are in the paragraph more than once; give more words']; return }\n    int s = found[0][0] as int, en = found[0][1] as int\n    String old = md.substring(s, en)\n    String mark = '<del' + ATTRS + '>' + old + '</del>' + (repl ? ('<ins' + ATTRS + '>' + escMd(repl) + '</ins>') : '')\n    newMd[id] = md.substring(0, s) + mark + md.substring(en)\n    if (!plannedBy.containsKey(id)) { plannedBy[id] = []; order << [id: id, hash: str(blk.hash)] }\n    ((List) plannedBy[id]) << out\n}\nList ops = order.collect { Map o -> [op: 'replace', target: [kind: 'blocks', ids: [o.id]], with: [kind: 'markdown', content: newMd[o.id]], ifRev: rev, ifHash: o.hash] }\nList plan = order.collect { Map o -> [blockId: o.id, edits: plannedBy[o.id]] }\nreturn [ok: true, error: '', hasOps: ops.size() > 0, path: '/api/doc/' + aid + '/ops', body: [readRevision: rev, ops: ops], applied: applied, refused: refused, plan: plan, revision: rev]\n",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "doc": "{{ n_ey89y.outputs }}",
+            "outline": "{{ n_n05zv.outputs }}",
+            "edits": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_y51q0.outputs.edits }}",
+              "items": "{{ n_y51q0.outputs.edits[0] }}"
+            },
+            "artifactId": "{{ n_mq40a.outputs.result.artifactId }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Find each edit's words and mark them as Clavia's tracked change",
+        "title": "Execute Groovy code",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "2hua4-1",
+        "id": "n_2hwei",
+        "index": 12,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_ec5pv.outputs.result.ok }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "false"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "The document could not be read",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_2hwei@2hua4-1@y",
+        "id": "n_melga",
+        "index": 13,
+        "inputs": {
+          "result": {
+            "ok": false,
+            "error": "{{ n_ec5pv.outputs.result.error }}",
+            "applied": [],
+            "refused": [],
+            "documentId": "{{ n_y51q0.outputs.documentId }}",
+            "version": "{{ n_mq40a.outputs.result.n }}",
+            "revision": 0,
+            "title": "{{ n_mq40a.outputs.result.title }}",
+            "requestKey": "{{ n_mq40a.outputs.result.requestKey }}",
+            "requestId": "{{ n_mq40a.outputs.result.requestId }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "2hua4-1",
+        "id": "n_jk0t2",
+        "index": 14,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_ec5pv.outputs.result.hasOps }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "true"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Only when there is a change to write",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_call_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "n_jk0t2@2hua4-1@y",
+        "id": "n_j9rpg",
+        "index": 15,
+        "inputs": {
+          "automationId": "6adf4d01dc9159704c386e3d",
+          "runtimeConnections": {},
+          "inheritParentRuntimeConnections": false,
+          "synchronous": true,
+          "version": "-1",
+          "parameters": {
+            "body": "{{ n_ec5pv.outputs.result.body }}",
+            "method": "POST",
+            "path": "{{ n_ec5pv.outputs.result.path }}"
+          },
+          "executeOnSameVM": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Doc API: every change in one guarded call",
+        "title": "Call {{moduleDefs.WORKFLOW_DEFINITION.name.toLowerCase()}}",
+        "type": "CALL_WORKFLOW"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "2hua4-1",
+        "id": "n_gzu0k",
+        "index": 16,
+        "inputs": {
+          "output": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "applied": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              },
+              "refused": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              },
+              "revision": {
+                "type": "integer"
+              },
+              "logIt": {
+                "type": "boolean"
+              },
+              "activity": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            },
+            "required": []
+          },
+          "input": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "planned": {
+                "type": "object",
+                "additionalProperties": true
+              },
+              "posted": {
+                "type": "object",
+                "additionalProperties": true
+              },
+              "check": {
+                "type": "object",
+                "additionalProperties": true
+              },
+              "documentId": {
+                "type": "string"
+              }
+            },
+            "required": []
+          },
+          "code": "def asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString() }\ndef num = { Object v -> if (v == null) return null; if (v instanceof Number) return ((Number) v).doubleValue(); try { return Double.parseDouble(v.toString().trim()) } catch (Exception e) { return null } }\n\nMap p = asMap(binding.hasVariable('planned') ? planned : null)\nMap posted = asMap(binding.hasVariable('posted') ? posted : null)\nMap c = asMap(binding.hasVariable('check') ? check : null)\nList refused = asList(p.refused).collect { asMap(it) }\nList applied = []\nlong rev = num(p.revision) != null ? (num(p.revision) as long) : 0L\nList plan = asList(p.plan).collect { asMap(it) }\nif (plan) {\n    Map body = asMap(posted.body)\n    List results = asList(body.results).collect { asMap(it) }\n    if (num(body.revision) != null) rev = num(body.revision) as long\n    plan.eachWithIndex { Map b, int i ->\n        Map r = i < results.size() ? results[i] : [:]\n        List es = asList(b.edits).collect { asMap(it) }\n        if (posted.ok == true && r.ok == true) {\n            String nid = asList(r.newIds) ? str(asList(r.newIds)[0]) : str(b.blockId)\n            es.each { Map e -> applied << [find: str(e.find), replace: str(e.replace), blockId: nid] }\n        } else {\n            String why = str(r.refused) == 'guard_mismatch' ? 'the paragraph changed while Clavia was editing; try again'\n                : (str(r.refused) ? ('the document refused the change (' + str(r.refused) + ')')\n                : ('the change could not be saved' + (str(posted.error) ? (': ' + str(posted.error).take(300)) : '')))\n            es.each { Map e -> refused << [find: str(e.find), reason: why] }\n        }\n    }\n}\nint n = applied.size()\nString title = str(c.title) ?: 'the document'\nMap act = n > 0 && str(c.requestId) ? [requestId: str(c.requestId), who: [name: 'Clavia'], ev: 'event', at: System.currentTimeMillis(),\n    what: 'proposed ' + n + ' change' + (n == 1 ? '' : 's') + ' to ' + title + ' for review', ref: [docId: str(binding.hasVariable('documentId') ? documentId : null), v: (num(c.n) ?: 0) as int]] : [:]\nreturn [applied: applied, refused: refused, revision: rev, logIt: !act.isEmpty(), activity: act]\n",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "planned": "{{ n_ec5pv.outputs.result }}",
+            "posted": "{{ n_j9rpg.outputs }}",
+            "check": "{{ n_mq40a.outputs.result }}",
+            "documentId": "{{ n_y51q0.outputs.documentId }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Which changes landed, and the Activity line",
+        "title": "Execute Groovy code",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "2hua4-1",
+        "id": "n_2v19y",
+        "index": 17,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_gzu0k.outputs.result.logIt }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "true"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "One Activity line when a change landed",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_create_record",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "n_2v19y@2hua4-1@y",
+        "id": "n_wyyvu",
+        "index": 18,
+        "inputs": {
+          "useRawPayload": true,
+          "writeThroughSessionVariables": false,
+          "rawPayload": "{{ n_gzu0k.outputs.result.activity }}",
+          "object_type": "legal_activity",
+          "skipIfBlank": false,
+          "inlineRefresh": false,
+          "skipSchemaValidation": false,
+          "useUuid": false,
+          "batching": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Activity: Clavia proposed changes",
+        "title": "Create record",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "2hua4-1",
+        "id": "n_c8ygj",
+        "index": 19,
+        "inputs": {
+          "result": {
+            "ok": true,
+            "error": "=\"\"",
+            "applied": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_gzu0k.outputs.result.applied }}",
+              "items": "{{ n_gzu0k.outputs.result.applied[0] }}"
+            },
+            "refused": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_gzu0k.outputs.result.refused }}",
+              "items": "{{ n_gzu0k.outputs.result.refused[0] }}"
+            },
+            "documentId": "{{ n_y51q0.outputs.documentId }}",
+            "version": "{{ n_mq40a.outputs.result.n }}",
+            "revision": "{{ n_gzu0k.outputs.result.revision }}",
+            "title": "{{ n_mq40a.outputs.result.title }}",
+            "requestKey": "{{ n_mq40a.outputs.result.requestKey }}",
+            "requestId": "{{ n_mq40a.outputs.result.requestId }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Respond to automation",
+        "type": "STOP"
+      }
+    ],
+    "ownerUserId": 201467,
+    "settings": {
+      "enableNodeLevelLogging": true,
+      "enableRunLogging": true,
+      "enableVariableLogging": true,
+      "route": {
+        "default": false,
+        "tierName": "global"
+      }
+    },
+    "standard": false,
+    "tags": [
+      "AI Generated",
+      "UnifyApps Headless",
+      "Clavia-legal"
+    ],
+    "version": 4,
+    "entityType": "WORKFLOW_DEFINITION"
+  }
+}

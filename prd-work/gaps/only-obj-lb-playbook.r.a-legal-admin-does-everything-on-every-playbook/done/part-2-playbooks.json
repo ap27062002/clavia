@@ -1,0 +1,25 @@
+[
+ {
+  "id": "rule-differs:obj-lb-playbook.r.a-legal-admin-does-everything-on-every-playbook",
+  "kind": "access",
+  "book_id": "obj-lb-playbook.r.a-legal-admin-does-everything-on-every-playbook",
+  "part": "part-2-playbooks",
+  "target_says": "[decided] A Legal Admin does every action on every playbook: The system shall count editing through the playbook's chat as one of those controls: an Admin shall be offered it on every playbook and shall be let into the chat kept on it (`chat_id`) to edit there, without being shared on that chat and whatever share role the chat holds for them.",
+  "code_does": "A Legal Admin who does not own a playbook and holds no Admin or Contributor share on its chat is never offered Edit with Chat: the list row menu draws it only for the owner or a chat editor (chatOpener), the playbook panel's Edit with chat button, Send to Clavia and the from-list open use canOpenChat (owner or chat canSend only), and the chat page's gate (PlaybookChatGate opens) does not let the Admin in, showing This chat is the owner's with Clone instead. Each place says on purpose never a bare Legal Admin. The server edit automation LB | playbook.edit v29 already lets a Legal Admin edit (if (!allowed && !isAdmin)), so the gap is in the screens only.",
+  "source": "fe:clavia/playbooks/playbookListRules.ts \"const chatOpener = mine || !!s.chat?.canSend\"",
+  "severity": "normal",
+  "slice": "slice.obj-lb-playbook-admin-edit-with-chat",
+  "feature": "feat.playbooks-build.scope.save-chat-id",
+  "level": "",
+  "status": "confirmed",
+  "reason": "",
+  "found_by": "gap-confirmer-lb997",
+  "hint": "",
+  "keep_near": [
+   "fe:clavia/playbooks/playbookListRules.ts \"...(chatOpener && !archived ? (['edit-with-chat'] as const) : []),\"",
+   "fe:clavia/artifact/viewers/PlaybookArtifact.tsx \"if (!canOpenChat || archived) return\"",
+   "fe:clavia/artifact/viewers/PlaybookArtifact.tsx \"const canOpenChat = !!row && (isOwner(row, me.userId) || !!chat.rights?.canSend) && !open.published\"",
+   "fe:clavia/playbooks/PlaybookChatGate.tsx \"const opens = !row || isOwner(row, me.userId) || !!(chatRights && (chatRights.canSend || chatRights.canComment))\""
+  ]
+ }
+]

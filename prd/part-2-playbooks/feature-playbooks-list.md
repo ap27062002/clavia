@@ -23,7 +23,7 @@ When legal keeps many playbooks, some mine and some shared with me, I want to fi
 | feat.playbooks-list.scope.who-sees-what | in | the list shows only the playbooks this person may see, and the server decides it, not the screen | a restricted playbook must not reach a person who calls the server directly | pm:answers.md "the list returns only what this person may see" |
 | feat.playbooks-list.scope.row-menu | in | a row's menu holds Copy Link and Download | the PM chose the ChargePoint menu for a list row | pm:answers.md "a Playbooks list row's menu holds Copy Link and Download only" |
 | feat.playbooks-list.scope.old-row-menu | out | Clone, Delete, Edit with chat and Restore to drafts on a list row. Today's menu still has them, which is a gap | they stay where the playbook itself offers them | pm:answers.md "stay where the playbook itself offers them" |
-| feat.playbooks-list.scope.applies-to-filter | out | a filter on what a playbook applies to (NDA, contract review and so on) | no screen sets that field yet, so a filter on it would hide most playbooks; q.obj-lb-playbook-applies-to-has-no-editor is open | be:entities/ENTITY_TYPE/OBJ_lb_playbook_4.json "OBJ_lb_playbook" |
+| feat.playbooks-list.scope.applies-to-filter | out | a filter on what a playbook applies to (NDA, contract review and so on) | no screen sets that field yet, so a filter on it would hide most playbooks; q.obj-lb-playbook-applies-to-has-no-editor is open | be:entities/ENTITY_TYPE/OBJ_lb_playbook_12.json "OBJ_lb_playbook" |
 
 ## 3. How a user does it
 | id | step | screen control | action |

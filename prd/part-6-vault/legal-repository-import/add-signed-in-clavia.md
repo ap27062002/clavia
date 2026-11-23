@@ -39,9 +39,9 @@ In process row (legal-repository-import.r.a-clavia-import-shows-no-in-process-ro
 is built yet.
 
 Intake today: Connect events drive its updates, received by its event automation
-(be:entities/WORKFLOW_DEFINITION/6aeb754d03b6cd105ecc1f74_1.json "Legal Intake | DocuSign Event | everyone signed"), and the Sync every 20 minutes is the backstop
-(be:entities/WORKFLOW_DEFINITION/6ae5ad503687116aeda74a8d_5.json "Every 20 minutes (DocuSign is read at most once per envelope in 16)"), and both read the envelope back through `Legal Intake | DocuSign`
-(be:entities/WORKFLOW_DEFINITION/6ae5ad4f6db84f2d75f8c4c9_12.json "read it back (op sync: who signed, a decline, a void, and once complete DocuSign's signed PDF as each document's next version)"),
+(be:entities/WORKFLOW_DEFINITION/6aeb754d03b6cd105ecc1f74_2.json "Legal Intake | DocuSign Event | everyone signed"), and the Sync every 20 minutes is the backstop
+(be:entities/WORKFLOW_DEFINITION/6ae5ad503687116aeda74a8d_21.json "Every 20 minutes (DocuSign is read at most once per envelope in 16)"), and both read the envelope back through `Legal Intake | DocuSign`
+(be:entities/WORKFLOW_DEFINITION/6ae5ad4f6db84f2d75f8c4c9_38.json "read it back (op sync: who signed, a decline, a void, and once complete DocuSign's signed PDF as each document's next version)"),
 with the one company DocuSign account
 (legal-request.r.one-company-docusign-account-connected-by-admins). Neither has a book page yet.
 This action is a new step on the same two ways in, not a change to Intake's. A document still
@@ -67,9 +67,9 @@ proofs: []
 sources:
   - pm:request-2026-11-12-repository.md "In intake what we do is basically, continuously fetch the status of the documents / envelope sent for signature and if it says signed then we update in the intake, here in repository we need to do the same, but ensure that on mutliple fetching we dont upload duplicated and also solve this delete use case where once deleted we should not again fetch it again"
   - pm:request-2026-11-12-repository.md "When every signer has signed a document sent out from an Intake request through DocuSign, the signed document is added to the Repository automatically, with Source"
-  - be:entities/WORKFLOW_DEFINITION/6ae5ad503687116aeda74a8d_5.json "Every 20 minutes (DocuSign is read at most once per envelope in 16)"
-  - be:entities/WORKFLOW_DEFINITION/6aeb754d03b6cd105ecc1f74_1.json "Legal Intake | DocuSign Event | everyone signed"
-  - be:entities/WORKFLOW_DEFINITION/6ae5ad4f6db84f2d75f8c4c9_12.json "read it back (op sync: who signed, a decline, a void, and once complete DocuSign's signed PDF as each document's next version)"
+  - be:entities/WORKFLOW_DEFINITION/6ae5ad503687116aeda74a8d_21.json "Every 20 minutes (DocuSign is read at most once per envelope in 16)"
+  - be:entities/WORKFLOW_DEFINITION/6aeb754d03b6cd105ecc1f74_2.json "Legal Intake | DocuSign Event | everyone signed"
+  - be:entities/WORKFLOW_DEFINITION/6ae5ad4f6db84f2d75f8c4c9_38.json "read it back (op sync: who signed, a decline, a void, and once complete DocuSign's signed PDF as each document's next version)"
 ```
 
 The fetch runs every 20 minutes, as Intake's does, and the load it adds is the Add feature's load and cost question.
@@ -168,8 +168,8 @@ examples: [legal-repository-import.add-signed-in-clavia.x.a-forged-call]
 proofs: []
 sources:
   - pm:request-2026-11-12-repository.md "Each signed DocuSign envelope is added exactly once."
-  - be:entities/WORKFLOW_DEFINITION/6ae5ad503687116aeda74a8d_5.json "Every 20 minutes (DocuSign is read at most once per envelope in 16)"
-  - be:entities/WORKFLOW_DEFINITION/6aeb754d03b6cd105ecc1f74_1.json "Legal Intake | DocuSign Event | everyone signed"
+  - be:entities/WORKFLOW_DEFINITION/6ae5ad503687116aeda74a8d_21.json "Every 20 minutes (DocuSign is read at most once per envelope in 16)"
+  - be:entities/WORKFLOW_DEFINITION/6aeb754d03b6cd105ecc1f74_2.json "Legal Intake | DocuSign Event | everyone signed"
 ```
 
 ## 3. Examples

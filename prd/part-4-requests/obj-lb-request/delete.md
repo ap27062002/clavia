@@ -61,7 +61,7 @@ examples: [obj-lb-request.delete.x.thread-goes-too]
 proofs: []
 sources:
   - pm:answers.md "its thread, its documents and their versions away for good at once"
-  - be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json "OBJ_lb_request_activity"
+  - be:entities/ENTITY_TYPE/OBJ_lb_request_activity_2.json "OBJ_lb_request_activity"
 ```
 
 #### obj-lb-request.delete.r.takes-the-documents-and-the-contract · A deleted request's documents, their versions and its contract go with it
@@ -80,9 +80,9 @@ examples: [obj-lb-request.delete.x.documents-go-too]
 proofs: []
 sources:
   - pm:answers.md "refuse the delete while a contract opened from it exists"
-  - be:entities/ENTITY_TYPE/OBJ_lb_request_document_1.json "ENTITY_ID:OBJ_lb_request"
-  - be:entities/ENTITY_TYPE/OBJ_lb_document_version_1.json "ENTITY_ID:OBJ_lb_request_document"
-  - be:entities/ENTITY_TYPE/OBJ_lb_contract_3.json "ENTITY_ID:OBJ_lb_request"
+  - be:entities/ENTITY_TYPE/OBJ_lb_request_document_2.json "ENTITY_ID:OBJ_lb_request"
+  - be:entities/ENTITY_TYPE/OBJ_lb_document_version_2.json "ENTITY_ID:OBJ_lb_request_document"
+  - be:entities/ENTITY_TYPE/OBJ_lb_contract_14.json "ENTITY_ID:OBJ_lb_request"
   - be:entities/WORKFLOW_DEFINITION/6ae1a4eee88be842a1321ac6_4.json "document_key: dk.toString()"
 ```
 
@@ -103,7 +103,7 @@ proofs: []
 sources:
   - pm:answers.md "a legal admin only, and nobody else sees Delete at all"
   - pm:request-2026-11-19-side-and-level-access.md "So now I would like to get this implemented um, everywhere in the complete application."
-  - be:entities/WORKFLOW_DEFINITION/6ae1ad46c683b83e43c3378f_3.json "String role = legal ? 'legal' : 'requester'"
+  - be:entities/WORKFLOW_DEFINITION/6ae1ad46c683b83e43c3378f_6.json "String role = legal ? 'legal' : 'requester'"
 ```
 
 #### obj-lb-request.delete.r.a-number-is-never-used-again · A deleted number is never handed out again

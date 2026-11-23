@@ -1,0 +1,977 @@
+{
+  "schemaVersion": 1,
+  "key": "WORKFLOW_DEFINITION:6af873796201ab116dd82039",
+  "entityType": "WORKFLOW_DEFINITION",
+  "id": "6af873796201ab116dd82039",
+  "version": 6,
+  "cachedAt": "2026-11-23T16:45:44.439Z",
+  "source": "solution-refresh",
+  "ref": {
+    "id": "6af873796201ab116dd82039",
+    "type": "WORKFLOW_DEFINITION",
+    "state": "COMPLETED"
+  },
+  "entity": {
+    "appsUsed": [],
+    "createdTime": 1794667385418,
+    "deleted": false,
+    "description": "Temporary QA-only helper for LB-506 (Vinay approved): reads (find), clears (clear) or sets back (restore) the standard flag on Word Comments, List Comments (gated), Get Request and (LB-612) Change Deal Team only. Not deployed.",
+    "edges": [
+      {
+        "fromNodeId": "n_qvux2",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_xxjqg",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_xxjqg",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_itdoc",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_xxjqg",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_3uwai",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_itdoc",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_p1thh",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_itdoc",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_pz934",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_p1thh",
+        "name": "success",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_wf37i",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_p1thh",
+        "name": "error",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_rmtyy",
+        "type": "error"
+      },
+      {
+        "fromNodeId": "n_wf37i",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_3uwai",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_rmtyy",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_3uwai",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_pz934",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_kxb8a",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_pz934",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_k7se0",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_kxb8a",
+        "name": "success",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_xf72t",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_kxb8a",
+        "name": "error",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_iq6t9",
+        "type": "error"
+      },
+      {
+        "fromNodeId": "n_xf72t",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_3uwai",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_iq6t9",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_3uwai",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_k7se0",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_0o4rq",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_k7se0",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_3uwai",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_0o4rq",
+        "name": "success",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_m5spe",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_0o4rq",
+        "name": "error",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_tacvk",
+        "type": "error"
+      },
+      {
+        "fromNodeId": "n_m5spe",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_3uwai",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_tacvk",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_3uwai",
+        "type": "next"
+      }
+    ],
+    "id": "6af873796201ab116dd82039",
+    "lastModifiedBy": 201467,
+    "lastPlatformUpdateBy": 201467,
+    "lastPlatformUpdateOn": 1794987023257,
+    "lcName": "lb-506 qa standard flag (claude, temp, delete me)",
+    "modifiedTime": 1794987023257,
+    "name": "LB-506 QA standard flag (Claude, temp, delete me)",
+    "nodes": [
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_from_automation"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "u3z1j-1",
+        "id": "n_qvux2",
+        "index": 1,
+        "inputs": {
+          "result": {
+            "type": "object",
+            "properties": {
+              "ok": {
+                "type": "boolean"
+              },
+              "error": {
+                "type": "string"
+              },
+              "status": {
+                "type": "number"
+              },
+              "body": {
+                "type": "object"
+              }
+            }
+          },
+          "setup": {
+            "type": "object",
+            "properties": {
+              "workflow_id": {
+                "type": "string"
+              },
+              "action": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "workflow_id",
+              "action"
+            ]
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Trigger from automation",
+        "trigger": {
+          "type": "CALLABLE"
+        },
+        "type": "START"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "u3z1j-1",
+        "id": "n_xxjqg",
+        "index": 2,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_qvux2.outputs.workflow_id }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "6ae5dd923687116aedc93336"
+              }
+            },
+            {
+              "property": "{{ n_qvux2.outputs.workflow_id }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "6ae7293f2d67f044dba616d4"
+              }
+            },
+            {
+              "property": "{{ n_qvux2.outputs.workflow_id }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "6adca357a9322f77ca4a339d"
+              }
+            },
+            {
+              "property": "{{ n_qvux2.outputs.workflow_id }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "6add009bf14ba609d4f885d9"
+              }
+            },
+            {
+              "property": "{{ n_qvux2.outputs.workflow_id }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "6ae307518ca2527ac1dab5bb"
+              }
+            },
+            {
+              "property": "{{ n_qvux2.outputs.workflow_id }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "6af6f0d8f3a78544d06d12fe"
+              }
+            },
+            {
+              "property": "{{ n_qvux2.outputs.workflow_id }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "6af6f0d72b51f02afcc908f1"
+              }
+            },
+            {
+              "property": "{{ n_qvux2.outputs.workflow_id }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "6af6f0d52b51f02afcc9084b"
+              }
+            },
+            {
+              "property": "{{ n_qvux2.outputs.workflow_id }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "6af6f0e72b51f02afcc90e53"
+              }
+            },
+            {
+              "property": "{{ n_qvux2.outputs.workflow_id }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "6af6f0ec2b51f02afcc911ad"
+              }
+            },
+            {
+              "property": "{{ n_qvux2.outputs.workflow_id }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "6af6f0ddf3a78544d06d13b3"
+              }
+            },
+            {
+              "property": "{{ n_qvux2.outputs.workflow_id }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "6af6f0ea2b51f02afcc91098"
+              }
+            },
+            {
+              "property": "{{ n_qvux2.outputs.workflow_id }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "6af6f0e9f3a78544d06d173a"
+              }
+            },
+            {
+              "property": "{{ n_qvux2.outputs.workflow_id }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "6ae85901f6f76639f80ab5ec"
+              }
+            },
+            {
+              "property": "{{ n_qvux2.outputs.workflow_id }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "6ae9162c9be7ac5b0797fb4b"
+              }
+            },
+            {
+              "property": "{{ n_qvux2.outputs.workflow_id }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "6ae1a3d90b29da15b98ab40e"
+              }
+            },
+            {
+              "property": "{{ n_qvux2.outputs.workflow_id }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "6ae185a8dd4a2e2af451e16b"
+              }
+            },
+            {
+              "property": "{{ n_qvux2.outputs.workflow_id }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "6ae185a10b29da15b96fce87"
+              }
+            },
+            {
+              "property": "{{ n_qvux2.outputs.workflow_id }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "6ae182ccf0959a6e5a711f6f"
+              }
+            }
+          ],
+          "operator": "OR"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Only the three LB-506 automations, (LB-612) Change Deal Team (LB-867) Create Request (gated) (LB-871) the 8 Legal Repository automations and (link-grant fix) Legal Playbook | Comments and LB | playbook.edit may be touched",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_xxjqg@u3z1j-1@y",
+        "id": "n_itdoc",
+        "index": 3,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_qvux2.outputs.action }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "find"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Condition",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "custom_http_endpoint",
+          "resourceName": "custom_http_endpoint_execute",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "MANUAL",
+        "groupId": "n_itdoc@n_xxjqg@u3z1j-1@y@y",
+        "id": "n_p1thh",
+        "index": 4,
+        "inputs": {
+          "isAsync": false,
+          "enableProxy": false,
+          "requestTimeoutInSecs": -1,
+          "httpMethod": "POST",
+          "body": {
+            "resourceType": "WORKFLOW",
+            "collectionName": "WorkflowDefinition",
+            "limit": 1,
+            "query": {
+              "$expr": {
+                "$eq": [
+                  "$_id",
+                  {
+                    "$toObjectId": "{{ n_qvux2.outputs.workflow_id }}"
+                  }
+                ]
+              }
+            }
+          },
+          "connectionType": "DIRECT",
+          "sslVerify": true,
+          "path": "/internal/mongo-internal/find/1",
+          "baseUrl": "http://internal-global-svc",
+          "httpVersion": "HTTP_2",
+          "bodySchema": {
+            "type": "object",
+            "properties": {
+              "resourceType": {
+                "type": "string"
+              },
+              "collectionName": {
+                "type": "string"
+              },
+              "query": {
+                "type": "object"
+              },
+              "limit": {
+                "type": "integer"
+              }
+            }
+          },
+          "queryParamsList": [],
+          "responseContentType": "application/json",
+          "followRedirects": "NORMAL",
+          "headersList": [],
+          "usePfxFileDetails": true,
+          "authType": "CUSTOM",
+          "requestContentType": "application/json",
+          "ignoreTrailingSlashes": false,
+          "certificateType": "CERT_STRING"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "MANUAL"
+        },
+        "skip": false,
+        "subTitle": "Read the WorkflowDefinition document without changing it",
+        "title": "Execute REST request",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_p1thh@n_itdoc@n_xxjqg@u3z1j-1@y@y@success",
+        "id": "n_wf37i",
+        "index": 5,
+        "inputs": {
+          "result": {
+            "ok": true,
+            "error": "=\"\"",
+            "status": "{{ n_p1thh.outputs.status }}",
+            "body": "{{ n_p1thh.outputs.result }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Return the find response",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_p1thh@n_itdoc@n_xxjqg@u3z1j-1@y@y@error",
+        "id": "n_rmtyy",
+        "index": 6,
+        "inputs": {
+          "result": {
+            "ok": false,
+            "error": "HTTP call failed",
+            "status": 0,
+            "body": {}
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Return the failed HTTP status",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_itdoc@n_xxjqg@u3z1j-1@y@n",
+        "id": "n_pz934",
+        "index": 7,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_qvux2.outputs.action }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "clear"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Condition",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "custom_http_endpoint",
+          "resourceName": "custom_http_endpoint_execute",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "MANUAL",
+        "groupId": "n_pz934@n_itdoc@n_xxjqg@u3z1j-1@y@n@y",
+        "id": "n_kxb8a",
+        "index": 8,
+        "inputs": {
+          "isAsync": false,
+          "enableProxy": false,
+          "requestTimeoutInSecs": -1,
+          "httpMethod": "POST",
+          "body": {
+            "resourceType": "WORKFLOW",
+            "collectionName": "WorkflowDefinition",
+            "limit": 1,
+            "query": {
+              "$expr": {
+                "$eq": [
+                  "$_id",
+                  {
+                    "$toObjectId": "{{ n_qvux2.outputs.workflow_id }}"
+                  }
+                ]
+              }
+            },
+            "update": {
+              "$set": {
+                "standard": false
+              }
+            }
+          },
+          "connectionType": "DIRECT",
+          "sslVerify": true,
+          "path": "/internal/mongo-internal/update/1",
+          "baseUrl": "http://internal-global-svc",
+          "httpVersion": "HTTP_2",
+          "bodySchema": {
+            "type": "object",
+            "properties": {
+              "resourceType": {
+                "type": "string"
+              },
+              "collectionName": {
+                "type": "string"
+              },
+              "query": {
+                "type": "object"
+              },
+              "update": {
+                "type": "object"
+              },
+              "limit": {
+                "type": "integer"
+              }
+            }
+          },
+          "queryParamsList": [],
+          "responseContentType": "application/json",
+          "followRedirects": "NORMAL",
+          "headersList": [],
+          "usePfxFileDetails": true,
+          "authType": "CUSTOM",
+          "requestContentType": "application/json",
+          "ignoreTrailingSlashes": false,
+          "certificateType": "CERT_STRING"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "MANUAL"
+        },
+        "skip": false,
+        "subTitle": "Set standard=false on the workflow definition",
+        "title": "Execute REST request",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_kxb8a@n_pz934@n_itdoc@n_xxjqg@u3z1j-1@y@n@y@success",
+        "id": "n_xf72t",
+        "index": 9,
+        "inputs": {
+          "result": {
+            "ok": true,
+            "error": "=\"\"",
+            "status": "{{ n_kxb8a.outputs.status }}",
+            "body": "{{ n_kxb8a.outputs.result }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Return the update response",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_kxb8a@n_pz934@n_itdoc@n_xxjqg@u3z1j-1@y@n@y@error",
+        "id": "n_iq6t9",
+        "index": 10,
+        "inputs": {
+          "result": {
+            "ok": false,
+            "error": "HTTP call failed",
+            "status": 0,
+            "body": {}
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Return the failed HTTP status",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_pz934@n_itdoc@n_xxjqg@u3z1j-1@y@n@n",
+        "id": "n_k7se0",
+        "index": 11,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_qvux2.outputs.action }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "restore"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Condition",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "custom_http_endpoint",
+          "resourceName": "custom_http_endpoint_execute",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "MANUAL",
+        "groupId": "n_k7se0@n_pz934@n_itdoc@n_xxjqg@u3z1j-1@y@n@n@y",
+        "id": "n_0o4rq",
+        "index": 12,
+        "inputs": {
+          "isAsync": false,
+          "enableProxy": false,
+          "requestTimeoutInSecs": -1,
+          "httpMethod": "POST",
+          "body": {
+            "resourceType": "WORKFLOW",
+            "collectionName": "WorkflowDefinition",
+            "limit": 1,
+            "query": {
+              "$expr": {
+                "$eq": [
+                  "$_id",
+                  {
+                    "$toObjectId": "{{ n_qvux2.outputs.workflow_id }}"
+                  }
+                ]
+              }
+            },
+            "update": {
+              "$set": {
+                "standard": true
+              }
+            }
+          },
+          "connectionType": "DIRECT",
+          "sslVerify": true,
+          "path": "/internal/mongo-internal/update/1",
+          "baseUrl": "http://internal-global-svc",
+          "httpVersion": "HTTP_2",
+          "bodySchema": {
+            "type": "object",
+            "properties": {
+              "resourceType": {
+                "type": "string"
+              },
+              "collectionName": {
+                "type": "string"
+              },
+              "query": {
+                "type": "object"
+              },
+              "update": {
+                "type": "object"
+              },
+              "limit": {
+                "type": "integer"
+              }
+            }
+          },
+          "queryParamsList": [],
+          "responseContentType": "application/json",
+          "followRedirects": "NORMAL",
+          "headersList": [],
+          "usePfxFileDetails": true,
+          "authType": "CUSTOM",
+          "requestContentType": "application/json",
+          "ignoreTrailingSlashes": false,
+          "certificateType": "CERT_STRING"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "MANUAL"
+        },
+        "skip": false,
+        "subTitle": "Set standard=true back on the workflow definition",
+        "title": "Execute REST request",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_0o4rq@n_k7se0@n_pz934@n_itdoc@n_xxjqg@u3z1j-1@y@n@n@y@success",
+        "id": "n_m5spe",
+        "index": 13,
+        "inputs": {
+          "result": {
+            "ok": true,
+            "error": "=\"\"",
+            "status": "{{ n_0o4rq.outputs.status }}",
+            "body": "{{ n_0o4rq.outputs.result }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Return the restore response",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_0o4rq@n_k7se0@n_pz934@n_itdoc@n_xxjqg@u3z1j-1@y@n@n@y@error",
+        "id": "n_tacvk",
+        "index": 14,
+        "inputs": {
+          "result": {
+            "ok": false,
+            "error": "HTTP call failed",
+            "status": 0,
+            "body": {}
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Return the failed HTTP status",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "u3z1j-1",
+        "id": "n_3uwai",
+        "index": 15,
+        "inputs": {
+          "result": {
+            "ok": false,
+            "error": "workflow_id or action not allowed",
+            "status": 0,
+            "body": {}
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Refuse any id outside the allow-list",
+        "title": "Respond to automation",
+        "type": "STOP"
+      }
+    ],
+    "ownerUserId": 195435,
+    "settings": {
+      "enableNodeLevelLogging": true,
+      "enableRunLogging": true,
+      "enableVariableLogging": true,
+      "route": {
+        "default": false,
+        "tierName": "global"
+      }
+    },
+    "standard": false,
+    "tags": [
+      "AI Generated",
+      "UnifyApps Headless"
+    ],
+    "version": 6,
+    "entityType": "WORKFLOW_DEFINITION"
+  }
+}

@@ -60,6 +60,7 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
 import ClaviaConfirm from '@/clavia/shared/ClaviaConfirm'
+import { joinedLabel, LIFT_OUT_CONFIRM, LIFT_OUT_FAILED, liftOutOutcome } from './joinedAsk'
 import RenameVersionDialog from '@/clavia/intake/RenameVersionDialog'
 import { ClaviaQuill } from '@/clavia/Quill'
 import type { IntakeDocument } from '@/clavia/data/intake'
@@ -172,11 +173,12 @@ import {
   isLegalAdmin,
   canEmail,
   canWorkRequest,
-  canAssign,
   requestView,
   useIntakeSettings,
   useEmailCreate,
   useEmailReplyToVersion,
+  useLiftOutJoinedAsk,
+  liftOutReady,
   useSignedInUser,
   useRequestActivity,
   useRequestComments,
@@ -222,6 +224,8 @@ import { LEGAL_INTAKE_DOCUSIGN_CALL, openDocuSignTab, sendBindingFor, useDocuSig
 import type { LegalEnvelope } from '@/data/intakeRecords'
 import { Tip } from '@/clavia/shared/Tip'
 import { useEmailOutlookButton } from './useEmailOutlookButton'
+import { withoutDeleted } from './deletedDocs'
+import { dealTeamPowers } from './dealTeamAccess'
 
 type Tab = 'summary' | 'docs' | 'comments' | 'details' | 'team' | 'activity'
 
@@ -333,6 +337,8 @@ interface Said {
   ref?: { docId: string; v: number }
   /** words read after the chip: who an email went to, "to Apoorva Ankit" (LB-630) */
   after?: string
+  /** a second ask Clavia joined to this request, and where it went once lifted out (LB-944, LB-945) */
+  joined?: RequestActivityRow['joined']
 }
 
 const SAID_KINDS = ['reply', 'note']
@@ -382,6 +388,7 @@ function readActivity(rows: RequestActivityRow[], r: RequestRow | undefined, doc
       email: row.email,
       ref,
       after: line.after,
+      joined: row.joined,
     }
   })
 }
@@ -439,6 +446,12 @@ function Event({
     /** the title of a document on this request, for a line's "on v2" chip; none when it is gone */
     docTitle?: (docId: string) => string | undefined
     openRef?: (docId: string, v: number) => void
+    /** Lift out into its own request, on a joined line: the assignee and legal admins only (LB-945) */
+    liftOut?: (e: Said) => void
+    /** the line being lifted out from this page, while the call runs */
+    lifting?: string | null
+    /** lines this page lifted out, by line id, with the new request's number, until the read catches up */
+    liftedHere?: Record<string, string>
   }
 }) {
   const said = SAID_KINDS.includes(e.kind)
@@ -545,12 +558,54 @@ function Event({
           </div>
         ) : null}
         {e.rule && <span className="rqx-rule">{e.rule}</span>}
+        {e.joined && <JoinedLine e={e} ctx={ctx} />}
         {replied && e.email?.has_attachments && e.email.message_id && ctx.addVersion && (
           <button className="pb-btn rqx-addver" type="button" disabled={ctx.adding} onClick={(ev) => ctx.addVersion?.(e, ev.currentTarget)}>
             Add as new version
           </button>
         )}
       </div>
+    </div>
+  )
+}
+
+/**
+ * Under a second ask Clavia joined to this request (legal-request.join-channel-ask, LB-944): a
+ * label saying so, then where it stands with Lift out (legal-request.lift-out-joined-ask, LB-945).
+ * Lift out shows only on a line not lifted out yet, to those `ctx.liftOut` is given to (the
+ * assignee and legal admins; the server checks again). `lifted_to` is `'pending'` while a lift
+ * runs, from this page or another; once done the line names the new request and offers nothing.
+ */
+function JoinedLine({ e, ctx }: { e: Said; ctx: Parameters<typeof Event>[0]['ctx'] }) {
+  const j = e.joined!
+  const ch = channelByKey(j.channel)
+  // a lift this page just made counts as done before the activity read brings `lifted_to` back,
+  // so the button never shows again in between
+  const here = ctx.liftedHere?.[e.id]
+  const pending = ctx.lifting === e.id || (here === undefined && j.lifted_to === 'pending')
+  const lifted = !pending && (!!j.lifted_to || here !== undefined)
+  const number = j.lifted_number || here
+  return (
+    <div className="rqx-joined">
+      <span className="rqx-ext">{joinedLabel(ch?.name)}</span>
+      {pending ? (
+        <span className="rqx-what">Lifting out…</span>
+      ) : lifted ? (
+        number ? (
+          <span className="rqx-what">
+            Lifted out as{' '}
+            <button className="rqx-link" type="button" onClick={() => ctx.go(number)}>
+              {number}
+            </button>
+          </span>
+        ) : (
+          <span className="rqx-what">Lifted out into its own request</span>
+        )
+      ) : ctx.liftOut ? (
+        <button className="pb-btn rqx-addver" type="button" disabled={!!ctx.lifting} onClick={() => ctx.liftOut?.(e)}>
+          Lift out into its own request
+        </button>
+      ) : null}
     </div>
   )
 }
@@ -875,7 +930,10 @@ export default function RequestPage() {
 
   // LB-342: the read's error is read too. A refused or failed documents read is not "No
   // documents yet" — see `docsView`.
-  const { data: docRows, loading: docsLoading, error: docsError, refetch: refetchDocs } = useRequestDocuments(r?.id)
+  const { data: readDocRows, loading: docsLoading, error: docsError, refetch: refetchDocs } = useRequestDocuments(r?.id)
+  // a document whose delete answered is gone at once, whatever the next read says (LB-1020, ./deletedDocs)
+  const [deletedDocIds, setDeletedDocIds] = useState<ReadonlySet<string>>(() => new Set())
+  const docRows = useMemo(() => withoutDeleted(readDocRows, deletedDocIds), [readDocRows, deletedDocIds])
   const docsShown = docsView({ loading: docsLoading, error: docsError, rows: docRows })
   const { data: versionRows } = useDocumentVersions(docRows)
   // How far back the thread has been asked for. 1 is the most recent page; each press of
@@ -1008,12 +1066,11 @@ export default function RequestPage() {
   const [rounds, setRounds] = useState<Record<string, Round[]>>({})
   const [openRound, setOpenRound] = useState<{ docId: string; v: number } | null>(null)
   const [decisions, setDecisions] = useState<Record<string, Record<number, Decision>>>({})
-  // WHO SEES DELETE: a legal admin only, and nobody else sees it at all
-  // (pm:answers.md "a legal admin only, and nobody else sees Delete at all"). `Legal Intake |
-  // Delete Request` refuses everyone else. A legal admin is the Legal access side role and the
-  // Admin level role (obj-lb-request.delete.r.only-an-admin-deletes); the server's own test still
-  // reads the old Legal team, a gap the book names (legal-request.delete).
-  const mayDelete = isLegalAdmin(signedIn)
+  // WHO SEES DELETE: a legal admin, or the person the request is assigned to whatever their level,
+  // and nobody else sees it (legal-request.delete.r.only-a-legal-admin-may-delete,
+  // dec.2026-11-23.the-assignee-may-delete-the-request-assigned-to-them). `Legal Intake | Delete Request`
+  // refuses everyone else, with the same test.
+  const mayDelete = isLegalAdmin(signedIn) || (!!r?.assignee_user_id && r.assignee_user_id === followerId(people.me))
 
   /*
    * THE AI SUMMARY BOX (LB-129, LB-174) IS THE SERVER'S. `Legal Intake | Request Summary`
@@ -1165,6 +1222,7 @@ export default function RequestPage() {
       const title = d.title || 'This document'
       try {
         await changeDocument({ documentId: d.id, op: 'delete' })
+        setDeletedDocIds((ids) => new Set(ids).add(d.id))
         // the request too: the delete clears its main document when it named this one
         refresh(ENTITY.legalDocument, ENTITY.legalActivity, ENTITY.legalComment, ENTITY.legalRequest)
         toast.success(`${title} deleted`)
@@ -1429,6 +1487,16 @@ export default function RequestPage() {
   const { emailCreate } = useEmailCreate()
   const { replyToVersion } = useEmailReplyToVersion()
   const replyGate = useOneAtATime()
+  // Lift out into its own request on a joined line (LB-945): the line asked about, then the one running
+  const { liftOut } = useLiftOutJoinedAsk()
+  const [liftAsk, setLiftAsk] = useState<Said | null>(null)
+  const [lifting, setLifting] = useState<string | null>(null)
+  const [liftedHere, setLiftedHere] = useState<Record<string, string>>({})
+  useEffect(() => {
+    setLiftAsk(null)
+    setLifting(null)
+    setLiftedHere({})
+  }, [r?.id])
   // "Add as new version" under a reply that attached several documents: which one
   const [replyPick, setReplyPick] = useState<{ anchor: HTMLElement; e: Said } | null>(null)
   const { data: settingsRows } = useIntakeSettings()
@@ -2930,6 +2998,24 @@ export default function RequestPage() {
         toast.error('Could not add the reply as a new version.')
       }
     })
+  /** Lift the joined line `e` out, once the confirm has asked (legal-request.lift-out-joined-ask). */
+  const doLiftOut = async (e: Said) => {
+    setLiftAsk(null)
+    if (lifting) return
+    setLifting(e.id)
+    try {
+      const res = await liftOut({ requestId: r.id, lineId: e.id })
+      const out = liftOutOutcome(res)
+      if (out.done) setLiftedHere((m) => ({ ...m, [e.id]: res.number ?? '' }))
+      if (out.done) toast.success(out.text)
+      else toast.error(out.text)
+    } catch (err) {
+      toast.error(failureMessage(err, LIFT_OUT_FAILED))
+    } finally {
+      setLifting(null)
+      refresh(ENTITY.legalActivity, ENTITY.legalRequest)
+    }
+  }
   const eventCtx = {
     me: followerId(people.me),
     first,
@@ -2943,6 +3029,11 @@ export default function RequestPage() {
       return d ? shortTitle(d, cpName) : undefined
     },
     openRef: (id: string, v: number) => openDoc(id, v),
+    // the lawyer the request is assigned to, or a legal admin (dec.2026-11-21.the-assignee-or-a-legal-admin-lifts-out)
+    // and only once its data source is bound (liftOutReady)
+    liftOut: liftOutReady && canWorkRequest(signedIn, r.assignee_user_id) ? (e: Said) => setLiftAsk(e) : undefined,
+    lifting,
+    liftedHere,
   }
   // the compare being made, on this request only
   const pendingCompare = comparing && comparing.requestId === r.id ? comparing : null
@@ -3048,18 +3139,25 @@ export default function RequestPage() {
   // Every row reads as Clavia's teamOf() does — name, then title — and every row has a ⋯.
   // What its Remove can do differs, because the store keeps the three kinds apart:
   //   * a deal-team row with a `user_id` → `Change Deal Team` remove
-  //   * the assignee → unassign, as Clavia's Remove does for the attorney
-  //     (proto:src/modules-work.js:2369 "removed … as assignee")
+  //   * the assignee → `Change Deal Team` remove, which unassigns them, as Clavia's Remove does for
+  //     the attorney (proto:src/modules-work.js:2369 "removed … as assignee")
   //   * the submitter, or a deal-team row stored without an id → nothing can remove it, so
   //     Remove is shown but not pickable, with the reason as its tooltip
+  // who may add and remove here (LB-1021, ./dealTeamAccess); Change Deal Team refuses the same callers
+  const teamPowers = dealTeamPowers(
+    { userId: followerId(people.me), email: people.me.email, legal: isLegalUser(signedIn) },
+    r,
+  )
+  // words await the PM (f.2026-11-23-remove-tooltip-names-the-wrong-gate)
+  const noRemoveWhy = 'Only the person this request is assigned to, or a legal requester, can remove people.'
+  const noAddWhy = 'Only the person this request is assigned to, or someone on its deal team, can add people.'
   const teamNames: TeamRow[] = [
     // the assignee and the submitter carry no line under the name: the "Has this request" and
     // "Asked for it" lines are gone at the PM's ask (LB-429)
     ...(assignee ? [{ name: assignee, role: '', remove: 'assignee' as const }] : []),
     ...(submitter ? [{ name: submitter, role: '', remove: null }] : []),
     ...(r.deal_team ?? [])
-      // the assignee's own entry folds into their row by id too: kept under another name it would
-      // carry a live Remove that unassigns through Change Deal Team, past canAssign (LB-995)
+      // the assignee's own entry folds into their row by id too, so they are listed once (LB-995)
       .filter(
         (p) =>
           p.name !== assignee &&
@@ -3112,22 +3210,19 @@ export default function RequestPage() {
 
   const teamRemove = (row: TeamRow): MenuEntry => {
     const base = { label: 'Remove', icon: 'trash' as const, danger: true }
-    // the assignee's row unassigns through Update Field, which is a legal admin's only (canAssign):
-    // anyone else sees it and cannot pick it, as the assignee button itself
-    if (row.remove === 'assignee')
-      return canAssign(signedIn)
-        ? { ...base, run: () => void assign(r, null) }
+    // the assignee's row and a deal-team row both remove through Change Deal Team, which also unassigns
+    // the assignee (r.removing-the-assignee-unassigns); only the assignee or a legal requester may
+    const removing = row.remove === 'assignee' ? r.assignee_user_id : row.remove?.userId
+    if (removing && row.name !== submitter)
+      return teamPowers.mayRemove
+        ? { ...base, run: () => void changeTeam('remove', removing) }
         : {
             ...base,
             disabled: true,
-            // no reason while the session loads, as the assignee button: a legal admin is not told no
-            why: signedIn.loading ? undefined : 'Only a legal admin can assign a request.',
+            // no reason while the session loads: someone who may is not told no
+            why: signedIn.loading ? undefined : noRemoveWhy,
             run: () => {},
           }
-    if (row.remove) {
-      const { userId } = row.remove
-      return { ...base, run: () => void changeTeam('remove', userId) }
-    }
     return {
       ...base,
       disabled: true,
@@ -3391,7 +3486,8 @@ export default function RequestPage() {
               </button>
             </div>
             {!!activityError && <EmptyState size="inline" tone="error" line="The newest activity could not be loaded." />}
-            <ActivityList events={shownEvents} ctx={eventCtx} recent />
+            {/* Lift out is offered on the Activity tab only (screen.request-page.lift-out-joined-ask) */}
+            <ActivityList events={shownEvents} ctx={{ ...eventCtx, liftOut: undefined }} recent />
           </section>
         ) : null}
       </>
@@ -3508,7 +3604,14 @@ export default function RequestPage() {
         </div>
         {/* The prototype's own stakeholder control (proto:src/modules-work.js:2349): a pill
             that opens the mx-ap people card, one click to add. */}
-        <button className="rqp-addsh" type="button" aria-haspopup="dialog" disabled={teamPending || teamGate.busy} onClick={addTeam.toggle}>
+        <button
+          className="rqp-addsh"
+          type="button"
+          aria-haspopup="dialog"
+          disabled={teamPending || teamGate.busy || !teamPowers.mayAdd}
+          title={!teamPowers.mayAdd && !signedIn.loading ? noAddWhy : undefined}
+          onClick={addTeam.toggle}
+        >
           <span className="rqp-addsh-ic">
             <I d={PLUS} size={14} />
           </span>
@@ -4418,6 +4521,15 @@ export default function RequestPage() {
       />
       {/* the document menu's Add another document: the same pick as the Documents tab's own */}
       <input ref={newDocInput} type="file" hidden multiple accept={DOCX_ACCEPT} disabled={upload.isUploading || addingDoc} onChange={pickTheirPaper} />
+
+      {liftAsk && (
+        <ClaviaConfirm
+          {...LIFT_OUT_CONFIRM}
+          tone="primary"
+          onConfirm={() => void doLiftOut(liftAsk)}
+          onClose={() => setLiftAsk(null)}
+        />
+      )}
 
       {confirmDeleteDoc && (
         <ClaviaConfirm

@@ -1,0 +1,541 @@
+{
+  "schemaVersion": 1,
+  "key": "ENTITY_TYPE:OBJ_lb_member",
+  "entityType": "ENTITY_TYPE",
+  "id": "OBJ_lb_member",
+  "version": 3,
+  "cachedAt": "2026-11-23T16:45:34.808Z",
+  "source": "solution-refresh",
+  "ref": {
+    "id": "OBJ_lb_member",
+    "type": "ENTITY_TYPE",
+    "state": "COMPLETED"
+  },
+  "entity": {
+    "columnCounts": 16,
+    "createdTime": 1793614066204,
+    "deleted": false,
+    "description": "A person in the Lumen Legal workspace: the legal team, business requesters and pending invites. Every person field in Clavia is a lookup to this object. Copied from OBJ_clavia_member (schema only).",
+    "id": "OBJ_lb_member",
+    "input": {
+      "type": "SCHEMA_AND_LAYOUT",
+      "dynamic": false,
+      "layout": {
+        "ui:order": [
+          "member_key",
+          "full_name",
+          "title",
+          "email",
+          "role",
+          "side",
+          "team",
+          "groups",
+          "photo_url",
+          "status",
+          "invited_by",
+          "invited_at",
+          "invite_note",
+          "joined_at",
+          "is_current_user",
+          "platform_user_id"
+        ]
+      },
+      "schema": {
+        "type": "object",
+        "properties": {
+          "member_key": {
+            "type": "string",
+            "title": "Member key",
+            "help": "Slug of the name (roger-bennett); a pending invite uses the email local part (liam.oconnor).",
+            "primaryKey": true,
+            "searchable": true,
+            "sortable": true
+          },
+          "full_name": {
+            "type": "string",
+            "title": "Name",
+            "nameField": true,
+            "searchable": true,
+            "sortable": true,
+            "help": "Empty for a pending invite; the row shows the email."
+          },
+          "title": {
+            "type": "string",
+            "title": "Title",
+            "searchable": true
+          },
+          "email": {
+            "type": "string",
+            "title": "Email",
+            "uniqueKey": true,
+            "searchable": true,
+            "sortable": true
+          },
+          "role": {
+            "type": "string",
+            "format": "single-select",
+            "title": "Role",
+            "oneOf": [
+              {
+                "const": "admin",
+                "title": "Admin"
+              },
+              {
+                "const": "lawyer",
+                "title": "Lawyer"
+              },
+              {
+                "const": "requester",
+                "title": "Requester"
+              }
+            ]
+          },
+          "side": {
+            "type": "string",
+            "format": "single-select",
+            "title": "Side",
+            "oneOf": [
+              {
+                "const": "legal",
+                "title": "Legal"
+              },
+              {
+                "const": "business",
+                "title": "Business"
+              }
+            ]
+          },
+          "team": {
+            "type": "string",
+            "format": "single-select",
+            "title": "Team",
+            "oneOf": [
+              {
+                "const": "sales",
+                "title": "Sales"
+              },
+              {
+                "const": "procurement",
+                "title": "Procurement"
+              },
+              {
+                "const": "partnerships",
+                "title": "Partnerships"
+              },
+              {
+                "const": "marketing",
+                "title": "Marketing"
+              },
+              {
+                "const": "finance",
+                "title": "Finance"
+              },
+              {
+                "const": "product",
+                "title": "Product"
+              },
+              {
+                "const": "people",
+                "title": "People"
+              },
+              {
+                "const": "legal",
+                "title": "Legal"
+              }
+            ]
+          },
+          "groups": {
+            "type": "array",
+            "format": "multi-select",
+            "title": "Groups",
+            "items": {
+              "type": "string",
+              "oneOf": [
+                {
+                  "const": "finance",
+                  "title": "Finance"
+                },
+                {
+                  "const": "legal_team",
+                  "title": "Legal team"
+                },
+                {
+                  "const": "privacy",
+                  "title": "Privacy"
+                },
+                {
+                  "const": "revenue_leadership",
+                  "title": "Revenue leadership"
+                }
+              ]
+            }
+          },
+          "photo_url": {
+            "type": "string",
+            "title": "Photo URL"
+          },
+          "status": {
+            "type": "string",
+            "format": "single-select",
+            "title": "Status",
+            "oneOf": [
+              {
+                "const": "member",
+                "title": "Member"
+              },
+              {
+                "const": "invited",
+                "title": "Invited"
+              }
+            ]
+          },
+          "invited_by": {
+            "type": "string",
+            "format": "single-select",
+            "title": "Invited by",
+            "foreignKey": {
+              "reference": "ENTITY_ID:OBJ_lb_member"
+            }
+          },
+          "invited_at": {
+            "type": "integer",
+            "format": "date-time",
+            "dateFormat": "epoch",
+            "title": "Invited",
+            "sortable": true
+          },
+          "invite_note": {
+            "type": "string",
+            "format": "textarea",
+            "title": "Note"
+          },
+          "joined_at": {
+            "type": "integer",
+            "format": "date-time",
+            "dateFormat": "epoch",
+            "title": "Joined",
+            "sortable": true
+          },
+          "is_current_user": {
+            "type": "boolean",
+            "title": "Is current user"
+          },
+          "platform_user_id": {
+            "type": "string",
+            "title": "Platform User ID",
+            "help": "The signed-in platform user (USER.id) this member row belongs to. Empty for members with no platform account."
+          }
+        },
+        "required": [
+          "member_key",
+          "email",
+          "role",
+          "side",
+          "status"
+        ]
+      }
+    },
+    "lastModifiedBy": 19752,
+    "lastPlatformUpdateBy": 19752,
+    "lastPlatformUpdateOn": 1795005537044,
+    "lcName": "lb member",
+    "metadata": {
+      "additionalSearchStoreEnabled": false,
+      "auditable": false,
+      "autoGeneratedFields": [],
+      "cacheable": false,
+      "captureActivity": false,
+      "captureReferences": false,
+      "captureReporting": true,
+      "dateFields": [
+        "joined_at",
+        "invited_at"
+      ],
+      "deleteStaleEntitiesOnConfigSync": false,
+      "deployable": false,
+      "derivedEdgeEntity": false,
+      "encryptedFields": [],
+      "external": false,
+      "filterableFields": [
+        "member_key",
+        "full_name",
+        "title",
+        "email",
+        "role",
+        "side",
+        "team",
+        "groups",
+        "photo_url",
+        "status",
+        "invited_by",
+        "invited_at",
+        "invite_note",
+        "joined_at",
+        "is_current_user",
+        "platform_user_id"
+      ],
+      "graphType": "LEGACY_MDM",
+      "hasTimeSeriesRecords": true,
+      "hashedFields": [],
+      "inaccessibleFromUI": false,
+      "includeInDependency": false,
+      "nameField": "full_name",
+      "partFields": [],
+      "piiFields": [],
+      "primaryKeyField": "member_key",
+      "referenceKeys": [
+        {
+          "key": "properties.invited_by",
+          "referenceType": "OBJ_lb_member"
+        }
+      ],
+      "scdType2Enabled": false,
+      "schemaValidationEnabled": true,
+      "searchableFields": [
+        "member_key",
+        "full_name",
+        "full_name",
+        "title",
+        "email"
+      ],
+      "sessionBackedStorageEnabled": false,
+      "skipConfigSyncIfModified": false,
+      "skipDeletedEntityBackup": false,
+      "skipFetchBeforeUpdate": false,
+      "skipIndexLimitValidation": false,
+      "skipPermissionCheckForAggregation": false,
+      "skipPermissionsFilter": false,
+      "skipReportingEventsOrdering": false,
+      "skipRoutineLoad": false,
+      "skipTotalHitsInAggregation": false,
+      "skipVersionIncrementOnUpdate": false,
+      "storeDetails": {
+        "store": "MONGO",
+        "uniqueKeySupported": true
+      },
+      "supportsDistinctValues": false,
+      "supportsWebhook": false,
+      "syncFromSourceCustomer": false,
+      "translateStandardRecordsOnly": false,
+      "translationsEnabled": false,
+      "uniqueKeyFields": [
+        "email"
+      ],
+      "urlValidationEnabledFields": [],
+      "useCachedEntityStoreForAutomations": false,
+      "userLevelEncryption": false,
+      "vectorFields": [],
+      "versioningEnabled": false
+    },
+    "modifiedTime": 1795005537044,
+    "name": "LB Member",
+    "ownerUserId": 197426,
+    "packaged": false,
+    "pluralName": "LB Members",
+    "schema": {
+      "type": "SCHEMA",
+      "dynamic": false,
+      "schema": {
+        "type": "object",
+        "properties": {
+          "member_key": {
+            "type": "string",
+            "title": "Member key",
+            "help": "Slug of the name (roger-bennett); a pending invite uses the email local part (liam.oconnor).",
+            "primaryKey": true,
+            "searchable": true,
+            "sortable": true
+          },
+          "full_name": {
+            "type": "string",
+            "title": "Name",
+            "nameField": true,
+            "searchable": true,
+            "sortable": true,
+            "help": "Empty for a pending invite; the row shows the email."
+          },
+          "title": {
+            "type": "string",
+            "title": "Title",
+            "searchable": true
+          },
+          "email": {
+            "type": "string",
+            "title": "Email",
+            "uniqueKey": true,
+            "searchable": true,
+            "sortable": true
+          },
+          "role": {
+            "type": "string",
+            "format": "single-select",
+            "title": "Role",
+            "oneOf": [
+              {
+                "const": "admin",
+                "title": "Admin"
+              },
+              {
+                "const": "lawyer",
+                "title": "Lawyer"
+              },
+              {
+                "const": "requester",
+                "title": "Requester"
+              }
+            ]
+          },
+          "side": {
+            "type": "string",
+            "format": "single-select",
+            "title": "Side",
+            "oneOf": [
+              {
+                "const": "legal",
+                "title": "Legal"
+              },
+              {
+                "const": "business",
+                "title": "Business"
+              }
+            ]
+          },
+          "team": {
+            "type": "string",
+            "format": "single-select",
+            "title": "Team",
+            "oneOf": [
+              {
+                "const": "sales",
+                "title": "Sales"
+              },
+              {
+                "const": "procurement",
+                "title": "Procurement"
+              },
+              {
+                "const": "partnerships",
+                "title": "Partnerships"
+              },
+              {
+                "const": "marketing",
+                "title": "Marketing"
+              },
+              {
+                "const": "finance",
+                "title": "Finance"
+              },
+              {
+                "const": "product",
+                "title": "Product"
+              },
+              {
+                "const": "people",
+                "title": "People"
+              },
+              {
+                "const": "legal",
+                "title": "Legal"
+              }
+            ]
+          },
+          "groups": {
+            "type": "array",
+            "format": "multi-select",
+            "title": "Groups",
+            "items": {
+              "type": "string",
+              "oneOf": [
+                {
+                  "const": "finance",
+                  "title": "Finance"
+                },
+                {
+                  "const": "legal_team",
+                  "title": "Legal team"
+                },
+                {
+                  "const": "privacy",
+                  "title": "Privacy"
+                },
+                {
+                  "const": "revenue_leadership",
+                  "title": "Revenue leadership"
+                }
+              ]
+            }
+          },
+          "photo_url": {
+            "type": "string",
+            "title": "Photo URL"
+          },
+          "status": {
+            "type": "string",
+            "format": "single-select",
+            "title": "Status",
+            "oneOf": [
+              {
+                "const": "member",
+                "title": "Member"
+              },
+              {
+                "const": "invited",
+                "title": "Invited"
+              }
+            ]
+          },
+          "invited_by": {
+            "type": "string",
+            "format": "single-select",
+            "title": "Invited by",
+            "foreignKey": {
+              "reference": "ENTITY_ID:OBJ_lb_member"
+            }
+          },
+          "invited_at": {
+            "type": "integer",
+            "format": "date-time",
+            "dateFormat": "epoch",
+            "title": "Invited",
+            "sortable": true
+          },
+          "invite_note": {
+            "type": "string",
+            "format": "textarea",
+            "title": "Note"
+          },
+          "joined_at": {
+            "type": "integer",
+            "format": "date-time",
+            "dateFormat": "epoch",
+            "title": "Joined",
+            "sortable": true
+          },
+          "is_current_user": {
+            "type": "boolean",
+            "title": "Is current user"
+          },
+          "platform_user_id": {
+            "type": "string",
+            "title": "Platform User ID",
+            "help": "The signed-in platform user (USER.id) this member row belongs to. Empty for members with no platform account."
+          }
+        },
+        "required": [
+          "member_key",
+          "email",
+          "role",
+          "side",
+          "status"
+        ]
+      }
+    },
+    "standard": false,
+    "tags": [
+      "Nebula",
+      "Clavia-legal"
+    ],
+    "version": 3,
+    "entityType": "ENTITY_TYPE"
+  }
+}

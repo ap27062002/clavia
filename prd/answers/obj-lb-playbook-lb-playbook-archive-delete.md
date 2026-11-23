@@ -49,9 +49,9 @@ list's Delete and the title menu's Delete open the same dialog
 
 Two facts about the code, which are not rules. Since version 4 of the automation (LB-301), and still in version 5 (LB-642), the clause
 delete and the version delete each take 500 rows a page and go round until none is left
-(be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_5.json "While clause rows are left"). If rows are still left when the rounds run out, the playbook row
+(be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_21.json "While clause rows are left"). If rows are still left when the rounds run out, the playbook row
 is not removed and the answer says to delete again
-(be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_5.json "some of its clause or version rows are still left. Delete again to finish."). And the steps
+(be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_21.json "some of its clause or version rows are still left. Delete again to finish."). And the steps
 are not one transaction, so a failure part way leaves some rows gone (obj-lb-playbook.lb-playbook-archive-delete.r.a-failed-step-stops-the-run).
 
 (from [part-2-playbooks/obj-lb-playbook/lb-playbook-archive-delete.md](../part-2-playbooks/obj-lb-playbook/lb-playbook-archive-delete.md))

@@ -56,7 +56,7 @@ Every sender, the assignee or a legal admin (legal-request.r.the-assignee-and-le
 The PM team is the reference: pm:answers.md "only the latest version that isn't a comparison", and pm:answers.md "both the header button and Send for Signature in each document's ⋯ menu". The every-version-editable request asks for every action of the newest on every version (pm:request-2026-11-10-every-version-editable.md "every version is editable and user can perform all the actions as in the latest version"). The two pull apart for signing; the 3 Nov answer names the version and is the rule, and the later request never asked to lift it. Signing an older version would move the lock and the signed copy away from the newest, which the request did not ask for.
 
 ### 4. What our code does today
-The signing automation refused every version but the latest when this was decided; since LB-595 it takes any version legal picks: be:entities/WORKFLOW_DEFINITION/6addd56ffabd1f57db884308_18.json "legal picks any version, comparisons too; no v means the latest that is not a comparison". The book rule is legal-request.r.a-send-starts-two-places-on-any-open-request.
+The signing automation refused every version but the latest when this was decided; since LB-595 it takes any version legal picks: be:entities/WORKFLOW_DEFINITION/6addd56ffabd1f57db884308_37.json "legal picks any version, comparisons too; no v means the latest that is not a comparison". The book rule is legal-request.r.a-send-starts-two-places-on-any-open-request.
 
 ### 5. Options
 1. The header button and each document's ⋯ menu, on any open request, the status moving on, offering only the latest non-comparison version (the PM's answer).

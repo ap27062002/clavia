@@ -1174,3 +1174,29 @@ describe('nobody has it', () => {
     expect(choice.some((l) => l.property === 'properties.assignee')).toBe(false)
   })
 })
+
+describe('adaptActivity carries a joined ask and where it went (LB-944, LB-945)', () => {
+  const line = { id: 'l1', requestId: 'r1', ev: 'reply', via: 'slack', what: 'Globex SOW to review', at: 1 }
+
+  it('a line Clavia joined names its channel, and is not lifted out yet', () => {
+    const a = adaptActivity({ ...line, msg: { channel: 'slack', joinedFrom: 'd2' } })
+    expect(a.joined).toEqual({ channel: 'slack', lifted_to: undefined, lifted_number: undefined })
+  })
+
+  it('falls back to the line\'s own channel when the delivery names none', () => {
+    expect(adaptActivity({ ...line, via: 'outlook', msg: { joinedFrom: 'd2' } }).joined?.channel).toBe('outlook')
+  })
+
+  it('carries a lift that is running, and one that is done', () => {
+    expect(adaptActivity({ ...line, msg: { joinedFrom: 'd2', liftedTo: 'pending' } }).joined?.lifted_to).toBe('pending')
+    expect(adaptActivity({ ...line, msg: { joinedFrom: 'd2', liftedTo: 'r9', liftedNumber: 'RQ-1781' } }).joined).toMatchObject({
+      lifted_to: 'r9',
+      lifted_number: 'RQ-1781',
+    })
+  })
+
+  it('a line nobody joined has no joined part, delivery or not', () => {
+    expect(adaptActivity(line).joined).toBeUndefined()
+    expect(adaptActivity({ ...line, msg: { channel: 'slack' } }).joined).toBeUndefined()
+  })
+})

@@ -274,9 +274,10 @@ export default function IntakeListScreen() {
   const deleteGate = useOneAtATime()
   const refresh = useRefresh()
   const [confirmRow, setConfirmRow] = useState<RequestRow | null>(null)
-  // A legal admin only, and nobody else sees it (pm:answers.md "a legal admin only, and nobody
-  // else sees Delete at all"); `Legal Intake | Delete Request` refuses everyone else. See RequestPage.
-  const mayDelete = isLegalAdmin(signedIn)
+  // A legal admin, or the person the row is assigned to whatever their level, and nobody else sees it
+  // (legal-request.delete.r.only-a-legal-admin-may-delete, dec.2026-11-23.the-assignee-may-delete-the-request-assigned-to-them);
+  // `Legal Intake | Delete Request` refuses everyone else. See RequestPage.
+  const mayDelete = (row: RequestRow) => isLegalAdmin(signedIn) || (!!meId && row.assignee_user_id === meId)
 
   const removeRow = (row: RequestRow) =>
     deleteGate.run(async () => {
@@ -575,7 +576,7 @@ export default function IntakeListScreen() {
           // (legal-request.r.a-fully-signed-request-moves-itself), so the row no longer offers it.
           // DELETE. Last, separated and marked danger, so it is not adjacent to Open in a
           // menu where the rows are one click apart. It only opens the dialog.
-          ...(mayDelete
+          ...(mayDelete(r)
             ? [{ label: 'Delete', icon: 'trash' as const, danger: true, separator: true, onSelect: (row: RequestRow) => setConfirmRow(row) }]
             : []),
         ]}

@@ -1,8 +1,304 @@
 {
   "changes": {
-    "be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_5.json": {
-      "lines_changed": 413,
-      "was": "be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_4.json"
+    "be:entities/ENTITY_TYPE/OBJ_lb_contract_14.json": {
+      "lines_changed": null,
+      "was": "be:entities/ENTITY_TYPE/OBJ_lb_contract_3.json"
+    },
+    "be:entities/ENTITY_TYPE/OBJ_lb_contract_review_clause_4.json": {
+      "lines_changed": null,
+      "was": "be:entities/ENTITY_TYPE/OBJ_lb_contract_review_clause_1.json"
+    },
+    "be:entities/ENTITY_TYPE/OBJ_lb_document_version_2.json": {
+      "lines_changed": null,
+      "was": "be:entities/ENTITY_TYPE/OBJ_lb_document_version_1.json"
+    },
+    "be:entities/ENTITY_TYPE/OBJ_lb_playbook_12.json": {
+      "lines_changed": null,
+      "was": "be:entities/ENTITY_TYPE/OBJ_lb_playbook_4.json"
+    },
+    "be:entities/ENTITY_TYPE/OBJ_lb_playbook_clause_13.json": {
+      "lines_changed": null,
+      "was": "be:entities/ENTITY_TYPE/OBJ_lb_playbook_clause_2.json"
+    },
+    "be:entities/ENTITY_TYPE/OBJ_lb_playbook_version_10.json": {
+      "lines_changed": null,
+      "was": "be:entities/ENTITY_TYPE/OBJ_lb_playbook_version_1.json"
+    },
+    "be:entities/ENTITY_TYPE/OBJ_lb_request_12.json": {
+      "lines_changed": null,
+      "was": "be:entities/ENTITY_TYPE/OBJ_lb_request_3.json"
+    },
+    "be:entities/ENTITY_TYPE/OBJ_lb_request_activity_2.json": {
+      "lines_changed": null,
+      "was": "be:entities/ENTITY_TYPE/OBJ_lb_request_activity_1.json"
+    },
+    "be:entities/ENTITY_TYPE/OBJ_lb_request_document_2.json": {
+      "lines_changed": null,
+      "was": "be:entities/ENTITY_TYPE/OBJ_lb_request_document_1.json"
+    },
+    "be:entities/ENTITY_TYPE/legal_activity_16.json": {
+      "lines_changed": null,
+      "was": "be:entities/ENTITY_TYPE/legal_activity_5.json"
+    },
+    "be:entities/ENTITY_TYPE/legal_comment_11.json": {
+      "lines_changed": null,
+      "was": "be:entities/ENTITY_TYPE/legal_comment_4.json"
+    },
+    "be:entities/ENTITY_TYPE/legal_document_14.json": {
+      "lines_changed": null,
+      "was": "be:entities/ENTITY_TYPE/legal_document_5.json"
+    },
+    "be:entities/ENTITY_TYPE/legal_intake_settings_24.json": {
+      "lines_changed": null,
+      "was": "be:entities/ENTITY_TYPE/legal_intake_settings_2.json"
+    },
+    "be:entities/ENTITY_TYPE/legal_request_21.json": {
+      "lines_changed": null,
+      "was": "be:entities/ENTITY_TYPE/legal_request_5.json"
+    },
+    "be:entities/ENTITY_TYPE/legal_template_12.json": {
+      "lines_changed": null,
+      "was": "be:entities/ENTITY_TYPE/legal_template_0.json"
+    },
+    "be:entities/WORKFLOW_DEFINITION/6a6748003e134e549715ae8c_188.json": {
+      "lines_changed": null,
+      "was": "be:entities/WORKFLOW_DEFINITION/6a6748003e134e549715ae8c_170.json"
+    },
+    "be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_49.json": {
+      "lines_changed": null,
+      "was": "be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_7.json"
+    },
+    "be:entities/WORKFLOW_DEFINITION/6adca357a9322f77ca4a339d_24.json": {
+      "lines_changed": null,
+      "was": "be:entities/WORKFLOW_DEFINITION/6adca357a9322f77ca4a339d_7.json"
+    },
+    "be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_34.json": {
+      "lines_changed": null,
+      "was": "be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_12.json"
+    },
+    "be:entities/WORKFLOW_DEFINITION/6adcef0b3eb44e40e00be9a4_53.json": {
+      "lines_changed": null,
+      "was": "be:entities/WORKFLOW_DEFINITION/6adcef0b3eb44e40e00be9a4_6.json"
+    },
+    "be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_41.json": {
+      "lines_changed": null,
+      "was": "be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_30.json"
+    },
+    "be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_30.json": {
+      "lines_changed": null,
+      "was": "be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_7.json"
+    },
+    "be:entities/WORKFLOW_DEFINITION/6add009bf14ba609d4f885d9_27.json": {
+      "lines_changed": null,
+      "was": "be:entities/WORKFLOW_DEFINITION/6add009bf14ba609d4f885d9_7.json"
+    },
+    "be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_24.json": {
+      "lines_changed": null,
+      "was": "be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_18.json"
+    },
+    "be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_42.json": {
+      "lines_changed": null,
+      "was": "be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_27.json"
+    },
+    "be:entities/WORKFLOW_DEFINITION/6add049d4c0e205463f2d4de_38.json": {
+      "lines_changed": null,
+      "was": "be:entities/WORKFLOW_DEFINITION/6add049d4c0e205463f2d4de_10.json"
+    },
+    "be:entities/WORKFLOW_DEFINITION/6add049ef14ba609d4f9200e_26.json": {
+      "lines_changed": null,
+      "was": "be:entities/WORKFLOW_DEFINITION/6add049ef14ba609d4f9200e_2.json"
+    },
+    "be:entities/WORKFLOW_DEFINITION/6add09274c0e205463f33859_18.json": {
+      "lines_changed": null,
+      "was": "be:entities/WORKFLOW_DEFINITION/6add09274c0e205463f33859_0.json"
+    },
+    "be:entities/WORKFLOW_DEFINITION/6addd56ffabd1f57db884308_37.json": {
+      "lines_changed": null,
+      "was": "be:entities/WORKFLOW_DEFINITION/6addd56ffabd1f57db884308_18.json"
+    },
+    "be:entities/WORKFLOW_DEFINITION/6addd575fabd1f57db8843f2_22.json": {
+      "lines_changed": null,
+      "was": "be:entities/WORKFLOW_DEFINITION/6addd575fabd1f57db8843f2_0.json"
+    },
+    "be:entities/WORKFLOW_DEFINITION/6adde3a9fabd1f57db8a6177_14.json": {
+      "lines_changed": null,
+      "was": "be:entities/WORKFLOW_DEFINITION/6adde3a9fabd1f57db8a6177_0.json"
+    },
+    "be:entities/WORKFLOW_DEFINITION/6adf4d01dc9159704c386e3d_23.json": {
+      "lines_changed": null,
+      "was": "be:entities/WORKFLOW_DEFINITION/6adf4d01dc9159704c386e3d_0.json"
+    },
+    "be:entities/WORKFLOW_DEFINITION/6adf4d0a923f9d23880fb640_22.json": {
+      "lines_changed": null,
+      "was": "be:entities/WORKFLOW_DEFINITION/6adf4d0a923f9d23880fb640_0.json"
+    },
+    "be:entities/WORKFLOW_DEFINITION/6adf523fdc9159704c39f9f3_18.json": {
+      "lines_changed": null,
+      "was": "be:entities/WORKFLOW_DEFINITION/6adf523fdc9159704c39f9f3_0.json"
+    },
+    "be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_21.json": {
+      "lines_changed": null,
+      "was": "be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_5.json"
+    },
+    "be:entities/WORKFLOW_DEFINITION/6ae185a10b29da15b96fce87_24.json": {
+      "lines_changed": null,
+      "was": "be:entities/WORKFLOW_DEFINITION/6ae185a10b29da15b96fce87_8.json"
+    },
+    "be:entities/WORKFLOW_DEFINITION/6ae185a8dd4a2e2af451e16b_23.json": {
+      "lines_changed": null,
+      "was": "be:entities/WORKFLOW_DEFINITION/6ae185a8dd4a2e2af451e16b_5.json"
+    },
+    "be:entities/WORKFLOW_DEFINITION/6ae1882cc683b83e439326f7_14.json": {
+      "lines_changed": null,
+      "was": "be:entities/WORKFLOW_DEFINITION/6ae1882cc683b83e439326f7_1.json"
+    },
+    "be:entities/WORKFLOW_DEFINITION/6ae1a13d557e6b6abcc046bf_13.json": {
+      "lines_changed": null,
+      "was": "be:entities/WORKFLOW_DEFINITION/6ae1a13d557e6b6abcc046bf_1.json"
+    },
+    "be:entities/WORKFLOW_DEFINITION/6ae1a1900b29da15b974fb0c_17.json": {
+      "lines_changed": null,
+      "was": "be:entities/WORKFLOW_DEFINITION/6ae1a1900b29da15b974fb0c_3.json"
+    },
+    "be:entities/WORKFLOW_DEFINITION/6ae1a21ce88be842a131aa2f_25.json": {
+      "lines_changed": null,
+      "was": "be:entities/WORKFLOW_DEFINITION/6ae1a21ce88be842a131aa2f_6.json"
+    },
+    "be:entities/WORKFLOW_DEFINITION/6ae1a26a0b29da15b9799184_19.json": {
+      "lines_changed": null,
+      "was": "be:entities/WORKFLOW_DEFINITION/6ae1a26a0b29da15b9799184_2.json"
+    },
+    "be:entities/WORKFLOW_DEFINITION/6ae1a2b0ee6a624e0e15f782_20.json": {
+      "lines_changed": null,
+      "was": "be:entities/WORKFLOW_DEFINITION/6ae1a2b0ee6a624e0e15f782_3.json"
+    },
+    "be:entities/WORKFLOW_DEFINITION/6ae1a3d90b29da15b98ab40e_25.json": {
+      "lines_changed": null,
+      "was": "be:entities/WORKFLOW_DEFINITION/6ae1a3d90b29da15b98ab40e_7.json"
+    },
+    "be:entities/WORKFLOW_DEFINITION/6ae1a3f1dd4a2e2af4583dcf_6.json": {
+      "lines_changed": null,
+      "was": "be:entities/WORKFLOW_DEFINITION/6ae1a3f1dd4a2e2af4583dcf_3.json"
+    },
+    "be:entities/WORKFLOW_DEFINITION/6ae1ad46c683b83e43c3378f_6.json": {
+      "lines_changed": null,
+      "was": "be:entities/WORKFLOW_DEFINITION/6ae1ad46c683b83e43c3378f_3.json"
+    },
+    "be:entities/WORKFLOW_DEFINITION/6ae307518ca2527ac1dab5bb_46.json": {
+      "lines_changed": null,
+      "was": "be:entities/WORKFLOW_DEFINITION/6ae307518ca2527ac1dab5bb_7.json"
+    },
+    "be:entities/WORKFLOW_DEFINITION/6ae30f909f98372f255c3544_17.json": {
+      "lines_changed": null,
+      "was": "be:entities/WORKFLOW_DEFINITION/6ae30f909f98372f255c3544_3.json"
+    },
+    "be:entities/WORKFLOW_DEFINITION/6ae3110f56c6807dc1e6dbdf_23.json": {
+      "lines_changed": null,
+      "was": "be:entities/WORKFLOW_DEFINITION/6ae3110f56c6807dc1e6dbdf_4.json"
+    },
+    "be:entities/WORKFLOW_DEFINITION/6ae378a375c9f421854882ed_2.json": {
+      "lines_changed": null,
+      "was": "be:entities/WORKFLOW_DEFINITION/6ae378a375c9f421854882ed_1.json"
+    },
+    "be:entities/WORKFLOW_DEFINITION/6ae43df83687116aedfd403d_23.json": {
+      "lines_changed": null,
+      "was": "be:entities/WORKFLOW_DEFINITION/6ae43df83687116aedfd403d_2.json"
+    },
+    "be:entities/WORKFLOW_DEFINITION/6ae4fdc7b8d22b2196987ba9_19.json": {
+      "lines_changed": null,
+      "was": "be:entities/WORKFLOW_DEFINITION/6ae4fdc7b8d22b2196987ba9_10.json"
+    },
+    "be:entities/WORKFLOW_DEFINITION/6ae5ad4f6db84f2d75f8c4c9_38.json": {
+      "lines_changed": null,
+      "was": "be:entities/WORKFLOW_DEFINITION/6ae5ad4f6db84f2d75f8c4c9_12.json"
+    },
+    "be:entities/WORKFLOW_DEFINITION/6ae5ad503687116aeda74a8d_21.json": {
+      "lines_changed": null,
+      "was": "be:entities/WORKFLOW_DEFINITION/6ae5ad503687116aeda74a8d_5.json"
+    },
+    "be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_69.json": {
+      "lines_changed": null,
+      "was": "be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_35.json"
+    },
+    "be:entities/WORKFLOW_DEFINITION/6ae5fdc8bd879d1920878b09_62.json": {
+      "lines_changed": null,
+      "was": "be:entities/WORKFLOW_DEFINITION/6ae5fdc8bd879d1920878b09_26.json"
+    },
+    "be:entities/WORKFLOW_DEFINITION/6ae7293a2d67f044dba61625_22.json": {
+      "lines_changed": null,
+      "was": "be:entities/WORKFLOW_DEFINITION/6ae7293a2d67f044dba61625_6.json"
+    },
+    "be:entities/WORKFLOW_DEFINITION/6ae7293f2d67f044dba616d4_22.json": {
+      "lines_changed": null,
+      "was": "be:entities/WORKFLOW_DEFINITION/6ae7293f2d67f044dba616d4_5.json"
+    },
+    "be:entities/WORKFLOW_DEFINITION/6ae85901f6f76639f80ab5ec_19.json": {
+      "lines_changed": null,
+      "was": "be:entities/WORKFLOW_DEFINITION/6ae85901f6f76639f80ab5ec_3.json"
+    },
+    "be:entities/WORKFLOW_DEFINITION/6ae868b4fbdd550a9a51b0ff_16.json": {
+      "lines_changed": null,
+      "was": "be:entities/WORKFLOW_DEFINITION/6ae868b4fbdd550a9a51b0ff_0.json"
+    },
+    "be:entities/WORKFLOW_DEFINITION/6ae914b59be7ac5b0797cd3c_17.json": {
+      "lines_changed": null,
+      "was": "be:entities/WORKFLOW_DEFINITION/6ae914b59be7ac5b0797cd3c_2.json"
+    },
+    "be:entities/WORKFLOW_DEFINITION/6ae9156156566c7449e7fec5_19.json": {
+      "lines_changed": null,
+      "was": "be:entities/WORKFLOW_DEFINITION/6ae9156156566c7449e7fec5_2.json"
+    },
+    "be:entities/WORKFLOW_DEFINITION/6ae9162c9be7ac5b0797fb4b_29.json": {
+      "lines_changed": null,
+      "was": "be:entities/WORKFLOW_DEFINITION/6ae9162c9be7ac5b0797fb4b_3.json"
+    },
+    "be:entities/WORKFLOW_DEFINITION/6aea050cad938653b0dc1951_19.json": {
+      "lines_changed": null,
+      "was": "be:entities/WORKFLOW_DEFINITION/6aea050cad938653b0dc1951_1.json"
+    },
+    "be:entities/WORKFLOW_DEFINITION/6aeb754d03b6cd105ecc1f74_2.json": {
+      "lines_changed": null,
+      "was": "be:entities/WORKFLOW_DEFINITION/6aeb754d03b6cd105ecc1f74_1.json"
+    },
+    "be:entities/WORKFLOW_DEFINITION/6aed5648ad938653b0173d49_23.json": {
+      "lines_changed": null,
+      "was": "be:entities/WORKFLOW_DEFINITION/6aed5648ad938653b0173d49_9.json"
+    },
+    "be:entities/WORKFLOW_DEFINITION/6aed86143cbd706b6910fa8f_16.json": {
+      "lines_changed": null,
+      "was": "be:entities/WORKFLOW_DEFINITION/6aed86143cbd706b6910fa8f_0.json"
+    },
+    "be:entities/WORKFLOW_DEFINITION/6af2b44dbee3263b44ea6eed_23.json": {
+      "lines_changed": null,
+      "was": "be:entities/WORKFLOW_DEFINITION/6af2b44dbee3263b44ea6eed_7.json"
+    },
+    "be:entities/WORKFLOW_DEFINITION/6af2bb475a29e6a9be4f9408_49.json": {
+      "lines_changed": null,
+      "was": "be:entities/WORKFLOW_DEFINITION/6af2bb475a29e6a9be4f9408_7.json"
+    },
+    "be:entities/WORKFLOW_DEFINITION/6af6f0ddf3a78544d06d13b3_41.json": {
+      "lines_changed": null,
+      "was": "be:entities/WORKFLOW_DEFINITION/6af6f0ddf3a78544d06d13b3_11.json"
+    },
+    "be:entities/WORKFLOW_DEFINITION/6af6f0e72b51f02afcc90e53_39.json": {
+      "lines_changed": null,
+      "was": "be:entities/WORKFLOW_DEFINITION/6af6f0e72b51f02afcc90e53_7.json"
+    },
+    "be:entities/WORKFLOW_DEFINITION/6af6f0e9f3a78544d06d173a_58.json": {
+      "lines_changed": null,
+      "was": "be:entities/WORKFLOW_DEFINITION/6af6f0e9f3a78544d06d173a_13.json"
+    },
+    "be:entities/WORKFLOW_DEFINITION/6af6f0ea2b51f02afcc91098_72.json": {
+      "lines_changed": null,
+      "was": "be:entities/WORKFLOW_DEFINITION/6af6f0ea2b51f02afcc91098_14.json"
+    },
+    "be:entities/WORKFLOW_DEFINITION/6afa18a6e8190f4d6232ac95_3.json": {
+      "lines_changed": null,
+      "was": "be:entities/WORKFLOW_DEFINITION/6afa18a6e8190f4d6232ac95_1.json"
+    },
+    "be:entities/WORKFLOW_DEFINITION/6afb046bd2aaf318a5db7891_5.json": {
+      "lines_changed": null,
+      "was": "be:entities/WORKFLOW_DEFINITION/6afb046bd2aaf318a5db7891_4.json"
     }
   },
   "read": []

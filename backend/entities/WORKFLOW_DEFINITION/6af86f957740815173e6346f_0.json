@@ -1,0 +1,173 @@
+{
+  "schemaVersion": 1,
+  "key": "WORKFLOW_DEFINITION:6af86f957740815173e6346f",
+  "entityType": "WORKFLOW_DEFINITION",
+  "id": "6af86f957740815173e6346f",
+  "version": 0,
+  "cachedAt": "2026-11-23T16:45:44.433Z",
+  "source": "solution-refresh",
+  "ref": {
+    "id": "6af86f957740815173e6346f",
+    "type": "WORKFLOW_DEFINITION",
+    "state": "COMPLETED"
+  },
+  "entity": {
+    "appsUsed": [],
+    "createdTime": 1794666389998,
+    "deleted": false,
+    "description": "Test helper for LB-506 on QA: stores a base64 .docx and returns its file object. Not used by the app.",
+    "edges": [
+      {
+        "fromNodeId": "n_4xnc4",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_i0tsh",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_i0tsh",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_cwvny",
+        "type": "next"
+      }
+    ],
+    "id": "6af86f957740815173e6346f",
+    "lastModifiedBy": 195435,
+    "lastPlatformUpdateBy": 195435,
+    "lastPlatformUpdateOn": 1794666389998,
+    "lcName": "lb-506 upload test docx (claude, delete me)",
+    "modifiedTime": 1794666389998,
+    "name": "LB-506 upload test docx (Claude, delete me)",
+    "nodes": [
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_from_automation"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "wctu2-1",
+        "id": "n_4xnc4",
+        "index": 1,
+        "inputs": {
+          "result": {
+            "additionalProperties": false,
+            "properties": {
+              "file": {
+                "additionalProperties": true,
+                "type": "object"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "setup": {
+            "additionalProperties": false,
+            "properties": {
+              "b64": {
+                "type": "string",
+                "title": "Base64"
+              },
+              "name": {
+                "type": "string",
+                "title": "File name"
+              }
+            },
+            "required": [
+              "b64",
+              "name"
+            ],
+            "type": "object"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Trigger from automation",
+        "trigger": {
+          "type": "CALLABLE"
+        },
+        "type": "START"
+      },
+      {
+        "context": {
+          "appName": "utility_by_unifyapps",
+          "resourceName": "utility_by_unifyapps_upload_base_64_content",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "wctu2-1",
+        "id": "n_i0tsh",
+        "index": 2,
+        "inputs": {
+          "fileName": "{{ n_4xnc4.outputs.name }}",
+          "base64ContentFormat": "STANDARD",
+          "uniqueFilePath": false,
+          "mimeType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+          "content": "{{ n_4xnc4.outputs.b64 }}"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Store the test file",
+        "title": "Upload Base64 Content",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "wctu2-1",
+        "id": "n_cwvny",
+        "index": 3,
+        "inputs": {
+          "result": {
+            "file": "{{ n_i0tsh.outputs.fileDetails }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "The stored file",
+        "title": "Respond to automation",
+        "type": "STOP"
+      }
+    ],
+    "ownerUserId": 195435,
+    "settings": {
+      "enableNodeLevelLogging": true,
+      "enableRunLogging": true,
+      "enableVariableLogging": true,
+      "route": {
+        "default": false,
+        "tierName": "global"
+      }
+    },
+    "standard": false,
+    "tags": [
+      "AI Generated",
+      "UnifyApps Headless"
+    ],
+    "version": 0,
+    "entityType": "WORKFLOW_DEFINITION"
+  }
+}

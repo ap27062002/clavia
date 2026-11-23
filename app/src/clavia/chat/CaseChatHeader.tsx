@@ -5,6 +5,7 @@
 //
 // A chat the platform will not show the person (no VIEW) quietly becomes a new chat, as the
 // enterprise chat's does: no message, no request for access.
+import type { ChatCapabilities } from '@/data/chatShare'
 import { useEffect, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useCopilotStatus } from '@unifyapps/app-builder-sdk/copilot'
@@ -29,7 +30,10 @@ export default function CaseChatHeader({
   back,
   onHide,
   resumeId,
+  grant,
 }: {
+  /** what the app lets the person do in this chat on top of its sharing (a Legal Admin in a playbook's chat, LB-997) */
+  grant?: ChatCapabilities
   onCanSend: (canSend: boolean) => void
   /** the saved chat this copilot was opened on, known before the copilot's own status reports
    *  it. Without it the first renders read as a brand-new chat — send allowed, nothing hidden —
@@ -49,7 +53,7 @@ export default function CaseChatHeader({
   const { chatId, isGenerating } = useCopilotStatus()
   const navigate = useNavigate()
   const caseId = chatId && chatId !== 'new' ? chatId : resumeId && resumeId !== 'new' ? resumeId : undefined
-  const chatCase = useCaseControls(caseId, { busy: isGenerating, onGone: onGone ?? (() => navigate('/')) })
+  const chatCase = useCaseControls(caseId, { busy: isGenerating, onGone: onGone ?? (() => navigate('/')), grant })
   const [menu, setMenu] = useState<{ anchor: HTMLElement; items: MenuEntry[] } | null>(null)
   const [renaming, setRenaming] = useState(false)
   const [commenting, setCommenting] = useState(false)

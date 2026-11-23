@@ -284,8 +284,8 @@ proofs: []
 sources:
   - pm:answers.md "Does each save add a line to the activity tab (yes)"
   - pm:answers.md "one per editing burst: one Activity line per person per document per 10 minutes of editing"
-  - be:entities/WORKFLOW_DEFINITION/6aea050cad938653b0dc1951_1.json "edited ' + (str(i.title) ?: 'the document') + ' in place'"
-  - be:entities/WORKFLOW_DEFINITION/6aea050cad938653b0dc1951_1.json "600000"
+  - be:entities/WORKFLOW_DEFINITION/6aea050cad938653b0dc1951_19.json "edited ' + (str(i.title) ?: 'the document') + ' in place'"
+  - be:entities/WORKFLOW_DEFINITION/6aea050cad938653b0dc1951_19.json "600000"
 ```
 
 #### legal-document.edit-in-place.r.words-a-save-cannot-take-are-lost · Words a save can never take are lost, and the page says so
@@ -507,7 +507,7 @@ sources:
   - pm:answers.md "Recommended: this plus names on paragraphs."
   - fe:data/liveSync.ts "export function namesByBlock(others: Presence[], me: string | undefined, nameOf: (userId: string) => string | null): Map<string, string[]> {"
   - fe:clavia/intake/LiveDocEditor.tsx "op: 'leave'"
-  - be:entities/WORKFLOW_DEFINITION/6aed86143cbd706b6910fa8f_0.json "15 s per session"
+  - be:entities/WORKFLOW_DEFINITION/6aed86143cbd706b6910fa8f_16.json "15 s per session"
 ```
 
 Who is where comes from `Legal Document | Presence` (`backend/docs/automations/legal-document-presence.md`),
@@ -594,7 +594,7 @@ proofs: []
 sources:
   - pm:answers.md "when user is done editing and that version is waiting for approval, then ask the user to restart the approval"
   - pm:answers.md "done editing = when they leave the document (close the pane, switch document or version, leave the page) after edits"
-  - be:entities/WORKFLOW_DEFINITION/6addd575fabd1f57db8843f2_0.json "withdrew the approval asked for"
+  - be:entities/WORKFLOW_DEFINITION/6addd575fabd1f57db8843f2_22.json "withdrew the approval asked for"
 ```
 
 #### legal-document.edit-in-place.r.restart-approval-after-a-closed-tab · A person who closes the tab or reloads after editing a version waiting for approval

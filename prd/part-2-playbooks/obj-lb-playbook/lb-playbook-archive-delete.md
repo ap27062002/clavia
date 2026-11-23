@@ -52,9 +52,9 @@ list's Delete and the title menu's Delete open the same dialog
 
 Two facts about the code, which are not rules. Since version 4 of the automation (LB-301), and still in version 5 (LB-642), the clause
 delete and the version delete each take 500 rows a page and go round until none is left
-(be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_5.json "While clause rows are left"). If rows are still left when the rounds run out, the playbook row
+(be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_21.json "While clause rows are left"). If rows are still left when the rounds run out, the playbook row
 is not removed and the answer says to delete again
-(be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_5.json "some of its clause or version rows are still left. Delete again to finish."). And the steps
+(be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_21.json "some of its clause or version rows are still left. Delete again to finish."). And the steps
 are not one transaction, so a failure part way leaves some rows gone (obj-lb-playbook.lb-playbook-archive-delete.r.a-failed-step-stops-the-run).
 
 ## 2. Rules
@@ -225,10 +225,10 @@ examples: [obj-lb-playbook.lb-playbook-archive-delete.x.a-never-used-draft-goes]
 proofs: []
 sources:
   - pm:answers.md "a real delete erases the playbook, its clause rows and its version rows"
-  - be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_5.json "Remove a page of its clause rows"
-  - be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_5.json "Remove a page of its version rows"
-  - be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_5.json "Refuse to remove the playbook row while rows still name it"
-  - be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_5.json "Remove the playbook row"
+  - be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_21.json "Remove a page of its clause rows"
+  - be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_21.json "Remove a page of its version rows"
+  - be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_21.json "Refuse to remove the playbook row while rows still name it"
+  - be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_21.json "Remove the playbook row"
 ```
 
 #### obj-lb-playbook.lb-playbook-archive-delete.r.a-used-or-published-playbook-is-archived-instead · A playbook that was published, or that any contract names, is archived instead of deleted
@@ -400,7 +400,7 @@ questions: []
 examples: [obj-lb-playbook.lb-playbook-archive-delete.x.two-tabs-delete-at-once]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_5.json "No playbook found with key"
+  - be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_21.json "No playbook found with key"
   - fe:clavia/playbooks/deletePlaybook.ts "could not be deleted."
 ```
 
@@ -445,8 +445,8 @@ examples: [obj-lb-playbook.lb-playbook-archive-delete.x.the-version-step-fails]
 proofs: []
 sources:
   - pm:answers.md "a retry finishes it: the playbook row comes back, and pressing Delete again finishes the job"
-  - be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_5.json "Remove a page of its clause rows"
-  - be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_5.json "Delete again to finish."
+  - be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_21.json "Remove a page of its clause rows"
+  - be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_21.json "Delete again to finish."
   - fe:clavia/playbooks/deletePlaybook.ts "showPlaybook(key)"
 ```
 

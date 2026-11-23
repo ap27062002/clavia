@@ -1,0 +1,127 @@
+{
+  "schemaVersion": 1,
+  "key": "WORKFLOW_DEFINITION:6aeb740703b6cd105ecc062f",
+  "entityType": "WORKFLOW_DEFINITION",
+  "id": "6aeb740703b6cd105ecc062f",
+  "version": 3,
+  "cachedAt": "2026-11-23T16:45:44.660Z",
+  "source": "solution-refresh",
+  "ref": {
+    "id": "6aeb740703b6cd105ecc062f",
+    "type": "WORKFLOW_DEFINITION",
+    "state": "COMPLETED"
+  },
+  "entity": {
+    "appsUsed": [
+      "docusign"
+    ],
+    "createdTime": 1794426230730,
+    "deleted": false,
+    "deployedVersion": 1,
+    "deploymentState": {
+      "deployedAt": 1794426232270,
+      "deployedBy": 201467,
+      "deployedDefinitionId": "6af4c57678523c27ca29583e",
+      "deploymentNotes": "Round 5: passes DocuSign's event time, so a read made after it covers it",
+      "status": "DEPLOYED",
+      "version": 1,
+      "workflowVersion": 2
+    },
+    "edges": [
+      {
+        "fromNodeId": "n_OTm3e",
+        "id": "next@n_OTm3e@n_2UmIt",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_2UmIt",
+        "type": "next"
+      }
+    ],
+    "id": "6aeb740703b6cd105ecc062f",
+    "lastModifiedBy": 19752,
+    "lastPlatformUpdateBy": 19752,
+    "lastPlatformUpdateOn": 1795005557901,
+    "lcName": "legal intake | docusign event | voided or expired in docusign",
+    "modifiedTime": 1795005557901,
+    "name": "Legal Intake | DocuSign Event | voided or expired in DocuSign",
+    "nodes": [
+      {
+        "context": {
+          "appName": "docusign",
+          "connectionId": "6a90288519330c5f1b6c023d",
+          "resourceName": "docusign_on_new_document_event",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_BLE9f-1",
+        "id": "n_OTm3e",
+        "index": 1,
+        "inputs": {
+          "account_id": "f4f50466-717f-47ea-8c14-3c214a111f1a",
+          "domain": "https://demo.docusign.net",
+          "event": "envelope-voided"
+        },
+        "skip": false,
+        "subTitle": "DocuSign",
+        "title": "DocuSign: voided or expired in DocuSign",
+        "trigger": {
+          "type": "EVENT"
+        },
+        "type": "START"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceVersion": 524,
+          "resourceName": "callables_call_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "_BLE9f-1",
+        "id": "n_2UmIt",
+        "index": 2,
+        "inputs": {
+          "automationId": "6aeb73e2056184234463c9aa",
+          "runtimeConnections": {},
+          "synchronous": true,
+          "version": "-1",
+          "parameters": {
+            "dsEnvelopeId": "{{ n_OTm3e.outputs.data.envelopeId }}",
+            "event": "{{ n_OTm3e.outputs.event }}",
+            "eventAt": "{{ n_OTm3e.outputs.generatedDateTime }}"
+          },
+          "executeOnSameVM": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Clavia reads it back",
+        "type": "CALL_WORKFLOW"
+      }
+    ],
+    "ownerUserId": 201467,
+    "settings": {
+      "enableNodeLevelLogging": true,
+      "enableRunLogging": true,
+      "enableVariableLogging": true,
+      "route": {
+        "default": false,
+        "tierName": "global"
+      }
+    },
+    "standard": false,
+    "tags": [
+      "Clavia-legal"
+    ],
+    "version": 3,
+    "entityType": "WORKFLOW_DEFINITION"
+  }
+}

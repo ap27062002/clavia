@@ -1,0 +1,1445 @@
+{
+  "schemaVersion": 1,
+  "key": "WORKFLOW_DEFINITION:6ae185a8dd4a2e2af451e16b",
+  "entityType": "WORKFLOW_DEFINITION",
+  "id": "6ae185a8dd4a2e2af451e16b",
+  "version": 23,
+  "cachedAt": "2026-11-23T16:45:44.706Z",
+  "source": "solution-refresh",
+  "ref": {
+    "id": "6ae185a8dd4a2e2af451e16b",
+    "type": "WORKFLOW_DEFINITION",
+    "state": "COMPLETED"
+  },
+  "entity": {
+    "appsUsed": [],
+    "createdTime": 1794322908902,
+    "deleted": false,
+    "deployedVersion": 11,
+    "deploymentState": {
+      "deployedAt": 1795136450487,
+      "deployedBy": 19752,
+      "deployedDefinitionId": "6aff9bc29e61322df8d1ebdf",
+      "deploymentNotes": "Side-and-level access (dec.2026-11-19.side-and-level-roles-given-by-six-teams): gates read legalAccess side+level roles; no team/role ids in code.",
+      "status": "DEPLOYED",
+      "version": 11,
+      "workflowVersion": 23
+    },
+    "description": "Restores an earlier playbook version in place, for the playbook's owner, an Admin or Contributor on the playbook's own chat (LB-637), or a Legal Admin (PM 17 Nov): upserts the snapshot's clause rows, deletes the clause rows the snapshot does not hold unless a contract review cites them, and leaves version and published_version untouched.",
+    "edges": [
+      {
+        "fromNodeId": "n_rftnc",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_9umat",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_9umat",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_mymw4",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_mymw4",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_qkrmw",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_mymw4",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_9d0t0",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_qkrmw",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_9d0t0",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_9d0t0",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_bo03k",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_bo03k",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_o8pkf",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_bo03k",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_s6d67",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_o8pkf",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_s6d67",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_s6d67",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_6j3qd",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_s6d67",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_mo4fq",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_6j3qd",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_ucxev",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_ucxev",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_mo4fq",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_mo4fq",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_t32zg",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_t32zg",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_q7fo7",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_q7fo7",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_92m7e",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_92m7e",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_bzcaq",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_92m7e",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_82hmx",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_bzcaq",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_82hmx",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_82hmx",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_c4zkh",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_c4zkh",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_1uoes",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_1uoes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_37jtm",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_37jtm",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_q3t3n",
+        "type": "loop"
+      },
+      {
+        "fromNodeId": "n_37jtm",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_gjlkx",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_q3t3n",
+        "name": "loopback",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_37jtm",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_gjlkx",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_bb8zl",
+        "type": "next"
+      }
+    ],
+    "grants": {
+      "configs": [
+        {
+          "permissions": [
+            "CE",
+            "VIEW_RUNS",
+            "V"
+          ],
+          "principalType": "GLOBAL"
+        }
+      ]
+    },
+    "id": "6ae185a8dd4a2e2af451e16b",
+    "lastModifiedBy": 19752,
+    "lastPlatformUpdateBy": 19752,
+    "lastPlatformUpdateOn": 1795136450488,
+    "lcName": "lb | playbook.restore_version",
+    "modifiedTime": 1795136450488,
+    "name": "LB | playbook.restore_version",
+    "nodes": [
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_from_automation"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "nlfd7-1",
+        "id": "n_rftnc",
+        "index": 1,
+        "inputs": {
+          "result": {
+            "properties": {
+              "clauses_created": {
+                "title": "Clauses created",
+                "type": "number"
+              },
+              "clauses_deleted": {
+                "title": "Clauses deleted",
+                "type": "number"
+              },
+              "clauses_updated": {
+                "title": "Clauses updated",
+                "type": "number"
+              },
+              "kept_cited": {
+                "items": {
+                  "type": "string"
+                },
+                "title": "Kept cited",
+                "type": "array"
+              },
+              "message": {
+                "title": "Message",
+                "type": "string"
+              },
+              "playbook_key": {
+                "title": "Playbook key",
+                "type": "string"
+              },
+              "restored_from_version": {
+                "title": "Restored from version",
+                "type": "number"
+              },
+              "success": {
+                "title": "Success",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "success",
+              "message"
+            ],
+            "type": "object"
+          },
+          "setup": {
+            "properties": {
+              "number": {
+                "title": "Version number",
+                "type": "integer"
+              },
+              "playbook_key": {
+                "title": "Playbook key",
+                "type": "string"
+              }
+            },
+            "required": [
+              "playbook_key",
+              "number"
+            ],
+            "type": "object"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Trigger from automation",
+        "trigger": {
+          "type": "CALLABLE"
+        },
+        "type": "START"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "nlfd7-1",
+        "id": "n_9umat",
+        "index": 2,
+        "inputs": {
+          "output": {
+            "properties": {
+              "message": {
+                "title": "Message",
+                "type": "string"
+              },
+              "number": {
+                "title": "Version number",
+                "type": "number"
+              },
+              "ok": {
+                "title": "Ok",
+                "type": "string"
+              },
+              "playbook_key": {
+                "title": "Playbook key",
+                "type": "string"
+              }
+            },
+            "required": [
+              "ok",
+              "message",
+              "playbook_key",
+              "number"
+            ],
+            "type": "object"
+          },
+          "input": {
+            "properties": {
+              "is_anonymous": {
+                "title": "Is anonymous",
+                "type": "string"
+              },
+              "number": {
+                "title": "Version number",
+                "type": "number"
+              },
+              "playbook_key": {
+                "title": "Playbook key",
+                "type": "string"
+              },
+              "user_id": {
+                "title": "User id",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "code": "def val = { String n -> binding.hasVariable(n) ? binding.getVariable(n) : null }\ndef txt = { v -> v == null ? '' : v.toString().trim() }\ndef normId = { v ->\n  def s = txt(v)\n  if (s.isEmpty()) return ''\n  try { return new BigDecimal(s).stripTrailingZeros().toPlainString() } catch (Exception e) { return s }\n}\ndef caller = normId(val('user_id'))\ndef anonymous = txt(val('is_anonymous')).equalsIgnoreCase('true') || caller.isEmpty() || caller == '0' || caller == '-1'\ndef key = txt(val('playbook_key'))\ndef rawNumber = val('number')\ndef parsed = null\nif (rawNumber instanceof Number) {\n  def d = (rawNumber as Number).doubleValue()\n  if (d == Math.floor(d)) parsed = (rawNumber as Number).longValue()\n} else {\n  def s = txt(rawNumber)\n  if (s.isLong()) parsed = (s as Long)\n}\ndef ok = 'yes'\ndef message = 'Inputs accepted.'\nif (anonymous) {\n  // LB-307: an anonymous or unidentified caller is refused before anything is read or written.\n  ok = 'no'\n  message = 'Refused: Sign in to restore a playbook version. Nothing was written.'\n} else if (key.isEmpty()) {\n  ok = 'no'\n  message = 'Refused: playbook_key is required.'\n} else if (parsed == null) {\n  ok = 'no'\n  message = 'Refused: number is required and must be a whole number.'\n} else if (parsed < 1L) {\n  ok = 'no'\n  message = 'Refused: number must be 1 or greater.'\n}\nresult = [ok: ok.toString(), message: message.toString(), playbook_key: key.toString(),\n  number: (parsed == null ? 0L : parsed)]",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "is_anonymous": "{{ __RUN__.outputs.isAnonymousUser }}",
+            "number": "{{ n_rftnc.outputs.number }}",
+            "playbook_key": "{{ n_rftnc.outputs.playbook_key }}",
+            "user_id": "{{ __RUN__.outputs.userId }}"
+          }
+        },
+        "options": {
+          "disableLogging": true,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Check the inputs",
+        "title": "Execute Groovy code",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "nlfd7-1",
+        "id": "n_mymw4",
+        "index": 3,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_9umat.outputs.result.ok }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "no"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Inputs refused?",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_mymw4@nlfd7-1@y",
+        "id": "n_qkrmw",
+        "index": 4,
+        "inputs": {
+          "result": {
+            "clauses_created": 0,
+            "clauses_deleted": 0,
+            "clauses_updated": 0,
+            "kept_cited": [],
+            "message": "{{ n_9umat.outputs.result.message }}",
+            "playbook_key": "{{ n_9umat.outputs.result.playbook_key }}",
+            "restored_from_version": "{{ n_9umat.outputs.result.number }}",
+            "success": false
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Report the bad input",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "nlfd7-1",
+        "id": "n_9d0t0",
+        "index": 5,
+        "inputs": {
+          "triggerInputCondition": {
+            "operator": "AND",
+            "filters": [
+              {
+                "property": "properties_playbook_key",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "{{ n_9umat.outputs.result.playbook_key }}"
+                }
+              }
+            ]
+          },
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "OBJ_lb_playbook",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "page": {
+            "limit": 1,
+            "offset": 0,
+            "paginateBy": "OFFSET"
+          },
+          "includeTotalCount": false,
+          "numberOfRecordsToFetch": "MULTIPLE",
+          "readThroughSessionVariables": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Read the playbook",
+        "title": "Fetch records",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "nlfd7-1",
+        "id": "n_bo03k",
+        "index": 6,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_9d0t0.outputs.objects[0].properties.chat_id }}",
+              "filter": {
+                "operator": "EXISTS"
+              }
+            },
+            {
+              "property": "{{ n_9d0t0.outputs.objects[0].properties.chat_id }}",
+              "filter": {
+                "operator": "NOT_EQUAL",
+                "value": "=\"\""
+              }
+            },
+            {
+              "property": "{{ n_9d0t0.outputs.objects[0].ownerUserId }}",
+              "filter": {
+                "operator": "NOT_EQUAL",
+                "value": "{{ __RUN__.outputs.userId }}"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Chat access to check? (LB-637: only when the caller is not the owner and the playbook row names a chat)",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_get_record_by_id",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "n_bo03k@nlfd7-1@y",
+        "id": "n_o8pkf",
+        "index": 7,
+        "inputs": {
+          "object_type": "service_hub_case",
+          "includeRoleMappings": true,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "id": "{{ n_9d0t0.outputs.objects[0].properties.chat_id }}",
+          "readThroughSessionVariables": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Read the playbook's chat with its role mappings",
+        "title": "Fetch record by ID",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "nlfd7-1",
+        "id": "n_s6d67",
+        "index": 8,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_9d0t0.outputs.objects[0].ownerUserId }}",
+              "filter": {
+                "operator": "NOT_EQUAL",
+                "value": "{{ __RUN__.outputs.userId }}"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Legal Admin check needed? (PM 17 Nov: only when the caller is not the owner)",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "n_s6d67@nlfd7-1@y",
+        "id": "n_6j3qd",
+        "index": 9,
+        "inputs": {
+          "triggerInputCondition": {
+            "operator": "AND",
+            "filters": [
+              {
+                "property": "properties_key",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "default"
+                }
+              }
+            ]
+          },
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "legal_intake_settings",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "page": {
+            "limit": 1,
+            "offset": 0,
+            "paginateBy": "OFFSET"
+          },
+          "fields": [
+            "properties.legalAccess"
+          ],
+          "includeTotalCount": false,
+          "numberOfRecordsToFetch": "MULTIPLE",
+          "readThroughSessionVariables": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Read who counts as a legal admin (Settings legalAccess)",
+        "title": "Fetch records",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "standard_entities",
+          "resourceName": "standard_entities_fetch_users_roles",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "n_s6d67@nlfd7-1@y",
+        "id": "n_ucxev",
+        "index": 10,
+        "inputs": {
+          "applicationId": "=IF(ISBLANK({{ n_6j3qd.outputs.objects[0].properties.legalAccess.applicationId }}), \"app-7d0745e1e831\", {{ n_6j3qd.outputs.objects[0].properties.legalAccess.applicationId }})",
+          "user": "{{ __RUN__.outputs.userId }}"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Read the caller's roles for the legal admin check (a failed read counts as no roles)",
+        "title": "Fetch users roles",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "nlfd7-1",
+        "id": "n_mo4fq",
+        "index": 11,
+        "inputs": {
+          "triggerInputCondition": {
+            "operator": "AND",
+            "filters": [
+              {
+                "property": "properties_playbook",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "{{ n_9umat.outputs.result.playbook_key }}"
+                }
+              }
+            ]
+          },
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "OBJ_lb_playbook_version",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "page": {
+            "limit": 200,
+            "offset": 0,
+            "paginateBy": "OFFSET"
+          },
+          "fields": [
+            "properties.number",
+            "properties.snapshot"
+          ],
+          "includeTotalCount": false,
+          "numberOfRecordsToFetch": "MULTIPLE",
+          "readThroughSessionVariables": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Read the playbook's versions",
+        "title": "Fetch records",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "nlfd7-1",
+        "id": "n_t32zg",
+        "index": 12,
+        "inputs": {
+          "triggerInputCondition": {
+            "operator": "AND",
+            "filters": [
+              {
+                "property": "properties_playbook",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "{{ n_9umat.outputs.result.playbook_key }}"
+                }
+              }
+            ]
+          },
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "OBJ_lb_playbook_clause",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "page": {
+            "limit": 500,
+            "offset": 0,
+            "paginateBy": "OFFSET"
+          },
+          "fields": [
+            "properties.clause_key"
+          ],
+          "includeTotalCount": false,
+          "numberOfRecordsToFetch": "MULTIPLE",
+          "readThroughSessionVariables": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Read the clause rows as they are now",
+        "title": "Fetch records",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "nlfd7-1",
+        "id": "n_q7fo7",
+        "index": 13,
+        "inputs": {
+          "output": {
+            "properties": {
+              "candidates": {
+                "items": {
+                  "type": "string"
+                },
+                "title": "Delete candidates",
+                "type": "array"
+              },
+              "clauses_created": {
+                "title": "Clauses created",
+                "type": "integer"
+              },
+              "clauses_updated": {
+                "title": "Clauses updated",
+                "type": "integer"
+              },
+              "message": {
+                "title": "Message",
+                "type": "string"
+              },
+              "now": {
+                "title": "Now",
+                "type": "integer"
+              },
+              "ok": {
+                "title": "Ok",
+                "type": "string"
+              },
+              "upserts": {
+                "items": {
+                  "type": "object"
+                },
+                "title": "Upserts",
+                "type": "array"
+              }
+            },
+            "required": [
+              "ok",
+              "message",
+              "candidates",
+              "clauses_updated",
+              "clauses_created",
+              "now"
+            ],
+            "type": "object"
+          },
+          "input": {
+            "properties": {
+              "chat_deleted": {
+                "title": "Chat deleted",
+                "type": "boolean"
+              },
+              "chat_record_id": {
+                "title": "Chat record id",
+                "type": "string"
+              },
+              "chat_roles": {
+                "items": {
+                  "type": "object"
+                },
+                "title": "Chat role mappings",
+                "type": "array"
+              },
+              "current": {
+                "items": {
+                  "type": "object"
+                },
+                "title": "Current clauses",
+                "type": "array"
+              },
+              "current_truncated": {
+                "title": "Current truncated",
+                "type": "boolean"
+              },
+              "legal_access": {
+                "additionalProperties": true,
+                "title": "Legal access settings",
+                "type": "object"
+              },
+              "number": {
+                "title": "Version number",
+                "type": "number"
+              },
+              "playbook_key": {
+                "title": "Playbook key",
+                "type": "string"
+              },
+              "playbooks": {
+                "items": {
+                  "type": "object"
+                },
+                "title": "Playbooks",
+                "type": "array"
+              },
+              "roles": {
+                "items": {
+                  "type": "string"
+                },
+                "title": "Caller roles",
+                "type": "array"
+              },
+              "teams": {
+                "items": {
+                  "type": "string"
+                },
+                "title": "Caller teams",
+                "type": "array"
+              },
+              "user_id": {
+                "title": "User id",
+                "type": "string"
+              },
+              "versions": {
+                "items": {
+                  "type": "object"
+                },
+                "title": "Versions",
+                "type": "array"
+              }
+            },
+            "type": "object"
+          },
+          "code": "import groovy.json.JsonSlurper\ndef val = { String n -> binding.hasVariable(n) ? binding.getVariable(n) : null }\ndef txt = { v -> v == null ? '' : v.toString().trim() }\ndef num = { v ->\n  if (v == null) return null\n  if (v instanceof Number) return (v as Number).longValue()\n  def s = txt(v)\n  return s.isLong() ? (s as Long) : null\n}\ndef props = { r -> (r instanceof Map && r['properties'] instanceof Map) ? r['properties'] : [:] }\ndef normId = { v ->\n  def s = txt(v)\n  if (s.isEmpty()) return ''\n  try { return new BigDecimal(s).stripTrailingZeros().toPlainString() } catch (Exception e) { return s }\n}\n\ndef now = System.currentTimeMillis()\ndef key = txt(val('playbook_key'))\ndef wanted = num(val('number')) ?: 0L\ndef caller = normId(val('user_id'))\ndef pbs = (val('playbooks') ?: []) as List\ndef vers = (val('versions') ?: []) as List\ndef rows = (val('current') ?: []) as List\ndef truncated = txt(val('current_truncated')).equalsIgnoreCase('true')\n\ndef WORDING = ['title', 'covers', 'starting_position', 'starting_drafting', 'not_acceptable',\n  'not_acceptable_drafting', 'fallback_1', 'fallback_1_drafting', 'fallback_2',\n  'fallback_2_drafting', 'fallback_3', 'fallback_3_drafting', 'fallback_4', 'fallback_4_drafting']\n\n// LB-637 (obj-lb-playbook.r.editors-are-the-owner-and-chat-openers): besides the owner, a caller who holds\n// Admin or Contributor on the playbook's own chat (playbook.chat_id) may edit. Only a 'u' grant for the caller\n// or a 'g' link grant scoped to that chat counts; 'ug', 's' and *_GLOBAL rows never do. Fails closed.\ndef CHAT_EDITOR_ROLES = ['6ae5d9479bb47a32e2e92165', '6ae5d9499bb47a32e2e92166'] as Set\ndef chatEditor = { pb, String who ->\n  if (!(pb instanceof Map) || who.isEmpty() || who == '0' || who == '-1') return false\n  def chatId = txt(props(pb)['chat_id'])\n  if (chatId.isEmpty()) return false\n  if (txt(val('chat_record_id')) != chatId) return false\n  if (txt(val('chat_deleted')).equalsIgnoreCase('true')) return false\n  def maps = val('chat_roles')\n  if (!(maps instanceof List)) return false\n  def suffix = '_service_hub_case_' + chatId\n  def allowed = false\n  (maps as List).each { m ->\n    if (allowed || !(m instanceof Map)) return\n    def mid = txt(m['id'])\n    if (!mid.endsWith(suffix)) return\n    def cut = mid.indexOf('_')\n    if (cut <= 0) return\n    def kind = mid.substring(0, cut)\n    def roles = (m['roleIds'] instanceof List) ? (m['roleIds'] as List).collect { txt(it) } : []\n    if (!roles.any { CHAT_EDITOR_ROLES.contains(it) }) return\n    if (kind == 'g') {\n      allowed = true\n    } else if (kind == 'u') {\n      def pid = normId(m['userId'])\n      if (pid.isEmpty() && mid.length() > 2 + suffix.length()) pid = normId(mid.substring(2, mid.length() - suffix.length()))\n      if (!pid.isEmpty() && pid == who) allowed = true\n    }\n  }\n  return allowed\n}\n\n// PM 17 Nov (r.owners-and-editors-restore): a Legal Admin counts as an editor on every playbook. A Legal Admin holds a\n// Legal side role AND an Admin level role (legal_intake_settings.legalAccess only). Ids compared as\n// strings; a failed or empty settings or roles read counts as not an admin (fails closed).\ndef LEGAL_ACCESS = (val('legal_access') instanceof Map) ? (Map) val('legal_access') : [:]\n// side and level come only from legal_intake_settings.legalAccess (dec.2026-11-19.side-and-level-roles-given-by-six-teams): never a team, never an id kept in code,\n// no fallback; an empty or unreadable key counts nobody in. Share roles (Admin, Contributor, Commenter on one item) are never a side or a level.\nACC_IDS_Z = { Object y -> y == null ? ([] as Set) : ((String.valueOf(y) =~ /\\b[0-9a-fA-F]{24}\\b/).collect { it.toString().toLowerCase() } as Set) }\nLEGAL_SIDE_Z = ACC_IDS_Z((LEGAL_ACCESS).get('legalSideRoleIds'))\nADMIN_LEVEL_Z = ACC_IDS_Z((LEGAL_ACCESS).get('adminRoleIds'))\nROLES_IN_Z = val('roles')\nMY_ROLES_Z = ACC_IDS_Z((ROLES_IN_Z instanceof Map && ((Map) ROLES_IN_Z).containsKey('userRoles')) ? ((Map) ROLES_IN_Z).get('userRoles') : ROLES_IN_Z)\nON_LEGAL_SIDE_Z = !LEGAL_SIDE_Z.isEmpty() && MY_ROLES_Z.any { it in LEGAL_SIDE_Z }\nLEGAL_ADMIN_Z = ON_LEGAL_SIDE_Z && !ADMIN_LEVEL_Z.isEmpty() && MY_ROLES_Z.any { it in ADMIN_LEVEL_Z }\ndef strs = { v -> (v instanceof Collection || v instanceof Object[]) ? v.collect { txt(it) } : [] }\ndef legalAdmin = LEGAL_ADMIN_Z\n\ndef ok = 'yes'\ndef message = ''\ndef upserts = []\ndef candidates = []\ndef updated = 0\ndef created = 0\n\ndef version = null\nvers.each { v ->\n  def p = props(v)\n  if (num(p['number']) == wanted) version = p\n}\n\ndef snapClauses = null\nif (version != null) {\n  try {\n    def parsed = new JsonSlurper().parseText(txt(version['snapshot']))\n    if (parsed instanceof Map && parsed['clauses'] instanceof List) snapClauses = parsed['clauses'] as List\n  } catch (Exception e) {\n    snapClauses = null\n  }\n}\n\nif (pbs.isEmpty()) {\n  ok = 'no'\n  message = 'Refused: No playbook found with key ' + key + '.'\n} else if (caller.isEmpty() || caller == '0' || caller == '-1' || (normId((pbs[0] instanceof Map) ? pbs[0]['ownerUserId'] : null) != caller && !chatEditor(pbs[0], caller) && !legalAdmin)) {\n  // D1 editor gate (LB-307, widened by LB-637 / obj-lb-playbook.r.editors-are-the-owner-and-chat-openers):\n  // the playbook's owner, an Admin or Contributor on the playbook's own chat, or a Legal Admin may restore one of its versions.\n  ok = 'no'\n  message = 'Refused: Only the owner of this playbook, or an Admin or Contributor on its chat, can restore one of its versions. Nothing was written.'\n} else if (txt(props(pbs[0])['status']).equalsIgnoreCase('archived')) {\n  // LB-307: an archived playbook is never restored into.\n  ok = 'no'\n  message = 'Refused: Playbook ' + key + ' is archived, so no version can be restored into it. Restore it to a draft first. Nothing was written.'\n} else if (truncated) {\n  ok = 'no'\n  message = 'Refused: Playbook ' + key + ' has more than 500 clause rows, which this automation does not restore.'\n} else if (version == null) {\n  ok = 'no'\n  message = 'Refused: Playbook ' + key + ' has no version ' + wanted + '.'\n} else if (snapClauses == null) {\n  ok = 'no'\n  message = 'Refused: Version ' + wanted + ' of playbook ' + key + ' has a snapshot that could not be read as JSON with a clauses list.'\n} else if (snapClauses.isEmpty()) {\n  ok = 'no'\n  message = 'Refused: Version ' + wanted + ' of playbook ' + key + ' holds no clauses, so restoring it would empty the playbook.'\n} else {\n  def existing = [] as Set\n  rows.each { r -> existing << txt(props(r)['clause_key']) }\n\n  // Older snapshots carry no section_order or clause_order. Order then comes from the array\n  // position, and each section takes the order of its first appearance.\n  def sectionOrders = [:]\n  def nextSectionOrder = 0L\n  def seen = [] as Set\n  snapClauses.eachWithIndex { c, index ->\n    def m = (c instanceof Map) ? c : [:]\n    def id = txt(m['id'])\n    if (id.isEmpty()) return\n    def ck = key + '-' + id\n    if (!seen.add(ck)) return\n    def section = txt(m['section'])\n    if (section.isEmpty()) section = 'General'\n    if (!sectionOrders.containsKey(section)) {\n      nextSectionOrder = nextSectionOrder + 1L\n      sectionOrders[section] = nextSectionOrder\n    }\n    def sectionOrder = num(m['section_order']) ?: (sectionOrders[section] as Long)\n    def clauseOrder = num(m['clause_order']) ?: ((index as Long) + 1L)\n    def rec = [:]\n    rec['clause_key'] = ck.toString()\n    rec['playbook'] = key.toString()\n    rec['section'] = section.toString()\n    rec['section_order'] = sectionOrder\n    rec['clause_order'] = clauseOrder\n    WORDING.each { f -> rec[f] = txt(m[f]).toString() }\n    upserts << rec\n    if (existing.contains(ck)) updated = updated + 1 else created = created + 1\n  }\n\n  if (upserts.isEmpty()) {\n    ok = 'no'\n    message = 'Refused: Version ' + wanted + ' of playbook ' + key + ' holds no clause with an id, so there is nothing to restore.'\n  } else {\n    def keep = upserts.collect { it['clause_key'] } as Set\n    existing.each { ck -> if (!ck.isEmpty() && !keep.contains(ck)) candidates << ck.toString() }\n  }\n}\n\ncandidates << '__lb_no_such_clause__'\nresult = [ok: ok.toString(), message: message.toString(), upserts: upserts, candidates: candidates,\n  clauses_updated: updated, clauses_created: created, now: now]",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "chat_deleted": "{{ n_o8pkf.outputs.deleted }}",
+            "chat_record_id": "{{ n_o8pkf.outputs.id }}",
+            "chat_roles": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_o8pkf.outputs.roleMappings }}",
+              "items": "{{ n_o8pkf.outputs.roleMappings[0] }}"
+            },
+            "current": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_t32zg.outputs.objects }}",
+              "items": "{{ n_t32zg.outputs.objects[0] }}"
+            },
+            "current_truncated": "{{ n_t32zg.outputs.hasMore }}",
+            "legal_access": "{{ n_6j3qd.outputs.objects[0].properties.legalAccess }}",
+            "number": "{{ n_9umat.outputs.result.number }}",
+            "playbook_key": "{{ n_9umat.outputs.result.playbook_key }}",
+            "playbooks": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_9d0t0.outputs.objects }}",
+              "items": "{{ n_9d0t0.outputs.objects[0] }}"
+            },
+            "roles": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_ucxev.outputs.userRoles }}",
+              "items": "{{ n_ucxev.outputs.userRoles[0] }}"
+            },
+            "user_id": "{{ __RUN__.outputs.userId }}",
+            "versions": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_mo4fq.outputs.objects }}",
+              "items": "{{ n_mo4fq.outputs.objects[0] }}"
+            }
+          }
+        },
+        "options": {
+          "disableLogging": true,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Plan the restore from the snapshot",
+        "title": "Execute Groovy code",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "nlfd7-1",
+        "id": "n_92m7e",
+        "index": 14,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_q7fo7.outputs.result.ok }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "no"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Nothing to restore?",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_92m7e@nlfd7-1@y",
+        "id": "n_bzcaq",
+        "index": 15,
+        "inputs": {
+          "result": {
+            "clauses_created": 0,
+            "clauses_deleted": 0,
+            "clauses_updated": 0,
+            "kept_cited": [],
+            "message": "{{ n_q7fo7.outputs.result.message }}",
+            "playbook_key": "{{ n_9umat.outputs.result.playbook_key }}",
+            "restored_from_version": "{{ n_9umat.outputs.result.number }}",
+            "success": false
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Report why, without writing anything",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "nlfd7-1",
+        "id": "n_82hmx",
+        "index": 16,
+        "inputs": {
+          "triggerInputCondition": {
+            "operator": "AND",
+            "filters": [
+              {
+                "property": "properties_playbook_clause",
+                "filter": {
+                  "operator": "IN",
+                  "value": "{{ n_q7fo7.outputs.result.candidates }}"
+                }
+              }
+            ]
+          },
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "OBJ_lb_contract_review_clause",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "page": {
+            "limit": 500,
+            "offset": 0,
+            "paginateBy": "OFFSET"
+          },
+          "fields": [
+            "properties.clause_key",
+            "properties.playbook_clause"
+          ],
+          "includeTotalCount": false,
+          "numberOfRecordsToFetch": "MULTIPLE",
+          "readThroughSessionVariables": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Find which of those clauses a contract review cites",
+        "title": "Fetch records",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "nlfd7-1",
+        "id": "n_c4zkh",
+        "index": 17,
+        "inputs": {
+          "output": {
+            "properties": {
+              "clauses_deleted": {
+                "title": "Clauses deleted",
+                "type": "integer"
+              },
+              "delete_keys": {
+                "items": {
+                  "type": "string"
+                },
+                "title": "Delete keys",
+                "type": "array"
+              },
+              "kept_cited": {
+                "items": {
+                  "type": "string"
+                },
+                "title": "Kept cited",
+                "type": "array"
+              },
+              "message": {
+                "title": "Message",
+                "type": "string"
+              }
+            },
+            "required": [
+              "message",
+              "delete_keys",
+              "clauses_deleted",
+              "kept_cited"
+            ],
+            "type": "object"
+          },
+          "input": {
+            "properties": {
+              "candidates": {
+                "items": {
+                  "type": "string"
+                },
+                "title": "Delete candidates",
+                "type": "array"
+              },
+              "cited": {
+                "items": {
+                  "type": "object"
+                },
+                "title": "Cited rows",
+                "type": "array"
+              },
+              "cited_truncated": {
+                "title": "Cited truncated",
+                "type": "boolean"
+              },
+              "clauses_created": {
+                "title": "Clauses created",
+                "type": "number"
+              },
+              "clauses_updated": {
+                "title": "Clauses updated",
+                "type": "number"
+              },
+              "number": {
+                "title": "Version number",
+                "type": "number"
+              },
+              "playbook_key": {
+                "title": "Playbook key",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "code": "def val = { String n -> binding.hasVariable(n) ? binding.getVariable(n) : null }\ndef txt = { v -> v == null ? '' : v.toString().trim() }\ndef num = { v ->\n  if (v == null) return 0L\n  if (v instanceof Number) return (v as Number).longValue()\n  def s = txt(v)\n  return s.isLong() ? (s as Long) : 0L\n}\ndef key = txt(val('playbook_key'))\ndef wanted = num(val('number'))\ndef updated = num(val('clauses_updated'))\ndef created = num(val('clauses_created'))\ndef cands = ((val('candidates') ?: []) as List).collect { txt(it) }.findAll { !it.isEmpty() && it != '__lb_no_such_clause__' }\ndef citedRows = (val('cited') ?: []) as List\ndef citedTruncated = txt(val('cited_truncated')).equalsIgnoreCase('true')\n\ndef citedKeys = [] as Set\ncitedRows.each { r ->\n  def p = (r instanceof Map && r['properties'] instanceof Map) ? r['properties'] : [:]\n  def pc = txt(p['playbook_clause'])\n  if (!pc.isEmpty()) citedKeys << pc\n}\n\ndef deletes = []\ndef kept = []\ncands.unique().sort().each { ck ->\n  // If the citation read was cut off, a cited clause could be missed: keep every candidate.\n  if (citedTruncated || citedKeys.contains(ck)) kept << ck.toString() else deletes << ck.toString()\n}\n\ndef message = 'Restored playbook ' + key + ' from version ' + wanted + ': ' + updated +\n  ' clauses updated, ' + created + ' created, ' + deletes.size() + ' deleted.'\nif (citedTruncated && !kept.isEmpty()) {\n  message = message + ' Kept ' + kept.size() + ' clause(s) the snapshot does not hold, because more than 500 contract review rows cite this playbook and not all could be checked: ' + kept.join(', ') + '.'\n} else if (!kept.isEmpty()) {\n  message = message + ' Kept ' + kept.size() + ' clause(s) a contract review still cites: ' + kept.join(', ') + '.'\n}\nmessage = message + ' version and published_version were left unchanged.'\nresult = [message: message.toString(), delete_keys: deletes, clauses_deleted: deletes.size(), kept_cited: kept]",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "candidates": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_q7fo7.outputs.result.candidates }}",
+              "items": "{{ n_q7fo7.outputs.result.candidates[0] }}"
+            },
+            "cited": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_82hmx.outputs.objects }}",
+              "items": "{{ n_82hmx.outputs.objects[0] }}"
+            },
+            "cited_truncated": "{{ n_82hmx.outputs.hasMore }}",
+            "clauses_created": "{{ n_q7fo7.outputs.result.clauses_created }}",
+            "clauses_updated": "{{ n_q7fo7.outputs.result.clauses_updated }}",
+            "number": "{{ n_9umat.outputs.result.number }}",
+            "playbook_key": "{{ n_9umat.outputs.result.playbook_key }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Split the candidates into deletes and kept citations",
+        "title": "Execute Groovy code",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_bulk_create_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "nlfd7-1",
+        "id": "n_1uoes",
+        "index": 18,
+        "inputs": {
+          "useRawPayload": false,
+          "object_type": "OBJ_lb_playbook_clause",
+          "records": {
+            "ua:type": "mappedArray",
+            "source": "{{ n_q7fo7.outputs.result.upserts }}",
+            "items": {
+              "clause_key": "{{ n_q7fo7.outputs.result.upserts[0].clause_key }}",
+              "clause_order": "{{ n_q7fo7.outputs.result.upserts[0].clause_order }}",
+              "covers": "{{ n_q7fo7.outputs.result.upserts[0].covers }}",
+              "fallback_1": "{{ n_q7fo7.outputs.result.upserts[0].fallback_1 }}",
+              "fallback_1_drafting": "{{ n_q7fo7.outputs.result.upserts[0].fallback_1_drafting }}",
+              "fallback_2": "{{ n_q7fo7.outputs.result.upserts[0].fallback_2 }}",
+              "fallback_2_drafting": "{{ n_q7fo7.outputs.result.upserts[0].fallback_2_drafting }}",
+              "fallback_3": "{{ n_q7fo7.outputs.result.upserts[0].fallback_3 }}",
+              "fallback_3_drafting": "{{ n_q7fo7.outputs.result.upserts[0].fallback_3_drafting }}",
+              "fallback_4": "{{ n_q7fo7.outputs.result.upserts[0].fallback_4 }}",
+              "fallback_4_drafting": "{{ n_q7fo7.outputs.result.upserts[0].fallback_4_drafting }}",
+              "not_acceptable": "{{ n_q7fo7.outputs.result.upserts[0].not_acceptable }}",
+              "not_acceptable_drafting": "{{ n_q7fo7.outputs.result.upserts[0].not_acceptable_drafting }}",
+              "playbook": "{{ n_q7fo7.outputs.result.upserts[0].playbook }}",
+              "section": "{{ n_q7fo7.outputs.result.upserts[0].section }}",
+              "section_order": "{{ n_q7fo7.outputs.result.upserts[0].section_order }}",
+              "starting_drafting": "{{ n_q7fo7.outputs.result.upserts[0].starting_drafting }}",
+              "starting_position": "{{ n_q7fo7.outputs.result.upserts[0].starting_position }}",
+              "title": "{{ n_q7fo7.outputs.result.upserts[0].title }}"
+            }
+          },
+          "skipIfBlank": false,
+          "skipUpdate": false,
+          "skipSchemaValidation": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Write the snapshot's clauses back",
+        "title": "Create or update records in bulk",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "loop",
+          "resourceName": "loop_for_each",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "nlfd7-1",
+        "id": "n_37jtm",
+        "index": 19,
+        "inputs": {
+          "listSource": "{{ n_c4zkh.outputs.result.delete_keys }}",
+          "captureIterations": true
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Delete the clauses the snapshot does not hold",
+        "title": "For each loop",
+        "type": "LOOP"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_delete_record_by_id",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_37jtm@nlfd7-1@l",
+        "id": "n_q3t3n",
+        "index": 20,
+        "inputs": {
+          "writeThroughSessionVariables": false,
+          "object_type": "OBJ_lb_playbook_clause",
+          "entityId": "{{ n_37jtm.outputs.item }}"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Delete one clause row",
+        "title": "Delete record by ID",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_update_record_fields_by_id",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "nlfd7-1",
+        "id": "n_gjlkx",
+        "index": 21,
+        "inputs": {
+          "recordId": "{{ n_9umat.outputs.result.playbook_key }}",
+          "writeThroughSessionVariables": false,
+          "object_type": "OBJ_lb_playbook",
+          "skipIfBlank": false,
+          "skipPermissionCheck": false,
+          "updateFields": [
+            {
+              "actionType": "SET",
+              "fieldName": "properties.updated_at",
+              "setValue": "{{ n_q7fo7.outputs.result.now }}"
+            }
+          ],
+          "skipSchemaValidation": true,
+          "unsetIfNull": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Stamp the playbook",
+        "title": "Update an existing record's fields",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "nlfd7-1",
+        "id": "n_bb8zl",
+        "index": 22,
+        "inputs": {
+          "result": {
+            "clauses_created": "{{ n_q7fo7.outputs.result.clauses_created }}",
+            "clauses_deleted": "{{ n_c4zkh.outputs.result.clauses_deleted }}",
+            "clauses_updated": "{{ n_q7fo7.outputs.result.clauses_updated }}",
+            "kept_cited": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_c4zkh.outputs.result.kept_cited }}",
+              "items": "{{ n_c4zkh.outputs.result.kept_cited[0] }}"
+            },
+            "message": "{{ n_c4zkh.outputs.result.message }}",
+            "playbook_key": "{{ n_9umat.outputs.result.playbook_key }}",
+            "restored_from_version": "{{ n_9umat.outputs.result.number }}",
+            "success": true
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Report what the restore changed",
+        "title": "Respond to automation",
+        "type": "STOP"
+      }
+    ],
+    "ownerUserId": -1,
+    "settings": {
+      "enableNodeLevelLogging": true,
+      "enableRunLogging": true,
+      "enableVariableLogging": true,
+      "route": {
+        "default": false,
+        "tierName": "global"
+      }
+    },
+    "standard": false,
+    "tags": [
+      "AI Generated",
+      "Nebula",
+      "Clavia-legal"
+    ],
+    "version": 23,
+    "entityType": "WORKFLOW_DEFINITION"
+  }
+}

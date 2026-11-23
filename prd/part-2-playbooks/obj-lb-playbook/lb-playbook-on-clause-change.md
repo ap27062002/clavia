@@ -50,9 +50,9 @@ questions: []
 examples: [obj-lb-playbook.lb-playbook-on-clause-change.x.a-title-edit-shows-unpublished-changes]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6ae1882cc683b83e439326f7_1.json "Stamps a playbook's updated_at whenever one of its clause rows is created, updated or deleted"
-  - be:entities/WORKFLOW_DEFINITION/6ae1882cc683b83e439326f7_1.json "Take the key from the row as it was before the change"
-  - be:entities/WORKFLOW_DEFINITION/6ae1882cc683b83e439326f7_1.json "Stamp the playbook's edit time"
+  - be:entities/WORKFLOW_DEFINITION/6ae1882cc683b83e439326f7_14.json "Stamps a playbook's updated_at whenever one of its clause rows is created, updated or deleted"
+  - be:entities/WORKFLOW_DEFINITION/6ae1882cc683b83e439326f7_14.json "Take the key from the row as it was before the change"
+  - be:entities/WORKFLOW_DEFINITION/6ae1882cc683b83e439326f7_14.json "Stamp the playbook's edit time"
 ```
 
 It stamps a published or an archived playbook the same way, so an import or a restore on a published
@@ -75,7 +75,7 @@ questions: []
 examples: [obj-lb-playbook.lb-playbook-on-clause-change.x.a-keyless-row]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6ae1882cc683b83e439326f7_1.json "Is there a key to stamp?"
+  - be:entities/WORKFLOW_DEFINITION/6ae1882cc683b83e439326f7_14.json "Is there a key to stamp?"
 ```
 
 #### obj-lb-playbook.lb-playbook-on-clause-change.r.a-gone-playbook-is-not-stamped · A clause change of a playbook that is gone writes nothing and ends without an error
@@ -94,7 +94,7 @@ examples: [obj-lb-playbook.lb-playbook-on-clause-change.x.a-real-delete]
 proofs: []
 sources:
   - pm:answers.md "yes, use the recommended option for each of the small two-way questions of part-2-playbooks"
-  - be:entities/WORKFLOW_DEFINITION/6ae1882cc683b83e439326f7_1.json "Stamp the playbook's edit time"
+  - be:entities/WORKFLOW_DEFINITION/6ae1882cc683b83e439326f7_14.json "Stamp the playbook's edit time"
 ```
 
 Today the stamp step stops the run on an error, and what an update of a missing row does on this

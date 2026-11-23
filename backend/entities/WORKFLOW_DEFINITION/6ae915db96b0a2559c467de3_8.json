@@ -1,0 +1,890 @@
+{
+  "schemaVersion": 1,
+  "key": "WORKFLOW_DEFINITION:6ae915db96b0a2559c467de3",
+  "entityType": "WORKFLOW_DEFINITION",
+  "id": "6ae915db96b0a2559c467de3",
+  "version": 8,
+  "cachedAt": "2026-11-23T16:45:44.625Z",
+  "source": "solution-refresh",
+  "ref": {
+    "id": "6ae915db96b0a2559c467de3",
+    "type": "WORKFLOW_DEFINITION",
+    "state": "COMPLETED"
+  },
+  "entity": {
+    "appsUsed": [],
+    "createdTime": 1794426237751,
+    "deleted": false,
+    "description": "NOT YET ABLE TO HAND OVER: runs every check of a playbook hand-over and then refuses, because the platform does not let an automation change ownerUserId. Only the current owner, or a caller holding the Legal or an Admin role and an Admin role, may; the new owner must hold the Legal role or an Admin role. Writes no history row. LB-294.",
+    "edges": [
+      {
+        "fromNodeId": "n_2rucr",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_us1nf",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_us1nf",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_ej4hi",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_us1nf",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_e8e2g",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_ej4hi",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_e8e2g",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_e8e2g",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_0v750",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_0v750",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_4r1we",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_0v750",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_6e8dl",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_4r1we",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_6e8dl",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_6e8dl",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_n8qol",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_n8qol",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_tpb46",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_tpb46",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_8iqmi",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_8iqmi",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_1dufc",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_1dufc",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_1gyie",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_1gyie",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_jlxo8",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_1gyie",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_2wo0f",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_jlxo8",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_2wo0f",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_2wo0f",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_qu8ke",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_2wo0f",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_eytgp",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_qu8ke",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_eytgp",
+        "type": "next"
+      }
+    ],
+    "id": "6ae915db96b0a2559c467de3",
+    "lastModifiedBy": 19752,
+    "lastPlatformUpdateBy": 19752,
+    "lastPlatformUpdateOn": 1795137082233,
+    "lcName": "lb | playbook.change_owner",
+    "modifiedTime": 1795137082233,
+    "name": "LB | playbook.change_owner",
+    "nodes": [
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_from_automation"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "uacc7-1",
+        "id": "n_2rucr",
+        "index": 1,
+        "inputs": {
+          "result": {
+            "type": "object",
+            "properties": {
+              "success": {
+                "type": "boolean",
+                "title": "Success"
+              },
+              "message": {
+                "type": "string",
+                "title": "Message"
+              },
+              "playbook_key": {
+                "type": "string",
+                "title": "Playbook key"
+              },
+              "owner": {
+                "type": "string",
+                "title": "Owner user id"
+              }
+            },
+            "required": [
+              "success",
+              "message"
+            ]
+          },
+          "setup": {
+            "type": "object",
+            "properties": {
+              "playbook_key": {
+                "type": "string",
+                "title": "Playbook key"
+              },
+              "new_owner_user_id": {
+                "type": "string",
+                "title": "New owner user id"
+              }
+            },
+            "required": [
+              "playbook_key",
+              "new_owner_user_id"
+            ]
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Trigger from automation",
+        "trigger": {
+          "type": "CALLABLE"
+        },
+        "type": "START"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "uacc7-1",
+        "id": "n_us1nf",
+        "index": 2,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ __RUN__.outputs.isAnonymousUser }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": true
+              }
+            },
+            {
+              "property": "{{ __RUN__.outputs.userId }}",
+              "filter": {
+                "operator": "MISSING"
+              }
+            },
+            {
+              "property": "{{ __RUN__.outputs.userId }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": 0
+              }
+            },
+            {
+              "property": "{{ __RUN__.outputs.userId }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": -1
+              }
+            }
+          ],
+          "operator": "OR"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Rule 1: refuse an anonymous or missing caller before anything else",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_us1nf@uacc7-1@y",
+        "id": "n_ej4hi",
+        "index": 3,
+        "inputs": {
+          "result": {
+            "success": false,
+            "message": "Only the owner or a legal admin can change the owner. Nothing was changed.",
+            "playbook_key": "=\"\"",
+            "owner": "=\"\""
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Refuse: not signed in",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceName": "code_by_unifyapps_javascript",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "uacc7-1",
+        "id": "n_e8e2g",
+        "index": 4,
+        "inputs": {
+          "output": {
+            "type": "object",
+            "properties": {
+              "ok": {
+                "type": "boolean"
+              },
+              "message": {
+                "type": "string"
+              },
+              "playbook_key": {
+                "type": "string"
+              },
+              "new_owner": {
+                "type": "string"
+              }
+            }
+          },
+          "input": {
+            "type": "object",
+            "properties": {
+              "playbook_key": {
+                "type": "string"
+              },
+              "new_owner_user_id": {
+                "type": "string"
+              }
+            }
+          },
+          "code": "function given(v) { return typeof v !== 'undefined' && v !== null && String(v).trim() !== ''; }\nvar key = (typeof playbook_key !== 'undefined' && given(playbook_key)) ? String(playbook_key).trim() : '';\nvar who = (typeof new_owner_user_id !== 'undefined' && given(new_owner_user_id)) ? String(new_owner_user_id).trim() : '';\nvar out = { ok: false, message: '', playbook_key: key, new_owner: who };\nif (key === '') out.message = 'playbook_key is required. Nothing was changed.';\nelse if (key.length > 200) out.message = 'playbook_key must be at most 200 characters. Nothing was changed.';\nelse if (who === '') out.message = 'new_owner_user_id is required. Nothing was changed.';\nelse if (!/^[1-9][0-9]{0,18}$/.test(who)) out.message = 'new_owner_user_id must be a platform user id (digits only). Nothing was changed.';\nelse { out.ok = true; out.message = 'Inputs accepted.'; }\nresult = out;",
+          "isAsync": false,
+          "parameters": {
+            "playbook_key": "{{ n_2rucr.outputs.playbook_key }}",
+            "new_owner_user_id": "{{ n_2rucr.outputs.new_owner_user_id }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Rule 2: check the inputs",
+        "title": "Execute Javascript",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "uacc7-1",
+        "id": "n_0v750",
+        "index": 5,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_e8e2g.outputs.result.ok }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": false
+              }
+            },
+            {
+              "property": "{{ n_e8e2g.outputs.result.ok }}",
+              "filter": {
+                "operator": "MISSING"
+              }
+            }
+          ],
+          "operator": "OR"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Inputs refused?",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_0v750@uacc7-1@y",
+        "id": "n_4r1we",
+        "index": 6,
+        "inputs": {
+          "result": {
+            "success": false,
+            "message": "{{ n_e8e2g.outputs.result.message }}",
+            "playbook_key": "=\"\"",
+            "owner": "=\"\""
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Report the bad input",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "uacc7-1",
+        "id": "n_6e8dl",
+        "index": 7,
+        "inputs": {
+          "triggerInputCondition": {
+            "operator": "AND",
+            "filters": [
+              {
+                "property": "properties_playbook_key",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "{{ n_e8e2g.outputs.result.playbook_key }}"
+                }
+              }
+            ]
+          },
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "OBJ_lb_playbook",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "page": {
+            "paginateBy": "OFFSET",
+            "limit": 1,
+            "offset": 0
+          },
+          "numberOfRecordsToFetch": "MULTIPLE",
+          "readThroughSessionVariables": false,
+          "includeTotalCount": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Read the playbook (whole row: a field projection drops ownerUserId)",
+        "title": "Fetch records",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "uacc7-1",
+        "id": "n_n8qol",
+        "index": 8,
+        "inputs": {
+          "triggerInputCondition": {
+            "operator": "AND",
+            "filters": [
+              {
+                "property": "properties_key",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "default"
+                }
+              }
+            ]
+          },
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "legal_intake_settings",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "page": {
+            "limit": 1,
+            "offset": 0,
+            "paginateBy": "OFFSET"
+          },
+          "fields": [
+            "properties.legalAccess"
+          ],
+          "includeTotalCount": false,
+          "numberOfRecordsToFetch": "MULTIPLE",
+          "readThroughSessionVariables": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Read who counts as legal on this tenant (Settings legalAccess)",
+        "title": "Fetch records",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "standard_entities",
+          "resourceName": "standard_entities_fetch_users_roles",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "uacc7-1",
+        "id": "n_tpb46",
+        "index": 9,
+        "inputs": {
+          "applicationId": "=IF(ISBLANK({{ n_n8qol.outputs.objects[0].properties.legalAccess.applicationId }}), \"app-7d0745e1e831\", {{ n_n8qol.outputs.objects[0].properties.legalAccess.applicationId }})",
+          "user": "{{ __RUN__.outputs.userId }}"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Read the caller's roles (a failed read counts as not legal)",
+        "title": "Fetch users roles",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "standard_entities",
+          "resourceName": "standard_entities_fetch_users_roles",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "uacc7-1",
+        "id": "n_8iqmi",
+        "index": 10,
+        "inputs": {
+          "applicationId": "=IF(ISBLANK({{ n_n8qol.outputs.objects[0].properties.legalAccess.applicationId }}), \"app-7d0745e1e831\", {{ n_n8qol.outputs.objects[0].properties.legalAccess.applicationId }})",
+          "user": "{{ n_e8e2g.outputs.result.new_owner }}"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Read the new owner's roles (a failed read counts as not legal)",
+        "title": "Fetch users roles",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceName": "code_by_unifyapps_javascript",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "uacc7-1",
+        "id": "n_1dufc",
+        "index": 11,
+        "inputs": {
+          "output": {
+            "type": "object",
+            "properties": {
+              "ok": {
+                "type": "boolean"
+              },
+              "same": {
+                "type": "boolean"
+              },
+              "message": {
+                "type": "string"
+              },
+              "record_id": {
+                "type": "string"
+              },
+              "current_owner": {
+                "type": "string"
+              }
+            }
+          },
+          "input": {
+            "type": "object",
+            "properties": {
+              "userId": {
+                "type": "string"
+              },
+              "anon": {
+                "type": "boolean"
+              },
+              "playbooks": {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                }
+              },
+              "caller_roles": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "new_roles": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "new_owner": {
+                "type": "string"
+              },
+              "legalAccess": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          },
+          "code": "// side and level come only from legal_intake_settings.legalAccess (dec.2026-11-19.side-and-level-roles-given-by-six-teams): never a team, never an id kept in code,\n// no fallback; an empty or unreadable key counts nobody in. Share roles (Admin, Contributor, Commenter on one item) are never a side or a level.\nfunction idsIn(v) { var s = ''; try { v = plain(v); s = (v !== null && typeof v === 'object') ? JSON.stringify(v) : String(v === undefined || v === null ? '' : v); } catch (e) { s = String(v); } return (s.match(/\\b[0-9a-fA-F]{24}\\b/g) || []).map(function (x) { return x.toLowerCase(); }); }\nvar LEGAL_ACCESS_T = plain(typeof legalAccess !== 'undefined' ? legalAccess : null) || {};\nvar LEGAL_SIDE = idsIn(LEGAL_ACCESS_T.legalSideRoleIds);\nvar ADMIN_LEVEL = idsIn(LEGAL_ACCESS_T.adminRoleIds);\nfunction plain(v) { if (v !== null && typeof v === 'object' && typeof v.toJSONString === 'function') return JSON.parse(String(v.toJSONString())); if (Array.isArray(v)) return v.map(plain); return v; }\nfunction given(v) { return typeof v !== 'undefined' && v !== null && String(v).trim() !== ''; }\nfunction list(v) { var p = plain(v); if (!Array.isArray(p)) return []; return p.map(function (r) { return String(r); }); }\nfunction holds(roles, ids) { return ids.length > 0 && ids.some(function (id) { return roles.indexOf(id) >= 0; }); }\nvar IN = {\n  userId: typeof userId !== 'undefined' ? userId : null,\n  anon: typeof anon !== 'undefined' ? anon : null,\n  playbooks: typeof playbooks !== 'undefined' ? playbooks : null,\n  caller_roles: typeof caller_roles !== 'undefined' ? caller_roles : null,\n  new_roles: typeof new_roles !== 'undefined' ? new_roles : null,\n  new_owner: typeof new_owner !== 'undefined' ? new_owner : null\n};\nfunction main() {\n  var out = { ok: false, same: false, message: 'Only the owner or a legal admin can change the owner. Nothing was changed.', record_id: '', current_owner: '' };\n  var uid = given(IN.userId) ? String(IN.userId).trim() : '';\n  var isAnon = given(IN.anon) && String(IN.anon) === 'true';\n  if (isAnon || uid === '' || uid === '0' || uid === '-1' || uid === 'undefined' || uid === 'null') return out;\n  var pbs = plain(IN.playbooks); if (!Array.isArray(pbs)) pbs = [];\n  var pb = pbs.length > 0 ? pbs[0] : null;\n  if (!pb || !given(pb.id)) { out.message = 'Playbook not found'; return out; }\n  var owner = given(pb.ownerUserId) ? String(pb.ownerUserId).trim() : '';\n  out.record_id = String(pb.id);\n  out.current_owner = owner;\n  var mine = idsIn(IN.caller_roles);\n  var isOwner = owner !== '' && owner === uid;\n  var isLegalAdmin = holds(mine, LEGAL_SIDE) && holds(mine, ADMIN_LEVEL);\n  if (!isOwner && !isLegalAdmin) return out;\n  var target = given(IN.new_owner) ? String(IN.new_owner).trim() : '';\n  if (!holds(idsIn(IN.new_roles), LEGAL_SIDE)) { out.message = 'The new owner must be on the Legal team. Nothing was changed.'; return out; }\n  out.ok = true;\n  if (target === owner) { out.same = true; out.message = 'User ' + target + ' already owns this playbook. Nothing was changed.'; return out; }\n  out.message = 'Checks passed for a hand-over to user ' + target + '.';\n  return out;\n}\nresult = main();",
+          "isAsync": false,
+          "parameters": {
+            "userId": "{{ __RUN__.outputs.userId }}",
+            "anon": "{{ __RUN__.outputs.isAnonymousUser }}",
+            "playbooks": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_6e8dl.outputs.objects }}",
+              "items": "{{ n_6e8dl.outputs.objects[0] }}"
+            },
+            "caller_roles": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_tpb46.outputs.userRoles }}",
+              "items": "{{ n_tpb46.outputs.userRoles[0] }}"
+            },
+            "new_roles": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_8iqmi.outputs.userRoles }}",
+              "items": "{{ n_8iqmi.outputs.userRoles[0] }}"
+            },
+            "new_owner": "{{ n_e8e2g.outputs.result.new_owner }}",
+            "legalAccess": "{{ n_n8qol.outputs.objects[0].properties.legalAccess }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Rules 3 to 6: found, caller allowed, new owner Legal, already the owner",
+        "title": "Execute Javascript",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "uacc7-1",
+        "id": "n_1gyie",
+        "index": 12,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_1dufc.outputs.result.ok }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": false
+              }
+            },
+            {
+              "property": "{{ n_1dufc.outputs.result.ok }}",
+              "filter": {
+                "operator": "MISSING"
+              }
+            }
+          ],
+          "operator": "OR"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Refused?",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_1gyie@uacc7-1@y",
+        "id": "n_jlxo8",
+        "index": 13,
+        "inputs": {
+          "result": {
+            "success": false,
+            "message": "{{ n_1dufc.outputs.result.message }}",
+            "playbook_key": "{{ n_e8e2g.outputs.result.playbook_key }}",
+            "owner": "{{ n_1dufc.outputs.result.current_owner }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Report the refusal, changing nothing",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "uacc7-1",
+        "id": "n_2wo0f",
+        "index": 14,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_1dufc.outputs.result.same }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": true
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Already the owner?",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_2wo0f@uacc7-1@y",
+        "id": "n_qu8ke",
+        "index": 15,
+        "inputs": {
+          "result": {
+            "success": true,
+            "message": "{{ n_1dufc.outputs.result.message }}",
+            "playbook_key": "{{ n_e8e2g.outputs.result.playbook_key }}",
+            "owner": "{{ n_1dufc.outputs.result.current_owner }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Report that nothing needed to change",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "uacc7-1",
+        "id": "n_eytgp",
+        "index": 16,
+        "inputs": {
+          "result": {
+            "success": false,
+            "message": "Changing the owner is not available yet. Nothing was changed.",
+            "playbook_key": "{{ n_e8e2g.outputs.result.playbook_key }}",
+            "owner": "{{ n_1dufc.outputs.result.current_owner }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Rule 7 is not built: the platform does not let an automation set ownerUserId (LB-294 proof, 2026-11-03), so nothing is written",
+        "title": "Respond to automation",
+        "type": "STOP"
+      }
+    ],
+    "ownerUserId": 201467,
+    "settings": {
+      "enableNodeLevelLogging": true,
+      "enableRunLogging": true,
+      "enableVariableLogging": true,
+      "route": {
+        "default": false,
+        "tierName": "global"
+      }
+    },
+    "standard": false,
+    "tags": [
+      "AI Generated",
+      "Nebula",
+      "Clavia-legal"
+    ],
+    "version": 8,
+    "entityType": "WORKFLOW_DEFINITION"
+  }
+}

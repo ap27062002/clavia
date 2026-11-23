@@ -1,0 +1,832 @@
+{
+  "schemaVersion": 1,
+  "key": "WORKFLOW_DEFINITION:6af8d0daefdf627c6509a730",
+  "entityType": "WORKFLOW_DEFINITION",
+  "id": "6af8d0daefdf627c6509a730",
+  "version": 5,
+  "cachedAt": "2026-11-23T16:45:44.215Z",
+  "source": "solution-refresh",
+  "ref": {
+    "id": "6af8d0daefdf627c6509a730",
+    "type": "WORKFLOW_DEFINITION",
+    "state": "COMPLETED"
+  },
+  "entity": {
+    "appsUsed": [],
+    "createdTime": 1794913902116,
+    "deleted": false,
+    "deployedVersion": 4,
+    "deploymentState": {
+      "deployedAt": 1794939551252,
+      "deployedBy": 19752,
+      "deployedDefinitionId": "6afc9a9f966cd44f1c78ebcc",
+      "deploymentNotes": "SharePoint host taken from the connection details when the caller sees them, else from the admin API answer (app users cannot see the org connection details)",
+      "status": "DEPLOYED",
+      "version": 4,
+      "workflowVersion": 4
+    },
+    "description": "Legal Brain's Add from SharePoint (chat and Repository Upload > SharePoint): the organization's SharePoint connection's access token, app details and connection details, for Microsoft's file picker. The connection is the one an admin set on the settings row legal_intake_settings (key default) at sharepoint.connectionId (the one SharePoint connection the whole app uses) (PM 2026-11-16: SharePoint is one organization connection); the caller cannot name another, and connectionId is ignored. A copy of the platform's Get Connection Auth More Details as QA runs it, on this environment's own admin API (QA: qa.unifyapps.com, tenant 1, ENV.admin_token_2909). It refuses an anonymous caller, and answers success false with no token when no organization connection is set. Variable and node logging are off so the token is not kept in run logs.",
+    "edges": [
+      {
+        "fromNodeId": "n_903f8",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_i0rmw",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_i0rmw",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_z186v",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_z186v",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_x2adg",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_x2adg",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_7hpur",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_7hpur",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_zdkb5",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_zdkb5",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_d7yjg",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_zdkb5",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_vcxt4",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_d7yjg",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_vcxt4",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_vcxt4",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_ht291",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_ht291",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_sxs93",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_sxs93",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_swwej",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_swwej",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_auum3",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_auum3",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_v7yjv",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_auum3",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_giikw",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_v7yjv",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_j1npw",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_j1npw",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_giikw",
+        "type": "next"
+      }
+    ],
+    "id": "6af8d0daefdf627c6509a730",
+    "lastModifiedBy": 19752,
+    "lastPlatformUpdateBy": 19752,
+    "lastPlatformUpdateOn": 1795004418938,
+    "lcName": "lb | sharepoint connection token",
+    "modifiedTime": 1795004418938,
+    "name": "LB | SharePoint connection token",
+    "nodes": [
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_from_automation"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "d5zxb-1",
+        "id": "n_903f8",
+        "index": 1,
+        "inputs": {
+          "result": {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [],
+            "properties": {
+              "success": {
+                "title": "Success",
+                "type": "boolean"
+              },
+              "message": {
+                "title": "Message",
+                "type": "string"
+              },
+              "appDetails": {
+                "title": "appDetails",
+                "type": "object"
+              },
+              "connectionDetails": {
+                "title": "connectionDetails",
+                "type": "object"
+              },
+              "accessToken": {
+                "type": "string",
+                "title": "Access Token"
+              }
+            }
+          },
+          "setup": {
+            "additionalProperties": false,
+            "type": "object",
+            "properties": {
+              "appName": {
+                "title": "appName",
+                "type": "string"
+              },
+              "connectionId": {
+                "title": "connectionId (ignored: the organization's connection is always used)",
+                "type": "string"
+              }
+            }
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Trigger from automation",
+        "trigger": {
+          "type": "CALLABLE"
+        },
+        "type": "START"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "d5zxb-1",
+        "id": "n_i0rmw",
+        "index": 2,
+        "inputs": {
+          "triggerInputCondition": {
+            "operator": "AND",
+            "filters": [
+              {
+                "property": "properties_key",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "default"
+                }
+              }
+            ]
+          },
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "legal_intake_settings",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "page": {
+            "limit": 1,
+            "paginateBy": "OFFSET"
+          },
+          "numberOfRecordsToFetch": "SINGLE",
+          "readThroughSessionVariables": false,
+          "includeTotalCount": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "The settings row: the organization's SharePoint connection",
+        "title": "Fetch records",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "d5zxb-1",
+        "id": "n_z186v",
+        "index": 3,
+        "inputs": {
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "connectionId": {
+                "title": "Connection id",
+                "type": "string"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "row": {
+                "additionalProperties": false,
+                "properties": {},
+                "title": "Row",
+                "type": "object"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "code": "def v = { String n -> binding.hasVariable(n) ? binding.getVariable(n) : null }\ndef str = { Object o -> o == null ? '' : o.toString().trim() }\ndef row = v('row')\ndef p = (row instanceof Map) ? (row.properties instanceof Map ? row.properties : row) : [:]\n// the app's one SharePoint connection, the one Open in Word uses (PM 2026-11-17: one org-level connection across the app)\ndef spc = (p.sharepoint instanceof Map) ? p.sharepoint : [:]\nString id = str(spc.connectionId)\nreturn [connectionId: (id ==~ /^[A-Za-z0-9_-]{6,64}$/) ? id : 'none']\n",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "row": "{{ n_i0rmw.outputs.properties }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "The organization's SharePoint connection id, or none",
+        "title": "Execute Groovy code",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "standard_entities",
+          "resourceName": "standard_entities_lookup_entities",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "d5zxb-1",
+        "id": "n_x2adg",
+        "index": 4,
+        "inputs": {
+          "keys": [
+            "{{ n_z186v.outputs.result.connectionId }}"
+          ],
+          "lookupType": "CONNECTION",
+          "type": "ByKeys"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "The connection, with its parent",
+        "title": "Lookup Request",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "d5zxb-1",
+        "id": "n_7hpur",
+        "index": 5,
+        "inputs": {
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "ok": {
+                "title": "Ok",
+                "type": "string"
+              },
+              "message": {
+                "title": "Message",
+                "type": "string"
+              },
+              "parentConnectionId": {
+                "title": "Parent Connection Id",
+                "type": "string"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "connectionId": {
+                "title": "Connection Id",
+                "type": "string"
+              },
+              "response": {
+                "additionalProperties": false,
+                "properties": {},
+                "title": "Response",
+                "type": "object"
+              },
+              "runCaller": {
+                "title": "Run caller",
+                "type": "string"
+              },
+              "isAnonymous": {
+                "title": "Is anonymous",
+                "type": "string"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "code": "def v = { String n -> binding.hasVariable(n) ? binding.getVariable(n) : null }\ndef str = { Object o -> o == null ? '' : o.toString().trim() }\ndef idOf = { Object o -> try { new BigDecimal(str(o)).longValue().toString() } catch (Exception e) { str(o) } }\nString id = str(v('connectionId'))\nString me = idOf(v('runCaller'))\nif (str(v('isAnonymous')).toLowerCase() == 'true' || !me || me == '0' || me == '-1') {\n  return [ok: 'no', message: 'Only a signed-in person can open SharePoint.', parentConnectionId: '']\n}\nif (!id || id == 'none') {\n  return [ok: 'no', message: 'SharePoint is not connected for your organization yet. Ask an admin to connect it.', parentConnectionId: '']\n}\ndef objects = (v('response') instanceof Map) ? ((Map) v('response')).objects : null\ndef conn = null\nif (objects instanceof Map) conn = ((Map) objects).get(id)\nelse if (objects instanceof Collection) conn = objects.find { it instanceof Map && str(it.id) == id }\n// an app user cannot see the organization's connection through this lookup: nothing seen is not a refusal (the admin API read below answers no token when it is really gone)\nif (conn instanceof Map && (conn.deleted == true || str(conn.active).toLowerCase() == 'false')) {\n  return [ok: 'no', message: \"Your organization's SharePoint connection is not available. Ask an admin to connect it again.\", parentConnectionId: '']\n}\nString parent = (conn instanceof Map) ? str(conn.parentConnectionId) : ''\nreturn [ok: 'yes', message: '', parentConnectionId: parent ? parent : null]\n",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "connectionId": "{{ n_z186v.outputs.result.connectionId }}",
+            "response": "{{ n_x2adg.outputs.response }}",
+            "runCaller": "{{ __RUN__.outputs.userId }}",
+            "isAnonymous": "{{ __RUN__.outputs.isAnonymousUser }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Only a signed-in person, and only the organization's connection",
+        "title": "Execute Groovy code",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "d5zxb-1",
+        "id": "n_zdkb5",
+        "index": 6,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_7hpur.outputs.result.ok }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "no"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "No organization connection, or not signed in",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_zdkb5@d5zxb-1@y",
+        "id": "n_d7yjg",
+        "index": 7,
+        "inputs": {
+          "result": {
+            "success": false,
+            "message": "{{ n_7hpur.outputs.result.message }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Refuse: no token",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "d5zxb-1",
+        "id": "n_vcxt4",
+        "index": 8,
+        "inputs": {
+          "triggerInputCondition": {
+            "operator": "AND",
+            "filters": [
+              {
+                "property": "properties_appName",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "microsoft_sharepoint"
+                }
+              }
+            ]
+          },
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "application_details",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "page": {
+            "limit": 20,
+            "paginateBy": "OFFSET"
+          },
+          "numberOfRecordsToFetch": "SINGLE",
+          "readThroughSessionVariables": false,
+          "includeTotalCount": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "The connector's app details",
+        "title": "Fetch records",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "standard_entities",
+          "resourceName": "standard_entities_get_connection_details",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "d5zxb-1",
+        "id": "n_ht291",
+        "index": 9,
+        "inputs": {
+          "connectionIds": [
+            "{{ n_z186v.outputs.result.connectionId }}"
+          ]
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "The connection's details (its domain)",
+        "title": "Get connection details",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "custom_http_endpoint",
+          "resourceName": "custom_http_endpoint_execute",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "d5zxb-1",
+        "id": "n_sxs93",
+        "index": 10,
+        "inputs": {
+          "isAsync": false,
+          "enableProxy": false,
+          "requestTimeoutInSecs": -1,
+          "httpMethod": "POST",
+          "connectionType": "DIRECT",
+          "sslVerify": true,
+          "path": "/api-endpoint/admin/connection/1/{{ n_z186v.outputs.result.connectionId }}",
+          "baseUrl": "https://qa.unifyapps.com",
+          "httpVersion": "HTTP_2",
+          "responseContentType": "HEADER_BASED",
+          "followRedirects": "NORMAL",
+          "headersList": [
+            {
+              "key": "x-admin-authorization",
+              "value": "{{ __ENV__.outputs.admin_token_2909 }}"
+            }
+          ],
+          "usePfxFileDetails": true,
+          "authType": "CUSTOM",
+          "requestContentType": "application/json",
+          "ignoreTrailingSlashes": false,
+          "certificateType": "CERT_STRING"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "retryRetryableWorkConfig": {
+            "captureRetries": false,
+            "count": 2147483647,
+            "enabled": false,
+            "initialDelay": 5000
+          },
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "The connection's credentials, from this environment's own admin API",
+        "title": "Execute REST request",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "d5zxb-1",
+        "id": "n_swwej",
+        "index": 11,
+        "inputs": {
+          "output": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [],
+            "properties": {
+              "access_token": {
+                "type": "string",
+                "title": "Access Token"
+              },
+              "domain": {
+                "type": "string",
+                "title": "Domain"
+              }
+            }
+          },
+          "input": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [],
+            "properties": {
+              "result": {
+                "type": "object",
+                "properties": {},
+                "additionalProperties": false,
+                "title": "Result"
+              },
+              "details": {
+                "type": "array",
+                "title": "Details"
+              }
+            }
+          },
+          "code": "def v = { String n -> binding.hasVariable(n) ? binding.getVariable(n) : null }\n// the SharePoint host: from the connection's details when the caller can see them, else from the admin API's answer (an app user cannot see the organization's connection details)\ndef findDomain\nfindDomain = { Object o, int depth -> if (depth > 6 || o == null) return null; if (o instanceof Map) { def d = o.get('domain'); if (d instanceof String && d.trim()) return d.trim(); for (def e : o.values()) { def f = findDomain(e, depth + 1); if (f) return f } } else if (o instanceof Collection) { for (def e : o) { def f = findDomain(e, depth + 1); if (f) return f } }; return null }\ndef res = v('result')\ndef domain = findDomain(v('details'), 0) ?: findDomain(res?.userInput, 0) ?: findDomain(res, 0)\nreturn [ access_token: res?.credentials?.values?.credentials?.access_token, domain: domain ]",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "result": "{{ n_sxs93.outputs.result }}",
+            "details": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_ht291.outputs.connectionDetails }}",
+              "items": "{{ n_ht291.outputs.connectionDetails[0] }}"
+            }
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "The access token in that answer",
+        "title": "Execute Groovy code",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "d5zxb-1",
+        "id": "n_auum3",
+        "index": 12,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_7hpur.outputs.result.parentConnectionId }}",
+              "filter": {
+                "operator": "EXISTS"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "A child connection reads its parent's details",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "standard_entities",
+          "resourceName": "standard_entities_get_connection_details",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_auum3@d5zxb-1@y",
+        "id": "n_v7yjv",
+        "index": 13,
+        "inputs": {
+          "connectionIds": [
+            "{{ n_7hpur.outputs.result.parentConnectionId }}"
+          ]
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Standard entities by UnifyApps",
+        "title": "Get connection details",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_auum3@d5zxb-1@y",
+        "id": "n_j1npw",
+        "index": 14,
+        "inputs": {
+          "result": {
+            "success": true,
+            "message": "=\"\"",
+            "appDetails": "{{ n_vcxt4.outputs.properties.details }}",
+            "connectionDetails": "{{ n_v7yjv.outputs.connectionDetails[0] }}",
+            "accessToken": "{{ n_swwej.outputs.result.access_token }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "d5zxb-1",
+        "id": "n_giikw",
+        "index": 15,
+        "inputs": {
+          "result": {
+            "success": true,
+            "message": "=\"\"",
+            "appDetails": "{{ n_vcxt4.outputs.properties.details }}",
+            "connectionDetails": {
+              "userInput": {
+                "domain": "{{ n_swwej.outputs.result.domain }}"
+              }
+            },
+            "accessToken": "{{ n_swwej.outputs.result.access_token }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Respond to automation",
+        "type": "STOP"
+      }
+    ],
+    "ownerUserId": 19752,
+    "settings": {
+      "enableNodeLevelLogging": false,
+      "enableRunLogging": true,
+      "enableVariableLogging": false,
+      "route": {
+        "default": false,
+        "tierName": "global"
+      }
+    },
+    "standard": false,
+    "tags": [
+      "AI Generated",
+      "UnifyApps Headless",
+      "Clavia-legal"
+    ],
+    "version": 5,
+    "entityType": "WORKFLOW_DEFINITION"
+  }
+}

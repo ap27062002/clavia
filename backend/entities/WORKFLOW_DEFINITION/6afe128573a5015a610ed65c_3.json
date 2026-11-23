@@ -1,0 +1,805 @@
+{
+  "schemaVersion": 1,
+  "key": "WORKFLOW_DEFINITION:6afe128573a5015a610ed65c",
+  "entityType": "WORKFLOW_DEFINITION",
+  "id": "6afe128573a5015a610ed65c",
+  "version": 3,
+  "cachedAt": "2026-11-23T16:45:44.003Z",
+  "source": "solution-refresh",
+  "ref": {
+    "id": "6afe128573a5015a610ed65c",
+    "type": "WORKFLOW_DEFINITION",
+    "state": "COMPLETED"
+  },
+  "entity": {
+    "appsUsed": [],
+    "createdTime": 1795035781905,
+    "deleted": false,
+    "deployedVersion": 3,
+    "deploymentState": {
+      "deployedAt": 1795086731197,
+      "deployedBy": -1,
+      "deployedDefinitionId": "6afed98b9bdae252940e71bc",
+      "deploymentNotes": "The busy check reads the called automation's answer at outputs.reason (a callable's answer is not under result).",
+      "status": "DEPLOYED",
+      "version": 3,
+      "workflowVersion": 2
+    },
+    "description": "When a change the request page's \"Where it stands\" line follows is saved (submit, status, assign, version, note or reply), asks Legal Intake | Refresh Summary to rewrite it. Debounced: of changes saved within 10 s of each other only the last asks, unless the line is over 60 s behind. Retries twice, 15 s apart, while another rewrite holds the job.",
+    "edges": [
+      {
+        "fromNodeId": "n_start",
+        "id": "next@n_start@n_wait",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_wait",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_wait",
+        "id": "next@n_wait@n_req",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_req",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_req",
+        "id": "next@n_req@n_recent",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_recent",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_recent",
+        "id": "next@n_recent@n_decide",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_decide",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_decide",
+        "id": "next@n_decide@n_skip",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_skip",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_skip",
+        "id": "if@n_skip@n_stop0",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_stop0",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_skip",
+        "id": "next@n_skip@n_call1",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_call1",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_call1",
+        "id": "next@n_call1@n_busy1",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_busy1",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_busy1",
+        "id": "if@n_busy1@n_stop1",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_stop1",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_busy1",
+        "id": "next@n_busy1@n_wait2",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_wait2",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_wait2",
+        "id": "next@n_wait2@n_call2",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_call2",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_call2",
+        "id": "next@n_call2@n_busy2",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_busy2",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_busy2",
+        "id": "if@n_busy2@n_stop2",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_stop2",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_busy2",
+        "id": "next@n_busy2@n_wait3",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_wait3",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_wait3",
+        "id": "next@n_wait3@n_call3",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_call3",
+        "type": "next"
+      }
+    ],
+    "grants": {
+      "configs": [
+        {
+          "permissions": [
+            "CE",
+            "VIEW_RUNS",
+            "V"
+          ],
+          "principalType": "GLOBAL"
+        }
+      ]
+    },
+    "id": "6afe128573a5015a610ed65c",
+    "lastModifiedBy": -1,
+    "lastPlatformUpdateBy": 195542,
+    "lastPlatformUpdateOn": 1795036107098,
+    "lcName": "legal intake | summary on activity",
+    "modifiedTime": 1795086732567,
+    "name": "Legal Intake | Summary On Activity",
+    "nodes": [
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceVersion": 471,
+          "resourceName": "storage_by_unifyapps_on_create_record"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_sa-1",
+        "id": "n_start",
+        "index": 1,
+        "inputs": {
+          "triggerInputCondition": {
+            "filters": [
+              {
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "submit"
+                },
+                "property": "{{ n_start.outputs.properties.ev }}"
+              },
+              {
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "status"
+                },
+                "property": "{{ n_start.outputs.properties.ev }}"
+              },
+              {
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "assign"
+                },
+                "property": "{{ n_start.outputs.properties.ev }}"
+              },
+              {
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "version"
+                },
+                "property": "{{ n_start.outputs.properties.ev }}"
+              },
+              {
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "note"
+                },
+                "property": "{{ n_start.outputs.properties.ev }}"
+              },
+              {
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "reply"
+                },
+                "property": "{{ n_start.outputs.properties.ev }}"
+              }
+            ],
+            "operator": "OR"
+          },
+          "object_type": "legal_activity"
+        },
+        "skip": false,
+        "subTitle": "A change the \"Where it stands\" line follows: submit, status, assign, version, note or reply",
+        "title": "New activity line",
+        "trigger": {
+          "type": "EVENT"
+        },
+        "type": "START"
+      },
+      {
+        "context": {
+          "appName": "delay",
+          "resourceVersion": 349,
+          "resourceName": "delay_for",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_sa-1",
+        "id": "n_wait",
+        "index": 2,
+        "inputs": {
+          "duration": 10,
+          "unit": "SECONDS"
+        },
+        "skip": false,
+        "subTitle": "Let the other lines of the same change land first",
+        "title": "Wait 10 s",
+        "type": "DELAY"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_sa-1",
+        "id": "n_req",
+        "index": 3,
+        "inputs": {
+          "triggerInputCondition": {
+            "filters": [
+              {
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "{{ n_start.outputs.properties.requestId }}"
+                },
+                "property": "id"
+              }
+            ],
+            "operator": "AND"
+          },
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "legal_request",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "page": {
+            "limit": 1,
+            "offset": 0,
+            "paginateBy": "OFFSET"
+          },
+          "includeTotalCount": false,
+          "numberOfRecordsToFetch": "MULTIPLE",
+          "readThroughSessionVariables": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "The request: its stored line and when it was written",
+        "title": "Fetch records",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_sa-1",
+        "id": "n_recent",
+        "index": 4,
+        "inputs": {
+          "triggerInputCondition": {
+            "filters": [
+              {
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "{{ n_start.outputs.properties.requestId }}"
+                },
+                "property": "properties_requestId"
+              },
+              {
+                "filters": [
+                  {
+                    "filter": {
+                      "operator": "EQUAL",
+                      "value": "submit"
+                    },
+                    "property": "properties_ev"
+                  },
+                  {
+                    "filter": {
+                      "operator": "EQUAL",
+                      "value": "status"
+                    },
+                    "property": "properties_ev"
+                  },
+                  {
+                    "filter": {
+                      "operator": "EQUAL",
+                      "value": "assign"
+                    },
+                    "property": "properties_ev"
+                  },
+                  {
+                    "filter": {
+                      "operator": "EQUAL",
+                      "value": "version"
+                    },
+                    "property": "properties_ev"
+                  },
+                  {
+                    "filter": {
+                      "operator": "EQUAL",
+                      "value": "reply"
+                    },
+                    "property": "properties_ev"
+                  },
+                  {
+                    "filter": {
+                      "operator": "EQUAL",
+                      "value": "note"
+                    },
+                    "property": "properties_ev"
+                  }
+                ],
+                "operator": "OR"
+              }
+            ],
+            "operator": "AND"
+          },
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "legal_activity",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "sortBy": [
+            {
+              "field": "properties_at",
+              "order": "DESC"
+            }
+          ],
+          "translationsOption": "DEFAULT",
+          "page": {
+            "limit": 25,
+            "offset": 0,
+            "paginateBy": "OFFSET"
+          },
+          "includeTotalCount": false,
+          "numberOfRecordsToFetch": "MULTIPLE",
+          "readThroughSessionVariables": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "The newest changes of the request the line follows",
+        "title": "Fetch records",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_sa-1",
+        "id": "n_decide",
+        "index": 5,
+        "inputs": {
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "ask": {
+                "type": "boolean"
+              },
+              "behindMs": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "requestId": {
+                "type": "string"
+              },
+              "why": {
+                "type": "string"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "activity": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "recent": {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "request": {
+                "additionalProperties": true,
+                "type": "object"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "code": "def asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef low = { Object v -> str(v).toLowerCase() }\ndef toMs = { Object v ->\n    if (v == null) return null\n    if (v instanceof Number) { long n = ((Number) v).longValue(); return n > 0 ? n : null }\n    String t = str(v)\n    if (!(t ==~ /\\d+(\\.\\d+)?/)) return null\n    try { long n = new BigDecimal(t).longValue(); return n > 0 ? n : null } catch (Exception e) { return null }\n}\n// the same rule as Refresh Summary's \"Is the stored gist stale\", so a line is asked for exactly when it would be rewritten\ndef byPerson = { Map a -> Map w = asMap(a.who); String n = low(w.name); n != 'clavia' && (str(w.userId) || str(w.email) || n) }\ndef meaningful = { Map a ->\n    String ev = low(a.ev), wt = low(a.what)\n    if (ev == 'submit' || ev == 'status') return true\n    if (ev == 'assign') return !wt.startsWith('could not')\n    if (ev == 'version') return wt ==~ /^(added|published|uploaded|new version|saved).*/\n    if (ev == 'reply' || ev == 'note') return byPerson(a)\n    return false\n}\ndef atOf = { Map a -> (toMs(a.at) ?: 0L) as long }\n\nMap me = asMap(binding.hasVariable('activity') ? activity : null)\nMap mine = asMap(me.properties)\nString meId = str(me.id)\nString reqId = str(mine.requestId)\nlong now = System.currentTimeMillis()\nlong myAt = (toMs(mine.at) ?: toMs(me.createdTime) ?: now) as long\nMap rec = asMap(binding.hasVariable('request') ? request : null)\nMap r = asMap(rec.properties)\nlong gistAt = (toMs(r.gistAt) ?: 0L) as long\nList rows = asList(binding.hasVariable('recent') ? recent : null).collect { Object o -> [id: str(asMap(o).id)] + asMap(asMap(o).properties) }.findAll { meaningful(it) }\n\n// debounce: of a run of changes, only the last one's run asks; a line already over 60 s behind is asked for anyway\nboolean ask = false\nString why\nif (!reqId || !str(rec.id) || r.removed == true) why = 'request gone'\nelse if (!meaningful(mine)) why = 'not a change the line follows'\nelse if (myAt <= gistAt) why = 'the line already covers it'\nelse {\n    List newer = rows.findAll { str(it.id) != meId && atOf(it) > myAt }\n    long oldest = (rows.findAll { atOf(it) > gistAt }.collect { atOf(it) }.min() ?: myAt) as long\n    if (!newer) { ask = true; why = 'last change of the run' }\n    else if (now - oldest > 60000L) { ask = true; why = 'line over 60 s behind' }\n    else why = 'a newer change will ask'\n}\nreturn [ask: ask, why: why, requestId: reqId, behindMs: gistAt > 0 ? now - gistAt : null]\n",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "activity": "{{ n_start.outputs }}",
+            "recent": {
+              "items": "{{ n_recent.outputs.objects[0] }}",
+              "source": "{{ n_recent.outputs.objects }}",
+              "ua:type": "mappedArray"
+            },
+            "request": "{{ n_req.outputs.objects[0] }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Ask now? Only the last change of a run asks; a line over 60 s behind is asked for anyway",
+        "title": "Execute Groovy code",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_sa-1",
+        "id": "n_skip",
+        "index": 6,
+        "inputs": {
+          "filters": [
+            {
+              "filter": {
+                "operator": "EQUAL",
+                "value": "false"
+              },
+              "property": "{{ n_decide.outputs.result.ask }}"
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Not asking now?",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "stop"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_skip@_sa-1@y",
+        "id": "n_stop0",
+        "index": 7,
+        "skip": false,
+        "subTitle": "Nothing to ask",
+        "title": "Stop",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_call_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "_sa-1",
+        "id": "n_call1",
+        "index": 8,
+        "inputs": {
+          "automationId": "6ae500e33687116aedcd57db",
+          "runtimeConnections": {},
+          "synchronous": true,
+          "parameters": {
+            "id": "{{ n_decide.outputs.result.requestId }}"
+          },
+          "version": "-1",
+          "executeOnSameVM": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Refresh Summary: rewrites the line only if it is behind, one rewrite at a time",
+        "title": "Rewrite the line",
+        "type": "CALL_WORKFLOW"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_sa-1",
+        "id": "n_busy1",
+        "index": 9,
+        "inputs": {
+          "filters": [
+            {
+              "filter": {
+                "operator": "NOT_EQUAL",
+                "value": "busy"
+              },
+              "property": "{{ n_call1.outputs.reason }}"
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Done, or not busy?",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "stop"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_busy1@_sa-1@y",
+        "id": "n_stop1",
+        "index": 10,
+        "skip": false,
+        "subTitle": "Asked",
+        "title": "Stop",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "delay",
+          "resourceVersion": 349,
+          "resourceName": "delay_for",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_sa-1",
+        "id": "n_wait2",
+        "index": 11,
+        "inputs": {
+          "duration": 15,
+          "unit": "SECONDS"
+        },
+        "skip": false,
+        "subTitle": "Another rewrite was running",
+        "title": "Wait 15 s",
+        "type": "DELAY"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_call_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "_sa-1",
+        "id": "n_call2",
+        "index": 12,
+        "inputs": {
+          "automationId": "6ae500e33687116aedcd57db",
+          "runtimeConnections": {},
+          "synchronous": true,
+          "parameters": {
+            "id": "{{ n_decide.outputs.result.requestId }}"
+          },
+          "version": "-1",
+          "executeOnSameVM": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Refresh Summary: rewrites the line only if it is behind, one rewrite at a time",
+        "title": "Rewrite the line, again",
+        "type": "CALL_WORKFLOW"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_sa-1",
+        "id": "n_busy2",
+        "index": 13,
+        "inputs": {
+          "filters": [
+            {
+              "filter": {
+                "operator": "NOT_EQUAL",
+                "value": "busy"
+              },
+              "property": "{{ n_call2.outputs.reason }}"
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Done, or not busy?",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "stop"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_busy2@_sa-1@y",
+        "id": "n_stop2",
+        "index": 14,
+        "skip": false,
+        "subTitle": "Asked",
+        "title": "Stop",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "delay",
+          "resourceVersion": 349,
+          "resourceName": "delay_for",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_sa-1",
+        "id": "n_wait3",
+        "index": 15,
+        "inputs": {
+          "duration": 15,
+          "unit": "SECONDS"
+        },
+        "skip": false,
+        "subTitle": "Another rewrite was still running",
+        "title": "Wait 15 s",
+        "type": "DELAY"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_call_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "_sa-1",
+        "id": "n_call3",
+        "index": 16,
+        "inputs": {
+          "automationId": "6ae500e33687116aedcd57db",
+          "runtimeConnections": {},
+          "synchronous": true,
+          "parameters": {
+            "id": "{{ n_decide.outputs.result.requestId }}"
+          },
+          "version": "-1",
+          "executeOnSameVM": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Refresh Summary: rewrites the line only if it is behind, one rewrite at a time",
+        "title": "Rewrite the line, last try",
+        "type": "CALL_WORKFLOW"
+      }
+    ],
+    "ownerUserId": 195542,
+    "settings": {
+      "enableNodeLevelLogging": true,
+      "enableRunLogging": true,
+      "enableVariableLogging": true,
+      "route": {
+        "default": false,
+        "tierName": "global"
+      }
+    },
+    "standard": true,
+    "tags": [
+      "Clavia-legal"
+    ],
+    "version": 3,
+    "entityType": "WORKFLOW_DEFINITION"
+  }
+}

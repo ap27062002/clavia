@@ -1,0 +1,415 @@
+{
+  "schemaVersion": 1,
+  "key": "WORKFLOW_DEFINITION:6aec2caacdb10a12527c9d68",
+  "entityType": "WORKFLOW_DEFINITION",
+  "id": "6aec2caacdb10a12527c9d68",
+  "version": 1,
+  "cachedAt": "2026-11-23T16:45:44.700Z",
+  "source": "solution-refresh",
+  "ref": {
+    "id": "6aec2caacdb10a12527c9d68",
+    "type": "WORKFLOW_DEFINITION",
+    "state": "COMPLETED"
+  },
+  "entity": {
+    "appsUsed": [
+      "microsoft_sharepoint"
+    ],
+    "createdTime": 1794426237798,
+    "deleted": false,
+    "description": "Throwaway test helper for LB-493: appends a sentence or a Word comment to a SharePoint .docx and uploads it back. Delete after the test.",
+    "edges": [
+      {
+        "fromNodeId": "n_v8fpb",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_kkg9m",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_kkg9m",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_99z6d",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_99z6d",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_p9r8w",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_p9r8w",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_a45xo",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_a45xo",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_d0yda",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_d0yda",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_fds62",
+        "type": "next"
+      }
+    ],
+    "id": "6aec2caacdb10a12527c9d68",
+    "lastModifiedBy": 201467,
+    "lastPlatformUpdateBy": 201467,
+    "lastPlatformUpdateOn": 1794426237798,
+    "lcName": "qa lb-493 file editor - delete me",
+    "modifiedTime": 1794426237798,
+    "name": "QA LB-493 file editor - delete me",
+    "nodes": [
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_from_automation"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "3vmjp-1",
+        "id": "n_v8fpb",
+        "index": 1,
+        "inputs": {
+          "result": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [],
+            "properties": {
+              "ok": {
+                "type": "boolean"
+              },
+              "error": {
+                "type": "string"
+              },
+              "modified": {
+                "type": "string"
+              }
+            }
+          },
+          "setup": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [],
+            "properties": {
+              "folder": {
+                "type": "string"
+              },
+              "folderEnc": {
+                "type": "string"
+              },
+              "fileName": {
+                "type": "string"
+              },
+              "sentence": {
+                "type": "string"
+              },
+              "comment": {
+                "type": "string"
+              },
+              "empty": {
+                "type": "boolean"
+              }
+            }
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Trigger from automation",
+        "trigger": {
+          "type": "CALLABLE"
+        },
+        "type": "START"
+      },
+      {
+        "context": {
+          "appName": "microsoft_sharepoint",
+          "connectionId": "6a5dd9741001c143f099d23d",
+          "resourceName": "microsoft_sharepoint_download_file_lib",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "3vmjp-1",
+        "id": "n_kkg9m",
+        "index": 2,
+        "inputs": {
+          "site_name": "sites/chargepointlegalusecase",
+          "parent_folder": "{{ n_v8fpb.outputs.folder }}",
+          "file_name": "{{ n_v8fpb.outputs.fileName }}",
+          "siteType": "sites"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Download the file",
+        "title": "Download file",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "utility_by_unifyapps",
+          "resourceName": "utility_by_unifyapps_download_file_as_string",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "3vmjp-1",
+        "id": "n_99z6d",
+        "index": 3,
+        "inputs": {
+          "file": "{{ n_kkg9m.outputs.file }}",
+          "encoding": "base64"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "As base64",
+        "title": "Download file as string",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceName": "code_by_unifyapps_python",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "3vmjp-1",
+        "id": "n_p9r8w",
+        "index": 4,
+        "inputs": {
+          "output": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [],
+            "properties": {
+              "error": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              }
+            }
+          },
+          "input": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [],
+            "properties": {
+              "b64": {
+                "type": "string"
+              },
+              "sentence": {
+                "type": "string"
+              },
+              "comment": {
+                "type": "string"
+              },
+              "empty": {
+                "type": "boolean"
+              },
+              "name": {
+                "type": "string"
+              }
+            }
+          },
+          "configurationMode": "DEFAULT",
+          "code": "import base64, io, re, zipfile\nfrom lxml import etree\nW='http://schemas.openxmlformats.org/wordprocessingml/2006/main'\nR='http://schemas.openxmlformats.org/officeDocument/2006/relationships'\nq=lambda t:'{%s}%s'%(W,t)\ndef _run():\n    data=base64.b64decode(globals().get('b64') or '')\n    if not data: return {'error':'no file','name':''}\n    sentence=globals().get('sentence') or ''\n    comment=globals().get('comment') or ''\n    zin=zipfile.ZipFile(io.BytesIO(data))\n    parts={i.filename:zin.read(i.filename) for i in zin.infolist()}\n    doc=etree.fromstring(parts['word/document.xml'])\n    body=doc.find(q('body'))\n    if str(globals().get('empty') or '').lower()=='true':\n        for p in list(body.findall(q('p'))): body.remove(p)\n        for tb in list(body.findall(q('tbl'))): body.remove(tb)\n        ep=etree.Element(q('p'))\n        sect=body.find(q('sectPr'))\n        if sect is not None: sect.addprevious(ep)\n        else: body.append(ep)\n    if sentence:\n        p=etree.Element(q('p')); r=etree.SubElement(p,q('r')); t=etree.SubElement(r,q('t')); t.text=sentence\n        t.set('{http://www.w3.org/XML/1998/namespace}space','preserve')\n        sect=body.find(q('sectPr'))\n        if sect is not None: sect.addprevious(p)\n        else: body.append(p)\n    if comment:\n        cx=parts.get('word/comments.xml')\n        croot=etree.fromstring(cx) if cx else etree.Element(q('comments'),nsmap={'w':W})\n        ids=[int(c.get(q('id'))) for c in croot.findall(q('comment'))]\n        cid=str(max(ids)+1 if ids else 0)\n        c=etree.SubElement(croot,q('comment')); c.set(q('id'),cid); c.set(q('author'),'QA LB-493'); c.set(q('initials'),'QA'); c.set(q('date'),'2026-11-05T08:00:00Z')\n        cp=etree.SubElement(c,q('p')); cr=etree.SubElement(cp,q('r')); ct=etree.SubElement(cr,q('t')); ct.text=comment\n        parts['word/comments.xml']=etree.tostring(croot,xml_declaration=True,encoding='UTF-8',standalone=True)\n        para=[p for p in body.iter(q('p')) if ''.join(x.text or '' for x in p.iter(q('t'))).strip()][0]\n        rs=etree.Element(q('commentRangeStart')); rs.set(q('id'),cid)\n        firstr=para.find(q('r'))\n        if firstr is not None: firstr.addprevious(rs)\n        else: para.append(rs)\n        re_=etree.SubElement(para,q('commentRangeEnd')); re_.set(q('id'),cid)\n        rr=etree.SubElement(para,q('r')); ref=etree.SubElement(rr,q('commentReference')); ref.set(q('id'),cid)\n        if not cx:\n            rels=etree.fromstring(parts['word/_rels/document.xml.rels'])\n            RN='http://schemas.openxmlformats.org/package/2006/relationships'\n            n=etree.SubElement(rels,'{%s}Relationship'%RN); n.set('Id','rIdQA493'); n.set('Type','http://schemas.openxmlformats.org/officeDocument/2006/relationships/comments'); n.set('Target','comments.xml')\n            parts['word/_rels/document.xml.rels']=etree.tostring(rels,xml_declaration=True,encoding='UTF-8',standalone=True)\n            ctp=etree.fromstring(parts['[Content_Types].xml'])\n            CN='http://schemas.openxmlformats.org/package/2006/content-types'\n            o=etree.SubElement(ctp,'{%s}Override'%CN); o.set('PartName','/word/comments.xml'); o.set('ContentType','application/vnd.openxmlformats-officedocument.wordprocessingml.comments+xml')\n            parts['[Content_Types].xml']=etree.tostring(ctp,xml_declaration=True,encoding='UTF-8',standalone=True)\n    parts['word/document.xml']=etree.tostring(doc,xml_declaration=True,encoding='UTF-8',standalone=True)\n    out=io.BytesIO()\n    with zipfile.ZipFile(out,'w',zipfile.ZIP_DEFLATED) as z:\n        for info in zin.infolist(): z.writestr(info.filename, parts[info.filename])\n        for k in parts:\n            if k not in zin.namelist(): z.writestr(k, parts[k])\n    fname=globals().get('name') or 'document.docx'\n    with open(fname,'wb') as fh: fh.write(out.getvalue())\n    return {'error':'','name':fname}\ntry:\n    result=_run()\nexcept Exception as e:\n    result={'error':str(e)[:300],'name':''}\n",
+          "isAsync": false,
+          "python_version": "3.12",
+          "outputFilesGlob": "*.docx",
+          "captureStdOutput": false,
+          "parameters": {
+            "b64": "{{ n_99z6d.outputs.fileContent }}",
+            "sentence": "{{ n_v8fpb.outputs.sentence }}",
+            "comment": "{{ n_v8fpb.outputs.comment }}",
+            "empty": "{{ n_v8fpb.outputs.empty }}",
+            "name": "{{ n_v8fpb.outputs.fileName }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Edit the docx",
+        "title": "Execute Python script",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "3vmjp-1",
+        "id": "n_a45xo",
+        "index": 5,
+        "inputs": {
+          "output": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [],
+            "properties": {
+              "file": {
+                "type": "object",
+                "additionalProperties": true
+              },
+              "error": {
+                "type": "string"
+              },
+              "folderEnc": {
+                "type": "string"
+              }
+            }
+          },
+          "input": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [],
+            "properties": {
+              "files": {
+                "type": "object",
+                "additionalProperties": true
+              },
+              "written": {
+                "type": "object",
+                "additionalProperties": true
+              },
+              "folder": {
+                "type": "string"
+              }
+            }
+          },
+          "compile_static": false,
+          "code": "def asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\nMap files = asMap(binding.hasVariable('files') ? files : null)\nMap w = asMap(binding.hasVariable('written') ? written : null)\nMap f = asMap(files.values().find { it != null })\nString fo = str(binding.hasVariable('folder') ? folder : null)\nString enc = fo.split('/').collect { java.net.URLEncoder.encode(it, 'UTF-8').replace('+', '%20') }.join('/')\nreturn [folderEnc: enc, file: f ? [name: str(f.name), source: str(f.source), sourceType: str(f.sourceType) ?: 'CLOUD_STORAGE', fileType: 'docx', mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', size: f.size ?: 0] : [:], error: str(w.error)]",
+          "captureStdOutput": false,
+          "parameters": {
+            "files": "{{ n_p9r8w.outputs.outputFiles }}",
+            "written": "{{ n_p9r8w.outputs.result }}",
+            "folder": "{{ n_v8fpb.outputs.folder }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "The file",
+        "title": "Execute Groovy code",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "microsoft_sharepoint",
+          "connectionId": "6a5dd9741001c143f099d23d",
+          "resourceName": "microsoft_sharepoint_upload_file_library",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "3vmjp-1",
+        "id": "n_d0yda",
+        "index": 6,
+        "inputs": {
+          "site_name": "sites/chargepointlegalusecase",
+          "select": "CLOUD_STORAGE",
+          "file": "{{ n_a45xo.outputs.result.file }}",
+          "file_name": "{{ n_v8fpb.outputs.fileName }}",
+          "folder_path": {
+            "id": "{{ n_a45xo.outputs.result.folderEnc }}"
+          },
+          "siteType": "sites"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Upload it back",
+        "title": "Upload file",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "3vmjp-1",
+        "id": "n_fds62",
+        "index": 7,
+        "inputs": {
+          "result": {
+            "ok": true,
+            "error": "{{ n_a45xo.outputs.result.error }}",
+            "modified": "{{ n_d0yda.outputs.TimeLastModified }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Respond to automation",
+        "type": "STOP"
+      }
+    ],
+    "ownerUserId": 201467,
+    "settings": {
+      "enableNodeLevelLogging": true,
+      "enableRunLogging": true,
+      "enableVariableLogging": true,
+      "route": {
+        "default": false,
+        "tierName": "global"
+      }
+    },
+    "standard": false,
+    "tags": [
+      "AI Generated",
+      "UnifyApps Headless"
+    ],
+    "version": 1,
+    "entityType": "WORKFLOW_DEFINITION"
+  }
+}

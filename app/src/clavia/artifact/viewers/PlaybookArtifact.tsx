@@ -209,10 +209,9 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
   // the literal owner, not on the link page — used only where the Admin must NOT be treated the
   // same: opening the chat, and the "(you)" wording
   const mine = !!row && isOwner(row, me.userId) && !open.published
-  // opens the playbook's OWN CHAT: the owner, or an actual chat editor — a bare Legal Admin may
-  // edit this panel in place but may not open someone else's chat
-  // (obj-lb-playbook.r.editors-are-the-owner-and-chat-openers, chat-thread.r.only-the-starter-may-read-it)
-  const canOpenChat = !!row && (isOwner(row, me.userId) || !!chat.rights?.canSend) && !open.published
+  // opens the playbook's OWN CHAT: the owner, an actual chat editor, or a Legal Admin on every
+  // playbook, without a share (obj-lb-playbook.r.a-legal-admin-does-everything-on-every-playbook, LB-997)
+  const canOpenChat = !!row && (isOwner(row, me.userId) || !!chat.rights?.canSend || admin) && !open.published
   // gets the full title menu directly (Rename, Versions, Restore): the owner, or a Legal Admin
   // on any playbook; never on its link page
   const ownerOrAdmin = (mine || admin) && !open.published

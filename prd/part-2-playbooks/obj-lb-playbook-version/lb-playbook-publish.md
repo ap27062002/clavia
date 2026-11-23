@@ -262,7 +262,7 @@ sources:
 ```
 
 Since publish version 8 (deployed 2026-11-03) each clause whose Starting Position is empty is refused
-and listed (be:entities/WORKFLOW_DEFINITION/6ae185a10b29da15b96fce87_8.json "if (txt(c['starting_position']).isEmpty())"). Until then nothing was checked.
+and listed (be:entities/WORKFLOW_DEFINITION/6ae185a10b29da15b96fce87_24.json "if (txt(c['starting_position']).isEmpty())"). Until then nothing was checked.
 The dialog's line for the refused clauses now shows. The history half of
 f.playbook-publish-writes-no-history-and-allows-empty is still open. A playbook with no clauses at all, words of
 only spaces, and how the refused clauses are named are the next two rules.
@@ -283,7 +283,7 @@ examples: [obj-lb-playbook-version.lb-playbook-publish.x.nda-has-no-clauses]
 proofs: []
 sources:
   - pm:answers.md "refuse: publish refuses a playbook with no clauses at all and says to add at least one clause first, because a review cannot use an empty playbook"
-  - be:entities/WORKFLOW_DEFINITION/6ae185a10b29da15b96fce87_8.json "Add at least one clause before you publish. This playbook has no clauses, so nothing was written."
+  - be:entities/WORKFLOW_DEFINITION/6ae185a10b29da15b96fce87_24.json "Add at least one clause before you publish. This playbook has no clauses, so nothing was written."
 ```
 
 Since publish version 8 it is refused; until then it published an empty snapshot.
@@ -304,7 +304,7 @@ examples: [obj-lb-playbook-version.lb-playbook-publish.x.audit-has-no-starting-p
 proofs: []
 sources:
   - pm:answers.md "yes, use the recommended option for each of the small two-way questions of part-2-playbooks opened on 2026-11-02"
-  - be:entities/WORKFLOW_DEFINITION/6ae185a10b29da15b96fce87_8.json "ct.isEmpty() ? 'Untitled clause' : ct"
+  - be:entities/WORKFLOW_DEFINITION/6ae185a10b29da15b96fce87_24.json "ct.isEmpty() ? 'Untitled clause' : ct"
 ```
 
 The dialog's line now names clauses by title, or Untitled clause (fe:clavia/playbooks/playbookModel.ts "return problems.map((p) => (p.clause_title ?? '').trim() || 'Untitled clause')"). Since publish version 8 (deployed 2026-11-03) the automation fills `problems`, and the line shows.
@@ -394,7 +394,7 @@ questions: []
 examples: [obj-lb-playbook-version.lb-playbook-publish.x.a-review-keeps-v1]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6ae1a21ce88be842a131aa2f_6.json "pins the published playbook version"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a21ce88be842a131aa2f_25.json "pins the published playbook version"
 ```
 
 #### obj-lb-playbook-version.lb-playbook-publish.r.the-playbook-is-set-live-by-its-key · The last step finds the playbook row by its key

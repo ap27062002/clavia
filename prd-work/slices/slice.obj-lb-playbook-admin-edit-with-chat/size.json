@@ -1,0 +1,15 @@
+{
+  "slice": "slice.obj-lb-playbook-admin-edit-with-chat",
+  "decision": "full",
+  "reasons": [
+    "1 confirmed gap row(s), within 1 to 3",
+    "severity is normal",
+    "gap row kind ['access'] changes who may reach a record",
+    "no changed automation has more than 1 caller",
+    "chg.md not read yet (door-word check not run); re-run with --chg once S1 has written it"
+  ],
+  "gap_row_ids": [
+    "rule-differs:obj-lb-playbook.r.a-legal-admin-does-everything-on-every-playbook"
+  ],
+  "gap_row_count": 1
+}

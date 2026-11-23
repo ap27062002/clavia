@@ -9,7 +9,7 @@ status: generated
 
 Made by `build.py`. Do not edit by hand.
 
-Things: 26. Actions: 168. Rules: 1446 (conflict 1, decided 898, removed 182, today 220, unknown 145). Ripple rows: 131. Part-way rows: 32. Questions: 1028.
+Things: 26. Actions: 168. Rules: 1447 (conflict 1, decided 902, removed 182, today 220, unknown 142). Ripple rows: 131. Part-way rows: 32. Questions: 1035.
 
 ## Per part
 
@@ -17,10 +17,10 @@ Things: 26. Actions: 168. Rules: 1446 (conflict 1, decided 898, removed 182, tod
 |---|---|---|---|
 | part-0-front | 0 | 0 | 30 |
 | part-1-chat | 236 | 57 | 175 |
-| part-2-playbooks | 195 | 8 | 95 |
+| part-2-playbooks | 195 | 7 | 96 |
 | part-3-templates | 12 | 0 | 9 |
-| part-4-requests | 664 | 44 | 518 |
-| part-6-vault | 235 | 17 | 143 |
+| part-4-requests | 665 | 43 | 524 |
+| part-6-vault | 235 | 16 | 143 |
 | part-7-contracts | 18 | 14 | 7 |
 | part-9-settings | 73 | 7 | 41 |
 | screens | 0 | 0 | 6 |
@@ -86,7 +86,7 @@ Things: 26. Actions: 168. Rules: 1446 (conflict 1, decided 898, removed 182, tod
 | part-1-chat/chat-turn/upload-the-deck-template.md | 2 | 2 | 2 |
 | part-1-chat/chat-turn/write-a-document.md | 5 | 1 | 3 |
 | part-2-playbooks/e-playbook/00-about.md | 2 | 0 | 0 |
-| part-2-playbooks/obj-lb-playbook/00-about.md | 27 | 1 | 32 |
+| part-2-playbooks/obj-lb-playbook/00-about.md | 27 | 1 | 33 |
 | part-2-playbooks/obj-lb-playbook/change-owner.md | 7 | 0 | 4 |
 | part-2-playbooks/obj-lb-playbook/create.md | 5 | 0 | 3 |
 | part-2-playbooks/obj-lb-playbook/edit-description.md | 3 | 0 | 0 |
@@ -99,7 +99,7 @@ Things: 26. Actions: 168. Rules: 1446 (conflict 1, decided 898, removed 182, tod
 | part-2-playbooks/obj-lb-playbook/lb-playbook-restore-version.md | 10 | 0 | 6 |
 | part-2-playbooks/obj-lb-playbook/rename.md | 7 | 0 | 2 |
 | part-2-playbooks/obj-lb-playbook/save-chat-id.md | 5 | 0 | 2 |
-| part-2-playbooks/obj-lb-playbook/set-audience.md | 6 | 3 | 6 |
+| part-2-playbooks/obj-lb-playbook/set-audience.md | 6 | 2 | 6 |
 | part-2-playbooks/obj-lb-playbook/set-link-name.md | 4 | 0 | 1 |
 | part-2-playbooks/obj-lb-playbook-clause/00-about.md | 12 | 1 | 4 |
 | part-2-playbooks/obj-lb-playbook-clause/add.md | 3 | 0 | 0 |
@@ -121,13 +121,13 @@ Things: 26. Actions: 168. Rules: 1446 (conflict 1, decided 898, removed 182, tod
 | part-4-requests/kinds-request-activity-kind.md | 0 | 0 | 2 |
 | part-4-requests/legal-activity/00-about.md | 11 | 0 | 12 |
 | part-4-requests/legal-activity/legal-intake-add-note.md | 20 | 1 | 5 |
-| part-4-requests/legal-activity/legal-intake-change-deal-team.md | 5 | 0 | 3 |
+| part-4-requests/legal-activity/legal-intake-change-deal-team.md | 6 | 0 | 7 |
 | part-4-requests/legal-activity/legal-intake-update-field.md | 26 | 0 | 7 |
 | part-4-requests/legal-activity/post-update-to-channel.md | 7 | 2 | 5 |
 | part-4-requests/legal-activity/send-reply-to-channel.md | 20 | 3 | 11 |
 | part-4-requests/legal-activity/take-channel-reply.md | 12 | 2 | 9 |
 | part-4-requests/legal-comment/00-about.md | 26 | 0 | 31 |
-| part-4-requests/legal-comment/sync-comment.md | 20 | 5 | 19 |
+| part-4-requests/legal-comment/sync-comment.md | 20 | 4 | 19 |
 | part-4-requests/legal-document/00-about.md | 14 | 0 | 17 |
 | part-4-requests/legal-document/accept-reject-change.md | 6 | 0 | 4 |
 | part-4-requests/legal-document/add.md | 13 | 1 | 11 |
@@ -150,10 +150,10 @@ Things: 26. Actions: 168. Rules: 1446 (conflict 1, decided 898, removed 182, tod
 | part-4-requests/legal-email/create.md | 15 | 0 | 12 |
 | part-4-requests/legal-email/log-reply.md | 3 | 0 | 3 |
 | part-4-requests/legal-email/mark-sent.md | 3 | 0 | 3 |
-| part-4-requests/legal-request/00-about.md | 61 | 1 | 71 |
+| part-4-requests/legal-request/00-about.md | 61 | 1 | 72 |
 | part-4-requests/legal-request/answer-channel-ask.md | 9 | 0 | 4 |
 | part-4-requests/legal-request/answer-update-ask.md | 11 | 0 | 6 |
-| part-4-requests/legal-request/delete.md | 7 | 0 | 2 |
+| part-4-requests/legal-request/delete.md | 7 | 0 | 3 |
 | part-4-requests/legal-request/join-channel-ask.md | 6 | 1 | 5 |
 | part-4-requests/legal-request/legal-intake-update-draft.md | 16 | 0 | 8 |
 | part-4-requests/legal-request/lift-out-joined-ask.md | 5 | 0 | 2 |
@@ -189,7 +189,7 @@ Things: 26. Actions: 168. Rules: 1446 (conflict 1, decided 898, removed 182, tod
 | part-6-vault/feature-repository-list.md | 0 | 0 | 1 |
 | part-6-vault/legal-counterparty-name/00-about.md | 5 | 0 | 2 |
 | part-6-vault/legal-counterparty-name/add.md | 6 | 0 | 5 |
-| part-6-vault/legal-repository-document/00-about.md | 72 | 4 | 54 |
+| part-6-vault/legal-repository-document/00-about.md | 72 | 3 | 54 |
 | part-6-vault/legal-repository-document/add.md | 14 | 2 | 7 |
 | part-6-vault/legal-repository-document/delete.md | 10 | 0 | 6 |
 | part-6-vault/legal-repository-document/download-group.md | 4 | 1 | 4 |

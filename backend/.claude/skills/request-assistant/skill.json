@@ -1,0 +1,12 @@
+{
+  "id": "clavia_request_assistant_skill",
+  "name": "request-assistant",
+  "description": "Answering about a legal request and working on its documents (read and edit them as editable docs, name versions, compare), comments and details. When your tools include get_doc_overview and get_doc_selection (a document is open beside the chat), word-add-in's rules govern changes to that document: Clause cards, nothing written without Apply.",
+  "tenant": "qa.unifyapps.com",
+  "fromAgent": "solution:e_6af4bf612d067e7ff85c719f",
+  "version": 43,
+  "fetchedAt": "2026-11-23T16:45:46.157Z",
+  "tools": 0,
+  "writeTools": 8,
+  "files": []
+}

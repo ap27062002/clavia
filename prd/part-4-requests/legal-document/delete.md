@@ -57,7 +57,7 @@ questions: []
 examples: [legal-document.delete.x.no-such-document]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6add049ef14ba609d4f9200e_2.json "if (!d.id) return [ok: false, error: 'no such document']"
+  - be:entities/WORKFLOW_DEFINITION/6add049ef14ba609d4f9200e_26.json "if (!d.id) return [ok: false, error: 'no such document']"
 ```
 
 #### legal-document.delete.r.only-legal-may-delete · Only someone with a Legal role may delete a document
@@ -75,7 +75,7 @@ questions: [q.legal-document-delete-who-may]
 examples: [legal-document.delete.x.a-requester-cannot-delete]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6add049ef14ba609d4f9200e_2.json "Only legal can delete a document."
+  - be:entities/WORKFLOW_DEFINITION/6add049ef14ba609d4f9200e_26.json "Only legal can delete a document."
   - pm:answers.md "only legal: a document's Delete is for whoever holds a Legal role"
 ```
 
@@ -98,7 +98,7 @@ questions: [q.legal-document-delete-already-hidden]
 examples: [legal-document.delete.x.already-deleted]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6add049ef14ba609d4f9200e_2.json "if (d.removed == true) return [ok: false, error: 'already deleted']"
+  - be:entities/WORKFLOW_DEFINITION/6add049ef14ba609d4f9200e_26.json "if (d.removed == true) return [ok: false, error: 'already deleted']"
   - pm:answers.md "Leave them: documents hidden by the old flag before 2026-11-03 stay as they are"
 ```
 
@@ -117,10 +117,10 @@ questions: []
 examples: [legal-document.delete.x.delete-takes-the-row]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6add049ef14ba609d4f9200e_2.json "Delete its comment threads"
-  - be:entities/WORKFLOW_DEFINITION/6add049ef14ba609d4f9200e_2.json "Delete the document"
-  - be:entities/WORKFLOW_DEFINITION/6add049ef14ba609d4f9200e_2.json "Clear it as the main document"
-  - be:entities/WORKFLOW_DEFINITION/6add049ef14ba609d4f9200e_2.json "what: 'deleted ' + str(d.title)"
+  - be:entities/WORKFLOW_DEFINITION/6add049ef14ba609d4f9200e_26.json "Delete its comment threads"
+  - be:entities/WORKFLOW_DEFINITION/6add049ef14ba609d4f9200e_26.json "Delete the document"
+  - be:entities/WORKFLOW_DEFINITION/6add049ef14ba609d4f9200e_26.json "properties.mainDocumentId"
+  - be:entities/WORKFLOW_DEFINITION/6add049ef14ba609d4f9200e_26.json "what: 'deleted ' + str(d.title)"
 ```
 
 #### legal-document.delete.r.a-delete-erases-every-versions-editable-doc · A delete erases every version's editable doc too
@@ -218,7 +218,7 @@ questions: [q.legal-document-delete-no-restore-after-the-toast]
 examples: [legal-document.delete.x.undo-on-the-toast-fails]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6add049ef14ba609d4f9200e_2.json "A deleted document cannot be brought back."
+  - be:entities/WORKFLOW_DEFINITION/6add049ef14ba609d4f9200e_26.json "A deleted document cannot be brought back."
 ```
 
 #### legal-document.delete.r.the-decided-rule-is-permanent-not-this · A document's own delete is decided to be permanent, confirmed before it runs, not undone after

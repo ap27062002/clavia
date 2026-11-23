@@ -1,0 +1,1091 @@
+{
+  "schemaVersion": 1,
+  "key": "WORKFLOW_DEFINITION:6afb30065d7fcf776683ccb1",
+  "entityType": "WORKFLOW_DEFINITION",
+  "id": "6afb30065d7fcf776683ccb1",
+  "version": 3,
+  "cachedAt": "2026-11-23T16:45:44.389Z",
+  "source": "solution-refresh",
+  "ref": {
+    "id": "6afb30065d7fcf776683ccb1",
+    "type": "WORKFLOW_DEFINITION",
+    "state": "COMPLETED"
+  },
+  "entity": {
+    "appsUsed": [],
+    "createdTime": 1794846726438,
+    "deleted": false,
+    "description": "Temporary QA-only helper for LB-599: reads (find) or clears (clear) the standard flag on the side-and-level rollout automations only. Not deployed.",
+    "edges": [
+      {
+        "fromNodeId": "n_i6q8g",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_8rg3d",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_8rg3d",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_h5r1j",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_8rg3d",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_44s13",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_h5r1j",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_xqbew",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_h5r1j",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_07oxh",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_xqbew",
+        "name": "success",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_59wwp",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_xqbew",
+        "name": "error",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_qcuo6",
+        "type": "error"
+      },
+      {
+        "fromNodeId": "n_59wwp",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_44s13",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_qcuo6",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_44s13",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_07oxh",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_kin0x",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_07oxh",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_44s13",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_kin0x",
+        "name": "success",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_aknjf",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_kin0x",
+        "name": "error",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_x5h78",
+        "type": "error"
+      },
+      {
+        "fromNodeId": "n_aknjf",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_44s13",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_x5h78",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_44s13",
+        "type": "next"
+      }
+    ],
+    "id": "6afb30065d7fcf776683ccb1",
+    "lastModifiedBy": 19752,
+    "lastPlatformUpdateBy": 19752,
+    "lastPlatformUpdateOn": 1795201520913,
+    "lcName": "lb-599 qa unstandard playbook.archive (claude, temp, delete me)",
+    "modifiedTime": 1795201520913,
+    "name": "LB-599 QA unstandard playbook.archive (Claude, temp, delete me)",
+    "nodes": [
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_from_automation"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "qp0gz-1",
+        "id": "n_i6q8g",
+        "index": 1,
+        "inputs": {
+          "result": {
+            "type": "object",
+            "properties": {
+              "ok": {
+                "type": "boolean"
+              },
+              "error": {
+                "type": "string"
+              },
+              "status": {
+                "type": "number"
+              },
+              "body": {
+                "type": "object"
+              }
+            }
+          },
+          "setup": {
+            "type": "object",
+            "properties": {
+              "workflow_id": {
+                "type": "string"
+              },
+              "action": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "workflow_id",
+              "action"
+            ]
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Trigger from automation",
+        "trigger": {
+          "type": "CALLABLE"
+        },
+        "type": "START"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "qp0gz-1",
+        "id": "n_8rg3d",
+        "index": 2,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_i6q8g.outputs.workflow_id }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "6adca357a9322f77ca4a339d"
+              }
+            },
+            {
+              "property": "{{ n_i6q8g.outputs.workflow_id }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "6adca4097922217b4163b717"
+              }
+            },
+            {
+              "property": "{{ n_i6q8g.outputs.workflow_id }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "6adca4087922217b4163b707"
+              }
+            },
+            {
+              "property": "{{ n_i6q8g.outputs.workflow_id }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "6adcfd7f230de622dde3affc"
+              }
+            },
+            {
+              "property": "{{ n_i6q8g.outputs.workflow_id }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "6adcef0b3eb44e40e00be9a4"
+              }
+            },
+            {
+              "property": "{{ n_i6q8g.outputs.workflow_id }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "6add009a4c0e205463f23018"
+              }
+            },
+            {
+              "property": "{{ n_i6q8g.outputs.workflow_id }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "6add009bf14ba609d4f885d9"
+              }
+            },
+            {
+              "property": "{{ n_i6q8g.outputs.workflow_id }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "6add009cf14ba609d4f88640"
+              }
+            },
+            {
+              "property": "{{ n_i6q8g.outputs.workflow_id }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "6add049cf14ba609d4f92000"
+              }
+            },
+            {
+              "property": "{{ n_i6q8g.outputs.workflow_id }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "6add049d4c0e205463f2d4de"
+              }
+            },
+            {
+              "property": "{{ n_i6q8g.outputs.workflow_id }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "6add049ef14ba609d4f9200e"
+              }
+            },
+            {
+              "property": "{{ n_i6q8g.outputs.workflow_id }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "6add049f4c0e205463f2d4f5"
+              }
+            },
+            {
+              "property": "{{ n_i6q8g.outputs.workflow_id }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "6addd56ffabd1f57db884308"
+              }
+            },
+            {
+              "property": "{{ n_i6q8g.outputs.workflow_id }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "6adf4d01dc9159704c386e3d"
+              }
+            },
+            {
+              "property": "{{ n_i6q8g.outputs.workflow_id }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "6adf4d0a923f9d23880fb640"
+              }
+            },
+            {
+              "property": "{{ n_i6q8g.outputs.workflow_id }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "6ae182ccf0959a6e5a711f6f"
+              }
+            },
+            {
+              "property": "{{ n_i6q8g.outputs.workflow_id }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "6ae185a10b29da15b96fce87"
+              }
+            },
+            {
+              "property": "{{ n_i6q8g.outputs.workflow_id }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "6ae185a8dd4a2e2af451e16b"
+              }
+            },
+            {
+              "property": "{{ n_i6q8g.outputs.workflow_id }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "6ae185aef0959a6e5a716110"
+              }
+            },
+            {
+              "property": "{{ n_i6q8g.outputs.workflow_id }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "6ae1a1900b29da15b974fb0c"
+              }
+            },
+            {
+              "property": "{{ n_i6q8g.outputs.workflow_id }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "6ae1a21ce88be842a131aa2f"
+              }
+            },
+            {
+              "property": "{{ n_i6q8g.outputs.workflow_id }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "6ae1a26a0b29da15b9799184"
+              }
+            },
+            {
+              "property": "{{ n_i6q8g.outputs.workflow_id }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "6ae1a2b0ee6a624e0e15f782"
+              }
+            },
+            {
+              "property": "{{ n_i6q8g.outputs.workflow_id }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "6ae1a3d90b29da15b98ab40e"
+              }
+            },
+            {
+              "property": "{{ n_i6q8g.outputs.workflow_id }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "6ae1ad46c683b83e43c3378f"
+              }
+            },
+            {
+              "property": "{{ n_i6q8g.outputs.workflow_id }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "6ae307518ca2527ac1dab5bb"
+              }
+            },
+            {
+              "property": "{{ n_i6q8g.outputs.workflow_id }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "6ae30f909f98372f255c3544"
+              }
+            },
+            {
+              "property": "{{ n_i6q8g.outputs.workflow_id }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "6ae3110f56c6807dc1e6dbdf"
+              }
+            },
+            {
+              "property": "{{ n_i6q8g.outputs.workflow_id }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "6ae43df83687116aedfd403d"
+              }
+            },
+            {
+              "property": "{{ n_i6q8g.outputs.workflow_id }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "6ae4fdc7b8d22b2196987ba9"
+              }
+            },
+            {
+              "property": "{{ n_i6q8g.outputs.workflow_id }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "6ae500e33687116aedcd57db"
+              }
+            },
+            {
+              "property": "{{ n_i6q8g.outputs.workflow_id }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "6ae5ad4f6db84f2d75f8c4c9"
+              }
+            },
+            {
+              "property": "{{ n_i6q8g.outputs.workflow_id }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "6ae5dd923687116aedc93336"
+              }
+            },
+            {
+              "property": "{{ n_i6q8g.outputs.workflow_id }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "6ae5fdc8bd879d1920878b09"
+              }
+            },
+            {
+              "property": "{{ n_i6q8g.outputs.workflow_id }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "6ae66c7b659a54485dfe7843"
+              }
+            },
+            {
+              "property": "{{ n_i6q8g.outputs.workflow_id }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "6ae6c2536c50a7193c1c20dc"
+              }
+            },
+            {
+              "property": "{{ n_i6q8g.outputs.workflow_id }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "6ae7293a2d67f044dba61625"
+              }
+            },
+            {
+              "property": "{{ n_i6q8g.outputs.workflow_id }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "6ae7293d2d67f044dba6168a"
+              }
+            },
+            {
+              "property": "{{ n_i6q8g.outputs.workflow_id }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "6ae7293f2d67f044dba616d4"
+              }
+            },
+            {
+              "property": "{{ n_i6q8g.outputs.workflow_id }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "6ae729e1659a54485df3983a"
+              }
+            },
+            {
+              "property": "{{ n_i6q8g.outputs.workflow_id }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "6ae729e16db84f2d754854ee"
+              }
+            },
+            {
+              "property": "{{ n_i6q8g.outputs.workflow_id }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "6ae729e36db84f2d754854f6"
+              }
+            },
+            {
+              "property": "{{ n_i6q8g.outputs.workflow_id }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "6ae72a5f6c50a7193ca4b114"
+              }
+            },
+            {
+              "property": "{{ n_i6q8g.outputs.workflow_id }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "6ae72c41bd879d1920d323be"
+              }
+            },
+            {
+              "property": "{{ n_i6q8g.outputs.workflow_id }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "6ae85901f6f76639f80ab5ec"
+              }
+            },
+            {
+              "property": "{{ n_i6q8g.outputs.workflow_id }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "6ae868b4fbdd550a9a51b0ff"
+              }
+            },
+            {
+              "property": "{{ n_i6q8g.outputs.workflow_id }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "6ae914b59be7ac5b0797cd3c"
+              }
+            },
+            {
+              "property": "{{ n_i6q8g.outputs.workflow_id }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "6ae9156156566c7449e7fec5"
+              }
+            },
+            {
+              "property": "{{ n_i6q8g.outputs.workflow_id }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "6ae915db96b0a2559c467de3"
+              }
+            },
+            {
+              "property": "{{ n_i6q8g.outputs.workflow_id }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "6ae9162c9be7ac5b0797fb4b"
+              }
+            },
+            {
+              "property": "{{ n_i6q8g.outputs.workflow_id }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "6aea050cad938653b0dc1951"
+              }
+            },
+            {
+              "property": "{{ n_i6q8g.outputs.workflow_id }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "6aeb715fa3092015b2aa493a"
+              }
+            },
+            {
+              "property": "{{ n_i6q8g.outputs.workflow_id }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "6aed5648ad938653b0173d49"
+              }
+            },
+            {
+              "property": "{{ n_i6q8g.outputs.workflow_id }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "6aed7e12a3092015b2a682ee"
+              }
+            },
+            {
+              "property": "{{ n_i6q8g.outputs.workflow_id }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "6aed86143cbd706b6910fa8f"
+              }
+            },
+            {
+              "property": "{{ n_i6q8g.outputs.workflow_id }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "6af2b44dbee3263b44ea6eed"
+              }
+            },
+            {
+              "property": "{{ n_i6q8g.outputs.workflow_id }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "6af6f0d52b51f02afcc9084b"
+              }
+            },
+            {
+              "property": "{{ n_i6q8g.outputs.workflow_id }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "6af6f0d72b51f02afcc908f1"
+              }
+            },
+            {
+              "property": "{{ n_i6q8g.outputs.workflow_id }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "6af6f0d8f3a78544d06d12fe"
+              }
+            },
+            {
+              "property": "{{ n_i6q8g.outputs.workflow_id }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "6af6f0ddf3a78544d06d13b3"
+              }
+            },
+            {
+              "property": "{{ n_i6q8g.outputs.workflow_id }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "6af6f0e72b51f02afcc90e53"
+              }
+            },
+            {
+              "property": "{{ n_i6q8g.outputs.workflow_id }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "6af6f0e9f3a78544d06d173a"
+              }
+            },
+            {
+              "property": "{{ n_i6q8g.outputs.workflow_id }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "6af6f0ea2b51f02afcc91098"
+              }
+            },
+            {
+              "property": "{{ n_i6q8g.outputs.workflow_id }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "6af9b6f1a8d78841dab06c2b"
+              }
+            },
+            {
+              "property": "{{ n_i6q8g.outputs.workflow_id }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "6afa18a6e8190f4d6232ac95"
+              }
+            },
+            {
+              "property": "{{ n_i6q8g.outputs.workflow_id }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "6afb456e3f798f3a6f5f5042"
+              }
+            },
+            {
+              "property": "{{ n_i6q8g.outputs.workflow_id }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "6afb81e4ae623e4378f9264b"
+              }
+            }
+          ],
+          "operator": "OR"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Only the side-and-level rollout automations may be touched (2026-11-20)",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_8rg3d@qp0gz-1@y",
+        "id": "n_h5r1j",
+        "index": 3,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_i6q8g.outputs.action }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "find"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Condition",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "custom_http_endpoint",
+          "resourceName": "custom_http_endpoint_execute",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "MANUAL",
+        "groupId": "n_h5r1j@n_8rg3d@qp0gz-1@y@y",
+        "id": "n_xqbew",
+        "index": 4,
+        "inputs": {
+          "isAsync": false,
+          "enableProxy": false,
+          "requestTimeoutInSecs": -1,
+          "httpMethod": "POST",
+          "body": {
+            "resourceType": "WORKFLOW",
+            "collectionName": "WorkflowDefinition",
+            "limit": 1,
+            "query": {
+              "$expr": {
+                "$eq": [
+                  "$_id",
+                  {
+                    "$toObjectId": "{{ n_i6q8g.outputs.workflow_id }}"
+                  }
+                ]
+              }
+            }
+          },
+          "connectionType": "DIRECT",
+          "sslVerify": true,
+          "path": "/internal/mongo-internal/find/1",
+          "baseUrl": "http://internal-global-svc",
+          "httpVersion": "HTTP_2",
+          "bodySchema": {
+            "type": "object",
+            "properties": {
+              "resourceType": {
+                "type": "string"
+              },
+              "collectionName": {
+                "type": "string"
+              },
+              "query": {
+                "type": "object"
+              },
+              "limit": {
+                "type": "integer"
+              }
+            }
+          },
+          "queryParamsList": [],
+          "responseContentType": "application/json",
+          "followRedirects": "NORMAL",
+          "headersList": [],
+          "usePfxFileDetails": true,
+          "authType": "CUSTOM",
+          "requestContentType": "application/json",
+          "ignoreTrailingSlashes": false,
+          "certificateType": "CERT_STRING"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "MANUAL"
+        },
+        "skip": false,
+        "subTitle": "Read the WorkflowDefinition document without changing it",
+        "title": "Execute REST request",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_xqbew@n_h5r1j@n_8rg3d@qp0gz-1@y@y@success",
+        "id": "n_59wwp",
+        "index": 5,
+        "inputs": {
+          "result": {
+            "ok": true,
+            "error": "=\"\"",
+            "status": "{{ n_xqbew.outputs.status }}",
+            "body": "{{ n_xqbew.outputs.result }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Return the find response",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_xqbew@n_h5r1j@n_8rg3d@qp0gz-1@y@y@error",
+        "id": "n_qcuo6",
+        "index": 6,
+        "inputs": {
+          "result": {
+            "ok": false,
+            "error": "HTTP call failed",
+            "status": 0,
+            "body": {}
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Return the failed HTTP status",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_h5r1j@n_8rg3d@qp0gz-1@y@n",
+        "id": "n_07oxh",
+        "index": 7,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_i6q8g.outputs.action }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "clear"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Condition",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "custom_http_endpoint",
+          "resourceName": "custom_http_endpoint_execute",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "MANUAL",
+        "groupId": "n_07oxh@n_h5r1j@n_8rg3d@qp0gz-1@y@n@y",
+        "id": "n_kin0x",
+        "index": 8,
+        "inputs": {
+          "isAsync": false,
+          "enableProxy": false,
+          "requestTimeoutInSecs": -1,
+          "httpMethod": "POST",
+          "body": {
+            "resourceType": "WORKFLOW",
+            "collectionName": "WorkflowDefinition",
+            "limit": 1,
+            "query": {
+              "$expr": {
+                "$eq": [
+                  "$_id",
+                  {
+                    "$toObjectId": "{{ n_i6q8g.outputs.workflow_id }}"
+                  }
+                ]
+              }
+            },
+            "update": {
+              "$set": {
+                "standard": false
+              }
+            }
+          },
+          "connectionType": "DIRECT",
+          "sslVerify": true,
+          "path": "/internal/mongo-internal/update/1",
+          "baseUrl": "http://internal-global-svc",
+          "httpVersion": "HTTP_2",
+          "bodySchema": {
+            "type": "object",
+            "properties": {
+              "resourceType": {
+                "type": "string"
+              },
+              "collectionName": {
+                "type": "string"
+              },
+              "query": {
+                "type": "object"
+              },
+              "update": {
+                "type": "object"
+              },
+              "limit": {
+                "type": "integer"
+              }
+            }
+          },
+          "queryParamsList": [],
+          "responseContentType": "application/json",
+          "followRedirects": "NORMAL",
+          "headersList": [],
+          "usePfxFileDetails": true,
+          "authType": "CUSTOM",
+          "requestContentType": "application/json",
+          "ignoreTrailingSlashes": false,
+          "certificateType": "CERT_STRING"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "MANUAL"
+        },
+        "skip": false,
+        "subTitle": "Set standard=false on the workflow definition",
+        "title": "Execute REST request",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_kin0x@n_07oxh@n_h5r1j@n_8rg3d@qp0gz-1@y@n@y@success",
+        "id": "n_aknjf",
+        "index": 9,
+        "inputs": {
+          "result": {
+            "ok": true,
+            "error": "=\"\"",
+            "status": "{{ n_kin0x.outputs.status }}",
+            "body": "{{ n_kin0x.outputs.result }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Return the update response",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_kin0x@n_07oxh@n_h5r1j@n_8rg3d@qp0gz-1@y@n@y@error",
+        "id": "n_x5h78",
+        "index": 10,
+        "inputs": {
+          "result": {
+            "ok": false,
+            "error": "HTTP call failed",
+            "status": 0,
+            "body": {}
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Return the failed HTTP status",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "qp0gz-1",
+        "id": "n_44s13",
+        "index": 11,
+        "inputs": {
+          "result": {
+            "ok": false,
+            "error": "workflow_id not in allow-list",
+            "status": 0,
+            "body": {}
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Refuse any id outside the allow-list",
+        "title": "Respond to automation",
+        "type": "STOP"
+      }
+    ],
+    "ownerUserId": 19752,
+    "settings": {
+      "enableNodeLevelLogging": true,
+      "enableRunLogging": true,
+      "enableVariableLogging": true,
+      "route": {
+        "default": false,
+        "tierName": "global"
+      }
+    },
+    "standard": false,
+    "tags": [
+      "AI Generated",
+      "UnifyApps Headless"
+    ],
+    "version": 3,
+    "entityType": "WORKFLOW_DEFINITION"
+  }
+}

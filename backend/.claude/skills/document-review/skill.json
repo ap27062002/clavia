@@ -1,0 +1,12 @@
+{
+  "id": "clavia_document_review_skill",
+  "name": "document-review",
+  "description": "Document tools only: load it only when your tools include get_doc_overview and get_doc_selection (document tools: Microsoft Word, or a request document open in the app). Without them (a new chat, Submit with AI, a chat about a request with no document open) never load it: documents sent there are for a request (intake-drafting). Full document review for FLOW C. Receives trackedChanges[] and document_text from a counterparty-redlined contract (NDA, MSA, DPA, SOW, reseller, supplier or other). Classifies each tracked change as substantive or non-substantive, then calls the clause guidance tool once per substantive change producing a card with Strong/Moderate/Light options and Apply buttons. Never writes a prose issues list or a findings list in chat; all analysis goes inside each card's findings[] field. Output is one prose count line followed by clause guidance tool calls only.\nargument-hint: [trackedChanges] [document_text] [playbook]",
+  "tenant": "qa.unifyapps.com",
+  "fromAgent": "solution:e_6af4bf612d067e7ff85c719f",
+  "version": 42,
+  "fetchedAt": "2026-11-23T16:45:46.155Z",
+  "tools": 0,
+  "writeTools": 0,
+  "files": []
+}

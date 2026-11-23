@@ -1,0 +1,759 @@
+{
+  "schemaVersion": 1,
+  "key": "WORKFLOW_DEFINITION:6af4cc4eb9a14c13dd504e60",
+  "entityType": "WORKFLOW_DEFINITION",
+  "id": "6af4cc4eb9a14c13dd504e60",
+  "version": 0,
+  "cachedAt": "2026-11-23T16:45:44.552Z",
+  "source": "solution-refresh",
+  "ref": {
+    "id": "6af4cc4eb9a14c13dd504e60",
+    "type": "WORKFLOW_DEFINITION",
+    "state": "COMPLETED"
+  },
+  "entity": {
+    "appsUsed": [],
+    "createdTime": 1794427982864,
+    "deleted": false,
+    "deployedVersion": 1,
+    "deploymentState": {
+      "deployedAt": 1794428258663,
+      "deployedBy": 201467,
+      "deployedDefinitionId": "6af4cd62b9a14c13dd511708",
+      "deploymentNotes": "LB-561 QA test copy (not the live automation): deployed so the other LB-561 test copies and the local app can call it",
+      "status": "DEPLOYED",
+      "version": 1,
+      "workflowVersion": 0
+    },
+    "description": "Called by Clavia when a person's in-place edits of a version's editable doc are saved: records who last edited the wording, adds at most one Activity line per person per version per 10 minutes naming that version, and clears that version's approval through Legal Document | Approval (LB-561).",
+    "edges": [
+      {
+        "fromNodeId": "n_44o3g",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_fi65p",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_fi65p",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_q2s36",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_q2s36",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_mmlbk",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_mmlbk",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_1ofnu",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_mmlbk",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_onyfs",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_1ofnu",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_p2s5k",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_p2s5k",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_5z5su",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_5z5su",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_kw8am",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_kw8am",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_2iq47",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_kw8am",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_0h72w",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_2iq47",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_0h72w",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_0h72w",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_b19yg",
+        "type": "next"
+      }
+    ],
+    "id": "6af4cc4eb9a14c13dd504e60",
+    "lastModifiedBy": 201467,
+    "lastPlatformUpdateBy": 201467,
+    "lastPlatformUpdateOn": 1794428258664,
+    "lcName": "legal document | record edit (lb-561 test)",
+    "modifiedTime": 1794428258664,
+    "name": "Legal Document | Record Edit (LB-561 test)",
+    "nodes": [
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_from_automation"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "wvdek-1",
+        "id": "n_44o3g",
+        "index": 1,
+        "inputs": {
+          "result": {
+            "additionalProperties": false,
+            "properties": {
+              "ok": {
+                "type": "boolean"
+              },
+              "error": {
+                "type": "string"
+              },
+              "activity": {
+                "type": "boolean"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "setup": {
+            "additionalProperties": false,
+            "properties": {
+              "documentId": {
+                "title": "Document",
+                "type": "string"
+              },
+              "revision": {
+                "title": "Revision",
+                "description": "The live doc's revision after the save",
+                "type": "integer"
+              },
+              "version": {
+                "title": "Version",
+                "description": "The version the save wrote into (default: the current version)",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "documentId"
+            ],
+            "type": "object"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Trigger from automation",
+        "trigger": {
+          "type": "CALLABLE"
+        },
+        "type": "START"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "wvdek-1",
+        "id": "n_fi65p",
+        "index": 2,
+        "inputs": {
+          "triggerInputCondition": {
+            "operator": "AND",
+            "filters": [
+              {
+                "property": "id",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "{{ n_44o3g.outputs.documentId }}"
+                }
+              }
+            ]
+          },
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "legal_document",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "page": {
+            "limit": 1,
+            "paginateBy": "OFFSET"
+          },
+          "includeTotalCount": false,
+          "numberOfRecordsToFetch": "MULTIPLE",
+          "readThroughSessionVariables": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Read the document",
+        "title": "Fetch records",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "wvdek-1",
+        "id": "n_q2s36",
+        "index": 3,
+        "inputs": {
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "ok": {
+                "type": "boolean"
+              },
+              "error": {
+                "type": "string"
+              },
+              "updates": {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "requestId": {
+                "type": "string"
+              },
+              "cutoff": {
+                "type": "integer"
+              },
+              "now": {
+                "type": "integer"
+              },
+              "userId": {
+                "type": "string"
+              },
+              "userName": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "currentVersion": {
+                "type": "integer"
+              },
+              "version": {
+                "type": "integer"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "documents": {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "documentId": {
+                "type": "string"
+              },
+              "revision": {
+                "type": "integer"
+              },
+              "version": {
+                "type": "integer"
+              },
+              "userId": {
+                "type": "string"
+              },
+              "userName": {
+                "type": "string"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "code": "def asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\nString wanted = str(binding.hasVariable('documentId') ? documentId : null)\nList found = asList(binding.hasVariable('documents') ? documents : null).collect { asMap(it) }\nMap doc = found ? found[0] : [:]\nMap dp = asMap(doc.properties)\nif (!wanted || !doc || str(doc.id) != wanted || dp.removed == true || str(dp.removed) == 'true') {\n    return [ok: false, error: 'This document was deleted.', updates: [], requestId: '', cutoff: 0, now: 0, userId: '', userName: '', title: '', currentVersion: 0, version: 0]\n}\nString meId = str(binding.hasVariable('userId') ? userId : null)\nString meName = str(binding.hasVariable('userName') ? userName : null)\nString revRaw = str(binding.hasVariable('revision') ? revision : null)\nLong rev = null\ntry { if (revRaw) rev = (long) Double.parseDouble(revRaw) } catch (Exception e) { rev = null }\nlong now = System.currentTimeMillis()\nMap last = [userId: meId, name: meName, at: now, n: rev]\nInteger cv = null\ntry { cv = dp.currentVersion == null ? null : ((dp.currentVersion as Number).intValue()) } catch (Exception e) { cv = null }\n// LB-561: the version the save wrote into, older ones included; none given is the current version, as before\nString vRaw = str(binding.hasVariable('version') ? version : null)\nInteger ver = null\ntry { if (vRaw) ver = (int) Double.parseDouble(vRaw) } catch (Exception e) { ver = null }\nif (ver == null) ver = cv\nint nvs = (dp.versions instanceof List) ? ((List) dp.versions).size() : 0\nif (ver != null && (ver < 1 || (nvs && ver > nvs))) {\n    return [ok: false, error: 'There is no version ' + ver + ' of ' + (str(dp.title) ?: 'the document') + '.', updates: [], requestId: '', cutoff: 0, now: 0, userId: '', userName: '', title: '', currentVersion: 0, version: 0]\n}\n// the document's one last editor is set on a save into any version (edit-in-place.r.one-edit-line-per-version-or-per-document)\nreturn [ok: true, error: '', updates: [[actionType: 'SET', fieldName: 'properties.lastEdited', setValue: last]],\n        requestId: str(dp.requestId), cutoff: now - 600000L, now: now, userId: meId, userName: meName,\n        title: str(dp.title) ?: 'the document', currentVersion: cv, version: ver]",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "documents": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_fi65p.outputs.objects }}",
+              "items": "{{ n_fi65p.outputs.objects[0] }}"
+            },
+            "documentId": "{{ n_44o3g.outputs.documentId }}",
+            "revision": "{{ n_44o3g.outputs.revision }}",
+            "version": "{{ n_44o3g.outputs.version }}",
+            "userId": "{{ __RUN__.outputs.userId }}",
+            "userName": "{{ __USER__.outputs.name }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Check the document and build the lastEdited update",
+        "title": "Execute Groovy code",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "wvdek-1",
+        "id": "n_mmlbk",
+        "index": 4,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_q2s36.outputs.result.ok }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "true"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Condition",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_update_record_fields_by_id",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_mmlbk@wvdek-1@y",
+        "id": "n_1ofnu",
+        "index": 5,
+        "inputs": {
+          "recordId": "{{ n_44o3g.outputs.documentId }}",
+          "writeThroughSessionVariables": false,
+          "object_type": "legal_document",
+          "skipIfBlank": false,
+          "skipPermissionCheck": false,
+          "updateFields": {
+            "ua:type": "mappedArray",
+            "source": "{{ n_q2s36.outputs.result.updates }}",
+            "items": {
+              "fieldName": "{{ n_q2s36.outputs.result.updates[0].fieldName }}",
+              "actionType": "{{ n_q2s36.outputs.result.updates[0].actionType }}",
+              "setValue": "{{ n_q2s36.outputs.result.updates[0].setValue }}"
+            }
+          },
+          "skipSchemaValidation": true,
+          "unsetIfNull": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Set lastEdited only",
+        "title": "Update an existing record's fields",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_mmlbk@wvdek-1@y",
+        "id": "n_p2s5k",
+        "index": 6,
+        "inputs": {
+          "triggerInputCondition": {
+            "operator": "AND",
+            "filters": [
+              {
+                "property": "properties_requestId",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "{{ n_q2s36.outputs.result.requestId }}"
+                }
+              },
+              {
+                "property": "properties_ev",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "event"
+                }
+              },
+              {
+                "property": "properties_at",
+                "filter": {
+                  "operator": "GTE",
+                  "value": "{{ n_q2s36.outputs.result.cutoff }}"
+                }
+              },
+              {
+                "property": "properties_ref_docId",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "{{ n_44o3g.outputs.documentId }}"
+                }
+              },
+              {
+                "property": "properties_ref_v",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "{{ n_q2s36.outputs.result.version }}"
+                }
+              },
+              {
+                "property": "properties_who_userId",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "{{ n_q2s36.outputs.result.userId }}"
+                }
+              }
+            ]
+          },
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "legal_activity",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "page": {
+            "limit": 100,
+            "paginateBy": "OFFSET"
+          },
+          "includeTotalCount": false,
+          "numberOfRecordsToFetch": "MULTIPLE",
+          "readThroughSessionVariables": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Recent edit lines on this request",
+        "title": "Fetch records",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_mmlbk@wvdek-1@y",
+        "id": "n_5z5su",
+        "index": 7,
+        "inputs": {
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "write": {
+                "type": "boolean"
+              },
+              "activity": {
+                "additionalProperties": true,
+                "type": "object"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "recent": {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "info": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "documentId": {
+                "type": "string"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "code": "def asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef num = { Object v -> try { v == null ? null : (v instanceof Number ? ((Number) v).longValue() : (long) Double.parseDouble(v.toString())) } catch (Exception e) { null } }\nMap i = asMap(binding.hasVariable('info') ? info : null)\nString docId = str(binding.hasVariable('documentId') ? documentId : null)\nString requestId = str(i.requestId)\nString meId = str(i.userId)\nLong cutoff = num(i.cutoff) ?: 0L\nList rows = asList(binding.hasVariable('recent') ? recent : null).collect { asMap(asMap(it).properties) }\n// LB-561: one line per person per version per 10 minutes, so an edit to v1 and one to v3 each get their line\nLong ver = num(i.version)\nboolean seen = rows.any { Map p -> str(asMap(p.ref).docId) == docId && num(asMap(p.ref).v) == ver && str(asMap(p.who).userId) == meId && str(p.ev) == 'event' && str(p.what).endsWith(' in place') && (num(p.at) ?: 0L) >= cutoff }\nif (!requestId || seen) return [write: false, activity: [:]]\nLong now = num(i.now) ?: System.currentTimeMillis()\nMap row = [requestId: requestId, who: [name: str(i.userName), userId: meId], ev: 'event', what: 'edited ' + (str(i.title) ?: 'the document') + ' in place', at: now, ref: [docId: docId, v: ver]]\nreturn [write: true, activity: row]",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "recent": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_p2s5k.outputs.objects }}",
+              "items": "{{ n_p2s5k.outputs.objects[0] }}"
+            },
+            "info": "{{ n_q2s36.outputs.result }}",
+            "documentId": "{{ n_44o3g.outputs.documentId }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Decide whether to write an Activity line",
+        "title": "Execute Groovy code",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_mmlbk@wvdek-1@y",
+        "id": "n_kw8am",
+        "index": 8,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_5z5su.outputs.result.write }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "true"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Condition",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_create_record",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_kw8am@n_mmlbk@wvdek-1@y@y",
+        "id": "n_2iq47",
+        "index": 9,
+        "inputs": {
+          "useRawPayload": true,
+          "writeThroughSessionVariables": false,
+          "rawPayload": "{{ n_5z5su.outputs.result.activity }}",
+          "object_type": "legal_activity",
+          "skipIfBlank": false,
+          "inlineRefresh": false,
+          "skipSchemaValidation": false,
+          "useUuid": false,
+          "batching": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Write the Activity line",
+        "title": "Create record",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_call_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "n_mmlbk@wvdek-1@y",
+        "id": "n_0h72w",
+        "index": 10,
+        "inputs": {
+          "automationId": "6af4cafff8b9735b89995537",
+          "runtimeConnections": {},
+          "synchronous": true,
+          "parameters": {
+            "documentId": "{{ n_44o3g.outputs.documentId }}",
+            "from": "page",
+            "op": "clear",
+            "version": "{{ n_q2s36.outputs.result.version }}"
+          },
+          "version": "-1",
+          "executeOnSameVM": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "asked to restart a waiting one; Legal Document | Approval writes its own Activity line and messages nobody",
+        "title": "Call {{moduleDefs.WORKFLOW_DEFINITION.name.toLowerCase()}}",
+        "type": "CALL_WORKFLOW"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_mmlbk@wvdek-1@y",
+        "id": "n_b19yg",
+        "index": 11,
+        "inputs": {
+          "result": {
+            "ok": true,
+            "error": "=\"\"",
+            "activity": "{{ n_5z5su.outputs.result.write }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Answer",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_mmlbk@wvdek-1@n",
+        "id": "n_onyfs",
+        "index": 12,
+        "inputs": {
+          "result": {
+            "ok": false,
+            "error": "{{ n_q2s36.outputs.result.error }}",
+            "activity": false
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Answer: deleted",
+        "title": "Respond to automation",
+        "type": "STOP"
+      }
+    ],
+    "ownerUserId": 201467,
+    "settings": {
+      "enableNodeLevelLogging": true,
+      "enableRunLogging": true,
+      "enableVariableLogging": true,
+      "route": {
+        "default": false,
+        "tierName": "global"
+      }
+    },
+    "standard": false,
+    "tags": [
+      "AI Generated",
+      "UnifyApps Headless"
+    ],
+    "version": 0,
+    "entityType": "WORKFLOW_DEFINITION"
+  }
+}

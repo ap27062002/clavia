@@ -1,0 +1,19 @@
+{
+  "createdTime": 1794424714273,
+  "deleted": false,
+  "entityType": "solution_linked_assets",
+  "id": "e_6af4bf8a2d067e7ff85c74b6",
+  "lastModifiedBy": 201467,
+  "lastPlatformUpdateBy": 201467,
+  "lastPlatformUpdateOn": 1794424714273,
+  "modifiedTime": 1794424714273,
+  "ownerUserId": 201467,
+  "properties": {
+    "asset_class": "ENTITY_TYPE",
+    "asset_id": "OBJ_lb_playbook",
+    "state": "COMPLETED",
+    "solution_id": "e_6af4bf612d067e7ff85c719f"
+  },
+  "standard": false,
+  "version": 0
+}

@@ -1,0 +1,36 @@
+[
+ {
+  "id": "seed:f-2026-11-23-delete-gate-dec-2026-11",
+  "kind": "missing-action",
+  "book_id": "",
+  "part": "unplaced",
+  "target_says": "unknown: the confirm agent finds the target book row",
+  "code_does": "f.2026-11-23-delete-gate-is-still-admin-only · legal-request.delete.r.only-a-legal-admin-may-delete was widened on 2026-11-23 (dec.2026-11-23.the-assignee-may-delete-the-request-assigned-to-them) and nothing in the code has moved. Three things are owed: the caller test in Legal Intake | Delete Request, which refuses anyone who is not both on the Legal team and holding its Admin role; the two screens, which draw Delete from `isLegalAdmin` alone (fe:clavia/intake/RequestPage.tsx, fe:clavia/intake/IntakeListScreen.tsx); and the refusal's words, which name the admin alone. This is an **undo of a gate built to this book's own instruction** of 2026-10-29, not a defect — the devs should see it as a deliberate reversal. Worth flagging with it: the page's own note says the delete is not atomic and a failure part way through leaves rows gone for good, and this hands that reach to a Senior or Junior assignee for the first time.",
+  "source": "",
+  "severity": "normal",
+  "slice": "",
+  "feature": "",
+  "level": "",
+  "status": "candidate",
+  "reason": "",
+  "found_by": "seed",
+  "hint": "/private/tmp/claude-501/-Users-harshalkotti-Desktop-Legal-brain-legal-brain/89a3b6ed-8939-4d81-9dbb-b19f81123c11/scratchpad/main-clean/prd-work/findings/part-4-requests.md:54 · section:  · word: gap · also names: legal-request.delete.r.only-a-legal-admin-may-delete"
+ },
+ {
+  "id": "seed:f-2026-11-23-delete-gate-legal-request-delete",
+  "kind": "missing-action",
+  "book_id": "",
+  "part": "unplaced",
+  "target_says": "unknown: the confirm agent finds the target book row",
+  "code_does": "f.2026-11-23-delete-gate-is-still-admin-only · legal-request.delete.r.only-a-legal-admin-may-delete was widened on 2026-11-23 (dec.2026-11-23.the-assignee-may-delete-the-request-assigned-to-them) and nothing in the code has moved. Three things are owed: the caller test in Legal Intake | Delete Request, which refuses anyone who is not both on the Legal team and holding its Admin role; the two screens, which draw Delete from `isLegalAdmin` alone (fe:clavia/intake/RequestPage.tsx, fe:clavia/intake/IntakeListScreen.tsx); and the refusal's words, which name the admin alone. This is an **undo of a gate built to this book's own instruction** of 2026-10-29, not a defect — the devs should see it as a deliberate reversal. Worth flagging with it: the page's own note says the delete is not atomic and a failure part way through leaves rows gone for good, and this hands that reach to a Senior or Junior assignee for the first time.",
+  "source": "",
+  "severity": "normal",
+  "slice": "",
+  "feature": "",
+  "level": "",
+  "status": "candidate",
+  "reason": "",
+  "found_by": "seed",
+  "hint": "/private/tmp/claude-501/-Users-harshalkotti-Desktop-Legal-brain-legal-brain/89a3b6ed-8939-4d81-9dbb-b19f81123c11/scratchpad/main-clean/prd-work/findings/part-4-requests.md:54 · section:  · word: gap · also names: dec.2026-11-23.the-assignee-may-delete-the-request-assigned-to-them"
+ }
+]

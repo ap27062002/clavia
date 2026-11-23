@@ -66,7 +66,7 @@ she picked the first, recommended option, as `chosen:` above says; her answer is
 
 ### 4. What our code does today
 The pane's send is a Sync Now merge with source addin
-(be:entities/WORKFLOW_DEFINITION/6af2b44dbee3263b44ea6eed_7.json "1500 ms ago (a page's call): nothing is done now"),
+(be:entities/WORKFLOW_DEFINITION/6af2b44dbee3263b44ea6eed_23.json "1500 ms ago (a page's call): nothing is done now"),
 which goes through Add as the scheduled Word sync does; the crediting is book prose under
 legal-document.reclaim-as-version.r.a-word-version-names-who-opened-it.
 

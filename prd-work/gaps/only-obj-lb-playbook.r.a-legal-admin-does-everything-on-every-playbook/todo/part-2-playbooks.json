@@ -1,0 +1,19 @@
+[
+ {
+  "id": "rule-differs:obj-lb-playbook.r.a-legal-admin-does-everything-on-every-playbook",
+  "kind": "rule-differs",
+  "book_id": "obj-lb-playbook.r.a-legal-admin-does-everything-on-every-playbook",
+  "part": "part-2-playbooks",
+  "target_says": "[decided] A Legal Admin does every action on every playbook: While a person is a Legal Admin, the system shall let them see, edit, publish, archive and delete every playbook in the workspace, their own and anybody else's, in every state, and shall draw each of those controls for them, so an Admin never has to be made an editor of a playbook to work on it. The system shall count editing through the playbook's chat as one of those controls: an Admin shall be offered it on every playbook and shall be let into the chat kept on it (`chat_id`) to edit there, without being shared on that chat and whatever share role the chat holds for them. A Legal Admin holds the Legal access and Admin roles. Neither a Non-Legal Admin nor a chat's Admin share role counts. One thing is outside this, settled by the PM on 2026-11-23 as dec.2026-11-23.who-sets-a-playbooks-audience-stays-the-owners: who can view a playbook, and its link name, stay the owner's alone, so an Admin may publish a playbook they do not own and st",
+  "code_does": "no as-built book, and no today rule says it, so the code does not do it",
+  "source": "",
+  "severity": "normal",
+  "slice": "slice.obj-lb-playbook-rules",
+  "feature": "feat.playbooks-archive-and-delete.scope.change-owner",
+  "level": "",
+  "status": "candidate",
+  "reason": "",
+  "found_by": "find.py",
+  "hint": ""
+ }
+]

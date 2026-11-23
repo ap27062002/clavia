@@ -112,7 +112,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Publish a playbook and choose who sees it](part-2-playbooks/feature-playbooks-publish.md) | feat.playbooks-publish | feature | draft | 0 | 0 | 0 |
 | [Playbook history rows](part-2-playbooks/kinds-playbook-history.md) | kind.playbook-history | kinds | draft | 0 | 0 | 0 |
 | [The agent's playbook](part-2-playbooks/e-playbook/00-about.md) | e-playbook | thing | draft | 2 | 0 | 0 |
-| [Playbook](part-2-playbooks/obj-lb-playbook/00-about.md) | obj-lb-playbook | thing | draft | 27 | 1 | 32 |
+| [Playbook](part-2-playbooks/obj-lb-playbook/00-about.md) | obj-lb-playbook | thing | draft | 27 | 1 | 33 |
 | [Hand a playbook to a new owner](part-2-playbooks/obj-lb-playbook/change-owner.md) | obj-lb-playbook.change-owner | action | draft | 7 | 0 | 4 |
 | [Build a playbook by hand](part-2-playbooks/obj-lb-playbook/create.md) | obj-lb-playbook.create | action | draft | 5 | 0 | 3 |
 | [Write when a playbook should be used (its description)](part-2-playbooks/obj-lb-playbook/edit-description.md) | obj-lb-playbook.edit-description | action | draft | 3 | 0 | 0 |
@@ -125,7 +125,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Restore an older version's clauses into the draft](part-2-playbooks/obj-lb-playbook/lb-playbook-restore-version.md) | obj-lb-playbook.lb-playbook-restore-version | action | draft | 10 | 0 | 6 |
 | [Rename a playbook](part-2-playbooks/obj-lb-playbook/rename.md) | obj-lb-playbook.rename | action | draft | 7 | 0 | 2 |
 | [Keep the id of a playbook's chat on the playbook](part-2-playbooks/obj-lb-playbook/save-chat-id.md) | obj-lb-playbook.save-chat-id | action | draft | 5 | 0 | 2 |
-| [Choose who can view a published playbook](part-2-playbooks/obj-lb-playbook/set-audience.md) | obj-lb-playbook.set-audience | action | draft | 6 | 3 | 6 |
+| [Choose who can view a published playbook](part-2-playbooks/obj-lb-playbook/set-audience.md) | obj-lb-playbook.set-audience | action | draft | 6 | 2 | 6 |
 | [Give a playbook its link name at the first publish](part-2-playbooks/obj-lb-playbook/set-link-name.md) | obj-lb-playbook.set-link-name | action | draft | 4 | 0 | 1 |
 | [Playbook clause](part-2-playbooks/obj-lb-playbook-clause/00-about.md) | obj-lb-playbook-clause | thing | draft | 12 | 1 | 4 |
 | [Add a clause or a section to a playbook](part-2-playbooks/obj-lb-playbook-clause/add.md) | obj-lb-playbook-clause.add | action | draft | 3 | 0 | 0 |
@@ -178,13 +178,13 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Request types](part-4-requests/kinds-request-type.md) | kind.obj-lb-request-type | kinds | removed | 0 | 0 | 0 |
 | [Legal activity](part-4-requests/legal-activity/00-about.md) | legal-activity | thing | draft | 11 | 0 | 12 |
 | [Say something on a request: a reply the person who asked will read, or a note that stays inside legal](part-4-requests/legal-activity/legal-intake-add-note.md) | legal-activity.legal-intake-add-note | action | draft | 20 | 1 | 5 |
-| [Add a person to a request's deal team, or take them off](part-4-requests/legal-activity/legal-intake-change-deal-team.md) | legal-activity.legal-intake-change-deal-team | action | draft | 5 | 0 | 3 |
+| [Add a person to a request's deal team, or take them off](part-4-requests/legal-activity/legal-intake-change-deal-team.md) | legal-activity.legal-intake-change-deal-team | action | draft | 6 | 0 | 7 |
 | [Change one field of a request](part-4-requests/legal-activity/legal-intake-update-field.md) | legal-activity.legal-intake-update-field | action | draft | 26 | 0 | 7 |
 | [Post each update the requester view shows into the request's joined Slack thread](part-4-requests/legal-activity/post-update-to-channel.md) | legal-activity.post-update-to-channel | action | draft | 7 | 2 | 5 |
 | [Send legal's reply to the asker out to the joined channel thread or mail](part-4-requests/legal-activity/send-reply-to-channel.md) | legal-activity.send-reply-to-channel | action | draft | 20 | 3 | 11 |
 | [Bring the asker's answer in a joined thread back into the request](part-4-requests/legal-activity/take-channel-reply.md) | legal-activity.take-channel-reply | action | draft | 12 | 2 | 9 |
 | [Legal comment](part-4-requests/legal-comment/00-about.md) | legal-comment | thing | draft | 26 | 0 | 31 |
-| [Sync a comment with Word or Google Docs](part-4-requests/legal-comment/sync-comment.md) | legal-comment.sync-comment | action | draft | 20 | 5 | 19 |
+| [Sync a comment with Word or Google Docs](part-4-requests/legal-comment/sync-comment.md) | legal-comment.sync-comment | action | draft | 20 | 4 | 19 |
 | [Legal document](part-4-requests/legal-document/00-about.md) | legal-document | thing | draft | 14 | 0 | 17 |
 | [Accept or reject the tracked changes in a request's document](part-4-requests/legal-document/accept-reject-change.md) | legal-document.accept-reject-change | action | draft | 6 | 0 | 4 |
 | [Add a document to a request, or a new version to a document, and only a Word .docx](part-4-requests/legal-document/add.md) | legal-document.add | action | draft | 13 | 1 | 11 |
@@ -207,10 +207,10 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Draft and hand a document email to Outlook](part-4-requests/legal-email/create.md) | legal-email.create | action | draft | 15 | 0 | 12 |
 | [Log a counterparty's reply on the request's thread](part-4-requests/legal-email/log-reply.md) | legal-email.log-reply | action | draft | 3 | 0 | 3 |
 | [Mark an email sent once Outlook's own Sent Items shows it went](part-4-requests/legal-email/mark-sent.md) | legal-email.mark-sent | action | draft | 3 | 0 | 3 |
-| [Legal request](part-4-requests/legal-request/00-about.md) | legal-request | thing | draft | 61 | 1 | 71 |
+| [Legal request](part-4-requests/legal-request/00-about.md) | legal-request | thing | draft | 61 | 1 | 72 |
 | [Answer a general ask in the thread, and ask whether it did](part-4-requests/legal-request/answer-channel-ask.md) | legal-request.answer-channel-ask | action | draft | 9 | 0 | 4 |
 | [Answer an ask for an update in the joined thread with who has the request and its status](part-4-requests/legal-request/answer-update-ask.md) | legal-request.answer-update-ask | action | draft | 11 | 0 | 6 |
-| [Delete a request for good](part-4-requests/legal-request/delete.md) | legal-request.delete | action | draft | 7 | 0 | 2 |
+| [Delete a request for good](part-4-requests/legal-request/delete.md) | legal-request.delete | action | draft | 7 | 0 | 3 |
 | [Join a second ask from the same person about the same thing to the first request](part-4-requests/legal-request/join-channel-ask.md) | legal-request.join-channel-ask | action | draft | 6 | 1 | 5 |
 | [Make and fill the assistant's draft request in a chat](part-4-requests/legal-request/legal-intake-update-draft.md) | legal-request.legal-intake-update-draft | action | draft | 16 | 0 | 8 |
 | [Lift a wrongly joined ask out into a request of its own](part-4-requests/legal-request/lift-out-joined-ask.md) | legal-request.lift-out-joined-ask | action | draft | 5 | 0 | 2 |
@@ -253,7 +253,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Repository document types](part-6-vault/kinds-legal-repository-type.md) | kind.legal-repository-type | kinds | draft | 0 | 0 | 0 |
 | [Counterparty name](part-6-vault/legal-counterparty-name/00-about.md) | legal-counterparty-name | thing | removed | 5 | 0 | 2 |
 | [Put a new counterparty name in the stored list](part-6-vault/legal-counterparty-name/add.md) | legal-counterparty-name.add | action | removed | 6 | 0 | 5 |
-| [Repository document](part-6-vault/legal-repository-document/00-about.md) | legal-repository-document | thing | draft | 72 | 4 | 54 |
+| [Repository document](part-6-vault/legal-repository-document/00-about.md) | legal-repository-document | thing | draft | 72 | 3 | 54 |
 | [Make a Repository document from a file that passed its checks](part-6-vault/legal-repository-document/add.md) | legal-repository-document.add | action | draft | 14 | 2 | 7 |
 | [Delete a document, with Undo while the message shows](part-6-vault/legal-repository-document/delete.md) | legal-repository-document.delete | action | draft | 10 | 0 | 6 |
 | [Download a whole group as one .zip](part-6-vault/legal-repository-document/download-group.md) | legal-repository-document.download-group | action | draft | 4 | 1 | 4 |
@@ -662,15 +662,20 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [A comment carries no document, and the Attach button goes from the comment box and from Message [Requester]](decisions/dec.2026-11-23.a-comment-carries-no-document.md) | dec.2026-11-23.a-comment-carries-no-document | decision | agreed | 0 | 0 | 0 |
 | [A deal-team member who is not legal writes no comment in Clavia, so they tag nobody and nothing of theirs goes out](decisions/dec.2026-11-23.a-deal-team-member-who-is-not-legal-writes-no-comment.md) | dec.2026-11-23.a-deal-team-member-who-is-not-legal-writes-no-comment | decision | agreed | 0 | 0 | 0 |
 | [A deal-team member who is not legal may tag the requester, and it goes out the same as legal's, after the room is shown to them](decisions/dec.2026-11-23.a-deal-team-members-tag-of-the-requester-goes-out.md) | dec.2026-11-23.a-deal-team-members-tag-of-the-requester-goes-out | decision | agreed | 0 | 0 | 0 |
+| [A person reads the requests they are on; a Senior adds their reportees', an Admin adds every request — the legal side no longer reads them all](decisions/dec.2026-11-23.a-level-narrows-which-requests-a-person-reads.md) | dec.2026-11-23.a-level-narrows-which-requests-a-person-reads | decision | agreed | 0 | 0 | 0 |
 | [A document legal shares posts no update and no file: the requester view lists it, and the requester cannot open it](decisions/dec.2026-11-23.a-shared-document-posts-no-update.md) | dec.2026-11-23.a-shared-document-posts-no-update | decision | agreed | 0 | 0 | 0 |
 | [A tag of the requester shows as an update on the request in the app when it was made there, and goes back to the source it came from otherwise](decisions/dec.2026-11-23.a-tag-on-an-app-request-shows-on-the-request.md) | dec.2026-11-23.a-tag-on-an-app-request-shows-on-the-request | decision | agreed | 0 | 0 | 0 |
 | [A tagged reply on a mail thread is reply-all, with the people tagged added in CC](decisions/dec.2026-11-23.a-tagged-mail-reply-goes-to-everyone-on-the-mail.md) | dec.2026-11-23.a-tagged-mail-reply-goes-to-everyone-on-the-mail | decision | agreed | 0 | 0 | 0 |
 | [A tagged person outside the channel is tagged anyway, and Slack or Teams decides what they see](decisions/dec.2026-11-23.a-tagged-person-outside-the-channel-is-tagged-anyway.md) | dec.2026-11-23.a-tagged-person-outside-the-channel-is-tagged-anyway | decision | agreed | 0 | 0 | 0 |
+| [A Word author whose email no app user has stays an outside author, and their full name is not tried](decisions/dec.2026-11-23.an-unknown-word-email-keeps-the-author-outside.md) | dec.2026-11-23.an-unknown-word-email-keeps-the-author-outside | decision | agreed | 0 | 0 | 0 |
 | [About an intake request, legal's internal comments and its documents never reach the asker; everything else is answered](decisions/dec.2026-11-23.internal-notes-and-documents-never-reach-the-asker.md) | dec.2026-11-23.internal-notes-and-documents-never-reach-the-asker | decision | agreed | 0 | 0 | 0 |
 | [Legal's tagged message is legal's own send, and its words go as written, after the room is shown](decisions/dec.2026-11-23.legals-tagged-message-goes-as-written.md) | dec.2026-11-23.legals-tagged-message-goes-as-written | decision | agreed | 0 | 0 | 0 |
+| [A legal admin deletes any request, and the person a request is assigned to deletes that one, whatever their level](decisions/dec.2026-11-23.the-assignee-may-delete-the-request-assigned-to-them.md) | dec.2026-11-23.the-assignee-may-delete-the-request-assigned-to-them | decision | agreed | 0 | 0 | 0 |
 | [The request-created message fits the sharing rule as it is](decisions/dec.2026-11-23.the-request-created-message-fits-the-sharing-rule.md) | dec.2026-11-23.the-request-created-message-fits-the-sharing-rule | decision | agreed | 0 | 0 | 0 |
 | [What Clavia may say about a request holds in Slack, Teams, Outlook and Gmail alike](decisions/dec.2026-11-23.the-sharing-rule-covers-every-channel-and-mailbox.md) | dec.2026-11-23.the-sharing-rule-covers-every-channel-and-mailbox | decision | agreed | 0 | 0 | 0 |
 | [The message to view it in Clavia carries its link for every asker; one with no account signs in and sees what they are permitted](decisions/dec.2026-11-23.the-view-in-clavia-message-links-every-asker.md) | dec.2026-11-23.the-view-in-clavia-message-links-every-asker | decision | agreed | 0 | 0 | 0 |
+| [The deal team adds its own members, the assignee or a legal requester removes them, the requester is never removed, and a removal takes the request away](decisions/dec.2026-11-23.who-changes-the-deal-team-and-what-a-removal-takes-away.md) | dec.2026-11-23.who-changes-the-deal-team-and-what-a-removal-takes-away | decision | agreed | 0 | 0 | 0 |
+| [Who can view a playbook, and its link name, stay the owner's alone — the one thing a Legal Admin does not do on every playbook](decisions/dec.2026-11-23.who-sets-a-playbooks-audience-stays-the-owners.md) | dec.2026-11-23.who-sets-a-playbooks-audience-stays-the-owners | decision | agreed | 0 | 0 | 0 |
 
 ## conventions
 

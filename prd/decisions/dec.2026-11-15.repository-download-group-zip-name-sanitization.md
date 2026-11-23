@@ -93,7 +93,7 @@ is about the upload-failure summary card, not .zip naming, and never mentions th
 ### 4. What our code does today
 `ours: no-code-yet` for the whole `legal-repository-document.download-group` action (front matter),
 so there is no "today" behaviour running in the app yet. The planned `n_grp` automation (not yet
-deployed) only does this: be:entities/WORKFLOW_DEFINITION/6af6f0e72b51f02afcc90e53_7.json "base = str(d.name).replaceAll(", a replace of the Windows-reserved characters with '-', which replaces only the
+deployed) only does this: be:entities/WORKFLOW_DEFINITION/6af6f0e72b51f02afcc90e53_39.json "base = str(d.name).replaceAll(", a replace of the Windows-reserved characters with '-', which replaces only the
 Windows-reserved characters and neither strips a trailing dot/space nor caps length.
 
 ### 5. Options

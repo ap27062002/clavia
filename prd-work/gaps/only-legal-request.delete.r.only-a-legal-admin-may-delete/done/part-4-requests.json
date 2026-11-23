@@ -1,0 +1,20 @@
+[
+ {
+  "id": "missing-action:legal-request.delete",
+  "kind": "missing-action",
+  "book_id": "legal-request.delete",
+  "part": "part-4-requests",
+  "target_says": "Delete a request for good. dec.2026-10-28.delete-is-a-hard-delete settles that Delete takes a request away for good, with its thread, its documents and its comments, refuses while a contract opened from it exists, and never hands its number out again. The PM confirmed on 2026-10-29 that this stands and that the code was the gap. Started from: screen.intake-list.row-delete, screen.request-page.more-delete.",
+  "code_does": "the inventory has no action legal-request.delete. Also: legal-repository-document.delete, legal-repository-document.erase-after-retention settle crossing on a delete; this page never mentions it. Also: chat-thread.remove, legal-document.delete, legal-repository-document.delete and others settle no-change on a delete; this page never mentions it.",
+  "source": "fe:data/intakeActions.ts \"id: LEGAL_DELETE_REQUEST.id,\"",
+  "severity": "part-way",
+  "slice": "slice.legal-request-delete",
+  "feature": "feat.intake-work.scope.prototype-controls",
+  "level": "",
+  "status": "dropped",
+  "reason": "code does what the target says; the inventory files it as legal-comment.legal-intake-delete-request, filing the hard delete under the legal-comment thing, so find.py did not see it as legal-request.delete. Code does what the target says: both Delete controls call Legal Intake | Delete Request v23 (fe:data/intakeActions.ts \"id: LEGAL_DELETE_REQUEST.id,\", started from fe:clavia/intake/RequestPage.tsx \"onConfirm={() => void runDelete({ id: r.id, key: r.request_k\" and fe:clavia/intake/IntakeListScreen.tsx \"onConfirm={() => void removeRow(confirmRow)}\"), which refuses while a contract opened from the request exists and deletes the thread, documents, versions and comments, then the request row, for good.",
+  "found_by": "find.py",
+  "hint": "",
+  "keep_near": []
+ }
+]

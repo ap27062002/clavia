@@ -350,7 +350,7 @@ sources:
 ```
 
 Today both runs read the keys in use before either writes, so both pick the same key, and the key
-is the row's primary key (be:entities/ENTITY_TYPE/OBJ_lb_playbook_4.json "primaryKeyField"). What
+is the row's primary key (be:entities/ENTITY_TYPE/OBJ_lb_playbook_12.json "primaryKeyField"). What
 the platform does with the second create is not in the code, so this is a gap to prove.
 
 ## 3. Examples

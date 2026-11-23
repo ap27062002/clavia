@@ -1,0 +1,690 @@
+{
+  "schemaVersion": 1,
+  "key": "WORKFLOW_DEFINITION:6af4cafff8b9735b89995537",
+  "entityType": "WORKFLOW_DEFINITION",
+  "id": "6af4cafff8b9735b89995537",
+  "version": 0,
+  "cachedAt": "2026-11-23T16:45:44.613Z",
+  "source": "solution-refresh",
+  "ref": {
+    "id": "6af4cafff8b9735b89995537",
+    "type": "WORKFLOW_DEFINITION",
+    "state": "COMPLETED"
+  },
+  "entity": {
+    "appsUsed": [],
+    "createdTime": 1794427647729,
+    "deleted": false,
+    "deployedVersion": 1,
+    "deploymentState": {
+      "deployedAt": 1794428257015,
+      "deployedBy": 201467,
+      "deployedDefinitionId": "6af4cd60b9a14c13dd511457",
+      "deploymentNotes": "LB-561 QA test copy (not the live automation): deployed so the other LB-561 test copies and the local app can call it",
+      "status": "DEPLOYED",
+      "version": 1,
+      "workflowVersion": 0
+    },
+    "description": "Approvals on a document's version: ask, approve, ask for changes, remind, reassign, cancel, withdraw, replaced by a newer version, cleared by an edit (LB-561); the Activity lines say who was asked and who answered.",
+    "edges": [
+      {
+        "fromNodeId": "n_iikab",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_2mypy",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_2mypy",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_pk846",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_pk846",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_52osw",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_52osw",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_1hzpi",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_1hzpi",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_e7rhv",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_1hzpi",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_ksy3q",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_e7rhv",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_vxkzc",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_vxkzc",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_3w28a",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_vxkzc",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_tsowu",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_3w28a",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_tsowu",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_ksy3q",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_85g22",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_ksy3q",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_qe1bx",
+        "type": "next"
+      }
+    ],
+    "id": "6af4cafff8b9735b89995537",
+    "lastModifiedBy": 201467,
+    "lastPlatformUpdateBy": 201467,
+    "lastPlatformUpdateOn": 1794428257016,
+    "lcName": "legal document | approval (lb-561 test)",
+    "modifiedTime": 1794428257016,
+    "name": "Legal Document | Approval (LB-561 test)",
+    "nodes": [
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_from_automation"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "iz2ry-1",
+        "id": "n_iikab",
+        "index": 1,
+        "inputs": {
+          "result": {
+            "additionalProperties": false,
+            "properties": {
+              "askRestart": {
+                "description": "clear: the version's approval is waiting, so the editor is to be asked to restart it",
+                "type": "boolean"
+              },
+              "cleared": {
+                "description": "clear: the version's approval was cleared",
+                "type": "boolean"
+              },
+              "error": {
+                "type": "string"
+              },
+              "ok": {
+                "type": "boolean"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "setup": {
+            "additionalProperties": false,
+            "properties": {
+              "by": {
+                "description": "ask: Clavia when a rule asked as the version came in",
+                "title": "Asked by",
+                "type": "string"
+              },
+              "documentId": {
+                "title": "Document",
+                "type": "string"
+              },
+              "note": {
+                "description": "changes: what needs to change",
+                "title": "Note",
+                "type": "string"
+              },
+              "op": {
+                "description": "ask | approve | changes | remind | reassign | cancel | withdraw | replace | clear (an edit saved into the version: an approved one is cleared; a waiting one keeps it and, for a page edit, marks the editor to be asked to restart) | asked (the editor was asked to restart: their mark goes)",
+                "title": "Op",
+                "type": "string"
+              },
+              "person": {
+                "description": "approve | changes: whose answer it is",
+                "title": "Approver",
+                "type": "string"
+              },
+              "from": {
+                "description": "clear: page (a save made on the request page, the default) | word (a Word session's words came back)",
+                "title": "Edited from",
+                "type": "string"
+              },
+              "plan": {
+                "additionalProperties": true,
+                "description": "ask: {rules: [names], levels: [{rule: all | any, who: [names]}], days}",
+                "title": "Plan",
+                "type": "object"
+              },
+              "self": {
+                "description": "approve | changes: true when the approver is the one making the call",
+                "title": "Answered by you",
+                "type": "boolean"
+              },
+              "to": {
+                "title": "Reassign to",
+                "type": "string"
+              },
+              "version": {
+                "description": "default: the newest that is not a comparison; clear and asked: required",
+                "title": "Version",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "documentId",
+              "op"
+            ],
+            "type": "object"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Trigger from automation",
+        "trigger": {
+          "type": "CALLABLE"
+        },
+        "type": "START"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_get_record_by_id",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "iz2ry-1",
+        "id": "n_2mypy",
+        "index": 2,
+        "inputs": {
+          "object_type": "legal_document",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "id": "{{ n_iikab.outputs.documentId }}",
+          "readThroughSessionVariables": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Storage",
+        "title": "Fetch record by ID",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_get_record_by_id",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "iz2ry-1",
+        "id": "n_pk846",
+        "index": 3,
+        "inputs": {
+          "object_type": "legal_request",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "id": "{{ n_2mypy.outputs.properties.requestId }}",
+          "readThroughSessionVariables": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Storage",
+        "title": "Fetch record by ID",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "iz2ry-1",
+        "id": "n_52osw",
+        "index": 4,
+        "inputs": {
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "activities": {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "askRestart": {
+                "type": "boolean"
+              },
+              "changed": {
+                "type": "boolean"
+              },
+              "cleared": {
+                "type": "boolean"
+              },
+              "hasActivities": {
+                "type": "boolean"
+              },
+              "error": {
+                "type": "string"
+              },
+              "ok": {
+                "type": "boolean"
+              },
+              "requestId": {
+                "type": "string"
+              },
+              "updates": {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "document": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "params": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "request": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "userEmail": {
+                "type": "string"
+              },
+              "userId": {
+                "type": "string"
+              },
+              "userName": {
+                "type": "string"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "code": "import java.time.*\nimport java.time.format.DateTimeFormatter\n\ndef nowMs = { System.currentTimeMillis() }\ndef zoneOf = { String tz -> try { ZoneId.of(tz ?: 'UTC') } catch (Exception e) { ZoneId.of('UTC') } }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef num = { Object v -> if (v == null) return null; if (v instanceof Number) return ((Number) v).doubleValue()\n    String t = v.toString().replaceAll(/[^0-9.kKmM]/, ''); if (!t) return null\n    double mul = t.endsWith('k') || t.endsWith('K') ? 1e3 : (t.endsWith('m') || t.endsWith('M') ? 1e6 : 1)\n    try { return Double.parseDouble(t.replaceAll(/[kKmM]/, '')) * mul } catch (Exception e) { return null } }\ndef DAYS = ['mon','tue','wed','thu','fri','sat','sun']\n// working-day arithmetic: n working days after `from`, starting the next working day when `from` is after the cutoff\n// or on a non-working day; the result is at 17:00 in the settings timezone\ndef dueAfter = { long fromMs, int n, Map st ->\n    ZoneId z = zoneOf(str(st.timezone) ?: 'Asia/Kolkata')\n    List wd = asList(st.workingDays).collect { str(it).toLowerCase().take(3) } ?: ['mon','tue','wed','thu','fri']\n    Set hol = asList(st.holidays).collect { str(it) } as Set\n    ZonedDateTime t = Instant.ofEpochMilli(fromMs).atZone(z)\n    String cutoff = str(st.cutoff) ?: '17:00'\n    int ch = 17, cm = 0; try { ch = cutoff.split(':')[0] as int; cm = cutoff.split(':')[1] as int } catch (Exception e) {}\n    def isWork = { ZonedDateTime d -> wd.contains(DAYS[d.dayOfWeek.value - 1]) && !hol.contains(d.toLocalDate().toString()) }\n    LocalDate day = t.toLocalDate()\n    boolean afterCutoff = t.toLocalTime().isAfter(LocalTime.of(ch, cm))\n    if (!isWork(t) || afterCutoff) { day = day.plusDays(1); while (!isWork(day.atStartOfDay(z))) { day = day.plusDays(1) } }\n    int left = n\n    while (left > 0) { day = day.plusDays(1); if (isWork(day.atStartOfDay(z))) { left-- } }\n    return day.atTime(17, 0).atZone(z).toInstant().toEpochMilli()\n}\n\ndef row = { Object o -> Map m = asMap(o); [id: str(m.id)] + asMap(m.properties) }\nString meId = str(binding.hasVariable('userId') ? userId : null)\nString meName = str(binding.hasVariable('userName') ? userName : null)\nString meEmail = str(binding.hasVariable('userEmail') ? userEmail : null)\nMap me = [userId: meId, name: meName, email: meEmail]\n\nMap d = row(binding.hasVariable('document') ? document : null)\nMap r = row(binding.hasVariable('request') ? request : null)\n\nString pipe0 = str(r.pipe) ?: 'draft'\nMap PIPES = [draft: ['Intake','Drafting','Negotiation','Signing','Signed'], review: ['Intake','Review','Negotiation','Signing','Signed'],\n             advice: ['Intake','Research','Answered'], notice: ['Intake','Drafting','Notice Sent'], sign: ['Intake','Signing','Signed']]\nList stages = PIPES[pipe0] ?: PIPES.draft\nMap LABEL = [new: 'New', drafting: 'Drafting', negotiation: 'Negotiation', waiting: 'Waiting', signature: 'Out for signature',\n             done: pipe0 == 'advice' ? 'Answered' : pipe0 == 'notice' ? 'Sent' : 'Signed', cancelled: 'Cancelled']\ndef docName = { Map named -> (str(named.title) ?: 'the document').replaceAll(/\\.\\w+$/, '') }\ndef CLAVIA = [name: 'Clavia']\n\nMap p = asMap(binding.hasVariable('params') ? params : null)\nlong now = nowMs()\ndef fail = { String e -> [ok: false, error: e, updates: [], activities: [], changed: false, cleared: false, askRestart: false] }\nif (!d.id) return fail('no such document')\nList vs = asList(d.versions).collect { [:] + asMap(it) }\nif (!vs) return fail(docName(d) + ' has no versions')\n// the version asked about: the one given, else the newest that is not a comparison\nint k = num(p.version) != null ? (num(p.version) as int) - 1 : ((vs.size() - 1..0).find { !asMap(vs[it]).cmp } ?: 0)\nif (k < 0 || k >= vs.size()) return fail('no version ' + (k + 1))\nMap ap = vs[k].ap instanceof Map ? (Map) vs[k].ap : null\nif (ap) { ap = [:] + ap; ap.levels = asList(ap.levels).collect { Map l = [:] + asMap(it); l.who = asList(l.who).collect { [:] + asMap(it) }; l } }\nString op = str(p.op)\n// LB-561: clear and asked name their version; the newest is never taken for them\nif (op in ['clear', 'asked'] && num(p.version) == null) return fail(op + ': which version? give version')\nString vn = 'v' + (k + 1) + ' of ' + docName(d)\nList acts = []\nMap ref = [docId: d.id, v: k + 1]\ndef act = { Map who, String ev, String what -> acts << [requestId: str(d.requestId), who: who, ev: ev, what: what, at: now + acts.size(), ref: ref] }\ndef lvDone = { Map l -> List w = asList(l.who); str(l.rule) == 'any' ? w.any { str(it.state) == 'approved' } : w.every { str(it.state) == 'approved' } }\ndef lvNow = { Map a -> List ls = asList(a.levels); List open = (0..<ls.size()).findAll { !lvDone(asMap(ls[it])) }; open ? open[0] : -1 }\ndef waitingNow = { Map a -> int i = lvNow(a); i < 0 ? [] : asList(asMap(a.levels[i]).who).findAll { str(it.state) == 'waiting' } }\ndef namesOf = { List levels -> levels.collect { Map l -> asList(l.who).collect { Object w -> w instanceof Map ? str(w.who) : str(w) }.join(str(l.rule) == 'any' ? ' or ' : ' and ') }.join(', then ') }\ndef joinWho = { List w, String rule -> w.collect { str(it.who) }.join(rule == 'any' ? ' or ' : ' and ') }\n// two working days to answer by default, Saturday and Sunday not counted\ndef dueOf = { long from, int days -> def t = java.time.Instant.ofEpochMilli(from).atZone(java.time.ZoneId.of('Asia/Kolkata')); int left = days\n    while (left > 0) { t = t.plusDays(1); if (t.dayOfWeek.value < 6) left-- }; t.toInstant().toEpochMilli() }\nboolean self = p.self == true || str(p.self) == 'true'\nMap by = str(p.by) == 'Clavia' ? CLAVIA : me\n\n// LB-561: an edit saved into a version (edit-in-place.r.an-edit-clears-the-versions-approval). An approved version's\n// approval is cleared, under both keys (ap, and the older approval), with one Activity line and no message to anybody\n// (r.who-is-told-when-an-edit-clears-an-approval); a waiting one stays as it is, and a page edit marks the editor on the\n// version entry (askRestart: their user ids) so the page asks them to restart it when they leave or at their next open\n// (r.restart-approval-after-a-closed-tab); a Word edit asks nobody (r.a-word-edit-and-an-approved-version). The list\n// was read at the start of this run, just before this write; only this version's entry changes.\nboolean changed = true, cleared = false, askRestart = false\nif (op == 'clear') {\n    Map old = vs[k].approval instanceof Map ? (Map) vs[k].approval : null\n    boolean apOk = ap && str(ap.state) == 'approved', oldOk = old && str(old.state) == 'approved'\n    if (apOk || oldOk) {\n        if (apOk) ap = null\n        if (oldOk) vs[k].remove('approval')\n        cleared = true\n        act(me, 'status', 'edited ' + vn + ', which cleared its approval')\n    } else if (ap && str(ap.state) == 'pending' && str(p.from) != 'word' && meId) {\n        List marks = asList(vs[k].askRestart).collect { str(it) }\n        askRestart = true\n        if (marks.contains(meId)) changed = false else vs[k].askRestart = marks + [meId]\n    } else changed = false\n    if (!changed) return [ok: true, error: '', updates: [], activities: [], changed: false, cleared: false, askRestart: askRestart, requestId: str(d.requestId)]\n} else if (op == 'asked') {\n    List marks = asList(vs[k].askRestart).collect { str(it) }\n    if (!marks.contains(meId)) return [ok: true, error: '', updates: [], activities: [], changed: false, cleared: false, askRestart: false, requestId: str(d.requestId)]\n    marks.remove(meId)\n    if (marks) vs[k].askRestart = marks else vs[k].remove('askRestart')\n} else if (op == 'ask') {\n    if (ap && str(ap.state) == 'pending') return fail(vn + ' is waiting for approval already')\n    Map plan = asMap(p.plan)\n    List levels = asList(plan.levels).collect { Map l = asMap(it); [rule: str(l.rule) == 'any' ? 'any' : 'all',\n        who: asList(l.who).collect { Object w -> str(w instanceof Map ? asMap(w).who : w) }.findAll { it }.collect { [who: it, state: 'waiting', at: null] }] }.findAll { it.who }\n    if (!levels) return fail('who approves? give plan {levels: [{rule, who: [names]}]}')\n    int days = (num(plan.days) ?: 2) as int\n    ap = [state: 'pending', asked: now, due: dueOf(now, days), days: days, by: str(p.by) ?: str(me.name), rules: asList(plan.rules).collect { str(it) }, levels: levels]\n    act(by, 'email', 'asked ' + namesOf(levels) + ' to approve ' + vn)\n} else {\n    if (!ap) return fail(vn + ' has no approval asked')\n    if (op in ['approve', 'changes', 'remind', 'reassign'] && str(ap.state) != 'pending') return fail('the approval of ' + vn + ' is ' + str(ap.state) + ', not waiting')\n    if (op == 'approve' || op == 'changes') {\n        int li = lvNow(ap)\n        Map lv = li >= 0 ? asMap(ap.levels[li]) : [:]\n        Map who = asList(lv.who).find { str(it.state) == 'waiting' && (str(it.who) == str(p.person) || (self && str(it.who) == 'Any lawyer')) }\n        if (!who) return fail(str(p.person) + ' is not being asked to approve ' + vn + ' now')\n        // the approver's own name; a level open to any lawyer is answered by whoever does it\n        String actor = str(who.who) == 'Any lawyer' ? str(me.name) : str(who.who)\n        who.state = op == 'approve' ? 'approved' : 'rejected'; who.at = now; who.by = actor; who.note = str(p.note) ?: null\n        if (op == 'changes') {\n            ap.state = 'rejected'; ap.at = now; ap.reason = str(p.note); ap.rejectedBy = actor\n            act(me, 'status', (self ? 'asked for changes' : ('recorded ' + str(who.who) + ' asking for changes')) + ' on ' + vn + (str(p.note) ? (': “' + str(p.note) + '”') : ''))\n        } else {\n            if (str(lv.rule) == 'any') asList(lv.who).each { Map q -> if (!q.is(who) && str(q.state) == 'waiting') q.state = 'skipped' }\n            if (lvNow(ap) < 0) { ap.state = 'approved'; ap.at = now }\n            act(me, 'status', self ? ('approved ' + vn) : ('recorded ' + str(who.who) + '’s OK on ' + vn))\n        }\n        // who hears next: the people now asked, or once it is decided, whoever asked and whoever has the request\n        if (str(ap.state) == 'pending') {\n            ap.due = dueOf(now, (num(ap.days) ?: 2) as int)\n            int nowAt = lvNow(ap)\n            if (op == 'approve' && nowAt != li && nowAt >= 0) act(CLAVIA, 'email', 'asked ' + joinWho(waitingNow(ap), str(asMap(ap.levels[nowAt]).rule)) + ' to approve ' + vn + ', next in line')\n        } else {\n            List told = [str(ap.by) == 'Clavia' ? null : str(ap.by), str(r.assigneeName) ?: null].findAll { it && it != actor }.unique()\n            if (told) act(CLAVIA, 'email', 'told ' + told.join(' and ') + ' that ' + vn + (str(ap.state) == 'approved' ? ' is approved' : ' needs changes'))\n        }\n    } else if (op == 'remind') {\n        List w = waitingNow(ap); if (!w) return fail('nobody is being asked to approve ' + vn + ' now')\n        w.each { it.reminded = now }\n        act(me, 'email', 'reminded ' + w.collect { str(it.who) }.join(' and ') + ' to approve ' + vn)\n    } else if (op == 'reassign') {\n        if (!str(p.to)) return fail('reassign to whom? give to')\n        List w = waitingNow(ap); if (!w) return fail('nobody is being asked to approve ' + vn + ' now')\n        String was = w.collect { str(it.who) }.join(' and ')\n        w.eachWithIndex { Map q, int i -> if (i == 0) { q.from = q.who; q.who = str(p.to); q.reminded = null } else q.state = 'skipped' }\n        ap.due = dueOf(now, (num(ap.days) ?: 2) as int)\n        act(me, 'email', 'asked ' + str(p.to) + ' to approve ' + vn + ' in place of ' + was)\n    } else if (op == 'cancel') {\n        if (str(ap.state) != 'pending') return fail('the approval of ' + vn + ' is ' + str(ap.state) + ', not waiting')\n        ap = null\n        act(me, 'status', 'cancelled the approval request on ' + vn)\n    } else if (op == 'withdraw') {\n        if (str(ap.state) != 'pending') return fail('the approval of ' + vn + ' is ' + str(ap.state) + ', not waiting')\n        ap.state = 'withdrawn'; ap.at = now\n        act(me, 'status', 'withdrew the approval asked for ' + vn + ' and told ' + namesOf(asList(ap.levels)))\n    } else if (op == 'replace') {\n        if (str(ap.state) != 'pending') return fail('the approval of ' + vn + ' is ' + str(ap.state) + ', not waiting')\n        ap.state = 'replaced'; ap.at = now\n        act(CLAVIA, 'status', 'stopped asking for approval of ' + vn + ': ' + (str(p.by) ?: 'a newer version') + ' replaced it')\n    } else return fail('op must be ask, approve, changes, remind, reassign, cancel, withdraw, replace, clear or asked')\n}\n// once the approval is no longer waiting, or is asked afresh, nobody is left to be asked to restart it\nif (op != 'clear' && op != 'asked' && !(ap && str(ap.state) == 'pending' && op in ['remind', 'reassign', 'approve'])) vs[k].remove('askRestart')\nif (ap == null) vs[k].remove('ap') else vs[k].ap = ap\nreturn [ok: true, error: '', updates: [[actionType: 'SET', fieldName: 'properties.versions', setValue: vs]], activities: acts, hasActivities: !acts.isEmpty(), requestId: str(d.requestId), changed: true, cleared: cleared, askRestart: askRestart]",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "document": "{{ n_2mypy.outputs }}",
+            "params": "{{ n_iikab.outputs }}",
+            "request": "{{ n_pk846.outputs }}",
+            "userEmail": "{{ __USER__.outputs.contactDetails.email }}",
+            "userId": "{{ __RUN__.outputs.userId }}",
+            "userName": "{{ __USER__.outputs.name }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Groovy",
+        "title": "Execute Groovy code",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "iz2ry-1",
+        "id": "n_1hzpi",
+        "index": 5,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_52osw.outputs.result.ok }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "true"
+              }
+            },
+            {
+              "property": "{{ n_52osw.outputs.result.changed }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "true"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Condition",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_update_record_fields_by_id",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_1hzpi@iz2ry-1@y",
+        "id": "n_e7rhv",
+        "index": 6,
+        "inputs": {
+          "recordId": "{{ n_iikab.outputs.documentId }}",
+          "writeThroughSessionVariables": false,
+          "object_type": "legal_document",
+          "skipIfBlank": false,
+          "skipPermissionCheck": false,
+          "updateFields": {
+            "ua:type": "mappedArray",
+            "source": "{{ n_52osw.outputs.result.updates }}",
+            "items": {
+              "fieldName": "{{ n_52osw.outputs.result.updates[0].fieldName }}",
+              "actionType": "{{ n_52osw.outputs.result.updates[0].actionType }}",
+              "setValue": "{{ n_52osw.outputs.result.updates[0].setValue }}"
+            }
+          },
+          "skipSchemaValidation": true,
+          "unsetIfNull": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Storage",
+        "title": "Update an existing record's fields",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_1hzpi@iz2ry-1@y",
+        "id": "n_vxkzc",
+        "index": 7,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_52osw.outputs.result.hasActivities }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "true"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Any Activity lines",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_bulk_create_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_vxkzc@n_1hzpi@iz2ry-1@y@y",
+        "id": "n_3w28a",
+        "index": 8,
+        "inputs": {
+          "useRawPayload": false,
+          "object_type": "legal_activity",
+          "skipIfBlank": false,
+          "records": {
+            "ua:type": "mappedArray",
+            "source": "{{ n_52osw.outputs.result.activities }}",
+            "items": "{{ n_52osw.outputs.result.activities[0] }}"
+          },
+          "skipUpdate": false,
+          "skipSchemaValidation": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Storage",
+        "title": "Create or update records in bulk",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_1hzpi@iz2ry-1@y",
+        "id": "n_tsowu",
+        "index": 9,
+        "inputs": {
+          "result": {
+            "askRestart": "{{ n_52osw.outputs.result.askRestart }}",
+            "cleared": "{{ n_52osw.outputs.result.cleared }}",
+            "error": "=\"\"",
+            "ok": true
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_1hzpi@iz2ry-1@n",
+        "id": "n_ksy3q",
+        "index": 10,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_52osw.outputs.result.ok }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "true"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Nothing to write",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_ksy3q@n_1hzpi@iz2ry-1@n@y",
+        "id": "n_85g22",
+        "index": 11,
+        "inputs": {
+          "result": {
+            "askRestart": "{{ n_52osw.outputs.result.askRestart }}",
+            "cleared": false,
+            "error": "=\"\"",
+            "ok": true
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_ksy3q@n_1hzpi@iz2ry-1@n@n",
+        "id": "n_qe1bx",
+        "index": 12,
+        "inputs": {
+          "result": {
+            "error": "{{ n_52osw.outputs.result.error }}",
+            "ok": false
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Respond to automation",
+        "type": "STOP"
+      }
+    ],
+    "ownerUserId": 201467,
+    "settings": {
+      "enableNodeLevelLogging": true,
+      "enableRunLogging": true,
+      "enableVariableLogging": true,
+      "route": {
+        "default": false,
+        "tierName": "global"
+      }
+    },
+    "standard": false,
+    "tags": [
+      "AI Generated",
+      "UnifyApps Headless"
+    ],
+    "version": 0,
+    "entityType": "WORKFLOW_DEFINITION"
+  }
+}

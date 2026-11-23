@@ -1,0 +1,1847 @@
+{
+  "schemaVersion": 1,
+  "key": "WORKFLOW_DEFINITION:6af2b44dbee3263b44ea6eed",
+  "entityType": "WORKFLOW_DEFINITION",
+  "id": "6af2b44dbee3263b44ea6eed",
+  "version": 23,
+  "cachedAt": "2026-11-23T16:45:45.130Z",
+  "source": "solution-refresh",
+  "ref": {
+    "id": "6af2b44dbee3263b44ea6eed",
+    "type": "WORKFLOW_DEFINITION",
+    "state": "COMPLETED"
+  },
+  "entity": {
+    "appsUsed": [],
+    "createdTime": 1794335678072,
+    "deleted": false,
+    "deployedVersion": 16,
+    "deploymentState": {
+      "deployedAt": 1795137164559,
+      "deployedBy": 19752,
+      "deployedDefinitionId": "6aff9e8ce15fcc3bcc3d058e",
+      "deploymentNotes": "Side-and-level access (dec.2026-11-19.side-and-level-roles-given-by-six-teams): gates read legalAccess side+level roles; no team/role ids in code.",
+      "status": "DEPLOYED",
+      "version": 16,
+      "workflowVersion": 23
+    },
+    "description": "LB-561: syncs the session of the version whose file is open (version; default the document's first session); the lease stays one per document. LB-535: the one way into Legal Document | SharePoint's op sync (the request page every few seconds while Word is open, Editor Sync, Open in Word). One sync of a document at a time, by a lease taken with a version-checked write and given back by its token; a page's call also waits 1.5 s after the last sync of the document. Source addin: Word's current file from the Clavia Word add-in goes to Legal Document | Add under the same lease. With withComments, Word's comments in the add-in's file are read too (LB-433), under the same lease.",
+    "edges": [
+      {
+        "fromNodeId": "n_start",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_doc",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_doc",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_t0965",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_t0965",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_r1mic",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_r1mic",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_plan",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_plan",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_dbouf",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_dbouf",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_svb0q",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_dbouf",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_stopNone",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_svb0q",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_5ltfz",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_5ltfz",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_vars",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_vars",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_7i31w",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_7i31w",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_sleep",
+        "type": "loop"
+      },
+      {
+        "fromNodeId": "n_7i31w",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_umw96",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_sleep",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_dei1n",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_dei1n",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_gu7mp",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_gu7mp",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_upd",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_upd",
+        "name": "loopback",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_7i31w",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_umw96",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_zg70y",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_umw96",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_busy",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_zg70y",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_aset",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_zg70y",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_93uf5",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_aset",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_uqxus",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_uqxus",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_u2u0l",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_u2u0l",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_asave",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_asave",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_o8mxo",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_o8mxo",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_acup",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_o8mxo",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_done",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_acup",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_wtdea",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_wtdea",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_done",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_93uf5",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_done",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_done",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_qpewr",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_qpewr",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_stopOk",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_stopOk",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_busy",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_busy",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_stopBusy",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_stopBusy",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_stopNone",
+        "type": "next"
+      }
+    ],
+    "grants": {
+      "configs": [
+        {
+          "permissions": [
+            "CE",
+            "VIEW_RUNS",
+            "V"
+          ],
+          "principalType": "GLOBAL"
+        }
+      ]
+    },
+    "id": "6af2b44dbee3263b44ea6eed",
+    "lastModifiedBy": 19752,
+    "lastPlatformUpdateBy": 19752,
+    "lastPlatformUpdateOn": 1795137164564,
+    "lcName": "legal document | sync now",
+    "modifiedTime": 1795137164564,
+    "name": "Legal Document | Sync Now",
+    "nodes": [
+      {
+        "context": {
+          "appName": "callables",
+          "resourceVersion": 1394,
+          "resourceName": "callables_from_automation"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_start",
+        "index": 1,
+        "inputs": {
+          "result": {
+            "additionalProperties": false,
+            "properties": {
+              "action": {
+                "type": "string"
+              },
+              "busy": {
+                "description": "another sync of this document is running, or one ran under 1.5 s ago (page): nothing was done",
+                "type": "boolean"
+              },
+              "code": {
+                "type": "string"
+              },
+              "comments": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "error": {
+                "type": "string"
+              },
+              "ok": {
+                "type": "boolean"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "setup": {
+            "additionalProperties": false,
+            "properties": {
+              "documentId": {
+                "title": "Document",
+                "type": "string"
+              },
+              "fileB64": {
+                "description": "source addin: the open document as a .docx, base64 (Office getFileAsync)",
+                "title": "Word file",
+                "type": "string"
+              },
+              "mergeEveryChange": {
+                "description": "take Word's text in on this sync without waiting for the file to be idle (needs the app that puts other people's words in place without redrawing)",
+                "title": "Merge every change",
+                "type": "boolean"
+              },
+              "source": {
+                "description": "page (default): the open request page, every few seconds while a Word session is live | timer: Editor Sync | open: Open in Word, before it decides whether to remake the file | addin: the Clavia Word add-in, with Word's current file (fileB64)",
+                "title": "Source",
+                "type": "string"
+              },
+              "version": {
+                "description": "LB-561: the version whose Word file the pane or the add-in has open (default: the document's first session)",
+                "title": "Version",
+                "type": "integer"
+              },
+              "withComments": {
+                "description": "source addin: also read the comments in fileB64 (LB-433)",
+                "title": "Word comments too",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "documentId"
+            ],
+            "type": "object"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Sync a document with its Word file, one at a time",
+        "trigger": {
+          "type": "CALLABLE"
+        },
+        "type": "START"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceVersion": 3072,
+          "resourceName": "storage_by_unifyapps_get_record_by_id",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "_rr-1",
+        "id": "n_doc",
+        "index": 2,
+        "inputs": {
+          "object_type": "legal_document",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "id": "{{ n_start.outputs.documentId }}",
+          "readThroughSessionVariables": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Storage",
+        "title": "The document",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "_rr-1",
+        "id": "n_t0965",
+        "index": 3,
+        "inputs": {
+          "triggerInputCondition": {
+            "operator": "AND",
+            "filters": [
+              {
+                "property": "properties_key",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "default"
+                }
+              }
+            ]
+          },
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "legal_intake_settings",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "page": {
+            "limit": 1,
+            "offset": 0,
+            "paginateBy": "OFFSET"
+          },
+          "fields": [
+            "properties.legalAccess"
+          ],
+          "includeTotalCount": false,
+          "numberOfRecordsToFetch": "MULTIPLE",
+          "readThroughSessionVariables": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Read who is on which side and at which level (Settings legalAccess; a failed read counts nobody in)",
+        "title": "Fetch records",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "standard_entities",
+          "resourceName": "standard_entities_fetch_users_roles",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "_rr-1",
+        "id": "n_r1mic",
+        "index": 4,
+        "inputs": {
+          "applicationId": "=IF(ISBLANK({{ n_t0965.outputs.objects[0].properties.legalAccess.applicationId }}), \"app-7d0745e1e831\", {{ n_t0965.outputs.objects[0].properties.legalAccess.applicationId }})",
+          "user": "{{ __RUN__.outputs.userId }}"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Read the caller's roles in the app (a failed read holds no role)",
+        "title": "Fetch users roles",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceVersion": 1072,
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_plan",
+        "index": 5,
+        "inputs": {
+          "output": {
+            "additionalProperties": true,
+            "properties": {
+              "doneBefore": {
+                "type": "integer"
+              },
+              "doneField": {
+                "type": "string"
+              },
+              "have": {
+                "type": "boolean"
+              },
+              "leaseField": {
+                "type": "string"
+              },
+              "n": {
+                "type": "integer"
+              },
+              "now": {
+                "type": "integer"
+              },
+              "nowIso": {
+                "type": "string"
+              },
+              "path": {
+                "type": "string"
+              },
+              "source": {
+                "type": "string"
+              },
+              "token": {
+                "type": "string"
+              },
+              "tokenField": {
+                "type": "string"
+              },
+              "until": {
+                "type": "integer"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "input": {
+            "additionalProperties": true,
+            "properties": {
+              "doc": {},
+              "source": {},
+              "version": {},
+              "roles": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "legalAccess": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "userId": {
+                "type": "string"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "code": "def asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\n// who is on which side and at which level: the role ids in legal_intake_settings.legalAccess, with no id in code and no fallback (dec.2026-11-19.side-and-level-roles-given-by-six-teams)\nLEGAL_ACCESS_T = (binding.hasVariable('legalAccess') && binding.getVariable('legalAccess') instanceof Map) ? (Map) binding.getVariable('legalAccess') : [:]\nROLE_IDS_T = { Object o -> (o instanceof Collection || o instanceof Object[]) ? o.collect { it == null ? '' : it.toString().trim() }.findAll { it } : [] }\nLEGAL_SIDE_T = ROLE_IDS_T(LEGAL_ACCESS_T.legalSideRoleIds); NON_LEGAL_SIDE_T = ROLE_IDS_T(LEGAL_ACCESS_T.nonLegalSideRoleIds)\nADMIN_LEVEL_T = ROLE_IDS_T(LEGAL_ACCESS_T.adminRoleIds); SENIOR_LEVEL_T = ROLE_IDS_T(LEGAL_ACCESS_T.seniorRoleIds); JUNIOR_LEVEL_T = ROLE_IDS_T(LEGAL_ACCESS_T.juniorRoleIds)\n// an empty or unreadable setting refuses: nobody counts as on a side or at a level by default\nACCESS_SET_T = !LEGAL_SIDE_T.isEmpty() && !NON_LEGAL_SIDE_T.isEmpty() && !ADMIN_LEVEL_T.isEmpty() && !SENIOR_LEVEL_T.isEmpty() && !JUNIOR_LEVEL_T.isEmpty()\n// the caller's app roles (standard_entities_fetch_users_roles) as text: userRoles may not arrive as a Groovy List, so ids are matched against its text; a failed read holds no role\nROLE_TEXT_T = { Object rolesIn_T -> try { if (rolesIn_T == null) return ''; if (rolesIn_T instanceof Collection || rolesIn_T instanceof Object[]) return String.valueOf(rolesIn_T as List); Object ur = (rolesIn_T instanceof Map) ? ((Map) rolesIn_T).get('userRoles') : rolesIn_T.userRoles; return ur == null ? '' : String.valueOf(ur) } catch (Exception e) { return '' } }\nHOLDS_T = { String t, List ids -> t != '' && ids.any { t.contains(it) } }\n\n// LB-561: one Word session per version (legal-document.open-in-editor.r.each-version-opens-as-its-own-working-word-file). Each\n// version's session is kept at editorFile.versions[\"<n>\"], with the same keys editorFile held before; a session opened before\n// LB-561 stays at the top of editorFile, as the session of its version (editorFile.version). lbSess gives version n's session and\n// the path its fields are written under; with no version, the session opened last. The lease (syncLease, syncToken, syncDoneAt)\n// stays one per document, at the top\ndef lbN = { Object lbx -> lbx instanceof Number ? ((Number) lbx).intValue() : (lbx != null && lbx.toString().trim() ==~ /\\d+/ ? (lbx.toString().trim() as int) : 0) }\ndef lbL = { Object lbx -> lbx instanceof Number ? ((Number) lbx).longValue() : (lbx != null && lbx.toString().trim() ==~ /\\d+/ ? (lbx.toString().trim() as long) : 0L) }\ndef lbM = { Object lbx -> (lbx instanceof Map) ? (Map) lbx : [:] }\ndef lbTop = { Map lbe -> lbe.findAll { lbk, lbv -> !(lbk in ['versions', 'syncLease', 'syncToken', 'syncDoneAt']) } }\ndef lbHas = { Map lbe -> lbe.uniqueId != null && lbe.uniqueId.toString().trim() != '' }\ndef lbAll = { Map lbe -> List lbOut = []\n    lbM(lbe.versions).each { lbk, lbv -> if (lbv instanceof Map && lbHas((Map) lbv)) lbOut << [n: lbN(lbk) ?: lbN(((Map) lbv).version), ef: (Map) lbv, path: 'editorFile.versions.' + lbk, top: false, isNew: false] }\n    if (lbHas(lbe) && !lbOut.any { it.n == lbN(lbe.version) }) lbOut << [n: lbN(lbe.version), ef: lbTop(lbe), path: 'editorFile', top: true, isNew: false]\n    lbOut.sort { it.n } }\ndef lbSess = { Map lbe, Object lbvn -> int lbk = lbN(lbvn); Map lbvs = lbM(lbe.versions)\n    if (lbk <= 0) { List lbA = lbAll(lbe); return lbA ? lbA.max { lbL(lbM(it.ef).openedAt) } : [n: 0, ef: [:], path: 'editorFile.versions.0', top: false, isNew: true] }\n    Map lbOwn = lbM(lbvs[lbk.toString()])\n    if (lbHas(lbOwn)) return [n: lbk, ef: lbOwn, path: 'editorFile.versions.' + lbk, top: false, isNew: false]\n    if (lbHas(lbe) && lbN(lbe.version) == lbk) return [n: lbk, ef: lbTop(lbe), path: 'editorFile', top: true, isNew: false]\n    return [n: lbk, ef: lbOwn, path: 'editorFile.versions.' + lbk, top: false, isNew: true] }\ndef lbFS = { Object lbp, String lbk, Object lbv -> [actionType: 'SET', fieldName: 'properties.' + lbp.toString() + '.' + lbk, setValue: lbv] }\n// a session written back: only the keys this step changed, field by field, so another version's session is never touched\ndef lbWD = { Object lbp, Map lbBefore, Map lbAfter -> lbAfter.findAll { lbk, lbv -> !(lbk in ['versions']) && (!lbBefore.containsKey(lbk) || lbBefore[lbk] != lbv) }.collect { lbk, lbv -> lbFS(lbp, lbk.toString(), lbv) } }\n// the editable doc of version n: its own (versions[n].artifactId, written by Legal Document | Add), else the row's for the\n// newest; a version stored before every version was editable has none\ndef lbDoc = { Map lbd, Object lbvn -> List lbvs = (lbd.versions instanceof List) ? (List) lbd.versions : []; int lbk = lbN(lbvn)\n    Map lbv = (lbk >= 1 && lbk <= lbvs.size()) ? lbM(lbvs[lbk - 1]) : [:]\n    String lbOwn = lbv.artifactId != null ? lbv.artifactId.toString().trim() : ''\n    lbOwn ?: ((lbk == lbvs.size() && lbd.artifactId != null) ? lbd.artifactId.toString().trim() : '') }\n// LB-535: one sync of a document at a time. The lease (editorFile.syncLease, epoch ms, with syncToken) is taken by a write\n// that only lands while it is free; it is given back when the sync answers, and runs out after 60000 ms if this run dies\nMap doc = asMap(binding.hasVariable('doc') ? doc : null)\n// LB-561: the session of the version whose file is open\nMap sess = lbSess(asMap(asMap(doc.properties).editorFile), binding.hasVariable('version') ? version : null)\nMap ef = asMap(sess.ef)\nString source = str(binding.hasVariable('source') ? source : null).toLowerCase() ?: 'page'\nlong now = System.currentTimeMillis()\nboolean have = str(doc.id) != '' && str(ef.uniqueId) != '' && str(ef.gone).toLowerCase() != 'true'\n// a page asks every few seconds from each open tab: it waits 1500 ms after the last sync of the document, whoever ran it\n// (the timer and Open in Word do not wait: a sync that gives the lease back while Open in Word waits stamps a later time)\nlong doneBefore = source == 'page' ? now - 1500 : now + 86400000L\n// who may bring Word's text in: the editor timer (no signed-in person) or a person on the Legal side, holding a legalAccess.legalSideRoleIds role (legal-document.edit-in-place.r.who-may)\nString meZ = str(binding.hasVariable('userId') ? userId : null)\nboolean mayZ = meZ == '' || meZ == '-1' || meZ.toLowerCase() == 'null' ||\n    (ACCESS_SET_T && HOLDS_T(ROLE_TEXT_T(binding.hasVariable('roles') ? roles : null), LEGAL_SIDE_T))\nreturn [leaseField: 'properties.editorFile.syncLease', doneField: 'properties.editorFile.syncDoneAt', tokenField: 'properties.editorFile.syncToken', n: lbN(sess.n), path: str(sess.path), nowIso: java.time.Instant.ofEpochMilli(now).toString(), have: have && mayZ, refused: mayZ ? '' : 'Only legal can bring Word\\'s text onto the page.', now: now, until: now + 60000, token: UUID.randomUUID().toString(), doneBefore: doneBefore, source: source]\n",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "doc": "{{ n_doc.outputs }}",
+            "source": "{{ n_start.outputs.source }}",
+            "version": "{{ n_start.outputs.version }}",
+            "roles": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_r1mic.outputs.userRoles }}",
+              "items": "{{ n_r1mic.outputs.userRoles[0] }}"
+            },
+            "legalAccess": "{{ n_t0965.outputs.objects[0].properties.legalAccess }}",
+            "userId": "{{ __RUN__.outputs.userId }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Code",
+        "title": "Its Word file, and the lease to take",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_dbouf",
+        "index": 6,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_plan.outputs.result.have }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "true"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Condition",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_update_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "n_dbouf@_rr-1@y",
+        "id": "n_svb0q",
+        "index": 7,
+        "inputs": {
+          "numberOfRecordsToUpdate": "MULTIPLE",
+          "triggerInputCondition": {
+            "operator": "AND",
+            "filters": [
+              {
+                "property": "id",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "{{ n_start.outputs.documentId }}"
+                }
+              },
+              {
+                "operator": "OR",
+                "filters": [
+                  {
+                    "property": "{{ n_plan.outputs.result.leaseField }}",
+                    "filter": {
+                      "operator": "MISSING"
+                    }
+                  },
+                  {
+                    "property": "{{ n_plan.outputs.result.leaseField }}",
+                    "filter": {
+                      "operator": "LT",
+                      "value": "{{ n_plan.outputs.result.now }}"
+                    }
+                  }
+                ]
+              },
+              {
+                "operator": "OR",
+                "filters": [
+                  {
+                    "property": "{{ n_plan.outputs.result.doneField }}",
+                    "filter": {
+                      "operator": "MISSING"
+                    }
+                  },
+                  {
+                    "property": "{{ n_plan.outputs.result.doneField }}",
+                    "filter": {
+                      "operator": "LT",
+                      "value": "{{ n_plan.outputs.result.doneBefore }}"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "object_type": "legal_document",
+          "skipIfBlank": false,
+          "skipVersionCapture": true,
+          "updateFields": [
+            {
+              "actionType": "SET",
+              "fieldName": "properties.editorFile.syncLease",
+              "setValue": "{{ n_plan.outputs.result.until }}"
+            },
+            {
+              "actionType": "SET",
+              "fieldName": "properties.editorFile.syncToken",
+              "setValue": "{{ n_plan.outputs.result.token }}"
+            }
+          ],
+          "page": {
+            "limit": 1,
+            "offset": 0
+          },
+          "skipSchemaValidation": true,
+          "unsetIfNull": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Storage",
+        "title": "Update records by query",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_dbouf@_rr-1@y",
+        "id": "n_5ltfz",
+        "index": 8,
+        "inputs": {
+          "output": {
+            "additionalProperties": true,
+            "properties": {
+              "claimed": {
+                "type": "boolean"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "input": {
+            "additionalProperties": true,
+            "properties": {
+              "claim": {}
+            },
+            "required": [],
+            "type": "object"
+          },
+          "code": "def asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\n// the update-records answer: one record written is the lease taken; a failed step has no count\nMap c = asMap(binding.hasVariable('claim') ? claim : null)\nreturn [claimed: c.count != null && c.count.toString() == '1']\n",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "claim": "{{ n_svb0q.outputs }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Code",
+        "title": "Execute Groovy code",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "variable_by_unifyapps",
+          "resourceName": "variable_by_unifyapps_create_variables",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_dbouf@_rr-1@y",
+        "id": "n_vars",
+        "index": 9,
+        "inputSchema": {
+          "type": "SCHEMA_AND_LAYOUT",
+          "dynamic": false,
+          "layout": {},
+          "schema": {
+            "additionalProperties": false,
+            "type": "object",
+            "properties": {
+              "claimed": {
+                "default": "{{ n_5ltfz.outputs.result.claimed }}",
+                "title": "Claimed",
+                "type": "string"
+              },
+              "tries": {
+                "default": 0,
+                "title": "Tries",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "tries",
+              "claimed"
+            ]
+          }
+        },
+        "inputs": {
+          "tries": 0,
+          "claimed": "{{ n_5ltfz.outputs.result.claimed }}"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "outputSchema": {
+          "type": "SCHEMA",
+          "dynamic": false,
+          "schema": {
+            "additionalProperties": false,
+            "type": "object",
+            "properties": {
+              "claimed": {
+                "default": "{{ n_5ltfz.outputs.result.claimed }}",
+                "title": "Claimed",
+                "type": "string"
+              },
+              "tries": {
+                "default": 0,
+                "title": "Tries",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "tries",
+              "claimed"
+            ]
+          }
+        },
+        "skip": false,
+        "subTitle": "Variables",
+        "title": "Taken, and tries so far",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "loop",
+          "resourceName": "loop_while",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_dbouf@_rr-1@y",
+        "id": "n_7i31w",
+        "index": 10,
+        "inputs": {
+          "condition": {
+            "operator": "AND",
+            "filters": [
+              {
+                "property": "{{ n_vars.outputs.claimed }}",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": false
+                }
+              },
+              {
+                "property": "{{ n_vars.outputs.tries }}",
+                "filter": {
+                  "operator": "LT",
+                  "value": 8
+                }
+              },
+              {
+                "property": "{{ n_plan.outputs.result.source }}",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "open"
+                }
+              }
+            ]
+          },
+          "captureIterations": true
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Loop",
+        "title": "While loop",
+        "type": "LOOP"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceVersion": 1072,
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_7i31w@n_dbouf@_rr-1@y@l",
+        "id": "n_sleep",
+        "index": 11,
+        "inputs": {
+          "output": {
+            "additionalProperties": true,
+            "properties": {
+              "now": {
+                "type": "integer"
+              },
+              "until": {
+                "type": "integer"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "input": {
+            "additionalProperties": true,
+            "properties": {},
+            "required": [],
+            "type": "object"
+          },
+          "code": "// LB-535: Open in Word waits for the sync that holds the lease (a page's or the timer's, which takes Word's text in) instead of\n// opening the old file: 1500L ms, then the lease is asked for again\nThread.sleep(1500L)\nlong now = System.currentTimeMillis()\nreturn [now: now, until: now + 60000]\n",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {}
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Code",
+        "title": "Wait a moment",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_update_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "n_7i31w@n_dbouf@_rr-1@y@l",
+        "id": "n_dei1n",
+        "index": 12,
+        "inputs": {
+          "numberOfRecordsToUpdate": "MULTIPLE",
+          "triggerInputCondition": {
+            "operator": "AND",
+            "filters": [
+              {
+                "property": "id",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "{{ n_start.outputs.documentId }}"
+                }
+              },
+              {
+                "operator": "OR",
+                "filters": [
+                  {
+                    "property": "{{ n_plan.outputs.result.leaseField }}",
+                    "filter": {
+                      "operator": "MISSING"
+                    }
+                  },
+                  {
+                    "property": "{{ n_plan.outputs.result.leaseField }}",
+                    "filter": {
+                      "operator": "LT",
+                      "value": "{{ n_sleep.outputs.result.now }}"
+                    }
+                  }
+                ]
+              },
+              {
+                "operator": "OR",
+                "filters": [
+                  {
+                    "property": "{{ n_plan.outputs.result.doneField }}",
+                    "filter": {
+                      "operator": "MISSING"
+                    }
+                  },
+                  {
+                    "property": "{{ n_plan.outputs.result.doneField }}",
+                    "filter": {
+                      "operator": "LT",
+                      "value": "{{ n_plan.outputs.result.doneBefore }}"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "object_type": "legal_document",
+          "skipIfBlank": false,
+          "skipVersionCapture": true,
+          "updateFields": [
+            {
+              "actionType": "SET",
+              "fieldName": "properties.editorFile.syncLease",
+              "setValue": "{{ n_sleep.outputs.result.until }}"
+            },
+            {
+              "actionType": "SET",
+              "fieldName": "properties.editorFile.syncToken",
+              "setValue": "{{ n_plan.outputs.result.token }}"
+            }
+          ],
+          "page": {
+            "limit": 1,
+            "offset": 0
+          },
+          "skipSchemaValidation": true,
+          "unsetIfNull": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Take the lease again, if no other sync holds it now",
+        "title": "Update records by query",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_7i31w@n_dbouf@_rr-1@y@l",
+        "id": "n_gu7mp",
+        "index": 13,
+        "inputs": {
+          "output": {
+            "additionalProperties": true,
+            "properties": {
+              "claimed": {
+                "type": "boolean"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "input": {
+            "additionalProperties": true,
+            "properties": {
+              "claim": {}
+            },
+            "required": [],
+            "type": "object"
+          },
+          "code": "def asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\n// the update-records answer: one record written is the lease taken; a failed step has no count\nMap c = asMap(binding.hasVariable('claim') ? claim : null)\nreturn [claimed: c.count != null && c.count.toString() == '1']\n",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "claim": "{{ n_dei1n.outputs }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Taken this time?",
+        "title": "Execute Groovy code",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "variable_by_unifyapps",
+          "resourceName": "variable_by_unifyapps_update_variables",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_7i31w@n_dbouf@_rr-1@y@l",
+        "id": "n_upd",
+        "index": 14,
+        "inputs": {
+          "variables": [
+            {
+              "source": "{{ n_vars.outputs.claimed }}",
+              "value": "{{ n_gu7mp.outputs.result.claimed }}"
+            },
+            {
+              "source": "{{ n_vars.outputs.tries }}",
+              "value": "=SUM({{ n_vars.outputs.tries }},1)"
+            }
+          ]
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Variables",
+        "title": "Count the try",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_dbouf@_rr-1@y",
+        "id": "n_umw96",
+        "index": 15,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_vars.outputs.claimed }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": true
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Condition",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_umw96@n_dbouf@_rr-1@y@y",
+        "id": "n_zg70y",
+        "index": 16,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_plan.outputs.result.source }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "addin"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Condition",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceVersion": 3072,
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_zg70y@n_umw96@n_dbouf@_rr-1@y@y@y",
+        "id": "n_aset",
+        "index": 17,
+        "inputs": {
+          "triggerInputCondition": {
+            "operator": "AND",
+            "filters": [
+              {
+                "property": "properties_key",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "default"
+                }
+              }
+            ]
+          },
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "legal_intake_settings",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "page": {
+            "limit": 1,
+            "paginateBy": "OFFSET"
+          },
+          "includeTotalCount": false,
+          "numberOfRecordsToFetch": "MULTIPLE",
+          "readThroughSessionVariables": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Storage",
+        "title": "Settings (automation ids)",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_call_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "n_zg70y@n_umw96@n_dbouf@_rr-1@y@y@y",
+        "id": "n_uqxus",
+        "index": 18,
+        "inputs": {
+          "automationId": "=IF(ISBLANK({{ n_aset.outputs.objects[0].properties.automationIds.add_doc }}), \"6add049cf14ba609d4f92000\", {{ n_aset.outputs.objects[0].properties.automationIds.add_doc }})",
+          "runtimeConnections": {},
+          "inheritParentRuntimeConnections": false,
+          "synchronous": true,
+          "version": "-1",
+          "parameters": {
+            "documentId": "{{ n_start.outputs.documentId }}",
+            "editedAt": "{{ n_plan.outputs.result.nowIso }}",
+            "file": {
+              "fileType": "docx",
+              "mimeType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+              "name": "word-addin.docx",
+              "source": "word-addin"
+            },
+            "fileB64": "{{ n_start.outputs.fileB64 }}",
+            "fromEditor": true,
+            "intoLiveDoc": true,
+            "version": "{{ n_plan.outputs.result.n }}",
+            "whose": "ours"
+          },
+          "executeOnSameVM": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Call {{moduleDefs.WORKFLOW_DEFINITION.name.toLowerCase()}}",
+        "type": "CALL_WORKFLOW"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_zg70y@n_umw96@n_dbouf@_rr-1@y@y@y",
+        "id": "n_u2u0l",
+        "index": 19,
+        "inputs": {
+          "output": {
+            "additionalProperties": true,
+            "properties": {
+              "action": {
+                "type": "string"
+              },
+              "code": {
+                "type": "string"
+              },
+              "error": {
+                "type": "string"
+              },
+              "ok": {
+                "type": "boolean"
+              },
+              "updates": {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "input": {
+            "additionalProperties": true,
+            "properties": {
+              "added": {},
+              "path": {}
+            },
+            "required": [],
+            "type": "object"
+          },
+          "code": "def asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef num = { Object v -> v instanceof Number ? ((Number) v).longValue() : (str(v) ==~ /\\d+/ ? (str(v) as long) : null) }\n// LB-561: the add-in's file is one version's: its session's own fields\nString sp = str(binding.hasVariable('path') ? path : null) ?: 'editorFile'\ndef F = { String k, Object v -> [actionType: 'SET', fieldName: 'properties.' + sp + '.' + k, setValue: v] }\n// Add's answer for the add-in's file: on a merge the document is in step with Add's revision (liveRev, as the SharePoint sync\n// records it), behind when the page kept words Word does not have\nMap a = asMap(binding.hasVariable('added') ? added : null)\nboolean ok = a.ok == true || str(a.ok) == 'true'\nLong rev = num(a.revision)\nMap mg = asMap(a.merge)\nboolean merged = mg.merged == true || str(mg.merged) == 'true'\nList ups = (ok && rev != null) ? [F('liveRev', rev), F('behind', merged ? !(mg.inStep == true || str(mg.inStep) == 'true') : false),\n                                  F('addinAt', System.currentTimeMillis())] : []\nreturn [ok: ok, error: ok ? '' : (str(a.error) ?: str(mg.error) ?: 'Word\\'s text could not be taken in'), code: str(a.code),\n        action: ok ? (merged ? 'merged from Word (add-in)' : 'none') : 'failed', updates: ups]\n",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "added": "{{ n_uqxus.outputs }}",
+            "path": "{{ n_plan.outputs.result.path }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Code",
+        "title": "Execute Groovy code",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceVersion": 3079,
+          "resourceName": "storage_by_unifyapps_update_record_fields_by_id",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "n_zg70y@n_umw96@n_dbouf@_rr-1@y@y@y",
+        "id": "n_asave",
+        "index": 20,
+        "inputs": {
+          "recordId": "{{ n_start.outputs.documentId }}",
+          "writeThroughSessionVariables": false,
+          "object_type": "legal_document",
+          "skipIfBlank": false,
+          "skipPermissionCheck": false,
+          "updateFields": {
+            "ua:type": "mappedArray",
+            "source": "{{ n_u2u0l.outputs.result.updates }}",
+            "items": {
+              "actionType": "{{ n_u2u0l.outputs.result.updates[0].actionType }}",
+              "fieldName": "{{ n_u2u0l.outputs.result.updates[0].fieldName }}",
+              "setValue": "{{ n_u2u0l.outputs.result.updates[0].setValue }}"
+            }
+          },
+          "skipSchemaValidation": true,
+          "unsetIfNull": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Storage",
+        "title": "The revision it is in step with",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_zg70y@n_umw96@n_dbouf@_rr-1@y@y@y",
+        "id": "n_o8mxo",
+        "index": 21,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_start.outputs.withComments }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "true"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Condition",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "utility_by_unifyapps",
+          "resourceName": "utility_by_unifyapps_upload_base_64_content",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "n_o8mxo@n_zg70y@n_umw96@n_dbouf@_rr-1@y@y@y@y",
+        "id": "n_acup",
+        "index": 22,
+        "inputs": {
+          "fileName": "word-addin.docx",
+          "base64ContentFormat": "STANDARD",
+          "uniqueFilePath": true,
+          "mimeType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+          "content": "{{ n_start.outputs.fileB64 }}"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Upload",
+        "title": "Word's file, stored for the comments read",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_call_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "n_o8mxo@n_zg70y@n_umw96@n_dbouf@_rr-1@y@y@y@y",
+        "id": "n_wtdea",
+        "index": 23,
+        "inputs": {
+          "automationId": "=IF(ISBLANK({{ n_aset.outputs.objects[0].properties.automationIds.word_comments }}), \"6ae5dd923687116aedc93336\", {{ n_aset.outputs.objects[0].properties.automationIds.word_comments }})",
+          "runtimeConnections": {},
+          "inheritParentRuntimeConnections": false,
+          "synchronous": true,
+          "version": "-1",
+          "parameters": {
+            "documentId": "{{ n_start.outputs.documentId }}",
+            "file": "{{ n_acup.outputs.fileDetails }}",
+            "live": true,
+            "op": "read",
+            "version": "{{ n_plan.outputs.result.n }}"
+          },
+          "executeOnSameVM": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Call {{moduleDefs.WORKFLOW_DEFINITION.name.toLowerCase()}}",
+        "type": "CALL_WORKFLOW"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_call_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "n_zg70y@n_umw96@n_dbouf@_rr-1@y@y@n",
+        "id": "n_93uf5",
+        "index": 24,
+        "inputs": {
+          "automationId": "6ae5fdc8bd879d1920878b09",
+          "runtimeConnections": {},
+          "inheritParentRuntimeConnections": false,
+          "synchronous": true,
+          "version": "-1",
+          "parameters": {
+            "documentId": "{{ n_start.outputs.documentId }}",
+            "mergeEveryChange": "{{ n_start.outputs.mergeEveryChange }}",
+            "op": "sync",
+            "version": "{{ n_plan.outputs.result.n }}"
+          },
+          "executeOnSameVM": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Sync it with its Word file",
+        "title": "Call {{moduleDefs.WORKFLOW_DEFINITION.name.toLowerCase()}}",
+        "type": "CALL_WORKFLOW"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceVersion": 1072,
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_umw96@n_dbouf@_rr-1@y@y",
+        "id": "n_done",
+        "index": 25,
+        "inputs": {
+          "output": {
+            "additionalProperties": true,
+            "properties": {
+              "action": {
+                "type": "string"
+              },
+              "busy": {
+                "type": "boolean"
+              },
+              "code": {
+                "type": "string"
+              },
+              "comments": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "doneAt": {
+                "type": "integer"
+              },
+              "error": {
+                "type": "string"
+              },
+              "ok": {
+                "type": "boolean"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "input": {
+            "additionalProperties": true,
+            "properties": {
+              "addin": {},
+              "cm": {},
+              "sync": {}
+            },
+            "required": [],
+            "type": "object"
+          },
+          "code": "def asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\n// the answer of whichever ran: the add-in's merge, else the SharePoint sync; a call that failed or did not answer is an\n// error, and the lease is still given back\nMap ad = asMap(binding.hasVariable('addin') ? addin : null)\n// LB-433: the add-in's comments read, when it ran: what it brought in, or why it could not\nMap cm = asMap(binding.hasVariable('cm') ? cm : null)\nMap comments = cm.containsKey('ok') ? [ok: cm.ok == true || str(cm.ok) == 'true', error: str(cm.error), imported: cm.imported, updated: cm.updated, removed: cm.removed, reopened: cm.reopened] : [:]\nif (ad.containsKey('ok')) return [ok: ad.ok == true, error: str(ad.error), action: str(ad.action), code: str(ad.code), busy: false, doneAt: System.currentTimeMillis(), comments: comments]\nMap r = asMap(binding.hasVariable('sync') ? sync : null)\nboolean answered = r.containsKey('ok')\nboolean ok = answered && (r.ok == true || str(r.ok) == 'true')\nString error = answered ? str(r.error) : 'the sync did not answer'\nreturn [ok: ok, error: error, action: str(r.action), code: str(r.code), busy: false, doneAt: System.currentTimeMillis()]\n",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "addin": "{{ n_u2u0l.outputs.result }}",
+            "cm": "{{ n_wtdea.outputs }}",
+            "sync": "{{ n_93uf5.outputs }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Code",
+        "title": "The sync's answer",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_update_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "n_umw96@n_dbouf@_rr-1@y@y",
+        "id": "n_qpewr",
+        "index": 26,
+        "inputs": {
+          "numberOfRecordsToUpdate": "MULTIPLE",
+          "triggerInputCondition": {
+            "operator": "AND",
+            "filters": [
+              {
+                "property": "id",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "{{ n_start.outputs.documentId }}"
+                }
+              },
+              {
+                "property": "{{ n_plan.outputs.result.tokenField }}",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "{{ n_plan.outputs.result.token }}"
+                }
+              }
+            ]
+          },
+          "object_type": "legal_document",
+          "skipIfBlank": false,
+          "skipVersionCapture": true,
+          "updateFields": [
+            {
+              "actionType": "UNSET",
+              "fieldName": "properties.editorFile.syncLease",
+              "setValue": "=\"\""
+            },
+            {
+              "actionType": "SET",
+              "fieldName": "properties.editorFile.syncDoneAt",
+              "setValue": "{{ n_done.outputs.result.doneAt }}"
+            }
+          ],
+          "page": {
+            "limit": 1,
+            "offset": 0
+          },
+          "skipSchemaValidation": true,
+          "unsetIfNull": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Storage",
+        "title": "Update records by query",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceVersion": 1395,
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_umw96@n_dbouf@_rr-1@y@y",
+        "id": "n_stopOk",
+        "index": 27,
+        "inputs": {
+          "result": {
+            "action": "{{ n_done.outputs.result.action }}",
+            "busy": false,
+            "code": "{{ n_done.outputs.result.code }}",
+            "comments": "{{ n_done.outputs.result.comments }}",
+            "error": "{{ n_done.outputs.result.error }}",
+            "ok": "{{ n_done.outputs.result.ok }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Return",
+        "title": "Synced",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceVersion": 1072,
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_dbouf@_rr-1@y",
+        "id": "n_busy",
+        "index": 28,
+        "inputs": {
+          "output": {
+            "additionalProperties": true,
+            "properties": {
+              "action": {
+                "type": "string"
+              },
+              "busy": {
+                "type": "boolean"
+              },
+              "error": {
+                "type": "string"
+              },
+              "ok": {
+                "type": "boolean"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "input": {
+            "additionalProperties": true,
+            "properties": {
+              "claim": {},
+              "plan": {}
+            },
+            "required": [],
+            "type": "object"
+          },
+          "code": "def asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\n// another sync of this document holds the lease, or one ran under 1500 ms ago (a page's call): nothing is done now. Open in Word\n// must not go on to rebuild the file while another sync is taking Word's text in, so for it this is not ok\nMap pl = asMap(binding.hasVariable('plan') ? plan : null)\nMap cl = asMap(binding.hasVariable('claim') ? claim : null)\nboolean claimFailed = !cl.containsKey('count')\nboolean open = str(pl.source) == 'open'\nreturn [ok: !claimFailed && !open, busy: !claimFailed, action: claimFailed ? '' : 'busy',\n        error: claimFailed ? 'the document could not be claimed for a sync' : (open ? 'another sync of this document is running' : '')]\n",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "claim": "{{ n_svb0q.outputs }}",
+            "plan": "{{ n_plan.outputs.result }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Code",
+        "title": "Another sync holds it",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceVersion": 1395,
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_dbouf@_rr-1@y",
+        "id": "n_stopBusy",
+        "index": 29,
+        "inputs": {
+          "result": {
+            "action": "{{ n_busy.outputs.result.action }}",
+            "busy": "{{ n_busy.outputs.result.busy }}",
+            "error": "{{ n_busy.outputs.result.error }}",
+            "ok": "{{ n_busy.outputs.result.ok }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Return",
+        "title": "Busy",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceVersion": 1395,
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_stopNone",
+        "index": 30,
+        "inputs": {
+          "result": {
+            "action": "none",
+            "busy": false,
+            "error": "{{ n_plan.outputs.result.refused }}",
+            "ok": true
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Return",
+        "title": "No Word file",
+        "type": "STOP"
+      }
+    ],
+    "ownerUserId": 197426,
+    "settings": {
+      "enableNodeLevelLogging": true,
+      "enableRunLogging": true,
+      "enableVariableLogging": true,
+      "route": {
+        "default": false,
+        "tierName": "global"
+      }
+    },
+    "standard": false,
+    "tags": [
+      "AI Generated",
+      "Clavia-legal"
+    ],
+    "version": 23,
+    "entityType": "WORKFLOW_DEFINITION"
+  }
+}

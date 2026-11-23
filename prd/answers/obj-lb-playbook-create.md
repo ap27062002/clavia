@@ -33,9 +33,9 @@ row and refuses a person the automation does not count as Legal (below)
 On the server (LB-300), `LB | playbook.create` refuses an anonymous caller, then
 anyone who holds none of three role ids written into its code (the old Legal app role and two
 workspace Admin roles), and writes nothing
-(be:entities/WORKFLOW_DEFINITION/6ae9156156566c7449e7fec5_2.json "Only the Legal team can create a playbook. Nothing was written."). A key the caller gives must
+(be:entities/WORKFLOW_DEFINITION/6ae9156156566c7449e7fec5_19.json "Only the Legal team can create a playbook. Nothing was written."). A key the caller gives must
 be `playbook-` and 1 to 40 lower-case letters or digits; with no key, the server makes one. A key
-already in use is refused (be:entities/WORKFLOW_DEFINITION/6ae9156156566c7449e7fec5_2.json "A playbook with this key already exists. Nothing was written.").
+already in use is refused (be:entities/WORKFLOW_DEFINITION/6ae9156156566c7449e7fec5_19.json "A playbook with this key already exists. Nothing was written.").
 It makes a draft at version 1 with one empty clause under General. The decided gate is the Legal
 access side role read from `legalAccess.legalSideRoleIds`, at any level, with no id in the code and
 no fallback (dec.2026-11-19.side-and-level-roles-given-by-six-teams). The ids in the code, and the

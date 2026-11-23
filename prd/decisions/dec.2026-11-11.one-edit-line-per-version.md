@@ -54,7 +54,7 @@ Everyone who reads a request's Activity to see who changed which version; each l
 The PM team is the reference. The answer row: pm:answers.md "one line per person per version per 10 minutes, so each line names one version, and the last editor is set as on any save" (Sujal Aggarwal, 2026-11-11). Apoorva Ankit's 10A asks for a line that names the version: pm:answers.md "an edit to an older version writes the usual edited line naming the version". A line per document could name only one version, so 10A points at the same option.
 
 ### 4. What our code does today
-The burst lookup matches on document and person only: be:entities/WORKFLOW_DEFINITION/6aea050cad938653b0dc1951_1.json "str(asMap(p.ref).docId) == docId". The book's line rule is legal-document.edit-in-place.r.an-older-versions-edit-line-names-it.
+The burst lookup matches on document and person only: be:entities/WORKFLOW_DEFINITION/6aea050cad938653b0dc1951_19.json "str(asMap(p.ref).docId) == docId". The book's line rule is legal-document.edit-in-place.r.an-older-versions-edit-line-names-it.
 
 ### 5. Options
 1. Chosen: each version gets its own burst line per person per 10 minutes, and every save, on any version, sets the last editor.

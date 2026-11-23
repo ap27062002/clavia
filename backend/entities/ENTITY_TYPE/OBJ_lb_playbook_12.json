@@ -1,0 +1,507 @@
+{
+  "schemaVersion": 1,
+  "key": "ENTITY_TYPE:OBJ_lb_playbook",
+  "entityType": "ENTITY_TYPE",
+  "id": "OBJ_lb_playbook",
+  "version": 12,
+  "cachedAt": "2026-11-23T16:45:34.802Z",
+  "source": "solution-refresh",
+  "ref": {
+    "id": "OBJ_lb_playbook",
+    "type": "ENTITY_TYPE",
+    "state": "COMPLETED"
+  },
+  "entity": {
+    "columnCounts": 15,
+    "createdTime": 1793614066740,
+    "deleted": false,
+    "description": "A negotiation playbook: the positions Clavia checks a contract against. Its clauses are LB Playbook Clause rows and its history is LB Playbook Version rows. Copied from OBJ_clavia_playbook (schema only).",
+    "grants": {
+      "configs": [
+        {
+          "permissions": [
+            "V"
+          ],
+          "principalType": "GLOBAL"
+        }
+      ]
+    },
+    "id": "OBJ_lb_playbook",
+    "input": {
+      "type": "SCHEMA_AND_LAYOUT",
+      "dynamic": false,
+      "layout": {
+        "ui:order": [
+          "playbook_key",
+          "name",
+          "description",
+          "applies_to",
+          "status",
+          "owner",
+          "version",
+          "published_version",
+          "updated_at",
+          "source_eb_playbook_id",
+          "source_eb_artifact_id",
+          "audience",
+          "shared_with",
+          "unique_name",
+          "chat_id"
+        ]
+      },
+      "schema": {
+        "type": "object",
+        "properties": {
+          "applies_to": {
+            "format": "multi-select",
+            "items": {
+              "oneOf": [
+                {
+                  "const": "nda",
+                  "title": "NDA"
+                },
+                {
+                  "const": "contract_review",
+                  "title": "Contract review"
+                },
+                {
+                  "const": "drafting",
+                  "title": "Drafting"
+                },
+                {
+                  "const": "advice",
+                  "title": "Advice"
+                },
+                {
+                  "const": "termination",
+                  "title": "Termination"
+                },
+                {
+                  "const": "privacy",
+                  "title": "Privacy"
+                },
+                {
+                  "const": "signature",
+                  "title": "Signature"
+                }
+              ],
+              "type": "string"
+            },
+            "title": "Applies to",
+            "type": "array"
+          },
+          "audience": {
+            "format": "single-select",
+            "help": "Who may see the playbook once it is published, as its owner set it in the Publish dialog. Empty until the first publish; a published row with none reads as workspace. The owner always sees it.",
+            "oneOf": [
+              {
+                "const": "workspace",
+                "title": "Everyone at the workspace"
+              },
+              {
+                "const": "restricted",
+                "title": "Restricted"
+              }
+            ],
+            "title": "Visible to",
+            "type": "string"
+          },
+          "chat_id": {
+            "help": "The id of the playbook's chat (Edit with chat), stored by the first turn or by Build with AI. Empty until a chat exists; cleared when that chat is deleted. The first stored id is kept.",
+            "title": "Chat id",
+            "type": "string"
+          },
+          "description": {
+            "format": "textarea",
+            "help": "When should this playbook be used? Clavia reads this to pick it for a contract.",
+            "searchable": true,
+            "title": "Description",
+            "type": "string"
+          },
+          "name": {
+            "help": "Shown as Untitled playbook when empty.",
+            "nameField": true,
+            "searchable": true,
+            "sortable": true,
+            "title": "Name",
+            "type": "string"
+          },
+          "owner": {
+            "foreignKey": {
+              "reference": "ENTITY_ID:OBJ_lb_member"
+            },
+            "format": "single-select",
+            "help": "Not used. The owner is the platform ownerUserId: whoever was signed in when the playbook was created. Kept only because rows hold old values.",
+            "title": "Owner",
+            "type": "string"
+          },
+          "playbook_key": {
+            "help": "The prototype's id (saas, nda, dpa, services, supplier); new ones playbook-xxxxx.",
+            "primaryKey": true,
+            "searchable": true,
+            "sortable": true,
+            "title": "Playbook key",
+            "type": "string"
+          },
+          "published_version": {
+            "help": "The version number reviews use; empty when nothing is published.",
+            "title": "Published version",
+            "type": "integer"
+          },
+          "shared_with": {
+            "help": "Platform user ids the owner chose when audience is restricted. The owner is not listed.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Shared with",
+            "type": "array"
+          },
+          "source_eb_artifact_id": {
+            "help": "set when imported from Enterprise Brain e_playbook / e_artifact_detail",
+            "title": "Source EB artifact id",
+            "type": "string"
+          },
+          "source_eb_playbook_id": {
+            "help": "set when imported from Enterprise Brain e_playbook / e_artifact_detail",
+            "title": "Source EB playbook id",
+            "type": "string"
+          },
+          "status": {
+            "default": "draft",
+            "format": "single-select",
+            "oneOf": [
+              {
+                "const": "live",
+                "title": "Published"
+              },
+              {
+                "const": "draft",
+                "title": "Draft"
+              },
+              {
+                "const": "archived",
+                "title": "Archived"
+              }
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "unique_name": {
+            "help": "The public link name: /playbooks/<unique_name>/details. Set at the first publish and never changed after; unique across playbooks.",
+            "title": "Link name",
+            "type": "string"
+          },
+          "updated_at": {
+            "dateFormat": "epoch",
+            "format": "date-time",
+            "sortable": true,
+            "title": "Last updated",
+            "type": "integer"
+          },
+          "version": {
+            "default": 1,
+            "help": "Current version number (= number of versions), shown as v4.",
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "playbook_key",
+          "status",
+          "version"
+        ]
+      }
+    },
+    "lastModifiedBy": 19752,
+    "lastPlatformUpdateBy": 19752,
+    "lastPlatformUpdateOn": 1795005537227,
+    "lcName": "lb playbook",
+    "metadata": {
+      "additionalSearchStoreEnabled": false,
+      "auditable": false,
+      "autoGeneratedFields": [],
+      "cacheable": false,
+      "captureActivity": false,
+      "captureReferences": false,
+      "captureReporting": true,
+      "customIndexDefinitions": [
+        {
+          "indexFieldMetadataList": [
+            {
+              "field": "properties.status",
+              "type": 1
+            },
+            {
+              "field": "properties.updated_at",
+              "type": 1
+            }
+          ],
+          "name": "status_updated",
+          "status": "SUCCESS"
+        },
+        {
+          "indexFieldMetadataList": [
+            {
+              "field": "properties.unique_name",
+              "type": 1
+            }
+          ],
+          "name": "unique_name",
+          "status": "SUCCESS"
+        }
+      ],
+      "dateFields": [
+        "updated_at"
+      ],
+      "deleteStaleEntitiesOnConfigSync": false,
+      "deployable": false,
+      "derivedEdgeEntity": false,
+      "encryptedFields": [],
+      "external": false,
+      "filterableFields": [
+        "applies_to",
+        "audience",
+        "chat_id",
+        "description",
+        "name",
+        "owner",
+        "playbook_key",
+        "published_version",
+        "shared_with",
+        "source_eb_artifact_id",
+        "source_eb_playbook_id",
+        "status",
+        "unique_name",
+        "updated_at",
+        "version"
+      ],
+      "graphType": "LEGACY_MDM",
+      "hasTimeSeriesRecords": true,
+      "hashedFields": [],
+      "inaccessibleFromUI": false,
+      "includeInDependency": false,
+      "nameField": "name",
+      "partFields": [],
+      "piiFields": [],
+      "primaryKeyField": "playbook_key",
+      "referenceKeys": [
+        {
+          "key": "properties.owner",
+          "referenceType": "OBJ_lb_member"
+        }
+      ],
+      "scdType2Enabled": false,
+      "schemaValidationEnabled": true,
+      "searchableFields": [
+        "description",
+        "name",
+        "name",
+        "playbook_key"
+      ],
+      "sessionBackedStorageEnabled": false,
+      "skipConfigSyncIfModified": false,
+      "skipDeletedEntityBackup": false,
+      "skipFetchBeforeUpdate": false,
+      "skipIndexLimitValidation": false,
+      "skipPermissionCheckForAggregation": false,
+      "skipPermissionsFilter": false,
+      "skipReportingEventsOrdering": false,
+      "skipRoutineLoad": false,
+      "skipTotalHitsInAggregation": false,
+      "skipVersionIncrementOnUpdate": false,
+      "storeDetails": {
+        "store": "MONGO",
+        "uniqueKeySupported": true
+      },
+      "supportsDistinctValues": false,
+      "supportsWebhook": false,
+      "syncFromSourceCustomer": false,
+      "translateStandardRecordsOnly": false,
+      "translationsEnabled": false,
+      "uniqueKeyFields": [],
+      "urlValidationEnabledFields": [],
+      "useCachedEntityStoreForAutomations": false,
+      "userLevelEncryption": false,
+      "vectorFields": [],
+      "versioningEnabled": false
+    },
+    "modifiedTime": 1795005537227,
+    "name": "LB Playbook",
+    "ownerUserId": 197426,
+    "packaged": true,
+    "pluralName": "LB Playbooks",
+    "schema": {
+      "type": "SCHEMA",
+      "dynamic": false,
+      "schema": {
+        "type": "object",
+        "properties": {
+          "applies_to": {
+            "format": "multi-select",
+            "items": {
+              "oneOf": [
+                {
+                  "const": "nda",
+                  "title": "NDA"
+                },
+                {
+                  "const": "contract_review",
+                  "title": "Contract review"
+                },
+                {
+                  "const": "drafting",
+                  "title": "Drafting"
+                },
+                {
+                  "const": "advice",
+                  "title": "Advice"
+                },
+                {
+                  "const": "termination",
+                  "title": "Termination"
+                },
+                {
+                  "const": "privacy",
+                  "title": "Privacy"
+                },
+                {
+                  "const": "signature",
+                  "title": "Signature"
+                }
+              ],
+              "type": "string"
+            },
+            "title": "Applies to",
+            "type": "array"
+          },
+          "audience": {
+            "format": "single-select",
+            "help": "Who may see the playbook once it is published, as its owner set it in the Publish dialog. Empty until the first publish; a published row with none reads as workspace. The owner always sees it.",
+            "oneOf": [
+              {
+                "const": "workspace",
+                "title": "Everyone at the workspace"
+              },
+              {
+                "const": "restricted",
+                "title": "Restricted"
+              }
+            ],
+            "title": "Visible to",
+            "type": "string"
+          },
+          "chat_id": {
+            "help": "The id of the playbook's chat (Edit with chat), stored by the first turn or by Build with AI. Empty until a chat exists; cleared when that chat is deleted. The first stored id is kept.",
+            "title": "Chat id",
+            "type": "string"
+          },
+          "description": {
+            "format": "textarea",
+            "help": "When should this playbook be used? Clavia reads this to pick it for a contract.",
+            "searchable": true,
+            "title": "Description",
+            "type": "string"
+          },
+          "name": {
+            "help": "Shown as Untitled playbook when empty.",
+            "nameField": true,
+            "searchable": true,
+            "sortable": true,
+            "title": "Name",
+            "type": "string"
+          },
+          "owner": {
+            "foreignKey": {
+              "reference": "ENTITY_ID:OBJ_lb_member"
+            },
+            "format": "single-select",
+            "help": "Not used. The owner is the platform ownerUserId: whoever was signed in when the playbook was created. Kept only because rows hold old values.",
+            "title": "Owner",
+            "type": "string"
+          },
+          "playbook_key": {
+            "help": "The prototype's id (saas, nda, dpa, services, supplier); new ones playbook-xxxxx.",
+            "primaryKey": true,
+            "searchable": true,
+            "sortable": true,
+            "title": "Playbook key",
+            "type": "string"
+          },
+          "published_version": {
+            "help": "The version number reviews use; empty when nothing is published.",
+            "title": "Published version",
+            "type": "integer"
+          },
+          "shared_with": {
+            "help": "Platform user ids the owner chose when audience is restricted. The owner is not listed.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Shared with",
+            "type": "array"
+          },
+          "source_eb_artifact_id": {
+            "help": "set when imported from Enterprise Brain e_playbook / e_artifact_detail",
+            "title": "Source EB artifact id",
+            "type": "string"
+          },
+          "source_eb_playbook_id": {
+            "help": "set when imported from Enterprise Brain e_playbook / e_artifact_detail",
+            "title": "Source EB playbook id",
+            "type": "string"
+          },
+          "status": {
+            "default": "draft",
+            "format": "single-select",
+            "oneOf": [
+              {
+                "const": "live",
+                "title": "Published"
+              },
+              {
+                "const": "draft",
+                "title": "Draft"
+              },
+              {
+                "const": "archived",
+                "title": "Archived"
+              }
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "unique_name": {
+            "help": "The public link name: /playbooks/<unique_name>/details. Set at the first publish and never changed after; unique across playbooks.",
+            "title": "Link name",
+            "type": "string"
+          },
+          "updated_at": {
+            "dateFormat": "epoch",
+            "format": "date-time",
+            "sortable": true,
+            "title": "Last updated",
+            "type": "integer"
+          },
+          "version": {
+            "default": 1,
+            "help": "Current version number (= number of versions), shown as v4.",
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "playbook_key",
+          "status",
+          "version"
+        ]
+      }
+    },
+    "standard": false,
+    "tags": [
+      "Nebula",
+      "Clavia-legal"
+    ],
+    "version": 12,
+    "entityType": "ENTITY_TYPE"
+  }
+}

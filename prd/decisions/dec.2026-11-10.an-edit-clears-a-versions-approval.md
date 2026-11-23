@@ -54,7 +54,7 @@ Each approver whose sign-off sits on a version that is later edited (1 or more p
 The PM team is the reference. Apoorva Ankit answered "7 A": pm:answers.md "editing an approved version clears its approval, and a waiting approval asks to restart". That is the first option.
 
 ### 4. What our code does today
-The clear is decided and not built (legal-document.edit-in-place.r.an-edit-clears-the-versions-approval): only the newest version takes typing, and no save path calls Approval. The save records only the document and revision: be:entities/WORKFLOW_DEFINITION/6aea050cad938653b0dc1951_1.json "The live doc's revision after the save".
+The clear is decided and not built (legal-document.edit-in-place.r.an-edit-clears-the-versions-approval): only the newest version takes typing, and no save path calls Approval. The save records only the document and revision: be:entities/WORKFLOW_DEFINITION/6aea050cad938653b0dc1951_19.json "The live doc's revision after the save".
 
 ### 5. Options
 1. Editing an approved version clears its approval, and a waiting approval asks to restart (the PM's answer).

@@ -1,0 +1,16 @@
+{
+  "slice": "slice.legal-request-delete",
+  "decision": "full",
+  "reasons": [
+    "1 confirmed gap row(s), within 1 to 3",
+    "severity is normal",
+    "gap row kind ['access'] changes who may reach a record",
+    "changes an automation with 2 or more callers: {'Legal Intake | Delete Request': 2}",
+    "chg.md hits door word(s): [('permissions', 'who may')]",
+    "chg.md's change block names no field or thing"
+  ],
+  "gap_row_ids": [
+    "seed:f-2026-11-23-delete-gate-dec-2026-11"
+  ],
+  "gap_row_count": 1
+}

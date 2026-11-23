@@ -56,7 +56,7 @@ Every legal person who deletes a document with per-version copies before the era
 The PM team is the reference. His answer: pm:answers.md "if the platform cannot fully erase a version's editable copy, deleting the document is refused until a full erase is possible". It keeps his delete rule whole: pm:answers.md "deleting a document erases every version's copy".
 
 ### 4. What our code does today
-The platform door takes no erase: be:entities/WORKFLOW_DEFINITION/6adf4d01dc9159704c386e3d_0.json "method must be GET, POST or PUT". The delete erases no doc today (legal-document.delete.r.a-delete-erases-every-versions-editable-doc, not built yet).
+The platform door takes no erase: be:entities/WORKFLOW_DEFINITION/6adf4d01dc9159704c386e3d_23.json "method must be GET, POST or PUT". The delete erases no doc today (legal-document.delete.r.a-delete-erases-every-versions-editable-doc, not built yet).
 
 ### 5. Options
 1. Blank its words: overwrite the copy with nothing, then take the row.

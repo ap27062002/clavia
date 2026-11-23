@@ -214,7 +214,7 @@ questions: []
 examples: [legal-comment.sync-comment.x.a-word-author-matches-by-unique-name, legal-comment.sync-comment.x.a-word-author-with-a-shared-name-stays-external]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_35.json "name, trimmed, inner spaces collapsed and in any case, when exactly one app user has that full name"
+  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_69.json "name, trimmed, inner spaces collapsed and in any case, when exactly one app user has that full name"
   - pm:answers.md "allow exact unique-name matching too, widening matching to full name when it is unambiguous"
 ```
 
@@ -228,12 +228,12 @@ legal-comment.sync-comment.r.a-word-mention-names-the-app-user-it-matches.
 `memberOf` reads the app's platform users in one lookup, not member records
 (dec.2026-11-02.no-member-records), and matches by email first, then by the full name (trimmed, inner
 spaces collapsed, any case) when exactly one app user has it; never by a first name or initials
-(`be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_35.json "initials; a name two or more app users share, or nobody has, or an empty name: external."`).
+(`be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_69.json "initials; a name two or more app users share, or nobody has, or an empty name: external."`).
 A matched author is stored as that platform user's id, name and email. The file's `@mention` matcher,
 which also takes a first name only one app user has, reads the same users.
 
 #### legal-comment.sync-comment.r.a-word-author-who-is-an-app-user-is-that-user · A Word author who is an app user is stored as that user, not as an outside person
-**When** a Word comment or a reply to one is read in, **the system shall** store its author as the app user they are, by that user's platform id, name and email, and not mark them external, whenever legal-comment.sync-comment.r.a-word-author-may-also-match-by-exact-unique-name's tests pick out exactly one person: an email the file gives for them that exactly one of them has, else an exact full name exactly one of them has. The people compared are the platform users a search by name finds and the request's own people (its submitter, deal team and assignee), so the request's people are found even when the search answers nothing. An email two of them share, a deleted user, a first name and initials match nobody, and the author stays external by name and email; whether an email the file gives that matches nobody keeps the author external without trying the name is legal-comment.sync-comment.r.an-unknown-email-is-not-tried-by-name. Asked on LB-506; before it, every Word author read since 2026-11-02 was stored external (f.2026-11-14-word-comment-people-matched-nobody).
+**When** a Word comment or a reply to one is read in, **the system shall** store its author as the app user they are, by that user's platform id, name and email, and not mark them external, whenever legal-comment.sync-comment.r.a-word-author-may-also-match-by-exact-unique-name's tests pick out exactly one person: an email the file gives for them that exactly one of them has, else an exact full name exactly one of them has. The people compared are the platform users a search by name finds and the request's own people (its submitter, deal team and assignee), so the request's people are found even when the search answers nothing. An email two of them share, a deleted user, a first name and initials match nobody, and the author stays external by name and email. An email the file gives that matches nobody also ends the matching there, without the name being tried, settled by the PM on 2026-11-23 (legal-comment.sync-comment.r.an-unknown-email-is-not-tried-by-name under dec.2026-11-23.an-unknown-word-email-keeps-the-author-outside) — so the full-name route is reached only when the file gives no email at all. Asked on LB-506; before it, every Word author read since 2026-11-02 was stored external (f.2026-11-14-word-comment-people-matched-nobody).
 
 ```rule
 id: legal-comment.sync-comment.r.a-word-author-who-is-an-app-user-is-that-user
@@ -248,11 +248,11 @@ examples: [legal-comment.sync-comment.x.a-word-author-on-the-request-is-that-use
 proofs: [proof.a-word-author-who-is-an-app-user-is-that-user]
 sources:
   - pm:answers.md "no marking , yes"
-  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_35.json "the request's own people (its submitter, deal team and assignee"
+  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_69.json "the request's own people (its submitter, deal team and assignee"
 ```
 
-#### legal-comment.sync-comment.r.an-unknown-email-is-not-tried-by-name · A Word author whose email no app user has stays external, open
-**When** a Word comment's author comes with an email that no app user has, **the system shall** keep the author external by name and email and not try their full name, if the PM answers q.legal-comment-word-author-unknown-email that way; it is open. dec.2026-11-01.word-author-exact-name-matching-allowed lets a full name match when the email "matches no app user", which also lets an outside person who shares an app user's full name, writing from their own email, be stored as that user. The step prepared for LB-506 keeps such an author external and does not try the name (`ours`, not yet deployed); the PM decides which stands.
+#### legal-comment.sync-comment.r.an-unknown-email-is-not-tried-by-name · A Word author whose email no app user has stays an outside author, and their name is not tried
+**When** a Word comment's author comes with an email that no app user has, **the system shall** keep the author external by the name and email the file gives, **and shall not** try their full name. The exact-name match stays for the case it was written for — a file that gives no email at all — and loses only this second way in. This narrows dec.2026-11-01.word-author-exact-name-matching-allowed, whose "matches no app user" wording also let an outside person who shares an app user's full name, writing from their own address, be stored as that user, with that user then able to edit and delete the comment. The step prepared for LB-506 already behaves this way (`ours`, not yet deployed), so what is owed is the deploy, not new work.
 
 ```rule
 id: legal-comment.sync-comment.r.an-unknown-email-is-not-tried-by-name
@@ -260,12 +260,13 @@ ears: event
 uses: [legal-comment.f.author]
 cases: [outside]
 states: []
-status: unknown
+status: decided
+decision: dec.2026-11-23.an-unknown-word-email-keeps-the-author-outside
 questions: [q.legal-comment-word-author-unknown-email]
 examples: [legal-comment.sync-comment.x.an-outsider-sharing-a-name-stays-external]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_35.json "an email the file gives that no app user or two of them have picks out nobody"
+  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_69.json "an email the file gives that no app user or two of them have picks out nobody"
 ```
 
 #### legal-comment.sync-comment.r.a-thread-stored-external-is-rematched-on-the-next-read · A thread stored with outside people before LB-506 is matched again on its next read, open
@@ -282,7 +283,7 @@ questions: [q.legal-comment-word-rematch-stored-threads]
 examples: [legal-comment.sync-comment.x.a-thread-stored-external-is-put-right]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_35.json "boolean REMATCH_STORED = false"
+  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_69.json "boolean REMATCH_STORED = false"
 ```
 
 #### legal-comment.sync-comment.r.a-word-mention-names-the-app-user-it-matches · A Word @mention names the app user it picks out, and nobody when it is unsure
@@ -301,7 +302,7 @@ examples: [legal-comment.sync-comment.x.a-word-mention-of-a-deal-team-member, le
 proofs: [proof.a-word-mention-reaches-the-person-it-names, proof.a-word-mention-with-an-unknown-email-names-nobody]
 sources:
   - pm:answers.md "no marking , yes"
-  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_35.json "a first name alone is never matched against anyone outside the request"
+  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_69.json "a first name alone is never matched against anyone outside the request"
 ```
 
 **Word tags of people off the deal team (Vinay Khatri's request of 2026-11-14,
@@ -335,7 +336,7 @@ sources:
   - pm:answers.md "Lawyer admin and assignee"
   - pm:answers.md "Yes on the whole request"
   - pm:answers.md "deal team can have a lawyer apart from assignee"
-  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_35.json "the request's deal team as the"
+  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_69.json "the request's deal team as the"
   - fe:clavia/intake/wordTagPrompt.tsx "Add to deal team"
 ```
 
@@ -354,7 +355,7 @@ questions: []
 examples: [legal-comment.sync-comment.x.a-word-tag-prompt-is-legals-only]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6ae7293f2d67f044dba616d4_5.json "w.remove('mentionsOutside')"
+  - be:entities/WORKFLOW_DEFINITION/6ae7293f2d67f044dba616d4_22.json "w.remove('mentionsOutside')"
   - be:docs/automations/exports/6adca357a9322f77ca4a339d_9.UAT.json "k != 'mentionsOutside'"
   - pm:answers.md "Lawyer admin and assignee"
   - fe:data/members.ts "export function asksAboutWordTags("
@@ -414,7 +415,7 @@ questions: [q.legal-comment-word-mention-drawn-as-written]
 examples: [legal-comment.sync-comment.x.a-typed-word-mention-is-drawn-as-a-name]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_35.json "'said': m.group(0)"
+  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_69.json "'said': m.group(0)"
   - fe:clavia/intake/mentions.ts "Word shows for it (`said`"
 ```
 
@@ -973,7 +974,8 @@ recommended: yes, an email that matches nobody keeps them outside; the name is t
 default_if_no_answer: wait
 door: one-way
 who: the PM, Apoorva Ankit
-status: open
+status: answered
+answer: the first option, keep them outside — pm:answers.md "no, an email that matches no app user keeps the author outside and their full name is not tried". Apoorva Ankit on 2026-11-23, under dec.2026-11-23.an-unknown-word-email-keeps-the-author-outside. It narrows her own decision of 2026-11-01 rather than reversing it: a full name still matches when the file gives no email, and only the fall-through from an email that matches nobody is closed. What it costs is one real person with two addresses, who now reads as an outside author on their own comment and cannot edit or delete it in the app; she was shown that and took it
 level: main
 ```
 

@@ -1,0 +1,19 @@
+{
+  "createdTime": 1794426281845,
+  "deleted": false,
+  "entityType": "solution_linked_assets",
+  "id": "e_6af4c5a92d067e7ff85d16cb",
+  "lastModifiedBy": 201467,
+  "lastPlatformUpdateBy": 201467,
+  "lastPlatformUpdateOn": 1794426281845,
+  "modifiedTime": 1794426281845,
+  "ownerUserId": 201467,
+  "properties": {
+    "asset_class": "ENTITY_TYPE",
+    "asset_id": "OBJ_lb_workspace",
+    "state": "COMPLETED",
+    "solution_id": "e_6af4bf612d067e7ff85c719f"
+  },
+  "standard": false,
+  "version": 0
+}

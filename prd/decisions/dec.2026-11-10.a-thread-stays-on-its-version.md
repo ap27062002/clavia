@@ -54,7 +54,7 @@ Every person who comments on a version that is later edited. The request page re
 The PM team is the reference. Apoorva Ankit answered "5 A": pm:answers.md "a thread stays on its version, on its words". That is the first option.
 
 ### 4. What our code does today
-A thread's version is set when it is made and never changes: be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_35.json "A thread's version never changes". The book rule is legal-comment.r.a-thread-stays-on-its-version-when-it-is-edited.
+A thread's version is set when it is made and never changes: be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_69.json "A thread's version never changes". The book rule is legal-comment.r.a-thread-stays-on-its-version-when-it-is-edited.
 
 ### 5. Options
 1. A thread stays on its version, on its words (the PM's answer, and what the code does today).

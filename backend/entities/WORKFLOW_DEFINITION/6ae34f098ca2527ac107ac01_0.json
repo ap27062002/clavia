@@ -1,0 +1,2279 @@
+{
+  "schemaVersion": 1,
+  "key": "WORKFLOW_DEFINITION:6ae34f098ca2527ac107ac01",
+  "entityType": "WORKFLOW_DEFINITION",
+  "id": "6ae34f098ca2527ac107ac01",
+  "version": 0,
+  "cachedAt": "2026-11-23T16:45:44.896Z",
+  "source": "solution-refresh",
+  "ref": {
+    "id": "6ae34f098ca2527ac107ac01",
+    "type": "WORKFLOW_DEFINITION",
+    "state": "COMPLETED"
+  },
+  "entity": {
+    "appsUsed": [
+      "microsoft_sharepoint"
+    ],
+    "createdTime": 1794324346860,
+    "deleted": false,
+    "deployedVersion": 1,
+    "deploymentState": {
+      "deployedAt": 1794324347305,
+      "deployedBy": 197426,
+      "deployedDefinitionId": "6af3377bb2b6a15164c67082",
+      "deploymentNotes": "QA-only test helper for the Clavia end-to-end run (not shipped)",
+      "status": "DEPLOYED",
+      "version": 1,
+      "workflowVersion": 0
+    },
+    "description": "Test-only helper for the dev-loop test rows (tests/automations/*.json). op draft makes a legal_request draft whose title starts with 'QA '; op activity plants one legal_activity line on a request whose title starts with 'QA '; op cleanup hard-deletes every legal_request whose title starts with a given 'QA ...' prefix, with their legal_activity and legal_document rows; op dropEditorFile deletes the SharePoint file of a legal_document whose request title starts with 'QA ' (refused when editorFile.uniqueId is empty) and leaves the document row alone, so Legal Document | SharePoint sync finds the file gone and marks editorFile.gone. Refuses any title or prefix that does not start with 'QA ', so it can never touch a real request. Not called by the app or the agent.",
+    "edges": [
+      {
+        "fromNodeId": "n_hj86u",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_m1p94",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_m1p94",
+        "name": "1",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_m1p94@1",
+        "type": "branch"
+      },
+      {
+        "fromNodeId": "n_m1p94",
+        "name": "2",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_m1p94@2",
+        "type": "branch"
+      },
+      {
+        "fromNodeId": "n_m1p94",
+        "name": "3",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_m1p94@3",
+        "type": "branch"
+      },
+      {
+        "fromNodeId": "n_m1p94",
+        "name": "4",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_m1p94@4",
+        "type": "branch"
+      },
+      {
+        "fromNodeId": "n_m1p94",
+        "name": "default",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_z9ds1",
+        "type": "branch"
+      },
+      {
+        "fromNodeId": "n_m1p94@1",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_aalgh",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_aalgh",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_5io7z",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_5io7z",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_npdox",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_5io7z",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_vvh5p",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_npdox",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_vvh5p",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_vvh5p",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_yfmiw",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_m1p94@2",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_7gx9j",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_7gx9j",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_9eu35",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_7gx9j",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_d81h9",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_9eu35",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_d81h9",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_d81h9",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_zmcbs",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_zmcbs",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_rdf5h",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_rdf5h",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_ekhn9",
+        "type": "loop"
+      },
+      {
+        "fromNodeId": "n_rdf5h",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_ijxv0",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_ekhn9",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_x1q40",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_x1q40",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_ge6ea",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_ge6ea",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_yknrn",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_yknrn",
+        "name": "loopback",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_rdf5h",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_m1p94@3",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_nfh6b",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_nfh6b",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_d4vbb",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_nfh6b",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_z9a7k",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_d4vbb",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_z9a7k",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_z9a7k",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_fa0n7",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_fa0n7",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_uahxq",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_uahxq",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_y4io6",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_uahxq",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_apg1s",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_y4io6",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_apg1s",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_apg1s",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_h8edh",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_m1p94@4",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_4rgd7",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_4rgd7",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_kvvie",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_4rgd7",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_irivo",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_kvvie",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_irivo",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_irivo",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_7zuxo",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_7zuxo",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_rb4n1",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_rb4n1",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_js4sl",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_js4sl",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_nol1q",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_nol1q",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_p47zq",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_nol1q",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_kv7sg",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_p47zq",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_kv7sg",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_kv7sg",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_x7o0m",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_x7o0m",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_bddjn",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_x7o0m",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_hnlul",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_bddjn",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_hnlul",
+        "type": "next"
+      }
+    ],
+    "id": "6ae34f098ca2527ac107ac01",
+    "lastModifiedBy": 197426,
+    "lastPlatformUpdateBy": 197426,
+    "lastPlatformUpdateOn": 1794324347306,
+    "lcName": "legal intake | qa test records (test only)",
+    "modifiedTime": 1794324347306,
+    "name": "Legal Intake | QA test records (test only)",
+    "nodes": [
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_from_automation"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "5a6ug-1",
+        "id": "n_hj86u",
+        "index": 1,
+        "inputs": {
+          "result": {
+            "properties": {
+              "deleted": {
+                "properties": {
+                  "activities": {
+                    "type": "integer"
+                  },
+                  "documents": {
+                    "type": "integer"
+                  },
+                  "requests": {
+                    "type": "integer"
+                  }
+                },
+                "type": "object"
+              },
+              "error": {
+                "type": "string"
+              },
+              "id": {
+                "type": "string"
+              },
+              "ok": {
+                "type": "boolean"
+              }
+            },
+            "type": "object"
+          },
+          "setup": {
+            "properties": {
+              "activity": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "documentId": {
+                "type": "string"
+              },
+              "draft": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "op": {
+                "enum": [
+                  "draft",
+                  "cleanup",
+                  "activity",
+                  "dropEditorFile"
+                ],
+                "type": "string"
+              },
+              "prefix": {
+                "type": "string"
+              },
+              "requestId": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "op"
+            ],
+            "type": "object"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Trigger from automation",
+        "trigger": {
+          "type": "CALLABLE"
+        },
+        "type": "START"
+      },
+      {
+        "context": {
+          "appName": "branch",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "5a6ug-1",
+        "id": "n_m1p94",
+        "index": 2,
+        "inputs": {
+          "branches": [
+            {
+              "id": "1",
+              "inputs": {
+                "conditions": {
+                  "filters": [
+                    {
+                      "filter": {
+                        "operator": "EQUAL",
+                        "value": "draft"
+                      },
+                      "property": "{{ n_hj86u.outputs.op }}"
+                    }
+                  ],
+                  "operator": "AND"
+                },
+                "name": "Draft"
+              }
+            },
+            {
+              "id": "2",
+              "inputs": {
+                "conditions": {
+                  "filters": [
+                    {
+                      "filter": {
+                        "operator": "EQUAL",
+                        "value": "cleanup"
+                      },
+                      "property": "{{ n_hj86u.outputs.op }}"
+                    }
+                  ],
+                  "operator": "AND"
+                },
+                "name": "Cleanup"
+              }
+            },
+            {
+              "id": "3",
+              "inputs": {
+                "conditions": {
+                  "filters": [
+                    {
+                      "filter": {
+                        "operator": "EQUAL",
+                        "value": "activity"
+                      },
+                      "property": "{{ n_hj86u.outputs.op }}"
+                    }
+                  ],
+                  "operator": "AND"
+                },
+                "name": "Activity"
+              }
+            },
+            {
+              "id": "4",
+              "inputs": {
+                "conditions": {
+                  "filters": [
+                    {
+                      "filter": {
+                        "operator": "EQUAL",
+                        "value": "dropEditorFile"
+                      },
+                      "property": "{{ n_hj86u.outputs.op }}"
+                    }
+                  ],
+                  "operator": "AND"
+                },
+                "name": "Drop editor file"
+              }
+            },
+            {
+              "id": "default"
+            }
+          ]
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "title": "",
+        "type": "BRANCH"
+      },
+      {
+        "context": {
+          "appName": "branch_condition",
+          "resourceName": "branch_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_m1p94@5a6ug-1@1",
+        "id": "n_m1p94@1",
+        "index": 3,
+        "inputs": {
+          "name": "Draft",
+          "conditions": {
+            "filters": [
+              {
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "draft"
+                },
+                "property": "{{ n_hj86u.outputs.op }}"
+              }
+            ],
+            "operator": "AND"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Branch Condition",
+        "title": "",
+        "type": "BRANCH_CONDITION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_m1p94@5a6ug-1@1",
+        "id": "n_aalgh",
+        "index": 4,
+        "inputs": {
+          "output": {
+            "properties": {
+              "record": {
+                "additionalProperties": true,
+                "title": "Record",
+                "type": "object"
+              },
+              "valid": {
+                "title": "Valid",
+                "type": "boolean"
+              }
+            },
+            "type": "object"
+          },
+          "input": {
+            "properties": {
+              "draft": {
+                "title": "Draft",
+                "type": "object"
+              },
+              "userEmail": {
+                "title": "User email",
+                "type": "string"
+              },
+              "userId": {
+                "title": "User id",
+                "type": "string"
+              },
+              "userName": {
+                "title": "User name",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "code": "def value = { String name -> binding.hasVariable(name) ? binding.getVariable(name) : null }\ndef d = value('draft')\ndef title = (d instanceof Map) ? d.title : null\nif (!(title instanceof String) || !title.startsWith('QA ')) {\n  result = [valid: false, record: [:]]\n} else {\n  def rec = [:]\n  d.each { k, v -> if (!(k.toString().startsWith('__'))) rec[k.toString()] = v }\n  rec.status = 'draft'\n  rec.submitter = [userId: value('userId')?.toString() ?: '', name: value('userName')?.toString() ?: '', email: value('userEmail')?.toString() ?: '']\n  result = [valid: true, record: rec]\n}",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "draft": "{{ n_hj86u.outputs.draft }}",
+            "userEmail": "{{ __USER__.outputs.contactDetails.email }}",
+            "userId": "{{ __RUN__.outputs.userId }}",
+            "userName": "{{ __USER__.outputs.name }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Check the title and build the draft row",
+        "title": "Execute Groovy code",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_m1p94@5a6ug-1@1",
+        "id": "n_5io7z",
+        "index": 5,
+        "inputs": {
+          "filters": [
+            {
+              "filter": {
+                "operator": "EQUAL",
+                "value": false
+              },
+              "property": "{{ n_aalgh.outputs.result.valid }}"
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Title starts with 'QA '?",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_5io7z@n_m1p94@5a6ug-1@1@y",
+        "id": "n_npdox",
+        "index": 6,
+        "inputs": {
+          "result": {
+            "deleted": {
+              "activities": 0,
+              "documents": 0,
+              "requests": 0
+            },
+            "error": "A QA draft's title must start with 'QA '.",
+            "id": "=\"\"",
+            "ok": false
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Refuse a non-QA draft",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_create_record",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_m1p94@5a6ug-1@1",
+        "id": "n_vvh5p",
+        "index": 7,
+        "inputs": {
+          "useRawPayload": true,
+          "rawPayload": "{{ n_aalgh.outputs.result.record }}",
+          "writeThroughSessionVariables": false,
+          "inlineRefresh": false,
+          "object_type": "legal_request",
+          "skipIfBlank": false,
+          "useUuid": false,
+          "batching": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Create the QA draft request",
+        "title": "Create record",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_m1p94@5a6ug-1@1",
+        "id": "n_yfmiw",
+        "index": 8,
+        "inputs": {
+          "result": {
+            "deleted": {
+              "activities": 0,
+              "documents": 0,
+              "requests": 0
+            },
+            "error": "=\"\"",
+            "id": "{{ n_vvh5p.outputs.id }}",
+            "ok": true
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Return the new draft id",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "branch_condition",
+          "resourceName": "branch_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_m1p94@5a6ug-1@2",
+        "id": "n_m1p94@2",
+        "index": 9,
+        "inputs": {
+          "name": "Cleanup",
+          "conditions": {
+            "filters": [
+              {
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "cleanup"
+                },
+                "property": "{{ n_hj86u.outputs.op }}"
+              }
+            ],
+            "operator": "AND"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Branch Condition",
+        "title": "",
+        "type": "BRANCH_CONDITION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_m1p94@5a6ug-1@2",
+        "id": "n_7gx9j",
+        "index": 10,
+        "inputs": {
+          "filters": [
+            {
+              "filter": {
+                "operator": "MISSING"
+              },
+              "property": "{{ n_hj86u.outputs.prefix }}"
+            },
+            {
+              "filter": {
+                "operator": "NOT_REGEX",
+                "value": "^QA [\\s\\S]{5,}$"
+              },
+              "property": "{{ n_hj86u.outputs.prefix }}"
+            }
+          ],
+          "operator": "OR"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Prefix starts with 'QA ' and has at least 8 characters?",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_7gx9j@n_m1p94@5a6ug-1@2@y",
+        "id": "n_9eu35",
+        "index": 11,
+        "inputs": {
+          "result": {
+            "deleted": {
+              "activities": 0,
+              "documents": 0,
+              "requests": 0
+            },
+            "error": "A cleanup prefix must start with 'QA ' and be at least 8 characters.",
+            "id": "=\"\"",
+            "ok": false
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Refuse an unsafe prefix",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "variable_by_unifyapps",
+          "resourceName": "variable_by_unifyapps_create_variables",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_m1p94@5a6ug-1@2",
+        "id": "n_d81h9",
+        "index": 12,
+        "inputSchema": {
+          "type": "SCHEMA_AND_LAYOUT",
+          "dynamic": false,
+          "layout": {},
+          "schema": {
+            "additionalProperties": false,
+            "type": "object",
+            "properties": {
+              "activities": {
+                "default": 0,
+                "title": "Activities",
+                "type": "integer"
+              },
+              "documents": {
+                "default": 0,
+                "title": "Documents",
+                "type": "integer"
+              },
+              "requests": {
+                "default": 0,
+                "title": "Requests",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "requests",
+              "activities",
+              "documents"
+            ]
+          }
+        },
+        "inputs": {
+          "documents": 0,
+          "activities": 0,
+          "requests": 0
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "outputSchema": {
+          "type": "SCHEMA",
+          "dynamic": false,
+          "schema": {
+            "additionalProperties": false,
+            "type": "object",
+            "properties": {
+              "activities": {
+                "default": 0,
+                "title": "Activities",
+                "type": "integer"
+              },
+              "documents": {
+                "default": 0,
+                "title": "Documents",
+                "type": "integer"
+              },
+              "requests": {
+                "default": 0,
+                "title": "Requests",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "requests",
+              "activities",
+              "documents"
+            ]
+          }
+        },
+        "skip": false,
+        "subTitle": "Start the deletion counters",
+        "title": "Create variables",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_m1p94@5a6ug-1@2",
+        "id": "n_zmcbs",
+        "index": 13,
+        "inputs": {
+          "triggerInputCondition": {
+            "filters": [
+              {
+                "filter": {
+                  "operator": "STARTS_WITH",
+                  "value": "{{ n_hj86u.outputs.prefix }}"
+                },
+                "property": "properties_title"
+              }
+            ],
+            "operator": "AND"
+          },
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "legal_request",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "page": {
+            "limit": 50,
+            "offset": 0,
+            "paginateBy": "OFFSET"
+          },
+          "numberOfRecordsToFetch": "MULTIPLE",
+          "readThroughSessionVariables": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Find the QA requests with this title prefix",
+        "title": "Fetch records",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "loop",
+          "resourceName": "loop_for_each",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_m1p94@5a6ug-1@2",
+        "id": "n_rdf5h",
+        "index": 14,
+        "inputs": {
+          "listSource": "{{ n_zmcbs.outputs.objects }}",
+          "captureIterations": true
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "For each QA request",
+        "title": "For each loop",
+        "type": "LOOP"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_delete_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_rdf5h@n_m1p94@5a6ug-1@2@l",
+        "id": "n_ekhn9",
+        "index": 15,
+        "inputs": {
+          "triggerInputCondition": {
+            "filters": [
+              {
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "{{ n_rdf5h.outputs.item.id }}"
+                },
+                "property": "properties_requestId"
+              }
+            ],
+            "operator": "AND"
+          },
+          "writeThroughSessionVariables": false,
+          "object_type": "legal_activity",
+          "numberOfRecordsToDelete": "MULTIPLE",
+          "page": {
+            "limit": 500,
+            "offset": 0
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Delete its activity rows",
+        "title": "Delete records",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_delete_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_rdf5h@n_m1p94@5a6ug-1@2@l",
+        "id": "n_x1q40",
+        "index": 16,
+        "inputs": {
+          "triggerInputCondition": {
+            "filters": [
+              {
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "{{ n_rdf5h.outputs.item.id }}"
+                },
+                "property": "properties_requestId"
+              }
+            ],
+            "operator": "AND"
+          },
+          "writeThroughSessionVariables": false,
+          "object_type": "legal_document",
+          "numberOfRecordsToDelete": "MULTIPLE",
+          "page": {
+            "limit": 500,
+            "offset": 0
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Delete its document rows",
+        "title": "Delete records",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_delete_record_by_id",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_rdf5h@n_m1p94@5a6ug-1@2@l",
+        "id": "n_ge6ea",
+        "index": 17,
+        "inputs": {
+          "writeThroughSessionVariables": false,
+          "object_type": "legal_request",
+          "entityId": "{{ n_rdf5h.outputs.item.id }}"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Delete the request itself",
+        "title": "Delete record by ID",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "variable_by_unifyapps",
+          "resourceName": "variable_by_unifyapps_update_variables",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_rdf5h@n_m1p94@5a6ug-1@2@l",
+        "id": "n_yknrn",
+        "index": 18,
+        "inputs": {
+          "variables": [
+            {
+              "source": "{{ n_d81h9.outputs.requests }}",
+              "value": "=SUM({{ n_d81h9.outputs.requests }},1)"
+            },
+            {
+              "source": "{{ n_d81h9.outputs.activities }}",
+              "value": "=SUM({{ n_d81h9.outputs.activities }},{{ n_ekhn9.outputs.count }})"
+            },
+            {
+              "source": "{{ n_d81h9.outputs.documents }}",
+              "value": "=SUM({{ n_d81h9.outputs.documents }},{{ n_x1q40.outputs.count }})"
+            }
+          ]
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Add to the counters",
+        "title": "Update variables",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_m1p94@5a6ug-1@2",
+        "id": "n_ijxv0",
+        "index": 19,
+        "inputs": {
+          "result": {
+            "deleted": {
+              "activities": "{{ n_d81h9.outputs.activities }}",
+              "documents": "{{ n_d81h9.outputs.documents }}",
+              "requests": "{{ n_d81h9.outputs.requests }}"
+            },
+            "error": "=\"\"",
+            "id": "=\"\"",
+            "ok": true
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Return the counts",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "branch_condition",
+          "resourceName": "branch_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_m1p94@5a6ug-1@3",
+        "id": "n_m1p94@3",
+        "index": 20,
+        "inputs": {
+          "name": "Activity",
+          "conditions": {
+            "filters": [
+              {
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "activity"
+                },
+                "property": "{{ n_hj86u.outputs.op }}"
+              }
+            ],
+            "operator": "AND"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Branch Condition",
+        "title": "Branch Condition",
+        "type": "BRANCH_CONDITION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_m1p94@5a6ug-1@3",
+        "id": "n_nfh6b",
+        "index": 21,
+        "inputs": {
+          "filters": [
+            {
+              "filter": {
+                "operator": "MISSING"
+              },
+              "property": "{{ n_hj86u.outputs.requestId }}"
+            },
+            {
+              "filter": {
+                "operator": "EQUAL",
+                "value": "=\"\""
+              },
+              "property": "{{ n_hj86u.outputs.requestId }}"
+            }
+          ],
+          "operator": "OR"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "No request named?",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_nfh6b@n_m1p94@5a6ug-1@3@y",
+        "id": "n_d4vbb",
+        "index": 22,
+        "inputs": {
+          "result": {
+            "deleted": {
+              "activities": 0,
+              "documents": 0,
+              "requests": 0
+            },
+            "error": "A QA activity may only be planted on a request whose title starts with 'QA '.",
+            "id": "=\"\"",
+            "ok": false
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Refuse an activity with no QA request",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_m1p94@5a6ug-1@3",
+        "id": "n_z9a7k",
+        "index": 23,
+        "inputs": {
+          "triggerInputCondition": {
+            "filters": [
+              {
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "{{ n_hj86u.outputs.requestId }}"
+                },
+                "property": "id"
+              }
+            ],
+            "operator": "AND"
+          },
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "legal_request",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "page": {
+            "limit": 1,
+            "offset": 0,
+            "paginateBy": "OFFSET"
+          },
+          "numberOfRecordsToFetch": "MULTIPLE",
+          "readThroughSessionVariables": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Read the request the line is for",
+        "title": "Fetch records",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_m1p94@5a6ug-1@3",
+        "id": "n_fa0n7",
+        "index": 24,
+        "inputs": {
+          "output": {
+            "properties": {
+              "record": {
+                "additionalProperties": true,
+                "title": "Record",
+                "type": "object"
+              },
+              "valid": {
+                "title": "Valid",
+                "type": "boolean"
+              }
+            },
+            "type": "object"
+          },
+          "input": {
+            "properties": {
+              "activity": {
+                "additionalProperties": true,
+                "title": "Activity",
+                "type": "object"
+              },
+              "rows": {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "title": "Rows",
+                "type": "array"
+              }
+            },
+            "type": "object"
+          },
+          "code": "def value = { String name -> binding.hasVariable(name) ? binding.getVariable(name) : null }\ndef got = value('rows')\ndef r = (got instanceof List && !got.isEmpty() && got[0] instanceof Map) ? got[0] : [:]\ndef pr = (r.properties instanceof Map) ? r.properties : [:]\ndef title = pr.title\nif (!r.id || !(title instanceof String) || !title.startsWith('QA ')) {\n  result = [valid: false, record: [:]]\n} else {\n  def a = value('activity')\n  def rec = [:]\n  if (a instanceof Map) { a.each { k, v -> if (!(k.toString().startsWith('__'))) rec[k.toString()] = v } }\n  rec.requestId = r.id.toString()\n  rec.at = System.currentTimeMillis()\n  if (!(rec.who instanceof Map) || ((Map) rec.who).isEmpty()) rec.who = [name: 'QA helper']\n  result = [valid: true, record: rec]\n}",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "activity": "{{ n_hj86u.outputs.activity }}",
+            "rows": {
+              "items": "{{ n_z9a7k.outputs.objects[0] }}",
+              "source": "{{ n_z9a7k.outputs.objects }}",
+              "ua:type": "mappedArray"
+            }
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Check the request is a QA one and build the activity row",
+        "title": "Execute Groovy code",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_m1p94@5a6ug-1@3",
+        "id": "n_uahxq",
+        "index": 25,
+        "inputs": {
+          "filters": [
+            {
+              "filter": {
+                "operator": "EQUAL",
+                "value": false
+              },
+              "property": "{{ n_fa0n7.outputs.result.valid }}"
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Request exists and its title starts with 'QA '?",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_uahxq@n_m1p94@5a6ug-1@3@y",
+        "id": "n_y4io6",
+        "index": 26,
+        "inputs": {
+          "result": {
+            "deleted": {
+              "activities": 0,
+              "documents": 0,
+              "requests": 0
+            },
+            "error": "A QA activity may only be planted on a request whose title starts with 'QA '.",
+            "id": "=\"\"",
+            "ok": false
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Refuse a line on a request that is not a QA one",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_create_record",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_m1p94@5a6ug-1@3",
+        "id": "n_apg1s",
+        "index": 27,
+        "inputs": {
+          "useRawPayload": true,
+          "rawPayload": "{{ n_fa0n7.outputs.result.record }}",
+          "writeThroughSessionVariables": false,
+          "inlineRefresh": false,
+          "object_type": "legal_activity",
+          "skipIfBlank": false,
+          "useUuid": false,
+          "batching": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Create the QA activity line",
+        "title": "Create record",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_m1p94@5a6ug-1@3",
+        "id": "n_h8edh",
+        "index": 28,
+        "inputs": {
+          "result": {
+            "deleted": {
+              "activities": 0,
+              "documents": 0,
+              "requests": 0
+            },
+            "error": "=\"\"",
+            "id": "{{ n_apg1s.outputs.id }}",
+            "ok": true
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Return the new activity id",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "branch_condition",
+          "resourceName": "branch_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_m1p94@5a6ug-1@4",
+        "id": "n_m1p94@4",
+        "index": 29,
+        "inputs": {
+          "name": "Drop editor file",
+          "conditions": {
+            "filters": [
+              {
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "dropEditorFile"
+                },
+                "property": "{{ n_hj86u.outputs.op }}"
+              }
+            ],
+            "operator": "AND"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Branch Condition",
+        "title": "Branch Condition",
+        "type": "BRANCH_CONDITION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_m1p94@5a6ug-1@4",
+        "id": "n_4rgd7",
+        "index": 30,
+        "inputs": {
+          "filters": [
+            {
+              "filter": {
+                "operator": "MISSING"
+              },
+              "property": "{{ n_hj86u.outputs.documentId }}"
+            },
+            {
+              "filter": {
+                "operator": "EQUAL",
+                "value": "=\"\""
+              },
+              "property": "{{ n_hj86u.outputs.documentId }}"
+            }
+          ],
+          "operator": "OR"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "No document named?",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_4rgd7@n_m1p94@5a6ug-1@4@y",
+        "id": "n_kvvie",
+        "index": 31,
+        "inputs": {
+          "result": {
+            "deleted": {
+              "activities": 0,
+              "documents": 0,
+              "requests": 0
+            },
+            "error": "dropEditorFile needs a documentId.",
+            "id": "=\"\"",
+            "ok": false
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Refuse a drop with no document",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_m1p94@5a6ug-1@4",
+        "id": "n_irivo",
+        "index": 32,
+        "inputs": {
+          "triggerInputCondition": {
+            "filters": [
+              {
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "{{ n_hj86u.outputs.documentId }}"
+                },
+                "property": "id"
+              }
+            ],
+            "operator": "AND"
+          },
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "legal_document",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "page": {
+            "limit": 1,
+            "offset": 0,
+            "paginateBy": "OFFSET"
+          },
+          "fields": [
+            "id",
+            "properties.requestId",
+            "properties.editorFile"
+          ],
+          "numberOfRecordsToFetch": "MULTIPLE",
+          "readThroughSessionVariables": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Read the document",
+        "title": "Fetch records",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_m1p94@5a6ug-1@4",
+        "id": "n_7zuxo",
+        "index": 33,
+        "inputs": {
+          "triggerInputCondition": {
+            "filters": [
+              {
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "{{ n_irivo.outputs.objects[0].properties.requestId }}"
+                },
+                "property": "id"
+              }
+            ],
+            "operator": "AND"
+          },
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "legal_request",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "page": {
+            "limit": 1,
+            "offset": 0,
+            "paginateBy": "OFFSET"
+          },
+          "fields": [
+            "id",
+            "properties.title"
+          ],
+          "numberOfRecordsToFetch": "MULTIPLE",
+          "readThroughSessionVariables": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Read the document's request",
+        "title": "Fetch records",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_m1p94@5a6ug-1@4",
+        "id": "n_rb4n1",
+        "index": 34,
+        "inputs": {
+          "triggerInputCondition": {
+            "filters": [
+              {
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "default"
+                },
+                "property": "properties_key"
+              }
+            ],
+            "operator": "AND"
+          },
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "legal_intake_settings",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "page": {
+            "limit": 1,
+            "offset": 0,
+            "paginateBy": "OFFSET"
+          },
+          "fields": [
+            "id",
+            "properties.sharepoint"
+          ],
+          "numberOfRecordsToFetch": "MULTIPLE",
+          "readThroughSessionVariables": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Read the SharePoint settings",
+        "title": "Fetch records",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_m1p94@5a6ug-1@4",
+        "id": "n_js4sl",
+        "index": 35,
+        "inputs": {
+          "output": {
+            "properties": {
+              "error": {
+                "title": "Error",
+                "type": "string"
+              },
+              "fileName": {
+                "title": "File name",
+                "type": "string"
+              },
+              "folderEnc": {
+                "title": "Folder (URL-encoded)",
+                "type": "string"
+              },
+              "site": {
+                "title": "Site",
+                "type": "string"
+              },
+              "valid": {
+                "title": "Valid",
+                "type": "boolean"
+              }
+            },
+            "type": "object"
+          },
+          "input": {
+            "properties": {
+              "docs": {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "title": "Documents",
+                "type": "array"
+              },
+              "documentId": {
+                "title": "Document id",
+                "type": "string"
+              },
+              "requests": {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "title": "Requests",
+                "type": "array"
+              },
+              "settings": {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "title": "Settings",
+                "type": "array"
+              }
+            },
+            "type": "object"
+          },
+          "code": "def value = { String name -> binding.hasVariable(name) ? binding.getVariable(name) : null }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef first = { Object v -> (v instanceof List && !v.isEmpty()) ? asMap(v[0]) : [:] }\ndef encPath = { String path -> path.split('/').collect { java.net.URLEncoder.encode(it, 'UTF-8').replace('+', '%20') }.join('/') }\ndef no = { String e -> [valid: false, error: e, site: '', folderEnc: '', fileName: ''] }\nString docId = str(value('documentId'))\nMap d = first(value('docs'))\nMap dp = asMap(d.properties)\nif (!docId || str(d.id) != docId) { return no('No such document.') }\nMap r = first(value('requests'))\nString title = asMap(r.properties).title instanceof String ? asMap(r.properties).title : ''\nif (!str(dp.requestId) || str(r.id) != str(dp.requestId) || !title.startsWith('QA ')) {\n  return no(\"dropEditorFile only works on a document whose request title starts with 'QA '.\")\n}\nMap ef = asMap(dp.editorFile)\nif (!str(ef.uniqueId)) { return no('The document has no SharePoint file (editorFile.uniqueId is empty).') }\nMap sp = asMap(asMap(first(value('settings')).properties).sharepoint)\nString site = str(sp.site)\nString folder = str(ef.folder)\nString fileName = str(ef.fileName)\nif (!site || !folder || !fileName) { return no('The SharePoint site, folder or file name is not known for this document.') }\nreturn [valid: true, error: '', site: site, folderEnc: encPath(folder), fileName: fileName]",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "docs": {
+              "items": "{{ n_irivo.outputs.objects[0] }}",
+              "source": "{{ n_irivo.outputs.objects }}",
+              "ua:type": "mappedArray"
+            },
+            "documentId": "{{ n_hj86u.outputs.documentId }}",
+            "requests": {
+              "items": "{{ n_7zuxo.outputs.objects[0] }}",
+              "source": "{{ n_7zuxo.outputs.objects }}",
+              "ua:type": "mappedArray"
+            },
+            "settings": {
+              "items": "{{ n_rb4n1.outputs.objects[0] }}",
+              "source": "{{ n_rb4n1.outputs.objects }}",
+              "ua:type": "mappedArray"
+            }
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Check the document is a QA one with a SharePoint file, and find the file",
+        "title": "Execute Groovy code",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_m1p94@5a6ug-1@4",
+        "id": "n_nol1q",
+        "index": 36,
+        "inputs": {
+          "filters": [
+            {
+              "filter": {
+                "operator": "EQUAL",
+                "value": false
+              },
+              "property": "{{ n_js4sl.outputs.result.valid }}"
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "A QA document with a SharePoint file?",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_nol1q@n_m1p94@5a6ug-1@4@y",
+        "id": "n_p47zq",
+        "index": 37,
+        "inputs": {
+          "result": {
+            "deleted": {
+              "activities": 0,
+              "documents": 0,
+              "requests": 0
+            },
+            "error": "{{ n_js4sl.outputs.result.error }}",
+            "id": "=\"\"",
+            "ok": false
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Refuse: not a QA document, or no SharePoint file",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "microsoft_sharepoint",
+          "connectionId": "6a5dd9741001c143f099d23d",
+          "resourceName": "microsoft_sharepoint_delete_folder_file",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "n_m1p94@5a6ug-1@4",
+        "id": "n_kv7sg",
+        "index": 38,
+        "inputs": {
+          "site_name": "{{ n_js4sl.outputs.result.site }}",
+          "parent_folder": {
+            "id": "{{ n_js4sl.outputs.result.folderEnc }}"
+          },
+          "file_name": "{{ n_js4sl.outputs.result.fileName }}",
+          "siteType": "sites"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "retryRetryableWorkConfig": {
+            "captureRetries": false,
+            "count": 2147483647,
+            "enabled": false,
+            "initialDelay": 5000
+          },
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Delete the document's SharePoint file (the document row is left for SharePoint sync to mark gone)",
+        "title": "Delete file or folder",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_m1p94@5a6ug-1@4",
+        "id": "n_x7o0m",
+        "index": 39,
+        "inputs": {
+          "filters": [
+            {
+              "filter": {
+                "operator": "NOT_EQUAL",
+                "value": true
+              },
+              "property": "{{ n_kv7sg.outputs.success }}"
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Did SharePoint delete it?",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_x7o0m@n_m1p94@5a6ug-1@4@y",
+        "id": "n_bddjn",
+        "index": 40,
+        "inputs": {
+          "result": {
+            "deleted": {
+              "activities": 0,
+              "documents": 0,
+              "requests": 0
+            },
+            "error": "SharePoint did not delete the file.",
+            "id": "=\"\"",
+            "ok": false
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "SharePoint refused the delete",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_m1p94@5a6ug-1@4",
+        "id": "n_hnlul",
+        "index": 41,
+        "inputs": {
+          "result": {
+            "deleted": {
+              "activities": 0,
+              "documents": 0,
+              "requests": 0
+            },
+            "error": "=\"\"",
+            "id": "=\"\"",
+            "ok": true
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "The file is gone from SharePoint",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_m1p94@5a6ug-1@default",
+        "id": "n_z9ds1",
+        "index": 42,
+        "inputs": {
+          "result": {
+            "deleted": {
+              "activities": 0,
+              "documents": 0,
+              "requests": 0
+            },
+            "error": "op must be draft, cleanup or activity",
+            "id": "=\"\"",
+            "ok": false
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Refuse an unknown op",
+        "title": "Respond to automation",
+        "type": "STOP"
+      }
+    ],
+    "ownerUserId": 197426,
+    "settings": {
+      "enableNodeLevelLogging": true,
+      "enableRunLogging": true,
+      "enableVariableLogging": true,
+      "route": {
+        "default": false,
+        "tierName": "global"
+      }
+    },
+    "standard": false,
+    "tags": [
+      "AI Generated",
+      "Nebula"
+    ],
+    "version": 0,
+    "entityType": "WORKFLOW_DEFINITION"
+  }
+}
