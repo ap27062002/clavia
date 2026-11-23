@@ -63,7 +63,7 @@ sources:
 ```
 
 #### obj-lb-playbook.set-audience.r.only-the-owner-sets-who-can-view · Only the owner sets who can view a playbook and its link name
-**If** anyone but the playbook's owner asks to set who can view it or its link name, **then the system shall** refuse and write nothing; editors change the draft, and only the owner presses Publish.
+**If** anyone but the playbook's owner asks to set who can view it or its link name, **then the system shall** refuse and write nothing, **and shall** refuse a Legal Admin who does not own it the same as anybody else; editors change the draft, and only the owner presses Publish. This is the one thing a Legal Admin does not do on every playbook (obj-lb-playbook.r.a-legal-admin-does-everything-on-every-playbook), settled by the PM on 2026-11-23: an Admin may publish a playbook they do not own, and still may not change who it reaches.
 
 ```rule
 id: obj-lb-playbook.set-audience.r.only-the-owner-sets-who-can-view
@@ -71,13 +71,14 @@ ears: unwanted
 uses: [obj-lb-playbook.f.owner-user-id, obj-lb-playbook.f.audience, obj-lb-playbook.f.unique-name]
 cases: [who-may]
 states: []
-status: unknown
-decision: none
+status: today
+decision: dec.2026-11-23.who-sets-a-playbooks-audience-stays-the-owners
 questions: [q.obj-lb-playbook-who-sets-the-audience]
 examples: [obj-lb-playbook.set-audience.x.ben-cannot-set-who-can-view]
 proofs: []
 sources:
   - pm:answers.md "owner only: editors change the draft, and only the owner presses Publish"
+  - pm:answers.md "leave it as it is today: the owner alone sets who can view a playbook and its link name, and a legal admin who is not the owner does not, though that admin may publish it"
   - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "{publisher && sharingOn(sharing) && !archived && !viewingOld && ("
 ```
 
@@ -309,7 +310,8 @@ default_if_no_answer: wait
 door: one-way
 level: main
 who: the PM, Apoorva Ankit
-status: open
+status: answered
+answer: the second option, the owner alone — pm:answers.md "leave it as it is today: the owner alone sets who can view a playbook and its link name, and a legal admin who is not the owner does not, though that admin may publish it". Apoorva Ankit on 2026-11-23. Not the recommended option, which would have matched the audience to who may publish. So the code stands as built and obj-lb-playbook.set-audience.r.only-the-owner-sets-who-can-view is unchanged; what had to change is the Legal Admin rule, whose heading claimed every action on every playbook — it now names this as its one exception
 ```
 
 ```question

@@ -373,7 +373,10 @@ sources:
   - pm:answers.md "as decided: editors see it in every state, and a Legal Admin sees every playbook"
   - fe:data/playbookAccess.ts "May this person see the playbook? The owner always; a Legal Admin always, draft"
   - pm:request-2026-11-19-side-and-level-access.md "I can have a person with legal, I can have a non-legal role, I can have an admin role"
+  - pm:answers.md "a legal admin can edit all the playbooks so edit via chat should be visible to a legal admin for all the playbooks"
 ```
+
+**The chat half was written in on 2026-11-23.** Until then this rule granted the edit and said nothing about the chat behind the playbook, which is the way an edit is actually made. That mattered because this book keeps the two apart on purpose, obj-lb-playbook.c.may-edit saying in as many words that a chat's Admin share role is not the Admin level role. An Admin's edit rights have therefore never carried any claim on the playbook's chat, so an Admin not shared on it held the right with no door to use it. The PM closed that on 2026-11-23 — `pm:answers.md "a legal admin can edit all the playbooks so edit via chat should be visible to a legal admin for all the playbooks"` — reasoning from the grant she had already made rather than making a new one, which is why it is written here rather than as a decision of its own. What it is not is a share: the Admin is let in to edit, and nothing is added to the chat's own share rows.
 
 A draft stays private to its owner, its editors and an Admin until it is published, as
 dec.2026-10-31.playbook-publish-follows-chargepoint and the answer to q.obj-lb-playbook-editor-sees-the-draft say. The Admin, Senior and Junior roles are not yet mapped onto stored roles
@@ -1143,7 +1146,7 @@ obj-lb-playbook.r.a-legal-admin-does-everything-on-every-playbook, which makes a
 every playbook. The rule is kept here as the record of what was decided on 2026-11-02.
 
 #### obj-lb-playbook.r.a-legal-admin-does-everything-on-every-playbook · A Legal Admin does every action on every playbook
-**While** a person is a Legal Admin, **the system shall** let them see, edit, publish, archive and delete every playbook in the workspace, their own and anybody else's, in every state, and **shall** draw each of those controls for them, so an Admin never has to be made an editor of a playbook to work on it. A Legal Admin holds the Legal access and Admin roles. Neither a Non-Legal Admin nor a chat's Admin share role counts.
+**While** a person is a Legal Admin, **the system shall** let them see, edit, publish, archive and delete every playbook in the workspace, their own and anybody else's, in every state, and **shall** draw each of those controls for them, so an Admin never has to be made an editor of a playbook to work on it. **The system shall** count editing through the playbook's chat as one of those controls: an Admin **shall** be offered it on every playbook and **shall** be let into the chat kept on it (`chat_id`) to edit there, without being shared on that chat and whatever share role the chat holds for them. A Legal Admin holds the Legal access and Admin roles. Neither a Non-Legal Admin nor a chat's Admin share role counts. **One thing is outside this**, settled by the PM on 2026-11-23 as dec.2026-11-23.who-sets-a-playbooks-audience-stays-the-owners: who can view a playbook, and its link name, stay the owner's alone, so an Admin may publish a playbook they do not own and still **shall** be refused a change to who it reaches (obj-lb-playbook.set-audience.r.only-the-owner-sets-who-can-view). The heading above says every action; this is the exception to read it against.
 
 ```rule
 id: obj-lb-playbook.r.a-legal-admin-does-everything-on-every-playbook
@@ -1153,7 +1156,7 @@ cases: [who-may]
 states: [obj-lb-playbook.s.draft, obj-lb-playbook.s.live, obj-lb-playbook.s.archived]
 status: decided
 decision: dec.2026-11-19.side-and-level-roles-given-by-six-teams
-questions: [q.obj-lb-playbook-a-legal-admin-does-everything]
+questions: [q.obj-lb-playbook-a-legal-admin-does-everything, q.obj-lb-playbook-edit-via-chat-shows-to-a-legal-admin]
 examples: [obj-lb-playbook.x.an-admin-works-on-anothers-playbook]
 proofs: []
 sources:
@@ -1607,7 +1610,8 @@ default_if_no_answer: yes, a Junior matches a Senior exactly, as the book alread
 door: two-way
 level: main
 who: the PM, Apoorva Ankit
-status: open
+status: answered
+answer: yes, identical — pm:answers.md "yes, a legal junior has exactly a legal senior's rights over playbooks: create one, edit the ones they own and the ones whose chat they may open, publish their own, and see what is shared with them". Apoorva Ankit on 2026-11-23, confirming by name what every page here had assumed since the start, so the assumption is now a stated answer and the level is read for one thing only on a playbook: whether the person is an Admin. It sits with obj-lb-playbook.c.may-create, which she answered as any Legal role creating a playbook; publishing one's own follows from creating it
 ```
 
 ```question
@@ -1975,4 +1979,18 @@ door: one-way
 who: the PM team
 status: answered
 answer: the first option, no change — pm:answers.md "no change: Send to Clavia stays off the published link page". Sujal Aggarwal, 2026-11-20.
+```
+
+```question
+id: q.obj-lb-playbook-edit-via-chat-shows-to-a-legal-admin
+blocks: [obj-lb-playbook.r.a-legal-admin-does-everything-on-every-playbook, obj-lb-playbook.c.may-edit]
+ask: A Legal Admin may edit every playbook (decided 2026-11-17), but editing is done through the chat kept on the playbook, and this book keeps a chat's share roles apart from the Admin level role on purpose. Is edit-via-chat offered to an Admin on a playbook whose chat is not shared with them?
+options: [yes, on every playbook, and the Admin is let into the chat to edit there; yes, but the Admin has to be shared on the chat first, by its owner; no, an Admin edits only through the playbook's own screens and not through its chat]
+recommended: yes, on every playbook, and the Admin is let into the chat to edit there
+default_if_no_answer: yes, on every playbook, and the Admin is let into the chat to edit there
+door: two-way
+level: main
+who: the PM, Apoorva Ankit
+status: answered
+answer: the recommended option — pm:answers.md "a legal admin can edit all the playbooks so edit via chat should be visible to a legal admin for all the playbooks". Apoorva Ankit on 2026-11-23, reading it off the grant of 2026-11-17 rather than as a new one. Being let in to edit is not being shared: nothing is written to the chat's share rows. Carried by obj-lb-playbook.r.a-legal-admin-does-everything-on-every-playbook
 ```

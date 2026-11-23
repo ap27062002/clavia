@@ -15,7 +15,7 @@ Each line names where its words come from. The action's own page is [part-2-play
 - **Who may:** Lawyer (`actor.lawyer`), Legal admin (`actor.legal-admin`).
 - **Started from:** "Publish, Publish Changes, Publishing… while it runs; held back with a reason in its tooltip, left out when the line under the URL already gives the same reason" on Publish Playbook (the foot of the dialog); "Restricted, or Everyone at the workspace" on Share “<name>” (General access); "Invite, after Invite people" on Share “<name>” (the foot of the invite step); "Remove access, under a person's Viewer" on Share “<name>” (the people with access).
 - **Where the code starts it:** `screen.publish-playbook-dialog.publish-changes-publish`, `screen.share-playbook-dialog.invite`, `screen.share-playbook-dialog.remove-access`, `screen.share-playbook-dialog.general-access`.
-- **Its own rules:** 6 (3 decided, 3 unknown).
+- **Its own rules:** 6 (3 decided, 1 today, 2 unknown).
 - **Linked things it reaches:** 1 rows. **People part way through:** 0 rows.
 - **At a glance:** obj-lb-playbook.l.shared-with → clear. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
 
@@ -47,8 +47,8 @@ on `LB | playbook.edit` (obj-lb-playbook.r.every-write-checks-the-editor).
 - Example obj-lb-playbook.set-audience.x.ana-shares-from-the-list: Given Ana owns "Vendor MSA", published as v3 and Restricted to Ben; sharing is on. When Ana chooses Share on its row in the Playbooks list and sets General access to Everyone at the workspace. Then the audience is workspace at once, with no publish and no v4; read back: Sam's Playbooks list, read again, shows "Vendor MSA".
 
 #### obj-lb-playbook.set-audience.r.only-the-owner-sets-who-can-view · Only the owner sets who can view a playbook and its link name
-**If** anyone but the playbook's owner asks to set who can view it or its link name, **then the system shall** refuse and write nothing; editors change the draft, and only the owner presses Publish.
-- Status: unknown; open: q.obj-lb-playbook-who-sets-the-audience.
+**If** anyone but the playbook's owner asks to set who can view it or its link name, **then the system shall** refuse and write nothing, **and shall** refuse a Legal Admin who does not own it the same as anybody else; editors change the draft, and only the owner presses Publish. This is the one thing a Legal Admin does not do on every playbook (obj-lb-playbook.r.a-legal-admin-does-everything-on-every-playbook), settled by the PM on 2026-11-23: an Admin may publish a playbook they do not own, and still may not change who it reaches.
+- Status: today; answered: q.obj-lb-playbook-who-sets-the-audience.
 - Example obj-lb-playbook.set-audience.x.ben-cannot-set-who-can-view: Given Ana owns the draft "Vendor MSA"; Ben may open its chat, so he may edit it. When Ben opens "Vendor MSA", and then calls the audience write directly. Then Ben sees no Publish button; the direct call is refused, and nothing is written.
 
 #### obj-lb-playbook.set-audience.r.the-apps-settings-decide-the-choices · The app's own settings decide which choices are offered
@@ -105,7 +105,7 @@ None: no history rule names this action.
 - **part-done**: [obj-lb-playbook.set-audience.r.a-failed-publish-takes-the-audience-back](../part-2-playbooks/obj-lb-playbook/set-audience.md) · A publish that fails never changes who can view it (decided; answered: q.obj-lb-playbook-server-keeps-todays-details).
 - **same-time**: [obj-lb-playbook.r.the-browser-writes-the-row-itself](../part-2-playbooks/obj-lb-playbook/00-about.md) · Until LB-765, the browser wrote who can view a playbook, its link name and its agent link itself (removed).
 - **time**: n/a, the audience takes effect when the publish lands.
-- **who-may**: [obj-lb-playbook.set-audience.r.only-the-owner-sets-who-can-view](../part-2-playbooks/obj-lb-playbook/set-audience.md) · Only the owner sets who can view a playbook and its link name (unknown; open: q.obj-lb-playbook-who-sets-the-audience).
+- **who-may**: [obj-lb-playbook.set-audience.r.only-the-owner-sets-who-can-view](../part-2-playbooks/obj-lb-playbook/set-audience.md) · Only the owner sets who can view a playbook and its link name (today; answered: q.obj-lb-playbook-who-sets-the-audience).
 
 ## 8. Where the screen says something else
 
@@ -120,7 +120,7 @@ None: no history rule names this action.
 ## 10. Open questions on the way
 
 - [q.obj-lb-playbook-version-publish-history-row](../part-2-playbooks/obj-lb-playbook-version/lb-playbook-publish.md) (one-way door, answered): Should each publish write a history row, and what may it copy? If no answer: wait.
-- [q.obj-lb-playbook-who-sets-the-audience](../part-2-playbooks/obj-lb-playbook/set-audience.md) (one-way door, open): Who may pick who can view a playbook, and set its link name? This was asked together with who may publish, and on 2026-11-17 only the publishing half was answered: a Legal Admin may publish any playbook. Whether the same Admin may change who a playbook is shared with was not said. Today's code: the owner alone. If no answer: wait.
+- [q.obj-lb-playbook-who-sets-the-audience](../part-2-playbooks/obj-lb-playbook/set-audience.md) (one-way door, answered): Who may pick who can view a playbook, and set its link name? This was asked together with who may publish, and on 2026-11-17 only the publishing half was answered: a Legal Admin may publish any playbook. Whether the same Admin may change who a playbook is shared with was not said. Today's code: the owner alone. If no answer: wait.
 - [q.playbook-audience-options](../part-2-playbooks/obj-lb-playbook/set-audience.md) (one-way door, answered): Which audiences does Publish offer, and which is the default? If no answer: wait.
 - [q.playbook-publish-and-share](../part-2-playbooks/obj-lb-playbook/set-audience.md) (one-way door, answered): Is who can view a playbook chosen in the Publish dialog, or in a separate Share dialog? Is there an Unpublish? If no answer: wait.
 - [q.playbook-sharing-view-choices](../part-2-playbooks/obj-lb-playbook/set-audience.md) (one-way door, open): Which "who can view" choices should a playbook offer? Today's decision: Restricted (only the people the owner adds) or Everyone at the workspace, when the app has a workspace group. There is no public "anyone with the link". A first publish starts as Restricted. If no answer: wait.

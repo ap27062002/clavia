@@ -496,8 +496,8 @@ then:
 proof: none
 ```
 
-#### legal-request.r.who-may-read-a-request · Legal reads every request; the requester and the deal team read only the ones they are on; everyone else reads nothing
-**The system shall** let legal — a lawyer or a legal admin — read every request, its whole thread and every document on it, and **shall** let the person who asked and the deal team or stakeholders read only the requests they are the requester or a team member on, at the row level: whether a request shows up for them at all. **The system shall** let nobody else read it, and **shall** tell them nothing, not even whether it exists. What sub-parts of a readable request each of those readers sees further in — an internal note, a comment, a document marked for the requester's side — is the separate, already-settled split this rule does not reopen.
+#### legal-request.r.who-may-read-a-request · Everybody reads the requests they are on, legal included; a level adds more on top; everyone else reads nothing
+**The system shall** let a person read a request when they are on it — the person who asked, the person it is assigned to, or somebody on its deal team or stakeholders — and with it its whole thread and every document on it, at the row level: whether a request shows up for them at all. A person on the legal side **shall** read a request on the same test and no other, so being a lawyer is not by itself a reason to see a request. **The system shall** let nobody else read it, and **shall** tell them nothing, not even whether it exists; what a level role adds on top of this is legal-request.r.roles-widen-who-may-read. What sub-parts of a readable request each of those readers sees further in — an internal note, a comment, a document marked for the requester's side — is the separate, already-settled split this rule does not reopen.
 
 ```rule
 id: legal-request.r.who-may-read-a-request
@@ -507,20 +507,22 @@ uses: [legal-request.f.submitter, legal-request.f.deal-team, legal-request.f.ass
 cases: [who-may]
 states: []
 status: decided
-decision: dec.2026-10-31.simple-request-accessibility
-questions: []
+decision: dec.2026-11-23.a-level-narrows-which-requests-a-person-reads
+questions: [q.legal-request-who-may-read-a-request-is-narrowed-by-level]
 examples: [legal-request.x.the-three-groups-who-may-read]
 proofs: []
 sources:
+  - pm:answers.md "a legal senior sees the requests they are on and their reportees' requests, a legal junior only their own; the legal side no longer reads every request"
   - pm:answers.md "let us be very simple in our approach about accessibility: a person who is a requester, a person who is the attorney, deal team / stakeholders are the only ones who would be able to see the intake / request row in their dashboard per request. There is no complexity here"
-  - pm:request-2026-11-01-teams-roles-visibility.md "Admin > view all requests , raise request , see all the things inside"
   - pm:request-2026-11-01-teams-roles-visibility.md "see all the things inside of their and their junior / reportee"
 ```
 
-**Settled simply, on purpose.** The PM asked for exactly three groups and no finer split at the row level: the requester, the attorney (legal, not only whoever one request happens to be assigned to), and the deal team or stakeholders on that request. There is no fourth group, no "assigned lawyer only" narrowing, and no exception list — the simplicity was asked for in as many words. Since 2026-11-01 the Teams × Roles layer widens this in exactly two directions and takes nothing away: an Admin sees every request whatever request they are on, and a Senior adds their reportees' requests. Both widenings are legal-request.r.roles-widen-who-may-read, under dec.2026-11-01.teams-and-roles-decide-visibility; this rule's three groups stand beneath them unchanged.
+**The blanket legal read was taken away on 2026-11-23, and that resolved a contradiction the book carried.** Until that day this rule let legal — "a lawyer or a legal admin" — read every request, and said in as many words that there was no "assigned lawyer only" narrowing. Above it, legal-request.r.roles-widen-who-may-read said a Senior sees their own requests and their reportees' and a Junior only their own, and this page called both of those widenings that took nothing away. The two could not both hold. A blanket read for the whole legal side, set beside a Junior who sees only their own, is a narrowing dressed as an addition, and the book had carried it that way since 2026-11-01 without noticing. Row R-01 of the role test sheet of 21 November put it in front of the PM, who settled it as dec.2026-11-23.a-level-narrows-which-requests-a-person-reads: the base is the requests a person is on, and the level adds. The 2026-10-31 answer still stands for what it actually said — three groups, no finer split, no exception list — and what is withdrawn is only the reading of "the attorney" as the whole legal side rather than the lawyer on that request.
 
-#### legal-request.r.roles-widen-who-may-read · A role adds requests on top of the three groups: an Admin sees all of them, a Senior adds their reportees', a Junior adds none
-**The system shall** give each person, on either side, the requests their level adds on top of [legal-request.r.who-may-read-a-request](00-about.md): an Admin shall see every request and all the things inside each; a Senior shall see their own requests and their reportees' requests, and all the things inside those; a Junior shall see only their own; and each of the three roles may raise a request. What a request shows once it is open is the person's side: Legal gets the legal view, Non-Legal gets the requester view and may read and reply on the activity — per the matrix on dec.2026-11-01.teams-and-roles-decide-visibility, which this rule does not restate.
+**On 2026-11-23, before the decision, R-01 was reported to engineering as "not a bug, the app matches the PRD".** That was said on the strength of the blanket read and is withdrawn: the app's narrower behaviour is what is wanted, and the book was what was wrong.
+
+#### legal-request.r.roles-widen-who-may-read · A level says how far past the requests you are on you read: an Admin reads every request, a Senior adds their reportees', a Junior adds none
+**The system shall** give each person, on either side, the requests their level adds on top of [legal-request.r.who-may-read-a-request](00-about.md): an Admin shall see every request and all the things inside each; a Senior shall see the requests they are on and their reportees' requests, and all the things inside those; a Junior shall see only the requests they are on, and the level adds them nothing; and each of the three levels may raise a request. A Legal Senior and a Legal Junior read no further than this, so neither reads a request they are not on. What a request shows once it is open is the person's side: Legal gets the legal view, Non-Legal gets the requester view and may read and reply on the activity — per the matrix on dec.2026-11-01.teams-and-roles-decide-visibility, which this rule does not restate.
 
 ```rule
 id: legal-request.r.roles-widen-who-may-read
@@ -530,8 +532,8 @@ uses: [legal-request.f.submitter, legal-request.f.deal-team]
 cases: [who-may]
 states: []
 status: decided
-decision: dec.2026-11-01.teams-and-roles-decide-visibility
-questions: []
+decision: dec.2026-11-23.a-level-narrows-which-requests-a-person-reads
+questions: [q.legal-request-who-may-read-a-request-is-narrowed-by-level]
 examples: [legal-request.x.a-senior-sees-a-reportees-request]
 proofs: []
 sources:
@@ -542,7 +544,7 @@ sources:
   - pm:request-2026-11-01-teams-roles-visibility.md "Non-legal >> requester view , can access activity reply , take part in convo"
 ```
 
-**An extension of the 2026-10-31 answer, not a reversal.** `pm:answers.md:110` said who is on a request; this adds the role layer above it and widens it in the two directions the PM named today, nothing more. A Legal reader's view stays ungated per document — one who sees a request sees its documents, which legal-request.r.who-may-read-a-request already says in its own sentence ("every document on it"), so no new per-document rule is written here. **How a person's level is held is settled since 2026-11-19:** a Senior, a Junior or an Admin is a level role given by one of six teams, and every gate reads it from the settings row's `legalAccess`, as legal-request.r.a-person-is-one-team-and-one-role says. No store holds a reportee yet. Decided; only the side is in code: since LB-442 the request page sends anyone not on the Legal side to the requester view, and it now reads the Legal access side role as legal-request.r.a-person-is-one-team-and-one-role says (fe:clavia/intake/RequestPage.tsx "THE SIDE PICKS THE VIEW (LB-442"). The level layer has no code, so no Admin sees more requests than their three groups give them yet.
+**A narrowing for two of the three levels, settled 2026-11-23.** `pm:answers.md:110` said who is on a request, and from 2026-11-01 this rule sat above it as though the level only ever added. It does not: a Senior and a Junior read no further than the requests they are on, which is less than the blanket legal read the base rule carried until 2026-11-23, and only an Admin is widened. dec.2026-11-23.a-level-narrows-which-requests-a-person-reads is where the PM settled that, and the base rule's own note tells the contradiction it resolved. A Legal reader's view stays ungated per document — one who sees a request sees its documents, which legal-request.r.who-may-read-a-request already says in its own sentence ("every document on it"), so no new per-document rule is written here. **How a person's level is held is settled since 2026-11-19:** a Senior, a Junior or an Admin is a level role given by one of six teams, and every gate reads it from the settings row's `legalAccess`, as legal-request.r.a-person-is-one-team-and-one-role says. No store holds a reportee yet. Decided; only the side is in code: since LB-442 the request page sends anyone not on the Legal side to the requester view, and it now reads the Legal access side role as legal-request.r.a-person-is-one-team-and-one-role says (fe:clavia/intake/RequestPage.tsx "THE SIDE PICKS THE VIEW (LB-442"). The level layer has no code, so no Admin sees more requests than their three groups give them yet.
 
 #### legal-request.r.a-person-is-one-team-and-one-role · A person holds a side role and a level role, given by one of six teams; there is no "Legal role" beside the level
 **The system shall** know each person by two app roles, both given by the one team, of six, that they are in, which are a side role, Legal access or Non-Legal access, and a level role, Admin, Senior or Junior; and **shall** decide every gate from those two roles and from nothing else, never from a team id or a role name. It **shall** read the role ids from the settings row's `legalAccess` and from no id written into a screen or an automation; **if** that setting is empty or cannot be read, **then** every gate **shall** refuse. No gate asks whether a person "holds a Legal role" as though Legal were a fourth level beside the three.
@@ -3609,6 +3611,20 @@ door: two-way
 who: the PM, Apoorva Ankit
 status: answered
 answer: Keep the sort too, in the address like the filters — pm:answers.md "Keep the sort too, in the address like the filters". Apoorva Ankit, Atlas LB-898, 16 Nov 2026, replying "1". dec.2026-11-16.intake-list-keeps-its-sort-in-the-address carries it
+```
+
+```question
+id: q.legal-request-who-may-read-a-request-is-narrowed-by-level
+blocks: [legal-request.r.who-may-read-a-request, legal-request.r.roles-widen-who-may-read]
+ask: Does a Legal Senior or a Legal Junior see every request, or only the ones they are on? This rule has let the whole legal side read every request since 2026-10-31, while legal-request.r.roles-widen-who-may-read has said a Senior sees their own and their reportees' and a Junior only their own — a narrowing the page called a widening. Row R-01 of the role test sheet of 21 November expects the narrower behaviour.
+options: [every request, as this rule has said since 2026-10-31; only the requests they are the assignee of or on the deal team of, with an Admin seeing all; the requests they are on, plus their reportees', with an Admin seeing all]
+recommended: only the requests they are the assignee of or on the deal team of, with an Admin seeing all
+default_if_no_answer: wait
+door: one-way
+level: main
+who: the PM, Apoorva Ankit
+status: answered
+answer: the third option — pm:answers.md "a legal senior sees the requests they are on and their reportees' requests, a legal junior only their own; the legal side no longer reads every request". Apoorva Ankit on 2026-11-23, reading the role test sheet back against the book. Not the recommended option: she kept the reportee layer, which no store can read today. Carried by legal-request.r.who-may-read-a-request and legal-request.r.roles-widen-who-may-read under dec.2026-11-23.a-level-narrows-which-requests-a-person-reads; the reportee half is written and not built, f.2026-11-23-no-reporting-line-for-a-seniors-reportees
 ```
 
 ```question

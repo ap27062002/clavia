@@ -2318,12 +2318,13 @@ ears: event
 uses: [legal-repository-document.f.request]
 cases: [how-records-open]
 states: []
-status: unknown
-decision: dec.2026-11-19.a-clavia-document-links-its-request-and-keeps-its-certificate
+status: decided
+decision: dec.2026-11-23.a-level-narrows-which-requests-a-person-reads
 questions: [q.legal-repository-document-may-a-junior-read-every-request]
 examples: [legal-repository-document.x.ravi-cannot-open-rq-1042]
 proofs: []
 sources:
+  - pm:answers.md "a legal senior sees the requests they are on and their reportees' requests, a legal junior only their own; the legal side no longer reads every request"
   - pm:request-2026-11-19-repository-clavia-request-and-certificate.md "stay on the document page"
   - pm:request-2026-11-19-repository-clavia-request-and-certificate.md "and open nothing."
 ```
@@ -3619,9 +3620,9 @@ recommended: only their own: a Legal Junior reads only the requests they are on,
 default_if_no_answer: wait
 door: one-way
 level: main
-who: [product]
-status: open
-answer: none
+who: the PM, Apoorva Ankit
+status: answered
+answer: the recommended option, only their own — pm:answers.md "a legal senior sees the requests they are on and their reportees' requests, a legal junior only their own; the legal side no longer reads every request". Apoorva Ankit on 2026-11-23, answering row R-01 of the role test sheet of 21 November rather than this question, which asked the same thing from the Repository's side. The disagreement this question names is the one dec.2026-11-23.a-level-narrows-which-requests-a-person-reads settles: legal-request.r.who-may-read-a-request no longer gives the legal side a blanket read, so a Junior reads only the requests they are on and the no-access message is a message a Junior really sees, not a guard that never fires
 ```
 
 ```question

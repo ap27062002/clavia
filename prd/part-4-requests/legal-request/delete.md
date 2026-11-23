@@ -5,7 +5,7 @@ thing: legal-request
 verb: delete
 title: Delete a request for good
 feature: feat.intake-work.scope.prototype-controls
-who_may: [actor.legal-admin]
+who_may: [actor.legal-admin, actor.lawyer]
 started_from: [screen.intake-list.row-delete, screen.request-page.more-delete]
 started_by: []
 touches: [legal-activity.l.request, legal-document.l.request, legal-comment.l.request, legal-email.l.request, legal-repository-document.l.request]
@@ -38,7 +38,7 @@ Two things about the code a reader of this page needs, because neither is a rule
 
 **The delete is not atomic.** The platform offers no transaction across objects, so a failure part way through leaves rows already gone for good. The run therefore checks both guards before it writes anything, deletes children before the parent, and establishes what happened by re-counting rather than by trusting each delete's own answer. If anything remains it keeps the request row, so no row is ever left pointing at a request that has gone, and it refuses — naming what has already been destroyed. A refusal from this action does not mean nothing happened. Whether that is acceptable is q.legal-request-delete-is-not-atomic, which the developers now hold.
 
-**Who may delete is a legal admin, at both ends.** The PM answered q.obj-lb-request-delete-who-may on 2026-10-29 under dec.2026-10-27.pm-is-the-reference: `pm:answers.md "a legal admin only, and nobody else sees Delete at all"`. Since 2026-11-03 the server holds it: `Legal Intake | Delete Request` refuses anyone who is not both on the Legal team and holding the Teams by Roles Admin role, before it deletes anything. Since 2026-11-04 the screens hold it too: the request menu and the list row show Delete only to a legal admin, by the same test. legal-request.delete.r.only-a-legal-admin-may-delete is the rule. So `f.delete-gate-admits-a-lawyer` and `f.delete-gate-admits-every-signed-in-user` are closed in the code, not yet checked on the deployed version. Since dec.2026-11-19.side-and-level-roles-given-by-six-teams a legal admin is read as legal-request.r.a-person-is-one-team-and-one-role says. Both ends still test the Legal team's id rather than the side role, which is a gap.
+**Who may delete was a legal admin at both ends, and since 2026-11-23 the assignee as well.** The PM answered q.obj-lb-request-delete-who-may on 2026-10-29 under dec.2026-10-27.pm-is-the-reference: `pm:answers.md "a legal admin only, and nobody else sees Delete at all"`. She withdrew that on 2026-11-23 from row R-15 of the role test sheet, and the person a request is assigned to may now delete that one whatever their level (dec.2026-11-23.the-assignee-may-delete-the-request-assigned-to-them). Nothing in the code has moved yet, so everything below describes the narrower gate that is built. Since 2026-11-03 the server holds it: `Legal Intake | Delete Request` refuses anyone who is not both on the Legal team and holding the Teams by Roles Admin role, before it deletes anything. Since 2026-11-04 the screens hold it too: the request menu and the list row show Delete only to a legal admin, by the same test. legal-request.delete.r.only-a-legal-admin-may-delete is the rule. So `f.delete-gate-admits-a-lawyer` and `f.delete-gate-admits-every-signed-in-user` are closed in the code, not yet checked on the deployed version. Since dec.2026-11-19.side-and-level-roles-given-by-six-teams a legal admin is read as legal-request.r.a-person-is-one-team-and-one-role says. Both ends still test the Legal team's id rather than the side role, which is a gap.
 
 It replaced the retired delete page under chg.2026-10-29.intake-moves-to-legal-objects, carrying its decided rules under new ids. The follower and deal-team lists go with the request, because they are fields of it (dec.2026-10-29.people-are-lists-on-the-request).
 
@@ -161,31 +161,46 @@ Atlas LB-781. Before this delete runs, the confirming dialog must warn that the 
 goes too and suggest downloading or exporting it first: legal-request.delete.t.menu-item and
 legal-request.delete.t.row-item carry that warning.
 
-#### legal-request.delete.r.only-a-legal-admin-may-delete · Only a legal admin may delete a request, and nobody else sees Delete
-**If** the caller is not both on the Legal team and holding its Teams by Roles Admin role, **the system shall** refuse the delete with "Only a legal admin can delete a request, so nothing was deleted." before it deletes anything, **and shall** show Delete, on the request menu and on a list row, to nobody but a legal admin.
+#### legal-request.delete.r.only-a-legal-admin-may-delete · A legal admin deletes any request, the assignee deletes the one assigned to them, and nobody else sees Delete
+**If** the caller is neither a legal admin nor the person the request is assigned to, **the system shall** refuse the delete with "Only a legal admin, or the person this request is assigned to, can delete a request, so nothing was deleted." before it deletes anything, **and shall** show Delete, on the request menu and on a list row, to nobody but those two. The assignee's level does not matter: a Senior or a Junior holding the assignment sees Delete on that request and on no other.
 
 ```rule
 id: legal-request.delete.r.only-a-legal-admin-may-delete
 ears: unwanted
-uses: []
+uses: [legal-request.f.assignee]
 cases: [who-may]
 states: []
-status: today
-decision: dec.2026-10-27.pm-is-the-reference
-questions: []
-examples: [legal-request.delete.x.a-lawyer-sees-no-delete]
+status: decided
+decision: dec.2026-11-23.the-assignee-may-delete-the-request-assigned-to-them
+questions: [q.legal-request-delete-who-may-is-widened-to-the-assignee]
+examples: [legal-request.delete.x.a-lawyer-sees-no-delete, legal-request.delete.x.the-assignee-deletes-their-own-request]
 proofs: []
 sources:
-  - pm:answers.md "a legal admin only, and nobody else sees Delete at all"
+  - pm:answers.md "a legal admin may delete any request, and the person a request is assigned to may delete that one whatever their level; this withdraws the legal-admin-only answer of 2026-10-29"
   - be:entities/WORKFLOW_DEFINITION/6ae43df83687116aedfd403d_2.json "Only a legal admin can delete a request, so nothing was deleted."
   - fe:clavia/intake/RequestPage.tsx "const mayDelete = isLegalAdmin(signedIn)"
   - fe:clavia/intake/IntakeListScreen.tsx "const mayDelete = isLegalAdmin(signedIn)"
 ```
 
-**The decided reading, and the gap.** The PM's "a legal admin only" stands. Since
-dec.2026-11-19.side-and-level-roles-given-by-six-teams a legal admin is whoever legal-request.r.a-person-is-one-team-and-one-role
-counts as one. The code above tests the Legal team's id and the Teams by Roles
-Admin role id it holds itself, so it does not yet read the side role.
+**Written on 2026-11-23, and built narrower.** The id above is kept for the thirty-odd
+places that cite it; its wording is the old answer's and no longer what the rule says.
+Until 2026-11-23 this was `pm:answers.md "a legal admin only, and nobody else sees Delete at all"`
+(2026-10-29, under dec.2026-10-27.pm-is-the-reference), and the code holds exactly that:
+the automation refuses anyone who is not both on the Legal team and holding its Admin role,
+and both screens draw Delete from `isLegalAdmin` alone. Row R-15 of the role test sheet of
+21 November put the assignee's case to the PM, who widened it —
+dec.2026-11-23.the-assignee-may-delete-the-request-assigned-to-them. So three things are
+now owed: the automation's caller test, the two screens' test, and the refusal's wording,
+which names the admin alone. That is f.2026-11-23-delete-gate-is-still-admin-only, and it
+is an undo of a gate built to this book's own instruction rather than a defect. Since
+dec.2026-11-19.side-and-level-roles-given-by-six-teams a legal admin is whoever
+legal-request.r.a-person-is-one-team-and-one-role counts as one; the code still tests the
+Legal team's id and the Admin role id it holds itself, so it does not yet read the side role
+either.
+
+**What a non-admin is now handed cannot be undone.** The note above on atomicity is not
+decoration here: a failure part way through leaves rows gone for good, and a refusal from
+this action does not mean nothing happened. That reach used to stop at admins.
 
 ## 3. Examples
 
@@ -195,12 +210,27 @@ rules: [legal-request.delete.r.only-a-legal-admin-may-delete]
 case: who-may
 states: []
 given:
-  - Tom is a lawyer (the Legal access role and the Senior level role, not the Admin level), and RQ-1052 is assigned to him
+  - Tom is a lawyer (the Legal access role and the Senior level role, not the Admin level), and RQ-1052 is assigned to Priya, not to him
 when: he opens the ⋯ menu of RQ-1052, on the request page and on its Intake list row, and then sends a delete for it by hand
 then:
   - neither menu offers Delete
-  - the delete sent by hand is refused with "Only a legal admin can delete a request, so nothing was deleted."
+  - the delete sent by hand is refused with "Only a legal admin, or the person this request is assigned to, can delete a request, so nothing was deleted."
   - read back: RQ-1052, its thread and its documents are all still there
+proof: none
+```
+
+```example
+id: legal-request.delete.x.the-assignee-deletes-their-own-request
+rules: [legal-request.delete.r.only-a-legal-admin-may-delete]
+case: who-may
+states: []
+given:
+  - Priya holds the Legal access role and the Junior level role, not the Admin level, and RQ-1052 is assigned to her; RQ-1061 is assigned to Tom
+when: she opens the ⋯ menu of each request, on the request page and on the Intake list row
+then:
+  - RQ-1052 offers Delete in both menus, and taking it deletes the request, its thread and its documents
+  - RQ-1061 offers Delete in neither, and a delete she sends for it by hand is refused with the same words Tom was given
+  - her level never comes into it: being the assignee is the whole test
 proof: none
 ```
 
@@ -295,11 +325,11 @@ None: a delete takes the request away, so nobody is left waiting on it.
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |
 |---|---|---|---|---|---|
-| legal-request.delete.t.menu-item | screen.request-page.more-delete | Delete Request | shown to a legal admin only. Under dec.2026-10-28.delete-is-a-hard-delete the item opens a dialog and never deletes. The dialog is titled "Delete {key}?" and says, in the prototype's words (LB-577, proto:src/modules-work.js "its documents and its history are deleted"): "“{title}”, its documents and its history are deleted. {requester's first name} is not told." Since Atlas LB-781 (2026-11-14), when the request has a document fetched into the Repository once signed, the dialog also warns that its signed copy in the Repository is removed too and suggests downloading or exporting it first. `Legal Intake \| Delete Request` sends nothing to anybody, so the second sentence is true. Only its Delete calls `Legal Intake \| Delete Request`; the message "{key} is deleted." offers no Undo. | legal-request.delete.r.takes-the-thread, legal-request.delete.r.also-deletes-the-repository-copy | yes |
-| legal-request.delete.t.row-item | screen.intake-list.row-delete | Delete | shown to a legal admin only. Under dec.2026-10-28.delete-is-a-hard-delete, the same dialog and the same words from a list row, where a delete is cheaper to reach than it is on the request page, including the Repository warning since Atlas LB-781; the message "{key} is deleted." offers no Undo | legal-request.delete.r.takes-the-thread, legal-request.delete.r.also-deletes-the-repository-copy | yes |
+| legal-request.delete.t.menu-item | screen.request-page.more-delete | Delete Request | shown to a legal admin only, which is narrower than the rule wants since 2026-11-23: the person the request is assigned to should see it too, on that request alone (f.2026-11-23-delete-gate-is-still-admin-only). Under dec.2026-10-28.delete-is-a-hard-delete the item opens a dialog and never deletes. The dialog is titled "Delete {key}?" and says, in the prototype's words (LB-577, proto:src/modules-work.js "its documents and its history are deleted"): "“{title}”, its documents and its history are deleted. {requester's first name} is not told." Since Atlas LB-781 (2026-11-14), when the request has a document fetched into the Repository once signed, the dialog also warns that its signed copy in the Repository is removed too and suggests downloading or exporting it first. `Legal Intake \| Delete Request` sends nothing to anybody, so the second sentence is true. Only its Delete calls `Legal Intake \| Delete Request`; the message "{key} is deleted." offers no Undo. | legal-request.delete.r.takes-the-thread, legal-request.delete.r.also-deletes-the-repository-copy | yes |
+| legal-request.delete.t.row-item | screen.intake-list.row-delete | Delete | shown to a legal admin only, which is narrower than the rule wants since 2026-11-23: the person the request is assigned to should see it too, on that request alone (f.2026-11-23-delete-gate-is-still-admin-only). Under dec.2026-10-28.delete-is-a-hard-delete, the same dialog and the same words from a list row, where a delete is cheaper to reach than it is on the request page, including the Repository warning since Atlas LB-781; the message "{key} is deleted." offers no Undo | legal-request.delete.r.takes-the-thread, legal-request.delete.r.also-deletes-the-repository-copy | yes |
 
 ## 8. Open questions
-Who may delete is answered; §1 says what the answer was, and legal-request.delete.r.only-a-legal-admin-may-delete carries it. q.legal-request-delete-is-not-atomic is this page's own, answered as the developers' call. q.legal-request-delete-refused-while-a-copy-cannot-be-erased came from feat.every-version-editable and was answered on 2026-11-11; the PM overruled it on 2026-11-14 with q.legal-document-delete-with-no-platform-doc-delete (on legal-document.delete), and legal-request.delete.r.goes-ahead-while-a-copy-cannot-be-erased carries that.
+Who may delete is answered twice over: a legal admin only on 2026-10-29, and on 2026-11-23 the assignee as well, which withdrew the first. §1 and the rule's own note tell both, legal-request.delete.r.only-a-legal-admin-may-delete carries the second, and q.legal-request-delete-who-may-is-widened-to-the-assignee records how it changed. q.legal-request-delete-is-not-atomic is this page's own, answered as the developers' call. q.legal-request-delete-refused-while-a-copy-cannot-be-erased came from feat.every-version-editable and was answered on 2026-11-11; the PM overruled it on 2026-11-14 with q.legal-document-delete-with-no-platform-doc-delete (on legal-document.delete), and legal-request.delete.r.goes-ahead-while-a-copy-cannot-be-erased carries that.
 
 ```question
 id: q.legal-request-delete-is-not-atomic
@@ -326,4 +356,18 @@ level: edge
 who: the PM, Apoorva Ankit, and Sujal Aggarwal
 status: answered
 answer: the recommended option — pm:answers.md "deleting the request is refused, with the reason, while any of its documents has a per-version editable copy that cannot be fully erased". Sujal Aggarwal, in chat, 2026-11-11. Overruled on 2026-11-14 by the PM's answer to q.legal-document-delete-with-no-platform-doc-delete: a request delete goes ahead too, and legal-request.delete.r.refused-while-a-copy-cannot-be-erased is removed
+```
+
+```question
+id: q.legal-request-delete-who-may-is-widened-to-the-assignee
+blocks: [legal-request.delete.r.only-a-legal-admin-may-delete]
+ask: Who may delete a request? The PM answered a legal admin only on 2026-10-29, and nobody else sees Delete at all; the automation has refused everyone else since 2026-11-03 and both screens have drawn Delete for an admin alone since 2026-11-04. Row R-15 of the role test sheet of 21 November expects a Legal Non Admin to delete a request they are the assignee of.
+options: [a legal admin only, as answered on 2026-10-29; a legal admin, or the person the request is assigned to, whatever their level; the assignee only, so a legal admin who is not the assignee loses Delete]
+recommended: a legal admin only, as answered on 2026-10-29
+default_if_no_answer: wait
+door: one-way
+level: main
+who: the PM, Apoorva Ankit
+status: answered
+answer: the second option — pm:answers.md "a legal admin may delete any request, and the person a request is assigned to may delete that one whatever their level; this withdraws the legal-admin-only answer of 2026-10-29". Apoorva Ankit on 2026-11-23. Not the recommended option: the recommendation was to leave a shipped gate alone, and taking this means the devs widen working code on the server and both screens, and a Junior assignee gains an action the page's own note says can leave rows gone for good. Carried by legal-request.delete.r.only-a-legal-admin-may-delete under dec.2026-11-23.the-assignee-may-delete-the-request-assigned-to-them; built narrower today, f.2026-11-23-delete-gate-is-still-admin-only
 ```

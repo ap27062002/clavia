@@ -88,7 +88,7 @@ None: no history rule names this action.
 - **part-done**: [obj-lb-playbook.set-link-name.r.a-failed-publish-keeps-no-link](../part-2-playbooks/obj-lb-playbook/set-link-name.md) · A publish that does not happen keeps no link name (decided; answered: q.obj-lb-playbook-server-keeps-todays-details).
 - **same-time**: [obj-lb-playbook.set-link-name.x.two-pick-one-name](../part-2-playbooks/obj-lb-playbook/set-link-name.md). Given Ana's draft and Ben's draft both offer the free name nda-mutual. When both press Publish in the same second. Then one of them is published with nda-mutual; the other is refused with "This URL is already taken. Try another slug" and stays a draft.
 - **time**: n/a, the name is written with the publish, once.
-- **who-may**: [obj-lb-playbook.set-audience.r.only-the-owner-sets-who-can-view](../part-2-playbooks/obj-lb-playbook/set-audience.md) · Only the owner sets who can view a playbook and its link name (unknown; open: q.obj-lb-playbook-who-sets-the-audience).
+- **who-may**: [obj-lb-playbook.set-audience.r.only-the-owner-sets-who-can-view](../part-2-playbooks/obj-lb-playbook/set-audience.md) · Only the owner sets who can view a playbook and its link name (today; answered: q.obj-lb-playbook-who-sets-the-audience).
 
 ## 8. Where the screen says something else
 
@@ -96,11 +96,11 @@ None: no history rule names this action.
 
 ## 9. Rules on other pages that decide part of this
 
-- [obj-lb-playbook.set-audience.r.only-the-owner-sets-who-can-view](../part-2-playbooks/obj-lb-playbook/set-audience.md) · Only the owner sets who can view a playbook and its link name (unknown; open: q.obj-lb-playbook-who-sets-the-audience).
+- [obj-lb-playbook.set-audience.r.only-the-owner-sets-who-can-view](../part-2-playbooks/obj-lb-playbook/set-audience.md) · Only the owner sets who can view a playbook and its link name (today; answered: q.obj-lb-playbook-who-sets-the-audience).
 
 ## 10. Open questions on the way
 
-- [q.obj-lb-playbook-who-sets-the-audience](../part-2-playbooks/obj-lb-playbook/set-audience.md) (one-way door, open): Who may pick who can view a playbook, and set its link name? This was asked together with who may publish, and on 2026-11-17 only the publishing half was answered: a Legal Admin may publish any playbook. Whether the same Admin may change who a playbook is shared with was not said. Today's code: the owner alone. If no answer: wait.
+- [q.obj-lb-playbook-who-sets-the-audience](../part-2-playbooks/obj-lb-playbook/set-audience.md) (one-way door, answered): Who may pick who can view a playbook, and set its link name? This was asked together with who may publish, and on 2026-11-17 only the publishing half was answered: a Legal Admin may publish any playbook. Whether the same Admin may change who a playbook is shared with was not said. Today's code: the owner alone. If no answer: wait.
 - [q.playbook-link-name-scope](../part-2-playbooks/obj-lb-playbook/set-link-name.md) (one-way door, answered): A playbook's link name must be unique. Unique among playbooks, or among every kind of artifact? If no answer: wait.
 - [q.obj-lb-playbook-server-keeps-todays-details](../part-2-playbooks/obj-lb-playbook/00-about.md) (two-way door, answered): When the playbook and clause writes move into checked automations, does the server do the same small things the browser does today (names, cuts, Undo, what is kept), or only the checks? If no answer: keep today's details: only the checks are new (recommended).
 

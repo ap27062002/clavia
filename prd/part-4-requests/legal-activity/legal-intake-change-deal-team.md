@@ -104,40 +104,82 @@ sources:
   - pm:answers.md "read and post on the requester-visible layer only, as freely as the person who asked, and never see a comment or an internal note"
 ```
 
-#### legal-activity.legal-intake-change-deal-team.r.only-legal-and-the-assignee-may-change-it · Legal and the person the request is assigned to change the deal team; nobody else does
-**When** a change to the deal team is called, **the system shall** carry it out only for somebody on the legal side or the person the request is assigned to, and **shall** refuse it for anybody else, writing nothing — a member of the deal team who is neither of those may not add or remove anybody, on their own row or another's.
+#### legal-activity.legal-intake-change-deal-team.r.the-deal-team-adds-and-the-assignee-or-a-legal-requester-removes · The deal team and the assignee add; only the assignee, or a requester who is on the legal side, removes
+**When** somebody is **added** to the deal team, **the system shall** carry the change out for the person the request is assigned to or for anybody already on its deal team, and **shall** refuse it for anybody else, writing nothing. **When** somebody is **removed**, **the system shall** carry it out only for the person the request is assigned to, or for the person who raised the request when that person is on the legal side, and **shall** refuse every other caller, a legal admin who is neither of those included; and **shall** refuse, for every caller, a removal of the person who raised the request. **If** the caller may not make the change, **then the system shall** write nothing at all.
 
 ```rule
-id: legal-activity.legal-intake-change-deal-team.r.only-legal-and-the-assignee-may-change-it
+id: legal-activity.legal-intake-change-deal-team.r.the-deal-team-adds-and-the-assignee-or-a-legal-requester-removes
+ears: complex
+uses: [legal-request.f.deal-team, legal-request.f.assignee, legal-request.f.submitter]
+cases: [who-may]
+states: []
+status: decided
+decision: dec.2026-11-23.who-changes-the-deal-team-and-what-a-removal-takes-away
+questions: [q.legal-activity-change-deal-team-who-may-add-and-who-may-remove, q.legal-request-who-the-owner-of-a-request-is, q.legal-request-who-the-owner-is-when-no-legal-person-raised-it]
+examples: [legal-activity.legal-intake-change-deal-team.x.a-stakeholder-adds-but-may-not-remove]
+proofs: []
+sources:
+  - pm:answers.md "requester who is a legal team member"
+  - pm:answers.md "no owner the requester"
+```
+
+**Adding is wider than it was, and removing is narrower.** On 2026-10-27 the PM said `pm:answers.md "legal, and the person the request is assigned to, and nobody else"`, and that was carried into this page on 2026-11-23 as one test for both halves. Rows R-16 and R-30 of the role test sheet of 21 November split them the same day, and the 2026-10-27 answer is withdrawn by dec.2026-11-23.who-changes-the-deal-team-and-what-a-removal-takes-away. The two ends moved in opposite directions: a deal-team member who is not legal may now **add** somebody, which the old answer refused in as many words, and a legal admin who is neither the assignee nor the requester may no longer **remove** anybody.
+
+**"The owner" is the requester, and only when they are legal.** The sheet's "assignee/owner" used a word this book does not hold on a request. Asked what it meant, the PM said `pm:answers.md "requester who is a legal team member"`, and asked about the ordinary request raised by a non-legal stakeholder, `pm:answers.md "no owner the requester"` — so on those there is no owner, removing falls to the assignee alone, and the requester is the person nobody may remove. Both halves read legal-request.f.submitter and the person's side role; no new stored field is wanted.
+
+#### legal-activity.legal-intake-change-deal-team.r.a-removal-takes-the-request-away · Taking somebody off the deal team takes the request away from them
+**When** somebody is removed from a request's deal team, **the system shall** leave them unable to read that request, unless they are still on it some other way — they raised it, it is assigned to them, or their level reaches it (legal-request.r.who-may-read-a-request, legal-request.r.roles-widen-who-may-read) — so the request leaves their list, and its page and any direct call refuse them, telling them nothing, not even whether it exists. What happens to the assignment when the person removed held it is the separate legal-activity.legal-intake-change-deal-team.r.removing-the-assignee-unassigns, which is built already and which this rule does not restate.
+
+```rule
+id: legal-activity.legal-intake-change-deal-team.r.a-removal-takes-the-request-away
 ears: event
 uses: [legal-request.f.deal-team, legal-request.f.assignee]
 cases: [who-may]
 states: []
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
-questions: []
-examples: [legal-activity.legal-intake-change-deal-team.x.a-stakeholder-may-not-change-the-team]
+decision: dec.2026-11-23.who-changes-the-deal-team-and-what-a-removal-takes-away
+questions: [q.legal-request-what-a-deal-team-removal-takes-away]
+examples: [legal-activity.legal-intake-change-deal-team.x.removing-the-assignee-leaves-it-unassigned]
 proofs: []
 sources:
-  - pm:answers.md "legal, and the person the request is assigned to, and nobody else"
+  - pm:answers.md "no owner the requester"
 ```
 
-**Written, and not yet built.** The PM settled this on q.legal-activity-change-deal-team-who-may and the run still checks nothing about who is calling, so anybody who can reach it can add or remove anybody on any request. That gap is f.change-deal-team-has-no-caller-test on the findings list; the rule above is what the run should do, not what it does.
+**Written on 2026-11-23, and this is the half of R-30 that was missing.** The row was marked Fail on the role test sheet of 21 November, and only one of the two things it expects was in the book: the unassign has been built since the run's seventh version (legal-activity.legal-intake-change-deal-team.r.removing-the-assignee-unassigns), and the requester being unremovable is on the screen-control row below. What nothing said was that the person removed loses the request. It falls out of legal-request.r.who-may-read-a-request now that the base is the requests a person is on, so no new store is wanted — but the read is not built to it either, so a removed person keeps the request today. That is f.2026-11-23-a-deal-team-removal-leaves-the-request-readable. The caller test the rule above wants is not built (f.change-deal-team-has-no-caller-test), so today anybody who can reach the run can remove anybody.
 
 ## 3. Examples
 
 ```example
-id: legal-activity.legal-intake-change-deal-team.x.a-stakeholder-may-not-change-the-team
-rules: [legal-activity.legal-intake-change-deal-team.r.only-legal-and-the-assignee-may-change-it]
+id: legal-activity.legal-intake-change-deal-team.x.a-stakeholder-adds-but-may-not-remove
+rules: [legal-activity.legal-intake-change-deal-team.r.the-deal-team-adds-and-the-assignee-or-a-legal-requester-removes]
 case: who-may
 states: []
 given:
-  - RQ-1052 is assigned to Priya in legal, and Raj in sales is on its deal team and is neither legal nor the assignee
-when: Raj calls the change to take Meera off the deal team
+  - RQ-1052 was raised by Dan in sales and is assigned to Priya in legal; Raj in sales is on its deal team, and so is Meera
+  - Amit is a Legal Admin who is neither the assignee nor the requester
+when: Raj calls the change to add Nina, then to take Meera off; and Amit calls the change to take Meera off; and Priya calls the change to take Dan off
 then:
-  - the call is refused and nothing is written
-  - the deal team still holds Meera
-  - Priya, who the request is assigned to, and any legal member may make the same change
+  - Raj's add goes through, and the deal team holds Nina
+  - Raj's removal is refused and nothing is written, because he is neither the assignee nor a requester on the legal side
+  - Amit's removal is refused too, for the same reason: being a legal admin is not one of the two tests
+  - Priya's removal of Dan is refused for every caller, because Dan raised the request
+  - Priya may take Meera or Nina off, and nobody else may
+proof: none
+```
+
+```example
+id: legal-activity.legal-intake-change-deal-team.x.removing-the-assignee-leaves-it-unassigned
+rules: [legal-activity.legal-intake-change-deal-team.r.a-removal-takes-the-request-away]
+case: who-may
+states: []
+given:
+  - RQ-1061 is assigned to Tom, a Legal Senior who is on its deal team and did not raise it, and Tom has no reportee on it
+when: Tom is taken off the deal team by the person who raised it, who is on the legal side
+then:
+  - RQ-1061 leaves Tom's list, and its page and a direct call for it refuse him, telling him nothing — his Senior level reaches only the requests he is on and his reportees'
+  - RQ-1061 is left unassigned and shows under Unassigned, by legal-activity.legal-intake-change-deal-team.r.removing-the-assignee-unassigns rather than by this rule
+  - had Tom been the one who raised it, he would still read it, and he could not have been removed at all
+proof: none
 ```
 
 ```example
@@ -217,7 +259,7 @@ None: the deal team changes nobody's wait.
 | legal-activity.legal-intake-change-deal-team.k.same-time | same-time | q.legal-activity-change-deal-team-same-time |
 | legal-activity.legal-intake-change-deal-team.k.copy | copy | n/a: no automation copies a request or its deal team |
 | legal-activity.legal-intake-change-deal-team.k.outside | outside | legal-activity.legal-intake-change-deal-team.x.raj-is-added-with-no-title |
-| legal-activity.legal-intake-change-deal-team.k.who-may | who-may | legal-activity.legal-intake-change-deal-team.r.only-legal-and-the-assignee-may-change-it |
+| legal-activity.legal-intake-change-deal-team.k.who-may | who-may | legal-activity.legal-intake-change-deal-team.r.the-deal-team-adds-and-the-assignee-or-a-legal-requester-removes |
 | legal-activity.legal-intake-change-deal-team.k.time | time | n/a: the change is written at once |
 | legal-activity.legal-intake-change-deal-team.k.part-done | part-done | q.legal-activity-update-field-half-done |
 | legal-activity.legal-intake-change-deal-team.k.call-fails | call-fails | q.legal-activity-update-field-half-done |
@@ -227,7 +269,7 @@ None: the deal team changes nobody's wait.
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |
 |---|---|---|---|---|---|
-| legal-activity.legal-intake-change-deal-team.t.remove | screen.request-page.remove-stakeholder | Remove, inside the ⋯ (More for <name>) | on a deal-team row the person's entry is taken off, and if they had the request it is unassigned too, which the item does not say. On the row of the person who has the request the same item unassigns them through legal-activity.legal-intake-update-field instead, for a legal admin only; anyone else sees it greyed with the tooltip Only a legal admin can assign a request. On the row of the person who asked it is shown and cannot be picked | legal-activity.legal-intake-change-deal-team.r.removing-the-assignee-unassigns | no |
+| legal-activity.legal-intake-change-deal-team.t.remove | screen.request-page.remove-stakeholder | Remove, inside the ⋯ (More for <name>) | on a deal-team row the person's entry is taken off, and if they had the request it is unassigned too, which the item does not say. On the row of the person who has the request the same item unassigns them through legal-activity.legal-intake-update-field instead, for a legal admin only, which since 2026-11-23 is the wrong gate at both ends; anyone else sees it greyed with the tooltip Only a legal admin can assign a request., which names the wrong action and, under dec.2026-11-23.who-changes-the-deal-team-and-what-a-removal-takes-away, the wrong person — removing is the assignee's, or a legal requester's, and an admin who is neither does not remove. The words and the gate both have to be rewritten (f.2026-11-23-remove-tooltip-names-the-wrong-gate); On the row of the person who asked it is shown and cannot be picked | legal-activity.legal-intake-change-deal-team.r.removing-the-assignee-unassigns | no |
 
 ## 8. Open questions
 
@@ -241,7 +283,63 @@ default_if_no_answer: wait
 door: one-way
 who: the PM, Apoorva Ankit
 status: answered
-answer: the recommended option — pm:answers.md "legal, and the person the request is assigned to, and nobody else". No code performs this test today; `Legal Intake | Change Deal Team` still checks nothing about who is calling
+answer: the recommended option — pm:answers.md "legal, and the person the request is assigned to, and nobody else". Withdrawn on 2026-11-23, the same day it was first written into this page: rows R-16 and R-30 of the role test sheet of 21 November split adding from removing, and q.legal-activity-change-deal-team-who-may-add-and-who-may-remove replaces this one under dec.2026-11-23.who-changes-the-deal-team-and-what-a-removal-takes-away. Kept because this answer is still what the 2026-10-27 sitting said. No code performs any caller test today; `Legal Intake | Change Deal Team` still checks nothing about who is calling
+```
+
+```question
+id: q.legal-activity-change-deal-team-who-may-add-and-who-may-remove
+blocks: [legal-activity.legal-intake-change-deal-team.k.who-may]
+ask: Who may add somebody to a request's deal team, and who may take somebody off? The 2026-10-27 answer gave one test for both — legal and the assignee, nobody else — and row R-16 of the role test sheet of 21 November splits them: adding open to the assignee and the deal team, removing to the assignee or the owner only.
+options: [one test for both, legal and the assignee, as answered on 2026-10-27; adding open to the assignee and the deal team, removing to the assignee or a requester on the legal side, with the requester never removable; the person who raised it may change it whoever they are, legal or not]
+recommended: adding open to the assignee and the deal team, removing to the assignee or a requester on the legal side, with the requester never removable
+default_if_no_answer: wait
+door: one-way
+level: main
+who: the PM, Apoorva Ankit
+status: answered
+answer: the second option — pm:answers.md "requester who is a legal team member", read with pm:answers.md "no owner the requester". Apoorva Ankit on 2026-11-23. It moves the two ends in opposite directions: adding is wider than the 2026-10-27 answer, which refused a deal-team member in as many words, and removing is narrower, since a legal admin who is neither the assignee nor the requester no longer removes anybody. Carried by legal-activity.legal-intake-change-deal-team.r.the-deal-team-adds-and-the-assignee-or-a-legal-requester-removes under dec.2026-11-23.who-changes-the-deal-team-and-what-a-removal-takes-away
+```
+
+```question
+id: q.legal-request-who-the-owner-of-a-request-is
+blocks: [legal-activity.legal-intake-change-deal-team.k.who-may]
+ask: The role test sheet of 21 November says removing is for the "assignee/owner" and that "the owner can't be removed". A request in this book has a requester (legal-request.f.submitter), a person it is assigned to, and a deal team, and the only owner written anywhere is the routing owner a Settings rule sets. Who is the owner the sheet means?
+options: [the person who raised the request; the person the request is assigned to, said a second way; the routing owner a Settings rule sets when the request comes in]
+recommended: the person who raised the request
+default_if_no_answer: wait
+door: one-way
+level: main
+who: the PM, Apoorva Ankit
+status: answered
+answer: the person who raised it, and only when that person is on the legal side — pm:answers.md "requester who is a legal team member". Apoorva Ankit on 2026-11-23. Narrower than the recommended option, which put no condition on the requester. No new stored field is wanted: the rule reads legal-request.f.submitter and the person's side role
+```
+
+```question
+id: q.legal-request-who-the-owner-is-when-no-legal-person-raised-it
+blocks: [legal-activity.legal-intake-change-deal-team.k.who-may]
+ask: Most requests are raised by a non-legal stakeholder, so on those there is no requester who is a legal team member. On a request like that, who is the owner — and so who removes deal team members, and who is the one person who cannot be removed?
+options: [no owner at all: removing falls to the assignee alone, and the requester is the person who cannot be removed; the assignee becomes the owner, so the owner always exists; the person who raised it is the owner whoever they are, legal or not]
+recommended: no owner at all: removing falls to the assignee alone, and the requester is the person who cannot be removed
+default_if_no_answer: wait
+door: one-way
+level: main
+who: the PM, Apoorva Ankit
+status: answered
+answer: the recommended option — pm:answers.md "no owner the requester". Apoorva Ankit on 2026-11-23. So an owner exists only on a request a legal person raised; on every other request removing is the assignee's alone, and the requester, legal or not, is the person nobody may remove. The second option was rejected because it collided with legal-activity.legal-intake-change-deal-team.r.removing-the-assignee-unassigns, where removing the assignee is exactly what is allowed to happen
+```
+
+```question
+id: q.legal-request-what-a-deal-team-removal-takes-away
+blocks: [legal-activity.legal-intake-change-deal-team.k.who-may]
+ask: What does being taken off a request's deal team take away from the person removed? Row R-30 of the role test sheet of 21 November was marked Fail: it expects them to lose access, and the request to become unassigned if they held it. The unassign has been built since the run's seventh version, and nothing in the book said anything about the access.
+options: [they lose the request, unless they are still on it some other way; they keep reading it, because being removed only ends the part they play; they keep reading it until the request is closed]
+recommended: they lose the request, unless they are still on it some other way
+default_if_no_answer: wait
+door: one-way
+level: main
+who: the PM, Apoorva Ankit
+status: answered
+answer: the recommended option — pm:answers.md "no owner the requester", in the same sitting of 2026-11-23 where she took row R-30 as right. It needs no new store: it falls out of legal-request.r.who-may-read-a-request now that the base is the requests a person is on (dec.2026-11-23.a-level-narrows-which-requests-a-person-reads). Carried by legal-activity.legal-intake-change-deal-team.r.a-removal-takes-the-request-away; not built, f.2026-11-23-a-deal-team-removal-leaves-the-request-readable
 ```
 
 ```question
