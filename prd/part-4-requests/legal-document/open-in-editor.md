@@ -334,7 +334,7 @@ examples: [legal-document.open-in-editor.x.one-expired-sign-in-pauses-every-docu
 proofs: []
 sources:
   - pm:answers.md "popup with instructions on what to do"
-  - be:entities/WORKFLOW_DEFINITION/6ae5fdc8bd879d1920878b09_26.json "6a5dd9741001c143f099d23d"
+  - be:entities/WORKFLOW_DEFINITION/6ae5fdc8bd879d1920878b09_62.json "6a5dd9741001c143f099d23d"
 ```
 
 #### legal-document.open-in-editor.r.an-expired-sign-in-pauses-every-session · An expired SharePoint sign-in pauses the Word sync of every document

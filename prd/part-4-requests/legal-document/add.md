@@ -48,9 +48,9 @@ sources:
   - pm:answers.md "a request accepts only Word .docx documents, and .doc, .pdf, .rtf, .txt and .odt are refused"
   - pm:answers.md "a new version of an existing document must be a .docx too"
   - pm:answers.md "it is enforced on the screen and on the server, so the chat agent or a crafted call cannot get round it"
-  - be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_27.json "LB-192: a request takes only Word .docx files, as a new document and as a new version"
-  - be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_27.json "boolean badName = !name.toLowerCase().endsWith('.docx')"
-  - be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_27.json "Only Word .docx files can be added."
+  - be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_42.json "LB-192: a request takes only Word .docx files, as a new document and as a new version"
+  - be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_42.json "boolean badName = !name.toLowerCase().endsWith('.docx')"
+  - be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_42.json "Only Word .docx files can be added."
   - fe:data/docxOnly.ts "export const DOCX_ACCEPT = `.docx,${DOCX_MIME}`"
   - fe:data/docxOnly.ts "export function splitDocx<T extends { name: string }>(picked: T[])"
   - fe:clavia/intake/RequestPage.tsx "accept={DOCX_ACCEPT}"
@@ -79,8 +79,8 @@ questions: []
 examples: [legal-document.add.x.a-docx-is-the-next-version]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_27.json "title = doc.title ? str(doc.title) : fname.replaceAll"
-  - be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_27.json "Our revision"
+  - be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_42.json "title = doc.title ? str(doc.title) : fname.replaceAll"
+  - be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_42.json "Our revision"
   - fe:clavia/intake/RequestPage.tsx "await addDocument({ documentId: d.id, file: toLegalFile(f), whose, name: v.name || undefined })"
 ```
 
@@ -129,9 +129,9 @@ questions: []
 examples: [legal-document.add.x.a-docx-is-the-next-version]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_27.json "that document was deleted"
-  - be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_27.json "which request? give requestId (or the documentId of one of its documents)"
-  - be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_27.json "nothing to add: give templateKey or file"
+  - be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_42.json "that document was deleted"
+  - be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_42.json "which request? give requestId (or the documentId of one of its documents)"
+  - be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_42.json "nothing to add: give templateKey or file"
 ```
 
 Until 2026-11-04 this rule also refused a comparison. That half was the code's own behaviour with no
@@ -160,7 +160,7 @@ sources:
 is gone: `Legal Document | Add` takes a new version on a comparison like on any document, and
 `Legal Document | Compare` gives a new comparison an editable doc of its own (a new document holds the
 newer side's words; a new version names the document's own doc as that version) and compares a
-comparison like any version once it has text (`be:entities/WORKFLOW_DEFINITION/6add049d4c0e205463f2d4de_10.json "a comparison is compared like any version once it has text"`).
+comparison like any version once it has text (`be:entities/WORKFLOW_DEFINITION/6add049d4c0e205463f2d4de_38.json "a comparison is compared like any version once it has text"`).
 A comparison saved before that has no text to compare until its next version, and Compare refuses it
 saying so. The backend half of `f.2026-11-04-comparison-still-refused-a-new-version` in
 `prd-work/findings.md` is closed, and so is its app half (LB-480, 2026-11-05): the page offers Upload a New Version on a comparison, types into one, and lists one in Compare once it has text. What the ruling did not settle is in

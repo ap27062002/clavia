@@ -23,7 +23,7 @@ names its playbook by the playbook's key. The rows are read in sheet order: sect
 clause.
 
 **A section is not a record.** It is the name its clauses share in `section`, and it exists while it
-has clauses (be:entities/ENTITY_TYPE/OBJ_lb_playbook_clause_2.json "A section exists while it has clauses.").
+has clauses (be:entities/ENTITY_TYPE/OBJ_lb_playbook_clause_13.json "A section exists while it has clauses.").
 So adding, renaming, moving and deleting a section are writes to clause rows, and their actions live
 on this page. The lead decided on 2026-11-02 to keep it a field, as the code stores it.
 
@@ -37,25 +37,25 @@ the live object. Saving the new export is owed (f.playbook-live-exports-not-save
 | id | name | stored as | type | required | personal | holds ids of | meaning | source |
 |---|---|---|---|---|---|---|---|---|
 | obj-lb-playbook-clause.f.record-id | record id | `id` | text | yes | no | n/a: the row's own record id, not a link to another record | the id the platform gives the row. Updates and deletes address the row by it | fe:data/playbooks.ts "id: string" |
-| obj-lb-playbook-clause.f.clause-key | clause key | `clause_key` | text | yes | no | n/a: the row's own key, not a link to another record | the playbook's key, a dash, then the clause's own id. A version's snapshot keeps the part after the dash as the clause id. A contract review clause names a clause by this key | be:entities/ENTITY_TYPE/OBJ_lb_playbook_clause_2.json "<playbook>-<clause id>, e.g. saas-liability." · fe:data/playbooks.ts "export const newClauseKey = (playbookKey: string) => `${playbookKey}-${token()}`" |
+| obj-lb-playbook-clause.f.clause-key | clause key | `clause_key` | text | yes | no | n/a: the row's own key, not a link to another record | the playbook's key, a dash, then the clause's own id. A version's snapshot keeps the part after the dash as the clause id. A contract review clause names a clause by this key | be:entities/ENTITY_TYPE/OBJ_lb_playbook_clause_13.json "<playbook>-<clause id>, e.g. saas-liability." · fe:data/playbooks.ts "export const newClauseKey = (playbookKey: string) => `${playbookKey}-${token()}`" |
 | obj-lb-playbook-clause.f.playbook | playbook | `playbook` | id | yes | no | obj-lb-playbook-clause.l.playbook | the key of the playbook the clause belongs to. It holds the playbook's KEY, never its record id | fe:data/playbooks.ts "The owning playbook's KEY, not its record id." |
-| obj-lb-playbook-clause.f.section | section | `section` | text | yes | no | n/a: words, not an id | the name of the section the clause sits in. Clauses with the same name make one section. A blank name reads as "General". Unique within a playbook | be:entities/ENTITY_TYPE/OBJ_lb_playbook_clause_2.json "Section name; unique within a playbook." · fe:clavia/playbooks/playbookModel.ts "const section = c.section" |
+| obj-lb-playbook-clause.f.section | section | `section` | text | yes | no | n/a: words, not an id | the name of the section the clause sits in. Clauses with the same name make one section. A blank name reads as "General". Unique within a playbook | be:entities/ENTITY_TYPE/OBJ_lb_playbook_clause_13.json "Section name; unique within a playbook." · fe:clavia/playbooks/playbookModel.ts "const section = c.section" |
 | obj-lb-playbook-clause.f.section-order | section order | `section_order` | number | yes | no | n/a: a number, not an id | the place of the clause's section in the playbook, from 1. Worked out on each save (obj-lb-playbook-clause.r.order-is-worked-out-on-each-save) | fe:clavia/playbooks/playbookModel.ts "section_order: sections.indexOf(section) + 1," |
-| obj-lb-playbook-clause.f.clause-order | clause order | `clause_order` | number | yes | no | n/a: a number, not an id | the place of the clause in the whole playbook, from 1 | be:entities/ENTITY_TYPE/OBJ_lb_playbook_clause_2.json "Order within the playbook (sheet order)." · fe:clavia/playbooks/playbookModel.ts "clause_order: i + 1," |
-| obj-lb-playbook-clause.f.title | title | `title` | text | no | no | n/a: words, not an id | the clause's topic. An empty one shows as "Untitled clause" | be:entities/ENTITY_TYPE/OBJ_lb_playbook_clause_2.json "Shown as Untitled clause when empty." |
-| obj-lb-playbook-clause.f.covers | covers | `covers` | text | no | no | n/a: words, not an id | what the clause covers. Stored and kept, but no screen shows or edits it (obj-lb-playbook-clause.r.covers-and-drafting-are-stored-not-shown) | be:entities/ENTITY_TYPE/OBJ_lb_playbook_clause_2.json "What the clause covers. Stored, not shown." |
-| obj-lb-playbook-clause.f.starting-position | Starting Position | `starting_position` | text | no | no | n/a: words, not an id | the position legal starts from, in plain words. The PM decided publish refuses a clause with none (obj-lb-playbook-version.lb-playbook-publish) | be:entities/ENTITY_TYPE/OBJ_lb_playbook_clause_2.json "Starting Position" · fe:clavia/playbooks/PlaybookView.tsx "'Our ideal position, in plain words.')" |
-| obj-lb-playbook-clause.f.starting-drafting | Starting Position drafting | `starting_drafting` | text | no | no | n/a: words, not an id | the contract wording for the Starting Position. Stored, not shown | be:entities/ENTITY_TYPE/OBJ_lb_playbook_clause_2.json "Starting Position drafting" |
-| obj-lb-playbook-clause.f.not-acceptable | Not acceptable | `not_acceptable` | text | no | no | n/a: words, not an id | what legal will not accept | be:entities/ENTITY_TYPE/OBJ_lb_playbook_clause_2.json "Not acceptable" · fe:clavia/playbooks/PlaybookView.tsx "'What we will not accept.')" |
-| obj-lb-playbook-clause.f.not-acceptable-drafting | Not acceptable drafting | `not_acceptable_drafting` | text | no | no | n/a: words, not an id | the contract wording for Not acceptable. Stored, not shown | be:entities/ENTITY_TYPE/OBJ_lb_playbook_clause_2.json "Not acceptable drafting" |
-| obj-lb-playbook-clause.f.fallback-1 | Fallback 1 | `fallback_1` | text | no | no | n/a: words, not an id | the first position legal can give way to. The columns `fallback_1` to `fallback_4` are today's store; the product puts no ceiling on fallbacks (obj-lb-playbook-clause.r.any-number-of-fallbacks) | be:entities/ENTITY_TYPE/OBJ_lb_playbook_clause_2.json "Fallback" · fe:clavia/playbooks/PlaybookView.tsx "'What we can concede to.'," |
-| obj-lb-playbook-clause.f.fallback-1-drafting | Fallback 1 drafting | `fallback_1_drafting` | text | no | no | n/a: words, not an id | the contract wording for Fallback 1. Stored, not shown | be:entities/ENTITY_TYPE/OBJ_lb_playbook_clause_2.json "Fallback drafting" |
-| obj-lb-playbook-clause.f.fallback-2 | Fallback 2 | `fallback_2` | text | no | no | n/a: words, not an id | the second fallback. A column of today's store; the product puts no ceiling on fallbacks (obj-lb-playbook-clause.r.any-number-of-fallbacks) | be:entities/ENTITY_TYPE/OBJ_lb_playbook_clause_2.json "Fallback 2" |
-| obj-lb-playbook-clause.f.fallback-2-drafting | Fallback 2 drafting | `fallback_2_drafting` | text | no | no | n/a: words, not an id | the contract wording for Fallback 2. Stored, not shown | be:entities/ENTITY_TYPE/OBJ_lb_playbook_clause_2.json "Fallback 2 drafting" |
-| obj-lb-playbook-clause.f.fallback-3 | Fallback 3 | `fallback_3` | text | no | no | n/a: words, not an id | the third fallback. A column of today's store; the product puts no ceiling on fallbacks (obj-lb-playbook-clause.r.any-number-of-fallbacks) | be:entities/ENTITY_TYPE/OBJ_lb_playbook_clause_2.json "Fallback 3" |
-| obj-lb-playbook-clause.f.fallback-3-drafting | Fallback 3 drafting | `fallback_3_drafting` | text | no | no | n/a: words, not an id | the contract wording for Fallback 3. Stored, not shown | be:entities/ENTITY_TYPE/OBJ_lb_playbook_clause_2.json "Fallback 3 drafting" |
+| obj-lb-playbook-clause.f.clause-order | clause order | `clause_order` | number | yes | no | n/a: a number, not an id | the place of the clause in the whole playbook, from 1 | be:entities/ENTITY_TYPE/OBJ_lb_playbook_clause_13.json "Order within the playbook (sheet order)." · fe:clavia/playbooks/playbookModel.ts "clause_order: i + 1," |
+| obj-lb-playbook-clause.f.title | title | `title` | text | no | no | n/a: words, not an id | the clause's topic. An empty one shows as "Untitled clause" | be:entities/ENTITY_TYPE/OBJ_lb_playbook_clause_13.json "Shown as Untitled clause when empty." |
+| obj-lb-playbook-clause.f.covers | covers | `covers` | text | no | no | n/a: words, not an id | what the clause covers. Stored and kept, but no screen shows or edits it (obj-lb-playbook-clause.r.covers-and-drafting-are-stored-not-shown) | be:entities/ENTITY_TYPE/OBJ_lb_playbook_clause_13.json "What the clause covers. Stored, not shown." |
+| obj-lb-playbook-clause.f.starting-position | Starting Position | `starting_position` | text | no | no | n/a: words, not an id | the position legal starts from, in plain words. The PM decided publish refuses a clause with none (obj-lb-playbook-version.lb-playbook-publish) | be:entities/ENTITY_TYPE/OBJ_lb_playbook_clause_13.json "Starting Position" · fe:clavia/playbooks/PlaybookView.tsx "'Our ideal position, in plain words.')" |
+| obj-lb-playbook-clause.f.starting-drafting | Starting Position drafting | `starting_drafting` | text | no | no | n/a: words, not an id | the contract wording for the Starting Position. Stored, not shown | be:entities/ENTITY_TYPE/OBJ_lb_playbook_clause_13.json "Starting Position drafting" |
+| obj-lb-playbook-clause.f.not-acceptable | Not acceptable | `not_acceptable` | text | no | no | n/a: words, not an id | what legal will not accept | be:entities/ENTITY_TYPE/OBJ_lb_playbook_clause_13.json "Not acceptable" · fe:clavia/playbooks/PlaybookView.tsx "'What we will not accept.')" |
+| obj-lb-playbook-clause.f.not-acceptable-drafting | Not acceptable drafting | `not_acceptable_drafting` | text | no | no | n/a: words, not an id | the contract wording for Not acceptable. Stored, not shown | be:entities/ENTITY_TYPE/OBJ_lb_playbook_clause_13.json "Not acceptable drafting" |
+| obj-lb-playbook-clause.f.fallback-1 | Fallback 1 | `fallback_1` | text | no | no | n/a: words, not an id | the first position legal can give way to. The columns `fallback_1` to `fallback_4` are today's store; the product puts no ceiling on fallbacks (obj-lb-playbook-clause.r.any-number-of-fallbacks) | be:entities/ENTITY_TYPE/OBJ_lb_playbook_clause_13.json "Fallback" · fe:clavia/playbooks/PlaybookView.tsx "'What we can concede to.'," |
+| obj-lb-playbook-clause.f.fallback-1-drafting | Fallback 1 drafting | `fallback_1_drafting` | text | no | no | n/a: words, not an id | the contract wording for Fallback 1. Stored, not shown | be:entities/ENTITY_TYPE/OBJ_lb_playbook_clause_13.json "Fallback drafting" |
+| obj-lb-playbook-clause.f.fallback-2 | Fallback 2 | `fallback_2` | text | no | no | n/a: words, not an id | the second fallback. A column of today's store; the product puts no ceiling on fallbacks (obj-lb-playbook-clause.r.any-number-of-fallbacks) | be:entities/ENTITY_TYPE/OBJ_lb_playbook_clause_13.json "Fallback 2" |
+| obj-lb-playbook-clause.f.fallback-2-drafting | Fallback 2 drafting | `fallback_2_drafting` | text | no | no | n/a: words, not an id | the contract wording for Fallback 2. Stored, not shown | be:entities/ENTITY_TYPE/OBJ_lb_playbook_clause_13.json "Fallback 2 drafting" |
+| obj-lb-playbook-clause.f.fallback-3 | Fallback 3 | `fallback_3` | text | no | no | n/a: words, not an id | the third fallback. A column of today's store; the product puts no ceiling on fallbacks (obj-lb-playbook-clause.r.any-number-of-fallbacks) | be:entities/ENTITY_TYPE/OBJ_lb_playbook_clause_13.json "Fallback 3" |
+| obj-lb-playbook-clause.f.fallback-3-drafting | Fallback 3 drafting | `fallback_3_drafting` | text | no | no | n/a: words, not an id | the contract wording for Fallback 3. Stored, not shown | be:entities/ENTITY_TYPE/OBJ_lb_playbook_clause_13.json "Fallback 3 drafting" |
 | obj-lb-playbook-clause.f.fallback-4 | Fallback 4 | `fallback_4` | text | no | no | n/a: words, not an id | the fourth fallback, the last column of today's store — the store's limitation, not the product's, which puts no ceiling on fallbacks (obj-lb-playbook-clause.r.any-number-of-fallbacks). On the live object, not in the saved export. Today the deployed import still puts any fifth and later fallback here too, one per line, a gap (`f.import-still-folds-the-fifth-fallback`) | fe:data/playbooks.ts "'fallback_4'," · live:playbook.publish.v3.ts "'fallback_4', 'fallback_4_drafting']" |
-| obj-lb-playbook-clause.f.fallback-4-drafting | Fallback 4 drafting | `fallback_4_drafting` | text | no | no | n/a: words, not an id | the contract wording for Fallback 4. On the live object, not in the saved export. Stored, not shown | fe:data/playbooks.ts "'fallback_4_drafting'," · be:entities/WORKFLOW_DEFINITION/6ae185a8dd4a2e2af451e16b_5.json "'fallback_4', 'fallback_4_drafting']" |
+| obj-lb-playbook-clause.f.fallback-4-drafting | Fallback 4 drafting | `fallback_4_drafting` | text | no | no | n/a: words, not an id | the contract wording for Fallback 4. On the live object, not in the saved export. Stored, not shown | fe:data/playbooks.ts "'fallback_4_drafting'," · be:entities/WORKFLOW_DEFINITION/6ae185a8dd4a2e2af451e16b_23.json "'fallback_4', 'fallback_4_drafting']" |
 | obj-lb-playbook-clause.f.created-time | created | `createdTime` | date | no | no | n/a: a time, not an id | when the row was made. The platform stamps it | fe:data/playbooks.ts "createdTime?: number" |
 | obj-lb-playbook-clause.f.modified-time | modified | `modifiedTime` | date | no | no | n/a: a time, not an id | when the row was last saved. The platform stamps it | fe:data/playbooks.ts "modifiedTime?: number" |
 
@@ -64,7 +64,7 @@ fe:data/playbooks.ts "properties map, so a payload short of one of these blanks 
 
 ## 3. States
 None: a clause row has no status field. It exists or it is deleted
-(be:entities/ENTITY_TYPE/OBJ_lb_playbook_clause_2.json "required"). Whether a clause can be
+(be:entities/ENTITY_TYPE/OBJ_lb_playbook_clause_13.json "required"). Whether a clause can be
 changed follows its playbook and which version is on screen: only the newest version is editable
 (fe:clavia/playbooks/PlaybookView.tsx "const editable = vi == null").
 
@@ -78,7 +78,7 @@ None: this thing has no part-way state.
 ## 6. Links it stores
 | id | to | stored at | how many | enforced by | depends on | if target deleted | if target archived | if target merged | if holder copied | source |
 |---|---|---|---|---|---|---|---|---|---|---|
-| obj-lb-playbook-clause.l.playbook | obj-lb-playbook | `playbook` (the playbook's `playbook_key`) | one | nothing | id only | cascade obj-lb-playbook.lb-playbook-archive-delete.r.a-real-delete-takes-clauses-and-versions | keep obj-lb-playbook.lb-playbook-archive-archive.r.archive-keeps-clauses-and-versions | n/a: playbooks are never merged; no automation folds two into one | n/a: a clause is never copied on its own; a playbook copy writes new clause rows under new keys that name the new playbook (obj-lb-playbook.lb-playbook-duplicate) | be:entities/ENTITY_TYPE/OBJ_lb_playbook_clause_2.json "ENTITY_ID:OBJ_lb_playbook" · be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_5.json "Remove a page of its clause rows" |
+| obj-lb-playbook-clause.l.playbook | obj-lb-playbook | `playbook` (the playbook's `playbook_key`) | one | nothing | id only | cascade obj-lb-playbook.lb-playbook-archive-delete.r.a-real-delete-takes-clauses-and-versions | keep obj-lb-playbook.lb-playbook-archive-archive.r.archive-keeps-clauses-and-versions | n/a: playbooks are never merged; no automation folds two into one | n/a: a clause is never copied on its own; a playbook copy writes new clause rows under new keys that name the new playbook (obj-lb-playbook.lb-playbook-duplicate) | be:entities/ENTITY_TYPE/OBJ_lb_playbook_clause_13.json "ENTITY_ID:OBJ_lb_playbook" · be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_21.json "Remove a page of its clause rows" |
 
 The store declares this as a reference to the playbook, but nothing stops a row that names a key no
 playbook holds. The delete automation removes the clause rows itself before it removes the playbook.
@@ -200,7 +200,7 @@ questions: []
 examples: [obj-lb-playbook-clause.x.the-last-clause-takes-the-section-with-it]
 proofs: []
 sources:
-  - be:entities/ENTITY_TYPE/OBJ_lb_playbook_clause_2.json "Section name; unique within a playbook. A section exists while it has clauses."
+  - be:entities/ENTITY_TYPE/OBJ_lb_playbook_clause_13.json "Section name; unique within a playbook. A section exists while it has clauses."
   - fe:clavia/playbooks/playbookModel.ts "const name = c.section"
   - fe:clavia/playbooks/PlaybookView.tsx "a section's name lives on its clauses, so renaming it renames them all"
 ```
@@ -318,8 +318,8 @@ proofs: []
 sources:
   - fe:data/playbooks.ts "export const MAX_FALLBACKS = 4"
   - fe:clavia/playbooks/PlaybookView.tsx "{c.fallbacks.length < MAX_FALLBACKS && ("
-  - be:entities/WORKFLOW_DEFINITION/6ae1a3d90b29da15b98ab40e_7.json "Clavia holds four fallbacks. Anything beyond the fourth is appended onto"
-  - be:entities/WORKFLOW_DEFINITION/6ae9162c9be7ac5b0797fb4b_3.json "A clause holds at most four fallbacks (fallback_1 to fallback_4)"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a3d90b29da15b98ab40e_25.json "Clavia holds four fallbacks. Anything beyond the fourth is appended onto"
+  - be:entities/WORKFLOW_DEFINITION/6ae9162c9be7ac5b0797fb4b_29.json "A clause holds at most four fallbacks (fallback_1 to fallback_4)"
 ```
 
 ```example
@@ -545,7 +545,7 @@ proofs: []
 sources:
   - pm:answers.md "no, read only: the clauses of an archived playbook cannot be edited, added or removed; to change it, restore it to a draft first"
   - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "const latest = owner && current === last"
-  - be:entities/WORKFLOW_DEFINITION/6ae9162c9be7ac5b0797fb4b_3.json "This playbook is archived. Restore it to drafts first to change it. Nothing was written."
+  - be:entities/WORKFLOW_DEFINITION/6ae9162c9be7ac5b0797fb4b_29.json "This playbook is archived. Restore it to drafts first to change it. Nothing was written."
 ```
 
 **Today it is not so**: whether the sheet can be typed in depends only on who is looking and which
@@ -583,8 +583,8 @@ questions: [q.obj-lb-playbook-clause-covers-and-drafting-hidden]
 examples: [obj-lb-playbook-clause.x.drafting-wording-is-kept-unseen]
 proofs: []
 sources:
-  - be:entities/ENTITY_TYPE/OBJ_lb_playbook_clause_2.json "What the clause covers. Stored, not shown."
-  - be:entities/WORKFLOW_DEFINITION/6ae1a3d90b29da15b98ab40e_7.json "rec['starting_drafting'] = ''"
+  - be:entities/ENTITY_TYPE/OBJ_lb_playbook_clause_13.json "What the clause covers. Stored, not shown."
+  - be:entities/WORKFLOW_DEFINITION/6ae1a3d90b29da15b98ab40e_25.json "rec['starting_drafting'] = ''"
 ```
 
 ```example
@@ -607,28 +607,28 @@ proof: none
 | create | obj-lb-playbook-clause.add | fe:clavia/playbooks/playbookEdits.ts "return { op: 'add_clause', clauseKey: c.id, section, afterKey, fields: clauseWords(c) }" |
 | update | obj-lb-playbook-clause.edit | fe:clavia/playbooks/playbookEdits.ts "if (Object.keys(fields).length) return { op: 'edit_clause', clauseKey: c.id, fields }" |
 | delete | obj-lb-playbook-clause.remove | fe:clavia/playbooks/playbookEdits.ts "if (gone.length) return { op: 'remove_clauses', clauseKeys: gone }" |
-| archive | n/a: a clause has no archived state; it is in its playbook or deleted | be:entities/ENTITY_TYPE/OBJ_lb_playbook_clause_2.json "One clause of a playbook, in sheet order" |
+| archive | n/a: a clause has no archived state; it is in its playbook or deleted | be:entities/ENTITY_TYPE/OBJ_lb_playbook_clause_13.json "One clause of a playbook, in sheet order" |
 | restore | n/a: a deleted clause is not restored on its own. The sheet's Undo writes it again through obj-lb-playbook-clause.add, and restoring a whole version is obj-lb-playbook.lb-playbook-restore-version | fe:clavia/playbooks/PlaybookView.tsx "action: { label: 'Undo'" |
 | move | n/a: a clause cannot move to another playbook; nothing writes a new `playbook` value on an existing row. Moving it inside its playbook is obj-lb-playbook-clause.reorder | fe:clavia/playbooks/playbookModel.ts "playbook: playbookKey," |
 | copy | n/a: a clause is never copied on its own; copying a playbook copies its clauses, and that is obj-lb-playbook.lb-playbook-duplicate | live:playbook.duplicate.v2.ts "Copy the clauses under the new keys" |
-| merge | n/a: clauses are never merged | be:entities/ENTITY_TYPE/OBJ_lb_playbook_clause_2.json "One clause of a playbook, in sheet order" |
+| merge | n/a: clauses are never merged | be:entities/ENTITY_TYPE/OBJ_lb_playbook_clause_13.json "One clause of a playbook, in sheet order" |
 | reorder | obj-lb-playbook-clause.reorder | fe:clavia/playbooks/PlaybookView.tsx "The clauses are written in their new order; `section_order` and" |
 | rename a section | obj-lb-playbook-clause.rename-section | fe:clavia/playbooks/PlaybookView.tsx "const renameSection = (from: string, to: string, quiet = false) => {" |
 
 Every clause change starts obj-lb-playbook.lb-playbook-on-clause-change, which stamps the playbook's
-`updated_at` (be:entities/WORKFLOW_DEFINITION/6ae1882cc683b83e439326f7_1.json "OBJ_lb_playbook_clause").
+`updated_at` (be:entities/WORKFLOW_DEFINITION/6ae1882cc683b83e439326f7_14.json "OBJ_lb_playbook_clause").
 
 ## 11. History rule
 | id | action | record written | copies fields | name readable after target delete | kept for | source |
 |---|---|---|---|---|---|---|
-| obj-lb-playbook-clause.history.none | obj-lb-playbook-clause.add, obj-lb-playbook-clause.edit, obj-lb-playbook-clause.remove, obj-lb-playbook-clause.reorder, obj-lb-playbook-clause.rename-section | none: no clause write leaves a history, audit, log or activity row. The only trace is the playbook's `updated_at`, which the clause trigger stamps. A clause's wording at a past time is kept only in a version's snapshot, which publish writes | n/a: no history row is written, so no field is copied into one | n/a: no history row is written, so there is no copied name to read back | n/a: nothing is kept; see the keep rule below | be:entities/WORKFLOW_DEFINITION/6ae1882cc683b83e439326f7_1.json "Stamps a playbook's updated_at whenever one of its clause rows is created, updated or deleted" |
+| obj-lb-playbook-clause.history.none | obj-lb-playbook-clause.add, obj-lb-playbook-clause.edit, obj-lb-playbook-clause.remove, obj-lb-playbook-clause.reorder, obj-lb-playbook-clause.rename-section | none: no clause write leaves a history, audit, log or activity row. The only trace is the playbook's `updated_at`, which the clause trigger stamps. A clause's wording at a past time is kept only in a version's snapshot, which publish writes | n/a: no history row is written, so no field is copied into one | n/a: no history row is written, so there is no copied name to read back | n/a: nothing is kept; see the keep rule below | be:entities/WORKFLOW_DEFINITION/6ae1882cc683b83e439326f7_14.json "Stamps a playbook's updated_at whenever one of its clause rows is created, updated or deleted" |
 
 No field of a clause is personal. The wording is a legal position, not a person's data.
 
 ## 12. Keep and erase rule
 | id | rule | duty | source |
 |---|---|---|---|
-| obj-lb-playbook-clause.keep.with-the-playbook | A clause is kept as long as its playbook, or until a person deletes it. A real delete of the playbook erases all its clauses. Restoring a version deletes the clauses that version does not hold, and bringing the agent's playbook in deletes the clauses the agent's copy no longer holds; a clause a contract review cites goes too, and the review reads it from the version it pinned (decided, dec.2026-11-02.playbook-versions-and-history). Today restore still keeps a cited clause, a gap. Nothing removes a clause on a timer | n/a: no duty in part-0-front/goals-duties-cost.md names playbook clauses | be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_5.json "Remove a page of its clause rows" · pm:answers.md "a clause a review cites is removed from the draft, by hand, by Restore and by the agent's import alike" · be:entities/WORKFLOW_DEFINITION/6ae185a8dd4a2e2af451e16b_5.json "deletes the clause rows the snapshot does not hold unless a contract review cites them" · be:entities/WORKFLOW_DEFINITION/6ae1a3d90b29da15b98ab40e_7.json "Remove the clause rows the Enterprise Brain playbook no longer holds" |
+| obj-lb-playbook-clause.keep.with-the-playbook | A clause is kept as long as its playbook, or until a person deletes it. A real delete of the playbook erases all its clauses. Restoring a version deletes the clauses that version does not hold, and bringing the agent's playbook in deletes the clauses the agent's copy no longer holds; a clause a contract review cites goes too, and the review reads it from the version it pinned (decided, dec.2026-11-02.playbook-versions-and-history). Today restore still keeps a cited clause, a gap. Nothing removes a clause on a timer | n/a: no duty in part-0-front/goals-duties-cost.md names playbook clauses | be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_21.json "Remove a page of its clause rows" · pm:answers.md "a clause a review cites is removed from the draft, by hand, by Restore and by the agent's import alike" · be:entities/WORKFLOW_DEFINITION/6ae185a8dd4a2e2af451e16b_23.json "deletes the clause rows the snapshot does not hold unless a contract review cites them" · be:entities/WORKFLOW_DEFINITION/6ae1a3d90b29da15b98ab40e_25.json "Remove the clause rows the Enterprise Brain playbook no longer holds" |
 
 ## 13. Conflicts
 None: the saved export and the live object disagree on the fourth fallback, but the live object was

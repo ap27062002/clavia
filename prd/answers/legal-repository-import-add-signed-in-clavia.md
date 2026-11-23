@@ -35,9 +35,9 @@ In process row (legal-repository-import.r.a-clavia-import-shows-no-in-process-ro
 is built yet.
 
 Intake today: Connect events drive its updates, received by its event automation
-(be:entities/WORKFLOW_DEFINITION/6aeb754d03b6cd105ecc1f74_1.json "Legal Intake | DocuSign Event | everyone signed"), and the Sync every 20 minutes is the backstop
-(be:entities/WORKFLOW_DEFINITION/6ae5ad503687116aeda74a8d_5.json "Every 20 minutes (DocuSign is read at most once per envelope in 16)"), and both read the envelope back through `Legal Intake | DocuSign`
-(be:entities/WORKFLOW_DEFINITION/6ae5ad4f6db84f2d75f8c4c9_12.json "read it back (op sync: who signed, a decline, a void, and once complete DocuSign's signed PDF as each document's next version)"),
+(be:entities/WORKFLOW_DEFINITION/6aeb754d03b6cd105ecc1f74_2.json "Legal Intake | DocuSign Event | everyone signed"), and the Sync every 20 minutes is the backstop
+(be:entities/WORKFLOW_DEFINITION/6ae5ad503687116aeda74a8d_21.json "Every 20 minutes (DocuSign is read at most once per envelope in 16)"), and both read the envelope back through `Legal Intake | DocuSign`
+(be:entities/WORKFLOW_DEFINITION/6ae5ad4f6db84f2d75f8c4c9_38.json "read it back (op sync: who signed, a decline, a void, and once complete DocuSign's signed PDF as each document's next version)"),
 with the one company DocuSign account
 (legal-request.r.one-company-docusign-account-connected-by-admins). Neither has a book page yet.
 This action is a new step on the same two ways in, not a change to Intake's. A document still

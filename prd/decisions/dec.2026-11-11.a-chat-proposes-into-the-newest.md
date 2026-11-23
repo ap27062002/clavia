@@ -54,7 +54,7 @@ Each person who asks for a change from a chat while an older version is on show:
 The PM team is the reference: pm:request-2026-11-10-every-version-editable.md "every version is editable and user can perform all the actions as in the latest version". That asks that Clavia's edits reach every version; it does not say through which door. The PM's 9A says the side pane works on the version on show (pm:answers.md "a run, Apply and Undo work on the version on show"), so an older version already has Clavia's edits through its own pane. The first option meets the request that way and keeps the chat as it is.
 
 ### 4. What our code does today
-Clavia's chat edits go into the document's one live doc and name its current version (today.md t.40): be:entities/WORKFLOW_DEFINITION/6aed5648ad938653b0173d49_9.json "out.writePath = '/api/doc/' + aid + '/ops'" and be:entities/WORKFLOW_DEFINITION/6aed5648ad938653b0173d49_9.json "Object cv = d.currentVersion". The rule legal-document.propose-edits-by-chat.r.which-version-a-chat-proposes-into is unknown, not built yet.
+Clavia's chat edits go into the document's one live doc and name its current version (today.md t.40): be:entities/WORKFLOW_DEFINITION/6aed5648ad938653b0173d49_23.json "out.writePath = '/api/doc/' + aid + '/ops'" and be:entities/WORKFLOW_DEFINITION/6aed5648ad938653b0173d49_23.json "Object cv = d.currentVersion". The rule legal-document.propose-edits-by-chat.r.which-version-a-chat-proposes-into is unknown, not built yet.
 
 ### 5. Options
 1. The newest version, as today; an older version is changed through Ask Clavia in its own side pane (recommended).

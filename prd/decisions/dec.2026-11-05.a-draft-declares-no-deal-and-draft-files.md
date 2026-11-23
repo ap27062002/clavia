@@ -33,7 +33,7 @@ may_change_if: Update Draft stops writing either field, or a file entry needs a 
 ## 3. Why
 **What was done on orbit UAT, 2026-11-05.** `legal_request` v4 declares (the export is v5, which then added `heldFiles`) `noDeal` as a boolean and
 `draftFiles` as a list of objects with `name`, `source`, `sourceType`, `fileType` and `mimeType`, more
-keys allowed (`be:entities/ENTITY_TYPE/legal_request_5.json "Draft files"`). The 98 rows that already
+keys allowed (`be:entities/ENTITY_TYPE/legal_request_21.json "Draft files"`). The 98 rows that already
 held these keys all fit. The same title edit that was refused before now saves. The finding
 `f.a-draft-writes-two-columns-the-record-does-not-declare` is closed by this, not yet verified on the
 deployed app.

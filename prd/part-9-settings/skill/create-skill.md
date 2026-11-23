@@ -51,7 +51,7 @@ examples: [skill.create-skill.x.ana-creates-one, skill.create-skill.x.a-guest-is
 proofs: []
 sources:
   - pm:answers.md "anyone signed in adds a skill; each person changes and deletes only the skills they added"
-  - be:entities/WORKFLOW_DEFINITION/6afb046bd2aaf318a5db7891_4.json "Not signed in. Nothing was saved."
+  - be:entities/WORKFLOW_DEFINITION/6afb046bd2aaf318a5db7891_5.json "Not signed in. Nothing was saved."
 ```
 
 #### skill.create-skill.r.a-name-and-a-description · A skill needs a name and a description
@@ -69,7 +69,7 @@ questions: [q.skill-the-screen-copies-the-enterprise-chat, q.skill-create-requir
 examples: [skill.create-skill.x.an-empty-name]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6afb046bd2aaf318a5db7891_4.json "A skill needs a name."
+  - be:entities/WORKFLOW_DEFINITION/6afb046bd2aaf318a5db7891_5.json "A skill needs a name."
   - fe:clavia/settings/SkillsTab.tsx "const ready = name.trim() !== '' && description.trim() !== '' && !busy"
   - pm:answers.md "they should surely have the asterisk mark"
 ```
@@ -89,8 +89,8 @@ questions: [q.skill-length-limits]
 examples: [skill.create-skill.x.a-long-name]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6afb046bd2aaf318a5db7891_4.json "A skill name can be at most 100 characters."
-  - be:entities/WORKFLOW_DEFINITION/6afb046bd2aaf318a5db7891_4.json "A skill can be at most 100,000 characters."
+  - be:entities/WORKFLOW_DEFINITION/6afb046bd2aaf318a5db7891_5.json "A skill name can be at most 100 characters."
+  - be:entities/WORKFLOW_DEFINITION/6afb046bd2aaf318a5db7891_5.json "A skill can be at most 100,000 characters."
 ```
 
 The developer set the three limits; nobody has decided them, and a limit is a permission door.
@@ -110,7 +110,7 @@ questions: [q.skill-the-screen-copies-the-enterprise-chat]
 examples: [skill.create-skill.x.ana-creates-one]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6afb046bd2aaf318a5db7891_4.json "String md = '---\\nname: ' + q(name)"
+  - be:entities/WORKFLOW_DEFINITION/6afb046bd2aaf318a5db7891_5.json "String md = '---\\nname: ' + q(name)"
 ```
 
 #### skill.create-skill.r.created-opens-the-editor · A new skill opens in the editor

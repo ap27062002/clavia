@@ -35,7 +35,7 @@ newest. The toast says "Restored v<n> into the draft. Publish to make it live.",
 the automation kept because a review cites it (fe:clavia/playbooks/playbookTitleMenu.ts "Kept because a review cites"). A refusal
 shows the automation's own words. v5 of the automation is deployed and is the export quoted here
 (LB-307). Since v5 it refuses an anonymous caller first
-(be:entities/WORKFLOW_DEFINITION/6ae185a8dd4a2e2af451e16b_5.json "Sign in to restore a playbook version. Nothing was written."),
+(be:entities/WORKFLOW_DEFINITION/6ae185a8dd4a2e2af451e16b_23.json "Sign in to restore a playbook version. Nothing was written."),
 then anyone but the owner, then an archived playbook, and it never writes the status. Today the
 automation lets only the owner restore and writes no
 history row (be:docs/automations/lb-playbook-restore-version.md "A restore writes no history row"),

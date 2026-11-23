@@ -17,7 +17,7 @@ the adapted list turned round before it is drawn —
 `fe:data/intakeRecords.ts ".map(adaptActivity)"` — so the keys and their order
 are the ones chosen here and the thread still reads oldest-first), and the three automations that used
 to allocate the number now write to `legal_activity`, whose rows carry no number to allocate
-(`be:entities/WORKFLOW_DEFINITION/6ae1a21ce88be842a131aa2f_6.json "legal_activity"`).
+(`be:entities/WORKFLOW_DEFINITION/6ae1a21ce88be842a131aa2f_25.json "legal_activity"`).
 
 So the first key of the ordering is gone, and with it the only record of which of two writes landed
 first. Ticket LB-52, which the old code's comment named as the open fix for two posts sharing a

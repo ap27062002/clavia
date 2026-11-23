@@ -49,7 +49,7 @@ examples: [skill.edit-skill.x.ben-cannot-change-anas, skill.edit-skill.x.ana-cha
 proofs: []
 sources:
   - pm:answers.md "each person changes and deletes only the skills they added"
-  - be:entities/WORKFLOW_DEFINITION/6afb046bd2aaf318a5db7891_4.json "Only the person who added a skill can change or delete it."
+  - be:entities/WORKFLOW_DEFINITION/6afb046bd2aaf318a5db7891_5.json "Only the person who added a skill can change or delete it."
   - fe:clavia/settings/SkillsTab.tsx "readOnly={!skill.mine}"
 ```
 
@@ -68,7 +68,7 @@ questions: [q.skill-the-screen-copies-the-enterprise-chat]
 examples: [skill.edit-skill.x.ana-changes-hers]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6afb046bd2aaf318a5db7891_4.json "Save the skill's name, description and text"
+  - be:entities/WORKFLOW_DEFINITION/6afb046bd2aaf318a5db7891_5.json "Save the skill's name, description and text"
   - fe:clavia/settings/SkillsTab.tsx "disabled={!changed || busy}"
 ```
 
@@ -87,7 +87,7 @@ questions: []
 examples: [skill.edit-skill.x.deleted-in-another-tab]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6afb046bd2aaf318a5db7891_4.json "That skill is gone. It may have been deleted."
+  - be:entities/WORKFLOW_DEFINITION/6afb046bd2aaf318a5db7891_5.json "That skill is gone. It may have been deleted."
   - fe:clavia/settings/SkillsTab.tsx "setFailed(failureMessage(e, 'The skill was not saved. Try again.'))"
 ```
 

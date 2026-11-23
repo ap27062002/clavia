@@ -12,7 +12,7 @@ A request's thread is where legal talks to itself, and when this was asked the a
 to it had no idea who was writing. `Legal Intake | Add Note` did not load the request it posts on, so
 there was nothing for it to measure a person against; the single thing it checked before writing was
 that some words were given
-(`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_7.json "an empty note"`). Anybody
+(`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_30.json "an empty note"`). Anybody
 signed in to the workspace could therefore post on any request whose id they held.
 
 This was not always so. The automation LB-72 replaced resolved the acting member and turned away
@@ -23,7 +23,7 @@ move to the new layer took a check away without replacing it. Who should be allo
 **Since this was decided, the gate was built and then taken out again.** LB-84 put the missing read
 and a test back into `Legal Intake | Add Note` in version 4. Version 5, the deployed definition the
 book now cites, took the test out again under dec.2026-10-31.intake-people-are-platform-users, in
-its own words (`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_7.json "no role is checked; roles come later"`). Neither
+its own words (`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_30.json "no role is checked; roles come later"`). Neither
 unmakes this decision: the rule it carries is still the rule. Where the code parts company with it is
 set out in §3.
 
@@ -56,10 +56,10 @@ requester only on the request they submitted, and so met three of the four the a
 the deal team. Version 5 removed that test under dec.2026-10-31.intake-people-are-platform-users,
 and since dec.2026-11-02.no-member-records nothing reads a member row at all. The run still decides
 before it writes
-(`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_7.json "verdict: mayAct ? 'allow' : 'deny'"`,
-`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_7.json "{{ n_3ba3q.outputs.result.message }}"`),
+(`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_30.json "verdict: mayAct ? 'allow' : 'deny'"`,
+`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_30.json "{{ n_3ba3q.outputs.result.message }}"`),
 but the only callers it refuses are those not signed in
-(`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_7.json "You are not signed in, so nothing was recorded."`). So the deal team is let in today, and so is
+(`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_30.json "You are not signed in, so nothing was recorded."`). So the deal team is let in today, and so is
 everybody else who is signed in, which this rule refuses. That is the gap again, whole, and
 `f.add-note-is-not-gated` in `prd-work/findings.md` carries it.
 

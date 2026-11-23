@@ -31,11 +31,11 @@ clause rows. A first import makes a new draft; a later one updates the same play
 `source_eb_playbook_id`.
 
 **Version 7 is deployed, and it is the export quoted here** (LB-306). It refuses an anonymous
-caller before it reads anything (be:entities/WORKFLOW_DEFINITION/6ae1a3d90b29da15b98ab40e_7.json "Sign in to import playbooks. An anonymous caller cannot import, and nothing was written."),
+caller before it reads anything (be:entities/WORKFLOW_DEFINITION/6ae1a3d90b29da15b98ab40e_25.json "Sign in to import playbooks. An anonymous caller cannot import, and nothing was written."),
 finds our playbook by `source_eb_playbook_id` alone, and reads the clause rows of these playbooks
 only, page by page. The PM decided an import writes no version row
 (obj-lb-playbook-version.r.a-version-is-made-only-on-publish-and-duplicate), and v7 writes none
-(be:entities/WORKFLOW_DEFINITION/6ae1a3d90b29da15b98ab40e_7.json "It writes no version: a version is what a publish takes").
+(be:entities/WORKFLOW_DEFINITION/6ae1a3d90b29da15b98ab40e_25.json "It writes no version: a version is what a publish takes").
 
 The newer-wins check is in the browser, not in the automation. Before the call, until LB-765 the
 browser also wrote our row itself to tag it, with no server check
@@ -105,8 +105,8 @@ questions: []
 examples: [obj-lb-playbook.lb-playbook-import-from-eb.x.build-with-ai-makes-a-draft]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6ae1a3d90b29da15b98ab40e_7.json "Create the new playbook drafts"
-  - be:entities/WORKFLOW_DEFINITION/6ae1a3d90b29da15b98ab40e_7.json "def base = prefix + slug(ebName)"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a3d90b29da15b98ab40e_25.json "Create the new playbook drafts"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a3d90b29da15b98ab40e_25.json "def base = prefix + slug(ebName)"
   - fe:clavia/playbooks/ImportAgentPlaybook.tsx "if (mode === 'move' || (mode === 'dock' && cannotClose.current)) into(landed.playbook_key)"
 ```
 
@@ -167,8 +167,8 @@ questions: []
 examples: [obj-lb-playbook.lb-playbook-import-from-eb.x.the-agent-adds-a-clause]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6ae1a3d90b29da15b98ab40e_7.json "Refresh the playbooks an earlier import already created"
-  - be:entities/WORKFLOW_DEFINITION/6ae1a3d90b29da15b98ab40e_7.json "Write the clause rows"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a3d90b29da15b98ab40e_25.json "Refresh the playbooks an earlier import already created"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a3d90b29da15b98ab40e_25.json "Write the clause rows"
 ```
 
 On a published playbook the change is unpublished work: reviews keep the published version until
@@ -195,12 +195,12 @@ examples: [obj-lb-playbook.lb-playbook-import-from-eb.x.an-archived-playbook-is-
 proofs: []
 sources:
   - pm:answers.md "the clauses of an archived playbook cannot be edited, added or removed; to change it, restore it to a draft first"
-  - be:entities/WORKFLOW_DEFINITION/6ae1a3d90b29da15b98ab40e_7.json "is archived, so this import was not applied. Restore it to a draft first."
+  - be:entities/WORKFLOW_DEFINITION/6ae1a3d90b29da15b98ab40e_25.json "is archived, so this import was not applied. Restore it to a draft first."
 ```
 
 This is obj-lb-playbook-clause.r.an-archived-playbooks-clauses-are-read-only for the import. Since
 v7 the import skips an archived playbook and writes nothing for it
-(be:entities/WORKFLOW_DEFINITION/6ae1a3d90b29da15b98ab40e_7.json "is archived, so this import was not applied. Restore it to a draft first."),
+(be:entities/WORKFLOW_DEFINITION/6ae1a3d90b29da15b98ab40e_25.json "is archived, so this import was not applied. Restore it to a draft first."),
 which closes the server half of f.playbook-import-writes-into-archived. The rule stays `decided`
 until a release-to-test run proves it.
 
@@ -225,7 +225,7 @@ sources:
 
 Names are compared as obj-lb-playbook.rename.r.how-a-live-name-is-compared says. A draft may hold any
 name; the check comes when it is published. Since v7 a later import keeps our name when another
-playbook already holds the agent's name (be:entities/WORKFLOW_DEFINITION/6ae1a3d90b29da15b98ab40e_7.json "Keep our name when the Enterprise Brain name is taken by another playbook."),
+playbook already holds the agent's name (be:entities/WORKFLOW_DEFINITION/6ae1a3d90b29da15b98ab40e_25.json "Keep our name when the Enterprise Brain name is taken by another playbook."),
 and says so in its message. Today's code is wider than this rule: it also keeps our name when the
 other playbook is a draft or archived, and it compares the exact text, not case and outer spaces.
 So f.playbook-import-ignores-live-names is now that smaller gap. A first import with a taken name
@@ -246,7 +246,7 @@ questions: [q.obj-lb-playbook-import-first-taken-name]
 examples: [obj-lb-playbook.lb-playbook-import-from-eb.x.a-first-import-meets-a-taken-name]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6ae1a3d90b29da15b98ab40e_7.json "new playbook(s) share their Enterprise Brain name with an existing playbook"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a3d90b29da15b98ab40e_25.json "new playbook(s) share their Enterprise Brain name with an existing playbook"
 ```
 
 No PM answer covers this case. A draft may hold any name until it is published
@@ -269,7 +269,7 @@ examples: [obj-lb-playbook.lb-playbook-import-from-eb.x.a-cited-clause-is-droppe
 proofs: []
 sources:
   - pm:answers.md "a clause a review cites is removed from the draft, by hand, by Restore and by the agent's import alike"
-  - be:entities/WORKFLOW_DEFINITION/6ae1a3d90b29da15b98ab40e_7.json "Remove the clause rows the Enterprise Brain playbook no longer holds"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a3d90b29da15b98ab40e_25.json "Remove the clause rows the Enterprise Brain playbook no longer holds"
 ```
 
 The import already does this. Restore does not yet: it keeps a cited clause, which is now the gap
@@ -291,7 +291,7 @@ examples: [obj-lb-playbook.lb-playbook-import-from-eb.x.an-editor-is-skipped]
 proofs: []
 sources:
   - pm:answers.md "besides its owner, anyone who can open the chat behind a playbook may edit it"
-  - be:entities/WORKFLOW_DEFINITION/6ae1a3d90b29da15b98ab40e_7.json "can import into it. Nothing was written for it."
+  - be:entities/WORKFLOW_DEFINITION/6ae1a3d90b29da15b98ab40e_25.json "can import into it. Nothing was written for it."
 ```
 
 **Today the import is the owner's alone**: it skips anyone else with "Only the owner of playbook <key>
@@ -335,14 +335,14 @@ questions: []
 examples: [obj-lb-playbook.lb-playbook-import-from-eb.x.the-clause-step-fails]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6ae1a3d90b29da15b98ab40e_7.json "Create the new playbook drafts"
-  - be:entities/WORKFLOW_DEFINITION/6ae1a3d90b29da15b98ab40e_7.json "Write the clause rows"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a3d90b29da15b98ab40e_25.json "Create the new playbook drafts"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a3d90b29da15b98ab40e_25.json "Write the clause rows"
 ```
 
 The import reads at most 500 playbooks, and says so in its message when there are more
-(be:entities/WORKFLOW_DEFINITION/6ae1a3d90b29da15b98ab40e_7.json "More than 500 playbooks exist, so a generated key may collide."). Since v7 it reads the
+(be:entities/WORKFLOW_DEFINITION/6ae1a3d90b29da15b98ab40e_25.json "More than 500 playbooks exist, so a generated key may collide."). Since v7 it reads the
 clause rows of the playbooks it imports into page by page, so the old 500 clause row cap is gone
-(be:entities/WORKFLOW_DEFINITION/6ae1a3d90b29da15b98ab40e_7.json "While more clause rows of these playbooks remain").
+(be:entities/WORKFLOW_DEFINITION/6ae1a3d90b29da15b98ab40e_25.json "While more clause rows of these playbooks remain").
 
 ## 3. Examples
 

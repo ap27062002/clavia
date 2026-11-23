@@ -31,7 +31,7 @@ no-code-yet`, for one gap: the delete is to run in an automation that checks the
 (obj-lb-playbook-clause.r.the-browser-writes-clause-rows-itself). A clause delete asks first, as a
 section delete does.
 For the first gap, op `remove_clauses` of the edit automation now deletes only clauses of this
-playbook (be:entities/WORKFLOW_DEFINITION/6ae9162c9be7ac5b0797fb4b_3.json "ks.each { k -> deleted << [clause_key: k, id: byKey[k].id] }"). The browser does not use it yet,
+playbook (be:entities/WORKFLOW_DEFINITION/6ae9162c9be7ac5b0797fb4b_29.json "ks.each { k -> deleted << [clause_key: k, id: byKey[k].id] }"). The browser does not use it yet,
 so this page keeps `ours: no-code-yet`.
 
 The clauses after it are numbered again (obj-lb-playbook-clause.r.order-is-worked-out-on-each-save),
@@ -129,7 +129,7 @@ sources:
   - fe:clavia/playbooks/PlaybookView.tsx "change((p) => void (p.clauses = p.clauses.filter((c) => c.section !== name)))"
   - fe:clavia/playbooks/playbookEdits.ts "if (gone.length) return { op: 'remove_clauses', clauseKeys: gone }"
   - fe:clavia/playbooks/PlaybookView.tsx "toast(`Deleted “${c.topic || 'Untitled clause'}”`, { action: { label: 'Undo', onClick: () => change((p) => void (p.clauses = before)) } })"
-  - be:entities/WORKFLOW_DEFINITION/6ae9162c9be7ac5b0797fb4b_3.json "List list2 = L.findAll { !(it.key in ks) }"
+  - be:entities/WORKFLOW_DEFINITION/6ae9162c9be7ac5b0797fb4b_29.json "List list2 = L.findAll { !(it.key in ks) }"
 ```
 
 A section's clauses are deleted one by one. If one delete fails, the ones before it are gone and the
@@ -151,8 +151,8 @@ examples: [obj-lb-playbook-clause.remove.x.v1-still-holds-liability]
 proofs: []
 sources:
   - pm:answers.md "a version is saved only on publish and on duplicate"
-  - be:entities/WORKFLOW_DEFINITION/6ae185a8dd4a2e2af451e16b_5.json "upserts the snapshot's clause rows"
-  - be:entities/WORKFLOW_DEFINITION/6ae185a8dd4a2e2af451e16b_5.json "def ck = key + '-' + id"
+  - be:entities/WORKFLOW_DEFINITION/6ae185a8dd4a2e2af451e16b_23.json "upserts the snapshot's clause rows"
+  - be:entities/WORKFLOW_DEFINITION/6ae185a8dd4a2e2af451e16b_23.json "def ck = key + '-' + id"
 ```
 
 A delete writes no version, so the published version is not changed either. Reviews keep reading
@@ -176,7 +176,7 @@ proofs: []
 sources:
   - pm:answers.md "remove it, and the review uses its version"
   - pm:answers.md "a clause a review cites is removed from the draft, by hand, by Restore and by the agent's import alike, and the review keeps working because it reads the clause from the version it pinned"
-  - be:entities/WORKFLOW_DEFINITION/6ae1a21ce88be842a131aa2f_6.json "pins the published playbook version"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a21ce88be842a131aa2f_25.json "pins the published playbook version"
 ```
 
 The sheet already deletes such a clause with no check. The store declares the review clause's `playbook_clause`
@@ -344,6 +344,6 @@ answer: the first option — pm:answers.md "remove it, and the review uses its v
 ```
 
 It was recommended because a review grades against the version it pinned when it started
-(be:entities/WORKFLOW_DEFINITION/6ae1a21ce88be842a131aa2f_6.json "pins the published playbook version"),
+(be:entities/WORKFLOW_DEFINITION/6ae1a21ce88be842a131aa2f_25.json "pins the published playbook version"),
 and that version keeps the clause (obj-lb-playbook-clause.remove.r.versions-keep-a-removed-clause).
 It is a one-way door because it decides whether a delete may leave a review pointing at nothing; the PM chose that it may.

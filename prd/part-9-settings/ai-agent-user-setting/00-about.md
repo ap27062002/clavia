@@ -33,11 +33,11 @@ agent can read them later. Whether and how it does is open with the PM
 ## 2. Fields
 | id | name | stored as | type | required | personal | holds ids of | meaning | source |
 |---|---|---|---|---|---|---|---|---|
-| ai-agent-user-setting.f.id | row id | `id` | text | yes | no | n/a: it is the person's platform user id, and people are platform users, not a thing of this book (dec.2026-10-31.intake-people-are-platform-users) | the row's own id, which is the person's platform user id. The save sets it on the server from the signed-in caller, so one person has one row and no caller can name another person's row | be:entities/WORKFLOW_DEFINITION/6afa18a6e8190f4d6232ac95_1.json "Make or update the person's own profile row" · fe:data/userProfile.ts "/** The person's own row: its id is their platform user id. */" |
-| ai-agent-user-setting.f.full-name | full name | `fullName` | text | no | yes | n/a: words, not an id | the person's full name as they set it on Settings › General, spaces at the ends taken off, at most 120 characters. Blank or missing means the screens show the person's platform username instead. The rail's name shows it | be:entities/WORKFLOW_DEFINITION/6afa18a6e8190f4d6232ac95_1.json "String v = field == 'instructions' ? raw : raw.trim()" · fe:data/userProfile.ts "fullName: text(row?.fullName).trim()" |
+| ai-agent-user-setting.f.id | row id | `id` | text | yes | no | n/a: it is the person's platform user id, and people are platform users, not a thing of this book (dec.2026-10-31.intake-people-are-platform-users) | the row's own id, which is the person's platform user id. The save sets it on the server from the signed-in caller, so one person has one row and no caller can name another person's row | be:entities/WORKFLOW_DEFINITION/6afa18a6e8190f4d6232ac95_3.json "Make or update the person's own profile row" · fe:data/userProfile.ts "/** The person's own row: its id is their platform user id. */" |
+| ai-agent-user-setting.f.full-name | full name | `fullName` | text | no | yes | n/a: words, not an id | the person's full name as they set it on Settings › General, spaces at the ends taken off, at most 120 characters. Blank or missing means the screens show the person's platform username instead. The rail's name shows it | be:entities/WORKFLOW_DEFINITION/6afa18a6e8190f4d6232ac95_3.json "String v = field == 'instructions' ? raw : raw.trim()" · fe:data/userProfile.ts "fullName: text(row?.fullName).trim()" |
 | ai-agent-user-setting.f.alias | what Clavia calls them | `alias` | text | no | yes | n/a: words, not an id | the name the person wants Clavia to call them, as set on Settings › General, spaces at the ends taken off, at most 120 characters. Blank or missing means the screen shows the platform username. Nothing in Legal Brain's chat reads it yet (ai-agent-user-setting.r.the-chat-reads-the-profile) | fe:data/userProfile.ts "what Clavia calls the person — the enterprise chat's" · fe:data/userProfile.ts "alias: text(row?.alias).trim()" |
-| ai-agent-user-setting.f.instructions | instructions for Clavia | `instructions` | text | no | yes | n/a: words, not an id | standing instructions the person wants Clavia to keep in mind in every chat, kept exactly as typed, at most 8000 characters. Marked personal on the cautious side: a person may write anything about themselves here. Nothing in Legal Brain's chat reads it yet (ai-agent-user-setting.r.the-chat-reads-the-profile) | be:entities/WORKFLOW_DEFINITION/6afa18a6e8190f4d6232ac95_1.json "int limit = field == 'instructions' ? 8000 : 120" · fe:data/userProfile.ts "instructions: text(row?.instructions)," |
-| ai-agent-user-setting.f.user-id | user id | `userId` | text | yes | no | n/a: it is the person's platform user id, not a thing of this book (dec.2026-10-31.intake-people-are-platform-users) | the person's platform user id again, written with every save beside the field saved, the same value as the row id | be:entities/WORKFLOW_DEFINITION/6afa18a6e8190f4d6232ac95_1.json "properties.userId" |
+| ai-agent-user-setting.f.instructions | instructions for Clavia | `instructions` | text | no | yes | n/a: words, not an id | standing instructions the person wants Clavia to keep in mind in every chat, kept exactly as typed, at most 8000 characters. Marked personal on the cautious side: a person may write anything about themselves here. Nothing in Legal Brain's chat reads it yet (ai-agent-user-setting.r.the-chat-reads-the-profile) | be:entities/WORKFLOW_DEFINITION/6afa18a6e8190f4d6232ac95_3.json "int limit = field == 'instructions' ? 8000 : 120" · fe:data/userProfile.ts "instructions: text(row?.instructions)," |
+| ai-agent-user-setting.f.user-id | user id | `userId` | text | yes | no | n/a: it is the person's platform user id, not a thing of this book (dec.2026-10-31.intake-people-are-platform-users) | the person's platform user id again, written with every save beside the field saved, the same value as the row id | be:entities/WORKFLOW_DEFINITION/6afa18a6e8190f4d6232ac95_3.json "properties.userId" |
 
 ## 3. States
 None: a profile row has no status. It exists from the person's first save.
@@ -86,7 +86,7 @@ examples: [ai-agent-user-setting.x.ana-has-one-row]
 proofs: []
 sources:
   - pm:answers.md "the enterprise chat app's own record ai_agent_user_setting, one row per person"
-  - be:entities/WORKFLOW_DEFINITION/6afa18a6e8190f4d6232ac95_1.json "the signed-in person's own ai_agent_user_setting row"
+  - be:entities/WORKFLOW_DEFINITION/6afa18a6e8190f4d6232ac95_3.json "the signed-in person's own ai_agent_user_setting row"
   - fe:data/userProfile.ts "/** The person's own row: its id is their platform user id. */"
 ```
 
@@ -186,8 +186,8 @@ proof: none
 ## 10. Actions
 | verb | action | source |
 |---|---|---|
-| create | n/a: the row is made by the person's first save, which is ai-agent-user-setting.save-profile-field, an update | be:entities/WORKFLOW_DEFINITION/6afa18a6e8190f4d6232ac95_1.json "Make or update the person's own profile row" |
-| update | ai-agent-user-setting.save-profile-field | be:entities/WORKFLOW_DEFINITION/6afa18a6e8190f4d6232ac95_1.json "Make or update the person's own profile row" |
+| create | n/a: the row is made by the person's first save, which is ai-agent-user-setting.save-profile-field, an update | be:entities/WORKFLOW_DEFINITION/6afa18a6e8190f4d6232ac95_3.json "Make or update the person's own profile row" |
+| update | ai-agent-user-setting.save-profile-field | be:entities/WORKFLOW_DEFINITION/6afa18a6e8190f4d6232ac95_3.json "Make or update the person's own profile row" |
 | delete | n/a: nothing in Legal Brain deletes a profile row; what happens to it when a person leaves is q.ai-agent-user-setting-keep-and-erase | fe:data/userProfile.ts "export function useSaveProfileField() {" |
 | archive | n/a: a profile row has no archived state | fe:data/userProfile.ts "export function useSaveProfileField() {" |
 | restore | n/a: nothing takes a row away, so nothing puts it back | fe:data/userProfile.ts "export function useSaveProfileField() {" |
@@ -198,12 +198,12 @@ proof: none
 ## 11. History rule
 | id | action | record written | copies fields | name readable after target delete | kept for | source |
 |---|---|---|---|---|---|---|
-| ai-agent-user-setting.history.none | ai-agent-user-setting.save-profile-field | none: the save writes the profile row and nothing beside it, no activity, audit or log row of Legal Brain's own | n/a: no history row is written, so no field is copied into one | n/a: no history row exists | n/a: nothing is kept | be:entities/WORKFLOW_DEFINITION/6afa18a6e8190f4d6232ac95_1.json "Make or update the person's own profile row" |
+| ai-agent-user-setting.history.none | ai-agent-user-setting.save-profile-field | none: the save writes the profile row and nothing beside it, no activity, audit or log row of Legal Brain's own | n/a: no history row is written, so no field is copied into one | n/a: no history row exists | n/a: nothing is kept | be:entities/WORKFLOW_DEFINITION/6afa18a6e8190f4d6232ac95_3.json "Make or update the person's own profile row" |
 
 ## 12. Keep and erase rule
 | id | rule | duty | source |
 |---|---|---|---|
-| ai-agent-user-setting.keep.until-the-pm-says | A profile row is kept for as long as the enterprise chat app keeps it. Legal Brain never deletes one, and a blank save leaves the row with a blank value rather than taking it away. What happens to a person's full name, the name Clavia calls them and their instructions when they leave the company, or ask for them to be erased, is not decided: q.ai-agent-user-setting-keep-and-erase, for the PM. | n/a: no duty in goals-duties-cost.md names a person's profile | fe:data/userProfile.ts "export function useSaveProfileField() {" · be:entities/WORKFLOW_DEFINITION/6afa18a6e8190f4d6232ac95_1.json "skipIfBlank" |
+| ai-agent-user-setting.keep.until-the-pm-says | A profile row is kept for as long as the enterprise chat app keeps it. Legal Brain never deletes one, and a blank save leaves the row with a blank value rather than taking it away. What happens to a person's full name, the name Clavia calls them and their instructions when they leave the company, or ask for them to be erased, is not decided: q.ai-agent-user-setting-keep-and-erase, for the PM. | n/a: no duty in goals-duties-cost.md names a person's profile | fe:data/userProfile.ts "export function useSaveProfileField() {" · be:entities/WORKFLOW_DEFINITION/6afa18a6e8190f4d6232ac95_3.json "skipIfBlank" |
 
 ## 13. Conflicts
 None: the code, the PM request and Harshal Kotti's words agree on where the profile is kept and

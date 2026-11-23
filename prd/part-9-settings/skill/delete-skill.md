@@ -46,7 +46,7 @@ examples: [skill.delete-skill.x.ana-deletes-hers, skill.delete-skill.x.ben-canno
 proofs: []
 sources:
   - pm:answers.md "each person changes and deletes only the skills they added"
-  - be:entities/WORKFLOW_DEFINITION/6afb046bd2aaf318a5db7891_4.json "Only the person who added a skill can change or delete it."
+  - be:entities/WORKFLOW_DEFINITION/6afb046bd2aaf318a5db7891_5.json "Only the person who added a skill can change or delete it."
 ```
 
 #### skill.delete-skill.r.asks-first · A delete asks first, and Cancel changes nothing
@@ -82,7 +82,7 @@ questions: []
 examples: [skill.delete-skill.x.twice]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6afb046bd2aaf318a5db7891_4.json "That skill is gone. It may have been deleted."
+  - be:entities/WORKFLOW_DEFINITION/6afb046bd2aaf318a5db7891_5.json "That skill is gone. It may have been deleted."
   - fe:clavia/settings/SkillsTab.tsx "setFailed(failureMessage(e, 'The skill was not deleted. Try again.'))"
 ```
 

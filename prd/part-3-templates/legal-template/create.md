@@ -65,7 +65,7 @@ questions: []
 examples: [legal-template.create.x.a-duplicate-title-is-refused]
 proofs: []
 sources:
-  - be:entities/ENTITY_TYPE/legal_template_0.json "uniqueKey"
+  - be:entities/ENTITY_TYPE/legal_template_12.json "uniqueKey"
 ```
 
 #### legal-template.create.r.who-may · Only a legal admin may create a template

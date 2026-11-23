@@ -28,7 +28,7 @@ When a playbook is ready, I want to publish it as a fixed version and choose who
 | feat.playbooks-publish.scope.unpublish | out | an Unpublish control | the PM chose no Unpublish | pm:answers.md "and no Unpublish" |
 | feat.playbooks-publish.scope.public-link | out | a public "Anyone with the link" choice | the PM chose the ChargePoint way, which has none | pm:answers.md "there is no public" |
 | feat.playbooks-publish.scope.share-dialog | out | today's separate Share dialog. Its controls stay on the screens page as today's, and removing it is a gap | one Publish dialog decides who can view | pm:answers.md "Vercel's separate Publish and Share was the other option" |
-| feat.playbooks-publish.scope.match-contract | out | matching a contract to a playbook | it writes a contract, so it belongs to part-7-contracts | be:entities/WORKFLOW_DEFINITION/6ae1a13d557e6b6abcc046bf_1.json "Set the contract's playbook" |
+| feat.playbooks-publish.scope.match-contract | out | matching a contract to a playbook | it writes a contract, so it belongs to part-7-contracts | be:entities/WORKFLOW_DEFINITION/6ae1a13d557e6b6abcc046bf_13.json "Set the contract's playbook" |
 
 ## 3. How a user does it
 | id | step | screen control | action |

@@ -31,7 +31,7 @@ no-code-yet`: the new order is to be written by an automation that checks the ed
 (obj-lb-playbook.r.every-write-checks-the-editor). Today the browser writes it, unchecked
 (obj-lb-playbook-clause.r.the-browser-writes-clause-rows-itself).
 That automation is op `reorder` of the edit automation, deployed now; it refuses a list that does not
-hold every clause once (be:entities/WORKFLOW_DEFINITION/6ae9162c9be7ac5b0797fb4b_3.json "The order must list every clause of this playbook exactly once."). The
+hold every clause once (be:entities/WORKFLOW_DEFINITION/6ae9162c9be7ac5b0797fb4b_29.json "The order must list every clause of this playbook exactly once."). The
 sheet still writes the order itself, so this page stays `ours: no-code-yet`.
 
 The order is not stored as its own record. Each clause's section order and clause order are numbered
@@ -60,7 +60,7 @@ sources:
   - fe:clavia/playbooks/playbookOrder.ts "- a clause: just before it, in that clause's section;"
   - fe:clavia/playbooks/playbookOrder.ts "- nothing (past the last row): the end of the last section."
   - fe:clavia/playbooks/playbookOrder.ts "export const clausesOf = (order: Group[]): Clause[] => order.flatMap((g) => g.clauses.map((c) => ({ ...c, section: g.name })))"
-  - be:entities/WORKFLOW_DEFINITION/6ae9162c9be7ac5b0797fb4b_3.json "if (seen.size() != onBook.size()) return"
+  - be:entities/WORKFLOW_DEFINITION/6ae9162c9be7ac5b0797fb4b_29.json "if (seen.size() != onBook.size()) return"
 ```
 
 A section whose last clause is carried out is gone once the order is saved

@@ -27,7 +27,7 @@ old_ids: []
 ## 1. What it does
 Not built yet (`ours: no-code-yet`). A person presses Finish review on the web Review screen. Under the recommended answer to q.obj-lb-contract-review-clause-where-redline-work-is-saved, the reviewed text, with every accept, reject and edit in it, is saved as a new version of the contract's document, and no earlier version is changed. Until the Doc API answers (LB-76), the new version is text only; a .docx is made from it later. None of this is decided.
 
-Today's screen has a different button, Complete review (fe:clavia/screens/ReviewScreen.tsx "Complete review"). It calls the review-complete automation, which refuses while any clause is ungraded and writes a first-pass summary; it saves no text (be:entities/WORKFLOW_DEFINITION/6ae1a2b0ee6a624e0e15f782_3.json "Completes the first pass of a contract review"). Whether Finish review is that button or a new one is q.obj-lb-document-version-finish-and-complete-review.
+Today's screen has a different button, Complete review (fe:clavia/screens/ReviewScreen.tsx "Complete review"). It calls the review-complete automation, which refuses while any clause is ungraded and writes a first-pass summary; it saves no text (be:entities/WORKFLOW_DEFINITION/6ae1a2b0ee6a624e0e15f782_20.json "Completes the first pass of a contract review"). Whether Finish review is that button or a new one is q.obj-lb-document-version-finish-and-complete-review.
 
 ## 2. Rules
 

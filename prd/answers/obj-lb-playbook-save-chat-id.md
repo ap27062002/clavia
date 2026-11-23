@@ -27,7 +27,7 @@ id is cleared, and the next Edit with chat starts a new one.
 
 **Built, both halves.** The field `chat_id` exists (obj-lb-playbook.f.chat-id), and
 `LB | playbook.save_chat_id` stores a sent id on a playbook that keeps none
-(be:entities/WORKFLOW_DEFINITION/6ae914b59be7ac5b0797cd3c_2.json "Store the chat id only while the playbook still keeps none"). It refuses a caller who is not
+(be:entities/WORKFLOW_DEFINITION/6ae914b59be7ac5b0797cd3c_17.json "Store the chat id only while the playbook still keeps none"). It refuses a caller who is not
 signed in, a blank key or id, and a playbook that does not exist. The start,
 `screen.playbook-chat.first-turn`, is built: `PlaybookAgentThread` calls `useSavePlaybookChatId`
 once a chat has really made a conversation, while the playbook still keeps none and only for its

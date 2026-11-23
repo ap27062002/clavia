@@ -37,11 +37,11 @@ inside a piece of text.
 **What was done on orbit UAT, 2026-11-05.** The in-place type change was refused (`errorCode 5008`). So
 the field was removed and added again, with a person's confirm (Vinay Khatri). The stored values
 survived. `legal_activity` v5 now declares the field
-(`be:entities/ENTITY_TYPE/legal_activity_5.json "mentions.userId"`). The old rows were converted under
+(`be:entities/ENTITY_TYPE/legal_activity_16.json "mentions.userId"`). The old rows were converted under
 [dec.2026-11-05.old-mention-rows-are-converted](dec.2026-11-05.old-mention-rows-are-converted.md).
 
 **What is still open.** `piiFields` is still `[]`
-(`be:entities/ENTITY_TYPE/legal_activity_5.json "piiFields"`). No builder tool can write it, and nothing
+(`be:entities/ENTITY_TYPE/legal_activity_16.json "piiFields"`). No builder tool can write it, and nothing
 we can read says what it does to a read. If it masks the field, the gated read could not see who a line
 names. This half is `q.legal-activity-mentions-pii-marker` and the finding
 `f.2026-11-04-pii-fields-cannot-be-written`. It is not done.

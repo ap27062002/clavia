@@ -56,7 +56,7 @@ The client whose deal the request holds, and the legal admin who must answer an 
 The PM team is the reference. For one document Apoorva Ankit chose: pm:answers.md "deleting the document is refused until a full erase is possible" ("9B"). For a request he ruled a hard delete: pm:answers.md "its thread, its documents and their versions away for good at once". Sujal Aggarwal read 9B for the cascade: pm:answers.md "deleting the request is refused, with the reason, while any of its documents has a per-version editable copy that cannot be fully erased".
 
 ### 4. What our code does today
-Delete Request reads the documents and deletes their rows, erasing no editable doc: be:entities/WORKFLOW_DEFINITION/6ae43df83687116aedfd403d_2.json "The request's documents, read before the delete so their versions can be counted". Book rule: legal-request.delete.r.takes-the-documents-and-comments-and-waits-for-a-contract.
+Delete Request reads the documents and deletes their rows, erasing no editable doc: be:entities/WORKFLOW_DEFINITION/6ae43df83687116aedfd403d_23.json "The request's documents, read before the delete so their versions can be counted". Book rule: legal-request.delete.r.takes-the-documents-and-comments-and-waits-for-a-contract.
 
 ### 5. Options
 1. Refuse the request delete, with the reason, while any copy cannot be fully erased (chosen).

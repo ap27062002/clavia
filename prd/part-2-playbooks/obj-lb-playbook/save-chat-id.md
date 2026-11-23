@@ -30,7 +30,7 @@ id is cleared, and the next Edit with chat starts a new one.
 
 **Built, both halves.** The field `chat_id` exists (obj-lb-playbook.f.chat-id), and
 `LB | playbook.save_chat_id` stores a sent id on a playbook that keeps none
-(be:entities/WORKFLOW_DEFINITION/6ae914b59be7ac5b0797cd3c_2.json "Store the chat id only while the playbook still keeps none"). It refuses a caller who is not
+(be:entities/WORKFLOW_DEFINITION/6ae914b59be7ac5b0797cd3c_17.json "Store the chat id only while the playbook still keeps none"). It refuses a caller who is not
 signed in, a blank key or id, and a playbook that does not exist. The start,
 `screen.playbook-chat.first-turn`, is built: `PlaybookAgentThread` calls `useSavePlaybookChatId`
 once a chat has really made a conversation, while the playbook still keeps none and only for its
@@ -74,7 +74,7 @@ examples: [obj-lb-playbook.save-chat-id.x.ana-opens-it-on-her-laptop]
 proofs: [tests/automations/6ae914b59be7ac5b0797cd3c.json#first-save-stores-the-id, tests/automations/6ae914b59be7ac5b0797cd3c.json#blank-inputs-refused, tests/automations/6ae914b59be7ac5b0797cd3c.json#unknown-playbook-refused, proof.playbook-chat-commenter-by-link-opens-the-stored-chat]
 sources:
   - pm:answers.md "the playbook keeps the id of its chat, so any editor on any device opens the same chat"
-  - be:entities/WORKFLOW_DEFINITION/6ae914b59be7ac5b0797cd3c_2.json "Store the chat id only while the playbook still keeps none"
+  - be:entities/WORKFLOW_DEFINITION/6ae914b59be7ac5b0797cd3c_17.json "Store the chat id only while the playbook still keeps none"
 ```
 
 #### obj-lb-playbook.save-chat-id.r.a-playbook-made-by-a-create-chat-keeps-that-chat · A playbook made by Build with AI keeps the chat that made it
@@ -139,8 +139,8 @@ examples: [obj-lb-playbook.save-chat-id.x.two-at-once]
 proofs: [tests/automations/6ae914b59be7ac5b0797cd3c.json#first-stored-id-stays]
 sources:
   - pm:answers.md "yes, use the recommended option for each of the small two-way questions of part-2-playbooks"
-  - be:entities/WORKFLOW_DEFINITION/6ae914b59be7ac5b0797cd3c_2.json "The first stored id stays: a chat id is already stored?"
-  - be:entities/WORKFLOW_DEFINITION/6ae914b59be7ac5b0797cd3c_2.json "This playbook already keeps a chat, so its stored chat id was kept."
+  - be:entities/WORKFLOW_DEFINITION/6ae914b59be7ac5b0797cd3c_17.json "The first stored id stays: a chat id is already stored?"
+  - be:entities/WORKFLOW_DEFINITION/6ae914b59be7ac5b0797cd3c_17.json "This playbook already keeps a chat, so its stored chat id was kept."
 ```
 
 #### obj-lb-playbook.save-chat-id.r.an-earlier-chat-still-opens-by-its-own-grant · On the chat page, a grant on the address's own case also opens it, once it is sure that case is this playbook's

@@ -54,7 +54,7 @@ Each approver of a version with an approval waiting, and each legal person who e
 The PM team is the reference. Apoorva Ankit chose the behaviour: pm:answers.md "option A, ask it the next time they open that request". Sujal Aggarwal chose where it is kept: pm:answers.md "cleared when the approval is answered or the person picks, and erased with the document".
 
 ### 4. What our code does today
-Nothing is kept: the ask on leaving is decided but not built (legal-document.edit-in-place.r.leaving-after-edits-asks-to-restart-an-approval), and the save path writes the version list whole: be:entities/WORKFLOW_DEFINITION/6addd575fabd1f57db8843f2_0.json "fieldName: 'properties.versions', setValue: vs]".
+Nothing is kept: the ask on leaving is decided but not built (legal-document.edit-in-place.r.leaving-after-edits-asks-to-restart-an-approval), and the save path writes the version list whole: be:entities/WORKFLOW_DEFINITION/6addd575fabd1f57db8843f2_22.json "fieldName: 'properties.versions', setValue: vs]".
 
 ### 5. Options
 1. A per-person, per-version mark on the version entry (chosen).

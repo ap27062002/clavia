@@ -60,7 +60,7 @@ examples: [obj-lb-playbook.lb-playbook-archive-archive.x.ana-archives-vendor-msa
 proofs: [proof.playbook-archive-keeps-clauses-versions-link-and-audience]
 sources:
   - pm:answers.md "an owner archives a playbook on purpose, reviews stop using it, and it can be restored to a draft"
-  - be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_5.json "archived"
+  - be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_21.json "archived"
   - be:docs/automations/lb-playbook-archive.md "Writes name only `status` and `updated_at`"
 ```
 
@@ -80,7 +80,7 @@ examples: [obj-lb-playbook.lb-playbook-archive-archive.x.a-new-review-skips-it]
 proofs: []
 sources:
   - pm:answers.md "reviews stop using it"
-  - be:entities/WORKFLOW_DEFINITION/6ae1a13d557e6b6abcc046bf_1.json "Auto: finds the live playbooks whose applies_to holds the request type code"
+  - be:entities/WORKFLOW_DEFINITION/6ae1a13d557e6b6abcc046bf_13.json "Auto: finds the live playbooks whose applies_to holds the request type code"
   - live:clavia.read_playbooks.v7.ts "properties_status"
 ```
 
@@ -243,12 +243,12 @@ examples: [obj-lb-playbook.lb-playbook-archive-archive.x.archive-twice]
 proofs: [tests/automations/6ae182ccf0959a6e5a711f6f.json#lb303-archive-already-archived-is-refused]
 sources:
   - pm:answers.md "yes, use the recommended option for each of the small two-way questions of part-2-playbooks"
-  - be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_5.json "Archiving a playbook that is already archived?"
-  - be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_5.json "is already archived. Nothing was written."
+  - be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_21.json "Archiving a playbook that is already archived?"
+  - be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_21.json "is already archived. Nothing was written."
 ```
 
 Since version 4 of the automation (LB-303), an archive of a playbook that is already archived is
-refused before the write (be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_5.json "Refuse to archive it again"), and its last change stays as it was. The test row proves it on the
+refused before the write (be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_21.json "Refuse to archive it again"), and its last change stays as it was. The test row proves it on the
 server. The rule stays decided because no screen starts an archive yet (this page is
 `ours: no-code-yet`).
 

@@ -54,7 +54,7 @@ Non-Legal people in a live playbook's audience: unknown: count on the tenant. No
 The PM team is the reference: pm:request-2026-11-02-playbook-comments.md "pm said to keep the same behaviour as the charge point uat". The 2026-11-02 decision read ChargePoint's code: anyone who can open the artifact comments.
 
 ### 4. What our code does today
-Legal Playbook | Comments v3 lets the owner, and anyone a live playbook's audience takes in, read and write: be:entities/WORKFLOW_DEFINITION/6ae85901f6f76639f80ab5ec_3.json "boolean visible = str(p.status) == 'live' &&" (today.md t.97).
+Legal Playbook | Comments v3 lets the owner, and anyone a live playbook's audience takes in, read and write: be:entities/WORKFLOW_DEFINITION/6ae85901f6f76639f80ab5ec_19.json "boolean visible = str(p.status) == 'live' &&" (today.md t.97).
 
 ### 5. Options
 1. Only the Legal side comments.

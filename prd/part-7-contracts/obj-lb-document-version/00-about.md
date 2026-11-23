@@ -24,16 +24,16 @@ Only the fields the redline reads or writes.
 
 | id | name | stored as | type | required | personal | holds ids of | meaning | source |
 |---|---|---|---|---|---|---|---|---|
-| obj-lb-document-version.f.version-key | version key | `version_key` | text | yes | no | n/a: the row's own key, not a link | the row's handle | be:entities/ENTITY_TYPE/OBJ_lb_document_version_1.json "Version key" |
-| obj-lb-document-version.f.document | document | `document` | id | yes | no | obj-lb-document-version.l.document | the key of the contract document this is a version of | be:entities/ENTITY_TYPE/OBJ_lb_document_version_1.json "Document" |
-| obj-lb-document-version.f.number | version | `number` | number | no | no | n/a: a count, not a link | the version's number; the newest is highest | be:entities/ENTITY_TYPE/OBJ_lb_document_version_1.json "Version" |
-| obj-lb-document-version.f.name | name | `name` | text | no | no | n/a: words, not a link | the version's name, shown above the text | be:entities/ENTITY_TYPE/OBJ_lb_document_version_1.json "Name" |
-| obj-lb-document-version.f.by | by | `by` | id | no | yes | obj-lb-document-version.l.by | the platform user id of the person who made it, since dec.2026-11-02.no-member-records; before that a member key, and the rows that held one were moved to a platform user id or cleared | be:entities/ENTITY_TYPE/OBJ_lb_document_version_1.json "By" · fe:data/members.ts "a version's `by`, a deal's `owner` — holds a platform" |
-| obj-lb-document-version.f.side | whose version | `side` | choice: ours, theirs | no | no | n/a: a choice, not a link | whose paper this version is | be:entities/ENTITY_TYPE/OBJ_lb_document_version_1.json "Whose version" |
-| obj-lb-document-version.f.created-at | when | `created_at` | date | no | no | n/a: a time, not a link | when the version was saved, in epoch ms | be:entities/ENTITY_TYPE/OBJ_lb_document_version_1.json "When" |
-| obj-lb-document-version.f.file-name | file | `file_name` | text | no | no | n/a: words, not a link | the file's name, when the version came from a file | be:entities/ENTITY_TYPE/OBJ_lb_document_version_1.json "File" |
-| obj-lb-document-version.f.content | content | `content` | text | no | no | n/a: words, not a link | the full text as HTML blocks, with `del` and `ins` for tracked changes | be:entities/ENTITY_TYPE/OBJ_lb_document_version_1.json "Content" |
-| obj-lb-document-version.f.is-redline | has tracked changes | `is_redline` | bool | no | no | n/a: a flag, not a link | whether the text holds tracked changes | be:entities/ENTITY_TYPE/OBJ_lb_document_version_1.json "Has tracked changes" |
+| obj-lb-document-version.f.version-key | version key | `version_key` | text | yes | no | n/a: the row's own key, not a link | the row's handle | be:entities/ENTITY_TYPE/OBJ_lb_document_version_2.json "Version key" |
+| obj-lb-document-version.f.document | document | `document` | id | yes | no | obj-lb-document-version.l.document | the key of the contract document this is a version of | be:entities/ENTITY_TYPE/OBJ_lb_document_version_2.json "Document" |
+| obj-lb-document-version.f.number | version | `number` | number | no | no | n/a: a count, not a link | the version's number; the newest is highest | be:entities/ENTITY_TYPE/OBJ_lb_document_version_2.json "Version" |
+| obj-lb-document-version.f.name | name | `name` | text | no | no | n/a: words, not a link | the version's name, shown above the text | be:entities/ENTITY_TYPE/OBJ_lb_document_version_2.json "Name" |
+| obj-lb-document-version.f.by | by | `by` | id | no | yes | obj-lb-document-version.l.by | the platform user id of the person who made it, since dec.2026-11-02.no-member-records; before that a member key, and the rows that held one were moved to a platform user id or cleared | be:entities/ENTITY_TYPE/OBJ_lb_document_version_2.json "By" · fe:data/members.ts "a version's `by`, a deal's `owner` — holds a platform" |
+| obj-lb-document-version.f.side | whose version | `side` | choice: ours, theirs | no | no | n/a: a choice, not a link | whose paper this version is | be:entities/ENTITY_TYPE/OBJ_lb_document_version_2.json "Whose version" |
+| obj-lb-document-version.f.created-at | when | `created_at` | date | no | no | n/a: a time, not a link | when the version was saved, in epoch ms | be:entities/ENTITY_TYPE/OBJ_lb_document_version_2.json "When" |
+| obj-lb-document-version.f.file-name | file | `file_name` | text | no | no | n/a: words, not a link | the file's name, when the version came from a file | be:entities/ENTITY_TYPE/OBJ_lb_document_version_2.json "File" |
+| obj-lb-document-version.f.content | content | `content` | text | no | no | n/a: words, not a link | the full text as HTML blocks, with `del` and `ins` for tracked changes | be:entities/ENTITY_TYPE/OBJ_lb_document_version_2.json "Content" |
+| obj-lb-document-version.f.is-redline | has tracked changes | `is_redline` | bool | no | no | n/a: a flag, not a link | whether the text holds tracked changes | be:entities/ENTITY_TYPE/OBJ_lb_document_version_2.json "Has tracked changes" |
 
 ## 3. States
 None: a version has no states. It is saved once, and a new version is a new row.
@@ -47,8 +47,8 @@ None: no part-way state is reached through this row.
 ## 6. Links it stores
 | id | to | stored at | how many | enforced by | depends on | if target deleted | if target archived | if target merged | if holder copied | source |
 |---|---|---|---|---|---|---|---|---|---|---|
-| obj-lb-document-version.l.document | n/a: a contract document, stored in `OBJ_lb_request_document`, which is a not-written row on features.md | `document` | one | foreign key | id only | n/a: nothing in Contracts deletes a document | n/a: documents have no archive in this table | n/a: documents are never merged | n/a: no action copies a version | be:entities/ENTITY_TYPE/OBJ_lb_document_version_1.json "ENTITY_ID:OBJ_lb_request_document" |
-| obj-lb-document-version.l.by | n/a: a platform user, not a record of this app, since dec.2026-11-02.no-member-records; the stored field still declares a foreign key into `OBJ_lb_member`, which nothing reads any more | `by` | one | foreign key | id only | n/a: members are Settings records, and nothing in Contracts deletes one | n/a: members have no archive | n/a: members are never merged | n/a: no action copies a version | be:entities/ENTITY_TYPE/OBJ_lb_document_version_1.json "ENTITY_ID:OBJ_lb_member" |
+| obj-lb-document-version.l.document | n/a: a contract document, stored in `OBJ_lb_request_document`, which is a not-written row on features.md | `document` | one | foreign key | id only | n/a: nothing in Contracts deletes a document | n/a: documents have no archive in this table | n/a: documents are never merged | n/a: no action copies a version | be:entities/ENTITY_TYPE/OBJ_lb_document_version_2.json "ENTITY_ID:OBJ_lb_request_document" |
+| obj-lb-document-version.l.by | n/a: a platform user, not a record of this app, since dec.2026-11-02.no-member-records; the stored field still declares a foreign key into `OBJ_lb_member`, which nothing reads any more | `by` | one | foreign key | id only | n/a: members are Settings records, and nothing in Contracts deletes one | n/a: members have no archive | n/a: members are never merged | n/a: no action copies a version | be:entities/ENTITY_TYPE/OBJ_lb_document_version_2.json "ENTITY_ID:OBJ_lb_member" |
 
 ## 7. Points at me
 Made by the script into [generated/points-at-me.md](../../generated/points-at-me.md). Not written here.
@@ -131,7 +131,7 @@ proof: none
 ## 13. Conflicts
 | id | source a says | source b says | question | source |
 |---|---|---|---|---|
-| obj-lb-document-version.conflict.number-means-two-things | obj-lb-document-version.f.number is a column named `number` that holds the version's count, an integer, newest highest | a legal request stores a column of the same name, `number`, that holds its RQ- handle as text. One stored name has two meanings and two types | n/a: two tables of two layers, and neither shape is asked to change; a reader joining them must not compare the two | be:entities/ENTITY_TYPE/OBJ_lb_document_version_1.json "Version" |
+| obj-lb-document-version.conflict.number-means-two-things | obj-lb-document-version.f.number is a column named `number` that holds the version's count, an integer, newest highest | a legal request stores a column of the same name, `number`, that holds its RQ- handle as text. One stored name has two meanings and two types | n/a: two tables of two layers, and neither shape is asked to change; a reader joining them must not compare the two | be:entities/ENTITY_TYPE/OBJ_lb_document_version_2.json "Version" |
 
 ## 14. Open questions
 None here: what Finish review saves, and which version is sent out, are asked on [finish-review.md](finish-review.md).

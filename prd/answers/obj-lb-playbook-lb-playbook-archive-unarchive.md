@@ -29,7 +29,7 @@ list's row menu no longer offers it (fe:clavia/artifact/viewers/PlaybookArtifact
 
 The PM decided a restored playbook always comes back as a draft, so reviews use it again only after
 someone publishes it. Since version 4 of the automation (LB-304) the server does this, and it
-refuses a playbook that is not archived (be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_5.json "Put the playbook back to draft").
+refuses a playbook that is not archived (be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_21.json "Put the playbook back to draft").
 **The screen's words have not caught up**: for a playbook that was ever published, the toast still
 says "Restored. It is published again." (obj-lb-playbook.lb-playbook-archive-unarchive.t.toast).
 

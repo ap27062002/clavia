@@ -32,7 +32,7 @@ The sheet sends it to `LB | playbook.edit` (op `set_description`), which refuses
 and an archived playbook
 (fe:clavia/playbooks/playbookEdits.ts "if (draft.description !== saved.description) return { op: 'set_description', description: draft.description }"; obj-lb-playbook.r.every-write-checks-the-editor).
 On the server, op `set_description` writes the description only when it differs from the stored one
-(be:entities/WORKFLOW_DEFINITION/6ae9162c9be7ac5b0797fb4b_3.json "case 'set_description':").
+(be:entities/WORKFLOW_DEFINITION/6ae9162c9be7ac5b0797fb4b_29.json "case 'set_description':").
 
 ## 2. Rules
 
@@ -54,7 +54,7 @@ sources:
   - pm:answers.md "the server does the same small things the browser does today"
   - fe:data/playbooks.ts "...(now.description !== was.description ? { description: now.description } : {}),"
   - fe:clavia/playbooks/PlaybookView.tsx "Clavia reads this to pick it for a contract."
-  - be:entities/WORKFLOW_DEFINITION/6ae9162c9be7ac5b0797fb4b_3.json "if (d != cur) pbUpdates << set('description', d)"
+  - be:entities/WORKFLOW_DEFINITION/6ae9162c9be7ac5b0797fb4b_29.json "if (d != cur) pbUpdates << set('description', d)"
 ```
 
 When the save waits and how a failed save is shown is obj-lb-playbook-clause.r.typing-saves-after-700-ms.
@@ -96,7 +96,7 @@ examples: [obj-lb-playbook.edit-description.x.an-archived-one]
 proofs: []
 sources:
   - pm:answers.md "while a playbook is archived its title and description cannot be changed either; restore it to a draft to change anything"
-  - be:entities/WORKFLOW_DEFINITION/6ae9162c9be7ac5b0797fb4b_3.json "This playbook is archived. Restore it to drafts first to change it. Nothing was written."
+  - be:entities/WORKFLOW_DEFINITION/6ae9162c9be7ac5b0797fb4b_29.json "This playbook is archived. Restore it to drafts first to change it. Nothing was written."
 ```
 
 ## 3. Examples

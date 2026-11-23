@@ -37,9 +37,9 @@ row and refuses a person the automation does not count as Legal (below)
 On the server (LB-300), `LB | playbook.create` refuses an anonymous caller, then
 anyone who holds none of three role ids written into its code (the old Legal app role and two
 workspace Admin roles), and writes nothing
-(be:entities/WORKFLOW_DEFINITION/6ae9156156566c7449e7fec5_2.json "Only the Legal team can create a playbook. Nothing was written."). A key the caller gives must
+(be:entities/WORKFLOW_DEFINITION/6ae9156156566c7449e7fec5_19.json "Only the Legal team can create a playbook. Nothing was written."). A key the caller gives must
 be `playbook-` and 1 to 40 lower-case letters or digits; with no key, the server makes one. A key
-already in use is refused (be:entities/WORKFLOW_DEFINITION/6ae9156156566c7449e7fec5_2.json "A playbook with this key already exists. Nothing was written.").
+already in use is refused (be:entities/WORKFLOW_DEFINITION/6ae9156156566c7449e7fec5_19.json "A playbook with this key already exists. Nothing was written.").
 It makes a draft at version 1 with one empty clause under General. The decided gate is the Legal
 access side role read from `legalAccess.legalSideRoleIds`, at any level, with no id in the code and
 no fallback (dec.2026-11-19.side-and-level-roles-given-by-six-teams). The ids in the code, and the
@@ -66,7 +66,7 @@ sources:
   - pm:answers.md "the server does the same small things the browser does today"
   - fe:clavia/playbooks/NewPlaybookDialog.tsx "const created = await create({ playbookKey: newPlaybookKey() })"
   - fe:data/playbooks.ts "export const newPlaybookKey = () => `playbook-${token()}`"
-  - be:entities/WORKFLOW_DEFINITION/6ae9156156566c7449e7fec5_2.json "('playbook-' + token())"
+  - be:entities/WORKFLOW_DEFINITION/6ae9156156566c7449e7fec5_19.json "('playbook-' + token())"
 ```
 
 A playbook with no name shows as "Untitled playbook" (obj-lb-playbook.f.name).
@@ -87,7 +87,7 @@ examples: [obj-lb-playbook.create.x.a-requester-is-refused]
 proofs: []
 sources:
   - pm:answers.md "any Legal role (Admin, Senior, Junior) may create a playbook; Non-Legal people may only view the playbooks shared with them"
-  - be:entities/WORKFLOW_DEFINITION/6ae9156156566c7449e7fec5_2.json "Only the Legal team can create a playbook. Nothing was written."
+  - be:entities/WORKFLOW_DEFINITION/6ae9156156566c7449e7fec5_19.json "Only the Legal team can create a playbook. Nothing was written."
   - pm:request-2026-11-19-side-and-level-access.md "I can have a person with legal, I can have a non-legal role, I can have an admin role"
 ```
 
@@ -153,7 +153,7 @@ proofs: []
 sources:
   - pm:answers.md "yes, use the recommended option for each of the small two-way questions of part-2-playbooks"
   - fe:clavia/playbooks/NewPlaybookDialog.tsx "This playbook could not be created."
-  - be:entities/WORKFLOW_DEFINITION/6ae9156156566c7449e7fec5_2.json "This playbook could not be created."
+  - be:entities/WORKFLOW_DEFINITION/6ae9156156566c7449e7fec5_19.json "This playbook could not be created."
 ```
 
 ## 3. Examples

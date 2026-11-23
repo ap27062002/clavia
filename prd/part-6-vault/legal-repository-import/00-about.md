@@ -373,8 +373,8 @@ proofs: []
 sources:
   - pm:request-2026-11-12-repository.md "I leave this for the devs to solve. In intake what we do is basically, continuously fetch the status of the documents / envelope sent for signature and if it says signed then we update in the intake, here in repository we need to do the same, but ensure that on mutliple fetching we dont upload duplicated and also solve this delete use case where once deleted we should not again fetch it again"
   - pm:request-2026-11-12-repository.md "No need as we are fetching the status and then uploading"
-  - be:entities/WORKFLOW_DEFINITION/6aeb754d03b6cd105ecc1f74_1.json "Legal Intake | DocuSign Event | everyone signed"
-  - be:entities/WORKFLOW_DEFINITION/6ae5ad503687116aeda74a8d_5.json "Every 20 minutes (DocuSign is read at most once per envelope in 16)"
+  - be:entities/WORKFLOW_DEFINITION/6aeb754d03b6cd105ecc1f74_2.json "Legal Intake | DocuSign Event | everyone signed"
+  - be:entities/WORKFLOW_DEFINITION/6ae5ad503687116aeda74a8d_21.json "Every 20 minutes (DocuSign is read at most once per envelope in 16)"
 ```
 
 The person described Intake as fetching continuously; the deployed code learns mainly from DocuSign

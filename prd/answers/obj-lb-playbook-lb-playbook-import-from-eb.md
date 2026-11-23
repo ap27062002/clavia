@@ -28,11 +28,11 @@ clause rows. A first import makes a new draft; a later one updates the same play
 `source_eb_playbook_id`.
 
 **Version 7 is deployed, and it is the export quoted here** (LB-306). It refuses an anonymous
-caller before it reads anything (be:entities/WORKFLOW_DEFINITION/6ae1a3d90b29da15b98ab40e_7.json "Sign in to import playbooks. An anonymous caller cannot import, and nothing was written."),
+caller before it reads anything (be:entities/WORKFLOW_DEFINITION/6ae1a3d90b29da15b98ab40e_25.json "Sign in to import playbooks. An anonymous caller cannot import, and nothing was written."),
 finds our playbook by `source_eb_playbook_id` alone, and reads the clause rows of these playbooks
 only, page by page. The PM decided an import writes no version row
 (obj-lb-playbook-version.r.a-version-is-made-only-on-publish-and-duplicate), and v7 writes none
-(be:entities/WORKFLOW_DEFINITION/6ae1a3d90b29da15b98ab40e_7.json "It writes no version: a version is what a publish takes").
+(be:entities/WORKFLOW_DEFINITION/6ae1a3d90b29da15b98ab40e_25.json "It writes no version: a version is what a publish takes").
 
 The newer-wins check is in the browser, not in the automation. Before the call, until LB-765 the
 browser also wrote our row itself to tag it, with no server check
