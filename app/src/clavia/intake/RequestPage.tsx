@@ -60,6 +60,7 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
 import ClaviaConfirm from '@/clavia/shared/ClaviaConfirm'
+import { joinedLabel, LIFT_OUT_CONFIRM, LIFT_OUT_FAILED, liftOutOutcome } from './joinedAsk'
 import RenameVersionDialog from '@/clavia/intake/RenameVersionDialog'
 import { ClaviaQuill } from '@/clavia/Quill'
 import type { IntakeDocument } from '@/clavia/data/intake'
@@ -177,6 +178,8 @@ import {
   useIntakeSettings,
   useEmailCreate,
   useEmailReplyToVersion,
+  useLiftOutJoinedAsk,
+  liftOutReady,
   useSignedInUser,
   useRequestActivity,
   useRequestComments,
@@ -333,6 +336,8 @@ interface Said {
   ref?: { docId: string; v: number }
   /** words read after the chip: who an email went to, "to Apoorva Ankit" (LB-630) */
   after?: string
+  /** a second ask Clavia joined to this request, and where it went once lifted out (LB-944, LB-945) */
+  joined?: RequestActivityRow['joined']
 }
 
 const SAID_KINDS = ['reply', 'note']
@@ -382,6 +387,7 @@ function readActivity(rows: RequestActivityRow[], r: RequestRow | undefined, doc
       email: row.email,
       ref,
       after: line.after,
+      joined: row.joined,
     }
   })
 }
@@ -439,6 +445,12 @@ function Event({
     /** the title of a document on this request, for a line's "on v2" chip; none when it is gone */
     docTitle?: (docId: string) => string | undefined
     openRef?: (docId: string, v: number) => void
+    /** Lift out into its own request, on a joined line: the assignee and legal admins only (LB-945) */
+    liftOut?: (e: Said) => void
+    /** the line being lifted out from this page, while the call runs */
+    lifting?: string | null
+    /** lines this page lifted out, by line id, with the new request's number, until the read catches up */
+    liftedHere?: Record<string, string>
   }
 }) {
   const said = SAID_KINDS.includes(e.kind)
@@ -545,12 +557,54 @@ function Event({
           </div>
         ) : null}
         {e.rule && <span className="rqx-rule">{e.rule}</span>}
+        {e.joined && <JoinedLine e={e} ctx={ctx} />}
         {replied && e.email?.has_attachments && e.email.message_id && ctx.addVersion && (
           <button className="pb-btn rqx-addver" type="button" disabled={ctx.adding} onClick={(ev) => ctx.addVersion?.(e, ev.currentTarget)}>
             Add as new version
           </button>
         )}
       </div>
+    </div>
+  )
+}
+
+/**
+ * Under a second ask Clavia joined to this request (legal-request.join-channel-ask, LB-944): a
+ * label saying so, then where it stands with Lift out (legal-request.lift-out-joined-ask, LB-945).
+ * Lift out shows only on a line not lifted out yet, to those `ctx.liftOut` is given to (the
+ * assignee and legal admins; the server checks again). `lifted_to` is `'pending'` while a lift
+ * runs, from this page or another; once done the line names the new request and offers nothing.
+ */
+function JoinedLine({ e, ctx }: { e: Said; ctx: Parameters<typeof Event>[0]['ctx'] }) {
+  const j = e.joined!
+  const ch = channelByKey(j.channel)
+  // a lift this page just made counts as done before the activity read brings `lifted_to` back,
+  // so the button never shows again in between
+  const here = ctx.liftedHere?.[e.id]
+  const pending = ctx.lifting === e.id || (here === undefined && j.lifted_to === 'pending')
+  const lifted = !pending && (!!j.lifted_to || here !== undefined)
+  const number = j.lifted_number || here
+  return (
+    <div className="rqx-joined">
+      <span className="rqx-ext">{joinedLabel(ch?.name)}</span>
+      {pending ? (
+        <span className="rqx-what">Lifting out…</span>
+      ) : lifted ? (
+        number ? (
+          <span className="rqx-what">
+            Lifted out as{' '}
+            <button className="rqx-link" type="button" onClick={() => ctx.go(number)}>
+              {number}
+            </button>
+          </span>
+        ) : (
+          <span className="rqx-what">Lifted out into its own request</span>
+        )
+      ) : ctx.liftOut ? (
+        <button className="pb-btn rqx-addver" type="button" disabled={!!ctx.lifting} onClick={() => ctx.liftOut?.(e)}>
+          Lift out into its own request
+        </button>
+      ) : null}
     </div>
   )
 }
@@ -1429,6 +1483,16 @@ export default function RequestPage() {
   const { emailCreate } = useEmailCreate()
   const { replyToVersion } = useEmailReplyToVersion()
   const replyGate = useOneAtATime()
+  // Lift out into its own request on a joined line (LB-945): the line asked about, then the one running
+  const { liftOut } = useLiftOutJoinedAsk()
+  const [liftAsk, setLiftAsk] = useState<Said | null>(null)
+  const [lifting, setLifting] = useState<string | null>(null)
+  const [liftedHere, setLiftedHere] = useState<Record<string, string>>({})
+  useEffect(() => {
+    setLiftAsk(null)
+    setLifting(null)
+    setLiftedHere({})
+  }, [r?.id])
   // "Add as new version" under a reply that attached several documents: which one
   const [replyPick, setReplyPick] = useState<{ anchor: HTMLElement; e: Said } | null>(null)
   const { data: settingsRows } = useIntakeSettings()
@@ -2930,6 +2994,24 @@ export default function RequestPage() {
         toast.error('Could not add the reply as a new version.')
       }
     })
+  /** Lift the joined line `e` out, once the confirm has asked (legal-request.lift-out-joined-ask). */
+  const doLiftOut = async (e: Said) => {
+    setLiftAsk(null)
+    if (lifting) return
+    setLifting(e.id)
+    try {
+      const res = await liftOut({ requestId: r.id, lineId: e.id })
+      const out = liftOutOutcome(res)
+      if (out.done) setLiftedHere((m) => ({ ...m, [e.id]: res.number ?? '' }))
+      if (out.done) toast.success(out.text)
+      else toast.error(out.text)
+    } catch (err) {
+      toast.error(failureMessage(err, LIFT_OUT_FAILED))
+    } finally {
+      setLifting(null)
+      refresh(ENTITY.legalActivity, ENTITY.legalRequest)
+    }
+  }
   const eventCtx = {
     me: followerId(people.me),
     first,
@@ -2943,6 +3025,11 @@ export default function RequestPage() {
       return d ? shortTitle(d, cpName) : undefined
     },
     openRef: (id: string, v: number) => openDoc(id, v),
+    // the lawyer the request is assigned to, or a legal admin (dec.2026-11-21.the-assignee-or-a-legal-admin-lifts-out)
+    // and only once its data source is bound (liftOutReady)
+    liftOut: liftOutReady && canWorkRequest(signedIn, r.assignee_user_id) ? (e: Said) => setLiftAsk(e) : undefined,
+    lifting,
+    liftedHere,
   }
   // the compare being made, on this request only
   const pendingCompare = comparing && comparing.requestId === r.id ? comparing : null
@@ -3391,7 +3478,8 @@ export default function RequestPage() {
               </button>
             </div>
             {!!activityError && <EmptyState size="inline" tone="error" line="The newest activity could not be loaded." />}
-            <ActivityList events={shownEvents} ctx={eventCtx} recent />
+            {/* Lift out is offered on the Activity tab only (screen.request-page.lift-out-joined-ask) */}
+            <ActivityList events={shownEvents} ctx={{ ...eventCtx, liftOut: undefined }} recent />
           </section>
         ) : null}
       </>
@@ -4418,6 +4506,15 @@ export default function RequestPage() {
       />
       {/* the document menu's Add another document: the same pick as the Documents tab's own */}
       <input ref={newDocInput} type="file" hidden multiple accept={DOCX_ACCEPT} disabled={upload.isUploading || addingDoc} onChange={pickTheirPaper} />
+
+      {liftAsk && (
+        <ClaviaConfirm
+          {...LIFT_OUT_CONFIRM}
+          tone="primary"
+          onConfirm={() => void doLiftOut(liftAsk)}
+          onClose={() => setLiftAsk(null)}
+        />
+      )}
 
       {confirmDeleteDoc && (
         <ClaviaConfirm

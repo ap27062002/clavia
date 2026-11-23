@@ -7083,3 +7083,8 @@ p[data-lb-skipped] { display: none; }
 @media (prefers-reduced-motion: reduce) {
   .wc-spin { animation: none; }
 }
+
+/* a second ask Clavia joined to this request: its label, and Lift out or where it went (LB-944, LB-945) */
+.rqx-joined { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 6px; }
+.rqx-joined .rqx-ext { margin-left: 0; }
+.rqx-joined .rqx-addver { margin-top: 0; }

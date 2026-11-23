@@ -217,7 +217,13 @@ export interface LegalActivityRow {
     hasAttachments?: boolean
     docIds?: string[]
   }
-  msg?: { subject?: string; body?: string }
+  /**
+   * A mail's subject and body; on a channel line, its delivery. A second ask Clavia joined to
+   * this request (legal-request.join-channel-ask) names the hidden draft it came from in
+   * `joinedFrom`; once it is lifted out (legal-request.lift-out-joined-ask), `liftedTo` names the
+   * new request (`'pending'` while the lift runs) and `liftedNumber` its number.
+   */
+  msg?: { subject?: string; body?: string; channel?: string; joinedFrom?: string; liftedTo?: string; liftedNumber?: string }
   rule?: string
   attachments?: LegalFileRef[]
   /**
@@ -705,6 +711,11 @@ export interface RequestActivityRow {
   email?: { email_id: string; message_id?: string; has_attachments: boolean; doc_ids: string[] }
   /** the document version the line is about (`ref.docId` and `ref.v`): the "on v2" chip */
   doc_ref?: { doc_id: string; v: number }
+  /**
+   * A second ask Clavia joined to this request (LB-944), and where it went if it was lifted
+   * out (LB-945): `lifted_to` is the new request's id, `'pending'` while the lift runs.
+   */
+  joined?: { channel?: string; lifted_to?: string; lifted_number?: string }
 }
 
 export interface RequestDocumentRow {
@@ -1952,6 +1963,13 @@ export function adaptActivity(row: LegalActivityRow): RequestActivityRow {
           message_id: row.ref.messageId,
           has_attachments: row.ref.hasAttachments === true,
           doc_ids: (row.ref.docIds ?? []).filter((id): id is string => typeof id === 'string' && !!id),
+        }
+      : undefined,
+    joined: row.msg?.joinedFrom
+      ? {
+          channel: row.msg.channel || row.via || undefined,
+          lifted_to: row.msg.liftedTo || undefined,
+          lifted_number: row.msg.liftedNumber || undefined,
         }
       : undefined,
   }

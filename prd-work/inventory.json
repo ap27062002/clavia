@@ -1,6 +1,6 @@
 {
  "stack": "unifyapps",
- "made_at": "2026-11-20T10:54:37Z",
+ "made_at": "2026-11-23T12:05:59Z",
  "sources": [
   {
    "root": "../backend",
@@ -1063,7 +1063,7 @@
    "started_from": [
     {
      "kind": "screen",
-     "ref": "screen.playbook-comments-pane.attempt-5",
+     "ref": "screen.playbook-comments-pane.attempt-2",
      "source": "fe:clavia/playbooks/PlaybookComments.tsx \"onReopen={() => void attempt(statusGate, () => act.reopen(t.\""
     }
    ],
@@ -1107,7 +1107,7 @@
    "started_from": [
     {
      "kind": "screen",
-     "ref": "screen.playbook-comments-pane.attempt-2",
+     "ref": "screen.playbook-comments-pane.attempt",
      "source": "fe:clavia/playbooks/PlaybookComments.tsx \"onResolve={() => void attempt(statusGate, () => act.resolve(\""
     }
    ],
@@ -1577,7 +1577,7 @@
     },
     {
      "kind": "screen",
-     "ref": "screen.request-page.envelope-action-3",
+     "ref": "screen.request-page.envelope-action-2",
      "source": "fe:clavia/intake/RequestPage.tsx \"onChange={async (signer, to) => {\""
     },
     {
@@ -3471,10 +3471,7 @@
    "actions": [
     "legal-comment.legal-intake-change-comment"
    ],
-   "source": "fe:clavia/intake/CommentsPane.tsx \"onEditReply: (replyId: string, body: string) => edit(comme\"",
-   "old_ids": [
-    "screen.comments-pane.edit-2"
-   ]
+   "source": "fe:clavia/intake/CommentsPane.tsx \"onEditReply: (replyId: string, body: string) => edit(comme\""
   },
   {
    "id": "screen.comments-pane.reassign",
@@ -3748,16 +3745,17 @@
    "drawn_in": "fe:clavia/repository/RepositoryCounterparties.tsx \"Counterparty\""
   },
   {
-   "id": "screen.document-page.download",
-   "label": "Download",
+   "id": "screen.document-page.download-doc",
+   "label": "Download doc",
    "screen": "document-page",
-   "event": "onClick",
+   "event": "onDownload",
    "calls": "6af6f0d72b51f02afcc908f1",
    "calls_name": "Legal Repository | Get",
    "job": "one",
    "also_calls": [],
    "actions": [],
-   "source": "fe:clavia/repository/RepositoryDocumentPage.tsx \"Download\""
+   "source": "fe:clavia/repository/RepositoryDocumentPage.tsx \"={d.hasCertificate} onDownload={(what) => void downloadDoc(what)} />\"",
+   "drawn_in": "fe:clavia/repository/RepositoryDocumentPage.tsx \"={DOWNLOAD_CHOICES} onPick={(k) => onDownload(k as DownloadWhat)} />}\""
   },
   {
    "id": "screen.document-page.remove-counterparty",
@@ -3783,6 +3781,18 @@
    "also_calls": [],
    "actions": [],
    "source": "fe:clavia/repository/RepositoryDocumentPage.tsx \"} disabled={saving} onPick={(v) => void run({ op: 'type', value: v })}\""
+  },
+  {
+   "id": "screen.document-page.run-2",
+   "label": "Run",
+   "screen": "document-page",
+   "event": "onPick",
+   "calls": "6af6f0d72b51f02afcc908f1",
+   "calls_name": "Legal Repository | Get",
+   "job": null,
+   "also_calls": [],
+   "actions": [],
+   "source": "fe:clavia/repository/RepositoryDocumentPage.tsx \"d={d} busy={saving} onPick={(edit) => void run(edit)} />\""
   },
   {
    "id": "screen.document-page.run-3",
@@ -3853,28 +3863,13 @@
    "id": "screen.document-page.run-8",
    "label": "Run",
    "screen": "document-page",
-   "event": "onPick",
-   "calls": "6af6f0d72b51f02afcc908f1",
-   "calls_name": "Legal Repository | Get",
-   "job": null,
-   "also_calls": [],
-   "actions": [],
-   "source": "fe:clavia/repository/RepositoryDocumentPage.tsx \"d={d} busy={saving} onPick={(edit) => void run(edit)} />\""
-  },
-  {
-   "id": "screen.document-page.run-9",
-   "label": "Run",
-   "screen": "document-page",
    "event": "onConfirm",
    "calls": "6af6f0d72b51f02afcc908f1",
    "calls_name": "Legal Repository | Get",
    "job": null,
    "also_calls": [],
    "actions": [],
-   "source": "fe:clavia/repository/RepositoryDocumentPage.tsx \"onConfirm={() => void run(confirm.edit, [...new Set([...conf\"",
-   "old_ids": [
-    "screen.document-page.erase-this-document-in-24-hours"
-   ]
+   "source": "fe:clavia/repository/RepositoryDocumentPage.tsx \"onConfirm={() => void run(confirm.edit, [...new Set([...conf\""
   },
   {
    "id": "screen.document-page.try-again",
@@ -3901,6 +3896,18 @@
     "legal-counterparty-name.legal-repository-list"
    ],
    "source": "fe:clavia/repository/RepositoryDocumentPage.tsx \"aria-expanded={!!anchor} onClick={open}>\""
+  },
+  {
+   "id": "screen.download-button.download",
+   "label": "Download",
+   "screen": "download-button",
+   "event": "onClick",
+   "calls": "6af6f0d72b51f02afcc908f1",
+   "calls_name": "Legal Repository | Get",
+   "job": "one",
+   "also_calls": [],
+   "actions": [],
+   "source": "fe:clavia/repository/RepositoryDocumentPage.tsx \"ate ? toggle(e) : onDownload('document'))}\""
   },
   {
    "id": "screen.due-button.due-change-set-a-due-date",
@@ -4457,10 +4464,7 @@
    "actions": [
     "obj-lb-playbook.lb-playbook-archive-unarchive"
    ],
-   "source": "fe:clavia/artifact/viewers/PlaybookArtifact.tsx \"disabled={running != null} onClick={() => void restore()}>\"",
-   "old_ids": [
-    "screen.playbook-artifact.restore"
-   ]
+   "source": "fe:clavia/artifact/viewers/PlaybookArtifact.tsx \"disabled={running != null} onClick={() => void restore()}>\""
   },
   {
    "id": "screen.playbook-chat-gate.clone",
@@ -4477,7 +4481,7 @@
    "source": "fe:clavia/playbooks/PlaybookChatGate.tsx \"onClick={() => void clone({ playbookKey, name: row.name, fro\""
   },
   {
-   "id": "screen.playbook-comments-pane.attempt-2",
+   "id": "screen.playbook-comments-pane.attempt",
    "label": "Attempt",
    "screen": "playbook-comments-pane",
    "event": "onResolve",
@@ -4489,6 +4493,20 @@
     "legal-comment.legal-playbook-comments-resolve"
    ],
    "source": "fe:clavia/playbooks/PlaybookComments.tsx \"onResolve={() => void attempt(statusGate, () => act.resolve(\""
+  },
+  {
+   "id": "screen.playbook-comments-pane.attempt-2",
+   "label": "Attempt",
+   "screen": "playbook-comments-pane",
+   "event": "onReopen",
+   "calls": "6ae85901f6f76639f80ab5ec",
+   "calls_name": "Legal Playbook | Comments",
+   "job": "list",
+   "also_calls": [],
+   "actions": [
+    "legal-comment.legal-playbook-comments-reopen"
+   ],
+   "source": "fe:clavia/playbooks/PlaybookComments.tsx \"onReopen={() => void attempt(statusGate, () => act.reopen(t.\""
   },
   {
    "id": "screen.playbook-comments-pane.attempt-3",
@@ -4519,20 +4537,6 @@
    ],
    "source": "fe:clavia/playbooks/PlaybookComments.tsx \"onEditReply={(replyId, text) => attempt(editGate, () => act.\"",
    "drawn_in": "fe:clavia/intake/CommentsPane.tsx \"onSave={(v) => void onEditReply(reply.id, v).then((ok) =\""
-  },
-  {
-   "id": "screen.playbook-comments-pane.attempt-5",
-   "label": "Attempt",
-   "screen": "playbook-comments-pane",
-   "event": "onReopen",
-   "calls": "6ae85901f6f76639f80ab5ec",
-   "calls_name": "Legal Playbook | Comments",
-   "job": "list",
-   "also_calls": [],
-   "actions": [
-    "legal-comment.legal-playbook-comments-reopen"
-   ],
-   "source": "fe:clavia/playbooks/PlaybookComments.tsx \"onReopen={() => void attempt(statusGate, () => act.reopen(t.\""
   },
   {
    "id": "screen.playbook-comments-pane.comment",
@@ -4575,10 +4579,7 @@
     "legal-comment.legal-playbook-comments-reply"
    ],
    "source": "fe:clavia/playbooks/PlaybookComments.tsx \"onReply={(text) => void attempt(replyGate, () => act.reply(t\"",
-   "drawn_in": "fe:clavia/intake/CommentsPane.tsx \"onSend={onReply}\"",
-   "old_ids": [
-    "screen.playbook-comments-pane.attempt"
-   ]
+   "drawn_in": "fe:clavia/intake/CommentsPane.tsx \"onSend={onReply}\""
   },
   {
    "id": "screen.playbook-picker.run",
@@ -4648,9 +4649,6 @@
    "source": "fe:clavia/artifact/viewers/RequestDocumentArtifact.tsx \"onClick={() => download(doc, ver)}\"",
    "not_matched": [
     "Legal Document | Word Comments: job write is not one the automation does"
-   ],
-   "old_ids": [
-    "screen.request-document-artifact.download"
    ]
   },
   {
@@ -4672,9 +4670,6 @@
    "source": "fe:clavia/artifact/viewers/RequestDocumentArtifact.tsx \"onClick={() => openWord(doc, ver)}\"",
    "not_matched": [
     "Legal Document | Word Comments: job write is not one the automation does"
-   ],
-   "old_ids": [
-    "screen.request-document-artifact.open-word"
    ]
   },
   {
@@ -4841,9 +4836,6 @@
    "source": "fe:clavia/intake/RequestPage.tsx \"onClick={() => download(doc, ver)}\"",
    "not_matched": [
     "Legal Document | Word Comments: job write is not one the automation does"
-   ],
-   "old_ids": [
-    "screen.request-page.download"
    ]
   },
   {
@@ -4863,7 +4855,7 @@
    "source": "fe:clavia/intake/RequestPage.tsx \"onVoid={async (reason) => {\""
   },
   {
-   "id": "screen.request-page.envelope-action-3",
+   "id": "screen.request-page.envelope-action-2",
    "label": "Envelope action",
    "screen": "request-page",
    "event": "onChange",
@@ -4978,9 +4970,6 @@
    "source": "fe:clavia/intake/RequestPage.tsx \"onClick={() => openWord(doc, ver)}\"",
    "not_matched": [
     "Legal Document | Word Comments: job write is not one the automation does"
-   ],
-   "old_ids": [
-    "screen.request-page.open-word"
    ]
   },
   {
@@ -5397,12 +5386,12 @@
    "label": "Try again",
    "screen": "requester-portal",
    "event": "onClick",
-   "calls": "6ae7293a2d67f044dba61625",
-   "calls_name": "Legal Intake | List Activity (gated)",
+   "calls": "6ae7293d2d67f044dba6168a",
+   "calls_name": "Legal Intake | List Documents (gated)",
    "job": null,
    "also_calls": [],
    "actions": [],
-   "source": "fe:clavia/intake/RequesterPortal.tsx \"actions={[{ label: 'Try again', onClick: retryMessages }]}\""
+   "source": "fe:clavia/intake/RequesterPortal.tsx \"actions={[{ label: 'Try again', onClick: retryDocs }]}\""
   },
   {
    "id": "screen.requester-portal.try-again-2",
@@ -5414,19 +5403,19 @@
    "job": null,
    "also_calls": [],
    "actions": [],
-   "source": "fe:clavia/intake/RequesterPortal.tsx \"onClick={retryMessages}>\""
+   "source": "fe:clavia/intake/RequesterPortal.tsx \"actions={[{ label: 'Try again', onClick: retryMessages }]}\""
   },
   {
    "id": "screen.requester-portal.try-again-3",
    "label": "Try again",
    "screen": "requester-portal",
    "event": "onClick",
-   "calls": "6ae7293d2d67f044dba6168a",
-   "calls_name": "Legal Intake | List Documents (gated)",
+   "calls": "6ae7293a2d67f044dba61625",
+   "calls_name": "Legal Intake | List Activity (gated)",
    "job": null,
    "also_calls": [],
    "actions": [],
-   "source": "fe:clavia/intake/RequesterPortal.tsx \"actions={[{ label: 'Try again', onClick: retryDocs }]}\""
+   "source": "fe:clavia/intake/RequesterPortal.tsx \"onClick={retryMessages}>\""
   },
   {
    "id": "screen.review.apply-all",
@@ -5819,7 +5808,7 @@
     "copy"
    ],
    "actions": [],
-   "source": "fe:clavia/playbooks/PublishPlaybookDialog.tsx \"disabled={!copyName} onClick={() => void copy()}>\""
+   "source": "fe:clavia/playbooks/PublishPlaybookDialog.tsx \"isabled={!copyName} onClick={() => void copy()}>\""
   },
   {
    "id": "screen.user-turn.copy",
@@ -12422,7 +12411,6 @@
    "screen.user-turn.copy"
   ],
   "screens_not_read": [],
-  "control_ids_kept_apart": [],
   "called_reads_with_no_thing": [
    {
     "automation": "6ae5f8112d67f044db3938c9",
