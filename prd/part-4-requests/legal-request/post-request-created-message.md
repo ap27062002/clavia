@@ -165,6 +165,31 @@ sources:
 
 The thread staying joined is legal-request.save-channel-thread.r.a-form-request-is-joined-to-the-dm for the form, and the thread map for every other doorway.
 
+#### legal-request.post-request-created-message.r.holds-only-what-everyone-may-see · The request-created message holds only what everyone may see
+**When** the request-created message is posted in Slack, **the system shall** hold in it what legal-request.post-request-created-message.r.which-key-details says and nothing more: the title and the type are the asker's own ask, and the rest is on the requester view, so it fits what everyone may see as it is.
+
+```rule
+id: legal-request.post-request-created-message.r.holds-only-what-everyone-may-see
+ears: event
+uses: [legal-request.f.title, legal-request.f.type, legal-request.f.assignee-name, legal-request.f.status, legal-request.f.due]
+cases: [outside-must-not-hold]
+states: []
+status: decided
+decision: dec.2026-11-23.the-request-created-message-fits-the-sharing-rule
+questions: [q.legal-request-channel-does-the-created-message-fit-the-sharing-rule]
+feature: feat.intake-channels.scope.what-clavia-shares-in-slack
+examples: [legal-request.post-request-created-message.x.rq-2140-after-the-sharing-rule]
+proofs: []
+sources:
+  - pm:request-2026-11-23-what-clavia-shares-in-slack.md "what’s on the request’s requester view;"
+  - pm:answers.md "yes, it fits as it is: the title and the type are the asker's own ask, and the rest is on the requester view"
+```
+
+The requester view shows the number, the day it was sent, the due date, who in legal has it, and
+whether legal is waiting on the requester (feat.intake-requester-view.scope.what-it-shows). The
+message also shows the title and the type, which that row does not name; Nishtha Sharma said on
+2026-11-23 that they are the asker's own ask, so the message fits as it is.
+
 ## 3. Examples
 
 ```example
@@ -206,6 +231,20 @@ when: the request-created message is posted
 then:
   - Dan's thread shows the message with the key details and no link
   - read back: Sam's later message to Dan reaches Dan's thread
+proof: none
+```
+
+```example
+id: legal-request.post-request-created-message.x.rq-2140-after-the-sharing-rule
+rules: [legal-request.post-request-created-message.r.holds-only-what-everyone-may-see]
+case: outside-must-not-hold
+states: []
+given:
+  - RQ-2140, an NDA with Acme, was just raised from Priya's thread in #deal-acme
+when: the request-created message is posted
+then:
+  - it shows Request, Type, Status, Assigned to and Due date, as before
+  - read back: the message holds Priya's own title and type and nothing else that the requester view of RQ-2140 does not show
 proof: none
 ```
 
@@ -276,4 +315,18 @@ level: main
 who: the PM, Nishtha Sharma
 status: answered
 answer: the second option, not the recommendation, Nishtha Sharma on 2026-11-21 - pm:answers.md "the message with no link for them". Carried by dec.2026-11-21.a-link-the-asker-cannot-open-is-left-out
+```
+
+```question
+id: q.legal-request-channel-does-the-created-message-fit-the-sharing-rule
+blocks: [legal-request.post-request-created-message.r.holds-only-what-everyone-may-see]
+ask: Your 2026-11-23 words let Clavia share in Slack what is on the request's requester view. The request-created message shows the title, the type, who in legal has it, the status and the due date. The requester view names the number, the date sent, the due date, who has it and whether legal waits on the requester; the title and the type are not in that list. Does the message already fit your words?
+options: [yes, it fits as it is: the title and the type are the asker's own ask, and the rest is on the requester view | it drops the title and the type in a channel, and keeps them in a direct message | in a channel, it shows only the number, the status and the link]
+recommended: yes, it fits as it is: the title and the type are the asker's own ask, and the rest is on the requester view
+default_if_no_answer: wait
+door: one-way
+level: main
+who: the PM, Nishtha Sharma
+status: answered
+answer: the first option, Nishtha Sharma on 2026-11-23 - pm:answers.md "yes, it fits as it is: the title and the type are the asker's own ask, and the rest is on the requester view". Carried by dec.2026-11-23.the-request-created-message-fits-the-sharing-rule
 ```

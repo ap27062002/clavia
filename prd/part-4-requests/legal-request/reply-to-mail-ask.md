@@ -30,6 +30,13 @@ mailbox is read as in legal-request.read-channel-ask. A reply goes back first, i
 thread, and what it says depends on the kind of ask. The request waits on the sender confirming by
 a reply mail. Then legal-request.raise-from-channel raises it with source outlook or gmail.
 
+**Two 2026-11-23 requests touch mail without changing this page's rules.** A tag of the requester by
+legal goes out as a reply on this same mail thread, with the people tagged in CC; that send is
+legal-activity.send-reply-to-channel, and it is reply-all, as this page's own reply is
+(legal-activity.send-reply-to-channel.r.who-a-tagged-mail-reply-goes-to). What Clavia may say about a
+request holds in a mail reply as in Slack (legal-request.answer-update-ask.r.the-same-in-teams-and-mail),
+so a reply-all about a request holds only what its requester view shows.
+
 ## 2. Rules
 
 #### legal-request.reply-to-mail-ask.r.replies-first-by-kind · A mail ask gets a reply first, and what it says depends on the kind of ask

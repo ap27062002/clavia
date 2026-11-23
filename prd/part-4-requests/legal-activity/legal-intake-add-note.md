@@ -6,7 +6,7 @@ verb: domain
 title: Say something on a request: a reply the person who asked will read, or a note that stays inside legal
 feature: feat.intake-work.scope.say
 who_may: [actor.lawyer, actor.legal-admin, actor.requester, actor.clavia]
-started_from: [screen.request-page.say-box, screen.request-page.say-send, screen.request-page.more-message, screen.requester-portal.send-answer, screen.request-page.version-upload-dialog]
+started_from: [screen.request-page.say-box, screen.request-page.say-tag-requester, screen.request-page.say-send, screen.request-page.more-message, screen.requester-portal.send-answer, screen.request-page.version-upload-dialog]
 started_by: []
 touches: [legal-activity.l.request, legal-activity.l.who, legal-activity.l.document]
 writes_fields: [legal-activity.f.request-id, legal-activity.f.who, legal-activity.f.ev, legal-activity.f.what, legal-activity.f.internal, legal-activity.f.via, legal-activity.f.to, legal-activity.f.ref, legal-activity.f.mentions, legal-activity.f.attachments, legal-activity.f.at, legal-request.f.last-activity-at]
@@ -640,18 +640,74 @@ uses: [legal-request.f.thread, legal-request.f.deal-team]
 cases: [outside]
 states: []
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
-questions: []
+decision: dec.2026-11-23.a-deal-team-member-who-is-not-legal-writes-no-comment
+questions: [q.legal-activity-channel-a-deal-team-members-tag-goes-out, q.legal-activity-channel-where-a-deal-team-member-tags-the-requester]
 feature: feat.intake-channels.scope.which-replies-go-out
 examples: [legal-activity.legal-intake-add-note.x.a-room-with-an-outsider, legal-activity.legal-intake-add-note.x.a-room-of-the-deal-team]
 proofs: []
 sources:
   - pm:answers.md "Legal is shown who else is in that channel before the reply goes"
   - pm:answers.md "a count and the names every time, and a confirm that has to be pressed when anybody in the room is outside the deal team"
+  - pm:answers.md "non legal deal team member will not be able to send comment from clavia"
 ```
+
+It is legal's alone. On 2026-11-23 Nishtha Sharma let a deal-team member who is not legal send a tag
+of the requester out (q.legal-activity-channel-a-deal-team-members-tag-goes-out) and took it back the same day: they cannot write a comment in the app
+(dec.2026-11-23.a-deal-team-member-who-is-not-legal-writes-no-comment).
 
 Not built yet. The composer is the one screen.request-page.more-message opens. How the channel's
 people are read, and what a mail's "room" is, is q.legal-request-channel-who-is-in-the-room.
+
+#### legal-activity.legal-intake-add-note.r.every-request-has-a-requester-tag · Every request offers @Requester, which works with no account, and the requester's name does the same
+**When** somebody opens the tag picker in a request's Activity box, **the system shall** offer @Requester on every request, whether or not the requester has an account in the app; and **when** the requester has one, tagging them by name **shall** do exactly what @Requester does (legal-activity.send-reply-to-channel.r.a-tag-of-the-requester-goes-out-through-the-source).
+
+```rule
+id: legal-activity.legal-intake-add-note.r.every-request-has-a-requester-tag
+ears: event
+uses: [legal-activity.f.mentions, legal-activity.f.to, legal-request.f.submitter]
+cases: [empty-input]
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+feature: feat.intake-channels.scope.tagging-the-requester-goes-out-through-the-source
+examples: [legal-activity.legal-intake-add-note.x.sam-tags-requester-omar-with-no-account, legal-activity.legal-intake-add-note.x.sam-tags-priya-by-name]
+proofs: []
+sources:
+  - pm:request-2026-11-23-tag-requester-across-sources.md "Every request has an @Requester tag."
+  - pm:request-2026-11-23-tag-requester-across-sources.md "@Requester works even when the requester has no account in the app."
+  - pm:request-2026-11-23-tag-requester-across-sources.md "When the requester does have an account, tagging them by name works exactly the same as @Requester."
+```
+
+Not built yet. The picker offers platform users only today
+(legal-activity.legal-intake-add-note.r.naming-a-colleague-offers-the-team-and-tells-them), so a
+requester kept as a name and an address (feat.intake-channels.scope.who-the-asker-is) cannot be
+picked. @Requester is screen.request-page.say-tag-requester. A tag of the requester never sets off
+the add-to-the-deal-team step: that rule already leaves the person who asked out
+(legal-activity.legal-intake-add-note.r.a-mention-outside-the-deal-team-is-refused-or-adds-them).
+How the tag is stored is legal-activity.legal-intake-add-note.r.how-a-requester-tag-is-stored.
+
+#### legal-activity.legal-intake-add-note.r.how-a-requester-tag-is-stored · How a tag of a requester with no account is stored on the line
+**When** a line tags a requester who has no account, **the system shall** store the tag the way engineering settles, so that the requester view and the send out both know the line is to the requester.
+
+```rule
+id: legal-activity.legal-intake-add-note.r.how-a-requester-tag-is-stored
+ears: event
+uses: [legal-activity.f.mentions, legal-activity.f.to]
+cases: []
+states: []
+status: unknown
+decision: none
+questions: [q.legal-activity-how-a-requester-tag-is-stored]
+feature: feat.intake-channels.scope.tagging-the-requester-goes-out-through-the-source
+examples: [legal-activity.legal-intake-add-note.x.sam-tags-requester-omar-with-no-account]
+proofs: []
+sources:
+  - pm:request-2026-11-23-tag-requester-across-sources.md "@Requester works even when the requester has no account in the app."
+```
+
+A mention is stored as a user id and a name (dec.2026-10-31.a-mention-is-an-id-and-a-name), and a
+requester with no account has no user id.
 
 ## 3. Examples
 
@@ -958,6 +1014,34 @@ then:
 proof: none
 ```
 
+```example
+id: legal-activity.legal-intake-add-note.x.sam-tags-requester-omar-with-no-account
+rules: [legal-activity.legal-intake-add-note.r.every-request-has-a-requester-tag, legal-activity.legal-intake-add-note.r.how-a-requester-tag-is-stored]
+case: empty-input
+states: []
+given:
+  - RQ-2171 came from Teams; its requester Omar is kept as a name and an address, with no account
+when: Sam types @ in RQ-2171's Activity box
+then:
+  - @Requester is offered at the top of the list, and picking it puts @Requester in the words
+  - read back: after Post, the line on RQ-2171 shows @Requester, and Omar's requester view shows the line under Messages
+proof: none
+```
+
+```example
+id: legal-activity.legal-intake-add-note.x.sam-tags-priya-by-name
+rules: [legal-activity.legal-intake-add-note.r.every-request-has-a-requester-tag]
+case: empty-input
+states: []
+given:
+  - RQ-2140's requester Priya has an account
+when: Sam tags "@Priya Shah" in a comment on RQ-2140, instead of @Requester
+then:
+  - the comment goes out to Priya's thread and her requester view exactly as @Requester would
+  - read back: Priya's thread shows one message, the same as for @Requester
+proof: none
+```
+
 ## 4. Ripple
 | id | link | answer | what happens to the linked thing | rule | status | source |
 |---|---|---|---|---|---|---|
@@ -1064,6 +1148,20 @@ options: [the channel's member list is read from Slack or Teams when the compose
 recommended: the channel's member list is read from Slack or Teams when the composer opens, and matched to the deal team by address; a direct message has no one else; a mail's room is its To and Cc lines
 default_if_no_answer: the channel's member list is read from Slack or Teams when the composer opens, and matched to the deal team by address; a direct message has no one else; a mail's room is its To and Cc lines
 door: two-way
+level: edge
+who: engineering
+status: open
+answer: none
+```
+
+```question
+id: q.legal-activity-how-a-requester-tag-is-stored
+blocks: [legal-activity.legal-intake-add-note.r.how-a-requester-tag-is-stored]
+ask: @Requester works when the requester has no account, but a stored mention is a user id and a name. How is a tag of the requester kept on the line? This is the stored shape of the line.
+options: [the line keeps to = the requester, as Message [Requester] does today, and mentions holds only app users | mentions gains an entry with no user id and a mark that it is the requester | a new field on the line, requester_tagged, true or false]
+recommended: the line keeps to = the requester, as Message [Requester] does today, and mentions holds only app users
+default_if_no_answer: wait
+door: one-way
 level: edge
 who: engineering
 status: open

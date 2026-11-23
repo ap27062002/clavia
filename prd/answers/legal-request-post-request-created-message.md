@@ -14,7 +14,7 @@ Each line names where its words come from. The action's own page is [part-4-requ
 
 - **Who may:** Channel (`actor.channel`).
 - **Started from:** the action Raise a request from a channel ask, and reply in the thread with its number and link; the action Submit the Slack request form and raise the request from it.
-- **Its own rules:** 6 (6 decided).
+- **Its own rules:** 7 (7 decided).
 - **Linked things it reaches:** 0 rows. **People part way through:** 0 rows.
 
 ## 1. What it does
@@ -63,6 +63,11 @@ names, given one standard shape by Nishtha Sharma's request of 2026-11-21, secti
 - Status: decided; answered: q.legal-request-channel-a-link-the-asker-cannot-open.
 - Example legal-request.post-request-created-message.x.dan-has-no-user: Given Dan (dan@partner.example) has no platform user; RQ-2141 was raised from his thread. When the request-created message is posted. Then Dan's thread shows the message with the key details and no link; read back: Sam's later message to Dan reaches Dan's thread.
 
+#### legal-request.post-request-created-message.r.holds-only-what-everyone-may-see · The request-created message holds only what everyone may see
+**When** the request-created message is posted in Slack, **the system shall** hold in it what legal-request.post-request-created-message.r.which-key-details says and nothing more: the title and the type are the asker's own ask, and the rest is on the requester view, so it fits what everyone may see as it is.
+- Status: decided; answered: q.legal-request-channel-does-the-created-message-fit-the-sharing-rule.
+- Example legal-request.post-request-created-message.x.rq-2140-after-the-sharing-rule: Given RQ-2140, an NDA with Acme, was just raised from Priya's thread in #deal-acme. When the request-created message is posted. Then it shows Request, Type, Status, Assigned to and Due date, as before; read back: the message holds Priya's own title and type and nothing else that the requester view of RQ-2140 does not show.
+
 ## 3. What happens to linked things
 
 None: it changes no link, and no end-of-life or copy answer applies.
@@ -109,6 +114,7 @@ None: no row on its page says the screen and the system disagree.
 ## 10. Open questions on the way
 
 - [q.legal-request-channel-a-link-the-asker-cannot-open](../part-4-requests/legal-request/post-request-created-message.md) (one-way door, answered): The message links to the requester view, and that page lets in only the people its own who-may rule names. A sender the workspace has no user for (Apoorva Ankit ruled such asks are taken) cannot open it. What does that sender get? If no answer: wait.
+- [q.legal-request-channel-does-the-created-message-fit-the-sharing-rule](../part-4-requests/legal-request/post-request-created-message.md) (one-way door, answered): Your 2026-11-23 words let Clavia share in Slack what is on the request's requester view. The request-created message shows the title, the type, who in legal has it, the status and the due date. The requester view names the number, the date sent, the due date, who has it and whether legal waits on the requester; the title and the type are not in that list. Does the message already fit your words? If no answer: wait.
 - [q.legal-request-channel-what-a-reply-must-not-hold](../part-4-requests/legal-request/read-channel-ask.md) (one-way door, answered): Clavia's replies go into rooms with other people in them. Besides what the PM already allowed, what must a reply never hold? If no answer: wait.
 - [q.legal-request-channel-a-reply-that-did-not-go-out](../part-4-requests/legal-request/read-channel-ask.md) (two-way door, open): Clavia's reply into a channel or a mail fails or times out. What happens? If no answer: it tries again up to 3 times over a few minutes, then gives up and keeps nothing.
 - [q.legal-request-channel-the-only-message-with-an-action](../part-4-requests/legal-request/post-request-created-message.md) (two-way door, answered): The request-created message is to be the only message in the thread with an action on it. Before the request exists, the same thread may already hold Clavia's two options (one of which, Fill in the request form, has to be a button, since Slack opens a form only from a press) and the confirm before raising. Which messages may carry an action? If no answer: from the request-created message on, it is the only one with an action (its link to the requester view); the two options and the confirm before it keep their own buttons.

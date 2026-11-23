@@ -965,3 +965,19 @@ goal: follow a request raised from the Slack form without opening the app, and a
 | 11 | legal-request.notice-channel-ask | actor.channel | build for legal-request.answer-update-ask | Priya writes "any update?" in the direct message | up to 1 minute; look again every 10 seconds |
 | 12 | legal-request.answer-update-ask | actor.channel (Clavia) | seen | Clavia replies "Sam has RQ-2160. It is New." and RQ-2160's Activity holds no new line | up to 1 minute; look again every 10 seconds |
 
+
+## journey.sam-tags-omar-and-lee-across-sources · Sam tags a requester with no account and a colleague on a Teams request, a comment that tags only the colleague stays in, and Clavia keeps legal's notes out of the conversation
+
+actor: actor.lawyer
+goal: ask the requester something through the conversation they asked in, with a colleague in the same message, while nothing legal keeps inside leaves the app
+
+| n | action | who | scene | must be seen | wait |
+|---|---|---|---|---|---|
+| 1 | legal-activity.legal-intake-add-note | actor.lawyer (Sam) | lead-in | RQ-2171 came from Omar's message in the Teams channel Partnerships; Omar has no account; Sam types @ in the Activity box and @Requester is offered first | none |
+| 2 | legal-activity.legal-intake-add-note | actor.lawyer (Sam) | build for legal-activity.send-reply-to-channel | Sam picks @Requester and Lee Wong and writes "is the start date still 1 March?"; the room shows six others in Partnerships, two outside the deal team, and Sam confirms | none |
+| 3 | legal-activity.send-reply-to-channel | actor.lawyer (Sam) | reader | the request's Teams conversation shows one message from Clavia, "Sam (legal): @Omar Haddad @Lee Wong is the start date still 1 March?", with Lee tagged because Teams has a user with lee@ourco.com; Omar's requester view shows it under Messages | up to 1 minute; look again every 10 seconds |
+| 4 | legal-activity.post-update-to-channel | actor.channel (Clavia) | reader | the same message is not posted a second time as an update (q.legal-activity-channel-an-update-posted-once, recommended) | up to 1 minute; look again every 10 seconds |
+| 5 | legal-activity.legal-intake-add-note | actor.lawyer (Sam) | change for legal-activity.send-reply-to-channel | Sam posts "@Lee Wong can you check the cap?" on RQ-2171, tagging Lee and not the requester | none |
+| 6 | legal-activity.send-reply-to-channel | actor.channel (Clavia) | reader | the Teams conversation holds nothing new, and Lee is not tagged in Teams; the comment shows on RQ-2171's Activity only | up to 1 minute; look again every 10 seconds |
+| 7 | legal-request.notice-channel-ask | actor.requester (Omar) | build for legal-request.answer-update-ask | Omar writes in the request's conversation "what did legal think of the start date?" | up to 1 minute; look again every 10 seconds |
+| 8 | legal-request.answer-update-ask | actor.channel (Clavia) | seen | Clavia replies "This includes information that not everyone has permission to see. Open it in Clavia." (legal-request.answer-update-ask.r.what-the-view-in-clavia-message-says) with a link to RQ-2171 in Clavia, which Omar, with no account, opens by signing in (dec.2026-11-23.the-view-in-clavia-message-links-every-asker), and no word of legal's notes; RQ-2171's Activity holds no new line | up to 1 minute; look again every 10 seconds |

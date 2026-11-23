@@ -28,23 +28,24 @@ old_ids: []
 Not built yet (`ours: no-code-yet`). As section 5 of the 2026-11-21 request puts it, every update
 that appears on a request's requester view is posted in the request's joined Slack thread, and
 nothing else is. Each update is one line saying what happened, plus at most one plain sentence. A
-document or a new version legal shares goes with its file in a direct message, and as a link in a
-channel.
+document or a new version legal shares posts no update at all, since 2026-11-23
+(dec.2026-11-23.a-shared-document-posts-no-update).
 
 Nishtha Sharma settled it on 2026-11-21 (dec.2026-11-21.every-requester-view-update-goes-to-the-thread):
 every update the requester view shows is posted, one line and at most one sentence, with no
 confirm. That changes Apoorva Ankit's ruling that only a reply addressed to the asker travels out
 (feat.intake-channels.scope.which-replies-go-out) for the updates the system posts. A message from
 legal still goes out through legal-activity.send-reply-to-channel after the room is shown, and is
-not posted again here. A shared document's file is attached only when the thread is the asker's
-direct message with Clavia; in a channel the update is a line and a link
-(dec.2026-11-21.a-shared-file-is-attached-only-in-a-direct-message), so nobody in a deal channel
-opens the file from Slack.
+not posted again here. On 2026-11-23 she took documents out of the updates: the requester view
+lists a document legal shares and the requester cannot open it, so no file leaves the app, in a
+direct message or a channel, and no update is posted for a document being shared or changed
+(dec.2026-11-23.a-shared-document-posts-no-update, which replaces her 2026-11-21 answer that the
+file went into a direct message and a line and a link into a channel).
 
 ## 2. Rules
 
 #### legal-activity.post-update-to-channel.r.every-requester-view-update-is-posted · Every update the requester view shows is posted in the joined thread
-**When** a line is written on a request joined to a Slack thread, and the requester view shows that line to the person who asked, **the system shall** post it in that thread, with no confirm: the request being picked up, moving forward, a message or question from legal, a document or version legal shares, the request being completed or cancelled, and anything else the requester view shows now or later.
+**When** a line is written on a request joined to a Slack thread, and the requester view shows that line to the person who asked, **the system shall** post it in that thread, with no confirm: the request being picked up, moving forward, a message or question from legal, the request being completed or cancelled, and anything else the requester view shows now or later, except a document or version legal shares, which posts nothing (legal-activity.post-update-to-channel.r.no-file-in-a-direct-message-either).
 
 ```rule
 id: legal-activity.post-update-to-channel.r.every-requester-view-update-is-posted
@@ -53,15 +54,19 @@ uses: [legal-activity.f.ev, legal-activity.f.internal, legal-activity.c.requeste
 cases: [outside]
 states: []
 status: decided
-decision: dec.2026-11-21.every-requester-view-update-goes-to-the-thread
-questions: [q.legal-activity-channel-every-requester-view-update-goes-out]
+decision: dec.2026-11-23.a-shared-document-posts-no-update
+questions: [q.legal-activity-channel-every-requester-view-update-goes-out, q.legal-activity-channel-a-shared-file-in-a-direct-message-now]
 examples: [legal-activity.post-update-to-channel.x.sam-picks-up-rq-2140]
 proofs: []
 sources:
   - pm:request-2026-11-21-slack-form-and-updates.md "Every update that appears on the request's requester view in Intake is posted in the thread."
   - pm:request-2026-11-21-slack-form-and-updates.md "Examples of updates. This list isn't complete: anything else that appears on the requester view, now or later, is posted here as well."
   - pm:answers.md "every update the requester view shows is posted in the thread, as one line and at most one sentence, with no confirm"
+  - pm:answers.md "So no update required for change in request"
 ```
+
+Every update the requester view shows goes out under dec.2026-11-21.every-requester-view-update-goes-to-the-thread;
+documents were taken out of that list on 2026-11-23 by dec.2026-11-23.a-shared-document-posts-no-update.
 
 A message or question from legal reaches the thread through legal-activity.send-reply-to-channel, after the room is shown, and is posted once (legal-activity.post-update-to-channel.r.legals-own-message-goes-once).
 
@@ -115,7 +120,7 @@ button: Sam has picked this up; In progress, then Sam is working on it.; Complet
 closed this in Clavia.; Cancelled, then This request was cancelled in Clavia. Any other step the
 requester view shows takes the same shape.
 
-#### legal-activity.post-update-to-channel.r.a-shared-document-goes-with-its-file · A document or version legal shares is posted with its file in a direct message, and as a line and a link in a channel
+#### legal-activity.post-update-to-channel.r.a-shared-document-goes-with-its-file · Removed: a document or version legal shared was posted with its file in a direct message, and as a line and a link in a channel
 **When** legal shares a document or a new version on a request joined to a Slack thread, **the system shall** post the update with the file attached only when the thread is the asker's direct message with Clavia, and **shall** post a line and a link to the requester view, with no file, when the thread is in a channel.
 
 ```rule
@@ -124,10 +129,10 @@ ears: event
 uses: [legal-activity.f.ref, legal-activity.f.attachments]
 cases: [outside]
 states: []
-status: decided
-decision: dec.2026-11-21.a-shared-file-is-attached-only-in-a-direct-message
-questions: [q.legal-activity-channel-every-requester-view-update-goes-out, q.legal-activity-channel-a-shared-file-posted-into-a-channel]
-examples: [legal-activity.post-update-to-channel.x.sam-shares-version-2, legal-activity.post-update-to-channel.x.sam-shares-version-2-in-a-dm]
+status: removed
+decision: dec.2026-11-23.a-shared-document-posts-no-update
+questions: [q.legal-activity-channel-every-requester-view-update-goes-out, q.legal-activity-channel-a-shared-file-posted-into-a-channel, q.legal-activity-channel-a-shared-file-in-a-direct-message-now]
+examples: []
 proofs: []
 sources:
   - pm:request-2026-11-21-slack-form-and-updates.md "documents and new versions legal shares, with the file attached;"
@@ -135,11 +140,12 @@ sources:
   - proto:slack-v2/slack.html "shared version"
 ```
 
-How it looks: the line reads Sam shared version 2 of Acme NDA for a new version, or Sam shared and
-the file's name for a first one. In a channel it carries the link and no file, by her answer, where
-the prototype attaches the file in every thread.
-
-Whether the link in a channel is a plain link, so the request-created message stays the only message with an action (legal-request.post-request-created-message.r.the-only-message-with-an-action), is q.legal-activity-channel-is-the-update-link-an-action.
+Removed on 2026-11-23: no update is posted for a document legal shares, so there is no line, no
+link and no file (dec.2026-11-23.a-shared-document-posts-no-update). What holds now is
+legal-activity.post-update-to-channel.r.no-file-in-a-direct-message-either. The prototype's
+"shared version" line, with the file in every thread, is not taken. With no line there is no link,
+so q.legal-activity-channel-is-the-update-link-an-action, which asked whether that link is a plain
+link or a button, no longer has a message to ask about.
 
 #### legal-activity.post-update-to-channel.r.legals-own-message-goes-once · A message legal sends the asker goes out once, not again as an update
 **When** a message from legal to the person who asked is posted in the thread by legal-activity.send-reply-to-channel, **the system shall** not post it again as an update.
@@ -180,6 +186,32 @@ sources:
   - pm:request-2026-11-21-slack-form-and-updates.md "Every update that appears on the request's requester view in Intake is posted in the thread."
 ```
 
+#### legal-activity.post-update-to-channel.r.no-file-in-a-direct-message-either · A document legal shares posts no update and no file, in a direct message or a channel
+**When** legal shares a document or a new version on a request joined to a thread, whether the asker's direct message with Clavia or a channel, **the system shall** post no update and no file, so no file leaves the app; the requester view lists the document, and the requester cannot open it.
+
+```rule
+id: legal-activity.post-update-to-channel.r.no-file-in-a-direct-message-either
+ears: event
+uses: [legal-activity.f.ref, legal-activity.f.attachments]
+cases: [outside-must-not-hold]
+states: []
+status: decided
+decision: dec.2026-11-23.a-shared-document-posts-no-update
+questions: [q.legal-activity-channel-a-shared-file-in-a-direct-message-now]
+feature: feat.intake-channels.scope.what-clavia-shares-in-slack
+examples: [legal-activity.post-update-to-channel.x.version-3-in-priyas-dm-after-the-sharing-rule, legal-activity.post-update-to-channel.x.sam-shares-version-2]
+proofs: []
+sources:
+  - pm:request-2026-11-23-what-clavia-shares-in-slack.md "Confidential information for a intake request never leaves the app. This applies in channels and in direct messages with Clavia."
+  - pm:answers.md "in requester view even if the user see the document they cannot open it. So no update required for change in request"
+```
+
+Nishtha Sharma's 2026-11-23 answer ends her 2026-11-21 one, which attached the file in a direct
+message and posted a line and a link in a channel. The requester view already lists every document
+with no download (feat.intake-requester-view.scope.shared-documents). The other updates, picked up,
+moving forward, messages and questions from legal, completed and cancelled, still go
+(legal-activity.post-update-to-channel.r.every-requester-view-update-is-posted).
+
 ## 3. Examples
 
 ```example
@@ -212,29 +244,15 @@ proof: none
 
 ```example
 id: legal-activity.post-update-to-channel.x.sam-shares-version-2
-rules: [legal-activity.post-update-to-channel.r.a-shared-document-goes-with-its-file]
+rules: [legal-activity.post-update-to-channel.r.no-file-in-a-direct-message-either]
 case: outside
 states: []
 given:
   - RQ-2140 came from Priya's thread in #deal-acme, where Ken, a consultant, also sits
-when: Sam adds version 2 of the Acme NDA, which Priya's requester view shows
+when: Sam adds version 2 of the Acme NDA
 then:
-  - Priya's thread shows "Sam shared version 2 of the Acme NDA." with a link to RQ-2140's requester view, and no file
-  - read back: Ken, in #deal-acme, finds no Word file in the thread to open
-proof: none
-```
-
-```example
-id: legal-activity.post-update-to-channel.x.sam-shares-version-2-in-a-dm
-rules: [legal-activity.post-update-to-channel.r.a-shared-document-goes-with-its-file]
-case: outside
-states: []
-given:
-  - RQ-2160 came from Priya's Slack form, so its thread is her direct message with Clavia
-when: Sam adds version 2 of the auditor NDA, which Priya's requester view shows
-then:
-  - Priya's direct message shows "Sam shared version 2 of the auditor NDA." with the Word file of version 2 attached
-  - read back: Priya opens the version 2 Word file from her direct message
+  - nothing is posted in Priya's thread; her requester view lists version 2, and she cannot open it there
+  - read back: #deal-acme holds no line, no link and no Word file for version 2
 proof: none
 ```
 
@@ -263,6 +281,20 @@ when: Sam marks RQ-2140 completed
 then:
   - the status line stays on RQ-2140, and the update is posted once Slack takes posts again
   - read back: Priya's thread shows "RQ-2140 is completed." once
+proof: none
+```
+
+```example
+id: legal-activity.post-update-to-channel.x.version-3-in-priyas-dm-after-the-sharing-rule
+rules: [legal-activity.post-update-to-channel.r.no-file-in-a-direct-message-either]
+case: outside-must-not-hold
+states: []
+given:
+  - RQ-2160 was raised from the Slack form, so its thread is Priya's direct message with Clavia
+when: Sam shares version 3 of the Acme NDA on RQ-2160
+then:
+  - nothing is posted in Priya's direct message, and no file goes
+  - read back: the direct message holds no line and no file for version 3; Priya's requester view lists version 3, with no way to open it
 proof: none
 ```
 
@@ -317,7 +349,7 @@ door: one-way
 level: main
 who: the PM, Nishtha Sharma
 status: answered
-answer: the third option, not the recommendation, Nishtha Sharma on 2026-11-21 - pm:answers.md "the file is attached only when the thread is the asker's direct message with Clavia; in a channel, a line and a link". Carried by dec.2026-11-21.a-shared-file-is-attached-only-in-a-direct-message
+answer: the third option, not the recommendation, Nishtha Sharma on 2026-11-21 - pm:answers.md "the file is attached only when the thread is the asker's direct message with Clavia; in a channel, a line and a link". Ended on 2026-11-23 by dec.2026-11-23.a-shared-document-posts-no-update: no update and no file is posted for a shared document
 ```
 
 ```question
@@ -337,7 +369,7 @@ answer: none
 ```question
 id: q.legal-activity-channel-is-the-update-link-an-action
 blocks: [legal-activity.post-update-to-channel.r.a-shared-document-goes-with-its-file]
-ask: In a channel, a document legal shares is posted as a line and a link (your answer of 2026-11-21). You also said that from the request-created message on, it is the only message in the thread with an action, its link to the requester view. Is the shared document's link a plain link in the words of the line, so the request-created message keeps the only button, or a button of its own?
+ask: Nothing to act on since dec.2026-11-23.a-shared-document-posts-no-update: no update, line or link is posted for a shared document, so this can be dropped. In a channel, a document legal shares is posted as a line and a link (your answer of 2026-11-21). You also said that from the request-created message on, it is the only message in the thread with an action, its link to the requester view. Is the shared document's link a plain link in the words of the line, so the request-created message keeps the only button, or a button of its own?
 options: [a plain link in the words of the line, and the request-created message keeps the only button; a button like the request-created message's, so the thread has more than one message with an action]
 recommended: a plain link in the words of the line, and the request-created message keeps the only button
 default_if_no_answer: a plain link in the words of the line, and the request-created message keeps the only button
@@ -346,4 +378,18 @@ level: edge
 who: the PM, Nishtha Sharma
 status: open
 answer: none
+```
+
+```question
+id: q.legal-activity-channel-a-shared-file-in-a-direct-message-now
+blocks: [legal-activity.post-update-to-channel.r.no-file-in-a-direct-message-either]
+ask: On 2026-11-21 you chose that a shared document's file is attached when the thread is the asker's direct message with Clavia, and in a channel is a line and a link. On 2026-11-23 you said confidential information for an intake request never leaves the app, in direct messages with Clavia too. A shared document is on the requester view, but its file may be a draft or a signed contract. Does a shared document count as confidential, and does its file still go into a direct message?
+options: [no: a shared document's file is confidential, so a direct message gets the line and a link to the requester view too, and no file leaves the app (your 2026-11-23 words) | yes: the file is still attached in a direct message, as you chose on 2026-11-21 | the file goes into a direct message only when legal marks the document as fine to share]
+recommended: no: a shared document's file is confidential, so a direct message gets the line and a link to the requester view too, and no file leaves the app (your 2026-11-23 words)
+default_if_no_answer: wait
+door: one-way
+level: main
+who: the PM, Nishtha Sharma
+status: answered
+answer: her own words, Nishtha Sharma on 2026-11-23 - pm:answers.md "in requester view even if the user see the document they cannot open it. So no update required for change in request", said of a document legal shares: no file leaves the app, in a direct message or a channel, and no thread update is posted for a document being shared or changed. Carried by dec.2026-11-23.a-shared-document-posts-no-update
 ```

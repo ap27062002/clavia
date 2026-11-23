@@ -29,7 +29,11 @@ Not built yet (`ours: no-code-yet`). legal-activity.legal-intake-add-note writes
 request. If the request came from a channel and the line is a reply to the asker, this run takes it
 out: into the joined Slack or Teams thread, or as a reply in the mail thread. So does an Activity
 comment that @-mentions the person who asked (dec.2026-11-21.an-at-mention-of-the-asker-goes-to-their-thread).
-Any other note never goes out.
+Any other note never goes out, even one that tags other people. Since 2026-11-23 a tag of the
+requester, with @Requester or by name, sends one message through the request's source with the other
+people tagged in it (section 2, from legal-activity.send-reply-to-channel.r.a-tag-of-the-requester-goes-out-through-the-source).
+Only legal sends one: a deal-team member who is not legal writes no comment in the app, so nothing of theirs goes out (dec.2026-11-23.a-deal-team-member-who-is-not-legal-writes-no-comment),
+and a message carries words only (dec.2026-11-23.a-comment-carries-no-document).
 The warning about who is in the room comes first, on the composer
 (legal-activity.legal-intake-add-note.r.a-reply-to-a-channel-shows-who-is-in-the-room).
 
@@ -59,7 +63,7 @@ sources:
 ```
 
 #### legal-activity.send-reply-to-channel.r.a-note-never-goes-out · A note that does not @-mention the person who asked stays inside the request
-**When** a note that does not @-mention the person who asked is written on a request joined to a channel thread, **the system shall** send nothing out.
+**When** a note that does not @-mention the person who asked is written on a request joined to a channel thread, **the system shall** send nothing out, even when it tags other people.
 
 ```rule
 id: legal-activity.send-reply-to-channel.r.a-note-never-goes-out
@@ -70,11 +74,12 @@ states: []
 status: decided
 decision: dec.2026-11-21.an-at-mention-of-the-asker-goes-to-their-thread
 questions: []
-examples: [legal-activity.send-reply-to-channel.x.a-note-stays-in]
+examples: [legal-activity.send-reply-to-channel.x.a-note-stays-in, legal-activity.send-reply-to-channel.x.sam-tags-only-lee]
 proofs: []
 sources:
   - pm:answers.md "a note stays inside the request and never leaves it"
   - pm:answers.md "an Activity comment that @-mentions the person who asked goes to their thread and their requester view, the same as Message [Requester], after the room is shown"
+  - pm:request-2026-11-23-tag-requester-across-sources.md "A comment that doesn’t tag the requester stays entirely in the app. Nothing goes to the source, even if it tags other people."
 ```
 
 #### legal-activity.send-reply-to-channel.r.whose-name-it-goes-out-under · The reply goes out as Clavia, with the lawyer's name carried in the text
@@ -97,7 +102,7 @@ sources:
 ```
 
 How it looks: one message, sent as Clavia, its text starting with the lawyer's name, such as Sam
-(legal):, then legal's words, with any files that go with it under them. The Slack prototype
+(legal):, then legal's words, with no file (dec.2026-11-23.a-comment-carries-no-document). The Slack prototype
 (prototype/slack-v2/slack.html) is the reference for that layout only; its bold title line naming
 the lawyer above the words is not taken, since her answer puts the name at the start of the text.
 
@@ -156,8 +161,8 @@ uses: [legal-activity.f.mentions, legal-activity.f.internal, legal-request.f.thr
 cases: [outside]
 states: []
 status: decided
-decision: dec.2026-11-21.an-at-mention-of-the-asker-goes-to-their-thread
-questions: [q.legal-activity-channel-a-note-naming-the-asker-goes-out]
+decision: dec.2026-11-23.a-deal-team-member-who-is-not-legal-writes-no-comment
+questions: [q.legal-activity-channel-a-note-naming-the-asker-goes-out, q.legal-activity-channel-a-deal-team-members-tag-goes-out, q.legal-activity-channel-where-a-deal-team-member-tags-the-requester]
 feature: feat.intake-channels.scope.legal-asks-the-requester-in-the-thread
 examples: [legal-activity.send-reply-to-channel.x.sam-mentions-priya]
 proofs: []
@@ -165,9 +170,12 @@ sources:
   - pm:request-2026-11-21-slack-form-and-updates.md "an Activity comment that @-mentions the requester;"
   - pm:request-2026-11-21-slack-form-and-updates.md "the requester's Slack thread;"
   - pm:answers.md "an Activity comment that @-mentions the person who asked goes to their thread and their requester view, the same as Message [Requester], after the room is shown"
+  - pm:answers.md "non legal deal team member will not be able to send comment from clavia"
 ```
 
 The room is shown first, as legal-activity.legal-intake-add-note.r.a-reply-to-a-channel-shows-who-is-in-the-room says for a reply.
+It is legal's alone again: widened to the deal team on 2026-11-23 and taken back the same day, since
+a deal-team member who is not legal writes no comment in the app (dec.2026-11-23.a-deal-team-member-who-is-not-legal-writes-no-comment).
 
 #### legal-activity.send-reply-to-channel.r.legal-may-ask-at-any-stage · Legal's message to the person who asked goes out at any stage of the request
 **When** legal sends the person who asked a message with Message [Requester], at whatever stage the request has reached, **the system shall** post it into the joined channel thread, as well as showing it on their requester view.
@@ -191,7 +199,7 @@ sources:
 
 The room is shown first, as legal-activity.legal-intake-add-note.r.a-reply-to-a-channel-shows-who-is-in-the-room says.
 
-#### legal-activity.send-reply-to-channel.r.its-files-go-with-it · A line that goes out to the thread takes its attachments with it
+#### legal-activity.send-reply-to-channel.r.its-files-go-with-it · Removed: a line that goes out to the thread took its attachments with it
 **When** a line goes out to the joined thread, **the system shall** post the files attached to it with it.
 
 ```rule
@@ -200,15 +208,333 @@ ears: event
 uses: [legal-activity.f.attachments]
 cases: [outside]
 states: []
-status: decided
-decision: dec.2026-10-27.pm-is-the-reference
-questions: []
+status: removed
+decision: dec.2026-11-23.a-comment-carries-no-document
+questions: [q.legal-activity-channel-a-comment-carries-no-document]
 feature: feat.intake-channels.scope.legal-asks-the-requester-in-the-thread
-examples: [legal-activity.send-reply-to-channel.x.sam-asks-during-negotiation]
+examples: []
 proofs: []
 sources:
   - pm:request-2026-11-21-slack-form-and-updates.md "Attachments on the comment go with it."
   - pm:request-2026-11-21-slack-form-and-updates.md "There are two ways, and they work the same:"
+```
+
+Removed on 2026-11-23: Nishtha Sharma took her 2026-11-21 words back, and a comment carries no
+document (dec.2026-11-23.a-comment-carries-no-document). What holds now is
+legal-activity.send-reply-to-channel.r.a-comment-carries-no-document.
+
+### Added on 2026-11-23: tagging the requester, and other people, in the one message
+
+On 2026-11-23 the PM Nishtha Sharma said how a tag reaches the request's source
+(pm:request-2026-11-23-tag-requester-across-sources.md). What her words plainly settle, and changes
+no earlier ruling, is below as `decided`. Where they meet an earlier ruling, or leave something
+open, the rule was `unknown`, each with its question; she answered each on a card the same day, and
+each rule below names its decision. Later the same day she added that a comment
+carries no document (legal-activity.send-reply-to-channel.r.a-comment-carries-no-document). The room is still shown before the
+message goes, as legal-activity.legal-intake-add-note.r.a-reply-to-a-channel-shows-who-is-in-the-room
+says: her words do not touch it.
+
+#### legal-activity.send-reply-to-channel.r.a-tag-of-the-requester-goes-out-through-the-source · Tagging the requester sends one message out through the request's source
+**When** legal posts an Activity comment that tags the requester — with @Requester, or by their name when they have an account — or uses Message [Requester], at any stage of the request, **the system shall** send the message out through the source the request came from: into the request's thread for Slack, into the request's conversation for Teams, and as a reply on the mail thread the request came from for Outlook or Gmail; and **shall** show the same message on the requester view.
+
+```rule
+id: legal-activity.send-reply-to-channel.r.a-tag-of-the-requester-goes-out-through-the-source
+ears: event
+uses: [legal-activity.f.mentions, legal-activity.f.to, legal-request.f.source, legal-request.f.thread]
+cases: [outside, time]
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+feature: feat.intake-channels.scope.tagging-the-requester-goes-out-through-the-source
+examples: [legal-activity.send-reply-to-channel.x.sam-tags-the-requester-on-a-teams-request, legal-activity.send-reply-to-channel.x.sam-tags-the-requester-on-a-mail-request]
+proofs: []
+sources:
+  - pm:request-2026-11-23-tag-requester-across-sources.md "Tagging the requester sends the message out through the request’s source"
+  - pm:request-2026-11-23-tag-requester-across-sources.md "Either way, the message goes to the request’s source:"
+  - pm:request-2026-11-23-tag-requester-across-sources.md "Slack: the request’s thread"
+  - pm:request-2026-11-23-tag-requester-across-sources.md "Teams: the request’s conversation"
+  - pm:request-2026-11-23-tag-requester-across-sources.md "Outlook or Gmail: a reply on the email thread the request came from"
+  - pm:request-2026-11-23-tag-requester-across-sources.md "The message also appears on the requester view."
+  - pm:request-2026-11-23-tag-requester-across-sources.md "Legal can tag the requester at any stage of the request."
+  - pm:request-2026-11-23-tag-requester-across-sources.md "The request’s Message [Requester] action does the same as tagging the requester."
+```
+
+This widens no earlier ruling. legal-activity.send-reply-to-channel.r.a-note-naming-the-asker-goes-out
+already sends a comment that @-mentions the person who asked, and this page always named Teams and
+the mail thread as places a reply goes back to. What is new is that the tag is one built-in tag that
+works with no account (legal-activity.legal-intake-add-note.r.every-request-has-a-requester-tag),
+and that other people can ride in the same message
+(legal-activity.send-reply-to-channel.r.others-tagged-are-in-the-one-message). Teams being a
+doorway at all is still feat.intake-channels.scope.the-three-in-teams, out until she says; this rule
+speaks only of a request that already came from Teams. Who is on a mail reply is
+legal-activity.send-reply-to-channel.r.who-a-tagged-mail-reply-goes-to.
+
+#### legal-activity.send-reply-to-channel.r.others-tagged-are-in-the-one-message · Other people tagged with the requester are tagged in the one message
+**When** a comment tags the requester and other people, **the system shall** send one message only, and **shall** include each of the others in it: tagged in the message in the request's Slack thread or Teams conversation, and added in CC on the mail reply; only people who use the app can be tagged.
+
+```rule
+id: legal-activity.send-reply-to-channel.r.others-tagged-are-in-the-one-message
+ears: event
+uses: [legal-activity.f.mentions]
+cases: [outside, outside-value]
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+feature: feat.intake-channels.scope.others-tagged-go-in-the-one-message
+examples: [legal-activity.send-reply-to-channel.x.sam-tags-priya-and-lee, legal-activity.send-reply-to-channel.x.sam-tags-the-requester-on-a-mail-request]
+proofs: []
+sources:
+  - pm:request-2026-11-23-tag-requester-across-sources.md "they’re all included in the one message that goes to the source:"
+  - pm:request-2026-11-23-tag-requester-across-sources.md "Slack: tagged in the message in the request’s thread"
+  - pm:request-2026-11-23-tag-requester-across-sources.md "Teams: tagged in the message in the request’s conversation"
+  - pm:request-2026-11-23-tag-requester-across-sources.md "Outlook or Gmail: added to the reply, in CC"
+  - pm:request-2026-11-23-tag-requester-across-sources.md "Only people who use the app can be tagged."
+```
+
+"People who use the app" are the platform users the picker already offers
+(legal-activity.legal-intake-add-note.r.naming-a-colleague-offers-the-team-and-tells-them). A person
+tagged who is not on the deal team still goes through the add-to-the-deal-team step first
+(legal-activity.legal-intake-add-note.r.a-mention-outside-the-deal-team-is-refused-or-adds-them), so
+everybody who rides in the message is on the request. The requester is never one of the others.
+
+#### legal-activity.send-reply-to-channel.r.a-tagged-person-is-matched-by-login-email · Each tagged person is found on the source by the email they log in to the app with
+**When** the message is built, **the system shall** look up each tagged person on the request's source by the email address they log in to the app with, and by nothing else: a Slack or Teams user with that address is tagged, and on a mail reply that address is the one put in CC.
+
+```rule
+id: legal-activity.send-reply-to-channel.r.a-tagged-person-is-matched-by-login-email
+ears: event
+uses: [legal-activity.f.mentions]
+cases: [outside-value]
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+feature: feat.intake-channels.scope.others-tagged-go-in-the-one-message
+examples: [legal-activity.send-reply-to-channel.x.sam-tags-priya-and-lee]
+proofs: []
+sources:
+  - pm:request-2026-11-23-tag-requester-across-sources.md "Each person is matched on that source by the email they log in to the app with."
+```
+
+This is the outbound twin of legal-request.match-channel-sender, which matches a sender coming in by
+the address the channel gives. A name that matches and an address that does not is not a match.
+
+#### legal-activity.send-reply-to-channel.r.a-tagged-person-not-found-is-a-plain-name · A tagged person the source has no user for is written as a plain name
+**If** no user with a tagged person's login email is found on the source, **then the system shall** write that person's name in the message as plain text with no tag, and **shall** still send the message.
+
+```rule
+id: legal-activity.send-reply-to-channel.r.a-tagged-person-not-found-is-a-plain-name
+ears: unwanted
+uses: [legal-activity.f.mentions]
+cases: [deleted-link, outside-value]
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+feature: feat.intake-channels.scope.others-tagged-go-in-the-one-message
+examples: [legal-activity.send-reply-to-channel.x.sam-tags-priya-and-lee]
+proofs: []
+sources:
+  - pm:request-2026-11-23-tag-requester-across-sources.md "If a tagged person can’t be found on the source, their name is written in the message without a tag."
+```
+
+On a mail every login email is an address, so this happens only in Slack and Teams.
+
+#### legal-activity.send-reply-to-channel.r.who-a-tagged-mail-reply-goes-to · Who is on a tagged reply to a mail thread
+**When** a tagged message goes out as a reply on the mail thread a request came from, **the system shall** send it reply-all, to everyone on the mail, as Clavia's own reply to a mail ask is, with the other people tagged added in CC.
+
+```rule
+id: legal-activity.send-reply-to-channel.r.who-a-tagged-mail-reply-goes-to
+ears: event
+uses: [legal-request.f.thread, legal-activity.f.mentions]
+cases: [outside]
+states: []
+status: decided
+decision: dec.2026-11-23.a-tagged-mail-reply-goes-to-everyone-on-the-mail
+questions: [q.legal-activity-channel-who-a-tagged-mail-reply-goes-to]
+feature: feat.intake-channels.scope.tagging-the-requester-goes-out-through-the-source
+examples: [legal-activity.send-reply-to-channel.x.sam-tags-the-requester-on-a-mail-request]
+proofs: []
+sources:
+  - pm:request-2026-11-23-tag-requester-across-sources.md "Outlook or Gmail: a reply on the email thread the request came from"
+  - pm:request-2026-11-23-tag-requester-across-sources.md "Outlook or Gmail: added to the reply, in CC"
+  - pm:answers.md "reply-all, as Clavia's own reply to a mail ask is, with the people tagged added in CC"
+```
+
+The same as Clavia's own reply to a mail ask (dec.2026-11-21.a-mail-reply-goes-to-everyone-on-the-mail),
+so the people already on the mail, some of them maybe outside the company, get it too.
+
+#### legal-activity.send-reply-to-channel.r.a-tagged-person-outside-the-channel · A tagged person found on Slack or Teams but not in the channel
+**When** a tagged person has a Slack or Teams user with their login email but is not a member of the channel the request's thread is in, **the system shall** tag them anyway, invite nobody, and leave it to Slack or Teams what they see.
+
+```rule
+id: legal-activity.send-reply-to-channel.r.a-tagged-person-outside-the-channel
+ears: event
+uses: [legal-activity.f.mentions, legal-request.f.thread]
+cases: [outside]
+states: []
+status: decided
+decision: dec.2026-11-23.a-tagged-person-outside-the-channel-is-tagged-anyway
+questions: [q.legal-activity-channel-a-tagged-person-outside-the-channel]
+level: edge
+feature: feat.intake-channels.scope.others-tagged-go-in-the-one-message
+examples: [legal-activity.send-reply-to-channel.x.lee-is-not-in-deal-acme]
+proofs: []
+sources:
+  - pm:request-2026-11-23-tag-requester-across-sources.md "Slack: tagged in the message in the request’s thread"
+  - pm:answers.md "they are tagged anyway, and Slack or Teams decides what they see"
+```
+
+#### legal-activity.send-reply-to-channel.r.a-deal-team-members-tag-of-the-requester · Nothing a deal-team member who is not legal writes goes out
+**When** a call in the name of a deal-team member who is not on the Legal side carries a comment that tags the requester, **the system shall** send nothing out through the request's source; only legal, legal members of the deal team among them, sends a tag of the requester out.
+
+```rule
+id: legal-activity.send-reply-to-channel.r.a-deal-team-members-tag-of-the-requester
+ears: event
+uses: [legal-activity.f.mentions, legal-activity.f.who, legal-request.f.deal-team]
+cases: [who-may, server-check]
+states: []
+status: decided
+decision: dec.2026-11-23.a-deal-team-member-who-is-not-legal-writes-no-comment
+questions: [q.legal-activity-channel-a-deal-team-members-tag-goes-out, q.legal-activity-channel-where-a-deal-team-member-tags-the-requester]
+feature: feat.intake-channels.scope.tagging-the-requester-goes-out-through-the-source
+examples: [legal-activity.send-reply-to-channel.x.dana-on-the-deal-team-tags-priya]
+proofs: []
+sources:
+  - pm:request-2026-11-23-tag-requester-across-sources.md "Anyone on the legal or deal team can tag people in a comment on a request’s Activity."
+  - pm:request-2026-11-23-tag-requester-across-sources.md "Legal can tag the requester at any stage of the request."
+  - pm:answers.md "non legal deal team member will not be able to send comment from clavia"
+```
+
+Nishtha Sharma made this a new permission on 2026-11-23 (q.legal-activity-channel-a-deal-team-members-tag-goes-out) and took it back the
+same day: a deal-team member who is not legal cannot write a comment in the app, so they tag nobody
+and nothing of theirs goes out (dec.2026-11-23.a-deal-team-member-who-is-not-legal-writes-no-comment, which replaces the decision that carried it). This page's `who_may` is legal again, and
+legal-activity.send-reply-to-channel.r.a-note-naming-the-asker-goes-out ("legal posts") and the room
+confirm (legal-activity.legal-intake-add-note.r.a-reply-to-a-channel-shows-who-is-in-the-room) name
+legal alone again. The server holds it too: a call from such a member that tags the requester sends
+nothing out. Reply on the requester view, under a note that names such a member, stays as it is
+(legal-activity.legal-intake-add-note.r.a-note-reaches-the-people-it-names).
+
+#### legal-activity.send-reply-to-channel.r.where-a-deal-team-member-tags-the-requester · A deal-team member who is not legal has nowhere to tag the requester
+**When** a deal-team member who is not legal is in the app, **the system shall** offer them no comment box with a tag of the requester, and @Requester on no screen they reach; the requester view's Reply stays as it is.
+
+```rule
+id: legal-activity.send-reply-to-channel.r.where-a-deal-team-member-tags-the-requester
+ears: event
+uses: [legal-activity.f.mentions, legal-request.f.deal-team]
+cases: [who-may]
+states: []
+status: decided
+decision: dec.2026-11-23.a-deal-team-member-who-is-not-legal-writes-no-comment
+questions: [q.legal-activity-channel-where-a-deal-team-member-tags-the-requester]
+feature: feat.intake-channels.scope.tagging-the-requester-goes-out-through-the-source
+examples: [legal-activity.send-reply-to-channel.x.dana-on-the-deal-team-tags-priya]
+proofs: []
+sources:
+  - pm:request-2026-11-23-tag-requester-across-sources.md "Anyone on the legal or deal team can tag people in a comment on a request’s Activity."
+  - pm:answers.md "non legal deal team member will not be able to send comment from clavia"
+```
+
+Nishtha Sharma answered where such a member writes the tag on 2026-11-23: nowhere, since they
+cannot write a comment in the app (dec.2026-11-23.a-deal-team-member-who-is-not-legal-writes-no-comment).
+
+#### legal-activity.send-reply-to-channel.r.a-request-with-no-outside-thread · A tag of the requester on a request with no outside thread
+**When** the requester is tagged on a request made in the app, which has no outside thread, **the system shall** show the message as an update on that request in the app, on its requester view, and send nothing outside the app; on a request from any other source the message goes back to that source (legal-activity.send-reply-to-channel.r.a-tag-of-the-requester-goes-out-through-the-source).
+
+```rule
+id: legal-activity.send-reply-to-channel.r.a-request-with-no-outside-thread
+ears: event
+uses: [legal-request.f.source, legal-request.f.thread]
+cases: [empty-input, outside]
+states: []
+status: decided
+decision: dec.2026-11-23.a-tag-on-an-app-request-shows-on-the-request
+questions: [q.legal-activity-channel-a-request-with-no-outside-thread]
+feature: feat.intake-channels.scope.tagging-the-requester-goes-out-through-the-source
+examples: [legal-activity.send-reply-to-channel.x.a-request-made-in-the-app]
+proofs: []
+sources:
+  - pm:request-2026-11-23-tag-requester-across-sources.md "Slack, Teams, Outlook, Gmail or any other source."
+  - pm:answers.md "show as update on the app ticket or whatever source it cam from"
+```
+
+Her answer names no other source, so Jira, ServiceNow and Salesforce, the three other sources the
+record carries, stay out (feat.intake-channels.scope.the-other-three).
+
+#### legal-activity.send-reply-to-channel.r.nothing-of-a-tagged-person-is-kept · What is kept of a tagged person's Slack or Teams user
+**When** a tagged person is looked up on the source, **the system shall** keep of that look-up only what engineering and the PM settle; the message itself stands on the source.
+
+```rule
+id: legal-activity.send-reply-to-channel.r.nothing-of-a-tagged-person-is-kept
+ears: event
+uses: [legal-activity.f.mentions]
+cases: [outside-must-not-hold]
+states: []
+status: unknown
+decision: none
+questions: [q.legal-activity-channel-is-a-tagged-persons-handle-kept]
+feature: feat.intake-channels.scope.others-tagged-go-in-the-one-message
+examples: [legal-activity.send-reply-to-channel.x.sam-tags-priya-and-lee]
+proofs: []
+sources:
+  - pm:request-2026-11-23-tag-requester-across-sources.md "Each person is matched on that source by the email they log in to the app with."
+```
+
+A tagged person's login email is sent to the source to look them up, and their Slack or Teams user
+id is personal data. The line stores `mentions` as an id and a name only
+(dec.2026-10-31.a-mention-is-an-id-and-a-name); nothing on this page keeps more until this is answered.
+
+#### legal-activity.send-reply-to-channel.r.a-comment-carries-no-document · A comment is words only, so nothing is attached when it goes out
+**When** a comment that tags the requester, or a Message [Requester], goes out through the request's source, **the system shall** send its words only, with nothing attached, because no document can be added to a comment or to a Message [Requester].
+
+```rule
+id: legal-activity.send-reply-to-channel.r.a-comment-carries-no-document
+ears: event
+uses: [legal-activity.f.attachments, legal-activity.f.what]
+cases: [outside-must-not-hold, empty-input]
+states: []
+status: decided
+decision: dec.2026-11-23.a-comment-carries-no-document
+questions: [q.legal-activity-channel-a-comment-carries-no-document]
+feature: feat.intake-channels.scope.tagging-the-requester-goes-out-through-the-source
+examples: [legal-activity.send-reply-to-channel.x.sams-comment-has-no-attach]
+proofs: []
+sources:
+  - pm:request-2026-11-23-tag-requester-across-sources.md "no one can add document in the comment so there will never be the case where legal sends documents in the comment."
+  - pm:answers.md "a comment carries no document; nothing is attached when it goes out, the Attach button goes from the comment box and from Message [Requester]"
+```
+
+Her words take back her own "Attachments on the comment go with it.", which the 2026-11-21 request
+gave and legal-activity.send-reply-to-channel.r.its-files-go-with-it carried, now removed. The app's Activity box
+has no attach control: the file input of the automation reaches no screen
+(legal-activity.legal-intake-add-note.r.a-mention-a-document-and-a-file-reach-no-screen). The
+prototype's comment box has an Attach button beside Mention someone; it is not taken, and neither
+the comment box nor the Message [Requester] composer has one (screen.request-page.say-box,
+screen.request-page.more-message). Documents reach the requester only as the request's own
+documents, listed on the requester view, which posts no update for them
+(legal-activity.post-update-to-channel.r.no-file-in-a-direct-message-either).
+
+#### legal-activity.send-reply-to-channel.r.a-tagged-message-and-what-clavia-shares · Is legal's tagged message held to what Clavia may share in Slack
+**When** legal's tagged message goes out through the source, **the system shall** send its words as legal wrote them, after the room is shown, as legal's own deliberate send, and **shall not** hold them to what Clavia says about a request (legal-request.answer-update-ask.r.only-the-requester-view-is-said-about-a-request).
+
+```rule
+id: legal-activity.send-reply-to-channel.r.a-tagged-message-and-what-clavia-shares
+ears: event
+uses: [legal-activity.f.what]
+cases: [outside-must-not-hold]
+states: []
+status: decided
+decision: dec.2026-11-23.legals-tagged-message-goes-as-written
+questions: [q.legal-activity-channel-is-a-tagged-message-held-to-what-clavia-shares]
+feature: feat.intake-channels.scope.what-clavia-shares-in-slack
+examples: [legal-activity.send-reply-to-channel.x.sam-tags-priya-about-the-cap]
+proofs: []
+sources:
+  - pm:request-2026-11-23-tag-requester-across-sources.md "Tagging the requester sends the message out through the request’s source"
+  - pm:request-2026-11-23-what-clavia-shares-in-slack.md "Confidential information for a intake request never leaves the app. This applies in channels and in direct messages with Clavia."
+  - pm:answers.md "no: legal's tagged message is legal's own deliberate send, and its words go as written, after the room is shown"
 ```
 
 ## 3. Examples
@@ -229,15 +555,15 @@ proof: none
 
 ```example
 id: legal-activity.send-reply-to-channel.x.sam-asks-during-negotiation
-rules: [legal-activity.send-reply-to-channel.r.legal-may-ask-at-any-stage, legal-activity.send-reply-to-channel.r.its-files-go-with-it]
+rules: [legal-activity.send-reply-to-channel.r.legal-may-ask-at-any-stage]
 case: outside
 states: []
 given:
   - RQ-2140, in Negotiation, came from Priya's direct message with Clavia
-when: Sam uses Message Priya to send "Are these changes acceptable?" with the Word file of the redline attached
+when: Sam uses Message Priya to send "Are these changes acceptable?"
 then:
-  - Clavia posts Sam's words in Priya's direct message, with the Word file of the redline attached
-  - read back: Priya's requester view shows the message, and her direct message shows the Word file
+  - Clavia posts Sam's words in Priya's direct message, with no file
+  - read back: Priya's requester view shows the message, and her direct message holds Sam's words and no file
 proof: none
 ```
 
@@ -284,6 +610,132 @@ then:
 proof: none
 ```
 
+```example
+id: legal-activity.send-reply-to-channel.x.sam-tags-the-requester-on-a-teams-request
+rules: [legal-activity.send-reply-to-channel.r.a-tag-of-the-requester-goes-out-through-the-source]
+case: outside
+states: []
+given:
+  - RQ-2171, in Drafting, came from Omar's message in the Teams channel Partnerships; Omar has no account in the app
+when: Sam posts an Activity comment "@Requester is the start date still 1 March?" on RQ-2171
+then:
+  - Clavia posts in the request's Teams conversation "Sam (legal): is the start date still 1 March?"
+  - read back: RQ-2171's requester view shows the comment under Messages, and the Teams conversation shows the same words once
+proof: none
+```
+
+```example
+id: legal-activity.send-reply-to-channel.x.sam-tags-the-requester-on-a-mail-request
+rules: [legal-activity.send-reply-to-channel.r.a-tag-of-the-requester-goes-out-through-the-source, legal-activity.send-reply-to-channel.r.others-tagged-are-in-the-one-message, legal-activity.send-reply-to-channel.r.who-a-tagged-mail-reply-goes-to]
+case: outside
+states: []
+given:
+  - RQ-2175 came from a mail Kim sent to legal's Gmail mailbox, with a supplier on Cc; Lee uses the app and logs in as lee@ourco.com
+when: Sam posts "@Kim Park @Lee Wong can you both confirm the notice address?" on RQ-2175
+then:
+  - one reply-all goes on Kim's mail thread, to Kim and the supplier on the first mail, with lee@ourco.com added in CC
+  - read back: the mail thread holds one reply from Clavia with Sam's words, and Kim's requester view shows the comment
+proof: none
+```
+
+```example
+id: legal-activity.send-reply-to-channel.x.sam-tags-priya-and-lee
+rules: [legal-activity.send-reply-to-channel.r.others-tagged-are-in-the-one-message, legal-activity.send-reply-to-channel.r.a-tagged-person-is-matched-by-login-email, legal-activity.send-reply-to-channel.r.a-tagged-person-not-found-is-a-plain-name, legal-activity.send-reply-to-channel.r.nothing-of-a-tagged-person-is-kept]
+case: outside-value
+states: []
+given:
+  - RQ-2140 came from Priya's thread in #deal-acme; Lee logs in as lee@ourco.com and Slack has a user with that address; Jo logs in as jo@ourco.com and Slack has none
+when: Sam posts "@Priya Shah @Lee Wong @Jo Diaz please check clause 7" on RQ-2140
+then:
+  - one message goes into Priya's thread, tagging Priya and Lee, with Jo written as plain text
+  - read back: the thread holds one message "Sam (legal): @Priya Shah @Lee Wong Jo Diaz please check clause 7", where only the first two are tags
+proof: none
+```
+
+```example
+id: legal-activity.send-reply-to-channel.x.lee-is-not-in-deal-acme
+rules: [legal-activity.send-reply-to-channel.r.a-tagged-person-outside-the-channel]
+case: outside
+states: []
+given:
+  - RQ-2140 came from Priya's thread in #deal-acme; Lee has a Slack user with his login email but is not in #deal-acme
+when: Sam posts "@Priya Shah @Lee Wong please check clause 7" on RQ-2140
+then:
+  - the message goes into Priya's thread with Lee tagged, and Slack decides what Lee is shown
+  - read back: the message tags Lee, and #deal-acme has gained no member
+proof: none
+```
+
+```example
+id: legal-activity.send-reply-to-channel.x.dana-on-the-deal-team-tags-priya
+rules: [legal-activity.send-reply-to-channel.r.a-deal-team-members-tag-of-the-requester, legal-activity.send-reply-to-channel.r.where-a-deal-team-member-tags-the-requester]
+case: who-may
+states: []
+given:
+  - Dana is on RQ-2140's deal team and is not on the Legal side; RQ-2140 came from Priya's thread in #deal-acme
+when: Dana looks for a box to write "@Priya Shah can you send the order form?" on RQ-2140, and a call is made in her name that posts it
+then:
+  - no screen Dana reaches offers a comment box or @Requester, and the call sends nothing into Priya's thread
+  - read back: Priya's thread holds no message from Dana
+proof: none
+```
+
+```example
+id: legal-activity.send-reply-to-channel.x.a-request-made-in-the-app
+rules: [legal-activity.send-reply-to-channel.r.a-request-with-no-outside-thread]
+case: empty-input
+states: []
+given:
+  - RQ-2180 was made with New Request in the app by Ravi, so it has no channel thread
+when: Sam posts "@Requester which entity signs?" on RQ-2180
+then:
+  - the comment shows as an update on RQ-2180 in the app, on Ravi's requester view under Messages
+  - read back: no Slack, Teams or mail message is sent
+proof: none
+```
+
+```example
+id: legal-activity.send-reply-to-channel.x.sam-tags-priya-about-the-cap
+rules: [legal-activity.send-reply-to-channel.r.a-tagged-message-and-what-clavia-shares]
+case: outside-must-not-hold
+states: []
+given:
+  - RQ-2140 came from Priya's thread in #deal-acme, where three people are not on the deal team
+when: Sam posts "@Priya Shah their cap is too low; can we live with 2x fees?" on RQ-2140
+then:
+  - Sam's words go into the thread as written, after the room is shown, and are not swapped for the message to view it in Clavia
+  - read back: the thread holds Sam's words once
+proof: none
+```
+
+```example
+id: legal-activity.send-reply-to-channel.x.sam-tags-only-lee
+rules: [legal-activity.send-reply-to-channel.r.a-note-never-goes-out]
+case: outside-must-not-hold
+states: []
+given:
+  - RQ-2140 came from Priya's thread in #deal-acme
+when: Sam posts "@Lee Wong can you check the cap?" on RQ-2140, tagging Lee and not Priya
+then:
+  - nothing is posted in #deal-acme, and Lee is not tagged in Slack
+  - read back: Priya's thread holds no line from Sam's comment
+proof: none
+```
+
+```example
+id: legal-activity.send-reply-to-channel.x.sams-comment-has-no-attach
+rules: [legal-activity.send-reply-to-channel.r.a-comment-carries-no-document]
+case: outside-must-not-hold
+states: []
+given:
+  - RQ-2140 came from Priya's thread in #deal-acme; version 2 of the Acme NDA is on the request's Documents tab
+when: Sam posts "@Requester version 2 is ready for you" on RQ-2140
+then:
+  - Priya's thread gets Sam's words with no file; version 2 reaches her only as a document listed on her requester view, and no update is posted for it
+  - read back: the thread holds no file from Sam's comment
+proof: none
+```
+
 ## 4. Ripple
 None: this action changes no link.
 
@@ -306,6 +758,9 @@ None: sending a line out moves nothing on the request.
 | legal-activity.send-reply-to-channel.k.outside-must-not-hold | outside-must-not-hold | legal-activity.send-reply-to-channel.r.a-note-never-goes-out |
 | legal-activity.send-reply-to-channel.k.part-done | part-done | legal-activity.send-reply-to-channel.r.a-reply-that-did-not-go-out-says-so |
 | legal-activity.send-reply-to-channel.k.call-fails | call-fails | legal-activity.send-reply-to-channel.r.a-reply-that-did-not-go-out-says-so |
+| legal-activity.send-reply-to-channel.k.tagged-not-found | tagged-not-found | legal-activity.send-reply-to-channel.r.a-tagged-person-not-found-is-a-plain-name |
+| legal-activity.send-reply-to-channel.k.no-outside-thread | no-outside-thread | legal-activity.send-reply-to-channel.r.a-request-with-no-outside-thread |
+| legal-activity.send-reply-to-channel.k.not-legal | not-legal | legal-activity.send-reply-to-channel.r.a-deal-team-members-tag-of-the-requester |
 
 ## 7. Screen text that must match
 None: the composer's words are on legal-activity.legal-intake-add-note.
@@ -352,4 +807,116 @@ level: main
 who: the PM, Nishtha Sharma
 status: answered
 answer: the first option, Nishtha Sharma on 2026-11-21 - pm:answers.md "an Activity comment that @-mentions the person who asked goes to their thread and their requester view, the same as Message [Requester], after the room is shown". Carried by dec.2026-11-21.an-at-mention-of-the-asker-goes-to-their-thread
+```
+
+```question
+id: q.legal-activity-channel-a-deal-team-members-tag-goes-out
+blocks: [legal-activity.send-reply-to-channel.r.a-deal-team-members-tag-of-the-requester]
+ask: Your 2026-11-23 words say anyone on the legal or deal team can tag people in an Activity comment, and that tagging the requester sends the message out through the request's source. Every earlier ruling that sends a line out names legal - the 2026-11-21 answer that "legal posts" a comment that @-mentions the person who asked, the room confirm shown to "somebody in legal", and who may send a reply out. A deal-team member who is not legal sending a message into the requester's Slack thread, Teams conversation or mail is a new permission. Does their tag of the requester go out?
+options: [yes: a deal-team member who is not legal may tag the requester in a comment, and it goes out through the request's source the same as legal's, after the room is shown to them (your 2026-11-23 words) | no: anybody on the deal team may tag people in the app, but only legal's tag of the requester goes out; a deal-team member's stays on the request and the requester view | yes, but only after somebody in legal confirms it]
+recommended: yes: a deal-team member who is not legal may tag the requester in a comment, and it goes out through the request's source the same as legal's, after the room is shown to them (your 2026-11-23 words)
+default_if_no_answer: wait
+door: one-way
+level: main
+who: the PM, Nishtha Sharma
+status: answered
+answer: the first option, Nishtha Sharma on 2026-11-23 - pm:answers.md "yes: a deal-team member who is not legal may tag the requester in a comment, and it goes out through the request's source the same as legal's, after the room is shown to them". Taken back the same day by her answer to q.legal-activity-channel-where-a-deal-team-member-tags-the-requester, carried by dec.2026-11-23.a-deal-team-member-who-is-not-legal-writes-no-comment, which replaces the decision that carried this one, and only legal sends a tag of the requester out
+```
+
+```question
+id: q.legal-activity-channel-who-a-tagged-mail-reply-goes-to
+blocks: [legal-activity.send-reply-to-channel.r.who-a-tagged-mail-reply-goes-to]
+ask: A request came from a mail, and legal tags the requester and others. Your words say it is "a reply on the email thread" with the others "in CC". Does the reply also go to the other people on the first mail, some of whom may be outside the company? Clavia's own reply to a mail ask goes to everyone on it, as reply-all (2026-11-21).
+options: [reply-all, as Clavia's own reply to a mail ask is, with the people tagged added in CC | the requester only on To, with the people tagged in CC, and nobody else from the first mail | the requester on To, the first mail's Cc kept, and the people tagged added in CC]
+recommended: reply-all, as Clavia's own reply to a mail ask is, with the people tagged added in CC
+default_if_no_answer: wait
+door: one-way
+level: main
+who: the PM, Nishtha Sharma
+status: answered
+answer: the first option, Nishtha Sharma on 2026-11-23 - pm:answers.md "reply-all, as Clavia's own reply to a mail ask is, with the people tagged added in CC". Carried by dec.2026-11-23.a-tagged-mail-reply-goes-to-everyone-on-the-mail
+```
+
+```question
+id: q.legal-activity-channel-a-tagged-person-outside-the-channel
+blocks: [legal-activity.send-reply-to-channel.r.a-tagged-person-outside-the-channel]
+ask: A person tagged with the requester has a Slack or Teams user with their login email, but is not in the channel the request's thread is in. A Slack tag of a non-member reaches nobody until they are invited. What happens?
+options: [they are written as a plain name, the same as somebody not found, and nobody is invited | they are tagged anyway, and Slack or Teams decides what they see | Clavia invites them to the channel and tags them]
+recommended: they are written as a plain name, the same as somebody not found, and nobody is invited
+default_if_no_answer: wait
+door: one-way
+level: edge
+who: the PM, Nishtha Sharma
+status: answered
+answer: the second option, not the recommendation, Nishtha Sharma on 2026-11-23 - pm:answers.md "they are tagged anyway, and Slack or Teams decides what they see". Carried by dec.2026-11-23.a-tagged-person-outside-the-channel-is-tagged-anyway
+```
+
+```question
+id: q.legal-activity-channel-a-request-with-no-outside-thread
+blocks: [legal-activity.send-reply-to-channel.r.a-request-with-no-outside-thread]
+ask: Your words say the tag goes out through Slack, Teams, Outlook, Gmail "or any other source". A request made with New Request in the app has no outside thread, and Jira, ServiceNow and Salesforce are out of scope for Intake part 2. What does a tag of the requester do on those?
+options: [it shows on the requester view only, and nothing goes outside the app; the other three sources stay out | for a request made in the app, it is also emailed to the requester's login address | the other three sources are brought in, each with its own way out]
+recommended: it shows on the requester view only, and nothing goes outside the app; the other three sources stay out
+default_if_no_answer: wait
+door: one-way
+level: main
+who: the PM, Nishtha Sharma
+status: answered
+answer: her own words, Nishtha Sharma on 2026-11-23 - pm:answers.md "show as update on the app ticket or whatever source it cam from": on a request made in the app the tag shows as an update on the request in the app, and on any other it goes back to its source; Jira, ServiceNow and Salesforce stay out, as her words name none of them. Carried by dec.2026-11-23.a-tag-on-an-app-request-shows-on-the-request
+```
+
+```question
+id: q.legal-activity-channel-is-a-tagged-persons-handle-kept
+blocks: [legal-activity.send-reply-to-channel.r.nothing-of-a-tagged-person-is-kept]
+ask: To tag a person on Slack or Teams, their login email is looked up there and their user id comes back. Is that user id kept anywhere, and for how long? It is personal data and a new stored value.
+options: [nothing is kept: the look-up is made at each send, and only the sent message stands on the source | the user id is kept on the line's mentions beside the app user id | the user id is kept on the person's platform user, once, for every later send]
+recommended: nothing is kept: the look-up is made at each send, and only the sent message stands on the source
+default_if_no_answer: wait
+door: one-way
+level: main
+who: engineering
+status: open
+answer: none
+```
+
+```question
+id: q.legal-activity-channel-is-a-tagged-message-held-to-what-clavia-shares
+blocks: [legal-activity.send-reply-to-channel.r.a-tagged-message-and-what-clavia-shares]
+ask: Your first 2026-11-23 request sends legal's tagged comment out through the request's source; a comment carries words only. Your second says confidential information for an intake request never leaves the app, in channels and in direct messages, and Clavia says in Slack only what the request's requester view shows. Is legal's own tagged message bound by the second?
+options: [no: legal's tagged message is legal's own deliberate send, and its words go as written, after the room is shown (your first request's words) | yes: it is held to the same rule, and any part the requester view does not show is replaced by the message to view it in Clavia | it goes as written in a direct message, and in a channel only after legal confirms a second time]
+recommended: no: legal's tagged message is legal's own deliberate send, and its words go as written, after the room is shown (your first request's words)
+default_if_no_answer: wait
+door: one-way
+level: main
+who: the PM, Nishtha Sharma
+status: answered
+answer: the first option, Nishtha Sharma on 2026-11-23 - pm:answers.md "no: legal's tagged message is legal's own deliberate send, and its words go as written, after the room is shown". Carried by dec.2026-11-23.legals-tagged-message-goes-as-written
+```
+
+```question
+id: q.legal-activity-channel-a-comment-carries-no-document
+blocks: [legal-activity.send-reply-to-channel.r.a-comment-carries-no-document]
+ask: On 2026-11-21 you said "Attachments on the comment go with it.", and the book sends a comment's files out with it. On 2026-11-23 you said no one can add a document in a comment, so legal never sends documents in a comment. The prototype's comment box has an Attach button, and Message [Requester] does the same as a tag. Which stands, and does the Attach button go?
+options: [a comment carries no document; nothing is attached when it goes out, the Attach button goes from the comment box and from Message [Requester], and documents reach the requester only as the request's shared documents (your 2026-11-23 words) | a comment's attachments go with it, as you said on 2026-11-21 | a comment carries no document, but Message [Requester] keeps its file]
+recommended: a comment carries no document; nothing is attached when it goes out, the Attach button goes from the comment box and from Message [Requester], and documents reach the requester only as the request's shared documents (your 2026-11-23 words)
+default_if_no_answer: wait
+door: one-way
+level: main
+who: the PM, Nishtha Sharma
+status: answered
+answer: the first option, Nishtha Sharma on 2026-11-23 - pm:answers.md "a comment carries no document; nothing is attached when it goes out, the Attach button goes from the comment box and from Message [Requester], and documents reach the requester only as the request's shared documents". Carried by dec.2026-11-23.a-comment-carries-no-document
+```
+
+```question
+id: q.legal-activity-channel-where-a-deal-team-member-tags-the-requester
+blocks: [legal-activity.send-reply-to-channel.r.where-a-deal-team-member-tags-the-requester]
+ask: You said on 2026-11-23 that a deal-team member who is not legal may tag the requester in a comment, and it goes out the same as legal's. A Non-Legal member reaches no request page today: their one box is Reply on the requester view, which has no tag picker and no @Requester. Where do they write that comment?
+options: [in Reply on the requester view, which gains the tag picker with @Requester and the deal team | in the request page's Activity box, which is opened to a deal-team member who is not legal | nowhere yet: the permission stands, and the box comes in a later phase]
+recommended: in Reply on the requester view, which gains the tag picker with @Requester and the deal team
+default_if_no_answer: wait
+door: one-way
+level: main
+who: the PM, Nishtha Sharma
+status: answered
+answer: none of the three, Nishtha Sharma in her own words on 2026-11-23 - pm:answers.md "non legal deal team member will not be able to send comment from clavia". A deal-team member who is not legal writes no comment in the app, so they tag nobody and nothing of theirs goes out. Carried by dec.2026-11-23.a-deal-team-member-who-is-not-legal-writes-no-comment, which replaces the decision that carried q.legal-activity-channel-a-deal-team-members-tag-goes-out
 ```

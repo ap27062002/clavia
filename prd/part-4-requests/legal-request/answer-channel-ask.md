@@ -136,7 +136,12 @@ examples: [legal-request.answer-channel-ask.x.what-the-acme-contract-says]
 proofs: []
 sources:
   - pm:answers.md "no check at all: anybody who can reach the app in a channel can be told what any signed contract says"
+  - pm:request-2026-11-23-what-clavia-shares-in-slack.md "For any general query like playbook and other signed contracts user will get the reply. So nothing will be checked for that ."
 ```
+
+Nishtha Sharma kept this on 2026-11-23: her rule on what Clavia shares in Slack is about intake
+requests only, and a general question about a playbook or a signed contract is answered as before.
+What Clavia may say about a request is legal-request.answer-update-ask.r.only-the-requester-view-is-said-about-a-request.
 
 This pulls against canvas.r.a-renewal-calendar-reads-the-dates-out-of-the-clauses-the-person-may-see,
 as the feature page says. Both stand, because both are the PM's.

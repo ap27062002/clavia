@@ -14,7 +14,7 @@ Each line names where its words come from. The action's own page is [part-4-requ
 
 - **Who may:** Channel (`actor.channel`).
 - **Started from:** the action Notice a message in Slack, Teams or a mailbox that may be an ask for legal.
-- **Its own rules:** 6 (6 decided).
+- **Its own rules:** 11 (11 decided).
 - **Linked things it reaches:** 0 rows. **People part way through:** 0 rows.
 
 ## 1. What it does
@@ -58,6 +58,32 @@ Nothing is added to the request: the ask is not brought in as a reply line
 - Status: decided; answered: q.legal-request-channel-who-else-writes-in-the-thread.
 - Example legal-request.answer-update-ask.x.ken-asks-for-news: Given RQ-2140 came from Priya's thread in #deal-acme. When Ken, who did not ask and is not on RQ-2140's deal team, writes "status?" in the thread, and nobody adds him to it. Then Clavia does not reply with RQ-2140's status; read back: the thread holds no status reply after Ken's line.
 - Example legal-request.answer-update-ask.x.priya-asks-for-news: Given RQ-2140 came from Priya's thread in #deal-acme, is assigned to Sam and is in Negotiation; Priya also has RQ-2133. When Priya writes "any update?" in the thread. Then Clavia replies "RQ-2140 · With Sam · Negotiation"; nothing is said of RQ-2133; read back: RQ-2140's Activity tab holds no new line.
+
+#### legal-request.answer-update-ask.r.only-the-requester-view-is-said-about-a-request · About a request, Clavia says in Slack only what its requester view shows
+**When** Clavia replies in Slack, in a channel or in a direct message with Clavia, about an intake request, **the system shall** say only what that request's requester view shows, and **shall** keep everything else about the request inside the app.
+- Status: decided.
+- Example legal-request.answer-update-ask.x.priya-asks-what-legal-noted: Given RQ-2140 came from Priya's thread in #deal-acme; Sam wrote an internal note "their cap is too low, push back". When Priya writes "what does legal think of Acme's cap?" in the thread. Then Clavia replies "This includes information that not everyone has permission to see. Open it in Clavia." with a link to RQ-2140 in Clavia, and no word of Sam's note; read back: #deal-acme holds nothing of the note, and RQ-2140's Activity holds no new line.
+
+#### legal-request.answer-update-ask.r.a-confidential-ask-is-pointed-to-clavia · An ask for what the requester view does not show gets a message to view it in Clavia
+**If** an ask in Slack wants something of a request that is not on its requester view, **then the system shall** give none of it, and **shall** reply with a message to view it in Clavia instead.
+- Status: decided.
+- Example legal-request.answer-update-ask.x.priya-asks-what-legal-noted: Given RQ-2140 came from Priya's thread in #deal-acme; Sam wrote an internal note "their cap is too low, push back". When Priya writes "what does legal think of Acme's cap?" in the thread. Then Clavia replies "This includes information that not everyone has permission to see. Open it in Clavia." with a link to RQ-2140 in Clavia, and no word of Sam's note; read back: #deal-acme holds nothing of the note, and RQ-2140's Activity holds no new line.
+
+#### legal-request.answer-update-ask.r.what-the-view-in-clavia-message-says · What the message to view it in Clavia says, and where its link goes
+**When** Clavia replies with the message to view it in Clavia, **the system shall** reply "This includes information that not everyone has permission to see. Open it in Clavia." with a link to the request in Clavia, where the person sees only what their permissions allow, and **shall** give the same link to an asker with no account, who signs in to see whatever they are permitted.
+- Status: decided; answered: q.legal-request-channel-what-the-view-in-clavia-message-says, q.legal-request-channel-the-view-in-clavia-link-for-a-sender-with-no-account.
+- Example legal-request.answer-update-ask.x.priya-asks-what-legal-noted: Given RQ-2140 came from Priya's thread in #deal-acme; Sam wrote an internal note "their cap is too low, push back". When Priya writes "what does legal think of Acme's cap?" in the thread. Then Clavia replies "This includes information that not everyone has permission to see. Open it in Clavia." with a link to RQ-2140 in Clavia, and no word of Sam's note; read back: #deal-acme holds nothing of the note, and RQ-2140's Activity holds no new line.
+- Example legal-request.answer-update-ask.x.omar-with-no-account-asks-what-legal-noted: Given RQ-2171's requester Omar has no account in the app. When Omar asks in the request's thread what legal wrote about the start date. Then Clavia replies with the message to view it in Clavia and its link to RQ-2171; Omar, with no account, is asked to sign in when he opens it, and then sees only what he is permitted; read back: the thread holds the link and nothing of legal's notes.
+
+#### legal-request.answer-update-ask.r.a-request-ask-is-told-from-a-general-one · How Clavia tells an ask about a request from a general question
+**When** an ask in Slack could be about an intake request or a general question — a question about a playbook or a signed contract that names a request, or one asked in a request's joined thread — **the system shall** give none of a request's internal information, such as legal's internal comments or the request's documents as attachments, and reply with the message to view it in Clavia instead; and **shall** answer everything else, a general question about a playbook or a signed contract among it, wherever it is asked.
+- Status: decided; answered: q.legal-request-channel-a-request-ask-or-a-general-one.
+- Example legal-request.answer-update-ask.x.priya-asks-the-cap-in-rq-2140s-thread: Given RQ-2140 came from Priya's thread in #deal-acme; the signed Acme MSA caps liability at 1x fees. When Priya writes in RQ-2140's thread "what is the liability cap in our signed Acme MSA?". Then Clavia answers that the signed Acme MSA caps liability at 1x fees, since a question about a signed contract is no internal information of RQ-2140; read back: the reply holds no internal comment of legal's and no document of RQ-2140.
+
+#### legal-request.answer-update-ask.r.the-same-in-teams-and-mail · The rule holds in Teams and in mail too
+**When** Clavia replies about an intake request in Teams, or in a mail reply from Outlook or Gmail, **the system shall** hold to legal-request.answer-update-ask.r.only-the-requester-view-is-said-about-a-request as in Slack, with the same message to view it in Clavia.
+- Status: decided; answered: q.legal-request-channel-which-channels-the-sharing-rule-covers.
+- Example legal-request.answer-update-ask.x.kim-asks-by-mail: Given RQ-2175 came from Kim's mail to legal's Gmail mailbox. When Kim replies on the thread "what did legal say about the notice address?". Then Clavia's reply holds only what RQ-2175's requester view shows, and gives the message to view it in Clavia for the rest; read back: the mail thread holds no internal note of legal's.
 
 ## 3. What happens to linked things
 
@@ -104,11 +130,15 @@ None: no row on its page says the screen and the system disagree.
 
 ## 10. Open questions on the way
 
+- [q.legal-request-channel-a-request-ask-or-a-general-one](../part-4-requests/legal-request/answer-update-ask.md) (one-way door, answered): Your revised words keep general questions about playbooks and signed contracts unchecked, and hold questions about an intake request to what its requester view shows. How does Clavia tell them apart when a general question names a request, or is asked in a request's joined thread? If no answer: wait.
 - [q.legal-request-channel-a-thread-whose-request-is-gone](../part-4-requests/legal-activity/take-channel-reply.md) (one-way door, answered): The asker writes in a thread whose request was deleted. What happens? If no answer: wait.
+- [q.legal-request-channel-the-view-in-clavia-link-for-a-sender-with-no-account](../part-4-requests/legal-request/answer-update-ask.md) (one-way door, answered): A sender with no account in the app cannot open a link into Clavia. On 2026-11-21 you chose that such a sender gets the request-created message with no link. What does that sender get with the message to view it in Clavia? If no answer: wait.
 - [q.legal-request-channel-what-a-reply-must-not-hold](../part-4-requests/legal-request/read-channel-ask.md) (one-way door, answered): Clavia's replies go into rooms with other people in them. Besides what the PM already allowed, what must a reply never hold? If no answer: wait.
+- [q.legal-request-channel-which-channels-the-sharing-rule-covers](../part-4-requests/legal-request/answer-update-ask.md) (one-way door, answered): Your heading is "What Clavia shares in Slack", and your words say confidential information for an intake request "never leaves the app". Does the same rule hold when Clavia replies about a request in Teams, and in a mail reply from Outlook or Gmail, where a reply-all can reach people outside the company? If no answer: wait.
 - [q.legal-request-channel-who-else-writes-in-the-thread](../part-4-requests/legal-activity/take-channel-reply.md) (one-way door, answered): A joined thread is in a channel, and other people write in it too. Whose lines come into the request? If no answer: wait.
 - [q.legal-request-channel-a-second-delivery](../part-4-requests/legal-request/notice-channel-ask.md) (two-way door, open): A channel can deliver the same message twice, and nothing on the platform drops the second one. How is the second delivery known? If no answer: by the message's own id from the channel (Slack's event id, the Teams message id, the mail's message id), checked before anything is read or sent.
 - [q.legal-request-channel-what-counts-as-an-ask-for-an-update](../part-4-requests/legal-request/answer-update-ask.md) (two-way door, answered): The person who asked writes in their joined thread. How is an ask for an update told from an answer for legal, which comes into the request? If no answer: Clavia's reading decides; only words that plainly ask how the request stands are answered, and anything unsure or holding a file is passed on to legal as a reply.
+- [q.legal-request-channel-what-the-view-in-clavia-message-says](../part-4-requests/legal-request/answer-update-ask.md) (two-way door, answered): When somebody asks in Slack for something about a request that its requester view does not show, they get "a message to view in clavia". What does it say, word for word, and what does its link open? If no answer: This includes information that not everyone has permission to see. Open it in Clavia. - with a link to the request in Clavia, where the person sees only what their permissions allow (your first version's words).
 - [q.legal-request-channel-who-has-it-when-nobody-does](../part-4-requests/legal-request/answer-update-ask.md) (two-way door, answered): Clavia answers an ask for an update with who has the request and its status. What does it say when nobody in legal has it, or Clavia has it, and in which words is the status given? If no answer: nobody: that it is waiting for someone in legal to pick it up; Clavia: that Clavia is working on it; the status in the plain words the requester view uses.
 
 See also: [the legal-request page](../part-4-requests/legal-request/00-about.md), [points at me](../generated/points-at-me.md), [all answer pages](index.md).

@@ -28,6 +28,11 @@ negotiation, or a general ask. It says in the thread what it read, and waits. No
 - A general ask goes to legal-request.answer-channel-ask.
 - A reading the words do not plainly pick asks the person which it is.
 
+**What a reply may hold may narrow further.** Nishtha Sharma's 2026-11-23 request keeps out of Slack
+anything about an intake request that its requester view does not show, with a message to view it in
+Clavia instead (legal-request.answer-update-ask.r.only-the-requester-view-is-said-about-a-request).
+legal-request.read-channel-ask.r.what-a-reply-must-not-hold stands beside it unchanged.
+
 (from [part-4-requests/legal-request/read-channel-ask.md](../part-4-requests/legal-request/read-channel-ask.md))
 
 ## 2. Rules it follows
