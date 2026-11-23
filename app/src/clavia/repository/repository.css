@@ -135,6 +135,8 @@
    the card's buttons take the line colour #E8E4DF as their border (LB-906 design), the shared .pb-btn is kept */
 .pb-btn.rp-up-btn { height: 24px; padding: 0 8px; border-color: var(--line); border-radius: 8px; font-size: 12px; font-weight: 500; line-height: 16px; }
 .pb-btn.rp-up-btn.is-primary { border-color: var(--rail-bg); background: var(--rail-bg); color: #fff; }
+/* .pb-btn:hover paints the light tint, which left Close's white words unreadable (Atlas LB-906) */
+.pb-btn.rp-up-btn.is-primary:hover:not(:disabled) { border-color: var(--rail-bg-active-solid); background: var(--rail-bg-active-solid); color: #fff; }
 .rp-up-bar { display: block; height: 4px; margin-top: 8px; border-radius: 999px; background: var(--line-soft); overflow: hidden; }
 .rp-up-fill { display: block; height: 100%; border-radius: inherit; background: #2F6B4E; transition: width .6s ease; }
 .rp-up-step { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 12px; line-height: 16px; color: var(--text-soft); }
@@ -151,8 +153,8 @@
 .rp-up-link:hover, .rp-up-link:focus-visible { color: var(--text); text-decoration-color: var(--text); outline: 0; }
 /* the running card's round ×, half outside its top-right corner (legal-repository-import.r.hiding-the-card),
    and its tooltip on hover or focus */
-.rp-up-xw { position: absolute; top: -10px; right: -10px; z-index: 1; display: inline-flex; }
-.rp-up-x { display: grid; place-items: center; width: 20px; height: 20px; padding: 0; border: 1px solid var(--line); border-radius: 50%; background: var(--surface); color: var(--text-soft); box-shadow: 0 2px 6px -2px rgba(20, 20, 19, .2); cursor: pointer; }
+.rp-up-xw { position: absolute; top: -11px; right: -11px; z-index: 1; display: inline-flex; }
+.rp-up-x { display: grid; place-items: center; width: 22px; height: 22px; padding: 0; border: 1px solid var(--line); border-radius: 50%; background: var(--surface); color: var(--text-soft); box-shadow: 0 2px 6px -2px rgba(20, 20, 19, .2); cursor: pointer; }
 .rp-up-x:hover, .rp-up-x:focus-visible { color: var(--text); outline: 0; box-shadow: 0 0 0 2px var(--focus, #3B6FD8); }
 .rp-up-x:disabled { opacity: .5; cursor: default; }
 .rp-up-tip { display: none; position: absolute; right: 0; bottom: calc(100% + 8px); z-index: 5; padding: 7px 10px; border-radius: 8px; background: #1A1A18; color: #fff; font-size: 12px; line-height: 17px; white-space: nowrap; pointer-events: none; }
@@ -176,7 +178,7 @@
 .rp-ud-in { margin: auto 0; }
 /* the label over the files still being checked, and View all N files / Show fewer */
 .rp-ud-lbl { margin: 8px 0 2px; font-size: 12px; line-height: 16px; color: var(--text-faint); }
-.rp-ud-more { padding: 4px 0; border: 0; background: none; font: inherit; font-size: 12px; line-height: 16px; color: var(--text-soft); text-decoration: underline; text-decoration-color: #C9C4BB; text-underline-offset: 3px; cursor: pointer; }
+.rp-ud-more { padding: 4px 0 4px 24px; border: 0; background: none; font: inherit; font-size: 12px; line-height: 16px; color: var(--text); text-decoration: underline; text-decoration-color: #C9C4BB; text-underline-offset: 3px; cursor: pointer; }
 .rp-ud-more:hover { color: var(--text); text-decoration-color: var(--text); }
 /* a reason's mark: the Repository's red Terminated disc, or an amber ! */
 .rp-ud-mk { flex: none; display: grid; width: 16px; height: 16px; }
@@ -212,9 +214,9 @@
 /* the upload notice (legal-repository-import.r.the-upload-notice): fixed in the top-right corner of
    any Shell page, inside the window's width at phone width, its words wrapping before anything is cut */
 .rp-note { position: fixed; top: 16px; right: 16px; z-index: 80; display: flex; align-items: center; gap: 10px; max-width: calc(100vw - 32px); box-sizing: border-box; padding: 10px 8px 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); box-shadow: 0 8px 24px -12px rgba(20, 20, 19, .22); font-family: var(--font); animation: rise 240ms var(--ease-out) backwards; }
-.rp-note-ic { flex: none; display: grid; }
+.rp-note-ic { flex: none; display: grid; color: var(--text-soft); }
 .rp-note-t { flex: 1; min-width: 0; margin: 0; font-size: 13px; line-height: 18px; color: var(--text); overflow-wrap: anywhere; }
-.rp-note-link { color: var(--text); text-decoration: underline; text-decoration-color: #C9C4BB; text-underline-offset: 3px; }
+.rp-note-link { font-weight: 600; color: var(--text); text-decoration: underline; text-decoration-color: #C9C4BB; text-underline-offset: 3px; }
 .rp-note-link:hover { text-decoration-color: var(--text); }
 .rp-note-link:focus-visible, .rp-note-x:focus-visible, .rp-ud-more:focus-visible { outline: 2px solid var(--focus, #3B6FD8); outline-offset: 2px; border-radius: 4px; }
 .rp-note-x { flex: none; display: grid; place-items: center; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 6px; background: none; color: var(--text-soft); cursor: pointer; }

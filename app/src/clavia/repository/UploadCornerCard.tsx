@@ -6,10 +6,10 @@
 // in process (LB-906: no "Step n of 6"). Once it ends: "Processing completed", the summary with a
 // tick or a warning mark, View details when a file failed, and Close, and no ×. The list screen
 // draws it, so it shows on the list only (r.the-card-shows-on-the-list-only); hidden, it draws nothing.
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { ClaviaQuill } from '@/clavia/Quill'
 import { MARK } from '@/clavia/shared/WorkingCard'
-import { CHECK_STEPS, DONE_TITLE, HIDE_TIP, cardTitle, filesInProcess, finishedOf, skippedNote, timeLeft } from '@/data/repositoryImport'
+import { CHECK_STEPS, DONE_TITLE, HIDE_TIP, cardTitle, filesInProcess, finishedOf, secondsLeft, skippedNote, timeLeftOf } from '@/data/repositoryImport'
 import { UploadDetailsDialog } from './UploadDetailsDialog'
 import { batchN, type UploadBatch, type UploadsApi } from './uploadsContext'
 
@@ -17,6 +17,31 @@ import { batchN, type UploadBatch, type UploadsApi } from './uploadsContext'
 export function stepLine(b: UploadBatch): { label: string; n: number } {
   const n = b.status?.stepNo || 1
   return { label: b.status?.stepLabel || CHECK_STEPS[n - 1]!, n }
+}
+
+/** When this page first saw each server batch, and its bar then, so a card shown again after its ×
+ *  keeps the batch's pace, and Retry all (a new batch on the same card) starts a new one. */
+const firstSeen = new Map<string, { at: number; progress: number }>()
+
+/** The time left: guessed again at each status read that moves the count or the bar, and counted
+ *  down between reads, so it never stands still while the batch runs (Atlas LB-906). */
+function Eta({ batch, left, progress }: { batch: string; left: number; progress: number }) {
+  const [, tick] = useState(0)
+  useEffect(() => {
+    const t = setInterval(() => tick((n) => n + 1), 5000)
+    return () => clearInterval(t)
+  }, [])
+  // a batch not yet answered by the server has no id: its first sight waits for one
+  const seen = batch ? firstSeen.get(batch) : undefined
+  if (batch && !seen) firstSeen.set(batch, { at: Date.now(), progress })
+  const at = useRef<{ left: number; progress: number; deadline: number } | null>(null)
+  if (!at.current || at.current.left !== left || at.current.progress !== progress) {
+    const now = Date.now()
+    const from = seen ?? { at: now, progress }
+    const secs = secondsLeft(left, progress, (now - from.at) / 1000, from.progress)
+    at.current = { left, progress, deadline: now + secs * 1000 }
+  }
+  return <span className="rp-up-eta">{timeLeftOf((at.current.deadline - Date.now()) / 1000)}</span>
 }
 
 /**
@@ -107,7 +132,7 @@ function Card({ b, api, onGone, onHidden }: { b: UploadBatch; api: UploadsApi; o
                 Cancel
               </button>
             </div>
-            <span className="rp-up-eta">{timeLeft(left)}</span>
+            <Eta batch={b.batch} left={left} progress={progress} />
             <span className="rp-up-bar" role="progressbar" aria-label="Progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress)}>
               <span className="rp-up-fill" style={{ width: `${progress}%` }} />
             </span>

@@ -48,7 +48,9 @@ import {
   splitAccepted,
   stateOf,
   statesChanged,
+  secondsLeft,
   timeLeft,
+  timeLeftOf,
   toImportFile,
   uploadingLabel,
   viewAllLabel,
@@ -113,6 +115,19 @@ describe('the corner card\'s words (r.progress-is-one-card-per-batch, add-from-d
     expect(timeLeft(3)).toBe('Less than a minute left')
     expect(timeLeft(4)).toBe('About 1 min left')
     expect(timeLeft(5)).toBe('About 2 min left')
+  })
+  it('guesses the time left from the bar once it moves, so it falls while files are held (Atlas LB-906)', () => {
+    // before the bar moves, or in the first seconds: the per-file guess
+    expect(secondsLeft(4, 0, 30)).toBe(60)
+    expect(secondsLeft(4, 50, 2)).toBe(60)
+    // then the bar's pace: half done in 30 s leaves 30 s, whatever the held count says
+    expect(secondsLeft(4, 50, 30)).toBe(30)
+    expect(secondsLeft(14, 25, 60)).toBe(180)
+    // resumed after a reload at 60%: only the bar's move since then counts
+    expect(secondsLeft(14, 60, 10, 60)).toBe(210)
+    expect(secondsLeft(14, 70, 60, 60)).toBe(180)
+    expect(timeLeftOf(180)).toBe('About 3 min left')
+    expect(timeLeftOf(-5)).toBe('Less than a minute left')
   })
   it("the notify words are the round ×'s tooltip, and the notice reads 'Upload process completed · Check status'", () => {
     expect(HIDE_TIP).toBe("Close. We'll notify once completed")

@@ -108,8 +108,23 @@ export const SECONDS_PER_FILE = 15
  *  only (legal-repository-import.r.progress-is-one-card-per-batch). The notify words are the ×'s
  *  tooltip (HIDE_TIP). */
 export function timeLeft(left: number): string {
-  const secs = Math.max(0, left) * SECONDS_PER_FILE
+  return timeLeftOf(Math.max(0, left) * SECONDS_PER_FILE)
+}
+
+/** The time-left words for a number of seconds. */
+export function timeLeftOf(secs: number): string {
   return secs < 60 ? 'Less than a minute left' : `About ${Math.ceil(secs / 60)} min left`
+}
+
+/** How many seconds the batch still needs, guessed at a status read: the per-file guess until the
+ *  bar moves, then the bar's own pace since the card first saw the batch at `fromProgress`, so a
+ *  card resumed after a reload counts only what it watched. Passed files are held until the whole
+ *  batch ends, so the count of files in process alone never falls (Atlas LB-906). */
+export function secondsLeft(left: number, progress: number, elapsedSecs: number, fromProgress = 0): number {
+  const guess = Math.max(0, left) * SECONDS_PER_FILE
+  const moved = progress - fromProgress
+  if (moved <= 0 || progress >= 100 || elapsedSecs < 5) return guess
+  return Math.round((elapsedSecs * (100 - progress)) / moved)
 }
 
 /** The running card's round ×: its tooltip (legal-repository-import.r.hiding-the-card). */
