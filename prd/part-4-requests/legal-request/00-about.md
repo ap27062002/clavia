@@ -3611,3 +3611,16 @@ status: answered
 answer: Keep the sort too, in the address like the filters — pm:answers.md "Keep the sort too, in the address like the filters". Apoorva Ankit, Atlas LB-898, 16 Nov 2026, replying "1". dec.2026-11-16.intake-list-keeps-its-sort-in-the-address carries it
 ```
 
+```question
+id: q.legal-request-what-language-generated-text-is-written-in
+blocks: [legal-request.f.summary]
+ask: What language is text Clavia writes for a reader in? On the role test of 21 November the AI Summary of RQ-1786 came out in French (R-27). Nothing in this book names a language, so the automation picks one from whatever it read — the request's own words, a document, or the model's own leaning — and a reader who asked in English can be handed a summary they cannot read. This is every piece of generated text, not the summary alone: a channel reply, a playbook's findings, a chat answer.
+options: [English always, whatever the request was written in; the language the requester wrote in, so the summary matches the ask; the reader's own language, set per person in Settings; the language of the request, with a Translate control on the box]
+recommended: English always, whatever the request was written in
+default_if_no_answer: English always, whatever the request was written in
+door: two-way
+level: main
+who: the PM, Apoorva Ankit
+status: open
+```
+

@@ -9,7 +9,7 @@ status: generated
 
 Made by `build.py`. Do not edit by hand.
 
-Things: 26. Actions: 168. Rules: 1445 (conflict 1, decided 897, removed 182, today 220, unknown 145). Ripple rows: 131. Part-way rows: 32. Questions: 1027.
+Things: 26. Actions: 168. Rules: 1446 (conflict 1, decided 898, removed 182, today 220, unknown 145). Ripple rows: 131. Part-way rows: 32. Questions: 1028.
 
 ## Per part
 
@@ -19,7 +19,7 @@ Things: 26. Actions: 168. Rules: 1445 (conflict 1, decided 897, removed 182, tod
 | part-1-chat | 236 | 57 | 175 |
 | part-2-playbooks | 195 | 8 | 95 |
 | part-3-templates | 12 | 0 | 9 |
-| part-4-requests | 663 | 44 | 517 |
+| part-4-requests | 664 | 44 | 518 |
 | part-6-vault | 235 | 17 | 143 |
 | part-7-contracts | 18 | 14 | 7 |
 | part-9-settings | 73 | 7 | 41 |
@@ -121,7 +121,7 @@ Things: 26. Actions: 168. Rules: 1445 (conflict 1, decided 897, removed 182, tod
 | part-4-requests/kinds-request-activity-kind.md | 0 | 0 | 2 |
 | part-4-requests/legal-activity/00-about.md | 11 | 0 | 12 |
 | part-4-requests/legal-activity/legal-intake-add-note.md | 20 | 1 | 5 |
-| part-4-requests/legal-activity/legal-intake-change-deal-team.md | 4 | 0 | 3 |
+| part-4-requests/legal-activity/legal-intake-change-deal-team.md | 5 | 0 | 3 |
 | part-4-requests/legal-activity/legal-intake-update-field.md | 26 | 0 | 7 |
 | part-4-requests/legal-activity/post-update-to-channel.md | 7 | 2 | 5 |
 | part-4-requests/legal-activity/send-reply-to-channel.md | 20 | 3 | 11 |
@@ -150,7 +150,7 @@ Things: 26. Actions: 168. Rules: 1445 (conflict 1, decided 897, removed 182, tod
 | part-4-requests/legal-email/create.md | 15 | 0 | 12 |
 | part-4-requests/legal-email/log-reply.md | 3 | 0 | 3 |
 | part-4-requests/legal-email/mark-sent.md | 3 | 0 | 3 |
-| part-4-requests/legal-request/00-about.md | 61 | 1 | 70 |
+| part-4-requests/legal-request/00-about.md | 61 | 1 | 71 |
 | part-4-requests/legal-request/answer-channel-ask.md | 9 | 0 | 4 |
 | part-4-requests/legal-request/answer-update-ask.md | 11 | 0 | 6 |
 | part-4-requests/legal-request/delete.md | 7 | 0 | 2 |

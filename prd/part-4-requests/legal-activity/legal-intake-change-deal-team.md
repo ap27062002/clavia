@@ -104,7 +104,41 @@ sources:
   - pm:answers.md "read and post on the requester-visible layer only, as freely as the person who asked, and never see a comment or an internal note"
 ```
 
+#### legal-activity.legal-intake-change-deal-team.r.only-legal-and-the-assignee-may-change-it · Legal and the person the request is assigned to change the deal team; nobody else does
+**When** a change to the deal team is called, **the system shall** carry it out only for somebody on the legal side or the person the request is assigned to, and **shall** refuse it for anybody else, writing nothing — a member of the deal team who is neither of those may not add or remove anybody, on their own row or another's.
+
+```rule
+id: legal-activity.legal-intake-change-deal-team.r.only-legal-and-the-assignee-may-change-it
+ears: event
+uses: [legal-request.f.deal-team, legal-request.f.assignee]
+cases: [who-may]
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-activity.legal-intake-change-deal-team.x.a-stakeholder-may-not-change-the-team]
+proofs: []
+sources:
+  - pm:answers.md "legal, and the person the request is assigned to, and nobody else"
+```
+
+**Written, and not yet built.** The PM settled this on q.legal-activity-change-deal-team-who-may and the run still checks nothing about who is calling, so anybody who can reach it can add or remove anybody on any request. That gap is f.change-deal-team-has-no-caller-test on the findings list; the rule above is what the run should do, not what it does.
+
 ## 3. Examples
+
+```example
+id: legal-activity.legal-intake-change-deal-team.x.a-stakeholder-may-not-change-the-team
+rules: [legal-activity.legal-intake-change-deal-team.r.only-legal-and-the-assignee-may-change-it]
+case: who-may
+states: []
+given:
+  - RQ-1052 is assigned to Priya in legal, and Raj in sales is on its deal team and is neither legal nor the assignee
+when: Raj calls the change to take Meera off the deal team
+then:
+  - the call is refused and nothing is written
+  - the deal team still holds Meera
+  - Priya, who the request is assigned to, and any legal member may make the same change
+```
 
 ```example
 id: legal-activity.legal-intake-change-deal-team.x.raj-is-added
@@ -183,7 +217,7 @@ None: the deal team changes nobody's wait.
 | legal-activity.legal-intake-change-deal-team.k.same-time | same-time | q.legal-activity-change-deal-team-same-time |
 | legal-activity.legal-intake-change-deal-team.k.copy | copy | n/a: no automation copies a request or its deal team |
 | legal-activity.legal-intake-change-deal-team.k.outside | outside | legal-activity.legal-intake-change-deal-team.x.raj-is-added-with-no-title |
-| legal-activity.legal-intake-change-deal-team.k.who-may | who-may | q.legal-activity-change-deal-team-who-may |
+| legal-activity.legal-intake-change-deal-team.k.who-may | who-may | legal-activity.legal-intake-change-deal-team.r.only-legal-and-the-assignee-may-change-it |
 | legal-activity.legal-intake-change-deal-team.k.time | time | n/a: the change is written at once |
 | legal-activity.legal-intake-change-deal-team.k.part-done | part-done | q.legal-activity-update-field-half-done |
 | legal-activity.legal-intake-change-deal-team.k.call-fails | call-fails | q.legal-activity-update-field-half-done |
