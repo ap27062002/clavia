@@ -193,7 +193,7 @@ None: the deal team changes nobody's wait.
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |
 |---|---|---|---|---|---|
-| legal-activity.legal-intake-change-deal-team.t.remove | screen.request-page.remove-stakeholder | Remove, inside the ⋯ (More for <name>) | on a deal-team row the person's entry is taken off, and if they had the request it is unassigned too, which the item does not say. On the row of the person who has the request the same item unassigns them through legal-activity.legal-intake-update-field instead, and on the row of the person who asked it is shown and cannot be picked | legal-activity.legal-intake-change-deal-team.r.removing-the-assignee-unassigns | no |
+| legal-activity.legal-intake-change-deal-team.t.remove | screen.request-page.remove-stakeholder | Remove, inside the ⋯ (More for <name>) | on a deal-team row the person's entry is taken off, and if they had the request it is unassigned too, which the item does not say. On the row of the person who has the request the same item unassigns them through legal-activity.legal-intake-update-field instead, for a legal admin only; anyone else sees it greyed with the tooltip Only a legal admin can assign a request. On the row of the person who asked it is shown and cannot be picked | legal-activity.legal-intake-change-deal-team.r.removing-the-assignee-unassigns | no |
 
 ## 8. Open questions
 

@@ -7,8 +7,8 @@
    "when": "2026-11-19",
    "kind": "setting",
    "id": "e_6adca3ee45359d0b508ab722",
-   "name": "legal_intake_settings \u00b7 legalAccess.legalRoleIds",
-   "before": "[6ae6e7c2bb03e47586493e1f (UAT Legal, not on QA), 6ae5d9479bb47a32e2e92165, 6ae6e7c19bb47a32e2e9219a] \u2014 full row in qa-settings-before-2026-11-19.json",
+   "name": "legal_intake_settings · legalAccess.legalRoleIds",
+   "before": "[6ae6e7c2bb03e47586493e1f (UAT Legal, not on QA), 6ae5d9479bb47a32e2e92165, 6ae6e7c19bb47a32e2e9219a] — full row in qa-settings-before-2026-11-19.json",
    "after": "[6ae5d9479bb47a32e2e92165, 6ae6e7c19bb47a32e2e9219a] (record version 758)",
    "why": "dropped an id that does not exist on QA",
    "revert": "Write legalAccess.legalRoleIds back to the before list on record e_6adca3ee45359d0b508ab722 (object legal_intake_settings).",
@@ -66,7 +66,7 @@
    "before": "Admin_Clavia (6ae6e7c19bb47a32e2e9219a) on the team",
    "after": "no role on the team; members kept",
    "why": "team gave every member the Admin role",
-   "revert": "App settings \u203a Teams \u203a Legal (old) \u203a \u22ee \u203a Roles \u203a add Admin_Clavia.",
+   "revert": "App settings › Teams › Legal (old) › ⋮ › Roles › add Admin_Clavia.",
    "status": "done"
   },
   {
@@ -77,7 +77,7 @@
    "before": "Admin_Clavia (6ae6e7c19bb47a32e2e9219a) on the team",
    "after": "no role on the team; members kept",
    "why": "team gave every member the Admin role",
-   "revert": "App settings \u203a Teams \u203a Non Legal (old) \u203a \u22ee \u203a Roles \u203a add Admin_Clavia.",
+   "revert": "App settings › Teams › Non Legal (old) › ⋮ › Roles › add Admin_Clavia.",
    "status": "done"
   },
   {
@@ -88,7 +88,7 @@
    "before": "did not exist",
    "after": "created, side role, no platform grants",
    "why": "dec.2026-11-19.side-and-level-roles-given-by-six-teams",
-   "revert": "App settings \u203a Roles \u203a Legal access \u203a delete (first remove it from the six teams).",
+   "revert": "App settings › Roles › Legal access › delete (first remove it from the six teams).",
    "status": "done"
   },
   {
@@ -99,7 +99,7 @@
    "before": "did not exist",
    "after": "created, side role, no platform grants",
    "why": "dec.2026-11-19.side-and-level-roles-given-by-six-teams",
-   "revert": "App settings \u203a Roles \u203a Non-Legal access \u203a delete (first remove it from the six teams).",
+   "revert": "App settings › Roles › Non-Legal access › delete (first remove it from the six teams).",
    "status": "done"
   },
   {
@@ -110,7 +110,7 @@
    "before": "did not exist",
    "after": "created, roles: Legal access + Admin_Clavia, no members",
    "why": "dec.2026-11-19.side-and-level-roles-given-by-six-teams",
-   "revert": "App settings \u203a Teams \u203a Legal Admins \u203a \u22ee \u203a Delete (empty, so nobody loses access).",
+   "revert": "App settings › Teams › Legal Admins › ⋮ › Delete (empty, so nobody loses access).",
    "status": "done"
   },
   {
@@ -121,7 +121,7 @@
    "before": "did not exist",
    "after": "created, roles: Legal access + Senior, no members",
    "why": "dec.2026-11-19.side-and-level-roles-given-by-six-teams",
-   "revert": "App settings \u203a Teams \u203a Legal Seniors \u203a \u22ee \u203a Delete (empty, so nobody loses access).",
+   "revert": "App settings › Teams › Legal Seniors › ⋮ › Delete (empty, so nobody loses access).",
    "status": "done"
   },
   {
@@ -132,7 +132,7 @@
    "before": "did not exist",
    "after": "created, roles: Legal access + Junior, no members",
    "why": "dec.2026-11-19.side-and-level-roles-given-by-six-teams",
-   "revert": "App settings \u203a Teams \u203a Legal Juniors \u203a \u22ee \u203a Delete (empty, so nobody loses access).",
+   "revert": "App settings › Teams › Legal Juniors › ⋮ › Delete (empty, so nobody loses access).",
    "status": "done"
   },
   {
@@ -143,7 +143,7 @@
    "before": "did not exist",
    "after": "created, roles: Non-Legal access + Admin_Clavia, no members",
    "why": "dec.2026-11-19.side-and-level-roles-given-by-six-teams",
-   "revert": "App settings \u203a Teams \u203a Non-Legal Admins \u203a \u22ee \u203a Delete (empty, so nobody loses access).",
+   "revert": "App settings › Teams › Non-Legal Admins › ⋮ › Delete (empty, so nobody loses access).",
    "status": "done"
   },
   {
@@ -154,7 +154,7 @@
    "before": "did not exist",
    "after": "created, roles: Non-Legal access + Senior, no members",
    "why": "dec.2026-11-19.side-and-level-roles-given-by-six-teams",
-   "revert": "App settings \u203a Teams \u203a Non-Legal Seniors \u203a \u22ee \u203a Delete (empty, so nobody loses access).",
+   "revert": "App settings › Teams › Non-Legal Seniors › ⋮ › Delete (empty, so nobody loses access).",
    "status": "done"
   },
   {
@@ -165,13 +165,13 @@
    "before": "did not exist",
    "after": "created, roles: Non-Legal access + Junior, no members",
    "why": "dec.2026-11-19.side-and-level-roles-given-by-six-teams",
-   "revert": "App settings \u203a Teams \u203a Non-Legal Juniors \u203a \u22ee \u203a Delete (empty, so nobody loses access).",
+   "revert": "App settings › Teams › Non-Legal Juniors › ⋮ › Delete (empty, so nobody loses access).",
    "status": "done"
   },
   {
    "when": "2026-11-19",
    "kind": "role",
-   "id": "6ae5d947\u2026, 6ae5d949\u2026, 6ae5d94a\u2026",
+   "id": "6ae5d947…, 6ae5d949…, 6ae5d94a…",
    "name": "Admin, Contributor, Commenter (share roles)",
    "before": "no description",
    "after": "description: share role on one item only",
@@ -231,7 +231,7 @@
    "before": "live v18; standard=True; revert copy in before/",
    "after": "v19 saved and deployed on QA (standard flag cleared to allow the save)",
    "why": "JS node: Legal = USER.userGroups contains legalTeamId (fallback 6ae6e719).",
-   "revert": "deploy_workflow v18 on QA (open_workflow/redeploy that version; copy in before/). Set standard back to true with helper 6afb3006\u2026 if wanted.",
+   "revert": "deploy_workflow v18 on QA (open_workflow/redeploy that version; copy in before/). Set standard back to true with helper 6afb3006… if wanted.",
    "status": "done"
   },
   {
@@ -242,7 +242,7 @@
    "before": "live v16; standard=True; revert copy in before/",
    "after": "v17 saved and deployed on QA (standard flag cleared to allow the save)",
    "why": "Listed per-record, but a side and level read hides inside 'Plan the duplicate': isLegal = USER.userGroups contains legalTeamId (fallback 6ae6e719), isAdmin = isLegal + teamAdminRoleId (fallback 6ae6e7c1).",
-   "revert": "deploy_workflow v16 on QA (open_workflow/redeploy that version; copy in before/). Set standard back to true with helper 6afb3006\u2026 if wanted.",
+   "revert": "deploy_workflow v16 on QA (open_workflow/redeploy that version; copy in before/). Set standard back to true with helper 6afb3006… if wanted.",
    "status": "done"
   },
   {
@@ -253,7 +253,7 @@
    "before": "live v28; standard=True; revert copy in before/",
    "after": "v29 saved and deployed on QA (standard flag cleared to allow the save)",
    "why": "Listed per-record, but the chat-editor check also lets a Legal Admin in: team 6ae6e719 fallback + Admin_Clavia fallback via USER.userGroups.",
-   "revert": "deploy_workflow v28 on QA (open_workflow/redeploy that version; copy in before/). Set standard back to true with helper 6afb3006\u2026 if wanted.",
+   "revert": "deploy_workflow v28 on QA (open_workflow/redeploy that version; copy in before/). Set standard back to true with helper 6afb3006… if wanted.",
    "status": "done"
   },
   {
@@ -264,7 +264,7 @@
    "before": "live v24; standard=True; revert copy in before/",
    "after": "v25 saved and deployed on QA (standard flag cleared to allow the save)",
    "why": "Listed per-record, but two hidden reads: (1) 'Who is calling?' lets only the Legal team import (USER.userGroups vs legalTeamId, fallback 6ae6e719) and gets no roles at all; (2) the legal admin check (team + Admin_Clavia fallbacks).",
-   "revert": "deploy_workflow v24 on QA (open_workflow/redeploy that version; copy in before/). Set standard back to true with helper 6afb3006\u2026 if wanted.",
+   "revert": "deploy_workflow v24 on QA (open_workflow/redeploy that version; copy in before/). Set standard back to true with helper 6afb3006… if wanted.",
    "status": "done"
   },
   {
@@ -275,7 +275,7 @@
    "before": "live v22 (saved v23 newer than live was not live and is replaced); standard=True; revert copy in before/",
    "after": "v24 saved and deployed on QA (standard flag cleared to allow the save)",
    "why": "Listed per-record, but owner-or-legal-admin: legal admin = USER.userGroups vs legalTeamId (fallback 6ae6e719) + teamAdminRoleId (fallback 6ae6e7c1).",
-   "revert": "deploy_workflow v22 on QA (open_workflow/redeploy that version; copy in before/). Set standard back to true with helper 6afb3006\u2026 if wanted.",
+   "revert": "deploy_workflow v22 on QA (open_workflow/redeploy that version; copy in before/). Set standard back to true with helper 6afb3006… if wanted.",
    "status": "done"
   },
   {
@@ -286,7 +286,7 @@
    "before": "live v21 (saved v22 newer than live was not live and is replaced); standard=True; revert copy in before/",
    "after": "v23 saved and deployed on QA (standard flag cleared to allow the save)",
    "why": "Listed per-record, but a Legal Admin counts as an editor: team 6ae6e719 + Admin_Clavia fallbacks via USER.userGroups.",
-   "revert": "deploy_workflow v21 on QA (open_workflow/redeploy that version; copy in before/). Set standard back to true with helper 6afb3006\u2026 if wanted.",
+   "revert": "deploy_workflow v21 on QA (open_workflow/redeploy that version; copy in before/). Set standard back to true with helper 6afb3006… if wanted.",
    "status": "done"
   },
   {
@@ -297,7 +297,7 @@
    "before": "live v16; standard=True; revert copy in before/",
    "after": "v17 saved and deployed on QA (standard flag cleared to allow the save)",
    "why": "Listed per-record, but owner OR chat editor OR Legal Admin: team 6ae6e719 + Admin_Clavia fallbacks via USER.userGroups.",
-   "revert": "deploy_workflow v16 on QA (open_workflow/redeploy that version; copy in before/). Set standard back to true with helper 6afb3006\u2026 if wanted.",
+   "revert": "deploy_workflow v16 on QA (open_workflow/redeploy that version; copy in before/). Set standard back to true with helper 6afb3006… if wanted.",
    "status": "done"
   },
   {
@@ -319,7 +319,7 @@
    "before": "live v18; standard=True; revert copy in before/",
    "after": "v19 saved and deployed on QA (standard flag cleared to allow the save)",
    "why": "isLegal = USER.userGroups vs legalTeamId (fallback 6ae6e719); isAdmin = isLegal + roles text contains teamAdminRoleId (fallback 6ae6e7c1).",
-   "revert": "deploy_workflow v18 on QA (open_workflow/redeploy that version; copy in before/). Set standard back to true with helper 6afb3006\u2026 if wanted.",
+   "revert": "deploy_workflow v18 on QA (open_workflow/redeploy that version; copy in before/). Set standard back to true with helper 6afb3006… if wanted.",
    "status": "done"
   },
   {
@@ -330,7 +330,7 @@
    "before": "live v17; standard=True; revert copy in before/",
    "after": "v18 saved and deployed on QA (standard flag cleared to allow the save)",
    "why": "Same check node as review.complete (team + Admin_Clavia fallbacks).",
-   "revert": "deploy_workflow v17 on QA (open_workflow/redeploy that version; copy in before/). Set standard back to true with helper 6afb3006\u2026 if wanted.",
+   "revert": "deploy_workflow v17 on QA (open_workflow/redeploy that version; copy in before/). Set standard back to true with helper 6afb3006… if wanted.",
    "status": "done"
   },
   {
@@ -341,7 +341,7 @@
    "before": "live v23; standard=True; revert copy in before/",
    "after": "v24 saved and deployed on QA (standard flag cleared to allow the save)",
    "why": "Same check node as review.complete (team + Admin_Clavia fallbacks).",
-   "revert": "deploy_workflow v23 on QA (open_workflow/redeploy that version; copy in before/). Set standard back to true with helper 6afb3006\u2026 if wanted.",
+   "revert": "deploy_workflow v23 on QA (open_workflow/redeploy that version; copy in before/). Set standard back to true with helper 6afb3006… if wanted.",
    "status": "done"
   },
   {
@@ -352,7 +352,7 @@
    "before": "live v39; standard=True; revert copy in before/",
    "after": "v40 saved and deployed on QA (standard flag cleared to allow the save)",
    "why": "Two nodes: who-may-add and Word-sync editorOk both use USER.userGroups vs legalTeamId (fallback 6ae6e719); the batch's 'hard-coded 6ae6e7c2/66f6/69d6' are only in a comment on QA.",
-   "revert": "deploy_workflow v39 on QA (open_workflow/redeploy that version; copy in before/). Set standard back to true with helper 6afb3006\u2026 if wanted.",
+   "revert": "deploy_workflow v39 on QA (open_workflow/redeploy that version; copy in before/). Set standard back to true with helper 6afb3006… if wanted.",
    "status": "done"
   },
   {
@@ -363,7 +363,7 @@
    "before": "live v24; standard=True; revert copy in before/",
    "after": "v25 saved and deployed on QA (standard flag cleared to allow the save)",
    "why": "Rename = Legal team (USER.userGroups, fallback 6ae6e719); delete = Legal team + Admin_Clavia fallback, or assignee.",
-   "revert": "deploy_workflow v24 on QA (open_workflow/redeploy that version; copy in before/). Set standard back to true with helper 6afb3006\u2026 if wanted.",
+   "revert": "deploy_workflow v24 on QA (open_workflow/redeploy that version; copy in before/). Set standard back to true with helper 6afb3006… if wanted.",
    "status": "done"
   },
   {
@@ -374,7 +374,7 @@
    "before": "live v22; standard=True; revert copy in before/",
    "after": "v23 saved and deployed on QA (standard flag cleared to allow the save)",
    "why": "Writes (ops/restore/versions) are legal only: USER.userGroups vs legalTeamId (fallback 6ae6e719). Reads open.",
-   "revert": "deploy_workflow v22 on QA (open_workflow/redeploy that version; copy in before/). Set standard back to true with helper 6afb3006\u2026 if wanted.",
+   "revert": "deploy_workflow v22 on QA (open_workflow/redeploy that version; copy in before/). Set standard back to true with helper 6afb3006… if wanted.",
    "status": "done"
   },
   {
@@ -396,7 +396,7 @@
    "before": "live v22; standard=True; revert copy in before/",
    "after": "v23 saved and deployed on QA (standard flag cleared to allow the save)",
    "why": "Propose edit: legal = USER.userGroups vs legalTeamId (fallback 6ae6e719).",
-   "revert": "deploy_workflow v22 on QA (open_workflow/redeploy that version; copy in before/). Set standard back to true with helper 6afb3006\u2026 if wanted.",
+   "revert": "deploy_workflow v22 on QA (open_workflow/redeploy that version; copy in before/). Set standard back to true with helper 6afb3006… if wanted.",
    "status": "done"
   },
   {
@@ -418,7 +418,7 @@
    "before": "live v18; standard=True; revert copy in before/",
    "after": "v19 saved and deployed on QA (standard flag cleared to allow the save)",
    "why": "Word clash: legal = USER.userGroups vs legalTeamId (fallback 6ae6e719).",
-   "revert": "deploy_workflow v18 on QA (open_workflow/redeploy that version; copy in before/). Set standard back to true with helper 6afb3006\u2026 if wanted.",
+   "revert": "deploy_workflow v18 on QA (open_workflow/redeploy that version; copy in before/). Set standard back to true with helper 6afb3006… if wanted.",
    "status": "done"
   },
   {
@@ -429,7 +429,7 @@
    "before": "live v66; standard=True; revert copy in before/",
    "after": "v67 saved and deployed on QA (standard flag cleared to allow the save)",
    "why": "Three nodes (live QA, not the repo's mix): sweep and read-in = timer or Legal team (USER.userGroups, fallback 6ae6e719); 'What this person may see' = Legal team, or submitter / deal team (per record), or roles text contains teamAdminRoleId (Admin_Clavia fallback) with NO side test.",
-   "revert": "deploy_workflow v66 on QA (open_workflow/redeploy that version; copy in before/). Set standard back to true with helper 6afb3006\u2026 if wanted.",
+   "revert": "deploy_workflow v66 on QA (open_workflow/redeploy that version; copy in before/). Set standard back to true with helper 6afb3006… if wanted.",
    "status": "done"
   },
   {
@@ -440,7 +440,7 @@
    "before": "live v27; standard=True; revert copy in before/",
    "after": "v28 saved and deployed on QA (standard flag cleared to allow the save)",
    "why": "Email from a request: assignee OR (USER.userGroups vs legalTeamId fallback 6ae6e719 AND roles contain teamAdminRoleId fallback 6ae6e7c1). On QA it already reads settings; the batch's tenant Admin ids 66f6/69d6 are only in the repo copy.",
-   "revert": "deploy_workflow v27 on QA (open_workflow/redeploy that version; copy in before/). Set standard back to true with helper 6afb3006\u2026 if wanted.",
+   "revert": "deploy_workflow v27 on QA (open_workflow/redeploy that version; copy in before/). Set standard back to true with helper 6afb3006… if wanted.",
    "status": "done"
   },
   {
@@ -450,8 +450,8 @@
    "name": "Legal Email | Reply To Version",
    "before": "live v19; standard=True; revert copy in before/",
    "after": "v20 saved and deployed on QA (standard flag cleared to allow the save)",
-   "why": "Live gate reads the old Legal team (USER.userGroups vs legalTeamId, fallback id 6ae6e719\u2026 in code).",
-   "revert": "deploy_workflow v19 on QA (open_workflow/redeploy that version; copy in before/). Set standard back to true with helper 6afb3006\u2026 if wanted.",
+   "why": "Live gate reads the old Legal team (USER.userGroups vs legalTeamId, fallback id 6ae6e719… in code).",
+   "revert": "deploy_workflow v19 on QA (open_workflow/redeploy that version; copy in before/). Set standard back to true with helper 6afb3006… if wanted.",
    "status": "done"
   },
   {
@@ -461,7 +461,7 @@
    "name": "Legal Intake | Add Note",
    "before": "live v25; revert copy in before/",
    "after": "v27 saved and deployed on QA; v26 was a trial save of the same draft. Compile fix with no role meaning: reply_to / reply_to_id / replyLine declared on the Groovy steps; the people lookup filter wrapped in resolvedFilter",
-   "why": "Batch said per-record only, but the live code hides a side read: 'legal' in the on-request test and the Non-Legal mention limit both test membership of the old Legal team id 6ae6e719\u2026 written into the code (USER.userGroups).",
+   "why": "Batch said per-record only, but the live code hides a side read: 'legal' in the on-request test and the Non-Legal mention limit both test membership of the old Legal team id 6ae6e719… written into the code (USER.userGroups).",
    "revert": "deploy_workflow v25 on QA (open_workflow/redeploy that version; copy in before/).",
    "status": "done"
   },
@@ -472,8 +472,8 @@
    "name": "Legal Intake | Change Comment",
    "before": "live v23; standard=True; revert copy in before/",
    "after": "v24 saved and deployed on QA (standard flag cleared to allow the save)",
-   "why": "Both comment steps decide 'legal' by the old Legal team (USER.userGroups vs legalTeamId, fallback 6ae6e719\u2026).",
-   "revert": "deploy_workflow v23 on QA (open_workflow/redeploy that version; copy in before/). Set standard back to true with helper 6afb3006\u2026 if wanted.",
+   "why": "Both comment steps decide 'legal' by the old Legal team (USER.userGroups vs legalTeamId, fallback 6ae6e719…).",
+   "revert": "deploy_workflow v23 on QA (open_workflow/redeploy that version; copy in before/). Set standard back to true with helper 6afb3006… if wanted.",
    "status": "done"
   },
   {
@@ -484,7 +484,7 @@
    "before": "live v22; standard=True; revert copy in before/",
    "after": "v23 saved and deployed on QA (standard flag cleared to allow the save)",
    "why": "Legal admin = old Legal team AND teamAdminRoleId, with both ids as code fallbacks.",
-   "revert": "deploy_workflow v22 on QA (open_workflow/redeploy that version; copy in before/). Set standard back to true with helper 6afb3006\u2026 if wanted.",
+   "revert": "deploy_workflow v22 on QA (open_workflow/redeploy that version; copy in before/). Set standard back to true with helper 6afb3006… if wanted.",
    "status": "done"
   },
   {
@@ -495,7 +495,7 @@
    "before": "live v22 (saved v23 newer than live was not live and is replaced); standard=True; revert copy in before/",
    "after": "v24 saved and deployed on QA (standard flag cleared to allow the save)",
    "why": "Read gate decides legal by the old Legal team and 'sees every submitted request' by Admin_Clavia (teamAdminRoleId) held alone.",
-   "revert": "deploy_workflow v22 on QA (open_workflow/redeploy that version; copy in before/). Set standard back to true with helper 6afb3006\u2026 if wanted.",
+   "revert": "deploy_workflow v22 on QA (open_workflow/redeploy that version; copy in before/). Set standard back to true with helper 6afb3006… if wanted.",
    "status": "done"
   },
   {
@@ -506,7 +506,7 @@
    "before": "live v21 (saved v22 newer than live was not live and is replaced); standard=True; revert copy in before/",
    "after": "v23 saved and deployed on QA (standard flag cleared to allow the save)",
    "why": "Same read gate as Get Request, in its own Groovy step (old Legal team, Admin_Clavia alone widens).",
-   "revert": "deploy_workflow v21 on QA (open_workflow/redeploy that version; copy in before/). Set standard back to true with helper 6afb3006\u2026 if wanted.",
+   "revert": "deploy_workflow v21 on QA (open_workflow/redeploy that version; copy in before/). Set standard back to true with helper 6afb3006… if wanted.",
    "status": "done"
   },
   {
@@ -517,7 +517,7 @@
    "before": "live v20 (saved v21 newer than live was not live and is replaced); standard=True; revert copy in before/",
    "after": "v22 saved and deployed on QA (standard flag cleared to allow the save)",
    "why": "Old Legal team decides legal; Admin_Clavia alone widens to every request.",
-   "revert": "deploy_workflow v20 on QA (open_workflow/redeploy that version; copy in before/). Set standard back to true with helper 6afb3006\u2026 if wanted.",
+   "revert": "deploy_workflow v20 on QA (open_workflow/redeploy that version; copy in before/). Set standard back to true with helper 6afb3006… if wanted.",
    "status": "done"
   },
   {
@@ -539,7 +539,7 @@
    "before": "live v22 (saved v23 newer than live was not live and is replaced); standard=True; revert copy in before/",
    "after": "v24 saved and deployed on QA (standard flag cleared to allow the save)",
    "why": "Old Legal team decides legal; Admin_Clavia alone widens.",
-   "revert": "deploy_workflow v22 on QA (open_workflow/redeploy that version; copy in before/). Set standard back to true with helper 6afb3006\u2026 if wanted.",
+   "revert": "deploy_workflow v22 on QA (open_workflow/redeploy that version; copy in before/). Set standard back to true with helper 6afb3006… if wanted.",
    "status": "done"
   },
   {
@@ -549,8 +549,8 @@
    "name": "Legal Intake | List Requests (gated)",
    "before": "live v19 (saved v20 newer than live was not live and is replaced); standard=True; revert copy in before/",
    "after": "v21 saved and deployed on QA (standard flag cleared to allow the save)",
-   "why": "JS gate reads the old Legal team id (fallback 6ae6e719\u2026) and Admin_Clavia (fallback 6ae6e7c1\u2026).",
-   "revert": "deploy_workflow v19 on QA (open_workflow/redeploy that version; copy in before/). Set standard back to true with helper 6afb3006\u2026 if wanted.",
+   "why": "JS gate reads the old Legal team id (fallback 6ae6e719…) and Admin_Clavia (fallback 6ae6e7c1…).",
+   "revert": "deploy_workflow v19 on QA (open_workflow/redeploy that version; copy in before/). Set standard back to true with helper 6afb3006… if wanted.",
    "status": "done"
   },
   {
@@ -560,7 +560,7 @@
    "name": "Legal Intake | Refresh Summary",
    "before": "live v30 (saved v31 newer than live was not live and is replaced); standard=False; revert copy in before/",
    "after": "v32 saved and deployed on QA",
-   "why": "Live 'legal' = any id in legalAccess.legalRoleIds (QA today: share Admin 6ae5d947\u2026 and Admin_Clavia), with three role ids in code as fallback; legalTeamId/teamAdminRoleId fallbacks also in code.",
+   "why": "Live 'legal' = any id in legalAccess.legalRoleIds (QA today: share Admin 6ae5d947… and Admin_Clavia), with three role ids in code as fallback; legalTeamId/teamAdminRoleId fallbacks also in code.",
    "revert": "deploy_workflow v30 on QA (open_workflow/redeploy that version; copy in before/).",
    "status": "done"
   },
@@ -593,7 +593,7 @@
    "name": "Legal Intake | Save Settings",
    "before": "live v1 (saved v2 newer than live was not live and is replaced); standard=False; revert copy in before/",
    "after": "v3 saved and deployed on QA",
-   "why": "Company-name gate = USER.userGroups contains 6ae6e719\u2026 AND roles contain 6ae6e7c1\u2026, both written in code; it reads no setting before the gate.",
+   "why": "Company-name gate = USER.userGroups contains 6ae6e719… AND roles contain 6ae6e7c1…, both written in code; it reads no setting before the gate.",
    "revert": "deploy_workflow v1 on QA (open_workflow/redeploy that version; copy in before/).",
    "status": "done"
   },
@@ -627,7 +627,7 @@
    "before": "live v32; standard=True; revert copy in before/",
    "after": "v33 saved and deployed on QA (standard flag cleared to allow the save)",
    "why": "Legal admin = old Legal team AND teamAdminRoleId (both with code fallbacks); 'legal' for other fields = old Legal team.",
-   "revert": "deploy_workflow v32 on QA (open_workflow/redeploy that version; copy in before/). Set standard back to true with helper 6afb3006\u2026 if wanted.",
+   "revert": "deploy_workflow v32 on QA (open_workflow/redeploy that version; copy in before/). Set standard back to true with helper 6afb3006… if wanted.",
    "status": "done"
   },
   {
@@ -638,7 +638,7 @@
    "before": "live v17 (saved v18 newer than live was not live and is replaced); standard=True; revert copy in before/",
    "after": "v19 saved and deployed on QA (standard flag cleared to allow the save)",
    "why": "Batch said per-record only, but live v17 has a legal-admin step (PM 17 Nov) that tests the old Legal team AND teamAdminRoleId with QA ids in code as fallback.",
-   "revert": "deploy_workflow v17 on QA (open_workflow/redeploy that version; copy in before/). Set standard back to true with helper 6afb3006\u2026 if wanted.",
+   "revert": "deploy_workflow v17 on QA (open_workflow/redeploy that version; copy in before/). Set standard back to true with helper 6afb3006… if wanted.",
    "status": "done"
   },
   {
@@ -649,7 +649,7 @@
    "before": "live v39 (saved v40 newer than live was not live and is replaced); standard=True; revert copy in before/",
    "after": "v41 saved and deployed on QA (standard flag cleared to allow the save)",
    "why": "Repository gate: legal = USER groups (fetch_user) contain the old Legal team; admin = legal + teamAdminRoleId; ids as code fallbacks.",
-   "revert": "deploy_workflow v39 on QA (open_workflow/redeploy that version; copy in before/). Set standard back to true with helper 6afb3006\u2026 if wanted.",
+   "revert": "deploy_workflow v39 on QA (open_workflow/redeploy that version; copy in before/). Set standard back to true with helper 6afb3006… if wanted.",
    "status": "done"
   },
   {
@@ -671,7 +671,7 @@
    "before": "live v41 (saved v42 newer than live was not live and is replaced); standard=True; revert copy in before/",
    "after": "v43 saved and deployed on QA (standard flag cleared to allow the save)",
    "why": "Same Repository gate as Delete.",
-   "revert": "deploy_workflow v41 on QA (open_workflow/redeploy that version; copy in before/). Set standard back to true with helper 6afb3006\u2026 if wanted.",
+   "revert": "deploy_workflow v41 on QA (open_workflow/redeploy that version; copy in before/). Set standard back to true with helper 6afb3006… if wanted.",
    "status": "done"
   },
   {
@@ -693,7 +693,7 @@
    "before": "live v52; standard=True; revert copy in before/",
    "after": "v53 saved and deployed on QA (standard flag cleared to allow the save)",
    "why": "Same Repository gate as Delete.",
-   "revert": "deploy_workflow v52 on QA (open_workflow/redeploy that version; copy in before/). Set standard back to true with helper 6afb3006\u2026 if wanted.",
+   "revert": "deploy_workflow v52 on QA (open_workflow/redeploy that version; copy in before/). Set standard back to true with helper 6afb3006… if wanted.",
    "status": "done"
   },
   {
@@ -704,16 +704,16 @@
    "before": "live v44; standard=True; revert copy in before/",
    "after": "v45 saved and deployed on QA (standard flag cleared to allow the save)",
    "why": "Same Repository gate as Delete.",
-   "revert": "deploy_workflow v44 on QA (open_workflow/redeploy that version; copy in before/). Set standard back to true with helper 6afb3006\u2026 if wanted.",
+   "revert": "deploy_workflow v44 on QA (open_workflow/redeploy that version; copy in before/). Set standard back to true with helper 6afb3006… if wanted.",
    "status": "done"
   },
   {
    "when": "2026-11-20",
    "kind": "setting",
    "id": "e_6adca3ee45359d0b508ab722",
-   "name": "legal_intake_settings \u00b7 legalAccess: 4 new keys added",
+   "name": "legal_intake_settings · legalAccess: 4 new keys added",
    "before": "record v759, legalAccess {applicationId, adminRoleIds, teamAdminRoleId, legalTeamId, legalRoleIds}; full row in qa-settings-before-2026-11-20-v759.json",
-   "after": "record v760: same keys unchanged + legalSideRoleIds [6aff1028\u2026f9 Legal access], nonLegalSideRoleIds [6aff1028\u2026fa Non-Legal access], seniorRoleIds [6ae6e7c1\u20261e Senior], juniorRoleIds [6ae6e7c2\u20269b Junior]. Nothing live reads the new keys. adminRoleIds left as is (Refresh Summary reads it) \u2014 rewrite to [6ae6e7c1\u20269a Admin_Clavia] on release day.",
+   "after": "record v760: same keys unchanged + legalSideRoleIds [6aff1028…f9 Legal access], nonLegalSideRoleIds [6aff1028…fa Non-Legal access], seniorRoleIds [6ae6e7c1…1e Senior], juniorRoleIds [6ae6e7c2…9b Junior]. Nothing live reads the new keys. adminRoleIds left as is (Refresh Summary reads it) — rewrite to [6ae6e7c1…9a Admin_Clavia] on release day.",
    "why": "dec.2026-11-19.side-and-level-roles-given-by-six-teams point 3: role ids live in legalAccess",
    "revert": "Write legalAccess back to the v759 value (drop the 4 new keys) on record e_6adca3ee45359d0b508ab722, object legal_intake_settings.",
    "status": "done"
@@ -724,8 +724,8 @@
    "id": "6aff1030c101c8161008b7fb",
    "name": "Legal Admins: people added",
    "before": "no members",
-   "after": "members: Aashima 518707, Apoorva 529246, apoorva 520415, Apoorva Ankit 523921, Hitansh Chandra 518361, hk 520375, naman 518553, pranshu_test 520396, Rohith 523831, Venkateswar Kanala 523923. Old team memberships (Legal 6ae6e719\u2026, Non Legal 6ae8e96b\u2026) KEPT, so today's screens keep working.",
-   "why": "dec.2026-11-19.side-and-level-switch-order: place people before gates read only the new roles; Harshal 2026-11-20 'implement the change on the QA environment for all the assets\u2026 do not wait for my approval'",
+   "after": "members: Aashima 518707, Apoorva 529246, apoorva 520415, Apoorva Ankit 523921, Hitansh Chandra 518361, hk 520375, naman 518553, pranshu_test 520396, Rohith 523831, Venkateswar Kanala 523923. Old team memberships (Legal 6ae6e719…, Non Legal 6ae8e96b…) KEPT, so today's screens keep working.",
+   "why": "dec.2026-11-19.side-and-level-switch-order: place people before gates read only the new roles; Harshal 2026-11-20 'implement the change on the QA environment for all the assets… do not wait for my approval'",
    "revert": "apply_user_group_membership_edits remove userIds [518707,529246,520415,523921,518361,520375,518553,520396,523831,523923] from team 6aff1030c101c8161008b7fb.",
    "status": "done"
   },
@@ -735,8 +735,8 @@
    "id": "6aff1030c101c8161008b7fc",
    "name": "Legal Seniors: people added",
    "before": "no members",
-   "after": "members: Rohith 525105, vinay 518555, Hitansh_Legal_Admin_Check 526036 (role today Senior). Old team memberships (Legal 6ae6e719\u2026, Non Legal 6ae8e96b\u2026) KEPT, so today's screens keep working.",
-   "why": "dec.2026-11-19.side-and-level-switch-order: place people before gates read only the new roles; Harshal 2026-11-20 'implement the change on the QA environment for all the assets\u2026 do not wait for my approval'",
+   "after": "members: Rohith 525105, vinay 518555, Hitansh_Legal_Admin_Check 526036 (role today Senior). Old team memberships (Legal 6ae6e719…, Non Legal 6ae8e96b…) KEPT, so today's screens keep working.",
+   "why": "dec.2026-11-19.side-and-level-switch-order: place people before gates read only the new roles; Harshal 2026-11-20 'implement the change on the QA environment for all the assets… do not wait for my approval'",
    "revert": "apply_user_group_membership_edits remove userIds [525105,518555,526036] from team 6aff1030c101c8161008b7fc.",
    "status": "done"
   },
@@ -746,8 +746,8 @@
    "id": "6aff1031c101c8161008b7fd",
    "name": "Legal Juniors: people added",
    "before": "no members",
-   "after": "members: vinayqa2 529174. Old team memberships (Legal 6ae6e719\u2026, Non Legal 6ae8e96b\u2026) KEPT, so today's screens keep working.",
-   "why": "dec.2026-11-19.side-and-level-switch-order: place people before gates read only the new roles; Harshal 2026-11-20 'implement the change on the QA environment for all the assets\u2026 do not wait for my approval'",
+   "after": "members: vinayqa2 529174. Old team memberships (Legal 6ae6e719…, Non Legal 6ae8e96b…) KEPT, so today's screens keep working.",
+   "why": "dec.2026-11-19.side-and-level-switch-order: place people before gates read only the new roles; Harshal 2026-11-20 'implement the change on the QA environment for all the assets… do not wait for my approval'",
    "revert": "apply_user_group_membership_edits remove userIds [529174] from team 6aff1031c101c8161008b7fd.",
    "status": "done"
   },
@@ -757,8 +757,8 @@
    "id": "6aff1031c101c8161008b7fe",
    "name": "Non-Legal Admins: people added",
    "before": "no members",
-   "after": "members: Hitansh_legal_check 526035. Old team memberships (Legal 6ae6e719\u2026, Non Legal 6ae8e96b\u2026) KEPT, so today's screens keep working.",
-   "why": "dec.2026-11-19.side-and-level-switch-order: place people before gates read only the new roles; Harshal 2026-11-20 'implement the change on the QA environment for all the assets\u2026 do not wait for my approval'",
+   "after": "members: Hitansh_legal_check 526035. Old team memberships (Legal 6ae6e719…, Non Legal 6ae8e96b…) KEPT, so today's screens keep working.",
+   "why": "dec.2026-11-19.side-and-level-switch-order: place people before gates read only the new roles; Harshal 2026-11-20 'implement the change on the QA environment for all the assets… do not wait for my approval'",
    "revert": "apply_user_group_membership_edits remove userIds [526035] from team 6aff1031c101c8161008b7fe.",
    "status": "done"
   },
@@ -768,8 +768,8 @@
    "id": "6aff1032c101c8161008b800",
    "name": "Non-Legal Juniors: people added",
    "before": "no members",
-   "after": "members: Rohith N 523870, vinayreq 529176. Old team memberships (Legal 6ae6e719\u2026, Non Legal 6ae8e96b\u2026) KEPT, so today's screens keep working.",
-   "why": "dec.2026-11-19.side-and-level-switch-order: place people before gates read only the new roles; Harshal 2026-11-20 'implement the change on the QA environment for all the assets\u2026 do not wait for my approval'",
+   "after": "members: Rohith N 523870, vinayreq 529176. Old team memberships (Legal 6ae6e719…, Non Legal 6ae8e96b…) KEPT, so today's screens keep working.",
+   "why": "dec.2026-11-19.side-and-level-switch-order: place people before gates read only the new roles; Harshal 2026-11-20 'implement the change on the QA environment for all the assets… do not wait for my approval'",
    "revert": "apply_user_group_membership_edits remove userIds [523870,529176] from team 6aff1032c101c8161008b800.",
    "status": "done"
   },
@@ -778,8 +778,8 @@
    "kind": "note",
    "id": "-",
    "name": "Not placed: Nishtha Sharma 518514, Rohith 2 523871",
-   "before": "Nishtha only in deleted team 6afdfeaf\u2026; Rohith 2 in both old teams",
-   "after": "no new team \u2014 they fail every new gate until placed",
+   "before": "Nishtha only in deleted team 6afdfeaf…; Rohith 2 in both old teams",
+   "after": "no new team — they fail every new gate until placed",
    "why": "no answer on where they go",
    "revert": "n/a",
    "status": "open"
@@ -788,8 +788,8 @@
    "when": "2026-11-20",
    "kind": "setting",
    "id": "e_6adca3ee45359d0b508ab722",
-   "name": "legal_intake_settings \u00b7 legalAccess.adminRoleIds",
-   "before": "[6ae5d947\u2026 share Admin, 6ae6e7c1\u20269a Admin_Clavia] (record v760; full row in qa-settings-before-2026-11-20-v760.json)",
+   "name": "legal_intake_settings · legalAccess.adminRoleIds",
+   "before": "[6ae5d947… share Admin, 6ae6e7c1…9a Admin_Clavia] (record v760; full row in qa-settings-before-2026-11-20-v760.json)",
    "after": "[6ae6e7c19bb47a32e2e9219a Admin_Clavia] (record v761). Old keys legalTeamId, legalRoleIds, teamAdminRoleId kept until no live automation reads them.",
    "why": "dec.2026-11-19.side-and-level-roles-given-by-six-teams: admin level = Admin_Clavia only; the share role Admin is not an access level",
    "revert": "Write legalAccess.adminRoleIds back to [6ae5d9479bb47a32e2e92165, 6ae6e7c19bb47a32e2e9219a] on record e_6adca3ee45359d0b508ab722.",
@@ -802,7 +802,7 @@
    "name": "LB | playbook.change_owner",
    "before": "never deployed; latest saved v6",
    "after": "v7 saved, NOT deployed (it was never live)",
-   "why": "It has never been deployed (live is null), so the draft is built on saved v6. Its JS held hard-coded LEGAL_ROLE_IDS (6ae6e7c2\u2026, 6ae5d947\u2026, 6ae6e7c1\u2026) and ADMIN_ROLE_IDS (6ae5d947\u2026, 6ae6e7c1\u2026). These count the share role Admin 6ae5d947 as Legal and as admin.",
+   "why": "It has never been deployed (live is null), so the draft is built on saved v6. Its JS held hard-coded LEGAL_ROLE_IDS (6ae6e7c2…, 6ae5d947…, 6ae6e7c1…) and ADMIN_ROLE_IDS (6ae5d947…, 6ae6e7c1…). These count the share role Admin 6ae5d947 as Legal and as admin.",
    "revert": "save v6 code back (no deploy).",
    "status": "done"
   },
@@ -813,8 +813,8 @@
    "name": "Clavia | Read playbooks",
    "before": "live v28; standard=True; revert copy in before/",
    "after": "v29 saved and deployed on QA (standard flag cleared to allow the save)",
-   "why": "The 'reads every live playbook' gate called a person a Legal Admin by USER.userGroups holding legalTeamId (falling back to 6ae6e719\u2026) plus the role teamAdminRoleId (falling back to 6ae6e7c1\u2026).",
-   "revert": "deploy_workflow v28 on QA (open_workflow/redeploy that version; copy in before/). Set standard back to true with helper 6afb3006\u2026 if wanted.",
+   "why": "The 'reads every live playbook' gate called a person a Legal Admin by USER.userGroups holding legalTeamId (falling back to 6ae6e719…) plus the role teamAdminRoleId (falling back to 6ae6e7c1…).",
+   "revert": "deploy_workflow v28 on QA (open_workflow/redeploy that version; copy in before/). Set standard back to true with helper 6afb3006… if wanted.",
    "status": "done"
   },
   {
@@ -824,8 +824,8 @@
    "name": "LB | contract.open_from_request",
    "before": "live v16; standard=True; revert copy in before/",
    "after": "v17 saved and deployed on QA (standard flag cleared to allow the save)",
-   "why": "Its Legal Admin gate read USER.userGroups against legalTeamId (fallback 6ae6e719\u2026) and teamAdminRoleId (fallback 6ae6e7c1\u2026).",
-   "revert": "deploy_workflow v16 on QA (open_workflow/redeploy that version; copy in before/). Set standard back to true with helper 6afb3006\u2026 if wanted.",
+   "why": "Its Legal Admin gate read USER.userGroups against legalTeamId (fallback 6ae6e719…) and teamAdminRoleId (fallback 6ae6e7c1…).",
+   "revert": "deploy_workflow v16 on QA (open_workflow/redeploy that version; copy in before/). Set standard back to true with helper 6afb3006… if wanted.",
    "status": "done"
   },
   {
@@ -835,7 +835,7 @@
    "name": "LB | playbook.change_owner",
    "before": "never deployed; latest saved v7",
    "after": "v8 saved, NOT deployed (it was never live)",
-   "why": "It has never been deployed (live is null), so the draft is built on saved v6. Its JS held hard-coded LEGAL_ROLE_IDS (6ae6e7c2\u2026, 6ae5d947\u2026, 6ae6e7c1\u2026) and ADMIN_ROLE_IDS (6ae5d947\u2026, 6ae6e7c1\u2026). These count the share role Admin 6ae5d947 as Legal and as admin.",
+   "why": "It has never been deployed (live is null), so the draft is built on saved v6. Its JS held hard-coded LEGAL_ROLE_IDS (6ae6e7c2…, 6ae5d947…, 6ae6e7c1…) and ADMIN_ROLE_IDS (6ae5d947…, 6ae6e7c1…). These count the share role Admin 6ae5d947 as Legal and as admin.",
    "revert": "save v7 code back (no deploy).",
    "status": "done"
   },
@@ -846,8 +846,8 @@
    "name": "Legal Document | Compare",
    "before": "live v37; standard=True; revert copy in before/",
    "after": "v38 saved and deployed on QA (standard flag cleared to allow the save)",
-   "why": "'Only legal compares' read USER.userGroups against legalTeamId with fallback 6ae6e719\u2026. The automation had no roles read.",
-   "revert": "deploy_workflow v37 on QA (open_workflow/redeploy that version; copy in before/). Set standard back to true with helper 6afb3006\u2026 if wanted.",
+   "why": "'Only legal compares' read USER.userGroups against legalTeamId with fallback 6ae6e719…. The automation had no roles read.",
+   "revert": "deploy_workflow v37 on QA (open_workflow/redeploy that version; copy in before/). Set standard back to true with helper 6afb3006… if wanted.",
    "status": "done"
   },
   {
@@ -857,8 +857,8 @@
    "name": "Legal Document | Export",
    "before": "live v43; standard=True; revert copy in before/",
    "after": "v44 saved and deployed on QA (standard flag cleared to allow the save)",
-   "why": "The request read gate let through anyone on USER.userGroups legalTeamId (fallback 6ae6e719\u2026) or anyone holding teamAdminRoleId (fallback 6ae6e7c1\u2026). That second test is today's 'an Admin reads every request' widening.",
-   "revert": "deploy_workflow v43 on QA (open_workflow/redeploy that version; copy in before/). Set standard back to true with helper 6afb3006\u2026 if wanted.",
+   "why": "The request read gate let through anyone on USER.userGroups legalTeamId (fallback 6ae6e719…) or anyone holding teamAdminRoleId (fallback 6ae6e7c1…). That second test is today's 'an Admin reads every request' widening.",
+   "revert": "deploy_workflow v43 on QA (open_workflow/redeploy that version; copy in before/). Set standard back to true with helper 6afb3006… if wanted.",
    "status": "done"
   },
   {
@@ -868,7 +868,7 @@
    "name": "Legal Document | Propose Edits",
    "before": "live v2 (saved v3 newer than live was not live and is replaced); standard=False; revert copy in before/",
    "after": "v4 saved and deployed on QA",
-   "why": "It used a hard-coded LEGAL_ROLES set (6ae6e7c2\u2026, 6ae5d947\u2026, 6ae6e7c1\u2026), which counts the share role Admin 6ae5d947 as Legal. Its roles read used applicationId \"\" (not app scope), and it had no settings read.",
+   "why": "It used a hard-coded LEGAL_ROLES set (6ae6e7c2…, 6ae5d947…, 6ae6e7c1…), which counts the share role Admin 6ae5d947 as Legal. Its roles read used applicationId \"\" (not app scope), and it had no settings read.",
    "revert": "deploy_workflow v2 on QA (open_workflow/redeploy that version; copy in before/).",
    "status": "done"
   },
@@ -879,8 +879,8 @@
    "name": "Legal Document | Record Edit",
    "before": "live v18; standard=True; revert copy in before/",
    "after": "v19 saved and deployed on QA (standard flag cleared to allow the save)",
-   "why": "'Only legal edits in place' read USER.userGroups against the hard-coded team 6ae6e719\u2026. It had no settings read and no roles read.",
-   "revert": "deploy_workflow v18 on QA (open_workflow/redeploy that version; copy in before/). Set standard back to true with helper 6afb3006\u2026 if wanted.",
+   "why": "'Only legal edits in place' read USER.userGroups against the hard-coded team 6ae6e719…. It had no settings read and no roles read.",
+   "revert": "deploy_workflow v18 on QA (open_workflow/redeploy that version; copy in before/). Set standard back to true with helper 6afb3006… if wanted.",
    "status": "done"
   },
   {
@@ -890,8 +890,8 @@
    "name": "Legal Document | Save Version",
    "before": "live v21; standard=True; revert copy in before/",
    "after": "v22 saved and deployed on QA (standard flag cleared to allow the save)",
-   "why": "'Only legal saves a version' read USER.userGroups against legalTeamId with fallback 6ae6e719\u2026. It had no roles read.",
-   "revert": "deploy_workflow v21 on QA (open_workflow/redeploy that version; copy in before/). Set standard back to true with helper 6afb3006\u2026 if wanted.",
+   "why": "'Only legal saves a version' read USER.userGroups against legalTeamId with fallback 6ae6e719…. It had no roles read.",
+   "revert": "deploy_workflow v21 on QA (open_workflow/redeploy that version; copy in before/). Set standard back to true with helper 6afb3006… if wanted.",
    "status": "done"
   },
   {
@@ -901,8 +901,8 @@
    "name": "Legal Document | Sync Now",
    "before": "live v22; standard=True; revert copy in before/",
    "after": "v23 saved and deployed on QA (standard flag cleared to allow the save)",
-   "why": "Gate 'who may bring Word's text in' read USER.userGroups and a hard-coded Legal team id 6ae6e719\u2026; no settings or roles read.",
-   "revert": "deploy_workflow v22 on QA (open_workflow/redeploy that version; copy in before/). Set standard back to true with helper 6afb3006\u2026 if wanted.",
+   "why": "Gate 'who may bring Word's text in' read USER.userGroups and a hard-coded Legal team id 6ae6e719…; no settings or roles read.",
+   "revert": "deploy_workflow v22 on QA (open_workflow/redeploy that version; copy in before/). Set standard back to true with helper 6afb3006… if wanted.",
    "status": "done"
   },
   {
@@ -912,8 +912,8 @@
    "name": "Legal Email | What Changed",
    "before": "live v27; standard=True; revert copy in before/",
    "after": "v28 saved and deployed on QA (standard flag cleared to allow the save)",
-   "why": "Request read gate used USER.userGroups vs legalTeamId (fallback 6ae6e719\u2026) and roles vs teamAdminRoleId (fallback 6ae6e7c1\u2026).",
-   "revert": "deploy_workflow v27 on QA (open_workflow/redeploy that version; copy in before/). Set standard back to true with helper 6afb3006\u2026 if wanted.",
+   "why": "Request read gate used USER.userGroups vs legalTeamId (fallback 6ae6e719…) and roles vs teamAdminRoleId (fallback 6ae6e7c1…).",
+   "revert": "deploy_workflow v27 on QA (open_workflow/redeploy that version; copy in before/). Set standard back to true with helper 6afb3006… if wanted.",
    "status": "done"
   },
   {
@@ -923,7 +923,7 @@
    "name": "Legal Intake | Change Deal Team",
    "before": "live v24; standard=False; revert copy in before/",
    "after": "v25 saved and deployed on QA",
-   "why": "'Only legal changes the deal team' gate read USER.userGroups vs hard-coded 6ae6e719\u2026; no settings or roles read.",
+   "why": "'Only legal changes the deal team' gate read USER.userGroups vs hard-coded 6ae6e719…; no settings or roles read.",
    "revert": "deploy_workflow v24 on QA (open_workflow/redeploy that version; copy in before/).",
    "status": "done"
   },
@@ -934,8 +934,8 @@
    "name": "Legal Intake | Check Details",
    "before": "live v16; standard=True; revert copy in before/",
    "after": "v17 saved and deployed on QA (standard flag cleared to allow the save)",
-   "why": "'legal does this' gate read USER.userGroups vs hard-coded 6ae6e719\u2026; settings were only read after the gate.",
-   "revert": "deploy_workflow v16 on QA (open_workflow/redeploy that version; copy in before/). Set standard back to true with helper 6afb3006\u2026 if wanted.",
+   "why": "'legal does this' gate read USER.userGroups vs hard-coded 6ae6e719…; settings were only read after the gate.",
+   "revert": "deploy_workflow v16 on QA (open_workflow/redeploy that version; copy in before/). Set standard back to true with helper 6afb3006… if wanted.",
    "status": "done"
   },
   {
@@ -945,8 +945,8 @@
    "name": "Legal Intake | Create Request (gated)",
    "before": "live v31 (saved v32 newer than live was not live and is replaced); standard=True; revert copy in before/",
    "after": "v33 saved and deployed on QA (standard flag cleared to allow the save)",
-   "why": "LB-867 step reads USER static/dynamic/userGroups vs legalTeamId (fallback 6ae6e719\u2026). Not an access gate: it decides ROUTING (a Legal raiser gets the request assigned to themself, otherwise Route Request). The create gate itself reads no side.",
-   "revert": "deploy_workflow v31 on QA (open_workflow/redeploy that version; copy in before/). Set standard back to true with helper 6afb3006\u2026 if wanted.",
+   "why": "LB-867 step reads USER static/dynamic/userGroups vs legalTeamId (fallback 6ae6e719…). Not an access gate: it decides ROUTING (a Legal raiser gets the request assigned to themself, otherwise Route Request). The create gate itself reads no side.",
+   "revert": "deploy_workflow v31 on QA (open_workflow/redeploy that version; copy in before/). Set standard back to true with helper 6afb3006… if wanted.",
    "status": "done"
   },
   {
@@ -957,7 +957,7 @@
    "before": "live v37; standard=True; revert copy in before/",
    "after": "v38 saved and deployed on QA (standard flag cleared to allow the save)",
    "why": "Legal admin test read USER.userGroups vs legalTeamId and roles vs teamAdminRoleId, both with hard-coded fallbacks.",
-   "revert": "deploy_workflow v37 on QA (open_workflow/redeploy that version; copy in before/). Set standard back to true with helper 6afb3006\u2026 if wanted.",
+   "revert": "deploy_workflow v37 on QA (open_workflow/redeploy that version; copy in before/). Set standard back to true with helper 6afb3006… if wanted.",
    "status": "done"
   },
   {
@@ -967,8 +967,8 @@
    "name": "Legal Intake | Route Request",
    "before": "live v19; standard=True; revert copy in before/",
    "after": "v20 saved and deployed on QA (standard flag cleared to allow the save)",
-   "why": "The 'only legal can route' gate read USER.userGroups for the hard-coded Legal team 6ae6e719\u2026 (no setting, no roles read).",
-   "revert": "deploy_workflow v19 on QA (open_workflow/redeploy that version; copy in before/). Set standard back to true with helper 6afb3006\u2026 if wanted.",
+   "why": "The 'only legal can route' gate read USER.userGroups for the hard-coded Legal team 6ae6e719… (no setting, no roles read).",
+   "revert": "deploy_workflow v19 on QA (open_workflow/redeploy that version; copy in before/). Set standard back to true with helper 6afb3006… if wanted.",
    "status": "done"
   },
   {
@@ -978,8 +978,8 @@
    "name": "Legal Intake | Show Request",
    "before": "live v17 (saved v18 newer than live was not live and is replaced); standard=True; revert copy in before/",
    "after": "v19 saved and deployed on QA (standard flag cleared to allow the save)",
-   "why": "The card gate (starter OR Legal team) read USER.userGroups against legalAccess.legalTeamId with fallback 6ae6e719\u2026.",
-   "revert": "deploy_workflow v17 on QA (open_workflow/redeploy that version; copy in before/). Set standard back to true with helper 6afb3006\u2026 if wanted.",
+   "why": "The card gate (starter OR Legal team) read USER.userGroups against legalAccess.legalTeamId with fallback 6ae6e719….",
+   "revert": "deploy_workflow v17 on QA (open_workflow/redeploy that version; copy in before/). Set standard back to true with helper 6afb3006… if wanted.",
    "status": "done"
   },
   {
@@ -989,8 +989,8 @@
    "name": "Legal Intake | Signing",
    "before": "live v36; standard=True; revert copy in before/",
    "after": "v37 saved and deployed on QA (standard flag cleared to allow the save)",
-   "why": "'Legal admin' for signature actions = USER.userGroups holds legalTeamId (fallback 6ae6e719\u2026) AND roles hold teamAdminRoleId (fallback 6ae6e7c1\u2026).",
-   "revert": "deploy_workflow v36 on QA (open_workflow/redeploy that version; copy in before/). Set standard back to true with helper 6afb3006\u2026 if wanted.",
+   "why": "'Legal admin' for signature actions = USER.userGroups holds legalTeamId (fallback 6ae6e719…) AND roles hold teamAdminRoleId (fallback 6ae6e7c1…).",
+   "revert": "deploy_workflow v36 on QA (open_workflow/redeploy that version; copy in before/). Set standard back to true with helper 6afb3006… if wanted.",
    "status": "done"
   },
   {
@@ -1000,8 +1000,8 @@
    "name": "Legal Repository | Filing",
    "before": "live v7; standard=True; revert copy in before/",
    "after": "v8 saved and deployed on QA (standard flag cleared to allow the save)",
-   "why": "Legal = USER.userGroups holds legalTeamId (fallback 6ae6e719\u2026); Legal Admin adds teamAdminRoleId (fallback 6ae6e7c1\u2026).",
-   "revert": "deploy_workflow v7 on QA (open_workflow/redeploy that version; copy in before/). Set standard back to true with helper 6afb3006\u2026 if wanted.",
+   "why": "Legal = USER.userGroups holds legalTeamId (fallback 6ae6e719…); Legal Admin adds teamAdminRoleId (fallback 6ae6e7c1…).",
+   "revert": "deploy_workflow v7 on QA (open_workflow/redeploy that version; copy in before/). Set standard back to true with helper 6afb3006… if wanted.",
    "status": "done"
   },
   {
@@ -1011,7 +1011,7 @@
    "name": "Legal Repository | Filing (QA app binding, LB-862)",
    "before": "live v0; standard=False; revert copy in before/",
    "after": "v1 saved and deployed on QA",
-   "why": "Legal = roles hold legalAccess.legalRoleIds with fallback ids 6ae6e7c2\u2026/66f6619e\u2026/69d62dc6\u2026; Legal Admin = also on legalTeamId (fallback 6ae6e719\u2026) holding teamAdminRoleId (fallback 6ae6e7c1\u2026).",
+   "why": "Legal = roles hold legalAccess.legalRoleIds with fallback ids 6ae6e7c2…/66f6619e…/69d62dc6…; Legal Admin = also on legalTeamId (fallback 6ae6e719…) holding teamAdminRoleId (fallback 6ae6e7c1…).",
    "revert": "deploy_workflow v0 on QA (open_workflow/redeploy that version; copy in before/).",
    "status": "done"
   },
@@ -1022,8 +1022,8 @@
    "name": "Legal Repository | Share",
    "before": "live v25; standard=True; revert copy in before/",
    "after": "v26 saved and deployed on QA (standard flag cleared to allow the save)",
-   "why": "Caller gate reads USER.userGroups vs legalTeamId (fallback 6ae6e719\u2026) plus teamAdminRoleId (fallback 6ae6e7c1\u2026); each person shared with must be 'on the Legal team' (fetch_user + userGroups, same fallback).",
-   "revert": "deploy_workflow v25 on QA (open_workflow/redeploy that version; copy in before/). Set standard back to true with helper 6afb3006\u2026 if wanted.",
+   "why": "Caller gate reads USER.userGroups vs legalTeamId (fallback 6ae6e719…) plus teamAdminRoleId (fallback 6ae6e7c1…); each person shared with must be 'on the Legal team' (fetch_user + userGroups, same fallback).",
+   "revert": "deploy_workflow v25 on QA (open_workflow/redeploy that version; copy in before/). Set standard back to true with helper 6afb3006… if wanted.",
    "status": "done"
   },
   {
@@ -1069,6 +1069,50 @@
    "why": "watch for breakage",
    "revert": "n/a",
    "status": "open"
+  },
+  {
+   "when": "2026-11-21",
+   "kind": "automation",
+   "id": "6adca4097922217b4163b717",
+   "name": "Legal Intake | Update Field",
+   "before": "deployed v33 (deployment #25); copy before/6adca4097922217b4163b717_v33.json",
+   "after": "saved v34, deployed #26: a second fetch_users_roles step reads the new assignee's roles, and the caller check refuses an assignee not holding a legalAccess.legalSideRoleIds role ('Only somebody on the legal side can be given a request, so nothing was changed.')",
+   "why": "LB-995, obj-lb-request.assign.r.only-the-legal-side-may-be-picked (Intake role test sheet R-28)",
+   "revert": "compile_and_save_workflow with the before copy's code, then deploy_workflow that version",
+   "status": "done"
+  },
+  {
+   "when": "2026-11-21",
+   "kind": "test",
+   "id": "e_6b0194bb582a0474f96dd52f",
+   "name": "LB-995 test runs on RQ-1784",
+   "before": "assignee 518361 Hitansh Chandra; test user 19752 in no Clavia team",
+   "after": "19752 added to Legal Admins 14:08:32Z, removed 14:09:08Z. workflow_test runs: 526035, 530609, 518614 refused; 526036 and 518361 saved; unassign and reassign saved; title save ok. After deploy, hk via local app: assign to 526036 then back to 518361. RQ-1784 ends assigned to Hitansh Chandra as before; activity lines added",
+   "why": "prove LB-995 before and after deploy",
+   "revert": "n/a",
+   "status": "done"
+  },
+  {
+   "when": "2026-11-23",
+   "kind": "test",
+   "id": "520375",
+   "name": "LB-995 R-16 browser check: hk made a non-admin lawyer for ~20 min",
+   "before": "hk app roles 8 (copy before/hk-520375-roles-2026-11-23.json); teams All Application Users + Legal Admins",
+   "after": "13:43:16Z team move to Legal Seniors and back 13:43:49Z (direct roles kept it admin). 14:02Z Harshal saved hk without Admin + Admin_Clavia (app Settings > Users), 14:03:49Z team to Legal Seniors; R-16 seen on RQ-1800. 14:04:30Z team back to Legal Admins; Admin + Admin_Clavia re-saved, Commenter dropped by a stray click and re-saved. Read back: same 8 roles, same 2 teams.",
+   "why": "verify R-16 (greyed Remove on the assignee row) as a lawyer who is not a legal admin",
+   "revert": "done (read back)",
+   "status": "done"
+  },
+  {
+   "when": "2026-11-23",
+   "kind": "test",
+   "id": "RQ-1800",
+   "name": "LB-995 browser checks on RQ-1800",
+   "before": "unassigned",
+   "after": "assigned to Hitansh_Legal_Non-Admin for the checks, then Remove assignee: unassigned again",
+   "why": "R-28 picker + R-16",
+   "revert": "done",
+   "status": "done"
   }
  ]
 }

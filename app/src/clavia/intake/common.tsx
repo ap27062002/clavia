@@ -22,6 +22,7 @@ import {
   statusRefusalInWords,
   toLegalStatus,
   useRefresh,
+  useLegalSide,
   useRoutingRules,
   useUpdateRequestField,
   dueEdit,
@@ -893,13 +894,11 @@ function AssigneeMenu({
   const { data: rules } = useRoutingRules()
   // A routing rule's `assign_to` is a platform user id, the same id the picker offers; a
   // cleared one, or one who is not a user of this app, suggests nobody.
-  // TODO(obj-lb-request.assign.r.only-the-legal-side-may-be-picked): the picker must offer only
-  // people on the Legal side (a Legal access role from `legalAccess.legalSideRoleIds`). It cannot
-  // here: `people.users` comes from the platform's USER lookup (`useAppUsers`, at most 200), which
-  // returns no role ids for anyone but the signed-in person, so the browser cannot tell a lawyer
-  // from a requester. Filtering needs a server read that answers each user's side; until then the
-  // picker lists every app user and Update Field is the gate.
-  const picker = people.users.map((u) => ({ id: u.id, name: u.name }))
+  // Only people on the Legal side may be given a request (obj-lb-request.assign.r.only-the-legal-side-may-be-picked):
+  // the picker offers nobody else, and Update Field refuses anyone else it is sent. Until their
+  // roles are read, or when they cannot be, it offers nobody rather than everybody.
+  const { legalSide, loading: sideLoading, error: sideError, partial: sidePartial } = useLegalSide()
+  const picker = people.users.filter((u) => legalSide.has(u.id)).map((u) => ({ id: u.id, name: u.name }))
   const rows = assigneeRows(picker, {
     assigneeId: r.assignee_user_id,
     meId: followerId(people.me),
@@ -911,8 +910,15 @@ function AssigneeMenu({
       onClose={onClose}
       label="Assign an attorney"
       search="Assign to…"
-      empty={people.loading ? 'Loading people…' : 'Nobody to choose from yet.'}
+      empty={
+        people.loading || sideLoading
+          ? 'Loading people…'
+          : sideError
+            ? 'Could not read who is on the legal side. Try again later.'
+            : 'Nobody on the legal side to choose from yet.'
+      }
       rows={rows.map((p) => ({ key: p.id, name: p.name, on: p.on, you: p.you, why: p.why, after: p.after, face: <Face name={p.name} className="pb-av mx-ap-av" /> }))}
+      note={sidePartial ? 'Some teams could not be read, so someone on the legal side may be missing.' : undefined}
       onPick={(id) => void assign(r, people.byId.get(id) ?? null)}
       remove={hasOne ? { label: 'Remove assignee', run: () => void assign(r, null) } : undefined}
     />

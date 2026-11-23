@@ -1,0 +1,10 @@
+{
+  "tenant": "qa.unifyapps.com",
+  "readAt": "2026-11-23T13:45Z",
+  "user": "520375 (hk)",
+  "teams": ["6af396cb3663e369644c38f4", "6aff1030c101c8161008b7fb"],
+  "roleMapping": {
+    "id": "u_520375_APPLICATION_app-7d0745e1e831",
+    "roleIds": ["6ae5d9479bb47a32e2e92165", "6ae6e7c19bb47a32e2e9219a", "6ae5d94a9bb47a32e2e92167", "6ae5d9499bb47a32e2e92166", "6af396cb3663e369644c38f3", "6ae6e7c29bb47a32e2e9219b", "6ae6e7c1bb03e47586493e1e", "6aff1028c101c8161008b7f9"]
+  }
+}

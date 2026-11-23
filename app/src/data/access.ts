@@ -20,6 +20,8 @@ export interface LegalAccess {
   adminRoleIds: string[]
   seniorRoleIds: string[]
   juniorRoleIds: string[]
+  /** the app whose role rows these ids are read under, as the server's gates read it */
+  applicationId?: string
 }
 
 /** No ids at all: what an empty, missing or unreadable setting reads as. Refuses every gate. */
@@ -60,6 +62,7 @@ export function parseLegalAccess(stored: unknown): LegalAccess {
     adminRoleIds: idList(v.adminRoleIds),
     seniorRoleIds: idList(v.seniorRoleIds),
     juniorRoleIds: idList(v.juniorRoleIds),
+    ...(typeof v.applicationId === 'string' && v.applicationId.trim() ? { applicationId: v.applicationId.trim() } : {}),
   }
 }
 
@@ -120,4 +123,42 @@ export function isLegalAdmin(roleIds: RoleIds, access: Access): boolean {
 /** A lawyer (actor.lawyer): the Legal access side role and the Senior or Junior level role. */
 export function isLawyer(roleIds: RoleIds, access: Access): boolean {
   return isLegalSide(roleIds, access) && (isSenior(roleIds, access) || isJunior(roleIds, access))
+}
+
+// ─── Another person's side ───────────────────────────────────────────────────
+//
+// The session names the signed-in person's own roles; nobody else's. For somebody else the
+// platform keeps one ROLE_MAPPING row per principal and app: `u_<userId>_APPLICATION_<appId>`
+// for the roles given to the person directly, and `ug_<teamId>_APPLICATION_<appId>` for the
+// roles a team gives its members. A person's roles are their own row's plus the rows of every
+// team they are on. The team ids only find those rows: no gate compares a team id.
+
+/** The ROLE_MAPPING row key of a person (`u`) or a team (`ug`) in this app. */
+export function roleMappingKey(kind: 'u' | 'ug', id: string, appId: string): string {
+  return `${kind}_${id}_APPLICATION_${appId}`
+}
+
+/** `/api/lookup`'s ROLE_MAPPING answer, by row key: the role ids each row gives. A row with no
+ *  readable list gives none. */
+export function roleMappingsOf(answer: unknown): Map<string, string[]> {
+  const objects = (answer as { response?: { objects?: unknown } } | undefined)?.response?.objects
+  const rows = Array.isArray(objects) ? objects : objects && typeof objects === 'object' ? Object.values(objects) : []
+  const out = new Map<string, string[]>()
+  for (const row of rows) {
+    const r = row as { id?: unknown; roleIds?: unknown; deleted?: unknown }
+    if (typeof r?.id !== 'string' || r.deleted === true) continue
+    out.set(r.id, idList(r.roleIds))
+  }
+  return out
+}
+
+/** Every app role `userId` holds: the person's own mapping row and their teams' rows. */
+export function rolesOf(
+  userId: string,
+  teamIds: readonly string[],
+  mappings: ReadonlyMap<string, readonly string[]>,
+  appId: string,
+): string[] {
+  const keys = [roleMappingKey('u', userId, appId), ...teamIds.map((t) => roleMappingKey('ug', t, appId))]
+  return [...new Set(keys.flatMap((k) => mappings.get(k) ?? []))]
 }

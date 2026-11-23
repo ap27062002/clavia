@@ -1,0 +1,58 @@
+---
+id: proof-review.intake-work.round-3
+kind: proof-review
+slice: feat.intake-work
+reviewed_by: proof-reviewer-lb995-r3
+round: 3
+status: done
+---
+
+# Proof review: feat.intake-work, round 3
+
+Scope: slice `prd-work/slices/slice.legal-request-assign-picker` (`--slice`). The slice-scoped list names 4 rules, and the rows that prove them are the 6 `proof.lb995-*` drafts below plus the agreed `proof.the-main-document-and-the-obligations-change-with-no-line`. `proof.lb995-the-assignee-picker-and-the-server-offer-nobody-when-the-legal-side-is-unread-or-empty` is reviewed too, as in round 2: its only `proves` id is on obj-lb-request.assign, a removed page, so the list leaves it out. `check --slice` was 0 on every P check before this review. Round 1 is `feat.intake-work-review-round-1.md`, round 2 is `feat.intake-work-review-round-2.md`. This is the last round.
+
+## 1. Counts
+| measure | count |
+|---|---|
+| proofs read | 8 |
+| proofs with a wrong build tried | 8 |
+| rules and journey steps checked against their row | 8 |
+| findings, blocking | 0 |
+| findings, not blocking | 1 |
+
+Rules checked: add-a-known-user-once, removing-the-assignee-unassigns, assign-by-user-or-by-name, most-changes-write-their-own-activity-line, obj-lb-request.assign.r.only-the-legal-side-may-be-picked and status-done-and-due-are-the-assignees-and-assigning-is-an-admins. Journey steps: journey.nora-asks-and-legal-delivers steps 10 and 11.
+
+## 2. Every proof
+| proof | wrong build tried | how the setup forces it | does it still pass? | verdict |
+|---|---|---|---|---|
+| proof.lb995-a-known-user-joins-the-deal-team-once | (a) the add drops the caller's title and side and always stores an empty title and business; (b) it keeps the caller's title but takes the side from the person's own roles; (c) side and title from the person's roles for the picks; (d) a second entry on a re-add; (e) the unknown id stored; (f) the third picker still offers Omar; (g) a refused call writes a line | Nick is Non-Legal Juniors and the hand call gives him the title LB995-<run> Counsel and the side legal, so a build that drops the caller's values stores an empty title or business, and a side-from-role build stores business, both named in the fail if; Sara is Legal Seniors and is picked with nothing sent, so a side-from-role build stores legal for her; Omar and Sara start off the team, so each pick adds exactly 1 entry; the re-add meets Omar already on; LB995-<run>-no-such-user is no tenant user; the rule walked gives 3 entries over T0 and exactly 3 team lines, none from the 2 refused calls | no: Nick's title and side, Sara's side, the exact count of entries and of lines of any kind, and the third picker catch each | pass |
+| proof.lb995-the-stakeholder-picker-with-nobody-left-and-an-entry-kept-with-no-id | (a) the kept entry with no user id shows a raw id, blank or Unknown user; (b) its Remove is live, or hidden in place of greyed; (c) the add's "already on" test trips on an entry with no id, or the add rewrites the list without it; (d) the everybody words show while the users read is held, or loading for ever after it answers | the kept entry is old data written as entries were before ids, which no screen makes today, and the screens page says Remove on such a row is shown but cannot be picked with a tooltip; the users read is held 3 s and answers with only Omar, already on the team, so the offer is empty only after the answer, and readings every 250 ms see both phases | no: the by-name screen part, the greyed Remove with stored equal to K0, "unchanged plus exactly 1" and the timed readings catch each | pass |
+| proof.lb995-taking-the-assignee-off-the-deal-team-unassigns | (a) Remove on the assignee's row greyed for everyone; (b) Lena's Remove on Sara's row calls Change Deal Team and takes Sara off too; (c) Remove on Omar clears the assignee; (d) the hand removal clears assignee but not assigneeName, or writes an extra assign line; (e) Jay's Remove is live; (f) a refused removal writes a line | Sara is assignee and on the team, Omar only on the team, Jay is Legal Juniors and not an admin; Lena removes Omar first (assignee must stay Sara), then presses Remove on Sara's row (unassign through Update Field, Sara's entry stays, as t.remove says); the re-give then the hand removal reaches the rule's clear path; every new line over D0 is counted, 4 exactly, 2 team and 2 assign, in a named order | no: the greyed tooltip words, "Deal Team tab still shows Sara", the stored checks after each step and the count of every kind catch each | pass |
+| proof.lb995-a-request-goes-to-a-user-to-nobody-and-to-a-name | (a) giving it to a person writes clavia_first_pass, or clears a first pass; (b) the name-only call keeps the old handle; (c) unassign clears only the handle; (d) the self pick says "assigned it to Lena"; (e) "took it on" written whenever the caller is a legal admin; (f) an extra line of another kind when delegatedTo is cleared | Given starts at clavia and First at clavia_first_pass, so the clear and the leave-alone paths both run; the request is unassigned before Lena picks herself, so caller equals assignee, and the step now reopens Given on screen.request-page with no reload and reads its Activity tab; the Sara pick by Lena must say "assigned it to Sara", so (e) fails there; Lena holds Given just before the name-only call, so a kept handle shows; every new line is counted, 4 and 1, all of kind assign | no: the stored parts, the Activity tab read after the self pick and the count of every kind catch each | pass |
+| proof.lb995-the-assignee-picker-and-the-server-take-only-the-legal-side | (a) the side read from the old Legal role or team; (b) the side read through teams only; (c) through direct roles only; (d) the menus filter but the server accepts a Non-Legal id; (e) the server refuses for another reason or with other words; (f) an accepted call writes an extra line of another kind | Nadia holds the old markers and Non-Legal Admins; Dina holds Legal access and Junior directly and is in no team, so a teams-only build leaves her out of the menus and refuses the call naming her; Jay is Legal only through his team and is picked on screen, so a direct-only server refuses him and the header does not read Jay; Jay is assigned before the four hand calls, so "left where it was" reads as Jay's id; each of the three refusals must give the words assign.md quotes, word for word; every new line is counted, exactly 2 | no: Nadia, Dina, Jay, the exact refusal words and the count of every kind catch each | pass |
+| proof.lb995-the-assignee-picker-and-the-server-offer-nobody-when-the-legal-side-is-unread-or-empty | (a) the menu fails open (every user, or ids in the code) when the role read fails; (b) the could-not-read words show while the read is held; (c) phase 2 lists users from the role rows instead of the users read; (d) an empty legalSideRoleIds falls back to code ids on the server; (e) the server's side test on the assignee falls back to code ids while its caller test does not | phase 1 holds the role-rows read 3 s then errors, read every 250 ms; phase 2 answers the users read with only Omar, a Non-Legal; phase 3 empties legalSideRoleIds, so nobody is Legal and so nobody is a legal admin (Legal access and Admin, legal-request.r.a-person-is-one-team-and-one-role), and the hand call naming Jay must be refused; for (e) no setup can make the caller a legal admin while the setting names no Legal access role, so the book makes that difference unreachable, not a gap in the row; L0 written back at the end | no for (a) to (d): each phase's screen words from the screens page, the stored empty assignee and the refused call catch them; (e) cannot be seen by any build; the server-side unreadable case stays unreached (pr2.07, not blocking) | pass |
+| proof.lb995-a-contract-fields-change-writes-a-line-only-for-a-name-that-changed | (a) a line per name given; (b) no line at all; (c) one combined line per call naming the changed names; (d) a raw key in place of a name; (e) the compare made against the caller's last call and not the stored value | the first call changes F1 and F2 from what A0 read to run-unique values, so exactly 2 lines, one per name, must follow and a combined line is named in the fail if; the second call re-sends F1 unchanged and changes F2, so exactly 1 line naming F2 and none naming F1 over A1 | no: the two exact counts, "each naming only its own name" and "any new line after A1 names F1" catch each | pass |
+| proof.the-main-document-and-the-obligations-change-with-no-line | (a) a line for the main document or the obligations; (b) the due change writes no line or two; (c) mainDocumentId stored but another field changed | the due pick is the one change that must write a line, so exactly 1 new line over A0 forces the other two silent; DB differs from the main document at R0 | no: the count and the stored parts catch them; the settings-fields part of the example sits in proof.lb995-a-contract-fields-change-writes-a-line-only-for-a-name-that-changed | pass |
+
+## 3. Findings
+| id | proof | kind | what is wrong | what to change | blocking |
+|---|---|---|---|---|---|
+| pr3.01 | proof.lb995-the-assignee-picker-and-the-server-take-only-the-legal-side | missing-state | no row of this slice reads the assignee menu or the Deal Team tab with a name longer than its box or more people than fit, at 2 widths; the long-content rows of screen.intake-list and screen.request-page read titles and rows, not these menus. Not blocking: this slice changes who the menus offer, not how a name is drawn, and the screens keep agreed long-content rows | when the menus are next touched, add a long-name Legal-side user and more users than fit to a menu row, read at 1280 px and 390 px wide | no |
+
+### Earlier findings, checked again
+| id | state now |
+|---|---|
+| pr2.01 | fixed: the hand call adds Nick (Non-Legal Juniors) with the title LB995-<run> Counsel and the side legal; stored and fail if check both |
+| pr2.02 | fixed: after the self pick Lena opens LB995-<run> Given on screen.request-page with no reload and reads its header and Activity tab |
+| pr2.03 | fixed: each refusal must say, word for word, Only somebody on the legal side can be given a request, so nothing was changed. (the words obj-lb-request.assign quotes); other words or no words fail |
+| pr2.04 | fixed: the first call changes two names and expects exactly 2 lines, one per name; a combined line fails |
+| pr2.05 | fixed: every new line counted, 4 on Given and 1 on First, all of kind assign |
+| pr2.06 | fixed: every new line counted, exactly 2, both of kind assign |
+| pr2.07 | still open, not blocking: the server-side unreadable case is not reached, and the row does not say why |
+| pr2.08 | fixed: Dina is given the Junior level role directly beside Legal access |
+| pr2.09 | still open, not blocking: no row has the assignee press Add a stakeholder (journey step 11); who may is not this slice's rule |
+| pr2.10 | fixed: fail if names any new line after A1 that names F1 |
+| pr1.06 | held out of this slice as slice.legal-request-deal-team-unassign-gate; not blocking |
+| pr1.08 | still open, not blocking: delegatedTo seeded as old data, with a reason |
+| pr1.11 | held, not blocking: the row (a saved assignee off the Legal side, writer step 19b) would assert what the open one-way question q.legal-request-assign-old-non-legal-owners decides; a rule with an open one-way question gets no row; the name-only saved assignee is shown by the agreed proof.a-saved-assignee-the-picker-does-not-offer-shows-by-name |
+| pr1.13 | closed: the screens page names no place that shows the main document |

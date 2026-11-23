@@ -48,7 +48,7 @@ sources:
 ```
 
 #### obj-lb-request.assign.r.only-the-legal-side-may-be-picked · Only somebody on the legal side may be given a request
-**If** the member picked is not on the Legal side (does not hold the Legal access role, at any level, dec.2026-11-19.side-and-level-roles-given-by-six-teams), **then the system shall** refuse and leave the request where it was, so a request never sits with somebody who cannot work it; no code refuses this today. The member record's side column was the only thing that could have been tested; since dec.2026-11-02.no-member-records no member row is read, and the side the retired resolver reports is legal exactly when the person holds an app Legal role. That read is a gap: the decided side is the Legal access role, read from the settings row's `legalAccess`.
+**If** the member picked is not on the Legal side (holds none of the Legal access roles named in the settings row's `legalAccess.legalSideRoleIds`, at any level, whether the role comes through their team or is given to them directly, dec.2026-11-19.side-and-level-roles-given-by-six-teams), **then the system shall** refuse, say that only somebody on the legal side can be given a request, and leave the request where it was, so a request never sits with somebody who cannot work it; the picker offers nobody else. **Where** the setting names no Legal access role, or it or the person's roles cannot be read, nobody counts as on the Legal side: the picker offers nobody and every pick is refused. Choosing nobody (obj-lb-request.assign.r.unassign-is-the-same-control) is not tested.
 
 ```rule
 id: obj-lb-request.assign.r.only-the-legal-side-may-be-picked
@@ -64,9 +64,15 @@ proofs: []
 sources:
   - pm:answers.md "any member on the legal side, and the picker offers nobody else"
   - pm:request-2026-11-19-side-and-level-access.md "So now I would like to get this implemented um, everywhere in the complete application."
-  - be:entities/ENTITY_TYPE/OBJ_lb_member_2.json "side"
-  - be:entities/WORKFLOW_DEFINITION/6ae1ad46c683b83e43c3378f_3.json "String side = legal ? 'legal' : 'business'"
+  - be:docs/access-rollout/ledger.json "a second fetch_users_roles step reads the new assignee's roles"
+  - fe:clavia/intake/common.tsx "people.users.filter((u) => legalSide.has(u.id))"
 ```
+
+Since LB-995 both halves hold: the picker on the list and on the request page offers only users
+who hold a Legal access role (their own role rows and their teams' role rows, read once for the
+user list), and `Legal Intake \| Update Field` reads the picked user's roles the same way and
+refuses anyone else with the words "Only somebody on the legal side can be given a request, so
+nothing was changed." (live on QA from version 34; the repo export of the automation is older).
 
 #### obj-lb-request.assign.r.unassign-is-the-same-control · The same picker takes a request off somebody
 **When** somebody chooses nobody in the picker, **the system shall** empty the owner, leave the handling and the rule as they are, and log that the request was put back for anybody to pick up.

@@ -336,6 +336,7 @@ export function PeopleMenu({
   at,
   head,
   sub,
+  note,
   search,
   rows,
   empty,
@@ -349,6 +350,8 @@ export function PeopleMenu({
   at?: PopoverPoint
   head?: string
   sub?: string
+  /** a line under the list, for a list that may be short (some of it could not be read) */
+  note?: string
   /** Placeholder for the search box; set this to get mxPersonPicker's searchable shape. */
   search?: string
   rows: PersonRow[]
@@ -428,6 +431,7 @@ export function PeopleMenu({
           ))
         )}
       </div>
+      {note ? <div className="mx-ap-none">{note}</div> : null}
       {remove ? (
         <div className="mx-ap-foot">
           <button

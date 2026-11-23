@@ -26,14 +26,15 @@
 // were written against ISO strings, read them through.
 
 import { useMemo } from 'react'
-import { useQuery } from '@tanstack/react-query'
+import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { appHeaders } from './appHeaders'
 
 import type { LegalUpdateFieldName } from './automationTypes'
 import { ENTITY, gte, lt } from './bindings'
 import type { LeafFilter } from './bindings'
 import { useSignedInUser, type SignedInUser } from './signedInUser'
-import { usersOf, type PlatformUser } from './users'
+import { lookupPages, usersOf, type PlatformUser } from './users'
+import { isLegalSide, roleMappingKey, roleMappingsOf, rolesOf } from './access'
 import { useCallableReadChunks, useCreateRecord, useData, useUpdateRecord } from '@/lib/data'
 import type { StorageBinding, UseDataResult } from '@/lib/data'
 import { GATED_READS } from './gatedReads'
@@ -1177,7 +1178,8 @@ const FETCH_CREDENTIALS: RequestCredentials = API_BASE ? 'include' : 'same-origi
 /**
  * The users of this app, by name — every person a picker or a filter can offer. The
  * platform's USER lookup answers only for users of this app, which is exactly who can be
- * assigned, follow or join a deal team.
+ * assigned, follow or join a deal team. Each user's teams come with them: they find the
+ * person's ROLE_MAPPING rows (`useLegalSide`), never a gate of their own.
  */
 function useAppUsers() {
   return useQuery({
@@ -1192,11 +1194,122 @@ function useAppUsers() {
         body: JSON.stringify({ type: 'ByQuery', lookupType: 'USER', page: { limit: PEOPLE_LIMIT, offset: 0 } }),
       })
       if (!response.ok) throw new Error('Could not read the people of this app.')
-      return usersOf(await response.json()).sort((a, b) => a.name.localeCompare(b.name))
+      const answer = await response.json()
+      return {
+        users: usersOf(answer).sort((a, b) => a.name.localeCompare(b.name)),
+        teamsOf: teamsOfUsers(answer),
+      }
     },
     staleTime: 5 * 60_000,
   })
 }
+
+/** Each user's team ids, from the USER lookup's own answer. */
+function teamsOfUsers(answer: unknown): Map<string, string[]> {
+  const objects = (answer as { response?: { objects?: unknown } } | undefined)?.response?.objects
+  const rows = Array.isArray(objects) ? objects : objects && typeof objects === 'object' ? Object.values(objects) : []
+  const out = new Map<string, string[]>()
+  for (const row of rows) {
+    const u = row as { id?: unknown; userGroups?: unknown }
+    if (u?.id == null) continue
+    // the platform's placeholder ids ('', '0', '-1') name no team, as usersOf skips them for users
+    const teams = Array.isArray(u.userGroups) ? u.userGroups.filter((t): t is string => typeof t === 'string' && !PLACEHOLDER_IDS.has(t.trim())) : []
+    out.set(String(u.id), teams)
+  }
+  return out
+}
+
+const PLACEHOLDER_IDS = new Set(['', '0', '-1'])
+
+/** The build's own app: only when the settings' `legalAccess` names none, as the server falls back too. */
+const BUILD_APP_ID = import.meta.env.VITE_APPLICATION_ID || ''
+
+interface RoleRows {
+  rows: Map<string, string[]>
+  /** some team rows this caller may not read: their roles are not counted, so someone may be missing */
+  partial: boolean
+}
+
+/** One page of ROLE_MAPPING rows by key. A person's own row this caller may not read is a failed
+ *  read, never a person with no roles. A team's row it may not read (a tenant-wide team, say)
+ *  leaves that team's roles out and marks the answer partial, so one unrelated team cannot
+ *  empty the picker. */
+async function roleRowsPage(keys: string[]): Promise<RoleRows> {
+  const response = await fetch(`${API_BASE}/api/lookup`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...appHeaders() },
+    credentials: FETCH_CREDENTIALS,
+    body: JSON.stringify({ type: 'ByKeys', lookupType: 'ROLE_MAPPING', keys }),
+  })
+  if (!response.ok) throw new Error('Could not read who is on the legal side.')
+  const answer = await response.json()
+  const refusedRaw = (answer as { response?: { inaccessibleObjects?: unknown } } | undefined)?.response?.inaccessibleObjects
+  const refused = (Array.isArray(refusedRaw) ? refusedRaw : []).map((x) =>
+    typeof x === 'string' ? x : String((x as { key?: unknown; id?: unknown } | null)?.key ?? (x as { id?: unknown } | null)?.id ?? ''),
+  )
+  if (refused.some((k) => !k.startsWith('ug_'))) throw new Error('Could not read who is on the legal side.')
+  return { rows: roleMappingsOf(answer), partial: refused.length > 0 }
+}
+
+/**
+ * The users of this app on the Legal side (a Legal access role, any level), by id: the only
+ * people a request may be given to (obj-lb-request.assign.r.only-the-legal-side-may-be-picked).
+ * A person's roles are their own ROLE_MAPPING row's and their teams' rows' (`rolesOf`), read
+ * against `legalAccess`. Read only while the assign picker is open, so nobody else's screen
+ * asks for anyone's roles. Empty while it is read, on an error, or with no `legalAccess`.
+ */
+export function useLegalSide(): {
+  legalSide: ReadonlySet<string>
+  loading: boolean
+  error: unknown
+  /** some team rows could not be read, so someone on the Legal side may be missing */
+  partial: boolean
+} {
+  const me = useSignedInUser()
+  const { data, error } = useAppUsers()
+  // the same app id Update Field reads roles under, so the picker and the server agree
+  const appId = me.accessLoading ? '' : me.access?.applicationId || BUILD_APP_ID
+  const keys = useMemo(() => {
+    if (!data || !appId) return []
+    const teams = new Set(data.users.flatMap((u) => data.teamsOf.get(u.id) ?? []))
+    return [
+      ...data.users.map((u) => roleMappingKey('u', u.id, appId)),
+      ...[...teams].map((id) => roleMappingKey('ug', id, appId)),
+    ].sort()
+  }, [data, appId])
+  const roles = useQuery({
+    queryKey: ['intake-role-rows', keys],
+    enabled: keys.length > 0,
+    queryFn: async (): Promise<RoleRows> => {
+      const pages = await Promise.all(lookupPages(keys).map(roleRowsPage))
+      return { rows: new Map(pages.flatMap((p) => [...p.rows])), partial: pages.some((p) => p.partial) }
+    },
+    placeholderData: keepPreviousData,
+    // a refused read is not a network blip: show it now, not after three backed-off retries
+    retry: false,
+    staleTime: 5 * 60_000,
+  })
+  return useMemo(() => {
+    if (!me.accessLoading && !appId)
+      return { legalSide: NOBODY, loading: false, error: new Error('This build names no app.'), partial: false }
+    const users = data?.users ?? []
+    const legalSide =
+      data && roles.data
+        ? new Set(users.filter((u) => isLegalSide(rolesOf(u.id, data.teamsOf.get(u.id) ?? [], roles.data!.rows, appId), me.access)).map((u) => u.id))
+        : NOBODY
+    return {
+      legalSide,
+      // the users, their roles and what the roles mean on this tenant: all three are needed. A
+      // read with no answer and no error is still waiting, also when react-query has paused it
+      // (a hidden tab's retry, offline): it never reads as nobody on the legal side
+      loading: (!data && !error) || (keys.length > 0 && !roles.data && !roles.error) || me.accessLoading,
+      error: error ?? roles.error ?? me.accessError,
+      partial: !!roles.data?.partial,
+    }
+  }, [data, error, keys, appId, me.access, me.accessLoading, me.accessError, roles.data, roles.error])
+}
+
+const NOBODY: ReadonlySet<string> = new Set()
 
 export interface People {
   /** the signed-in user, from the platform session */
@@ -1213,7 +1326,7 @@ export function usePeople(): People {
   const me = useSignedInUser()
   const { data, isLoading, error } = useAppUsers()
   return useMemo(() => {
-    const users = data ?? []
+    const users = data?.users ?? []
     return {
       me,
       users,

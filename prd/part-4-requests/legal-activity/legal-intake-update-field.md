@@ -804,12 +804,14 @@ sources:
   - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_12.json "if (!uid) { unset('assignee'); unset('assigneeName'); act('unassigned this', 'assign')"
   - be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_12.json "Clavia stops working it alone"
   - fe:clavia/intake/common.tsx "export function useAssign()"
-  - fe:clavia/intake/RequestPage.tsx "if (row.remove === 'assignee') return { ...base, run: () => void assign(r, null) }"
+  - fe:clavia/intake/RequestPage.tsx "? { ...base, run: () => void assign(r, null) }"
 ```
 
 Since dec.2026-10-31.intake-people-are-platform-users every screen that assigns picks a user of the
 app and sends their handle with their name, so no screen uses the name-only form any more; the run
-still accepts it from any other caller. Nothing of the person is read: the run stores the handle it is handed and the display
+still accepts it from any other caller, and a name alone is not tested for a side. For a handle,
+the run reads only that user's app roles, to refuse one not on the Legal side
+(obj-lb-request.assign.r.only-the-legal-side-may-be-picked, dec.2026-11-19.side-and-level-roles-given-by-six-teams); it then stores the handle it is handed and the display
 name it is handed beside it. The line it writes says who took it on when the caller is the person
 being given it, and who it was assigned to otherwise.
 
@@ -1306,7 +1308,7 @@ proof: none
 |---|---|---|---|---|---|---|
 | legal-activity.legal-intake-update-field~legal-activity.l.request | legal-activity.l.request | keep | each line this run writes is given the id of the request it has just changed, and the request row is not read or written again to attach it | n/a: the request row is not touched by the pointer; the columns it does get are in writes_fields | today | be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_12.json "def act = { String what, String ev, long at = now -> Map line = [requestId: str(rec.id), who: [userId: userId, name: userName], ev: ev, what: what, at: at]" |
 | legal-activity.legal-intake-update-field~legal-activity.l.who | legal-activity.l.who | copy | whoever the run is acting as is copied into each line rather than pointed at, as a handle and a display name taken from the platform, so a line reads the same for ever afterwards however the platform user behind it changes | legal-activity.legal-intake-update-field.r.most-changes-write-their-own-activity-line | today | be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_12.json "{{ __USER__.outputs.name }}" |
-| legal-activity.legal-intake-update-field~legal-request.l.assignee | legal-request.l.assignee | keep | nothing of the person is written: the run stores the handle it was handed and the display name it was handed beside it, and reads no record to check either; where it is given a name and no handle it stores the name alone | n/a: the target of this key is outside this app and nothing of it is touched; q.legal-request-platform-user-target asks what stands behind the key | today | be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_12.json "set('assignee', uid); set('assigneeName', aname)" |
+| legal-activity.legal-intake-update-field~legal-request.l.assignee | legal-request.l.assignee | keep | nothing of the person is written: the run stores the handle it was handed and the display name it was handed beside it; before it does, it reads that user's app roles (their own and their teams') and refuses one who holds no Legal access role named in the settings row's `legalAccess`, writing nothing (obj-lb-request.assign.r.only-the-legal-side-may-be-picked, dec.2026-11-19.side-and-level-roles-given-by-six-teams); where it is given a name and no handle it stores the name alone, untested, and a cleared owner is not tested either | n/a: the target of this key is outside this app and nothing of it is touched; q.legal-request-platform-user-target asks what stands behind the key | today | be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_12.json "set('assignee', uid); set('assigneeName', aname)" |
 | legal-activity.legal-intake-update-field~legal-request.l.main-document | legal-request.l.main-document | keep | the document row is neither read nor written: the run stores whatever handle it is given, so a request can be pointed at a document that does not exist | n/a: the document row itself is not touched, and this book has no document action page yet: the seven are owed under dec.2026-10-30.intake-documents-back-in | today | be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_12.json "case 'mainDocumentId': set('mainDocumentId', str(value)); break" |
 
 ## 5. People part way through

@@ -172,6 +172,7 @@ import {
   isLegalAdmin,
   canEmail,
   canWorkRequest,
+  canAssign,
   requestView,
   useIntakeSettings,
   useEmailCreate,
@@ -3057,7 +3058,14 @@ export default function RequestPage() {
     ...(assignee ? [{ name: assignee, role: '', remove: 'assignee' as const }] : []),
     ...(submitter ? [{ name: submitter, role: '', remove: null }] : []),
     ...(r.deal_team ?? [])
-      .filter((p) => p.name !== assignee && p.name !== submitter)
+      // the assignee's own entry folds into their row by id too: kept under another name it would
+      // carry a live Remove that unassigns through Change Deal Team, past canAssign (LB-995)
+      .filter(
+        (p) =>
+          p.name !== assignee &&
+          p.name !== submitter &&
+          !(assignee && r.assignee_user_id && p.user_id === r.assignee_user_id),
+      )
       .map((p) => ({
         name: p.name,
         // the person's own title only: a member added without one shows none, not a made-up
@@ -3104,7 +3112,18 @@ export default function RequestPage() {
 
   const teamRemove = (row: TeamRow): MenuEntry => {
     const base = { label: 'Remove', icon: 'trash' as const, danger: true }
-    if (row.remove === 'assignee') return { ...base, run: () => void assign(r, null) }
+    // the assignee's row unassigns through Update Field, which is a legal admin's only (canAssign):
+    // anyone else sees it and cannot pick it, as the assignee button itself
+    if (row.remove === 'assignee')
+      return canAssign(signedIn)
+        ? { ...base, run: () => void assign(r, null) }
+        : {
+            ...base,
+            disabled: true,
+            // no reason while the session loads, as the assignee button: a legal admin is not told no
+            why: signedIn.loading ? undefined : 'Only a legal admin can assign a request.',
+            run: () => {},
+          }
     if (row.remove) {
       const { userId } = row.remove
       return { ...base, run: () => void changeTeam('remove', userId) }

@@ -428,9 +428,9 @@ legal-request.f.assignee), and a Legal Admin may send it for signature
 (legal-request.r.the-assignee-and-legal-admins-send-and-manage) or take its assignee off while an
 envelope is out (obj-lb-request.assign.r.unassign-is-the-same-control). A request may be given to a
 name alone (legal-activity.legal-intake-update-field.r.assign-by-user-or-by-name). And the rule that
-only the legal side may be picked (obj-lb-request.assign.r.only-the-legal-side-may-be-picked) says no
-code refuses another user; on QA on 17 Nov 2026 the assignee picker of RQ-1671 offered two users who
-are not on the Legal side.
+only the legal side may be picked (obj-lb-request.assign.r.only-the-legal-side-may-be-picked) is held by the picker and the server
+only since LB-995 (21 Nov 2026); before it, on QA on 17 Nov 2026, the assignee picker of RQ-1671
+offered two users who are not on the Legal side, and a request given then keeps that owner.
 
 "Not on the Legal side" is how the book reads the PM's "Non-legal assignee". Until 2026-11-19 the book
 read it as "not on the app's Legal team", the team `6ae6e719bb03e47586493e1c`, the same test the Legal

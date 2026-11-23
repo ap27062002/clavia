@@ -15,6 +15,9 @@ import {
   legalAccessFromRead,
   NO_ACCESS,
   parseLegalAccess,
+  roleMappingKey,
+  roleMappingsOf,
+  rolesOf,
   type LegalAccess,
 } from '@/data/access'
 
@@ -150,5 +153,55 @@ describe('the code holds no role or team id (no fallback)', () => {
   it.each(['access.ts', 'members.ts', 'signedInUser.ts', 'playbookAccess.ts'])('%s names no platform id', (file) => {
     const code = readFileSync(resolve(__dirname, file), 'utf8')
     expect(code.match(/\b[0-9a-f]{24}\b/g) ?? []).toEqual([])
+  })
+})
+
+// LB-995 (obj-lb-request.assign.r.only-the-legal-side-may-be-picked): somebody else's side, from
+// the platform's ROLE_MAPPING rows: their own row plus the rows of the teams they are on.
+describe('rolesOf: another person\'s roles from ROLE_MAPPING rows', () => {
+  const APP = 'app-x'
+  const answer = {
+    response: {
+      objects: {
+        [roleMappingKey('ug', 'team-legal-seniors', APP)]: { id: roleMappingKey('ug', 'team-legal-seniors', APP), roleIds: [SENIOR, LEGAL] },
+        [roleMappingKey('ug', 'team-requesters', APP)]: { id: roleMappingKey('ug', 'team-requesters', APP), roleIds: [JUNIOR, NON_LEGAL] },
+        [roleMappingKey('ug', 'team-everyone', APP)]: { id: roleMappingKey('ug', 'team-everyone', APP), roleIds: ['role-everyone'] },
+        [roleMappingKey('u', 'u-direct', APP)]: { id: roleMappingKey('u', 'u-direct', APP), roleIds: [LEGAL, ADMIN] },
+        [roleMappingKey('ug', 'team-gone', APP)]: { id: roleMappingKey('ug', 'team-gone', APP), roleIds: [LEGAL], deleted: true },
+      },
+    },
+  }
+  const rows = roleMappingsOf(answer)
+
+  it('a team member holds the roles their team gives', () => {
+    expect(isLegalSide(rolesOf('u-1', ['team-legal-seniors', 'team-everyone'], rows, APP), access)).toBe(true)
+  })
+  it('a requester team gives no Legal side', () => {
+    const roles = rolesOf('u-2', ['team-requesters', 'team-everyone'], rows, APP)
+    expect(isLegalSide(roles, access)).toBe(false)
+    expect(isNonLegalSide(roles, access)).toBe(true)
+  })
+  it('roles given to the person directly count too', () => {
+    expect(isLegalAdmin(rolesOf('u-direct', ['team-everyone'], rows, APP), access)).toBe(true)
+  })
+  it('a deleted row, an unknown team and no rows give nothing', () => {
+    expect(rolesOf('u-3', ['team-gone', 'team-unknown'], rows, APP)).toEqual([])
+    expect(rolesOf('u-3', ['team-legal-seniors'], roleMappingsOf(undefined), APP)).toEqual([])
+  })
+  it('an empty setting puts nobody on the Legal side', () => {
+    expect(isLegalSide(rolesOf('u-1', ['team-legal-seniors'], rows, APP), NO_ACCESS)).toBe(false)
+  })
+  it('reads a list answer as well as a keyed one', () => {
+    expect(roleMappingsOf({ response: { objects: [{ id: 'k', roleIds: [LEGAL] }] } }).get('k')).toEqual([LEGAL])
+  })
+})
+
+describe('parseLegalAccess applicationId', () => {
+  it('keeps the app id the server reads roles under', () => {
+    expect(parseLegalAccess({ applicationId: ' app-1 ' }).applicationId).toBe('app-1')
+  })
+  it('names no app when it is blank or not text', () => {
+    expect(parseLegalAccess({ applicationId: '  ' }).applicationId).toBeUndefined()
+    expect(parseLegalAccess({ applicationId: 7 }).applicationId).toBeUndefined()
   })
 })

@@ -5,8 +5,20 @@ name: "Who may change a request (Legal Intake | Update Field)"
 summary: "Status, stage, Mark as Completed and the due date: the assignee or a legal admin. Assigning: a legal admin only. A legal admin is on the Legal team and holds the Teams by Roles Admin role."
 entities: [{"kind":"automation","name":"Legal Intake | Update Field"}]
 planIds: []
-updatedAt: "2026-11-02T13:00:00.000Z"
+updatedAt: "2026-11-21T14:10:00.000Z"
 ---
+## Who may be given a request (LB-995, QA v34, deployed 2026-11-21)
+Only somebody on the Legal side may be given a request (obj-lb-request.assign.r.only-the-legal-side-may-be-picked).
+A second `standard_entities_fetch_users_roles` step ("Read the roles of the person the request is being
+given to") reads the new assignee's app roles (their own and their teams'), with `user` set to the value
+when the field is `assignee` and to the caller otherwise, onError CONTINUE. The caller check then refuses
+an assignee holding no `legalAccess.legalSideRoleIds` role: "Only somebody on the legal side can be given
+a request, so nothing was changed." A failed read refuses. Unassigning, and naming somebody the tenant has
+no user for (no value), are not checked. Proven by workflow_test runs on RQ-1784 (ledger entry in
+`docs/access-rollout/ledger.json`). The sections below are from 2026-11-02, before the side-and-level
+roles (dec.2026-11-19.side-and-level-roles-given-by-six-teams); today a legal admin is the Legal access
+side role and the Admin level role from `legalAccess`, and no team id is read.
+
 ## What it does
 `Legal Intake | Update Field` (6adca4097922217b4163b717, version 11) refuses a change from someone the
 book does not allow (dec.2026-11-02.who-may-change-a-request, pm:answers.md:192). Before v11 it took

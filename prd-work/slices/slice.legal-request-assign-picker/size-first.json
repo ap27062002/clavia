@@ -1,0 +1,18 @@
+{
+ "build items": 2,
+ "data moves": 0,
+ "layers": 2,
+ "rows to cover": 20,
+ "rows that need no build": 11,
+ "rows to build": 9,
+ "proofs": 7,
+ "feature": "feat.intake-work",
+ "depth": "full",
+ "depth how": "chosen",
+ "feature part": "part-4-requests",
+ "rows per task at most": 3,
+ "range": [
+  10,
+  32
+ ]
+}
