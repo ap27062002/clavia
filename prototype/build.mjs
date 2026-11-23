@@ -178,6 +178,18 @@ if (existsSync(demoSrc)) {
   console.log(`dist/demo.html      ${(Buffer.byteLength(demo) / 1024).toFixed(1)} KB`);
 }
 
+/* ---- standalone design exports ------------------------------------
+   Pages exported whole from a design canvas: already self-contained,
+   fonts and assets packed in, so they are copied through untouched
+   rather than inlined like index.html. */
+for (const page of ['settings-channels-webhook.html']) {
+  const from = join(src, page);
+  if (!existsSync(from)) continue;
+  const out = readFileSync(from, 'utf8');
+  writeFileSync(join(dist, page), out);
+  console.log(`dist/${page}   ${(Buffer.byteLength(out) / 1024).toFixed(1)} KB`);
+}
+
 const kb = s => (Buffer.byteLength(s) / 1024).toFixed(1) + ' KB';
 console.log(`dist/app.html       ${kb(html)}   (also index, welcome, access-email, request-access, not-found)`);
 console.log(`dist/artifact.html  ${kb(named + body)}`);
