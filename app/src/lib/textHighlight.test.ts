@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { findSentenceAcrossSpans, type MatchRange } from './textHighlight'
+import { findSentenceAcrossSpans, findSentenceApprox, type MatchRange } from './textHighlight'
 
 /** The exact original (un-normalised) text each range actually covers, joined with a single
  * space between spans — lets a test assert WHAT was matched without hard-coding brittle
@@ -91,5 +91,30 @@ describe('findSentenceAcrossSpans', () => {
   it('returns null for an empty needle, and for no spans', () => {
     expect(findSentenceAcrossSpans(['Some text.'], '')).toBeNull()
     expect(findSentenceAcrossSpans([], 'Anything')).toBeNull()
+  })
+})
+
+// LB-905: on a scanned PDF the words come from the browser's own reading of the page image, one
+// span per word, and that reading rarely agrees to the letter with the server's stored sentence.
+describe('findSentenceApprox', () => {
+  const words = 'Section 4.3 Either party may terminate this Agreement on twelve (12) months written notice to the other party .'.split(' ')
+
+  it('takes the exact match when there is one', () => {
+    const ranges = findSentenceApprox(words, 'twelve (12) months written notice')
+    expect(ranges?.map((r) => words[r.index])).toEqual(['twelve', '(12)', 'months', 'written', 'notice'])
+  })
+
+  it('finds a passage whose reading differs by a few letters and punctuation, covering those words', () => {
+    const misread = 'Section 4.3 Either partv may terrninate this Agreernent on twelve (l2) months’ written notice to the other party .'.split(' ')
+    const ranges = findSentenceApprox(misread, 'Either party may terminate this Agreement on twelve (12) months’ written notice')
+    expect(ranges?.map((r) => r.index)).toEqual([2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13])
+  })
+
+  it('does not match a passage that differs by more than a few letters', () => {
+    expect(findSentenceApprox(words, 'Either party may assign this Agreement on ninety days notice')).toBeNull()
+  })
+
+  it('never matches a short needle loosely', () => {
+    expect(findSentenceApprox(['Governing', 'law'], 'Govrning lav')).toBeNull()
   })
 })

@@ -100,6 +100,77 @@ export function findSentenceAcrossSpans(spans: string[], needle: string): MatchR
   return ranges
 }
 
+// A needle shorter than this (letters and digits) is never matched loosely: a few characters
+// can be "found" almost anywhere once some may differ.
+const APPROX_MIN_LENGTH = 12
+// How many of the needle's letters and digits may be misread, left out or added, as a share of
+// its length, for a loose match to still count.
+const APPROX_MAX_ERRORS = 0.15
+
+const LETTER_OR_DIGIT = /[\p{L}\p{N}]/u
+
+/** Like `findSentenceAcrossSpans`, but also accepts a passage where some characters differ —
+ * for words read off a scan (LB-905), where the browser's reading of the page and the server's
+ * own reading rarely agree to the letter ("1" for "l", a quote mark dropped, "rn" for "m").
+ * Tries the exact match first; only then compares letters and digits alone (no spaces,
+ * punctuation or case) and takes the closest stretch of `spans` within `APPROX_MAX_ERRORS` of
+ * the needle's length in edits (Sellers' approximate search; the earliest one on a tie).
+ * Returns one `MatchRange` per span the match touches, in order, or `null`. */
+export function findSentenceApprox(spans: string[], needle: string): MatchRange[] | null {
+  const exact = findSentenceAcrossSpans(spans, needle)
+  if (exact) return exact
+  const pattern = [...needle.toLowerCase()].filter((ch) => LETTER_OR_DIGIT.test(ch))
+  if (pattern.length < APPROX_MIN_LENGTH) return null
+  const text: string[] = []
+  const map: SourceLoc[] = []
+  spans.forEach((raw, spanIndex) => {
+    // by UTF-16 index, not by code point, so `charIndex` agrees with the span's own offsets
+    for (let charIndex = 0; charIndex < raw.length; charIndex += 1) {
+      const ch = raw[charIndex].toLowerCase()
+      if (!LETTER_OR_DIGIT.test(ch)) continue
+      text.push(ch)
+      map.push({ spanIndex, charIndex })
+    }
+  })
+  const m = pattern.length
+  const maxErrors = Math.floor(m * APPROX_MAX_ERRORS)
+  // cost[i]: fewest edits to match pattern[0..i) ending at the current text position;
+  // from[i]: where in `text` that match starts. A match may start anywhere, so row 0 costs 0.
+  let cost = Array.from({ length: m + 1 }, (_, i) => i)
+  let from = new Array<number>(m + 1).fill(0)
+  let best = { errors: maxErrors + 1, start: -1, end: -1 }
+  for (let j = 1; j <= text.length; j += 1) {
+    const nextCost = [0]
+    const nextFrom = [j]
+    for (let i = 1; i <= m; i += 1) {
+      const swap = cost[i - 1] + (pattern[i - 1] === text[j - 1] ? 0 : 1)
+      const skipText = cost[i] + 1
+      const skipPattern = nextCost[i - 1] + 1
+      if (swap <= skipText && swap <= skipPattern) {
+        nextCost.push(swap)
+        nextFrom.push(from[i - 1])
+      } else if (skipText <= skipPattern) {
+        nextCost.push(skipText)
+        nextFrom.push(from[i])
+      } else {
+        nextCost.push(skipPattern)
+        nextFrom.push(nextFrom[i - 1])
+      }
+    }
+    cost = nextCost
+    from = nextFrom
+    if (cost[m] < best.errors) best = { errors: cost[m], start: from[m], end: j }
+  }
+  if (best.start < 0 || best.end <= best.start) return null
+  const ranges: MatchRange[] = []
+  for (const loc of map.slice(best.start, best.end)) {
+    const last = ranges[ranges.length - 1]
+    if (last && last.index === loc.spanIndex) last.end = loc.charIndex + 1
+    else ranges.push({ index: loc.spanIndex, start: loc.charIndex, end: loc.charIndex + 1 })
+  }
+  return ranges
+}
+
 const MARK_CLASS = 'fv-hl bg-warning-subtle text-warning-subtle-foreground rounded-[2px]'
 
 /** Removes every mark this module added inside `container`, restoring plain text nodes. */

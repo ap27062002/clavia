@@ -12,3 +12,4 @@ slice: slice.legal-repository-field-highlight
 | make-decisions | Step 2, decision-maker | todo.341084 |
 | plan-tasks | - | none |
 | write-proofs | proof rows for a click-to-highlight rule | todo.766859 |
+| write-proofs | proof rows for a click-to-highlight rule (scanned file) | todo.518027 |

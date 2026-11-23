@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Document, Page, pdfjs } from 'react-pdf'
 import type { PDFDocumentProxy } from 'pdfjs-dist'
+import type { Worker as OcrWorker } from 'tesseract.js'
 import 'react-pdf/dist/esm/Page/AnnotationLayer.css'
 import 'react-pdf/dist/esm/Page/TextLayer.css'
 // eslint-disable-next-line import/default -- Vite's `?url` returns the worker file's URL as the default export; the linter doesn't parse the query suffix
@@ -21,7 +22,8 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { cn } from '@/lib/utils'
-import { applyHighlightToContainer, findSentenceAcrossSpans } from '@/lib/textHighlight'
+import { applyHighlightToContainer, findSentenceAcrossSpans, findSentenceApprox } from '@/lib/textHighlight'
+import { createScanReader, looksScanned, readScannedPage, rectsForWords, type OcrWord, type PageRect } from '@/lib/scanOcr'
 
 // react-pdf's worker, bundled by Vite (?url) and version-pinned to react-pdf's OWN pdfjs-dist
 // (4.4.168 — see package.json). The worker build version MUST equal the API version or pdf.js
@@ -354,9 +356,13 @@ function PdfView({ url, name, highlightText, fitWidth = false }: { url: string; 
   // pattern (adjusted during render, not an effect): a new target invalidates a page found for
   // the old one immediately, rather than showing a stale highlight for one extra render.
   const [searchedFor, setSearchedFor] = useState('')
+  // the boxes to draw over a scanned page (one with no text layer to mark), once the search
+  // below finds `target` among the words read off it — null on a normal page
+  const [scanHit, setScanHit] = useState<{ page: number; rects: PageRect[] } | null>(null)
   if (target !== searchedFor) {
     setSearchedFor(target)
     setHighlightPage(null)
+    setScanHit(null)
   }
   // Same credential rule as the fetch path (FETCH_CREDENTIALS) so PDFs and other formats agree.
   // Memoised so react-pdf doesn't re-fetch every render.
@@ -375,6 +381,18 @@ function PdfView({ url, name, highlightText, fitWidth = false }: { url: string; 
   // the already-loaded document, reused by the per-page text search below instead of a second
   // `getDocument` fetch/parse of the same file
   const pdfRef = useRef<PDFDocumentProxy | null>(null)
+  // the words read off each scanned page, by page number — each page is read once per open
+  // file, however many fields are clicked (LB-905)
+  const scanWords = useRef(new Map<number, Promise<OcrWord[]>>())
+  // the browser-side scan reader, started the first time a scanned page is searched and
+  // stopped when this file closes
+  const scanReader = useRef<Promise<OcrWorker> | null>(null)
+  useEffect(
+    () => () => {
+      void scanReader.current?.then((reader) => reader.terminate()).catch(() => {})
+    },
+    [],
+  )
 
   // Finds which page `target` reads from, one page at a time, stopping at the first match —
   // through pdf.js's own text content, not the DOM, so a 150-page file's pages don't all need
@@ -391,6 +409,9 @@ function PdfView({ url, name, highlightText, fitWidth = false }: { url: string; 
       try {
         const pdf = pdfRef.current ?? (await pdfjs.getDocument(file).promise)
         pdfRef.current = pdf
+        // pages with (next to) no text of their own: scans, searched below only if no page's
+        // own text holds the passage
+        const scanned: number[] = []
         for (let n = 1; n <= pdf.numPages; n += 1) {
           if (cancelled) return
           const pg = await pdf.getPage(n)
@@ -406,9 +427,41 @@ function PdfView({ url, name, highlightText, fitWidth = false }: { url: string; 
             if (layer) applyHighlightToContainer(layer, target)
             return
           }
+          if (looksScanned(items)) scanned.push(n)
         }
-      } catch {
-        // can't load/search the file's text — leave nothing highlighted
+        // A scanned page has no text layer to mark, so its words are read in the browser and
+        // the passage is boxed over the page image instead (LB-905). The reading can differ
+        // from the server's own by a letter here and there, so the match is a loose one.
+        for (const n of scanned) {
+          if (cancelled) return
+          let words = scanWords.current.get(n)
+          if (!words) {
+            if (!scanReader.current) {
+              const starting = createScanReader()
+              // a reader that failed to start is started again on the next click
+              starting.catch(() => {
+                if (scanReader.current === starting) scanReader.current = null
+              })
+              scanReader.current = starting
+            }
+            const reader = scanReader.current
+            words = pdf.getPage(n).then(async (pg) => readScannedPage(await reader, pg))
+            // a failed read is tried again on the next click, not remembered
+            words.catch(() => scanWords.current.delete(n))
+            scanWords.current.set(n, words)
+          }
+          const read = await words
+          const ranges = findSentenceApprox(read.map((w) => w.text), target)
+          if (ranges) {
+            if (cancelled) return
+            setHighlightPage(n)
+            setScanHit({ page: n, rects: rectsForWords(read, ranges.map((r) => r.index)) })
+            return
+          }
+        }
+      } catch (err) {
+        // can't load/search the file's text, or read a scanned page — leave nothing highlighted
+        console.warn('[FileViewer] passage search failed', err)
       }
     })()
     return () => {
@@ -447,12 +500,45 @@ function PdfView({ url, name, highlightText, fitWidth = false }: { url: string; 
                   textLayers.current.set(n, layer)
                   if (highlightPage === n) applyHighlightToContainer(layer, target)
                 }}
-              />
+              >
+                {scanHit?.page === n && <ScanHighlight rects={scanHit.rects} />}
+              </Page>
             </div>
           )
         })}
       </Document>
       </div>
+    </div>
+  )
+}
+
+/** Boxes over a scanned page's image where a passage was read (LB-905). A normal page's mark
+ * shows mostly through its orange text, which a scan's image cannot take, so these use the
+ * warning family's stronger amber, multiplied into the image so the words stay readable (the
+ * blend is on the layer itself: it is its own stacking context, so a box inside it would only
+ * blend with the empty layer).
+ * Positioned in percentages of the page, so they follow any zoom. The first box is scrolled
+ * into view as soon as it is drawn. */
+function ScanHighlight({ rects }: { rects: PageRect[] }) {
+  const firstRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    firstRef.current?.scrollIntoView({ block: 'center' })
+  }, [rects])
+  return (
+    <div className="pointer-events-none absolute inset-0 z-[3] mix-blend-multiply" data-testid="scan-highlight">
+      {rects.map((r, i) => (
+        <div
+          key={i}
+          ref={i === 0 ? firstRef : undefined}
+          className="bg-warning-border absolute rounded-[2px]"
+          style={{
+            left: `${r.left * 100}%`,
+            top: `${r.top * 100}%`,
+            width: `${r.width * 100}%`,
+            height: `${r.height * 100}%`,
+          }}
+        />
+      ))}
     </div>
   )
 }

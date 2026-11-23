@@ -335,6 +335,15 @@ export default defineConfig(({ command, mode }) => {
       // entry chunk it cannot split — the agent reads the warning as work and loops on it.
       // The size table still prints, so a real regression is still visible.
       chunkSizeWarningLimit: Infinity,
+      rolldownOptions: {
+        output: {
+          // The scan reader's English model keeps its own name (src/lib/scanOcr.ts): tesseract.js
+          // is given its folder and asks for "eng.traineddata.gz" in it, so a hashed name would
+          // not be found. Every other file keeps Vite's usual hashed name.
+          assetFileNames: (asset) =>
+            asset.names?.some((n) => n.endsWith('eng.traineddata.gz')) ? 'assets/ocr/[name][extname]' : 'assets/[name]-[hash][extname]',
+        },
+      },
     },
     plugins: [
       react(),
