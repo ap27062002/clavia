@@ -59,12 +59,12 @@ nobody is told ahead of a document becoming due by time passing alone
 ## 2. Rules
 
 #### legal-repository-document.erase-after-retention.r.erases-what-is-past-retention · Each run erases every document past retention, with its fields, import and file
-**When** the retention timer runs, **the system shall** erase every document for which legal-repository-document.c.past-retention holds at that moment, however many there are, and with each one its custom fields, its import and its stored file, for good.
+**When** the retention timer runs, **the system shall** erase every document for which legal-repository-document.c.past-retention holds at that moment, however many there are, and with each one its custom fields, its import, its stored file and, for a Clavia document, its certificate of completion, for good; the Intake request keeps its own copy of the certificate.
 
 ```rule
 id: legal-repository-document.erase-after-retention.r.erases-what-is-past-retention
 ears: event
-uses: [legal-repository-document.c.past-retention, legal-repository-document.f.file, legal-repository-document.f.custom-fields, legal-repository-import.f.document]
+uses: [legal-repository-document.c.past-retention, legal-repository-document.f.file, legal-repository-document.f.certificate, legal-repository-document.f.custom-fields, legal-repository-import.f.document]
 cases: [time, link]
 states: [legal-repository-document.s.past-retention]
 status: decided
@@ -76,10 +76,12 @@ sources:
   - pm:request-2026-11-12-repository.md "lets keep it 7 years long after expiry for now (might change later or can be configurable)"
   - pm:request-2026-11-12-repository.md "Yes, plus a retention erase"
   - pm:request-2026-11-12-repository.md "Terminated: 7 years from termination; auto or no End date: kept while Active, 7 years start once it expires or is terminated"
+  - pm:answers.md "1: A. The certificate goes with the document for good, on delete and on the 7-year erase. The Intake request keeps its own copy."
 ```
 
-Ours (`ours: yes`): a Clavia document's certificate of completion (legal-repository-document.f.certificate)
-is erased with it, as its stored file is; the 19 Nov brief leaves this to the book.
+The retention erase takes a Clavia document's certificate of completion
+(legal-repository-document.f.certificate) as well, while the Intake request's own copy stays; Hitansh
+Chandra answered it on Atlas LB-926 (dec.2026-11-19.legal-repository-document-delete-erases-the-certificate).
 
 A document that became due by its add or by a person's edit waits a day first
 (legal-repository-document.erase-after-retention.r.a-newly-due-document-waits-a-day). When
@@ -462,12 +464,12 @@ proof: none
 ## 4. Ripple
 | id | link | answer | what happens to the linked thing | rule | status | source |
 |---|---|---|---|---|---|---|
-| legal-repository-document.erase-after-retention~legal-repository-import.l.document | legal-repository-import.l.document | cascade | the import the erased document came from is erased with it | legal-repository-document.erase-after-retention.r.erases-what-is-past-retention | decided | see legal-repository-document.erase-after-retention.r.erases-what-is-past-retention |
+| legal-repository-document.erase-after-retention~legal-repository-import.l.document | legal-repository-import.l.document | cascade | the import the erased document came from is erased with it; a Clavia document's certificate is erased too, as its own file and not by this link (dec.2026-11-19.legal-repository-document-delete-erases-the-certificate) | legal-repository-document.erase-after-retention.r.erases-what-is-past-retention | decided | see legal-repository-document.erase-after-retention.r.erases-what-is-past-retention |
 
 ## 5. People part way through
 | id | state or kind | answer | what happens to the person | rule | status | source |
 |---|---|---|---|---|---|---|
-| legal-repository-document.erase-after-retention~legal-repository-document.s.past-retention | legal-repository-document.s.past-retention | cascade | a document waiting for the erase is erased at the next run, with its custom fields, import and file, unless it is back in force by then | legal-repository-document.erase-after-retention.r.erases-what-is-past-retention | decided | see legal-repository-document.erase-after-retention.r.erases-what-is-past-retention |
+| legal-repository-document.erase-after-retention~legal-repository-document.s.past-retention | legal-repository-document.s.past-retention | cascade | a document waiting for the erase is erased at the next run, with its custom fields, import, file and, for a Clavia document, its certificate (dec.2026-11-19.legal-repository-document-delete-erases-the-certificate), unless it is back in force by then | legal-repository-document.erase-after-retention.r.erases-what-is-past-retention | decided | see legal-repository-document.erase-after-retention.r.erases-what-is-past-retention |
 
 ## 6. Other cases
 | id | case | rule, example or reason |
@@ -482,6 +484,7 @@ proof: none
 | legal-repository-document.erase-after-retention.k.empty-input | empty-input | n/a: the timer takes no input; a run that finds no document past retention erases nothing and writes nothing |
 | legal-repository-document.erase-after-retention.k.deleted-link | deleted-link | n/a: a document a Legal user deleted before the run went with its custom fields, import and file (legal-repository-document.delete.r.takes-its-fields-its-import-and-its-file), so the run never finds it |
 | legal-repository-document.erase-after-retention.k.read-cap | read-cap | legal-repository-document.erase-after-retention.r.a-run-that-stops-part-way |
+| legal-repository-document.erase-after-retention.k.takes-the-certificate | takes-the-certificate | legal-repository-document.erase-after-retention.r.erases-what-is-past-retention |
 
 ## 7. Screen text that must match
 None: the erase is started by a timer, has no control, and says nothing on any screen. A person

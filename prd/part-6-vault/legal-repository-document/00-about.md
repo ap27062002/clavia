@@ -53,7 +53,7 @@ data in the browser and stores nothing.
 | legal-repository-document.f.envelope-id | DocuSign envelope | `envelopeId` | id | when legal-repository-document.f.source = clavia | no | legal-repository-document.l.envelope | the DocuSign envelope a Clavia document was signed in. An envelope with several documents gives one Repository document each, so several documents may hold one envelope; with legal-repository-document.f.envelope-document it is the key that keeps a document from being added twice (dec.2026-11-12.one-repository-document-per-signed-document). Since 2026-11-19 the document also keeps its Intake request, legal-repository-document.f.request (dec.2026-11-19.a-clavia-document-links-its-request-and-keeps-its-certificate) | pm:request-2026-11-12-repository.md "Each signed DocuSign envelope is added exactly once." · pm:request-2026-11-12-repository.md "One per document" |
 | legal-repository-document.f.envelope-document | DocuSign document | `envelopeDocumentId` | text | when legal-repository-document.f.source = clavia | no | n/a: DocuSign's own handle for one document inside the envelope, which is no record of this book | which document of the envelope this Repository document is. Together with legal-repository-document.f.envelope-id it is unique, so a repeated completion event adds nothing twice | pm:request-2026-11-12-repository.md "One per document" · pm:request-2026-11-12-repository.md "If the completion event arrives twice, or is retried, no second copy is made." |
 | legal-repository-document.f.request | Request | `request` | id | no | no | legal-repository-document.l.request | the Intake request a Clavia document came from, set once by legal-repository-document.add when the document lands and never edited by hand. Empty for every other source, and for a Clavia document that landed before 2026-11-19: there is no backfill | pm:request-2026-11-19-repository-clavia-request-and-certificate.md "Filled only when Source is Clavia, set once when the document lands, never edited by hand." · pm:request-2026-11-19-repository-clavia-request-and-certificate.md "Not filled for documents that landed before this change: no backfill." |
-| legal-repository-document.f.certificate | Certificate of completion | `certificate` | text | no | yes | n/a: a handle into the file store, as legal-repository-document.f.file | the envelope's DocuSign certificate of completion, a file kept beside the signed copy, stored when a Clavia document lands; empty for every other source and for a Clavia document that landed before 2026-11-19. Marked personal: it names the signers, their emails and IPs. Ours (`ours: yes`): a delete or the retention erase takes it with the document, as its stored file | pm:request-2026-11-19-repository-clavia-request-and-certificate.md "Clavia documents only, stored when the document lands." · pm:request-2026-11-19-repository-clavia-request-and-certificate.md "Marked personal: it names the signers, their emails and IPs." |
+| legal-repository-document.f.certificate | Certificate of completion | `certificate` | text | no | yes | n/a: a handle into the file store, as legal-repository-document.f.file | the envelope's DocuSign certificate of completion, a file kept beside the signed copy, stored when a Clavia document lands; empty for every other source and for a Clavia document that landed before 2026-11-19. Marked personal: it names the signers, their emails and IPs. Each document of an envelope stores its own copy of the envelope's one certificate, so deleting or erasing one leaves the other's (dec.2026-11-19.legal-repository-document-certificate-one-copy-per-document). A delete or the retention erase takes it with the document, for good; the Intake request keeps its own copy (dec.2026-11-19.legal-repository-document-delete-erases-the-certificate) | pm:request-2026-11-19-repository-clavia-request-and-certificate.md "Clavia documents only, stored when the document lands." · pm:request-2026-11-19-repository-clavia-request-and-certificate.md "Marked personal: it names the signers, their emails and IPs." · pm:answers.md "1: A. The certificate goes with the document for good, on delete and on the 7-year erase. The Intake request keeps its own copy." · pm:answers.md "2: A. One copy per document. DocuSign gives one certificate per envelope, so an envelope with two documents stores the same certificate on each. Deleting one leaves the other's." |
 | legal-repository-document.f.status | Status | not stored: worked out when read | choice: active, expired, terminated | no | no | n/a: a choice, not an id | Terminated when legal-repository-document.f.terminated-on is set; else the status set by hand when legal-repository-document.f.status-by-hand is set; else Expired when legal-repository-document.c.is-expired holds; else Active (legal-repository-document.r.status-is-worked-out-when-read). Only Terminated, as the termination date, and a hand-set Active or Expired are ever written. Renewal plays no part in the worked-out status (dec.2026-11-17.expired-goes-by-the-end-date-alone) | pm:answers.md "Let expired go by end date alone for now (manually set possible by admin and assignees)" · pm:answers.md "Yes manual update always wins" |
 | legal-repository-document.f.last-renewal | Last renewal (gone) | not stored: was worked out when read | text | no | no | n/a: words, not an id | no longer worked out or shown (dec.2026-11-18.renewal-is-only-a-custom-field). It read "Auto-renewed on <date>" for an Auto document past its End date. Nothing replaces it: Renewal is only a custom field | pm:answers.md "Renewal - only add in custom field if present" |
 | legal-repository-document.f.custom-fields | Custom fields | `customFields` | list | no | yes | n/a: keys are key, kind, value, read and sourceSentence, none an id | the document's custom fields, one item each (legal-repository-field), in the order they appear in the document, written by legal-repository-document.add and changed one value at a time by legal-repository-field.edit (legal-repository-field.r.custom-fields-are-a-list-in-the-document, dec.2026-11-13.custom-fields-are-a-list-in-the-document). Empty when the extractor found none. Marked personal because its values and sentences may name a person. The design prototype calls it `fields` | pm:request-2026-11-12-repository.md "As per the design prototype" · pm:request-2026-11-12-repository.md "Its pushed, checked once" · proto:src/repository-data.js "created: at, updated: at, fields: kept, uploader: null };" |
@@ -2318,9 +2318,9 @@ ears: event
 uses: [legal-repository-document.f.request]
 cases: [how-records-open]
 states: []
-status: decided
+status: unknown
 decision: dec.2026-11-19.a-clavia-document-links-its-request-and-keeps-its-certificate
-questions: []
+questions: [q.legal-repository-document-may-a-junior-read-every-request]
 examples: [legal-repository-document.x.ravi-cannot-open-rq-1042]
 proofs: []
 sources:
@@ -2913,7 +2913,7 @@ proof: none
 ## 12. Keep and erase rule
 | id | rule | duty | source |
 |---|---|---|---|
-| legal-repository-document.keep.seven-years-after-expiry | A document, its custom fields, its stored file and a Clavia document's certificate of completion are kept for 7 years after the document expires, for now (dec.2026-11-12.documents-are-kept-seven-years-after-expiry), and the person may later change the length or make it a setting. Two things erase them: a Legal user's delete, for good once the Undo message is off screen (legal-repository-document.delete, dec.2026-11-12.a-deleted-document-is-gone-for-good), and the retention erase once legal-repository-document.c.past-retention holds (legal-repository-document.erase-after-retention). The file is personal (it carries signers' names and signatures), so both erases take it. When the 7 years start is legal-repository-document.c.past-retention; where the file sits is q.legal-repository-document-where-files-are-stored | n/a: no duty in goals-duties-cost.md names the Repository yet; the 7-year keep is decided here | pm:request-2026-11-12-repository.md "lets keep it 7 years long after expiry for now (might change later or can be configurable)" · pm:request-2026-11-12-repository.md "Is a deleted document gone for good once the Undo message disappears?" · pm:request-2026-11-12-repository.md "Yes" |
+| legal-repository-document.keep.seven-years-after-expiry | A document, its custom fields, its stored file and a Clavia document's certificate of completion are kept for 7 years after the document expires, for now (dec.2026-11-12.documents-are-kept-seven-years-after-expiry), and the person may later change the length or make it a setting. Two things erase them: a Legal user's delete, for good once the Undo message is off screen (legal-repository-document.delete, dec.2026-11-12.a-deleted-document-is-gone-for-good), and the retention erase once legal-repository-document.c.past-retention holds (legal-repository-document.erase-after-retention). The file is personal (it carries signers' names and signatures), so both erases take it; both take a Clavia document's certificate too, for good, and the Intake request keeps its own copy (dec.2026-11-19.legal-repository-document-delete-erases-the-certificate). When the 7 years start is legal-repository-document.c.past-retention; where the file sits is q.legal-repository-document-where-files-are-stored | n/a: no duty in goals-duties-cost.md names the Repository yet; the 7-year keep is decided here | pm:request-2026-11-12-repository.md "lets keep it 7 years long after expiry for now (might change later or can be configurable)" · pm:request-2026-11-12-repository.md "Is a deleted document gone for good once the Undo message disappears?" · pm:request-2026-11-12-repository.md "Yes" · pm:answers.md "1: A. The certificate goes with the document for good, on delete and on the 7-year erase. The Intake request keeps its own copy." |
 
 ## 13. Conflicts
 | id | source a says | source b says | question | source |
@@ -3608,4 +3608,60 @@ level: main
 who: [product]
 status: answered
 answer: yes, kept while it reads Active by hand — pm:answers.md "Q1: Yes, keep it.". Hitansh Chandra on Atlas LB-871, 2026-11-17. dec.2026-11-17.a-hand-set-status-wins carries it
+```
+
+```question
+id: q.legal-repository-document-may-a-junior-read-every-request
+blocks: [legal-repository-document.r.no-access-to-the-request-shows-a-message]
+ask: Two answers disagree. legal-request.r.who-may-read-a-request says every Legal user (a lawyer or a legal admin) reads every request. legal-request.r.roles-widen-who-may-read says a Legal Junior sees only their own (pm:request-2026-11-01-teams-roles-visibility.md "Junior > view only their requests , raise request"). May a Legal Junior read every request, or only their own? If only their own, a Junior shared on a Clavia document but not on its request (Ravi) sees "You don't have access to RQ-1042." If every request, nobody who can open a Repository document is ever refused its request, and the message is only a guard.
+options: [only their own: a Legal Junior reads only the requests they are on, so the no-access message shows for a Junior shared on the document | every request: every Legal user reads every request, so the no-access message is a guard that never shows]
+recommended: only their own: a Legal Junior reads only the requests they are on, so the no-access message shows for a Junior shared on the document
+default_if_no_answer: wait
+door: one-way
+level: main
+who: [product]
+status: open
+answer: none
+```
+
+```question
+id: q.legal-repository-document-delete-erases-the-certificate
+blocks: [legal-repository-document.f.certificate, legal-repository-document.keep.seven-years-after-expiry]
+ask: The certificate of completion names the signers, their emails and their IPs. When someone deletes a Repository document, or it is erased 7 years after it expires, should its certificate go with it for good? The Intake request keeps its own copy either way.
+options: [yes, the certificate goes with the document for good | no, the certificate is kept after the document is gone]
+recommended: yes, the certificate goes with the document for good
+default_if_no_answer: wait
+door: one-way
+level: main
+who: [product]
+status: answered
+answer: yes, the certificate goes with the document for good — pm:answers.md "1: A. The certificate goes with the document for good, on delete and on the 7-year erase.". Hitansh Chandra on Atlas LB-926, 2026-11-19. dec.2026-11-19.legal-repository-document-delete-erases-the-certificate carries it
+```
+
+```question
+id: q.legal-repository-document-certificate-one-copy-per-document
+blocks: [legal-repository-document.f.certificate]
+ask: One envelope signed with two documents (say "Mutual NDA" and "DPA") has one certificate, but becomes two Repository documents, each with its own delete and its own 7-year erase. Should each document keep its own copy of the certificate, or should both share one file?
+options: [one copy per document, so deleting one leaves the other's certificate | one shared file, kept until the last of the documents is gone]
+recommended: one copy per document, so deleting one leaves the other's certificate
+default_if_no_answer: wait
+door: one-way
+level: main
+who: [product]
+status: answered
+answer: one copy per document, so deleting one leaves the other's certificate — pm:answers.md "2: A. One copy per document.". Hitansh Chandra on Atlas LB-926, 2026-11-19. dec.2026-11-19.legal-repository-document-certificate-one-copy-per-document carries it
+```
+
+```question
+id: q.legal-repository-document-certificate-copy-link
+blocks: [legal-repository-document.add.r.a-clavia-document-takes-its-request-and-certificate]
+ask: To keep the signed copy, the Repository copies DocuSign's file in through a link that anyone can open for one hour. The signed copy is already personal (it carries the signers' names and signatures), and the certificate also names their emails and IPs. May the certificate be copied the same way, or must it never sit on an open link, and should the signed copy stop using one too?
+options: [never on an open link, for the certificate and the signed copy alike | never on an open link for the certificate only, the signed copy keeps its link | the same one-hour open link as the signed copy]
+recommended: never on an open link, for the certificate and the signed copy alike
+default_if_no_answer: wait
+door: one-way
+level: main
+who: [product]
+status: answered
+answer: never on an open link, for the certificate and the signed copy alike — pm:answers.md "3: A. Never on an open link, for the certificate and the signed copy alike.". Hitansh Chandra on Atlas LB-926, 2026-11-19. dec.2026-11-19.legal-repository-document-certificate-copy-link carries it
 ```

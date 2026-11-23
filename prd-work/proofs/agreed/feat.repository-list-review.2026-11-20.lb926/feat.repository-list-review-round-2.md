@@ -1,0 +1,66 @@
+---
+id: proof-review.repository-list.round-2
+kind: proof-review
+slice: feat.repository-list
+reviewed_by: proof-reviewer-lb926-r2
+round: 2
+status: done
+---
+
+# Proof review: feat.repository-list, round 2
+
+Slice-scoped run (`--slice prd-work/slices/slice.legal-repository-document-certificate`). `feature_proofs.py check`
+is at 0 on every P check (P20 to P30). The 6 draft Share rows and the 5 states rows of screen.repository-share-dialog
+were read against share.md, 00-about.md (f.shared-with, f.general-access, r.access-by-source-and-share), delete.md
+(r.a-gone-document-refuses-what-an-open-page-sends, r.gone-for-good-once-the-message-goes), screens/part-6-vault.md
+and journeys.md steps 20 and 21. Findings F-2026-11-20-393059 and F-2026-11-20-125445 were read in
+prd-work/findings/part-6-vault.md.
+
+Round 1, finding by finding:
+- pr1.01 fixed: Birch starts with J2 and Cedar with J3, and both rows read that the old Viewer stays.
+- pr1.02 fixed: Invite with no one picked is pressed, with its words and the stored read.
+- pr1.03 only half fixed: the row now removes J2, the last Viewer of two, so a build that removes the last one passes (pr2.04).
+- pr1.04 fixed: Delta MSA removes J1 while Everyone and reads generalAccess and J1's list.
+- pr1.05 not fixed: the screen claim was dropped and F-2026-11-20-393059 filed, but the rule's "the page shall show the document as deleted, with the way back to the list" is now shown by no row (pr2.06, pr2.07).
+- pr1.06 handed to the book as F-2026-11-20-125445; no row change asked. Closed for this review.
+- pr1.07 fixed: the failed write is held 2 seconds and the list is read during the hold.
+- pr1.08 fixed: "Framework Agreement for the Continued Supply of Industrial Packaging Materials K7QX2M" is 85 characters, as the row says.
+- pr1.09 still open, not blocking (pr2.10).
+- pr1.10 still open, not blocking (pr2.11).
+- pr1.11 still open, and it is one case of a fault that blocks: the invite step is read at 1280 px only (pr2.08).
+
+## 1. Counts
+| measure | count |
+|---|---|
+| proofs read | 6 |
+| proofs with a wrong build tried | 6 |
+| rules and journey steps checked against their row | 8 |
+| findings, blocking | 8 |
+| findings, not blocking | 5 |
+
+## 2. Every proof
+| proof | wrong build tried | how the setup forces it | does it still pass? | verdict |
+|---|---|---|---|---|
+| proof.repository-share-invite-adds-a-viewer | (a) Invite overwrites sharedWith with the picked people; (b) Invite on Everyone keeps Everyone; (c) the picker hides only people this browser tab added, not the owner or Viewers read from the server; (d) Invite with no one picked writes or says nothing; (e) the server lets only the owner Invite, so a Legal Admin who is not the owner is refused | Birch is Restricted with J2 (run-time read) and Cedar is Everyone with J3 (run-time read, and J2 is seen to see Cedar), so the rule's "set to Restricted if it was Everyone" and "add each" are both reached with a Viewer already there; the empty-input press comes after J1's chip is removed, so nobody is picked; walked with these values the rule gives (2) then (3), J2 and J1 stored, Cedar Restricted with J3 and J1 | (a) no: J2 and J3 are read kept; (b) no: stored and screen General access; (c) yes: J1 is typed only after this same tab added J1 with no reload, and neither the owner nor J2 is ever typed; (d) no; (e) yes: every press is by actor.lawyer, the owner | fix |
+| proof.repository-share-remove-access-takes-a-viewer-off | (a) Remove access takes off the first Viewer; (b) it takes off the last Viewer whatever button was opened; (c) it also sets General access to Restricted or hides the document while Everyone; (d) the owner's row offers Remove access; (e) only the owner may remove, a Legal Admin is refused | Acme is Restricted with J1 then J2 (run-time read, order checked) and J2's own Viewer button is opened; Delta is Everyone with J1 as its one Viewer and J1 is seen to see it; walked with these values the rule gives (2) with J1 on Acme, and an empty list on Delta that J1 still sees | (a) no: J1 must stay; (b) yes: J2 is both the opened one and the last, so a build that drops the last item passes; (c) no: generalAccess and J1's Delta read; (d) no; (e) yes: no Legal Admin presses Remove access | fix |
+| proof.repository-share-remove-access-write-fails-puts-the-viewer-back | (a) J1 stays off the list after the failure; (b) no removal at once, only the error after it; (c) the build retries by itself and the retry lands | Birch has J1 as its one Viewer (run-time read); the browser holds exactly the next write for this document 2 seconds then fails it, and that write is the Remove access the action presses, so the list is read once inside the hold and once after the failure, the order the example needs | (a) no: fail if J1 stays off; (b) no: J1 must be off during the hold; (c) no: stored sharedWith and J1's reload | pass |
+| proof.repository-share-general-access-everyone-then-restricted | (a) a choice is saved only on Close; (b) Everyone empties sharedWith; (c) Restricted drops J1; (d) Everyone gives J2 Share or Delete; (e) only the owner may set General access, a Legal Admin is refused | Birch is Restricted with J1 (run-time read) and J2 is seen without it; each stored read is right after the pick with no other press; J2 reads the list between the two picks; walked with these values the rule gives everyone then restricted with J1 kept, and J2 sees it only while Everyone | (a) to (d) no: stored reads right after each pick and J2's menu; (e) yes: no Legal Admin picks General access | fix |
+| proof.repository-share-invite-on-a-document-deleted-meanwhile | (a) the invite goes through to a dead id; (b) the refusal is a generic "Something went wrong"; (c) the refusal toasts, and tab A keeps the dialog open on the invite step with Orbit SOW still a live row behind it, nothing showing it as deleted | tab A holds the invite step with J1 picked before tab B deletes; tab B lets the "deleted." message leave with no Undo, so the document is gone for good (delete.r.gone-for-good-once-the-message-goes) before tab A presses Invite, the order the rule needs; walked with these values the rule gives the refusal words, nothing changed, and the page showing the document as deleted with the way back | (a) and (b) no; (c) yes: no part reads what tab A shows after the refusal, and the rule's last clause is not shown | fix |
+| proof.repository-share-dialog-long-name-and-many-people-at-two-widths | (a) the level word is pushed out by V1's 60-character name and email; (b) the list grows past the viewport with no inner scroll; (c) at 390 px the invite step's chip pushes its × out of the dialog, or V1's option in Invite people spills | 11 Viewers are made in one Invite (run-time read of exactly 11 ids), then V1 is invited, so 13 rows (Owner and 12 Viewers) reach the dialog; the name is 85 characters; the dialog is read at 1280 and 390 px wide and each box measured | (a) and (b) no; (c) yes: V1 is picked and the invite step read at 1280 px only, then the window is made 390 px after Invite, when the chip and the option are gone | fix |
+
+## 3. Findings
+| id | proof | kind | what is wrong | what to change | blocking |
+|---|---|---|---|---|---|
+| pr2.01 | proof.repository-share-invite-adds-a-viewer | wrong-build-passes | The rule says "When the owner or a Legal Admin ... presses Invite"; every press is by actor.lawyer, the owner, so a build whose server lets only the owner Invite passes | Add a step: a Legal Admin who is not the owner (needs a second test user, actor.legal-admin) opens Share on Birch, invites a further Legal Junior and presses Invite; stored: sharedWith gains that id; screen: the list grows by one; fail if: the Legal Admin is refused or sees no Share | yes |
+| pr2.02 | proof.repository-share-remove-access-takes-a-viewer-off | wrong-build-passes | Brother of pr2.01: the rule says "the owner or a Legal Admin"; only the owner presses Remove access | Add a step where actor.legal-admin, not the owner, removes a Viewer; stored and screen as for the owner's removal; fail if: the Legal Admin is refused | yes |
+| pr2.03 | proof.repository-share-general-access-everyone-then-restricted | wrong-build-passes | Brother of pr2.01: the rule says "the owner or a Legal Admin picks"; only the owner picks General access | Add a step where actor.legal-admin, not the owner, picks Everyone or Restricted; stored: generalAccess changes at once; fail if: the Legal Admin is refused | yes |
+| pr2.04 | proof.repository-share-remove-access-takes-a-viewer-off | seeded-wrong | Acme has 2 Viewers and the row removes J2, the last one; a build that removes the last Viewer whatever button was opened passes (round 1 caught "the first" only) | Give Acme 3 Viewers (J1, J2, J3, checked in order by a run-time read) and remove J2, the middle one; expected: J1 and J3 stay listed, stored and see it, J2 is gone from all three | yes |
+| pr2.05 | proof.repository-share-invite-adds-a-viewer | weak-expected | "a person who already has access is not offered" is read only for J1, typed in the same tab that just added J1, with no reload; the owner's own name and J2 (added before) are never typed, so a picker that hides only people this tab added, or offers the owner, passes | After a reload of screen.repository-list, open Share on Birch and type the test user's own name, then J2's, then J1's in Invite people; screen: none is offered; fail if: the owner or any listed Viewer is offered | yes |
+| pr2.06 | proof.repository-share-invite-on-a-document-deleted-meanwhile | wrong-build-passes | pr1.05 is not fixed: the row now checks only the refusal words and the store, so the rule's "the page that sent it shall show the document as deleted, with the way back to the list" is shown by no row; a build that toasts and leaves tab A's dialog on the invite step over a live-looking Orbit SOW row passes. F-2026-11-20-393059 is the right question, but while it is open the row does not prove the rule it names | Get F-2026-11-20-393059 answered through write-prd, then add the screen part it gives (what the dialog and the list behind it show); if it is not answered by round 3, the main session hands this finding to the person under Open findings | yes |
+| pr2.07 | screen.repository-share-dialog (deleted-item states row) | missing-state | Brother of pr2.06: the deleted-item row names proof.repository-share-invite-on-a-document-deleted-meanwhile, which no longer reads what the dialog shows for the deleted document, so the state is named but not reached on screen | Name a row whose screen part reads the dialog's deleted state once F-2026-11-20-393059 is answered, or write n/a with the open question until then and carry it with pr2.06 | yes |
+| pr2.08 | proof.repository-share-dialog-long-name-and-many-people-at-two-widths | wrong-build-passes | The invite step (V1's chip with the 60-character name and its ×) and V1's option in Invite people (screen.repository-share-dialog.person-option) are read at 1280 px only; the resize to 390 px comes after Invite, when they are gone. A chip that pushes its × out at 390 px passes. Takes in pr1.11 | Read the invite step twice: pick V1 at 1280 px and read option and chip, then at 390 px open Invite people again (or Back and re-pick) and read V1's option and chip, measured in the browser; fail if: the × or the name spills out of the chip, or the option spills | yes |
+| pr2.09 | screen.repository-share-dialog (empty states row) | missing-state | The empty row names proof.repository-share-invite-adds-a-viewer, which since the pr1.01 fix never shows the dialog with no Viewers (Birch starts with J2, Cedar with J3). The no-Viewer list is reached in proof.repository-share-remove-access-takes-a-viewer-off (Delta reads (1)) and the write-fails row (during the hold) | Name those rows in the empty cell, and in one of them read that only the Owner row is listed | no |
+| pr2.10 | proof.repository-share-dialog-long-name-and-many-people-at-two-widths | missing-state | pr1.09 still open: the dialog's own read failure "Couldn’t load who has access" and "Loading…" have no row; that rule is not asked by this slice | Add the row when the feature's full proofs run | no |
+| pr2.11 | proof.repository-share-invite-adds-a-viewer | weak-expected | pr1.10 still open: share.md says sharing does not move Last updated; no row reads it (prose, not a rule sentence) | Add stored: Birch Labs NDA <tag>'s Last updated is the same as before the invite | no |
+| pr2.12 | proof.repository-share-invite-adds-a-viewer | weak-expected | "picks one or more Legal users ... add each" is pressed with 2 or more people only in setups (V2 to V12 in the long-content setup), where a short count makes the run stop, not fail | Pick 2 people in one Invite in an expected step and read both stored and listed | no |
+| pr2.13 | proof.repository-share-invite-adds-a-viewer | missing-proof | No row sends an Invite, a Remove access or a General access change as a Viewer, so a server that trusts the client's role passes (example a-viewer-sees-no-share, "the server refuses an invite sent as Meera"); that rule (share.r.only-the-owner-and-legal-admin-share) is not asked by this slice | Add the row when that rule's proofs are written | no |

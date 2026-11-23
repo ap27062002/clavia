@@ -7,3 +7,6 @@ slice: feat.repository-download-and-delete
 | skill | step | todo |
 |---|---|---|
 | write-proofs | - | none |
+| write-proofs | - | none |
+| write-proofs | card 3 / P24 | todo.327633 |
+| write-proofs | - | none |

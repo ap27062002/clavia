@@ -476,6 +476,18 @@ describe("Get's answer", () => {
       ['Term', '4 years', false],
     ])
   })
+  // LB-926: Get (v31) says whether the document keeps a certificate of completion
+  it('reads hasCertificate only from a plain true', () => {
+    const has = (v: unknown) => {
+      const p = parseGetAnswer({ response: { ok: true, document: { id: 'd1', name: 'MSA', hasCertificate: v }, fields: [] } })
+      return p.ok ? p.document?.hasCertificate : undefined
+    }
+    expect(has(true)).toBe(true)
+    expect(has(false)).toBe(false)
+    // a server older than LB-926 sends nothing; a string is not a yes
+    expect(has(undefined)).toBe(false)
+    expect(has('true')).toBe(false)
+  })
   it('a deleted document is an answer that says so', () => {
     expect(parseGetAnswer({ response: { ok: false, deleted: true, error: 'This document was deleted.' } })).toEqual({
       ok: true,
@@ -583,6 +595,13 @@ describe('the data sources', () => {
     expect(REPOSITORY_DOWNLOAD?.automationId).toBe('6af6f0e72b51f02afcc90e53')
     expect(REPOSITORY_DELETE?.id).toBe('e_6af78155bba6107ebbf1bd98')
     expect(REPOSITORY_DELETE?.automationId).toBe('6af6f0ddf3a78544d06d13b3')
+  })
+  // LB-926: Download v27 takes `what`; the app sends its own parameters, so the name must be
+  // in the binding's parameters and overridable list, as LB-921 did for List's new inputs
+  it('Download passes what through', () => {
+    expect(REPOSITORY_DOWNLOAD).not.toBeNull()
+    expect(REPOSITORY_DOWNLOAD!.overridable).toContain('what')
+    expect((REPOSITORY_DOWNLOAD!.storedInputs.parameters as Record<string, string>).what).toBe('{{what}}')
   })
 })
 

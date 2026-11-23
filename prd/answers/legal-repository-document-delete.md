@@ -55,7 +55,7 @@ legal-repository-document.erase-after-retention.
 - Example legal-repository-document.delete.x.ana-deletes-for-good: Given "Acme MSA" is Active, has 3 custom fields, the import it came from, and its stored PDF. When Ana deletes it and lets "Acme MSA deleted." leave the screen. Then the document, its 3 custom fields, its import and its PDF are all deleted; read back: Raj reloads the list; "Acme MSA" is not there, a search for it finds nothing, the switcher does not list it, and the Counterparty chip no longer counts it; no screen offers to bring it back.
 
 #### legal-repository-document.delete.r.takes-its-fields-its-import-and-its-file · A delete takes the document's custom fields, its import and its stored file with it
-**When** a document is deleted, **the system shall** delete the document row with the list of custom fields it holds, the import it came from and its stored file, together, so nothing of the document is left to open, find, list or download.
+**When** a document is deleted, **the system shall** delete the document row with the list of custom fields it holds, the import it came from, its stored file and, for a Clavia document, its certificate of completion, together and for good, so nothing of the document is left to open, find, list or download; the Intake request keeps its own copy of the certificate.
 - Status: decided.
 - Example legal-repository-document.delete.x.ana-deletes-for-good: Given "Acme MSA" is Active, has 3 custom fields, the import it came from, and its stored PDF. When Ana deletes it and lets "Acme MSA deleted." leave the screen. Then the document, its 3 custom fields, its import and its PDF are all deleted; read back: Raj reloads the list; "Acme MSA" is not there, a search for it finds nothing, the switcher does not list it, and the Counterparty chip no longer counts it; no screen offers to bring it back.
 - Example legal-repository-document.delete.x.a-document-due-for-the-erase: Given "Birch Labs NDA 2016" expired on 1 Jul 2017; its 7 years have ended and it waits for tonight's retention run. When in the afternoon, Meera, a Legal Admin, deletes it and lets the message go. Then it is deleted with its custom fields, its import and its file at once; read back: that night's retention run finds nothing of it to erase, and the list has no "Birch Labs NDA 2016".
@@ -95,7 +95,7 @@ legal-repository-document.erase-after-retention.
 
 ### Links this action changes
 
-- **legal-repository-import.l.document** (legal-repository-import → legal-repository-document): **cascade**. The import the document came from is deleted with it, for good.
+- **legal-repository-import.l.document** (legal-repository-import → legal-repository-document): **cascade**. The import the document came from is deleted with it, for good; a Clavia document's certificate goes too, as its own file and not by this link (dec.2026-11-19.legal-repository-document-delete-erases-the-certificate).
   - Rule [legal-repository-document.delete.r.takes-its-fields-its-import-and-its-file](../part-6-vault/legal-repository-document/delete.md) · A delete takes the document's custom fields, its import and its stored file with it (its words are above).
 
 ### Things that point at this legal-repository-document, when it is deleted
@@ -107,7 +107,7 @@ Each answer lives on the link row of the thing that stores the id. A cascade tak
 
 ## 4. People part way through
 
-- **Waiting for the retention erase on legal-repository-document** (`legal-repository-document.s.past-retention`): **cascade**. A document waiting for the retention erase that a Legal user deletes first is gone at once, with its custom fields, import and file; the erase finds nothing of it.
+- **Waiting for the retention erase on legal-repository-document** (`legal-repository-document.s.past-retention`): **cascade**. A document waiting for the retention erase that a Legal user deletes first is gone at once, with its custom fields, import, file and, for a Clavia document, its certificate (dec.2026-11-19.legal-repository-document-delete-erases-the-certificate); the erase finds nothing of it.
   - Rule [legal-repository-document.delete.r.takes-its-fields-its-import-and-its-file](../part-6-vault/legal-repository-document/delete.md) · A delete takes the document's custom fields, its import and its stored file with it (its words are above).
 
 ## 5. Step kinds and triggers it reaches
@@ -131,12 +131,15 @@ None: no kind runs it, it edits no kind list, it writes no history type, and no 
 - **read-cap**: n/a, the delete finds a document's custom fields and its one import by the document's id and deletes every one; it lists nothing for a person.
 - **same-time**: [legal-repository-document.delete.x.two-people-delete-one-document](../part-6-vault/legal-repository-document/delete.md). Given Ana and Raj both have the list open on "Orbit SOW". When both delete it, and Ana's message goes first. Then Ana's delete takes the document; Raj's, when his message goes, is refused as deleted and changes nothing.
 - **server-check**: [legal-repository-document.r.every-call-is-checked-at-the-server](../part-6-vault/legal-repository-document/00-about.md) · Every Repository read and write checks the role at the server (decided; answered: q.legal-repository-document-reads-are-gated).
+- **sibling-holds-the-same-certificate**: [legal-repository-document.delete.r.takes-its-fields-its-import-and-its-file](../part-6-vault/legal-repository-document/delete.md) · A delete takes the document's custom fields, its import and its stored file with it (decided).
+- **stops-part-way-between-the-two-files**: [legal-repository-document.delete.r.a-delete-that-stops-part-way](../part-6-vault/legal-repository-document/delete.md) · A delete that stops part way retries, then surfaces so a person can finish it by hand (decided).
+- **takes-the-certificate**: [legal-repository-document.delete.r.takes-its-fields-its-import-and-its-file](../part-6-vault/legal-repository-document/delete.md) · A delete takes the document's custom fields, its import and its stored file with it (decided).
 - **time**: [legal-repository-document.delete.r.gone-for-good-once-the-message-goes](../part-6-vault/legal-repository-document/delete.md) · Once the message is gone, the document is gone for good (decided).
 - **who-may**: [legal-repository-document.r.viewer-and-editor](../part-6-vault/legal-repository-document/00-about.md) · The owner and Legal Admin are Editors; everyone else who sees a document is a Viewer (decided).
 
 ## 8. Where the screen says something else
 
-- screen.repository-delete-dialog.delete shows: Delete "<document name>"? It is removed from the repository for everyone.. What really happens: once the message after it goes, the document, its custom fields, its import and its file are deleted for good for everyone (rule [legal-repository-document.delete.r.takes-its-fields-its-import-and-its-file](../part-6-vault/legal-repository-document/delete.md)).
+- screen.repository-delete-dialog.delete shows: Delete "<document name>"? It is removed from the repository for everyone.. What really happens: once the message after it goes, the document, its custom fields, its import, its file and, for a Clavia document, its certificate are deleted for good for everyone (dec.2026-11-19.legal-repository-document-delete-erases-the-certificate) (rule [legal-repository-document.delete.r.takes-its-fields-its-import-and-its-file](../part-6-vault/legal-repository-document/delete.md)).
 - screen.repository-delete-dialog.delete shows: <name> deleted. Undo. What really happens: the row is off the list; the document is deleted only when the message goes, or the person leaves the page or closes the browser first, and Undo before then keeps everything (rule [legal-repository-document.delete.r.the-row-goes-and-undo-shows](../part-6-vault/legal-repository-document/delete.md)).
 
 ## 9. Rules on other pages that decide part of this

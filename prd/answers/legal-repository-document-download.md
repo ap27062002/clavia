@@ -15,7 +15,7 @@ Each line names where its words come from. The action's own page is [part-6-vaul
 - **Who may:** Lawyer (`actor.lawyer`), Legal admin (`actor.legal-admin`).
 - **Started from:** "Download" on Document details page (ours: the document pane's header, before ×; while the document has a certificate it opens a menu of screen.repository-details.download-document and screen.repository-details.download-certificate); "Download certificate" on Document details page (ours: the Download menu, second, only while the document has a certificate); "Download document" on Document details page (ours: the Download menu, first, only while the document has a certificate); "Download" on Repository list (ours: the row menu, third item).
 - **Where the code starts it:** `screen.repository-list.row-download`, `screen.repository-details.download`, `screen.repository-details.download-document`, `screen.repository-details.download-certificate`.
-- **Its own rules:** 3 (3 decided).
+- **Its own rules:** 4 (4 decided).
 - **Linked things it reaches:** 0 rows. **People part way through:** 0 rows.
 
 ## 1. What it does
@@ -46,6 +46,11 @@ legal-repository-document.download-group.
 - Status: decided.
 - Example legal-repository-document.download.x.birch-labs-certificate: Given "Birch Labs DPA" came from RQ-1042 and holds the envelope's certificate; Ravi is its Viewer. When Ravi presses Download in the document pane, then Download certificate. Then a menu offers "Download document" and "Download certificate"; a PDF named "Birch Labs DPA – Certificate of completion" is saved; read back: the row menu's Download on the same document saves only "Birch Labs DPA.pdf", with no menu.
 
+#### legal-repository-document.download.r.a-refused-certificate-download-says-why · A refused Download certificate says why, saves nothing and reads the document again
+**If** Download certificate is refused because the document no longer holds a certificate of completion, **then the system shall** show "This document has no certificate of completion.", save nothing, and read the document again, so its Download matches what the document now holds: with no certificate left, Download downloads the document at once (legal-repository-document.download.r.download-without-a-certificate-is-direct). A Download certificate on a document already gone is refused with "This document was deleted." as legal-repository-document.delete.r.a-gone-document-refuses-what-an-open-page-sends says.
+- Status: decided.
+- Example legal-repository-document.download.x.certificate-taken-while-the-pane-is-open: Given Ravi has "Birch Labs DPA" open in the document pane, and its Download offers "Download certificate"; meanwhile the document's certificate of completion is taken away, so it holds none. When Ravi presses Download, then Download certificate. Then the message reads "This document has no certificate of completion." and no file is saved; read back: the pane reads the document again; Download now downloads "Birch Labs DPA.pdf" at once, with no menu, and Last updated has not moved.
+
 #### legal-repository-document.download.r.download-without-a-certificate-is-direct · On a document with no certificate, Download downloads at once
 **While** a document has no certificate of completion, **when** a person presses Download in the document pane, **the system shall** download the document at once, with no menu.
 - Status: decided.
@@ -71,6 +76,8 @@ None: no history rule names this action.
 
 ## 7. Other cases
 
+- **certificate-file-gone**: [legal-repository-document.delete.r.a-gone-document-refuses-what-an-open-page-sends](../part-6-vault/legal-repository-document/delete.md) · A gone document refuses what a page still showing it sends (decided).
+- **certificate-gone**: [legal-repository-document.download.r.a-refused-certificate-download-says-why](../part-6-vault/legal-repository-document/download.md) · A refused Download certificate says why, saves nothing and reads the document again (decided).
 - **changed-while-open**: n/a, the file is read from the store when Download is pressed, and no edit in the app changes a stored file; a field another person changed meanwhile is not in the file.
 - **copy**: n/a, the copy goes to the person's own computer and is kept nowhere in the app.
 - **deleted-link**: [legal-repository-document.delete.r.a-gone-document-refuses-what-an-open-page-sends](../part-6-vault/legal-repository-document/delete.md) · A gone document refuses what a page still showing it sends (decided).
@@ -86,6 +93,8 @@ None: no history rule names this action.
 - screen.repository-list.row-download shows: Downloading <name>.pdf (or .doc / .docx). What really happens: the stored file is saved under the document's name with its stored format's extension (rule [legal-repository-document.download.r.the-stored-file-under-the-documents-name](../part-6-vault/legal-repository-document/download.md)).
 - screen.repository-details.download shows: Downloading <name>.pdf (or .doc / .docx). What really happens: the same file as from the row menu (rule [legal-repository-document.download.r.the-stored-file-under-the-documents-name](../part-6-vault/legal-repository-document/download.md)).
 - screen.repository-details.download-certificate shows: <Document name> – Certificate of completion, saved as a PDF. What really happens: the envelope's certificate of completion is saved under that name (rule [legal-repository-document.download.r.download-offers-the-certificate](../part-6-vault/legal-repository-document/download.md)).
+- screen.repository-details.download-certificate shows: "Downloading <Document name> – Certificate of completion.pdf". What really happens: the certificate of completion is saved under that name (dec.2026-11-19.a-clavia-document-links-its-request-and-keeps-its-certificate), as the document's own download says "Downloading <name>.pdf" (rule [legal-repository-document.download.r.download-offers-the-certificate](../part-6-vault/legal-repository-document/download.md)).
+- screen.repository-details.download-certificate shows: This document has no certificate of completion.. What really happens: the server refused the certificate; nothing is saved and the document is read again (rule [legal-repository-document.download.r.a-refused-certificate-download-says-why](../part-6-vault/legal-repository-document/download.md)).
 
 ## 9. Rules on other pages that decide part of this
 

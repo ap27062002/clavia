@@ -295,6 +295,10 @@ export interface RepositoryDocument {
   sourceLabel: string
   fileFormat: string
   fileUrl: string
+  /** LB-926: the document keeps its envelope's DocuSign certificate of completion (a Clavia
+   * document that landed after the release; no backfill), so the pane's Download offers it
+   * (legal-repository-document.r.the-read-says-what-the-request-is) */
+  hasCertificate: boolean
   /** see RepositoryRow: 'editor' or 'viewer', and what they may do */
   access: string
   canEdit: boolean
@@ -378,6 +382,10 @@ export interface RepositoryDownloadParams {
   filters?: RepositoryFilters
   search?: string
   today: string
+  /** op 'one': 'certificate' asks for the document's certificate of completion instead of its
+   * file (LB-926, legal-repository-document.download.r.download-offers-the-certificate). Left
+   * out, Download gives the document's own file, as before */
+  what?: 'document' | 'certificate'
 }
 
 export interface RepositoryDownloadAnswer {
@@ -892,6 +900,8 @@ function documentOf(d: Raw): RepositoryDocument {
     lastUpdated: str(d.lastUpdated),
     createdOn: str(d.createdOn),
     fileUrl: str(d.fileUrl),
+    // only a plain true counts: a server older than LB-926 sends nothing, and Download stays direct
+    hasCertificate: d.hasCertificate === true,
   }
 }
 

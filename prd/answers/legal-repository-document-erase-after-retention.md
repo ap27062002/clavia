@@ -57,7 +57,7 @@ nobody is told ahead of a document becoming due by time passing alone
 ## 2. Rules it follows
 
 #### legal-repository-document.erase-after-retention.r.erases-what-is-past-retention · Each run erases every document past retention, with its fields, import and file
-**When** the retention timer runs, **the system shall** erase every document for which legal-repository-document.c.past-retention holds at that moment, however many there are, and with each one its custom fields, its import and its stored file, for good.
+**When** the retention timer runs, **the system shall** erase every document for which legal-repository-document.c.past-retention holds at that moment, however many there are, and with each one its custom fields, its import, its stored file and, for a Clavia document, its certificate of completion, for good; the Intake request keeps its own copy of the certificate.
 - Status: decided.
 - Uses the test [legal-repository-document.c.past-retention](../part-6-vault/legal-repository-document/00-about.md) (is past retention): legal-repository-document.c.past-seven-years holds, and legal-repository-document.f.erase-not-before is blank or has passed: a document an add or a person's edit made past its 7 years waits 24 hours from that moment (dec.2026-11-12.documents-are-kept-seven-years-after-expiry, dec.2026-11-12.retention-starts-at-the-documents-end, dec.2026-11-13.termination-after-expiry-keeps-the-clock, dec.2026-11-13.an-old-upload-is-erased-after-a-day, dec.2026-11-13.every-newly-due-document-waits-a-day). Read at the moment it is asked, never remembered
 - Example legal-repository-document.erase-after-retention.x.a-2017-nda-is-erased: Given "Birch Labs NDA 2016" has End date 30 Jun 2017, so it expired on 1 Jul 2017; it has 2 custom fields, its import and its stored PDF; Birch Labs is also the counterparty of other documents. When the retention timer runs on the night of 1 Jul 2024. Then the document, its 2 custom fields, its import and its PDF are erased; no history, audit, log or activity row is written about it; read back: on 2 Jul 2024 Ana searches the list for Birch Labs NDA 2016 and finds nothing; no screen anywhere shows the document existed.
@@ -121,7 +121,7 @@ nobody is told ahead of a document becoming due by time passing alone
 
 ### Links this action changes
 
-- **legal-repository-import.l.document** (legal-repository-import → legal-repository-document): **cascade**. The import the erased document came from is erased with it.
+- **legal-repository-import.l.document** (legal-repository-import → legal-repository-document): **cascade**. The import the erased document came from is erased with it; a Clavia document's certificate is erased too, as its own file and not by this link (dec.2026-11-19.legal-repository-document-delete-erases-the-certificate).
   - Rule [legal-repository-document.erase-after-retention.r.erases-what-is-past-retention](../part-6-vault/legal-repository-document/erase-after-retention.md) · Each run erases every document past retention, with its fields, import and file (its words are above).
 
 ### Things that point at this legal-repository-document, when it is deleted
@@ -129,11 +129,11 @@ nobody is told ahead of a document becoming due by time passing alone
 Each answer lives on the link row of the thing that stores the id. A cascade takes that thing too, so its own links are listed under it. Those lower rows say what happens when that thing is deleted by itself; the cascade rule above them comes first.
 
 - **legal-repository-import.l.document** (legal-repository-import stores it at `repositoryDocumentId`): **cascade**. Home: [legal-repository-import.l.document](../part-6-vault/legal-repository-import/00-about.md).
-  - Rule [legal-repository-document.delete.r.takes-its-fields-its-import-and-its-file](../part-6-vault/legal-repository-document/delete.md) (decided): **When** a document is deleted, **the system shall** delete the document row with the list of custom fields it holds, the import it came from and its stored file, together, so nothing of the document is left to open, find, list or download.
+  - Rule [legal-repository-document.delete.r.takes-its-fields-its-import-and-its-file](../part-6-vault/legal-repository-document/delete.md) (decided): **When** a document is deleted, **the system shall** delete the document row with the list of custom fields it holds, the import it came from, its stored file and, for a Clavia document, its certificate of completion, together and for good, so nothing of the document is left to open, find, list or download; the Intake request keeps its own copy of the certificate.
 
 ## 4. People part way through
 
-- **Waiting for the retention erase on legal-repository-document** (`legal-repository-document.s.past-retention`): **cascade**. A document waiting for the erase is erased at the next run, with its custom fields, import and file, unless it is back in force by then.
+- **Waiting for the retention erase on legal-repository-document** (`legal-repository-document.s.past-retention`): **cascade**. A document waiting for the erase is erased at the next run, with its custom fields, import, file and, for a Clavia document, its certificate (dec.2026-11-19.legal-repository-document-delete-erases-the-certificate), unless it is back in force by then.
   - Rule [legal-repository-document.erase-after-retention.r.erases-what-is-past-retention](../part-6-vault/legal-repository-document/erase-after-retention.md) · Each run erases every document past retention, with its fields, import and file (its words are above).
 
 ## 5. Step kinds and triggers it reaches
@@ -154,6 +154,7 @@ None: no kind runs it, it edits no kind list, it writes no history type, and no 
 - **part-done**: [legal-repository-document.erase-after-retention.r.a-run-that-stops-part-way](../part-6-vault/legal-repository-document/erase-after-retention.md) · A run that stops part way is finished by the next run (unknown; open: q.legal-repository-document-erase-stops-part-way).
 - **read-cap**: [legal-repository-document.erase-after-retention.r.a-run-that-stops-part-way](../part-6-vault/legal-repository-document/erase-after-retention.md) · A run that stops part way is finished by the next run (unknown; open: q.legal-repository-document-erase-stops-part-way).
 - **same-time**: [legal-repository-document.erase-after-retention.r.a-download-already-started-finishes](../part-6-vault/legal-repository-document/erase-after-retention.md) · A download already under way when the erase runs finishes (unknown; open: q.legal-repository-document-erase-during-a-download).
+- **takes-the-certificate**: [legal-repository-document.erase-after-retention.r.erases-what-is-past-retention](../part-6-vault/legal-repository-document/erase-after-retention.md) · Each run erases every document past retention, with its fields, import and file (decided).
 - **time**: [legal-repository-document.erase-after-retention.r.how-often-it-runs](../part-6-vault/legal-repository-document/erase-after-retention.md) · The retention timer runs once a day (unknown; open: q.legal-repository-document-erase-how-often).
 - **who-may**: n/a, no person starts the erase and no screen offers it; only actor.repository-retention-timer runs it.
 

@@ -111,12 +111,12 @@ records it as a door the person decided. How and when the delete is made, and so
 users see while the message shows, is legal-repository-document.delete.r.when-the-delete-is-made.
 
 #### legal-repository-document.delete.r.takes-its-fields-its-import-and-its-file · A delete takes the document's custom fields, its import and its stored file with it
-**When** a document is deleted, **the system shall** delete the document row with the list of custom fields it holds, the import it came from and its stored file, together, so nothing of the document is left to open, find, list or download.
+**When** a document is deleted, **the system shall** delete the document row with the list of custom fields it holds, the import it came from, its stored file and, for a Clavia document, its certificate of completion, together and for good, so nothing of the document is left to open, find, list or download; the Intake request keeps its own copy of the certificate.
 
 ```rule
 id: legal-repository-document.delete.r.takes-its-fields-its-import-and-its-file
 ears: event
-uses: [legal-repository-document.f.file, legal-repository-document.f.custom-fields, legal-repository-import.f.document]
+uses: [legal-repository-document.f.file, legal-repository-document.f.certificate, legal-repository-document.f.custom-fields, legal-repository-import.f.document]
 cases: [link]
 states: []
 status: decided
@@ -128,10 +128,14 @@ sources:
   - pm:request-2026-11-12-repository.md "Is a deleted document gone for good once the Undo message disappears?"
   - pm:request-2026-11-12-repository.md "Yes"
   - pm:request-2026-11-12-repository.md "It is removed from the repository for everyone."
+  - pm:answers.md "1: A. The certificate goes with the document for good, on delete and on the 7-year erase. The Intake request keeps its own copy."
 ```
 
-Ours (`ours: yes`): a Clavia document's certificate of completion (legal-repository-document.f.certificate)
-goes with it, as its stored file does; the 19 Nov brief does not say, and nothing else would erase it.
+A Clavia document's certificate of completion (legal-repository-document.f.certificate) goes with it,
+for good, and the Intake request keeps its own copy: the PM decided it on Atlas LB-926
+(dec.2026-11-19.legal-repository-document-delete-erases-the-certificate). Each document of an envelope
+holds its own copy, so a delete takes only this document's
+(dec.2026-11-19.legal-repository-document-certificate-one-copy-per-document).
 
 The custom fields and the import exist only for their document
 (legal-repository-field.keep.with-its-document, legal-repository-import.keep.until-checked-then-with-its-document),
@@ -426,12 +430,12 @@ proof: none
 ## 4. Ripple
 | id | link | answer | what happens to the linked thing | rule | status | source |
 |---|---|---|---|---|---|---|
-| legal-repository-document.delete~legal-repository-import.l.document | legal-repository-import.l.document | cascade | the import the document came from is deleted with it, for good | legal-repository-document.delete.r.takes-its-fields-its-import-and-its-file | decided | see legal-repository-document.delete.r.takes-its-fields-its-import-and-its-file |
+| legal-repository-document.delete~legal-repository-import.l.document | legal-repository-import.l.document | cascade | the import the document came from is deleted with it, for good; a Clavia document's certificate goes too, as its own file and not by this link (dec.2026-11-19.legal-repository-document-delete-erases-the-certificate) | legal-repository-document.delete.r.takes-its-fields-its-import-and-its-file | decided | see legal-repository-document.delete.r.takes-its-fields-its-import-and-its-file |
 
 ## 5. People part way through
 | id | state or kind | answer | what happens to the person | rule | status | source |
 |---|---|---|---|---|---|---|
-| legal-repository-document.delete~legal-repository-document.s.past-retention | legal-repository-document.s.past-retention | cascade | a document waiting for the retention erase that a Legal user deletes first is gone at once, with its custom fields, import and file; the erase finds nothing of it | legal-repository-document.delete.r.takes-its-fields-its-import-and-its-file | decided | see legal-repository-document.delete.r.takes-its-fields-its-import-and-its-file |
+| legal-repository-document.delete~legal-repository-document.s.past-retention | legal-repository-document.s.past-retention | cascade | a document waiting for the retention erase that a Legal user deletes first is gone at once, with its custom fields, import, file and, for a Clavia document, its certificate (dec.2026-11-19.legal-repository-document-delete-erases-the-certificate); the erase finds nothing of it | legal-repository-document.delete.r.takes-its-fields-its-import-and-its-file | decided | see legal-repository-document.delete.r.takes-its-fields-its-import-and-its-file |
 
 ## 6. Other cases
 | id | case | rule, example or reason |
@@ -449,11 +453,14 @@ proof: none
 | legal-repository-document.delete.k.deleted-link | deleted-link | legal-repository-document.delete.r.a-gone-document-refuses-what-an-open-page-sends |
 | legal-repository-document.delete.k.read-cap | read-cap | n/a: the delete finds a document's custom fields and its one import by the document's id and deletes every one; it lists nothing for a person |
 | legal-repository-document.delete.k.confirm-first | confirm-first | legal-repository-document.delete.r.asks-first |
+| legal-repository-document.delete.k.takes-the-certificate | takes-the-certificate | legal-repository-document.delete.r.takes-its-fields-its-import-and-its-file |
+| legal-repository-document.delete.k.sibling-holds-the-same-certificate | sibling-holds-the-same-certificate | legal-repository-document.delete.r.takes-its-fields-its-import-and-its-file |
+| legal-repository-document.delete.k.stops-part-way-between-the-two-files | stops-part-way-between-the-two-files | legal-repository-document.delete.r.a-delete-that-stops-part-way |
 
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |
 |---|---|---|---|---|---|
-| legal-repository-document.delete.t.dialog | screen.repository-delete-dialog.delete | Delete "<document name>"? It is removed from the repository for everyone. | once the message after it goes, the document, its custom fields, its import and its file are deleted for good for everyone | legal-repository-document.delete.r.takes-its-fields-its-import-and-its-file | n/a: no code yet |
+| legal-repository-document.delete.t.dialog | screen.repository-delete-dialog.delete | Delete "<document name>"? It is removed from the repository for everyone. | once the message after it goes, the document, its custom fields, its import, its file and, for a Clavia document, its certificate are deleted for good for everyone (dec.2026-11-19.legal-repository-document-delete-erases-the-certificate) | legal-repository-document.delete.r.takes-its-fields-its-import-and-its-file | n/a: no code yet |
 | legal-repository-document.delete.t.deleted-undo | screen.repository-delete-dialog.delete | <name> deleted. Undo | the row is off the list; the document is deleted only when the message goes, or the person leaves the page or closes the browser first, and Undo before then keeps everything | legal-repository-document.delete.r.the-row-goes-and-undo-shows | n/a: no code yet |
 
 ## 8. Open questions

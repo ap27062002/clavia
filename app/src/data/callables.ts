@@ -1223,11 +1223,12 @@ export const LEGAL_REPOSITORY_DOWNLOAD = {
     "group": "{{group}}",
     "filters": "{{filters}}",
     "search": "{{search}}",
-    "today": "{{today}}"
+    "today": "{{today}}",
+    "what": "{{what}}"
   },
   "synchronous": true
 },
-  overridable: ["op", "documentId", "groupBy", "group", "filters", "search", "today"],
+  overridable: ["op", "documentId", "groupBy", "group", "filters", "search", "today", "what"],
 } as const
 // <<< callable 6af6f0e72b51f02afcc90e53
 

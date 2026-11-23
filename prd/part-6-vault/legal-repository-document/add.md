@@ -351,7 +351,7 @@ sources:
 ```
 
 #### legal-repository-document.add.r.a-clavia-document-takes-its-request-and-certificate · A Clavia document takes its request and the envelope's certificate when it lands
-**When** a Clavia import is added as a document, **the system shall** store on the document the request it came from (legal-repository-document.f.request) and the envelope's certificate of completion as a separate file (legal-repository-document.f.certificate), once; no document of another source holds either.
+**When** a Clavia import is added as a document, **the system shall** store on the document the request it came from (legal-repository-document.f.request) and the envelope's certificate of completion as a separate file (legal-repository-document.f.certificate), once, and shall copy the certificate and the signed copy into the Repository's store without either ever sitting on a link anyone can open; no document of another source holds either.
 
 ```rule
 id: legal-repository-document.add.r.a-clavia-document-takes-its-request-and-certificate
@@ -367,7 +367,12 @@ proofs: []
 sources:
   - pm:request-2026-11-19-repository-clavia-request-and-certificate.md "store the request id and the certificate when a document lands;"
   - pm:request-2026-11-19-repository-clavia-request-and-certificate.md "Filled only when Source is Clavia, set once when the document lands, never edited by hand."
+  - pm:answers.md "3: A. Never on an open link, for the certificate and the signed copy alike."
 ```
+
+Neither the certificate nor the signed copy is copied in through a link anyone can open, not even for
+the hour the signed copy's copy used to take: the PM decided it on Atlas LB-926
+(dec.2026-11-19.legal-repository-document-certificate-copy-link).
 
 ## 3. Examples
 

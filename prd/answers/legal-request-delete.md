@@ -117,7 +117,7 @@ Each answer lives on the link row of the thing that stores the id. A cascade tak
 - **legal-repository-document.l.request** (legal-repository-document stores it at `request`): **cascade**. Home: [legal-repository-document.l.request](../part-6-vault/legal-repository-document/00-about.md).
   - Rule [legal-request.delete.r.also-deletes-the-repository-copy](../part-4-requests/legal-request/delete.md) · Deleting a request also deletes its signed copy in the Repository (its words are above).
   - **legal-repository-import.l.document** (legal-repository-import stores it at `repositoryDocumentId`): **cascade**. Home: [legal-repository-import.l.document](../part-6-vault/legal-repository-import/00-about.md).
-    - Rule [legal-repository-document.delete.r.takes-its-fields-its-import-and-its-file](../part-6-vault/legal-repository-document/delete.md) (decided): **When** a document is deleted, **the system shall** delete the document row with the list of custom fields it holds, the import it came from and its stored file, together, so nothing of the document is left to open, find, list or download.
+    - Rule [legal-repository-document.delete.r.takes-its-fields-its-import-and-its-file](../part-6-vault/legal-repository-document/delete.md) (decided): **When** a document is deleted, **the system shall** delete the document row with the list of custom fields it holds, the import it came from, its stored file and, for a Clavia document, its certificate of completion, together and for good, so nothing of the document is left to open, find, list or download; the Intake request keeps its own copy of the certificate.
 
 ## 4. People part way through
 

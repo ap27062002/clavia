@@ -281,6 +281,39 @@ export function confirmCopy(kinds: RepositoryConfirmKind[]): { title: string; ac
   return { title: 'Erase this document in 24 hours?', action: 'Save' }
 }
 
+type DownloadWhat = 'document' | 'certificate'
+
+/** The two items of the pane's Download menu, in the book's order
+ * (screen.repository-details.download-document, screen.repository-details.download-certificate). */
+const DOWNLOAD_CHOICES: { key: DownloadWhat; name: string }[] = [
+  { key: 'document', name: 'Download document' },
+  { key: 'certificate', name: 'Download certificate' },
+]
+
+/** The pane header's Download (screen.repository-details.download). A document that keeps a
+ * certificate of completion opens a menu of the document and its certificate
+ * (legal-repository-document.download.r.download-offers-the-certificate); any other document
+ * downloads at once, with no menu (legal-repository-document.download.r.download-without-a-certificate-is-direct). */
+function DownloadButton({ hasCertificate, onDownload }: { hasCertificate: boolean; onDownload: (what: DownloadWhat) => void }) {
+  const { anchor, toggle, close } = useMenuAnchor()
+  return (
+    <>
+      <Tip label="Download">
+        <button
+          className="rqp-tool rqp-tool--icon"
+          type="button"
+          aria-label="Download"
+          {...(hasCertificate ? { 'aria-haspopup': 'menu' as const, 'aria-expanded': !!anchor } : {})}
+          onClick={(e) => (hasCertificate ? toggle(e) : onDownload('document'))}
+        >
+          <DownloadIc />
+        </button>
+      </Tip>
+      {hasCertificate && anchor && <ChoiceMenu anchor={anchor} onClose={close} choices={DOWNLOAD_CHOICES} onPick={(k) => onDownload(k as DownloadWhat)} />}
+    </>
+  )
+}
+
 /** The Status row: the status and its dropdown. Terminated reads "Terminated" with no date; the date stays
  * stored (LB-871, Hitansh 19 Nov: "Dont want the date after Terminated"). No Undo: picking another status
  * in the same dropdown is the way to change it again. */
@@ -711,13 +744,16 @@ function DocumentPage() {
   const ro = !d.canEdit
 
   // Download, the same file as from the row menu (legal-repository-document.download,
-  // screen.repository-details.download)
-  const downloadDoc = async () => {
+  // screen.repository-details.download); or, from the pane's menu, the document's certificate of
+  // completion (LB-926, legal-repository-document.download.r.download-offers-the-certificate)
+  const downloadDoc = async (what: DownloadWhat = 'document') => {
     if (!documentId) return
-    const res = await runDownload({ op: 'one', documentId, today })
+    const res = await runDownload({ op: 'one', documentId, today, ...(what === 'certificate' ? { what } : {}) })
     if (!res.ok) {
       toast.error(res.error)
-      if (res.deleted) void doc.refetch()
+      // gone, or the certificate is no longer there: read the document again, so the page and its
+      // Download match what the server holds
+      if (res.deleted || what === 'certificate') void doc.refetch()
       return
     }
     toast(res.message || `Downloading ${res.fileName}`)
@@ -874,11 +910,7 @@ function DocumentPage() {
           <div className="rqp-bar-r">
             {/* item 2: where the prototype puts Download — the header's own right side, beside
                 Close, not the title (screen.repository-details.download) */}
-            <Tip label="Download">
-              <button className="rqp-tool rqp-tool--icon" type="button" aria-label="Download" onClick={() => void downloadDoc()}>
-                <DownloadIc />
-              </button>
-            </Tip>
+            <DownloadButton hasCertificate={d.hasCertificate} onDownload={(what) => void downloadDoc(what)} />
             {/* item 8: `.rqp-fold` (Intake's own close button, and the prototype's) carries the
                 hover state this lacked under the unrelated `.rp-fold` class */}
             <Tip label="Close">
