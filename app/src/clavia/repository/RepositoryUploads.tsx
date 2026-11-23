@@ -49,6 +49,7 @@ import {
   REPOSITORY_IMPORT,
   SEND_FAILED,
   STATUS_POLL_MS,
+  UPLOAD_BUSY,
   afterStatus,
   filesFor,
   freshCopies,
@@ -205,8 +206,13 @@ function UploadEngine({ publish, onList }: { publish: (api: UploadsApi | null) =
         if (skipped) toast(nothingToUpload(skipped))
         return false
       }
-      // one upload at a time: Upload is off while a batch is processing
-      if (now.current.some((b) => b.phase !== 'done')) return false
+      // one upload at a time: Upload is off while a batch is processing; a pick that still gets
+      // here (a SharePoint pick that finished downloading meanwhile) is refused out loud, with
+      // nothing sent (Atlas LB-996)
+      if (now.current.some((b) => b.phase !== 'done')) {
+        toast(UPLOAD_BUSY)
+        return false
+      }
       // the corner holds one card: a finished one is closed as Close would, its notice with it
       // (hp.new-upload-over-a-waiting-finished-card)
       for (const b of now.current) drop(b.key, b.batch)
@@ -276,15 +282,21 @@ function UploadEngine({ publish, onList }: { publish: (api: UploadsApi | null) =
           // added, so none of its files makes an import, and its own lines are dropped; the card
           // is that upload's alone (legal-repository-import.r.hiding-the-card), and with nothing of
           // the choice left to keep, leaving no longer warns
-          if (answer.busyBatch) switched.current.add(key)
+          if (answer.busyBatch) {
+            switched.current.add(key)
+            // the refusal says so in the message area, in words that fit an upload started in
+            // another tab or on another device (Atlas LB-996); the card shows that upload, not
+            // the server's words a second time
+            toast(UPLOAD_BUSY)
+          }
           patch(key, (b) => {
             if (!answer.busyBatch) return { ...b, error: answer.error }
-            // add-files refused while another upload of this person's already runs: show the
-            // refusal, and switch this card to that upload so Cancel is one press away
-            // (Atlas LB-864, Pranshu's `busyBatch`)
+            // add-files refused while another upload of this person's already runs: switch this
+            // card to that upload, so this tab catches up (Upload goes off) and Cancel is one
+            // press away (Atlas LB-864, Pranshu's `busyBatch`)
             // its count: the card keeps its title until that upload's first read lands (never
             // "Uploading 0 files"), then that read's total names it (counted, batchN)
-            return { ...b, error: answer.error, batch: answer.busyBatch, phase: 'checking', local: [], status: undefined, sending: false, skipped: 0, counted: false }
+            return { ...b, error: undefined, batch: answer.busyBatch, phase: 'checking', local: [], status: undefined, sending: false, skipped: 0, counted: false }
           })
         },
       })
@@ -379,10 +391,7 @@ function UploadEngine({ publish, onList }: { publish: (api: UploadsApi | null) =
         const counted = readCountsAll(b, at)
         // the bar never shrinks and the step never goes back for the batch the card shows
         // (proof.repository-upload-card-shows-at-once-in-the-corner); a new batch starts with no status
-        patch(key, (x) => ({ ...x, status: keepForward(x.batch === at.batch ? x.status : undefined, answer), readError: undefined, pending, phase: finished ? 'done' : x.phase, hidden: ended && !raised ? false : x.hidden, counted: x.counted || counted,
-          // a switched card's refusal words ("Your upload of … is still in process") no longer
-          // apply once that upload has ended
-          error: finished && switched.current.has(key) ? undefined : x.error }))
+        patch(key, (x) => ({ ...x, status: keepForward(x.batch === at.batch ? x.status : undefined, answer), readError: undefined, pending, phase: finished ? 'done' : x.phase, hidden: ended && !raised ? false : x.hidden, counted: x.counted || counted }))
       } finally {
         polling.current.delete(key)
       }

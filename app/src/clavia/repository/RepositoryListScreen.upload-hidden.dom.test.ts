@@ -161,7 +161,7 @@ describe('Upload while the card is hidden (add-from-device.r.a-second-upload-whi
     await mount()
     expect(host.querySelector('.rp-up')).not.toBeNull()
     expect(uploadButton().disabled).toBe(true)
-    expect(uploadButton().title).toBe('Wait until your upload finishes, or cancel it.')
+    expect(uploadButton().title).toBe("Another upload is in progress. Try again once it's done.")
     const x = host.querySelector<HTMLButtonElement>('.rp-up-x')!
     await act(async () => x.click())
     await act(async () => Promise.resolve())

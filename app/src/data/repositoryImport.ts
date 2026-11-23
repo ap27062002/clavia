@@ -115,6 +115,12 @@ export function timeLeft(left: number): string {
 /** The running card's round ×: its tooltip (legal-repository-import.r.hiding-the-card). */
 export const HIDE_TIP = "Close. We'll notify once completed"
 
+/** Upload's tooltip while a batch runs and its card shows, and the message when an upload is
+ *  refused because another of the person's uploads still runs (another tab, another device): the
+ *  running upload may not be this tab's, so it neither says "your" nor asks to cancel it
+ *  (add-from-device.r.a-second-upload-while-one-runs; Atlas LB-996). */
+export const UPLOAD_BUSY = "Another upload is in progress. Try again once it's done."
+
 /** Upload's tooltip while the card is hidden and the batch runs: no way back to the card, and never
  *  to cancel (add-from-device.r.a-second-upload-while-one-runs, dec.2026-11-19.upload-off-while-the-card-is-hidden). */
 export const UPLOAD_OFF_WHILE_HIDDEN = 'An upload is still running. A notice will say when it ends.'

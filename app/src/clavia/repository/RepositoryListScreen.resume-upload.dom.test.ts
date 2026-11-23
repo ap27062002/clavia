@@ -6,7 +6,8 @@
 //     the card can come back on open and after a reload.
 //  2. add-files is refused while another upload of the same person is still processing. The
 //     refusal names that upload and carries `busyBatch`, its batch id, so the corner can show
-//     that upload's card right next to the message, with Cancel one press away, instead of
+//     that upload's card, with Cancel one press away, and the message area says another upload
+//     is in progress (Atlas LB-996), instead of
 //     leaving the person looking at a card for files that were never added.
 // Both live in RepositoryUploads.tsx's UploadEngine (the provider the Repository list screen
 // mounts via useRepositoryUploads' `want`), proved here through the real provider and corner
@@ -22,6 +23,9 @@ const cancelMock = vi.fn(async (batch: string) => ({ ok: true as const, message:
 const retryMock = vi.fn()
 const ackMock = vi.fn()
 const rereadListMock = vi.fn()
+// the app's message area (sonner): the busy refusal is said there (Atlas LB-996)
+const toastMock = vi.hoisted(() => Object.assign(vi.fn(), { error: vi.fn() }))
+vi.mock('sonner', () => ({ toast: toastMock }))
 
 vi.mock('@/data/repositoryImport', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@/data/repositoryImport')>()
@@ -175,7 +179,7 @@ describe('a running upload comes back on open and after a reload (Atlas LB-864)'
 })
 
 describe('add-files refused with busyBatch shows that upload\'s card (Atlas LB-864)', () => {
-  it('the refusal message shows, and the card switches to the busy batch so Cancel is one click away', async () => {
+  it('the refusal shows as a message, and the card switches to the busy batch so Cancel is one click away', async () => {
     statusMock.mockResolvedValue({
       ok: true,
       lines: [],
@@ -208,7 +212,9 @@ describe('add-files refused with busyBatch shows that upload\'s card (Atlas LB-8
     await act(async () => Promise.resolve())
     await act(async () => Promise.resolve())
 
-    expect(host.textContent).toContain('Your upload of Contract.pdf and 8 more files is still in process…')
+    expect(toastMock).toHaveBeenCalledWith("Another upload is in progress. Try again once it's done.")
+    // said once, in the message area: the server's words are not drawn on the card too
+    expect(host.textContent).not.toContain('still in process')
     const cancelBtn = [...host.querySelectorAll('button')].find((b) => b.textContent === 'Cancel')
     expect(cancelBtn).toBeTruthy()
     await act(async () => cancelBtn?.click())

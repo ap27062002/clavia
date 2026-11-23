@@ -1,0 +1,151 @@
+{
+ "slice": "slice.legal-repository-import-upload-busy-says-so",
+ "book": "prd",
+ "inventory": "prd-work/inventory.json",
+ "made_at": "2026-11-23T07:56:43Z",
+ "seeds": [
+  "legal-repository-import.add-from-device.r.a-second-upload-while-one-runs",
+  "legal-repository-import.add-from-device.r.a-second-upload-while-one-runs"
+ ],
+ "rows": [
+  {
+   "id": "dec.2026-11-15.upload-in-the-corner-with-upload-details",
+   "kind": "decision",
+   "page": "decisions/dec.2026-11-15.upload-in-the-corner-with-upload-details.md",
+   "why": [
+    "named by legal-repository-import.add-from-device.r.a-second-upload-while-one-runs"
+   ]
+  },
+  {
+   "id": "legal-repository-import",
+   "kind": "thing",
+   "page": "part-6-vault/legal-repository-import/00-about.md",
+   "why": [
+    "thing of legal-repository-import.add-from-device.r.a-second-upload-while-one-runs"
+   ]
+  },
+  {
+   "id": "legal-repository-import.add-from-connection.k.input-while-busy",
+   "kind": "case",
+   "page": "part-6-vault/legal-repository-import/add-from-connection.md",
+   "why": [
+    "names legal-repository-import.add-from-device.r.a-second-upload-while-one-runs"
+   ]
+  },
+  {
+   "id": "legal-repository-import.add-from-device",
+   "kind": "action",
+   "page": "part-6-vault/legal-repository-import/add-from-device.md",
+   "why": [
+    "action of legal-repository-import.add-from-device.r.a-second-upload-while-one-runs"
+   ]
+  },
+  {
+   "id": "legal-repository-import.add-from-device.k.input-while-busy",
+   "kind": "case",
+   "page": "part-6-vault/legal-repository-import/add-from-device.md",
+   "why": [
+    "names legal-repository-import.add-from-device.r.a-second-upload-while-one-runs"
+   ]
+  },
+  {
+   "id": "legal-repository-import.add-from-device.r.a-second-upload-while-one-runs",
+   "kind": "rule",
+   "page": "part-6-vault/legal-repository-import/add-from-device.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-repository-import.add-from-device.x.a-second-batch",
+   "kind": "example",
+   "page": "part-6-vault/legal-repository-import/add-from-device.md",
+   "why": [
+    "named by legal-repository-import.add-from-device.r.a-second-upload-while-one-runs"
+   ]
+  },
+  {
+   "id": "legal-repository-import.f.batch",
+   "kind": "field",
+   "page": "part-6-vault/legal-repository-import/00-about.md",
+   "why": [
+    "named by legal-repository-import.add-from-device.r.a-second-upload-while-one-runs"
+   ]
+  },
+  {
+   "id": "legal-repository-import.s.in-process",
+   "kind": "state",
+   "page": "part-6-vault/legal-repository-import/00-about.md",
+   "why": [
+    "named by legal-repository-import.add-from-device.r.a-second-upload-while-one-runs"
+   ]
+  }
+ ],
+ "code": [
+  {
+   "file": "be:entities/ENTITY_TYPE/legal_repository_document_3.json",
+   "why": [
+    "names table legal_repository_import"
+   ],
+   "version": 3,
+   "highest": 3
+  },
+  {
+   "file": "be:entities/ENTITY_TYPE/legal_repository_import_3.json",
+   "why": [
+    "names table legal_repository_import"
+   ],
+   "version": 3,
+   "highest": 3
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af6f0d52b51f02afcc9084b_8.json",
+   "why": [
+    "names table legal_repository_import"
+   ],
+   "version": 8,
+   "highest": 8
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af6f0ddf3a78544d06d13b3_11.json",
+   "why": [
+    "names table legal_repository_import"
+   ],
+   "version": 11,
+   "highest": 11
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af6f0e9f3a78544d06d173a_13.json",
+   "why": [
+    "names table legal_repository_import"
+   ],
+   "version": 13,
+   "highest": 13
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af6f0ea2b51f02afcc91098_14.json",
+   "why": [
+    "names table legal_repository_import"
+   ],
+   "version": 14,
+   "highest": 14
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af6f0ec2b51f02afcc911ad_7.json",
+   "why": [
+    "names table legal_repository_import"
+   ],
+   "version": 7,
+   "highest": 7
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6afb456e3f798f3a6f5f5042_6.json",
+   "why": [
+    "names table legal_repository_import"
+   ],
+   "version": 6,
+   "highest": 6
+  }
+ ],
+ "json_paths": []
+}

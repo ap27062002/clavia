@@ -7,7 +7,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 - Inventory: `prd-work/inventory.json`
 - Made: 2026-11-02T21:26:38Z
 
-**502 confirmed, 0 still to check, 488 dropped.**
+**503 confirmed, 0 still to check, 488 dropped.**
 
 ## Counts
 
@@ -15,14 +15,14 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 |---|---|
 | privacy | 8 |
 | part-way | 1 |
-| normal | 493 |
+| normal | 494 |
 
 | kind | rows |
 |---|---|
 | missing-action | 93 |
 | marked-not-built | 14 |
 | missing-screen-control | 63 |
-| rule-differs | 294 |
+| rule-differs | 295 |
 | privacy | 1 |
 | access | 19 |
 | stale-code | 9 |
@@ -231,6 +231,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | slice.legal-repository-import-add-from-device | 5 |
 | slice.legal-repository-import-add-signed-in-clavia | 1 |
 | slice.legal-repository-import-check | 1 |
+| slice.legal-repository-import-upload-busy-says-so | 1 |
 | slice.legal-repository-list-count | 1 |
 | slice.legal-repository-list-end-date-range | 7 |
 | slice.legal-repository-list-group | 6 |
@@ -358,7 +359,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | part-1-chat | 71 |
 | part-2-playbooks | 74 |
 | part-4-requests | 195 |
-| part-6-vault | 92 |
+| part-6-vault | 93 |
 | part-9-settings | 16 |
 | screens | 54 |
 
@@ -381,7 +382,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 |---|---|---|---|---|---|---|
 | rule-differs:legal-request.r.a-fully-signed-request-moves-itself | rule-differs | legal-request.r.a-fully-signed-request-moves-itself | [decided] When every document is signed, the request moves itself to Signed and leaves the dashboard: When the last document on a request that needs signing is signed, the system shall move the request to Signed itself, with nobody pressing anything. | The highest saved signing run (Signing v18) never moves the status to done: on the last signature it keeps the S-30 branch (status picks only signature, waiting or negotiation) and writes the Activity line 'everything on this request is signed: mark it completed when you are ready'. LB-838 says the live tenant already moves it; if so, the repo export of that version is missing and is owed in the slice's PR. | be:entities/WORKFLOW_DEFINITION/6addd56ffabd1f57db884308_18.json "String k = outN == n ? 'signature'" | slice.legal-request-signed-moves-itself |
 
-## Confirmed: normal (493)
+## Confirmed: normal (494)
 
 | id | kind | book id | target says | code does | source | slice |
 |---|---|---|---|---|---|---|
@@ -803,6 +804,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | rule-differs:legal-repository-document.set-end-date.r.clear-empties-the-end-date.list-reads-again | rule-differs | legal-repository-document.set-end-date.r.clear-empties-the-end-date | a cleared End date shows under No end date of its own; read back, the person goes back to the list and the row shows End date "—" and the End date chip counts it under No end date of its own (legal-repository-document.set-end-date.x.a-wrong-end-date-is-cleared); a picked day reads the same way back on the list (legal-repository-document.set-end-date.x.a-dpa-gets-its-end-date) | after a save the details page reads only its own document again; the list's answers stay in the query cache for 30 seconds (the SDK's staleTime), so going back within that time shows the old End date, status and End date chip counts until a new sort, filter or grouping asks again (Atlas LB-845, LB-846, LB-847) | fe:clavia/repository/RepositoryDocumentPage.tsx "void doc.refetch()" | slice.repository-end-date-list-and-menu |
 | rule-differs:legal-repository-document.set-terminated.r.undo-clears-the-date.undo-link-not-the-status-field | rule-differs | legal-repository-document.set-terminated.r.undo-clears-the-date | When a Legal user picks the other choice in a terminated document's Status field, the system shall clear its termination date | a terminated document's Status showed no dropdown at all: only "Terminated · <date>" with an inline Undo link beside it, so the other choice could not be picked from the Status field as the rule and its example legal-repository-document.set-terminated.x.ana-undoes-it-next-day say (Atlas LB-871) | fe:clavia/repository/RepositoryDocumentPage.tsx "onPick={(value) => void run({ op: 'terminated', value })}" | slice.lb-871-repository-status-dropdown |
 | rule-differs:legal-repository-import.add-from-connection.t.sharepoint.add-from-head | rule-differs | legal-repository-import.add-from-connection.t.sharepoint | legal-repository-import.add-from-connection.t.sharepoint / .t.google-drive: "SharePoint, under Add from" / "Google Drive, under Add from"; prd/screens/part-6-vault.md screen.repository-upload-menu.sharepoint / .google-drive: "the Upload menu, under the label Add from" | the Upload menu listed a connected drive under a plain rule separator, with the bare label ("SharePoint" or "Google Drive"), disabled, no "Add from" heading and no brand logo | fe:clavia/repository/RepositoryListScreen.tsx "items.push({ rule: true })" | slice.repository-look-matches-prototype |
+| rule-differs:legal-repository-import.add-from-device.r.a-second-upload-while-one-runs.upload-busy-says-so | rule-differs | legal-repository-import.add-from-device.r.a-second-upload-while-one-runs | Upload is off for the uploader while a batch is processing, so a second upload cannot start; it names no tooltip for Upload while the card shows, and no case for a second upload that still reaches the server from a tab or device that has not caught up | an Upload made while another upload of the same person already runs (another tab or device) is refused by add-files with busyBatch; before this fix the chosen files were dropped with no clear message, the corner card switched to the other upload with the server's words ("Your upload of ... is still in process") in small red text, and Upload's tooltip while a batch ran read "Wait until your upload finishes, or cancel it." (Hitansh Chandra, QA, Atlas LB-996). The code on fix/lb-996-upload-busy now shows "Another upload is in progress. Try again once it's done." as Upload's tooltip while the card shows, and as a toast when a pick still gets through, with nothing sent | fe:data/repositoryImport.ts "Another upload is in progress. Try again once it's done." | slice.legal-repository-import-upload-busy-says-so |
 | rule-differs:legal-repository-import.add-from-device.r.leaving-while-files-are-sent | rule-differs | legal-repository-import.add-from-device.r.leaving-while-files-are-sent | the rule names no group size for add-files; each part sent through the uploader is imported (add-files) as soon as it is sent, so a person who leaves part way loses only the files not yet sent (Atlas LB-811) | on main, files are grouped into parts of SEND_PART (3) before each add-files call, so a part of up to 3 files is added in one call; the backend's 14 Nov fix (Atlas LB-811, backend PR unify-apps/uacode#61393) wants one add-files call per file, made as each file finishes uploading, the first call starting the batch and every later call joining it with `batch` | fe:data/repositoryImport.ts "export const SEND_PART = 3" | slice.repository-import-add-files-per-file |
 | rule-differs:legal-repository-import.r.the-card-shows-on-the-list-only.no-status-read-on-open | rule-differs | legal-repository-import.r.the-card-shows-on-the-list-only | while a batch is processing, the card shows on the Repository list only, and shows again, as it now stands, when the uploader comes back to the list (survives a reload) | on main, the corner card only ever came from a choice made in this tab: UploadEngine's mount effect called status with no batch only to read `sources` (the connected drives); a reload, or opening the list in a second tab, while the person's own upload kept running elsewhere showed no card at all, and add-files refused while that same upload ran with the ordinary 'could not be added' words, giving no way back to it | fe:clavia/repository/RepositoryUploads.tsx "which drives are connected: status answers `sources` (with no batch, only them)" | slice.lb-864-upload-corner-card-resume |
 | rule-differs:screen.repository-details.how-records-open | rule-differs | screen.repository-details | The switcher opens another document in place: When a Legal user picks a document in the switcher (opened from the document's name), the system shall open that document's details page in place; the switcher lists documents by name with "<Counterparty> · <Type>", narrows as its search is typed, and says "No documents match." when nothing does. | the app has no Repository details page and no switcher, so no record opens another document in place; the rail still holds the old Vault item, hidden this phase, and no code in app/src names the Repository | fe:clavia/railNav.ts "{ to: '/vault', label: 'Vault', icon: 'vault' }," | slice.legal-repository-details-switcher |

@@ -165,6 +165,7 @@ beforeEach(() => {
   cancelMock.mockClear()
   ackMock.mockClear()
   retryMock.mockClear()
+  toastMock.mockClear()
 })
 afterEach(async () => {
   await act(async () => root.unmount())
@@ -402,7 +403,9 @@ describe('QA fixes: forward-only bar and step, a busyBatch switch, the leave war
     expect(addFilesMock).toHaveBeenCalledTimes(1)
     expect(statusMock).not.toHaveBeenCalledWith('b-new')
     expect(card()?.textContent).toContain('Uploading 1 file')
-    expect(card()?.textContent).toContain('Your upload of LB905_Test_NDA.pdf is still in process.')
+    // the refusal is said once, in the message area, never as the server's words on the card (LB-996)
+    expect(toastMock).toHaveBeenCalledWith("Another upload is in progress. Try again once it's done.")
+    expect(card()?.textContent).not.toContain('still in process')
     // the choice's own files are not drawn as that upload's
     await act(async () => button('Show progress')!.click())
     expect(document.body.querySelector('[role="dialog"]')?.textContent).not.toMatch(/One\.pdf|Two\.pdf/)
@@ -410,6 +413,18 @@ describe('QA fixes: forward-only bar and step, a busyBatch switch, the leave war
     const leave = new Event('beforeunload', { cancelable: true })
     window.dispatchEvent(leave)
     expect(leave.defaultPrevented).toBe(false)
+  })
+
+  it('a pick that gets through while her upload still runs sends nothing and says another upload is in progress (LB-996)', async () => {
+    await startOnList()
+    const calls = addFilesMock.mock.calls.length
+    toastMock.mockClear()
+    // Upload is off, but a pick can still arrive (a SharePoint pick that finished downloading meanwhile)
+    await act(async () => button('pick')!.click())
+    await flush()
+    expect(addFilesMock).toHaveBeenCalledTimes(calls)
+    expect(toastMock).toHaveBeenCalledWith("Another upload is in progress. Try again once it's done.")
+    expect(card()?.textContent).toContain('Uploading 2 files')
   })
 
   it('the leave warning holds while a part is out and goes as soon as the last part answers, while checks still run', async () => {
@@ -500,7 +515,7 @@ describe('review round: last-part failure, closed batch ack, Cancel after a swit
     await act(async () => oldRead(answer({ batch: 'b-old', total: 3 })))
     await flush()
     expect(card()?.textContent).toContain('Uploading 3 files')
-    expect(card()?.textContent).toContain('Your upload of Old.pdf is still in process.')
+    expect(toastMock).toHaveBeenCalledWith("Another upload is in progress. Try again once it's done.")
     // Cancel goes to the upload the card shows, not this choice's own b1
     await act(async () => button('Cancel')!.click())
     await flush()
@@ -508,21 +523,6 @@ describe('review round: last-part failure, closed batch ack, Cancel after a swit
     expect(cancelMock).not.toHaveBeenCalledWith('b1')
   })
 
-  it('the refusal words of a switched card go once that upload ends', async () => {
-    statusMock.mockImplementation(async (batch) => (batch === 'b-old' ? answer({ batch, total: 3 }) : nothing()))
-    addFilesMock.mockResolvedValue({ ok: false, forbidden: false, error: 'Your upload of Old.pdf is still in process. Wait until it finishes, or cancel it.', busyBatch: 'b-old' })
-    await mount('/repository')
-    await act(async () => button('pick')!.click())
-    await flush()
-    await tick()
-    expect(card()?.textContent).toContain('still in process')
-    statusMock.mockImplementation(async (batch) =>
-      batch === 'b-old' ? answer({ batch, total: 3, added: 3, done: true, title: 'Processing completed', result: 'All 3 files added', stepNo: 0, stepLabel: '', progress: 100, canCancel: false }) : nothing(),
-    )
-    await tick()
-    expect(card()?.textContent).toContain('All 3 files added')
-    expect(card()?.textContent).not.toContain('still in process')
-  })
 })
 
 describe('a batch cancelled in another tab (r.cancel-adds-nothing)', () => {
@@ -668,7 +668,7 @@ describe('an error while the card is hidden (dec.2026-11-19.an-error-while-the-c
     expect(host.querySelector('.rp-up-x')).not.toBeNull()
   })
 
-  it('a refused first part naming her running upload switches the hidden card to that upload, shown, with its words', async () => {
+  it('a refused first part naming her running upload switches the hidden card to that upload, shown, and says so in a message', async () => {
     statusMock.mockImplementation(async (batch) => (batch === 'b-busy' ? answer({ batch, total: 6 }) : nothing()))
     let refuse: (r: AddFilesResult) => void = () => undefined
     const busy: AddFilesResult = { ok: false, forbidden: false, error: 'Your upload of 6 files is still in process.', busyBatch: 'b-busy' }
@@ -683,7 +683,8 @@ describe('an error while the card is hidden (dec.2026-11-19.an-error-while-the-c
     await act(async () => refuse(busy))
     await flush()
     await tick()
-    expect(card()?.textContent).toContain('Your upload of 6 files is still in process.')
+    expect(toastMock).toHaveBeenCalledWith("Another upload is in progress. Try again once it's done.")
+    expect(card()?.textContent).not.toContain('still in process')
     expect(card()?.textContent).toContain('Uploading 6 files')
     expect(JSON.parse(watch()!)).toEqual({ batch: 'b-busy', hidden: false })
   })

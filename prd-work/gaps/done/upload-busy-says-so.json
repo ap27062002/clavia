@@ -1,0 +1,20 @@
+[
+ {
+  "id": "rule-differs:legal-repository-import.add-from-device.r.a-second-upload-while-one-runs.upload-busy-says-so",
+  "kind": "rule-differs",
+  "book_id": "legal-repository-import.add-from-device.r.a-second-upload-while-one-runs",
+  "part": "part-6-vault",
+  "target_says": "Upload is off for the uploader while a batch is processing, so a second upload cannot start; it names no tooltip for Upload while the card shows, and no case for a second upload that still reaches the server from a tab or device that has not caught up",
+  "code_does": "an Upload made while another upload of the same person already runs (another tab or device) is refused by add-files with busyBatch; before this fix the chosen files were dropped with no clear message, the corner card switched to the other upload with the server's words (\"Your upload of ... is still in process\") in small red text, and Upload's tooltip while a batch ran read \"Wait until your upload finishes, or cancel it.\" (Hitansh Chandra, QA, Atlas LB-996). The code on fix/lb-996-upload-busy now shows \"Another upload is in progress. Try again once it's done.\" as Upload's tooltip while the card shows, and as a toast when a pick still gets through, with nothing sent",
+  "source": "fe:data/repositoryImport.ts \"Another upload is in progress. Try again once it's done.\"",
+  "severity": "normal",
+  "slice": "slice.legal-repository-import-upload-busy-says-so",
+  "feature": "feat.repository-add.scope.upload-files",
+  "level": "edge",
+  "status": "confirmed",
+  "reason": "book error: the rule keeps Upload off while a batch runs, but names no tooltip for it and has no case for a second upload that still reaches the server (another tab or device whose list has not caught up), so the refusal's words were left to the server and the card. Reported by QA (Hitansh Chandra, Atlas LB-996). The tooltip and toast words come from the QA ticket and wait on the PM team (draft change in slice.legal-repository-import-upload-busy-says-so chg.md)",
+  "found_by": "dev-loop upload-busy-says-so",
+  "hint": "",
+  "keep_near": ""
+ }
+]

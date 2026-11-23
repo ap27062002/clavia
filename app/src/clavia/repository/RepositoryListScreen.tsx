@@ -63,7 +63,7 @@ import { FoldButton, GROUP_PICTURE_PATHS, GroupButtonIcon, SourceCell, SourceIco
 import { counterpartyCell } from '@/data/repository'
 import { RepositoryShareHost, openRepositoryShare } from './RepositoryShareDialog'
 import { rowMenuItems } from './repositoryRowMenu'
-import { REPOSITORY_ACCEPT, REPOSITORY_IMPORT, UPLOAD_OFF_WHILE_HIDDEN } from '@/data/repositoryImport'
+import { REPOSITORY_ACCEPT, REPOSITORY_IMPORT, UPLOAD_BUSY, UPLOAD_OFF_WHILE_HIDDEN } from '@/data/repositoryImport'
 // the default order an upload puts the list back in (r.choosing-files-shows-the-card-at-once)
 import { DEFAULT_SORT } from '@/data/repository'
 import { UploadCornerCard } from './UploadCornerCard'
@@ -319,7 +319,7 @@ function Head({
               : offHidden
                 ? UPLOAD_OFF_WHILE_HIDDEN
                 : busy
-                  ? 'Wait until your upload finishes, or cancel it.'
+                  ? UPLOAD_BUSY
                   : REPOSITORY_IMPORT
                     ? 'Upload is starting…'
                     : 'Upload is not available yet.'
