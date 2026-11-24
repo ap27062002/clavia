@@ -126,7 +126,8 @@ describe('Upload details while the batch runs (screen.repository-upload-details.
     await draw(batch(status([...slow(6), ...reasons])))
     await press('Show progress')
     const before = dialog()
-    await press('Could not be read · 1 document failed')
+    // the only reason opens by itself (pm:request-2026-11-24-repository-upload-qa-round-4.md)
+    expect(dialog()!.querySelector('[aria-expanded="true"]')?.textContent).toContain('Could not be read')
     expect(dialog()!.textContent).toContain('Scan.pdf')
     const unreadable = {
       reason: 'unreadable',
@@ -155,5 +156,41 @@ describe('Upload details while the batch runs (screen.repository-upload-details.
     expect(dialog()!.textContent).toContain('Scan.pdf')
     expect(dialog()!.querySelector('[aria-label="Retry Scan.pdf"]')).not.toBeNull()
     expect(host.querySelector('.rp-up')?.textContent).toContain('Processing completed')
+  })
+
+  it('the only reason opens with its files showing, and one click folds it (LB-906)', async () => {
+    const three = [failed('Draft NDA.docx', 'Not signed by all parties'), failed('Side letter.pdf', 'Not signed by all parties'), failed('MSA v2.docx', 'Not signed by all parties')]
+    await draw(batch(status([...slow(1), ...three])))
+    await press('Show progress')
+    const lone = dialog()!.querySelector<HTMLButtonElement>('.rp-ud-tog')!
+    expect(lone.textContent).toContain('Not signed by all parties · 3 documents failed')
+    expect(lone.getAttribute('aria-expanded')).toBe('true')
+    expect(dialog()!.textContent).toContain('Side letter.pdf')
+    await act(async () => lone.click())
+    expect(lone.getAttribute('aria-expanded')).toBe('false')
+    expect(dialog()!.textContent).not.toContain('Side letter.pdf')
+    await act(async () => lone.click())
+    expect(lone.getAttribute('aria-expanded')).toBe('true')
+  })
+
+  it('with two reasons both stay folded (LB-906)', async () => {
+    const three = [failed('Draft NDA.docx', 'Not signed by all parties'), failed('Side letter.pdf', 'Not signed by all parties')]
+    await draw(batch(status([...slow(1), ...three, failed('Scan.pdf', 'Could not be read')])))
+    await press('Show progress')
+    const heads = [...dialog()!.querySelectorAll('.rp-ud-tog')].map((h) => h.getAttribute('aria-expanded'))
+    expect(heads).toEqual(['false', 'false'])
+    expect(dialog()!.textContent).not.toContain('Side letter.pdf')
+  })
+
+  it('a lone reason that opened by itself stays open when a second reason fails during the run (LB-906)', async () => {
+    await draw(batch(status([...slow(3), failed('Draft NDA.docx', 'Not signed by all parties')])))
+    await press('Show progress')
+    await draw(batch(status([...slow(2), failed('Draft NDA.docx', 'Not signed by all parties'), failed('Scan.pdf', 'Could not be read')])))
+    const heads = [...dialog()!.querySelectorAll('.rp-ud-tog')].map((h) => [h.textContent, h.getAttribute('aria-expanded')])
+    expect(heads).toEqual([
+      ['Not signed by all parties · 1 document failed', 'true'],
+      ['Could not be read · 1 document failed', 'false'],
+    ])
+    expect(dialog()!.textContent).toContain('Draft NDA.docx')
   })
 })

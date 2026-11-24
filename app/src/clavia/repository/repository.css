@@ -181,8 +181,8 @@
 .rp-ud-more { padding: 4px 0 4px 24px; border: 0; background: none; font: inherit; font-size: 12px; line-height: 16px; color: var(--text); text-decoration: underline; text-decoration-color: #C9C4BB; text-underline-offset: 3px; cursor: pointer; }
 .rp-ud-more:hover { color: var(--text); text-decoration-color: var(--text); }
 /* a reason's mark: the Repository's red Terminated disc, or an amber ! */
-.rp-ud-mk { flex: none; display: grid; width: 16px; height: 16px; }
-.rp-ud-mk svg { width: 16px; height: 16px; display: block; }
+.rp-ud-mk { flex: none; display: grid; width: 14px; height: 14px; }
+.rp-ud-mk svg { width: 14px; height: 14px; display: block; }
 .rp-ud-h { display: flex; align-items: center; gap: 10px; padding: 2px 0 6px; }
 .rp-ud-grp + .rp-ud-grp { padding-top: 8px; }
 .rp-ud-tog { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; height: 28px; padding: 0 4px; margin-left: -4px; border: 0; border-radius: 8px; background: none; font: inherit; font-size: 13px; font-weight: 500; line-height: 18px; color: var(--text); text-align: left; cursor: pointer; }
@@ -219,7 +219,7 @@
 .rp-note-link { font-weight: 600; color: var(--text); text-decoration: underline; text-decoration-color: #C9C4BB; text-underline-offset: 3px; }
 .rp-note-link:hover { text-decoration-color: var(--text); }
 .rp-note-link:focus-visible, .rp-note-x:focus-visible, .rp-ud-more:focus-visible { outline: 2px solid var(--focus, #3B6FD8); outline-offset: 2px; border-radius: 4px; }
-.rp-note-x { flex: none; display: grid; place-items: center; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 6px; background: none; color: var(--text-soft); cursor: pointer; }
+.rp-note-x { flex: none; display: grid; place-items: center; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 6px; background: none; color: var(--text-faint); cursor: pointer; }
 .rp-note-x:hover { background: var(--tint); color: var(--text); }
 
 /* ── the document details page (RepositoryDocumentPage, screen.repository-details) ──

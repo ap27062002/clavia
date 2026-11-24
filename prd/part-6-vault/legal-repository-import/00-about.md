@@ -969,8 +969,8 @@ then:
 proof: none
 ```
 
-#### legal-repository-import.r.the-failed-files-summary-words · Upload details lists the failed files by reason, each reason folded until opened
-**When** the uploader presses View details on the finished card, or Show progress while the batch runs, **the system shall** open a centred dialog over a dimmed page titled "Upload details"; the dialog keeps one fixed height whatever it holds, with what fits centred in it and the rest scrolling inside it under a title and footer that stay in place; while the batch runs, its subtitle reads "N files upload in process", with " · M failed" once any file has failed, each file that fails shows under its reason as it fails, the reasons come first, and below them the files still being checked, each with a spinner, under the label "Uploading · N files", which shows only when a reason sits above it; the first five of them show, then "View all N files", which shows the rest in place, and "Show fewer", which goes back to five, the choice holding until the dialog closes; once the batch has ended, the subtitle reads "Y of N files could not be added." (or "Every file that failed has now been added." once none is left); there is one section per failure reason as a plain list with no cards and no dividers, each headed by a mark, the red Terminated mark for Not signed by all parties and an amber warning mark for Could not be read, then "<Reason> · n document(s) failed" and a chevron, folded until its heading is clicked and folded again on a second click, the chevron down when folded and up when open, and each failed file's name greyed out; the reasons are Not signed by all parties and Could not be read, and its footer holds Close and Retry.
+#### legal-repository-import.r.the-failed-files-summary-words · Upload details lists the failed files by reason, each reason folded until opened unless it is the only one
+**When** the uploader presses View details on the finished card, or Show progress while the batch runs, **the system shall** open a centred dialog over a dimmed page titled "Upload details"; the dialog keeps one fixed height whatever it holds, with what fits centred in it and the rest scrolling inside it under a title and footer that stay in place; while the batch runs, its subtitle reads "N files upload in process", with " · M failed" once any file has failed, each file that fails shows under its reason as it fails, the reasons come first, and below them the files still being checked, each with a spinner, under the label "Uploading · N files", which shows only when a reason sits above it; the first five of them show, then "View all N files", which shows the rest in place, and "Show fewer", which goes back to five, the choice holding until the dialog closes; once the batch has ended, the subtitle reads "Y of N files could not be added." (or "Every file that failed has now been added." once none is left); there is one section per failure reason as a plain list with no cards and no dividers, each headed by a mark, the red Terminated mark for Not signed by all parties and an amber warning mark for Could not be read, then "<Reason> · n document(s) failed" and a chevron, folded until its heading is clicked and folded again on a second click, except that when it is the only reason in the dialog it opens with its files already showing, and stays open if another reason fails under it while the batch runs, the chevron down when folded and up when open, and each failed file's name greyed out; the reasons are Not signed by all parties and Could not be read, and its footer holds Close and Retry.
 
 ```rule
 id: legal-repository-import.r.the-failed-files-summary-words
@@ -981,7 +981,7 @@ states: []
 status: decided
 decision: dec.2026-11-18.upload-card-hides-and-notifies
 questions: []
-examples: [legal-repository-import.x.the-summary-for-two-files, legal-repository-import.x.details-while-it-runs]
+examples: [legal-repository-import.x.the-summary-for-two-files, legal-repository-import.x.details-while-it-runs, legal-repository-import.x.one-reason-opens-by-itself]
 proofs: []
 sources:
   - pm:request-2026-11-15-repository-upload-corner.md "Placement: a centred dialog over a dimmed page."
@@ -1010,6 +1010,8 @@ sources:
   - pm:request-2026-11-18-repository-upload-together-and-notice.md "→ the Terminated mark (red);"
   - pm:request-2026-11-18-repository-upload-together-and-notice.md "Could not be read"
   - pm:request-2026-11-18-repository-upload-together-and-notice.md "→ a warning mark (amber). Reasons stay folded by default, as today."
+  - pm:request-2026-11-24-repository-upload-qa-round-4.md "Only one failure group: open it by default. When Upload details has a single reason group"
+  - pm:request-2026-11-24-repository-upload-qa-round-4.md "show its files straight away instead of folded. With two or more groups, keep them folded as today."
 ```
 
 The rule keeps its id; until 2026-11-15 the summary sat on the card itself. Retrying in it is legal-repository-import.retry.
@@ -1026,6 +1028,21 @@ then:
   - the window reads "Upload details" and "2 of 5 files could not be added."
   - it shows "Not signed by all parties · 1 document failed" and "Could not be read · 1 document failed", both folded
   - after the click, "Scan 0412.pdf" shows greyed out under Could not be read and its chevron points up
+proof: none
+```
+
+```example
+id: legal-repository-import.x.one-reason-opens-by-itself
+rules: [legal-repository-import.r.the-failed-files-summary-words]
+case: figures
+states: []
+given:
+  - Priya's upload of 4 files ended with "Draft NDA.docx", "Side letter.pdf" and "MSA v2.docx" not signed by all parties, and nothing else failed
+when: she presses View details
+then:
+  - the window reads "Upload details" and "3 of 4 files could not be added."
+  - the only heading, "Not signed by all parties · 3 documents failed", is open with its chevron up, and the three names show under it greyed out
+  - one click on the heading folds it
 proof: none
 ```
 

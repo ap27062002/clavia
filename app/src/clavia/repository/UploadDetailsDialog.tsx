@@ -8,7 +8,7 @@
 // a file failed for a missing signature (LB-906: no Retry on a reason's heading). It closes only
 // through Close or Retry all: Escape and a click outside do nothing
 // (r.upload-details-closes-only-by-close-or-retry-all), where the prototype closes.
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import ClaviaDialog from '@/clavia/shared/ClaviaDialog'
 import { MARK } from '@/clavia/shared/WorkingCard'
 import {
@@ -70,6 +70,15 @@ export function UploadDetailsDialog({ b, api, onClosed }: { b: UploadBatch; api:
   // only the heading first when the dialog opened takes focus: one that first shows during the run
   // never pulls focus off View all or Close (hp.new-reason-steals-focus)
   const [focusFirst] = useState(() => sections[0]?.label ?? '')
+  // a reason is folded until its heading is clicked, except the only one, which opens with its
+  // files showing (legal-repository-import.r.the-failed-files-summary-words)
+  const isOpen = (label: string) => open[label] ?? sections.length === 1
+  // a lone reason that opened by itself stays open when a second reason fails under it during the
+  // run, rather than folding away while she reads it
+  const lone = sections.length === 1 ? sections[0]!.label : ''
+  useEffect(() => {
+    if (lone) setOpen((o) => (lone in o ? o : { ...o, [lone]: true }))
+  }, [lone])
   // five files, then the link; at five or fewer the link goes and every file shows, so N in the
   // link is always the files it would show (hp.view-all-as-the-list-shrinks)
   const capped = queue.length > IN_PROCESS_SHOWN
@@ -94,9 +103,9 @@ export function UploadDetailsDialog({ b, api, onClosed }: { b: UploadBatch; api:
                   key={`${g.reason}:${g.label}`}
                   g={g}
                   first={!!focusFirst && g.label === focusFirst}
-                  isOpen={!!open[g.label]}
+                  isOpen={isOpen(g.label)}
                   pending={pending}
-                  onToggle={() => setOpen((o) => ({ ...o, [g.label]: !o[g.label] }))}
+                  onToggle={() => setOpen((o) => ({ ...o, [g.label]: !isOpen(g.label) }))}
                   onRetry={(names) => api.retry(b.key, names)}
                 />
               ))}

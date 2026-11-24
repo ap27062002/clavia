@@ -227,7 +227,8 @@ describe('Upload details (r.the-failed-files-summary-words, legal-repository-imp
   it('while the batch runs (Show progress): the reasons first, then the label and the files in process with a spinner, and Retry off', () => {
     const lines = [localLine('A.pdf', 'added'), localLine('B.pdf', 'in-process')]
     const html = details(batch({ status: status({ lines, summary: [unreadable], retryAll: true }), local: [localLine('C.pdf', 'sending')] }))
-    expect(text(html)).toMatch(/^Upload details 2 files upload in process · 2 failed Could not be read · 2 documents failed Uploading · 2 files B\.pdf C\.pdf Close Retry$/)
+    // the only reason opens with its files showing (pm:request-2026-11-24-repository-upload-qa-round-4.md)
+    expect(text(html)).toMatch(/^Upload details 2 files upload in process · 2 failed Could not be read · 2 documents failed Scan\.pdf Twice\.pdf Uploading · 2 files B\.pdf C\.pdf Close Retry$/)
     expect(html).toContain('aria-label="Files in process"')
     expect(html.match(/aria-label="Uploading"/g)).toHaveLength(2)
     expect(html).toMatch(/<button[^>]*disabled=""[^>]*>Retry<\/button>/)
