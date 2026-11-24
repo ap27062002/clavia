@@ -94,10 +94,10 @@ const endDateButton = () => {
 }
 // a day button in the open calendar, matched by its full accessible label (e.g. "20 November 2026")
 const dayButton = (date: Date) =>
-  [...document.querySelectorAll<HTMLButtonElement>('.cv-cal-d')].find((b) =>
+  [...document.querySelectorAll<HTMLButtonElement>('[data-calendar-day]')].find((b) =>
     b.getAttribute('aria-label')?.endsWith(date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })),
   )!
-const nextMonth = () => document.querySelector<HTMLButtonElement>('.cv-cal-nav[aria-label="Next month"]')!
+const nextMonth = () => document.querySelector<HTMLButtonElement>('[data-calendar] [aria-label="Next month"]')!
 
 describe('End date vs the Signed date (LB-877)', () => {
   it('refuses a day before the Signed date, shows the inline error, and sends nothing', async () => {
@@ -105,10 +105,10 @@ describe('End date vs the Signed date (LB-877)', () => {
     // 15 Nov 2026 is in the month already shown (the current End date, 20 Nov 2026) and before
     // the Signed date (1 Dec 2026)
     await act(async () => dayButton(new Date(2026, 10, 15)).click())
-    const err = document.querySelector('.cv-cal-err')
+    const err = document.querySelector('[data-calendar-error]')
     expect(err?.textContent).toBe("End date can't be before the signed date (1 Dec 2026).")
     // refused in place: the calendar is still open, and no save was attempted
-    expect(document.querySelector('.cv-cal')).not.toBeNull()
+    expect(document.querySelector('[data-calendar]')).not.toBeNull()
     expect(save).not.toHaveBeenCalled()
   })
 
@@ -117,17 +117,17 @@ describe('End date vs the Signed date (LB-877)', () => {
     await act(async () => nextMonth().click())
     // 1 Dec 2026 — exactly the Signed date, not before it
     await act(async () => dayButton(new Date(2026, 11, 1)).click())
-    expect(document.querySelector('.cv-cal-err')).toBeNull()
+    expect(document.querySelector('[data-calendar-error]')).toBeNull()
     expect(save).toHaveBeenCalledWith(expect.objectContaining({ op: 'endDate', value: '2026-12-01' }))
     // a successful pick closes the calendar
-    expect(document.querySelector('.cv-cal')).toBeNull()
+    expect(document.querySelector('[data-calendar]')).toBeNull()
   })
 
   it('refuses from the "Today" shortcut too, when today is before the Signed date', async () => {
     vi.setSystemTime(new Date(2026, 10, 16))
     await act(async () => endDateButton().click())
-    await act(async () => document.querySelector<HTMLButtonElement>('.cv-cal-foot .mx-link')!.click())
-    expect(document.querySelector('.cv-cal-err')?.textContent).toBe("End date can't be before the signed date (1 Dec 2026).")
+    await act(async () => document.querySelector<HTMLButtonElement>('[data-calendar-foot] button')!.click())
+    expect(document.querySelector('[data-calendar-error]')?.textContent).toBe("End date can't be before the signed date (1 Dec 2026).")
     expect(save).not.toHaveBeenCalled()
     vi.useRealTimers()
   })

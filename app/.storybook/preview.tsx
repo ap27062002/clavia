@@ -1,4 +1,6 @@
+import * as React from 'react'
 import type { Preview } from '@storybook/react'
+import { TooltipProvider } from '../src/components/ui/tooltip'
 
 // The real stylesheets, in the order main.tsx loads them. Without these every story renders
 // unstyled and the point of the exercise — seeing the component as it actually looks — is
@@ -14,6 +16,18 @@ import '../src/index.css'
 import '../src/clavia/theme.css'
 import '../src/clavia/clavia.css'
 
+// A story with `parameters: { focusFirst: true }` starts with keyboard focus on its first
+// control, so its Focus story shows the focus ring. Browsers draw it only after a key press.
+function FocusFirst({ children }: { children: React.ReactNode }) {
+  const box = React.useRef<HTMLDivElement>(null)
+  React.useEffect(() => {
+    box.current
+      ?.querySelector<HTMLElement>('button:not([disabled]), a[href], input, textarea, [tabindex="0"]')
+      ?.focus({ focusVisible: true } as FocusOptions)
+  }, [])
+  return <div ref={box}>{children}</div>
+}
+
 const preview: Preview = {
   parameters: {
     controls: { expanded: true },
@@ -24,10 +38,18 @@ const preview: Preview = {
   // Every story renders inside `.cv-app` — clavia.css scopes nearly everything to it, so a
   // component mounted outside it is unstyled no matter what is imported above.
   decorators: [
-    (Story) => (
-      <div className="cv-app" style={{ padding: 24 }}>
-        <Story />
-      </div>
+    (Story, { parameters }) => (
+      <TooltipProvider>
+        <div className="cv-app" style={{ padding: 24 }}>
+          {parameters.focusFirst ? (
+            <FocusFirst>
+              <Story />
+            </FocusFirst>
+          ) : (
+            <Story />
+          )}
+        </div>
+      </TooltipProvider>
     ),
   ],
 }

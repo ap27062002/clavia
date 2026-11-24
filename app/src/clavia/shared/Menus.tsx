@@ -7,7 +7,7 @@
 import { useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { DialogEscapeOwner } from './ClaviaDialog'
-import { onPressInFrame } from '@/clavia/chat/menuOutside'
+import { onPressInFrame } from '@/lib/menuOutside'
 
 /** Which control a menu is open under, as state a button can own. */
 export function useMenuAnchor() {

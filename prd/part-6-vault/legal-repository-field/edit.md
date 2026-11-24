@@ -163,7 +163,7 @@ proofs: []
 sources:
   - pm:answers.md "Custom date fields still don't have any clear option."
   - pm:answers.md "the calendar's Clear link beside Today, as End date's calendar has, shown only while the field holds a day"
-  - fe:clavia/shared/DatePicker.tsx "{onClear && value && ("
+  - fe:components/ui/date-picker.tsx "{onClear && value && ("
 ```
 
 #### legal-repository-field.edit.r.picking-the-same-day · Picking the day already saved changes nothing
@@ -204,7 +204,7 @@ proofs: []
 sources:
   - pm:request-2026-11-12-repository.md "Intake's date picker saves today when Today is clicked, while the earlier answer said Today only scrolls. Which wins?"
   - pm:request-2026-11-12-repository.md "Match Intake exactly"
-  - fe:clavia/shared/DatePicker.tsx "onClick={() => choose(new Date())}"
+  - fe:components/ui/date-picker.tsx "onClick={() => choose(new Date())}"
 ```
 
 #### legal-repository-field.edit.r.the-value-and-last-updated-save-together · The value and Last updated are saved in one write of the document row

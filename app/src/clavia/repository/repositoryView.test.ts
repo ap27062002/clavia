@@ -246,7 +246,7 @@ describe('the range calendar looks as the design draws it (LB-855)', () => {
   // sure this calendar picker and all is same as it is for the intake fields"), so it now reuses
   // DatePicker.tsx's own WEEKDAYS rather than a row of its own.
   it('heads the weeks with DatePicker.tsx\'s own two-letter weekdays, Monday first', async () => {
-    const { WEEKDAYS } = await import('@/clavia/shared/DatePicker')
+    const { WEEKDAYS } = await import('@/components/ui/calendar')
     expect(WEEKDAYS.join(' ')).toBe('Mo Tu We Th Fr Sa Su')
   })
 })

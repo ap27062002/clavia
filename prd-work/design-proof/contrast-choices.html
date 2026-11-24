@@ -1,0 +1,58 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Faint text choices</title>
+<style>
+body{font:14px/1.5 Geist,system-ui,sans-serif;margin:24px;color:#1C1B19;background:#fff}
+h2{font-size:15px;margin:28px 0 8px}
+.row{display:flex;gap:16px;flex-wrap:wrap}
+.card{border:1px solid #E6E2DC;border-radius:8px;padding:14px 16px;width:300px}
+.card b{display:block;font-size:12px;margin-bottom:8px}
+.title{color:#1C1B19;font-weight:600}
+.soft{color:#6B6862}
+.rail{background:#0D1F16;border-radius:8px;padding:12px 16px;width:300px}
+.rail .on{color:rgba(227,216,194,1)}
+.rail .item{padding:4px 8px;border-radius:6px}
+.rail .item.hover{background:rgba(227,216,194,.06)}
+.ratio{font-size:12px;margin-top:8px}
+.bad{color:#B3261E}.ok{color:#1E7A3E}
+</style></head><body>
+<h1 style="font-size:18px">Faint text: 3 choices</h1>
+<p class="soft">Each card shows a comment line as the app draws it. The grey line under the title is "faint text". It is used 1,276 times in the app and prototype.</p>
+
+<h2>1. Main app: faint text on white and on the warm grey</h2>
+<div class="row">
+  <div class="card"><b>A. Today: #9A968E</b>
+    <div class="title">Indemnity cap looks low</div><div style="color:#9A968E">Priya · 2 hours ago · 3 replies</div>
+    <div style="background:#F4F2EF;margin-top:8px;padding:6px;border-radius:6px;color:#9A968E">On the warm grey: Last edited 21 Nov</div>
+    <div class="ratio bad">2.95 on white, 2.64 on grey. Fails (needs 4.5)</div></div>
+  <div class="card"><b>B. Darker: #716E68 (recommended)</b>
+    <div class="title">Indemnity cap looks low</div><div style="color:#716E68">Priya · 2 hours ago · 3 replies</div>
+    <div style="background:#F4F2EF;margin-top:8px;padding:6px;border-radius:6px;color:#716E68">On the warm grey: Last edited 21 Nov</div>
+    <div class="ratio ok">5.0 on white, 4.5 on grey. Passes</div></div>
+  <div class="card"><b>C. Merge into "soft" text: #6B6862</b>
+    <div class="title">Indemnity cap looks low</div><div style="color:#6B6862">Priya · 2 hours ago · 3 replies</div>
+    <div style="background:#F4F2EF;margin-top:8px;padding:6px;border-radius:6px;color:#6B6862">On the warm grey: Last edited 21 Nov</div>
+    <div class="ratio ok">5.5 on white. Passes, but one less grey level</div></div>
+</div>
+
+<h2>2. Gold text on the warm grey</h2>
+<div class="row">
+  <div class="card" style="background:#F4F2EF"><b>A. Today: #847347</b><div style="color:#847347;font-weight:500">View playbook</div><div class="ratio bad">4.15. Fails on grey (passes on white)</div></div>
+  <div class="card" style="background:#F4F2EF"><b>B. A bit darker: #7D6D43 (recommended)</b><div style="color:#7D6D43;font-weight:500">View playbook</div><div class="ratio ok">4.5. Passes on both</div></div>
+</div>
+
+<h2>3. Faint text in the dark side menu</h2>
+<div class="row">
+  <div class="rail"><b style="color:#E3D8C2;font-size:12px">A. Today: 40% sand</b>
+    <div class="item on">Contracts</div><div class="item" style="color:rgba(227,216,194,.40)">Archived · 12</div><div class="item hover" style="color:rgba(227,216,194,.40)">Settings (hovered)</div>
+    <div class="ratio" style="color:#ffb4ab">3.0. Fails</div></div>
+  <div class="rail"><b style="color:#E3D8C2;font-size:12px">B. 58% sand (recommended)</b>
+    <div class="item on">Contracts</div><div class="item" style="color:rgba(227,216,194,.58)">Archived · 12</div><div class="item hover" style="color:rgba(227,216,194,.58)">Settings (hovered)</div>
+    <div class="ratio" style="color:#9be3b0">4.5. Passes</div></div>
+</div>
+
+<h2>4. Word add-in review: faint text</h2>
+<div class="row">
+  <div class="card"><b>A. Today: #8F8A85</b><div class="title">Limitation of liability</div><div style="color:#8F8A85">Matches playbook · 1 note</div><div class="ratio bad">3.4. Fails</div></div>
+  <div class="card"><b>B. Darker: #74706C (recommended)</b><div class="title">Limitation of liability</div><div style="color:#74706C">Matches playbook · 1 note</div><div class="ratio ok">4.5. Passes</div></div>
+</div>
+</body></html>

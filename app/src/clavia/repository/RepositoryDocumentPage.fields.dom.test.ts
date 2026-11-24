@@ -108,7 +108,7 @@ describe('Document Fields order (LB-887, minus Renewal and Last renewal per LB-8
     const btn = rowFor('End date').querySelector<HTMLButtonElement>('.rqd-v button')!
     expect(btn.textContent).toBe('Set')
     await act(async () => btn.click())
-    expect(document.querySelector('.cv-cal')).not.toBeNull()
+    expect(document.querySelector('[data-calendar]')).not.toBeNull()
   })
 })
 

@@ -14,6 +14,7 @@ The one true copy of Clavia's tokens and icons. The prototype and the React app 
 | `read-tokens.mjs` | reads `tokens.json` with every `{name}` alias followed to its value |
 | `check-same-look.mjs` | proves a token change kept the look: every CSS colour matches a git ref (main) |
 | `engine-names.json` | the engine's own names (`app/src/index.css`, never edited) and the Clavia token each follows. `copy.mjs` writes them into the app's `tokens.css`, on `:root` and in every theme |
+| `check-parts-reach.mjs` | proves a theme reaches every part: runs every Storybook story in headless Chrome |
 | `use-tokens-for-near-colours.mjs` | swaps a raw colour for the token it copies, matched by job |
 | `use-job-tokens.mjs` | moves code off old multi-job names (`gold`, `tint`) onto job tokens |
 
@@ -28,8 +29,8 @@ did several jobs stay as aliases while open PRs still use them: `gold` is `{acce
 
 Not yet. A theme can only change a colour that reads a token.
 
-- `node design/count-raw-colours.mjs` gives the totals. On 24 Nov 2026 it found 1512 raw
-  colours to move in the app and 2266 in the prototype. About 61% and 63% of the places that set
+- `node design/count-raw-colours.mjs` gives the totals. On 24 Nov 2026 it found 1510 raw
+  colours to move in the app and 2266 in the prototype. About 62% and 63% of the places that set
   a colour use a token. It leaves 4 files alone on purpose and says why.
 - `node design/theme-reach.mjs` prints a CSS block that paints every token a loud colour.
   Paste it into a running page. Whatever stays beige or grey does not follow a theme: either a

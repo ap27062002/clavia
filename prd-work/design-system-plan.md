@@ -44,11 +44,13 @@ clause card. Today those live inside the screens, so a screen and its look canno
 
 ### 0. Agree the feel (with the chief designers)
 
-On 23 Nov 2026 these were set to the recommended answer, so the work could go on. Any of
-them can change after the designers look: a change is a token value, not a rebuild.
+On 23 Nov 2026 these were set to the recommended answer, so the work could go on. On 24 Nov
+2026 Saumya Pandey, PM and developer on Legal Brain, confirmed all of them after seeing the
+parts live in Storybook ("choose recommended for all"). Any of them can still change after the
+designers look: a change is a token value, not a rebuild.
 
-- [ ] Share the mood board. It has 6 boards: the feel, the parts, desktop, tablet, phone, and
-  Word. **Waiting on Saumya:** only the owner can share it, from the page's Share menu.
+- [x] Share the mood board. It has 6 boards: the feel, the parts, desktop, tablet, phone, and
+  Word. **Approved by Saumya Pandey on 24 Nov 2026.**
 - [x] Pick the direction. **Picked: Clavia (today's look).** It is what the product already
   uses, so nothing moves. Ink and Night stay on the board as proof that a theme swap works.
 - [x] Decide light only, or light and dark. **Picked: light only.** The copilot needs light
@@ -79,8 +81,13 @@ measure first, then grow the reach, then rename by job.
   fold are not measured. The app's own screens need a tenant sign-in, except the login page:
   there the engine mapping changes nothing you can see (`prd-work/design-proof/app-login-page.jpg`).
 - [x] **Contrast check on the real pairs.** `design/check-contrast.mjs`: 24 pairs, checked in
-  the base look and in the review theme, 9 known failures with an owner and a date. Runs on push
-  (in `.githooks/pre-push`, not in CI).
+  the base look and in the review theme. Runs on push (in `.githooks/pre-push`, not in CI).
+  It had 9 known failures. On 24 Nov 2026 Saumya Pandey picked the darker values (shown side by
+  side in `prd-work/design-proof/contrast-choices.html`), so all 24 pairs now pass 4.5:1:
+  `text-faint` #9A968E to #716E68, `accent` (and so `gold`) #847347 to #7D6D43,
+  `rail-text-faint` 40% to 58% sand, and the review's `text-faint` #8f8a85 to #726e6a. The cost:
+  faint text is now close to soft text (5.1:1 and 5.5:1 on white), so the app has nearly 2 grey
+  levels, not 3. `link` and `focus-ring` keep #847347; they already passed.
 - [x] **Point near-copies at their token.** `design/use-tokens-for-near-colours.mjs` swapped
   191 colours in 8 app CSS files for the token they copy (every channel within 2). It matches
   by job: the CSS property says text, fill or line, and the selector tells hover from rest and
@@ -146,8 +153,11 @@ Built on 23 Nov 2026. Two choices differ from the first plan, both to reuse what
 - [x] **`components/ui/`: small parts.** All 28 planned parts exist, each with a story.
   - New: `Box`, `Stack` (`HStack`, `VStack`), `Text`, `Heading`, `IconButton` (its `label` is
     required by its type), `Link`, `Field` (wires label, help, error and aria-invalid),
-    `Combobox` (cmdk in the Radix popover), `StatusBadge`, `EmptyState`, and `toast` (new
-    code imports it, never sonner; 48 files still import sonner directly and move in step 5).
+    `Combobox` (cmdk in the Radix popover), `StatusBadge` and `EmptyState`. A `toast` wrapper
+    was dropped in review on 24 Nov 2026: nothing called it. Step 5 adds it with its first caller.
+  - Parts hold no business words or rules (review, 24 Nov 2026). `StatusBadge` takes a tone and a
+    word, and `RequestCard`, `ClauseCard` and `CommentCard` take the screen's own badge, due words
+    and labels, so each screen keeps its own status list.
   - `Button` gained `loading` and `disabledReason`: the button stays focusable, ignores clicks,
     and gives the reason in a tooltip and to screen readers.
   - Already there (shadcn): `Input`, `Textarea`, `Select`, `Checkbox`, `Radio` (radio-group),
@@ -257,6 +267,12 @@ from screen readers, and the combobox searched hidden values. The first round:
 - [ ] Track the number of raw colours with `node design/count-raw-colours.mjs`. Today
   1,434 to move in the app (1,662 before step 1). The goal is 0, not counting the 4 files left
   alone on purpose.
+- [ ] Moving a screen is a rewrite where a part renamed things (review of 24 Nov 2026):
+  - `EmptyState`: the old `clavia/shared/EmptyState` has `line` and `actions[]`, the new one has
+    `description`, `primaryAction` and `secondaryAction`. The old one draws the alert icon itself
+    for `tone="error"`; the new one takes the icon from the screen.
+  - `Composer` sends on Enter. The review screen's `CommentComposer` sends on Cmd/Ctrl+Enter.
+    Open question for the PM: which one should every comment box use?
 
 ### 6. Prove it
 
@@ -290,14 +306,27 @@ hard-won lessons, and where the plan uses them.
 3. **Dark mode?** Step 0 picked light only. The tokens make the colours one more block. But
    the copilot needs light today: the Storybook setup says its light colour scheme is
    load-bearing. So dark mode is more work than a block. The Night board shows the idea only.
-4. **Who owns `index.css` and `components/ui`?** Answered for now by layering: `index.css` is
-   never edited, and `clavia/tokens.css` (loaded after it) points the engine's names at Clavia
-   tokens. `components/ui` was edited (Button, the shadow and dimmer classes). If the engine's
-   next "UnifyApps publish" rewrites `components/ui`, those edits need to be put back. Sujal
-   Aggarwal should confirm this is acceptable.
-5. **Book id. This needs a decision before any PR.** Most of this work changes nothing a person
-   sees, but 2 parts do: the engine mapping (shadcn parts and the Word pane's copilot buttons
-   move to Clavia's colours), and the date picker moving onto Radix (same behaviour, rebuilt).
-   The project rule says work that changes behaviour starts only with a book id. My pick: file
-   the visible pieces as their own PR under a book id the PM team gives, and send the invisible
-   pieces (checks, token moves) without one.
+4. **Who owns `index.css` and `components/ui`? Answered: we do.** The app's README lists the
+   only files the engine re-syncs: `vite.config.ts`, `src/main.tsx` and `src/@unifyapps/`.
+   `components/ui` and `index.css` are not on that list. Git agrees: the engine bot made 133
+   publishes, and only the first ("publish v2", 27 Oct 2026) touched `components/ui`, when it
+   created the folder. Sujal Aggarwal edited `ui/sheet.tsx` himself on 11 Nov (LB-541). So
+   editing `components/ui` is normal work. `index.css` is still never edited: the layer in
+   `clavia/tokens.css` keeps our changes in our own file. Confirmed by Saumya Pandey, developer
+   and PM, on 24 Nov 2026.
+5. **Book id. Answered on 24 Nov 2026 by Saumya Pandey ("choose recommended for all").**
+   - PR 847 and PR 848 (checks and token moves): no book id. They change nothing a person sees.
+   - PR 849 (engine colours, and the 24 Nov contrast values): no book id. No book page covers
+     how the app looks, and no rule's behaviour changes. The PR says so.
+   - PR 850 (parts, and the date picker rebuilt on Radix with the same behaviour): the screens
+     it draws, `screen.repository-details.end-date` (and its `-day`, `-clear` and `-today`
+     controls), `screen.repository-details.custom-date-day` (and `-clear`, `-today`),
+     `screen.repository-end-date-calendar`, `screen.repository-list.filter-end-date` and
+     `screen.intake-list.due-button`. The rules it must keep include
+     `legal-repository-document.set-end-date.r.a-picked-day-is-the-end-date` and
+     `legal-repository-document.set-end-date.r.clear-empties-the-end-date`.
+6. **Who reviews the date picker rebuild?** Picked: the normal review on PR 850. It carries the
+   date picker's own tests and the moved Repository and Intake tests. No extra step.
+7. **Turn on `.githooks/pre-push`?** It is not executable on `main` (mode 644), so it never runs.
+   Picked: leave it as it is in these PRs. Turning it on would start blocking every push that
+   fails its checks, so it is a team change of its own.

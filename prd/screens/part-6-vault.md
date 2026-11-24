@@ -271,7 +271,7 @@ and that one has a Today link, which saves today as Intake's does.
 **screen.repository-details.custom-date-clear** empties a custom date the same way (pm:answers.md "Custom date fields still don't have any clear option.").
 Every calendar and date picker here is Intake's own (see screen.intake-list.due-button), in full,
 not only the controls listed: its heading zooms out to months and then years
-(fe:clavia/shared/DatePicker.tsx "onClick={() => setView(view === 'day' ? 'month' : 'year')}"),
+(fe:components/ui/calendar.tsx "the heading is the way up (day, month, year)"),
 and its arrows step a month, a year or a span of years by the view shown.
 
 What a row or a control does in a state the cell cannot hold is on its rule:

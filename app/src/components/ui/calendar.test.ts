@@ -5,7 +5,7 @@
 // the off-by-one between `getDay()`'s Sunday-first week and the Monday-first week this app
 // reads in. Each of those is a silently wrong calendar, so each has a test.
 import { describe, expect, it } from 'vitest'
-import { MONTHS_SHORT, monthGrid, sameDay, WEEKDAYS, YEAR_PAGE, yearPage } from './DatePicker'
+import { MONTHS_SHORT, monthGrid, sameDay, WEEKDAYS, YEAR_PAGE, yearPage } from './calendar'
 
 const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 

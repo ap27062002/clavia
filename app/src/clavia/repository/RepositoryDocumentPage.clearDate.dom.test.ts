@@ -100,8 +100,8 @@ afterEach(async () => {
 })
 
 const row = () => [...host.querySelectorAll<HTMLElement>('.rp-cf')].find((r) => r.querySelector('.rqd-l')?.textContent === 'Payment date')!
-const footLinks = () => [...document.querySelectorAll<HTMLButtonElement>('.cv-cal-foot button')].map((b) => b.textContent)
-const clearBtn = () => [...document.querySelectorAll<HTMLButtonElement>('.cv-cal-foot button')].find((b) => b.textContent === 'Clear')
+const footLinks = () => [...document.querySelectorAll<HTMLButtonElement>('[data-calendar-foot] button')].map((b) => b.textContent)
+const clearBtn = () => [...document.querySelectorAll<HTMLButtonElement>('[data-calendar-foot] button')].find((b) => b.textContent === 'Clear')
 
 describe('a custom date field can be cleared, like End date (LB-872)', () => {
   it('shows Clear, sends the empty field op, then shows "—" and picks a day again', async () => {
@@ -115,7 +115,7 @@ describe('a custom date field can be cleared, like End date (LB-872)', () => {
     expect(save).toHaveBeenCalledWith(expect.objectContaining({ op: 'field', key: 'Payment date', value: '' }))
     expect(toastSuccess).toHaveBeenCalledWith('Payment date cleared.')
     // the calendar closed with the Clear
-    expect(document.querySelector('.cv-cal')).toBeNull()
+    expect(document.querySelector('[data-calendar]')).toBeNull()
 
     await draw() // the page's refetch: Get now answers value "", cleared: true
     const blank = row().querySelector<HTMLButtonElement>('.rqd-v button')!
@@ -123,7 +123,7 @@ describe('a custom date field can be cleared, like End date (LB-872)', () => {
     await act(async () => blank.click())
     // already empty: nothing to clear, so no Clear
     expect(footLinks()).toEqual(['Today'])
-    const day = document.querySelector<HTMLButtonElement>('.cv-cal-grid .cv-cal-d:not(.is-out)')!
+    const day = document.querySelector<HTMLButtonElement>('[data-calendar-day]:not([data-outside])')!
     await act(async () => day.click())
     expect(save).toHaveBeenCalledTimes(2)
     const sent = save.mock.calls[1][0]

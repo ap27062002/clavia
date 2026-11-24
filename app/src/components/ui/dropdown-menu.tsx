@@ -60,10 +60,18 @@ function DropdownMenuItem({
   className,
   inset,
   variant = "default",
+  disabledReason,
+  disabled,
+  children,
   ...props
 }: React.ComponentProps<typeof DropdownMenuPrimitive.Item> & {
   inset?: boolean
   variant?: "default" | "destructive"
+  /**
+   * Why this item cannot be used now. It turns the item off and shows the reason under it. The
+   * item stays reachable with the arrow keys, so a keyboard user hears the reason too.
+   */
+  disabledReason?: string
 }) {
   return (
     <DropdownMenuPrimitive.Item
@@ -74,8 +82,26 @@ function DropdownMenuItem({
         "group/dropdown-menu-item relative flex cursor-default items-center gap-1.5 rounded-md px-1.5 py-1 text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground not-data-[variant=destructive]:focus:**:text-accent-foreground data-inset:ps-7 data-[variant=destructive]:text-destructive data-[variant=destructive]:focus:bg-destructive/10 data-[variant=destructive]:focus:text-destructive dark:data-[variant=destructive]:focus:bg-destructive/20 data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 data-[variant=destructive]:*:[svg]:text-destructive",
         className
       )}
+      disabled={disabledReason ? undefined : disabled}
       {...props}
-    />
+      {...(disabledReason
+        ? {
+            "aria-disabled": true,
+            "data-disabled": "",
+            onSelect: (event: Event) => event.preventDefault(),
+            onClick: (event: React.MouseEvent) => event.preventDefault(),
+          }
+        : {})}
+    >
+      {disabledReason ? (
+        <span className="flex min-w-0 flex-col">
+          <span className="flex items-center gap-1.5">{children}</span>
+          <span className="text-[length:var(--cv-font-size-xs)] text-[var(--cv-text-soft)]">{disabledReason}</span>
+        </span>
+      ) : (
+        children
+      )}
+    </DropdownMenuPrimitive.Item>
   )
 }
 

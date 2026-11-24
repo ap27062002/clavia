@@ -113,7 +113,7 @@ proofs: []
 sources:
   - pm:request-2026-11-12-repository.md "Intake's date picker saves today when Today is clicked, while the earlier answer said Today only scrolls. Which wins?"
   - pm:request-2026-11-12-repository.md "Match Intake exactly"
-  - fe:clavia/shared/DatePicker.tsx "onClick={() => choose(new Date())}"
+  - fe:components/ui/date-picker.tsx "onClick={() => choose(new Date())}"
   - pm:request-2026-11-12-repository.md "but make sure this calendar picker and all is same as it is for the intake fields"
 ```
 

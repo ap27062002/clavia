@@ -39,7 +39,7 @@ import EmptyState from '@/clavia/shared/EmptyState'
 import PageLoader from '@/clavia/shared/PageLoader'
 import { CLAVIA_AGENT_ID, CLAVIA_COPILOT } from '@/clavia/assistant/agent'
 import { keepFrom } from '@/clavia/intake/intakeUrl'
-import { isImeKey } from '@/clavia/shared/ime'
+import { isImeKey } from '@/lib/ime'
 
 /** Every state of this screen is drawn in the same frame, so it does not jump on submit. */
 const Frame = ({ children }: { children: ReactNode }) => (

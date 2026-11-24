@@ -2,7 +2,7 @@
 // app.js menu()): it flips up when there is no room below, keeps inside the
 // window, and closes on an outside click or Escape.
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
-import { isOutsideMenu, onPressInFrame } from '@/clavia/chat/menuOutside'
+import { isOutsideMenu, onPressInFrame } from '@/lib/menuOutside'
 import { createPortal } from 'react-dom'
 
 /** Line glyphs on a 24 grid, from the reference's GLYPHS. */

@@ -15,6 +15,7 @@
 // page is a placeholder (RepositoryDocumentPage).
 import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
+import { cn } from '@/lib/utils'
 import { toast } from 'sonner'
 import {
   END_WINDOWS,
@@ -57,7 +58,7 @@ import { ScrollMore } from '@/clavia/shared/ScrollMore'
 import { saveFromUrl } from '@/lib/saveFile'
 import { mergeBatches, type BatchRead } from '@/clavia/shared/scrollBatches'
 import { Tile } from '@/clavia/shared/cells'
-import { CalendarHead, CalendarWeekdays, CalendarZoomGrid, monthGrid, useCalendarView } from '@/clavia/shared/DatePicker'
+import { CalendarHead, CalendarWeekdays, CalendarZoomGrid, dayCellClass, monthGrid, useCalendarView } from '@/components/ui/calendar'
 import { MoreDots, NavIcon, SearchGlyph, SortArrow } from '@/clavia/icons'
 import { FoldButton, GROUP_PICTURE_PATHS, GroupButtonIcon, SourceCell, SourceIcon, StatusCell, StatusIcon } from './marks'
 import { counterpartyCell } from '@/data/repository'
@@ -1489,8 +1490,8 @@ function EndDateMenu({
   )
 }
 
-/** The range calendar, inside the End date menu: built like the app's own date picker
- *  (DatePicker.tsx — same header behaviour, day → month → year, and the same weekday labels),
+/** The range calendar, inside the End date menu: built from the app's calendar parts
+ *  (components/ui/calendar.tsx: the same header, day → month → year, weekday labels and day cells),
  *  with no Today link (screen.repository-end-date-calendar: "Back and Apply" only). */
 function RangeCalendar({
   today,
@@ -1507,7 +1508,7 @@ function RangeCalendar({
   const [picks, setPicks] = useState<RangePicks>(start)
   const first = start.start || today
   // the header, its three views (day → month → year) and the month/year grids are the app's
-  // own date picker's, shared from DatePicker.tsx (LB-886: reaching a date two years out took
+  // own date picker's, shared from components/ui/calendar.tsx (LB-886: reaching a date two years out took
   // 24 arrow clicks with only a month-at-a-time header)
   const nav = useCalendarView(new Date(Number(first.slice(0, 4)), Number(first.slice(5, 7)) - 1, 1))
   const { shown, view } = nav
@@ -1518,7 +1519,7 @@ function RangeCalendar({
     if (view !== 'day') return
     const by = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[e.key]
     if (!by) return
-    const days = [...(gridRef.current?.querySelectorAll<HTMLButtonElement>('.cv-cal-d') ?? [])]
+    const days = [...(gridRef.current?.querySelectorAll<HTMLButtonElement>('[data-calendar-day]') ?? [])]
     const i = days.indexOf(document.activeElement as HTMLButtonElement)
     if (i < 0) return
     e.preventDefault()
@@ -1530,14 +1531,16 @@ function RangeCalendar({
       {view === 'day' && (
         <>
           <CalendarWeekdays />
-          <div className="cv-cal-grid" role="grid" ref={gridRef} onKeyDown={arrows}>
+          <div className="grid grid-cols-7 gap-px" role="grid" data-calendar-days="" ref={gridRef} onKeyDown={arrows}>
             {grid.map(({ date, inMonth }) => {
               const day = iso(date)
               const end = day === picks.start || day === picks.end
               return (
                 <button
                   key={day}
-                  className={`cv-cal-d${inMonth ? '' : ' is-out'}${end ? ' is-on' : inRange(picks, day) ? ' rp-in' : ''}${day === today ? ' is-today' : ''}`}
+                  className={cn(dayCellClass({ inMonth, isToday: day === today, isOn: end }), !end && inRange(picks, day) && 'rp-in')}
+                  data-calendar-day=""
+                  data-outside={inMonth ? undefined : ''}
                   type="button"
                   role="gridcell"
                   aria-label={formatDay(day)}

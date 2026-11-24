@@ -97,24 +97,24 @@ async function openRangeCalendar() {
 describe('the custom-range calendar behaves like the app\'s own date picker (LB-886)', () => {
   it('weekday heads are DatePicker.tsx\'s own two-letter row, not a one-off', async () => {
     await openRangeCalendar()
-    const wk = document.querySelector('.cv-cal-wk')
+    const wk = document.querySelector('[data-calendar-weekdays]')
     expect(wk?.textContent).toBe('MoTuWeThFrSaSu')
   })
 
   it('clicking the header opens a month grid, then a year grid (day → month → year)', async () => {
     await openRangeCalendar()
-    const header = () => document.querySelector<HTMLButtonElement>('.cv-cal-head .cv-cal-m')
+    const header = () => document.querySelector<HTMLButtonElement>('[data-calendar-head] [data-calendar-heading]')
     expect(header()).toBeTruthy()
-    expect(document.querySelector('.cv-cal-grid')).toBeTruthy() // day grid first
-    expect(document.querySelector('.cv-cal-mg')).toBeFalsy()
+    expect(document.querySelector('[data-calendar-days]')).toBeTruthy() // day grid first
+    expect(document.querySelector('[data-calendar-zoom]')).toBeFalsy()
 
     await act(async () => header()!.click())
-    const monthGrid = document.querySelector('.cv-cal-mg')
+    const monthGrid = document.querySelector('[data-calendar-zoom]')
     expect(monthGrid, 'no month grid after the first header click').toBeTruthy()
     expect(monthGrid!.querySelectorAll('button').length).toBe(12)
 
     await act(async () => header()!.click())
-    const yearGrid = document.querySelector('.cv-cal-mg')
+    const yearGrid = document.querySelector('[data-calendar-zoom]')
     expect(yearGrid, 'no year grid after the second header click').toBeTruthy()
     expect(yearGrid!.querySelectorAll('button').length).toBe(12)
     // at the top, the header is disabled rather than a dead-end button (DatePicker.tsx's own rule)
@@ -123,23 +123,23 @@ describe('the custom-range calendar behaves like the app\'s own date picker (LB-
 
   it('picking a year narrows to its months, picking a month narrows to its days', async () => {
     await openRangeCalendar()
-    const header = () => document.querySelector<HTMLButtonElement>('.cv-cal-head .cv-cal-m')
+    const header = () => document.querySelector<HTMLButtonElement>('[data-calendar-head] [data-calendar-heading]')
     await act(async () => header()!.click()) // -> month
     await act(async () => header()!.click()) // -> year
-    const firstYearBtn = document.querySelector<HTMLButtonElement>('.cv-cal-mg button')!
+    const firstYearBtn = document.querySelector<HTMLButtonElement>('[data-calendar-zoom] button')!
     const pickedYear = firstYearBtn.textContent
     await act(async () => firstYearBtn.click())
     // narrowed to the month grid, for that year
-    const monthGrid = document.querySelector('.cv-cal-mg')
+    const monthGrid = document.querySelector('[data-calendar-zoom]')
     expect(monthGrid).toBeTruthy()
-    expect(document.querySelector('.cv-cal-grid')).toBeFalsy()
+    expect(document.querySelector('[data-calendar-days]')).toBeFalsy()
     expect(header()!.textContent).toBe(pickedYear)
 
-    const firstMonthBtn = document.querySelector<HTMLButtonElement>('.cv-cal-mg button')!
+    const firstMonthBtn = document.querySelector<HTMLButtonElement>('[data-calendar-zoom] button')!
     await act(async () => firstMonthBtn.click())
     // narrowed all the way back to the day grid
-    expect(document.querySelector('.cv-cal-grid')).toBeTruthy()
-    expect(document.querySelector('.cv-cal-mg')).toBeFalsy()
+    expect(document.querySelector('[data-calendar-days]')).toBeTruthy()
+    expect(document.querySelector('[data-calendar-zoom]')).toBeFalsy()
   })
 
   it('keeps the range parts: the hint, Back and Apply', async () => {
@@ -154,21 +154,21 @@ describe('the custom-range calendar behaves like the app\'s own date picker (LB-
 
   it('a range can start in one year and end in another, reached through the year grid', async () => {
     await openRangeCalendar()
-    const header = () => document.querySelector<HTMLButtonElement>('.cv-cal-head .cv-cal-m')
-    const inMonthDay = () => document.querySelector<HTMLButtonElement>('.cv-cal-grid .cv-cal-d:not(.is-out)')!
+    const header = () => document.querySelector<HTMLButtonElement>('[data-calendar-head] [data-calendar-heading]')
+    const inMonthDay = () => document.querySelector<HTMLButtonElement>('[data-calendar-days] [data-calendar-day]:not([data-outside])')!
     // start: the 1st of the month shown
     const startLabel = inMonthDay().getAttribute('aria-label')
     await act(async () => inMonthDay().click())
     // zoom out to years, page forward one block of 12, pick its first year, then its first month
     await act(async () => header()!.click())
     await act(async () => header()!.click())
-    const next = document.querySelector<HTMLButtonElement>('.cv-cal-head button[aria-label="Next years"]')
+    const next = document.querySelector<HTMLButtonElement>('[data-calendar-head] button[aria-label="Next years"]')
     expect(next, 'no Next years arrow in the year view').toBeTruthy()
     await act(async () => next!.click())
-    const year = document.querySelector<HTMLButtonElement>('.cv-cal-mg button')!
+    const year = document.querySelector<HTMLButtonElement>('[data-calendar-zoom] button')!
     const endYear = year.textContent!
     await act(async () => year.click())
-    await act(async () => document.querySelector<HTMLButtonElement>('.cv-cal-mg button')!.click())
+    await act(async () => document.querySelector<HTMLButtonElement>('[data-calendar-zoom] button')!.click())
     expect(header()!.textContent).toBe(`January ${endYear}`)
     // end: the 1st of that month, in another year
     const endLabel = inMonthDay().getAttribute('aria-label')

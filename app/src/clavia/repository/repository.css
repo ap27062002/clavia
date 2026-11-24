@@ -104,10 +104,11 @@
 
 /* ── the End date range calendar, in place of the option list ── */
 /* the option list keeps the chip menu's 232px (.mx-fpop.is-one); the calendar takes the width of
-   Intake's own date picker (.cv-cal, 268px), as screen.repository-end-date-calendar builds it (LB-888) */
+   Intake's own date picker (components/ui/date-picker.tsx, 268px), as screen.repository-end-date-calendar builds it (LB-888) */
 .mx-fpop.rp-endpop.is-cal { width: 268px; }
 .rp-cal { padding: 10px; }
-.cv-cal-d.rp-in { background: var(--tint); border-radius: 0; }
+/* days between the two picked ends; plain CSS, so it wins over the day cell's utility classes */
+.rp-cal .rp-in { background: var(--tint); border-radius: 0; }
 .rp-cal-line { margin: 8px 2px 0; font-size: 12.5px; color: var(--text-soft); }
 .rp-cal-foot { display: flex; align-items: center; justify-content: flex-end; gap: 14px; padding-top: 10px; }
 /* the Custom range… row: a calendar icon, the words, a › that says it opens the calendar (proto:src/modules.js "mx-fpop-cal-go") */

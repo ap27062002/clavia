@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { isOutsideMenu, onPressInFrame } from '@/clavia/chat/menuOutside'
+import { isOutsideMenu, onPressInFrame } from '@/lib/menuOutside'
 
 // a tiny stand-in for DOM nodes: `contains` is all isOutsideMenu reads (tests run in node)
 interface Box {

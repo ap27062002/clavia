@@ -5358,69 +5358,6 @@ body[data-bare] .br-pane { display: none; }
 /* smaller than a dialog's primary — this is a field save, not a decision */
 .cv-txm-ok { padding: 4px 12px; font-size: 12.5px; }
 
-.cv-cal {
-  position: fixed; z-index: 420;
-  width: 268px; padding: 10px;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  box-shadow: 0 12px 32px rgba(20, 20, 19, .12), 0 2px 6px rgba(20, 20, 19, .06);
-  opacity: 0; transform: translateY(-4px);
-  transition: opacity var(--fast) var(--ease), transform var(--fast) var(--ease);
-}
-.cv-cal.opening { opacity: 1; transform: none; }
-
-.cv-cal-head { display: flex; align-items: center; gap: 4px; padding: 2px 2px 8px; }
-.cv-cal-m { flex: 1; text-align: center; font-size: 13.5px; font-weight: 600; color: var(--text); }
-.cv-cal-nav {
-  appearance: none; border: 0; background: none; cursor: pointer;
-  width: 26px; height: 26px; border-radius: 7px; display: grid; place-items: center;
-  color: var(--text-soft); transition: background var(--fast) var(--ease);
-}
-.cv-cal-nav:hover, .cv-cal-nav:focus-visible { background: var(--cv-hover); outline: 0; }
-
-/* seven even columns, shared by the weekday strip and the grid so they line up */
-.cv-cal-wk, .cv-cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); }
-.cv-cal-wk { padding-bottom: 4px; }
-.cv-cal-wk span { text-align: center; font-size: 11px; letter-spacing: .04em; color: var(--text-faint); }
-
-.cv-cal-grid { gap: 1px; }
-.cv-cal-d {
-  appearance: none; border: 0; background: none; cursor: pointer; font: inherit;
-  height: 32px; border-radius: 8px; font-size: 13px; color: var(--text);
-  transition: background var(--fast) var(--ease), color var(--fast) var(--ease);
-}
-.cv-cal-d:hover, .cv-cal-d:focus-visible { background: var(--cv-hover); outline: 0; }
-/* the neighbouring months' days are still pickable, just quieter */
-.cv-cal-d.is-out { color: var(--text-faint); }
-/* today is a ring, the same mark the rest of the app uses for "now" */
-.cv-cal-d.is-today { box-shadow: inset 0 0 0 1px var(--line-strong); }
-/* the chosen day is filled, and must stay filled on hover */
-.cv-cal-d.is-on, .cv-cal-d.is-on:hover, .cv-cal-d.is-on:focus-visible {
-  background: var(--text); color: var(--surface); font-weight: 600;
-}
-
-/* The month and year views. 3 wide, not 7, so twelve cells fill four rows — and the cell
-   height is raised so that four rows come out close to the day grid's six, which keeps the
-   popover from resizing as you move between views. */
-.cv-cal-mg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; }
-.cv-cal-c { height: 44px; }
-
-/* The heading is a button now (the way up out of the day view), so it has to stop looking
-   like one at rest and still answer hover and focus. At the top view there is nowhere to go
-   and it is disabled, which must read as plain text rather than as something broken. */
-.cv-cal-m {
-  appearance: none; border: 0; background: none; font: inherit; cursor: pointer;
-  padding: 3px 8px; border-radius: 8px;
-  transition: background var(--fast) var(--ease);
-}
-.cv-cal-m:hover:enabled, .cv-cal-m:focus-visible { background: var(--cv-hover); outline: 0; }
-.cv-cal-m:disabled { cursor: default; }
-
-.cv-cal-err { font-size: 12px; line-height: 1.4; color: var(--pos-walkaway); padding: 6px 2px 0; }
-
-.cv-cal-foot { display: flex; justify-content: flex-end; gap: 14px; padding-top: 8px; }
-
 /* Ask about a request: the copilot pads its composer 16px a side but its message rows
    40px / 28px (+ a 15px scrollbar gutter), so in a narrow window the two columns sit at
    different insets. Give the composer the message rows' insets. Scoped to that screen. */

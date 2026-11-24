@@ -39,10 +39,23 @@ function AvatarImage({
   )
 }
 
+/** The first letter of the first two words, such as "DW" for "Dana Whitfield". */
+function initialsOf(name: string) {
+  return name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((word) => word[0].toUpperCase())
+    .join("")
+}
+
+/** Shown while there is no picture. Pass `name` to show that person's initials. */
 function AvatarFallback({
   className,
+  name,
+  children,
   ...props
-}: React.ComponentProps<typeof AvatarPrimitive.Fallback>) {
+}: React.ComponentProps<typeof AvatarPrimitive.Fallback> & { name?: string }) {
   return (
     <AvatarPrimitive.Fallback
       data-slot="avatar-fallback"
@@ -51,7 +64,9 @@ function AvatarFallback({
         className
       )}
       {...props}
-    />
+    >
+      {children ?? (name ? initialsOf(name) : null)}
+    </AvatarPrimitive.Fallback>
   )
 }
 

@@ -40,7 +40,7 @@ import { Face } from '@/clavia/shared/Face'
 import { ClaviaQuill } from '@/clavia/Quill'
 import { assigneeRows, ruleSuggestion } from '@/clavia/intake/assigneeRows'
 import { ChoiceMenu, PeopleMenu, TextMenu, WaysMenu, useMenuAnchor } from '@/clavia/shared/Menus'
-import { DatePicker } from '@/clavia/shared/DatePicker'
+import { DatePicker } from '@/components/ui/date-picker'
 import { useOneAtATime } from '@/clavia/shared/oneAtATime'
 import { envelopesACancelVoids } from './envelopeCard'
 import { useState, type ReactNode } from 'react'
@@ -544,7 +544,7 @@ export function FieldPicker({
  * `showPicker()`. That took the browser's calendar, which wears none of Clavia's type or
  * colour, cannot mark today the way the rest of the app does, looks different on every
  * platform, and is click-gated in some browsers — so pressing Enter on the value could open
- * nothing at all. `DatePicker` in `@/clavia/shared/DatePicker` replaces it.
+ * nothing at all. `DatePicker` in `@/components/ui/date-picker` replaces it.
  *
  * The value keeps the prototype's affordance: `.rqd-v.is-act` with a chevron that fades in
  * on hover, which `cell()` applies when it is given a `run`.

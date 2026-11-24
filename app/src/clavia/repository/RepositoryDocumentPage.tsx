@@ -20,7 +20,7 @@ import ClaviaConfirm from '@/clavia/shared/ClaviaConfirm'
 import { FieldText, FieldPicker } from '@/clavia/intake/common'
 import { ChoiceMenu, Popover, TICK, useMenuAnchor } from '@/clavia/shared/Menus'
 import { CounterpartyNames } from './RepositoryCounterparties'
-import { DatePicker } from '@/clavia/shared/DatePicker'
+import { DatePicker } from '@/components/ui/date-picker'
 import { ScrollMore } from '@/clavia/shared/ScrollMore'
 import { Tip } from '@/clavia/shared/Tip'
 import { Tile } from '@/clavia/shared/cells'
@@ -592,8 +592,8 @@ function DocumentPage() {
   useEffect(() => {
     const esc = (e: KeyboardEvent) => {
       // every open menu, popover, date picker and text editor on this page closes on Escape
-      // BEFORE this fires: they all use `Popover`'s own capture-phase Escape, which calls
-      // `stopPropagation`, so this bubble-phase handler never sees that keystroke at all.
+      // BEFORE this fires. The Clavia `Popover` stops the keystroke in the capture phase; the
+      // date picker (Radix) marks it `defaultPrevented`, which the check below reads.
       if (e.key === 'Escape' && !e.defaultPrevented) navigate(back)
     }
     addEventListener('keydown', esc)
