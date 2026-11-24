@@ -1,0 +1,20 @@
+[
+ {
+  "id": "rule-differs:legal-document.r.a-signed-document-shows-a-card-not-a-preview.card-in-the-middle",
+  "kind": "rule-differs",
+  "book_id": "legal-document.r.a-signed-document-shows-a-card-not-a-preview",
+  "part": "part-4-requests",
+  "target_says": "the card shows in the document panel in place of the preview, drawn as the design handoff draws it: in the middle of the panel (proto:handoff/signed-state/SignedDocumentState.html \".rbody{display:grid;place-items:center\")",
+  "code_does": "the card is in the middle across but not down: a 48px gap above it and the rest of the panel below, so it sits in the top half of the panel (Atlas LB-1045)",
+  "source": "fe:clavia/clavia.css \".rqp-signed-card { width: min(100%, 420px); margin: 48px auto;\"",
+  "severity": "normal",
+  "slice": "slice.lb-1045-signed-card-middle",
+  "feature": "feat.every-version-editable.scope.signing",
+  "level": "",
+  "status": "confirmed",
+  "reason": "LB-1045: read on origin/main 99103c682; a code error: the book points at the design, which draws the card in the middle; the code took its width and border but not its place. Severity normal: styling only, no stored data, access or message.",
+  "found_by": "dev-loop LB-1045",
+  "hint": "",
+  "keep_near": ""
+ }
+]

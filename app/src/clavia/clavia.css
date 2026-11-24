@@ -2870,6 +2870,12 @@ body[data-bare] .br-pane { display: none; }
    cannot draw. Quiet on purpose — a thin border, no shadow, signing is good news not an alert
    (prototype/handoff/signed-state). */
 .rqp-signed-card { width: min(100%, 420px); margin: 48px auto; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 22px 22px 18px; display: grid; gap: 14px; }
+/* In the document panel the card, and the working card it swaps in for while filing, sit in the
+   middle of the grey area, as the handoff draws it (LB-1045). `margin: auto` in a column falls back
+   to the top when the card is taller than the panel, so nothing is cut off above. */
+.rqp-scroll:has(> .rqp-signed-card, > .rqart-wc) { display: flex; flex-direction: column; }
+.rqp-scroll > .rqp-signed-card { margin: auto; }
+.rqp-scroll > .rqart-wc { margin-block: auto; }
 .rqp-signed-head { display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 2px 12px; align-items: start; }
 .rqp-signed-seal { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: #E8F3EC; color: #2F7A4C; }
 .rqp-signed-seal.is-bad { background: #F8E8E5; color: #B4483C; }
