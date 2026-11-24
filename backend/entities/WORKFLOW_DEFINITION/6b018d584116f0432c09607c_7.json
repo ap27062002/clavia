@@ -3,13 +3,12 @@
   "key": "WORKFLOW_DEFINITION:6b018d584116f0432c09607c",
   "entityType": "WORKFLOW_DEFINITION",
   "id": "6b018d584116f0432c09607c",
-  "version": 4,
-  "cachedAt": "2026-11-23T16:45:44.027Z",
-  "source": "solution-refresh",
+  "version": 7,
+  "cachedAt": "2026-11-24T09:01:01.414Z",
+  "source": "read",
   "ref": {
-    "id": "6b018d584116f0432c09607c",
-    "type": "WORKFLOW_DEFINITION",
-    "state": "COMPLETED"
+    "kind": "automation",
+    "id": "6b018d584116f0432c09607c"
   },
   "entity": {
     "appsUsed": [
@@ -17,15 +16,15 @@
     ],
     "createdTime": 1795263875004,
     "deleted": false,
-    "deployedVersion": 4,
+    "deployedVersion": 6,
     "deploymentState": {
-      "deployedAt": 1795434587668,
-      "deployedBy": -1,
-      "deployedDefinitionId": "6b04285be48e110f11689320",
-      "deploymentNotes": "Intake channels (LB-944/945/946/953): Legal Intake | Slack Room Members",
+      "deployedAt": 1795504441721,
+      "deployedBy": 195542,
+      "deployedDefinitionId": "6b0539397258fc41456a98f3",
+      "deploymentNotes": "nameOnly: the channel's name without its members",
       "status": "DEPLOYED",
-      "version": 4,
-      "workflowVersion": 3
+      "version": 6,
+      "workflowVersion": 7
     },
     "edges": [
       {
@@ -33,13 +32,6 @@
         "priority": 0,
         "skip": false,
         "toNodeId": "n_info",
-        "type": "next"
-      },
-      {
-        "fromNodeId": "n_info",
-        "priority": 0,
-        "skip": false,
-        "toNodeId": "n_mem",
         "type": "next"
       },
       {
@@ -98,6 +90,29 @@
         "skip": false,
         "toNodeId": "n_stop",
         "type": "next"
+      },
+      {
+        "fromNodeId": "n_info",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_noIf",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_noIf",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_noStop",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_noIf",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_mem",
+        "type": "next"
       }
     ],
     "grants": {
@@ -113,11 +128,11 @@
       ]
     },
     "id": "6b018d584116f0432c09607c",
-    "lastModifiedBy": -1,
+    "lastModifiedBy": 195542,
     "lastPlatformUpdateBy": 195542,
-    "lastPlatformUpdateOn": 1795263989745,
+    "lastPlatformUpdateOn": 1795504441723,
     "lcName": "legal intake | slack room members",
-    "modifiedTime": 1795434596115,
+    "modifiedTime": 1795504441722,
     "name": "Legal Intake | Slack Room Members",
     "nodes": [
       {
@@ -173,6 +188,11 @@
               "channel": {
                 "title": "Channel",
                 "type": "string"
+              },
+              "nameOnly": {
+                "type": "boolean",
+                "title": "Name only",
+                "description": "true: only the channel's name, no members"
               }
             },
             "required": [],
@@ -1015,6 +1035,71 @@
         "subTitle": "Callable",
         "title": "Respond to automation",
         "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "conditions",
+          "resourceVersion": 195,
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_noIf",
+        "index": 22,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_start.outputs.nameOnly }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "true"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "skip": false,
+        "subTitle": "Condition",
+        "title": "Only its name?",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceVersion": 1395,
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_noIf@_rr-1@y",
+        "id": "n_noStop",
+        "index": 23,
+        "inputs": {
+          "result": {
+            "ok": "{{ n_info.outputs.ok }}",
+            "error": "",
+            "name": "{{ n_info.outputs.channel.name }}",
+            "isPrivate": "{{ n_info.outputs.channel.is_private }}",
+            "isIm": "{{ n_info.outputs.channel.is_im }}",
+            "shared": "{{ n_info.outputs.channel.is_ext_shared }}",
+            "total": 0,
+            "members": []
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Its name",
+        "type": "STOP"
       }
     ],
     "ownerUserId": 195542,
@@ -1030,8 +1115,8 @@
         "tierName": "global"
       }
     },
-    "standard": true,
-    "version": 4,
+    "standard": false,
+    "version": 7,
     "entityType": "WORKFLOW_DEFINITION"
   }
 }
