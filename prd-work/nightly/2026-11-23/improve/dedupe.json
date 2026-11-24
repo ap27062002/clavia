@@ -1,0 +1,622 @@
+[
+  {
+    "slug": "feature-or-book-wide-gates-not-scoped-to-slice",
+    "area": "write-proofs",
+    "repo": "unify-apps/product-book",
+    "rows": 6,
+    "dedupe_raw": "comment 268 todo.106036,todo.282594,todo.471378,todo.521178,todo.543833,todo.686767",
+    "dedupe": "comment 268 todo.106036,todo.282594,todo.471378,todo.521178,todo.543833,todo.686767",
+    "title": "Slice gates count other work's faults, so a small change can never pass",
+    "cause": "a gate that should judge one slice counts faults that belong to other work - open follow-up lines from other runs, unchanged rules pulled in by a reused decision, ceiling counts already over on main - so a small change can never reach zero and the gate is read past"
+  },
+  {
+    "slug": "slice-checks-miss-edge-short-and-book-first-slices",
+    "area": "check-today",
+    "repo": "unify-apps/product-book",
+    "rows": 6,
+    "dedupe_raw": "create",
+    "dedupe": "create",
+    "title": "Slice checks assume one slice shape and refuse edge, short and book-first slices",
+    "cause": "the first-step slice checks assume one slice shape - a gap-made feature slice with its own id - so an edge slice, a short-path slice, a book-first bug fix, a dropped book-error row or a slice built before planning cannot be described honestly and has to be bent to pass"
+  },
+  {
+    "slug": "person-request-work-has-no-line-path",
+    "area": "dev-loop",
+    "repo": "unify-apps/product-book",
+    "rows": 2,
+    "dedupe_raw": "create",
+    "dedupe": "create",
+    "title": "Work from a person's own request has no accepted path in the pull request checks",
+    "cause": "work that comes straight from a person's new request, or waits on that person's one-way answers, has no accepted path: the pull request check wants short or full, and the found-or-missed answer demands a system fix for a miss that never happened"
+  },
+  {
+    "slug": "style-only-pr-has-no-gap-rows-to-size-against",
+    "area": "dev-loop",
+    "repo": "unify-apps/product-book",
+    "rows": 1,
+    "dedupe_raw": "create",
+    "dedupe": "comment 522 todo.927984",
+    "title": "Slice sizer counts only gap rows",
+    "cause": "the slice sizer counts only gap rows, so a feature slice made from a change note, with no gap rows, is always sized full whatever its real size"
+  },
+  {
+    "slug": "answered-question-not-checked-before-asking-or-deciding",
+    "area": "make-decisions",
+    "repo": "unify-apps/product-book",
+    "rows": 3,
+    "dedupe_raw": "create",
+    "dedupe": "create",
+    "title": "Answered questions are re-asked or re-decided because no step reads the answer first",
+    "cause": "a step writes an open point, a new decision or a rule without first reading whether the book already holds a person's answer to that question, so answered questions are re-asked or re-decided, and an answered one-way question can sit with no person-decided page while the check reads clean"
+  },
+  {
+    "slug": "reused-person-decision-cannot-pass-s3",
+    "area": "make-decisions",
+    "repo": "unify-apps/product-book",
+    "rows": 5,
+    "dedupe_raw": "comment 235 todo.537589,todo.646111,todo.919264,todo.923855,todo.992116",
+    "dedupe": "comment 235 todo.537589,todo.646111,todo.919264,todo.923855,todo.992116",
+    "title": "Reusing a person's earlier decision drags in rows and matches it by exact text",
+    "cause": "reusing a person's earlier decision as the outcome of a slice's question is handled as if the whole decision were new: its name match is exact-text, a superseded decision is still offered, all of its change rows are copied in, and old ids it names are pulled into the plan"
+  },
+  {
+    "slug": "answer-seen-outside-the-save-path",
+    "area": "write-prd",
+    "repo": "unify-apps/product-book",
+    "rows": 3,
+    "dedupe_raw": "comment 225 todo.418417,todo.484280,todo.594205",
+    "dedupe": "comment 225 todo.418417,todo.484280,todo.594205",
+    "title": "Answers given outside the save script have no way into the book",
+    "cause": "a person's answer given outside the one save path - on a ticket comment, by moving tickets by hand, or for a question not yet in the book - has no supported way into the book, so decision pages are written by hand or the answer is lost"
+  },
+  {
+    "slug": "touched-surface-finder-scopes-too-wide",
+    "area": "check-today",
+    "repo": "unify-apps/product-book",
+    "rows": 1,
+    "dedupe_raw": "create",
+    "dedupe": "comment 498 todo.475729",
+    "title": "Touched-code finder lists writers of stores the change only reads",
+    "cause": "the touched-code finder follows every writer of every store the seed reads, so most files it lists have nothing to do with the change and are skipped by hand"
+  },
+  {
+    "slug": "fan-out-step-has-no-small-input-fast-path",
+    "area": "decide-cases",
+    "repo": "unify-apps/product-book",
+    "rows": 1,
+    "dedupe_raw": "create",
+    "dedupe": "comment 502 todo.822324",
+    "title": "Fan-out hunt has no small-change path, so it is skipped",
+    "cause": "a step that fans out to several fresh finders and a judge has no lighter path for a small, well-scoped change, so under a short-path time budget the hunt is skipped entirely"
+  },
+  {
+    "slug": "agent-limit-no-fresh-reviewer-fallback",
+    "area": "decide-cases",
+    "repo": "unify-apps/product-book",
+    "rows": 2,
+    "dedupe_raw": "create",
+    "dedupe": "comment 532 todo.152479,todo.956154",
+    "title": "Agent limit collapses separate roles into one with no stated fallback",
+    "cause": "when the host's concurrent-agent limit is reached, a step that requires separate finder, judge and reviewer agents has no stated fallback, so one agent plays every role and the independence the step relies on is lost silently"
+  },
+  {
+    "slug": "proof-setup-weak-or-unchallenged",
+    "area": "write-proofs",
+    "repo": "unify-apps/product-book",
+    "rows": 20,
+    "dedupe_raw": "comment 280 todo.103739,todo.239703,todo.250977,todo.268568,todo.276069,todo.477053,todo.504872,todo.518027,todo.528171,todo.557329,todo.756477,todo.766859,todo.808593,todo.818108,todo.836928,todo.848121,todo.850112,todo.987733,todo.word-view-crafted-parts-proof,todo.word-view-fidelity-proof",
+    "dedupe": "comment 280 todo.103739,todo.239703,todo.250977,todo.268568,todo.276069,todo.477053,todo.504872,todo.518027,todo.528171,todo.557329,todo.756477,todo.766859,todo.808593,todo.818108,todo.836928,todo.848121,todo.850112,todo.987733,todo.word-view-crafted-parts-proof,todo.word-view-fidelity-proof",
+    "title": "Proof rows test only the easy input the rule implies",
+    "cause": "proof rows exercise only the first, easy example of a rule - one place, one item, whole-line text, the happy failure, a clean sample file - and never the hard inputs the rule's own words imply (a second item at the same place, end of document, a value missing, a gateway error page, a scanned file, a remount, a slow screen), so the bug lives exactly where no row looks"
+  },
+  {
+    "slug": "decided-rule-with-empty-proof-list-never-gated",
+    "area": "write-proofs",
+    "repo": "unify-apps/product-book",
+    "rows": 4,
+    "dedupe_raw": "create",
+    "dedupe": "comment 504 todo.109900,todo.141215,todo.776108,todo.813544",
+    "title": "A decided rule can reach the build with no proof row",
+    "cause": "a decided rule, or a hard part that says it becomes a proof, can reach the build with no proof row at all, and a build then writes its own expected value instead"
+  },
+  {
+    "slug": "removed-status-read-as-live",
+    "area": "write-prd",
+    "repo": "unify-apps/product-book",
+    "rows": 7,
+    "dedupe_raw": "comment 211 todo.117345,todo.196009,todo.229812,todo.295006,todo.327633,todo.901434,todo.942849",
+    "dedupe": "comment 211 todo.117345,todo.196009,todo.229812,todo.295006,todo.327633,todo.901434,todo.942849",
+    "title": "Removed pages, rules and controls are read as live (or wrongly skipped)",
+    "cause": "checks and finders read a removed page, rule, or gone screen control as if it were live (or skip a still-agreed rule because its page is removed), so removed history blocks checks, gone controls are asked to be pressed, and rules that still bind are left without a proof"
+  },
+  {
+    "slug": "book-has-no-phase-or-build-timing-field",
+    "area": "write-prd",
+    "repo": "unify-apps/product-book",
+    "rows": 2,
+    "dedupe_raw": "create",
+    "dedupe": "comment 425 todo.319514,todo.390159",
+    "title": "No mark for a control not reachable this phase",
+    "cause": "the book cannot mark a screen control as not reachable in this phase, so proof checks demand a press or a typing row for a control no person can reach"
+  },
+  {
+    "slug": "multiple-entry-points-not-checked-for-parity",
+    "area": "scan-gaps",
+    "repo": "unify-apps/product-book",
+    "rows": 3,
+    "dedupe_raw": "create",
+    "dedupe": "comment 415 todo.681708,todo.797635,todo.919750",
+    "title": "Access rules are proved through one role and one control only",
+    "cause": "an access rule is proved through one role and one control only, while other roles, other controls that write the same field, and other pages where the rule applies go untested"
+  },
+  {
+    "slug": "fixture-shape-the-system-never-produces",
+    "area": "dev-loop",
+    "repo": "unify-apps/product-book",
+    "rows": 4,
+    "dedupe_raw": "comment 17 todo.249332,todo.726867,todo.745208,todo.866518",
+    "dedupe": "comment 17 todo.249332,todo.726867,todo.745208,todo.866518",
+    "title": "Test doubles and test machines are never checked against the real system",
+    "cause": "a test double or test machine stands in for an outside editor or environment without being checked against the real one - marks placed differently, anchor characters missing, fonts installed or not, a second reference implementation never run - so tests pass on a shape the real system never produces"
+  },
+  {
+    "slug": "test-expectation-taken-from-code-not-book",
+    "area": "dev-loop",
+    "repo": "unify-apps/product-book",
+    "rows": 1,
+    "dedupe_raw": "create",
+    "dedupe": "create",
+    "title": "Build tests take their expected value from code, not the book",
+    "cause": "a build's own test takes its expected value from the code (a shared constant, the developer's reading) instead of the book row's words, so the test locks in the bug"
+  },
+  {
+    "slug": "typing-row-check-demands-rows-for-system-set-fields",
+    "area": "write-proofs",
+    "repo": "unify-apps/product-book",
+    "rows": 4,
+    "dedupe_raw": "create",
+    "dedupe": "comment 585 todo.212502,todo.511095,todo.703656,todo.890921",
+    "title": "Typing-row check asks rows for fields no person types",
+    "cause": "the fast-typing proof check asks a typing row for fields no person types - filled from a picked file, composed by the run, a system key - so writers invent rows that type into another product's picker"
+  },
+  {
+    "slug": "keyword-scan-matches-inside-ids-and-quotes",
+    "area": "write-prd",
+    "repo": "unify-apps/product-book",
+    "rows": 9,
+    "dedupe_raw": "create",
+    "dedupe": "comment 460 todo.106961,todo.130166,todo.160941,todo.282737,todo.372674,todo.487859,todo.540338,todo.669189,todo.915877",
+    "title": "Word and number scans match inside quotes, file names and dates",
+    "cause": "word and number scans run over quoted text, file names, dates and code snippets, so a quoted screen label, a file name, a date or a copied book sentence is read as a vague word, a backend setup, a figure or a door"
+  },
+  {
+    "slug": "proof-acceptance-too-rigid-about-kind-and-ids",
+    "area": "write-proofs",
+    "repo": "unify-apps/product-book",
+    "rows": 4,
+    "dedupe_raw": "comment 282 todo.425121,todo.609911,todo.703120,todo.771441",
+    "dedupe": "comment 282 todo.425121,todo.609911,todo.703120,todo.771441",
+    "title": "Proof checks infer place, reader and press from loose signals",
+    "cause": "proof checks infer where a rule is seen, who reads it and which control is pressed from loose signals (the action's first screen, any later screen id, a separator) instead of the rule's own states and examples, so honest rows fail and writers add false ones"
+  },
+  {
+    "slug": "finder-quote-alias-mismatches-default-check-alias",
+    "area": "decide-cases",
+    "repo": "unify-apps/product-book",
+    "rows": 4,
+    "dedupe_raw": "create",
+    "dedupe": "comment 613 todo.227615,todo.637833,todo.697077,todo.892963",
+    "title": "Scripts disagree on whether findings live in a folder or a file",
+    "cause": "several scripts hard-code the findings place as a folder, while the writing script falls back to a single file, so findings written by one step are invisible to the next"
+  },
+  {
+    "slug": "a-change-leaves-stale-rows-elsewhere",
+    "area": "write-prd",
+    "repo": "unify-apps/product-book",
+    "rows": 5,
+    "dedupe_raw": "comment 220 todo.169877,todo.172745,todo.350749,todo.893016,todo.929876",
+    "dedupe": "comment 220 todo.169877,todo.172745,todo.350749,todo.893016,todo.929876",
+    "title": "A changed ruling leaves rows elsewhere on the old one",
+    "cause": "a later decision or answer that changes a rule, a condition or a link does not list the rows elsewhere that still rest on the old ruling - other rules, gap rows already dropped, agreed proof rows, cut slices' tasks - so they keep the old behaviour"
+  },
+  {
+    "slug": "stale-proof-instructions-dont-say-how-to-reset-status",
+    "area": "write-proofs",
+    "repo": "unify-apps/product-book",
+    "rows": 4,
+    "dedupe_raw": "create",
+    "dedupe": "comment 551 todo.140954,todo.311480,todo.413719,todo.507555",
+    "title": "Stale-proof check hashes the wrong things and has no reset path",
+    "cause": "the stale-proof check hashes the wrong things (rule markdown, not its status) and the card does not say how to reset or retire a stale row, so rows go stale for formatting, stay agreed after their rule turns unknown, and cannot be proposed for removal"
+  },
+  {
+    "slug": "card-and-its-check-say-two-things",
+    "area": "LINE",
+    "repo": "unify-apps/product-book",
+    "rows": 11,
+    "dedupe_raw": "comment 236 todo.104222,todo.246989,todo.308510,todo.346358,todo.377959,todo.383494,todo.455085,todo.541285,todo.645677,todo.900047,todo.996814",
+    "dedupe": "comment 236 todo.104222,todo.246989,todo.308510,todo.346358,todo.377959,todo.383494,todo.455085,todo.541285,todo.645677,todo.900047,todo.996814",
+    "title": "Cards and their checks state different shapes",
+    "cause": "a card tells an agent one shape (a separator, a placeholder, a prefix, a backtick, a value list, which files to hash, which rows are in scope) while its check enforces another, so agents following the card fail the check and learn the real rule by trial"
+  },
+  {
+    "slug": "review-rounds-have-no-exit",
+    "area": "write-proofs",
+    "repo": "unify-apps/product-book",
+    "rows": 6,
+    "dedupe_raw": "comment 244 todo.169035,todo.407221,todo.450909,todo.553661,todo.662124,todo.915626",
+    "dedupe": "comment 244 todo.169035,todo.407221,todo.450909,todo.553661,todo.662124,todo.915626",
+    "title": "Review-round caps have no recorded way out",
+    "cause": "a fixed review-round cap has no recorded way out: late findings with clear fixes, a person's close-out, a non-blocking fix after the last round, or a book that changed under the review all leave the step unable to pass or force reverting correct fixes"
+  },
+  {
+    "slug": "parallel-confirmers-share-one-scratch-folder",
+    "area": "lead-loop",
+    "repo": "unify-apps/product-book",
+    "rows": 4,
+    "dedupe_raw": "create",
+    "dedupe": "comment 479 todo.221478,todo.449096,todo.553068,todo.887239",
+    "title": "Parallel agents overwrite each other's files",
+    "cause": "agents running at the same time share one file or folder - a scratch folder, a file another agent rewrites, the same rule text, the same worktree - so one overwrites or deletes another's work silently"
+  },
+  {
+    "slug": "test-setup-guessed-and-unreviewed-for-reachability",
+    "area": "write-proofs",
+    "repo": "unify-apps/product-book",
+    "rows": 3,
+    "dedupe_raw": "create",
+    "dedupe": "comment 515 todo.471956,todo.901199,todo.994821",
+    "title": "Proof setup keyed on things the test cannot observe",
+    "cause": "a proof's setup or escape is keyed on something the test cannot observe or that a different correct build sets differently (an attempt count with no stored field, a message that appears only after the race), so the row cannot fail the wrong build"
+  },
+  {
+    "slug": "shared-side-effect-setup-not-supported-by-harness",
+    "area": "write-proofs",
+    "repo": "unify-apps/product-book",
+    "rows": 2,
+    "dedupe_raw": "create",
+    "dedupe": "comment 535 todo.831563,todo.986000",
+    "title": "Split screen-and-store proofs have no shared-run rule",
+    "cause": "when a proof has a screen part and a stored part, or a setup written through the store, nothing says which agent runs it or how the two share one run, so tasks go to the wrong agent"
+  },
+  {
+    "slug": "alias-path-can-double-prefix-undetected",
+    "area": "check-today",
+    "repo": "unify-apps/product-book",
+    "rows": 3,
+    "dedupe_raw": "create",
+    "dedupe": "comment 526 todo.393655,todo.630035,todo.852747",
+    "title": "Quoted paths repeat the alias root and silently drop out",
+    "cause": "code quotes repeat the alias root inside the path, so joined paths double a folder and the file silently drops out of later checks"
+  },
+  {
+    "slug": "sibling-checks-disagree-on-the-same-exemption",
+    "area": "write-prd",
+    "repo": "unify-apps/product-book",
+    "rows": 4,
+    "dedupe_raw": "create",
+    "dedupe": "comment 427 todo.576526,todo.653518,todo.742673,todo.773182",
+    "title": "Sibling checks disagree on the same case",
+    "cause": "two checks on the same object accept different values for the same case - n/a as an answer, a one-way default, a first-pass wait, quote parsing - so passing one step's check guarantees failing the next"
+  },
+  {
+    "slug": "screen-state-rows-omit-failed-and-input-retained-states",
+    "area": "write-prd",
+    "repo": "unify-apps/product-book",
+    "rows": 7,
+    "dedupe_raw": "create",
+    "dedupe": "comment 433 todo.123062,todo.174838,todo.670670,todo.825626,todo.863001,todo.904041,todo.preview-in-between-state",
+    "title": "Screen rows omit in-between states",
+    "cause": "screen rows name only the settled look of a screen or control, never what shows in between - while it loads, while a new tab waits for its address, while a control is busy, before the first answer, when a form list goes from empty to filled - so code borrows other words or draws nothing"
+  },
+  {
+    "slug": "inventory-versions-lag-saved-source-files",
+    "area": "scan-gaps",
+    "repo": "unify-apps/product-book",
+    "rows": 3,
+    "dedupe_raw": "create",
+    "dedupe": "comment 381 todo.267104,todo.402972,todo.812078",
+    "title": "Quotes and limits taken from old automation versions",
+    "cause": "quotes and limits are taken from an older saved version of an automation when a newer one exists, and no check asks for the highest version"
+  },
+  {
+    "slug": "no-fallback-when-subagent-write-is-refused",
+    "area": "decide-cases",
+    "repo": "unify-apps/product-book",
+    "rows": 2,
+    "dedupe_raw": "create",
+    "dedupe": "comment 547 todo.102310,todo.685345",
+    "title": "Refused sub-agent writes have no fallback",
+    "cause": "a sub-agent's file write is refused by the host (report-file guard, worktree tie) and the card names no fallback path, so the main session copies the file by hand"
+  },
+  {
+    "slug": "cross-stage-deferral-drops-without-resubmission",
+    "area": "lead-loop",
+    "repo": "unify-apps/product-book",
+    "rows": 5,
+    "dedupe_raw": "create",
+    "dedupe": "comment 487 todo.118090,todo.156176,todo.332440,todo.346864,todo.400646",
+    "title": "Pointers to work elsewhere are never checked to exist",
+    "cause": "a pointer to work handled elsewhere - out of slice to a slice id, waits on another feature's question, a sibling slice's stale plan - is accepted without checking the target exists and owns it, so left-out work has no home"
+  },
+  {
+    "slug": "quoted-delimiter-breaks-table-row-parsing",
+    "area": "check-today",
+    "repo": "unify-apps/product-book",
+    "rows": 2,
+    "dedupe_raw": "create",
+    "dedupe": "comment 501 todo.468781,todo.542128",
+    "title": "Delimiter inside a quoted cell silently drops the row",
+    "cause": "a delimiter inside a quoted table cell splits the row, and the parser silently drops or misreads it instead of reporting the cell count"
+  },
+  {
+    "slug": "escaped-quote-citation-breaks-regex-parse",
+    "area": "decide-cases",
+    "repo": "unify-apps/product-book",
+    "rows": 4,
+    "dedupe_raw": "create",
+    "dedupe": "comment 525 todo.466577,todo.552767,todo.645958,todo.665161",
+    "title": "Inner quotes and backticks break quote parsing",
+    "cause": "source-quote parsing mishandles inner quotes and backticks - escaped quotes are not parsed, backticks are stripped before matching - and agents are not told inner quotes are allowed, so correct quotes fail or are avoided"
+  },
+  {
+    "slug": "missing-output-file-reads-as-vacuous-pass",
+    "area": "write-back",
+    "repo": "unify-apps/product-book",
+    "rows": 2,
+    "dedupe_raw": "create",
+    "dedupe": "comment 557 todo.198038,todo.359073",
+    "title": "Empty or started outputs read as done",
+    "cause": "a step's output left as a bare template, or a review still marked started, is read as done because the check looks at presence, not status or content"
+  },
+  {
+    "slug": "check-passes-on-form-not-truth",
+    "area": "write-prd",
+    "repo": "unify-apps/product-book",
+    "rows": 2,
+    "dedupe_raw": "comment 217 todo.363137,todo.877609",
+    "dedupe": "comment 217 todo.363137,todo.877609",
+    "title": "Checks pass on form, not truth",
+    "cause": "a check confirms an answer's shape but not that it agrees with its own words or source, so a contradicted row answer passes and a writer can reword a number to quiet a check"
+  },
+  {
+    "slug": "no-automated-cross-check-between-tasks-and-proof-coverage",
+    "area": "plan-tasks",
+    "repo": "unify-apps/product-book",
+    "rows": 8,
+    "dedupe_raw": "create",
+    "dedupe": "comment 592 todo.312363,todo.337226,todo.350128,todo.375184,todo.383683,todo.446745,todo.502557,todo.699640",
+    "title": "Plan checks do not walk task-proof-row dependencies",
+    "cause": "the task-plan checks do not walk the dependencies between tasks, proofs and rows: inherited waits, a test that does not need every build task naming its proof, a proof resting on an open question, two tasks building one change, a repeated id, an empty test cell"
+  },
+  {
+    "slug": "check-py-shape-rules-too-brittle",
+    "area": "scan-gaps",
+    "repo": "unify-apps/product-book",
+    "rows": 1,
+    "dedupe_raw": "comment 275 todo.470282",
+    "dedupe": "comment 275 todo.470282",
+    "title": "One-verb-per-action check forces false rows",
+    "cause": "a verb check demands one verb per action across every page, so actions sharing one start or writing two records must break a true row to pass"
+  },
+  {
+    "slug": "cleanup-scripts-delete-or-rewrite-needed-files",
+    "area": "lead-loop",
+    "repo": "unify-apps/product-book",
+    "rows": 1,
+    "dedupe_raw": "comment 274 todo.109803",
+    "dedupe": "comment 274 todo.109803",
+    "title": "Re-plan deletes the old plan's history",
+    "cause": "a re-plan after a send-back can only start by deleting the old plan, so its history is lost"
+  },
+  {
+    "slug": "sync-items-no-repoint-flag-rejected",
+    "area": "dev-loop",
+    "repo": "unify-apps/product-book",
+    "rows": 4,
+    "dedupe_raw": "create",
+    "dedupe": "comment 524 todo.178062,todo.439254,todo.931826,todo.949848",
+    "title": "Sync before quoting has no read-only mode",
+    "cause": "the sync step a planner must run before quoting also writes links and rewrites book quotes, and cannot read a build environment the session is not bound to, so a read-only planner cannot sync and quotes or judges from stale copies"
+  },
+  {
+    "slug": "plan-feature-ticket-fields-not-read-from-book-and-settings",
+    "area": "dev-loop",
+    "repo": "unify-apps/product-book",
+    "rows": 1,
+    "dedupe_raw": "comment 370 todo.752940",
+    "dedupe": "comment 370 todo.752940",
+    "title": "Planned tickets ignore settings maps and book examples",
+    "cause": "planned tickets set priority and assignee without reading the settings maps, and leave out the screen and worked example the book has"
+  },
+  {
+    "slug": "slice-gate-counts-context-rows-as-rows-to-build",
+    "area": "plan-tasks",
+    "repo": "unify-apps/product-book",
+    "rows": 1,
+    "dedupe_raw": "comment 239 todo.369972",
+    "dedupe": "comment 239 todo.369972",
+    "title": "Slice check counts closed context rows as work",
+    "cause": "the pull request slice check counts gap rows closed as already fixed or turned into questions as slice work"
+  },
+  {
+    "slug": "gap-severity-ranking-ignores-user-facing-blocks",
+    "area": "scan-gaps",
+    "repo": "unify-apps/product-book",
+    "rows": 1,
+    "dedupe_raw": "create",
+    "dedupe": "comment 419 todo.docx-preview-security",
+    "title": "No security severity for gaps",
+    "cause": "the gap severity list has no place for a security flaw, so it ranks normal and goes down the short path with no reviewer"
+  },
+  {
+    "slug": "script-env-and-precondition-assumptions-unchecked",
+    "area": "lead-loop",
+    "repo": "unify-apps/product-book",
+    "rows": 1,
+    "dedupe_raw": "comment 270 todo.671852",
+    "dedupe": "comment 270 todo.671852",
+    "title": "Optional input treated as required",
+    "cause": "a script stops on a missing optional input that its own skill calls optional"
+  },
+  {
+    "slug": "line-step-order-breaks-a-later-gate",
+    "area": "LINE",
+    "repo": "unify-apps/product-book",
+    "rows": 2,
+    "dedupe_raw": "comment 233 todo.549021,todo.733504",
+    "dedupe": "comment 233 todo.549021,todo.733504",
+    "title": "Step order breaks a later gate",
+    "cause": "a step done in the order the skill gives breaks a later gate - a version stamp changes a file a check compares, a reviewer runs before the step it judges has passed"
+  },
+  {
+    "slug": "code-reader-misses-what-the-frontend-starts",
+    "area": "write-prd",
+    "repo": "unify-apps/product-book",
+    "rows": 3,
+    "dedupe_raw": "comment 214 todo.106911,todo.823089,todo.871833",
+    "dedupe": "comment 214 todo.106911,todo.823089,todo.871833",
+    "title": "Code reader misses frontend-only actions",
+    "cause": "the code reader reads only backend automations unless told otherwise, so browser-only sections and frontend-started actions look empty or missing"
+  },
+  {
+    "slug": "gap-rows-written-with-no-home-feature",
+    "area": "scan-gaps",
+    "repo": "unify-apps/product-book",
+    "rows": 2,
+    "dedupe_raw": "comment 198 todo.462646,todo.793055",
+    "dedupe": "comment 198 todo.462646,todo.793055",
+    "title": "Home feature derived from unstable signals",
+    "cause": "a row's home feature is derived from an unstable signal (first action by name, the action's feature not the rule's), so adding an action moves many rules and a new rule lands in the wrong slice"
+  },
+  {
+    "slug": "limit-in-code-has-no-book-rule",
+    "area": "scan-gaps",
+    "repo": "unify-apps/product-book",
+    "rows": 1,
+    "dedupe_raw": "comment 317 todo.569001",
+    "dedupe": "comment 317 todo.569001",
+    "title": "Code read limit written as behaviour",
+    "cause": "a read limit found in code is written as the behaviour instead of a question about what happens past it"
+  },
+  {
+    "slug": "read-only-callable-gets-no-page",
+    "area": "write-prd",
+    "repo": "unify-apps/product-book",
+    "rows": 1,
+    "dedupe_raw": "comment 207 todo.296190",
+    "dedupe": "comment 207 todo.296190",
+    "title": "Read-only list feature has no action page",
+    "cause": "a list feature that only reads has no action page shape, so its reads live only as thing rules and break the at-least-one-action rule"
+  },
+  {
+    "slug": "tooling-input-handling-too-strict",
+    "area": "decide-cases",
+    "repo": "unify-apps/product-book",
+    "rows": 2,
+    "dedupe_raw": "comment 279 todo.537429,todo.812183",
+    "dedupe": "comment 279 todo.537429,todo.812183",
+    "title": "Request-table rows cannot be quoted",
+    "cause": "the quote check refuses a quote from a table row of a person's request file, so a fact written only in a request table cannot be cited"
+  },
+  {
+    "slug": "design-artifact-look-not-written-into-screen-rows",
+    "area": "write-prd",
+    "repo": "unify-apps/product-book",
+    "rows": 7,
+    "dedupe_raw": "create",
+    "dedupe": "create",
+    "title": "Look details from the design are not written or measured",
+    "cause": "screen and look rules copy what a request or prototype holds but drop the layout, order, icon, shape, place, pinning and hover details a design artifact draws, and the browser check compares with the prototype instead of measuring against the design"
+  },
+  {
+    "slug": "case-asked-in-one-form-only",
+    "area": "write-prd",
+    "repo": "unify-apps/product-book",
+    "rows": 4,
+    "dedupe_raw": "comment 78 todo.726529,todo.740180,todo.848120,todo.921567",
+    "dedupe": "comment 78 todo.726529,todo.740180,todo.848120,todo.921567",
+    "title": "Cases asked in one form only",
+    "cause": "a writer asks a case in one form only - one item at one place, one author, a blank value in one sibling rule - and never asks the multiple, other-author or sibling form of the same case"
+  },
+  {
+    "slug": "code-reader-too-slow-and-killed-silently",
+    "area": "write-prd",
+    "repo": "unify-apps/product-book",
+    "rows": 2,
+    "dedupe_raw": "create",
+    "dedupe": "create",
+    "title": "Code reader outruns its time limit and dies silently",
+    "cause": "the code reader can run longer than the time limit the skills give it, and the kill leaves no line, so a stale inventory is read as fresh"
+  },
+  {
+    "slug": "install-specific-value-written-as-a-literal",
+    "area": "scan-gaps",
+    "repo": "unify-apps/product-book",
+    "rows": 1,
+    "dedupe_raw": "comment 178 todo.472813",
+    "dedupe": "comment 178 todo.472813",
+    "title": "Inventory stores an absolute path from another worktree",
+    "cause": "the inventory stores a machine-absolute path into another worktree, so later code greps run over nothing"
+  },
+  {
+    "slug": "book-format-has-no-shape-for-a-real-state",
+    "area": "make-decisions",
+    "repo": "unify-apps/product-book",
+    "rows": 8,
+    "dedupe_raw": "comment 215 todo.247996,todo.587022,todo.627308,todo.637318,todo.668400,todo.706095,todo.990015,todo.k13-timer",
+    "dedupe": "comment 215 todo.247996,todo.587022,todo.627308,todo.637318,todo.668400,todo.706095,todo.990015,todo.k13-timer",
+    "title": "Book format lacks shapes for real states",
+    "cause": "the book format has no shape for several real states - a removed rule listed in a change note, a journey added by a change note, a conflict whose one side cannot be quoted, a control the platform draws, a request from engineering, an actor prefix, code that falls short of a right book - so writers bend another shape and checks misread it"
+  },
+  {
+    "slug": "way3-split-action-tooling-gaps",
+    "area": "write-prd",
+    "repo": "unify-apps/product-book",
+    "rows": 6,
+    "dedupe_raw": "comment 290 todo.297572,todo.350978,todo.452096,todo.760560,todo.768909,todo.817489",
+    "dedupe": "comment 290 todo.297572,todo.350978,todo.452096,todo.760560,todo.768909,todo.817489",
+    "title": "Id rename script rewrites history and miscounts moves",
+    "cause": "the id rename script rewrites ids inside done change notes, skips the findings files, and records new ids as moved, so history and move counts are wrong"
+  },
+  {
+    "slug": "no-fallback-search-when-seed-has-no-action-page",
+    "area": "decide-cases",
+    "repo": "unify-apps/product-book",
+    "rows": 6,
+    "dedupe_raw": "create",
+    "dedupe": "comment 500 todo.197199,todo.261452,todo.311733,todo.559279,todo.590171,todo.594744",
+    "title": "Changes with no action page fall through the line tools",
+    "cause": "the line tools find work through action pages, so a change that touches only thing rules, scope rows or screen rows lists no actions, no code files and no provable ids, and cannot be planned or proved"
+  },
+  {
+    "slug": "proofs-run-has-no-hand-off-for-book-gap-rules",
+    "area": "write-proofs",
+    "repo": "unify-apps/product-book",
+    "rows": 2,
+    "dedupe_raw": "comment 374 todo.125052,todo.837632",
+    "dedupe": "comment 374 todo.125052,todo.837632",
+    "title": "Book gaps block proof agreement with no hand-off",
+    "cause": "a rule with no possible row because the book itself has a gap blocks agreeing the proofs, and the book fix is not run before the review rounds"
+  },
+  {
+    "slug": "feature-or-batch-wide-proof-gates-too-coarse",
+    "area": "write-proofs",
+    "repo": "unify-apps/product-book",
+    "rows": 3,
+    "dedupe_raw": "create",
+    "dedupe": "comment 503 todo.647368,todo.733337,todo.879548",
+    "title": "Proof agreement too coarse for one change",
+    "cause": "proof agreement works on a whole feature or a check-today slice only, so one change's clean rows cannot be agreed without a slice folder or a review of every rule"
+  },
+  {
+    "slug": "follow-up-rows-share-ids",
+    "area": "notes",
+    "repo": "own",
+    "rows": 68,
+    "dedupe_raw": "comment 817 run.duplicate-ids-2026-11-23,todo.1,todo.10,todo.11,todo.12,todo.13,todo.14,todo.144086,todo.15,todo.16,todo.17,todo.18,todo.19,todo.2,todo.20,todo.21,todo.23,todo.24,todo.25,todo.26,todo.27,todo.28,todo.281107,todo.29,todo.3,todo.30,todo.31,todo.32,todo.323151,todo.33,todo.34,todo.35,todo.36,todo.37,todo.38,todo.39,todo.399130,todo.4,todo.40,todo.41,todo.42,todo.43,todo.44,todo.45,todo.46,todo.47,todo.48,todo.49,todo.5,todo.50,todo.509962,todo.51,todo.52,todo.6,todo.639642,todo.644635,todo.673866,todo.681726,todo.7,todo.771059,todo.8,todo.817895,todo.825411,todo.829838,todo.9,todo.936490,todo.946702",
+    "dedupe": "comment 817 run.duplicate-ids-2026-11-23,todo.1,todo.10,todo.11,todo.12,todo.13,todo.14,todo.144086,todo.15,todo.16,todo.17,todo.18,todo.19,todo.2,todo.20,todo.21,todo.23,todo.24,todo.25,todo.26,todo.27,todo.28,todo.281107,todo.29,todo.3,todo.30,todo.31,todo.32,todo.323151,todo.33,todo.34,todo.35,todo.36,todo.37,todo.38,todo.39,todo.399130,todo.4,todo.40,todo.41,todo.42,todo.43,todo.44,todo.45,todo.46,todo.47,todo.48,todo.49,todo.5,todo.50,todo.509962,todo.51,todo.52,todo.6,todo.639642,todo.644635,todo.673866,todo.681726,todo.7,todo.771059,todo.8,todo.817895,todo.825411,todo.829838,todo.9,todo.936490,todo.946702",
+    "title": "Follow-up rows copied without their issue link count as open, unfiled lines",
+    "cause": "the follow-up table holds word-for-word copies of rows already filed, with their issue link dropped (a merge kept both sides), plus a few old ids reused by different rows, so every copy counts as an open unfiled line and inflates the backlog the open-line gate blocks on"
+  }
+]

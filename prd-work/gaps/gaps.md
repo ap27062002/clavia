@@ -7,7 +7,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 - Inventory: `prd-work/inventory.json`
 - Made: 2026-11-02T21:26:38Z
 
-**510 confirmed, 0 still to check, 489 dropped.**
+**513 confirmed, 0 still to check, 489 dropped.**
 
 ## Counts
 
@@ -15,14 +15,14 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 |---|---|
 | privacy | 10 |
 | part-way | 1 |
-| normal | 499 |
+| normal | 502 |
 
 | kind | rows |
 |---|---|
 | missing-action | 93 |
 | marked-not-built | 14 |
 | missing-screen-control | 63 |
-| rule-differs | 297 |
+| rule-differs | 300 |
 | privacy | 1 |
 | access | 24 |
 | stale-code | 9 |
@@ -208,6 +208,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | slice.legal-email-log-reply | 3 |
 | slice.legal-email-mark-sent | 3 |
 | slice.legal-email-mark-sent-activity-to | 1 |
+| slice.legal-intake-settings-channel-deploy | 3 |
 | slice.legal-intake-settings-connect-gmail-mailbox | 1 |
 | slice.legal-intake-settings-connect-outlook-mailbox | 1 |
 | slice.legal-intake-settings-connect-slack | 1 |
@@ -364,7 +365,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | part-2-playbooks | 75 |
 | part-4-requests | 200 |
 | part-6-vault | 93 |
-| part-9-settings | 16 |
+| part-9-settings | 19 |
 | screens | 54 |
 | unplaced | 1 |
 
@@ -389,7 +390,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 |---|---|---|---|---|---|---|
 | rule-differs:legal-request.r.a-fully-signed-request-moves-itself | rule-differs | legal-request.r.a-fully-signed-request-moves-itself | [decided] When every document is signed, the request moves itself to Signed and leaves the dashboard: When the last document on a request that needs signing is signed, the system shall move the request to Signed itself, with nobody pressing anything. | The highest saved signing run (Signing v18) never moves the status to done: on the last signature it keeps the S-30 branch (status picks only signature, waiting or negotiation) and writes the Activity line 'everything on this request is signed: mark it completed when you are ready'. LB-838 says the live tenant already moves it; if so, the repo export of that version is missing and is owed in the slice's PR. | be:entities/WORKFLOW_DEFINITION/6addd56ffabd1f57db884308_18.json "String k = outN == n ? 'signature'" | slice.legal-request-signed-moves-itself |
 
-## Confirmed: normal (499)
+## Confirmed: normal (502)
 
 | id | kind | book id | target says | code does | source | slice |
 |---|---|---|---|---|---|---|
@@ -830,6 +831,9 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | missing-action:office-add-in.download-file | missing-action | office-add-in.download-file | Download, on the Add-In card of Settings › Get App & Extension, saves clavia-word-add-in.xml, the Word add-in's Office manifest made for the app's own address (origin plus base path); anyone signed in may press it | the card's button reads Install and has no click handler; the manifest is made only by app/scripts/word-manifest.mjs, by a developer, for an address typed by hand | fe:clavia/settings/SettingsTabs.tsx "action: 'Install'," | slice.settings-add-in-download |
 | missing-screen-control:screen.settings.get-app-add-in-not-https | missing-screen-control | screen.settings.get-app-add-in-not-https | on a page that is not https, Download is turned off and under it reads The add-in file can only be made from the deployed app.; no file is saved | the card shows the same Install button on every page and says nothing about https | fe:clavia/settings/SettingsTabs.tsx "action: 'Install'," | slice.settings-add-in-download |
 | rule-differs:ai-agent-user-setting.save-profile-field.r.a-failed-save-says-so | rule-differs | ai-agent-user-setting.save-profile-field.r.a-failed-save-says-so | If a profile save is refused or fails, then the system shall keep what the person typed in the box, and show the refusal's own sentence | A box has no pending state while its save runs: leaving it again sends a second save, and the first save's answer clears the draft with setDraft(null), so a change typed while the first save ran is wiped from the box; if that second save then fails, what the person typed is gone and the box shows the first value. Two saves in flight have no order, so the older one can land last. The Company name box uses the same useSavedBox hook and has the same fault. | fe:clavia/settings/SettingsTabs.tsx "() => setDraft(null)," | slice.lb-629-settings-general |
+| rule-differs:legal-intake-settings.connect-gmail-mailbox.r.connect-deploys-clavia-to-the-mailbox.after-turn-off | rule-differs | legal-intake-settings.connect-gmail-mailbox.r.connect-deploys-clavia-to-the-mailbox | When a legal admin finishes connecting Gmail, the system shall make the Gmail connection signed in as legal's mailbox, deploy Clavia to it, save the one deployment record that joins Clavia, the connection and the listener. | Once Gmail has been disconnected, its Connect button resumes the old record over the old connection (turnOn) and never opens the Google sign-in, so an admin cannot connect Gmail again signed in as a different or re-authorised mailbox. | fe:clavia/settings/DeploymentsModal.tsx "turnedOff ? void turnOn(turnedOff) : connectInPopup('gmail')" | slice.legal-intake-settings-channel-deploy |
+| rule-differs:legal-intake-settings.connect-slack.r.connect-deploys-clavia-to-the-workspace.after-turn-off | rule-differs | legal-intake-settings.connect-slack.r.connect-deploys-clavia-to-the-workspace | When a legal admin finishes connecting Slack, the system shall make the Slack connection, deploy Clavia to it, save the one deployment record that joins Clavia, the connection and the listener. | Once Slack's deployment has been turned off with the header switch, the switch only resumes that old record (resumeChannel) over its old connection; the token step counts as done for the turned-off record and has no edit button, so an admin cannot paste new bot and user tokens and connect Slack again. A revoked or wrong token can no longer be replaced from the app. | fe:clavia/settings/DeploymentsModal.tsx "void turnOn(view.off)" | slice.legal-intake-settings-channel-deploy |
+| rule-differs:legal-intake-settings.connect-slack.r.one-deployment-per-channel | rule-differs | legal-intake-settings.connect-slack.r.one-deployment-per-channel | One deployment of Clavia per channel: if Slack already has a deployment of Clavia (made from the app, made on the platform as QA's Clavia Slack was, or made by another legal admin or a retry at the same moment), never leave two listeners on one workspace, which would answer every ask twice. The same holds for one mailbox (legal-intake-settings.connect-gmail-mailbox.r.one-deployment-per-mailbox). | The only guard is in the browser: connectChannel reads the deployment records with a search (findLiveDeployment) and then deploys if none is live. Nothing on the platform holds the second deploy back, so two legal admins, or two tabs, that press connect at the same moment both read no live record and both deploy, leaving two listeners on one workspace or mailbox. The read is a search as the signed-in admin, so it also finds only records that admin's search returns. | fe:data/channelDeploy.ts "const existing = await findLiveDeployment(channel)" | slice.legal-intake-settings-channel-deploy |
 | rule-differs:legal-intake-settings.legal-intake-create-request.r.a-request-legal-raises-is-theirs-at-once | rule-differs | legal-intake-settings.legal-intake-create-request.r.a-request-legal-raises-is-theirs-at-once | [decided] a request somebody on the Legal team raises is stored with them as its owner, whoever the submitter is, and no routing rule picks an owner for it (pm:answers.md, Atlas LB-867) | every request was routed: the gated Create Request always called Route Request, and the owner came only from a rule's assign_to, so a lawyer's own request could wait in Unassigned | be:6ae307518ca2527ac1dab5bb "Stored cleanly, so route it?" | slice.lb-867-legal-raises-its-own |
 | rule-differs:legal-intake-settings.legal-intake-create-request.r.what-else-a-legal-raised-request-gets-from-routing | rule-differs | legal-intake-settings.legal-intake-create-request.r.what-else-a-legal-raised-request-gets-from-routing | [decided] no routing rule runs over a request legal raised: no due date, handling or rule name from a rule, no routing line, no triaged mark (pm:answers.md, Atlas LB-867) | Route Request wrote the matched rule's handling, due date, rule name and triaged on every request | be:6ae3110f56c6807dc1e6dbdf "triaged && !onPurpose" | slice.lb-867-legal-raises-its-own |
 | rule-differs:screen.settings.a-page-not-a-modal | rule-differs | screen.settings | Settings is a modal over the page the person was on, with six tabs, General, Usage, Memory, Connectors, Skills and Get App & Extension, laid out as the enterprise chat app lays out its Settings; every control is drawn, none does anything yet, and nothing is saved (Atlas LB-780) | Settings is its own page at /settings, with a side list of General and Members, Channels, Request details and Routing rules, and Connectors with a page per connector | fe:App.tsx "/settings/*" | slice.lb-780-settings-modal |

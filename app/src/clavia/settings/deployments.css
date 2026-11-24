@@ -1,0 +1,229 @@
+/* Deployments (DeploymentsModal.tsx, screen.deployments): Clavia in Slack and Gmail, drawn as the
+   Clavia settings design's Deployments view. Every class is prefixed dp-, and every colour is a
+   --dp- token set on the dialog. The app has one light theme (theme.css); surfaces still read the
+   app's own tokens where they map, so a later theme reaches this screen too. */
+
+.pb-dim.dp-dim {
+  place-items: center; padding: 16px;
+  background: rgba(110, 110, 106, .45);
+}
+.pb-dlg.dp-dlg {
+  --dp-surface: var(--cv-surface, #FFFFFF);
+  --dp-side: #F9F9F7;
+  --dp-line: #EEEDEA;
+  --dp-border: #E3E2DE;
+  --dp-border-2: #D6D4CE;
+  --dp-dash: #DAD8D2;
+  --dp-sunk: #F1F0EC;
+  --dp-tab-on: #E5E5E1;
+  --dp-text: #1D1D1B;
+  --dp-text-2: #2E2D2A;
+  --dp-text-3: #55534D;
+  --dp-text-4: #7A7975;
+  --dp-text-5: #8E8C86;
+  --dp-text-6: #B5B3AD;
+  --dp-step-todo: #F4F4F1;
+  --dp-icon: #3A3935;
+  --dp-brand: #1F4A33;
+  --dp-switch-off: #D4D3CE;
+  --dp-ok: #2F6B45;
+  --dp-ok-dot: #2E8B57;
+  --dp-warn-bg: #FBF3E4;
+  --dp-warn-text: #7A4E0C;
+  --dp-warn-dot: #C98A1B;
+  --dp-err: #A1361F;
+  --dp-err-bg: #FBEDE9;
+  --dp-slack: #4A154B;
+  --dp-gmail: #C5221F;
+
+  display: flex; width: min(876px, 100%); height: min(660px, calc(100dvh - 32px));
+  padding: 0; overflow: hidden; border-radius: 14px; background: var(--dp-surface);
+  font-family: var(--cv-font); font-size: 13px; line-height: 1.4; color: var(--dp-text);
+}
+.dp-dlg h2, .dp-dlg p { margin: 0; }
+.dp-dlg button { font-family: inherit; }
+.dp-dlg :is(button, a, input):focus-visible { outline: 2px solid var(--dp-brand); outline-offset: 1px; }
+
+/* ---------- the channel tabs ---------- */
+.dp-side {
+  flex: 0 0 200px; box-sizing: border-box; display: flex; flex-direction: column; gap: 4px;
+  padding: 34px 11px; background: var(--dp-side); border-right: 1px solid var(--dp-line);
+}
+.dp-side-t { padding: 0 0 7px; font-size: 11.5px; color: var(--dp-text-4); }
+.dp-nav { display: flex; flex-direction: column; gap: 4px; }
+.dp-tab {
+  display: flex; align-items: center; gap: 10px; width: 100%; height: 33px; box-sizing: border-box;
+  padding: 0 10px 0 8px; border: none; border-radius: 7px; background: transparent; cursor: pointer;
+  font-size: 13px; font-weight: 400; text-align: left; color: var(--dp-text-2);
+}
+.dp-tab:hover { background: rgba(0, 0, 0, .035); }
+.dp-tab.is-on { background: var(--dp-tab-on); color: var(--dp-text); font-weight: 500; }
+.dp-tab-n { flex: 1; min-width: 0; }
+.dp-tile {
+  flex: none; display: flex; align-items: center; justify-content: center;
+  width: 20px; height: 20px; border-radius: 5px; color: #FFFFFF;
+}
+.dp-tile--slack { background: var(--dp-slack); }
+.dp-tile--gmail { background: var(--dp-gmail); }
+.dp-tab .dp-tile { width: 15px; height: 15px; border-radius: 4px; }
+.dp-tile--lg { width: 32px; height: 32px; border-radius: 8px; }
+.dp-dot { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--dp-ok-dot); }
+.dp-dot.is-paused { background: var(--dp-warn-dot); }
+.dp-dot.is-failed { background: var(--dp-err); }
+
+/* ---------- the open channel ---------- */
+.dp-main {
+  flex: 1; min-width: 0; position: relative; box-sizing: border-box;
+  padding: 60px 33px 32px 22px; display: flex; flex-direction: column; overflow-y: auto;
+}
+.dp-x {
+  position: absolute; top: 14px; right: 16px; width: 28px; height: 28px; padding: 0;
+  display: flex; align-items: center; justify-content: center;
+  border: none; border-radius: 6px; background: transparent; color: var(--dp-icon); cursor: pointer;
+}
+.dp-x:hover { background: var(--dp-sunk); }
+.dp-col { display: flex; flex-direction: column; gap: 22px; padding-bottom: 140px; }
+
+.dp-head { display: flex; align-items: flex-start; gap: 12px; }
+.dp-head-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.dp-name { font-size: 15px; font-weight: 500; line-height: 1.35; color: var(--dp-text); }
+.dp-blurb { font-size: 11.5px; line-height: 1.5; color: var(--dp-text-4); }
+/* the design's head switch: a 32 by 18 track, a 14px knob; on is the house green */
+.dp-switch {
+  position: relative; flex-shrink: 0; width: 32px; height: 18px; margin-top: 6px; padding: 0;
+  border: none; border-radius: 999px; background: var(--dp-switch-off); cursor: pointer;
+  transition: background .15s;
+}
+.dp-switch.is-on { background: var(--dp-brand); }
+.dp-switch:disabled { opacity: .55; cursor: not-allowed; }
+.dp-knob {
+  position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%;
+  background: #FFFFFF; box-shadow: 0 1px 2px rgba(0, 0, 0, .2); transition: left .15s;
+}
+.dp-switch.is-on .dp-knob { left: 16px; }
+@media (prefers-reduced-motion: reduce) { .dp-switch, .dp-knob { transition: none; } }
+
+/* buttons: the design's outline button, its muted Disconnect, and its step button (outline too,
+   its words dark and medium while it can be pressed, pale while it cannot) */
+.dp-btn {
+  flex: none; display: inline-flex; align-items: center; gap: 6px; height: 30px; box-sizing: border-box;
+  padding: 0 12px; border: 1px solid var(--dp-border); border-radius: 7px; background: var(--dp-surface);
+  font-size: 12.5px; color: var(--dp-text-2); text-decoration: none; cursor: pointer;
+}
+.dp-btn:hover { background: #FAFAF8; }
+.dp-btn--muted { padding: 0 10px; color: var(--dp-text-3); }
+.dp-btn:disabled { opacity: .55; cursor: not-allowed; }
+/* Gmail's head: Connect, or the design's green "Connected" beside a muted Disconnect */
+.dp-head-acts { flex: none; display: flex; align-items: center; gap: 4px; }
+.dp-connected {
+  display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 8px;
+  font-size: 12.5px; color: var(--dp-ok);
+}
+.dp-primary {
+  flex: none; display: inline-flex; align-items: center; height: 30px; box-sizing: border-box;
+  padding: 0 12px; border: 1px solid var(--dp-border); border-radius: 7px; background: var(--dp-surface); cursor: pointer;
+  font-size: 12.5px; font-weight: 500; color: var(--dp-text);
+}
+.dp-primary:hover { background: #FAFAF8; }
+.dp-primary:disabled { background: var(--dp-surface); color: var(--dp-text-6); font-weight: 400; cursor: not-allowed; }
+
+/* ---------- Slack's steps ---------- */
+.dp-steps-wrap { display: flex; flex-direction: column; gap: 14px; }
+.dp-steps-h { display: flex; align-items: center; justify-content: space-between; }
+.dp-steps-t { font-size: 13px; font-weight: 600; color: var(--dp-text); }
+.dp-progress { font-size: 11.5px; color: var(--dp-text-4); }
+/* every step done: the design's plain line with a green check */
+.dp-live { display: flex; align-items: center; gap: 8px; padding: 2px 0; font-size: 13px; color: var(--dp-text); }
+.dp-live svg { flex: none; color: var(--dp-ok); }
+.dp-steps { margin: 0; padding: 0; display: flex; flex-direction: column; }
+.dp-step { display: flex; gap: 12px; list-style: none; }
+.dp-step-rail { display: flex; flex-direction: column; align-items: center; width: 20px; flex-shrink: 0; padding-top: 1px; }
+/* the design's step marker: a 20px rounded square, no rail line between steps */
+.dp-step-c {
+  width: 20px; height: 20px; flex-shrink: 0; border-radius: 5px; box-sizing: border-box;
+  display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 500;
+  background: var(--dp-step-todo); color: var(--dp-text-5);
+}
+.dp-step.is-done .dp-step-c { background: var(--dp-surface); color: var(--dp-ok); }
+.dp-step.is-current .dp-step-c { background: var(--dp-tab-on); color: var(--dp-text); }
+.dp-step-b { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; padding: 1px 0 18px; }
+.dp-step-h { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.dp-step-t { font-size: 13px; font-weight: 400; color: var(--dp-text-4); }
+.dp-step.is-done .dp-step-t { color: var(--dp-text); }
+.dp-step.is-current .dp-step-t { font-weight: 500; color: var(--dp-text); }
+.dp-step-d { font-size: 11.5px; line-height: 1.5; color: var(--dp-text-4); }
+.dp-edit {
+  border: none; background: transparent; padding: 0; cursor: pointer;
+  font-size: 12px; color: var(--dp-text-3); text-decoration: underline; text-underline-offset: 2px;
+}
+.dp-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.dp-acts { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+.dp-acts--tight { margin-top: 0; }
+/* step 4: the webhook URL, its Copy and the step's button */
+.dp-stepx { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; max-width: 460px; }
+
+.dp-field { display: flex; flex-direction: column; gap: 4px; }
+.dp-label { font-size: 12.5px; font-weight: 500; color: var(--dp-text); }
+.dp-url { display: flex; gap: 6px; }
+.dp-input {
+  flex: 1; min-width: 0; height: 32px; box-sizing: border-box; padding: 0 10px;
+  border: 1px solid var(--dp-border); border-radius: 7px; background: var(--dp-surface); outline: none;
+  font-family: inherit; font-size: 12.5px; color: var(--dp-text);
+}
+.dp-input:focus { border-color: var(--dp-border-2); }
+.dp-input--plain { flex: none; }
+.dp-input--url { background: var(--dp-side); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
+.dp-btn--copy { height: 32px; }
+.dp-hint { font-size: 11.5px; color: var(--dp-text-4); }
+.dp-stepx .dp-hint { line-height: 1.5; }
+
+/* step 3: the token boxes */
+.dp-tokens { display: flex; flex-direction: column; gap: 12px; margin-top: 10px; max-width: 420px; }
+
+/* ---------- status lines ---------- */
+.dp-banner {
+  display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 8px;
+  font-size: 12.5px; line-height: 1.45;
+}
+.dp-banner svg { flex: none; }
+.dp-banner b { font-weight: 500; }
+.dp-banner.is-paused { background: var(--dp-warn-bg); color: var(--dp-warn-text); }
+.dp-banner.is-failed { background: var(--dp-err-bg); color: var(--dp-err); }
+.dp-error { font-size: 11.5px; line-height: 1.5; color: var(--dp-err); }
+.dp-busy { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--dp-text-3); }
+.dp-spin {
+  width: 14px; height: 14px; flex: none; border-radius: 50%; box-sizing: border-box;
+  border: 2px solid var(--dp-border); border-top-color: var(--dp-brand);
+  animation: dp-spin .8s linear infinite;
+}
+@keyframes dp-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .dp-spin { animation-duration: 2s; } }
+
+/* ---------- Gmail ---------- */
+.dp-offnote {
+  display: flex; flex-direction: column; gap: 6px; padding: 22px;
+  border: 1px dashed var(--dp-dash); border-radius: 10px;
+  font-size: 12px; line-height: 1.5; color: var(--dp-text-4);
+}
+.dp-mail { display: flex; flex-direction: column; gap: 14px; }
+.dp-mail-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.dp-mail-t { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.dp-mail-n { font-size: 13px; font-weight: 600; color: var(--dp-text); }
+.dp-mail-s { font-size: 11.5px; color: var(--dp-text-4); }
+.dp-chip-val {
+  flex: none; max-width: 55%; display: flex; align-items: center; height: 30px; box-sizing: border-box;
+  padding: 0 10px; border: 1px solid var(--dp-border); border-radius: 7px; background: var(--dp-surface);
+  font-size: 12.5px; color: var(--dp-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+
+/* ---------- a phone ---------- */
+@media (max-width: 720px) {
+  .pb-dlg.dp-dlg { flex-direction: column; }
+  .dp-side { flex: none; border-right: 0; border-bottom: 1px solid var(--dp-line); padding: 16px 12px 12px; }
+  .dp-nav { flex-direction: row; }
+  .dp-tab { width: auto; }
+  .dp-main { padding: 48px 16px 24px; }
+  .dp-head { flex-wrap: wrap; }
+  .dp-url, .dp-mail-row { flex-wrap: wrap; }
+  .dp-chip-val { max-width: 100%; }
+}

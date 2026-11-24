@@ -10,12 +10,11 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { lookupAnswer } from '@/data/composerPlatform'
 import { useSignedInUser } from '@/data/signedInUser'
 import { appBase } from '@/lib/appBase'
+import { listenForConnection } from '@/clavia/shared/connectPopup'
 import {
-  OAUTH_CHANNEL,
   connectUrl,
   findOwnConnection,
   ownConnectionsQuery,
-  readConnectionCreated,
   readConnectionRows,
   type OwnConnectionState,
 } from '@/data/ownConnection'
@@ -62,41 +61,25 @@ export function useOwnConnection(appName: string, enabled: boolean) {
   const connect = useCallback(() => {
     stopConnect.current()
     const popup = window.open(connectUrl(appRoot(), appName), '_blank', 'width=800,height=800')
-    let channel: BroadcastChannel | undefined
-    const stop = () => {
-      window.removeEventListener('message', onEvent)
-      channel?.close()
-      clearInterval(watch)
-      stopConnect.current = () => {}
-    }
-    const onEvent = (event: MessageEvent) => {
-      if (event.source !== popup && !(event.target instanceof BroadcastChannel)) return
-      const made = readConnectionCreated(event.data)
-      if (!made) return
-      setCreated(made)
-      // every other reader of the person's connection sees it too, such as Email with Outlook
-      justMade.set(madeKey(appName, userId), made)
-      queryClient.setQueryData(['own-connection', appName, userId], made)
-      popup?.close()
-      stop()
-    }
-    try {
-      channel = new BroadcastChannel(OAUTH_CHANNEL)
-      channel.addEventListener('message', onEvent)
-    } catch {
-      // no channel in this browser; the opener message still arrives
-    }
-    window.addEventListener('message', onEvent)
     // a popup that reads as closed may only have been cut off by Microsoft's sign-in: the
     // channel keeps listening until the next connect or leaving the screen, and the person's
     // connections are read again in case it connected and its message never arrived
-    const watch = setInterval(() => {
-      if (popup && !popup.closed) return
-      clearInterval(watch)
-      window.removeEventListener('message', onEvent)
-      void refetchConnections()
-    }, 1000)
-    stopConnect.current = stop
+    const stop = listenForConnection(
+      popup,
+      (made) => {
+        setCreated(made)
+        // every other reader of the person's connection sees it too, such as Email with Outlook
+        justMade.set(madeKey(appName, userId), made)
+        queryClient.setQueryData(['own-connection', appName, userId], made)
+        stopConnect.current = () => {}
+      },
+      () => void refetchConnections(),
+      appName,
+    )
+    stopConnect.current = () => {
+      stop()
+      stopConnect.current = () => {}
+    }
   }, [appName, userId, queryClient, refetchConnections])
 
   // a retry the query holds while the tab is in the background is still loading, never "none"

@@ -107,10 +107,16 @@ export const OAUTH_CHANNEL = 'ua-oauth'
  * The connect popup for an app: the platform's connect page, which the app serves itself from
  * the SDK at /runtime-auth/new/:appName (App.tsx), so it runs on the app's own host under the
  * person's app session. `appRoot` is the app's origin and mount path, with no trailing slash.
+ * `connection` names the new connection and its authentication: a person's own Outlook signs in
+ * (OAUTH); Clavia's Slack channel takes the Slack app's tokens (TOKEN, screen.deployments).
  */
-export function connectUrl(appRoot: string, appName: string): string {
+export function connectUrl(
+  appRoot: string,
+  appName: string,
+  connection: { name: string; authType: string } = { name: appName, authType: 'OAUTH' },
+): string {
   const url = new URL(`${appRoot}/runtime-auth/new/${appName}`)
-  url.searchParams.append('runTimeConnection', JSON.stringify({ name: appName, authType: 'OAUTH' }))
+  url.searchParams.append('runTimeConnection', JSON.stringify({ name: connection.name, authType: connection.authType }))
   return url.toString()
 }
 
@@ -118,6 +124,19 @@ export function readConnectionCreated(data: unknown): { id: string; name: string
   const d = data as { type?: unknown; connection?: { id?: unknown; name?: unknown } } | null
   if (!d || d.type !== CONNECTION_CREATED_EVENT_TYPE || typeof d.connection?.id !== 'string') return undefined
   return { id: d.connection.id, name: typeof d.connection.name === 'string' ? d.connection.name : '' }
+}
+
+/**
+ * The app a ConnectionCreated message names for its connection (`connection.appName`, else
+ * `connection.app`), or undefined when it names none. The platform's message is not known to
+ * carry one, so a message without it is still taken.
+ */
+export function readConnectionAppName(data: unknown): string | undefined {
+  const c = (data as { connection?: { appName?: unknown; app?: unknown } } | null)?.connection
+  if (!c || typeof c !== 'object') return undefined
+  if (typeof c.appName === 'string' && c.appName) return c.appName
+  if (typeof c.app === 'string' && c.app) return c.app
+  return undefined
 }
 
 // ─── Email with Outlook ───────────────────────────────────────────────────

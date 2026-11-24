@@ -919,6 +919,8 @@ goal: have asks heard in Teams and in the Gmail mailbox, and nothing heard befor
 | 7 | legal-request.listen-to-gmail | actor.channel (Gmail) | lead-in | Omar mails legal@acme-gmail.example "please review the Initech MSA"; his out-of-office reply to Clavia later is passed by | up to 5 minutes; look again every 30 seconds |
 | 8 | legal-request.notice-channel-ask | actor.channel | build for legal-request.reply-to-mail-ask | the mail is taken as a mail ask | up to 5 minutes; look again every 30 seconds |
 | 9 | legal-request.reply-to-mail-ask | actor.channel (Clavia) | reader | Omar gets one reply in the same mail thread with the reading and "Reply yes to raise it as a request." | up to 5 minutes; look again every 30 seconds |
+| 10 | legal-intake-settings.disconnect-channel | actor.legal-admin (Lena) | lead-in | Gmail shows as not connected, with Connect | none |
+| 11 | legal-request.listen-to-gmail | actor.channel (Gmail) | seen | Omar mails legal@acme-gmail.example again; nothing is heard and no reply comes | up to 5 minutes; look again every 30 seconds |
 
 ## journey.priya-asks-for-a-request-and-uses-the-slack-form · Priya asks Clavia for a request with no subject, picks the form, and Omar's typed ask is confirmed before it is raised
 

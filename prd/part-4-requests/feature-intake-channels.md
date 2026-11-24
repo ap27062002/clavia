@@ -202,6 +202,7 @@ written on 2026-11-19 and not built yet.
 | feat.intake-channels.work.connect-teams | connecting Teams | actor.legal-admin | legal-intake-settings.connect-teams |
 | feat.intake-channels.work.connect-outlook-mailbox | connecting legal's Outlook mailbox | actor.legal-admin | legal-intake-settings.connect-outlook-mailbox |
 | feat.intake-channels.work.connect-gmail-mailbox | connecting legal's Gmail mailbox | actor.legal-admin | legal-intake-settings.connect-gmail-mailbox |
+| feat.intake-channels.work.disconnect-a-channel | disconnecting Slack or Gmail, so Clavia stops hearing asks there | actor.legal-admin | legal-intake-settings.disconnect-channel |
 | feat.intake-channels.work.listen-to-slack | hearing each new Slack message | actor.channel | legal-request.listen-to-slack |
 | feat.intake-channels.work.listen-to-teams | hearing each new Teams message | actor.channel | legal-request.listen-to-teams |
 | feat.intake-channels.work.listen-to-outlook | hearing each new mail in legal's Outlook mailbox | actor.channel | legal-request.listen-to-outlook |

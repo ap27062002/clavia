@@ -128,6 +128,8 @@ export * from './signedInName'
 // activity, and the review clauses by (contract, n). Reads only; writes go through
 // ./reviewActions.
 export * from './contracts'
+// Clavia in Slack and Gmail: the one named exception to the entity rule above (see its header)
+export * from './channelDeploy'
 export {
   useData,
   useRefresh,

@@ -1,0 +1,437 @@
+## existing-plugin 434
+508 O loop-stage-hardcodes-its-test-methods-inline | A loop stage names its test methods inline instead of in one table
+619 O stray-row-check-knows-only-digit-ids | The stray-row check knows only digit ids, so follow-up rows with word ids vanish from every gather
+622 O merged-pr-window-not-tied-to-run-time | The nightly merged-PR window is not tied to the run's start time, so PRs merged late in the day can be read by
+368 O pr-opened-before-plan-file-exists | The build loop opens a pull request with backend or test changes before the plan file exists
+608 O readiness-scripts-size-tickets-from-narrow-signals-only | dev-loop's readiness scripts size tickets ready from narrow signals, missing wider blockers already on file
+417 O catalogue-defaults-skip-entries-missing-from-lookup-table | A catalogue's default-applying loop silently skips any entry missing from its own lookup table
+607 O test-stage-conflates-regression-with-platform-outage | The test stage has no named sub-step for telling a real regression apart from a platform outage
+410 O callback-prop-in-effect-deps-causes-update-loop | An effect with a parent callback in its own deps drops keystrokes under fast typing
+367 O proof-row-for-unwritten-sentence-cannot-be-agreed | A proof row for a new field cannot be agreed before the build, so the before-build check refuses it
+375 O proof-reviewer-checks-not-shipped-as-script | The proof reviewer's row checks are not a script, so each run writes its own
+416 O identifier-normalizer-drops-significant-characters | A name-lookup normaliser strips identifier characters, so different identifiers collide
+470 O pattern-match-refuses-quote-with-inner-punctuation | A quoted source containing an inner quote mark is refused
+575 O decision-recording-script-writes-stale-or-incomplete-row-content | The decision-recording script writes rows with stale or incomplete content instead of regenerating them
+559 O task-plan-misses-the-stored-transform-mechanism | Task planning never confirms a stated stored transform is actually built
+544 O cross-slice-references-unvalidated-within-batch | References between sibling slices of one batch are never validated as real and mutual
+542 O readiness-question-written-without-reading-code | A blocking question about missing code behaviour is written without reading the code first
+527 O output-filename-guard-blocks-prescribed-name | The skill's own prescribed output filename trips an unrelated harness guard
+496 O environment-sync-side-effect-corrupts-cleanup-step | Opening the environment triggers a sync whose side-effect files then get fed into cleanup
+411 O one-gate-checked-for-two-actions-with-different-rights | An access pass checks one right per endpoint, missing endpoints that serve two actions with different rights
+366 O floor-decision-taken-as-covering-a-door | A rule decided only by the reference floor is taken as covering a new right, field or delete it needs
+600 O dead-column-list-trusted-without-checking-reference | A trusted 'dead column' list is never checked against the reference product's standard fields
+592 O no-automated-cross-check-between-tasks-and-proof-coverage | No automated check cross-references build tasks against the proofs they must cover
+570 O none-marker-refused-whenever-quote-present | A 'none' reference marker is refused merely because a quote is present, even proving absence
+541 O hard-part-judge-skips-consistency-check-against-settled-artifacts | A hard-part judge recommends without checking against the slice's own agreed proofs and change note
+525 O escaped-quote-citation-breaks-regex-parse | An evidence-writing agent has no worked example of the exact quote shape its citation parser requires
+506 O readiness-intake-check-too-narrow | Ticket-readiness and sizing checks look at only one kind of precondition and miss several others, letting unre
+487 O cross-stage-deferral-drops-without-resubmission | A finding deferred to an already-finished earlier stage is silently dropped instead of being seeded for next t
+475 O generated-scratch-folder-not-gitignored | A convention-only 'never committed' scratch folder has no ignore rule
+468 O decided-rule-precondition-sourced-from-code-not-reference | A decided rule's precondition can be sourced from code behaviour with no reference quote confirming it
+388 O published-contract-drifts-from-the-saved-caller-template | A callable's inputs can drift from its callers' saved templates with nothing refreshing or checking them
+382 O inventory-missing-read-actions | The inventory lists no read actions, so real views are reported missing
+376 O cascade-reported-per-sibling-not-per-shared-cause | One missing shared dependency reported as many separate gaps
+374 O proofs-run-has-no-hand-off-for-book-gap-rules | A proofs run cannot finish when its rules are book gaps, and has no hand-off
+613 O finder-quote-alias-mismatches-default-check-alias | A finder's own findings-alias convention does not match the check's default alias
+579 O brief-fix-adds-build-target-without-removing-contradicting-line | A brief fix adds a build target without removing the contradicting 'leave alone' line
+497 O test-coverage-contract-never-written | A missing test-run contract file silently produces zero test coverage instead of a flagged prerequisite
+465 O write-prd-missing-standard-hazard-case | write-prd has no fixed hazard checklist for reload, write ordering, round-trip display, and concurrent writes
+573 O cleanup-rule-assumes-full-deletability | A test-cleanup rule assumes every created record is deletable, when some can only be hidden
+563 O readiness-gate-parses-a-total-line-the-upstream-script-never-prints | A readiness gate expects a total line its upstream check never prints, so it refuses every feature
+560 O shared-function-plan-misses-unrelated-caller | A shared-function change plan never greps for an unrelated caller
+495 O fresh-environment-setup-step-skipped-outside-scheduled-mode | A fresh environment's setup step only runs under one invocation mode
+428 O helper-script-path-not-set-for-caller | A documented command fails with ModuleNotFoundError
+424 O gap-candidates-seeded-from-targets-that-cannot-represent-a-real-gap | Candidate seeding and sibling comparison both fire on targets that can never represent a real gap
+414 O operator-and-arity-lists-never-cross-checked | Gap-finding never cross-checks an operator or value-arity list against every source that declares it
+412 O named-filter-hidden-behind-broader-redirect | A reference product's named filter is hidden behind a redirect to a broader, unnamed one
+381 O inventory-versions-lag-saved-source-files | The code inventory's recorded versions lag the real saved files
+361 O None | record_runs marks a proof row passed when only its rule's test rows ran
+615 O how-to-check-misses-action-rows | How to check it: a ticket from a missing-action gap row never finds the book's worked examples
+612 O layout-component-proved-only-by-markup-not-by-screenshot | A layout-changing component inside a fixed-height cell is proved only by markup tests, never by a screenshot
+601 O gap-confirmer-never-searches-both-sides-before-routing | A gap confirmer routes a missing-reader gap to the frontend because it never searches for the reader
+591 O deploy-counter-read-as-newer-than-synced-copy-version | Comparing an automation's deploy counter to its repo copy version wrongly reads a stale copy as current
+582 O no-concurrent-writer-proof-row | No proof row saves with one writer then another writer of the same optimistically-versioned row
+576 O k24-compound-citation-misrouted-to-book-error | A broken citation whose removed half is unclaimed by the rule is misrouted to book-error
+574 O review-round-cap-forces-reverting-correct-fix | Closing a finding after the review-round cap forces undoing a correct fix instead of recording it as pending
+571 O deleted-decision-page-leaves-dangling-references | A deleted decision page's id survives, uncaught, in a change note and in row text
+567 O citation-regex-excludes-line-suffix | The citation resolver rejects every as-built citation with a line-number suffix
+566 O mismatched-task-kind-expectations-for-a-mixed-result-type | Planning and its own gate disagree about which task kind covers a mixed stored-plus-screen result
+561 O ratification-ticket-routed-as-pm-question | Routing a slice to a reviewer ignores whether its rules are already decided
+556 O intake-reads-field-presence-not-resolved-status | Intake reads a question field's presence, not its resolved status
+554 O test-rows-hardcode-environment-specific-ids | A test runner has no abstraction for environment-specific ids, so rows hardcode a working copy's id
+552 O card-doesnt-name-the-one-real-path-among-look-alikes | A reviewer card names a folder generically when two look-alike folders exist
+538 O proof-writer-has-no-place-for-tenant-specific-facts | Proof-writing has no structured source for the test environment's own constraints, so writers guess
+532 O agent-limit-no-fresh-reviewer-fallback | No fallback when the agent limit blocks a fresh, independent reviewer
+530 O fixed-review-round-cap-leaves-late-findings-unverified | A fixed review-round cap leaves fixes from the last round unverified
+529 O alias-default-mismatches-prescribed-quote-path | The findings alias and the card's own quoting instructions disagree on one path segment
+523 O script-tool-path-lookup-not-reused | A test runner hardcodes a helper tool's path instead of reusing a sibling script's working lookup
+519 O proof-coverage-asserts-the-outcome-not-the-mechanism-the-rule-names | A proof can mark a rule covered while never asserting the specific mechanism the rule names
+513 O hardcoded-per-table-delete-list-instead-of-a-generic-config | A cascading delete is hardcoded per table instead of reading a shared, generic list
+499 O stale-code-inventory-not-caught-before-use | A stale cached code inventory is only reported, never blocked, and produces duplicate or missing touched-file 
+494 O exported-mirror-hundreds-of-versions-behind-source | Gap confirmation reads a committed export that can be hundreds of files behind the live tenant
+493 O borrowed-actions-get-no-gap-scan | A feature made only of borrowed actions gets zero actions to scan and zero gap rows
+492 O finder-instructions-dont-forbid-a-placeholder-ripple-id | A finder's instructions allow writing a wildcard or ripple-row id instead of a real rule id
+491 O hardcoded-helper-path-fails-silently-on-a-renamed-tool | A hard-coded helper-script path breaks silently when the other tool renames or re-versions, and exits the gene
+489 O join-step-prefers-scratch-status-over-main-list-confirmation | A scratch-list join reports a stale 'not confirmed' status instead of checking the main list first
+488 O rollback-finder-flags-readonly-actions-and-reads-questions-as-rules | A sibling-rule-differs finder flags read-only actions and mistakes a sibling's open question for a settled rul
+486 O zero-activity-night-breaks-the-reporting-step | A night with nothing to run writes no report instead of an honest zero
+484 O reconcile-groups-by-stored-unit-not-filing-unit | Reconciling gap rows against filed tickets can use the wrong grouping key
+481 O stale-code-inventory-used-without-enforcement | A stale code inventory is detected, sometimes with its own warning, but never blocks the work built from it
+480 O finding-close-requires-id-in-commit-message-ignores-diff-evidence | Closing a finding by commit only accepts the id in the commit message, never diff evidence that already proves
+479 O parallel-confirmers-share-one-scratch-folder | Parallel agents sharing one scratch folder collide
+476 O report-body-omits-counts-it-already-collected | The nightly report body leaves out counts the run already collected
+469 O repeated-flag-breaks-under-shell-word-splitting | A joined multi-flag string breaks under a non-splitting shell
+467 O derived-rule-input-not-checked-against-stored-fields | A decided rule's derived-number inputs are never checked against the record it actually reads
+464 O write-prd-coverage-dimension-never-enumerated | A rule or offered list is written for one surface or kind, never checked against every other one the reference
+457 O review-pass-checklist-misses-fact-checks | The facts-against-sources review pass checks only facts the book already states, missing silent fallbacks and 
+456 O review-pass-checklist-misses-screen-behavior | The screen-vs-behaviour review pass checks field presence, never whether a shown number is computed the way th
+455 O review-pass-checklist-misses-case-kinds | The case-coverage review pass's fixed checklist of case kinds misses whole kinds and is patched one scenario a
+454 O decision-names-an-outcome-without-its-concrete-mechanism | A decision can name an outcome with no field, home, or state list that makes it buildable
+453 O no-cross-page-consistency-check-for-related-rules | Nothing checks that two related rules, or a guarantee and the outcome feeding it, actually agree
+445 O refusing-rule-shipped-without-its-complement | A refusing gate ships with no complement rule proving it doesn't over-fire
+443 O book-never-records-whether-a-copied-defect-was-judged | A rule never records whether its copied reference behaviour was judged
+435 O case-pass-missing-delete-confirmation | The case list for a bulk-delete control never asks about confirmation
+427 O sibling-checks-disagree-on-the-same-exemption | One check exempts a retired action, its sibling check does not
+426 O moved-citation-recorded-not-blocked | A drifted citation -- moved to a different line, or quoting a stale version -- is logged as drift, never block
+403 O save-validation-depth-does-not-match-read-depth | A stored structure's save-path validation depth does not match what the read path actually requires
+401 O picker-offers-choice-save-always-refuses | A picker offers a choice the save path always refuses, because nothing compares the two sides
+400 O pattern-fix-not-hunted-to-sibling-occurrences | Fixing one instance of a code-pattern defect never triggers a search for sibling instances
+398 O risk-judged-from-a-saved-copy-nobody-has-deployed | A risk judgement reads a saved-but-undeployed draft without flagging that deploying it would ship unfinished w
+396 O frontend-pass-misses-unawaited-close-before-refusal | The frontend render pass doesn't check whether a screen closes itself before its own save call has returned
+395 O frontend-pass-misses-stale-reused-dialog-state | The frontend render pass doesn't check whether an always-mounted control resets its own state on a new selecti
+379 O write-concern-checks-ignore-action-shape | Write-concern checks fire on actions that write or send nothing
+377 O sibling-match-groups-unrelated-actions-by-verb | Sibling grouping matches unrelated actions by verb alone
+370 O plan-feature-ticket-fields-not-read-from-book-and-settings | The ticket planner sets ready, priority, owner and screen by its own fixed rules instead of reading the book a
+578 O cross-brief-joined-oracle-evidence-not-accepted | A per-task read-back check refuses a joined-oracle proof split across sibling briefs
+611 O test-setup-has-no-cleanup-step-for-records-it-creates | A test setup step creates a disposable record each run with no cleanup step to remove it
+610 O scope-check-strips-aliases-without-mapping-to-real-paths | A scope check strips path aliases instead of mapping them to the real directories they stand for
+609 O ui-evidence-check-matches-full-sentence-not-quoted-strings | A seen-check matches a proof's whole narrated sentence instead of its quoted strings, so a real pass can never
+605 O today-md-template-has-no-multi-source-example | The today.md template never teaches the one separator its own check accepts for two sources
+603 O all-permissions-role-has-no-rule-for-later-permissions | A built-in role rule for 'holds everything' never asks how a later-added permission reaches it
+593 O send-back-round-counts-table-misread-as-current-figures | A round-count check reads an earlier round's planned-counts table as a fresh measurement
+588 O stale-proof-notice-does-not-say-what-changed | A stale-proof notice from a moved ripple reference does not say what actually moved
+584 O proof-writer-can-corrupt-states-row-past-check-reach | A states row with text appended after its closing delimiter silently reads as having no ids
+583 O decision-split-leaves-agreed-proofs-unresplit | A decision that moves part of a rule to another slice leaves that rule's agreed proofs unresplit
+580 O release-gate-blocks-on-unrelated-open-question | A release gate blocks on any open question in its file instead of only one relevant to this release
+564 O feature-marked-out-of-scope-leaves-its-gap-rows-open | Marking a feature out of scope does not close its own already-confirmed gap rows
+562 O question-card-offers-absence-as-an-option | A question card can offer 'the book never says this' as a chooseable option
+558 O shape-check-rejects-legitimate-extra-table | A section-shape check rejects any extra table, not just a wrong one
+553 O build-only-question-blocks-wrong-id | A card never states which id a build-only one-way question should block
+551 O stale-proof-instructions-dont-say-how-to-reset-status | Stale-proof-row instructions never say the writer must reset the row's own status first
+549 O open-set-coverage-checked-incrementally-not-upfront | An open-value-set coverage gap is found value by value across rounds instead of upfront
+546 O shared-rule-touch-scope-not-narrowed-to-changed-part | A shared rule naming several actions marks all of them touched even when the change affects only one
+540 O comparison-step-ignores-renamed-id-aliases | A rule-matching comparison doesn't resolve a page's former ids before searching the as-built record
+539 O proof-commitment-on-decision-page-invisible-to-proof-lister | A proof a decision page commits to is invisible to the step that lists what a slice still needs
+535 O shared-side-effect-setup-not-supported-by-harness | Proof rows needing a shared-store seed, a real send, or a paused shared timer have no named runner
+534 O clone-trial-policy-not-implemented-in-tools | The clone-trial policy has no matching support in the test runner or deploy step
+526 O alias-path-can-double-prefix-undetected | Nothing flags a quoted path that repeats its own alias's prefix
+524 O sync-items-no-repoint-flag-rejected | The scoped sync script passes a flag its own version-cleanup tool rejects, breaking the only safe scoped path
+522 O style-only-pr-has-no-gap-rows-to-size-against | A styling-only PR with zero gap rows is sized as full scope instead of exempted
+521 O build-can-start-before-the-discovery-steps-own-artifacts-exist | A build can start with no discovery change note or proof rows, and the gap is only caught at write-back, much 
+518 O hallucinated-file-citation-caught-only-per-claim-not-upfront | A citation naming a file that does not exist anywhere is caught only as one more per-claim failure, not flagge
+516 O ticket-grouping-accepts-a-target-with-no-further-check | A ticket-grouping step hands a ticket to build before checking the owner, conflicts, or the decision it rests 
+514 O fixed-attribute-key-instead-of-a-type-aware-catalogue | A blanking rule matches one fixed attribute key instead of a type-aware catalogue of where it lives
+512 O screen-control-label-overflows-whole-into-a-title | A long or nested control label is written whole into a ticket title
+505 O thing-page-rules-invisible-to-feature-proof-tooling | Rules written on a thing's own page, not an action page, are invisible to the feature/test-row tooling that li
+502 O fan-out-step-has-no-small-input-fast-path | A parallel fan-out step always dispatches several agents even for a slice trivial enough for one
+501 O quoted-delimiter-breaks-table-row-parsing | A delimiter character inside a quoted table value splits the row, and the resulting error never names the real
+485 O post-merge-step-runs-without-checking-its-own-prerequisites | A post-merge step fails mid-run instead of naming the setup it actually needs first
+483 O citation-format-check-rejects-a-line-number-it-was-never-told-to-expect | A code finder writes line numbers into citations its own quote check cannot read
+482 O gap-row-writer-drops-the-grouping-field | A gap-row writer drops its grouping field even when an earlier step already set it
+478 O confirm-step-judges-from-memory-not-a-fresh-read | A confirm step gets facts wrong by judging from memory
+474 O blanket-match-cleanup-acts-on-paths-it-must-not-touch | A blanket-match cleanup or rewrite script has no exclusion list for paths it must never touch
+473 O reviewer-rule-contradicted-by-later-stage-instruction | A reviewer's 'never fix it yourself' rule conflicts with a later stage
+472 O nightly-cap-drops-work-with-no-carryover | A nightly write cap drops judged findings with no carryover
+471 O rerun-not-written-list-accumulates-stale-entries | The not-written list is never rebuilt per run
+466 O lost-answer-message-ignores-readable-truth | A lost-answer branch's message and behaviour are never checked against what can actually be read back
+463 O door-test-not-run-against-every-candidate | One-way-door tests are never run against a blanket decision or a recommended option
+462 O length-cap-copied-from-a-different-records-limit | A field's length cap is copied from a different record kind's documented limit
+460 O keyword-scan-matches-inside-ids-and-quotes | A keyword or regex scan for a sensitive word matches it inside ids, quotes, and unchanged facts
+458 O reviewer-card-names-case-kinds-outside-the-accepted-list | A reviewer card asks for case kinds the specification format's checker does not accept
+459 O way3-split-action-id-rename-not-automatic | Splitting a too-big action requires a hand-done rename and exemption pass with no script support
+452 O standard-case-checklist-only-caught-by-a-later-deep-audit | The standard case checklist is applied by a later deep audit, not when each action is first written
+451 O screen-action-mapping-assumed-one-to-one | A screen or control shared by several actions is only ever recorded for one of them
+444 O reader-misses-a-control-passed-as-a-prop | The control reader misses a handler passed in as a prop
+442 O book-written-from-docs-without-checking-the-screen-itself | A reference screen's own figures are missed when the book is written from docs alone
+440 O duplicated-value-across-code-locations-has-no-agreement-rule | Two code copies of the same value have no rule that they agree
+439 O bulk-action-ignores-off-page-selection | A bulk action's case list ignores items selected on other pages
+434 O bad-input-pass-misses-system-reserved-values | The bad-input case pass misses names the system reserves for itself
+433 O screen-state-rows-omit-failed-and-input-retained-states | The screen-state checklist for a dialog or editor omits what happens to the person's own input or unsaved edit
+429 O missing-table-column-crashes-whole-check | A missing table column crashes the whole blocking check
+413 O screen-recomputes-a-value-through-a-different-path-than-the-engine | A screen computes a displayed value through a different chain than the engine that acts on it
+409 O loading-state-inferred-from-empty-result | A screen infers still-loading from an empty result instead of the request's own flag
+408 O lost-answer-recheck-runs-only-once | A lost-answer recovery check runs once and misses writes still in flight
+407 O autosave-guard-field-blocks-unrelated-field-edits | An autosave gated on one field silently drops edits to other fields while that field is empty
+406 O out-of-range-stored-value-shown-as-plain-unmarked-text | A menu shows an out-of-range stored value as ordinary text instead of marking it unsupported
+404 O bulk-action-silently-drops-picks-on-other-pages | A bulk action silently clears picks made on pages the screen is no longer showing
+393 O generated-list-hand-edited-bypassing-its-own-source | A generated gap list edited by hand gets silently reverted on the next regeneration
+389 O unnecessarily-chained-reads-not-flagged | Nothing flags a read that waits on another read it does not actually need
+387 O privacy-check-drops-a-permitted-foreign-field | A privacy check's own field list drops a copy it does not own, reporting a leak that is already permitted
+386 O complement-search-misses-sibling-pages | A missing-complement search never widens past the rule's own block
+385 O multi-shape-field-readers-not-checked-against-each-other | A multi-shape field's readers are never compared with each other
+384 O stale-stored-verdict-not-recomputed-after-edit | A stored badge is not recomputed when the field it judged is edited
+383 O no-pass-compares-sibling-screens-of-one-kind | No pass compares sibling screens of the same kind of thing
+380 O concern-matcher-misses-synonyms-and-rule-ids | The already-answered matcher misses synonyms and rule ids
+378 O word-match-too-broad-flags-unrelated-feature | A bare-keyword match flags an unrelated feature as a security concern
+373 O next-step-starts-work-the-goal-does-not-need | The step runner starts heavy agents the goal does not need, and they run over half an hour with no limit
+372 O agent-tools-and-instructions-not-a-book-source | The book never reads an AI agent's turned-on tools and instructions, so a job it cannot do looks buildable
+602 O unwanted-value-rule-quote-not-checked-to-support-claim | A rule claiming a value is refused can cite a quote that actually contains that value
+599 O field-pass-never-asks-who-edits-after-create | A field written only at create gets no gap row asking whether it can ever be edited
+598 O gap-finder-checks-a-rule-against-one-site-only | The gap-finding pass checks a multi-site rule against only one of its sites
+597 O cross-action-pick-has-no-landing-place | A two-way pick that belongs to a different action has no place to land without pulling in that whole action
+596 O relayed-answer-written-as-narrative-not-as-rule-text | A relayed answer lands only in a decision's narrative, so a later round flags it as unchosen
+595 O door-classifier-judges-whole-action-not-one-question | A door classifier judges an action's whole row set instead of one question at a time
+594 O two-way-door-check-blocked-only-after-final-review | A new-rule-needed block runs only under the final review pass, too late to be reviewed normally
+590 O generated-case-rows-have-no-home-proof | A coverage check refuses build tasks made only of judge-added case rows with no row of their own
+587 O check-conflates-two-meanings-of-a-case-word | A proof check fires on a rule whose case word means something else than the check intends
+586 O self-filling-cap-row-not-on-wrong-build-checklist | A proof row that fills its own cap through repeated runs is missing from the reviewer's standing checklist
+585 O typing-row-check-demands-rows-for-system-set-fields | A fast-typing proof-row check demands a typing row for fields no person ever types
+577 O sync-tool-silent-when-deployed-export-lags-live | A sync tool reports ok when its export is still behind a newer live version
+569 O check-reads-only-merged-questions-file-not-makers-own | The book checker reads only the merged questions file, so a parallel maker can't check its own
+568 O failed-row-saves-no-error-reason | A failed proof row records no reason for its failure
+565 O fixed-gap-row-not-closed-across-slices | A gap row can become a ticket after another slice already fixed and cited the same rule
+557 O missing-output-file-reads-as-vacuous-pass | A missing results file reports as a clean zero, not as unrun
+550 O proof-review-filename-collides-across-reviews-or-slices | A proof-review file's name has no slot for its slice or round, so reviews collide
+547 O no-fallback-when-subagent-write-is-refused | A finder card has no documented fallback for a host that refuses a subagent's own Write call
+545 O round-capped-review-sample-breaks-on-added-or-changed-rows | A round-capped review sample breaks when a row is reclassified or added mid-review
+543 O door-word-matcher-flags-substrings-not-phrases | The door-word check matches a bare substring inside an id or name, not a whole phrase
+537 O quote-escaping-mismatch-between-steps | A citation that passes the first check's quote reader breaks the next step's own reader
+536 O sync-fix-not-scoped-to-target | A single-item sync's internal cleanup runs across the whole shared export
+531 O status-field-ignored-in-bulk-apply | Bulk-apply steps act on every row found, without checking each one's own status first
+520 O no-proof-tests-behaviour-past-a-documented-row-cap | No proof exercises a feature against data seeded past its own documented row cap
+515 O test-setup-guessed-and-unreviewed-for-reachability | A proof's setup can guess how a state is reached, and review never checks it can reach the action at all
+510 O ticket-cites-a-book-page-that-does-not-exist | A ticket's book-path citation can name a page that was never created
+509 O no-documented-path-for-a-proof-owed-with-no-change-note | No documented input path for a proof owed with no change note
+504 O decided-rule-with-empty-proof-list-never-gated | A decided, gap-confirmed rule with an empty proof list is never gated, so it never gets built and can ship the
+503 O feature-or-batch-wide-proof-gates-too-coarse | Proof and pre-build gates score and block at the whole-feature or whole-repo level instead of scoping to the r
+498 O touched-surface-finder-scopes-too-wide | The touched-item finder always expands a narrow seed into a whole thing's or action's entire graph
+490 O single-finder-run-cannot-cover-a-large-features-full-code | A single finder or research agent silently fails to cover a large feature's full code
+477 O merge-gate-blocks-an-automated-nightly-branch | A sync-required merge gate has no path for a nightly automated branch
+461 O refusal-text-names-a-control-that-does-not-exist | Nothing checks that an action a refusal text tells a person to take actually exists
+449 O counted-figure-rule-guesses-its-basis-instead-of-reading-it | A counted figure's rule can be written from its on-screen label with a guessed value
+441 O recipient-of-a-send-decided-only-in-code | A send-to-real-people recipient list with no decided-by row
+437 O same-time-case-only-covers-two-actors | The same-time case list omits one person's own quick repeated writes
+432 O field-check-not-required-on-every-write-site | A field's check is written for one writer action and missed on its siblings
+430 O review-floor-unreachable-on-a-large-part | A fixed review floor cannot be met on a large part
+425 O book-has-no-phase-or-build-timing-field | No scriptable field for 'not this phase' deferral
+423 O same-as-check-resolves-target-against-wrong-list-or-status | A same-as check reports false problems by reading the wrong copy, or the wrong status, of its target
+421 O double-counted-value-after-storage-source-changes | A screen's own added count and the server's count are never re-compared after a storage change
+419 O gap-severity-ranking-ignores-user-facing-blocks | Ranking doesn't elevate a gap whose code actively refuses a user action the book allows
+418 O rule-source-quote-contradicts-rule-claim | A rule's own cited source can contradict the rule's claim with nothing flagging it
+415 O multiple-entry-points-not-checked-for-parity | Gap finding never checks that two entry points into one screen state hand over the same data
+405 O paged-picker-does-not-resolve-saved-value-off-first-page | A paged picker shows a raw id for a saved value that sits past the first page of options
+399 O a-setting-a-save-accepts-can-have-no-reader-that-consumes-it | A setting a save step accepts and persists can have no runner that ever reads it, with nothing flagging the ga
+394 O gap-rows-code-does-text-not-re-narrowed-after-a-partial-fix | A gap row's description of current code behaviour is not refreshed after a later partial fix
+392 O answer-side-rule-assigned-to-the-wrong-comparison-side | A shared thing-level rule can be assigned as the target for an unrelated action on another thing
+391 O decided-rule-with-no-gap-row-has-no-path-through-the-pipeline | A rule decided outside the gap-finding flow has no path into a buildable, grouped ticket
+390 O scoped-run-overwrites-the-shared-list-with-no-out-flag | A scoped gap-finding run can silently overwrite the shared gap list
+618 O standing-test-data-gone-reads-as-plain-fails | Test runner does not check its standing test records exist, so a deleted record reads as many product failures
+371 O product-request-jobs-carried-with-no-action | A product request's jobs are carried onto thing pages with no action that runs them, and its screens are never
+606 O bare-action-id-in-change-note-pulls-whole-action-grid | A bare action id named in a change note pulls that action's entire rule set into the slice
+589 O no-tasks-written-for-a-draft-proof-row | A draft proof row makes the task writer write nothing instead of writing what it can
+572 O locked-question-has-no-accepted-escape-in-door-check | A format check for open questions has no escape for a genuinely locked, all-no-tests question
+548 O list-rows-misses-link-row-stored-as-json-path | The row-listing script reports a missing link row that actually already exists, stored at a JSON path
+528 O non-page-row-ids-cannot-be-named-in-proofs | A proof row cannot name a slice's own case or history rows because they are not book ids
+517 O seed-row-omitted-from-output-unless-also-expanded | A seed recorded in the seeds list gets no row in the output unless it also gets expanded further
+511 O empty-slice-files-a-ticket-and-a-duplicate-question | A ticket can be filed for a slice with nothing in it, and a question can be asked twice for one rule
+507 O proof-setup-cannot-distinguish-a-lazy-fix | A proof's own setup can't tell a shallow fix from a real one
+500 O no-fallback-search-when-seed-has-no-action-page | A rule with no action page, or a rule-level seed naming only a field, returns zero touched files instead of a 
+450 O card-title-with-no-meaning-line | A card title can be written with no line saying what it actually holds
+448 O same-time-case-answered-by-an-unrelated-rule | A delete's same-time case can point at a rule that never answers the actual race window
+446 O decided-rule-with-no-proof-and-no-code-is-report-only | A settled rule with no proof and no code stays unbuilt indefinitely
+438 O number-field-range-case-not-asked | The field case pass never asks a number field's range
+431 O no-case-for-what-a-screen-sends-after-its-own-save | No rule for what a screen sends as its own version right after saving
+422 O renamed-book-id-not-resolved-before-gap-row-cites-or-compares-it | A renamed book id is never resolved through its rename record before a gap row cites or compares it
+420 O same-as-dedup-drops-partial-matches | 'Same as' deduplication can drop a gap row whose matched ticket only ships part of the shared rule
+402 O per-branch-stored-value-missed-by-single-slot-check | A pass that checks a stored value's default slot misses the same value stored per-branch
+369 O ticket-pass-misses-whole-feature-work | A ticket pass makes one ticket per action, so shared rules, base work, journeys and proof rows get no ticket
+581 O no-format-hint-proof-row | No proof row ever types or pastes the exact format a screen's own input hint names
+555 O out-of-scope-item-still-seeds-scan | An out-of-scope gap row still seeds the touched-files scan as if it were in scope
+533 O waiting-on-other-page-question-not-first-class | No shared way to mark a row as waiting on another page's open question
+447 O no-code-yet-flag-survives-after-the-code-ships | A page marked 'no code yet' is never re-checked once the code actually ships
+436 O save-from-a-stale-or-failed-read-sends-an-empty-clear | No case for saving when the edit's own source read is slow or failed
+397 O sibling-differs-gap-names-no-rule-id-to-attach-a-proof | A sibling-differs gap names the action's own id but no rule id, so write-proofs has nothing to attach a proof 
+604 O id-only-link-has-no-dangling-id-rule | A bare-id-list link gets no rule for what happens when the id has no row
+624 O today-or-deployed-claim-with-no-synced-entity-in-diff | A rule advanced to today, or a PR claiming a deployed version, is never checked against its own diff
+159 C merged-pr-list-leaves-out-the-branch | The nightly PR listing leaves out the branch, so the skills copy PR is read as a person's PR
+232 C script-finds-siblings-from-repo-root | A script finds its sibling scripts from the repo root, so a vendored copy fails
+246 C batch-pulls-in-out-of-scope-work | The carry-in batch pulls in answers outside the run's scope
+71 C close-step-rewrites-whole-files | Closing a few gap rows rewrites whole files in a new format
+72 C reconcile-counts-rows-with-no-slice | Reconcile counts gap rows that have no slice as a slice
+249 C blocked-browser-check-skipped-silently | A screen change merges unseen when the browser check cannot run
+231 C refusal-does-not-name-the-fix | A refusal names the problem but not the setting or step that fixes it
+230 C plan-and-ticket-apply-different-rules | The plan and ticket commands apply different rules to the same ticket
+244 C review-rounds-have-no-exit | A review loop with a round cap has no exit once the cap is spent
+77 C night-scratch-folder-not-ignored | The night's scratch folder can be committed
+289 C no-test-contract-blocks-ui-tests | A missing one-time setup step (the UI test run contract) silently zeroes out UI testing every night
+291 C pr-body-missing-counts | The nightly PR body generator omits counts its own report already has, requiring a hand edit every run
+295 C loop-stage-test-method-hardcoded | A loop stage's test methods are hardcoded in several places at once instead of one shared table
+73 C night-command-word-split-in-zsh | A night step passes a list of flags as one shell word
+95 C reconcile-counts-slices-with-no-live-row | Reconcile asks for tickets for slices whose gap rows are all dropped
+181 C per-group-loader-drops-rows-with-no-group | A loader that files work one group at a time drops every row with no group, with no error
+225 C answer-seen-outside-the-save-path | A writing agent has no way to carry a person's answer seen on a ticket
+217 C check-passes-on-form-not-truth | A check passes a row from its form, never testing it is true
+327 C unit-test-skips-the-real-control-or-store | A change is proven only by its own unit test, never through the real control or store
+313 C code-fix-not-swept-to-siblings | A code fix is never swept to the sibling uses of the same shared piece
+245 C one-way-default-writes-stored-data | A one-way question's default can write new stored data
+273 C nightly-scale-limits-drop-or-corrupt-work | Fixed nightly limits (one agent, one scratch folder, one cap) silently drop work on a large part
+197 C ticket-update-plan-rewrites-descriptions-unseen | Loading tickets rewrites whole descriptions with no view of what changes
+299 C hardcoded-per-item-list-not-data-driven | A cascading action is one hardcoded call per item instead of a generic step over a read list
+157 C reconcile-groups-by-another-unit-than-filing | Reconcile groups work by one unit while filing groups it by another
+292 C test-record-cleanup-incomplete | Test-row cleanup after a backend test run does not run when a later call fails, leaking records
+298 C hardcoded-key-not-type-aware | Logic matches one fixed attribute name instead of a type-aware lookup across variants
+365 C door-found-only-by-reading-code-passes-pick | A ticket passes pick and the ready check while a one-way door is visible only in the code
+233 C line-step-order-breaks-a-later-gate | A line step's output or order makes a later gate fail
+196 C close-done-closes-rows-newer-than-the-done-ticket | Closing rows from a Done ticket also closes rows found after that ticket was finished
+19 C collector-and-its-writers-state-the-shape-separately | The follow-up table has two documented shapes, and rows in the one the writers are told to use are dropped sil
+67 C night-finding-writer-skips-gap-list-checks | A night's finding writer stores rows the gap list's own check refuses, and refuses rows it should keep
+364 C None | A ticket leaves 'waiting on a person' before the book holds the answer
+265 C write-prd-reviewer-pass-incomplete | The case-asking checklist used when writing a book page is missing whole kinds of question
+288 C loop-skill-internal-inconsistency | A skill's own cards and taxonomy contradict each other about role or accepted case kinds
+33 C open-screen-changed-under-it-has-no-case | The case list has no case for what an open screen does when things change while it is open
+301 C non-behavior-change-has-no-book-path | A styling-only PR has no honest path through the slice-size gate, only an administrative override
+303 C confirmer-answers-from-memory-not-live-read | A confirming step answers from a remembered version of the target rule instead of the live one
+198 C gap-rows-written-with-no-home-feature | Open work rows can be written with no home feature, and then never get a ticket
+91 C frontend-pass-reads-only-the-happy-answer | The frontend pass never checks what a screen shows after a refused, failed or unclear answer
+69 C tracker-scripts-built-on-removed-tool-shape | The tracker scripts read and write the shape of tracker tools that are being removed
+111 C guard-measured-on-a-later-turn-not-the-first | A guard is tested on a later turn, never the first
+242 C feature-gate-reads-page-home-not-change-note | A feature's gates find its rows by page home, so rows it adds on other features' pages escape
+52 C rule-settled-for-one-sibling-not-asked-of-the-others | A rule settled for one sibling is never asked of the others
+9 C tool-fault-has-no-durable-home | A fault in a tool we do not own is rediscovered every run and has nowhere to be filed
+302 C feature-composed-of-other-features-actions-ungapped | A feature built entirely from other features' actions gets no gap scan because it has no home actions
+296 C sync-derives-wrong-book-path | A generated ticket's book-path link is guessed from a pattern instead of read from where the row lives
+109 C workaround-on-another-package-internals-unchecked | A workaround on another package's internals has no check
+224 C screens-listed-from-some-code-roots-only | The screen step lists screens from the prototype and one code root only
+234 C rule-about-placement-gets-no-screen-proof | A rule that says items appear together on one screen gets no screen proof
+229 C confirmer-changes-kind-but-keeps-id | A confirmer changes a gap row's kind and keeps an id that names the old kind
+213 C one-key-written-in-two-shapes | One key has one shape in a card or block and another in its check
+218 C check-reads-a-value-that-means-something-else | A check reads a value that does not mean what it assumes
+272 C ticket-generation-doesnt-recheck-book-status | A generated or routed ticket asserts a book fact that was true only at the moment it was written
+96 C ticket-drift-compares-with-the-floor-decision-title | Ticket text drift reports every rule decided by the reference decision as changed
+155 C decision-carried-only-into-named-rows | A decision is carried only into the rows it names, and the rest of the page keeps the old value
+330 C size-slice-depends-on-gap-row-still-open | size_slice.py's own answer depends on whether the gap row it scores is still open
+238 C reader-breaks-on-current-python | The code reader stops on Python 3.11 and later
+221 C parallel-writers-guess-shared-ids | The planner does not fix screen-control id prefixes before parallel writers start
+92 C merge-marker-file-passes-every-check | A stored export file with git conflict markers passes every check
+173 C None | List screens: one fact per column with no doubled fallback, and relative times with a stated grain
+76 C code-reader-names-old-versions | The code inventory names old file versions
+16 C unbuilt-mark-is-an-unchecked-claim | A page marked "not built yet" is skipped, so its rules are never compared with the code that does exist
+243 C copy-check-flags-short-shared-clauses | The near-copy prose check flags short shared clauses
+125 C workspace-switch-never-tested-on-new-scoped-read | Live-browser verification never switches a page's own context selector, so a wrong-context read ships unnotice
+297 C screen-text-title-no-meaning-line | A card or section title is authored as a bare label with no sentence saying what it means
+172 C None | scan-gaps frontend pass: a fixed-layout table whose sized columns add up past its min width squeezes its unsiz
+211 C removed-status-read-as-live | Checks read a page or rule marked removed as if it were live
+5 C figure-decides-work-without-its-denominator | A figure that decides whether work happens is never checked for what it actually measured
+163 C None | Six UAT screen bugs no book step caught: page caps read as all rows, stale whole-set reads, state-blind menus,
+320 C overlapping-rules-on-one-field-no-exception | Two decided rules write the same stored value under overlapping conditions with no excepti
+319 C one-gate-right-for-two-actions | One endpoint serves two actions that need different rights, and its gate asks the right of
+293 C saved-setting-has-no-reader | A save accepts a step setting with no runner anywhere reading it back
+300 C refusal-text-names-nonexistent-action | A refusal message tells a person to take an action that does not actually exist on the screen
+187 C concurrent-batches-same-backend-item | A batch dispatcher's same-item lock does not extend across batches running at the same time
+17 C fixture-shape-the-system-never-produces | A build agent's hand-seeded fixture can encode a shape the product never produces, and its own tests then pass
+126 C conflict-marker-check-matches-only-default-length | The conflict marker check misses the longer markers of a rename conflict
+314 C create-control-never-asked-where-record-lands | A create dialog decided where the new record is filed, with no control to change it, and t
+75 C scratch-join-cannot-see-main-gap-list | A join on a scratch folder cannot see the main gap list
+227 C second-scoped-scan-collides-with-the-first | A second scoped scan in the same gaps folder overwrites or clashes with the first
+219 C ci-book-check-narrower-than-the-full-run | The CI book check sees less than a full run
+60 C state-table-and-lock-rule-disagree | A state table and a lock rule can disagree with no check
+56 C review-does-not-check-committed-results-still-agree | Review never checks that committed results still agree with the newest result
+74 C gap-finder-reasks-answered-siblings | The gap finder raises candidates the page already answers
+55 C screen-worked-out-state-has-no-rule | A state a screen works out for itself has no rule
+34 C waiting-status-never-compared-with-question-status | A ticket's waiting status is never compared with the status of the questions it names
+158 C reference-rule-written-without-a-reference-quote | A rule about what the reference does is written with no quote from the reference
+321 C picker-loading-and-states-not-checked | A picker reads 'still loading' from an empty result instead of the request's own flag, and
+318 C lost-answer-checked-once-too-soon | A recovery after a lost answer checks once, at once, so a write still running behind a gat
+315 C field-cap-copied-from-sibling-record | A text field's length cap was copied from a sibling record's documented limit onto records
+317 C limit-in-code-has-no-book-rule | A limit written only in code has no book rule, so nothing compares it with the reference
+216 C check-matches-wording-not-meaning | Checks match exact wording, so the same fact passes or blocks by phrasing
+70 C sync-rewrites-unchanged-tickets | A sync rewrites every ticket in a module to add a few new ones
+107 C named-record-has-no-way-to-open-it | A named record has no way to open it
+251 C default-value-outside-allowed-list | A decided default can name a value the field does not allow
+250 C merged-gap-row-loses-its-code-site | A gap row merged as a duplicate loses its own code site
+252 C trigger-event-writer-skips-listened-path | A trigger is offered while its only writer never goes through the path the trigger listens to
+228 C gap-finder-skips-inputs-in-an-unexpected-shape | The gap finder skips inputs in a shape it does not expect, in silence
+108 C screen-row-reads-a-copy-no-writer-keeps | A screen row reads a copy no writer keeps
+226 C gap-finder-makes-leads-it-could-clear | The gap finder makes false leads it has the data to clear
+112 C only-on-change-rule-never-names-what-remembers | An 'only on change' rule never names what remembers
+186 C sync-tool-silent-on-undeployed-draft | dev-loop sync tool reports "no change" for a real, undeployed draft
+325 C shown-field-written-only-at-create | A field the screen shows is written only when the record is made, and no later action can 
+326 C typing-never-tested-at-speed | An effect that reports to its parent re-runs on every parent render and sets parent state,
+93 C review-floor-missed-in-silence | The book review misses its own reading floor on a big part, and says nothing
+294 C sensitive-choice-fixed-in-code-no-decided-by | A one-way sensitive choice hardcoded in an automation has no book row asking who decided it
+110 C platform-limit-taken-from-types-not-a-real-call | A platform limit is taken from types, not a real call
+203 C sentence-about-code-goes-false-while-its-quote-still-matches | A sentence about the code can go false while its quote still matches
+182 C action-placement-on-page-not-booked | Screen rows book what an action does, not where the reference puts it on the page
+240 C plan-tasks-shapes-miss-real-work | The task shapes have no home for some real work
+223 C input-a-later-step-depends-on-has-no-row | What a later step reads or a fixed part needs has no row
+241 C screen-layout-proved-only-with-short-content | Fixed-size screen slots are proved only with short content, never measured
+274 C cleanup-scripts-delete-or-rewrite-needed-files | A bulk cleanup or rewrite script trusts a file's location, never checking who still points at it
+188 C run-tests-dotted-path-operator-typo | run_tests.py: dotted-path typo for length/contains reads as 'field missing', and a string leaks field silently
+32 C reader-assumes-one-shape-of-stored-data | A screen reads stored data in one shape, but writers make other shapes, and nothing compares them
+286 C decided-rule-with-no-proof-ships-unchecked | A decided rule with no proof and no code source produces only a report, never a blocking gap
+94 C case-grid-lacks-empty-input-and-deleted-link | Action pages are never asked about empty input or a deleted linked item
+279 C tooling-input-handling-too-strict | Several small input checks are stricter than the valid input they are meant to accept
+180 C scope-out-decision-leaves-work-rows-open | A decision that takes a feature out of scope leaves its open work rows behind
+276 C decision-not-verified-buildable | An accepted decision is never checked for being buildable before it reaches a developer
+79 C id-in-a-stored-value-matched-as-text | A stored value that holds an id is never asked what happens when the id is gone
+68 C retired-rule-id-strands-gap-rows | Retiring a rule id leaves gap rows pointing at the dead id
+237 C done-measure-no-script-counts | A Done measure rests on an agent's word because no script counts it
+97 C slice-split-across-modules-in-sync | One slice spread over two modules gets two different ticket bodies, and the second wipes the first
+156 C delegated-decision-may-take-a-one-way-door | An agent told to decide for a person can take a one-way door
+18 C setup-asserts-the-mechanism-not-the-state | A shared test setup that asserts its creating call's happy path passes once and fails every run after
+268 C feature-or-book-wide-gates-not-scoped-to-slice | A gate meant to protect one small change instead requires the whole feature or whole book to be clean
+270 C script-env-and-precondition-assumptions-unchecked | A script proceeds on an environment precondition it never actually checked
+277 C join-reconcile-ignores-current-state | A reconciliation step compares against a stale or wrongly-scoped copy of the gap/ticket truth
+316 C fixed-size-page-answers-for-whole-table | A one-page read answers for the whole table, and no gap pass flags it
+267 C scan-gaps-frontend-pass-checklist-incomplete | The screen-behaviour gap-finding pass has no general check for a value reachable through more than one path
+266 C stale-cached-facts-drive-decisions-unchecked | Nightly steps read a cached inventory/version/rename fact without checking it is still current
+239 C slice-gate-counts-context-rows-as-rows-to-build | A slice gate counts rows the slice only names as context as rows it must build
+220 C a-change-leaves-stale-rows-elsewhere | A change in one place leaves stale rows elsewhere, with nothing listing them
+285 C book-structure-missing-meta-fields | Two useful book facts (judged-or-copied, build phase) exist only as prose, not as a structured field
+290 C way3-split-action-tooling-gaps | Splitting a too-big action has no script support and its checks still treat removed rows as live
+154 C one-derived-value-computed-by-each-reader | A value the app works out in several places has no one source, and nothing compares the readers
+78 C case-asked-in-one-form-only | The book's case questions are answered for one form of a case and left open for the others
+207 C read-only-callable-gets-no-page | A shared callable that only reads gets no page, so what it does with an empty input is never a rule
+208 C trap-judged-at-its-line-not-its-reader | A trap check judges the line that holds the trap, not what reads the value next
+61 C value-that-decides-another-fields-shape-left-unstated | A choice that decides another field's shape is stated for only some values
+59 C known-hazard-lives-only-in-notes-no-scan-reads | A known hazard is written only where no gap scan reads it
+58 C control-behaviour-when-used-never-read | No gap pass reads how a control behaves when it is used
+57 C false-effect-on-screen-ranked-normal | A screen that promises an effect the code never does is ranked normal
+179 C generated-list-hand-edit-not-compared-with-its-script | A work list built by a script can be edited by hand, and its check never compares it with the script's output
+235 C reused-person-decision-cannot-pass-s3 | A slice that reuses a person's decision already in the book cannot pass S3
+20 C verification-recipe-materialises-a-credential | The recorded way to sign a browser in writes the session secret into the checkout, and is refused
+99 C read-from-a-list-never-names-its-narrowing | A read started from a filtered list never says which filters it follows, or if it reads one page or all
+323 C screen-computes-rule-value-from-different-inputs | A screen works out and shows a value the engine also works out, but from a different chain
+284 C complement-rule-detection-incomplete | A refusing rule has no required positive complement, and the search for one looks in the wrong place
+282 C proof-acceptance-too-rigid-about-kind-and-ids | The proof-listing and proves-acceptance logic cannot name real but non-standard-shaped rules
+287 C plan-task-checks-miss-real-mechanism | A plan task can pass every mechanical check while missing the real mechanism or a shared caller
+222 C person-field-not-asked-per-op-and-actor | A field or screen text that names a person gets no rule for every op and every viewer
+214 C code-reader-misses-what-the-frontend-starts | The code reader lists only part of what the code starts, and the book is blamed
+98 C loads-in-pieces-asks-only-before-the-last-piece | A screen filled by several reads is asked only what it shows before the last one arrives
+283 C cross-location-consistency-not-enforced | Two places that must produce the same fact have no rule or check requiring them to agree
+281 C zero-activity-night-not-reported-correctly | A reporting script cannot distinguish 'nothing ran' from 'ran and passed with nothing to report'
+248 C outside-reader-output-never-checked-as-read | Output handed to an outside reader is tested only for what it does, never for how it reads
+178 C install-specific-value-written-as-a-literal | A value that differs per install of an outside system is written as a fixed value in code
+280 C proof-setup-weak-or-unchallenged | A proof's setup does not actually force the condition it claims to be testing
+212 C two-checks-with-no-common-passing-value | Two checks demand opposite values, so an honest book cannot reach 0
+177 C keyboard-way-of-a-control-never-booked | A control's keyboard way is never booked, so no step checks it
+271 C finding-id-and-close-matching-fragile | Findings ids collide across files and closing a finding by id is too strict or too loose
+236 C card-and-its-check-say-two-things | An agent card tells the agent one thing and the check that judges it wants another
+322 C reference-options-not-listed-one-by-one | The reference's option set per field is never listed one by one, so a smaller set ships unseen
+278 C book-authoring-misses-other-instances | A book-authoring reader records only the first instance of a control or fact, missing its siblings
+275 C check-py-shape-rules-too-brittle | A book-check rule crashes or mis-reports on a valid shape it did not anticipate, instead of reporting a row
+54 C read-action-never-names-its-scope | A read action never says which scope it reads in
+90 C shared-skills-update-lands-unchecked-in-the-app | A skills update can land in an app with new blocking checks and a new settings shape, and nothing runs the app
+269 C gap-finder-false-positives-inapplicable-targets | The gap-finding candidate generator raises rows for targets its own method cannot really speak to
+247 C gate-state-no-control-can-set | A gate or a refusal can wait on a state that no control or real build ever sets
+215 C book-format-has-no-shape-for-a-real-state | The book format has no shape for some real states, so they live in prose
+4 C transient-checked-at-its-endpoints | A proof over a value that changes during its window reads only the first and last value
+10 C precondition-checked-in-the-mode-that-disables-it | A script enforcing a precondition calls its checker in the mode that skips that precondition
+6 C baseline-copied-from-a-moving-source | An expected value or gate baseline is copied once from a source that keeps changing
+53 C write-checked-only-where-it-was-made | A write is checked only where it was made, never where it is read again
+7 C claim-outside-the-deciding-part | A title, description or comment states behaviour the deciding part does not implement
+324 C screen-offers-choice-its-save-refuses | A control offers or accepts what its own save refuses, and no pass compares them
+3 C probe-trusted-without-a-control | A verification probe is trusted with no proof it can see, and only touches, its subject
+8 C review-finding-closed-without-a-reading | A second reader's finding is confirmed or rejected by assertion, with no measurement on record
+## existing-app 1
+817 O follow-up-rows-share-ids | Old follow-up rows share ids, so a write-back by id can hit the wrong row

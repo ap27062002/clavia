@@ -1,6 +1,7 @@
 // The signed-in person at the foot of the rail, and the menu it opens: the reference's account
-// card (app.js accountCard), cut to the two rows that do something today. Since LB-652 the menu
-// wears the rail's own dark green, says whose it is, and sits above the person's row.
+// card (app.js accountCard), cut to the rows that do something today. Since LB-652 the menu
+// wears the rail's own dark green, says whose it is, and sits above the person's row. A legal
+// admin also has Deployments under Settings (screen.rail.account-deployments).
 import { useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { useLogout } from '@unifyapps/app-builder-sdk/hooks/auth'
@@ -13,12 +14,29 @@ import { loginHref, sessionAlreadyOver } from '@/clavia/signOut'
 import { saveAllUnsavedWork } from '@/clavia/unsavedWork'
 import SettingsModal from '@/clavia/settings/SettingsModal'
 import { useSettingsModal } from '@/clavia/settings/settingsStore'
+import DeploymentsModal from '@/clavia/settings/DeploymentsModal'
+import { useDeploymentsModal } from '@/clavia/settings/deploymentsStore'
+import { isLegalAdmin } from '@/data/members'
+import { useSignedInUser } from '@/data/signedInUser'
+
+// the design's Deployments icon in the account menu (a rocket)
+const RocketIcon = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M4.5 16.5c-1.5 1.3-2 5-2 5s3.7-.5 5-2c.7-.8.7-2.1-.1-2.9a2.2 2.2 0 0 0-2.9-.1z" />
+    <path d="M12 15l-3-3a22 22 0 0 1 2-3.9A12.9 12.9 0 0 1 22 2c0 2.7-.8 7.5-6 11a22.4 22.4 0 0 1-4 2z" />
+    <path d="M9 12H4s.6-3 2-4c1.6-1.1 5 0 5 0M12 15v5s3-.6 4-2c1.1-1.6 0-5 0-5" />
+  </svg>
+)
 
 const SAVES_WAIT_MS = 5000
 const TIMED_OUT = 'timed out'
 
 export function RailUser({ name }: { name: string }) {
   const openSettings = useSettingsModal((s) => s.open)
+  const openDeployments = useDeploymentsModal((s) => s.open)
+  // Deployments is a legal admin's (screen.rail.account-deployments, legal-intake-settings.connect-slack
+  // who_may): nobody else sees the row. The server refuses anyone without DEPLOY on Clavia.
+  const admin = isLegalAdmin(useSignedInUser())
   const menu = useMenuAnchor()
   const [signingOut, setSigningOut] = useState(false)
   // A whole-page load on purpose: it drops every cached read of the person who just left.
@@ -92,13 +110,15 @@ export function RailUser({ name }: { name: string }) {
           anchor={menu.anchor}
           ways={[
             { key: 'settings', name: 'Settings', icon: <NavIcon name="gear" /> },
+            ...(admin ? [{ key: 'deployments', name: 'Deployments', icon: <RocketIcon /> }] : []),
             { key: 'sign-out', name: 'Log Out', icon: <NavIcon name="signOut" /> },
           ]}
-          onPick={(key) => (key === 'settings' ? openSettings() : askSignOut())}
+          onPick={(key) => (key === 'settings' ? openSettings() : key === 'deployments' ? openDeployments() : askSignOut())}
           onClose={menu.close}
         />
       )}
       <SettingsModal name={name} />
+      {admin && <DeploymentsModal />}
       {asking && (
         <ClaviaConfirm
           title="Log out"

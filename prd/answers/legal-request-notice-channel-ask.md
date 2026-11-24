@@ -94,7 +94,7 @@ None: no history rule names this action.
 
 - **call-fails**: [q.legal-request-channel-a-second-delivery](../part-4-requests/legal-request/notice-channel-ask.md). Open question: A channel can deliver the same message twice, and nothing on the platform drops the second one. How is the second delivery known?
 - **copy**: n/a, nothing is stored, so nothing can be copied.
-- **deleted-link**: [legal-intake-settings.connect-slack.r.listens-only-where-connected](../part-9-settings/legal-intake-settings/connect-slack.md) · It listens only on a connected workspace or mailbox, and says so on Settings when one is not (decided).
+- **deleted-link**: [legal-intake-settings.connect-slack.r.listens-only-where-connected](../part-9-settings/legal-intake-settings/connect-slack.md) · It listens only on a connected workspace or mailbox, and says so on Settings when one is not (conflict; open: q.legal-intake-settings-where-channels-are-connected).
 - **edited-or-deleted-message**: [q.legal-request-channel-how-a-mention-is-noticed](../part-4-requests/legal-request/notice-channel-ask.md). Open question: The platform gives one listener for every new message in a workspace, with no listener for a mention or a direct message. How does the run pick the messages it keeps, and what does it do with an edited or deleted message?
 - **empty-input**: [legal-request.notice-channel-ask.r.what-counts-as-naming-legal](../part-4-requests/legal-request/notice-channel-ask.md) · Only a tag of Clavia counts; naming a lawyer or the legal team does not (decided).
 - **outside**: [legal-request.notice-channel-ask.r.a-mention-anywhere-is-a-doorway](../part-4-requests/legal-request/notice-channel-ask.md) · A tag of Clavia, anywhere the app can see, is a doorway (decided).
@@ -112,10 +112,11 @@ None: no row on its page says the screen and the system disagree.
 
 ## 9. Rules on other pages that decide part of this
 
-- [legal-intake-settings.connect-slack.r.listens-only-where-connected](../part-9-settings/legal-intake-settings/connect-slack.md) · It listens only on a connected workspace or mailbox, and says so on Settings when one is not (decided).
+- [legal-intake-settings.connect-slack.r.listens-only-where-connected](../part-9-settings/legal-intake-settings/connect-slack.md) · It listens only on a connected workspace or mailbox, and says so on Settings when one is not (conflict; open: q.legal-intake-settings-where-channels-are-connected).
 
 ## 10. Open questions on the way
 
+- [q.legal-intake-settings-where-channels-are-connected](../part-9-settings/legal-intake-settings/connect-slack.md) (one-way door, open): Where does a legal admin connect Slack and Gmail now, and who sees it? On 2026-11-20 you chose a Channels tab of its own in Settings, gated to a Legal Admin. The design shared on 2026-11-21 puts it under Deployments in the account menu, beside Settings, and draws it for everyone. Underneath, connecting needs the right to deploy Clavia and to make connections on the platform. If no answer: wait.
 - [q.legal-request-channel-a-mention-of-legal-without-clavia](../part-4-requests/legal-request/notice-channel-ask.md) (one-way door, answered): Somebody writes that they need legal to look at something, naming a lawyer or the legal team, without tagging Clavia. Is that a doorway? If no answer: no: only a mention of Clavia counts, so legal is summoned by tagging the app and not by being talked about.
 - [q.legal-request-channel-a-message-that-is-no-ask](../part-4-requests/legal-request/notice-channel-ask.md) (one-way door, answered): The app hears every message in every channel it is in. Is anything kept of a message that came through no doorway: its words, its sender, its time, a count? If no answer: wait.
 - [q.legal-request-channel-what-counts-as-naming-legal](../part-4-requests/legal-request/notice-channel-ask.md) (one-way door, answered): A mention of legal makes an ask. What is a mention of legal - a tag of the app, a tag of legal's group handle, or the word legal in a sentence? Each wider choice means Clavia reads more of what people write. If no answer: wait.

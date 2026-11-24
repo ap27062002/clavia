@@ -112,7 +112,7 @@ None: the settings row stores no id of another record of this book. Two columns 
 Made by the script into [generated/points-at-me.md](../../generated/points-at-me.md). Not written here.
 
 <!-- made by build.py: start. Do not edit by hand. -->
-**What happens when someone acts on it:** [Connect a Gmail mailbox so Clavia can hear asks there](../../answers/legal-intake-settings-connect-gmail-mailbox.md), [Connect an Outlook mailbox so Clavia can hear asks there](../../answers/legal-intake-settings-connect-outlook-mailbox.md), [Connect Slack so Clavia can hear asks there](../../answers/legal-intake-settings-connect-slack.md), [Connect Teams so Clavia can hear asks there](../../answers/legal-intake-settings-connect-teams.md), [Submit a request](../../answers/legal-intake-settings-legal-intake-create-request.md), [Let a channel make a request though it is not a signed-in person](../../answers/legal-intake-settings-let-a-channel-caller-create.md), [Change the company name in Settings › General](../../answers/legal-intake-settings-save-company.md).
+**What happens when someone acts on it:** [Connect a Gmail mailbox so Clavia can hear asks there](../../answers/legal-intake-settings-connect-gmail-mailbox.md), [Connect an Outlook mailbox so Clavia can hear asks there](../../answers/legal-intake-settings-connect-outlook-mailbox.md), [Connect Slack so Clavia can hear asks there](../../answers/legal-intake-settings-connect-slack.md), [Connect Teams so Clavia can hear asks there](../../answers/legal-intake-settings-connect-teams.md), [Disconnect Slack or Gmail so Clavia stops hearing asks there](../../answers/legal-intake-settings-disconnect-channel.md), [Submit a request](../../answers/legal-intake-settings-legal-intake-create-request.md), [Let a channel make a request though it is not a signed-in person](../../answers/legal-intake-settings-let-a-channel-caller-create.md), [Change the company name in Settings › General](../../answers/legal-intake-settings-save-company.md).
 
 **Everything that reaches me.** Every action on another thing that changes this thing. The answer and its rule live on the page in the last column.
 
@@ -223,6 +223,7 @@ proof: none
 | connect Teams for Intake part 2 | legal-intake-settings.connect-teams | pm:answers.md "a message becomes an ask when legal is mentioned in it or the app is tagged" |
 | connect legal's Outlook mailbox | legal-intake-settings.connect-outlook-mailbox | pm:answers.md "Email is the same shape" |
 | connect legal's Gmail mailbox | legal-intake-settings.connect-gmail-mailbox | pm:answers.md "Email is the same shape" |
+| disconnect Slack or Gmail | legal-intake-settings.disconnect-channel | pm:request-2026-11-21-channel-deploy.md "To disconnect, the app updates the record with isDeployed: false" |
 | let a channel make a request though it is not a signed-in person | legal-intake-settings.let-a-channel-caller-create | pm:answers.md "accept an ask from an address the workspace has no user for, keeping the sender as a name and an address only" |
 
 **Why this action's page sits in this folder.** `Legal Intake | Create Request` never inserts a settings row — it searches for the row keyed `default` and updates it — so the create verb above is the seed's and not its. It is filed here because it is the only automation that ever raises the request-number counter.

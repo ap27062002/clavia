@@ -1,0 +1,859 @@
+{
+  "causes": [
+    {
+      "slug": "feature-or-book-wide-gates-not-scoped-to-slice",
+      "area": "write-proofs",
+      "fix_lives_in": "check-today Step 0 (skills_todo.py check W1/W4), plan-tasks start.py P20, write-prd check.py known-faults ceilings",
+      "cause": "a gate that should judge one slice counts faults that belong to other work - open follow-up lines from other runs, unchanged rules pulled in by a reused decision, ceiling counts already over on main - so a small change can never reach zero and the gate is read past",
+      "title": "Slice gates count other work's faults, so a small change can never pass",
+      "evidence_ids": [
+        "todo.521178",
+        "todo.686767",
+        "todo.106036",
+        "todo.471378",
+        "todo.543833",
+        "todo.282594"
+      ]
+    },
+    {
+      "slug": "slice-checks-miss-edge-short-and-book-first-slices",
+      "area": "check-today",
+      "fix_lives_in": "check-today check.py T2/C2, write_short_slice.py front matter, plan-tasks start.py",
+      "cause": "the first-step slice checks assume one slice shape - a gap-made feature slice with its own id - so an edge slice, a short-path slice, a book-first bug fix, a dropped book-error row or a slice built before planning cannot be described honestly and has to be bent to pass",
+      "title": "Slice checks assume one slice shape and refuse edge, short and book-first slices",
+      "evidence_ids": [
+        "todo.353259",
+        "todo.403240",
+        "todo.167037",
+        "todo.451960",
+        "todo.178094",
+        "todo.410427"
+      ]
+    },
+    {
+      "slug": "person-request-work-has-no-line-path",
+      "area": "dev-loop",
+      "fix_lives_in": "dev-loop check_pr_slice.py and improve-loop pr_answer.py",
+      "cause": "work that comes straight from a person's new request, or waits on that person's one-way answers, has no accepted path: the pull request check wants short or full, and the found-or-missed answer demands a system fix for a miss that never happened",
+      "title": "Work from a person's own request has no accepted path in the pull request checks",
+      "evidence_ids": [
+        "todo.654790",
+        "todo.654791"
+      ]
+    },
+    {
+      "slug": "style-only-pr-has-no-gap-rows-to-size-against",
+      "area": "dev-loop",
+      "fix_lives_in": "dev-loop size_slice.py",
+      "cause": "the slice sizer counts only gap rows, so a feature slice made from a change note, with no gap rows, is always sized full whatever its real size",
+      "title": "Slice sizer counts only gap rows",
+      "evidence_ids": [
+        "todo.927984"
+      ]
+    },
+    {
+      "slug": "answered-question-not-checked-before-asking-or-deciding",
+      "area": "make-decisions",
+      "fix_lives_in": "check-today today.md open points, make-decisions list_open.py and decision-maker card, write-prd check.py",
+      "cause": "a step writes an open point, a new decision or a rule without first reading whether the book already holds a person's answer to that question, so answered questions are re-asked or re-decided, and an answered one-way question can sit with no person-decided page while the check reads clean",
+      "title": "Answered questions are re-asked or re-decided because no step reads the answer first",
+      "evidence_ids": [
+        "todo.444164",
+        "todo.341084",
+        "todo.212891"
+      ]
+    },
+    {
+      "slug": "reused-person-decision-cannot-pass-s3",
+      "area": "make-decisions",
+      "fix_lives_in": "make-decisions list_open.py / name_decisions.py / common.pm_answered, plan-tasks start.py, decide-cases C09",
+      "cause": "reusing a person's earlier decision as the outcome of a slice's question is handled as if the whole decision were new: its name match is exact-text, a superseded decision is still offered, all of its change rows are copied in, and old ids it names are pulled into the plan",
+      "title": "Reusing a person's earlier decision drags in rows and matches it by exact text",
+      "evidence_ids": [
+        "todo.992116",
+        "todo.919264",
+        "todo.923855",
+        "todo.537589",
+        "todo.646111"
+      ]
+    },
+    {
+      "slug": "answer-seen-outside-the-save-path",
+      "area": "write-prd",
+      "fix_lives_in": "write-prd SKILL.md Way 2 step 4, sync_atlas.py decision, lead-loop reconcile",
+      "cause": "a person's answer given outside the one save path - on a ticket comment, by moving tickets by hand, or for a question not yet in the book - has no supported way into the book, so decision pages are written by hand or the answer is lost",
+      "title": "Answers given outside the save script have no way into the book",
+      "evidence_ids": [
+        "todo.484280",
+        "todo.418417",
+        "todo.594205"
+      ]
+    },
+    {
+      "slug": "touched-surface-finder-scopes-too-wide",
+      "area": "check-today",
+      "fix_lives_in": "check-today find_touched.py",
+      "cause": "the touched-code finder follows every writer of every store the seed reads, so most files it lists have nothing to do with the change and are skipped by hand",
+      "title": "Touched-code finder lists writers of stores the change only reads",
+      "evidence_ids": [
+        "todo.475729"
+      ]
+    },
+    {
+      "slug": "fan-out-step-has-no-small-input-fast-path",
+      "area": "decide-cases",
+      "fix_lives_in": "check-today Step 2b similar-miss hunt, bugs.py",
+      "cause": "a step that fans out to several fresh finders and a judge has no lighter path for a small, well-scoped change, so under a short-path time budget the hunt is skipped entirely",
+      "title": "Fan-out hunt has no small-change path, so it is skipped",
+      "evidence_ids": [
+        "todo.822324"
+      ]
+    },
+    {
+      "slug": "agent-limit-no-fresh-reviewer-fallback",
+      "area": "decide-cases",
+      "fix_lives_in": "LINE.md (shared rule for separate-agent roles)",
+      "cause": "when the host's concurrent-agent limit is reached, a step that requires separate finder, judge and reviewer agents has no stated fallback, so one agent plays every role and the independence the step relies on is lost silently",
+      "title": "Agent limit collapses separate roles into one with no stated fallback",
+      "evidence_ids": [
+        "todo.152479",
+        "todo.956154"
+      ]
+    },
+    {
+      "slug": "proof-setup-weak-or-unchallenged",
+      "area": "write-proofs",
+      "fix_lives_in": "write-proofs proof-writer card and reviewer pass",
+      "cause": "proof rows exercise only the first, easy example of a rule - one place, one item, whole-line text, the happy failure, a clean sample file - and never the hard inputs the rule's own words imply (a second item at the same place, end of document, a value missing, a gateway error page, a scanned file, a remount, a slow screen), so the bug lives exactly where no row looks",
+      "title": "Proof rows test only the easy input the rule implies",
+      "evidence_ids": [
+        "todo.557329",
+        "todo.528171",
+        "todo.word-view-fidelity-proof",
+        "todo.word-view-crafted-parts-proof",
+        "todo.250977",
+        "todo.850112",
+        "todo.103739",
+        "todo.848121",
+        "todo.477053",
+        "todo.808593",
+        "todo.987733",
+        "todo.276069",
+        "todo.818108",
+        "todo.239703",
+        "todo.268568",
+        "todo.504872",
+        "todo.836928",
+        "todo.756477",
+        "todo.518027",
+        "todo.766859"
+      ]
+    },
+    {
+      "slug": "decided-rule-with-empty-proof-list-never-gated",
+      "area": "write-proofs",
+      "fix_lives_in": "write-proofs needs_row / agree, write-back",
+      "cause": "a decided rule, or a hard part that says it becomes a proof, can reach the build with no proof row at all, and a build then writes its own expected value instead",
+      "title": "A decided rule can reach the build with no proof row",
+      "evidence_ids": [
+        "todo.813544",
+        "todo.109900",
+        "todo.141215",
+        "todo.776108"
+      ]
+    },
+    {
+      "slug": "removed-status-read-as-live",
+      "area": "write-prd",
+      "fix_lives_in": "write-prd check.py K03/K85, write-proofs needs_row/P24/P29/agree, scan-gaps find.py",
+      "cause": "checks and finders read a removed page, rule, or gone screen control as if it were live (or skip a still-agreed rule because its page is removed), so removed history blocks checks, gone controls are asked to be pressed, and rules that still bind are left without a proof",
+      "title": "Removed pages, rules and controls are read as live (or wrongly skipped)",
+      "evidence_ids": [
+        "todo.295006",
+        "todo.229812",
+        "todo.117345",
+        "todo.901434",
+        "todo.327633",
+        "todo.196009",
+        "todo.942849"
+      ]
+    },
+    {
+      "slug": "book-has-no-phase-or-build-timing-field",
+      "area": "write-prd",
+      "fix_lives_in": "write-prd screens template and write-proofs P29/P30",
+      "cause": "the book cannot mark a screen control as not reachable in this phase, so proof checks demand a press or a typing row for a control no person can reach",
+      "title": "No mark for a control not reachable this phase",
+      "evidence_ids": [
+        "todo.390159",
+        "todo.319514"
+      ]
+    },
+    {
+      "slug": "multiple-entry-points-not-checked-for-parity",
+      "area": "scan-gaps",
+      "fix_lives_in": "write-proofs proof-writer card (who-may rows) and reviewer",
+      "cause": "an access rule is proved through one role and one control only, while other roles, other controls that write the same field, and other pages where the rule applies go untested",
+      "title": "Access rules are proved through one role and one control only",
+      "evidence_ids": [
+        "todo.681708",
+        "todo.797635",
+        "todo.919750"
+      ]
+    },
+    {
+      "slug": "fixture-shape-the-system-never-produces",
+      "area": "dev-loop",
+      "fix_lives_in": "dev-loop build/test cards, prove browser check",
+      "cause": "a test double or test machine stands in for an outside editor or environment without being checked against the real one - marks placed differently, anchor characters missing, fonts installed or not, a second reference implementation never run - so tests pass on a shape the real system never produces",
+      "title": "Test doubles and test machines are never checked against the real system",
+      "evidence_ids": [
+        "todo.745208",
+        "todo.249332",
+        "todo.866518",
+        "todo.726867"
+      ]
+    },
+    {
+      "slug": "test-expectation-taken-from-code-not-book",
+      "area": "dev-loop",
+      "fix_lives_in": "dev-loop build and test cards",
+      "cause": "a build's own test takes its expected value from the code (a shared constant, the developer's reading) instead of the book row's words, so the test locks in the bug",
+      "title": "Build tests take their expected value from code, not the book",
+      "evidence_ids": [
+        "todo.137896"
+      ]
+    },
+    {
+      "slug": "typing-row-check-demands-rows-for-system-set-fields",
+      "area": "write-proofs",
+      "fix_lives_in": "write-proofs feature_proofs.py P30 free_text",
+      "cause": "the fast-typing proof check asks a typing row for fields no person types - filled from a picked file, composed by the run, a system key - so writers invent rows that type into another product's picker",
+      "title": "Typing-row check asks rows for fields no person types",
+      "evidence_ids": [
+        "todo.511095",
+        "todo.703656",
+        "todo.890921",
+        "todo.212502"
+      ]
+    },
+    {
+      "slug": "keyword-scan-matches-inside-ids-and-quotes",
+      "area": "write-prd",
+      "fix_lives_in": "plan-tasks P04/P15/P19, write-proofs P21, write-prd K03/K43, dev-loop size_slice.py door words",
+      "cause": "word and number scans run over quoted text, file names, dates and code snippets, so a quoted screen label, a file name, a date or a copied book sentence is read as a vague word, a backend setup, a figure or a door",
+      "title": "Word and number scans match inside quotes, file names and dates",
+      "evidence_ids": [
+        "todo.540338",
+        "todo.372674",
+        "todo.915877",
+        "todo.160941",
+        "todo.106961",
+        "todo.669189",
+        "todo.487859",
+        "todo.130166",
+        "todo.282737"
+      ]
+    },
+    {
+      "slug": "proof-acceptance-too-rigid-about-kind-and-ids",
+      "area": "write-proofs",
+      "fix_lives_in": "write-proofs feature_proofs.py P27/P29/P23",
+      "cause": "proof checks infer where a rule is seen, who reads it and which control is pressed from loose signals (the action's first screen, any later screen id, a separator) instead of the rule's own states and examples, so honest rows fail and writers add false ones",
+      "title": "Proof checks infer place, reader and press from loose signals",
+      "evidence_ids": [
+        "todo.425121",
+        "todo.609911",
+        "todo.703120",
+        "todo.771441"
+      ]
+    },
+    {
+      "slug": "finder-quote-alias-mismatches-default-check-alias",
+      "area": "decide-cases",
+      "fix_lives_in": "write-proofs agree, decide-cases check.py --findings default",
+      "cause": "several scripts hard-code the findings place as a folder, while the writing script falls back to a single file, so findings written by one step are invisible to the next",
+      "title": "Scripts disagree on whether findings live in a folder or a file",
+      "evidence_ids": [
+        "todo.697077",
+        "todo.892963",
+        "todo.637833",
+        "todo.227615"
+      ]
+    },
+    {
+      "slug": "a-change-leaves-stale-rows-elsewhere",
+      "area": "write-prd",
+      "fix_lives_in": "write-prd recheck.md / R17, scan-gaps gap rows, write-proofs agreed rows",
+      "cause": "a later decision or answer that changes a rule, a condition or a link does not list the rows elsewhere that still rest on the old ruling - other rules, gap rows already dropped, agreed proof rows, cut slices' tasks - so they keep the old behaviour",
+      "title": "A changed ruling leaves rows elsewhere on the old one",
+      "evidence_ids": [
+        "todo.172745",
+        "todo.929876",
+        "todo.350749",
+        "todo.893016",
+        "todo.169877"
+      ]
+    },
+    {
+      "slug": "stale-proof-instructions-dont-say-how-to-reset-status",
+      "area": "write-proofs",
+      "fix_lives_in": "write-proofs P24 agreed hash and proof-writer card",
+      "cause": "the stale-proof check hashes the wrong things (rule markdown, not its status) and the card does not say how to reset or retire a stale row, so rows go stale for formatting, stay agreed after their rule turns unknown, and cannot be proposed for removal",
+      "title": "Stale-proof check hashes the wrong things and has no reset path",
+      "evidence_ids": [
+        "todo.140954",
+        "todo.413719",
+        "todo.311480",
+        "todo.507555"
+      ]
+    },
+    {
+      "slug": "card-and-its-check-say-two-things",
+      "area": "LINE",
+      "fix_lives_in": "the line skills' cards and their check.py rules (decide-cases, make-decisions, write-proofs, plan-tasks, check-today, write-prd reviewer)",
+      "cause": "a card tells an agent one shape (a separator, a placeholder, a prefix, a backtick, a value list, which files to hash, which rows are in scope) while its check enforces another, so agents following the card fail the check and learn the real rule by trial",
+      "title": "Cards and their checks state different shapes",
+      "evidence_ids": [
+        "todo.346358",
+        "todo.377959",
+        "todo.900047",
+        "todo.645677",
+        "todo.246989",
+        "todo.308510",
+        "todo.996814",
+        "todo.455085",
+        "todo.383494",
+        "todo.104222",
+        "todo.541285"
+      ]
+    },
+    {
+      "slug": "review-rounds-have-no-exit",
+      "area": "write-proofs",
+      "fix_lives_in": "write-proofs/plan-tasks/make-decisions review steps",
+      "cause": "a fixed review-round cap has no recorded way out: late findings with clear fixes, a person's close-out, a non-blocking fix after the last round, or a book that changed under the review all leave the step unable to pass or force reverting correct fixes",
+      "title": "Review-round caps have no recorded way out",
+      "evidence_ids": [
+        "todo.407221",
+        "todo.553661",
+        "todo.169035",
+        "todo.662124",
+        "todo.915626",
+        "todo.450909"
+      ]
+    },
+    {
+      "slug": "parallel-confirmers-share-one-scratch-folder",
+      "area": "lead-loop",
+      "fix_lives_in": "LINE.md parallel-agent rule, decide-cases finder card, make-decisions brief",
+      "cause": "agents running at the same time share one file or folder - a scratch folder, a file another agent rewrites, the same rule text, the same worktree - so one overwrites or deletes another's work silently",
+      "title": "Parallel agents overwrite each other's files",
+      "evidence_ids": [
+        "todo.449096",
+        "todo.221478",
+        "todo.553068",
+        "todo.887239"
+      ]
+    },
+    {
+      "slug": "test-setup-guessed-and-unreviewed-for-reachability",
+      "area": "write-proofs",
+      "fix_lives_in": "write-proofs proof-writer card, make-decisions maker step 10",
+      "cause": "a proof's setup or escape is keyed on something the test cannot observe or that a different correct build sets differently (an attempt count with no stored field, a message that appears only after the race), so the row cannot fail the wrong build",
+      "title": "Proof setup keyed on things the test cannot observe",
+      "evidence_ids": [
+        "todo.471956",
+        "todo.901199",
+        "todo.994821"
+      ]
+    },
+    {
+      "slug": "shared-side-effect-setup-not-supported-by-harness",
+      "area": "write-proofs",
+      "fix_lives_in": "plan-tasks test_agents / SKILL.md 'Which agent runs a test'",
+      "cause": "when a proof has a screen part and a stored part, or a setup written through the store, nothing says which agent runs it or how the two share one run, so tasks go to the wrong agent",
+      "title": "Split screen-and-store proofs have no shared-run rule",
+      "evidence_ids": [
+        "todo.831563",
+        "todo.986000"
+      ]
+    },
+    {
+      "slug": "alias-path-can-double-prefix-undetected",
+      "area": "check-today",
+      "fix_lives_in": "check-today today.md template, decide-cases find_limits.py today_files and finder card",
+      "cause": "code quotes repeat the alias root inside the path, so joined paths double a folder and the file silently drops out of later checks",
+      "title": "Quoted paths repeat the alias root and silently drop out",
+      "evidence_ids": [
+        "todo.393655",
+        "todo.630035",
+        "todo.852747"
+      ]
+    },
+    {
+      "slug": "sibling-checks-disagree-on-the-same-exemption",
+      "area": "write-prd",
+      "fix_lives_in": "decide-cases C05/C07/C09/C12, make-decisions D25/D27, write-prd K24",
+      "cause": "two checks on the same object accept different values for the same case - n/a as an answer, a one-way default, a first-pass wait, quote parsing - so passing one step's check guarantees failing the next",
+      "title": "Sibling checks disagree on the same case",
+      "evidence_ids": [
+        "todo.742673",
+        "todo.576526",
+        "todo.653518",
+        "todo.773182"
+      ]
+    },
+    {
+      "slug": "screen-state-rows-omit-failed-and-input-retained-states",
+      "area": "write-prd",
+      "fix_lives_in": "write-prd screens template and writer cards, decide-cases screen-state rows",
+      "cause": "screen rows name only the settled look of a screen or control, never what shows in between - while it loads, while a new tab waits for its address, while a control is busy, before the first answer, when a form list goes from empty to filled - so code borrows other words or draws nothing",
+      "title": "Screen rows omit in-between states",
+      "evidence_ids": [
+        "todo.preview-in-between-state",
+        "todo.174838",
+        "todo.123062",
+        "todo.904041",
+        "todo.863001",
+        "todo.670670",
+        "todo.825626"
+      ]
+    },
+    {
+      "slug": "inventory-versions-lag-saved-source-files",
+      "area": "scan-gaps",
+      "fix_lives_in": "decide-cases finder card, plan-tasks P06/P11/P21",
+      "cause": "quotes and limits are taken from an older saved version of an automation when a newer one exists, and no check asks for the highest version",
+      "title": "Quotes and limits taken from old automation versions",
+      "evidence_ids": [
+        "todo.402972",
+        "todo.267104",
+        "todo.812078"
+      ]
+    },
+    {
+      "slug": "no-fallback-when-subagent-write-is-refused",
+      "area": "decide-cases",
+      "fix_lives_in": "decide-cases finder card, write-prd reviewer card",
+      "cause": "a sub-agent's file write is refused by the host (report-file guard, worktree tie) and the card names no fallback path, so the main session copies the file by hand",
+      "title": "Refused sub-agent writes have no fallback",
+      "evidence_ids": [
+        "todo.685345",
+        "todo.102310"
+      ]
+    },
+    {
+      "slug": "cross-stage-deferral-drops-without-resubmission",
+      "area": "lead-loop",
+      "fix_lives_in": "decide-cases/plan-tasks P11 out-of-slice, make-decisions D2, plan-tasks sibling slices",
+      "cause": "a pointer to work handled elsewhere - out of slice to a slice id, waits on another feature's question, a sibling slice's stale plan - is accepted without checking the target exists and owns it, so left-out work has no home",
+      "title": "Pointers to work elsewhere are never checked to exist",
+      "evidence_ids": [
+        "todo.332440",
+        "todo.346864",
+        "todo.400646",
+        "todo.118090",
+        "todo.156176"
+      ]
+    },
+    {
+      "slug": "quoted-delimiter-breaks-table-row-parsing",
+      "area": "check-today",
+      "fix_lives_in": "decide-cases check.py C14, make-decisions check.py findings rows",
+      "cause": "a delimiter inside a quoted table cell splits the row, and the parser silently drops or misreads it instead of reporting the cell count",
+      "title": "Delimiter inside a quoted cell silently drops the row",
+      "evidence_ids": [
+        "todo.542128",
+        "todo.468781"
+      ]
+    },
+    {
+      "slug": "escaped-quote-citation-breaks-regex-parse",
+      "area": "decide-cases",
+      "fix_lives_in": "write-prd parse.py source regex and strip_code, plan-tasks read_tasks, SKILL.md quoting rule",
+      "cause": "source-quote parsing mishandles inner quotes and backticks - escaped quotes are not parsed, backticks are stripped before matching - and agents are not told inner quotes are allowed, so correct quotes fail or are avoided",
+      "title": "Inner quotes and backticks break quote parsing",
+      "evidence_ids": [
+        "todo.552767",
+        "todo.466577",
+        "todo.665161",
+        "todo.645958"
+      ]
+    },
+    {
+      "slug": "missing-output-file-reads-as-vacuous-pass",
+      "area": "write-back",
+      "fix_lives_in": "make-decisions check.py / blind_doors.py",
+      "cause": "a step's output left as a bare template, or a review still marked started, is read as done because the check looks at presence, not status or content",
+      "title": "Empty or started outputs read as done",
+      "evidence_ids": [
+        "todo.198038",
+        "todo.359073"
+      ]
+    },
+    {
+      "slug": "check-passes-on-form-not-truth",
+      "area": "write-prd",
+      "fix_lives_in": "make-decisions check.py D20 and write-prd thing-page-writer card",
+      "cause": "a check confirms an answer's shape but not that it agrees with its own words or source, so a contradicted row answer passes and a writer can reword a number to quiet a check",
+      "title": "Checks pass on form, not truth",
+      "evidence_ids": [
+        "todo.877609",
+        "todo.363137"
+      ]
+    },
+    {
+      "slug": "no-automated-cross-check-between-tasks-and-proof-coverage",
+      "area": "plan-tasks",
+      "fix_lives_in": "plan-tasks check.py P02/P03/P05/P09/P10/R01/R03",
+      "cause": "the task-plan checks do not walk the dependencies between tasks, proofs and rows: inherited waits, a test that does not need every build task naming its proof, a proof resting on an open question, two tasks building one change, a repeated id, an empty test cell",
+      "title": "Plan checks do not walk task-proof-row dependencies",
+      "evidence_ids": [
+        "todo.699640",
+        "todo.337226",
+        "todo.312363",
+        "todo.383683",
+        "todo.446745",
+        "todo.375184",
+        "todo.502557",
+        "todo.350128"
+      ]
+    },
+    {
+      "slug": "check-py-shape-rules-too-brittle",
+      "area": "scan-gaps",
+      "fix_lives_in": "write-prd check.py K12",
+      "cause": "a verb check demands one verb per action across every page, so actions sharing one start or writing two records must break a true row to pass",
+      "title": "One-verb-per-action check forces false rows",
+      "evidence_ids": [
+        "todo.470282"
+      ]
+    },
+    {
+      "slug": "cleanup-scripts-delete-or-rewrite-needed-files",
+      "area": "lead-loop",
+      "fix_lives_in": "plan-tasks start.py re-plan",
+      "cause": "a re-plan after a send-back can only start by deleting the old plan, so its history is lost",
+      "title": "Re-plan deletes the old plan's history",
+      "evidence_ids": [
+        "todo.109803"
+      ]
+    },
+    {
+      "slug": "sync-items-no-repoint-flag-rejected",
+      "area": "dev-loop",
+      "fix_lives_in": "dev-loop sync_items.py and plan-tasks 'Sync before quoting'",
+      "cause": "the sync step a planner must run before quoting also writes links and rewrites book quotes, and cannot read a build environment the session is not bound to, so a read-only planner cannot sync and quotes or judges from stale copies",
+      "title": "Sync before quoting has no read-only mode",
+      "evidence_ids": [
+        "todo.931826",
+        "todo.949848",
+        "todo.178062",
+        "todo.439254"
+      ]
+    },
+    {
+      "slug": "plan-feature-ticket-fields-not-read-from-book-and-settings",
+      "area": "dev-loop",
+      "fix_lives_in": "dev-loop sync_atlas.py plan-feature",
+      "cause": "planned tickets set priority and assignee without reading the settings maps, and leave out the screen and worked example the book has",
+      "title": "Planned tickets ignore settings maps and book examples",
+      "evidence_ids": [
+        "todo.752940"
+      ]
+    },
+    {
+      "slug": "slice-gate-counts-context-rows-as-rows-to-build",
+      "area": "plan-tasks",
+      "fix_lives_in": "dev-loop check_pr_slice.py closes_a_gap_row",
+      "cause": "the pull request slice check counts gap rows closed as already fixed or turned into questions as slice work",
+      "title": "Slice check counts closed context rows as work",
+      "evidence_ids": [
+        "todo.369972"
+      ]
+    },
+    {
+      "slug": "gap-severity-ranking-ignores-user-facing-blocks",
+      "area": "scan-gaps",
+      "fix_lives_in": "scan-gaps severity list and size_slice.py",
+      "cause": "the gap severity list has no place for a security flaw, so it ranks normal and goes down the short path with no reviewer",
+      "title": "No security severity for gaps",
+      "evidence_ids": [
+        "todo.docx-preview-security"
+      ]
+    },
+    {
+      "slug": "script-env-and-precondition-assumptions-unchecked",
+      "area": "lead-loop",
+      "fix_lives_in": "scan-gaps find.py --as-built",
+      "cause": "a script stops on a missing optional input that its own skill calls optional",
+      "title": "Optional input treated as required",
+      "evidence_ids": [
+        "todo.671852"
+      ]
+    },
+    {
+      "slug": "line-step-order-breaks-a-later-gate",
+      "area": "LINE",
+      "fix_lives_in": "scan-gaps skill_version stamp vs G14, make-decisions review before decide-cases passes",
+      "cause": "a step done in the order the skill gives breaks a later gate - a version stamp changes a file a check compares, a reviewer runs before the step it judges has passed",
+      "title": "Step order breaks a later gate",
+      "evidence_ids": [
+        "todo.549021",
+        "todo.733504"
+      ]
+    },
+    {
+      "slug": "code-reader-misses-what-the-frontend-starts",
+      "area": "write-prd",
+      "fix_lives_in": "the code reader (frontend read, folders.frontend default) and scan-gaps missing-action",
+      "cause": "the code reader reads only backend automations unless told otherwise, so browser-only sections and frontend-started actions look empty or missing",
+      "title": "Code reader misses frontend-only actions",
+      "evidence_ids": [
+        "todo.106911",
+        "todo.871833",
+        "todo.823089"
+      ]
+    },
+    {
+      "slug": "gap-rows-written-with-no-home-feature",
+      "area": "scan-gaps",
+      "fix_lives_in": "write-prd levels.feature_of_block, scan-gaps find.py slice naming",
+      "cause": "a row's home feature is derived from an unstable signal (first action by name, the action's feature not the rule's), so adding an action moves many rules and a new rule lands in the wrong slice",
+      "title": "Home feature derived from unstable signals",
+      "evidence_ids": [
+        "todo.462646",
+        "todo.793055"
+      ]
+    },
+    {
+      "slug": "limit-in-code-has-no-book-rule",
+      "area": "scan-gaps",
+      "fix_lives_in": "write-prd from-code rule writing",
+      "cause": "a read limit found in code is written as the behaviour instead of a question about what happens past it",
+      "title": "Code read limit written as behaviour",
+      "evidence_ids": [
+        "todo.569001"
+      ]
+    },
+    {
+      "slug": "read-only-callable-gets-no-page",
+      "area": "write-prd",
+      "fix_lives_in": "write-prd SKILL.md Way 2 step 5 and front-pages-writer",
+      "cause": "a list feature that only reads has no action page shape, so its reads live only as thing rules and break the at-least-one-action rule",
+      "title": "Read-only list feature has no action page",
+      "evidence_ids": [
+        "todo.296190"
+      ]
+    },
+    {
+      "slug": "tooling-input-handling-too-strict",
+      "area": "decide-cases",
+      "fix_lives_in": "write-prd K47",
+      "cause": "the quote check refuses a quote from a table row of a person's request file, so a fact written only in a request table cannot be cited",
+      "title": "Request-table rows cannot be quoted",
+      "evidence_ids": [
+        "todo.537429",
+        "todo.812183"
+      ]
+    },
+    {
+      "slug": "design-artifact-look-not-written-into-screen-rows",
+      "area": "write-prd",
+      "fix_lives_in": "write-prd screen and thing-page writer cards, dev-loop browser check card",
+      "cause": "screen and look rules copy what a request or prototype holds but drop the layout, order, icon, shape, place, pinning and hover details a design artifact draws, and the browser check compares with the prototype instead of measuring against the design",
+      "title": "Look details from the design are not written or measured",
+      "evidence_ids": [
+        "todo.952980",
+        "todo.202687",
+        "todo.150301",
+        "todo.151502",
+        "todo.854858",
+        "todo.449220",
+        "todo.924188"
+      ]
+    },
+    {
+      "slug": "case-asked-in-one-form-only",
+      "area": "write-prd",
+      "fix_lives_in": "write-prd action-page-writer and thing-page-writer cards",
+      "cause": "a writer asks a case in one form only - one item at one place, one author, a blank value in one sibling rule - and never asks the multiple, other-author or sibling form of the same case",
+      "title": "Cases asked in one form only",
+      "evidence_ids": [
+        "todo.848120",
+        "todo.740180",
+        "todo.726529",
+        "todo.921567"
+      ]
+    },
+    {
+      "slug": "code-reader-too-slow-and-killed-silently",
+      "area": "write-prd",
+      "fix_lives_in": "the code reader's frontend follow recursion and the skills' stated time limit",
+      "cause": "the code reader can run longer than the time limit the skills give it, and the kill leaves no line, so a stale inventory is read as fresh",
+      "title": "Code reader outruns its time limit and dies silently",
+      "evidence_ids": [
+        "todo.333840",
+        "todo.479726"
+      ]
+    },
+    {
+      "slug": "install-specific-value-written-as-a-literal",
+      "area": "scan-gaps",
+      "fix_lives_in": "the code reader's inventory sources root",
+      "cause": "the inventory stores a machine-absolute path into another worktree, so later code greps run over nothing",
+      "title": "Inventory stores an absolute path from another worktree",
+      "evidence_ids": [
+        "todo.472813"
+      ]
+    },
+    {
+      "slug": "book-format-has-no-shape-for-a-real-state",
+      "area": "make-decisions",
+      "fix_lives_in": "write-prd CONTRACT.md/STRUCTURE.md, templates, K65, ids.py, check-today kinds",
+      "cause": "the book format has no shape for several real states - a removed rule listed in a change note, a journey added by a change note, a conflict whose one side cannot be quoted, a control the platform draws, a request from engineering, an actor prefix, code that falls short of a right book - so writers bend another shape and checks misread it",
+      "title": "Book format lacks shapes for real states",
+      "evidence_ids": [
+        "todo.247996",
+        "todo.k13-timer",
+        "todo.668400",
+        "todo.990015",
+        "todo.587022",
+        "todo.627308",
+        "todo.706095",
+        "todo.637318"
+      ]
+    },
+    {
+      "slug": "way3-split-action-tooling-gaps",
+      "area": "write-prd",
+      "fix_lives_in": "write-prd rename_ids.py",
+      "cause": "the id rename script rewrites ids inside done change notes, skips the findings files, and records new ids as moved, so history and move counts are wrong",
+      "title": "Id rename script rewrites history and miscounts moves",
+      "evidence_ids": [
+        "todo.297572",
+        "todo.768909",
+        "todo.452096",
+        "todo.760560",
+        "todo.817489",
+        "todo.350978"
+      ]
+    },
+    {
+      "slug": "no-fallback-search-when-seed-has-no-action-page",
+      "area": "decide-cases",
+      "fix_lives_in": "decide-cases list_rows.py/common.touched_from_change, check-today find_touched.py, plan-tasks start.py and prove PROVEN_SHAPES",
+      "cause": "the line tools find work through action pages, so a change that touches only thing rules, scope rows or screen rows lists no actions, no code files and no provable ids, and cannot be planned or proved",
+      "title": "Changes with no action page fall through the line tools",
+      "evidence_ids": [
+        "todo.197199",
+        "todo.590171",
+        "todo.559279",
+        "todo.311733",
+        "todo.594744",
+        "todo.261452"
+      ]
+    },
+    {
+      "slug": "proofs-run-has-no-hand-off-for-book-gap-rules",
+      "area": "write-proofs",
+      "fix_lives_in": "write-proofs P20/P29 and SKILL.md step order",
+      "cause": "a rule with no possible row because the book itself has a gap blocks agreeing the proofs, and the book fix is not run before the review rounds",
+      "title": "Book gaps block proof agreement with no hand-off",
+      "evidence_ids": [
+        "todo.837632",
+        "todo.125052"
+      ]
+    },
+    {
+      "slug": "feature-or-batch-wide-proof-gates-too-coarse",
+      "area": "write-proofs",
+      "fix_lives_in": "write-proofs feature_proofs.py agree/list --slice",
+      "cause": "proof agreement works on a whole feature or a check-today slice only, so one change's clean rows cannot be agreed without a slice folder or a review of every rule",
+      "title": "Proof agreement too coarse for one change",
+      "evidence_ids": [
+        "todo.647368",
+        "todo.733337",
+        "todo.879548"
+      ]
+    },
+    {
+      "slug": "follow-up-rows-share-ids",
+      "area": "notes",
+      "fix_lives_in": "this repo's prd-work/notes/skills-todo.md (drop the unlinked copies once) and the follow-up writer's add/check, which should report a row whose words equal a filed row as a copy",
+      "cause": "the follow-up table holds word-for-word copies of rows already filed, with their issue link dropped (a merge kept both sides), plus a few old ids reused by different rows, so every copy counts as an open unfiled line and inflates the backlog the open-line gate blocks on",
+      "title": "Follow-up rows copied without their issue link count as open, unfiled lines",
+      "evidence_ids": [
+        "todo.1",
+        "todo.10",
+        "todo.11",
+        "todo.12",
+        "todo.13",
+        "todo.14",
+        "todo.144086",
+        "todo.15",
+        "todo.16",
+        "todo.17",
+        "todo.18",
+        "todo.19",
+        "todo.2",
+        "todo.20",
+        "todo.21",
+        "todo.22",
+        "todo.23",
+        "todo.24",
+        "todo.25",
+        "todo.26",
+        "todo.27",
+        "todo.28",
+        "todo.281107",
+        "todo.29",
+        "todo.3",
+        "todo.30",
+        "todo.31",
+        "todo.32",
+        "todo.323151",
+        "todo.33",
+        "todo.34",
+        "todo.35",
+        "todo.36",
+        "todo.37",
+        "todo.38",
+        "todo.39",
+        "todo.399130",
+        "todo.4",
+        "todo.40",
+        "todo.41",
+        "todo.42",
+        "todo.43",
+        "todo.44",
+        "todo.45",
+        "todo.46",
+        "todo.47",
+        "todo.48",
+        "todo.49",
+        "todo.5",
+        "todo.50",
+        "todo.509962",
+        "todo.51",
+        "todo.52",
+        "todo.6",
+        "todo.639642",
+        "todo.644635",
+        "todo.673866",
+        "todo.681726",
+        "todo.7",
+        "todo.771059",
+        "todo.8",
+        "todo.817895",
+        "todo.825411",
+        "todo.829838",
+        "todo.9",
+        "todo.936490",
+        "todo.946702",
+        "run.duplicate-ids-2026-11-23"
+      ]
+    }
+  ]
+}

@@ -281,6 +281,7 @@ Thing page: [part-9-settings/legal-intake-settings/00-about.md](../part-9-settin
 - [Connect an Outlook mailbox so Clavia can hear asks there](legal-intake-settings-connect-outlook-mailbox.md) (`legal-intake-settings.connect-outlook-mailbox`)
 - [Connect Slack so Clavia can hear asks there](legal-intake-settings-connect-slack.md) (`legal-intake-settings.connect-slack`)
 - [Connect Teams so Clavia can hear asks there](legal-intake-settings-connect-teams.md) (`legal-intake-settings.connect-teams`)
+- [Disconnect Slack or Gmail so Clavia stops hearing asks there](legal-intake-settings-disconnect-channel.md) (`legal-intake-settings.disconnect-channel`)
 - [Submit a request](legal-intake-settings-legal-intake-create-request.md) (`legal-intake-settings.legal-intake-create-request`)
 - [Let a channel make a request though it is not a signed-in person](legal-intake-settings-let-a-channel-caller-create.md) (`legal-intake-settings.let-a-channel-caller-create`)
 - [Change the company name in Settings › General](legal-intake-settings-save-company.md) (`legal-intake-settings.save-company`)

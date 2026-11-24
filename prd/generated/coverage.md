@@ -9,7 +9,7 @@ status: generated
 
 Made by `build.py`. Do not edit by hand.
 
-Things: 26. Actions: 168. Rules: 1447 (conflict 1, decided 902, removed 182, today 220, unknown 142). Ripple rows: 131. Part-way rows: 32. Questions: 1035.
+Things: 26. Actions: 169. Rules: 1465 (conflict 6, decided 900, removed 182, today 220, unknown 157). Ripple rows: 131. Part-way rows: 32. Questions: 1051.
 
 ## Per part
 
@@ -22,7 +22,7 @@ Things: 26. Actions: 168. Rules: 1447 (conflict 1, decided 902, removed 182, tod
 | part-4-requests | 665 | 43 | 524 |
 | part-6-vault | 235 | 16 | 143 |
 | part-7-contracts | 18 | 14 | 7 |
-| part-9-settings | 73 | 7 | 41 |
+| part-9-settings | 91 | 27 | 57 |
 | screens | 0 | 0 | 6 |
 | conventions | 13 | 0 | 4 |
 
@@ -222,10 +222,11 @@ Things: 26. Actions: 168. Rules: 1447 (conflict 1, decided 902, removed 182, tod
 | part-9-settings/ai-agent-user-setting/00-about.md | 3 | 1 | 3 |
 | part-9-settings/ai-agent-user-setting/save-profile-field.md | 5 | 1 | 1 |
 | part-9-settings/legal-intake-settings/00-about.md | 1 | 0 | 4 |
-| part-9-settings/legal-intake-settings/connect-gmail-mailbox.md | 3 | 0 | 0 |
+| part-9-settings/legal-intake-settings/connect-gmail-mailbox.md | 8 | 5 | 1 |
 | part-9-settings/legal-intake-settings/connect-outlook-mailbox.md | 3 | 0 | 0 |
-| part-9-settings/legal-intake-settings/connect-slack.md | 4 | 0 | 3 |
+| part-9-settings/legal-intake-settings/connect-slack.md | 14 | 12 | 16 |
 | part-9-settings/legal-intake-settings/connect-teams.md | 2 | 0 | 0 |
+| part-9-settings/legal-intake-settings/disconnect-channel.md | 3 | 3 | 2 |
 | part-9-settings/legal-intake-settings/legal-intake-create-request.md | 22 | 1 | 8 |
 | part-9-settings/legal-intake-settings/let-a-channel-caller-create.md | 1 | 1 | 0 |
 | part-9-settings/legal-intake-settings/save-company.md | 6 | 1 | 0 |

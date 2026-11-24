@@ -15920,6 +15920,64 @@
    ]
   },
   {
+   "id": "rule-differs:legal-intake-settings.connect-gmail-mailbox.r.connect-deploys-clavia-to-the-mailbox.after-turn-off",
+   "kind": "rule-differs",
+   "book_id": "legal-intake-settings.connect-gmail-mailbox.r.connect-deploys-clavia-to-the-mailbox",
+   "part": "part-9-settings",
+   "target_says": "When a legal admin finishes connecting Gmail, the system shall make the Gmail connection signed in as legal's mailbox, deploy Clavia to it, save the one deployment record that joins Clavia, the connection and the listener.",
+   "code_does": "Once Gmail has been disconnected, its Connect button resumes the old record over the old connection (turnOn) and never opens the Google sign-in, so an admin cannot connect Gmail again signed in as a different or re-authorised mailbox.",
+   "source": "fe:clavia/settings/DeploymentsModal.tsx \"turnedOff ? void turnOn(turnedOff) : connectInPopup('gmail')\"",
+   "severity": "normal",
+   "slice": "slice.legal-intake-settings-channel-deploy",
+   "feature": "feat.intake-channels.scope.four-channels",
+   "level": "",
+   "status": "confirmed",
+   "reason": "",
+   "found_by": "scan-gaps confirmer, PR #834 channel deploy",
+   "hint": "PR #834 short-path scan of the built Deployments code",
+   "keep_near": []
+  },
+  {
+   "id": "rule-differs:legal-intake-settings.connect-slack.r.connect-deploys-clavia-to-the-workspace.after-turn-off",
+   "kind": "rule-differs",
+   "book_id": "legal-intake-settings.connect-slack.r.connect-deploys-clavia-to-the-workspace",
+   "part": "part-9-settings",
+   "target_says": "When a legal admin finishes connecting Slack, the system shall make the Slack connection, deploy Clavia to it, save the one deployment record that joins Clavia, the connection and the listener.",
+   "code_does": "Once Slack's deployment has been turned off with the header switch, the switch only resumes that old record (resumeChannel) over its old connection; the token step counts as done for the turned-off record and has no edit button, so an admin cannot paste new bot and user tokens and connect Slack again. A revoked or wrong token can no longer be replaced from the app.",
+   "source": "fe:clavia/settings/DeploymentsModal.tsx \"void turnOn(view.off)\"",
+   "severity": "normal",
+   "slice": "slice.legal-intake-settings-channel-deploy",
+   "feature": "feat.intake-channels.scope.four-channels",
+   "level": "",
+   "status": "confirmed",
+   "reason": "",
+   "found_by": "scan-gaps confirmer, PR #834 channel deploy",
+   "hint": "PR #834 short-path scan of the built Deployments code",
+   "keep_near": [
+    "fe:data/channelDeploy.ts \"if (existing && existing.id !== record.id) throw new ChannelDeployError\""
+   ]
+  },
+  {
+   "id": "rule-differs:legal-intake-settings.connect-slack.r.one-deployment-per-channel",
+   "kind": "rule-differs",
+   "book_id": "legal-intake-settings.connect-slack.r.one-deployment-per-channel",
+   "part": "part-9-settings",
+   "target_says": "One deployment of Clavia per channel: if Slack already has a deployment of Clavia (made from the app, made on the platform as QA's Clavia Slack was, or made by another legal admin or a retry at the same moment), never leave two listeners on one workspace, which would answer every ask twice. The same holds for one mailbox (legal-intake-settings.connect-gmail-mailbox.r.one-deployment-per-mailbox).",
+   "code_does": "The only guard is in the browser: connectChannel reads the deployment records with a search (findLiveDeployment) and then deploys if none is live. Nothing on the platform holds the second deploy back, so two legal admins, or two tabs, that press connect at the same moment both read no live record and both deploy, leaving two listeners on one workspace or mailbox. The read is a search as the signed-in admin, so it also finds only records that admin's search returns.",
+   "source": "fe:data/channelDeploy.ts \"const existing = await findLiveDeployment(channel)\"",
+   "severity": "normal",
+   "slice": "slice.legal-intake-settings-channel-deploy",
+   "feature": "feat.intake-channels.scope.four-channels",
+   "level": "",
+   "status": "confirmed",
+   "reason": "",
+   "found_by": "scan-gaps confirmer, PR #834 channel deploy",
+   "hint": "PR #834 short-path scan of the built Deployments code",
+   "keep_near": [
+    "fe:data/channelDeploy.ts \"if (e instanceof PlatformCallError && e.status === 404) return undefined\""
+   ]
+  },
+  {
    "id": "rule-differs:legal-intake-settings.legal-intake-create-request.r.a-request-legal-raises-is-theirs-at-once",
    "kind": "rule-differs",
    "book_id": "legal-intake-settings.legal-intake-create-request.r.a-request-legal-raises-is-theirs-at-once",

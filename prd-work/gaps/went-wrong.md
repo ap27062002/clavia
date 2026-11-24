@@ -111,5 +111,9 @@ slice: gaps
 | write-prd | templates/screens.md | todo.587022 |
 | write-prd | book/scripts/rename_ids.py | todo.817489 |
 | write-prd | Way 3 step 2 | todo.390159 |
+| write-prd | Way 3 step 4 / K79 | todo.104222 |
+| write-prd | Way 2 step 0 | todo.706095 |
 | write-prd | K03 | todo.487859 |
 | write-prd | K65 | todo.637318 |
+| scan-gaps | Step 1, find.py --only | todo.541226 |
+| scan-gaps | Time and the skill version | todo.860674 |

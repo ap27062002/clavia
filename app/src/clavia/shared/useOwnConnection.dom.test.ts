@@ -40,7 +40,7 @@ describe('useOwnConnection shares a connection just made', () => {
     await vi.waitFor(() => expect(got.email.own).toBe('none'))
     act(() => got.settings.connect())
     act(() => {
-      window.dispatchEvent(new MessageEvent('message', { data: { type: CONNECTION_CREATED_EVENT_TYPE, connection: { id: 'c1', name: 'Outlook' } }, source: popup as unknown as MessageEventSource }))
+      window.dispatchEvent(new MessageEvent('message', { data: { type: CONNECTION_CREATED_EVENT_TYPE, connection: { id: 'c1', name: 'Outlook' } }, source: popup as unknown as MessageEventSource, origin: window.location.origin }))
     })
     await vi.waitFor(() => {
       expect(got.settings.own).toBe('found')

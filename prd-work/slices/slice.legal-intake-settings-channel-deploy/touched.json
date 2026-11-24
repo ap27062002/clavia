@@ -1,0 +1,1264 @@
+{
+ "slice": "slice.legal-intake-settings-channel-deploy",
+ "book": "prd",
+ "inventory": "prd-work/inventory.json",
+ "made_at": "2026-11-23T17:58:40Z",
+ "seeds": [
+  "legal-intake-settings.connect-slack.r.one-deployment-per-channel",
+  "legal-intake-settings.connect-slack.r.connect-deploys-clavia-to-the-workspace",
+  "legal-intake-settings.connect-gmail-mailbox.r.connect-deploys-clavia-to-the-mailbox",
+  "legal-intake-settings.connect-gmail-mailbox.r.connect-deploys-clavia-to-the-mailbox",
+  "legal-intake-settings.connect-slack.r.connect-deploys-clavia-to-the-workspace",
+  "legal-intake-settings.connect-slack.r.one-deployment-per-channel"
+ ],
+ "rows": [
+  {
+   "id": "legal-intake-settings",
+   "kind": "thing",
+   "page": "part-9-settings/legal-intake-settings/00-about.md",
+   "why": [
+    "thing of legal-intake-settings.connect-slack.r.one-deployment-per-channel",
+    "thing of legal-intake-settings.connect-slack.r.connect-deploys-clavia-to-the-workspace",
+    "thing of legal-intake-settings.connect-gmail-mailbox.r.connect-deploys-clavia-to-the-mailbox"
+   ]
+  },
+  {
+   "id": "legal-intake-settings.connect-gmail-mailbox",
+   "kind": "action",
+   "page": "part-9-settings/legal-intake-settings/connect-gmail-mailbox.md",
+   "why": [
+    "action of legal-intake-settings.connect-gmail-mailbox.r.connect-deploys-clavia-to-the-mailbox"
+   ]
+  },
+  {
+   "id": "legal-intake-settings.connect-gmail-mailbox.k.input-while-busy",
+   "kind": "case",
+   "page": "part-9-settings/legal-intake-settings/connect-gmail-mailbox.md",
+   "why": [
+    "names legal-intake-settings.connect-gmail-mailbox.r.connect-deploys-clavia-to-the-mailbox"
+   ]
+  },
+  {
+   "id": "legal-intake-settings.connect-gmail-mailbox.k.part-done",
+   "kind": "case",
+   "page": "part-9-settings/legal-intake-settings/connect-gmail-mailbox.md",
+   "why": [
+    "names legal-intake-settings.connect-gmail-mailbox.r.connect-deploys-clavia-to-the-mailbox"
+   ]
+  },
+  {
+   "id": "legal-intake-settings.connect-gmail-mailbox.k.who-may",
+   "kind": "case",
+   "page": "part-9-settings/legal-intake-settings/connect-gmail-mailbox.md",
+   "why": [
+    "names legal-intake-settings.connect-gmail-mailbox.r.connect-deploys-clavia-to-the-mailbox"
+   ]
+  },
+  {
+   "id": "legal-intake-settings.connect-gmail-mailbox.r.connect-deploys-clavia-to-the-mailbox",
+   "kind": "rule",
+   "page": "part-9-settings/legal-intake-settings/connect-gmail-mailbox.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-intake-settings.connect-gmail-mailbox.x.lena-connects-gmail",
+   "kind": "example",
+   "page": "part-9-settings/legal-intake-settings/connect-gmail-mailbox.md",
+   "why": [
+    "named by legal-intake-settings.connect-gmail-mailbox.r.connect-deploys-clavia-to-the-mailbox"
+   ]
+  },
+  {
+   "id": "legal-intake-settings.connect-slack",
+   "kind": "action",
+   "page": "part-9-settings/legal-intake-settings/connect-slack.md",
+   "why": [
+    "action of legal-intake-settings.connect-slack.r.one-deployment-per-channel",
+    "action of legal-intake-settings.connect-slack.r.connect-deploys-clavia-to-the-workspace"
+   ]
+  },
+  {
+   "id": "legal-intake-settings.connect-slack.k.input-while-busy",
+   "kind": "case",
+   "page": "part-9-settings/legal-intake-settings/connect-slack.md",
+   "why": [
+    "names legal-intake-settings.connect-slack.r.connect-deploys-clavia-to-the-workspace"
+   ]
+  },
+  {
+   "id": "legal-intake-settings.connect-slack.k.part-done",
+   "kind": "case",
+   "page": "part-9-settings/legal-intake-settings/connect-slack.md",
+   "why": [
+    "names legal-intake-settings.connect-slack.r.connect-deploys-clavia-to-the-workspace"
+   ]
+  },
+  {
+   "id": "legal-intake-settings.connect-slack.k.same-time",
+   "kind": "case",
+   "page": "part-9-settings/legal-intake-settings/connect-slack.md",
+   "why": [
+    "names legal-intake-settings.connect-slack.r.one-deployment-per-channel"
+   ]
+  },
+  {
+   "id": "legal-intake-settings.connect-slack.r.connect-deploys-clavia-to-the-workspace",
+   "kind": "rule",
+   "page": "part-9-settings/legal-intake-settings/connect-slack.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-intake-settings.connect-slack.r.one-deployment-per-channel",
+   "kind": "rule",
+   "page": "part-9-settings/legal-intake-settings/connect-slack.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-intake-settings.connect-slack.x.lena-connects-slack",
+   "kind": "example",
+   "page": "part-9-settings/legal-intake-settings/connect-slack.md",
+   "why": [
+    "named by legal-intake-settings.connect-slack.r.one-deployment-per-channel",
+    "named by legal-intake-settings.connect-slack.r.connect-deploys-clavia-to-the-workspace"
+   ]
+  },
+  {
+   "id": "legal-request.f.source",
+   "kind": "field",
+   "page": "part-4-requests/legal-request/00-about.md",
+   "why": [
+    "named by legal-intake-settings.connect-slack.r.one-deployment-per-channel",
+    "named by legal-intake-settings.connect-slack.r.connect-deploys-clavia-to-the-workspace",
+    "named by legal-intake-settings.connect-gmail-mailbox.r.connect-deploys-clavia-to-the-mailbox"
+   ]
+  },
+  {
+   "id": "q.legal-intake-settings-how-a-channel-connection-is-made",
+   "kind": "question",
+   "page": "part-9-settings/legal-intake-settings/connect-slack.md",
+   "why": [
+    "named by legal-intake-settings.connect-slack.r.connect-deploys-clavia-to-the-workspace",
+    "named by legal-intake-settings.connect-gmail-mailbox.r.connect-deploys-clavia-to-the-mailbox"
+   ]
+  },
+  {
+   "id": "q.legal-intake-settings-one-deployment-per-channel",
+   "kind": "question",
+   "page": "part-9-settings/legal-intake-settings/connect-slack.md",
+   "why": [
+    "named by legal-intake-settings.connect-slack.r.one-deployment-per-channel"
+   ]
+  },
+  {
+   "id": "q.legal-intake-settings-where-channels-are-connected",
+   "kind": "question",
+   "page": "part-9-settings/legal-intake-settings/connect-slack.md",
+   "why": [
+    "named by legal-intake-settings.connect-slack.r.connect-deploys-clavia-to-the-workspace",
+    "named by legal-intake-settings.connect-gmail-mailbox.r.connect-deploys-clavia-to-the-mailbox"
+   ]
+  },
+  {
+   "id": "q.legal-intake-settings-where-slack-tokens-are-held",
+   "kind": "question",
+   "page": "part-9-settings/legal-intake-settings/connect-slack.md",
+   "why": [
+    "named by legal-intake-settings.connect-slack.r.connect-deploys-clavia-to-the-workspace"
+   ]
+  }
+ ],
+ "code": [
+  {
+   "file": "be:entities/ENTITY_TYPE/legal_intake_settings_24.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 24,
+   "highest": 24
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_49.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 49,
+   "highest": 49
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6adca357a9322f77ca4a339d_24.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 24,
+   "highest": 24
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_34.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 34,
+   "highest": 34
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6adcef0b3eb44e40e00be9a4_53.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 53,
+   "highest": 53
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_41.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 41,
+   "highest": 41
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6add009bf14ba609d4f885d9_27.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 27,
+   "highest": 27
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_24.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 24,
+   "highest": 24
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_42.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 42,
+   "highest": 42
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6add049d4c0e205463f2d4de_38.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 38,
+   "highest": 38
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6add049ef14ba609d4f9200e_26.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 26,
+   "highest": 26
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6add049f4c0e205463f2d4f5_44.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 44,
+   "highest": 44
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6addd56ffabd1f57db884308_37.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 37,
+   "highest": 37
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6adde3a9fabd1f57db8a6177_14.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 14,
+   "highest": 14
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6adf4d01dc9159704c386e3d_23.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 23,
+   "highest": 23
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6adf4d0a923f9d23880fb640_22.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 22,
+   "highest": 22
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_21.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 21,
+   "highest": 21
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae185a10b29da15b96fce87_24.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 24,
+   "highest": 24
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae185a8dd4a2e2af451e16b_23.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 23,
+   "highest": 23
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae185aef0959a6e5a716110_17.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 17,
+   "highest": 17
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae1a1900b29da15b974fb0c_17.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 17,
+   "highest": 17
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae1a21ce88be842a131aa2f_25.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 25,
+   "highest": 25
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae1a26a0b29da15b9799184_19.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 19,
+   "highest": 19
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae1a2b0ee6a624e0e15f782_20.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 20,
+   "highest": 20
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae1a3d90b29da15b98ab40e_25.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 25,
+   "highest": 25
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae1ad46c683b83e43c3378f_6.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 6,
+   "highest": 6
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae307518ca2527ac1dab5bb_46.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 46,
+   "highest": 46
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae30f909f98372f255c3544_17.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 17,
+   "highest": 17
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae3110f56c6807dc1e6dbdf_23.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 23,
+   "highest": 23
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae34f098ca2527ac107ac01_0.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 0,
+   "highest": 0
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae43df83687116aedfd403d_23.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 23,
+   "highest": 23
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae4fdc7b8d22b2196987ba9_19.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 19,
+   "highest": 19
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae500e33687116aedcd57db_35.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 35,
+   "highest": 35
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae5ad4f6db84f2d75f8c4c9_38.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 38,
+   "highest": 38
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae5ad503687116aeda74a8d_21.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 21,
+   "highest": 21
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_69.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 69,
+   "highest": 69
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae5fdc8bd879d1920878b09_62.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 62,
+   "highest": 62
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae5fdca6c50a7193cb0ca5a_14.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 14,
+   "highest": 14
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae661adbd879d1920bebfd9_8.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 8,
+   "highest": 8
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae66c7b659a54485dfe7843_29.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 29,
+   "highest": 29
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae6c2536c50a7193c1c20dc_45.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 45,
+   "highest": 45
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae7293a2d67f044dba61625_22.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 22,
+   "highest": 22
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae7293d2d67f044dba6168a_24.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 24,
+   "highest": 24
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae7293f2d67f044dba616d4_22.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 22,
+   "highest": 22
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae729e13687116aed75546c_21.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 21,
+   "highest": 21
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae729e1659a54485df3983a_28.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 28,
+   "highest": 28
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae729e16db84f2d754854ee_28.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 28,
+   "highest": 28
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae729e2bd879d1920d2a8e5_18.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 18,
+   "highest": 18
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae729e36db84f2d754854f0_17.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 17,
+   "highest": 17
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae729e36db84f2d754854f6_20.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 20,
+   "highest": 20
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae72a5f6c50a7193ca4b114_21.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 21,
+   "highest": 21
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae72c41bd879d1920d323be_23.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 23,
+   "highest": 23
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae85901f6f76639f80ab5ec_19.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 19,
+   "highest": 19
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae868b4fbdd550a9a51b0ff_16.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 16,
+   "highest": 16
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae914b59be7ac5b0797cd3c_17.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 17,
+   "highest": 17
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae9156156566c7449e7fec5_19.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 19,
+   "highest": 19
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae915db96b0a2559c467de3_8.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 8,
+   "highest": 8
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae9162c9be7ac5b0797fb4b_29.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 29,
+   "highest": 29
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6aea050cad938653b0dc1951_19.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 19,
+   "highest": 19
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6aeb715fa3092015b2aa493a_4.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 4,
+   "highest": 4
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6aeb73e2056184234463c9aa_5.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 5,
+   "highest": 5
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6aed5648ad938653b0173d49_23.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 23,
+   "highest": 23
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6aed7e12a3092015b2a682ee_19.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 19,
+   "highest": 19
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6aed86143cbd706b6910fa8f_16.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 16,
+   "highest": 16
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6aedb32703a4380110785a44_13.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 13,
+   "highest": 13
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af2b44dbee3263b44ea6eed_23.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 23,
+   "highest": 23
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af2bb475a29e6a9be4f9408_49.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 49,
+   "highest": 49
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af2f21a5fccb60184f194bb_24.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 24,
+   "highest": 24
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af4cb72b9a14c13dd4fe8cd_1.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 1,
+   "highest": 1
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af4cb7bb9a14c13dd4fea65_1.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 1,
+   "highest": 1
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af4cb80b9a14c13dd4ff2f8_6.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 6,
+   "highest": 6
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af4cb85b9a14c13dd4ff411_1.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 1,
+   "highest": 1
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af4cb8c791dfa57d5bee974_4.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 4,
+   "highest": 4
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af4cb94b9a14c13dd4ff9e5_2.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 2,
+   "highest": 2
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af4cbaab9a14c13dd5003fc_2.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 2,
+   "highest": 2
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af4cbb1b9a14c13dd500680_3.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 3,
+   "highest": 3
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af4cc5ab9a14c13dd505758_3.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 3,
+   "highest": 3
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af4cc9f791dfa57d5bf9bf7_1.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 1,
+   "highest": 1
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af4ccacb9a14c13dd509086_2.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 2,
+   "highest": 2
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af4ccc2b9a14c13dd509f6c_1.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 1,
+   "highest": 1
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af4ccd3b9a14c13dd50b281_3.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 3,
+   "highest": 3
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af6980a256c981bec39a757_1.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 1,
+   "highest": 1
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af6f0d52b51f02afcc9084b_53.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 53,
+   "highest": 53
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af6f0d72b51f02afcc908f1_43.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 43,
+   "highest": 43
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af6f0d8f3a78544d06d12fe_45.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 45,
+   "highest": 45
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af6f0ddf3a78544d06d13b3_41.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 41,
+   "highest": 41
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af6f0e72b51f02afcc90e53_39.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 39,
+   "highest": 39
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af6f0e9f3a78544d06d173a_58.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 58,
+   "highest": 58
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af6f0ea2b51f02afcc91098_72.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 72,
+   "highest": 72
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af6f0ec2b51f02afcc911ad_39.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 39,
+   "highest": 39
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af86e7c7740815173e5e2c7_0.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 0,
+   "highest": 0
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af86e8c7740815173e5e6da_0.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 0,
+   "highest": 0
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af86eea7740815173e602c0_1.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 1,
+   "highest": 1
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af87f46f26c5b449bb1e845_0.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 0,
+   "highest": 0
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af8a59ef26c5b449bbf156e_14.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 14,
+   "highest": 14
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af8d0daefdf627c6509a730_5.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 5,
+   "highest": 5
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af991e04f492f67cf96b53c_0.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 0,
+   "highest": 0
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af9b6f1a8d78841dab06c2b_26.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 26,
+   "highest": 26
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6afa18a6e8190f4d6232ac95_3.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 3,
+   "highest": 3
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6afae96a805f3f5004372076_0.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 0,
+   "highest": 0
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6afb01241a8e6965e9e8573d_6.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 6,
+   "highest": 6
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6afb2fd3055fd40d8fa453e8_0.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 0,
+   "highest": 0
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6afb32195d7fcf7766854d96_0.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 0,
+   "highest": 0
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6afb41035d7fcf7766b33e57_1.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 1,
+   "highest": 1
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6afb410b5d7fcf7766b33ff9_0.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 0,
+   "highest": 0
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6afb41105d7fcf7766b34258_1.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 1,
+   "highest": 1
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6afb456e3f798f3a6f5f5042_8.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 8,
+   "highest": 8
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6afb4571b752bd0ad1d4a927_1.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 1,
+   "highest": 1
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6afb81e4ae623e4378f9264b_1.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 1,
+   "highest": 1
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6afbed43b9be8c4f63c68b2a_3.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 3,
+   "highest": 3
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6afbed6ea59b9024aecbd079_3.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 3,
+   "highest": 3
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6afbf8fa5c264a184168cca7_2.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 2,
+   "highest": 2
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6afbf9235c264a184168d8be_0.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 0,
+   "highest": 0
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6afc1d82344ac14b392ab115_1.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 1,
+   "highest": 1
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6afc1d88eae5b311f2f5d334_5.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 5,
+   "highest": 5
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6afc40367be01c18daea091a_0.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 0,
+   "highest": 0
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6afd501e239ff519d561b4da_10.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 10,
+   "highest": 10
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6aff2881265d1d43be5f8aa9_17.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 17,
+   "highest": 17
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6b0173984116f0432c0945c3_2.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 2,
+   "highest": 2
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6b0177b24116f0432c094bd6_2.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 2,
+   "highest": 2
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6b018d594116f0432c096093_4.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 4,
+   "highest": 4
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6b041a7c9d836a3dd1c9253e_6.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 6,
+   "highest": 6
+  },
+  {
+   "file": "fe:clavia/intake/common.tsx",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:data/bindings.ts",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:data/intakeRecords.ts",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:data/saveSettings.ts",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:data/signedInUser.ts",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "pm:request-2026-11-21-channel-deploy.md",
+   "why": [
+    "source of legal-intake-settings.connect-slack.r.one-deployment-per-channel"
+   ],
+   "version": null,
+   "highest": null
+  }
+ ],
+ "json_paths": [
+  {
+   "holder": "legal-intake-settings",
+   "path": "channels.slack.legalChannelId",
+   "points_to": "unknown",
+   "source": "be:entities/ENTITY_TYPE/legal_intake_settings_24.json \"legalChannelId\""
+  },
+  {
+   "holder": "legal-intake-settings",
+   "path": "legalAccess.adminRoleIds[]",
+   "points_to": "unknown",
+   "source": "be:entities/ENTITY_TYPE/legal_intake_settings_24.json \"adminRoleIds\""
+  },
+  {
+   "holder": "legal-intake-settings",
+   "path": "legalAccess.applicationId",
+   "points_to": "unknown",
+   "source": "be:entities/ENTITY_TYPE/legal_intake_settings_24.json \"applicationId\""
+  },
+  {
+   "holder": "legal-intake-settings",
+   "path": "legalAccess.legalRoleIds[]",
+   "points_to": "unknown",
+   "source": "be:entities/ENTITY_TYPE/legal_intake_settings_24.json \"legalRoleIds\""
+  },
+  {
+   "holder": "legal-intake-settings",
+   "path": "legalAccess.legalTeamId",
+   "points_to": "unknown",
+   "source": "be:entities/ENTITY_TYPE/legal_intake_settings_24.json \"legalTeamId\""
+  },
+  {
+   "holder": "legal-intake-settings",
+   "path": "legalAccess.teamAdminRoleId",
+   "points_to": "unknown",
+   "source": "be:entities/ENTITY_TYPE/legal_intake_settings_24.json \"teamAdminRoleId\""
+  },
+  {
+   "holder": "legal-intake-settings",
+   "path": "outlook.connectionId",
+   "points_to": "unknown",
+   "source": "be:entities/ENTITY_TYPE/legal_intake_settings_24.json \"connectionId\""
+  },
+  {
+   "holder": "legal-intake-settings",
+   "path": "playbookSharing.workspaceUserGroupId",
+   "points_to": "unknown",
+   "source": "be:entities/ENTITY_TYPE/legal_intake_settings_24.json \"workspaceUserGroupId\""
+  },
+  {
+   "holder": "legal-intake-settings",
+   "path": "sharepoint.connectionId",
+   "points_to": "unknown",
+   "source": "be:entities/ENTITY_TYPE/legal_intake_settings_24.json \"connectionId\""
+  },
+  {
+   "holder": "legal-intake-settings",
+   "path": "signing.docusign.connectionId",
+   "points_to": "unknown",
+   "source": "be:entities/ENTITY_TYPE/legal_intake_settings_24.json \"connectionId\""
+  }
+ ]
+}
