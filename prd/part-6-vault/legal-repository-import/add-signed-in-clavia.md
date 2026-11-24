@@ -264,7 +264,7 @@ legal-repository-import.s.mid-check here, and legal-repository-import.check move
 | legal-repository-import.add-signed-in-clavia.k.server-check | server-check | legal-repository-import.add-signed-in-clavia.r.only-docusign-may-start-it |
 | legal-repository-import.add-signed-in-clavia.k.time | time | n/a: it runs when a Connect event arrives, or at the next fetch, every 20 minutes, when the event was missed; a document still waiting for a signature never arrives (legal-repository-document.r.only-fully-signed-documents-are-kept) |
 | legal-repository-import.add-signed-in-clavia.k.part-done | part-done | n/a: the action writes only imports; one document of an envelope that cannot be brought in does not undo the others, and its import goes Not added through legal-repository-import.check |
-| legal-repository-import.add-signed-in-clavia.k.call-fails | call-fails | q.legal-repository-import-a-step-fails |
+| legal-repository-import.add-signed-in-clavia.k.call-fails | call-fails | legal-repository-import.check.r.a-step-that-fails |
 | legal-repository-import.add-signed-in-clavia.k.empty-input | empty-input | n/a: an event or a fetch whose envelope holds no document makes no import; there is nothing to bring in |
 | legal-repository-import.add-signed-in-clavia.k.deleted-link | deleted-link | legal-repository-import.add-signed-in-clavia.r.the-request-document-is-gone |
 | legal-repository-import.add-signed-in-clavia.k.read-cap | read-cap | n/a: for each envelope an event or a fetch reports signed, it looks up one envelope and document pair among the imports and documents, and the one request document it was sent from; no read returns a list |

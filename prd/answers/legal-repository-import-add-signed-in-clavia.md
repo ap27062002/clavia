@@ -102,7 +102,7 @@ Kinds that run this action:
 
 ## 7. Other cases
 
-- **call-fails**: [q.legal-repository-import-a-step-fails](../part-6-vault/legal-repository-import/check.md). Open question: A step of the checks (or the add that follows them) fails, is refused or never answers. What happens to the file?
+- **call-fails**: [legal-repository-import.check.r.a-step-that-fails](../part-6-vault/legal-repository-import/check.md) · A step that fails, or an add that fails, is tried once more (decided).
 - **copy**: n/a, an import is never copied, and a repeated event or fetch makes no copy.
 - **deleted-link**: [legal-repository-import.add-signed-in-clavia.r.the-request-document-is-gone](../part-6-vault/legal-repository-import/add-signed-in-clavia.md) · An envelope whose request or document was deleted is not fetched (unknown; open: q.legal-repository-import-clavia-request-gone).
 - **empty-input**: n/a, an event or a fetch whose envelope holds no document makes no import; there is nothing to bring in.
@@ -121,6 +121,7 @@ None: no row on its page says the screen and the system disagree.
 
 ## 9. Rules on other pages that decide part of this
 
+- [legal-repository-import.check.r.a-step-that-fails](../part-6-vault/legal-repository-import/check.md) · A step that fails, or an add that fails, is tried once more (decided).
 - [legal-repository-document.r.only-fully-signed-documents-are-kept](../part-6-vault/legal-repository-document/00-about.md) · Only fully signed documents are ever a document (decided).
 
 ## 10. Open questions on the way
@@ -128,7 +129,6 @@ None: no row on its page says the screen and the system disagree.
 - [q.legal-repository-import-clavia-after-delete](../part-6-vault/legal-repository-import/add-signed-in-clavia.md) (one-way door, open): A document that came in from a DocuSign envelope is deleted for good, or erased at the end of its 7 years, and DocuSign events or the fetch every 20 minutes keep reporting its envelope signed. The person asked that a deleted one is never brought in again (pm:request-2026-11-12-repository.md "I leave this for the devs to solve."), and also that an erase leaves nothing to show the document existed (pm:request-2026-11-12-repository.md "Nothing shows the record ever existed, note it we can solve it later"). Keeping the envelope and document ids to skip them is such a trace. What is kept, and does it differ for a person's delete and for the retention erase? If no answer: wait.
 - [q.legal-repository-import-clavia-event-is-proven](../part-6-vault/legal-repository-import/add-signed-in-clavia.md) (one-way door, open): DocuSign's Connect events drive the updates, with a fetch every 20 minutes as backstop. Anyone who learns the address the events are sent to could send a made-up one and put a file of their own into the Repository. How is an event proven to come from DocuSign for an envelope this app sent? If no answer: wait.
 - [q.legal-repository-import-clavia-which-file](../part-6-vault/legal-repository-import/add-signed-in-clavia.md) (one-way door, answered): An envelope can hold two documents. When it is fully signed, what lands in the Repository: one document each or one for the envelope, which file (DocuSign's signed copy, with or without the certificate of completion), and is the request kept as a link? If no answer: wait.
-- [q.legal-repository-import-a-step-fails](../part-6-vault/legal-repository-import/check.md) (two-way door, open): A step of the checks (or the add that follows them) fails, is refused or never answers. What happens to the file? If no answer: the system tries once more, then sets it Not added with Could not be read, and keeps nothing.
 - [q.legal-repository-import-clavia-repeat-fetch](../part-6-vault/legal-repository-import/add-signed-in-clavia.md) (two-way door, open): DocuSign's Connect event and the fetch every 20 minutes that backs it up can both report one envelope signed, and either may report it again. The person left it to the developers to make sure a document is never brought in twice (pm:request-2026-11-12-repository.md "I leave this for the devs to solve."). How does an event or a fetch know a document was already brought in? If no answer: by the pair of envelope id and document id, kept on the import and on the document.
 - [q.legal-repository-import-clavia-request-gone](../part-6-vault/legal-repository-import/add-signed-in-clavia.md) (two-way door, open): An Intake request, or its document, is deleted after it went out for signature, then every signer signs. The person said it should not be fetched, and sent it to the developers (pm:request-2026-11-12-repository.md "Please redirect this to the dev team, it should not be fetched ideally"). How is that made true? If no answer: a deleted request's or document's envelopes are left out of the fetch, so nothing lands.
 

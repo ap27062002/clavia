@@ -271,7 +271,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Add signed files from SharePoint or Google Drive through the company connection](part-6-vault/legal-repository-import/add-from-connection.md) | legal-repository-import.add-from-connection | action | draft | 5 | 0 | 3 |
 | [Upload signed files from the computer into the Repository](part-6-vault/legal-repository-import/add-from-device.md) | legal-repository-import.add-from-device | action | draft | 5 | 0 | 3 |
 | [A document every signer signed in DocuSign lands in the Repository, exactly once](part-6-vault/legal-repository-import/add-signed-in-clavia.md) | legal-repository-import.add-signed-in-clavia | action | draft | 6 | 4 | 5 |
-| [Check an incoming file, and add it only if it is signed by all and readable](part-6-vault/legal-repository-import/check.md) | legal-repository-import.check | action | draft | 10 | 2 | 7 |
+| [Check an incoming file, and add it only if it is signed by all and readable](part-6-vault/legal-repository-import/check.md) | legal-repository-import.check | action | draft | 10 | 1 | 8 |
 | [Retry a file that could not be read, in Upload details](part-6-vault/legal-repository-import/retry.md) | legal-repository-import.retry | action | draft | 12 | 0 | 4 |
 
 ## part-7-contracts
@@ -677,6 +677,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [The message to view it in Clavia carries its link for every asker; one with no account signs in and sees what they are permitted](decisions/dec.2026-11-23.the-view-in-clavia-message-links-every-asker.md) | dec.2026-11-23.the-view-in-clavia-message-links-every-asker | decision | agreed | 0 | 0 | 0 |
 | [The deal team adds its own members, the assignee or a legal requester removes them, the requester is never removed, and a removal takes the request away](decisions/dec.2026-11-23.who-changes-the-deal-team-and-what-a-removal-takes-away.md) | dec.2026-11-23.who-changes-the-deal-team-and-what-a-removal-takes-away | decision | agreed | 0 | 0 | 0 |
 | [Who can view a playbook, and its link name, stay the owner's alone — the one thing a Legal Admin does not do on every playbook](decisions/dec.2026-11-23.who-sets-a-playbooks-audience-stays-the-owners.md) | dec.2026-11-23.who-sets-a-playbooks-audience-stays-the-owners | decision | agreed | 0 | 0 | 0 |
+| [A step with no answer for 5 minutes is tried once more, then the file is Not added](decisions/dec.2026-11-24.a-step-with-no-answer-for-5-minutes-is-tried-once-more.md) | dec.2026-11-24.a-step-with-no-answer-for-5-minutes-is-tried-once-more | decision | agreed | 0 | 0 | 0 |
 
 ## conventions
 

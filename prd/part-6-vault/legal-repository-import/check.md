@@ -221,7 +221,7 @@ sources:
 ```
 
 #### legal-repository-import.check.r.a-step-that-fails · A step that fails, or an add that fails, is tried once more
-**If** a step, or the add it starts, fails, is refused or does not answer, **then the system shall** try it once more, and if it fails again set the import Not added with the reason unreadable, shown as "Could not be read" and keep nothing of it, with no document left half made.
+**If** a step, or the add it starts, fails, is refused or has not answered within 5 minutes, **then the system shall** try it once more, and if it fails again, or again has not answered within 5 minutes, set the import Not added with the reason unreadable, shown as "Could not be read" and keep nothing of it, with no document left half made; its batch then ends as any batch ends, with the finished card (legal-repository-import.r.the-finished-card), and never with "Upload cancelled. Nothing was added.", which only Cancel shows (legal-repository-import.r.cancel-adds-nothing).
 
 ```rule
 id: legal-repository-import.check.r.a-step-that-fails
@@ -230,13 +230,16 @@ uses: [legal-repository-import.f.reason, legal-repository-import.f.state]
 cases: [call-fails, part-done, outside]
 states: [legal-repository-import.s.mid-check, legal-repository-import.s.not-added]
 level: edge
-status: unknown
-decision: none
-questions: [q.legal-repository-import-a-step-fails]
+status: decided
+decision: dec.2026-11-24.a-step-with-no-answer-for-5-minutes-is-tried-once-more
+questions: []
 examples: [legal-repository-import.check.x.the-ocr-times-out]
 proofs: []
 sources:
   - pm:request-2026-11-12-repository.md "A file that cannot be opened or read is not added."
+  - pm:answers.md "After a set time the file is marked Not added, under Could not be read, and the upload ends with its finished card"
+  - pm:answers.md "C (or maybe lesser), leave that decision to the dev team"
+  - pm:answers.md "5 minutes at most, then one more try, so Not added after about 10 minutes"
 ```
 
 #### legal-repository-import.check.r.what-the-outside-programs-may-keep · The outside programs read a file and keep nothing of it
@@ -380,9 +383,10 @@ case: call-fails
 states: [legal-repository-import.s.mid-check, legal-repository-import.s.not-added]
 given:
   - "Scan 0412.pdf" is at Recognising text in scans, and the OCR program does not answer, twice
-when: the second try times out
+when: the second try has had no answer for 5 minutes, about 10 minutes after the step began
 then:
   - Upload details lists the file under Could not be read
+  - the card reads Processing completed, and "Upload cancelled. Nothing was added." never shows
   - no document and no custom field is left behind
 proof: none
 ```
@@ -523,9 +527,25 @@ default_if_no_answer: the system tries once more, then sets it Not added with Co
 door: two-way
 level: edge
 who: [engineering]
-status: open
-answer: none
+status: answered
+answer: the system tries once more, then sets it Not added with Could not be read, and keeps nothing — pm:answers.md "After a set time the file is marked Not added, under Could not be read, and the upload ends with its finished card"; dec.2026-11-24.a-step-with-no-answer-for-5-minutes-is-tried-once-more carries it with the time
 ```
+
+```question
+id: q.legal-repository-import-how-long-a-step-may-run
+blocks: [legal-repository-import.check.r.a-step-that-fails]
+ask: A step that never answers is tried once more, then Not added as Could not be read (q.legal-repository-import-a-step-fails, answered on Atlas LB-1019). How long may a file sit at one step with no answer before that happens?
+options: [30 minutes, then one more try, so Not added after about 1 hour; 10 minutes, then one more try, so Not added after about 20 minutes; 5 minutes, then one more try, so Not added after about 10 minutes]
+recommended: 10 minutes, then one more try, so Not added after about 20 minutes
+default_if_no_answer: wait
+door: one-way
+level: edge
+who: [product]
+status: answered
+answer: 5 minutes at most, then one more try — pm:answers.md "C (or maybe lesser), leave that decision to the dev team". dec.2026-11-24.a-step-with-no-answer-for-5-minutes-is-tried-once-more carries it
+```
+
+See dec.2026-11-24.a-step-with-no-answer-for-5-minutes-is-tried-once-more for why.
 
 ```question
 id: q.legal-repository-import-what-the-ai-keeps

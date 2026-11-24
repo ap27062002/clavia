@@ -20,3 +20,4 @@ slice: feat.repository-add
 | write-proofs | proof-writer card, P24 stale rows | todo.413719 |
 | write-proofs | proof-writer card step 18 and proof-reviewer, where a rule is seen | todo.797635 |
 | write-proofs | feature_proofs.py agree (no --slice), review section 2 | todo.733337 |
+| write-proofs | P24 | todo.544833 |

@@ -9,7 +9,7 @@ status: generated
 
 Made by `build.py`. Do not edit by hand.
 
-Things: 26. Actions: 169. Rules: 1465 (conflict 6, decided 900, removed 182, today 220, unknown 157). Ripple rows: 131. Part-way rows: 32. Questions: 1051.
+Things: 26. Actions: 169. Rules: 1465 (conflict 6, decided 901, removed 182, today 220, unknown 156). Ripple rows: 131. Part-way rows: 32. Questions: 1052.
 
 ## Per part
 
@@ -20,7 +20,7 @@ Things: 26. Actions: 169. Rules: 1465 (conflict 6, decided 900, removed 182, tod
 | part-2-playbooks | 195 | 7 | 96 |
 | part-3-templates | 12 | 0 | 9 |
 | part-4-requests | 665 | 43 | 524 |
-| part-6-vault | 235 | 16 | 143 |
+| part-6-vault | 235 | 15 | 144 |
 | part-7-contracts | 18 | 14 | 7 |
 | part-9-settings | 91 | 27 | 57 |
 | screens | 0 | 0 | 6 |
@@ -207,7 +207,7 @@ Things: 26. Actions: 169. Rules: 1465 (conflict 6, decided 900, removed 182, tod
 | part-6-vault/legal-repository-import/add-from-connection.md | 5 | 0 | 3 |
 | part-6-vault/legal-repository-import/add-from-device.md | 5 | 0 | 3 |
 | part-6-vault/legal-repository-import/add-signed-in-clavia.md | 6 | 4 | 5 |
-| part-6-vault/legal-repository-import/check.md | 10 | 2 | 7 |
+| part-6-vault/legal-repository-import/check.md | 10 | 1 | 8 |
 | part-6-vault/legal-repository-import/retry.md | 12 | 0 | 4 |
 | part-7-contracts/obj-lb-contract-review-clause/00-about.md | 6 | 2 | 3 |
 | part-7-contracts/obj-lb-contract-review-clause/accept-all.md | 1 | 1 | 0 |
