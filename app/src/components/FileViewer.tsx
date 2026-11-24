@@ -22,7 +22,7 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { cn } from '@/lib/utils'
-import { applyHighlightToContainer, findSentenceAcrossSpans, findSentenceApprox } from '@/lib/textHighlight'
+import { applyHighlightToContainer, findAcrossPageBreak, findSentenceAcrossSpans, findSentenceApprox, textOfRanges, type MatchRange } from '@/lib/textHighlight'
 import { createScanReader, looksScanned, readScannedPage, rectsForWords, type OcrWord, type PageRect } from '@/lib/scanOcr'
 
 // react-pdf's worker, bundled by Vite (?url) and version-pinned to react-pdf's OWN pdfjs-dist
@@ -345,24 +345,34 @@ function SheetView({ url, name }: { url: string; name: string }) {
  * holds the target and scroll to it — every page's own text layer is already in the DOM once it
  * has rendered, whatever order that happens in.
  */
+/** One page's part of a found passage, as that page's own words. */
+interface PageMark {
+  page: number
+  text: string
+  last?: boolean
+}
+
 function PdfView({ url, name, highlightText, fitWidth = false }: { url: string; name: string; highlightText?: string; fitWidth?: boolean }) {
   const [numPages, setNumPages] = useState(0)
   const [failed, setFailed] = useState(false)
   const target = highlightText ?? ''
-  // the page `target` was found on, once the search below locates it — null while searching,
-  // not found, or no target
-  const [highlightPage, setHighlightPage] = useState<number | null>(null)
+  // what to mark on which page's text layer once the search below locates `target`: one page,
+  // or two when the passage runs over a page break — empty while searching, not found, or no
+  // target. `text` is the page's own words (an exact search for them marks the page), `last`
+  // marks their last place on the page (the end of a page whose passage runs on), and only the
+  // first part scrolls into view.
+  const [marks, setMarks] = useState<PageMark[]>([])
   // which target `highlightPage` belongs to — React's own "reset state when a prop changes"
   // pattern (adjusted during render, not an effect): a new target invalidates a page found for
   // the old one immediately, rather than showing a stale highlight for one extra render.
   const [searchedFor, setSearchedFor] = useState('')
-  // the boxes to draw over a scanned page (one with no text layer to mark), once the search
-  // below finds `target` among the words read off it — null on a normal page
-  const [scanHit, setScanHit] = useState<{ page: number; rects: PageRect[] } | null>(null)
+  // the boxes to draw over scanned pages (with no text layer to mark), once the search below
+  // finds `target` among the words read off them — one page, or two over a page break
+  const [scanHits, setScanHits] = useState<{ page: number; rects: PageRect[] }[]>([])
   if (target !== searchedFor) {
     setSearchedFor(target)
-    setHighlightPage(null)
-    setScanHit(null)
+    setMarks([])
+    setScanHits([])
   }
   // Same credential rule as the fetch path (FETCH_CREDENTIALS) so PDFs and other formats agree.
   // Memoised so react-pdf doesn't re-fetch every render.
@@ -409,8 +419,18 @@ function PdfView({ url, name, highlightText, fitWidth = false }: { url: string; 
       try {
         const pdf = pdfRef.current ?? (await pdfjs.getDocument(file).promise)
         pdfRef.current = pdf
-        // pages with (next to) no text of their own: scans, searched below only if no page's
-        // own text holds the passage
+        const show = (found: PageMark[]) => {
+          if (cancelled) return
+          setMarks(found)
+          scrollRef.current?.querySelector<HTMLElement>(`[data-page="${found[0]!.page}"]`)?.scrollIntoView({ block: 'center' })
+          for (const m of found) {
+            const layer = textLayers.current.get(m.page)
+            if (layer) applyHighlightToContainer(layer, m.text, { last: m.last, scroll: m === found[0] })
+          }
+        }
+        // each page's own text, read once; pages with (next to) no text of their own are scans,
+        // searched below only if no page's own text holds the passage
+        const pages: string[][] = []
         const scanned: number[] = []
         for (let n = 1; n <= pdf.numPages; n += 1) {
           if (cancelled) return
@@ -419,21 +439,32 @@ function PdfView({ url, name, highlightText, fitWidth = false }: { url: string; 
           const items = content.items
             .map((it) => ('str' in it ? it.str : ''))
             .filter(Boolean)
-          if (findSentenceAcrossSpans(items, target)) {
-            if (cancelled) return
-            setHighlightPage(n)
-            scrollRef.current?.querySelector<HTMLElement>(`[data-page="${n}"]`)?.scrollIntoView({ block: 'center' })
-            const layer = textLayers.current.get(n)
-            if (layer) applyHighlightToContainer(layer, target)
-            return
-          }
+          pages[n] = items
+          if (findSentenceAcrossSpans(items, target)) return show([{ page: n, text: target }])
           if (looksScanned(items)) scanned.push(n)
+        }
+        const isText = (n: number) => !!pages[n] && !scanned.includes(n)
+        // a passage that runs from the foot of one page onto the next (LB-905)
+        for (let n = 1; n < pdf.numPages; n += 1) {
+          if (!isText(n) || !isText(n + 1)) continue
+          const split = findAcrossPageBreak(pages[n]!, pages[n + 1]!, target)
+          if (split)
+            return show([
+              { page: n, text: textOfRanges(pages[n]!, split.head), last: true },
+              { page: n + 1, text: textOfRanges(pages[n + 1]!, split.tail) },
+            ])
+        }
+        // a passage the file words a little differently from the stored one (a comma for a
+        // semicolon, a stray mark): marked by the page's own words it loosely matches
+        for (let n = 1; n <= pdf.numPages; n += 1) {
+          if (!isText(n)) continue
+          const loose = findSentenceApprox(pages[n]!, target)
+          if (loose) return show([{ page: n, text: textOfRanges(pages[n]!, loose) }])
         }
         // A scanned page has no text layer to mark, so its words are read in the browser and
         // the passage is boxed over the page image instead (LB-905). The reading can differ
         // from the server's own by a letter here and there, so the match is a loose one.
-        for (const n of scanned) {
-          if (cancelled) return
+        const readPage = (n: number): Promise<OcrWord[]> => {
           let words = scanWords.current.get(n)
           if (!words) {
             if (!scanReader.current) {
@@ -450,14 +481,31 @@ function PdfView({ url, name, highlightText, fitWidth = false }: { url: string; 
             words.catch(() => scanWords.current.delete(n))
             scanWords.current.set(n, words)
           }
-          const read = await words
+          return words
+        }
+        const showScan = (hits: { page: number; read: OcrWord[]; ranges: MatchRange[] }[]) => {
+          if (cancelled) return
+          setScanHits(hits.map((h) => ({ page: h.page, rects: rectsForWords(h.read, h.ranges.map((r) => r.index)) })))
+        }
+        for (const n of scanned) {
+          if (cancelled) return
+          const read = await readPage(n)
+          if (cancelled) return
           const ranges = findSentenceApprox(read.map((w) => w.text), target)
-          if (ranges) {
-            if (cancelled) return
-            setHighlightPage(n)
-            setScanHit({ page: n, rects: rectsForWords(read, ranges.map((r) => r.index)) })
-            return
-          }
+          if (ranges) return showScan([{ page: n, read, ranges }])
+        }
+        // a passage over the break between two scanned pages
+        for (const n of scanned) {
+          if (!scanned.includes(n + 1)) continue
+          if (cancelled) return
+          const [a, b] = await Promise.all([readPage(n), readPage(n + 1)])
+          if (cancelled) return
+          const split = findAcrossPageBreak(a.map((w) => w.text), b.map((w) => w.text), target, findSentenceApprox)
+          if (split)
+            return showScan([
+              { page: n, read: a, ranges: split.head },
+              { page: n + 1, read: b, ranges: split.tail },
+            ])
         }
       } catch (err) {
         // can't load/search the file's text, or read a scanned page — leave nothing highlighted
@@ -498,10 +546,11 @@ function PdfView({ url, name, highlightText, fitWidth = false }: { url: string; 
                   const layer = scrollRef.current?.querySelector<HTMLElement>(`[data-page="${n}"] .react-pdf__Page__textContent`)
                   if (!layer) return
                   textLayers.current.set(n, layer)
-                  if (highlightPage === n) applyHighlightToContainer(layer, target)
+                  const m = marks.find((k) => k.page === n)
+                  if (m) applyHighlightToContainer(layer, m.text, { last: m.last, scroll: m === marks[0] })
                 }}
               >
-                {scanHit?.page === n && <ScanHighlight rects={scanHit.rects} />}
+                {scanHits.map((h, i) => h.page === n && <ScanHighlight key={i} rects={h.rects} scroll={i === 0} />)}
               </Page>
             </div>
           )
@@ -519,11 +568,11 @@ function PdfView({ url, name, highlightText, fitWidth = false }: { url: string; 
  * blend with the empty layer).
  * Positioned in percentages of the page, so they follow any zoom. The first box is scrolled
  * into view as soon as it is drawn. */
-function ScanHighlight({ rects }: { rects: PageRect[] }) {
+function ScanHighlight({ rects, scroll = true }: { rects: PageRect[]; scroll?: boolean }) {
   const firstRef = useRef<HTMLDivElement>(null)
   useEffect(() => {
-    firstRef.current?.scrollIntoView({ block: 'center' })
-  }, [rects])
+    if (scroll) firstRef.current?.scrollIntoView({ block: 'center' })
+  }, [rects, scroll])
   return (
     <div className="pointer-events-none absolute inset-0 z-[3] mix-blend-multiply" data-testid="scan-highlight">
       {rects.map((r, i) => (

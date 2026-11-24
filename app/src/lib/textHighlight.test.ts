@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { findSentenceAcrossSpans, findSentenceApprox, type MatchRange } from './textHighlight'
+import { findAcrossPageBreak, findSentenceAcrossSpans, findSentenceApprox, textOfRanges, type MatchRange } from './textHighlight'
 
 /** The exact original (un-normalised) text each range actually covers, joined with a single
  * space between spans — lets a test assert WHAT was matched without hard-coding brittle
@@ -118,3 +118,88 @@ describe('findSentenceApprox', () => {
     expect(findSentenceApprox(['Governing', 'law'], 'Govrning lav')).toBeNull()
   })
 })
+
+// LB-905 QA, 24 Nov: what the stored sentence and the file spell differently
+describe('characters the file and the stored sentence spell differently', () => {
+  it('a curly apostrophe in the file matches a straight one in the stored sentence, and back', () => {
+    const spans = ['Each Party’s total liability under this Agreement is limited to the fees paid.']
+    expect(textOfRanges(spans, findSentenceAcrossSpans(spans, "Each Party's total liability under this Agreement")!)).toBe(
+      'Each Party’s total liability under this Agreement',
+    )
+    expect(findSentenceAcrossSpans(["the Controller's instructions"], 'the Controller’s instructions')).not.toBeNull()
+  })
+
+  it('curly double quotes match straight ones', () => {
+    expect(findSentenceAcrossSpans(['the “Purpose” of this Agreement'], 'the "Purpose" of this Agreement')).not.toBeNull()
+  })
+
+  it('a ligature in the file matches its letters', () => {
+    const spans = ['all conﬁdential information shall be returned']
+    const r = findSentenceAcrossSpans(spans, 'all confidential information')
+    expect(textOfRanges(spans, r!)).toBe('all conﬁdential information')
+  })
+
+  it('a soft hyphen or zero-width mark in the file is ignored', () => {
+    expect(findSentenceAcrossSpans(['the dis­closing Party'], 'the disclosing Party')).not.toBeNull()
+    expect(findSentenceAcrossSpans(['the dis​closing Party'], 'the disclosing Party')).not.toBeNull()
+  })
+
+  it('a word the file breaks with a hyphen at a line end matches the word stored whole', () => {
+    const spans = ['keep all confiden-', 'tiality obligations in force']
+    const r = findSentenceAcrossSpans(spans, 'keep all confidentiality obligations')
+    expect(r!.map((x) => x.index)).toEqual([0, 1])
+  })
+
+  it('an ellipsis matches three dots', () => {
+    expect(findSentenceAcrossSpans(['and so on… until the end'], 'and so on... until the end')).not.toBeNull()
+  })
+
+  it('with last, the last place of a repeated passage is found', () => {
+    const r = findSentenceAcrossSpans(['Late amounts carry', 'x', 'y', 'Late amounts carry'], 'Late amounts carry', { last: true })
+    expect(r![0]!.index).toBe(3)
+  })
+})
+
+describe('a passage over a page break (findAcrossPageBreak)', () => {
+  const page2 = ['8. Payment', 'Invoices are due in thirty days.', 'Late amounts carry', 'Page 2 of 5']
+  const page3 = ['Orchard MSA', 'interest at two percent (2%) above the base rate.', '9. Term']
+  const needle = 'Late amounts carry interest at two percent (2%) above the base rate.'
+
+  it('finds the first part at the foot of one page and the rest at the head of the next, past a footer and a running head', () => {
+    const split = findAcrossPageBreak(page2, page3, needle)!
+    expect(textOfRanges(page2, split.head)).toBe('Late amounts carry')
+    expect(textOfRanges(page3, split.tail)).toBe('interest at two percent (2%) above the base rate.')
+  })
+
+  it('does not take a first part from the middle of a long page', () => {
+    const long = ['Late amounts carry', ...Array.from({ length: 20 }, (_, i) => `line ${i}`)]
+    expect(findAcrossPageBreak(long, page3, needle)).toBeNull()
+  })
+
+  it('a one-page passage is not split', () => {
+    expect(findAcrossPageBreak(['a', 'b'], ['c'], 'single')).toBeNull()
+  })
+
+  it('works on words read off two scanned pages, loosely', () => {
+    const a = 'Either Party may terminate this Agreement at any time by giving'.split(' ')
+    const b = 'thirty days wrltten notice to the other Party.'.split(' ')
+    const split = findAcrossPageBreak(a, b, 'Either Party may terminate this Agreement at any time by giving thirty days written notice to the other Party.', findSentenceApprox)
+    expect(split).not.toBeNull()
+    expect(split!.tail[0]!.index).toBe(0)
+  })
+})
+
+describe('findSentenceApprox with last', () => {
+  it('takes the latest loose match, so a passage split over a page break is cut near the page end', () => {
+    const spans = 'Late amounts carry interest here and more words then Late amounts carrry'.split(' ')
+    const r = findSentenceApprox(spans, 'Late amounts carry', { last: true })
+    // 'Late amounts carry' has 16 letters and digits, too few for a loose match: exact wins first
+    expect(r![0]!.index).toBe(0)
+    const long = 'the Customer shall pay interest on late amounts x y z the Customer shall pay interest on late amounts'.split(' ')
+    const first = findSentenceApprox(long, 'the Customer shall pay intrest on late amounts')!
+    const last = findSentenceApprox(long, 'the Customer shall pay intrest on late amounts', { last: true })!
+    expect(first[0]!.index).toBe(0)
+    expect(last[0]!.index).toBeGreaterThan(8)
+  })
+})
+

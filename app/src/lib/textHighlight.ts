@@ -17,7 +17,32 @@ export interface MatchRange {
 }
 
 // Unicode dash/hyphen glyphs a PDF or DOCX render may use in place of a plain "-".
-const DASH_GLYPHS = /[‐‑‒–—−]/g
+const DASH_GLYPHS = /[‐‑‒–—−]/
+// Curly and other quote glyphs: a file says "Party’s" where the server stored "Party's" (LB-905).
+const SINGLE_QUOTES = /[‘’‚‛′`´]/
+const DOUBLE_QUOTES = /[“”„‟″«»]/
+// Characters a PDF text layer carries but nobody reads: soft hyphens and zero-width marks.
+const INVISIBLE = /[\u00AD\u200B-\u200D\u2060\uFEFF]/
+
+/** What one character of a file or a stored sentence counts as when matching: dashes as "-",
+ * quote glyphs as ' or ", an ellipsis as "...", a ligature such as "ﬁ" as its letters, and an
+ * invisible mark as nothing. Never changes a letter's case; the caller lowercases. */
+function foldChar(ch: string): string {
+  if (INVISIBLE.test(ch)) return ''
+  if (DASH_GLYPHS.test(ch)) return '-'
+  if (SINGLE_QUOTES.test(ch)) return "'"
+  if (DOUBLE_QUOTES.test(ch)) return '"'
+  if (ch === '…') return '...'
+  // ligatures and other compatibility forms (ﬁ ﬂ ﬀ ﬃ ﬄ ﬅ ﬆ, full-width letters) spell out
+  const code = ch.charCodeAt(0)
+  if (code >= 0xfb00 && code <= 0xfb06) return ch.normalize('NFKC')
+  return ch
+}
+
+/** How strictly `buildNormalizedMap` keeps the text: words space-for-space; with no spaces at
+ * all (a line the file joins with none); or with no spaces and no hyphens either (a word the
+ * file breaks at a line end, "confiden-" + "tiality", stored whole). */
+type Strictness = 'spaced' | 'no-spaces' | 'no-hyphens'
 
 interface SourceLoc {
   spanIndex: number
@@ -29,7 +54,9 @@ interface SourceLoc {
  * every whitespace character and span boundary altogether. Returns the normalised text
  * together with a map from each of ITS characters back to where that character came from in
  * the original spans — the only way to later wrap the original, un-normalised text. */
-function buildNormalizedMap(spans: string[], dropSpaces = false): { text: string; map: SourceLoc[] } {
+function buildNormalizedMap(spans: string[], strictness: Strictness = 'spaced'): { text: string; map: SourceLoc[] } {
+  const dropSpaces = strictness !== 'spaced'
+  const dropHyphens = strictness === 'no-hyphens'
   let text = ''
   const map: SourceLoc[] = []
   let lastWasSpace = true // collapses leading whitespace too
@@ -45,16 +72,20 @@ function buildNormalizedMap(spans: string[], dropSpaces = false): { text: string
       map.push({ spanIndex, charIndex: 0 })
       lastWasSpace = true
     }
-    const folded = raw.replace(DASH_GLYPHS, '-')
-    for (let charIndex = 0; charIndex < folded.length; charIndex += 1) {
-      const ch = folded[charIndex]
+    // by UTF-16 index, so `charIndex` agrees with the span's own offsets; a character that
+    // folds to several (an ellipsis, a ligature) maps each of them back to itself
+    for (let charIndex = 0; charIndex < raw.length; charIndex += 1) {
+      const ch = raw[charIndex]
       if (/\s/.test(ch)) {
         if (lastWasSpace || dropSpaces) continue
         text += ' '
         map.push({ spanIndex, charIndex })
         lastWasSpace = true
-      } else {
-        text += ch.toLowerCase()
+        continue
+      }
+      for (const f of foldChar(ch)) {
+        if (dropHyphens && f === '-') continue
+        text += f.toLowerCase()
         map.push({ spanIndex, charIndex })
         lastWasSpace = false
       }
@@ -67,12 +98,13 @@ function buildNormalizedMap(spans: string[], dropSpaces = false): { text: string
   return { text, map }
 }
 
-/** Where `needle` sits in `spans` once both are normalised the same way, or null. */
-function locate(spans: string[], needle: string, dropSpaces: boolean): SourceLoc[] | null {
-  const needleNorm = buildNormalizedMap([needle], dropSpaces).text
+/** Where `needle` sits in `spans` once both are normalised the same way, or null — its first
+ * place, or with `last` its last one. */
+function locate(spans: string[], needle: string, strictness: Strictness, last = false): SourceLoc[] | null {
+  const needleNorm = buildNormalizedMap([needle], strictness).text
   if (!needleNorm) return null
-  const { text, map } = buildNormalizedMap(spans, dropSpaces)
-  const at = text.indexOf(needleNorm)
+  const { text, map } = buildNormalizedMap(spans, strictness)
+  const at = last ? text.lastIndexOf(needleNorm) : text.indexOf(needleNorm)
   if (at === -1) return null
   return map.slice(at, at + needleNorm.length)
 }
@@ -82,9 +114,16 @@ function locate(spans: string[], needle: string, dropSpaces: boolean): SourceLoc
  * `needle` is empty or not found anywhere in `spans`. Words are matched space-for-space first;
  * only when that finds nothing are spaces ignored entirely (LB-905), so a passage whose lines
  * the file joins with no space is still found — and the first, stricter match always wins. */
-export function findSentenceAcrossSpans(spans: string[], needle: string): MatchRange[] | null {
-  const touched = locate(spans, needle, false) ?? locate(spans, needle, true)
+export function findSentenceAcrossSpans(spans: string[], needle: string, opts: { last?: boolean } = {}): MatchRange[] | null {
+  const last = opts.last ?? false
+  const touched =
+    locate(spans, needle, 'spaced', last) ?? locate(spans, needle, 'no-spaces', last) ?? locate(spans, needle, 'no-hyphens', last)
   if (!touched) return null
+  return toRanges(touched)
+}
+
+/** One `MatchRange` per span the located characters touch, in order. */
+function toRanges(touched: SourceLoc[]): MatchRange[] {
   const ranges: MatchRange[] = []
   for (const loc of touched) {
     const last = ranges[ranges.length - 1]
@@ -115,9 +154,10 @@ const LETTER_OR_DIGIT = /[\p{L}\p{N}]/u
  * Tries the exact match first; only then compares letters and digits alone (no spaces,
  * punctuation or case) and takes the closest stretch of `spans` within `APPROX_MAX_ERRORS` of
  * the needle's length in edits (Sellers' approximate search; the earliest one on a tie).
- * Returns one `MatchRange` per span the match touches, in order, or `null`. */
-export function findSentenceApprox(spans: string[], needle: string): MatchRange[] | null {
-  const exact = findSentenceAcrossSpans(spans, needle)
+ * With `last`, the latest stretch of the fewest edits instead. Returns one `MatchRange` per span
+ * the match touches, in order, or `null`. */
+export function findSentenceApprox(spans: string[], needle: string, opts: { last?: boolean } = {}): MatchRange[] | null {
+  const exact = findSentenceAcrossSpans(spans, needle, opts)
   if (exact) return exact
   const pattern = [...needle.toLowerCase()].filter((ch) => LETTER_OR_DIGIT.test(ch))
   if (pattern.length < APPROX_MIN_LENGTH) return null
@@ -159,7 +199,8 @@ export function findSentenceApprox(spans: string[], needle: string): MatchRange[
     }
     cost = nextCost
     from = nextFrom
-    if (cost[m] < best.errors) best = { errors: cost[m], start: from[m], end: j }
+    // the earliest closest stretch, or with `last` the latest one
+    if (opts.last ? cost[m] <= best.errors : cost[m] < best.errors) best = { errors: cost[m], start: from[m], end: j }
   }
   if (best.start < 0 || best.end <= best.start) return null
   const ranges: MatchRange[] = []
@@ -169,6 +210,45 @@ export function findSentenceApprox(spans: string[], needle: string): MatchRange[
     else ranges.push({ index: loc.spanIndex, start: loc.charIndex, end: loc.charIndex + 1 })
   }
   return ranges
+}
+
+/** The spans' own characters a match covers, one span's part after another with a space
+ * between — the words to mark on a page as the file itself spells them, so a page found by a
+ * loose or split match is marked by an exact search for its own text. */
+export function textOfRanges(spans: string[], ranges: MatchRange[]): string {
+  return ranges.map((r) => (spans[r.index] ?? '').slice(r.start, r.end)).join(' ').replace(/\s+/g, ' ').trim()
+}
+
+// How near a page's end a split passage's first part must end, and how near the next page's
+// start its second part must begin, in text fragments — room for a page number, a footer or a
+// running head between them, never a match from the middle of a page.
+const PAGE_EDGE_SPANS = 8
+
+/** A passage that starts at the end of one page and ends at the start of the next (LB-905:
+ * "Late amounts carry / interest at two percent..."): the longest first part of `needle`, cut
+ * between two words, that `find` places near the end of `head`, with the rest near the start of
+ * `tail`. Returns each part's ranges in its own page's spans, or null. */
+export function findAcrossPageBreak(
+  head: string[],
+  tail: string[],
+  needle: string,
+  find: (spans: string[], needle: string, opts?: { last?: boolean }) => MatchRange[] | null = findSentenceAcrossSpans,
+): { head: MatchRange[]; tail: MatchRange[] } | null {
+  const words = needle.trim().split(/\s+/)
+  if (words.length < 2 || !head.length || !tail.length) return null
+  // every cut that works, keeping the one whose second part starts earliest on the next page: a
+  // loose match can stretch the first part over a word that really sits on the next page, and
+  // the earliest start puts that word back where it is; on a tie, the longer first part
+  let best: { head: MatchRange[]; tail: MatchRange[]; at: number } | null = null
+  for (let i = words.length - 1; i >= 1; i -= 1) {
+    const headHit = find(head, words.slice(0, i).join(' '), { last: true })
+    if (!headHit || headHit[headHit.length - 1]!.index < head.length - PAGE_EDGE_SPANS) continue
+    const tailHit = find(tail, words.slice(i).join(' '))
+    if (!tailHit || tailHit[0]!.index >= PAGE_EDGE_SPANS) continue
+    const at = tailHit[0]!.index * 1e6 + tailHit[0]!.start
+    if (!best || at < best.at) best = { head: headHit, tail: tailHit, at }
+  }
+  return best && { head: best.head, tail: best.tail }
 }
 
 const MARK_CLASS = 'fv-hl bg-warning-subtle text-warning-subtle-foreground rounded-[2px]'
@@ -185,17 +265,21 @@ export function clearHighlight(container: HTMLElement | null | undefined): void 
 }
 
 /** Clears any previous highlight inside `container`, then finds `target` among its text nodes
- * (in document order) and wraps the matched characters in `<mark class="fv-hl …">`, scrolling
- * the first mark into view (`block: 'center'`). A falsy `target` only clears. Returns whether a
- * match was found and marked. */
-export function applyHighlightToContainer(container: HTMLElement | null | undefined, target: string): boolean {
+ * (in document order; its last place with `last`) and wraps the matched characters in
+ * `<mark class="fv-hl …">`, scrolling the first mark into view (`block: 'center'`) unless
+ * `scroll` is false. A falsy `target` only clears. Returns whether a match was found and marked. */
+export function applyHighlightToContainer(
+  container: HTMLElement | null | undefined,
+  target: string,
+  opts: { last?: boolean; scroll?: boolean } = {},
+): boolean {
   clearHighlight(container)
   if (!container || !target) return false
   const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT)
   const nodes: Text[] = []
   for (let node = walker.nextNode(); node; node = walker.nextNode()) nodes.push(node as Text)
   const texts = nodes.map((n) => n.textContent ?? '')
-  const ranges = findSentenceAcrossSpans(texts, target)
+  const ranges = findSentenceAcrossSpans(texts, target, { last: opts.last })
   if (!ranges) return false
   let first: HTMLElement | null = null
   for (const range of ranges) {
@@ -216,6 +300,6 @@ export function applyHighlightToContainer(container: HTMLElement | null | undefi
     parent.replaceChild(frag, textNode)
     if (!first) first = mark
   }
-  first?.scrollIntoView({ block: 'center' })
+  if (opts.scroll !== false) first?.scrollIntoView({ block: 'center' })
   return first !== null
 }

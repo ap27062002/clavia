@@ -13,3 +13,4 @@ slice: slice.legal-repository-field-highlight
 | plan-tasks | - | none |
 | write-proofs | proof rows for a click-to-highlight rule | todo.766859 |
 | write-proofs | proof rows for a click-to-highlight rule (scanned file) | todo.518027 |
+| write-proofs | proof rows for a click-to-highlight rule (a passage with quote marks, a passage over a page break) | todo.905431 |
