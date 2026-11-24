@@ -37,8 +37,25 @@ function tokensCss(prefix) {
     if (ref && !(ref[1] in tokens)) throw new Error(`design/tokens.json: ${name} points at {${ref[1]}}, which is not a token`);
   }
   const lines = Object.entries(tokens).map(([name, value]) => `  --${prefix}${name}: ${cssValue(value, prefix)};`);
-  return `${HEAD}:root {\n${lines.join('\n')}\n}\n${prefix ? themesCss(tokens, prefix) : ''}`;
+  return `${HEAD}:root {\n${lines.join('\n')}\n}\n${prefix ? engineCss(tokens, ':root') + themesCss(tokens, prefix) : ''}`;
 }
+
+// design/engine-names.json: the engine's own names follow Clavia's tokens. Written on :root
+// and again inside every theme, so a theme reaches the parts that read the engine's names.
+function engineLines(tokens) {
+  const { names } = JSON.parse(readFileSync(join(design, 'engine-names.json'), 'utf8'));
+  return Object.entries(names).map(([engine, value]) => {
+    // a plain token name, or a CSS value that names tokens as {token}
+    const css = value.includes('{') ? value : `{${value}}`;
+    const out = css.replace(/\{([a-z0-9-]+)\}/g, (whole, token) => {
+      if (!(token in tokens)) throw new Error(`design/engine-names.json: ${engine} uses ${token}, which is not a token`);
+      return `var(--cv-${token})`;
+    });
+    return `  --${engine}: ${out};`;
+  });
+}
+const engineCss = (tokens, selector) =>
+  `\n/* design/engine-names.json: the engine's names (app/src/index.css) follow the tokens */\n${selector} {\n${engineLines(tokens).join('\n')}\n}\n`;
 
 // design/themes/*.json: a look that sets some tokens to other values on the parts of the app
 // it names. Only the app has these screens, so only the app's copy gets them. A token that is
@@ -53,7 +70,7 @@ function themesCss(tokens, prefix) {
       if (!(name in tokens)) throw new Error(`design/themes/${file}: ${name} is not a token in design/tokens.json`);
     }
     const lines = Object.entries(theme.tokens).map(([name, value]) => `  --${prefix}${name}: ${cssValue(value, prefix)};`);
-    return `\n/* design/themes/${file} */\n${theme.selectors.join(',\n')} {\n${lines.join('\n')}\n}\n`;
+    return `\n/* design/themes/${file} */\n${theme.selectors.join(',\n')} {\n${lines.concat(engineLines(tokens)).join('\n')}\n}\n`;
   }).join('');
 }
 

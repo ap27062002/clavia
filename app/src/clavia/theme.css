@@ -6,6 +6,10 @@
 
 @import './tokens.css';
 
+/* One token set: the engine's own colour, radius and size names follow Clavia's tokens.
+   That mapping is design/engine-names.json, written into tokens.css (imported above) by
+   design/copy.mjs. This file loads after the engine's index.css (App.tsx), so it wins. */
+
 /* app-only tokens: the prototype has no match for these */
 :root {
   --cv-rail-w-collapsed: 56px;

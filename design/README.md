@@ -13,6 +13,7 @@ The one true copy of Clavia's tokens and icons. The prototype and the React app 
 | `themes/` | looks that set some tokens to other values on part of the app. Today one: `word-review.json`, the Playbook review's Word add-in look. `copy.mjs` writes it into the app's `tokens.css` |
 | `read-tokens.mjs` | reads `tokens.json` with every `{name}` alias followed to its value |
 | `check-same-look.mjs` | proves a token change kept the look: every CSS colour matches a git ref (main) |
+| `engine-names.json` | the engine's own names (`app/src/index.css`, never edited) and the Clavia token each follows. `copy.mjs` writes them into the app's `tokens.css`, on `:root` and in every theme |
 | `use-tokens-for-near-colours.mjs` | swaps a raw colour for the token it copies, matched by job |
 | `use-job-tokens.mjs` | moves code off old multi-job names (`gold`, `tint`) onto job tokens |
 

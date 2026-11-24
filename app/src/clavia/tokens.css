@@ -71,6 +71,54 @@
   --cv-radius-md: 10px;
 }
 
+/* design/engine-names.json: the engine's names (app/src/index.css) follow the tokens */
+:root {
+  --background: var(--cv-bg);
+  --foreground: var(--cv-text);
+  --card: var(--cv-surface);
+  --card-foreground: var(--cv-text);
+  --popover: var(--cv-surface);
+  --popover-foreground: var(--cv-text);
+  --primary: var(--cv-primary);
+  --primary-foreground: var(--cv-on-primary);
+  --secondary: var(--cv-bg-sunk);
+  --secondary-foreground: var(--cv-text);
+  --muted: var(--cv-bg-sunk);
+  --muted-foreground: var(--cv-text-soft);
+  --accent: var(--cv-hover);
+  --accent-foreground: var(--cv-text);
+  --destructive: var(--cv-danger);
+  --success: var(--cv-success);
+  --warning: var(--cv-warning);
+  --info: var(--cv-info);
+  --border: var(--cv-line);
+  --input: var(--cv-line-strong);
+  --ring: var(--cv-focus-ring);
+  --app-radius: var(--cv-radius-md);
+  --text-xs: var(--cv-font-size-sm);
+  --text-sm: var(--cv-font-size-lg);
+  --text-base: var(--cv-font-size-xl);
+  --success-subtle: color-mix(in srgb, var(--cv-success) 8%, var(--cv-surface));
+  --success-subtle-foreground: var(--cv-success);
+  --success-border: color-mix(in srgb, var(--cv-success) 35%, var(--cv-surface));
+  --success-foreground: var(--cv-surface);
+  --warning-subtle: color-mix(in srgb, var(--cv-warning) 8%, var(--cv-surface));
+  --warning-subtle-foreground: color-mix(in srgb, var(--cv-warning) 85%, var(--cv-text));
+  --warning-border: color-mix(in srgb, var(--cv-warning) 35%, var(--cv-surface));
+  --warning-foreground: var(--cv-surface);
+  --info-subtle: color-mix(in srgb, var(--cv-info) 8%, var(--cv-surface));
+  --info-subtle-foreground: var(--cv-info);
+  --info-border: color-mix(in srgb, var(--cv-info) 35%, var(--cv-surface));
+  --info-foreground: var(--cv-surface);
+  --destructive-subtle: color-mix(in srgb, var(--cv-danger) 8%, var(--cv-surface));
+  --destructive-subtle-foreground: var(--cv-danger);
+  --destructive-border: color-mix(in srgb, var(--cv-danger) 35%, var(--cv-surface));
+  --destructive-foreground: var(--cv-surface);
+  --placeholder: var(--cv-text-soft);
+  --disabled-foreground: var(--cv-text);
+  --disabled-placeholder: var(--cv-text-soft);
+}
+
 /* design/themes/word-review.json */
 .cv-app.word-review,
 body:has(.word-pane .cv-app.word-review),
@@ -88,4 +136,48 @@ body:has(.word-pane .cv-app.word-review),
   --cv-gold: #6a6662;
   --cv-link: #6a6662;
   --cv-focus-ring: #6a6662;
+  --background: var(--cv-bg);
+  --foreground: var(--cv-text);
+  --card: var(--cv-surface);
+  --card-foreground: var(--cv-text);
+  --popover: var(--cv-surface);
+  --popover-foreground: var(--cv-text);
+  --primary: var(--cv-primary);
+  --primary-foreground: var(--cv-on-primary);
+  --secondary: var(--cv-bg-sunk);
+  --secondary-foreground: var(--cv-text);
+  --muted: var(--cv-bg-sunk);
+  --muted-foreground: var(--cv-text-soft);
+  --accent: var(--cv-hover);
+  --accent-foreground: var(--cv-text);
+  --destructive: var(--cv-danger);
+  --success: var(--cv-success);
+  --warning: var(--cv-warning);
+  --info: var(--cv-info);
+  --border: var(--cv-line);
+  --input: var(--cv-line-strong);
+  --ring: var(--cv-focus-ring);
+  --app-radius: var(--cv-radius-md);
+  --text-xs: var(--cv-font-size-sm);
+  --text-sm: var(--cv-font-size-lg);
+  --text-base: var(--cv-font-size-xl);
+  --success-subtle: color-mix(in srgb, var(--cv-success) 8%, var(--cv-surface));
+  --success-subtle-foreground: var(--cv-success);
+  --success-border: color-mix(in srgb, var(--cv-success) 35%, var(--cv-surface));
+  --success-foreground: var(--cv-surface);
+  --warning-subtle: color-mix(in srgb, var(--cv-warning) 8%, var(--cv-surface));
+  --warning-subtle-foreground: color-mix(in srgb, var(--cv-warning) 85%, var(--cv-text));
+  --warning-border: color-mix(in srgb, var(--cv-warning) 35%, var(--cv-surface));
+  --warning-foreground: var(--cv-surface);
+  --info-subtle: color-mix(in srgb, var(--cv-info) 8%, var(--cv-surface));
+  --info-subtle-foreground: var(--cv-info);
+  --info-border: color-mix(in srgb, var(--cv-info) 35%, var(--cv-surface));
+  --info-foreground: var(--cv-surface);
+  --destructive-subtle: color-mix(in srgb, var(--cv-danger) 8%, var(--cv-surface));
+  --destructive-subtle-foreground: var(--cv-danger);
+  --destructive-border: color-mix(in srgb, var(--cv-danger) 35%, var(--cv-surface));
+  --destructive-foreground: var(--cv-surface);
+  --placeholder: var(--cv-text-soft);
+  --disabled-foreground: var(--cv-text);
+  --disabled-placeholder: var(--cv-text-soft);
 }
