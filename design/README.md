@@ -7,6 +7,31 @@ The one true copy of Clavia's tokens and icons. The prototype and the React app 
 | `tokens.json` | every token: colours, rail sizes, radius, motion, fonts. Named as the prototype names them |
 | `icons/` | Clavia's own SVG icons and avatars. `icons/brand/` holds other products' logos, for connector screens |
 | `copy.mjs` | copies them into `prototype/` and `app/` |
+| `check-contrast.mjs`, `contrast.json` | checks text tokens are readable on the backgrounds they sit on |
+| `count-raw-colours.mjs`, `raw-colours.json` | counts colours written straight into the code, per file |
+| `theme-reach.mjs` | prints a loud test theme, to see what a theme change can reach |
+| `read-tokens.mjs` | reads `tokens.json` with every `{name}` alias followed to its value |
+| `check-same-look.mjs` | proves a token change kept the look: every CSS colour matches a git ref (main) |
+
+## Can a theme reach the whole app yet?
+
+Not yet. A theme can only change a colour that reads a token.
+
+- `node design/count-raw-colours.mjs` gives the totals. On 24 Nov 2026 it found 1746 raw
+  colours to move in the app and 2505 in the prototype. About 54% and 59% of the places that set
+  a colour use a token. It leaves 4 files alone on purpose and says why.
+- `node design/theme-reach.mjs` prints a CSS block that paints every token a loud colour.
+  Paste it into a running page. Whatever stays beige or grey does not follow a theme: either a
+  colour written straight into the code, or a screen that sets its own token values.
+- The push hook warns when a file gains a raw colour. Once a file goes down, run
+  `node design/count-raw-colours.mjs --update` to lock the lower number in.
+
+## Contrast
+
+`node design/check-contrast.mjs` tests the pairs in `contrast.json` against WCAG 2 (4.5:1
+for text). A pair that fails today sits in `known_failures` with an owner and a review date.
+The push hook fails when a pair gets worse, when a new pair fails, or when a known failure
+starts to pass and is still listed. A passed review date only warns.
 
 ## To change a token or an icon
 

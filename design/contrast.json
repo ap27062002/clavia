@@ -1,0 +1,92 @@
+{
+  "pairs": [
+    {
+      "text": "text",
+      "on": "surface",
+      "min": 4.5
+    },
+    {
+      "text": "text",
+      "on": "tint",
+      "min": 4.5
+    },
+    {
+      "text": "text",
+      "on": "bg-sunk",
+      "min": 4.5
+    },
+    {
+      "text": "text-soft",
+      "on": "surface",
+      "min": 4.5
+    },
+    {
+      "text": "text-soft",
+      "on": "tint",
+      "min": 4.5
+    },
+    {
+      "text": "text-soft",
+      "on": "bg-sunk",
+      "min": 4.5
+    },
+    {
+      "text": "text-faint",
+      "on": "surface",
+      "min": 4.5
+    },
+    {
+      "text": "text-faint",
+      "on": "tint",
+      "min": 4.5
+    },
+    {
+      "text": "text-faint",
+      "on": "bg-sunk",
+      "min": 4.5
+    },
+    {
+      "text": "gold",
+      "on": "surface",
+      "min": 4.5
+    },
+    {
+      "text": "gold",
+      "on": "bg-sunk",
+      "min": 4.5
+    },
+    {
+      "text": "sand",
+      "on": "rail-bg",
+      "min": 4.5
+    },
+    {
+      "text": "rail-text",
+      "on": "rail-bg",
+      "min": 4.5
+    },
+    {
+      "text": "rail-text-soft",
+      "on": "rail-bg",
+      "min": 4.5
+    },
+    {
+      "text": "rail-text-faint",
+      "on": "rail-bg",
+      "min": 4.5
+    },
+    {
+      "text": "rail-text",
+      "on": "rail-hover",
+      "under": "rail-bg",
+      "min": 4.5
+    },
+    {
+      "text": "rail-text-faint",
+      "on": "rail-hover",
+      "under": "rail-bg",
+      "min": 4.5
+    }
+  ],
+  "known_failures": {}
+}

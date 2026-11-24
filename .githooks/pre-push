@@ -29,6 +29,17 @@ if [ -f design/copy.mjs ] && ! "$runtime" design/copy.mjs --check; then
   exit 1
 fi
 
+# Text tokens must stay readable on the backgrounds they sit on (design/contrast.json).
+if [ -f design/check-contrast.mjs ] && ! "$runtime" design/check-contrast.mjs >/dev/null; then
+  exit 1
+fi
+
+# Colours written straight into the code cannot follow a theme. For now this only warns when
+# a file gains one; it blocks once the team agrees (prd-work/design-system-plan.md, step 4).
+if [ -f design/count-raw-colours.mjs ] && ! "$runtime" design/count-raw-colours.mjs --check; then
+  echo "pre-push: warning only, the push goes on" >&2
+fi
+
 # .claude/skills/ is a copy of unify-apps/product-book. Refuse a push while it was edited by hand.
 if [ -f .claude/scripts/copy_to_app.py ] && command -v python3 >/dev/null 2>&1; then
   python3 .claude/scripts/copy_to_app.py --check || exit 1
