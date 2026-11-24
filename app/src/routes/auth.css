@@ -108,7 +108,7 @@
 
 .lg-go {
   height: 56px; width: 100%; border: 0; border-radius: 10px;
-  background: var(--cv-rail-bg); color: #fff;
+  background: var(--cv-primary); color: #fff;
   font-family: var(--cv-font); font-size: 17px; font-weight: 500; cursor: pointer;
   display: flex; align-items: center; justify-content: center; gap: 10px;
   text-decoration: none;

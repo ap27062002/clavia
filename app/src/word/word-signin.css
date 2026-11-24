@@ -102,7 +102,7 @@
   margin-top: 22px; width: 100%; height: 42px; box-sizing: border-box;
   display: flex; align-items: center; justify-content: center; gap: 8px;
   padding: 0 16px; border: 0; border-radius: 10px;
-  background: var(--cv-rail-bg); color: #FFFFFF;
+  background: var(--cv-primary); color: #FFFFFF;
   font-size: 14px; line-height: 21px; font-weight: 500; font-family: inherit; cursor: pointer;
 }
 .wsi-continue:hover:not([aria-busy]) { background: #163325; }

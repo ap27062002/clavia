@@ -46,7 +46,7 @@
 .sx-row:hover .sx-row-go { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
 
 /* the vendor's mark on a white tile; a quiet glyph where we don't have it yet */
-.sx-mk { display: grid; place-items: center; width: 34px; height: 34px; flex: none; border: 1px solid var(--line-soft); border-radius: 9px; background: #FFF; color: var(--text-faint); }
+.sx-mk { display: grid; place-items: center; width: 34px; height: 34px; flex: none; border: 1px solid var(--line-soft); border-radius: 9px; background: var(--surface); color: var(--text-faint); }
 .sx-mk img { width: 20px; height: 20px; display: block; object-fit: contain; }
 .sx-mk .ic { width: 17px; height: 17px; }
 .sx-mk.is-lg { width: 56px; height: 56px; border-radius: 14px; box-shadow: 0 1px 2px rgba(20,20,19,.05); }
@@ -152,7 +152,7 @@
 .sx-can .sx-link { margin-top: 10px; }
 
 /* ── previews: small, real-looking pieces of the place a connector shows up ── */
-.sx-pv { width: 100%; max-width: 440px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; background: #FFF; box-shadow: 0 1px 2px rgba(20,20,19,.04), 0 12px 28px -18px rgba(20,20,19,.25); font-size: 13px; color: var(--text); animation: rise 220ms var(--ease-out) backwards; }
+.sx-pv { width: 100%; max-width: 440px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); box-shadow: 0 1px 2px rgba(20,20,19,.04), 0 12px 28px -18px rgba(20,20,19,.25); font-size: 13px; color: var(--text); animation: rise 220ms var(--ease-out) backwards; }
 .sx-pv-cap { margin-bottom: 10px; font-size: 11.5px; color: var(--text-faint); }
 .sx-pv-faint { color: var(--text-faint); font-weight: 400; }
 .sx-pv-mk { width: 18px; height: 18px; display: block; flex: none; object-fit: contain; }
@@ -244,7 +244,7 @@
 .sx-tool-k.is-w { color: #A16207; }
 .sx-seg { display: inline-flex; padding: 2px; border-radius: 8px; background: var(--bg-sunk); }
 .sx-seg-b { height: 26px; padding: 0 10px; border: 0; border-radius: 6px; background: none; font: inherit; font-size: 12.5px; color: var(--text-soft); cursor: pointer; }
-.sx-seg-b.is-on { background: #FFF; color: var(--text); box-shadow: 0 1px 2px rgba(20,20,19,.08); }
+.sx-seg-b.is-on { background: var(--surface); color: var(--text); box-shadow: 0 1px 2px rgba(20,20,19,.08); }
 .sx-add { display: flex; gap: 8px; margin-top: 12px; max-width: 560px; }
 .sx-add .sx-in { flex: 1; }
 .sx-key { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line-soft); font-size: 13.5px; }

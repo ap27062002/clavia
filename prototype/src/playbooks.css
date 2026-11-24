@@ -85,7 +85,7 @@
   padding: 8px 6px; margin-left: -6px; border-radius: 6px;
   transition: color var(--fast) var(--ease), background var(--fast) var(--ease);
 }
-.pb-th:hover { color: var(--text-soft); background: var(--tint); }
+.pb-th:hover { color: var(--text-soft); background: var(--hover); }
 .pb-th.is-on { color: var(--text); }
 .pb-th-act { cursor: default; }
 .pb-th-ar { width: 11px; height: 11px; opacity: 0; transition: transform var(--base) var(--ease-out), opacity var(--fast) var(--ease); }
@@ -168,7 +168,7 @@
   padding: 10px 10px 11px; border-radius: 9px; outline: 0;
   transition: background var(--fast) var(--ease);
 }
-.pb-way:hover, .pb-way:focus-visible { background: var(--tint); }
+.pb-way:hover, .pb-way:focus-visible { background: var(--hover); }
 .pb-way-ic {
   flex: none; width: 34px; height: 34px; border-radius: 9px;
   display: grid; place-items: center;
@@ -224,7 +224,7 @@
   padding: 12px 12px; border-radius: 10px; outline: 0;
   transition: background var(--fast) var(--ease);
 }
-.pb-tpl:hover, .pb-tpl:focus-visible { background: var(--tint); }
+.pb-tpl:hover, .pb-tpl:focus-visible { background: var(--hover); }
 .pb-tpl-ic { width: 16px; height: 16px; color: var(--text-faint); }
 .pb-tpl-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .pb-tpl-n { font-size: 14px; font-weight: 500; }
@@ -250,10 +250,10 @@
   border: 1px solid var(--line-strong); background: var(--surface); color: var(--text);
   transition: background var(--fast) var(--ease), border-color var(--fast) var(--ease);
 }
-.pb-btn:hover { background: var(--tint); }
+.pb-btn:hover { background: var(--hover); }
 .pb-btn--danger { background: var(--pos-walkaway); border-color: var(--pos-walkaway); color: #fff; }
 .pb-btn--danger:hover { background: #9E3D28; border-color: #9E3D28; }
-.pb-btn--primary { background: var(--rail-bg); border-color: var(--rail-bg); color: #fff; }
+.pb-btn--primary { background: var(--primary); border-color: var(--primary); color: #fff; }
 .pb-btn--primary:hover:not(:disabled) { background: var(--rail-bg-active-solid); border-color: var(--rail-bg-active-solid); }
 .pb-btn:disabled { opacity: .45; cursor: default; }
 /* renaming: the name in one field, selected, ready to be typed over */
@@ -277,7 +277,7 @@
   padding: 5px 9px 5px 5px; border-radius: 7px;
   transition: background var(--fast) var(--ease), color var(--fast) var(--ease);
 }
-.pb-create-back:hover { background: var(--tint); color: var(--text); }
+.pb-create-back:hover { background: var(--hover); color: var(--text); }
 .pb-create-back-ar { width: 14px; height: 14px; transform: rotate(180deg); }
 .pb-create-back-ar svg { width: 14px; height: 14px; display: block; }
 /* no model picker here to push it, so the send button takes the far end itself */
@@ -313,7 +313,7 @@
   padding: 10px 12px; border-radius: 9px; outline: 0;
   transition: background var(--fast) var(--ease);
 }
-.pb-src-f:hover, .pb-src-f:focus-visible { background: var(--tint); }
+.pb-src-f:hover, .pb-src-f:focus-visible { background: var(--hover); }
 .pb-src-box {
   flex: none; width: 17px; height: 17px; border-radius: 5px;
   box-shadow: inset 0 0 0 1.3px var(--line-strong); background: var(--surface);
@@ -321,7 +321,7 @@
   transition: background var(--fast) var(--ease), box-shadow var(--fast) var(--ease), color var(--fast) var(--ease);
 }
 .pb-src-box svg { width: 12px; height: 12px; display: block; }
-.pb-src-f[aria-checked="true"] .pb-src-box { background: var(--rail-bg); box-shadow: none; color: var(--sand); }
+.pb-src-f[aria-checked="true"] .pb-src-box { background: var(--primary); box-shadow: none; color: var(--on-primary); }
 .pb-src-n { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pb-src-foot { display: flex; justify-content: flex-end; gap: 6px; padding: 8px 4px 0; border-top: 1px solid var(--line-soft); }
 
@@ -362,7 +362,7 @@
   color: var(--text-soft); border-radius: 7px;
 }
 .pb-find-btn svg { width: 15px; height: 15px; }
-.pb-find:not(.is-open) .pb-find-btn:hover { background: var(--tint); color: var(--text); }
+.pb-find:not(.is-open) .pb-find-btn:hover { background: var(--hover); color: var(--text); }
 .pb-find input {
   flex: 1; min-width: 0; border: 0; outline: 0; background: none;
   font: inherit; font-size: 13px; color: var(--text); padding: 0 10px 0 0;
@@ -377,7 +377,7 @@
 .pb-toast { display: flex; align-items: center; gap: 14px; }
 .pb-toast-act {
   appearance: none; border: 0; background: none; cursor: pointer;
-  font: inherit; font-weight: 550; color: var(--sand);
+  font: inherit; font-weight: 550; color: var(--on-primary);
   padding: 2px 4px; border-radius: 4px;
 }
 .pb-toast-act:hover { color: #fff; }
@@ -450,7 +450,7 @@
   transition: background var(--fast) var(--ease), color var(--fast) var(--ease), transform var(--base) var(--ease-out);
 }
 .pbv-back svg { width: 16px; height: 16px; }
-.pbv-back:hover { background: var(--tint); color: var(--text); }
+.pbv-back:hover { background: var(--hover); color: var(--text); }
 .pbv-back:hover svg { transform: translateX(-1px); }
 
 .pb-grow { flex: 1; min-width: 0; }
@@ -462,7 +462,7 @@
   transition: background var(--fast) var(--ease), color var(--fast) var(--ease), opacity var(--fast) var(--ease);
 }
 .pbv-icon svg { width: 15px; height: 15px; display: block; }
-.pbv-icon:hover { background: var(--tint); color: var(--text); }
+.pbv-icon:hover { background: var(--hover); color: var(--text); }
 .pbv-panel-btn {
   width: 30px; height: 30px; border-radius: 8px;
   background: var(--surface); border: 1px solid var(--line); color: var(--text-soft);
@@ -503,7 +503,7 @@
   transition: background var(--fast) var(--ease), box-shadow var(--fast) var(--ease);
   touch-action: none; user-select: none;
 }
-.pbv-idx-sec:hover { background: var(--tint); }
+.pbv-idx-sec:hover { background: var(--hover); }
 /* the number hugs its name: a digit's width, then a small gap */
 .pbv-idx-sec-no { width: 11px; font-size: 12px; }
 .pbv-idx-sec-t {
@@ -560,7 +560,7 @@
   touch-action: none; user-select: none;
 }
 .pbv-idx-it .pbv-idx-no { min-width: 20px; font-size: 11.5px; }
-.pbv-idx-it:hover { background: var(--tint); color: var(--text); }
+.pbv-idx-it:hover { background: var(--hover); color: var(--text); }
 .pbv-idx-it[aria-current="true"] { color: var(--text); font-weight: 500; }
 .pbv-idx-it[hidden] { display: none; }
 .pbv-idx-t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -690,7 +690,7 @@
   transition: background var(--fast) var(--ease), color var(--fast) var(--ease);
 }
 .pbv-add { outline: 0; }
-.pbv-add:hover, .pbv-add:focus-visible, .pbv-add[aria-expanded="true"] { background: var(--tint); color: var(--text); }
+.pbv-add:hover, .pbv-add:focus-visible, .pbv-add[aria-expanded="true"] { background: var(--hover); color: var(--text); }
 .pbv-add .ico, .pbv-add svg { width: 15px; height: 15px; display: block; }
 .pbv-bar .pbv-find + .pbv-add, .pbv-bar .pbv-add + .pbv-add { margin-left: -4px; }
 
@@ -882,7 +882,7 @@ p.pbv-pos-t.is-empty { color: var(--text-faint); font-style: italic; }
   transition: opacity var(--base) var(--ease), color var(--fast) var(--ease), background var(--fast) var(--ease);
 }
 .pbv-find-x svg { width: 11px; height: 11px; display: block; }
-.pbv-find-x:hover { color: var(--text); background: var(--tint); }
+.pbv-find-x:hover { color: var(--text); background: var(--hover); }
 .pbv-find.is-open.has-q .pbv-find-ct { opacity: 1; transform: none; }
 .pbv-find.is-open.has-q .pbv-find-x { opacity: 1; pointer-events: auto; }
 
@@ -1020,9 +1020,9 @@ p.pbv-pos-t.is-empty { color: var(--text-faint); font-style: italic; }
    should go towards the end of the screen"); the three bands are sticky, stacked by --stk1/--stk2
    (measured in pbFit). ── */
 .view > .pb.is-list { padding-top: 0; }
-.view > .pb.is-list > .lib-head { position: sticky; top: 0; z-index: 4; margin-bottom: 0; padding-top: 34px; padding-bottom: 22px; background: var(--surface, #FFF); }
-.view > .pb.is-list .pb-card > .pb-bar-list { position: sticky; top: var(--stk1, 0px); z-index: 3; background: var(--surface, #FFF); }
-.view > .pb.is-list .pb-table > .pb-thead { position: sticky; top: var(--stk2, 0px); z-index: 3; background: var(--surface, #FFF); }
+.view > .pb.is-list > .lib-head { position: sticky; top: 0; z-index: 4; margin-bottom: 0; padding-top: 34px; padding-bottom: 22px; background: var(--surface, var(--surface)); }
+.view > .pb.is-list .pb-card > .pb-bar-list { position: sticky; top: var(--stk1, 0px); z-index: 3; background: var(--surface, var(--surface)); }
+.view > .pb.is-list .pb-table > .pb-thead { position: sticky; top: var(--stk2, 0px); z-index: 3; background: var(--surface, var(--surface)); }
 
 /* files given with a message, above its bubble (16 Oct) */
 .msg-files { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; margin-bottom: 6px; width: 100%; max-width: 100%; }

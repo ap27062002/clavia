@@ -788,7 +788,7 @@ function renderApp(a) {
     const title = L(rawTitle);
     const el = h('div', {
       class: 'pc-card' + (wide ? ' pc-wide' : '') + (cls ? ' ' + cls : ''),
-      style: accent ? `--accent:${accent}` : null,
+      style: accent ? `--pc-accent:${accent}` : null,
       'data-accent': accent ? 'true' : null,
       'data-title': rawTitle,
     },

@@ -39,7 +39,7 @@
 
 .sk-menu {
   position: absolute; z-index: 5; top: calc(100% + 4px); right: 0; min-width: 160px; padding: 4px;
-  display: flex; flex-direction: column; border: 1px solid var(--sm-line-2); border-radius: 10px; background: #fff;
+  display: flex; flex-direction: column; border: 1px solid var(--sm-line-2); border-radius: 10px; background: var(--cv-surface);
   box-shadow: 0 4px 16px -4px rgba(21, 21, 21, .12);
 }
 .sk-menu button {
@@ -75,7 +75,7 @@
 .sk-create-b { display: flex; flex-direction: column; gap: 16px; padding: 20px; }
 .sk-field { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 500; color: var(--sm-text-2); }
 .sk-field input, .sk-field textarea {
-  box-sizing: border-box; width: 100%; padding: 8px 10px; border: 1px solid var(--sm-line-2); border-radius: 8px; outline: 0; background: #fff;
+  box-sizing: border-box; width: 100%; padding: 8px 10px; border: 1px solid var(--sm-line-2); border-radius: 8px; outline: 0; background: var(--cv-surface);
   font: inherit; font-weight: 400; font-size: 13px; line-height: 20px; color: var(--sm-text); resize: vertical;
 }
 .sk-req { margin-left: 2px; color: var(--destructive); }
@@ -108,7 +108,7 @@
 .sk-toggle { display: flex; padding: 2px; border-radius: 8px; background: var(--sm-sunk); }
 .sk-toggle button { display: grid; place-items: center; width: 28px; height: 24px; border: 0; border-radius: 6px; background: none; color: var(--sm-text-4); cursor: pointer; }
 .sk-toggle button svg { width: 14px; height: 14px; }
-.sk-toggle button.is-on { background: #fff; color: var(--sm-text); box-shadow: 0 1px 2px rgba(21, 21, 21, .08); }
+.sk-toggle button.is-on { background: var(--cv-surface); color: var(--sm-text); box-shadow: 0 1px 2px rgba(21, 21, 21, .08); }
 .sk-preview { flex: 1; min-height: 0; overflow-y: auto; padding: 16px 24px; }
 .sk-front {
   display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; margin: 0 0 16px; padding: 10px 12px;

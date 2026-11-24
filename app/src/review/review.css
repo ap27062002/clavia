@@ -7,7 +7,8 @@
    the review is open, so its menus and sheets, drawn outside it, match. Inter is loaded for the
    Word pages only, in index.html. In the web app (a request document's side pane, LB-551) the
    body is the app's own page, whose look these tokens would repaint: there they stay on the
-   review, and on its menus and sheets through `.word-review-portal`. */
+   review, and on its menus and sheets through `.word-review-portal`. Its token values (--cv-text
+   and the rest) are a theme: design/themes/word-review.json, written into clavia/tokens.css. */
 .cv-app.word-review,
 body:has(.word-pane .cv-app.word-review),
 .word-review-portal {
@@ -21,16 +22,6 @@ body:has(.word-pane .cv-app.word-review),
   --pos-preferred: #17b26a;
   --pos-preferred-bg: #f6fef9;
   --pos-preferred-mark: #079455;
-  --cv-bg: #ffffff;
-  --cv-surface: #ffffff;
-  --cv-text: #201f1e;
-  --cv-text-soft: #6a6662;
-  --cv-text-faint: #8f8a85;
-  --cv-line: #edebe8;
-  --cv-line-soft: #f2f0ee;
-  --cv-line-strong: #dbd6d1;
-  --cv-bg-sunk: #f7f5f3;
-  --cv-gold: #6a6662;
   font-family: var(--word-review-font);
   color: #201f1e;
 }

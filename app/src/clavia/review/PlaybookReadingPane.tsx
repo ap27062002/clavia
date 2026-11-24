@@ -63,7 +63,7 @@ export default function PlaybookReadingPane({
               {playbookKey && (
                 <button
                   type="button"
-                  className="text-xs text-[var(--cv-gold)] underline"
+                  className="text-xs text-[var(--cv-accent)] underline"
                   onClick={() => navigate(`/playbooks/${playbookKey}`)}
                 >
                   View playbook clause
@@ -91,7 +91,7 @@ export default function PlaybookReadingPane({
             {c.why && (
               <p className="mb-2 text-xs text-[var(--cv-text-soft)]">
                 {c.why}{' '}
-                <span className="text-[var(--cv-gold)]">
+                <span className="text-[var(--cv-accent)]">
                   [Playbook · {c.heading} · {CLAUSE_STATUS_LABEL[c.status] ?? c.status}]
                 </span>
               </p>

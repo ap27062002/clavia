@@ -6,7 +6,7 @@
 //
 // WHY TAILWIND AND `--cv-*` TOKENS, and not a block in `clavia.css`. The review screen is
 // built that way throughout — `ContractPane.tsx` styles its margin note with
-// `var(--cv-gold)` utilities, and `review/parts/CommentComposer.tsx` styles its box the
+// `var(--cv-accent)` utilities, and `review/parts/CommentComposer.tsx` styles its box the
 // same way. The `clavia.css` classes (`wd-card`, `mx-seg`, `rqp-cpanel`) belong to the intake
 // request page and are scoped to its panel. Keeping to this screen's idiom also leaves
 // `clavia.css` untouched, which matters: the book cites that file BY LINE NUMBER
@@ -126,7 +126,7 @@ export function AudienceBadge({ audience, unsaved }: { audience: NoteAudience; u
     <span
       title={unsaved ? `${AUDIENCE_HINT[audience]}. Not saved: this is gone on reload.` : AUDIENCE_HINT[audience]}
       className={`inline-flex items-center gap-[3px] text-[11px] ${
-        audience === 'theirs' ? 'text-[var(--cv-gold)]' : 'text-[var(--cv-text-soft)]'
+        audience === 'theirs' ? 'text-[var(--cv-accent)]' : 'text-[var(--cv-text-soft)]'
       }`}
     >
       {MARK[audience]}
@@ -227,7 +227,7 @@ export function ClauseNoteComposer({
           this used to be. "Yet" is kept because
           conv.not-built-yet.r.a-stub-says-what-it-waits-for asks the message to name what it
           is waiting for, and the second sentence names it. */}
-      <p className="mt-2 mb-1.5 border-l-2 border-[var(--cv-gold)] bg-[var(--cv-tint)] py-1 pr-2 pl-2 text-[12.8px] leading-[1.5] text-[var(--cv-text-soft)]">
+      <p className="mt-2 mb-1.5 border-l-2 border-[var(--cv-accent)] bg-[var(--cv-tint)] py-1 pr-2 pl-2 text-[12.8px] leading-[1.5] text-[var(--cv-text-soft)]">
         {NOT_SAVED_NOTICE}
       </p>
       <div className="flex items-center justify-between gap-2">
@@ -244,7 +244,7 @@ export function ClauseNoteComposer({
             type="button"
             disabled={!ready}
             onClick={save}
-            className="rounded-md bg-[var(--cv-rail-bg)] px-2.5 py-1 text-xs text-[var(--cv-rail-text)] transition-opacity focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--cv-line-strong)] disabled:bg-[var(--cv-tint)] disabled:text-[var(--cv-text-faint)]"
+            className="rounded-md bg-[var(--cv-primary)] px-2.5 py-1 text-xs text-[var(--cv-rail-text)] transition-opacity focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--cv-line-strong)] disabled:bg-[var(--cv-tint)] disabled:text-[var(--cv-text-faint)]"
           >
             {saveLabel}
           </button>
@@ -275,7 +275,7 @@ export function ClauseNoteCard({
   const internal = note.audience === 'internal'
   const skin = internal
     ? 'border-dashed border-[var(--cv-line-strong)] bg-[var(--cv-tint)]'
-    : 'border-[var(--cv-gold)]/40 bg-[var(--cv-gold)]/10'
+    : 'border-[var(--cv-accent)]/40 bg-[var(--cv-accent)]/10'
 
   if (editing) {
     return (
@@ -380,7 +380,7 @@ function NoteEditor({
         <button
           type="button"
           onClick={save}
-          className="rounded-md bg-[var(--cv-rail-bg)] px-2 py-0.5 text-[11px] text-[var(--cv-rail-text)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--cv-line-strong)]"
+          className="rounded-md bg-[var(--cv-primary)] px-2 py-0.5 text-[11px] text-[var(--cv-rail-text)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--cv-line-strong)]"
         >
           Save
         </button>
@@ -421,8 +421,8 @@ export function ClauseNotesColumn({
 }) {
   if (!notes.length && !footer) return null
   const shared = hasShared(notes)
-  const line = shared ? 'border-[var(--cv-gold)]/60' : 'border-[var(--cv-line-strong)]'
-  const dot = shared ? 'bg-[var(--cv-gold)]' : 'bg-[var(--cv-text-faint)]'
+  const line = shared ? 'border-[var(--cv-accent)]/60' : 'border-[var(--cv-line-strong)]'
+  const dot = shared ? 'bg-[var(--cv-accent)]' : 'bg-[var(--cv-text-faint)]'
 
   return (
     <div
@@ -466,7 +466,7 @@ export function NoteCountMark({ notes }: { notes: ClauseNote[] }) {
       title={label}
       aria-label={label}
       className={`inline-flex items-center gap-1 text-[11px] ${
-        hasShared(notes) ? 'text-[var(--cv-gold)]' : 'text-[var(--cv-text-soft)]'
+        hasShared(notes) ? 'text-[var(--cv-accent)]' : 'text-[var(--cv-text-soft)]'
       }`}
     >
       <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">

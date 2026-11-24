@@ -10,15 +10,25 @@ The one true copy of Clavia's tokens and icons. The prototype and the React app 
 | `check-contrast.mjs`, `contrast.json` | checks text tokens are readable on the backgrounds they sit on |
 | `count-raw-colours.mjs`, `raw-colours.json` | counts colours written straight into the code, per file |
 | `theme-reach.mjs` | prints a loud test theme, to see what a theme change can reach |
+| `themes/` | looks that set some tokens to other values on part of the app. Today one: `word-review.json`, the Playbook review's Word add-in look. `copy.mjs` writes it into the app's `tokens.css` |
 | `read-tokens.mjs` | reads `tokens.json` with every `{name}` alias followed to its value |
 | `check-same-look.mjs` | proves a token change kept the look: every CSS colour matches a git ref (main) |
+| `use-tokens-for-near-colours.mjs` | swaps a raw colour for the token it copies, matched by job |
+| `use-job-tokens.mjs` | moves code off old multi-job names (`gold`, `tint`) onto job tokens |
+
+## Old names and aliases
+
+A value written `{name}` points at another token, so the two always match. The old names that
+did several jobs stay as aliases while open PRs still use them: `gold` is `{accent}`, `tint` is
+`{hover}`. New code uses the job names: `primary`, `on-primary`, `hover`, `focus-ring`, `link`,
+`accent`, `success`, `warning`, `danger`, `info`.
 
 ## Can a theme reach the whole app yet?
 
 Not yet. A theme can only change a colour that reads a token.
 
-- `node design/count-raw-colours.mjs` gives the totals. On 24 Nov 2026 it found 1746 raw
-  colours to move in the app and 2505 in the prototype. About 54% and 59% of the places that set
+- `node design/count-raw-colours.mjs` gives the totals. On 24 Nov 2026 it found 1512 raw
+  colours to move in the app and 2266 in the prototype. About 61% and 63% of the places that set
   a colour use a token. It leaves 4 files alone on purpose and says why.
 - `node design/theme-reach.mjs` prints a CSS block that paints every token a loud colour.
   Paste it into a running page. Whatever stays beige or grey does not follow a theme: either a

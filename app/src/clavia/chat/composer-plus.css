@@ -41,7 +41,7 @@
 .cpa-item {
   position: relative; flex: none; display: flex; align-items: center; gap: 8px;
   width: 264px; max-width: 100%; height: 48px; padding: 8px; box-sizing: border-box;
-  border: 1px solid #F2F0EE; border-radius: 12px; background: #fff;
+  border: 1px solid #F2F0EE; border-radius: 12px; background: var(--cv-surface);
 }
 .cpa-item.is-img { width: 48px; padding: 0; overflow: visible; }
 .cpa-thumb { width: 100%; height: 100%; border-radius: 6px; object-fit: cover; }
@@ -49,13 +49,13 @@
 .cpa-ic img { width: 28px; height: 28px; display: block; }
 .cpa-txt { min-width: 0; display: flex; flex-direction: column; padding-right: 8px; }
 .cpa-name { font-size: 12px; line-height: 16px; color: #201F1E; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.cpa-sub { font-size: 12px; line-height: 16px; color: #6A6662; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cpa-sub { font-size: 12px; line-height: 16px; color: var(--cv-text-soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cpa-btn { width: 22px; height: 22px; flex: none; display: grid; place-items: center; border: 0; border-radius: 6px; background: none; color: var(--text-faint); cursor: pointer; }
 .cpa-btn svg { width: 12px; height: 12px; }
 /* Remove: a 20px grey disc with a white ring on the corner (DeleteMediaItemButton). */
 .cpa-x {
   position: absolute; top: -5px; right: -5px; width: 20px; height: 20px; border-radius: 50%;
-  background: #EDEBE8; color: #6A6662; border: 1px solid #fff;
+  background: #EDEBE8; color: var(--cv-text-soft); border: 1px solid #fff;
 }
 .cpa-x:hover { background: #DBD6D1; color: #201F1E; }
 .cpa-x svg { width: 12px; height: 12px; stroke-width: 3; }
@@ -80,7 +80,7 @@
   border: 2px solid #F2F0EE; border-top-color: #0C2011;
   animation: cpa-spin .8s linear infinite;
 }
-.cpa-item.is-img { display: grid; place-items: center; border-color: #EDEBE8; background: #fff; }
+.cpa-item.is-img { display: grid; place-items: center; border-color: #EDEBE8; background: var(--cv-surface); }
 .cpa-item.is-loading .cpa-ic { background: none; }
 .plusmenu.cpa-menu .sp-row-spin, .sp-loader .cpa-spin { border-width: 2px; }
 @keyframes cpa-spin { to { transform: rotate(360deg); } }

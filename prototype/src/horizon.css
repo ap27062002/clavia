@@ -213,7 +213,7 @@
 .hz-dg { margin: 4px 0 26px; padding: 18px 22px 22px; border-radius: 16px; background: var(--bg-sunk); }
 .hz-dg.is-shut { padding-bottom: 18px; }
 .hz-dg-h { display: flex; align-items: center; gap: 10px; }
-.hz-dg-q { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 7px; background: #FFF; box-shadow: 0 0 0 1px var(--line); }
+.hz-dg-q { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 7px; background: var(--surface); box-shadow: 0 0 0 1px var(--line); }
 .hz-dg-t { font-size: 15px; font-weight: 500; color: var(--text); }
 .hz-dg-wk { display: inline-flex; align-items: center; gap: 4px; margin-left: 6px; font-size: 14px; color: var(--text-soft); }
 .hz-dg-nav, .hz-dg-fold { display: grid; place-items: center; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 6px; background: none; color: var(--text-soft); cursor: pointer; }
@@ -225,9 +225,9 @@
 .hz-dg-b { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 28px; align-items: center; margin-top: 18px; }
 .hz-dg-head { margin: 0; font-size: 19px; font-weight: 500; line-height: 1.4; color: var(--text); letter-spacing: -.005em; }
 .hz-dg-p { margin: 10px 0 0; font-size: 14.5px; line-height: 1.7; color: var(--text); }
-.hz-dg-p .hz-cite { border: 0; cursor: pointer; font: inherit; font-size: 11px; background: #FFF; box-shadow: 0 0 0 1px var(--line); }
+.hz-dg-p .hz-cite { border: 0; cursor: pointer; font: inherit; font-size: 11px; background: var(--surface); box-shadow: 0 0 0 1px var(--line); }
 .hz-dg-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.hz-dg-stat { display: grid; gap: 4px; padding: 16px 18px; border-radius: 12px; background: #FFF; box-shadow: 0 1px 2px rgba(20,20,19,.04); }
+.hz-dg-stat { display: grid; gap: 4px; padding: 16px 18px; border-radius: 12px; background: var(--surface); box-shadow: 0 1px 2px rgba(20,20,19,.04); }
 .hz-dg-stat b { font-family: var(--serif); font-size: 34px; font-weight: 400; line-height: 1; color: var(--text); }
 .hz-dg-stat span { font-size: 13px; color: var(--text-soft); }
 

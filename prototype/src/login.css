@@ -81,7 +81,7 @@
 .lg-field input::placeholder { color: var(--text-faint); }
 .lg-field input:focus { border-color: #1F6B45; box-shadow: 0 0 0 3px rgba(31, 107, 69, .12); }
 .lg-field.bad input { border-color: #B4483C; }
-.lg-field .lg-err { display: none; color: #B4483C; font-size: 12.5px; margin-top: 7px; }
+.lg-field .lg-err { display: none; color: var(--danger); font-size: 12.5px; margin-top: 7px; }
 .lg-field.bad .lg-err { display: block; }
 .lg-field.pw input { padding-right: 48px; }
 .lg-eye {
@@ -100,7 +100,7 @@
 
 .lg-go {
   height: 56px; border: 0; border-radius: var(--radius);
-  background: var(--rail-bg); color: var(--cream);
+  background: var(--primary); color: var(--cream);
   font-family: var(--font); font-size: 17px; font-weight: 500; cursor: pointer;
   display: flex; align-items: center; justify-content: center; gap: 10px;
   transition: background var(--base);

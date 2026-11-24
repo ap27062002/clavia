@@ -86,6 +86,41 @@
       "on": "rail-hover",
       "under": "rail-bg",
       "min": 4.5
+    },
+    {
+      "text": "on-primary",
+      "on": "primary",
+      "min": 4.5
+    },
+    {
+      "text": "link",
+      "on": "surface",
+      "min": 4.5
+    },
+    {
+      "text": "success",
+      "on": "surface",
+      "min": 4.5
+    },
+    {
+      "text": "warning",
+      "on": "surface",
+      "min": 4.5
+    },
+    {
+      "text": "danger",
+      "on": "surface",
+      "min": 4.5
+    },
+    {
+      "text": "info",
+      "on": "surface",
+      "min": 4.5
+    },
+    {
+      "text": "focus-ring",
+      "on": "surface",
+      "min": 3
     }
   ],
   "known_failures": {}

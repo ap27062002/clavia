@@ -1010,7 +1010,7 @@ dialog.jv-newpbdlg { width: min(600px, calc(100% - 32px)); }
 .jv-panel { background: var(--surface); }
 .jv-pbswitch .jv-t { font-size: 15.5px; font-weight: 600; letter-spacing: -0.005em; }
 .jv-btn.jv-line { box-shadow: inset 0 0 0 1px var(--line-strong); }
-.jv-sheet-row .jv-run:hover { background: var(--rail-bg); color: #fff; }
+.jv-sheet-row .jv-run:hover { background: var(--primary); color: #fff; }
 /* the playbook's clause sheet: which position their draft is on, and under a
    position we can stand on, the response that gets the clause there */
 .jv-rhere {
@@ -1050,10 +1050,10 @@ dialog.jv-newpbdlg { width: min(600px, calc(100% - 32px)); }
 .jv-pcard b { font-weight: 550; }
 /* buttons in Clavia's green, labels white */
 .jv-btn { font-size: 13px; font-weight: 500; transition: background var(--fast) var(--ease), color var(--fast) var(--ease); }
-.jv-btn.jv-primary { background: var(--rail-bg); color: #fff; }
+.jv-btn.jv-primary { background: var(--primary); color: #fff; }
 .jv-btn.jv-primary:hover:not(:disabled) { background: var(--rail-bg-active-solid); }
-.jv-btn.jv-ghost:hover { color: var(--text); background: var(--tint); }
-.jv-ask .jv-send, .jv-askrow .jv-send { background: var(--rail-bg); color: #fff; }
+.jv-btn.jv-ghost:hover { color: var(--text); background: var(--hover); }
+.jv-ask .jv-send, .jv-askrow .jv-send { background: var(--primary); color: #fff; }
 /* links and menus in the app's ink */
 .jv-viewlink, .jv-link { text-decoration-color: var(--line-strong); }
 .jv-fpop { border-radius: 12px; box-shadow: 0 2px 6px rgba(70,66,58,.07), 0 22px 44px -24px rgba(70,66,58,.32); }
@@ -1091,7 +1091,7 @@ dialog.jv-newpbdlg { width: min(600px, calc(100% - 32px)); }
 .jv-sg-top { display: flex; align-items: center; min-height: 30px; margin-top: 2px; font-size: 13.5px; }
 .jv-sg-top b { font-weight: 600; }
 .jv-sg-top .jv-btn { font-size: 13px; height: 30px; padding: 0 12px; border-radius: 9px; background: var(--surface); }
-.jv-sg-top .jv-btn:hover { background: var(--rail-bg); color: #fff; box-shadow: none; }
+.jv-sg-top .jv-btn:hover { background: var(--primary); color: #fff; box-shadow: none; }
 .jv-sg-top + .jv-sgroup { margin-top: 0; }
 /* a suggestion */
 .jv-scard.jv-sg { margin-top: 8px; animation: mxRead 320ms var(--ease-out) backwards; }
@@ -1111,7 +1111,7 @@ dialog.jv-newpbdlg { width: min(600px, calc(100% - 32px)); }
 .jv-aipill:focus-within { box-shadow: inset 0 0 0 1px var(--text-soft); }
 .jv-aipill input { flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; background: transparent; font: inherit; font-size: 13px; color: var(--text); padding: 0; }
 .jv-aipill input::placeholder { color: var(--text-faint); }
-.jv-aipill-send { flex: none; display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 50%; background: var(--rail-bg); color: #fff; cursor: pointer; transition: background var(--fast) var(--ease), color var(--fast) var(--ease), transform var(--fast) var(--ease); }
+.jv-aipill-send { flex: none; display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 50%; background: var(--primary); color: #fff; cursor: pointer; transition: background var(--fast) var(--ease), color var(--fast) var(--ease), transform var(--fast) var(--ease); }
 .jv-aipill-send:disabled { background: color-mix(in srgb, var(--text) 7%, transparent); color: var(--text-faint); cursor: default; }
 .jv-aipill-send:not(:disabled):active { transform: scale(.94); }
 .jv-airow .jv-btn.jv-ghost { flex: none; height: 28px; line-height: 28px; padding: 0 10px; font-size: 13px; }
@@ -1179,9 +1179,9 @@ dialog.jv-newpbdlg { width: min(600px, calc(100% - 32px)); }
 .jv-aq-top { display: flex; align-items: center; justify-content: space-between; padding: 6px 4px 8px 10px; }
 .jv-aq-top b { font-size: 13.5px; font-weight: 600; }
 .jv-aq-x { width: 26px; height: 26px; border-radius: 7px; display: grid; place-items: center; color: var(--text-faint); }
-.jv-aq-x:hover { background: var(--tint); color: var(--text); }
+.jv-aq-x:hover { background: var(--hover); color: var(--text); }
 .jv-aq-opt { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; padding: 8px 10px; border-radius: 9px; font-size: 13.5px; transition: background var(--fast) var(--ease); }
-.jv-aq-opt:hover, .jv-aq-opt:first-of-type { background: var(--tint); }
+.jv-aq-opt:hover, .jv-aq-opt:first-of-type { background: var(--hover); }
 .jv-aq:hover .jv-aq-opt:first-of-type:not(:hover) { background: none; }
 .jv-aq-n { flex: none; width: 20px; height: 20px; border-radius: 6px; display: grid; place-items: center; font-size: 11.5px; color: var(--text-soft); background: color-mix(in srgb, var(--text) 6%, transparent); font-variant-numeric: tabular-nums; }
 .jv-aq-l { flex: 1; min-width: 0; }

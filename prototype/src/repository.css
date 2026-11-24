@@ -27,11 +27,11 @@
 .rp-gopt { display: flex; align-items: center; gap: 2px; }
 .rp-gopt { border-radius: 8px; }
 .rp-gopt .mx-fpop-opt { flex: 1; }
-.rp-gopt.is-on { background: var(--tint); }
+.rp-gopt.is-on { background: var(--hover); }
 .rp-gopt.is-on .mx-fpop-opt { font-weight: 500; }
 .rp-gopt.is-on .mx-fpop-opt:hover { background: none; }
 .rp-gx { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border: 0; border-radius: 7px; background: none; color: var(--text-faint); cursor: pointer; }
-.rp-gx:hover { background: var(--tint); color: var(--text); }
+.rp-gx:hover { background: var(--hover); color: var(--text); }
 .rp-gx svg { width: 12px; height: 12px; }
 
 /* ── the table ── */
@@ -62,7 +62,7 @@
 .rp-grp { position: relative; cursor: pointer; outline: 0; }
 .rp-grp:focus-visible .rp-grp-in { box-shadow: inset 0 0 0 2px var(--line-strong); }
 .rp-grp-in { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; min-width: 0; height: 60px; padding: 0; border-radius: 6px; font-size: 13.5px; font-weight: 500; color: var(--text); }
-.rp-grp:hover .rp-grp-in { background: var(--tint); }
+.rp-grp:hover .rp-grp-in { background: var(--hover); }
 .rp-grp-chev { display: grid; flex: none; width: 14px; height: 14px; color: var(--text-soft); transform: rotate(90deg); transition: transform var(--base) var(--ease-out); }
 .rp-grp-chev svg { width: 14px; height: 14px; }
 .rp-grp.is-shut .rp-grp-chev { transform: none; }
@@ -100,7 +100,7 @@
 .rp-up-t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13.5px; font-weight: 500; color: var(--text); }
 .rp-up-btn { height: 28px; padding: 0 10px; font-size: 12.5px; }
 .rp-up-bar { display: block; height: 4px; margin-top: 6px; border-radius: 999px; background: var(--line-soft); overflow: hidden; }
-.rp-up-fill { display: block; height: 100%; border-radius: inherit; background: var(--rail-bg); transition: width var(--slow) var(--ease-out); }
+.rp-up-fill { display: block; height: 100%; border-radius: inherit; background: var(--primary); transition: width var(--slow) var(--ease-out); }
 .rp-up-step { display: flex; justify-content: space-between; gap: 8px; margin-top: 4px; font-size: 12.5px; color: var(--text-soft); }
 .rp-up-n { flex: none; color: var(--text-faint); font-variant-numeric: tabular-nums; }
 .rp-up-link { flex: none; font-size: 12.5px; }
@@ -119,7 +119,7 @@
 .rp-ud-grp + .rp-ud-grp { border-top: 1px solid var(--line); padding-top: 4px; margin-top: 4px; }
 .rp-ud-h { display: flex; align-items: center; gap: 8px; min-height: 40px; }
 .rp-ud-tog { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 8px; margin-left: -8px; border: 0; border-radius: 8px; background: none; font: inherit; font-size: 13.5px; font-weight: 500; color: var(--text); text-align: left; cursor: pointer; }
-.rp-ud-tog:hover { background: var(--tint); }
+.rp-ud-tog:hover { background: var(--hover); }
 .rp-ud-chev { display: grid; width: 12px; height: 12px; color: var(--text-faint); transition: transform var(--base) var(--ease-out); }
 .rp-ud-chev svg { width: 12px; height: 12px; }
 .rp-ud-tog[aria-expanded="true"] .rp-ud-chev { transform: rotate(180deg); }
@@ -128,7 +128,7 @@
 .rp-ud-n { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rp-ud-st { display: grid; place-items: center; width: 28px; height: 28px; color: #C28A1E; }
 .rp-ud-st.is-ok { color: #2F8A55; }
-.rp-ud-st.is-bad { color: #B4483C; }
+.rp-ud-st.is-bad { color: var(--danger); }
 .rp-ud-st .wc-ic { width: 15px; height: 15px; margin: 0; }
 
 /* the picker's folder */
@@ -147,9 +147,9 @@
 
 /* a custom field: its value a small button; a click shows where it was read */
 .rp-cf { cursor: pointer; border-radius: 7px; }
-.rp-cf.is-hl .rqd-l { color: var(--gold); }
+.rp-cf.is-hl .rqd-l { color: var(--accent); }
 .rp-cf-v { max-width: 100%; margin: -4px -8px; padding: 4px 8px; border: 0; border-radius: 7px; background: none; font: inherit; font-size: 13.5px; color: var(--text); text-align: left; cursor: pointer; overflow-wrap: anywhere; }
-.rp-cf-v:hover, .rp-cf-v:focus-visible { background: #F4F2EE; outline: 0; }
+.rp-cf-v:hover, .rp-cf-v:focus-visible { background: var(--hover); outline: 0; }
 .rp-cf-edit { display: grid; gap: 8px; padding: 4px 0 12px 164px; }
 .rp-cf-in { height: 36px; padding: 0 10px; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--surface); font: inherit; font-size: 13.5px; color: var(--text); outline: 0; }
 .rp-cf-in:focus { border-color: var(--text-faint); }

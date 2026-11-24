@@ -38,7 +38,7 @@
   padding: 4px 11px;
   transition: background var(--fast) var(--ease), color var(--fast) var(--ease);
 }
-.artifact:hover .artifact-open { background: var(--tint); color: var(--text); }
+.artifact:hover .artifact-open { background: var(--hover); color: var(--text); }
 
 /* ================================================================
    The canvas — a column beside the conversation, not over it.
@@ -121,7 +121,7 @@
 }
 /* The grey is the hover affordance and nothing else — at rest the title is
    a title, not a filled field sitting in the header. */
-.deck-title-name:hover { background: var(--tint); }
+.deck-title-name:hover { background: var(--hover); }
 /* the name as a menu — the same type, with somewhere to go */
 .deck-title-btn {
   appearance: none; border: 0; background: none; cursor: pointer;
@@ -130,7 +130,7 @@
   border-radius: 7px; color: var(--text);
   transition: background var(--fast) var(--ease);
 }
-.deck-title-btn:hover { background: var(--tint); }
+.deck-title-btn:hover { background: var(--hover); }
 .deck-title-btn .deck-title-name { margin: 0; padding: 0; cursor: pointer; }
 .deck-title-btn .deck-title-name:hover { background: none; }
 .deck-title-btn .caret { flex: none; }
@@ -142,14 +142,14 @@
 .deck-title-name[data-editing]:hover { background: none; }
 .deck-title-name[data-editing] { text-overflow: clip; }
 .btn-quiet { border-color: transparent; background: none; color: var(--text-soft); }
-.btn-quiet:hover { background: var(--tint); border-color: transparent; color: var(--text); }
+.btn-quiet:hover { background: var(--hover); border-color: transparent; color: var(--text); }
 .deck-top-actions { display: flex; align-items: center; gap: 2px; flex: none; }
 
 /* the filmstrip toggle sits over the filmstrip, at the head of the panel it
    opens — and shows that it is holding it open */
 .deck-top-lead { display: flex; align-items: center; gap: 2px; flex: none; margin-left: -6px; }
 .deck-top-lead .icon-btn[aria-pressed="true"] {
-  background: var(--tint); color: var(--text);
+  background: var(--hover); color: var(--text);
   box-shadow: inset 0 0 0 1px var(--line);
 }
 
@@ -197,7 +197,7 @@
 }
 .deck-thumb:hover .slide { border-color: var(--line-strong); }
 .deck-thumb[aria-current="true"] .slide {
-  border-color: var(--gold);
+  border-color: var(--accent);
   box-shadow: 0 0 0 2px rgba(132,115,71,.18);
 }
 .deck-thumb[aria-current="true"] .deck-thumb-n { color: var(--text); }
@@ -253,7 +253,7 @@
 .slide-kicker {
   font-family: var(--mono);
   font-size: 1.5cqw; letter-spacing: .1em; text-transform: uppercase;
-  color: var(--gold);
+  color: var(--accent);
   margin-bottom: 2.4cqw;
 }
 .slide-title {
@@ -306,8 +306,8 @@
   padding: 5px 8px; margin-right: 2px;
   transition: background var(--fast) var(--ease), color var(--fast) var(--ease);
 }
-.deck-zoom:hover { background: var(--tint); color: var(--text); }
-.deck-zoom[aria-expanded="true"] { background: var(--tint); color: var(--text); }
+.deck-zoom:hover { background: var(--hover); color: var(--text); }
+.deck-zoom[aria-expanded="true"] { background: var(--hover); color: var(--text); }
 .deck-zoom .caret {
   width: 5px; height: 5px; border: 0;
   border-right: 1.4px solid currentColor; border-bottom: 1.4px solid currentColor;
@@ -378,7 +378,7 @@
   cursor: default;
 }
 .sheet-colname { font-family: var(--font); font-size: 12px; color: var(--text); }
-.sheet-sel { box-shadow: inset 0 0 0 2px var(--gold); }
+.sheet-sel { box-shadow: inset 0 0 0 2px var(--accent); }
 /* the risk column earns a data bar: it is the point of the sheet */
 .sheet-risk { position: relative; }
 .sheet-heat {
@@ -402,7 +402,7 @@
   font: inherit; font-size: 12.4px; color: var(--text-soft);
   padding: 5px 11px; border-radius: 6px;
 }
-.sheet-tab:hover { background: var(--tint); color: var(--text); }
+.sheet-tab:hover { background: var(--hover); color: var(--text); }
 .sheet-tab[aria-current="true"] { background: var(--surface); color: var(--text); font-weight: 500; box-shadow: 0 1px 2px rgba(20,20,19,.06); }
 
 /* ================================================================
@@ -424,7 +424,7 @@
 .doc-ul li { font-size: 14.4px; line-height: 1.7; color: var(--text); margin-bottom: 5px; }
 .doc-quote {
   margin: 18px 0; padding: 2px 0 2px 16px;
-  border-left: 2px solid var(--gold);
+  border-left: 2px solid var(--accent);
   font-family: var(--serif); font-style: italic;
   font-size: 15px; line-height: 1.6; color: var(--text-soft);
 }
@@ -433,7 +433,7 @@
    Interactive
 ================================================================ */
 .appview { overflow-y: auto; min-height: 0; padding: 26px 28px 40px; scrollbar-width: thin; }
-.app-kicker { font-family: var(--mono); font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--gold); }
+.app-kicker { font-family: var(--mono); font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); }
 .app-title { font-family: var(--serif); font-weight: 400; font-size: 24px; letter-spacing: -0.01em; margin: 6px 0 6px; }
 .app-lede { font-size: 13.6px; line-height: 1.6; color: var(--text-soft); margin: 0 0 22px; max-width: 60ch; }
 
@@ -443,7 +443,7 @@
 .bar-track { height: 20px; background: var(--bg-sunk); border-radius: 4px; overflow: hidden; }
 .bar-fill {
   display: block; height: 100%; width: var(--w);
-  background: var(--rail-bg); border-radius: 4px;
+  background: var(--primary); border-radius: 4px;
   transition: width 260ms var(--ease);
 }
 .bar-fill[data-stage="Negotiation"] { background: #2F6FDB; }
@@ -613,7 +613,7 @@
   font-family: var(--mono); font-size: .92em; letter-spacing: .04em;
   color: var(--text-faint); background: var(--bg-sunk);
 }
-.mini-neg { color: #B4483C; }
+.mini-neg { color: var(--danger); }
 
 .mini-doc { height: 100%; padding: 4.2cqw 4.8cqw; display: flex; flex-direction: column; gap: 1cqw; }
 .mini-doc-h { font-family: var(--serif); font-size: 2.6cqw; line-height: 1.25; color: var(--text); }
@@ -631,7 +631,7 @@
 .mini-bar-row { display: grid; grid-template-columns: 13cqw minmax(0,1fr); align-items: center; gap: 1.9cqw; }
 .mini-bar-l { font-size: 1.45cqw; color: var(--text-soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mini-bar-t { height: 1.9cqw; background: var(--bg-sunk); border-radius: 1cqw; overflow: hidden; }
-.mini-bar { display: block; height: 100%; width: var(--w); background: var(--rail-bg); border-radius: 1cqw; }
+.mini-bar { display: block; height: 100%; width: var(--w); background: var(--primary); border-radius: 1cqw; }
 .mini-bar[data-stage="Negotiation"] { background: #2F6FDB; }
 .mini-bar[data-stage="Proposal"]    { background: #6B93E4; }
 .mini-bar[data-stage="Discovery"]   { background: #A8C1EF; }
@@ -700,7 +700,7 @@
   font: inherit; font-size: 13px; color: var(--text);
   padding: 6px 10px; border-radius: 7px;
 }
-.doc-pop-cta:hover { background: var(--tint); }
+.doc-pop-cta:hover { background: var(--hover); }
 .doc-pop-cta svg { color: var(--text-soft); }
 .doc-pop-field {
   display: block; width: 268px;
@@ -719,7 +719,7 @@
 
 .sheet-cell[contenteditable] { outline: 0; }
 .sheet-cell[contenteditable]:hover { background: rgba(132,115,71,.04); }
-.sheet-cell.sheet-sel { box-shadow: inset 0 0 0 2px var(--gold); background: var(--surface); }
+.sheet-cell.sheet-sel { box-shadow: inset 0 0 0 2px var(--accent); background: var(--surface); }
 
 /* ================================================================
    Deck: editing
@@ -751,8 +751,8 @@
   font: inherit; font-size: 12.8px; color: var(--text);
   transition: background var(--fast) var(--ease);
 }
-.doc-tb-b:hover { background: var(--tint); }
-.doc-tb-b[aria-pressed="true"] { background: var(--tint); color: var(--text); }
+.doc-tb-b:hover { background: var(--hover); }
+.doc-tb-b[aria-pressed="true"] { background: var(--hover); color: var(--text); }
 .doc-tb-b svg { width: 15px; height: 15px; color: var(--text-soft); }
 .doc-tb-b:hover svg { color: var(--text); }
 .doc-tb-l { font-size: 13px; line-height: 1; }
@@ -803,8 +803,8 @@
   font: inherit;
   transition: background var(--fast) var(--ease);
 }
-.ver-row:hover { background: var(--tint); }
-.ver-row.is-on { background: var(--tint); }
+.ver-row:hover { background: var(--hover); }
+.ver-row.is-on { background: var(--hover); }
 .ver-row-tag {
   flex: none; margin-top: 1px;
   font-family: var(--mono); font-size: 10px; color: var(--text-soft);
@@ -817,8 +817,8 @@
 .ver-row-by { font-size: 11.4px; color: var(--text-faint); }
 .ver-row-flag {
   flex: none; margin-top: 2px;
-  font-size: 10.5px; color: var(--gold);
-  border: 1px solid color-mix(in srgb, var(--gold) 40%, transparent);
+  font-size: 10.5px; color: var(--accent);
+  border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
   border-radius: 999px; padding: 2px 7px;
 }
 
@@ -826,8 +826,8 @@
 .ver-banner {
   display: flex; align-items: center; justify-content: space-between; gap: 14px;
   padding: 9px 14px;
-  background: color-mix(in srgb, var(--gold) 9%, var(--surface));
-  border-bottom: 1px solid color-mix(in srgb, var(--gold) 26%, transparent);
+  background: color-mix(in srgb, var(--accent) 9%, var(--surface));
+  border-bottom: 1px solid color-mix(in srgb, var(--accent) 26%, transparent);
   font-size: 12.8px; color: var(--text-soft);
   animation: fadeIn 200ms var(--ease-out) backwards;
 }
@@ -857,7 +857,7 @@
   white-space: nowrap;
   transition: background var(--fast) var(--ease);
 }
-.xp-main-btn:hover { background: var(--tint); }
+.xp-main-btn:hover { background: var(--hover); }
 .xp-icon { padding: 0 9px; gap: 0; }
 .xp-icon > img, .xp-icon > svg { width: 17px; height: 17px; }
 .xp-main-btn > img, .xp-main-btn > svg { width: 16px; height: 16px; flex: none; display: block; object-fit: contain; }
@@ -872,7 +872,7 @@
   color: var(--text-soft);
   transition: background var(--fast) var(--ease), color var(--fast) var(--ease);
 }
-.xp-more:hover { background: var(--tint); color: var(--text); }
+.xp-more:hover { background: var(--hover); color: var(--text); }
 .xp-more .caret {
   width: 5px; height: 5px;
   border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor;
@@ -896,7 +896,7 @@
   font: inherit;
   transition: background var(--fast) var(--ease);
 }
-.xp-row:hover { background: var(--tint); }
+.xp-row:hover { background: var(--hover); }
 .xp-ic { flex: none; width: 22px; height: 22px; margin-top: 1px; }
 .xp-ic img, .xp-ic svg { width: 100%; height: 100%; display: block; object-fit: contain; }
 .xp-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
@@ -928,17 +928,17 @@
               box-shadow var(--fast) var(--ease);
 }
 .xp-btn:hover {
-  background: var(--tint); border-color: var(--line-strong);
+  background: var(--hover); border-color: var(--line-strong);
   box-shadow: 0 1px 2px rgba(26, 26, 24, .06);
 }
 .xp-lock { display: grid; place-items: center; flex: none; color: var(--text-soft); }
 .xp-lock svg { width: 14px; height: 14px; display: block; }
 .thread-head .xp-lock svg { width: 15px; height: 15px; }
-.xp-share[data-scope="org"]  .xp-lock { color: var(--gold); }
+.xp-share[data-scope="org"]  .xp-lock { color: var(--accent); }
 .xp-share[data-scope="link"] .xp-lock { color: #2F6B45; }
 .xp-share[data-state="stale"]::after {
   content: ""; width: 6px; height: 6px; border-radius: 50%; flex: none;
-  background: var(--gold); box-shadow: 0 0 0 2.5px rgba(132,115,71,.18);
+  background: var(--accent); box-shadow: 0 0 0 2.5px rgba(132,115,71,.18);
 }
 
 /* the download that stands on its own, where there is no application to
@@ -951,15 +951,15 @@
   background: none; border: 1px solid transparent; border-radius: 8px;
   transition: background var(--fast) var(--ease), color var(--fast) var(--ease);
 }
-.xp-icon-btn:hover { background: var(--tint); color: var(--text); }
-.xp-icon-btn[aria-expanded="true"] { background: var(--tint); color: var(--text); }
+.xp-icon-btn:hover { background: var(--hover); color: var(--text); }
+.xp-icon-btn[aria-expanded="true"] { background: var(--hover); color: var(--text); }
 
 /* the dialog says out loud what the dot can only hint at */
 .sh-stale {
   display: flex; align-items: center; gap: 12px;
   margin-bottom: 6px; padding: 11px 12px;
-  border: 1px solid color-mix(in srgb, var(--gold) 30%, var(--line));
-  background: color-mix(in srgb, var(--gold) 6%, var(--surface));
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--line));
+  background: color-mix(in srgb, var(--accent) 6%, var(--surface));
   border-radius: 11px;
 }
 .sh-stale-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
@@ -1001,7 +1001,7 @@
   display: flex; flex-direction: column; gap: 12px; min-width: 0;
 }
 .pc-wide { grid-column: 1 / -1; }
-.pc-card[data-accent="true"] { border-left: 3px solid var(--accent); }
+.pc-card[data-accent="true"] { border-left: 3px solid var(--pc-accent); }
 .pc-card-head { display: flex; align-items: baseline; gap: 10px; }
 .pc-card-t {
   flex: 1; min-width: 0;
@@ -1025,7 +1025,7 @@
 .pc-band { cursor: pointer; transition: opacity 180ms var(--ease); }
 .pc-band[data-dim="true"] { opacity: .34; }
 .pc-band:hover { opacity: 1; }
-.pc-band:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.pc-band:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 
 .pc-trio { display: flex; gap: 9px; }
 .pc-tile {
@@ -1086,7 +1086,7 @@
 }
 .pc-deal { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
 .pc-deal .pc-strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.pc-id { font-family: var(--mono); font-size: 9.5px; color: var(--gold); }
+.pc-id { font-family: var(--mono); font-size: 9.5px; color: var(--accent); }
 .pc-acct {
   display: flex; align-items: center; gap: 7px; min-width: 0;
   color: var(--text-soft);
@@ -1138,14 +1138,14 @@
   background: #2F9E5A; box-shadow: 0 0 0 3px rgba(47,158,90,.15);
 }
 .pc-sync[data-busy="true"] .pc-sync-dot {
-  background: var(--gold); box-shadow: 0 0 0 3px rgba(132,115,71,.16);
+  background: var(--accent); box-shadow: 0 0 0 3px rgba(132,115,71,.16);
   animation: pulse 1.1s ease-in-out infinite;
 }
 
 /* Publish wears the play mark until it is live, then wears the audience —
    the same grammar as Share, which is the point: one family of controls. */
 .xp-publish[data-state="off"] .xp-lock { color: var(--text-soft); }
-.xp-publish[data-scope="org"]  .xp-lock { color: var(--gold); }
+.xp-publish[data-scope="org"]  .xp-lock { color: var(--accent); }
 .xp-publish[data-scope="link"] .xp-lock { color: #2F6B45; }
 
 /* ── the address, and who it answers to ───────────────────────
@@ -1169,7 +1169,7 @@
   appearance: none; cursor: pointer;
   transition: background var(--fast) var(--ease);
 }
-.site-vis:hover { background: var(--tint); }
+.site-vis:hover { background: var(--hover); }
 .site-url { }
 .site-mark { flex: none; width: 20px; height: 20px; display: grid; place-items: center; }
 .site-mark svg, .site-mark img { width: 100%; height: 100%; display: block; }
@@ -1191,8 +1191,8 @@
   padding: 11px 13px;
   transition: border-color var(--fast) var(--ease), background var(--fast) var(--ease);
 }
-.site-scope:hover { background: var(--tint); }
-.site-scope.is-on { border-color: var(--rail-bg); background: var(--tint); }
+.site-scope:hover { background: var(--hover); }
+.site-scope.is-on { border-color: var(--rail-bg); background: var(--hover); }
 .site-ic {
   flex: none; width: 34px; height: 34px; border-radius: 10px;
   display: grid; place-items: center;
@@ -1202,7 +1202,7 @@
 .site-ic-sm { width: 28px; height: 28px; border-radius: 8px; }
 .site-ic-sm svg { width: 15px; height: 15px; }
 .site-ic[data-scope="public"] { background: rgba(47,107,69,.11); color: #2F6B45; }
-.site-ic[data-scope="org"]    { background: rgba(132,115,71,.13); color: var(--gold); }
+.site-ic[data-scope="org"]    { background: rgba(132,115,71,.13); color: var(--accent); }
 .site-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
 .site-main .sh-sub { white-space: normal; }
 .site-radio {
@@ -1240,7 +1240,7 @@
    Armed, the canvas invites a click; the note that follows names what was
    clicked, so it can be answered without asking "which bit". */
 .xp-comment[aria-pressed="true"] {
-  background: var(--rail-bg); border-color: var(--rail-bg); color: var(--sand);
+  background: var(--primary); border-color: var(--primary); color: var(--on-primary);
 }
 
 .artifact-shell[data-commenting="true"] { cursor: crosshair; }
@@ -1264,7 +1264,7 @@
 .artifact-shell[data-commenting="true"] .doc-p:hover,
 .artifact-shell[data-commenting="true"] .doc-ul:hover,
 .artifact-shell[data-commenting="true"] .doc-quote:hover {
-  box-shadow: 0 0 0 2px var(--gold);
+  box-shadow: 0 0 0 2px var(--accent);
   border-radius: 4px;
 }
 /* nothing is editable while you are pointing at things */
@@ -1322,7 +1322,7 @@
   padding: 4px 8px;
 }
 .deck-top-l .xp-edit:hover {
-  background: var(--tint); border-color: transparent; box-shadow: none;
+  background: var(--hover); border-color: transparent; box-shadow: none;
   color: var(--text);
 }
 .deck-title, .doc-title-row { flex: 1 1 auto; min-width: 0; }
@@ -1360,7 +1360,7 @@
   padding: 5px 11px 5px 9px; border-radius: 8px; cursor: pointer;
   transition: background var(--fast) var(--ease), border-color var(--fast) var(--ease);
 }
-.mail-edit:hover { background: var(--tint); border-color: var(--text-faint); }
+.mail-edit:hover { background: var(--hover); border-color: var(--text-faint); }
 .mail-edit-ic { width: 14px; height: 14px; display: block; color: var(--text-soft); }
 .mail-edit-ic svg { width: 100%; height: 100%; display: block; }
 
@@ -1398,7 +1398,7 @@
 .mail-ask-go:disabled {
   background: var(--tint); color: var(--text-faint); cursor: default;
 }
-.mail-ask-go:disabled:hover { background: var(--tint); color: var(--text-faint); }
+.mail-ask-go:disabled:hover { background: var(--hover); color: var(--text-faint); }
 
 .mail-ico {
   width: 30px; height: 30px; border-radius: 8px;
@@ -1408,7 +1408,7 @@
   transition: background var(--fast) var(--ease), color var(--fast) var(--ease);
 }
 .mail-ico svg { width: 17px; height: 17px; display: block; }
-.mail-ico:hover { background: var(--tint); color: var(--text); }
+.mail-ico:hover { background: var(--hover); color: var(--text); }
 .mail-send {
   display: inline-flex; align-items: center; gap: 7px;
   border: 1px solid transparent; background: var(--rail-bg-active-solid); color: var(--cream);

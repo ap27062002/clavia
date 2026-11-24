@@ -36,10 +36,10 @@
 .rp-gopt { display: flex; align-items: center; gap: 2px; }
 .rp-gopt { border-radius: 8px; }
 .rp-gopt .mx-fpop-opt { flex: 1; min-width: 0; }
-.rp-gopt.is-on { background: var(--tint); }
+.rp-gopt.is-on { background: var(--cv-hover); }
 .rp-gopt.is-on .mx-fpop-opt:hover { background: none; }
 .rp-gx { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border: 0; border-radius: 7px; background: none; color: var(--text-faint); cursor: pointer; }
-.rp-gx:hover, .rp-gx:focus-visible { background: var(--tint); color: var(--text); outline: 0; }
+.rp-gx:hover, .rp-gx:focus-visible { background: var(--cv-hover); color: var(--text); outline: 0; }
 .rp-gx svg { width: 12px; height: 12px; }
 /* the Group menu's × as the design draws it: 26px, the soft text colour, a line-grey square on hover */
 .rp-gpop .rp-gx { width: 26px; height: 26px; margin-right: 3px; border-radius: 6px; color: var(--text-soft); }
@@ -86,7 +86,7 @@
 .pb-row.is-in-grp + .pb-row.is-in-grp::before { left: 58px; }
 /* a row's DOC or PDF tile, matched to the header's picture (LB-927): 19 × 23, centred in a 25 × 25
    slot, a darker border on white, its lines and label a step darker and smaller than the shared tile */
-.rp-card .mx-tile--file { width: 19px; height: 23px; margin: 1px 3px; border-radius: 3.5px; border-color: #CAC3B7; background: #FFF; }
+.rp-card .mx-tile--file { width: 19px; height: 23px; margin: 1px 3px; border-radius: 3.5px; border-color: #CAC3B7; background: var(--cv-surface); }
 /* the shared hover border (--line-strong, #D8D3CC) is lighter than this tile's own, so it keeps its border on hover; the 1px lift stays */
 .rp-card .pb-row:hover .mx-tile--file { border-color: #CAC3B7; }
 .rp-card .mx-tile--file::after { left: 4px; right: 4px; top: 5px; background: repeating-linear-gradient(#D4CEC4 0 1px, transparent 1px 4px); }
@@ -98,7 +98,7 @@
    sticks for the whole body and a later header paints over an earlier one. --stk3 is the column
    titles' bottom edge (ListPage's fit pass). Not while the table scrolls sideways in its own box:
    the column titles stop sticking then too (LB-358) */
-.view > .pb.is-list .rp-card .pb-tbody > .rp-grp { position: sticky; top: var(--stk3, 0px); z-index: 2; background: var(--surface, #FFF); }
+.view > .pb.is-list .rp-card .pb-tbody > .rp-grp { position: sticky; top: var(--stk3, 0px); z-index: 2; background: var(--surface, var(--cv-surface)); }
 .view > .pb.is-list .rp-card .pb-table.is-wide .pb-tbody > .rp-grp { position: relative; top: auto; }
 .rp-grp-wait { display: flex; align-items: center; gap: 10px; padding: 10px 46px; font-size: 13px; color: var(--text-faint); }
 
@@ -134,7 +134,7 @@
 /* `.pb-btn` (clavia.css) loads later with the same weight, so these name it too, or its 34px and 13px win;
    the card's buttons take the line colour #E8E4DF as their border (LB-906 design), the shared .pb-btn is kept */
 .pb-btn.rp-up-btn { height: 24px; padding: 0 8px; border-color: var(--line); border-radius: 8px; font-size: 12px; font-weight: 500; line-height: 16px; }
-.pb-btn.rp-up-btn.is-primary { border-color: var(--rail-bg); background: var(--rail-bg); color: #fff; }
+.pb-btn.rp-up-btn.is-primary { border-color: var(--cv-primary); background: var(--cv-primary); color: #fff; }
 /* .pb-btn:hover paints the light tint, which left Close's white words unreadable (Atlas LB-906) */
 .pb-btn.rp-up-btn.is-primary:hover:not(:disabled) { border-color: var(--rail-bg-active-solid); background: var(--rail-bg-active-solid); color: #fff; }
 .rp-up-bar { display: block; height: 4px; margin-top: 8px; border-radius: 999px; background: var(--line-soft); overflow: hidden; }
@@ -160,7 +160,7 @@
 .rp-up-tip { display: none; position: absolute; right: 0; bottom: calc(100% + 8px); z-index: 5; padding: 7px 10px; border-radius: 8px; background: #1A1A18; color: #fff; font-size: 12px; line-height: 17px; white-space: nowrap; pointer-events: none; }
 .rp-up-xw:hover .rp-up-tip, .rp-up-xw:focus-within .rp-up-tip { display: block; }
 .rp-up-sum, .rp-up-warn, .rp-up-err { margin: 0; font-size: 12px; line-height: 16px; color: var(--text-soft); }
-.rp-up-err { color: #B4483C; }
+.rp-up-err { color: var(--cv-danger); }
 .rp-up-acts { display: flex; justify-content: flex-end; gap: 6px; margin-top: 0; }
 
 /* Upload details: a centred dialog, one plain section per reason with no cards and no dividers,
@@ -186,7 +186,7 @@
 .rp-ud-h { display: flex; align-items: center; gap: 10px; padding: 2px 0 6px; }
 .rp-ud-grp + .rp-ud-grp { padding-top: 8px; }
 .rp-ud-tog { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; height: 28px; padding: 0 4px; margin-left: -4px; border: 0; border-radius: 8px; background: none; font: inherit; font-size: 13px; font-weight: 500; line-height: 18px; color: var(--text); text-align: left; cursor: pointer; }
-.rp-ud-tog:focus-visible { background: var(--tint); outline: 0; }
+.rp-ud-tog:focus-visible { background: var(--cv-hover); outline: 0; }
 .rp-ud-chev { display: grid; flex: none; color: var(--text-soft); transition: transform .15s ease; }
 
 .rp-ud-tog[aria-expanded="true"] .rp-ud-chev { transform: rotate(180deg); }
@@ -199,12 +199,12 @@
 .rp-ud-retry:hover, .rp-ud-retry:focus-visible { color: var(--text-soft); }
 .rp-ud-st { flex: none; display: grid; place-items: center; width: 24px; height: 24px; color: #C28A1E; }
 .rp-ud-st.is-ok { color: #2F8A55; }
-.rp-ud-st.is-bad { color: #B4483C; }
+.rp-ud-st.is-bad { color: var(--cv-danger); }
 .rp-ud-st .wc-ic { width: 14px; height: 14px; margin: 0; }
 /* the Retry tip while a file failed for a missing signature (LB-906): on hover or focus */
 .rp-ud-foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: auto; padding: 12px 16px; border-top: 1px solid var(--line-soft); background: #FAF9F7; }
 .rp-ud-btn { height: 28px; padding: 0 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--text); font: inherit; font-size: 12.8px; font-weight: 500; line-height: 16px; cursor: pointer; }
-.rp-ud-btn.is-primary { border: 0; background: var(--rail-bg); color: #fff; }
+.rp-ud-btn.is-primary { border: 0; background: var(--cv-primary); color: #fff; }
 .rp-ud-btn.is-primary:disabled { background: #B5B0A7; cursor: default; }
 .rp-ud-btn:focus-visible { outline: 2px solid var(--focus, #3B6FD8); outline-offset: 2px; }
 .rp-ud-tipw { position: relative; display: inline-flex; }
@@ -220,7 +220,7 @@
 .rp-note-link:hover { text-decoration-color: var(--text); }
 .rp-note-link:focus-visible, .rp-note-x:focus-visible, .rp-ud-more:focus-visible { outline: 2px solid var(--focus, #3B6FD8); outline-offset: 2px; border-radius: 4px; }
 .rp-note-x { flex: none; display: grid; place-items: center; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 6px; background: none; color: var(--text-faint); cursor: pointer; }
-.rp-note-x:hover { background: var(--tint); color: var(--text); }
+.rp-note-x:hover { background: var(--cv-hover); color: var(--text); }
 
 /* ── the document details page (RepositoryDocumentPage, screen.repository-details) ──
    `.rqp`/`.rqp-left`/`.rqp-right`/`.rqd-c` etc. are the Intake request page's own classes
@@ -285,7 +285,7 @@
 .rp-cf { cursor: pointer; border-radius: 6px; }
 
 /* the field whose words are marked in the file: its name turns gold, the row itself stays plain (proto:src/repository.css .rp-cf.is-hl) */
-.rp-cf.is-hl .rqd-l { color: var(--gold); }
+.rp-cf.is-hl .rqd-l { color: var(--cv-accent); }
 
 .rp-cp-tick { display: inline-flex; width: 14px; height: 14px; color: var(--text); }
 .rp-cp-new { color: var(--text-faint); cursor: default; }

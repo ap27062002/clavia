@@ -1,0 +1,23 @@
+{
+  "about": "The Playbook review's look, as the Word add-in's Playbook tab draws it (see the top of app/src/review/review.css). It is set on the review, on <body> while the review is open in the Word pane, and on the review's menus and sheets drawn outside it.",
+  "selectors": [
+    ".cv-app.word-review",
+    "body:has(.word-pane .cv-app.word-review)",
+    ".word-review-portal"
+  ],
+  "tokens": {
+    "bg": "#ffffff",
+    "surface": "#ffffff",
+    "text": "#201f1e",
+    "text-soft": "#6a6662",
+    "text-faint": "#726e6a",
+    "line": "#edebe8",
+    "line-soft": "#f2f0ee",
+    "line-strong": "#dbd6d1",
+    "bg-sunk": "#f7f5f3",
+    "accent": "#6a6662",
+    "gold": "#6a6662",
+    "link": "#6a6662",
+    "focus-ring": "#6a6662"
+  }
+}

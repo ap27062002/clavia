@@ -11,7 +11,7 @@
 .msg-user .msg-tiles.is-four { max-width: 184px; margin-left: auto; }
 .msg-tile {
   position: relative; width: 88px; height: 88px; flex: none; padding: 0; overflow: clip; cursor: pointer;
-  border: 1px solid #EDEBE8; border-radius: 12px; background: #fff;
+  border: 1px solid #EDEBE8; border-radius: 12px; background: var(--cv-surface);
 }
 .msg-tile:hover { background: #F7F5F3; }
 .msg-tile img { width: 100%; height: 100%; display: block; object-fit: cover; border-radius: 6px; }
@@ -25,12 +25,12 @@
    368px (--sent-file-max, clavia.css, shared with the copilot's sent files) (LB-488) */
 .msg-user .msg-file {
   display: flex; align-items: center; gap: 8px; flex: 1 1 180px; width: 264px; min-width: 0; max-width: var(--sent-file-max); height: 48px; padding: 8px; box-sizing: border-box;
-  border: 1px solid #F2F0EE; border-radius: 12px; background: #fff; color: inherit; font: inherit; text-align: left; cursor: pointer;
+  border: 1px solid #F2F0EE; border-radius: 12px; background: var(--cv-surface); color: inherit; font: inherit; text-align: left; cursor: pointer;
 }
 .msg-user .msg-file:hover { background: #F7F5F3; }
 .msg-file .msg-file-glyph { width: 28px; height: 28px; flex: none; display: block; }
 .msg-file .msg-file-thumb { width: 30px; height: 30px; flex: none; display: block; border-radius: 4px; object-fit: cover; }
 .msg-file-txt { min-width: 0; display: flex; flex-direction: column; }
 .msg-file-name { font-size: 12px; line-height: 16px; color: #201F1E; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.msg-file-sub { font-size: 12px; line-height: 16px; color: #6A6662; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.msg-file-sub { font-size: 12px; line-height: 16px; color: var(--cv-text-soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .msg-user .msg-file.msg-file-more { justify-content: flex-start; min-height: 30px; padding: 6px; border-color: #EDEBE8; border-radius: 6px; font-size: 12px; line-height: 16px; color: #201F1E; }

@@ -22,7 +22,7 @@
 .pb-create .ask.pb-create-ask {
   display: flex; flex-direction: column;
   padding: 12px 20px 10px;
-  border: 1px solid #EDEBE8; border-radius: 16px; background: #fff;
+  border: 1px solid #EDEBE8; border-radius: 16px; background: var(--cv-surface);
   box-shadow: 0 4px 8px 0 rgba(215, 211, 208, .3);
 }
 .pb-create .ask.pb-create-ask:focus-within { border-color: #EDEBE8; box-shadow: 0 4px 8px 0 rgba(215, 211, 208, .3); }
@@ -35,7 +35,7 @@
 .pb-create .ask.pb-create-ask .cpa-list { padding: 2px 0 12px; }
 .pb-create .ask.pb-create-ask .askbar { padding: 4px 0 0; margin-left: -9px; margin-right: -8px; }
 .pb-create .ask.pb-create-ask .plus .iconbtn {
-  width: 32px; height: 32px; border-radius: 999px; color: #6A6662;
+  width: 32px; height: 32px; border-radius: 999px; color: var(--cv-text-soft);
 }
 .pb-create .ask.pb-create-ask .plus .iconbtn svg { width: 16px; height: 16px; stroke-width: 1.5; }
 .pb-create .ask.pb-create-ask .send {
@@ -43,4 +43,4 @@
 }
 .pb-create .ask.pb-create-ask .send svg { width: 16px; height: 16px; }
 .pb-create .ask.pb-create-ask .send:disabled { background: #2F2E2D; color: #fff; opacity: 1; cursor: default; }
-.pb-create .ask.pb-create-ask .cpa-mic { width: 32px; height: 32px; border-radius: 999px; color: #6A6662; }
+.pb-create .ask.pb-create-ask .cpa-mic { width: 32px; height: 32px; border-radius: 999px; color: var(--cv-text-soft); }

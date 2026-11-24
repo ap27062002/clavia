@@ -33,15 +33,15 @@
 .wc-lbl { overflow-wrap: anywhere; }
 .wc-m { color: var(--text-soft); }
 .wc-step.is-pending .wc-lbl { color: var(--text-faint); }
-.wc-step.is-failed .wc-lbl { color: #B4483C; }
+.wc-step.is-failed .wc-lbl { color: var(--danger); }
 .wc-ic-slot { display: grid; place-items: center; }
 .wc-ic { width: 16px; height: 16px; margin-top: 1px; }
 .wc-step.is-done .wc-ic-slot { color: #2F8A55; }
 .wc-step.is-active .wc-ic-slot { color: #C28A1E; }
 .wc-step.is-pending .wc-ic-slot { color: #CFCAC2; }
-.wc-step.is-failed .wc-ic-slot { color: #B4483C; }
+.wc-step.is-failed .wc-ic-slot { color: var(--danger); }
 .wc-note { grid-column: 2; font-size: 12px; color: var(--text-soft); }
-.wc-note.is-bad { color: #B4483C; }
+.wc-note.is-bad { color: var(--danger); }
 
 .wc-spin { animation: wc-spin .9s linear infinite; transform-origin: 50% 50%; }
 @keyframes wc-spin { to { transform: rotate(360deg); } }

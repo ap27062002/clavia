@@ -35,7 +35,7 @@
   transition: background var(--fast) var(--ease), border-color var(--fast) var(--ease);
 }
 .sk-pub[hidden] { display: none; }
-.sk-pub:hover { background: var(--tint); border-color: var(--line-strong); }
+.sk-pub:hover { background: var(--hover); border-color: var(--line-strong); }
 .sk-pub:disabled { opacity: .5; cursor: default; background: var(--surface); border-color: var(--line); }
 .sk-pub-dot { width: 7px; height: 7px; border-radius: 50%; background: #C28A1E; }
 
@@ -95,7 +95,7 @@
   font: inherit; font-size: 13.5px; color: var(--text); background: none; border: 0; text-align: left; white-space: nowrap;
   transition: background var(--fast) var(--ease);
 }
-.sk-val:not(:disabled):hover, .sk-val[aria-expanded="true"] { background: #F4F2EE; }
+.sk-val:not(:disabled):hover, .sk-val[aria-expanded="true"] { background: var(--hover); }
 .sk-val:disabled { cursor: default; }
 .sk-val-ar { display: grid; color: var(--text-faint); opacity: 0; transition: opacity var(--fast) var(--ease); }
 .sk-val-ar svg { display: block; }
@@ -130,7 +130,7 @@
   margin: 0 0 6px -7px; padding: 4px 9px 4px 5px; border-radius: 7px;
   font: inherit; font-size: 13px; font-weight: 500; color: var(--text);
 }
-.sk-pane-head:hover { background: var(--tint); }
+.sk-pane-head:hover { background: var(--hover); }
 .sk-pane-ar { display: grid; transform: rotate(180deg); color: var(--text-soft); }
 .sk-pane-ar svg { width: 14px; height: 14px; display: block; }
 .sk-log, .sk-vers { max-height: calc(100vh - 220px); overflow-y: auto; margin-right: -8px; padding-right: 8px; }
@@ -162,7 +162,7 @@
   opacity: 0; transition: opacity var(--fast) var(--ease), background var(--fast) var(--ease);
 }
 .sk-ver:hover .sk-restore, .sk-restore:focus-visible { opacity: 1; }
-.sk-restore:hover { background: var(--tint); border-color: var(--line-strong); }
+.sk-restore:hover { background: var(--hover); border-color: var(--line-strong); }
 
 /* ── beside the Build with AI chat: the brief, then what it decides ── */
 .deck-view[data-kind="skill"] .xp-publish { display: none; }

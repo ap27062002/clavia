@@ -77,7 +77,7 @@ export default function RequestDetailPage() {
     return (
       <PageNote>
         There is no contract {contractKey}. It may have been removed.{' '}
-        <Link to="/requests" className="text-[var(--cv-gold)] underline">
+        <Link to="/requests" className="text-[var(--cv-accent)] underline">
           Back to Contracts
         </Link>
       </PageNote>
@@ -275,7 +275,7 @@ function ContractPage({ contract }: { contract: ContractRow }) {
             {reviewable && (
               <p className="mt-2 text-xs text-[var(--cv-text-soft)]">
                 Suggested next step:{' '}
-                <button type="button" className="text-[var(--cv-gold)] underline" onClick={openReview}>
+                <button type="button" className="text-[var(--cv-accent)] underline" onClick={openReview}>
                   Open the Contracts review
                 </button>
               </p>
@@ -370,7 +370,7 @@ function ContractPage({ contract }: { contract: ContractRow }) {
               label="Intake request"
               value={
                 linked.request ? (
-                  <Link to={`/intake/${linked.request.request_key}`} className="text-[var(--cv-gold)] underline">
+                  <Link to={`/intake/${linked.request.request_key}`} className="text-[var(--cv-accent)] underline">
                     {linked.request.request_key}
                   </Link>
                 ) : linked.loading ? (

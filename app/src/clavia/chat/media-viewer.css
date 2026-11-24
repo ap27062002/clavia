@@ -23,7 +23,7 @@
 .mv-stage { position: relative; flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; background: rgba(12, 17, 29, .75); }
 .mv-dot { position: absolute; left: 50%; bottom: 8px; width: 32px; height: 8px; margin-left: -16px; border-radius: 9999px; background: #0C2011; }
 .mv-img { width: 90%; height: 90%; object-fit: contain; display: block; }
-.mv-panel { width: 90%; height: 90%; min-height: 0; overflow: hidden; display: flex; flex-direction: column; background: #fff; border: 1px solid #EDEBE8; }
+.mv-panel { width: 90%; height: 90%; min-height: 0; overflow: hidden; display: flex; flex-direction: column; background: var(--cv-surface); border: 1px solid #EDEBE8; }
 
 /* the PDF's own toolbar (PDFViewer defaultToolbarProps: zoom, pages, rotate; no download) */
 .mv-pdf-bar {
@@ -34,18 +34,18 @@
 .mv-group { display: inline-flex; align-items: center; }
 .mv-group button {
   width: 28px; height: 28px; display: grid; place-items: center; padding: 0; border: 1px solid transparent; background: transparent;
-  color: #6A6662; cursor: pointer;
+  color: var(--cv-text-soft); cursor: pointer;
 }
 .mv-group button:first-child { border-radius: 6px 0 0 6px; }
 .mv-group button:last-child { border-radius: 0 6px 6px 0; }
 .mv-group button:hover:not(:disabled) { background: #EDEBE8; }
 .mv-group button:disabled { color: #8F8A85; cursor: default; }
 .mv-zoom { margin: 0; min-width: 30px; text-align: center; font-size: 12px; line-height: 16px; color: #201F1E; font-variant-numeric: tabular-nums; }
-.mv-pdf-pages { flex: 1; min-height: 0; overflow: auto; background: #fff; }
+.mv-pdf-pages { flex: 1; min-height: 0; overflow: auto; background: var(--cv-surface); }
 .mv-pdf-pages .react-pdf__Document { display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 24px; min-height: 100%; box-sizing: border-box; }
 .mv-pdf-page { box-shadow: 0 1px 3px rgba(16, 24, 40, .1), 0 1px 2px rgba(16, 24, 40, .06); }
 .mv-state { height: 100%; min-height: 200px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-align: center; padding: 24px; }
 .mv-state-ic { width: 48px; height: 48px; display: grid; place-items: center; margin-bottom: 12px; border: 1px solid #EDEBE8; border-radius: 10px; color: #201F1E; box-shadow: 0 1px 2px rgba(16, 24, 40, .05); }
 .mv-state-t { margin: 0; font-size: 15px; line-height: 24px; font-weight: 600; color: #201F1E; }
-.mv-state-d { margin: 0; font-size: 13px; line-height: 20px; color: #6A6662; }
+.mv-state-d { margin: 0; font-size: 13px; line-height: 20px; color: var(--cv-text-soft); }
 .mv-dialog:focus { outline: none; }

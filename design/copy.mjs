@@ -26,10 +26,35 @@ const check = process.argv.includes('--check');
 
 const HEAD = '/* Made by design/copy.mjs from design/tokens.json. Do not edit here: edit design/tokens.json, then run `node design/copy.mjs`. */\n';
 
+// A value written as {name} points at another token, so the two always match. Old names
+// that stay for a while (prd-work/design-system-plan.md, step 1) are written this way.
+const cssValue = (value, prefix) => value.replace(/^\{([a-z0-9-]+)\}$/, `var(--${prefix}$1)`);
+
 function tokensCss(prefix) {
   const tokens = JSON.parse(readFileSync(join(design, 'tokens.json'), 'utf8'));
-  const lines = Object.entries(tokens).map(([name, value]) => `  --${prefix}${name}: ${value};`);
-  return `${HEAD}:root {\n${lines.join('\n')}\n}\n`;
+  for (const [name, value] of Object.entries(tokens)) {
+    const ref = value.match(/^\{([a-z0-9-]+)\}$/);
+    if (ref && !(ref[1] in tokens)) throw new Error(`design/tokens.json: ${name} points at {${ref[1]}}, which is not a token`);
+  }
+  const lines = Object.entries(tokens).map(([name, value]) => `  --${prefix}${name}: ${cssValue(value, prefix)};`);
+  return `${HEAD}:root {\n${lines.join('\n')}\n}\n${prefix ? themesCss(tokens, prefix) : ''}`;
+}
+
+// design/themes/*.json: a look that sets some tokens to other values on the parts of the app
+// it names. Only the app has these screens, so only the app's copy gets them. A token that is
+// an alias elsewhere is written out again here, because an alias follows the value it was
+// given on :root, not the one a theme sets lower down.
+function themesCss(tokens, prefix) {
+  const dir = join(design, 'themes');
+  if (!existsSync(dir)) return '';
+  return readdirSync(dir).filter(f => f.endsWith('.json')).sort().map(file => {
+    const theme = JSON.parse(readFileSync(join(dir, file), 'utf8'));
+    for (const name of Object.keys(theme.tokens)) {
+      if (!(name in tokens)) throw new Error(`design/themes/${file}: ${name} is not a token in design/tokens.json`);
+    }
+    const lines = Object.entries(theme.tokens).map(([name, value]) => `  --${prefix}${name}: ${cssValue(value, prefix)};`);
+    return `\n/* design/themes/${file} */\n${theme.selectors.join(',\n')} {\n${lines.join('\n')}\n}\n`;
+  }).join('');
 }
 
 function svgFiles(dir, base = dir) {

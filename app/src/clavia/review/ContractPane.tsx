@@ -52,7 +52,7 @@ function renderNode(node: ChildNode, key: number): ReactNode {
       )
     case 'mark':
       return (
-        <mark key={key} className="bg-[var(--cv-gold)]/20">
+        <mark key={key} className="bg-[var(--cv-accent)]/20">
           {children}
         </mark>
       )

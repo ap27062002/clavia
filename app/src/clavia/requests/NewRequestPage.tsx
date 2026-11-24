@@ -129,7 +129,7 @@ export default function NewRequestPage() {
                 {m.from === 'clavia' && <ClaviaQuill tone="paper" size={18} className="mt-1 flex-none" />}
                 <div
                   className={`max-w-md rounded-lg px-3 py-2 text-sm ${
-                    m.from === 'you' ? 'bg-[var(--cv-gold)]/15 text-[var(--cv-text)]' : 'bg-[var(--cv-panel)] text-[var(--cv-text)]'
+                    m.from === 'you' ? 'bg-[var(--cv-accent)]/15 text-[var(--cv-text)]' : 'bg-[var(--cv-panel)] text-[var(--cv-text)]'
                   }`}
                 >
                   {m.text}

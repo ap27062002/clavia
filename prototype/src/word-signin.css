@@ -70,7 +70,7 @@
   background: var(--surface); font-size: 14px; color: var(--text); font-family: inherit;
   outline: 0; transition: border-color .15s, box-shadow .15s;
 }
-.wsi-input::placeholder { color: #9A968E; opacity: 1; }
+.wsi-input::placeholder { color: var(--text-faint); opacity: 1; }
 .wsi-input:focus { border-color: #1F6B45; box-shadow: 0 0 0 3px rgba(31, 107, 69, 0.12); }
 .wsi-input.is-bad { border-color: #D2332B; }
 .wsi-pwwrap { position: relative; margin-top: 6px; }
@@ -95,7 +95,7 @@
   margin-top: 22px; width: 100%; height: 42px; box-sizing: border-box;
   display: flex; align-items: center; justify-content: center; gap: 8px;
   padding: 0 16px; border: 0; border-radius: 10px;
-  background: var(--rail-bg); color: #FFFFFF;
+  background: var(--primary); color: #FFFFFF;
   font-size: 14px; line-height: 21px; font-weight: 500; font-family: inherit; cursor: pointer;
 }
 .wsi-continue:hover { background: #163325; }

@@ -7,7 +7,7 @@
   --cv-line: #E8E4DF;
   --cv-line-strong: #D8D3CC;
   --cv-line-soft: #F0EDE7;
-  --cv-tint: #F4F2EF;
+  --cv-tint: var(--cv-hover);
   --cv-text: #1A1A18;
   --cv-text-soft: #6B6862;
   --cv-text-faint: #716E68;
@@ -16,7 +16,7 @@
   --cv-rail-hover: rgba(227, 216, 194, 0.06);
   --cv-rail-active: rgba(227, 216, 194, 0.11);
   --cv-rail-line: rgba(227, 216, 194, 0.10);
-  --cv-gold: #7D6D43;
+  --cv-gold: var(--cv-accent);
   --cv-gold-tint: #A19164;
   --cv-sand: #E3D8C2;
   --cv-cream: #E3D8C2;
@@ -39,4 +39,53 @@
   --cv-font: "Geist", ui-sans-serif, -apple-system, "Segoe UI", system-ui, sans-serif;
   --cv-serif: "Spectral", ui-serif, Georgia, "Times New Roman", serif;
   --cv-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, monospace;
+  --cv-primary: #0D1F16;
+  --cv-on-primary: #E3D8C2;
+  --cv-hover: #F4F2EF;
+  --cv-focus-ring: #847347;
+  --cv-link: #847347;
+  --cv-accent: #7D6D43;
+  --cv-success: #1F6E46;
+  --cv-warning: #A06B12;
+  --cv-danger: #B4483C;
+  --cv-info: #3A6AA8;
+  --cv-radius-sm: 6px;
+  --cv-radius-full: 999px;
+  --cv-focus-ring-width: 2px;
+  --cv-font-size-xs: 0.6875rem;
+  --cv-font-size-sm: 0.75rem;
+  --cv-font-size-md: 0.8125rem;
+  --cv-font-size-lg: 0.875rem;
+  --cv-font-size-xl: 1rem;
+  --cv-font-size-2xl: 1.25rem;
+  --cv-font-size-3xl: 1.5rem;
+  --cv-font-size-4xl: 2rem;
+  --cv-shadow-sm: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px -1px rgba(0, 0, 0, 0.1);
+  --cv-shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+  --cv-shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
+  --cv-z-raised: 10;
+  --cv-z-menu: 420;
+  --cv-z-dialog: 430;
+  --cv-z-toast: 440;
+  --cv-scrim: rgba(0, 0, 0, 0.1);
+  --cv-radius-md: 10px;
+}
+
+/* design/themes/word-review.json */
+.cv-app.word-review,
+body:has(.word-pane .cv-app.word-review),
+.word-review-portal {
+  --cv-bg: #ffffff;
+  --cv-surface: #ffffff;
+  --cv-text: #201f1e;
+  --cv-text-soft: #6a6662;
+  --cv-text-faint: #726e6a;
+  --cv-line: #edebe8;
+  --cv-line-soft: #f2f0ee;
+  --cv-line-strong: #dbd6d1;
+  --cv-bg-sunk: #f7f5f3;
+  --cv-accent: #6a6662;
+  --cv-gold: #6a6662;
+  --cv-link: #6a6662;
+  --cv-focus-ring: #6a6662;
 }

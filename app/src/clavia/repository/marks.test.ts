@@ -123,7 +123,7 @@ describe('a group header and its rows (legal-repository-document.r.a-group-heade
   // LB-927: a row's DOC or PDF tile is 19 × 23, centred in a 25 × 25 slot (so it lines up with the
   // header's 25px picture), radius 3.5, a #CAC3B7 border on white, #D4CEC4 lines, its label 5.5px #8D877D.
   it("draws a row's file tile 19 × 23 in a 25 × 25 slot, as the design does", () => {
-    expect(rule('.rp-card .mx-tile--file')).toContain('width: 19px; height: 23px; margin: 1px 3px; border-radius: 3.5px; border-color: #CAC3B7; background: #FFF')
+    expect(rule('.rp-card .mx-tile--file')).toContain('width: 19px; height: 23px; margin: 1px 3px; border-radius: 3.5px; border-color: #CAC3B7; background: var(--cv-surface)')
     expect(rule('.rp-card .mx-tile--file::after')).toContain('#D4CEC4')
     // hovering a row must not lighten the border to the shared --line-strong
     expect(rule('.rp-card .pb-row:hover .mx-tile--file')).toContain('border-color: #CAC3B7')
@@ -191,7 +191,7 @@ describe('a group header while scrolling and under the pointer (LB-909)', () => 
   it('is pinned under the column titles, on an opaque surface, beneath them', () => {
     const pin = rule('.view > .pb.is-list .rp-card .pb-tbody > .rp-grp')
     expect(pin).toContain('position: sticky; top: var(--stk3, 0px); z-index: 2')
-    expect(pin).toContain('background: var(--surface, #FFF)')
+    expect(pin).toContain('background: var(--surface, var(--cv-surface))')
   })
   it('is not pinned while the table scrolls sideways in its own box, as the column titles are not', () => {
     expect(rule('.view > .pb.is-list .rp-card .pb-table.is-wide .pb-tbody > .rp-grp')).toContain('position: relative; top: auto')

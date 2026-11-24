@@ -66,7 +66,7 @@ export default function ReviewScreen() {
     return (
       <Note>
         There is no contract {contractKey}.{' '}
-        <Link to="/requests" className="text-[var(--cv-gold)] underline">
+        <Link to="/requests" className="text-[var(--cv-accent)] underline">
           Back to Contracts
         </Link>
       </Note>
@@ -339,7 +339,7 @@ function Review({ contract }: { contract: ContractRow }) {
                     type="button"
                     onClick={() => setTab(k)}
                     className={`flex-1 px-3 py-2 text-sm font-medium ${
-                      tab === k ? 'border-b-2 border-[var(--cv-gold)] text-[var(--cv-text)]' : 'text-[var(--cv-text-soft)]'
+                      tab === k ? 'border-b-2 border-[var(--cv-accent)] text-[var(--cv-text)]' : 'text-[var(--cv-text-soft)]'
                     }`}
                   >
                     {k === 'playbook' ? 'Playbook' : 'Ask'}
