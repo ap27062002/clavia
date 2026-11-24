@@ -150,7 +150,9 @@ export function DocxPreview({
   // the marked words follow the drawn file: marked once it is drawn, and again on each new target
   useEffect(() => {
     if (highlightText === undefined || state !== 'drawn') return
-    applyHighlightToContainer(hostRef.current, highlightText)
+    // loose: a footnote mark or words left out at an ellipsis in the saved passage, and a page's
+    // running head and foot between its parts, still find it (LB-905 round 5)
+    applyHighlightToContainer(hostRef.current, highlightText, { loose: true })
   }, [highlightText, state])
 
   return (

@@ -10,6 +10,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.mjs'
 import { describe, expect, it } from 'vitest'
+import { looksScanned } from './scanOcr'
 import { findPassageInTextPages, findSentenceAcrossSpans, textOfRanges } from './textHighlight'
 
 const DIR = path.join(__dirname, '__fixtures__/highlight')
@@ -42,7 +43,7 @@ describe('the highlight finds saved passages in real PDFs (LB-905)', () => {
     it(`${doc}.pdf: every passage is found and marked whole`, async () => {
       const pages = await pagesOf(`${doc}.pdf`)
       for (const passage of passages) {
-        const found = findPassageInTextPages(pages, (n) => !!pages[n], passage)
+        const found = findPassageInTextPages(pages, (n) => !!pages[n] && !looksScanned(pages[n]!), passage)
         expect(found, passage).not.toBeNull()
         const marked = found!
           .map((m) => {

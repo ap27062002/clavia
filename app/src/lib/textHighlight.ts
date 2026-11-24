@@ -28,6 +28,9 @@ const INVISIBLE = /[\u00AD\u200B-\u200D\u2060\uFEFF]/
  * quote glyphs as ' or ", an ellipsis as "...", a ligature such as "ﬁ" as its letters, and an
  * invisible mark as nothing. Never changes a letter's case; the caller lowercases. */
 function foldChar(ch: string): string {
+  // plain ASCII is never folded, save a backtick or an acute accent (the hot path of a long file)
+  const c = ch.charCodeAt(0)
+  if (c < 0x80 && c !== 0x60) return ch
   if (INVISIBLE.test(ch)) return ''
   if (DASH_GLYPHS.test(ch)) return '-'
   if (SINGLE_QUOTES.test(ch)) return "'"
@@ -75,8 +78,9 @@ function buildNormalizedMap(spans: string[], strictness: Strictness = 'spaced'):
     // by UTF-16 index, so `charIndex` agrees with the span's own offsets; a character that
     // folds to several (an ellipsis, a ligature) maps each of them back to itself
     for (let charIndex = 0; charIndex < raw.length; charIndex += 1) {
-      const ch = raw[charIndex]
-      if (/\s/.test(ch)) {
+      const ch = raw[charIndex]!
+      const code = ch.charCodeAt(0)
+      if (code === 32 || (code >= 9 && code <= 13) || (code > 127 && /\s/.test(ch))) {
         if (lastWasSpace || dropSpaces) continue
         text += ' '
         map.push({ spanIndex, charIndex })
@@ -189,9 +193,38 @@ const LETTER_OR_DIGIT = /[\p{L}\p{N}]/u
  * the needle's length in edits (Sellers' approximate search; the earliest one on a tie).
  * With `last`, the latest stretch of the fewest edits instead. Returns one `MatchRange` per span
  * the match touches, in order, or `null`. */
-export function findSentenceApprox(spans: string[], needle: string, opts: { last?: boolean } = {}): MatchRange[] | null {
-  const exact = findSentenceAcrossSpans(spans, needle, opts)
-  if (exact) return exact
+/** The stretches of `text` a loose match of `pattern` with at most `maxErrors` edits can lie in,
+ * so the edit search runs on them alone, not the whole file (LB-905 round 5: a long Word file
+ * took over half a second a click). Cut into `maxErrors + 1` pieces, the pattern keeps at least
+ * one piece intact in any such match, so every match lies around an exact place of a piece.
+ * Overlapping stretches are joined; pieces too short to narrow anything give the whole text. */
+function approxWindows(text: string, pattern: string, maxErrors: number): [number, number][] {
+  const m = pattern.length
+  const k = maxErrors + 1
+  const len = Math.floor(m / k)
+  if (len < 4) return [[0, text.length]]
+  const spans: [number, number][] = []
+  for (let p = 0; p < k; p += 1) {
+    const off = p * len
+    const piece = pattern.slice(off, p === k - 1 ? m : off + len)
+    for (let at = text.indexOf(piece); at !== -1; at = text.indexOf(piece, at + 1))
+      spans.push([Math.max(0, at - off - maxErrors), Math.min(text.length, at - off + m + maxErrors)])
+  }
+  spans.sort((a, b) => a[0] - b[0])
+  const joined: [number, number][] = []
+  for (const sp of spans) {
+    const last = joined[joined.length - 1]
+    if (last && sp[0] <= last[1]) last[1] = Math.max(last[1], sp[1])
+    else joined.push([sp[0], sp[1]])
+  }
+  return joined
+}
+
+export function findSentenceApprox(spans: string[], needle: string, opts: { last?: boolean; exactTried?: boolean } = {}): MatchRange[] | null {
+  if (!opts.exactTried) {
+    const exact = findSentenceAcrossSpans(spans, needle, opts)
+    if (exact) return exact
+  }
   const pattern = [...needle.toLowerCase()].filter((ch) => LETTER_OR_DIGIT.test(ch))
   if (pattern.length < APPROX_MIN_LENGTH) return null
   const text: string[] = []
@@ -199,41 +232,62 @@ export function findSentenceApprox(spans: string[], needle: string, opts: { last
   spans.forEach((raw, spanIndex) => {
     // by UTF-16 index, not by code point, so `charIndex` agrees with the span's own offsets
     for (let charIndex = 0; charIndex < raw.length; charIndex += 1) {
-      const ch = raw[charIndex].toLowerCase()
-      if (!LETTER_OR_DIGIT.test(ch)) continue
+      const ch = raw[charIndex]!.toLowerCase()
+      const c = ch.charCodeAt(0)
+      if (c < 0x80 ? !((c >= 48 && c <= 57) || (c >= 97 && c <= 122)) : !LETTER_OR_DIGIT.test(ch)) continue
       text.push(ch)
       map.push({ spanIndex, charIndex })
     }
   })
   const m = pattern.length
   const maxErrors = Math.floor(m * APPROX_MAX_ERRORS)
-  // cost[i]: fewest edits to match pattern[0..i) ending at the current text position;
-  // from[i]: where in `text` that match starts. A match may start anywhere, so row 0 costs 0.
-  let cost = Array.from({ length: m + 1 }, (_, i) => i)
-  let from = new Array<number>(m + 1).fill(0)
+  const T = text.join('')
+  const P = pattern.join('')
   let best = { errors: maxErrors + 1, start: -1, end: -1 }
-  for (let j = 1; j <= text.length; j += 1) {
-    const nextCost = [0]
-    const nextFrom = [j]
-    for (let i = 1; i <= m; i += 1) {
-      const swap = cost[i - 1] + (pattern[i - 1] === text[j - 1] ? 0 : 1)
-      const skipText = cost[i] + 1
-      const skipPattern = nextCost[i - 1] + 1
-      if (swap <= skipText && swap <= skipPattern) {
-        nextCost.push(swap)
-        nextFrom.push(from[i - 1])
-      } else if (skipText <= skipPattern) {
-        nextCost.push(skipText)
-        nextFrom.push(from[i])
-      } else {
-        nextCost.push(skipPattern)
-        nextFrom.push(nextFrom[i - 1])
-      }
+  // cost[i]: fewest edits to match pattern[0..i) ending at the current text position; from[i]:
+  // where in `text` that match starts. A match may start anywhere, so row 0 costs 0.
+  let cost = new Int32Array(m + 1)
+  let next = new Int32Array(m + 1)
+  let from = new Int32Array(m + 1)
+  let nextFrom = new Int32Array(m + 1)
+  const over = maxErrors + 1
+  for (const [lo, hi] of approxWindows(T, P, maxErrors)) {
+    for (let i = 0; i <= m; i += 1) {
+      cost[i] = Math.min(i, over)
+      from[i] = lo
     }
-    cost = nextCost
-    from = nextFrom
-    // the earliest closest stretch, or with `last` the latest one
-    if (opts.last ? cost[m] <= best.errors : cost[m] < best.errors) best = { errors: cost[m], start: from[m], end: j }
+    // Ukkonen's cut-off: below the last row still within `maxErrors`, every cell is over it, so a
+    // column is worked out only down to one row past that one
+    let top = Math.min(m, maxErrors)
+    for (let j = lo + 1; j <= hi; j += 1) {
+      const t = T.charCodeAt(j - 1)
+      next[0] = 0
+      nextFrom[0] = j
+      const limit = Math.min(m, top + 1)
+      for (let i = 1; i <= limit; i += 1) {
+        const swap = cost[i - 1]! + (P.charCodeAt(i - 1) === t ? 0 : 1)
+        const skipText = Math.min(cost[i]! + 1, over)
+        const skipPattern = next[i - 1]! + 1
+        if (swap <= skipText && swap <= skipPattern) {
+          next[i] = swap
+          nextFrom[i] = from[i - 1]!
+        } else if (skipText <= skipPattern) {
+          next[i] = skipText
+          nextFrom[i] = from[i]!
+        } else {
+          next[i] = skipPattern
+          nextFrom[i] = nextFrom[i - 1]!
+        }
+      }
+      if (limit < m) next[limit + 1] = over
+      top = limit
+      while (top > 0 && next[top]! > maxErrors) top -= 1
+      ;[cost, next] = [next, cost]
+      ;[from, nextFrom] = [nextFrom, from]
+      // the earliest closest stretch, or with `last` the latest one
+      if (limit === m && cost[m]! <= maxErrors && (opts.last ? cost[m]! <= best.errors : cost[m]! < best.errors))
+        best = { errors: cost[m]!, start: from[m]!, end: j }
+    }
   }
   if (best.start < 0 || best.end <= best.start) return null
   const ranges: MatchRange[] = []
@@ -394,29 +448,63 @@ export function clearHighlight(container: HTMLElement | null | undefined): void 
 /** Clears any previous highlight inside `container`, then finds `target` among its text nodes
  * (in document order; its last place with `last`) and wraps the matched characters in
  * `<mark class="fv-hl …">`, scrolling the first mark into view (`block: 'center'`) unless
- * `scroll` is false. A falsy `target` only clears. Returns whether a match was found and marked. */
+ * `scroll` is false. With `loose` (a Word file, whose whole text is one container), a passage
+ * with words left out at an ellipsis, or one that differs a little, is found too; and a drawn
+ * page's body text is searched before its running heads, feet and footnotes. A falsy
+ * `target` only clears. Returns whether a match was found and marked. */
 export function applyHighlightToContainer(
   container: HTMLElement | null | undefined,
   target: string,
-  opts: { last?: boolean; scroll?: boolean } = {},
+  opts: { last?: boolean; scroll?: boolean; loose?: boolean } = {},
 ): boolean {
   clearHighlight(container)
   if (!container || !target) return false
   const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT)
-  const nodes: Text[] = []
-  for (let node = walker.nextNode(); node; node = walker.nextNode()) nodes.push(node as Text)
-  const texts = nodes.map((n) => n.textContent ?? '')
-  const ranges = findSentenceAcrossSpans(texts, target, { last: opts.last })
-  if (!ranges) return false
-  let first: HTMLElement | null = null
-  for (const range of ranges) {
+  const all: Text[] = []
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) all.push(node as Text)
+  // A drawn Word page is its running head, its body, its footnotes and its running foot
+  // (docx-preview: section.docx > header, article, ol, footer), so a passage over a page break has
+  // the foot, the footnotes and the next head between its parts. The body alone is searched
+  // first, so a match never runs through them, and a mark never lands in them; then everything,
+  // for a passage that is itself a footnote or a heading (LB-905 round 5).
+  const body = all.filter((n) => !n.parentElement?.closest('header, footer, section.docx > ol'))
+  const lists = body.length < all.length ? [body, all] : [all]
+  const leftOut = LEFT_OUT.test(target.trim().replace(/^\.+|\.+$/g, ''))
+  let nodes: Text[] = []
+  let ranges: MatchRange[] | null = null
+  for (const list of lists) {
+    const texts = list.map((n) => n.textContent ?? '')
+    ranges = findSentenceAcrossSpans(texts, target, { last: opts.last })
+    // a Word file: words left out at an ellipsis, or a footnote mark or a stray character inside
+    // the passage (LB-905 round 5); a loose match never for an ellipsis passage
+    if (!ranges && opts.loose) ranges = leftOut ? findWithLeftOut(texts, target) : findSentenceApprox(texts, target, { last: opts.last, exactTried: true })
+    if (ranges) {
+      nodes = list
+      break
+    }
+  }
+  if (!ranges || !ranges.length) return false
+  // every text node from the match's start to its end, whole between them: a loose match's ranges
+  // skip the punctuation and marks between its letters
+  const first = ranges[0]!
+  const lastRange = ranges[ranges.length - 1]!
+  const whole: MatchRange[] = []
+  for (let i = first.index; i <= lastRange.index; i += 1) {
+    const len = (nodes[i]?.textContent ?? '').length
+    whole.push({ index: i, start: i === first.index ? first.start : 0, end: i === lastRange.index ? lastRange.end : len })
+  }
+  let firstMark: HTMLElement | null = null
+  for (const range of whole) {
     const textNode = nodes[range.index]
     const parent = textNode?.parentNode
-    if (!textNode || !parent) continue
+    if (!textNode || !parent || range.end <= range.start) continue
     const full = textNode.textContent ?? ''
     const before = full.slice(0, range.start)
     const matched = full.slice(range.start, range.end)
     const after = full.slice(range.end)
+    // a space between two marked words is marked too, so the mark has no gap; whitespace between
+    // two paragraphs is not
+    if (!matched.trim() && !(parent instanceof HTMLElement && parent.tagName === 'SPAN')) continue
     const mark = document.createElement('mark')
     mark.className = MARK_CLASS
     mark.textContent = matched
@@ -425,8 +513,8 @@ export function applyHighlightToContainer(
     frag.appendChild(mark)
     if (after) frag.appendChild(document.createTextNode(after))
     parent.replaceChild(frag, textNode)
-    if (!first) first = mark
+    if (!firstMark) firstMark = mark
   }
-  if (opts.scroll !== false) first?.scrollIntoView({ block: 'center' })
-  return first !== null
+  if (opts.scroll !== false) firstMark?.scrollIntoView({ block: 'center' })
+  return firstMark !== null
 }

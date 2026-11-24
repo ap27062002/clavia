@@ -274,7 +274,7 @@ function DocxView({ url, name, highlightText, fitWidth = false }: { url: string;
   // search — just a fresh scan of its text nodes, re-run whenever the target changes or the
   // document is (re)drawn (legal-repository-field.r.a-click-highlights-the-source-passage).
   useEffect(() => {
-    applyHighlightToContainer(hostRef.current, highlightText ?? '')
+    applyHighlightToContainer(hostRef.current, highlightText ?? '', { loose: true })
   }, [highlightText, drawn, hostRef])
 
   if (loading) return <Loading />
