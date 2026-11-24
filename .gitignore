@@ -28,3 +28,4 @@ data-model.json
 
 # Storybook build output
 app/storybook-static/
+.browser/
