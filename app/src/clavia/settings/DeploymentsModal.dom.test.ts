@@ -3,8 +3,8 @@
 // connection on the page; Slack's head has the design's switch (off shows nothing below the head,
 // turning live Slack off asks first, on turns a record back on); Gmail's head has Connect, or
 // Connected with Disconnect, and no switch; live Slack shows its webhook URL with Copy (screen.deployments.slack-request-url);
-// and only a legal admin has the Deployments row in the account menu
-// (screen.rail.account-deployments). The reads and the deploy calls are mocked.
+// and only a legal admin, where this tenant's switch is on (LB-1048), has the Deployments row in
+// the account menu (screen.rail.account-deployments). The reads and the deploy calls are mocked.
 import { act, createElement } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
@@ -31,6 +31,11 @@ vi.mock('@/data/channelDeploy', async (importOriginal) => ({
 }))
 const admin = vi.fn<() => boolean>()
 vi.mock('@/data/members', () => ({ isLegalAdmin: () => admin() }))
+const switchOn = vi.fn<() => boolean>()
+vi.mock('@/data/featureSwitches', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/data/featureSwitches')>()),
+  useDeploymentsSwitch: () => switchOn(),
+}))
 vi.mock('@/data/signedInUser', () => ({ useSignedInUser: () => ({ userId: '7', roleIds: [] }) }))
 vi.mock('@unifyapps/app-builder-sdk/hooks/auth', () => ({ useLogout: () => ({ mutate: vi.fn() }) }))
 vi.mock('@/clavia/settings/SettingsModal', () => ({ default: () => null }))
@@ -444,6 +449,25 @@ describe('the account menu (screen.rail.account-deployments)', () => {
 
   it('someone who is not a legal admin has no Deployments row', () => {
     admin.mockReturnValue(false)
+    switchOn.mockReturnValue(false)
+    views.mockReturnValue({ slack: off, gmail: off })
+    render(createElement(RailUser, { name: 'Ann' }))
+    openMenu()
+    expect(ways()).toEqual(['settings', 'sign-out'])
+  })
+
+  it('a legal admin has no Deployments row where the tenant has not turned it on (LB-1048)', () => {
+    admin.mockReturnValue(true)
+    switchOn.mockReturnValue(false)
+    views.mockReturnValue({ slack: off, gmail: off })
+    render(createElement(RailUser, { name: 'Omar' }))
+    openMenu()
+    expect(ways()).toEqual(['settings', 'sign-out'])
+  })
+
+  it('someone who is not a legal admin has no Deployments row even where it is turned on', () => {
+    admin.mockReturnValue(false)
+    switchOn.mockReturnValue(true)
     views.mockReturnValue({ slack: off, gmail: off })
     render(createElement(RailUser, { name: 'Ann' }))
     openMenu()
@@ -452,6 +476,7 @@ describe('the account menu (screen.rail.account-deployments)', () => {
 
   it('a legal admin has Deployments under Settings, and it opens Deployments', () => {
     admin.mockReturnValue(true)
+    switchOn.mockReturnValue(true)
     views.mockReturnValue({ slack: off, gmail: off })
     render(createElement(RailUser, { name: 'Lena' }))
     openMenu()

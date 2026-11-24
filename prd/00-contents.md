@@ -297,7 +297,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Intake settings](part-9-settings/feature-settings-intake.md) | feat.settings-intake | feature | draft | 0 | 0 | 0 |
 | [A person's profile (the enterprise chat app's user setting)](part-9-settings/ai-agent-user-setting/00-about.md) | ai-agent-user-setting | thing | draft | 3 | 1 | 3 |
 | [Save my full name, what Clavia calls me, or my instructions](part-9-settings/ai-agent-user-setting/save-profile-field.md) | ai-agent-user-setting.save-profile-field | action | draft | 5 | 1 | 1 |
-| [Intake settings](part-9-settings/legal-intake-settings/00-about.md) | legal-intake-settings | thing | draft | 1 | 0 | 4 |
+| [Intake settings](part-9-settings/legal-intake-settings/00-about.md) | legal-intake-settings | thing | draft | 2 | 0 | 4 |
 | [Connect a Gmail mailbox so Clavia can hear asks there](part-9-settings/legal-intake-settings/connect-gmail-mailbox.md) | legal-intake-settings.connect-gmail-mailbox | action | draft | 8 | 5 | 1 |
 | [Connect an Outlook mailbox so Clavia can hear asks there](part-9-settings/legal-intake-settings/connect-outlook-mailbox.md) | legal-intake-settings.connect-outlook-mailbox | action | draft | 3 | 0 | 0 |
 | [Connect Slack so Clavia can hear asks there](part-9-settings/legal-intake-settings/connect-slack.md) | legal-intake-settings.connect-slack | action | draft | 14 | 12 | 16 |
@@ -678,6 +678,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [The deal team adds its own members, the assignee or a legal requester removes them, the requester is never removed, and a removal takes the request away](decisions/dec.2026-11-23.who-changes-the-deal-team-and-what-a-removal-takes-away.md) | dec.2026-11-23.who-changes-the-deal-team-and-what-a-removal-takes-away | decision | agreed | 0 | 0 | 0 |
 | [Who can view a playbook, and its link name, stay the owner's alone — the one thing a Legal Admin does not do on every playbook](decisions/dec.2026-11-23.who-sets-a-playbooks-audience-stays-the-owners.md) | dec.2026-11-23.who-sets-a-playbooks-audience-stays-the-owners | decision | agreed | 0 | 0 | 0 |
 | [A step with no answer for 5 minutes is tried once more, then the file is Not added](decisions/dec.2026-11-24.a-step-with-no-answer-for-5-minutes-is-tried-once-more.md) | dec.2026-11-24.a-step-with-no-answer-for-5-minutes-is-tried-once-more | decision | agreed | 0 | 0 | 0 |
+| [Deployments shows only where the tenant's settings switch turns it on](decisions/dec.2026-11-24.deployments-shows-only-where-the-tenant-turns-it-on.md) | dec.2026-11-24.deployments-shows-only-where-the-tenant-turns-it-on | decision | agreed | 0 | 0 | 0 |
 
 ## conventions
 

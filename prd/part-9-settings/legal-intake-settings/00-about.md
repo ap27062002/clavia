@@ -49,6 +49,7 @@ The store declares 22 fields, every one of them optional. The Clavia Settings wi
 | legal-intake-settings.f.company | company name | `company` | text | no | no | n/a: not an id | the workspace's own company name, and the one home of it in the app. A legal admin changes it in Settings › General, trimmed and at most 120 characters (legal-intake-settings.save-company, under dec.2026-11-16.who-may-change-settings-general); everyone else sees it there disabled. Until that editor (the Atlas LB-629 follow-up of 2026-11-16) each environment set it by hand on its own row (q.intake-requester-view-company-name). The requester view shows it at its top left (feat.intake-requester-view.scope.branding), and `Legal Intake \| DocuSign actions` names our side by it. Until Atlas LB-629 the requester view showed "Lumen Legal" written into the screen instead. Since then every requester's and stakeholder's browser receives this whole row on each open (dec.2026-11-14.the-requester-view-reads-the-whole-settings-row), so a column added to the row is checked against the requester view before it ships, and moves to a narrow read if a requester must not see it | be:entities/ENTITY_TYPE/legal_intake_settings_24.json "company" · fe:data/intakeRecords.ts "export function useCompanyName(): string {" · be:entities/WORKFLOW_DEFINITION/6af2bb475a29e6a9be4f9408_49.json "String usOrg = str(st.company)" |
 | legal-intake-settings.f.portal-base-url | portal base URL | `portalBaseUrl` | text | no | no | n/a: not an id | declared for the address a requester's own view of their request is reached at, which is what a link sent to them would be built from. Nothing reads it and nothing writes it, so nothing builds such a link | be:entities/ENTITY_TYPE/legal_intake_settings_24.json "portalBaseUrl" · be:entities/ENTITY_TYPE/legal_intake_settings_24.json "Portal base URL" |
 | legal-intake-settings.f.design | settings window | `design` | json | no | no | n/a: keys are settings, signRules and apRules, and none of them is an id; a routing rule inside the settings part is a shape held in this column and names a member by name, not a row of another record by id | what the settings window keeps, in three named parts: `settings`, `signRules` and `apRules`. It is the only column anything writes, and the title undersells it badly: the create run reads the ordered routing rules, the fallback rule and the member list out of the `settings` part and routes every request with them, falling back to lists written into the automation when the part is empty. So the rules that decide who owns a request are read out of a settings-window blob by the create run, while a routing rule record of its own exists, is what the Routing rules screen reads, and is what the newer `Legal Intake \| Route Request` reads when the gated create calls it after the create run; legal-intake-settings.conflict.routing-rules-live-in-two-places names that. **The record won.** dec.2026-10-30.the-routing-rule-record-is-the-rules settled on 2026-10-30 that the routing-rule record is the rules and this column's copy of them comes out, so the `settings` part's routing half is owed a removal and the create run is owed a read of the record. The other two parts, `signRules` and `apRules`, are not covered by that decision and nothing reads either of them | be:entities/ENTITY_TYPE/legal_intake_settings_24.json "design" · be:entities/ENTITY_TYPE/legal_intake_settings_24.json "Settings window" · be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_49.json "Map w = asMap(asMap(st.design).settings)" |
+| legal-intake-settings.f.features | feature switches | `features` | json | no | no | n/a: keys are deployments, which holds a true or a false and is not an id | release switches for screens that are not finished, set by hand on each tenant's own row and never by a screen. Its one key today is `deployments`: true shows Deployments in the account menu (screen.rail.account-deployments) to a legal admin on that tenant; missing, false, anything else, a row still being read or a read that failed hides it. The app reads it as an object or as JSON text of one. The settings row's data does not travel in a changeset, so each tenant keeps its own switch: on for QA, off everywhere else until the deploy flow is finished (dec.2026-11-24.deployments-shows-only-where-the-tenant-turns-it-on). The column is declared on the store, optional, since 2026-11-24 (QA object version 27, orbit UAT version 8), and QA's row holds `deployments: true` | fe:data/featureSwitches.ts "export function deploymentsSwitchOn(" |
 | legal-intake-settings.f.template-library-folder | template library folder | `templateLibraryFolder` | json | no | no | n/a: keys are provider, siteOrDriveId, folderId and createdAt, and none of them is an id this book's store holds a page for | not built yet (`ours: no-code-yet`). Where the template library's one shared SharePoint or Google folder lives: which provider, the site or drive id, the folder id, and when it was created. One per workspace, not per template, lazily created the first time any template is opened in an editor — the shape [dec.2026-10-31.template-editor-file-lives-in-the-shared-library-folder](../../decisions/dec.2026-10-31.template-editor-file-lives-in-the-shared-library-folder.md) settled. There is no dedicated Templates-settings page yet, so this field is recorded here rather than left floating | pm:request-2026-10-31-sharepoint.md "templates need to be stored in SharePoint, and objects, and then used to open them in Word and draft" |
 
 **A correction about the checklist, because an earlier reading of this page overstated it.** It said
@@ -203,6 +204,41 @@ then:
   - the run refuses and writes nothing, and its own words say there is no settings record
   - the window is given an empty set of parts back rather than a half-made one
   - a create run in the same workspace falls back on every default written into it: five working days, Monday through Friday, a cutoff of 17:00, Asia/Kolkata, GBP, and a first request number of 1001
+proof: none
+```
+
+#### legal-intake-settings.r.deployments-shows-only-where-switched-on · Deployments shows only where the tenant's settings switch is on
+**While** this tenant's settings row does not hold `features.deployments` as true, **the system shall** leave Deployments out of the account menu, even for a legal admin.
+
+```rule
+id: legal-intake-settings.r.deployments-shows-only-where-switched-on
+ears: state
+feature: feat.intake-channels.scope.four-channels
+uses: [legal-intake-settings.f.features]
+cases: [state]
+states: []
+status: decided
+decision: dec.2026-11-24.deployments-shows-only-where-the-tenant-turns-it-on
+questions: []
+examples: [legal-intake-settings.x.deployments-switch-on-and-off]
+proofs: []
+sources:
+  - fe:data/featureSwitches.ts "return (value as Record<string, unknown>).deployments === true"
+  - fe:clavia/RailUser.tsx "const deployments = admin && switchOn"
+```
+
+```example
+id: legal-intake-settings.x.deployments-switch-on-and-off
+rules: [legal-intake-settings.r.deployments-shows-only-where-switched-on]
+case: state
+states: []
+given:
+  - Lena, a legal admin, on a tenant whose settings row holds features with deployments true
+  - Omar, a legal admin, on a tenant whose settings row holds no features
+when: each opens the account menu
+then:
+  - Lena sees Settings, Deployments and Log Out, and Deployments opens the Deployments screen
+  - Omar sees Settings and Log Out only
 proof: none
 ```
 

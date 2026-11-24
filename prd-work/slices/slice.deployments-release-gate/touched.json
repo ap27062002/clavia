@@ -1,0 +1,47 @@
+{
+ "slice": "slice.deployments-release-gate",
+ "book": "prd",
+ "inventory": "prd-work/inventory.json",
+ "made_at": "2026-11-24T13:49:37Z",
+ "seeds": [
+  "screen.rail.account-deployments",
+  "screen.deployments",
+  "legal-intake-settings.f.features"
+ ],
+ "rows": [
+  {
+   "id": "legal-intake-settings",
+   "kind": "thing",
+   "page": "part-9-settings/legal-intake-settings/00-about.md",
+   "why": [
+    "thing of legal-intake-settings.f.features"
+   ]
+  },
+  {
+   "id": "legal-intake-settings.f.features",
+   "kind": "field",
+   "page": "part-9-settings/legal-intake-settings/00-about.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "screen.deployments",
+   "kind": "screen",
+   "page": "screens/part-9-settings.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "screen.rail.account-deployments",
+   "kind": "control",
+   "page": "screens/part-1-chat.md",
+   "why": [
+    "seed"
+   ]
+  }
+ ],
+ "code": [],
+ "json_paths": []
+}

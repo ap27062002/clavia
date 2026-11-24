@@ -1,7 +1,7 @@
 // The signed-in person at the foot of the rail, and the menu it opens: the reference's account
 // card (app.js accountCard), cut to the rows that do something today. Since LB-652 the menu
 // wears the rail's own dark green, says whose it is, and sits above the person's row. A legal
-// admin also has Deployments under Settings (screen.rail.account-deployments).
+// admin also has Deployments under Settings where this tenant turns it on (screen.rail.account-deployments).
 import { useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { useLogout } from '@unifyapps/app-builder-sdk/hooks/auth'
@@ -16,6 +16,7 @@ import SettingsModal from '@/clavia/settings/SettingsModal'
 import { useSettingsModal } from '@/clavia/settings/settingsStore'
 import DeploymentsModal from '@/clavia/settings/DeploymentsModal'
 import { useDeploymentsModal } from '@/clavia/settings/deploymentsStore'
+import { useDeploymentsSwitch } from '@/data/featureSwitches'
 import { isLegalAdmin } from '@/data/members'
 import { useSignedInUser } from '@/data/signedInUser'
 
@@ -37,6 +38,10 @@ export function RailUser({ name }: { name: string }) {
   // Deployments is a legal admin's (screen.rail.account-deployments, legal-intake-settings.connect-slack
   // who_may): nobody else sees the row. The server refuses anyone without DEPLOY on Clavia.
   const admin = isLegalAdmin(useSignedInUser())
+  // ...and only where this tenant's settings row turns `features.deployments` on: QA, until the
+  // deploy flow is finished (dec.2026-11-24.deployments-shows-only-where-the-tenant-turns-it-on).
+  const switchOn = useDeploymentsSwitch()
+  const deployments = admin && switchOn
   const menu = useMenuAnchor()
   const [signingOut, setSigningOut] = useState(false)
   // A whole-page load on purpose: it drops every cached read of the person who just left.
@@ -110,7 +115,7 @@ export function RailUser({ name }: { name: string }) {
           anchor={menu.anchor}
           ways={[
             { key: 'settings', name: 'Settings', icon: <NavIcon name="gear" /> },
-            ...(admin ? [{ key: 'deployments', name: 'Deployments', icon: <RocketIcon /> }] : []),
+            ...(deployments ? [{ key: 'deployments', name: 'Deployments', icon: <RocketIcon /> }] : []),
             { key: 'sign-out', name: 'Log Out', icon: <NavIcon name="signOut" /> },
           ]}
           onPick={(key) => (key === 'settings' ? openSettings() : key === 'deployments' ? openDeployments() : askSignOut())}

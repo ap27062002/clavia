@@ -552,6 +552,9 @@ export interface LegalIntakeSettingsRow {
    *  dec.2026-11-19.side-and-level-roles-given-by-six-teams). Read strictly by
    *  `parseLegalAccess` (./access) through `useSignedInUser`; never a fallback id. */
   legalAccess?: unknown
+  /** LB-1048: release switches set by hand on each tenant's row (legal-intake-settings.f.features).
+   *  Read strictly by `deploymentsSwitchOn` (./featureSwitches); an object or JSON text. */
+  features?: unknown
 }
 
 // ─── Rows, as the screens read them ──────────────────────────────────────────

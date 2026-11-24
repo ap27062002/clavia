@@ -1,0 +1,37 @@
+{
+ "build items": 0,
+ "data moves": 0,
+ "layers": 0,
+ "rows to cover": 2,
+ "rows that need no build": 0,
+ "rows to build": 2,
+ "proofs": 2,
+ "feature": "feat.intake-channels",
+ "depth": "full",
+ "depth how": "chosen",
+ "feature part": "part-4-requests",
+ "rows per task at most": 3,
+ "range": [
+  3,
+  6
+ ],
+ "moves": [
+  {
+   "range": [
+    4,
+    8
+   ],
+   "changed": {
+    "build items": [
+     0,
+     2
+    ],
+    "layers": [
+     0,
+     2
+    ]
+   },
+   "why": "the object column and the code app were counted once section 2 was filled"
+  }
+ ]
+}
