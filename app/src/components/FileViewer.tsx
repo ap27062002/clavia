@@ -22,8 +22,8 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { cn } from '@/lib/utils'
-import { applyHighlightToContainer, findAcrossPageBreak, findSentenceAcrossSpans, findSentenceApprox, textOfRanges, type MatchRange } from '@/lib/textHighlight'
-import { createScanReader, looksScanned, readScannedPage, rectsForWords, type OcrWord, type PageRect } from '@/lib/scanOcr'
+import { applyHighlightToContainer, findAcrossPageBreak, findPassageInTextPages, findSentenceAcrossSpans, findSentenceApprox, type MatchRange, type PageMark } from '@/lib/textHighlight'
+import { columnOrder, createScanReader, looksScanned, readScannedPage, rectsForWords, type OcrWord, type PageRect } from '@/lib/scanOcr'
 
 // react-pdf's worker, bundled by Vite (?url) and version-pinned to react-pdf's OWN pdfjs-dist
 // (4.4.168 — see package.json). The worker build version MUST equal the API version or pdf.js
@@ -345,13 +345,6 @@ function SheetView({ url, name }: { url: string; name: string }) {
  * holds the target and scroll to it — every page's own text layer is already in the DOM once it
  * has rendered, whatever order that happens in.
  */
-/** One page's part of a found passage, as that page's own words. */
-interface PageMark {
-  page: number
-  text: string
-  last?: boolean
-}
-
 function PdfView({ url, name, highlightText, fitWidth = false }: { url: string; name: string; highlightText?: string; fitWidth?: boolean }) {
   const [numPages, setNumPages] = useState(0)
   const [failed, setFailed] = useState(false)
@@ -444,23 +437,9 @@ function PdfView({ url, name, highlightText, fitWidth = false }: { url: string; 
           if (looksScanned(items)) scanned.push(n)
         }
         const isText = (n: number) => !!pages[n] && !scanned.includes(n)
-        // a passage that runs from the foot of one page onto the next (LB-905)
-        for (let n = 1; n < pdf.numPages; n += 1) {
-          if (!isText(n) || !isText(n + 1)) continue
-          const split = findAcrossPageBreak(pages[n]!, pages[n + 1]!, target)
-          if (split)
-            return show([
-              { page: n, text: textOfRanges(pages[n]!, split.head), last: true },
-              { page: n + 1, text: textOfRanges(pages[n + 1]!, split.tail) },
-            ])
-        }
-        // a passage the file words a little differently from the stored one (a comma for a
-        // semicolon, a stray mark): marked by the page's own words it loosely matches
-        for (let n = 1; n <= pdf.numPages; n += 1) {
-          if (!isText(n)) continue
-          const loose = findSentenceApprox(pages[n]!, target)
-          if (loose) return show([{ page: n, text: textOfRanges(pages[n]!, loose) }])
-        }
+        // over a page break, or worded a little differently (LB-905)
+        const onText = findPassageInTextPages(pages, isText, target)
+        if (onText) return show(onText)
         // A scanned page has no text layer to mark, so its words are read in the browser and
         // the passage is boxed over the page image instead (LB-905). The reading can differ
         // from the server's own by a letter here and there, so the match is a loose one.
@@ -493,6 +472,11 @@ function PdfView({ url, name, highlightText, fitWidth = false }: { url: string; 
           if (cancelled) return
           const ranges = findSentenceApprox(read.map((w) => w.text), target)
           if (ranges) return showScan([{ page: n, read, ranges }])
+          // a two-column stretch the reader took line by line across both columns: the words
+          // again, one column at a time, each hit mapped back to its own word's box
+          const order = columnOrder(read)
+          const inColumns = findSentenceApprox(order.map((i) => read[i]!.text), target)
+          if (inColumns) return showScan([{ page: n, read, ranges: inColumns.map((r) => ({ ...r, index: order[r.index]! })) }])
         }
         // a passage over the break between two scanned pages
         for (const n of scanned) {

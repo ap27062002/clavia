@@ -1,0 +1,48 @@
+{
+ "twocolumn": [
+  "This Enterprise Licence Agreement (the \"Agreement\") is made on 9 September 2026 between Ostrava Ledger Systems s.r.o. (\"Licensor\") and Kinsale Harbour Bank DAC (\"Licensee\").",
+  "The Licensee may make one (1) back-up copy of the Software for disaster-recovery purposes only, provided that the copy is kept in a secure location under the Licensee's control and is destroyed when this Agreement ends.",
+  "The Licensor warrants that the Software will perform materially in accordance with the Documentation for ninety (90) days from delivery, and the Licensee's sole remedy for breach of this warranty is repair or replacement.",
+  "7.1 Neither party shall be liable for any indirect or consequential loss, including loss of profit, revenue or goodwill, even if it was advised that such loss might occur.",
+  "Either party may terminate this Agreement on ninety (90) days' written notice if the other party becomes insolvent or enters into any arrangement with its creditors.",
+  "Delivery takes place when the Licensor first makes the download link available to the Licensee.",
+  "Ostrava Ledger Systems s.r.o. (\"Licensor\") and Kinsale Harbour Bank DAC (\"Licensee\")",
+  "The Licensee may make one (1) backup copy of the Software for disaster recovery purposes only"
+ ],
+ "tables": [
+  "The Contractor delivers a written discovery report that the Client's steering group approves in writing within ten (10) Business Days.",
+  "The data pipeline processes a full day of production shipments with no more than 0.5% of records rejected, measured over three consecutive days.",
+  "EUR 42,500 payable within thirty (30) days of acceptance",
+  "The Contractor fixes every Priority 1 defect reported in the first twenty (20) Business Days after go-live.",
+  "The Contractor shall not replace the named lead engineer without the Client's prior written consent, which shall not be unreasonably withheld.",
+  "Any change to the scope, timeline or fees in this Statement of Work must be agreed in a written change request signed by both parties' project managers."
+ ],
+ "typography": [
+  "The Processor shall process Personal Data only on the documented instructions of the Controller, including with regard to transfers of Personal Data to a third country or an international organisation.",
+  "The Processor shall ensure that persons authorised to process the Personal Data have committed themselves to confidentiality or are under an appropriate statutory obligation of confidentiality.",
+  "The Processor shall notify the Controller of a Personal Data Breach without undue delay - and in any event within thirty-six (36) hours - after becoming aware of it.",
+  "Sub-processors: the Processor shall give the Controller at least thirty (30) days' prior notice of any intended addition or replacement of a sub-processor, giving the Controller the opportunity to object.",
+  "Liability under this Addendum is subject to the cap in § 12 of the Agreement, save that the cap for data-protection claims is €1,000,000 (one million euro).",
+  "The Controller's \"Supervisory Authority\" is the Integritetsskyddsmyndigheten; the Processor's 'lead authority' is the same."
+ ],
+ "facilitybreak": [
+  "The Borrower shall repay each Loan in full on its Maturity Date together with all accrued interest, and any amount not paid when due shall bear default interest at the rate set out in Schedule 4, calculated daily on the overdue amount from its due date until the date of actual payment, whether before or after judgment.",
+  "The Borrower may prepay the whole or any part of a Loan on giving the Lender not less than five (5) Business Days' prior written notice.",
+  "15. The Borrower shall repay each Loan in full on its Maturity Date together with all accrued interest",
+  "The Borrower shall repay each Loan in full ... whether before or after judgment."
+ ],
+ "lists": [
+  "The Supplier shall: (a) deliver the Goods to the Buyer's distribution centres listed in Schedule 2; (b) ensure that the Goods comply with the Specification and with all applicable food safety laws; and (c) notify the Buyer within twenty-four (24) hours of becoming aware of any defect in a batch of Goods.",
+  "notify the Buyer within twenty-four (24) hours of becoming aware of any defect in a batch of Goods",
+  "The Buyer shall pay each invoice within sixty (60) days of the end of the month in which it is received.",
+  "The Supplier shall maintain product liability insurance with a limit of not less than €5,000,000 for any one occurrence.",
+  "Either party may terminate this Agreement by giving the other not less than six (6) months' written notice,\nsuch notice not to expire before the second anniversary of the Commencement Date.",
+  "Either party may terminate this Agreement by giving the other not less than six months written notice"
+ ],
+ "edge-msa": [
+  "This Master Services Agreement is made on 2 November 2026 between Larkspur Fields Ltd (the \"Customer\") and Quillon Data Systems Inc (the \"Supplier\"), each a \"Party\".",
+  "Late amounts carry interest at two percent (2%) above the base rate of the Bank of England from the due date until paid in full.",
+  "Each Party's total liability under this Agreement is limited to the fees paid by the Customer in the twelve months before the claim arose.",
+  "Each Party shall keep the other's confidential information secret and shall not use it except to perform this Agreement."
+ ]
+}

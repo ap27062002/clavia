@@ -109,6 +109,39 @@ function locate(spans: string[], needle: string, strictness: Strictness, last = 
   return map.slice(at, at + needleNorm.length)
 }
 
+// An ellipsis a reader puts where it left words out of a long passage ("The Borrower shall
+// repay ... before or after judgment."): three dots or the one glyph, with a space on a side.
+const LEFT_OUT = /\s*(?:\.\.\.|…)\s*/
+// How far apart, in normalised characters, the parts around a left-out stretch may be.
+const LEFT_OUT_MAX_GAP = 3000
+
+/** A passage with words left out at an ellipsis: each part found in order on `spans`, each
+ * within `LEFT_OUT_MAX_GAP` of the one before, and everything from the first part's start to
+ * the last part's end matched (LB-905 round 4). Null when the needle has no ellipsis between
+ * two parts, or a part is not found. */
+export function findWithLeftOut(spans: string[], needle: string): MatchRange[] | null {
+  const parts = needle.split(LEFT_OUT).map((p) => p.trim()).filter(Boolean)
+  if (parts.length < 2) return null
+  for (const strictness of ['spaced', 'no-spaces', 'no-hyphens'] as Strictness[]) {
+    const { text, map } = buildNormalizedMap(spans, strictness)
+    let start = -1
+    let end = -1
+    for (const part of parts) {
+      const norm = buildNormalizedMap([part], strictness).text
+      if (!norm) continue
+      const at = text.indexOf(norm, end < 0 ? 0 : end)
+      if (at === -1 || (end >= 0 && at - end > LEFT_OUT_MAX_GAP)) {
+        start = -1
+        break
+      }
+      if (start < 0) start = at
+      end = at + norm.length
+    }
+    if (start >= 0) return toRanges(map.slice(start, end))
+  }
+  return null
+}
+
 /** Finds `needle` across `spans`, tolerating different whitespace, case and dash glyphs on
  * either side. Returns one `MatchRange` per span the match touches (in order), or `null` when
  * `needle` is empty or not found anywhere in `spans`. Words are matched space-for-space first;
@@ -212,22 +245,49 @@ export function findSentenceApprox(spans: string[], needle: string, opts: { last
   return ranges
 }
 
-/** The spans' own characters a match covers, one span's part after another with a space
- * between — the words to mark on a page as the file itself spells them, so a page found by a
- * loose or split match is marked by an exact search for its own text. */
+/** The spans' own text from where a match starts to where it ends, every span between taken
+ * whole, one after another with a space between — the words to mark on a page as the file
+ * itself spells them, so a page found by a loose or split match is marked by an exact search
+ * for its own text. Whole spans, not only the matched characters: a loose match counts letters
+ * and digits alone, so its ranges skip the punctuation and footnote marks between them
+ * ("delivery" · "2" · ", and"), and text left without them is not on the page (LB-905). */
 export function textOfRanges(spans: string[], ranges: MatchRange[]): string {
-  return ranges.map((r) => (spans[r.index] ?? '').slice(r.start, r.end)).join(' ').replace(/\s+/g, ' ').trim()
+  if (!ranges.length) return ''
+  const first = ranges[0]!
+  const last = ranges[ranges.length - 1]!
+  const parts: string[] = []
+  for (let i = first.index; i <= last.index; i += 1) {
+    const span = spans[i] ?? ''
+    const from = i === first.index ? first.start : 0
+    const to = i === last.index ? last.end : span.length
+    parts.push(span.slice(from, to))
+  }
+  return parts.join(' ').replace(/\s+/g, ' ').trim()
 }
 
-// How near a page's end a split passage's first part must end, and how near the next page's
-// start its second part must begin, in text fragments — room for a page number, a footer or a
-// running head between them, never a match from the middle of a page.
-const PAGE_EDGE_SPANS = 8
+// How much text may follow a split passage's first part on its page, and come before its second
+// part on the next, in characters — room for footnotes, a footer, a page number and a running
+// head between them (LB-905 round 4: six footnotes and a header came to some 600), never a
+// match from the middle of a page.
+const PAGE_FOOT_CHARS = 800
+const PAGE_HEAD_CHARS = 300
+
+/** Characters in `spans` after the end of `r` (to the page's end), or before its start. */
+function charsAfter(spans: string[], r: MatchRange): number {
+  let n = (spans[r.index] ?? '').length - r.end
+  for (let i = r.index + 1; i < spans.length; i += 1) n += spans[i]!.length
+  return n
+}
+function charsBefore(spans: string[], r: MatchRange): number {
+  let n = r.start
+  for (let i = 0; i < r.index; i += 1) n += spans[i]!.length
+  return n
+}
 
 /** A passage that starts at the end of one page and ends at the start of the next (LB-905:
- * "Late amounts carry / interest at two percent..."): the longest first part of `needle`, cut
- * between two words, that `find` places near the end of `head`, with the rest near the start of
- * `tail`. Returns each part's ranges in its own page's spans, or null. */
+ * "Late amounts carry / interest at two percent..."): a first part of `needle`, cut between two
+ * words, that `find` places near the end of `head` (within `PAGE_FOOT_CHARS`), with the rest near
+ * the start of `tail` (within `PAGE_HEAD_CHARS`). Returns each part's ranges in its own page's spans, or null. */
 export function findAcrossPageBreak(
   head: string[],
   tail: string[],
@@ -242,13 +302,80 @@ export function findAcrossPageBreak(
   let best: { head: MatchRange[]; tail: MatchRange[]; at: number } | null = null
   for (let i = words.length - 1; i >= 1; i -= 1) {
     const headHit = find(head, words.slice(0, i).join(' '), { last: true })
-    if (!headHit || headHit[headHit.length - 1]!.index < head.length - PAGE_EDGE_SPANS) continue
+    if (!headHit || charsAfter(head, headHit[headHit.length - 1]!) > PAGE_FOOT_CHARS) continue
     const tailHit = find(tail, words.slice(i).join(' '))
-    if (!tailHit || tailHit[0]!.index >= PAGE_EDGE_SPANS) continue
-    const at = tailHit[0]!.index * 1e6 + tailHit[0]!.start
+    if (!tailHit || charsBefore(tail, tailHit[0]!) > PAGE_HEAD_CHARS) continue
+    const at = charsBefore(tail, tailHit[0]!)
     if (!best || at < best.at) best = { head: headHit, tail: tailHit, at }
   }
   return best && { head: best.head, tail: best.tail }
+}
+
+/** One page's part of a found passage, as that page's own words: an exact search for `text`
+ * marks it on the page's text layer, at its last place with `last`. */
+export interface PageMark {
+  page: number
+  text: string
+  last?: boolean
+}
+
+/** Where `target` reads from among PDF pages that have text of their own (`pages[n]` is page
+ * n's text pieces, 1-based; `isText(n)` false for a scan or a page not read): on one page
+ * exactly; else over the break between two pages; else loosely on one page, marked by that
+ * page's own words. A passage with words left out at an ellipsis is marked from its first
+ * words to its last. The first part of a split scrolls into view. Null when not found. */
+export function findPassageInTextPages(
+  pages: (string[] | undefined)[],
+  isText: (n: number) => boolean,
+  target: string,
+): PageMark[] | null {
+  const last = pages.length - 1
+  for (let n = 1; n <= last; n += 1) {
+    if (isText(n) && findSentenceAcrossSpans(pages[n]!, target)) return [{ page: n, text: target }]
+  }
+  // a passage with words left out at an ellipsis, marked from its first words to its last; over
+  // a page break, its first part and its last part, each on its own page. A loose match is never
+  // tried for it: letters alone would join the parts around the gap into words that are not there.
+  const parts = target.split(LEFT_OUT).map((p) => p.trim()).filter(Boolean)
+  if (parts.length >= 2) {
+    for (let n = 1; n <= last; n += 1) {
+      if (!isText(n)) continue
+      const gap = findWithLeftOut(pages[n]!, target)
+      if (gap) return [{ page: n, text: textOfRanges(pages[n]!, gap) }]
+    }
+    const head = parts[0]!
+    const tail = parts[parts.length - 1]!
+    for (let n = 1; n < last; n += 1) {
+      if (!isText(n) || !isText(n + 1)) continue
+      const a = findSentenceAcrossSpans(pages[n]!, head, { last: true })
+      const b = a && findSentenceAcrossSpans(pages[n + 1]!, tail)
+      if (a && b)
+        return [
+          { page: n, text: textOfRanges(pages[n]!, a), last: true },
+          { page: n + 1, text: textOfRanges(pages[n + 1]!, b) },
+        ]
+    }
+    return null
+  }
+  // a passage that runs from the foot of one page onto the next
+  for (let n = 1; n < last; n += 1) {
+    if (!isText(n) || !isText(n + 1)) continue
+    // exactly, or loosely when a footnote mark or a stray character sits inside a part
+    const split = findAcrossPageBreak(pages[n]!, pages[n + 1]!, target) ?? findAcrossPageBreak(pages[n]!, pages[n + 1]!, target, findSentenceApprox)
+    if (split)
+      return [
+        { page: n, text: textOfRanges(pages[n]!, split.head), last: true },
+        { page: n + 1, text: textOfRanges(pages[n + 1]!, split.tail) },
+      ]
+  }
+  // a passage the file words a little differently from the stored one (a comma for a
+  // semicolon, a stray mark)
+  for (let n = 1; n <= last; n += 1) {
+    if (!isText(n)) continue
+    const loose = findSentenceApprox(pages[n]!, target)
+    if (loose) return [{ page: n, text: textOfRanges(pages[n]!, loose) }]
+  }
+  return null
 }
 
 const MARK_CLASS = 'fv-hl bg-warning-subtle text-warning-subtle-foreground rounded-[2px]'

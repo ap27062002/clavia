@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { findAcrossPageBreak, findSentenceAcrossSpans, findSentenceApprox, textOfRanges, type MatchRange } from './textHighlight'
+import { findAcrossPageBreak, findPassageInTextPages, findSentenceAcrossSpans, findSentenceApprox, textOfRanges, type MatchRange } from './textHighlight'
 
 /** The exact original (un-normalised) text each range actually covers, joined with a single
  * space between spans — lets a test assert WHAT was matched without hard-coding brittle
@@ -172,7 +172,8 @@ describe('a passage over a page break (findAcrossPageBreak)', () => {
   })
 
   it('does not take a first part from the middle of a long page', () => {
-    const long = ['Late amounts carry', ...Array.from({ length: 20 }, (_, i) => `line ${i}`)]
+    // a page with more than a footer's worth of body text after the words (PAGE_FOOT_CHARS)
+    const long = ['Late amounts carry', ...Array.from({ length: 20 }, (_, i) => `${i}. The Supplier shall keep full and accurate records of the Services.`)]
     expect(findAcrossPageBreak(long, page3, needle)).toBeNull()
   })
 
@@ -200,6 +201,47 @@ describe('findSentenceApprox with last', () => {
     const last = findSentenceApprox(long, 'the Customer shall pay intrest on late amounts', { last: true })!
     expect(first[0]!.index).toBe(0)
     expect(last[0]!.index).toBeGreaterThan(8)
+  })
+})
+
+
+describe('textOfRanges (LB-905 round 3)', () => {
+  it('a loose match over a footnote mark gives back the page text with its punctuation, so the mark can find it again', () => {
+    const spans = ['the Documentation for ninety (90) days from', 'delivery', '2', ', and the Licensee’s sole remedy for', 'breach']
+    const needle = "the Documentation for ninety (90) days from delivery, and the Licensee's sole remedy for breach"
+    const loose = findSentenceApprox(spans, needle)!
+    const text = textOfRanges(spans, loose)
+    expect(text).toBe('the Documentation for ninety (90) days from delivery 2 , and the Licensee’s sole remedy for breach')
+    expect(findSentenceAcrossSpans(spans, text)).not.toBeNull()
+  })
+})
+
+describe('findPassageInTextPages (LB-905 round 4)', () => {
+  const p1 = ['14. The Borrower confirms each representation.', '15. The Borrower shall repay each Loan in full on its Maturity Date', '1', 'together with all accrued interest, and any amount not paid when due shall', 'bear default interest at the rate set out in Schedule 4', '2', ',', '1', 'The Maturity Date of each Loan is the date falling twelve (12) months after its Utilisation Date.', '2', 'Schedule 4 sets out the default rate as two per cent (2%) per annum above the applicable Margin.', '3', 'A Business Day is a day other than a Saturday or Sunday on which banks are open in Dublin.', 'Corrib Foods - Facility Agreement - Strictly Private and Con', 'fi', 'dential', 'Page 1 of 2']
+  const p2 = ['calculated daily on the overdue amount from its due date until the date of actual payment,', 'whether before or after judgment.', '16. The Borrower may prepay.', 'Page 2 of 2']
+  const pages = [undefined, p1, p2]
+  const all = () => true
+
+  it('a passage over a page break with footnote marks in its first part and footnotes below it', () => {
+    const found = findPassageInTextPages(pages, all, 'The Borrower shall repay each Loan in full on its Maturity Date together with all accrued interest, and any amount not paid when due shall bear default interest at the rate set out in Schedule 4, calculated daily on the overdue amount from its due date until the date of actual payment, whether before or after judgment.')!
+    expect(found.map((f) => f.page)).toEqual([1, 2])
+    expect(found[0]!.text.startsWith('The Borrower shall repay')).toBe(true)
+    expect(found[1]!.text.endsWith('before or after judgment.')).toBe(true)
+  })
+
+  it('a passage with words left out at an ellipsis on one page is marked from its first words to its last', () => {
+    const found = findPassageInTextPages(pages, all, 'The Borrower shall repay each Loan ... at the rate set out in Schedule 4')!
+    expect(found).toHaveLength(1)
+    expect(found[0]!.text.startsWith('The Borrower shall repay each Loan')).toBe(true)
+    expect(found[0]!.text.endsWith('Schedule 4')).toBe(true)
+  })
+
+  it('an ellipsis passage over a page break marks its first part and its last part, never a loose join', () => {
+    const found = findPassageInTextPages(pages, all, 'The Borrower shall repay each Loan in full … whether before or after judgment.')!
+    expect(found).toEqual([
+      { page: 1, text: 'The Borrower shall repay each Loan in full', last: true },
+      { page: 2, text: 'whether before or after judgment.' },
+    ])
   })
 })
 

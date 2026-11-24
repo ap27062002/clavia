@@ -139,3 +139,69 @@ export function rectsForWords(words: OcrWord[], indexes: number[]): PageRect[] {
     .sort(([a], [b]) => a - b)
     .map(([, b]) => ({ left: b.left, top: b.top, width: b.right - b.left, height: b.bottom - b.top }))
 }
+
+// Where a gutter between two columns may run, as shares of the page's width, how finely to try it,
+// and how many words each column needs for a stretch to count as two columns.
+const GUTTER_FROM = 0.25
+const GUTTER_TO = 0.75
+const GUTTER_STEP = 0.005
+const GUTTER_MIN_WORDS = 4
+// The gutter is a strip this wide that no word reaches into: wider than the space between two
+// words of a justified line (about 0.01 of the page), narrower than the space between two
+// columns (about 0.04).
+const GUTTER_WIDTH = 0.025
+
+/** Groups `ids` into rows (words whose vertical middles fall inside a row's first word) and
+ * reads them top to bottom, each row left to right. */
+function readRows(words: OcrWord[], ids: number[]): number[] {
+  const rows: number[][] = []
+  for (const i of [...ids].sort((a, b) => words[a]!.top - words[b]!.top)) {
+    const mid = (words[i]!.top + words[i]!.bottom) / 2
+    const row = rows.find((r) => mid >= words[r[0]!]!.top && mid <= words[r[0]!]!.bottom)
+    if (row) row.push(i)
+    else rows.push([i])
+  }
+  return rows.flatMap((r) => r.sort((a, b) => words[a]!.left - words[b]!.left))
+}
+
+/** The words of a scanned page in column order (LB-905 round 4): a reader can take a two-column
+ * stretch line by line across both columns ("1.2 The Term is… 1.1 The Premises… from the
+ * Start Date… Harbour Yard…"), so a passage in one column is never found in its words. Finds
+ * the gutter: an up-and-down strip, wider than a word gap, that no word reaches into for the
+ * longest stretch of the page, with words on both sides of it (a full-width line ends the stretch). That stretch is read one column
+ * at a time, top to bottom; the words above and below keep the reader's order. A scan's lines
+ * need not line up across the gutter. Returns indexes into `words`, every word once, or the
+ * reader's own order when the page has no such gutter. */
+export function columnOrder(words: OcrWord[]): number[] {
+  const own = words.map((_, i) => i)
+  const mid = (i: number) => (words[i]!.top + words[i]!.bottom) / 2
+  // rows, top to bottom: a row that reaches into the strip ends a stretch whole, not only the
+  // word that does
+  const rows: number[][] = []
+  for (const i of [...own].sort((a, b) => mid(a) - mid(b))) {
+    const row = rows[rows.length - 1]
+    const head = row && words[row[0]!]!
+    if (head && mid(i) >= head.top && mid(i) <= head.bottom) row.push(i)
+    else rows.push([i])
+  }
+  let best: { x: number; from: number; to: number; score: number } | null = null
+  for (let x = GUTTER_FROM; x <= GUTTER_TO; x += GUTTER_STEP) {
+    const crosses = (i: number) => words[i]!.left < x + GUTTER_WIDTH / 2 && words[i]!.right > x - GUTTER_WIDTH / 2
+    let from = 0
+    for (let k = 0; k <= rows.length; k += 1) {
+      if (k < rows.length && !rows[k]!.some(crosses)) continue
+      const run = rows.slice(from, k).flat()
+      const left = run.filter((i) => words[i]!.right <= x).length
+      const score = Math.min(left, run.length - left)
+      if (score >= GUTTER_MIN_WORDS && (!best || score > best.score)) best = { x, from, to: k, score }
+      from = k + 1
+    }
+  }
+  if (!best) return own
+  const { x, from, to } = best
+  const run = rows.slice(from, to).flat()
+  const leftCol = run.filter((i) => words[i]!.right <= x)
+  const rightCol = run.filter((i) => words[i]!.right > x)
+  const asRead = (rs: number[][]) => rs.flatMap((r) => [...r].sort((a, b) => words[a]!.left - words[b]!.left))
+  return [...asRead(rows.slice(0, from)), ...readRows(words, leftCol), ...readRows(words, rightCol), ...asRead(rows.slice(to))]
+}
