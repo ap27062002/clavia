@@ -340,7 +340,8 @@
 .rp-doc .rqp-docx .docx-preview-warn { max-width: min(720px, calc(100% - 16px)); }
 .rp-doc .fv-paper .react-pdf__Page { overflow: hidden; }
 /* the words a custom field was read from (proto:src/repository.css .rp-src.is-hl) */
-.rp-doc mark.fv-hl { background: #FBF0CF; box-shadow: 0 0 0 2px #FBF0CF; border-radius: 3px; color: inherit; }
+.rp-doc mark.fv-hl, .rp-doc .fv-hl-scan { background: #FBF0CF; box-shadow: 0 0 0 2px #FBF0CF; border-radius: 3px; color: inherit; }
+/* a scanned page's box sits over its image (mix-blend-multiply), so the same pale yellow shows as the text-layer mark */
 /* a PDF's words are drawn on the page image under an invisible text layer: the layer (its own
    stacking group, z-index 2) blends with the image, so under a mark the paper turns #FBF0CF and
    the printed words stay readable through it; the rest of the layer is clear */

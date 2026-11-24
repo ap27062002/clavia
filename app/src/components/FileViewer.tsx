@@ -530,7 +530,7 @@ function ScanHighlight({ rects }: { rects: PageRect[] }) {
         <div
           key={i}
           ref={i === 0 ? firstRef : undefined}
-          className="bg-warning-border absolute rounded-[2px]"
+          className="fv-hl-scan bg-warning-subtle absolute rounded-[2px]"
           style={{
             left: `${r.left * 100}%`,
             top: `${r.top * 100}%`,
