@@ -30,6 +30,12 @@ wants to know how it stands. Clavia replies in the thread with who has the reque
 Nothing is added to the request: the ask is not brought in as a reply line
 (legal-activity.take-channel-reply). Section 7 of the 2026-11-21 request asks for this.
 
+Since 2026-11-24 the same holds for a request raised from a mail: the requester replies in the mail
+thread asking how it stands, and Clavia answers with one email made from the update-answer template
+(pm:request-2026-11-24-intake-by-email.md, section 6). The email that points to Clavia keeps its link,
+which opens the request in Clavia and not the requester view (dec.2026-11-24.the-view-in-clavia-email-keeps-its-link,
+legal-request.answer-update-ask.r.the-view-in-clavia-email-and-its-link).
+
 ## 2. Rules
 
 #### legal-request.answer-update-ask.r.replies-with-who-has-it-and-its-status · An ask for an update is answered with who has the request and its status
@@ -282,6 +288,70 @@ sources:
   - pm:answers.md "every channel and mailbox: Slack, Teams, Outlook and Gmail, with the same message to view it in Clavia"
 ```
 
+### Added on 2026-11-24: an ask for an update by email
+
+Aashima Chopra, as PM, said on 2026-11-24 that an ask for an update in a request's mail thread is
+answered the same as in Slack, in Outlook and Gmail alike (pm:request-2026-11-24-intake-by-email.md).
+Who has it and its status, adding nothing, is already
+legal-request.answer-update-ask.r.replies-with-who-has-it-and-its-status and
+legal-request.answer-update-ask.r.adds-nothing. Below is the email it goes out as.
+
+#### legal-request.answer-update-ask.r.a-mail-ask-is-answered-by-one-email · An ask for an update by mail is answered with one email made from the update-answer template
+**When** the person who asked asks for an update in the mail thread of their request, **the system shall** reply in that thread, to everyone on the mail, with one email made from the update-answer template (kind.intake-mail-template.update-answer), filled with the request number, who has it and its status, and **shall** send no passed-on email for it.
+
+```rule
+id: legal-request.answer-update-ask.r.a-mail-ask-is-answered-by-one-email
+ears: event
+uses: [legal-request.f.assignee-name, legal-request.f.status, legal-request.f.thread, legal-request.f.source]
+cases: [outside, outside-value]
+states: []
+status: decided
+decision: dec.2026-11-21.a-mail-reply-goes-to-everyone-on-the-mail
+questions: []
+feature: feat.intake-channels.scope.mail-an-ask-for-an-update
+examples: [legal-request.answer-update-ask.x.kim-asks-how-it-stands-by-mail]
+proofs: []
+sources:
+  - pm:request-2026-11-24-intake-by-email.md "If the requester asks for an update, Clavia replies with who has the request and its status."
+  - pm:request-2026-11-24-intake-by-email.md "Nothing is added to the request."
+  - pm:request-2026-11-24-intake-by-email.md "Clavia replies to everyone on the email;"
+  - pm:answers.md "everyone on the mail, as reply-all"
+```
+
+Who may be answered is still legal-request.answer-update-ask.r.the-asker-and-the-deal-team-are-answered.
+A reply-all from somebody copied on the mail lands on Activity under their own name
+(legal-activity.take-channel-reply.r.a-copied-persons-reply-lands-under-their-name); whether such a
+person asking for an update is answered when they are off the deal team is not said, so that rule
+stands.
+
+#### legal-request.answer-update-ask.r.the-view-in-clavia-email-and-its-link · The email that points to Clavia keeps its link to the request in Clavia
+**If** an ask by mail wants something of a request that is not on its requester view, **then the system shall** reply with one email made from the update-answer template, saying "This includes information that not everyone has permission to see. Open it in Clavia.", with its link to the request in Clavia, which opens the request in Clavia and not the requester view.
+
+```rule
+id: legal-request.answer-update-ask.r.the-view-in-clavia-email-and-its-link
+ears: unwanted
+uses: [legal-request.f.submitter, legal-request.f.thread]
+cases: [outside-must-not-hold, outside-value]
+states: []
+status: decided
+decision: dec.2026-11-24.the-view-in-clavia-email-keeps-its-link
+questions: [q.legal-request-mail-the-view-in-clavia-link-in-a-mail]
+feature: feat.intake-channels.scope.mail-an-ask-for-an-update
+examples: [legal-request.answer-update-ask.x.kim-asks-what-legal-noted-by-mail, legal-request.answer-update-ask.x.kim-asks-how-it-stands-by-mail]
+proofs: []
+sources:
+  - pm:request-2026-11-24-intake-by-email.md "It's the only email in the thread with a link like this."
+  - pm:request-2026-11-24-intake-by-email.md "Every email Clavia sends is made from a template."
+  - pm:answers.md "Keep it, as a link to the request in Clavia"
+```
+
+The message and its link for every asker are dec.2026-11-23.the-view-in-clavia-message-links-every-asker,
+and it holds in mail too (dec.2026-11-23.the-sharing-rule-covers-every-channel-and-mailbox). The
+2026-11-24 words make the request-created email the only one in the thread with a link to the
+requester view. The link here opens the request in Clavia, not the requester view, so the two do not
+clash, and the email is made from the update-answer template (dec.2026-11-24.the-view-in-clavia-email-keeps-its-link).
+legal-request.answer-update-ask.r.what-the-view-in-clavia-message-says stands as it is.
+
 ## 3. Examples
 
 ```example
@@ -397,6 +467,35 @@ then:
 proof: none
 ```
 
+```example
+id: legal-request.answer-update-ask.x.kim-asks-how-it-stands-by-mail
+rules: [legal-request.answer-update-ask.r.a-mail-ask-is-answered-by-one-email, legal-request.answer-update-ask.r.the-view-in-clavia-email-and-its-link]
+case: outside
+states: []
+given:
+  - RQ-2190 was raised from Kim's mail "NDA for Kestrel" to legal's Outlook mailbox, with Joe on Cc; Sam has it and it is in Drafting
+when: Kim replies in the thread "any news on this?"
+then:
+  - one email made from the update-answer template goes reply-all to Kim and Joe, subject "Re: NDA for Kestrel [RQ-2190]", saying RQ-2190 · With Sam · Drafting
+  - no passed-on email is sent
+  - read back: RQ-2190's Activity tab holds no new line, and the mail thread holds the one answer
+proof: none
+```
+
+```example
+id: legal-request.answer-update-ask.x.kim-asks-what-legal-noted-by-mail
+rules: [legal-request.answer-update-ask.r.the-view-in-clavia-email-and-its-link]
+case: outside-must-not-hold
+states: []
+given:
+  - RQ-2190 was raised from Kim's mail to legal's Gmail mailbox; Sam wrote an internal note on it
+when: Kim replies "what did legal say about the cap?"
+then:
+  - one email made from the update-answer template says "This includes information that not everyone has permission to see. Open it in Clavia.", with the link to RQ-2190 in Clavia, and none of Sam's note
+  - read back: the mail thread holds no words of Sam's note, and RQ-2190's Activity tab holds no new line
+proof: none
+```
+
 ## 4. Ripple
 None: this action changes no link.
 
@@ -418,9 +517,10 @@ None: answering reads the request and moves nothing on it.
 | legal-request.answer-update-ask.k.read-cap | read-cap | n/a: it reads the one request the thread map names, never a list |
 | legal-request.answer-update-ask.k.outside-value | outside-value | legal-request.answer-update-ask.r.who-has-it-when-nobody-does |
 | legal-request.answer-update-ask.k.outside-must-not-hold | outside-must-not-hold | legal-request.read-channel-ask.r.what-a-reply-must-not-hold |
+| legal-request.answer-update-ask.k.who-receives | who-receives | legal-request.answer-update-ask.r.a-mail-ask-is-answered-by-one-email |
 
 ## 7. Screen text that must match
-None: the answer is drawn in Slack, not in the app.
+None: the answer is drawn in Slack or in the mail, not in the app.
 
 ## 8. Open questions
 
@@ -506,4 +606,18 @@ level: main
 who: the PM, Nishtha Sharma
 status: answered
 answer: the first option, Nishtha Sharma on 2026-11-23 - pm:answers.md "every channel and mailbox: Slack, Teams, Outlook and Gmail, with the same message to view it in Clavia". Carried by dec.2026-11-23.the-sharing-rule-covers-every-channel-and-mailbox
+```
+
+```question
+id: q.legal-request-mail-the-view-in-clavia-link-in-a-mail
+blocks: [legal-request.answer-update-ask.r.the-view-in-clavia-email-and-its-link]
+ask: An ask by mail for something the requester view does not show gets the message to view it in Clavia, with a link to the request in Clavia for every asker (Nishtha Sharma, 2026-11-23). Aashima Chopra's 2026-11-24 request says the request-created email is the only email in the thread with a link to the requester view, and that every email is made from one of its templates. Does the email keep its link, and which template is it made from?
+options: [it keeps its link, which opens the request in Clavia and not the requester view, and it is made from the update-answer template | it has no link, so the request-created email keeps the only link in the thread (Aashima Chopra's words of 2026-11-24, read strictly) | it keeps its link and has a template of its own]
+recommended: it keeps its link, which opens the request in Clavia and not the requester view, and it is made from the update-answer template
+default_if_no_answer: wait
+door: one-way
+level: main
+who: the PM, Aashima Chopra
+status: answered
+answer: the first option, the recommended one, Aashima Chopra on 2026-11-24 - pm:answers.md "Keep it, as a link to the request in Clavia". Carried by dec.2026-11-24.the-view-in-clavia-email-keeps-its-link
 ```

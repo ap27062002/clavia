@@ -3,7 +3,7 @@ id: legal-activity.post-update-to-channel
 kind: action
 thing: legal-activity
 verb: domain
-title: Post each update the requester view shows into the request's joined Slack thread
+title: Post each update the requester view shows into the request's joined Slack thread, or email it in the request's mail thread
 feature: feat.intake-channels.scope.what-goes-back
 who_may: [actor.channel]
 started_from: [actor.channel]
@@ -18,7 +18,7 @@ status: draft
 old_ids: []
 ---
 
-# Post each update the requester view shows into the request's joined Slack thread
+# Post each update the requester view shows into the request's joined Slack thread, or email it in the request's mail thread
 
 <!-- made by build.py: start. Do not edit by hand. -->
 > **Full answer:** [answers/legal-activity-post-update-to-channel.md](../../answers/legal-activity-post-update-to-channel.md) joins this page with every linked thing, person part way through, kind, trigger and question it reaches.
@@ -41,6 +41,15 @@ lists a document legal shares and the requester cannot open it, so no file leave
 direct message or a channel, and no update is posted for a document being shared or changed
 (dec.2026-11-23.a-shared-document-posts-no-update, which replaces her 2026-11-21 answer that the
 file went into a direct message and a line and a link into a channel).
+
+Since 2026-11-24 the same updates are emailed for a request raised from a mail to legal's Outlook
+or Gmail mailbox (pm:request-2026-11-24-intake-by-email.md, section 4, asked by Aashima Chopra as
+PM). Each email is a reply in the request's mail thread, to everyone on the mail, made from the
+update template (kind.intake-mail-template.update). Her words also email a shared document with its
+file, to everyone on the mail. That changes Nishtha Sharma's 2026-11-23 ruling, so that one rule
+waits on a one-way question, and until it is answered no update and no file goes for a shared
+document; Slack and Teams keep that ruling either way
+(legal-activity.post-update-to-channel.r.a-shared-document-is-emailed-with-its-file).
 
 ## 2. Rules
 
@@ -212,6 +221,161 @@ with no download (feat.intake-requester-view.scope.shared-documents). The other 
 moving forward, messages and questions from legal, completed and cancelled, still go
 (legal-activity.post-update-to-channel.r.every-requester-view-update-is-posted).
 
+### Added on 2026-11-24: updates by email, in Outlook and Gmail
+
+Aashima Chopra, as PM, asked on 2026-11-24 that every update the requester view shows is emailed in
+the request's mail thread, the same as Slack (pm:request-2026-11-24-intake-by-email.md). What her
+words plainly say, and changes no earlier ruling, is `decided`. Outlook and Gmail work the same way.
+Her one line that changes an earlier ruling, a shared document emailed with its file, is `unknown`
+and waits on a one-way question.
+
+#### legal-activity.post-update-to-channel.r.every-requester-view-update-is-emailed · Every update the requester view shows is emailed in the request's mail thread
+**When** a line is written on a request raised from a mail to legal's Outlook or Gmail mailbox, and the requester view shows that line to the person who asked, **the system shall** email it as a reply in that request's mail thread, made from the update template (kind.intake-mail-template.update), with no confirm: the request being picked up, moving forward, being completed or cancelled, and anything else the requester view shows now or later; a message from legal goes by legal-activity.send-reply-to-channel, and a shared document by legal-activity.post-update-to-channel.r.a-shared-document-is-emailed-with-its-file.
+
+```rule
+id: legal-activity.post-update-to-channel.r.every-requester-view-update-is-emailed
+ears: event
+uses: [legal-activity.f.ev, legal-activity.f.internal, legal-activity.c.requester-may-see, legal-request.f.thread, legal-request.f.source]
+cases: [outside]
+states: []
+status: decided
+decision: dec.2026-11-21.every-requester-view-update-goes-to-the-thread
+questions: []
+feature: feat.intake-channels.scope.mail-updates-to-the-requester
+examples: [legal-activity.post-update-to-channel.x.sam-picks-up-kims-request]
+proofs: []
+sources:
+  - pm:request-2026-11-24-intake-by-email.md "Every update that appears on the request's requester view in Intake is emailed in the thread."
+  - pm:request-2026-11-24-intake-by-email.md "anything else that appears on the requester view, now or later, is emailed here as well."
+  - pm:request-2026-11-24-intake-by-email.md "Every email Clavia sends is made from a template."
+```
+
+This adds the mail thread to dec.2026-11-21.every-requester-view-update-goes-to-the-thread, which
+already sends every requester-view update out with no confirm. Her words say mail works the same way
+as Slack, so no earlier ruling changes here.
+
+#### legal-activity.post-update-to-channel.r.nothing-off-the-requester-view-is-emailed · Nothing the requester view does not show is emailed
+**When** a line is written on a request raised from a mail and the requester view does not show it to the person who asked, **the system shall** send no email, so internal notes and internal steps stay in the app.
+
+```rule
+id: legal-activity.post-update-to-channel.r.nothing-off-the-requester-view-is-emailed
+ears: event
+uses: [legal-activity.f.internal, legal-activity.c.requester-may-see]
+cases: [outside-must-not-hold]
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+feature: feat.intake-channels.scope.mail-updates-to-the-requester
+examples: [legal-activity.post-update-to-channel.x.sams-note-on-kims-request-stays-in]
+proofs: []
+sources:
+  - pm:request-2026-11-24-intake-by-email.md "Nothing that isn't on the requester view is emailed."
+  - pm:request-2026-11-24-intake-by-email.md "Internal notes and internal steps stay in the app."
+```
+
+#### legal-activity.post-update-to-channel.r.an-update-email-is-one-line-and-one-sentence · An update email is one line saying what happened, plus at most one plain sentence, with no link to the requester view
+**When** an update is emailed in a request's mail thread, **the system shall** fill the update template with one line saying what happened, plus at most one plain sentence, keep the request number in the subject, and put no link to the requester view in it, since the request-created email is the only email in the thread with that link.
+
+```rule
+id: legal-activity.post-update-to-channel.r.an-update-email-is-one-line-and-one-sentence
+ears: event
+uses: [legal-activity.f.what, legal-request.f.thread]
+cases: [outside-value, outside-must-not-hold]
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+feature: feat.intake-channels.scope.mail-updates-to-the-requester
+examples: [legal-activity.post-update-to-channel.x.sam-picks-up-kims-request]
+proofs: []
+sources:
+  - pm:request-2026-11-24-intake-by-email.md "Each update is one line saying what happened, plus at most one plain sentence."
+  - pm:request-2026-11-24-intake-by-email.md "It's the only email in the thread with a link like this."
+  - pm:request-2026-11-24-intake-by-email.md "The subject line has the request number once a request exists."
+```
+
+How it looks: the template's fixed words and layout, with bold text, and spaces Clavia fills in: the
+requester's name, the request number, the lawyer's name and the status. The look and wording of the
+template come later (pm:request-2026-11-24-intake-by-email.md "will be added later").
+
+#### legal-activity.post-update-to-channel.r.an-update-email-goes-to-everyone-on-the-mail · An update email goes to everyone on the mail, as reply-all
+**When** an update is emailed in a request's mail thread, **the system shall** send it reply-all, to everyone on the mail the request came from, as Clavia's other replies on a mail are.
+
+```rule
+id: legal-activity.post-update-to-channel.r.an-update-email-goes-to-everyone-on-the-mail
+ears: event
+uses: [legal-request.f.thread]
+cases: [outside]
+states: []
+status: decided
+decision: dec.2026-11-21.a-mail-reply-goes-to-everyone-on-the-mail
+questions: []
+feature: feat.intake-channels.scope.mail-updates-to-the-requester
+examples: [legal-activity.post-update-to-channel.x.sam-picks-up-kims-request]
+proofs: []
+sources:
+  - pm:request-2026-11-24-intake-by-email.md "Clavia replies to everyone on the email;"
+  - pm:answers.md "everyone on the mail, as reply-all"
+```
+
+People on the mail can be outside the company, a supplier on Cc among them, and they get every update
+too. For a forwarded mail the original sender is the requester and the forwarder is added in CC, so
+updates go to the original sender with the forwarder in CC (pm:answers.md
+"the orginal sender is the requester and forwarder is added in CC"; the rule is on
+legal-request.match-channel-sender). What an update may hold is the requester view, so nothing internal reaches them
+(legal-activity.post-update-to-channel.r.nothing-off-the-requester-view-is-emailed).
+
+#### legal-activity.post-update-to-channel.r.an-update-is-emailed-once · The same update is never emailed twice
+**When** the same update would be emailed again, by a retry, two runs at once, or a message from legal that legal-activity.send-reply-to-channel already emailed, **the system shall** send no second email.
+
+```rule
+id: legal-activity.post-update-to-channel.r.an-update-is-emailed-once
+ears: event
+uses: [legal-activity.f.ev, legal-activity.f.via]
+cases: [same-time]
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+level: edge
+remembers: a sent mark on the line, as q.legal-activity-channel-an-update-posted-once recommends, until the line is deleted
+feature: feat.intake-channels.scope.mail-updates-to-the-requester
+examples: [legal-activity.post-update-to-channel.x.a-retried-update-email-goes-once]
+proofs: []
+sources:
+  - pm:request-2026-11-24-intake-by-email.md "The same update is never emailed twice."
+```
+
+Her words settle that it is sent once. How the run knows it was sent is still
+q.legal-activity-channel-an-update-posted-once, which engineering answers for Slack and mail alike.
+
+#### legal-activity.post-update-to-channel.r.a-shared-document-is-emailed-with-its-file · A document or version legal shares is emailed with its file attached
+**When** legal shares a document or a new version on a request raised from a mail to legal's Outlook or Gmail mailbox, **the system shall** email the update in the request's mail thread, made from the update template, with the file attached, reply-all, so everyone on the mail gets the file, people outside the company included; this rule is for mail only, and Slack and Teams keep dec.2026-11-23.a-shared-document-posts-no-update.
+
+```rule
+id: legal-activity.post-update-to-channel.r.a-shared-document-is-emailed-with-its-file
+ears: event
+uses: [legal-activity.f.ref, legal-activity.f.attachments]
+cases: [outside, outside-must-not-hold]
+states: []
+status: unknown
+decision: none
+questions: [q.legal-activity-mail-a-shared-document-is-emailed-with-its-file]
+feature: feat.intake-channels.scope.mail-updates-to-the-requester
+examples: [legal-activity.post-update-to-channel.x.sam-shares-version-2-on-kims-request]
+proofs: []
+sources:
+  - pm:request-2026-11-24-intake-by-email.md "documents and new versions legal shares, with the file attached;"
+```
+
+This meets Nishtha Sharma's 2026-11-23 ruling that a document legal shares posts no update and no
+file, since the requester view lists it and the requester cannot open it
+(dec.2026-11-23.a-shared-document-posts-no-update). That ruling stands, for mail too, until the
+question is answered: legal-activity.post-update-to-channel.r.no-file-in-a-direct-message-either is
+not changed. Aashima Chopra first answered in chat that the file goes by her rule, to everyone on the
+mail, and then said she will confirm it later, so the question stays open.
+
 ## 3. Examples
 
 ```example
@@ -298,6 +462,64 @@ then:
 proof: none
 ```
 
+```example
+id: legal-activity.post-update-to-channel.x.sam-picks-up-kims-request
+rules: [legal-activity.post-update-to-channel.r.every-requester-view-update-is-emailed, legal-activity.post-update-to-channel.r.an-update-email-is-one-line-and-one-sentence, legal-activity.post-update-to-channel.r.an-update-email-goes-to-everyone-on-the-mail]
+case: outside
+states: []
+given:
+  - RQ-2190 was raised from Kim's mail "NDA for Kestrel" to legal's Outlook mailbox, with her colleague Joe on Cc
+when: Sam assigns RQ-2190 to himself
+then:
+  - one email goes as a reply-all in Kim's mail thread, to Kim and Joe, with the subject "Re: NDA for Kestrel [RQ-2190]"
+  - the email says in bold "Sam has picked this up", with one plain sentence under it and no link to the requester view
+  - read back: the mail thread holds that one email, and Kim's requester view shows the same step
+proof: none
+```
+
+```example
+id: legal-activity.post-update-to-channel.x.sams-note-on-kims-request-stays-in
+rules: [legal-activity.post-update-to-channel.r.nothing-off-the-requester-view-is-emailed]
+case: outside-must-not-hold
+states: []
+given:
+  - RQ-2190 was raised from Kim's mail to legal's Gmail mailbox
+when: Sam writes an internal note "Kestrel's cap is too low" on RQ-2190, and the routing step writes its kept line
+then:
+  - no email is sent
+  - read back: Kim's mail thread holds no new email, and her requester view shows neither line
+proof: none
+```
+
+```example
+id: legal-activity.post-update-to-channel.x.a-retried-update-email-goes-once
+rules: [legal-activity.post-update-to-channel.r.an-update-is-emailed-once]
+case: same-time
+states: []
+given:
+  - RQ-2190 was raised from Kim's mail; the mailbox did not answer the first send of the update "RQ-2190 is completed."
+when: the send is tried again, and the app is restarted while the second try runs
+then:
+  - Kim gets "RQ-2190 is completed." once
+  - read back: after the restart the mail thread holds one email for that update, and no third one goes
+proof: none
+```
+
+```example
+id: legal-activity.post-update-to-channel.x.sam-shares-version-2-on-kims-request
+rules: [legal-activity.post-update-to-channel.r.a-shared-document-is-emailed-with-its-file]
+case: outside
+states: []
+given:
+  - RQ-2190 was raised from Kim's mail to legal's Outlook mailbox, with Joe on Cc
+when: Sam shares version 2 of the Kestrel NDA on RQ-2190
+then:
+  - with the recommended answer, one update email goes reply-all in the thread to Kim and Joe with the Word file of version 2 attached
+  - until q.legal-activity-mail-a-shared-document-is-emailed-with-its-file is answered, nothing is emailed, as dec.2026-11-23.a-shared-document-posts-no-update says
+  - read back: the mail thread holds one email with the file, or, until the answer, none
+proof: none
+```
+
 ## 4. Ripple
 None: posting an update changes no link.
 
@@ -318,9 +540,10 @@ None: posting moves nothing on the request.
 | legal-activity.post-update-to-channel.k.read-cap | read-cap | n/a: it reads the one line written and its request's thread map |
 | legal-activity.post-update-to-channel.k.outside-value | outside-value | legal-activity.post-update-to-channel.r.one-line-and-one-sentence |
 | legal-activity.post-update-to-channel.k.outside-must-not-hold | outside-must-not-hold | legal-activity.post-update-to-channel.r.nothing-off-the-requester-view-is-posted |
+| legal-activity.post-update-to-channel.k.who-receives | who-receives | legal-activity.post-update-to-channel.r.an-update-email-goes-to-everyone-on-the-mail |
 
 ## 7. Screen text that must match
-None: the updates are drawn in Slack. What the requester view shows is on feat.intake-requester-view.
+None: the updates are drawn in Slack or in the mail. What the requester view shows is on feat.intake-requester-view.
 
 ## 8. Open questions
 
@@ -392,4 +615,20 @@ level: main
 who: the PM, Nishtha Sharma
 status: answered
 answer: her own words, Nishtha Sharma on 2026-11-23 - pm:answers.md "in requester view even if the user see the document they cannot open it. So no update required for change in request", said of a document legal shares: no file leaves the app, in a direct message or a channel, and no thread update is posted for a document being shared or changed. Carried by dec.2026-11-23.a-shared-document-posts-no-update
+```
+
+```question
+id: q.legal-activity-mail-a-shared-document-is-emailed-with-its-file
+blocks: [legal-activity.post-update-to-channel.r.a-shared-document-is-emailed-with-its-file]
+ask: Aashima Chopra's 2026-11-24 request says documents and new versions legal shares are emailed in the request's mail thread with the file attached. Clavia's mail replies go to everyone on the mail, so everyone copied gets the contract, people outside the company included. Nishtha Sharma ruled on 2026-11-23 that a document legal shares posts no update and no file (dec.2026-11-23.a-shared-document-posts-no-update), which stays as it is for Slack and Teams. Which holds for mail?
+options: [the update is emailed with the file attached, reply-all, so everyone on the mail gets the file, people outside the company included (Aashima Chopra's words of 2026-11-24) | no update and no file, for mail too (Nishtha Sharma's ruling of 2026-11-23) | the file is attached only for people inside the company; the others get the line with no file]
+recommended: the update is emailed with the file attached, reply-all, so everyone on the mail gets the file, people outside the company included (Aashima Chopra's words of 2026-11-24)
+default_if_no_answer: wait
+door: one-way
+level: main
+who: the PM, Aashima Chopra
+status: open
+seen: chat 2026-11-24, Aashima Chopra "In email if there is update it would be sent acc to my rule"
+seen: chat 2026-11-24, Aashima Chopra "ask me later again"
+answer: none
 ```

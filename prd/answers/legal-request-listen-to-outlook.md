@@ -22,6 +22,8 @@ Each line names where its words come from. The action's own page is [part-4-requ
 
 Not built yet (`ours: no-code-yet`). The Outlook mailbox listener, set up with legal-intake-settings.connect-outlook-mailbox. Every mail that lands in legal's Outlook mailbox goes to legal-request.notice-channel-ask, unless a machine sent it.
 
+Aashima Chopra's request of 2026-11-24 says this is already in the book and holds for Gmail as for Outlook: automatic replies, mails that could not be delivered and Clavia's own mails are passed by, and the same mail is handled once (pm:request-2026-11-24-intake-by-email.md "The same email is only handled once"). How a machine mail is known is still q.legal-request-channel-a-mail-that-is-a-machine.
+
 (from [part-4-requests/legal-request/listen-to-outlook.md](../part-4-requests/legal-request/listen-to-outlook.md))
 
 ## 2. Rules it follows

@@ -18,7 +18,7 @@ When the first column changes, re-read the rows in the last column.
 | chat-thread.c.runs-a-flow | when this condition changes | none |
 | chat-thread.c.there-is-something-to-send | when this condition changes | none |
 | chat-turn.c.card-opens-beside-the-chat | when this condition changes | none |
-| legal-activity.c.requester-may-see | when this condition changes | legal-activity.legal-intake-add-note.r.a-note-reaches-the-people-it-names, legal-activity.legal-intake-add-note.r.the-kind-and-who-may-read-it-come-from-one-test, legal-activity.post-update-to-channel.r.every-requester-view-update-is-posted, legal-activity.post-update-to-channel.r.nothing-off-the-requester-view-is-posted |
+| legal-activity.c.requester-may-see | when this condition changes | legal-activity.legal-intake-add-note.r.a-note-reaches-the-people-it-names, legal-activity.legal-intake-add-note.r.the-kind-and-who-may-read-it-come-from-one-test, legal-activity.post-update-to-channel.r.every-requester-view-update-is-emailed, legal-activity.post-update-to-channel.r.every-requester-view-update-is-posted, legal-activity.post-update-to-channel.r.nothing-off-the-requester-view-is-emailed, legal-activity.post-update-to-channel.r.nothing-off-the-requester-view-is-posted |
 | legal-comment.c.mine | when this condition changes | none |
 | legal-repository-document.c.has-no-end-date | when this condition changes | legal-repository-document.r.end-date-windows-count-from-today, legal-repository-document.r.no-end-date-shows-blank, legal-repository-document.set-end-date.r.clear-empties-the-end-date |
 | legal-repository-document.c.is-duplicate | when this condition changes | legal-repository-document.add.r.a-duplicate-is-added-with-a-number, legal-repository-document.add.r.a-number-is-given-once |

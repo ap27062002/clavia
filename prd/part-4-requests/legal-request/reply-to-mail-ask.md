@@ -28,7 +28,8 @@ old_ids: [legal-request.reply-to-mail-ask.r.the-reply-goes-to-the-sender-only ->
 Not built yet (`ours: no-code-yet`). Mail is the same shape as the channels. A mail to legal's
 mailbox is read as in legal-request.read-channel-ask. A reply goes back first, in the same mail
 thread, and what it says depends on the kind of ask. The request waits on the sender confirming by
-a reply mail. Then legal-request.raise-from-channel raises it with source outlook or gmail.
+a reply mail. Then legal-request.raise-from-mail raises it with source outlook or gmail, holding
+the details of the kind it read.
 
 **Two 2026-11-23 requests touch mail without changing this page's rules.** A tag of the requester by
 legal goes out as a reply on this same mail thread, with the people tagged in CC; that send is
@@ -36,6 +37,15 @@ legal-activity.send-reply-to-channel, and it is reply-all, as this page's own re
 (legal-activity.send-reply-to-channel.r.who-a-tagged-mail-reply-goes-to). What Clavia may say about a
 request holds in a mail reply as in Slack (legal-request.answer-update-ask.r.the-same-in-teams-and-mail),
 so a reply-all about a request holds only what its requester view shows.
+
+**Aashima Chopra's request of 2026-11-24 keeps this page's rules.** It said a mail raises at once,
+with no confirm, and that every mail asking for something raises a request. She answered in chat the
+same day to keep both as they are here (q.legal-request-mail-raises-with-no-confirm,
+q.legal-request-mail-a-question-is-raised-not-answered). What her request adds is what the raised
+request holds (legal-request.raise-from-mail), an ask for details when a mail says nothing
+(legal-request.ask-for-mail-details), the turn-away of a mail that is not a legal matter
+(legal-request.turn-away-mail), and the "request created" mail
+(legal-request.post-request-created-message).
 
 ## 2. Rules
 
@@ -69,16 +79,17 @@ cases: [outside]
 states: []
 status: decided
 decision: dec.2026-10-27.pm-is-the-reference
-questions: []
+questions: [q.legal-request-mail-a-question-is-raised-not-answered]
 examples: [legal-request.reply-to-mail-ask.x.a-question-by-mail, legal-request.reply-to-mail-ask.x.an-msa-by-mail]
 proofs: []
 sources:
   - pm:answers.md "replying first basis the request type and confirmation"
   - pm:answers.md "the reply names which kind of ask it read, a general ask or an agreement negotiation, and then does what that kind calls for"
+  - pm:answers.md "in general questions if clavia can answer no request will be raised"
 ```
 
 #### legal-request.reply-to-mail-ask.r.the-sender-confirms-by-reply · The request is raised when the sender confirms in a reply mail
-**When** the sender replies in the same mail thread confirming the ask, **the system shall** start legal-request.raise-from-channel, with the mail thread's handles as the thread.
+**When** the sender replies in the same mail thread confirming the ask, **the system shall** start legal-request.raise-from-mail, with the mail thread's handles as the thread.
 
 ```rule
 id: legal-request.reply-to-mail-ask.r.the-sender-confirms-by-reply
@@ -88,11 +99,12 @@ cases: [outside, who-may]
 states: []
 status: decided
 decision: dec.2026-10-27.pm-is-the-reference
-questions: []
+questions: [q.legal-request-mail-raises-with-no-confirm]
 examples: [legal-request.reply-to-mail-ask.x.an-msa-by-mail]
 proofs: []
 sources:
   - pm:answers.md "Email is the same shape, replying first basis the request type and confirmation"
+  - pm:answers.md "keep it as it is in PRD today"
 ```
 
 #### legal-request.reply-to-mail-ask.r.the-reply-goes-to-everyone-on-the-mail · The reply goes to everyone on the mail, as reply-all
@@ -181,6 +193,7 @@ None: a sender waiting on a confirmation is held by the mail thread, not by a st
 | legal-request.reply-to-mail-ask.k.outside-must-not-hold | outside-must-not-hold | legal-request.reply-to-mail-ask.r.the-reply-goes-to-everyone-on-the-mail |
 | legal-request.reply-to-mail-ask.k.part-done | part-done | n/a: it writes nothing in the app |
 | legal-request.reply-to-mail-ask.k.call-fails | call-fails | q.legal-request-channel-a-reply-that-did-not-go-out |
+| legal-request.reply-to-mail-ask.k.who-receives | who-receives | legal-request.reply-to-mail-ask.r.the-reply-goes-to-everyone-on-the-mail |
 
 ## 7. Screen text that must match
 None: this run draws nothing in the app.
@@ -214,4 +227,32 @@ level: main
 who: the PM, Apoorva Ankit
 status: answered
 answer: the second option, not the recommendation, Nishtha Sharma on 2026-11-21 - pm:answers.md "everyone on the mail, as reply-all". Carried by dec.2026-11-21.a-mail-reply-goes-to-everyone-on-the-mail
+```
+
+```question
+id: q.legal-request-mail-raises-with-no-confirm
+blocks: [legal-request.reply-to-mail-ask.r.the-sender-confirms-by-reply, legal-request.raise-from-mail.r.raised-once-the-sender-confirms, legal-request.ask-for-mail-details.r.the-reply-is-the-request]
+ask: Your request of 2026-11-24 says a mail that says what is needed raises the request straight away, and Clavia does not wait for the person to confirm. Today a mail gets a reply first, by the kind of ask, and the request is raised only when the sender confirms by reply (Apoorva Ankit). Which holds?
+options: [the mail raises the request at once, with no confirm | keep it as today: a reply first, and the request raised when the sender confirms]
+recommended: the mail raises the request at once, with no confirm
+default_if_no_answer: wait
+door: one-way
+level: main
+who: the PM, Aashima Chopra
+status: answered
+answer: the second option, not the recommendation, Aashima Chopra on 2026-11-24 in chat - pm:answers.md "keep it as it is in PRD today". The rules of this page stand as written
+```
+
+```question
+id: q.legal-request-mail-a-question-is-raised-not-answered
+blocks: [legal-request.reply-to-mail-ask.r.what-each-reply-says]
+ask: Your request says every mail that asks for something raises a request, so a question by mail would be raised, not answered. Today a general ask by mail is answered first, and raised only when the sender says the answer did not do. Which holds?
+options: [every question by mail is raised as a request | keep it as today: Clavia answers a general question it can answer and raises nothing; a request is raised only when the answer did not do]
+recommended: every question by mail is raised as a request
+default_if_no_answer: wait
+door: one-way
+level: main
+who: the PM, Aashima Chopra
+status: answered
+answer: the second option, not the recommendation, Aashima Chopra on 2026-11-24 in chat - pm:answers.md "in general questions if clavia can answer no request will be raised"
 ```

@@ -7,7 +7,7 @@ title: Raise a request from a channel ask, and reply in the thread with its numb
 feature: feat.intake-channels.scope.an-ordinary-request
 who_may: [actor.channel]
 started_from: [actor.channel]
-started_by: [legal-request.read-channel-ask, legal-request.answer-channel-ask, legal-request.reply-to-mail-ask]
+started_by: [legal-request.read-channel-ask, legal-request.answer-channel-ask]
 touches: [legal-request.l.submitter]
 writes_fields: [legal-request.f.source, legal-request.f.where, legal-request.f.thread, legal-request.f.submitter, legal-request.f.detail, legal-request.f.type, legal-activity.f.request-id, legal-activity.f.who, legal-activity.f.ev, legal-activity.f.what, legal-activity.f.at]
 writes_history: [kind.legal-activity-ev.submit, kind.legal-activity-ev.clavia]
@@ -26,7 +26,8 @@ old_ids: []
 
 ## 1. What it does
 Not built yet (`ours: no-code-yet`). The raising. It starts when the person who asked lets an
-agreement reading stand, or says a general answer did not do, or confirms a mail ask. It calls the
+agreement reading stand, or says a general answer did not do. A confirmed mail ask is raised by
+legal-request.raise-from-mail since the request of 2026-11-24, with the same rules as here. It calls the
 run every request is made by, legal-intake-settings.legal-intake-create-request, as actor.channel,
 so the request is an ordinary one: a number, a type, routing, a due date and a thread. It says where
 the ask came from. Then it replies in the thread with the request's number and a link, and the

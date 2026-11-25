@@ -22,6 +22,8 @@ Each line names where its words come from. The action's own page is [part-4-requ
 
 Not built yet (`ours: no-code-yet`). Gmail's listener, set up with legal-intake-settings.connect-gmail-mailbox. Gmail is looked at on a timer or pushes a history id; each new mail found there goes on to legal-request.notice-channel-ask.
 
+On Gmail as on Outlook, the 2026-11-24 request of Aashima Chopra repeats it: an out-of-office, a bounce or a mail of Clavia's own is let go, and one mail is dealt with only one time (pm:request-2026-11-24-intake-by-email.md "The same email is only handled once"). How a machine mail is known is still q.legal-request-channel-a-mail-that-is-a-machine.
+
 (from [part-4-requests/legal-request/listen-to-gmail.md](../part-4-requests/legal-request/listen-to-gmail.md))
 
 ## 2. Rules it follows

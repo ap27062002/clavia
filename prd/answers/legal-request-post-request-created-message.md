@@ -13,8 +13,8 @@ Each line names where its words come from. The action's own page is [part-4-requ
 ## In short
 
 - **Who may:** Channel (`actor.channel`).
-- **Started from:** the action Raise a request from a channel ask, and reply in the thread with its number and link; the action Submit the Slack request form and raise the request from it.
-- **Its own rules:** 7 (7 decided).
+- **Started from:** the Request created kind on The mail templates Clavia sends from legal's shared address; the action Raise a request from a channel ask, and reply in the thread with its number and link; the action Submit the Slack request form and raise the request from it; the action Raise a request from a mail to legal's shared address once the sender confirms.
+- **Its own rules:** 16 (15 decided, 1 unknown).
 - **Linked things it reaches:** 0 rows. **People part way through:** 0 rows.
 
 ## 1. What it does
@@ -25,6 +25,14 @@ direct message with Clavia. It shows the request's number and key details and li
 request's requester view. The thread stays joined to the request
 (legal-request.save-channel-thread). It is the message legal-request.raise-from-channel.r.replies-with-the-number-and-a-link
 names, given one standard shape by Nishtha Sharma's request of 2026-11-21, section 4.
+
+**By mail, the same message is a "request created" mail** (Aashima Chopra's request of 2026-11-24,
+section 3). Clavia sends it in the same mail thread, to everyone on the mail. It shows the number,
+the key details and the one link to the requester view, puts the number in the subject line, asks
+for anything the request is missing, and lists every request when one mail raised several. Every
+mail Clavia sends, this one and the others, is made from a template; the templates are listed on
+kinds-intake-mail-template.md. Their look and wording will come later from the prototype, with no
+prototype page to quote yet.
 
 (from [part-4-requests/legal-request/post-request-created-message.md](../part-4-requests/legal-request/post-request-created-message.md))
 
@@ -68,6 +76,52 @@ names, given one standard shape by Nishtha Sharma's request of 2026-11-21, secti
 - Status: decided; answered: q.legal-request-channel-does-the-created-message-fit-the-sharing-rule.
 - Example legal-request.post-request-created-message.x.rq-2140-after-the-sharing-rule: Given RQ-2140, an NDA with Acme, was just raised from Priya's thread in #deal-acme. When the request-created message is posted. Then it shows Request, Type, Status, Assigned to and Due date, as before; read back: the message holds Priya's own title and type and nothing else that the requester view of RQ-2140 does not show.
 
+#### legal-request.post-request-created-message.r.by-mail-in-the-same-thread · A request raised from a mail gets a "request created" mail in the same thread
+**When** a request is raised from a mail, **the system shall** send the "request created" mail as a reply in the same mail thread, showing the request's number and the key details legal-request.post-request-created-message.r.which-key-details names, with a link to the request's requester view.
+- Status: decided.
+- Example legal-request.post-request-created-message.x.rq-2202-by-mail: Given Omar mailed "Please review the attached Globex MSA" to legal@acme.example on Gmail, replied "yes", and RQ-2202 was raised, routed to Sam. When the "request created" mail is sent. Then Omar's mail thread gets a reply with the subject "RE: Please review the attached Globex MSA [RQ-2202]"; it is made from the request-created template, in bold and a table: Request Review of the Globex MSA, Type Contract review, Status New, Assigned to Sam, and one link to RQ-2202's requester view; Sam's later message to Omar in that thread also has RQ-2202 in its subject, and no link to the requester view; read back: the link opens RQ-2202's requester view, and the thread holds one mail with that link.
+
+#### legal-request.post-request-created-message.r.the-only-mail-with-the-link · It is the only mail in the thread with a link to the requester view
+**When** later mails go out in a mail thread joined to a request, **the system shall** put no link to the requester view in any of them, so the "request created" mail stays the one mail in the thread that has it.
+- Status: decided.
+- Example legal-request.post-request-created-message.x.rq-2202-by-mail: Given Omar mailed "Please review the attached Globex MSA" to legal@acme.example on Gmail, replied "yes", and RQ-2202 was raised, routed to Sam. When the "request created" mail is sent. Then Omar's mail thread gets a reply with the subject "RE: Please review the attached Globex MSA [RQ-2202]"; it is made from the request-created template, in bold and a table: Request Review of the Globex MSA, Type Contract review, Status New, Assigned to Sam, and one link to RQ-2202's requester view; Sam's later message to Omar in that thread also has RQ-2202 in its subject, and no link to the requester view; read back: the link opens RQ-2202's requester view, and the thread holds one mail with that link.
+
+#### legal-request.post-request-created-message.r.the-subject-holds-the-number · Once a request exists, the subject line of every mail Clavia sends holds its number
+**When** Clavia sends a mail in a thread joined to a request, from the "request created" mail on, **the system shall** put the request's number in the subject line.
+- Status: decided.
+- Example legal-request.post-request-created-message.x.rq-2202-by-mail: Given Omar mailed "Please review the attached Globex MSA" to legal@acme.example on Gmail, replied "yes", and RQ-2202 was raised, routed to Sam. When the "request created" mail is sent. Then Omar's mail thread gets a reply with the subject "RE: Please review the attached Globex MSA [RQ-2202]"; it is made from the request-created template, in bold and a table: Request Review of the Globex MSA, Type Contract review, Status New, Assigned to Sam, and one link to RQ-2202's requester view; Sam's later message to Omar in that thread also has RQ-2202 in its subject, and no link to the requester view; read back: the link opens RQ-2202's requester view, and the thread holds one mail with that link.
+- Example legal-request.post-request-created-message.x.two-requests-one-mail: Given one mail of Omar's raised RQ-2205 (the Globex NDA) and RQ-2206 (the Initech logo question). When the "request created" mail is sent. Then one mail goes, listing RQ-2205 and RQ-2206, each with its key details and its own link, with both numbers in the subject; read back: Omar's thread holds one "request created" mail, not two.
+
+#### legal-request.post-request-created-message.r.the-mail-asks-for-what-is-missing · The "request created" mail asks for what the request is missing
+**When** a request raised from a mail is missing something its kind needs (a file, or the counterparty's name), **the system shall** list each missing item in the "request created" mail and ask the requester to reply with it.
+- Status: decided.
+- Example legal-request.post-request-created-message.x.rq-2203-is-missing-two-things: Given Lena's mail "Can legal review the reseller agreement?" had no file and named no counterparty, and RQ-2203 was raised. When the "request created" mail is sent. Then it lists two missing items, the agreement's file and the counterparty's name, and asks Lena to reply with them; read back: after Lena replies with Reseller.docx and "Northwind Traders", RQ-2203's page shows the document and the counterparty Northwind Traders.
+
+#### legal-request.post-request-created-message.r.one-mail-for-several-requests · One mail that raised several requests gets one "request created" mail listing them all
+**When** one mail raised two requests or more, **the system shall** send one "request created" mail that lists every one of them, each with its number, its key details and its link.
+- Status: decided.
+- Example legal-request.post-request-created-message.x.two-requests-one-mail: Given one mail of Omar's raised RQ-2205 (the Globex NDA) and RQ-2206 (the Initech logo question). When the "request created" mail is sent. Then one mail goes, listing RQ-2205 and RQ-2206, each with its key details and its own link, with both numbers in the subject; read back: Omar's thread holds one "request created" mail, not two.
+
+#### legal-request.post-request-created-message.r.a-mail-sender-with-no-account-gets-the-link · A mail sender with no account in the app gets the link too
+**When** the requester of a request raised from a mail has no account in the app, **the system shall** still put the link to the requester view in the "request created" mail, and they sign in to open it.
+- Status: decided; answered: q.legal-request-mail-a-sender-with-no-account-gets-the-link.
+- Example legal-request.post-request-created-message.x.ken-has-no-account: Given Ken (ken@acme.example) is in the company and has no account in the app; RQ-2208 was raised from his mail. When the "request created" mail is sent. Then it holds the link to RQ-2208's requester view; read back: Ken opens the link, signs in, and sees what he is permitted to see of RQ-2208.
+
+#### legal-request.post-request-created-message.r.every-mail-is-made-from-a-template · Every mail Clavia sends is made from the one template for its kind, filled in when it is sent
+**When** Clavia sends any mail from legal's shared address, **the system shall** make it from the one template for that kind of mail (kinds-intake-mail-template.md), keep the template's fixed wording and layout, and fill its spaces with the request's own details, such as who asked, its number, the lawyer who has it and where it stands, at the moment it sends.
+- Status: decided.
+- Example legal-request.post-request-created-message.x.rq-2202-by-mail: Given Omar mailed "Please review the attached Globex MSA" to legal@acme.example on Gmail, replied "yes", and RQ-2202 was raised, routed to Sam. When the "request created" mail is sent. Then Omar's mail thread gets a reply with the subject "RE: Please review the attached Globex MSA [RQ-2202]"; it is made from the request-created template, in bold and a table: Request Review of the Globex MSA, Type Contract review, Status New, Assigned to Sam, and one link to RQ-2202's requester view; Sam's later message to Omar in that thread also has RQ-2202 in its subject, and no link to the requester view; read back: the link opens RQ-2202's requester view, and the thread holds one mail with that link.
+
+#### legal-request.post-request-created-message.r.the-same-templates-in-outlook-and-gmail · Outlook and Gmail use the same templates, formatted
+**When** Clavia sends a mail from Outlook or from Gmail, **the system shall** use the same template for the same kind of mail, formatted with bold text, tables and links.
+- Status: decided.
+- Example legal-request.post-request-created-message.x.rq-2202-by-mail: Given Omar mailed "Please review the attached Globex MSA" to legal@acme.example on Gmail, replied "yes", and RQ-2202 was raised, routed to Sam. When the "request created" mail is sent. Then Omar's mail thread gets a reply with the subject "RE: Please review the attached Globex MSA [RQ-2202]"; it is made from the request-created template, in bold and a table: Request Review of the Globex MSA, Type Contract review, Status New, Assigned to Sam, and one link to RQ-2202's requester view; Sam's later message to Omar in that thread also has RQ-2202 in its subject, and no link to the requester view; read back: the link opens RQ-2202's requester view, and the thread holds one mail with that link.
+
+#### legal-request.post-request-created-message.r.where-templates-live · The templates are fixed in the app, their wording taken from the prototype
+**When** Clavia makes a mail from a template, **the system shall** read the template fixed in the app, its look and wording taken from the prototype once it is there, and **shall** offer no admin a way to edit it.
+- Status: unknown; open: q.legal-request-mail-where-templates-live.
+- Example legal-request.post-request-created-message.x.rq-2202-by-mail: Given Omar mailed "Please review the attached Globex MSA" to legal@acme.example on Gmail, replied "yes", and RQ-2202 was raised, routed to Sam. When the "request created" mail is sent. Then Omar's mail thread gets a reply with the subject "RE: Please review the attached Globex MSA [RQ-2202]"; it is made from the request-created template, in bold and a table: Request Review of the Globex MSA, Type Contract review, Status New, Assigned to Sam, and one link to RQ-2202's requester view; Sam's later message to Omar in that thread also has RQ-2202 in its subject, and no link to the requester view; read back: the link opens RQ-2202's requester view, and the thread holds one mail with that link.
+
 ## 3. What happens to linked things
 
 None: it changes no link, and no end-of-life or copy answer applies.
@@ -79,7 +133,9 @@ None: no part-way state reaches this action.
 
 ## 5. Step kinds and triggers it reaches
 
-None: no kind runs it, it edits no kind list, it writes no history type, and no kind stores a link it reaches.
+Kinds that run this action:
+
+- Request created (kind.intake-mail-template.request-created): the Request created kind on The mail templates Clavia sends from legal's shared address. Home: [kind.intake-mail-template.request-created](../part-4-requests/kinds-intake-mail-template.md).
 
 ## 6. History rows it writes
 
@@ -100,6 +156,7 @@ None: no history rule names this action.
 - **server-check**: n/a, started only by the raising runs inside the channel connection; nobody calls it from a browser.
 - **time**: n/a, posted when the request is made.
 - **who-may**: [legal-request.post-request-created-message.r.a-link-the-asker-cannot-open](../part-4-requests/legal-request/post-request-created-message.md) · A sender with no user gets the message with no link (decided; answered: q.legal-request-channel-a-link-the-asker-cannot-open).
+- **who-receives**: [legal-request.reply-to-mail-ask.r.the-reply-goes-to-everyone-on-the-mail](../part-4-requests/legal-request/reply-to-mail-ask.md) · The reply goes to everyone on the mail, as reply-all (decided; answered: q.legal-request-channel-who-the-mail-reply-goes-to).
 
 ## 8. Where the screen says something else
 
@@ -110,12 +167,16 @@ None: no row on its page says the screen and the system disagree.
 - [legal-request.raise-from-channel.r.a-made-request-whose-reply-fails](../part-4-requests/legal-request/raise-from-channel.md) · A request is made, and the reply with its number fails (unknown; open: q.legal-request-channel-a-reply-that-did-not-go-out).
 - [legal-request.read-channel-ask.r.what-a-reply-must-not-hold](../part-4-requests/legal-request/read-channel-ask.md) · What a reply Clavia posts must never hold (decided; answered: q.legal-request-channel-what-a-reply-must-not-hold).
 - [legal-request.raise-from-channel.r.a-second-yes-raises-nothing-more](../part-4-requests/legal-request/raise-from-channel.md) · A second yes in the same thread raises nothing more (unknown; open: q.legal-request-channel-two-yeses).
+- [legal-request.reply-to-mail-ask.r.the-reply-goes-to-everyone-on-the-mail](../part-4-requests/legal-request/reply-to-mail-ask.md) · The reply goes to everyone on the mail, as reply-all (decided; answered: q.legal-request-channel-who-the-mail-reply-goes-to).
 
 ## 10. Open questions on the way
 
 - [q.legal-request-channel-a-link-the-asker-cannot-open](../part-4-requests/legal-request/post-request-created-message.md) (one-way door, answered): The message links to the requester view, and that page lets in only the people its own who-may rule names. A sender the workspace has no user for (Apoorva Ankit ruled such asks are taken) cannot open it. What does that sender get? If no answer: wait.
 - [q.legal-request-channel-does-the-created-message-fit-the-sharing-rule](../part-4-requests/legal-request/post-request-created-message.md) (one-way door, answered): Your 2026-11-23 words let Clavia share in Slack what is on the request's requester view. The request-created message shows the title, the type, who in legal has it, the status and the due date. The requester view names the number, the date sent, the due date, who has it and whether legal waits on the requester; the title and the type are not in that list. Does the message already fit your words? If no answer: wait.
 - [q.legal-request-channel-what-a-reply-must-not-hold](../part-4-requests/legal-request/read-channel-ask.md) (one-way door, answered): Clavia's replies go into rooms with other people in them. Besides what the PM already allowed, what must a reply never hold? If no answer: wait.
+- [q.legal-request-channel-who-the-mail-reply-goes-to](../part-4-requests/legal-request/reply-to-mail-ask.md) (one-way door, answered): A mail ask often has other people on To and Cc, some outside the company. Who gets Clavia's reply? If no answer: wait.
+- [q.legal-request-mail-a-sender-with-no-account-gets-the-link](../part-4-requests/legal-request/post-request-created-message.md) (one-way door, answered): Your words say the "request created" mail has a link to the request's requester view. Nishtha Sharma ruled on 2026-11-21 that a sender with no user in the app gets the request-created message with no link, and on 2026-11-23 that the message to view more in Clavia carries its link for every asker, who signs in. A mail sender in the company with no account: does their "request created" mail have the link? If no answer: wait.
+- [q.legal-request-mail-where-templates-live](../part-4-requests/legal-request/post-request-created-message.md) (one-way door, open): Every mail Clavia sends is made from a template, one per kind of mail, and their look and wording will be added later. Where are the templates kept: fixed in the app, or stored so a legal admin can change their wording later? If no answer: wait.
 - [q.legal-request-channel-a-reply-that-did-not-go-out](../part-4-requests/legal-request/read-channel-ask.md) (two-way door, open): Clavia's reply into a channel or a mail fails or times out. What happens? If no answer: it tries again up to 3 times over a few minutes, then gives up and keeps nothing.
 - [q.legal-request-channel-the-only-message-with-an-action](../part-4-requests/legal-request/post-request-created-message.md) (two-way door, answered): The request-created message is to be the only message in the thread with an action on it. Before the request exists, the same thread may already hold Clavia's two options (one of which, Fill in the request form, has to be a button, since Slack opens a form only from a press) and the confirm before raising. Which messages may carry an action? If no answer: from the request-created message on, it is the only one with an action (its link to the requester view); the two options and the confirm before it keep their own buttons.
 - [q.legal-request-channel-two-yeses](../part-4-requests/legal-request/raise-from-channel.md) (two-way door, open): The person says yes twice, or presses twice. How is the second yes known? If no answer: the run looks for a request whose thread map names this thread, and replies with its number.

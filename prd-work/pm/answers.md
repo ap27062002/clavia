@@ -698,3 +698,16 @@ Copy a question's answer line from questions.md into the table, then fill in who
 | q.legal-repository-import-a-step-fails | Hitansh Chandra | 2026-11-24 | A. After a set time the file is marked Not added, under Could not be read, and the upload ends with its finished card (Atlas LB-1019: a file that never finishes ends as the finished card, never as the cancel message) |
 | q.legal-repository-import-how-long-a-step-may-run | Hitansh Chandra | 2026-11-24 | C (or maybe lesser), leave that decision to the dev team (5 minutes at most, then one more try, so Not added after about 10 minutes) |
 | q.legal-document-filing-shows-as-a-line-on-the-signed-card | Hitansh Chandra (QA, LB-1047) | 2026-11-24 | Show the signed copy straight away: the right pane opens on the signed-copy view (File, Envelope, Download PDF) as soon as the request is Signed. Filing as a status, not a blocker: if the Repository filing is still running, show it as a small status line in that view (e.g. "Filing in the Repository…"). Don't put a full-pane card in front of the signed copy. Say the outcome: when filing finishes, show "Filed in the Repository" with a link to the document. If it fails, show "Couldn't file in the Repository" and the reason. Never vanish silently. Hitansh Chandra filed it on LB-1047 (Atlas e_e5e22c78927d441c92befedc), 24 Nov; Vinay Khatri took it up on 24 Nov |
+| q.legal-request-mail-raises-with-no-confirm | Aashima Chopra | 2026-11-24 | keep it as it is in PRD today |
+| q.legal-request-mail-a-question-is-raised-not-answered | Aashima Chopra | 2026-11-24 | no not always they will become a request, in general questions if clavia can answer no request will be raised |
+| q.legal-request-mail-the-same-ask-twice | Aashima Chopra | 2026-11-24 | it should be split into two if two different reuqest details are given |
+| q.legal-request-mail-thread-id-or-number | Aashima Chopra | 2026-11-24 | thread id |
+| q.legal-request-mail-who-is-the-requester-of-a-forward | Aashima Chopra | 2026-11-24 | the orginal sender is the requester and forwarder is added in CC |
+| q.legal-request-mail-an-outside-sender-is-turned-away | Aashima Chopra | 2026-11-24 | same as slack |
+| q.legal-request-mail-a-forward-of-an-outsiders-mail | Aashima Chopra | 2026-11-24 | original would be requestor |
+| q.legal-activity-mail-a-comment-carries-its-attachments | Aashima Chopra | 2026-11-24 | keep as it as in current PRD, dont change anything |
+| q.legal-activity-mail-a-file-in-a-reply | Aashima Chopra | 2026-11-24 | Ask first, like Slack |
+| q.legal-activity-mail-a-file-from-somebody-copied | Aashima Chopra | 2026-11-24 | Yes, the same as the requester's file |
+| q.legal-request-mail-a-sender-with-no-account-gets-the-link | Aashima Chopra | 2026-11-24 | Yes; they sign in |
+| q.legal-request-mail-the-view-in-clavia-link-in-a-mail | Aashima Chopra | 2026-11-24 | Keep it, as a link to the request in Clavia |
+| q.legal-request-mail-no-template-for-a-self-serve-nda | Aashima Chopra | 2026-11-24 | like it is done in slack flow |

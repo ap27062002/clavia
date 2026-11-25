@@ -13,7 +13,7 @@ Each line names where its words come from. The action's own page is [part-4-requ
 ## In short
 
 - **Who may:** Channel (`actor.channel`).
-- **Started from:** Channel (outside); the action Read a channel ask, say what it is, and wait for the person to let it stand; the action Answer a general ask in the thread, and ask whether it did; the action Reply to a mail ask first, by its kind, and raise it once the sender confirms.
+- **Started from:** Channel (outside); the action Read a channel ask, say what it is, and wait for the person to let it stand; the action Answer a general ask in the thread, and ask whether it did.
 - **Where the code starts it:** `actor.channel`.
 - **Its own rules:** 13 (9 decided, 4 unknown).
 - **Linked things it reaches:** 1 rows. **People part way through:** 0 rows.
@@ -22,7 +22,8 @@ Each line names where its words come from. The action's own page is [part-4-requ
 ## 1. What it does
 
 Not built yet (`ours: no-code-yet`). The raising. It starts when the person who asked lets an
-agreement reading stand, or says a general answer did not do, or confirms a mail ask. It calls the
+agreement reading stand, or says a general answer did not do. A confirmed mail ask is raised by
+legal-request.raise-from-mail since the request of 2026-11-24, with the same rules as here. It calls the
 run every request is made by, legal-intake-settings.legal-intake-create-request, as actor.channel,
 so the request is an ordinary one: a number, a type, routing, a due date and a thread. It says where
 the ask came from. Then it replies in the thread with the request's number and a link, and the

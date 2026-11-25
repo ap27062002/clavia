@@ -89,7 +89,7 @@ None: this thing has no part-way state, so nothing reaches one through it.
 Made by the script into [generated/points-at-me.md](../../generated/points-at-me.md). Not written here.
 
 <!-- made by build.py: start. Do not edit by hand. -->
-**What happens when someone acts on it:** [Say something on a request: a reply the person who asked will read, or a note that stays inside legal](../../answers/legal-activity-legal-intake-add-note.md), [Add a person to a request's deal team, or take them off](../../answers/legal-activity-legal-intake-change-deal-team.md), [Change one field of a request](../../answers/legal-activity-legal-intake-update-field.md), [Post each update the requester view shows into the request's joined Slack thread](../../answers/legal-activity-post-update-to-channel.md), [Send legal's reply to the asker out to the joined channel thread or mail](../../answers/legal-activity-send-reply-to-channel.md), [Bring the asker's answer in a joined thread back into the request](../../answers/legal-activity-take-channel-reply.md).
+**What happens when someone acts on it:** [Say something on a request: a reply the person who asked will read, or a note that stays inside legal](../../answers/legal-activity-legal-intake-add-note.md), [Add a person to a request's deal team, or take them off](../../answers/legal-activity-legal-intake-change-deal-team.md), [Change one field of a request](../../answers/legal-activity-legal-intake-update-field.md), [Post each update the requester view shows into the request's joined Slack thread, or email it in the request's mail thread](../../answers/legal-activity-post-update-to-channel.md), [Send legal's reply to the asker out to the joined channel thread or mail](../../answers/legal-activity-send-reply-to-channel.md), [Bring the asker's answer in a joined thread back into the request](../../answers/legal-activity-take-channel-reply.md).
 
 **Everything that reaches me.** Every action on another thing that changes this thing. The answer and its rule live on the page in the last column.
 
@@ -139,8 +139,12 @@ Made by the script into [generated/points-at-me.md](../../generated/points-at-me
 | the Counterparty kind on Who a legal request waits on (`kind.legal-request-waiting-on.counterparty`) | legal-activity.legal-intake-update-field | [open](../../answers/legal-activity-legal-intake-update-field.md) |
 | the Legal kind on Who a legal request waits on (`kind.legal-request-waiting-on.legal`) | legal-activity.legal-intake-update-field | [open](../../answers/legal-activity-legal-intake-update-field.md) |
 | the Requester kind on Who a legal request waits on (`kind.legal-request-waiting-on.requester`) | legal-activity.legal-intake-update-field | [open](../../answers/legal-activity-legal-intake-update-field.md) |
+| the Update to the requester kind on The mail templates Clavia sends from legal's shared address (`kind.intake-mail-template.update`) | legal-activity.post-update-to-channel | [open](../../answers/legal-activity-post-update-to-channel.md) |
 | Channel (outside) (`actor.channel`) | legal-activity.post-update-to-channel | [open](../../answers/legal-activity-post-update-to-channel.md) |
+| the Message from legal kind on The mail templates Clavia sends from legal's shared address (`kind.intake-mail-template.message-from-legal`) | legal-activity.send-reply-to-channel | [open](../../answers/legal-activity-send-reply-to-channel.md) |
 | the action Say something on a request: a reply the person who asked will read, or a note that stays inside legal (`legal-activity.legal-intake-add-note`) | legal-activity.send-reply-to-channel | [open](../../answers/legal-activity-send-reply-to-channel.md) |
+| the Add this file? kind on The mail templates Clavia sends from legal's shared address (`kind.intake-mail-template.file-ask`) | legal-activity.take-channel-reply | [open](../../answers/legal-activity-take-channel-reply.md) |
+| the Your reply was passed on kind on The mail templates Clavia sends from legal's shared address (`kind.intake-mail-template.passed-on`) | legal-activity.take-channel-reply | [open](../../answers/legal-activity-take-channel-reply.md) |
 | Channel (outside) (`actor.channel`) | legal-activity.take-channel-reply | [open](../../answers/legal-activity-take-channel-reply.md) |
 
 <!-- made by build.py: end -->

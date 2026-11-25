@@ -7,7 +7,7 @@ title: Keep the channel thread on the request, so replies reach the asker
 feature: feat.intake-channels.scope.what-goes-back
 who_may: [actor.channel]
 started_from: []
-started_by: [legal-request.raise-from-channel, legal-request.join-channel-ask, legal-request.submit-slack-form]
+started_by: [legal-request.raise-from-channel, legal-request.join-channel-ask, legal-request.submit-slack-form, legal-request.raise-from-mail]
 touches: []
 writes_fields: [legal-request.f.thread]
 writes_history: []
@@ -26,6 +26,10 @@ old_ids: [legal-request.raise-from-channel.r.the-thread-holds-what-a-reply-needs
 
 ## 1. What it does
 Not built yet (`ours: no-code-yet`). When a channel ask is raised or joined, this run builds the thread map the request keeps in `thread`: what a later reply into the same thread needs, per channel. legal-activity.send-reply-to-channel reads it to send, and legal-activity.take-channel-reply reads it to find the request.
+
+For a mail, the request keeps its mail thread, and a later mail is joined by that thread, never by
+the request number Clavia puts in the subject line, as Aashima Chopra answered in chat on
+2026-11-24.
 
 ## 2. Rules
 
@@ -88,6 +92,66 @@ sources:
   - pm:request-2026-11-21-slack-form-and-updates.md "The thread stays joined to the request."
 ```
 
+#### legal-request.save-channel-thread.r.a-mail-request-keeps-its-mail-thread · A request raised from a mail keeps that mail thread
+**When** a request is raised from a mail, **the system shall** keep the mail thread as the request's thread, so the "request created" mail, legal's updates and messages, and the requester's replies all pass through that one thread.
+
+```rule
+id: legal-request.save-channel-thread.r.a-mail-request-keeps-its-mail-thread
+ears: event
+uses: [legal-request.f.thread]
+cases: [outside]
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+feature: feat.intake-channels.scope.mail-request-created-email
+examples: [legal-request.save-channel-thread.x.omars-later-mail]
+proofs: []
+sources:
+  - pm:request-2026-11-24-intake-by-email.md "Clavia replies in the same email thread"
+  - pm:request-2026-11-24-intake-by-email.md "added to the same request."
+```
+
+#### legal-request.save-channel-thread.r.a-later-mail-is-joined-by-its-thread · A later mail is joined to the request by its mail thread, not by the number in its subject
+**When** a mail arrives in legal's shared address, **the system shall** join it to the request whose mail thread it belongs to, by the mail's own thread id, and **shall not** join it to a request only because that request's number is in its subject line.
+
+```rule
+id: legal-request.save-channel-thread.r.a-later-mail-is-joined-by-its-thread
+ears: event
+uses: [legal-request.f.thread, legal-request.f.number]
+cases: [outside, empty-input]
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: [q.legal-request-mail-thread-id-or-number]
+feature: feat.intake-channels.scope.mail-request-created-email
+examples: [legal-request.save-channel-thread.x.omars-later-mail, legal-request.save-channel-thread.x.a-new-mail-with-the-number]
+proofs: []
+sources:
+  - pm:answers.md "thread id"
+  - pm:request-2026-11-24-intake-by-email.md "The request number goes in the subject line"
+```
+
+#### legal-request.save-channel-thread.r.one-mail-thread-on-several-requests · One mail thread kept on each of the requests it raised
+**When** one mail raised two requests or more, **the system shall** keep its mail thread on each of them, and add a later mail in that thread to the request it names by number or is plainly about, asking the sender which one when Clavia cannot tell.
+
+```rule
+id: legal-request.save-channel-thread.r.one-mail-thread-on-several-requests
+ears: event
+uses: [legal-request.f.thread]
+cases: [outside]
+states: []
+status: unknown
+decision: none
+questions: [q.legal-request-mail-a-thread-with-two-requests]
+level: edge
+feature: feat.intake-channels.scope.mail-request-created-email
+examples: [legal-request.save-channel-thread.x.one-thread-two-requests]
+proofs: []
+sources:
+  - pm:request-2026-11-24-intake-by-email.md "two requests, each with its own details"
+```
+
 ## 3. Examples
 
 ```example
@@ -130,6 +194,48 @@ then:
   - Omar's line comes into RQ-2150
   - Sam's reply goes to the Slack thread, where Omar last wrote
   - read back: the Slack thread shows Sam's reply
+proof: none
+```
+
+```example
+id: legal-request.save-channel-thread.x.omars-later-mail
+rules: [legal-request.save-channel-thread.r.a-mail-request-keeps-its-mail-thread, legal-request.save-channel-thread.r.a-later-mail-is-joined-by-its-thread]
+case: outside
+states: []
+given:
+  - RQ-2202 was raised from Omar's mail thread to legal@acme.example
+when: Omar replies in that thread, with a changed subject "Globex MSA - new version"
+then:
+  - his reply is added to RQ-2202, found by the mail's thread id
+  - read back: RQ-2202's Activity shows Omar's reply marked Gmail
+proof: none
+```
+
+```example
+id: legal-request.save-channel-thread.x.a-new-mail-with-the-number
+rules: [legal-request.save-channel-thread.r.a-later-mail-is-joined-by-its-thread]
+case: empty-input
+states: []
+given:
+  - RQ-2202 is open, joined to Omar's mail thread
+when: Lena starts a new mail, not a reply, with the subject "About RQ-2202"
+then:
+  - it is not joined to RQ-2202; it is read as a new mail ask and gets Clavia's reading
+  - read back: RQ-2202's Activity shows no line from Lena
+proof: none
+```
+
+```example
+id: legal-request.save-channel-thread.x.one-thread-two-requests
+rules: [legal-request.save-channel-thread.r.one-mail-thread-on-several-requests]
+case: outside
+states: []
+given:
+  - one mail thread of Omar's raised RQ-2205 (the Globex NDA) and RQ-2206 (the Initech logo question)
+when: Omar replies in the thread "For the logo question, it is for the January deck"
+then:
+  - his reply is added to RQ-2206 only
+  - read back: RQ-2206's Activity shows the line, and RQ-2205's does not
 proof: none
 ```
 
@@ -188,3 +294,31 @@ status: answered
 answer: the first option, Nishtha Sharma on 2026-11-21 - pm:answers.md "the thread map holds a list of threads; the asker's answer from any of them comes in; legal's reply goes to the one the asker last wrote in". Carried by dec.2026-11-21.the-thread-map-holds-a-list-of-threads
 ```
 
+```question
+id: q.legal-request-mail-thread-id-or-number
+blocks: [legal-request.save-channel-thread.r.a-later-mail-is-joined-by-its-thread]
+ask: Clavia puts the request number in the subject line of its mails, so later mail in the thread is added to the same request. Somebody changes the subject, or starts a new mail with the number in its subject. Which joins the mail to a request: the mail's thread id or the number?
+options: [the thread id, and the number in the subject is only shown | the number in the subject, when the thread id does not match | either one]
+recommended: the thread id, and the number in the subject is only shown
+default_if_no_answer: wait
+door: one-way
+level: edge
+who: the PM, Aashima Chopra
+status: answered
+answer: the first option, Aashima Chopra on 2026-11-24 in chat - pm:answers.md "thread id"
+```
+
+```question
+id: q.legal-request-mail-a-thread-with-two-requests
+blocks: [legal-request.save-channel-thread.r.one-mail-thread-on-several-requests]
+ask: One mail raised two requests, so one mail thread is joined to both. A later reply in that thread: which request does it go to?
+options: [the one it names by number or is plainly about; Clavia asks the sender which one when it cannot tell | both requests | the first request only]
+recommended: the one it names by number or is plainly about; Clavia asks the sender which one when it cannot tell
+default_if_no_answer: wait
+door: one-way
+level: edge
+who: the PM, Aashima Chopra
+status: open
+seen: chat 2026-11-24, Aashima Chopra "if two requests are given with different details two different requests will be raised"
+answer: none
+```
