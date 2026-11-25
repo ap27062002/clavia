@@ -208,20 +208,25 @@ export function ChoiceMenu({
   choices,
   onPick,
   onClose,
+  alignRight = false,
+  className,
 }: {
   anchor: HTMLElement
-  choices: { key: string; name: string; on?: boolean }[]
+  choices: { key: string; name: string; on?: boolean; /** a 15px glyph before the name */ icon?: ReactNode }[]
   onPick: (key: string) => void
   onClose: () => void
+  /** its own width, its right edge on the anchor's right edge, rather than spanning the anchor */
+  alignRight?: boolean
+  className?: string
 }) {
-  const el = usePopover(anchor, onClose, false, undefined, true)
+  const el = usePopover(anchor, onClose, alignRight, undefined, !alignRight)
   useEffect(() => {
     el.current?.querySelector<HTMLElement>('.menu-item')?.focus()
   }, [el])
   return createPortal(
     <div
       ref={el}
-      className="cv-app menu"
+      className={`cv-app menu${className ? ` ${className}` : ''}`}
       role="menu"
       style={{ position: 'fixed' }}
       onClick={(e) => e.stopPropagation()}
@@ -238,6 +243,11 @@ export function ChoiceMenu({
             onPick(c.key)
           }}
         >
+          {c.icon ? (
+            <span className="ic" aria-hidden="true">
+              {c.icon}
+            </span>
+          ) : null}
           <span className="menu-label">{c.name}</span>
           {c.on ? (
             <span className="menu-tick" aria-hidden="true">

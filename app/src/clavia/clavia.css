@@ -3499,6 +3499,12 @@ body[data-bare] .br-pane { display: none; }
 .rqp-tool--icon, .rqp-tool--word { height: 32px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface); box-shadow: 0 1px 1.5px rgba(26,26,24,.035); color: var(--text-soft); }
 .rqp-tool--icon { width: 32px; }
 .rqp-tool--icon:hover, .rqp-tool--word:hover { background: var(--cv-hover); border-color: var(--line-strong); color: var(--text); }
+/* Download while its menu is open (LB-926, Hitansh 24 Nov: #F4F2EF with a #CFC9BF border) */
+.rqp-tool--icon[aria-expanded="true"] { background: var(--bg-sunk); border-color: #CFC9BF; color: var(--text); }
+/* the Download menu: 10px corners, 15px glyphs in the soft text colour (#6B6862) */
+.menu.rqp-dl-menu { border-radius: 10px; }
+.rqp-dl-menu .menu-item .ic { display: grid; place-items: center; width: 15px; height: 15px; color: var(--text-soft); }
+.rqp-dl-menu .menu-item .ic svg { width: 15px; height: 15px; display: block; }
 .rqp-tool--word { margin-left: 0; color: var(--text); }
 /* off (an old PDF comparison, or a run in progress): it reads as off (LB-194) */
 .rqp-tool--word:disabled { opacity: .45; cursor: default; }

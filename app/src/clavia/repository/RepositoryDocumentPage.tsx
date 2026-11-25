@@ -66,6 +66,17 @@ const DownloadIc = () => (
     <path d="M3 13.5h10" />
   </svg>
 )
+/** A page with a seal on its corner, for the certificate of completion in the Download menu
+ * (LB-926, Hitansh 24 Nov: "the file-with-seal icon for \"Download certificate\""). */
+const CertificateIc = () => (
+  <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M9.5 1.75H4.25a1.25 1.25 0 0 0-1.25 1.25v10a1.25 1.25 0 0 0 1.25 1.25H7" />
+    <path d="M9.5 1.75 13 5.25V7" />
+    <path d="M9.5 1.75v3.5H13" />
+    <circle cx="11.5" cy="10.25" r="2.25" />
+    <path d="m10.25 12.2-.5 2.55 1.75-.9 1.75.9-.5-2.55" />
+  </svg>
+)
 /** The switcher's chevron (the prototype's own, proto:prototype/src/repository.js
  * "h('span', { class: 'rqp-ver-c', html: RP_IC("), so the name reads as a control that opens a
  * list (screen.repository-details.switcher "the document's name with a chevron"). */
@@ -285,9 +296,9 @@ type DownloadWhat = 'document' | 'certificate'
 
 /** The two items of the pane's Download menu, in the book's order
  * (screen.repository-details.download-document, screen.repository-details.download-certificate). */
-const DOWNLOAD_CHOICES: { key: DownloadWhat; name: string }[] = [
-  { key: 'document', name: 'Download document' },
-  { key: 'certificate', name: 'Download certificate' },
+const DOWNLOAD_CHOICES: { key: DownloadWhat; name: string; icon: ReactNode }[] = [
+  { key: 'document', name: 'Download document', icon: <DownloadIc /> },
+  { key: 'certificate', name: 'Download certificate', icon: <CertificateIc /> },
 ]
 
 /** The pane header's Download (screen.repository-details.download). A document that keeps a
@@ -309,7 +320,10 @@ function DownloadButton({ hasCertificate, onDownload }: { hasCertificate: boolea
           <DownloadIc />
         </button>
       </Tip>
-      {hasCertificate && anchor && <ChoiceMenu anchor={anchor} onClose={close} choices={DOWNLOAD_CHOICES} onPick={(k) => onDownload(k as DownloadWhat)} />}
+      {hasCertificate && anchor && (
+        // its right edge on the button's, not out toward the × (LB-926, Hitansh 24 Nov)
+        <ChoiceMenu anchor={anchor} onClose={close} choices={DOWNLOAD_CHOICES} onPick={(k) => onDownload(k as DownloadWhat)} alignRight className="rqp-dl-menu" />
+      )}
     </>
   )
 }
