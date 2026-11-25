@@ -109,13 +109,14 @@ const mount = async () => {
   document.body.appendChild(host)
   root = createRoot(host)
   await act(async () => {
+    // the router outside the uploads, as Shell nests them in the app
     root.render(
       createElement(
-        RepositoryUploadsProvider,
-        null,
+        MemoryRouter,
+        { initialEntries: ['/repository'] },
         createElement(
-          MemoryRouter,
-          { initialEntries: ['/repository'] },
+          RepositoryUploadsProvider,
+          null,
           createElement(Routes, null, createElement(Route, { path: '/repository', element: createElement(RepositoryListScreen) })),
         ),
       ),

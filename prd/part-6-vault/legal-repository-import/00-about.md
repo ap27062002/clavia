@@ -698,7 +698,7 @@ proof: none
 ```
 
 #### legal-repository-import.r.the-card-shows-on-the-list-only · The card shows on the Repository list only, and processing carries on elsewhere
-**While** a batch is processing or its card is open, **the system shall** show the card only on the Repository list; if the uploader leaves the Repository for any other page or tab of the app, processing carries on, and the card shows again, as it now stands, when they come back to the list, unless they hid it with its × (legal-repository-import.r.hiding-the-card): then it stays hidden until the batch ends, and the upload notice follows (legal-repository-import.r.the-upload-notice).
+**While** a batch is processing or its card is open, **the system shall** show the card only on the Repository list; if the uploader leaves the Repository for any other page or tab of the app, processing carries on, and the card shows again, as it now stands, when they come back to the list, unless they hid it with its × (legal-repository-import.r.hiding-the-card): then it stays hidden until the batch ends, or until they reload the Repository list while it runs, and the upload notice follows (legal-repository-import.r.the-upload-notice).
 
 ```rule
 id: legal-repository-import.r.the-card-shows-on-the-list-only
@@ -740,7 +740,7 @@ proof: none
 ```
 
 #### legal-repository-import.r.hiding-the-card · The card's × hides it until the batch ends, and processing carries on
-**When** the uploader presses the × on the card while the batch is processing, **the system shall** hide the card and carry on processing, cancelling nothing; the card stays hidden until the batch ends, on the Repository list and after leaving it and coming back, and when the batch ends the upload notice shows (legal-repository-import.r.the-upload-notice) in place of the card.
+**When** the uploader presses the × on the card while the batch is processing, **the system shall** hide the card and carry on processing, cancelling nothing; the card stays hidden until the batch ends, on the Repository list and after leaving it and coming back, unless she reloads the Repository list while the batch still runs, which shows the card again at the step reached, with its ×, Cancel and Show progress; when the batch ends with the card still hidden, the upload notice shows (legal-repository-import.r.the-upload-notice) in place of the card, and on other pages the notice shows as before.
 
 ```rule
 id: legal-repository-import.r.hiding-the-card
@@ -749,20 +749,22 @@ uses: [legal-repository-import.f.batch]
 cases: [state]
 states: []
 status: decided
-decision: dec.2026-11-18.upload-card-hides-and-notifies
+decision: dec.2026-11-25.a-reload-of-the-repository-list-shows-a-hidden-card
 questions: []
-examples: [legal-repository-import.x.priya-hides-the-card]
+examples: [legal-repository-import.x.priya-hides-the-card, legal-repository-import.x.priya-reloads-the-list-while-hidden]
 proofs: []
 sources:
   - pm:request-2026-11-18-repository-upload-together-and-notice.md "When the uploader presses × on the card while the batch is processing, the system shall hide the card and carry on processing; the card stays hidden until the batch ends."
   - pm:request-2026-11-18-repository-upload-together-and-notice.md "Yes, I prefer this."
   - pm:request-2026-11-18-repository-upload-together-and-notice.md "Add: unless the uploader hid it with × (r.hiding-the-card); then it stays hidden until the batch ends, when r.the-upload-notice applies."
+  - pm:request-2026-11-24-repository-upload-qa-round-4.md "After × hides the progress card, reloading the Repository page shows the card again while the upload is still running."
+  - pm:request-2026-11-24-repository-upload-qa-round-4.md "On other pages, the notice works as it does today."
 ```
 
 Ours (`ours: yes`): the × shows only while the batch is processing; the finished card keeps Close and
-has no ×. A card hidden with × cannot be brought back before the batch ends, so Cancel is out of
-reach once it is hidden; the brief's own line that coming back "shows the card again, with Cancel"
-was settled the other way in chat.
+has no ×. Leaving the list and coming back, with no reload, does not bring a hidden card back; the
+round-4 ask names a reload of the Repository page only. A reload there brings the card back, with
+Cancel, so Cancel is in reach again.
 
 ```example
 id: legal-repository-import.x.priya-hides-the-card
@@ -776,6 +778,21 @@ then:
   - the card goes at once, and nothing is cancelled: the 14 files are still checked
   - back on the list no card shows
   - read back: when the batch ends, the upload notice shows on the list, and its "status" link brings back the finished card
+proof: none
+```
+
+```example
+id: legal-repository-import.x.priya-reloads-the-list-while-hidden
+rules: [legal-repository-import.r.hiding-the-card]
+case: state
+states: []
+given:
+  - Priya's upload of 14 files is at its third step, and she has hidden its card with ×
+when: she reloads the Repository list while the batch still runs
+then:
+  - the card shows again at the step reached, with its ×, Cancel and Show progress
+  - when the batch ends the card itself turns to "Processing completed", and no notice shows
+  - read back: had she reloaded Intake instead, the card stays hidden and the notice shows there when the batch ends
 proof: none
 ```
 
@@ -807,9 +824,11 @@ Ours (`ours: yes`): only the uploader sees the notice, as only they see the card
 (legal-repository-import.retry.r.only-the-uploader-retries). A cancelled batch raises none. A run the
 footer's Retry starts is a batch of its own, so it raises its own notice by the same rule. The notice
 lives in the page that started the batch and watches it, as the failed files do
-(legal-repository-import.r.where-a-not-added-line-is-held), so nothing stored has to name the uploader
-at the batch's end, when legal-repository-import.f.started-by is already cleared; after a reload it does
-not show again. A notice closed with × leaves the finished card waiting for the next visit to the list,
+(legal-repository-import.r.where-a-not-added-line-is-held); a reloaded page of the app watches the
+uploader's running batch again, keeps a hide made with × unless the reload is of the Repository
+list (legal-repository-import.r.hiding-the-card), and raises the notice at the end, so nothing stored has to name the uploader
+at the batch's end, when legal-repository-import.f.started-by is already cleared; a notice already shown
+does not show again after a reload. A notice closed with × leaves the finished card waiting for the next visit to the list,
 not dropped: the brief says only what "status" does, and dropping the card would drop the failed files.
 
 ```example

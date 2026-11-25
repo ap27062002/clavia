@@ -37,6 +37,7 @@
 // there; today neither is connected on QA or UAT, so the menu shows Upload Files alone
 // (legal-repository-import.r.files-come-through-the-one-company-connection).
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useLocation } from 'react-router-dom'
 import { toast } from 'sonner'
 import { useUppy, type UploadedFile } from '@unifyapps/app-builder-sdk/hooks/upload'
 import { failureMessage } from '@/data/callable'
@@ -138,6 +139,12 @@ function UploadEngine({ publish, onList }: { publish: (api: UploadsApi | null) =
   const polling = useRef(new Set<string>())
   /** what this tab held before this mount wrote anything: a reload's hide flag (read once) */
   const [held] = useState(readWatch)
+  /** the engine mounted on the Repository list: a reload there ends a hide made with the card's ×
+   *  (legal-repository-import.r.hiding-the-card, dec.2026-11-25.a-reload-of-the-repository-list-shows-a-hidden-card).
+   *  A tab holding a watch mounts the engine at load, so this is where it loaded; a later mount holds
+   *  no watch (`held` is null) and the flag changes nothing. The router matches paths in any case. */
+  const { pathname } = useLocation()
+  const [loadedOnList] = useState(() => pathname.replace(/\/+$/, '').toLowerCase() === '/repository')
   /** each server batch's first failed status read in a row (a read that works clears it) */
   const failSince = useRef(new Map<string, number>())
   /** the server batches a notice was raised for: once per batch */
@@ -455,8 +462,9 @@ function UploadEngine({ publish, onList }: { publish: (api: UploadsApi | null) =
             local: [],
             status: a,
             pending: [],
-            // hidden with its × before the reload: hidden until the batch ends (o.01)
-            hidden: !a.done && held?.batch === a.batch && held.hidden,
+            // hidden with its × before the reload: hidden until the batch ends (o.01), unless the
+            // reload was of the Repository list, which shows the card again (r.hiding-the-card)
+            hidden: !a.done && held?.batch === a.batch && held.hidden && !loadedOnList,
           },
         ])
         // an end this page did not watch raises no notice (check.k.end-after-a-reload)
@@ -468,7 +476,7 @@ function UploadEngine({ publish, onList }: { publish: (api: UploadsApi | null) =
       live = false
       clearTimeout(again)
     }
-  }, [calls, held])
+  }, [calls, held, loadedOnList])
 
   // leaving while files are still being sent (or a sent part's add-files is on its way): the
   // browser's own warning (add-from-device.r.leaving-while-files-are-sent)
@@ -483,8 +491,8 @@ function UploadEngine({ publish, onList }: { publish: (api: UploadsApi | null) =
     return () => window.removeEventListener('beforeunload', warn)
   }, [anySending])
 
-  // this tab keeps the running batch's id and hide flag, so a reload keeps a hidden card hidden and
-  // any Shell page watches the end; the end, Cancel and Close take it away
+  // this tab keeps the running batch's id and hide flag, so a reload of any other page keeps a hidden
+  // card hidden and any Shell page watches the end; the end, Cancel and Close take it away
   const card = batches[0] ?? null
   const watchBatch = card && card.phase !== 'done' ? card.batch : ''
   const watchHidden = !!card?.hidden

@@ -615,13 +615,34 @@ describe('after a reload, and on every Shell page (o.01, check.k.end-after-a-rel
     expect(statusMock.mock.calls.length).toBe(n)
   })
 
-  it('reloaded on the list while hidden: the card stays hidden while the batch runs', async () => {
+  it('reloaded on the list while hidden: the card shows again with its ×, and its end raises no notice (LB-906 round 4)', async () => {
     sessionStorage.setItem(WATCH_KEY, JSON.stringify({ batch: 'b1', hidden: true }))
     statusMock.mockImplementation(async (batch) => running(batch ?? 'b1'))
     await mount('/repository')
     await tick()
+    expect(card()).not.toBeNull()
+    expect(card()!.querySelector('.rp-up-x')).not.toBeNull()
+    expect(button('Cancel')).not.toBeNull()
+    expect(JSON.parse(watch()!)).toEqual({ batch: 'b1', hidden: false })
+    statusMock.mockImplementation(async (batch) => finished(batch ?? 'b1'))
+    await tick()
+    expect(card()?.textContent).toContain('Processing completed')
+    expect(notice()).toBeNull()
+  })
+
+  it('reloaded on Intake while hidden: the card stays hidden on the list too, and the notice shows at the end', async () => {
+    sessionStorage.setItem(WATCH_KEY, JSON.stringify({ batch: 'b1', hidden: true }))
+    statusMock.mockImplementation(async (batch) => running(batch ?? 'b1'))
+    await mount('/intake')
+    await tick()
+    await act(async () => go('/repository'))
+    await flush()
+    await tick()
     expect(card()).toBeNull()
     expect(JSON.parse(watch()!)).toEqual({ batch: 'b1', hidden: true })
+    statusMock.mockImplementation(async (batch) => finished(batch ?? 'b1'))
+    await tick()
+    expect(notice()?.textContent).toBe('Upload process completed · Check status')
   })
 
   it('a batch already ended when the page opens is rebuilt as the finished card with no notice, and the watch goes', async () => {

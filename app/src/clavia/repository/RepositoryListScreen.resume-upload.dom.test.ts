@@ -14,6 +14,7 @@
 // card, with only the backend call and the uploader's own file transport mocked.
 import { act, createElement } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
+import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { AddFilesResult, ImportParsed, StatusAnswer } from '@/data/repositoryImport'
 
@@ -115,7 +116,8 @@ afterEach(async () => {
 
 const mount = async () => {
   await act(async () => {
-    root.render(createElement(RepositoryUploadsProvider, null, createElement(Harness)))
+    // the router outside the uploads, as Shell nests them in the app
+    root.render(createElement(MemoryRouter, { initialEntries: ['/repository'] }, createElement(RepositoryUploadsProvider, null, createElement(Harness))))
   })
   // the mount effect's status() is async: let it settle
   await act(async () => Promise.resolve())

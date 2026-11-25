@@ -679,6 +679,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Who can view a playbook, and its link name, stay the owner's alone — the one thing a Legal Admin does not do on every playbook](decisions/dec.2026-11-23.who-sets-a-playbooks-audience-stays-the-owners.md) | dec.2026-11-23.who-sets-a-playbooks-audience-stays-the-owners | decision | agreed | 0 | 0 | 0 |
 | [A step with no answer for 5 minutes is tried once more, then the file is Not added](decisions/dec.2026-11-24.a-step-with-no-answer-for-5-minutes-is-tried-once-more.md) | dec.2026-11-24.a-step-with-no-answer-for-5-minutes-is-tried-once-more | decision | agreed | 0 | 0 | 0 |
 | [Deployments shows only where the tenant's settings switch turns it on](decisions/dec.2026-11-24.deployments-shows-only-where-the-tenant-turns-it-on.md) | dec.2026-11-24.deployments-shows-only-where-the-tenant-turns-it-on | decision | agreed | 0 | 0 | 0 |
+| [A reload of the Repository list shows a hidden upload card again](decisions/dec.2026-11-25.a-reload-of-the-repository-list-shows-a-hidden-card.md) | dec.2026-11-25.a-reload-of-the-repository-list-shows-a-hidden-card | decision | agreed | 0 | 0 | 0 |
 
 ## conventions
 

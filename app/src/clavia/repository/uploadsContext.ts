@@ -127,8 +127,8 @@ export function useUploadsListInSight(): void {
 
 // ─── What this browser tab keeps of a running batch ───────────────────────────
 // The server batch's id and a yes/no hide flag, no file name, in this tab's session storage only
-// (o.01, hp.hide-and-notice-keyed-by-batch): a reload keeps a hidden card hidden until the batch
-// ends, and any Shell page of this tab boots the uploads to watch the batch's end
+// (o.01, hp.hide-and-notice-keyed-by-batch): a reload of any page but the Repository list keeps a
+// hidden card hidden until the batch ends (r.hiding-the-card), and any Shell page of this tab boots the uploads to watch the batch's end
 // (hp.notice-needs-a-watcher-on-every-shell-page). Each browser tab has its own (hp.two-browser-tabs).
 // It goes when the batch ends, on Cancel and on Close. Storage may be missing or refuse a write
 // (a private window): the page then works as before, without surviving a reload.
