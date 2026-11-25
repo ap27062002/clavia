@@ -7,7 +7,7 @@ title: Bring the asker's answer in a joined thread back into the request
 feature: feat.intake-channels.scope.what-goes-back
 who_may: [actor.channel]
 started_from: [actor.channel]
-started_by: []
+started_by: [legal-request.route-teams-chat-reply]
 touches: [legal-activity.l.request, legal-document.l.request]
 writes_fields: [legal-request.f.counterparty-name, legal-activity.f.request-id, legal-activity.f.who, legal-activity.f.ev, legal-activity.f.what, legal-activity.f.via, legal-activity.f.at, legal-request.f.last-activity-at, legal-document.f.request-id, legal-document.f.title, legal-document.f.versions]
 writes_history: [kind.legal-activity-ev.reply, kind.legal-activity-ev.version]
@@ -463,6 +463,39 @@ sources:
 
 The reply also lands on Activity as a reply line (legal-activity.take-channel-reply.r.a-mail-reply-is-marked-outlook-or-gmail). A file in it is asked about first, from the file-ask template (dec.2026-11-24.clavia-asks-before-adding-a-mail-file).
 
+### Added on 2026-11-25: the requester's answers in Teams
+
+#### legal-activity.take-channel-reply.r.a-teams-reply-is-marked-teams · The requester's Teams reply lands on Activity marked as from Teams, and Clavia confirms it in the conversation
+**When** the requester answers about a request raised from Teams, by replying to the request's post in a channel or by Teams' Reply on one of Clavia's messages about it in a 1:1 chat (legal-request.route-teams-chat-reply), **the system shall** write the reply on the request's Activity marked as from Teams, and confirm in the conversation that it was passed on. A file in it is asked about first, as in Slack (legal-activity.take-channel-reply.r.a-file-in-a-reply-is-added-to-the-request, legal-activity.take-channel-reply.r.a-matching-file-becomes-the-next-version), and somebody else who writes is offered to the deal team, as in Slack (legal-activity.take-channel-reply.r.a-writer-off-the-deal-team-is-offered-to-it).
+
+```rule
+id: legal-activity.take-channel-reply.r.a-teams-reply-is-marked-teams
+ears: event
+uses: [legal-activity.f.via, legal-activity.f.what, legal-activity.f.ev, legal-request.f.thread]
+cases: [outside]
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+feature: feat.intake-channels.scope.teams-the-requester-answers
+examples: [legal-activity.take-channel-reply.x.priya-answers-in-teams]
+proofs: []
+sources:
+  - pm:request-2026-11-25-teams-intake.md "The requester answers by replying to the request's post."
+  - pm:request-2026-11-25-teams-intake.md "The reply lands on the request's Activity, marked as from Teams. Clavia confirms in the conversation that it was passed on."
+  - pm:request-2026-11-25-teams-intake.md "In a 1:1 chat there are no threads, so the requester uses Teams' Reply on one of Clavia's messages about the request."
+  - proto:teams-v1/teams.html "Sent your answer to"
+```
+
+How it looks: Clavia's confirm is one line naming the request, such as "Sent your answer to Sam on
+RQ-2302." when legal had asked, or "Added this to RQ-2302 for Sam." otherwise
+(proto:teams-v1/teams.html "Sent your answer to"; proto:teams-v1/teams.html "Added this to"). Three
+lines of her Teams request are not taken, as she ruled on 2026-11-25: a file in a reply added with no
+ask, a new version added with no ask, and somebody other than the requester counted as coming from
+them with a note only they see. The rules named above stand
+(dec.2026-11-21.clavia-asks-before-adding-a-thread-file, dec.2026-11-21.clavia-asks-before-filing-a-next-version,
+dec.2026-11-21.whoever-posts-a-thread-file-is-asked-about-it, dec.2026-11-21.another-writer-is-offered-to-the-deal-team).
+
 ## 3. Examples
 
 ```example
@@ -661,6 +694,21 @@ when: Kim replies to that email "It is Harbourline Logistics" with the Word file
 then:
   - RQ-2195's counterparty name becomes Harbourline Logistics, and Kim gets one email from the file-ask template; the draft is added as a document on her yes
   - read back: the reopened RQ-2195 shows Harbourline Logistics as its counterparty, and its Documents tab shows the draft once it is added
+proof: none
+```
+
+```example
+id: legal-activity.take-channel-reply.x.priya-answers-in-teams
+rules: [legal-activity.take-channel-reply.r.a-teams-reply-is-marked-teams]
+case: outside
+states: []
+given:
+  - RQ-2302 came from Priya's post in Sales deals; Sam asked "Which entity signs?" as a reply to that post
+when: Priya replies to the post "Acme Ltd", with Acme-signatory.docx attached
+then:
+  - RQ-2302's Activity shows "Acme Ltd" from Priya, marked as from Teams
+  - Clavia replies to the post that it was sent to Sam, and asks Priya whether to add Acme-signatory.docx to the request's documents
+  - read back: RQ-2302's documents do not list Acme-signatory.docx until Priya says yes
 proof: none
 ```
 

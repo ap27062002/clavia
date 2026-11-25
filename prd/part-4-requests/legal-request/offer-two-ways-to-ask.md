@@ -33,8 +33,9 @@ Slack request form (legal-request.open-slack-form). An ask that already says wha
 this step, and a bare tag of Clavia with no words is asked what the person needs instead
 (dec.2026-11-21.a-bare-tag-is-asked-what-it-needs). Nothing is written in the app.
 
-Section 1 of the 2026-11-21 request asks for this, in Slack; Teams and mail stay
-as feat.intake-channels.scope.the-three-in-teams leaves them.
+For Slack, this is what the 2026-11-21 request's first section gives. Her Teams request of 2026-11-25 asks the
+same in Teams (legal-request.offer-two-ways-to-ask.r.the-same-two-ways-in-teams); mail has its own
+ask for details (legal-request.ask-for-mail-details).
 
 ## 2. Rules
 
@@ -103,7 +104,7 @@ sources:
 ```
 
 #### legal-request.offer-two-ways-to-ask.r.the-form-option-opens-the-form · The form option opens the Slack request form
-**When** the person picks the form option, **the system shall** open the Slack request form through legal-request.open-slack-form.
+**When** the person picks the form option, **the system shall** open the Slack request form through legal-request.open-slack-form, carrying the thread the two options were offered in, so the request it makes answers in that thread and stays joined to it.
 
 ```rule
 id: legal-request.offer-two-ways-to-ask.r.the-form-option-opens-the-form
@@ -112,12 +113,14 @@ uses: [legal-request.f.source]
 cases: [outside]
 states: []
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-11-25.a-form-started-in-a-channel-stays-in-that-thread
 questions: []
 examples: [legal-request.offer-two-ways-to-ask.x.priya-picks-the-form]
 proofs: []
 sources:
   - pm:request-2026-11-21-slack-form-and-updates.md "The form opens from Slack's create shortcut, or from the option Clavia gives in section 1."
+  - pm:request-2026-11-25-form-from-a-channel.md "If a request is started in a channel and the person then fills in the form"
+  - pm:request-2026-11-25-form-from-a-channel.md "Channel thread too"
 ```
 
 #### legal-request.offer-two-ways-to-ask.r.what-counts-as-asking-to-create · What counts as asking to create a request with no subject
@@ -207,6 +210,39 @@ sources:
   - pm:answers.md "seven, so a working week covers somebody who asked on a Friday and read it on the Monday"
 ```
 
+### Added on 2026-11-25: the same two ways in Teams
+
+#### legal-request.offer-two-ways-to-ask.r.the-same-two-ways-in-teams · In Teams, an ask to create a request with no subject gets the same two options
+**When** somebody asks Clavia in Teams, in a channel or a chat, to create a request without saying what it is for, **the system shall** reply with two options, type the details in the conversation or open the request form; **shall** take their next message as the ask when they type; **shall** open the Teams request form (legal-request.open-teams-form) when they pick the form, carrying the post or chat the options were offered in, so the request it makes answers there and stays joined to it; and **shall** go straight to the reading when the first message already says what they need.
+
+```rule
+id: legal-request.offer-two-ways-to-ask.r.the-same-two-ways-in-teams
+ears: event
+uses: [legal-request.f.where]
+cases: [outside]
+states: []
+status: decided
+decision: dec.2026-11-25.a-form-started-in-a-channel-stays-in-that-thread
+questions: []
+feature: feat.intake-channels.scope.teams-two-ways
+examples: [legal-request.offer-two-ways-to-ask.x.omar-asks-in-teams]
+proofs: []
+sources:
+  - pm:request-2026-11-25-teams-intake.md "type the details in the conversation;"
+  - pm:request-2026-11-25-teams-intake.md "open the request form."
+  - pm:request-2026-11-25-teams-intake.md "If they type the details, Clavia takes their next message as the request."
+  - pm:request-2026-11-25-teams-intake.md "If the first message already says what they need, Clavia goes straight to reading it."
+  - proto:teams-v1/teams.html "Sure. What do you need from legal? Tell me here, or use the request form."
+  - pm:request-2026-11-25-form-from-a-channel.md "If a request is started in a channel and the person then fills in the form"
+  - pm:request-2026-11-25-form-from-a-channel.md "Channel thread too"
+```
+
+How it looks: one reply, "Sure. What do you need from legal? Tell me here, or use the request
+form.", with one button, Open the request form, her words and the prototype's alike
+(proto:teams-v1/teams.html "Open the request form"). In a channel it is a reply to the post; in a
+1:1 chat it is in the chat. The rules above for who picks, a bare tag and options nobody picks hold
+in Teams as in Slack.
+
 ## 3. Examples
 
 ```example
@@ -263,7 +299,7 @@ given:
 when: Priya presses Fill in the request form
 then:
   - the Slack request form opens for Priya, asking what she needs
-  - read back: the form shows the two choices, Ask legal a question and Get a contract drafted or reviewed
+  - read back: the form shows the two choices, Ask legal a question and Get a contract drafted or reviewed; once she submits it, the request-created message is in the #deal-acme thread, not in her direct message with Clavia
 proof: none
 ```
 
@@ -306,6 +342,21 @@ when: Priya replies with the details twelve days later
 then:
   - her line is read as a fresh ask
   - read back: the Intake list shows nothing raised in the twelve days between
+proof: none
+```
+
+```example
+id: legal-request.offer-two-ways-to-ask.x.omar-asks-in-teams
+rules: [legal-request.offer-two-ways-to-ask.r.the-same-two-ways-in-teams]
+case: outside
+states: []
+given:
+  - Teams is connected, and Omar is in the channel Partnerships
+when: Omar writes "@Clavia can you create a request for me?" in Partnerships, and then replies "Review the Halcyon NDA, it is theirs"
+then:
+  - Clavia replies to his post with the two options and the Open the request form button
+  - his reply is taken as the ask and goes to the reading, which shows its confirm card
+  - read back: the Intake list shows no new request until Omar presses Raise request
 proof: none
 ```
 

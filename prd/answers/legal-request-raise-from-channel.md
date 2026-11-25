@@ -15,7 +15,7 @@ Each line names where its words come from. The action's own page is [part-4-requ
 - **Who may:** Channel (`actor.channel`).
 - **Started from:** Channel (outside); the action Read a channel ask, say what it is, and wait for the person to let it stand; the action Answer a general ask in the thread, and ask whether it did.
 - **Where the code starts it:** `actor.channel`.
-- **Its own rules:** 13 (9 decided, 4 unknown).
+- **Its own rules:** 14 (10 decided, 4 unknown).
 - **Linked things it reaches:** 1 rows. **People part way through:** 0 rows.
 - **At a glance:** legal-request.l.submitter → keep. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
 
@@ -102,6 +102,12 @@ When the same person asked the same thing a short while ago, it joins that reque
 **When** Clavia cannot answer a general ask and offers to raise it as a request, **the system shall** raise it only after the person who asked confirms, showing the title, type and details as for any confirm.
 - Status: decided.
 - Example legal-request.raise-from-channel.x.a-question-nothing-covers: Given Omar asked in #ask-legal whether a Brazilian supplier needs a local data addendum, and no playbook, clause or signed contract covers it. When Clavia says it found nothing and offers to raise a request. Then nothing is raised until Omar confirms the title, type and details Clavia shows; read back: the Intake list shows the request only after Omar's confirm.
+
+#### legal-request.raise-from-channel.r.the-teams-confirm-card · In Teams, a message ask is confirmed on a card with Raise request and Not now
+**When** a person gives the details of an ask in a Teams message, in a channel or a chat, **the system shall** show a confirm card with what it will raise, the title, the type and the details it read, and two actions, Raise request and Not now; Raise request raises it as legal-request.raise-from-channel.r.the-confirm-shows-title-type-and-details says, and Not now raises nothing. A request from the Teams form gets no card (legal-request.submit-slack-form.r.the-teams-form-submits-the-same-way).
+- Status: decided.
+- Example legal-request.raise-from-channel.x.omar-presses-not-now-in-teams: Given Omar tagged Clavia in the Teams channel Partnerships with "Review the Halcyon NDA, it is theirs". When Clavia shows the confirm card, titled Halcyon NDA review, and Omar presses Not now. Then nothing is raised, and the card says it was not raised; read back: the Intake list shows no Halcyon request.
+- Example legal-request.raise-from-channel.x.priya-raises-in-teams: Given Priya wrote "Can legal look at the Northwind order form? need it by Friday" in her 1:1 chat with Clavia, with the order form attached. When Clavia shows the confirm card and Priya presses Raise request. Then RQ-2302 is raised with the card's title, type and details, Source Teams; read back: the Intake list shows RQ-2302 with Source Teams, and Priya's chat holds its request-created card.
 
 ## 3. What happens to linked things
 

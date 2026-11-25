@@ -13,15 +13,16 @@ Each line names where its words come from. The action's own page is [part-4-requ
 ## In short
 
 - **Who may:** Channel (`actor.channel`).
-- **Started from:** the Request created kind on The mail templates Clavia sends from legal's shared address; the action Raise a request from a channel ask, and reply in the thread with its number and link; the action Submit the Slack request form and raise the request from it; the action Raise a request from a mail to legal's shared address once the sender confirms.
-- **Its own rules:** 16 (15 decided, 1 unknown).
+- **Started from:** the Request created kind on The mail templates Clavia sends from legal's shared address; the action Raise a request from a channel ask, and reply in the thread with its number and link; the action Submit the Slack or Teams request form and raise the request from it; the action Raise a request from a mail to legal's shared address once the sender confirms.
+- **Its own rules:** 18 (17 decided, 1 unknown).
 - **Linked things it reaches:** 0 rows. **People part way through:** 0 rows.
 
 ## 1. What it does
 
 Not built yet (`ours: no-code-yet`). Once a request is made from Slack, Clavia posts one standard
-"request created" message: in the thread the ask came from, or, for the Slack form, in the person's
-direct message with Clavia. It shows the request's number and key details and links to the
+"request created" message: in the thread the ask came from, also when a person started in a channel thread and finished on the
+form, or, for a request made straight from the Slack form, in the person's
+direct message with Clavia (dec.2026-11-25.a-form-started-in-a-channel-stays-in-that-thread). It shows the request's number and key details and links to the
 request's requester view. The thread stays joined to the request
 (legal-request.save-channel-thread). It is the message legal-request.raise-from-channel.r.replies-with-the-number-and-a-link
 names, given one standard shape by Nishtha Sharma's request of 2026-11-21, section 4.
@@ -44,8 +45,8 @@ prototype page to quote yet.
 - Example legal-request.post-request-created-message.x.rq-2140-in-the-thread: Given Priya let the reading "an NDA with Acme" stand in #deal-acme, and RQ-2140 was made, routed to Sam, due 28 November. When the request-created message is posted. Then Priya's thread shows "RQ-2140 created", with Request NDA with Acme, Type NDA, Status New, Assigned to Sam and Due date 28 November, and one View in Clavia button to RQ-2140's requester view; read back: the link opens RQ-2140's requester view, and no later message from Clavia in the thread carries an action.
 - Example legal-request.post-request-created-message.x.rq-2160-in-the-dm: Given Priya submitted the Slack form, Ask legal a question, and RQ-2160 was made with nobody assigned. When the request-created message is posted. Then Priya's direct message with Clavia shows "RQ-2160 created" in the same shape, with Assigned to Not assigned yet, and no Due date field; read back: the message is in Priya's direct message with Clavia and in no channel.
 
-#### legal-request.post-request-created-message.r.where-it-goes · In the thread the ask came from, or in the direct message for the form
-**When** the request-created message is posted, **the system shall** post it in the same thread the ask came from, or, for a request raised from the Slack form, in the person's direct message with Clavia.
+#### legal-request.post-request-created-message.r.where-it-goes · In the thread the ask came from, or in the direct message for a form with no channel message
+**When** the request-created message is posted, **the system shall** post it in the same thread the ask came from, also when the person started in a channel thread and then filled in the Slack form from Clavia's two options; only for a request made straight from the Slack form, with no channel message to start from, **shall** it post it in the person's direct message with Clavia.
 - Status: decided.
 - Example legal-request.post-request-created-message.x.rq-2140-in-the-thread: Given Priya let the reading "an NDA with Acme" stand in #deal-acme, and RQ-2140 was made, routed to Sam, due 28 November. When the request-created message is posted. Then Priya's thread shows "RQ-2140 created", with Request NDA with Acme, Type NDA, Status New, Assigned to Sam and Due date 28 November, and one View in Clavia button to RQ-2140's requester view; read back: the link opens RQ-2140's requester view, and no later message from Clavia in the thread carries an action.
 - Example legal-request.post-request-created-message.x.rq-2160-in-the-dm: Given Priya submitted the Slack form, Ask legal a question, and RQ-2160 was made with nobody assigned. When the request-created message is posted. Then Priya's direct message with Clavia shows "RQ-2160 created" in the same shape, with Assigned to Not assigned yet, and no Due date field; read back: the message is in Priya's direct message with Clavia and in no channel.
@@ -121,6 +122,16 @@ prototype page to quote yet.
 **When** Clavia makes a mail from a template, **the system shall** read the template fixed in the app, its look and wording taken from the prototype once it is there, and **shall** offer no admin a way to edit it.
 - Status: unknown; open: q.legal-request-mail-where-templates-live.
 - Example legal-request.post-request-created-message.x.rq-2202-by-mail: Given Omar mailed "Please review the attached Globex MSA" to legal@acme.example on Gmail, replied "yes", and RQ-2202 was raised, routed to Sam. When the "request created" mail is sent. Then Omar's mail thread gets a reply with the subject "RE: Please review the attached Globex MSA [RQ-2202]"; it is made from the request-created template, in bold and a table: Request Review of the Globex MSA, Type Contract review, Status New, Assigned to Sam, and one link to RQ-2202's requester view; Sam's later message to Omar in that thread also has RQ-2202 in its subject, and no link to the requester view; read back: the link opens RQ-2202's requester view, and the thread holds one mail with that link.
+
+#### legal-request.post-request-created-message.r.where-the-teams-card-goes · In Teams, the card goes as a reply to the post, in the 1:1 chat, or for a form with no channel message in the person's 1:1 chat with Clavia
+**When** a request is raised from Teams, **the system shall** post its request-created card as a reply to the post in a channel, also when the person started there and then filled in the form from Clavia's two options, and in the chat itself for a 1:1 chat, also when the person filled in the form from Clavia's two options there.
+- Status: decided.
+- Example legal-request.post-request-created-message.x.rq-2301-in-teams: Given in her 1:1 chat with Clavia, Priya opens the request form from Clavia's option and submits it, asking legal a question with no due date. When RQ-2301 is raised. Then Priya's 1:1 chat with Clavia gets one card, RQ-2301 created, with Request, Type, Status New and Assigned to Not assigned yet, and the View in Clavia button; no Teams channel gets anything; read back: View in Clavia opens RQ-2301's requester view; the card is the only message in her chat with a button on it.
+
+#### legal-request.post-request-created-message.r.the-teams-card · The Teams card shows the number and key details, links to the requester view, and is the only card with an action
+**When** the request-created card is posted in Teams, **the system shall** show the request's number and its key details (legal-request.post-request-created-message.r.which-key-details), link to the request's requester view in Clavia, and be the only card in the conversation with an action on it from then on; the link follows legal-request.post-request-created-message.r.a-link-the-asker-cannot-open as in Slack.
+- Status: decided.
+- Example legal-request.post-request-created-message.x.rq-2301-in-teams: Given in her 1:1 chat with Clavia, Priya opens the request form from Clavia's option and submits it, asking legal a question with no due date. When RQ-2301 is raised. Then Priya's 1:1 chat with Clavia gets one card, RQ-2301 created, with Request, Type, Status New and Assigned to Not assigned yet, and the View in Clavia button; no Teams channel gets anything; read back: View in Clavia opens RQ-2301's requester view; the card is the only message in her chat with a button on it.
 
 ## 3. What happens to linked things
 

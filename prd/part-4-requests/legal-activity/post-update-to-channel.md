@@ -3,7 +3,7 @@ id: legal-activity.post-update-to-channel
 kind: action
 thing: legal-activity
 verb: domain
-title: Post each update the requester view shows into the request's joined Slack thread, or email it in the request's mail thread
+title: Post each update the requester view shows into the request's joined Slack thread or Teams conversation, or email it in the request's mail thread
 feature: feat.intake-channels.scope.what-goes-back
 who_may: [actor.channel]
 started_from: [actor.channel]
@@ -18,7 +18,7 @@ status: draft
 old_ids: []
 ---
 
-# Post each update the requester view shows into the request's joined Slack thread, or email it in the request's mail thread
+# Post each update the requester view shows into the request's joined Slack thread or Teams conversation, or email it in the request's mail thread
 
 <!-- made by build.py: start. Do not edit by hand. -->
 > **Full answer:** [answers/legal-activity-post-update-to-channel.md](../../answers/legal-activity-post-update-to-channel.md) joins this page with every linked thing, person part way through, kind, trigger and question it reaches.
@@ -376,6 +376,42 @@ question is answered: legal-activity.post-update-to-channel.r.no-file-in-a-direc
 not changed. Aashima Chopra first answered in chat that the file goes by her rule, to everyone on the
 mail, and then said she will confirm it later, so the question stays open.
 
+### Added on 2026-11-25: updates in Teams
+
+#### legal-activity.post-update-to-channel.r.every-requester-view-update-goes-to-teams · In Teams, every requester-view update is sent as a reply to the request's post, or in the 1:1 chat naming the request
+**When** an update appears on the requester view of a request raised from Teams, **the system shall** send it to the requester in Teams, as a reply to the request's post in a channel, or in the 1:1 chat itself, naming the request; as one line saying what happened plus at most one plain sentence; with nothing that is not on the requester view; and, as in Slack, with no update and no file for a document legal shares (legal-activity.post-update-to-channel.r.no-file-in-a-direct-message-either).
+
+```rule
+id: legal-activity.post-update-to-channel.r.every-requester-view-update-goes-to-teams
+ears: event
+uses: [legal-request.f.thread, legal-request.f.source]
+cases: [outside]
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+feature: feat.intake-channels.scope.teams-updates-to-the-requester
+examples: [legal-activity.post-update-to-channel.x.sam-picks-up-two-teams-requests]
+proofs: []
+sources:
+  - pm:request-2026-11-25-teams-intake.md "Every update that appears on the request's requester view in Clavia is sent to the requester in Teams:"
+  - pm:request-2026-11-25-teams-intake.md "in a channel, as a reply to the request's post;"
+  - pm:request-2026-11-25-teams-intake.md "in a 1:1 chat, in the chat itself, naming the request."
+  - pm:request-2026-11-25-teams-intake.md "Nothing that isn't on the requester view is sent."
+  - pm:request-2026-11-25-teams-intake.md "Each update is one line saying what happened, plus at most one plain sentence."
+  - proto:teams-v1/teams.html "is working on it."
+```
+
+How it looks: a short message from Clavia whose first words are in bold: "Sam has picked this up";
+"In progress" with "Sam is working on it."; "Completed" with "Sam has closed this in Clavia."; and
+"Cancelled" with "This request was cancelled in Clavia."
+(proto:teams-v1/teams.html "has picked this up*"; proto:teams-v1/teams.html "has closed this in Clavia.";
+proto:teams-v1/teams.html "This request was cancelled in Clavia."). In a 1:1 chat the line also names
+the request's number. Her Teams request also listed documents and new versions legal shares, with
+the file attached; that line is not taken, as she ruled on 2026-11-25, and a shared document posts no
+update and no file (dec.2026-11-23.a-shared-document-posts-no-update). An update sent in a 1:1 chat
+also shows in the requester's Activity feed (legal-activity.notify-teams-activity-feed).
+
 ## 3. Examples
 
 ```example
@@ -454,7 +490,7 @@ rules: [legal-activity.post-update-to-channel.r.no-file-in-a-direct-message-eith
 case: outside-must-not-hold
 states: []
 given:
-  - RQ-2160 was raised from the Slack form, so its thread is Priya's direct message with Clavia
+  - RQ-2160 was raised from the Slack form opened from the create shortcut, so its thread is Priya's direct message with Clavia
 when: Sam shares version 3 of the Acme NDA on RQ-2160
 then:
   - nothing is posted in Priya's direct message, and no file goes
@@ -517,6 +553,22 @@ then:
   - with the recommended answer, one update email goes reply-all in the thread to Kim and Joe with the Word file of version 2 attached
   - until q.legal-activity-mail-a-shared-document-is-emailed-with-its-file is answered, nothing is emailed, as dec.2026-11-23.a-shared-document-posts-no-update says
   - read back: the mail thread holds one email with the file, or, until the answer, none
+proof: none
+```
+
+```example
+id: legal-activity.post-update-to-channel.x.sam-picks-up-two-teams-requests
+rules: [legal-activity.post-update-to-channel.r.every-requester-view-update-goes-to-teams]
+case: outside
+states: []
+given:
+  - RQ-2302 came from Priya's post in the Teams channel Sales deals; RQ-2301 came from her Teams form
+when: Sam assigns both to himself, writes an internal note on RQ-2302, and shares a draft on RQ-2301
+then:
+  - a reply to Priya's post in Sales deals says "Sam has picked this up"
+  - Priya's 1:1 chat with Clavia gets "Sam has picked up RQ-2301", naming the request
+  - neither Sam's note nor the draft is sent, and no file leaves the app
+  - read back: RQ-2301's requester view lists the draft; Priya's chat holds no file
 proof: none
 ```
 

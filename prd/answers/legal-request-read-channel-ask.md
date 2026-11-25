@@ -38,7 +38,7 @@ legal-request.read-channel-ask.r.what-a-reply-must-not-hold stands beside it unc
 ## 2. Rules it follows
 
 #### legal-request.read-channel-ask.r.legals-own-channel-asks-first · In legal's own channel, the first reply asks only whether the message was for legal
-**When** a message arrives in legal's own channel, **the system shall** reply in a thread under it asking only whether the message was for legal, and **shall** read which kind of ask it is once somebody in that thread says yes.
+**When** a message arrives in legal's own channel, in Slack or in legal's own Teams channel, named by a Legal Admin, **the system shall** reply in a thread under it asking only whether the message was for legal, and **shall** read which kind of ask it is once somebody in that thread says yes.
 - Status: decided.
 - Example legal-request.read-channel-ask.x.chatter-in-ask-legal: Given #ask-legal is legal's own channel. When Omar writes "thanks all" in #ask-legal. Then Clavia replies in a thread under it "Was this for legal?"; nobody answers, so nothing else happens; read back: the Intake list shows no new request, and the thread holds one reply.
 - Example legal-request.read-channel-ask.x.yes-it-was-for-legal: Given #ask-legal is legal's own channel; Clavia asked "Was this for legal?" under Omar's message "need the Globex MSA reviewed". When Omar replies "yes". Then Clavia reads the message and says "I read this as an agreement to review: the Globex MSA. Raise it as a request?"; read back: the thread now holds the question and the reading, and still no request.

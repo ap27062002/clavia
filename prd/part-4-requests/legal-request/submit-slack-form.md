@@ -3,11 +3,11 @@ id: legal-request.submit-slack-form
 kind: action
 thing: legal-request
 verb: domain
-title: Submit the Slack request form and raise the request from it
+title: Submit the Slack or Teams request form and raise the request from it
 feature: feat.intake-channels.scope.the-slack-form
 who_may: [actor.channel]
 started_from: [actor.channel]
-started_by: [legal-request.open-slack-form]
+started_by: [legal-request.open-slack-form, legal-request.open-teams-form]
 touches: [legal-request.l.submitter, legal-request.l.templates, legal-document.l.request]
 writes_fields: [legal-request.f.source, legal-request.f.where, legal-request.f.thread, legal-request.f.submitter, legal-request.f.title, legal-request.f.detail, legal-request.f.summary, legal-request.f.type, legal-request.f.template-ids, legal-request.f.paper, legal-request.f.counterparty-name, legal-request.f.counterparty, legal-request.f.due, legal-request.f.needed-by, legal-document.f.request-id, legal-document.f.title, legal-document.f.versions, legal-activity.f.request-id, legal-activity.f.who, legal-activity.f.ev, legal-activity.f.what, legal-activity.f.at]
 writes_history: [kind.legal-activity-ev.submit, kind.legal-activity-ev.clavia, kind.legal-activity-ev.version]
@@ -18,7 +18,7 @@ status: draft
 old_ids: []
 ---
 
-# Submit the Slack request form and raise the request from it
+# Submit the Slack or Teams request form and raise the request from it
 
 <!-- made by build.py: start. Do not edit by hand. -->
 > **Full answer:** [answers/legal-request-submit-slack-form.md](../../answers/legal-request-submit-slack-form.md) joins this page with every linked thing, person part way through, kind, trigger and question it reaches.
@@ -28,9 +28,11 @@ old_ids: []
 Not built yet (`ours: no-code-yet`). The person submits the Slack request form
 (legal-request.open-slack-form). The request is made by the one create run, as for every channel
 ask, with source Slack. Uploaded files become the request's documents, and a chosen template becomes
-its first draft. Then Clavia posts the request-created message in the person's direct message with
-Clavia (legal-request.post-request-created-message), and that direct message is the request's thread
-(legal-request.save-channel-thread.r.a-form-request-is-joined-to-the-dm).
+its first draft. Then Clavia posts the request-created message in the channel thread the form was opened from, when
+the person started there, or else in the person's direct message with Clavia
+(legal-request.post-request-created-message), and that thread or direct message is the request's thread
+(legal-request.save-channel-thread.r.a-form-request-is-joined-to-the-dm,
+dec.2026-11-25.a-form-started-in-a-channel-stays-in-that-thread).
 
 Two of Nishtha Sharma's words met a decision of Apoorva Ankit's, and she answered both on cards on
 2026-11-21. The form raises at once, with no reading shown and no confirm, because the fields are the
@@ -367,6 +369,37 @@ sources:
   - pm:answers.md "anybody in the connected workspace, matched to a user by address as on every doorway, and kept as a name and an address when no user has it"
 ```
 
+### Added on 2026-11-25: the request form inside Teams
+
+#### legal-request.submit-slack-form.r.the-teams-form-submits-the-same-way · The Teams form is submitted as the Slack form is: it raises at once, with no confirm card
+**When** a person submits Clavia's request form inside Teams, **the system shall** raise the request straight away by the rules of this page, with no confirm card: its uploaded files become its documents, a chosen template becomes its first draft, and with no due date it has none, which legal sets later; its source is Teams, and its request-created card goes where legal-request.post-request-created-message.r.where-the-teams-card-goes says: in the post or chat the form was opened from.
+
+```rule
+id: legal-request.submit-slack-form.r.the-teams-form-submits-the-same-way
+ears: event
+uses: [legal-request.f.source, legal-request.f.due, legal-request.f.thread, legal-request.f.template-ids]
+cases: [outside, empty-input]
+states: []
+status: decided
+decision: dec.2026-11-25.a-form-started-in-a-channel-stays-in-that-thread
+questions: []
+feature: feat.intake-channels.scope.teams-form
+examples: [legal-request.submit-slack-form.x.priya-submits-in-teams]
+proofs: []
+sources:
+  - pm:request-2026-11-25-teams-intake.md "Submitting raises the request straight away. The form doesn't need the confirm card in section 5."
+  - pm:request-2026-11-25-teams-intake.md "Uploaded files become the request's documents."
+  - pm:request-2026-11-25-teams-intake.md "A chosen template becomes the request's first draft."
+  - pm:request-2026-11-25-teams-intake.md "If no due date is given, the request has none, and legal sets it later."
+  - pm:request-2026-11-25-teams-intake.md "from the form, in the person's 1:1 chat with Clavia."
+  - pm:request-2026-11-25-form-from-a-channel.md "If a request is started in a channel and the person then fills in the form"
+  - pm:request-2026-11-25-form-from-a-channel.md "only a request made straight from the form, with no channel message to start from, gets it in the person's direct message with Clavia."
+```
+
+Her Teams words say for Teams what dec.2026-11-21.the-slack-form-raises-at-once and
+dec.2026-11-21.a-form-with-no-due-date-has-none say for Slack. The prototype fills in a due date
+five days on when none is given; that is not taken.
+
 ## 3. Examples
 
 ```example
@@ -467,6 +500,20 @@ when: the submission ends with no answer from the run
 then:
   - Clavia tells Priya in her direct message that the request was not raised, with her words, and she may submit again
   - read back: the Intake list shows no half-made request
+proof: none
+```
+
+```example
+id: legal-request.submit-slack-form.x.priya-submits-in-teams
+rules: [legal-request.submit-slack-form.r.the-teams-form-submits-the-same-way]
+case: outside
+states: []
+given:
+  - Priya opened the form from Clavia's option in her 1:1 chat with Clavia and picked Get a contract drafted or reviewed
+when: she submits the title "Northwind order form", Their paper with Northwind-order-form.docx, the counterparty Northwind, and no due date
+then:
+  - RQ-2303 is raised at once, with no confirm card, Source Teams, Northwind-order-form.docx as its document and no due date
+  - read back: the Intake list shows RQ-2303 with No due date, and Priya's 1:1 chat with Clavia holds its request-created card
 proof: none
 ```
 

@@ -72,8 +72,8 @@ sources:
   - pm:answers.md "the thread map holds a list of threads; the asker's answer from any of them comes in; legal's reply goes to the one the asker last wrote in"
 ```
 
-#### legal-request.save-channel-thread.r.a-form-request-is-joined-to-the-dm · A request raised from the Slack form is joined to the person's direct message with Clavia
-**When** a request is raised from the Slack request form, **the system shall** keep the person's direct message with Clavia as the request's thread, so the request-created message, legal's messages and the person's answers all pass through that direct message.
+#### legal-request.save-channel-thread.r.a-form-request-is-joined-to-the-dm · A request made straight from the Slack form is joined to the person's direct message with Clavia; one started in a channel thread stays joined to that thread
+**When** a request is raised from the Slack request form opened straight from Slack's create shortcut, with no channel message to start from, **the system shall** keep the person's direct message with Clavia as the request's thread, so the request-created message, legal's messages and the person's answers all pass through that direct message; a form opened from Clavia's two options in a channel thread keeps that channel thread as the request's thread instead, for the request-created message, every update, legal's messages and the person's replies.
 
 ```rule
 id: legal-request.save-channel-thread.r.a-form-request-is-joined-to-the-dm
@@ -82,7 +82,7 @@ uses: [legal-request.f.thread]
 cases: [outside]
 states: []
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-11-25.a-form-started-in-a-channel-stays-in-that-thread
 questions: []
 feature: feat.intake-channels.scope.the-request-created-message
 examples: [legal-request.save-channel-thread.x.the-form-thread-is-the-dm]
@@ -90,6 +90,9 @@ proofs: []
 sources:
   - pm:request-2026-11-21-slack-form-and-updates.md "or, for the form, in the person's direct message with Clavia."
   - pm:request-2026-11-21-slack-form-and-updates.md "The thread stays joined to the request."
+  - pm:request-2026-11-25-form-from-a-channel.md "If a request is started in a channel and the person then fills in the form"
+  - pm:request-2026-11-25-form-from-a-channel.md "only a request made straight from the form, with no channel message to start from, gets it in the person's direct message with Clavia."
+  - pm:request-2026-11-25-form-from-a-channel.md "Channel thread too"
 ```
 
 #### legal-request.save-channel-thread.r.a-mail-request-keeps-its-mail-thread · A request raised from a mail keeps that mail thread
@@ -152,6 +155,51 @@ sources:
   - pm:request-2026-11-24-intake-by-email.md "two requests, each with its own details"
 ```
 
+### Added on 2026-11-25: a Teams request's post or 1:1 chat
+
+#### legal-request.save-channel-thread.r.a-teams-request-is-joined-to-its-post-or-chat · A Teams request is joined to its post's replies, or to the person's 1:1 chat with Clavia
+**When** a request is raised from Teams, **the system shall** keep as its thread the replies to the post it came from in a channel, also when the person then filled in the form from Clavia's two options there, or the person's 1:1 chat with Clavia when it came from that chat, also when the person filled in the form from Clavia's two options there, so the card, every update, legal's messages and any reply to them stay joined to the request.
+
+```rule
+id: legal-request.save-channel-thread.r.a-teams-request-is-joined-to-its-post-or-chat
+ears: event
+uses: [legal-request.f.thread]
+cases: [outside]
+states: []
+status: decided
+decision: dec.2026-11-25.a-form-started-in-a-channel-stays-in-that-thread
+questions: []
+feature: feat.intake-channels.scope.teams-the-requester-answers
+examples: [legal-request.save-channel-thread.x.priya-teams-form-request]
+proofs: []
+sources:
+  - pm:request-2026-11-25-teams-intake.md "In a 1:1 chat, the card and any reply to it stay joined to the request."
+  - pm:request-2026-11-25-teams-intake.md "the replies to the request's post;"
+  - pm:request-2026-11-25-teams-intake.md "or, for a 1:1 chat, the requester's chat with Clavia."
+  - pm:request-2026-11-25-teams-intake.md "from the form, in the person's 1:1 chat with Clavia."
+  - pm:request-2026-11-25-form-from-a-channel.md "If a request is started in a channel and the person then fills in the form"
+  - pm:request-2026-11-25-form-from-a-channel.md "Channel thread too"
+```
+
+#### legal-request.save-channel-thread.r.what-a-1-1-chat-join-keeps · What the thread map keeps for a request joined to a 1:1 chat
+**When** a request is joined to a 1:1 chat, which has no threads, **the system shall** keep in its thread map what the open question decides, so a Teams Reply on any of Clavia's messages about the request finds it (legal-request.route-teams-chat-reply).
+
+```rule
+id: legal-request.save-channel-thread.r.what-a-1-1-chat-join-keeps
+ears: event
+uses: [legal-request.f.thread]
+cases: [outside]
+states: []
+status: unknown
+decision: none
+questions: [q.legal-request-teams-what-the-thread-map-keeps-for-a-1-1-chat]
+feature: feat.intake-channels.scope.teams-the-requester-answers
+examples: [legal-request.save-channel-thread.x.priya-teams-form-request]
+proofs: []
+sources:
+  - pm:request-2026-11-25-teams-intake.md "In a 1:1 chat there are no threads, so the requester uses Teams' Reply on one of Clavia's messages about the request."
+```
+
 ## 3. Examples
 
 ```example
@@ -160,7 +208,7 @@ rules: [legal-request.save-channel-thread.r.a-form-request-is-joined-to-the-dm]
 case: outside
 states: []
 given:
-  - Priya submits the Slack request form, Ask legal a question, and RQ-2160 is made
+  - Priya opens the Slack request form from the create shortcut, submits Ask legal a question, and RQ-2160 is made
 when: the request-created message is posted in Priya's direct message with Clavia
 then:
   - RQ-2160's thread map names that direct message
@@ -236,6 +284,20 @@ when: Omar replies in the thread "For the logo question, it is for the January d
 then:
   - his reply is added to RQ-2206 only
   - read back: RQ-2206's Activity shows the line, and RQ-2205's does not
+proof: none
+```
+
+```example
+id: legal-request.save-channel-thread.x.priya-teams-form-request
+rules: [legal-request.save-channel-thread.r.a-teams-request-is-joined-to-its-post-or-chat, legal-request.save-channel-thread.r.what-a-1-1-chat-join-keeps]
+case: outside
+states: []
+given:
+  - in her 1:1 chat with Clavia, Priya submits the Teams request form she opened from Clavia's option, and RQ-2301 is raised
+when: its request-created card is posted in her 1:1 chat with Clavia
+then:
+  - RQ-2301's thread map names Priya's 1:1 chat with Clavia, and what it keeps of the card follows q.legal-request-teams-what-the-thread-map-keeps-for-a-1-1-chat (recommended - the chat and the id of each message Clavia sends about RQ-2301)
+  - read back: a Teams Reply by Priya on the card a day later lands on RQ-2301's Activity
 proof: none
 ```
 
@@ -320,5 +382,19 @@ level: edge
 who: the PM, Aashima Chopra
 status: open
 seen: chat 2026-11-24, Aashima Chopra "if two requests are given with different details two different requests will be raised"
+answer: none
+```
+
+```question
+id: q.legal-request-teams-what-the-thread-map-keeps-for-a-1-1-chat
+blocks: [legal-request.save-channel-thread.r.what-a-1-1-chat-join-keeps]
+ask: A Teams 1:1 chat has no threads, and one chat may hold several requests. To send a Reply on one of Clavia's messages to its request, what does the request's thread map keep?
+options: [the chat and the id of every message Clavia sends about the request, added as each is sent; the chat and the card's id only, with each later message carrying the request's number in data Teams hands back on Reply; the chat only, with the request found from the number written in the replied-to message]
+recommended: the chat and the id of every message Clavia sends about the request, added as each is sent
+default_if_no_answer: wait
+door: one-way
+level: main
+who: engineering
+status: open
 answer: none
 ```

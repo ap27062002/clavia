@@ -308,6 +308,42 @@ sources:
 
 The message posted once the request is made is legal-request.post-request-created-message.
 
+### Added on 2026-11-25: the confirm card in Teams
+
+#### legal-request.raise-from-channel.r.the-teams-confirm-card · In Teams, a message ask is confirmed on a card with Raise request and Not now
+**When** a person gives the details of an ask in a Teams message, in a channel or a chat, **the system shall** show a confirm card with what it will raise, the title, the type and the details it read, and two actions, Raise request and Not now; Raise request raises it as legal-request.raise-from-channel.r.the-confirm-shows-title-type-and-details says, and Not now raises nothing. A request from the Teams form gets no card (legal-request.submit-slack-form.r.the-teams-form-submits-the-same-way).
+
+```rule
+id: legal-request.raise-from-channel.r.the-teams-confirm-card
+ears: event
+uses: [legal-request.f.title, legal-request.f.type, legal-request.f.detail, legal-request.f.source]
+cases: [outside]
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+feature: feat.intake-channels.scope.teams-confirm-card
+examples: [legal-request.raise-from-channel.x.omar-presses-not-now-in-teams, legal-request.raise-from-channel.x.priya-raises-in-teams]
+proofs: []
+sources:
+  - pm:request-2026-11-25-teams-intake.md "only when the person gives the details in a message, in a channel or a chat."
+  - pm:request-2026-11-25-teams-intake.md "what it will raise: the title, the type and the details it read;"
+  - pm:request-2026-11-25-teams-intake.md "Raise request"
+  - pm:request-2026-11-25-teams-intake.md "nothing is raised."
+  - pm:request-2026-11-25-teams-intake.md "A question Clavia can't answer is also raised only after the person confirms."
+  - proto:teams-v1/teams.html "Here’s what I’ll raise with legal. Shall I send it?"
+```
+
+How it looks: one card, in the post's replies or in the 1:1 chat. Its lead line reads "Here's what
+I'll raise with legal. Shall I send it?", or, for a question Clavia cannot answer, the prototype's line that it has no answer and asks
+whether to raise it (proto:teams-v1/teams.html "I don’t have an answer to that in what I know. Want me to raise it with legal?");
+under it, as labelled fields, Request (the title), Type and the details read; then Raise request as
+the main button, and Not now. Only the person who asked may press them
+(legal-request.raise-from-channel.r.who-may-let-it-stand), and the others see who can
+(proto:teams-v1/teams.html "Raise request and Not now are the requester's: everyone else sees who can confirm it.").
+After Not now the card reads "Okay, I haven't raised it. Ask again here any time."
+(proto:teams-v1/teams.html "Okay, I haven’t raised it. Ask again here any time.").
+
 ## 3. Examples
 
 ```example
@@ -436,6 +472,34 @@ then:
   - RQ-2140 stays
   - when Priya next writes in the thread, Clavia says "This is RQ-2140"
   - read back: the Intake list shows RQ-2140 once
+proof: none
+```
+
+```example
+id: legal-request.raise-from-channel.x.omar-presses-not-now-in-teams
+rules: [legal-request.raise-from-channel.r.the-teams-confirm-card]
+case: outside
+states: []
+given:
+  - Omar tagged Clavia in the Teams channel Partnerships with "Review the Halcyon NDA, it is theirs"
+when: Clavia shows the confirm card, titled Halcyon NDA review, and Omar presses Not now
+then:
+  - nothing is raised, and the card says it was not raised
+  - read back: the Intake list shows no Halcyon request
+proof: none
+```
+
+```example
+id: legal-request.raise-from-channel.x.priya-raises-in-teams
+rules: [legal-request.raise-from-channel.r.the-teams-confirm-card]
+case: outside
+states: []
+given:
+  - Priya wrote "Can legal look at the Northwind order form? need it by Friday" in her 1:1 chat with Clavia, with the order form attached
+when: Clavia shows the confirm card and Priya presses Raise request
+then:
+  - RQ-2302 is raised with the card's title, type and details, Source Teams
+  - read back: the Intake list shows RQ-2302 with Source Teams, and Priya's chat holds its request-created card
 proof: none
 ```
 

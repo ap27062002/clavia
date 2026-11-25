@@ -15,12 +15,12 @@ Each line names where its words come from. The action's own page is [part-4-requ
 - **Who may:** Channel (`actor.channel`).
 - **Started from:** Channel (outside).
 - **Where the code starts it:** `actor.channel`.
-- **Its own rules:** 2 (2 unknown).
+- **Its own rules:** 3 (1 decided, 2 unknown).
 - **Linked things it reaches:** 0 rows. **People part way through:** 0 rows.
 
 ## 1. What it does
 
-Not built yet (`ours: no-code-yet`). Teams' listener, set up once Teams is connected (legal-intake-settings.connect-teams). Graph tells it a message exists; it fetches that message, then gives it to legal-request.notice-channel-ask.
+Not built yet (`ours: no-code-yet`). Teams' listener, set up once Teams is connected (legal-intake-settings.connect-teams). Graph tells it a message exists; it fetches that message, then gives it to legal-request.notice-channel-ask. Since 2026-11-25 it also hears what the other Teams ways in need: a 1:1 chat with Clavia, a press on Clavia's confirm card, a submitted Teams form, a Teams Reply in a 1:1 chat, and an edit of a post that raised a request (legal-request.listen-to-teams.r.hears-what-the-other-ways-in-need).
 
 (from [part-4-requests/legal-request/listen-to-teams.md](../part-4-requests/legal-request/listen-to-teams.md))
 
@@ -35,6 +35,11 @@ Not built yet (`ours: no-code-yet`). Teams' listener, set up once Teams is conne
 **When** Graph tells of a Teams message id already fetched, **the system shall** fetch nothing more.
 - Status: unknown; open: q.legal-request-channel-a-second-delivery.
 - Example legal-request.listen-to-teams.x.sent-twice: Given Priya's message on Teams was handed on. When Teams delivers the same message again. Then it is not handed on again; read back: Priya's thread holds one reply from Clavia.
+
+#### legal-request.listen-to-teams.r.hears-what-the-other-ways-in-need · It also hears the 1:1 chat, presses on Clavia's card, the Teams form, a Reply in a 1:1 chat, and an edit of a post
+**When** a person writes in their 1:1 chat with Clavia, presses Raise request or Not now, submits the Teams form, uses Teams' Reply on one of Clavia's messages in a 1:1 chat, or edits a post or message, **the system shall** hand the message to legal-request.notice-channel-ask, the press to legal-request.raise-from-channel, the form to legal-request.submit-slack-form, the Reply to legal-request.route-teams-chat-reply, and the edit of a post that raised a request to legal-request.answer-an-edited-post.
+- Status: decided.
+- Example legal-request.listen-to-teams.x.an-edit-is-heard: Given RQ-2302 was raised from Priya's post in Sales deals. When Priya edits that post. Then the edit is handed to legal-request.answer-an-edited-post, not to the doorway test; read back: RQ-2302 is unchanged, and no second request is made from the edited words.
 
 ## 3. What happens to linked things
 

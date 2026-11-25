@@ -181,9 +181,10 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Say something on a request: a reply the person who asked will read, or a note that stays inside legal](part-4-requests/legal-activity/legal-intake-add-note.md) | legal-activity.legal-intake-add-note | action | draft | 20 | 1 | 5 |
 | [Add a person to a request's deal team, or take them off](part-4-requests/legal-activity/legal-intake-change-deal-team.md) | legal-activity.legal-intake-change-deal-team | action | draft | 6 | 0 | 7 |
 | [Change one field of a request](part-4-requests/legal-activity/legal-intake-update-field.md) | legal-activity.legal-intake-update-field | action | draft | 26 | 0 | 7 |
-| [Post each update the requester view shows into the request's joined Slack thread, or email it in the request's mail thread](part-4-requests/legal-activity/post-update-to-channel.md) | legal-activity.post-update-to-channel | action | draft | 13 | 3 | 6 |
-| [Send legal's reply to the asker out to the joined channel thread or mail](part-4-requests/legal-activity/send-reply-to-channel.md) | legal-activity.send-reply-to-channel | action | draft | 22 | 3 | 12 |
-| [Bring the asker's answer in a joined thread back into the request](part-4-requests/legal-activity/take-channel-reply.md) | legal-activity.take-channel-reply | action | draft | 18 | 2 | 11 |
+| [Show what Clavia sends a person directly, and an @-mention of them, in their Teams Activity feed with a badge](part-4-requests/legal-activity/notify-teams-activity-feed.md) | legal-activity.notify-teams-activity-feed | action | draft | 5 | 0 | 2 |
+| [Post each update the requester view shows into the request's joined Slack thread or Teams conversation, or email it in the request's mail thread](part-4-requests/legal-activity/post-update-to-channel.md) | legal-activity.post-update-to-channel | action | draft | 14 | 3 | 6 |
+| [Send legal's reply to the asker out to the joined channel thread or mail](part-4-requests/legal-activity/send-reply-to-channel.md) | legal-activity.send-reply-to-channel | action | draft | 23 | 3 | 12 |
+| [Bring the asker's answer in a joined thread back into the request](part-4-requests/legal-activity/take-channel-reply.md) | legal-activity.take-channel-reply | action | draft | 19 | 2 | 11 |
 | [Legal comment](part-4-requests/legal-comment/00-about.md) | legal-comment | thing | draft | 26 | 0 | 31 |
 | [Sync a comment with Word or Google Docs](part-4-requests/legal-comment/sync-comment.md) | legal-comment.sync-comment | action | draft | 20 | 4 | 19 |
 | [Legal document](part-4-requests/legal-document/00-about.md) | legal-document | thing | draft | 14 | 0 | 18 |
@@ -209,8 +210,9 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Log a counterparty's reply on the request's thread](part-4-requests/legal-email/log-reply.md) | legal-email.log-reply | action | draft | 3 | 0 | 3 |
 | [Mark an email sent once Outlook's own Sent Items shows it went](part-4-requests/legal-email/mark-sent.md) | legal-email.mark-sent | action | draft | 3 | 0 | 3 |
 | [Legal request](part-4-requests/legal-request/00-about.md) | legal-request | thing | draft | 61 | 1 | 72 |
+| [Answer an edit of the Teams post that raised a request with a private note, and change nothing](part-4-requests/legal-request/answer-an-edited-post.md) | legal-request.answer-an-edited-post | action | draft | 6 | 1 | 2 |
 | [Answer a general ask in the thread, and ask whether it did](part-4-requests/legal-request/answer-channel-ask.md) | legal-request.answer-channel-ask | action | draft | 9 | 0 | 4 |
-| [Answer an ask for an update in the joined thread with who has the request and its status](part-4-requests/legal-request/answer-update-ask.md) | legal-request.answer-update-ask | action | draft | 13 | 0 | 7 |
+| [Answer an ask for an update in the joined thread with who has the request and its status](part-4-requests/legal-request/answer-update-ask.md) | legal-request.answer-update-ask | action | draft | 14 | 0 | 7 |
 | [Ask for the details when a mail to legal does not say what is needed](part-4-requests/legal-request/ask-for-mail-details.md) | legal-request.ask-for-mail-details | action | draft | 6 | 3 | 3 |
 | [Delete a request for good](part-4-requests/legal-request/delete.md) | legal-request.delete | action | draft | 7 | 0 | 3 |
 | [Join a second ask from the same person about the same thing to the first request](part-4-requests/legal-request/join-channel-ask.md) | legal-request.join-channel-ask | action | draft | 6 | 1 | 5 |
@@ -219,19 +221,22 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Hear each new message on Gmail](part-4-requests/legal-request/listen-to-gmail.md) | legal-request.listen-to-gmail | action | draft | 3 | 3 | 0 |
 | [Hear each new message on Outlook](part-4-requests/legal-request/listen-to-outlook.md) | legal-request.listen-to-outlook | action | draft | 3 | 3 | 2 |
 | [Hear each new message on Slack](part-4-requests/legal-request/listen-to-slack.md) | legal-request.listen-to-slack | action | draft | 2 | 2 | 0 |
-| [Hear each new message on Teams](part-4-requests/legal-request/listen-to-teams.md) | legal-request.listen-to-teams | action | draft | 2 | 2 | 0 |
+| [Hear each new message on Teams](part-4-requests/legal-request/listen-to-teams.md) | legal-request.listen-to-teams | action | draft | 3 | 2 | 0 |
 | [Match the sender of a channel ask to an app user](part-4-requests/legal-request/match-channel-sender.md) | legal-request.match-channel-sender | action | draft | 5 | 2 | 4 |
-| [Notice a message in Slack, Teams or a mailbox that may be an ask for legal](part-4-requests/legal-request/notice-channel-ask.md) | legal-request.notice-channel-ask | action | draft | 8 | 2 | 6 |
-| [Offer two ways in when somebody asks Clavia to create a request without saying what it is for](part-4-requests/legal-request/offer-two-ways-to-ask.md) | legal-request.offer-two-ways-to-ask | action | draft | 8 | 0 | 4 |
+| [Notice a message in Slack, Teams or a mailbox that may be an ask for legal](part-4-requests/legal-request/notice-channel-ask.md) | legal-request.notice-channel-ask | action | draft | 10 | 2 | 7 |
+| [Offer two ways in when somebody asks Clavia to create a request without saying what it is for](part-4-requests/legal-request/offer-two-ways-to-ask.md) | legal-request.offer-two-ways-to-ask | action | draft | 9 | 0 | 4 |
 | [Open the Slack request form, from Slack's create shortcut or from Clavia's option](part-4-requests/legal-request/open-slack-form.md) | legal-request.open-slack-form | action | draft | 7 | 0 | 3 |
-| [Post the one standard "request created" message, in the thread or in the form's direct message](part-4-requests/legal-request/post-request-created-message.md) | legal-request.post-request-created-message | action | draft | 16 | 1 | 6 |
-| [Raise a request from a channel ask, and reply in the thread with its number and link](part-4-requests/legal-request/raise-from-channel.md) | legal-request.raise-from-channel | action | draft | 13 | 4 | 6 |
+| [Open the request form inside Teams, from Clavia's option](part-4-requests/legal-request/open-teams-form.md) | legal-request.open-teams-form | action | draft | 3 | 0 | 1 |
+| [Post the one standard "request created" message, in the thread or in the form's direct message](part-4-requests/legal-request/post-request-created-message.md) | legal-request.post-request-created-message | action | draft | 18 | 1 | 6 |
+| [Raise a request from a channel ask, and reply in the thread with its number and link](part-4-requests/legal-request/raise-from-channel.md) | legal-request.raise-from-channel | action | draft | 14 | 4 | 6 |
 | [Raise a request from a mail to legal's shared address once the sender confirms](part-4-requests/legal-request/raise-from-mail.md) | legal-request.raise-from-mail | action | draft | 15 | 4 | 5 |
 | [Read a channel ask, say what it is, and wait for the person to let it stand](part-4-requests/legal-request/read-channel-ask.md) | legal-request.read-channel-ask | action | draft | 8 | 0 | 5 |
 | [Reply to a mail ask first, by its kind, and raise it once the sender confirms](part-4-requests/legal-request/reply-to-mail-ask.md) | legal-request.reply-to-mail-ask | action | draft | 4 | 0 | 4 |
-| [Keep the channel thread on the request, so replies reach the asker](part-4-requests/legal-request/save-channel-thread.md) | legal-request.save-channel-thread | action | draft | 6 | 2 | 4 |
+| [Send a Teams Reply in a 1:1 chat with Clavia to the request of the message it replies to](part-4-requests/legal-request/route-teams-chat-reply.md) | legal-request.route-teams-chat-reply | action | draft | 5 | 0 | 2 |
+| [Keep the channel thread on the request, so replies reach the asker](part-4-requests/legal-request/save-channel-thread.md) | legal-request.save-channel-thread | action | draft | 8 | 3 | 5 |
+| [Show Clavia's three prompt starters when a person opens a 1:1 chat with Clavia in Teams](part-4-requests/legal-request/show-teams-prompt-starters.md) | legal-request.show-teams-prompt-starters | action | draft | 4 | 0 | 2 |
 | [Start the channel agent, with its tools and its instructions](part-4-requests/legal-request/start-channel-agent.md) | legal-request.start-channel-agent | action | draft | 2 | 2 | 1 |
-| [Submit the Slack request form and raise the request from it](part-4-requests/legal-request/submit-slack-form.md) | legal-request.submit-slack-form | action | draft | 17 | 3 | 9 |
+| [Submit the Slack or Teams request form and raise the request from it](part-4-requests/legal-request/submit-slack-form.md) | legal-request.submit-slack-form | action | draft | 18 | 3 | 9 |
 | [Turn a mail away with one reply when it is not a legal matter](part-4-requests/legal-request/turn-away-mail.md) | legal-request.turn-away-mail | action | draft | 6 | 2 | 5 |
 | [Request](part-4-requests/obj-lb-request/00-about.md) | obj-lb-request | thing | removed | 4 | 0 | 11 |
 | [Add a stakeholder to a request](part-4-requests/obj-lb-request/add-stakeholder.md) | obj-lb-request.add-stakeholder | action | removed | 3 | 0 | 3 |
@@ -305,7 +310,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Connect a Gmail mailbox so Clavia can hear asks there](part-9-settings/legal-intake-settings/connect-gmail-mailbox.md) | legal-intake-settings.connect-gmail-mailbox | action | draft | 8 | 5 | 1 |
 | [Connect an Outlook mailbox so Clavia can hear asks there](part-9-settings/legal-intake-settings/connect-outlook-mailbox.md) | legal-intake-settings.connect-outlook-mailbox | action | draft | 3 | 0 | 0 |
 | [Connect Slack so Clavia can hear asks there](part-9-settings/legal-intake-settings/connect-slack.md) | legal-intake-settings.connect-slack | action | draft | 14 | 12 | 16 |
-| [Connect Teams so Clavia can hear asks there](part-9-settings/legal-intake-settings/connect-teams.md) | legal-intake-settings.connect-teams | action | draft | 2 | 0 | 0 |
+| [Connect Teams so Clavia can hear asks there](part-9-settings/legal-intake-settings/connect-teams.md) | legal-intake-settings.connect-teams | action | draft | 6 | 0 | 4 |
 | [Disconnect Slack or Gmail so Clavia stops hearing asks there](part-9-settings/legal-intake-settings/disconnect-channel.md) | legal-intake-settings.disconnect-channel | action | draft | 3 | 3 | 2 |
 | [Submit a request](part-9-settings/legal-intake-settings/legal-intake-create-request.md) | legal-intake-settings.legal-intake-create-request | action | draft | 22 | 1 | 8 |
 | [Let a channel make a request though it is not a signed-in person](part-9-settings/legal-intake-settings/let-a-channel-caller-create.md) | legal-intake-settings.let-a-channel-caller-create | action | draft | 1 | 1 | 0 |
@@ -691,7 +696,13 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [A file in the requester's mail reply: Clavia asks first, like Slack, in an email of its own](decisions/dec.2026-11-24.clavia-asks-before-adding-a-mail-file.md) | dec.2026-11-24.clavia-asks-before-adding-a-mail-file | decision | agreed | 0 | 0 | 0 |
 | [Deployments shows only where the tenant's settings switch turns it on](decisions/dec.2026-11-24.deployments-shows-only-where-the-tenant-turns-it-on.md) | dec.2026-11-24.deployments-shows-only-where-the-tenant-turns-it-on | decision | agreed | 0 | 0 | 0 |
 | [The email that points to Clavia keeps its link to the request in Clavia](decisions/dec.2026-11-24.the-view-in-clavia-email-keeps-its-link.md) | dec.2026-11-24.the-view-in-clavia-email-keeps-its-link | decision | agreed | 0 | 0 | 0 |
+| [A request started in a channel and finished on the form answers in that channel thread and stays joined to it, in Slack and Teams](decisions/dec.2026-11-25.a-form-started-in-a-channel-stays-in-that-thread.md) | dec.2026-11-25.a-form-started-in-a-channel-stays-in-that-thread | decision | agreed | 0 | 0 | 0 |
+| [A Legal Admin chooses legal's own Teams channel and its name, and the app gives the means to add the Request legal tab to it](decisions/dec.2026-11-25.a-legal-admin-chooses-legals-own-teams-channel.md) | dec.2026-11-25.a-legal-admin-chooses-legals-own-teams-channel | decision | agreed | 0 | 0 | 0 |
 | [A reload of the Repository list shows a hidden upload card again](decisions/dec.2026-11-25.a-reload-of-the-repository-list-shows-a-hidden-card.md) | dec.2026-11-25.a-reload-of-the-repository-list-shows-a-hidden-card | decision | agreed | 0 | 0 | 0 |
+| [Anybody in the connected Teams organisation may open and submit the request form, as for the Slack form](decisions/dec.2026-11-25.anybody-in-the-teams-organisation-may-use-the-form.md) | dec.2026-11-25.anybody-in-the-teams-organisation-may-use-the-form | decision | agreed | 0 | 0 | 0 |
+| [Connecting Teams also asks for the 1:1 chat, the tab and its form, posting and pinning in Legal requests, files and the Activity feed, and nothing more](decisions/dec.2026-11-25.connecting-teams-asks-for-the-chat-tab-and-feed.md) | dec.2026-11-25.connecting-teams-asks-for-the-chat-tab-and-feed | decision | agreed | 0 | 0 | 0 |
+| [Every message in legal's own Teams channel, named by a Legal Admin, starts a reply from Clavia asking whether it was for legal, as in Slack's channel of legal's own](decisions/dec.2026-11-25.every-message-in-teams-legal-requests-is-asked-about.md) | dec.2026-11-25.every-message-in-teams-legal-requests-is-asked-about | decision | agreed | 0 | 0 | 0 |
+| [Teams has exactly one channel of legal's own, named by a Legal Admin when Teams is connected, as for Slack; the Request legal tab and its pinned post are out](decisions/dec.2026-11-25.legals-own-teams-channel-on-slacks-rules-and-no-tab.md) | dec.2026-11-25.legals-own-teams-channel-on-slacks-rules-and-no-tab | decision | agreed | 0 | 0 | 0 |
 
 ## conventions
 

@@ -42,7 +42,7 @@ legal-request.read-channel-ask.r.what-a-reply-must-not-hold stands beside it unc
 ## 2. Rules
 
 #### legal-request.read-channel-ask.r.legals-own-channel-asks-first · In legal's own channel, the first reply asks only whether the message was for legal
-**When** a message arrives in legal's own channel, **the system shall** reply in a thread under it asking only whether the message was for legal, and **shall** read which kind of ask it is once somebody in that thread says yes.
+**When** a message arrives in legal's own channel, in Slack or in legal's own Teams channel, named by a Legal Admin, **the system shall** reply in a thread under it asking only whether the message was for legal, and **shall** read which kind of ask it is once somebody in that thread says yes.
 
 ```rule
 id: legal-request.read-channel-ask.r.legals-own-channel-asks-first
@@ -51,16 +51,20 @@ uses: [legal-request.f.where]
 cases: [outside]
 states: []
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-11-25.every-message-in-teams-legal-requests-is-asked-about
 questions: []
 examples: [legal-request.read-channel-ask.x.chatter-in-ask-legal, legal-request.read-channel-ask.x.yes-it-was-for-legal]
 proofs: []
 sources:
   - pm:answers.md "every message in legal's own channel starts a thread Clavia replies in, and the reply asks whether this was for legal"
+  - pm:answers.md "every message there starts a reply from Clavia asking whether it was for legal, as in Slack's channel of legal's own"
   - pm:answers.md "one reply that asks only whether the message was for legal, and the reading she already ruled on takes it from there"
+  - pm:request-2026-11-25-teams-intake.md "okay then keep the same legal reuest thing in teams too with slack rules applied for how many can be created and all of that"
 ```
 
 Which channel is legal's own is set when Slack is connected: legal-intake-settings.connect-slack.
+In Teams it is set the same way when Teams is connected
+(legal-intake-settings.connect-teams.r.which-channel-is-legals-own, dec.2026-11-25.legals-own-teams-channel-on-slacks-rules-and-no-tab).
 
 #### legal-request.read-channel-ask.r.reads-which-kind-of-ask · The first step is to tell an agreement or a negotiation from a general ask
 **When** an ask is read, **the system shall** decide first whether it is an agreement or a negotiation, or a general ask, and **shall** let that one reading decide what happens next.

@@ -127,7 +127,8 @@ Thing page: [part-4-requests/legal-activity/00-about.md](../part-4-requests/lega
 - [Say something on a request: a reply the person who asked will read, or a note that stays inside legal](legal-activity-legal-intake-add-note.md) (`legal-activity.legal-intake-add-note`)
 - [Add a person to a request's deal team, or take them off](legal-activity-legal-intake-change-deal-team.md) (`legal-activity.legal-intake-change-deal-team`)
 - [Change one field of a request](legal-activity-legal-intake-update-field.md) (`legal-activity.legal-intake-update-field`)
-- [Post each update the requester view shows into the request's joined Slack thread, or email it in the request's mail thread](legal-activity-post-update-to-channel.md) (`legal-activity.post-update-to-channel`)
+- [Show what Clavia sends a person directly, and an @-mention of them, in their Teams Activity feed with a badge](legal-activity-notify-teams-activity-feed.md) (`legal-activity.notify-teams-activity-feed`)
+- [Post each update the requester view shows into the request's joined Slack thread or Teams conversation, or email it in the request's mail thread](legal-activity-post-update-to-channel.md) (`legal-activity.post-update-to-channel`)
 - [Send legal's reply to the asker out to the joined channel thread or mail](legal-activity-send-reply-to-channel.md) (`legal-activity.send-reply-to-channel`)
 - [Bring the asker's answer in a joined thread back into the request](legal-activity-take-channel-reply.md) (`legal-activity.take-channel-reply`)
 
@@ -171,6 +172,7 @@ Thing page: [part-4-requests/legal-email/00-about.md](../part-4-requests/legal-e
 
 Thing page: [part-4-requests/legal-request/00-about.md](../part-4-requests/legal-request/00-about.md)
 
+- [Answer an edit of the Teams post that raised a request with a private note, and change nothing](legal-request-answer-an-edited-post.md) (`legal-request.answer-an-edited-post`)
 - [Answer a general ask in the thread, and ask whether it did](legal-request-answer-channel-ask.md) (`legal-request.answer-channel-ask`)
 - [Answer an ask for an update in the joined thread with who has the request and its status](legal-request-answer-update-ask.md) (`legal-request.answer-update-ask`)
 - [Ask for the details when a mail to legal does not say what is needed](legal-request-ask-for-mail-details.md) (`legal-request.ask-for-mail-details`)
@@ -186,14 +188,17 @@ Thing page: [part-4-requests/legal-request/00-about.md](../part-4-requests/legal
 - [Notice a message in Slack, Teams or a mailbox that may be an ask for legal](legal-request-notice-channel-ask.md) (`legal-request.notice-channel-ask`)
 - [Offer two ways in when somebody asks Clavia to create a request without saying what it is for](legal-request-offer-two-ways-to-ask.md) (`legal-request.offer-two-ways-to-ask`)
 - [Open the Slack request form, from Slack's create shortcut or from Clavia's option](legal-request-open-slack-form.md) (`legal-request.open-slack-form`)
+- [Open the request form inside Teams, from Clavia's option](legal-request-open-teams-form.md) (`legal-request.open-teams-form`)
 - [Post the one standard "request created" message, in the thread or in the form's direct message](legal-request-post-request-created-message.md) (`legal-request.post-request-created-message`)
 - [Raise a request from a channel ask, and reply in the thread with its number and link](legal-request-raise-from-channel.md) (`legal-request.raise-from-channel`)
 - [Raise a request from a mail to legal's shared address once the sender confirms](legal-request-raise-from-mail.md) (`legal-request.raise-from-mail`)
 - [Read a channel ask, say what it is, and wait for the person to let it stand](legal-request-read-channel-ask.md) (`legal-request.read-channel-ask`)
 - [Reply to a mail ask first, by its kind, and raise it once the sender confirms](legal-request-reply-to-mail-ask.md) (`legal-request.reply-to-mail-ask`)
+- [Send a Teams Reply in a 1:1 chat with Clavia to the request of the message it replies to](legal-request-route-teams-chat-reply.md) (`legal-request.route-teams-chat-reply`)
 - [Keep the channel thread on the request, so replies reach the asker](legal-request-save-channel-thread.md) (`legal-request.save-channel-thread`)
+- [Show Clavia's three prompt starters when a person opens a 1:1 chat with Clavia in Teams](legal-request-show-teams-prompt-starters.md) (`legal-request.show-teams-prompt-starters`)
 - [Start the channel agent, with its tools and its instructions](legal-request-start-channel-agent.md) (`legal-request.start-channel-agent`)
-- [Submit the Slack request form and raise the request from it](legal-request-submit-slack-form.md) (`legal-request.submit-slack-form`)
+- [Submit the Slack or Teams request form and raise the request from it](legal-request-submit-slack-form.md) (`legal-request.submit-slack-form`)
 - [Turn a mail away with one reply when it is not a legal matter](legal-request-turn-away-mail.md) (`legal-request.turn-away-mail`)
 
 ## obj-lb-request-activity

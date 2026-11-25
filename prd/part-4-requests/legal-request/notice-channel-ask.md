@@ -30,8 +30,9 @@ workspace, Teams tenant and legal mailbox. For each new message it decides one t
 message come through a doorway? If yes, it hands the message to legal-request.read-channel-ask. If
 no, it does nothing and keeps nothing. It writes nothing in the app.
 
-The doorways are three in Slack (a mention, legal's own channel, a direct message to the app), a
-mention in Teams, and a mail to legal's mailbox. What a mention is, where each channel is connected,
+The doorways are three in Slack (a mention, legal's own channel, a direct message to the app),
+three in Teams (a mention, legal's own Teams channel, a person's 1:1 chat with Clavia), and a mail to legal's mailbox. In Teams the request form opens from Clavia's two options
+and carries no message. What a mention is, where each channel is connected,
 and which mailbox listens are questions below.
 
 ## 2. Rules
@@ -73,8 +74,8 @@ sources:
   - pm:answers.md "Slack has three doorways and an ask may come through any of them: a direct mention anywhere the app can see, a specific channel of legal's own, and a direct message to the app"
 ```
 
-In Teams, only the mention is written. Whether Teams has the same three doorways is the scope row
-feat.intake-channels.scope.the-three-in-teams, marked out until the PM says.
+In Teams, Nishtha Sharma named the ways in on 2026-11-25, which settles
+feat.intake-channels.scope.the-three-in-teams: legal-request.notice-channel-ask.r.teams-has-its-ways-in, below.
 
 #### legal-request.notice-channel-ask.r.what-counts-as-naming-legal · Only a tag of Clavia counts; naming a lawyer or the legal team does not
 **When** a message holds a tag, **the system shall** count it as an ask only when it tags the app, and **shall not** count a tag of a lawyer, a tag of the legal team's group handle, or the plain word "legal" written in a sentence.
@@ -193,6 +194,64 @@ sources:
 
 A line in a joined thread that asks for an update goes to legal-request.answer-update-ask instead, and adds nothing to the request.
 
+### Added on 2026-11-25: the ways into Clavia in Teams
+
+Her Teams request adds a 1:1 chat with Clavia beside a mention of Clavia
+(pm:request-2026-11-25-teams-intake.md). On 2026-11-25 she also made legal's own Teams channel a way
+in of its own, as Slack's channel of legal's own is
+(dec.2026-11-25.every-message-in-teams-legal-requests-is-asked-about). The same day she put that
+channel on Slack's rules and took out the Request legal tab and its pinned post that her request
+named (dec.2026-11-25.legals-own-teams-channel-on-slacks-rules-and-no-tab).
+
+#### legal-request.notice-channel-ask.r.teams-has-its-ways-in · In Teams, a mention, legal's own channel and a 1:1 chat with Clavia are each a doorway
+**When** a new message arrives in Teams that tags Clavia in a channel or a chat, or is written in legal's own Teams channel, named by a Legal Admin, or is written in a person's 1:1 chat with Clavia, **the system shall** hand it to legal-request.read-channel-ask with the doorway it came through, and **shall** hand on no other Teams message.
+
+```rule
+id: legal-request.notice-channel-ask.r.teams-has-its-ways-in
+ears: event
+uses: [legal-request.f.source, legal-request.f.where]
+cases: [outside]
+states: []
+status: decided
+decision: dec.2026-11-25.every-message-in-teams-legal-requests-is-asked-about
+questions: []
+feature: feat.intake-channels.scope.the-three-in-teams
+examples: [legal-request.notice-channel-ask.x.teams-ways-in]
+proofs: []
+sources:
+  - pm:request-2026-11-25-teams-intake.md "tagging @Clavia in a channel or chat"
+  - pm:request-2026-11-25-teams-intake.md "people can reach Clavia in Teams in two more ways:"
+  - pm:request-2026-11-25-teams-intake.md "A 1:1 chat with Clavia."
+  - pm:answers.md "every message there starts a reply from Clavia asking whether it was for legal, as in Slack's channel of legal's own"
+  - pm:request-2026-11-25-teams-intake.md "okay then keep the same legal reuest thing in teams too with slack rules applied for how many can be created and all of that"
+  - pm:request-2026-11-25-teams-intake.md "maybe just remove the teams tab workflow for creating request. It is getting confusing."
+```
+
+#### legal-request.notice-channel-ask.r.a-message-in-the-legal-requests-channel · A message in legal's own Teams channel is a doorway even with no tag of Clavia
+**When** a person writes in legal's own Teams channel, named by a Legal Admin, without tagging Clavia, **the system shall** hand it to legal-request.read-channel-ask as a message in legal's own channel, so Clavia's first reply asks only whether it was for legal, as in Slack's channel of legal's own.
+
+```rule
+id: legal-request.notice-channel-ask.r.a-message-in-the-legal-requests-channel
+ears: event
+uses: [legal-request.f.where]
+cases: [outside]
+states: []
+status: decided
+decision: dec.2026-11-25.every-message-in-teams-legal-requests-is-asked-about
+questions: []
+feature: feat.intake-channels.scope.the-three-in-teams
+examples: [legal-request.notice-channel-ask.x.a-line-in-legal-requests]
+proofs: []
+sources:
+  - pm:answers.md "every message there starts a reply from Clavia asking whether it was for legal, as in Slack's channel of legal's own"
+  - pm:request-2026-11-25-teams-intake.md "okay then keep the same legal reuest thing in teams too with slack rules applied for how many can be created and all of that"
+```
+
+In Slack, every message in legal's own channel starts a thread
+(legal-request.read-channel-ask.r.legals-own-channel-asks-first). Nishtha Sharma chose the same for
+Teams' channel of legal's own on 2026-11-25, against the recommended option. Which channel it is
+belongs to legal-intake-settings.connect-teams.r.which-channel-is-legals-own.
+
 ## 3. Examples
 
 ```example
@@ -306,6 +365,36 @@ when: Priya replies "yes" with no tag
 then:
   - her yes is handed to the reading
   - read back: the thread shows "Raised as RQ-2140"
+proof: none
+```
+
+```example
+id: legal-request.notice-channel-ask.x.teams-ways-in
+rules: [legal-request.notice-channel-ask.r.teams-has-its-ways-in]
+case: outside
+states: []
+given:
+  - Teams is connected (legal-intake-settings.connect-teams)
+when: Priya writes "Can we share pricing under the Acme NDA?" in her 1:1 chat with Clavia, and Omar writes "lunch at 1?" in Partnerships without tagging Clavia
+then:
+  - Priya's message is handed to the reading as a 1:1 chat ask
+  - Omar's line is not legal's own channel and tags nobody, so nothing is handed on for it
+  - read back: Clavia's reply to Priya comes back in her 1:1 chat, and Partnerships holds no reply from Clavia
+proof: none
+```
+
+```example
+id: legal-request.notice-channel-ask.x.a-line-in-legal-requests
+rules: [legal-request.notice-channel-ask.r.a-message-in-the-legal-requests-channel]
+case: outside
+states: []
+given:
+  - Teams is connected, and Lena, a Legal Admin, named Contracts desk as legal's own Teams channel when she connected it
+when: Omar writes "who reviews DPAs here?" in Contracts desk without tagging Clavia
+then:
+  - his message is handed to the reading as a message in legal's own channel
+  - Clavia replies in a thread under it "Was this for legal?"
+  - read back: the Intake list shows no new request until somebody in that thread says yes
 proof: none
 ```
 
@@ -423,3 +512,16 @@ status: answered
 answer: the first option, Nishtha Sharma on 2026-11-21 - pm:answers.md "nothing at all". Carried by dec.2026-11-21.nothing-is-kept-of-a-message-that-is-no-ask
 ```
 
+```question
+id: q.legal-request-teams-a-message-in-the-legal-requests-channel
+blocks: [legal-request.notice-channel-ask.r.a-message-in-the-legal-requests-channel]
+ask: In Teams, legal's own channel is named by a Legal Admin. Is a message written there without tagging Clavia an ask, as every message in Slack's channel of legal's own is?
+options: [no: only a tag of Clavia counts there, as in any other channel; yes: every message there starts a reply from Clavia asking whether it was for legal, as in Slack's channel of legal's own]
+recommended: no: only a tag of Clavia counts there, as in any other channel
+default_if_no_answer: wait
+door: one-way
+level: main
+who: the PM, Nishtha Sharma
+status: answered
+answer: the second option, Nishtha Sharma on 2026-11-25 - pm:answers.md "every message there starts a reply from Clavia asking whether it was for legal, as in Slack's channel of legal's own". Carried by dec.2026-11-25.every-message-in-teams-legal-requests-is-asked-about
+```

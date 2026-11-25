@@ -274,9 +274,9 @@ already sends a comment that @-mentions the person who asked, and this page alwa
 the mail thread as places a reply goes back to. What is new is that the tag is one built-in tag that
 works with no account (legal-activity.legal-intake-add-note.r.every-request-has-a-requester-tag),
 and that other people can ride in the same message
-(legal-activity.send-reply-to-channel.r.others-tagged-are-in-the-one-message). Teams being a
-doorway at all is still feat.intake-channels.scope.the-three-in-teams, out until she says; this rule
-speaks only of a request that already came from Teams. Who is on a mail reply is
+(legal-activity.send-reply-to-channel.r.others-tagged-are-in-the-one-message). Teams' ways in
+were settled on 2026-11-25 (feat.intake-channels.scope.the-three-in-teams); where the message goes in
+Teams is legal-activity.send-reply-to-channel.r.where-a-tag-goes-in-teams. Who is on a mail reply is
 legal-activity.send-reply-to-channel.r.who-a-tagged-mail-reply-goes-to.
 
 #### legal-activity.send-reply-to-channel.r.others-tagged-are-in-the-one-message · Other people tagged with the requester are tagged in the one message
@@ -611,6 +611,42 @@ too (dec.2026-11-23.a-comment-carries-no-document): what holds is
 legal-activity.send-reply-to-channel.r.a-comment-carries-no-document, and neither box has an Attach
 button.
 
+### Added on 2026-11-25: where a tag of the requester goes in Teams
+
+#### legal-activity.send-reply-to-channel.r.where-a-tag-goes-in-teams · In Teams, a tag of the requester goes to the replies to the request's post, or to the requester's 1:1 chat with Clavia
+**When** legal tags the requester, or uses Message [Requester], on a request raised from Teams, **the system shall** send the one message to the replies to the request's post, also for a request whose person started there and then filled in the form, or, for a request from a 1:1 chat or made straight from the Teams form, to the requester's 1:1 chat with Clavia; anybody tagged with the requester is tagged in it as legal-activity.send-reply-to-channel.r.others-tagged-are-in-the-one-message says.
+
+```rule
+id: legal-activity.send-reply-to-channel.r.where-a-tag-goes-in-teams
+ears: event
+uses: [legal-request.f.thread, legal-activity.f.via]
+cases: [outside]
+states: []
+status: decided
+decision: dec.2026-11-25.a-form-started-in-a-channel-stays-in-that-thread
+questions: []
+feature: feat.intake-channels.scope.teams-tagging-the-requester
+examples: [legal-activity.send-reply-to-channel.x.sam-tags-priya-in-her-teams-chat]
+proofs: []
+sources:
+  - pm:request-2026-11-25-teams-intake.md "the replies to the request's post;"
+  - pm:request-2026-11-25-teams-intake.md "or, for a 1:1 chat, the requester's chat with Clavia."
+  - pm:request-2026-11-25-teams-intake.md "Someone tagged who isn't in the conversation is tagged anyway."
+  - pm:request-2026-11-25-form-from-a-channel.md "If a request is started in a channel and the person then fills in the form"
+  - pm:request-2026-11-25-form-from-a-channel.md "Channel thread too"
+```
+
+How it looks: one message, sent as Clavia, its text starting with the lawyer's name, such as Sam
+(legal):, then legal's words, as legal-activity.send-reply-to-channel.r.whose-name-it-goes-out-under
+says for every channel. The Teams prototype's bold title line naming the lawyer above the words is not
+taken: it contradicts that earlier decision, and by her ruling of 2026-11-25 the earlier decision
+wins. The prototype also attaches the comment's files; a
+comment carries no document (legal-activity.send-reply-to-channel.r.a-comment-carries-no-document),
+and her line that attachments go with it is not taken, as she ruled on 2026-11-25. Only legal writes
+it (dec.2026-11-23.a-deal-team-member-who-is-not-legal-writes-no-comment), where her Teams request
+said anyone on the legal or deal team; that line is not taken either. Each person tagged gets it in
+their Activity feed (legal-activity.notify-teams-activity-feed.r.an-at-mention-shows-in-the-feed).
+
 ## 3. Examples
 
 ```example
@@ -836,6 +872,20 @@ when: Sam posts "@Requester please check the price schedule"
 then:
   - the comment box offers no Attach, and the email to Kim carries Sam's words only, with no file (dec.2026-11-23.a-comment-carries-no-document, in mail too)
   - read back: the mail thread holds Sam's email with no file
+proof: none
+```
+
+```example
+id: legal-activity.send-reply-to-channel.x.sam-tags-priya-in-her-teams-chat
+rules: [legal-activity.send-reply-to-channel.r.where-a-tag-goes-in-teams]
+case: outside
+states: []
+given:
+  - RQ-2301 came from Priya's Teams form; Lee Wong is in Teams with lee@ourco.com
+when: Sam posts an Activity comment on RQ-2301, "@Requester @Lee Wong can we use the 2024 template?"
+then:
+  - Priya's 1:1 chat with Clavia gets one message from Clavia, "Sam (legal): @Priya Shah @Lee Wong can we use the 2024 template?", with Priya and Lee tagged in it
+  - read back: Priya's requester view shows the message under Messages, and no channel holds it
 proof: none
 ```
 

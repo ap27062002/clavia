@@ -13,7 +13,7 @@ Each line names where its words come from. The action's own page is [part-9-sett
 ## In short
 
 - **Who may:** Channel (`actor.channel`).
-- **Started from:** the action Raise a request from a channel ask, and reply in the thread with its number and link; the action Lift a wrongly joined ask out into a request of its own; the action Submit the Slack request form and raise the request from it.
+- **Started from:** the action Raise a request from a channel ask, and reply in the thread with its number and link; the action Lift a wrongly joined ask out into a request of its own; the action Submit the Slack or Teams request form and raise the request from it.
 - **Its own rules:** 1 (1 unknown).
 - **Linked things it reaches:** 0 rows. **People part way through:** 0 rows.
 

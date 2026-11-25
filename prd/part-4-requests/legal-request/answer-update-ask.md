@@ -7,7 +7,7 @@ title: Answer an ask for an update in the joined thread with who has the request
 feature: feat.intake-channels.scope.an-ask-for-an-update
 who_may: [actor.channel]
 started_from: []
-started_by: [legal-request.notice-channel-ask]
+started_by: [legal-request.notice-channel-ask, legal-request.route-teams-chat-reply]
 touches: []
 writes_fields: []
 writes_history: []
@@ -352,6 +352,35 @@ requester view. The link here opens the request in Clavia, not the requester vie
 clash, and the email is made from the update-answer template (dec.2026-11-24.the-view-in-clavia-email-keeps-its-link).
 legal-request.answer-update-ask.r.what-the-view-in-clavia-message-says stands as it is.
 
+### Added on 2026-11-25: an ask for an update in Teams
+
+#### legal-request.answer-update-ask.r.where-the-answer-goes-in-teams · In Teams, the answer goes as a reply to the request's post, or in the 1:1 chat naming the request
+**When** the requester asks for an update on a request raised from Teams, by replying to the request's post in a channel or by Teams' Reply on one of Clavia's messages about it in a 1:1 chat (legal-request.route-teams-chat-reply), **the system shall** reply there with who has the request and its status, naming the request in a 1:1 chat, and add nothing to the request.
+
+```rule
+id: legal-request.answer-update-ask.r.where-the-answer-goes-in-teams
+ears: event
+uses: [legal-request.f.thread]
+cases: [outside]
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+feature: feat.intake-channels.scope.teams-the-requester-answers
+examples: [legal-request.answer-update-ask.x.priya-asks-in-her-teams-chat]
+proofs: []
+sources:
+  - pm:request-2026-11-25-teams-intake.md "Clavia replies with who has the request and its status. Nothing is added to the request."
+  - pm:request-2026-11-25-teams-intake.md "in a 1:1 chat, in the chat itself, naming the request."
+  - proto:teams-v1/teams.html "Not assigned yet"
+```
+
+How it looks: one line, the request's number in bold, then who has it, With Sam or Not assigned yet,
+and its status, such as "RQ-2302 · With Sam · In progress"
+(proto:teams-v1/teams.html "Not assigned yet"). An ask for what the requester view does not show
+gets the message to view it in Clavia, as in Slack
+(legal-request.answer-update-ask.r.the-same-in-teams-and-mail).
+
 ## 3. Examples
 
 ```example
@@ -493,6 +522,20 @@ when: Kim replies "what did legal say about the cap?"
 then:
   - one email made from the update-answer template says "This includes information that not everyone has permission to see. Open it in Clavia.", with the link to RQ-2190 in Clavia, and none of Sam's note
   - read back: the mail thread holds no words of Sam's note, and RQ-2190's Activity tab holds no new line
+proof: none
+```
+
+```example
+id: legal-request.answer-update-ask.x.priya-asks-in-her-teams-chat
+rules: [legal-request.answer-update-ask.r.where-the-answer-goes-in-teams]
+case: outside
+states: []
+given:
+  - RQ-2302 came from Priya's 1:1 chat with Clavia; Sam has it, In progress
+when: Priya uses Teams' Reply on RQ-2302's card and writes "any update?"
+then:
+  - Clavia replies in the chat "RQ-2302 · With Sam · In progress"
+  - read back: RQ-2302's Activity holds no new line
 proof: none
 ```
 

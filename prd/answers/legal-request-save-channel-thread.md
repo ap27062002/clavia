@@ -13,8 +13,8 @@ Each line names where its words come from. The action's own page is [part-4-requ
 ## In short
 
 - **Who may:** Channel (`actor.channel`).
-- **Started from:** the action Raise a request from a channel ask, and reply in the thread with its number and link; the action Join a second ask from the same person about the same thing to the first request; the action Submit the Slack request form and raise the request from it; the action Raise a request from a mail to legal's shared address once the sender confirms.
-- **Its own rules:** 6 (4 decided, 2 unknown).
+- **Started from:** the action Raise a request from a channel ask, and reply in the thread with its number and link; the action Join a second ask from the same person about the same thing to the first request; the action Submit the Slack or Teams request form and raise the request from it; the action Raise a request from a mail to legal's shared address once the sender confirms.
+- **Its own rules:** 8 (5 decided, 3 unknown).
 - **Linked things it reaches:** 0 rows. **People part way through:** 0 rows.
 
 ## 1. What it does
@@ -39,10 +39,10 @@ the request number Clavia puts in the subject line, as Aashima Chopra answered i
 - Status: decided; answered: q.legal-request-channel-where-a-second-thread-is-kept.
 - Example legal-request.save-channel-thread.x.two-threads: Given RQ-2150 came from Omar's mail, and his Slack ask joined it. When Omar writes in the Slack thread, and Sam replies on RQ-2150. Then Omar's line comes into RQ-2150; Sam's reply goes to the Slack thread, where Omar last wrote; read back: the Slack thread shows Sam's reply.
 
-#### legal-request.save-channel-thread.r.a-form-request-is-joined-to-the-dm · A request raised from the Slack form is joined to the person's direct message with Clavia
-**When** a request is raised from the Slack request form, **the system shall** keep the person's direct message with Clavia as the request's thread, so the request-created message, legal's messages and the person's answers all pass through that direct message.
+#### legal-request.save-channel-thread.r.a-form-request-is-joined-to-the-dm · A request made straight from the Slack form is joined to the person's direct message with Clavia; one started in a channel thread stays joined to that thread
+**When** a request is raised from the Slack request form opened straight from Slack's create shortcut, with no channel message to start from, **the system shall** keep the person's direct message with Clavia as the request's thread, so the request-created message, legal's messages and the person's answers all pass through that direct message; a form opened from Clavia's two options in a channel thread keeps that channel thread as the request's thread instead, for the request-created message, every update, legal's messages and the person's replies.
 - Status: decided.
-- Example legal-request.save-channel-thread.x.the-form-thread-is-the-dm: Given Priya submits the Slack request form, Ask legal a question, and RQ-2160 is made. When the request-created message is posted in Priya's direct message with Clavia. Then RQ-2160's thread map names that direct message; read back: Sam's message to Priya on RQ-2160 lands in Priya's direct message with Clavia.
+- Example legal-request.save-channel-thread.x.the-form-thread-is-the-dm: Given Priya opens the Slack request form from the create shortcut, submits Ask legal a question, and RQ-2160 is made. When the request-created message is posted in Priya's direct message with Clavia. Then RQ-2160's thread map names that direct message; read back: Sam's message to Priya on RQ-2160 lands in Priya's direct message with Clavia.
 
 #### legal-request.save-channel-thread.r.a-mail-request-keeps-its-mail-thread · A request raised from a mail keeps that mail thread
 **When** a request is raised from a mail, **the system shall** keep the mail thread as the request's thread, so the "request created" mail, legal's updates and messages, and the requester's replies all pass through that one thread.
@@ -59,6 +59,16 @@ the request number Clavia puts in the subject line, as Aashima Chopra answered i
 **When** one mail raised two requests or more, **the system shall** keep its mail thread on each of them, and add a later mail in that thread to the request it names by number or is plainly about, asking the sender which one when Clavia cannot tell.
 - Status: unknown; open: q.legal-request-mail-a-thread-with-two-requests.
 - Example legal-request.save-channel-thread.x.one-thread-two-requests: Given one mail thread of Omar's raised RQ-2205 (the Globex NDA) and RQ-2206 (the Initech logo question). When Omar replies in the thread "For the logo question, it is for the January deck". Then his reply is added to RQ-2206 only; read back: RQ-2206's Activity shows the line, and RQ-2205's does not.
+
+#### legal-request.save-channel-thread.r.a-teams-request-is-joined-to-its-post-or-chat · A Teams request is joined to its post's replies, or to the person's 1:1 chat with Clavia
+**When** a request is raised from Teams, **the system shall** keep as its thread the replies to the post it came from in a channel, also when the person then filled in the form from Clavia's two options there, or the person's 1:1 chat with Clavia when it came from that chat, also when the person filled in the form from Clavia's two options there, so the card, every update, legal's messages and any reply to them stay joined to the request.
+- Status: decided.
+- Example legal-request.save-channel-thread.x.priya-teams-form-request: Given in her 1:1 chat with Clavia, Priya submits the Teams request form she opened from Clavia's option, and RQ-2301 is raised. When its request-created card is posted in her 1:1 chat with Clavia. Then RQ-2301's thread map names Priya's 1:1 chat with Clavia, and what it keeps of the card follows q.legal-request-teams-what-the-thread-map-keeps-for-a-1-1-chat (recommended - the chat and the id of each message Clavia sends about RQ-2301); read back: a Teams Reply by Priya on the card a day later lands on RQ-2301's Activity.
+
+#### legal-request.save-channel-thread.r.what-a-1-1-chat-join-keeps · What the thread map keeps for a request joined to a 1:1 chat
+**When** a request is joined to a 1:1 chat, which has no threads, **the system shall** keep in its thread map what the open question decides, so a Teams Reply on any of Clavia's messages about the request finds it (legal-request.route-teams-chat-reply).
+- Status: unknown; open: q.legal-request-teams-what-the-thread-map-keeps-for-a-1-1-chat.
+- Example legal-request.save-channel-thread.x.priya-teams-form-request: Given in her 1:1 chat with Clavia, Priya submits the Teams request form she opened from Clavia's option, and RQ-2301 is raised. When its request-created card is posted in her 1:1 chat with Clavia. Then RQ-2301's thread map names Priya's 1:1 chat with Clavia, and what it keeps of the card follows q.legal-request-teams-what-the-thread-map-keeps-for-a-1-1-chat (recommended - the chat and the id of each message Clavia sends about RQ-2301); read back: a Teams Reply by Priya on the card a day later lands on RQ-2301's Activity.
 
 ## 3. What happens to linked things
 
@@ -110,6 +120,7 @@ None: no row on its page says the screen and the system disagree.
 - [q.legal-request-channel-where-a-second-thread-is-kept](../part-4-requests/legal-request/save-channel-thread.md) (one-way door, answered): A request keeps one thread map. When a second ask from another thread joins it, where is the second thread kept, and where does legal's reply go? If no answer: wait.
 - [q.legal-request-mail-a-thread-with-two-requests](../part-4-requests/legal-request/save-channel-thread.md) (one-way door, open): One mail raised two requests, so one mail thread is joined to both. A later reply in that thread: which request does it go to? If no answer: wait.
 - [q.legal-request-mail-thread-id-or-number](../part-4-requests/legal-request/save-channel-thread.md) (one-way door, answered): Clavia puts the request number in the subject line of its mails, so later mail in the thread is added to the same request. Somebody changes the subject, or starts a new mail with the number in its subject. Which joins the mail to a request: the mail's thread id or the number? If no answer: wait.
+- [q.legal-request-teams-what-the-thread-map-keeps-for-a-1-1-chat](../part-4-requests/legal-request/save-channel-thread.md) (one-way door, open): A Teams 1:1 chat has no threads, and one chat may hold several requests. To send a Reply on one of Clavia's messages to its request, what does the request's thread map keep? If no answer: wait.
 - [q.legal-request-channel-a-raise-that-fails](../part-4-requests/legal-request/raise-from-channel.md) (two-way door, open): The create run fails or times out while raising a channel ask. What does the person see? If no answer: a reply in the thread that it could not be raised, and saying yes again tries again.
 - [q.legal-request-channel-two-yeses](../part-4-requests/legal-request/raise-from-channel.md) (two-way door, open): The person says yes twice, or presses twice. How is the second yes known? If no answer: the run looks for a request whose thread map names this thread, and replies with its number.
 

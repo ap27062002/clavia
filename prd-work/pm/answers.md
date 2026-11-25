@@ -711,3 +711,15 @@ Copy a question's answer line from questions.md into the table, then fill in who
 | q.legal-request-mail-a-sender-with-no-account-gets-the-link | Aashima Chopra | 2026-11-24 | Yes; they sign in |
 | q.legal-request-mail-the-view-in-clavia-link-in-a-mail | Aashima Chopra | 2026-11-24 | Keep it, as a link to the request in Clavia |
 | q.legal-request-mail-no-template-for-a-self-serve-nda | Aashima Chopra | 2026-11-24 | like it is done in slack flow |
+| q.legal-request-teams-what-each-starter-fills-in | Nishtha Sharma | 2026-11-25 | a short example ask the person edits before sending, as the prototype shows |
+| q.legal-request-teams-check-on-my-requests | Nishtha Sharma | 2026-11-25 | it asks which request they mean, by number or title, and answers that one as an ask for an update does |
+| q.legal-request-teams-an-edit-before-the-request-is-raised | Nishtha Sharma | 2026-11-25 | the card stays as Clavia read the first words, and the person can press Not now and ask again; a second edit gets the note again |
+| q.legal-request-teams-a-chat-message-that-is-no-reply | Nishtha Sharma | 2026-11-25 | Clavia asks which request it is for |
+| q.legal-activity-teams-what-a-feed-item-says | Nishtha Sharma | 2026-11-25 | the first line of Clavia's message, with Clavia as the sender and where it came from, as the prototype shows |
+| q.legal-activity-teams-a-channel-update-and-the-feed | Nishtha Sharma | 2026-11-25 | no item from Clavia, and Teams' own setting for replies to their post decides |
+| q.legal-request-teams-a-message-in-the-legal-requests-channel | Nishtha Sharma | 2026-11-25 | yes: every message there starts a reply from Clavia asking whether it was for legal, as in Slack's channel of legal's own |
+| q.legal-request-teams-who-may-use-the-form | Nishtha Sharma | 2026-11-25 | anybody in the connected Teams organisation, as for the Slack form |
+| q.legal-intake-settings-the-teams-grant-for-the-chat-tab-and-feed | Nishtha Sharma | 2026-11-25 | yes: connecting Teams also asks for the 1:1 chat, the tab and its form, posting and pinning in the Legal requests channel, reading files in its conversations and sending Activity feed items, and nothing more |
+| q.legal-request-teams-a-new-ask-in-the-1-1-chat | Nishtha Sharma | 2026-11-25 | a message that reads as a new ask, or from a person with no request joined to the chat, is read as a new ask |
+| q.legal-intake-settings-which-teams-channel-is-legals-own | Nishtha Sharma | 2026-11-25 | legal admin will decide this channel and the name for it. But we just want to give functionality of creating a tab on the channel |
+| q.legal-intake-settings-how-many-teams-channels-and-the-pinned-post | Nishtha Sharma | 2026-11-25 | as I said teams channel will be decided by the org and what was mentioned in prd was just to show the tab functionality. We dont decide anything here. Admin of the teams can add the tab or post or pin |

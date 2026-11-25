@@ -14,7 +14,7 @@ Each line names where its words come from. The action's own page is [part-4-requ
 
 - **Who may:** Lawyer (`actor.lawyer`), Legal admin (`actor.legal-admin`).
 - **Started from:** the Message from legal kind on The mail templates Clavia sends from legal's shared address; the action Say something on a request: a reply the person who asked will read, or a note that stays inside legal.
-- **Its own rules:** 22 (17 decided, 2 removed, 3 unknown).
+- **Its own rules:** 23 (18 decided, 2 removed, 3 unknown).
 - **Linked things it reaches:** 0 rows. **People part way through:** 0 rows.
 
 ## 1. What it does
@@ -156,6 +156,11 @@ the delivery itself.
 #### legal-activity.send-reply-to-channel.r.a-comment-s-attachments-are-emailed-with-it · Removed: the files attached to legal's comment or message went with the email
 **When** legal's comment that tags the requester, or a Message [Requester], goes out on a request raised from a mail with files attached to it, **the system shall** attach those files to the email in the request's mail thread, and **shall** show them with the message on the requester view.
 - Status: removed; answered: q.legal-activity-mail-a-comment-carries-its-attachments.
+
+#### legal-activity.send-reply-to-channel.r.where-a-tag-goes-in-teams · In Teams, a tag of the requester goes to the replies to the request's post, or to the requester's 1:1 chat with Clavia
+**When** legal tags the requester, or uses Message [Requester], on a request raised from Teams, **the system shall** send the one message to the replies to the request's post, also for a request whose person started there and then filled in the form, or, for a request from a 1:1 chat or made straight from the Teams form, to the requester's 1:1 chat with Clavia; anybody tagged with the requester is tagged in it as legal-activity.send-reply-to-channel.r.others-tagged-are-in-the-one-message says.
+- Status: decided.
+- Example legal-activity.send-reply-to-channel.x.sam-tags-priya-in-her-teams-chat: Given RQ-2301 came from Priya's Teams form; Lee Wong is in Teams with lee@ourco.com. When Sam posts an Activity comment on RQ-2301, "@Requester @Lee Wong can we use the 2024 template?". Then Priya's 1:1 chat with Clavia gets one message from Clavia, "Sam (legal): @Priya Shah @Lee Wong can we use the 2024 template?", with Priya and Lee tagged in it; read back: Priya's requester view shows the message under Messages, and no channel holds it.
 
 ## 3. What happens to linked things
 

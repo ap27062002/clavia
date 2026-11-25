@@ -13,8 +13,8 @@ Each line names where its words come from. The action's own page is [part-4-requ
 ## In short
 
 - **Who may:** Channel (`actor.channel`).
-- **Started from:** the Who has it and its status kind on The mail templates Clavia sends from legal's shared address; the action Notice a message in Slack, Teams or a mailbox that may be an ask for legal.
-- **Its own rules:** 13 (13 decided).
+- **Started from:** the Who has it and its status kind on The mail templates Clavia sends from legal's shared address; the action Notice a message in Slack, Teams or a mailbox that may be an ask for legal; the action Send a Teams Reply in a 1:1 chat with Clavia to the request of the message it replies to.
+- **Its own rules:** 14 (14 decided).
 - **Linked things it reaches:** 0 rows. **People part way through:** 0 rows.
 
 ## 1. What it does
@@ -101,6 +101,11 @@ legal-request.answer-update-ask.r.the-view-in-clavia-email-and-its-link).
 - Status: decided; answered: q.legal-request-mail-the-view-in-clavia-link-in-a-mail.
 - Example legal-request.answer-update-ask.x.kim-asks-what-legal-noted-by-mail: Given RQ-2190 was raised from Kim's mail to legal's Gmail mailbox; Sam wrote an internal note on it. When Kim replies "what did legal say about the cap?". Then one email made from the update-answer template says "This includes information that not everyone has permission to see. Open it in Clavia.", with the link to RQ-2190 in Clavia, and none of Sam's note; read back: the mail thread holds no words of Sam's note, and RQ-2190's Activity tab holds no new line.
 - Example legal-request.answer-update-ask.x.kim-asks-how-it-stands-by-mail: Given RQ-2190 was raised from Kim's mail "NDA for Kestrel" to legal's Outlook mailbox, with Joe on Cc; Sam has it and it is in Drafting. When Kim replies in the thread "any news on this?". Then one email made from the update-answer template goes reply-all to Kim and Joe, subject "Re: NDA for Kestrel [RQ-2190]", saying RQ-2190 · With Sam · Drafting; no passed-on email is sent; read back: RQ-2190's Activity tab holds no new line, and the mail thread holds the one answer.
+
+#### legal-request.answer-update-ask.r.where-the-answer-goes-in-teams · In Teams, the answer goes as a reply to the request's post, or in the 1:1 chat naming the request
+**When** the requester asks for an update on a request raised from Teams, by replying to the request's post in a channel or by Teams' Reply on one of Clavia's messages about it in a 1:1 chat (legal-request.route-teams-chat-reply), **the system shall** reply there with who has the request and its status, naming the request in a 1:1 chat, and add nothing to the request.
+- Status: decided.
+- Example legal-request.answer-update-ask.x.priya-asks-in-her-teams-chat: Given RQ-2302 came from Priya's 1:1 chat with Clavia; Sam has it, In progress. When Priya uses Teams' Reply on RQ-2302's card and writes "any update?". Then Clavia replies in the chat "RQ-2302 · With Sam · In progress"; read back: RQ-2302's Activity holds no new line.
 
 ## 3. What happens to linked things
 

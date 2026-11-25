@@ -1,11 +1,11 @@
 ---
 id: book.answer-legal-activity-post-update-to-channel
 kind: generated
-title: What happens when someone does this: Post each update the requester view shows into the request's joined Slack thread, or email it in the request's mail thread
+title: What happens when someone does this: Post each update the requester view shows into the request's joined Slack thread or Teams conversation, or email it in the request's mail thread
 status: generated
 ---
 
-# What happens when: Post each update the requester view shows into the request's joined Slack thread, or email it in the request's mail thread
+# What happens when: Post each update the requester view shows into the request's joined Slack thread or Teams conversation, or email it in the request's mail thread
 
 Action `legal-activity.post-update-to-channel`. Made by `build.py` from the one home of each fact. Do not edit by hand.
 Each line names where its words come from. The action's own page is [part-4-requests/legal-activity/post-update-to-channel.md](../part-4-requests/legal-activity/post-update-to-channel.md).
@@ -15,7 +15,7 @@ Each line names where its words come from. The action's own page is [part-4-requ
 - **Who may:** Channel (`actor.channel`).
 - **Started from:** the Update to the requester kind on The mail templates Clavia sends from legal's shared address; Channel (outside).
 - **Where the code starts it:** `actor.channel`.
-- **Its own rules:** 13 (9 decided, 1 removed, 3 unknown).
+- **Its own rules:** 14 (10 decided, 1 removed, 3 unknown).
 - **Linked things it reaches:** 0 rows. **People part way through:** 0 rows.
 
 ## 1. What it does
@@ -84,7 +84,7 @@ document; Slack and Teams keep that ruling either way
 #### legal-activity.post-update-to-channel.r.no-file-in-a-direct-message-either · A document legal shares posts no update and no file, in a direct message or a channel
 **When** legal shares a document or a new version on a request joined to a thread, whether the asker's direct message with Clavia or a channel, **the system shall** post no update and no file, so no file leaves the app; the requester view lists the document, and the requester cannot open it.
 - Status: decided; answered: q.legal-activity-channel-a-shared-file-in-a-direct-message-now.
-- Example legal-activity.post-update-to-channel.x.version-3-in-priyas-dm-after-the-sharing-rule: Given RQ-2160 was raised from the Slack form, so its thread is Priya's direct message with Clavia. When Sam shares version 3 of the Acme NDA on RQ-2160. Then nothing is posted in Priya's direct message, and no file goes; read back: the direct message holds no line and no file for version 3; Priya's requester view lists version 3, with no way to open it.
+- Example legal-activity.post-update-to-channel.x.version-3-in-priyas-dm-after-the-sharing-rule: Given RQ-2160 was raised from the Slack form opened from the create shortcut, so its thread is Priya's direct message with Clavia. When Sam shares version 3 of the Acme NDA on RQ-2160. Then nothing is posted in Priya's direct message, and no file goes; read back: the direct message holds no line and no file for version 3; Priya's requester view lists version 3, with no way to open it.
 - Example legal-activity.post-update-to-channel.x.sam-shares-version-2: Given RQ-2140 came from Priya's thread in #deal-acme, where Ken, a consultant, also sits. When Sam adds version 2 of the Acme NDA. Then nothing is posted in Priya's thread; her requester view lists version 2, and she cannot open it there; read back: #deal-acme holds no line, no link and no Word file for version 2.
 
 #### legal-activity.post-update-to-channel.r.every-requester-view-update-is-emailed · Every update the requester view shows is emailed in the request's mail thread
@@ -118,6 +118,11 @@ document; Slack and Teams keep that ruling either way
 **When** legal shares a document or a new version on a request raised from a mail to legal's Outlook or Gmail mailbox, **the system shall** email the update in the request's mail thread, made from the update template, with the file attached, reply-all, so everyone on the mail gets the file, people outside the company included; this rule is for mail only, and Slack and Teams keep dec.2026-11-23.a-shared-document-posts-no-update.
 - Status: unknown; open: q.legal-activity-mail-a-shared-document-is-emailed-with-its-file.
 - Example legal-activity.post-update-to-channel.x.sam-shares-version-2-on-kims-request: Given RQ-2190 was raised from Kim's mail to legal's Outlook mailbox, with Joe on Cc. When Sam shares version 2 of the Kestrel NDA on RQ-2190. Then with the recommended answer, one update email goes reply-all in the thread to Kim and Joe with the Word file of version 2 attached; until q.legal-activity-mail-a-shared-document-is-emailed-with-its-file is answered, nothing is emailed, as dec.2026-11-23.a-shared-document-posts-no-update says; read back: the mail thread holds one email with the file, or, until the answer, none.
+
+#### legal-activity.post-update-to-channel.r.every-requester-view-update-goes-to-teams · In Teams, every requester-view update is sent as a reply to the request's post, or in the 1:1 chat naming the request
+**When** an update appears on the requester view of a request raised from Teams, **the system shall** send it to the requester in Teams, as a reply to the request's post in a channel, or in the 1:1 chat itself, naming the request; as one line saying what happened plus at most one plain sentence; with nothing that is not on the requester view; and, as in Slack, with no update and no file for a document legal shares (legal-activity.post-update-to-channel.r.no-file-in-a-direct-message-either).
+- Status: decided.
+- Example legal-activity.post-update-to-channel.x.sam-picks-up-two-teams-requests: Given RQ-2302 came from Priya's post in the Teams channel Sales deals; RQ-2301 came from her Teams form. When Sam assigns both to himself, writes an internal note on RQ-2302, and shares a draft on RQ-2301. Then a reply to Priya's post in Sales deals says "Sam has picked this up"; Priya's 1:1 chat with Clavia gets "Sam has picked up RQ-2301", naming the request; neither Sam's note nor the draft is sent, and no file leaves the app; read back: RQ-2301's requester view lists the draft; Priya's chat holds no file.
 
 ## 3. What happens to linked things
 

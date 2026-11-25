@@ -26,8 +26,9 @@ old_ids: []
 
 ## 1. What it does
 Not built yet (`ours: no-code-yet`). Once a request is made from Slack, Clavia posts one standard
-"request created" message: in the thread the ask came from, or, for the Slack form, in the person's
-direct message with Clavia. It shows the request's number and key details and links to the
+"request created" message: in the thread the ask came from, also when a person started in a channel thread and finished on the
+form, or, for a request made straight from the Slack form, in the person's
+direct message with Clavia (dec.2026-11-25.a-form-started-in-a-channel-stays-in-that-thread). It shows the request's number and key details and links to the
 request's requester view. The thread stays joined to the request
 (legal-request.save-channel-thread). It is the message legal-request.raise-from-channel.r.replies-with-the-number-and-a-link
 names, given one standard shape by Nishtha Sharma's request of 2026-11-21, section 4.
@@ -61,8 +62,8 @@ sources:
   - pm:request-2026-11-21-slack-form-and-updates.md "4. Request created"
 ```
 
-#### legal-request.post-request-created-message.r.where-it-goes · In the thread the ask came from, or in the direct message for the form
-**When** the request-created message is posted, **the system shall** post it in the same thread the ask came from, or, for a request raised from the Slack form, in the person's direct message with Clavia.
+#### legal-request.post-request-created-message.r.where-it-goes · In the thread the ask came from, or in the direct message for a form with no channel message
+**When** the request-created message is posted, **the system shall** post it in the same thread the ask came from, also when the person started in a channel thread and then filled in the Slack form from Clavia's two options; only for a request made straight from the Slack form, with no channel message to start from, **shall** it post it in the person's direct message with Clavia.
 
 ```rule
 id: legal-request.post-request-created-message.r.where-it-goes
@@ -71,13 +72,15 @@ uses: [legal-request.f.thread, legal-request.f.where]
 cases: [outside]
 states: []
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-11-25.a-form-started-in-a-channel-stays-in-that-thread
 questions: []
 examples: [legal-request.post-request-created-message.x.rq-2140-in-the-thread, legal-request.post-request-created-message.x.rq-2160-in-the-dm]
 proofs: []
 sources:
   - pm:request-2026-11-21-slack-form-and-updates.md "in the same thread;"
   - pm:request-2026-11-21-slack-form-and-updates.md "or, for the form, in the person's direct message with Clavia."
+  - pm:request-2026-11-25-form-from-a-channel.md "If a request is started in a channel and the person then fills in the form"
+  - pm:request-2026-11-25-form-from-a-channel.md "only a request made straight from the form, with no channel message to start from, gets it in the person's direct message with Clavia."
 ```
 
 #### legal-request.post-request-created-message.r.number-key-details-and-a-link · It shows the number and the key details, and links to the requester view
@@ -171,7 +174,7 @@ sources:
   - pm:answers.md "the message with no link for them"
 ```
 
-The thread staying joined is legal-request.save-channel-thread.r.a-form-request-is-joined-to-the-dm for the form, and the thread map for every other doorway.
+The thread staying joined is legal-request.save-channel-thread.r.a-form-request-is-joined-to-the-dm for a request made straight from the form, and the thread map for every other doorway, a form started in a channel thread among them.
 
 #### legal-request.post-request-created-message.r.holds-only-what-everyone-may-see · The request-created message holds only what everyone may see
 **When** the request-created message is posted in Slack, **the system shall** hold in it what legal-request.post-request-created-message.r.which-key-details says and nothing more: the title and the type are the asker's own ask, and the rest is on the requester view, so it fits what everyone may see as it is.
@@ -391,6 +394,63 @@ sources:
   - pm:request-2026-11-24-intake-by-email.md "wording of each template will be added later."
 ```
 
+### Added on 2026-11-25: the request-created card in Teams
+
+#### legal-request.post-request-created-message.r.where-the-teams-card-goes · In Teams, the card goes as a reply to the post, in the 1:1 chat, or for a form with no channel message in the person's 1:1 chat with Clavia
+**When** a request is raised from Teams, **the system shall** post its request-created card as a reply to the post in a channel, also when the person started there and then filled in the form from Clavia's two options, and in the chat itself for a 1:1 chat, also when the person filled in the form from Clavia's two options there.
+
+```rule
+id: legal-request.post-request-created-message.r.where-the-teams-card-goes
+ears: event
+uses: [legal-request.f.thread, legal-request.f.source]
+cases: [outside]
+states: []
+status: decided
+decision: dec.2026-11-25.a-form-started-in-a-channel-stays-in-that-thread
+questions: []
+feature: feat.intake-channels.scope.teams-request-created-card
+examples: [legal-request.post-request-created-message.x.rq-2301-in-teams]
+proofs: []
+sources:
+  - pm:request-2026-11-25-teams-intake.md "in a channel, as a reply to the post;"
+  - pm:request-2026-11-25-teams-intake.md "in a 1:1 chat, in the chat itself;"
+  - pm:request-2026-11-25-teams-intake.md "from the form, in the person's 1:1 chat with Clavia."
+  - pm:request-2026-11-25-form-from-a-channel.md "If a request is started in a channel and the person then fills in the form"
+  - pm:request-2026-11-25-form-from-a-channel.md "only a request made straight from the form, with no channel message to start from, gets it in the person's direct message with Clavia."
+```
+
+#### legal-request.post-request-created-message.r.the-teams-card · The Teams card shows the number and key details, links to the requester view, and is the only card with an action
+**When** the request-created card is posted in Teams, **the system shall** show the request's number and its key details (legal-request.post-request-created-message.r.which-key-details), link to the request's requester view in Clavia, and be the only card in the conversation with an action on it from then on; the link follows legal-request.post-request-created-message.r.a-link-the-asker-cannot-open as in Slack.
+
+```rule
+id: legal-request.post-request-created-message.r.the-teams-card
+ears: event
+uses: [legal-request.f.thread, legal-request.f.title, legal-request.f.type]
+cases: [outside]
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+feature: feat.intake-channels.scope.teams-request-created-card
+examples: [legal-request.post-request-created-message.x.rq-2301-in-teams]
+proofs: []
+sources:
+  - pm:request-2026-11-25-teams-intake.md "The card shows the request number and its key details, and links to the request's requester view in Clavia."
+  - pm:request-2026-11-25-teams-intake.md "It's the only card in the conversation with an action on it."
+  - proto:teams-v1/teams.html "View in Clavia"
+```
+
+How it looks: a card whose first line is the number and created, "RQ-2301 created", in bold; then
+labelled fields, Request (the title), Type, Status and Assigned to, which reads Not assigned yet until
+a lawyer has it (proto:teams-v1/teams.html "Assigned to"; proto:teams-v1/teams.html "Not assigned yet");
+one button, View in Clavia, opening the requester view; and a last small line, "Updates will follow in
+this thread. Reply here to add anything." in a channel, or "Updates will follow in this chat. Use Reply
+on this card to add anything." in a 1:1 chat
+(proto:teams-v1/teams.html "Updates will follow in this thread. Reply here to add anything.";
+proto:teams-v1/teams.html "Updates will follow in this chat. Use Reply on this card to add anything.").
+The two options and the confirm card before it keep their own buttons, as in Slack. The prototype
+redraws the card as the request moves; that is not taken.
+
 ## 3. Examples
 
 ```example
@@ -504,6 +564,21 @@ when: the "request created" mail is sent
 then:
   - it holds the link to RQ-2208's requester view
   - read back: Ken opens the link, signs in, and sees what he is permitted to see of RQ-2208
+proof: none
+```
+
+```example
+id: legal-request.post-request-created-message.x.rq-2301-in-teams
+rules: [legal-request.post-request-created-message.r.where-the-teams-card-goes, legal-request.post-request-created-message.r.the-teams-card]
+case: outside
+states: []
+given:
+  - in her 1:1 chat with Clavia, Priya opens the request form from Clavia's option and submits it, asking legal a question with no due date
+when: RQ-2301 is raised
+then:
+  - Priya's 1:1 chat with Clavia gets one card, RQ-2301 created, with Request, Type, Status New and Assigned to Not assigned yet, and the View in Clavia button
+  - no Teams channel gets anything
+  - read back: View in Clavia opens RQ-2301's requester view; the card is the only message in her chat with a button on it
 proof: none
 ```
 

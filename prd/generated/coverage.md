@@ -9,7 +9,7 @@ status: generated
 
 Made by `build.py`. Do not edit by hand.
 
-Things: 26. Actions: 172. Rules: 1523 (conflict 6, decided 943, removed 186, today 220, unknown 168). Ripple rows: 133. Part-way rows: 32. Questions: 1079.
+Things: 26. Actions: 177. Rules: 1564 (conflict 6, decided 982, removed 186, today 220, unknown 170). Ripple rows: 133. Part-way rows: 32. Questions: 1094.
 
 ## Per part
 
@@ -19,10 +19,10 @@ Things: 26. Actions: 172. Rules: 1523 (conflict 6, decided 943, removed 186, tod
 | part-1-chat | 236 | 57 | 175 |
 | part-2-playbooks | 195 | 7 | 96 |
 | part-3-templates | 12 | 0 | 9 |
-| part-4-requests | 722 | 55 | 551 |
+| part-4-requests | 759 | 57 | 562 |
 | part-6-vault | 235 | 15 | 144 |
 | part-7-contracts | 18 | 14 | 7 |
-| part-9-settings | 92 | 27 | 57 |
+| part-9-settings | 96 | 27 | 61 |
 | screens | 0 | 0 | 6 |
 | conventions | 13 | 0 | 4 |
 
@@ -123,9 +123,10 @@ Things: 26. Actions: 172. Rules: 1523 (conflict 6, decided 943, removed 186, tod
 | part-4-requests/legal-activity/legal-intake-add-note.md | 20 | 1 | 5 |
 | part-4-requests/legal-activity/legal-intake-change-deal-team.md | 6 | 0 | 7 |
 | part-4-requests/legal-activity/legal-intake-update-field.md | 26 | 0 | 7 |
-| part-4-requests/legal-activity/post-update-to-channel.md | 13 | 3 | 6 |
-| part-4-requests/legal-activity/send-reply-to-channel.md | 22 | 3 | 12 |
-| part-4-requests/legal-activity/take-channel-reply.md | 18 | 2 | 11 |
+| part-4-requests/legal-activity/notify-teams-activity-feed.md | 5 | 0 | 2 |
+| part-4-requests/legal-activity/post-update-to-channel.md | 14 | 3 | 6 |
+| part-4-requests/legal-activity/send-reply-to-channel.md | 23 | 3 | 12 |
+| part-4-requests/legal-activity/take-channel-reply.md | 19 | 2 | 11 |
 | part-4-requests/legal-comment/00-about.md | 26 | 0 | 31 |
 | part-4-requests/legal-comment/sync-comment.md | 20 | 4 | 19 |
 | part-4-requests/legal-document/00-about.md | 14 | 0 | 18 |
@@ -151,8 +152,9 @@ Things: 26. Actions: 172. Rules: 1523 (conflict 6, decided 943, removed 186, tod
 | part-4-requests/legal-email/log-reply.md | 3 | 0 | 3 |
 | part-4-requests/legal-email/mark-sent.md | 3 | 0 | 3 |
 | part-4-requests/legal-request/00-about.md | 61 | 1 | 72 |
+| part-4-requests/legal-request/answer-an-edited-post.md | 6 | 1 | 2 |
 | part-4-requests/legal-request/answer-channel-ask.md | 9 | 0 | 4 |
-| part-4-requests/legal-request/answer-update-ask.md | 13 | 0 | 7 |
+| part-4-requests/legal-request/answer-update-ask.md | 14 | 0 | 7 |
 | part-4-requests/legal-request/ask-for-mail-details.md | 6 | 3 | 3 |
 | part-4-requests/legal-request/delete.md | 7 | 0 | 3 |
 | part-4-requests/legal-request/join-channel-ask.md | 6 | 1 | 5 |
@@ -161,19 +163,22 @@ Things: 26. Actions: 172. Rules: 1523 (conflict 6, decided 943, removed 186, tod
 | part-4-requests/legal-request/listen-to-gmail.md | 3 | 3 | 0 |
 | part-4-requests/legal-request/listen-to-outlook.md | 3 | 3 | 2 |
 | part-4-requests/legal-request/listen-to-slack.md | 2 | 2 | 0 |
-| part-4-requests/legal-request/listen-to-teams.md | 2 | 2 | 0 |
+| part-4-requests/legal-request/listen-to-teams.md | 3 | 2 | 0 |
 | part-4-requests/legal-request/match-channel-sender.md | 5 | 2 | 4 |
-| part-4-requests/legal-request/notice-channel-ask.md | 8 | 2 | 6 |
-| part-4-requests/legal-request/offer-two-ways-to-ask.md | 8 | 0 | 4 |
+| part-4-requests/legal-request/notice-channel-ask.md | 10 | 2 | 7 |
+| part-4-requests/legal-request/offer-two-ways-to-ask.md | 9 | 0 | 4 |
 | part-4-requests/legal-request/open-slack-form.md | 7 | 0 | 3 |
-| part-4-requests/legal-request/post-request-created-message.md | 16 | 1 | 6 |
-| part-4-requests/legal-request/raise-from-channel.md | 13 | 4 | 6 |
+| part-4-requests/legal-request/open-teams-form.md | 3 | 0 | 1 |
+| part-4-requests/legal-request/post-request-created-message.md | 18 | 1 | 6 |
+| part-4-requests/legal-request/raise-from-channel.md | 14 | 4 | 6 |
 | part-4-requests/legal-request/raise-from-mail.md | 15 | 4 | 5 |
 | part-4-requests/legal-request/read-channel-ask.md | 8 | 0 | 5 |
 | part-4-requests/legal-request/reply-to-mail-ask.md | 4 | 0 | 4 |
-| part-4-requests/legal-request/save-channel-thread.md | 6 | 2 | 4 |
+| part-4-requests/legal-request/route-teams-chat-reply.md | 5 | 0 | 2 |
+| part-4-requests/legal-request/save-channel-thread.md | 8 | 3 | 5 |
+| part-4-requests/legal-request/show-teams-prompt-starters.md | 4 | 0 | 2 |
 | part-4-requests/legal-request/start-channel-agent.md | 2 | 2 | 1 |
-| part-4-requests/legal-request/submit-slack-form.md | 17 | 3 | 9 |
+| part-4-requests/legal-request/submit-slack-form.md | 18 | 3 | 9 |
 | part-4-requests/legal-request/turn-away-mail.md | 6 | 2 | 5 |
 | part-4-requests/obj-lb-request/00-about.md | 4 | 0 | 11 |
 | part-4-requests/obj-lb-request/add-stakeholder.md | 3 | 0 | 3 |
@@ -228,7 +233,7 @@ Things: 26. Actions: 172. Rules: 1523 (conflict 6, decided 943, removed 186, tod
 | part-9-settings/legal-intake-settings/connect-gmail-mailbox.md | 8 | 5 | 1 |
 | part-9-settings/legal-intake-settings/connect-outlook-mailbox.md | 3 | 0 | 0 |
 | part-9-settings/legal-intake-settings/connect-slack.md | 14 | 12 | 16 |
-| part-9-settings/legal-intake-settings/connect-teams.md | 2 | 0 | 0 |
+| part-9-settings/legal-intake-settings/connect-teams.md | 6 | 0 | 4 |
 | part-9-settings/legal-intake-settings/disconnect-channel.md | 3 | 3 | 2 |
 | part-9-settings/legal-intake-settings/legal-intake-create-request.md | 22 | 1 | 8 |
 | part-9-settings/legal-intake-settings/let-a-channel-caller-create.md | 1 | 1 | 0 |

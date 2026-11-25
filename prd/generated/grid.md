@@ -9,7 +9,7 @@ status: generated
 
 Made by `build.py`. Do not edit by hand.
 
-Required pairs: 165. Full grid (every action x every link of its thing, in or out): 1109 pairs, 995 not answered anywhere. The full grid is only counted.
+Required pairs: 165. Full grid (every action x every link of its thing, in or out): 1181 pairs, 1067 not answered anywhere. The full grid is only counted.
 
 | action | link, state or kind | why required | answer |
 |---|---|---|---|
