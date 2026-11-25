@@ -1,0 +1,20 @@
+[
+ {
+  "id": "rule-differs:legal-document.r.a-signed-document-shows-a-card-not-a-preview.filing-card-hides-the-copy",
+  "kind": "rule-differs",
+  "book_id": "legal-document.r.a-signed-document-shows-a-card-not-a-preview",
+  "part": "part-4-requests",
+  "target_says": "while the signed copy is being filed, the card shows at once with the file, the envelope and Download PDF, and says Filing in the Repository… as a status line in it, until the filing ends filed or not filed (pm:answers.md \"Filing as a status, not a blocker\")",
+  "code_does": "while the filing answer says in-process, the panel puts the full working card in front of the signed copy; it gives up after two minutes from when the page opened and then shows the plain card with no word, so every visit to a filing that never ends shows the working card again for two minutes (Atlas LB-1047, RQ-1823)",
+  "source": "fe:clavia/intake/SignedDocumentCard.tsx \"title={`Filing the signed ${title}`}\"",
+  "severity": "normal",
+  "slice": "slice.lb-1047-signed-card-filing-line",
+  "feature": "feat.every-version-editable.scope.signing",
+  "level": "",
+  "status": "confirmed",
+  "reason": "LB-1047: read on origin/main 4aed9237e. Book error: the rule asked for the working card in front of the copy while it is filed; Hitansh Chandra asked for a status line instead, saved as an answer and carried into the rule. Also a code error: the two-minute clock restarted on every visit. Severity normal: screen only, no stored data, access or message.",
+  "found_by": "dev-loop LB-1047",
+  "hint": "",
+  "keep_near": ""
+ }
+]

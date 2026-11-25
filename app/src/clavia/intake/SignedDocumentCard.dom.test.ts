@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 // LB-862 (legal-document.r.a-signed-document-shows-a-card-not-a-preview): the signed card as the
 // document panel draws it, in each state the Repository's filing answer gives — filed (Open in
-// Repository and Download PDF), filing (the working card with its steps, never blank), not filed
+// Repository and Download PDF), filing (the signed card at once, with a status line, LB-1047), not filed
 // (the signed copy is safe, the reason, Download signed PDF, no Try again) — and the plain card
 // for anyone the Repository refuses, or with no DocuSign envelope, which asks nothing at all.
 import { act, createElement } from 'react'
@@ -62,11 +62,9 @@ afterEach(async () => {
 async function draw(o: { legal?: boolean; envelope?: LegalEnvelope; counterparty?: string | null } = {}) {
   const panel = createElement(SignedDocumentPanel, {
     documentId: 'd1',
-    title: 'Mutual NDA',
     envelope: o.envelope ?? envelope,
     legal: o.legal ?? true,
     counterparty: o.counterparty === undefined ? 'Northwind Ltd' : o.counterparty,
-    request: 'RQ-1644',
     fileName: 'Mutual NDA v6.pdf',
     onDownload,
   })
@@ -125,20 +123,30 @@ describe('the signed card, by where its copy is filed', () => {
     ])
   })
 
-  it('filing: the working card with the design’s four steps, never a blank panel', async () => {
-    filing.read = answer({ state: 'in-process', step: 'checking-signatures' })
+  // LB-1047: "Filing as a status, not a blocker" (Hitansh Chandra, 24 Nov)
+  it('filing: the signed card at once, with its file, envelope and Download PDF, and a status line — no working card in front of it', async () => {
+    filing.read = answer({ state: 'in-process', step: 'reading' })
     await draw()
-    expect(host.querySelector('.rqp-signed-card')).toBeNull()
-    expect(host.querySelector('.wc-title')?.textContent).toBe('Filing the signed Mutual NDA')
-    const steps = [...host.querySelectorAll('.wc-step')]
-    expect(steps.map((s) => s.querySelector('.wc-lbl')?.textContent)).toEqual([
-      'Received the signed copy · 1 signature',
-      'Checking every signature',
-      'Filing it in the Repository',
-      'Linking it to RQ-1644',
+    expect(host.querySelector('.wc-title')).toBeNull()
+    expect(host.querySelector('.rqp-signed-card')).not.toBeNull()
+    expect(host.querySelector('.rqp-signed-line.is-lead')?.textContent).toBe('Signed by everyone through DocuSign on 15 Nov.')
+    expect(host.querySelector('.rqp-signed-status[role="status"]')?.textContent).toBe('Filing in the Repository…')
+    expect(facts()).toEqual([
+      ['File', 'Mutual NDA v6.pdf'],
+      ['Envelope', DS],
     ])
-    expect(steps.map((s) => s.className.replace('wc-step is-', ''))).toEqual(['done', 'active', 'pending', 'pending'])
-    expect(buttons()).toEqual([])
+    expect(buttons()).toEqual(['Download PDF'])
+    await press('Download PDF')
+    expect(onDownload).toHaveBeenCalledTimes(1)
+  })
+
+  it('no status line once the filing ends, filed or not', async () => {
+    filing.read = answer({ repositoryDocumentId: 'e_r1' })
+    await draw()
+    expect(host.querySelector('.rqp-signed-status')).toBeNull()
+    filing.read = answer({ state: 'not-added', reason: 'unreadable' })
+    await draw()
+    expect(host.querySelector('.rqp-signed-status')).toBeNull()
   })
 
   it('not filed: everyone signed, the copy is safe, the reason, and Download signed PDF — no Try again', async () => {

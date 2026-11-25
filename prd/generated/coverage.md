@@ -9,7 +9,7 @@ status: generated
 
 Made by `build.py`. Do not edit by hand.
 
-Things: 26. Actions: 169. Rules: 1466 (conflict 6, decided 902, removed 182, today 220, unknown 156). Ripple rows: 131. Part-way rows: 32. Questions: 1052.
+Things: 26. Actions: 169. Rules: 1466 (conflict 6, decided 902, removed 182, today 220, unknown 156). Ripple rows: 131. Part-way rows: 32. Questions: 1053.
 
 ## Per part
 
@@ -19,7 +19,7 @@ Things: 26. Actions: 169. Rules: 1466 (conflict 6, decided 902, removed 182, tod
 | part-1-chat | 236 | 57 | 175 |
 | part-2-playbooks | 195 | 7 | 96 |
 | part-3-templates | 12 | 0 | 9 |
-| part-4-requests | 665 | 43 | 524 |
+| part-4-requests | 665 | 43 | 525 |
 | part-6-vault | 235 | 15 | 144 |
 | part-7-contracts | 18 | 14 | 7 |
 | part-9-settings | 92 | 27 | 57 |
@@ -128,7 +128,7 @@ Things: 26. Actions: 169. Rules: 1466 (conflict 6, decided 902, removed 182, tod
 | part-4-requests/legal-activity/take-channel-reply.md | 12 | 2 | 9 |
 | part-4-requests/legal-comment/00-about.md | 26 | 0 | 31 |
 | part-4-requests/legal-comment/sync-comment.md | 20 | 4 | 19 |
-| part-4-requests/legal-document/00-about.md | 14 | 0 | 17 |
+| part-4-requests/legal-document/00-about.md | 14 | 0 | 18 |
 | part-4-requests/legal-document/accept-reject-change.md | 6 | 0 | 4 |
 | part-4-requests/legal-document/add.md | 13 | 1 | 11 |
 | part-4-requests/legal-document/apply-suggestion.md | 19 | 1 | 17 |

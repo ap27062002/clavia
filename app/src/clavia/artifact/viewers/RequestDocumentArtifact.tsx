@@ -142,7 +142,6 @@ export default function RequestDocumentArtifact({ documentId, requestNumber }: {
           downloadBusy={busy}
           legal={legal}
           counterparty={cpName}
-          request={r?.request_key}
           fallback={
             // no Word file to draw (a version with no .docx and no live doc): the request page shows
             // its stored text, so the panel says so and goes there

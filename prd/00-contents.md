@@ -185,7 +185,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Bring the asker's answer in a joined thread back into the request](part-4-requests/legal-activity/take-channel-reply.md) | legal-activity.take-channel-reply | action | draft | 12 | 2 | 9 |
 | [Legal comment](part-4-requests/legal-comment/00-about.md) | legal-comment | thing | draft | 26 | 0 | 31 |
 | [Sync a comment with Word or Google Docs](part-4-requests/legal-comment/sync-comment.md) | legal-comment.sync-comment | action | draft | 20 | 4 | 19 |
-| [Legal document](part-4-requests/legal-document/00-about.md) | legal-document | thing | draft | 14 | 0 | 17 |
+| [Legal document](part-4-requests/legal-document/00-about.md) | legal-document | thing | draft | 14 | 0 | 18 |
 | [Accept or reject the tracked changes in a request's document](part-4-requests/legal-document/accept-reject-change.md) | legal-document.accept-reject-change | action | draft | 6 | 0 | 4 |
 | [Add a document to a request, or a new version to a document, and only a Word .docx](part-4-requests/legal-document/add.md) | legal-document.add | action | draft | 13 | 1 | 11 |
 | [Apply a suggested wording to a clause of a request's document](part-4-requests/legal-document/apply-suggestion.md) | legal-document.apply-suggestion | action | draft | 19 | 1 | 17 |

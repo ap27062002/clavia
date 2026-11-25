@@ -38,7 +38,6 @@ export default function VersionDocxView({
   envelope,
   legal = false,
   counterparty,
-  request,
   onDownload,
   downloadBusy,
 }: {
@@ -62,9 +61,8 @@ export default function VersionDocxView({
   envelope?: LegalEnvelope
   /** legal sees where the signed copy is filed, and Open in Repository; anyone else the plain card */
   legal?: boolean
-  /** the request's counterparty and number, for the signed card's "filed under" and its filing steps */
+  /** the request's counterparty, for the signed card's "filed under" */
   counterparty?: string | null
-  request?: string
   /** Download PDF, on the signed card alone */
   onDownload?: () => void
   downloadBusy?: boolean
@@ -85,7 +83,7 @@ export default function VersionDocxView({
   if (showsSignedCard(doc, latest)) {
     // the plain card's File fact: the name Download saves the signed copy under, always a PDF ("signed copy is a pdf")
     const fileName = downloadName(doc, doc.versions.length, { file: { mimeType: 'application/pdf' } })
-    return <SignedDocumentPanel documentId={doc.id} title={title ?? 'document'} envelope={envelope} legal={legal} counterparty={counterparty} request={request} fileName={fileName} onDownload={onDownload ?? (() => undefined)} downloadBusy={downloadBusy} />
+    return <SignedDocumentPanel documentId={doc.id} envelope={envelope} legal={legal} counterparty={counterparty} fileName={fileName} onDownload={onDownload ?? (() => undefined)} downloadBusy={downloadBusy} />
   }
   if (choice.k === 'none') return <>{fallback}</>
   const body = paneBody(view, slow)

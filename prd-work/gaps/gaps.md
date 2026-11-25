@@ -7,7 +7,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 - Inventory: `prd-work/inventory.json`
 - Made: 2026-11-02T21:26:38Z
 
-**514 confirmed, 0 still to check, 489 dropped.**
+**515 confirmed, 0 still to check, 489 dropped.**
 
 ## Counts
 
@@ -15,14 +15,14 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 |---|---|
 | privacy | 10 |
 | part-way | 1 |
-| normal | 503 |
+| normal | 504 |
 
 | kind | rows |
 |---|---|
 | missing-action | 93 |
 | marked-not-built | 14 |
 | missing-screen-control | 63 |
-| rule-differs | 301 |
+| rule-differs | 302 |
 | privacy | 1 |
 | access | 24 |
 | stale-code | 9 |
@@ -106,6 +106,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | slice.intake-work-tabs-control-places | 1 |
 | slice.late-comment-undo | 2 |
 | slice.lb-1045-signed-card-middle | 1 |
+| slice.lb-1047-signed-card-filing-line | 1 |
 | slice.lb-608-card-opens-on-starting-position | 1 |
 | slice.lb-618-word-writes-fail-honestly | 3 |
 | slice.lb-621-commenter-chat | 2 |
@@ -364,7 +365,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 |---|---|
 | part-1-chat | 71 |
 | part-2-playbooks | 75 |
-| part-4-requests | 201 |
+| part-4-requests | 202 |
 | part-6-vault | 93 |
 | part-9-settings | 19 |
 | screens | 54 |
@@ -391,7 +392,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 |---|---|---|---|---|---|---|
 | rule-differs:legal-request.r.a-fully-signed-request-moves-itself | rule-differs | legal-request.r.a-fully-signed-request-moves-itself | [decided] When every document is signed, the request moves itself to Signed and leaves the dashboard: When the last document on a request that needs signing is signed, the system shall move the request to Signed itself, with nobody pressing anything. | The highest saved signing run (Signing v18) never moves the status to done: on the last signature it keeps the S-30 branch (status picks only signature, waiting or negotiation) and writes the Activity line 'everything on this request is signed: mark it completed when you are ready'. LB-838 says the live tenant already moves it; if so, the repo export of that version is missing and is owed in the slice's PR. | be:entities/WORKFLOW_DEFINITION/6addd56ffabd1f57db884308_18.json "String k = outN == n ? 'signature'" | slice.legal-request-signed-moves-itself |
 
-## Confirmed: normal (503)
+## Confirmed: normal (504)
 
 | id | kind | book id | target says | code does | source | slice |
 |---|---|---|---|---|---|---|
@@ -656,6 +657,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | rule-differs:legal-document.propose-edits-by-chat.r.a-document-clavia-adds-opens-beside-the-chat | rule-differs | legal-document.propose-edits-by-chat.r.a-document-clavia-adds-opens-beside-the-chat | when Clavia, asked in New Chat or a request's Ask chat to draft, fill a template or compare versions, adds a document or a comparison to the request, that document's newest version opens beside the chat in the request page's editor and toolbar, as a proposed edit does, read after the add so the new document is there; when nothing was added (Not now, or a refusal) nothing opens | Legal Document \| Add posts the same legal_document canvas with action "added" when called from a chat, but the app read only action "proposed" (proposalOf returned null for any other action), so an added document or comparison opened nothing beside the chat; and the request's documents were not read again before the panel opened, so a document added after the last read would show as no longer on the request (Apoorva Ankit, LB-513) | fe:data/proposeEdit.ts "export const PROPOSED = 'proposed'" | slice.legal-document-chat-adds-open-beside |
 | rule-differs:legal-document.propose-edits-by-chat.r.the-request-editor-opens-beside-the-chat | rule-differs | legal-document.propose-edits-by-chat.r.the-request-editor-opens-beside-the-chat | when Clavia's proposal from New Chat or a request's Ask chat writes changes, the request's own document opens beside the chat in the request page's editor with Show changes, Download, Email with Outlook, Open in Word and Open <request number>; a refusal opens nothing and shows the tool's message | nothing reads the propose_edit answer: the canvas has no viewer for a request's document (its kinds are Playbook, RequestDraft and ChatRequest), so after Clavia proposes, no panel opens beside the chat; before propose_edit, edit_doc's generic doc card opened the platform's own viewer (Apoorva Ankit, LB-512) | fe:clavia/artifact/types.ts "ChatRequest: 'ChatRequest'," | slice.legal-document-propose-edits-by-chat |
 | rule-differs:legal-document.r.a-signed-document-shows-a-card-not-a-preview.card-in-the-middle | rule-differs | legal-document.r.a-signed-document-shows-a-card-not-a-preview | the card shows in the document panel in place of the preview, drawn as the design handoff draws it: in the middle of the panel (proto:handoff/signed-state/SignedDocumentState.html ".rbody{display:grid;place-items:center") | the card is in the middle across but not down: a 48px gap above it and the rest of the panel below, so it sits in the top half of the panel (Atlas LB-1045) | fe:clavia/clavia.css ".rqp-signed-card { width: min(100%, 420px); margin: 48px auto;" | slice.lb-1045-signed-card-middle |
+| rule-differs:legal-document.r.a-signed-document-shows-a-card-not-a-preview.filing-card-hides-the-copy | rule-differs | legal-document.r.a-signed-document-shows-a-card-not-a-preview | while the signed copy is being filed, the card shows at once with the file, the envelope and Download PDF, and says Filing in the Repository… as a status line in it, until the filing ends filed or not filed (pm:answers.md "Filing as a status, not a blocker") | while the filing answer says in-process, the panel puts the full working card in front of the signed copy; it gives up after two minutes from when the page opened and then shows the plain card with no word, so every visit to a filing that never ends shows the working card again for two minutes (Atlas LB-1047, RQ-1823) | fe:clavia/intake/SignedDocumentCard.tsx "title={`Filing the signed ${title}`}" | slice.lb-1047-signed-card-filing-line |
 | rule-differs:legal-document.run-playbook.r.a-clause-shows-its-section-number.doubled-numbers-missing-adds-and-bullets | rule-differs | legal-document.run-playbook.r.a-clause-shows-its-section-number | the review list shall show before each clause's title the section number the document shows for that clause, as Word numbers it or as it is typed at the start of the clause or of its heading; a clause missing from the document shall show no number | a clause whose title already opened with its own number (read from the document's own heading, for example '6. No Warranty') still had the number put in front again, so the row read '6 6. No Warranty' / '7 7. Remedies' (useSectionNumbers.ts always prefixed the read number, with no check against the title's own); a clause read from the 4th or later bullet under a numbered clause (for example the 4th bullet of '1.3 Exceptions to Confidentiality') showed no number, because the look-back of 3 paragraphs counted every bullet as one of its 3 steps and ran out before reaching 1.3's own number line; and an added missing clause's card showed no number at all after it was inserted, because a missing clause's own wording was never looked up for a number -- only a clause already in the document (position not 'missing') was read (Sujal Aggarwal, QA, real Word on the web, 16 Nov 2026, Mutual NDA) | fe:review/session/useSectionNumbers.ts "const section = hasPlace(clause) ? numbers.get" | slice.added-heading-look-and-section-numbers |
 | rule-differs:legal-document.run-playbook.r.a-clause-shows-its-section-number.no-number | rule-differs | legal-document.run-playbook.r.a-clause-shows-its-section-number | each clause in the review list shows, before its title, the section number the document shows for it; a missing clause shows none | the review list shows each clause's title with no section number: the analysis reads the document as plain text (body.text or getReviewedText), which leaves out Word's automatic numbering, so its clauses carry no number | fe:word/bridge/wordActions.ts "var text = reviewed ? reviewed.value : body.text" | slice.lb-644-review-shows-section-numbers |
 | rule-differs:legal-document.run-playbook.r.a-clause-shows-its-section-number.repeated-wording-or-title-picks-first-match | rule-differs | legal-document.run-playbook.r.a-clause-shows-its-section-number | a clause shows the section number the document shows for it; the rule names a missing clause and a clause whose place is not found, with no case for a clause whose own wording, or a playbook clause's own title, is not unique in the document or playbook | findStart (app/src/review/logic/sectionNumbers.ts, line ~62) returns the first paragraph whose text contains the clause's opening words, with no case for that wording repeating; storedPlaybook.ts's findPlaybookClause/matchPlaybookClause (line ~62-75) match a playbook clause by title, first match wins, and the playbook clause's own title field (unlike its section field) is never declared unique within a playbook | fe:review/logic/sectionNumbers.ts "paragraphs.findIndex((text) => text.includes(needle))" | slice.repeated-wording-picks-first-match |

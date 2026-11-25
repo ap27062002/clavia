@@ -215,7 +215,7 @@ sources:
 The ground is the same one the rest of the thread stands on: nothing on a request or its thread is masked or erased. **Taken knowingly.** Whatever a person types as a version name — a counterparty, a price, a deal detail — sits in the permanent thread with no route to take it out (`pm:answers.md "sits in the permanent thread with no route to take it out"`).
 
 #### legal-document.r.a-signed-document-shows-a-card-not-a-preview · A signed document shows a card saying it is signed and where the copy is, never a preview
-**While** the version on show is the signed one, **the system shall** show a card in the document panel in place of the preview — because what comes back from signing is a PDF and the panel previews Word files, so there is nothing for it to draw — and that card **shall** say that the document is signed, who signed it and when, and where the final copy now lives. **When** the signed copy is filed, the card **shall** name where it is filed, the file and the envelope it came from, and offer Open in Repository and Download PDF; **while** it is being filed, the card **shall** be the working card every other wait in the app uses, with its steps, and never a blank preview; and **if** the filing failed, the card **shall** say that everyone signed and the signed copy is safe on the request, give the reason it could not be filed, and offer Try again and Download signed PDF.
+**While** the version on show is the signed one, **the system shall** show a card in the document panel in place of the preview — because what comes back from signing is a PDF and the panel previews Word files, so there is nothing for it to draw — and that card **shall** say that the document is signed, who signed it and when, and where the final copy now lives. **When** the signed copy is filed, the card **shall** name where it is filed, the file and the envelope it came from, and offer Open in Repository and Download PDF; **while** it is being filed, the card **shall** show at once, with the file, the envelope and Download PDF, and say "Filing in the Repository…" as a status line in it, never a card in front of the signed copy and never a blank preview, until the filing ends filed or not filed; and **if** the filing failed, the card **shall** say that everyone signed and the signed copy is safe on the request, give the reason it could not be filed, and offer Try again and Download signed PDF.
 
 ```rule
 id: legal-document.r.a-signed-document-shows-a-card-not-a-preview
@@ -225,12 +225,13 @@ cases: [outside]
 states: []
 status: decided
 decision: dec.2026-10-27.pm-is-the-reference
-questions: [q.legal-document-a-signed-document-shows-a-card, q.legal-document-where-the-certificate-sits-on-the-signed-card]
+questions: [q.legal-document-a-signed-document-shows-a-card, q.legal-document-where-the-certificate-sits-on-the-signed-card, q.legal-document-filing-shows-as-a-line-on-the-signed-card]
 examples: [legal-document.x.the-signed-pdf-shows-a-card]
 proofs: []
 sources:
   - pm:request-2026-11-15-the-signed-document-panel.md "after a document is signed it comes back as a signed pdf and since in preview we have a docx previewer the right preview breaks"
   - pm:answers.md "instead of a broken preview the panel shows a card: the document is signed, who signed it, and where the final copy now lives"
+  - pm:answers.md "Filing as a status, not a blocker"
 ```
 
 The card is written for any signing service and any kind of document, though Part 1 has DocuSign
@@ -247,8 +248,10 @@ as q.legal-document-how-the-signed-card-finds-its-filing-state was answered: pm:
 The card asks the read-only automation `Legal Repository | Filing` with the envelope's DocuSign
 envelope id, and draws this document's filing in one of three states. Filed: "Signed and filed",
 the Repository, the file and the envelope, with Open in Repository, which opens the Repository
-record. Filing: the app's working card with the design's four steps, read again every few seconds
-for a capped time. Not filed: everyone signed, the signed copy is safe on the request, and the
+record. Filing (LB-1047): the signed card at once, with the file, the envelope and Download PDF, and
+"Filing in the Repository…" as a status line, read again every few seconds for its first two
+minutes from when the signed copy was kept, then every half minute until it ends; the Repository
+ends every filing, filed or not filed (LB-1044), so the line never goes with no word. Not filed: everyone signed, the signed copy is safe on the request, and the
 reason, with Download signed PDF. The lookup adds no stored data: the automation reads the import
 rows Clavia already writes (legal-repository-import.add-signed-in-clavia). Download PDF saves the
 stored signed PDF through the link `Legal Document | Word Comments` answers, never a Word file
@@ -282,7 +285,7 @@ when: Grace opens the document
 then:
   - the panel shows the card, not a preview: signed by everyone on 15 Nov, filed in the Repository under Northwind Ltd
   - it names the file and the envelope it came from, and offers Open in Repository and Download PDF
-  - read back: while it was still being filed the same panel showed the working card with its steps, and never a blank preview; had the filing failed it would have said so, with the signed copy still safe on the request
+  - read back: while it was still being filed the same panel showed the signed card at once, with the file, the envelope, Download PDF and the line Filing in the Repository…, and never a blank preview; had the filing failed it would have said so, with the signed copy still safe on the request
 proof: none
 ```
 
@@ -361,6 +364,20 @@ level: main
 who: the PM, Apoorva Ankit
 status: answered
 answer: show the filing states, and open the filed copy in the Repository — pm:answers.md "should open that in repository" (Apoorva Ankit, 16 Nov, LB-862 comments e_6afb228af370ac581d02d658 and e_6afb22945d90531144c6bfc7). Apoorva named no way to find the filing; Vinay Khatri, the developer, built the recommended lookup (dec.2026-11-17.the-signed-card-looks-up-its-filing). The door is one-way only for the filed-flag option; the option taken changes no stored data shape
+```
+
+```question
+id: q.legal-document-filing-shows-as-a-line-on-the-signed-card
+blocks: [legal-document.r.a-signed-document-shows-a-card-not-a-preview]
+ask: LB-1047 (Atlas e_e5e22c78927d441c92befedc): while a signed copy is filed in the Repository, the panel shows the full working card in place of the signed card, so the signed copy, its file, its envelope and Download PDF are hidden until the filing ends, and the card goes with no word when the app stops asking. Should the signed card show at once, with the filing as a status line in it that ends saying filed or not filed and why, or should the working card stay in front of it?
+options: [the signed card at once, with "Filing in the Repository…" as a line in it, then filed with a link, or not filed with the reason | the working card in front of the signed card while it is filed, as today]
+recommended: the signed card at once, with "Filing in the Repository…" as a line in it, then filed with a link, or not filed with the reason
+default_if_no_answer: the signed card at once, with "Filing in the Repository…" as a line in it, then filed with a link, or not filed with the reason
+door: two-way
+level: main
+who: the PM
+status: answered
+answer: the signed card at once, with the filing as a status line in it — pm:answers.md "Filing as a status, not a blocker" (Hitansh Chandra, QA, on LB-1047, 24 Nov). Filed keeps the design's filed card, with Open in Repository as the link to the document; not filed keeps the not-filed card with the reason
 ```
 
 #### legal-document.r.a-document-and-each-version-is-a-docx-file · A document and each version of it is a Word .docx file

@@ -4021,7 +4021,6 @@ export default function RequestPage() {
                   downloadBusy={wordBusy}
                   legal={legal}
                   counterparty={cpName}
-                  request={r.request_key}
                   fallback={
                     // its stored text, tracked changes always shown (2026-11-12)
                     <VersionText ver={ver} blocks={verBlocks} loading={fallbackWords.loading} tracked pageRef={pageRef} />

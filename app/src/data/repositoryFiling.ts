@@ -15,6 +15,8 @@
 // The answer is `{ok, error, …}` as every Repository callable's is: anything but `ok === true` is
 // a refusal (repository.ts `refusalOf`). The signed card draws the plain card, with no Repository
 // at all, for a refusal, a failed call and no filing alike (SignedDocumentCard `signedCardState`).
+// Every filing ends: one that has not moved 31 minutes after its envelope arrived is ended
+// `not-added`, `unreadable` (LB-1044), so `in-process` is never for ever.
 //
 // THE BINDING. An app calls an automation only through a dataSource made for it (`create_datasource`,
 // automation-integration skill), which writes its block into ./callables.ts (`LEGAL_REPOSITORY_FILING`).
@@ -22,17 +24,20 @@
 // with the same id. Where the automation or its dataSource is missing, the call fails and the card
 // is the plain one: no toast, no retry.
 //
-// IT STOPS ASKING. A filing is read again every few seconds while it runs, and never for ever: not
-// after a failed read, and not once it has run for `FILING_POLL_CAP_MS`. A filing that runs that
-// long, or one in a state this app does not know, is read as no filing, so the plain signed card
-// shows: no "timed out" line of our own (the design has none).
+// IT ASKS UNTIL THE FILING ENDS. A filing is read again every few seconds for its first
+// `FILING_FAST_MS`, then every `FILING_SLOW_POLL_MS`, until it is filed or not filed: the card says
+// "Filing in the Repository…" all that while and never drops the line with no word (LB-1047,
+// q.legal-document-filing-shows-as-a-line-on-the-signed-card). A failed read while it runs keeps the
+// last answer and asks again slowly; a failed first read asks no more. A state this app does not
+// know is read as no filing. The clock starts when the filing started (the
+// caller's `startedAt`, when the signed copy was kept), not when the page opened.
 import { useEffect, useMemo, useState } from 'react'
 import { useExecuteWorkflowNode } from '@unifyapps/app-builder-sdk/hooks/workflow'
 
 import type { CallableBinding } from './callable'
 import { LEGAL_REPOSITORY_FILING } from './callables'
 import { callRequest, readOf, refusalOf, responseOf, type RepositoryRead } from './repository'
-import { CHECK_STEPS, SEND_FAILED, STATUS_POLL_MS, type ImportParsed } from './repositoryImport'
+import { SEND_FAILED, STATUS_POLL_MS, type ImportParsed } from './repositoryImport'
 
 /** `Legal Repository | Filing` (6afb456e3f798f3a6f5f5042). */
 export const REPOSITORY_FILING: CallableBinding = LEGAL_REPOSITORY_FILING
@@ -102,35 +107,6 @@ export function parseFiling(envelope: unknown): ImportParsed<FilingAnswer> {
   return { ok: true, filings: arr(out.filings).map(toFiling).filter((f): f is Filing => f !== null) }
 }
 
-/** The six check steps by the codes the server keeps them under (the Import automation's STEPS). */
-const STEP_CODES = ['reading', 'recognising-text', 'checking-signatures', 'checking-duplicates', 'matching', 'extracting'] as const
-
-/**
- * The design's four filing steps (SignedDocumentState.html, Filing) that each server step stands
- * under, from 0: Received the signed copy, Checking every signature, Filing it in the Repository,
- * Linking it to the request.
- *
- *   reading, recognising-text                  → 0  Received the signed copy (the copy is being read in)
- *   checking-signatures                        → 1  Checking every signature
- *   checking-duplicates, matching, extracting  → 2  Filing it in the Repository (the Repository's own checks
- *                                                    before the record is made)
- *
- * No server step is the link to the request: that is the last thing the filing does, so step 3 shows
- * pending until the answer turns `added` and the filed card takes the working card's place.
- */
-const DESIGN_STEP_OF: readonly number[] = [0, 0, 1, 2, 2, 2]
-
-/** Which of the design's four steps a filing is on, from 0: by its code, its label (`CHECK_STEPS`) or its number from 1; 0 when none is known. */
-export function filingStepAt(step: string): number {
-  const s = step.trim().toLowerCase()
-  const byCode = (STEP_CODES as readonly string[]).indexOf(s)
-  if (byCode >= 0) return DESIGN_STEP_OF[byCode]
-  const byLabel = (CHECK_STEPS as readonly string[]).findIndex((l) => l.toLowerCase() === s)
-  if (byLabel >= 0) return DESIGN_STEP_OF[byLabel]
-  const n = Number(s)
-  return s && Number.isInteger(n) && n >= 1 && n <= STEP_CODES.length ? DESIGN_STEP_OF[n - 1] : 0
-}
-
 /** The reasons in the words the Repository's own upload shows them (legal-repository-import.f.reason). */
 const REASON_WORDS: Record<string, string> = { 'not-signed': 'Not signed by all parties', unreadable: SEND_FAILED }
 
@@ -145,36 +121,45 @@ export function filingReason(f: Pick<Filing, 'state' | 'reason'>): string {
 export const filingStillRuns = (answer: ImportParsed<FilingAnswer> | undefined, requestDocumentId: string) =>
   !!answer?.ok && answer.filings.some((f) => f.requestDocumentId === requestDocumentId && f.state === 'in-process')
 
-/** How long a filing may run before the card stops asking and shows the plain card: about 2 minutes. */
-export const FILING_POLL_CAP_MS = 2 * 60_000
+/** How long a filing is read again every few seconds, from its start: about 2 minutes. */
+export const FILING_FAST_MS = 2 * 60_000
+
+/** How often a filing that has run longer than that is read again, until it ends. */
+export const FILING_SLOW_POLL_MS = 30_000
 
 /**
- * When to read again: every `STATUS_POLL_MS` while this document is still being filed, never after a
- * failed read (asking again would not change the answer), and never once it has run too long (`gaveUp`).
+ * When to read again: while this document is still being filed, every `STATUS_POLL_MS`, or every
+ * `FILING_SLOW_POLL_MS` once it has run long (`slow`); never once it ends, and never after a failed
+ * first read (asking again would not change the answer). A failed read while the last answer still
+ * runs asks again slowly: one dropped call never ends the line (LB-1047 review, code.1).
  */
-export function filingPollMs(state: { data?: unknown; error?: unknown }, requestDocumentId: string, gaveUp: boolean): number | false {
-  if (gaveUp || state.error || state.data === undefined) return false
-  return filingStillRuns(parseFiling(state.data), requestDocumentId) ? STATUS_POLL_MS : false
+export function filingPollMs(state: { data?: unknown; error?: unknown }, requestDocumentId: string, slow: boolean): number | false {
+  if (state.data === undefined) return false
+  if (!filingStillRuns(parseFiling(state.data), requestDocumentId)) return false
+  return slow || state.error ? FILING_SLOW_POLL_MS : STATUS_POLL_MS
 }
-
-/** The answer with this document's running filing taken out, once the card gave up on it: the plain card. */
-export const withoutStuckFiling = (answer: FilingAnswer, requestDocumentId: string): FilingAnswer => ({
-  filings: answer.filings.filter((f) => !(f.requestDocumentId === requestDocumentId && f.state === 'in-process')),
-})
 
 /** When each envelope's document was first seen being filed, so a panel closed and opened again keeps its clock. */
 const runningSince = new Map<string, number>()
 
+/** When a running filing's clock started: the filing's own start when known, else when this page first saw it run. */
+export const filingSince = (startedAt: number | undefined, seenAt: number | undefined, now: number) =>
+  Math.min(startedAt && startedAt > 0 ? startedAt : now, seenAt ?? now)
+
+/** True once a filing has run `FILING_FAST_MS` from its clock's start: it is read again slowly from then. */
+export const filingRanLong = (since: number, now: number) => now - since >= FILING_FAST_MS
+
 /**
  * Where one envelope's signed documents were filed, for the signed card. Pass no `envelopeId`
  * (not legal, no DocuSign envelope) and nothing is asked. Read again while this document is being
- * filed, for `FILING_POLL_CAP_MS` at most; after that, and after a failed read, it asks no more.
+ * filed, until it ends: fast for `FILING_FAST_MS` from `startedAt` (epoch ms: when the filing
+ * started, the signed copy kept), slowly after; never after a failed read.
  */
-export function useSignedFiling(envelopeId: string | undefined, requestDocumentId: string): RepositoryRead<FilingAnswer> {
+export function useSignedFiling(envelopeId: string | undefined, requestDocumentId: string, startedAt?: number): RepositoryRead<FilingAnswer> {
   const key = `${envelopeId ?? ''}:${requestDocumentId}`
-  // the key the card gave up on: its running filing is read as none
-  const [gaveUpOn, setGaveUpOn] = useState<string | null>(null)
-  const gaveUp = gaveUpOn === key
+  // the key whose filing has run long: it is read again slowly
+  const [slowOn, setSlowOn] = useState<string | null>(null)
+  const slow = slowOn === key || (!!startedAt && filingRanLong(startedAt, Date.now()))
   // ONE request object per envelope: a request built fresh each render is a new query each render
   const request = useMemo(() => callRequest(REPOSITORY_FILING, filingParams(envelopeId ?? '')), [envelopeId])
   const { data, isLoading, error, refetch } = useExecuteWorkflowNode(request, {
@@ -183,26 +168,25 @@ export function useSignedFiling(envelopeId: string | undefined, requestDocumentI
       // a failed call (the automation or its dataSource missing on this tenant) is the plain card
       // at once: asking again would not change the answer, only delay it
       retry: false,
-      // being filed: read again as the upload card reads its batch, until it is filed, not filed,
-      // a read fails or it has run too long
-      refetchInterval: (q: { state: { data?: unknown; error?: unknown } }) => filingPollMs(q.state, requestDocumentId, gaveUp),
+      // being filed: read again as the upload card reads its batch, until it is filed or not filed,
+      // or a read fails
+      refetchInterval: (q: { state: { data?: unknown; error?: unknown } }) => filingPollMs(q.state, requestDocumentId, slow),
     },
   })
   const parsed = useMemo(() => (data === undefined ? undefined : parseFiling(data)), [data])
   const running = filingStillRuns(parsed, requestDocumentId)
-  // the clock of a running filing: started when it is first seen running, cleared once it lands
+  // the clock of a running filing: started when it started (or is first seen running), cleared once it lands
   useEffect(() => {
     if (!running) {
       if (parsed) runningSince.delete(key)
       return
     }
-    const since = runningSince.get(key) ?? Date.now()
+    const since = filingSince(startedAt, runningSince.get(key), Date.now())
     runningSince.set(key, since)
-    const t = setTimeout(() => setGaveUpOn(key), Math.max(0, FILING_POLL_CAP_MS - (Date.now() - since)))
+    const t = setTimeout(() => setSlowOn(key), Math.max(0, FILING_FAST_MS - (Date.now() - since)))
     return () => clearTimeout(t)
-  }, [running, parsed, key])
-  return useMemo(() => {
-    const read = readOf(parsed, isLoading, error, refetch, 'Where the signed copy is filed could not be read.')
-    return gaveUp && read.data ? { ...read, data: withoutStuckFiling(read.data, requestDocumentId) } : read
-  }, [parsed, isLoading, error, refetch, gaveUp, requestDocumentId])
+  }, [running, parsed, key, startedAt])
+  // a failed read while the last answer still runs keeps that answer: the line stays, and it asks again
+  const failure = running ? undefined : error
+  return useMemo(() => readOf(parsed, isLoading, failure, refetch, 'Where the signed copy is filed could not be read.'), [parsed, isLoading, failure, refetch])
 }
