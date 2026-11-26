@@ -46,7 +46,7 @@ that consequence and not taken.
 browser sends: the app's Legal role reads every request; otherwise only requests whose submitter or
 deal team holds that user; a stakeholder sees only the requester-visible lines (pm:answers.md:21),
 every document on a readable request (pm:answers.md:81), and a comment only when mentioned in it
-(pm:answers.md:71). "Not yours" answers exactly as "not found".
+(pm:answers.md:71). "Not yours" answers exactly as "not found". The Legal side of this was narrowed later (a Legal person who is not a Legal Admin reads only the requests they are on or that were shared with them), see legal-request.r.who-may-read-a-request; the automations do not test the narrowing yet.
 
 **Two steps, in this order.** The automations ship first and the app reads only through them; only
 then are the legal objects taken off the non-legal roles. Done the other way round, every screen

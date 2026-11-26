@@ -517,8 +517,8 @@ then:
 proof: none
 ```
 
-#### legal-request.r.who-may-read-a-request · Everybody reads the requests they are on, legal included; a level adds more on top; everyone else reads nothing
-**The system shall** let a person read a request when they are on it — the person who asked, the person it is assigned to, or somebody on its deal team or stakeholders — and with it its whole thread and every document on it, at the row level: whether a request shows up for them at all. A person on the legal side **shall** read a request on the same test and no other, so being a lawyer is not by itself a reason to see a request. **The system shall** let nobody else read it, and **shall** tell them nothing, not even whether it exists; what a level role adds on top of this is legal-request.r.roles-widen-who-may-read. What sub-parts of a readable request each of those readers sees further in — an internal note, a comment, a document marked for the requester's side — is the separate, already-settled split this rule does not reopen.
+#### legal-request.r.who-may-read-a-request · A Legal Admin reads every request; any other Legal person reads the ones shared with them, on whose Deal Team they are, assigned to them, or that they raised; everyone reads the requests they are on; everyone else reads nothing
+**The system shall** let a person read a request when they are on it — the person who asked, the person it is assigned to, or somebody on its deal team or stakeholders — and with it its whole thread and every document on it, at the row level: whether a request shows up for them at all. **The system shall** let a Legal Admin read every request. **The system shall** let a Legal person who is not a Legal Admin read a request that has been shared with them, whose Deal Team they are on (legal-request.r.what-a-requests-business-team-is), that is assigned to them, or that they raised (legal-request.r.a-legal-person-who-raised-a-request), and no other, so being a lawyer is not by itself a reason to see a request. **The system shall** let nobody else read it, and **shall** tell them nothing, not even whether it exists; what a level role adds on top of this, a Senior's reportees' requests and an Admin's every request, is legal-request.r.roles-widen-who-may-read. What sub-parts of a readable request each of those readers sees further in — an internal note, a comment, a document marked for the requester's side — is the separate, already-settled split this rule does not reopen.
 
 ```rule
 id: legal-request.r.who-may-read-a-request
@@ -528,19 +528,91 @@ uses: [legal-request.f.submitter, legal-request.f.deal-team, legal-request.f.ass
 cases: [who-may]
 states: []
 status: decided
-decision: dec.2026-11-23.a-level-narrows-which-requests-a-person-reads
-questions: [q.legal-request-who-may-read-a-request-is-narrowed-by-level]
+decision: dec.2026-11-25.a-legal-requester-and-the-deal-team-read-their-request
+questions: [q.legal-request-who-may-read-a-request-is-narrowed-by-level, q.legal-request-does-a-legal-requester-read-their-own-request, q.legal-request-is-the-business-team-the-deal-team]
 examples: [legal-request.x.the-three-groups-who-may-read]
 proofs: []
 sources:
+  - pm:answers.md "only a legal admin can see every request"
+  - pm:answers.md "Other legal roles only see the request that have been shared with them or they are part of business team or they are assignee"
   - pm:answers.md "a legal senior sees the requests they are on and their reportees' requests, a legal junior only their own; the legal side no longer reads every request"
   - pm:answers.md "let us be very simple in our approach about accessibility: a person who is a requester, a person who is the attorney, deal team / stakeholders are the only ones who would be able to see the intake / request row in their dashboard per request. There is no complexity here"
-  - pm:request-2026-11-01-teams-roles-visibility.md "see all the things inside of their and their junior / reportee"
+  - pm:answers.md "Yes for both"
 ```
 
 **The blanket legal read was taken away on 2026-11-23, and that resolved a contradiction the book carried.** Until that day this rule let legal — "a lawyer or a legal admin" — read every request, and said in as many words that there was no "assigned lawyer only" narrowing. Above it, legal-request.r.roles-widen-who-may-read said a Senior sees their own requests and their reportees' and a Junior only their own, and this page called both of those widenings that took nothing away. The two could not both hold. A blanket read for the whole legal side, set beside a Junior who sees only their own, is a narrowing dressed as an addition, and the book had carried it that way since 2026-11-01 without noticing. Row R-01 of the role test sheet of 21 November put it in front of the PM, who settled it as dec.2026-11-23.a-level-narrows-which-requests-a-person-reads: the base is the requests a person is on, and the level adds. The 2026-10-31 answer still stands for what it actually said — three groups, no finer split, no exception list — and what is withdrawn is only the reading of "the attorney" as the whole legal side rather than the lawyer on that request.
 
 **On 2026-11-23, before the decision, R-01 was reported to engineering as "not a bug, the app matches the PRD".** That was said on the strength of the blanket read and is withdrawn: the app's narrower behaviour is what is wanted, and the book was what was wrong.
+
+**The Legal side, as Hitansh Chandra answered on Atlas LB-925.** His 2026-11-19 answer is dec.2026-11-19.only-a-legal-admin-reads-every-request, and his "Yes for both" of 2026-11-25 is dec.2026-11-25.a-legal-requester-and-the-deal-team-read-their-request; together they give the Legal side the same test as everybody, plus "shared with them". The book has no way to share a request yet (q.legal-request-what-sharing-a-request-with-a-lawyer-means), so that path is written and reached by nobody today. A Senior's reportees stay with legal-request.r.roles-widen-who-may-read, and so does the Admin on the Non-Legal side. **No code has the narrowing for the Legal side:** the gated reads still let any caller with the Legal side read every request (dec.2026-11-01.reads-go-through-gated-automations); that is a gap, not a rule.
+
+#### legal-request.r.a-legal-person-who-raised-a-request · A Legal person who raised a request reads it as its requester
+**Where** a Legal person who is not a Legal Admin raised a request, **the system shall** let them read it as its requester, with its whole thread and every document on it, even when it is not shared with them, not assigned to them and they are not on its Deal Team.
+
+```rule
+id: legal-request.r.a-legal-person-who-raised-a-request
+ears: optional
+feature: feat.intake-work.scope.prototype-controls
+uses: [legal-request.f.submitter]
+cases: [who-may]
+states: []
+status: decided
+decision: dec.2026-11-25.a-legal-requester-and-the-deal-team-read-their-request
+questions: [q.legal-request-does-a-legal-requester-read-their-own-request]
+examples: [legal-request.x.omar-raised-rq-1063]
+proofs: []
+sources:
+  - pm:answers.md "A Legal user who is not an admin raised a request themselves. Can they still see it? Recommended: yes."
+  - pm:answers.md "Yes for both"
+```
+
+```example
+id: legal-request.x.omar-raised-rq-1063
+rules: [legal-request.r.a-legal-person-who-raised-a-request]
+case: who-may
+states: []
+given:
+  - Omar is a Legal Junior and raised RQ-1063
+  - RQ-1063 is assigned to Ana; nobody shared it with Omar, and he is not on its Deal Team
+when: Omar opens RQ-1063
+then:
+  - Omar reads RQ-1063, its whole thread and every document on it, because he raised it
+proof: none
+```
+
+#### legal-request.r.what-a-requests-business-team-is · A request's business team is its Deal Team
+**Where** a Legal person who is not a Legal Admin is on a request's Deal Team (its one list of stakeholders, legal-request.r.a-follower-is-a-stakeholder-and-one-list-carries-both), **the system shall** count them as part of the request's business team and let them read it, even when it is neither shared with them nor assigned to them.
+
+```rule
+id: legal-request.r.what-a-requests-business-team-is
+ears: optional
+feature: feat.intake-work.scope.prototype-controls
+uses: [legal-request.f.deal-team]
+cases: [who-may]
+states: []
+status: decided
+decision: dec.2026-11-25.a-legal-requester-and-the-deal-team-read-their-request
+questions: [q.legal-request-is-the-business-team-the-deal-team]
+examples: [legal-request.x.dev-on-rq-1064s-deal-team]
+proofs: []
+sources:
+  - pm:answers.md "is that the request's Deal Team tab? Recommended: yes."
+  - pm:answers.md "Yes for both"
+```
+
+```example
+id: legal-request.x.dev-on-rq-1064s-deal-team
+rules: [legal-request.r.what-a-requests-business-team-is]
+case: who-may
+states: []
+given:
+  - Dev is a Legal Junior; a Legal Admin added him to RQ-1064's Deal Team with Add a stakeholder
+  - RQ-1064 was raised by Priya in sales and is assigned to Ana; nobody shared it with Dev
+when: Dev opens RQ-1064
+then:
+  - Dev reads RQ-1064, because being on its Deal Team makes him part of its business team
+proof: none
+```
 
 #### legal-request.r.roles-widen-who-may-read · A level says how far past the requests you are on you read: an Admin reads every request, a Senior adds their reportees', a Junior adds none
 **The system shall** give each person, on either side, the requests their level adds on top of [legal-request.r.who-may-read-a-request](00-about.md): an Admin shall see every request and all the things inside each; a Senior shall see the requests they are on and their reportees' requests, and all the things inside those; a Junior shall see only the requests they are on, and the level adds them nothing; and each of the three levels may raise a request. A Legal Senior and a Legal Junior read no further than this, so neither reads a request they are not on. What a request shows once it is open is the person's side: Legal gets the legal view, Non-Legal gets the requester view and may read and reply on the activity — per the matrix on dec.2026-11-01.teams-and-roles-decide-visibility, which this rule does not restate.
@@ -709,14 +781,17 @@ rules: [legal-request.r.who-may-read-a-request]
 case: who-may
 states: []
 given:
-  - RQ-1052 was asked by Roger, is on Grace's own deal team, and is read by Ana, a lawyer with no part on it at all
+  - RQ-1052 was asked by Roger, in sales, has Grace, in finance, on its deal team, and is assigned to Sam, a Legal Senior
+  - Lena is a Legal Admin with no part on RQ-1052; Ana is a Legal Junior with no part on it, and nobody shared it with her
   - Priya, in sales, has no part on RQ-1052 and never asked for it
-when: each of the four opens the request
+when: each of the six opens the request
 then:
-  - Ana reads it, because she is legal, whether or not RQ-1052 is the one assigned to her
+  - Lena reads it, because a Legal Admin reads every request
+  - Sam reads it, with its whole thread and every document, because it is assigned to him
   - Roger and Grace read it too, because each is the requester or on the deal team
+  - Ana reads nothing and is not told whether RQ-1052 exists, though she is on the Legal side
   - Priya reads nothing, and is not told whether RQ-1052 exists
-  - what each of the first three sees further in — an internal note, a comment not addressed to them — is the separate, already-settled split, not this rule
+  - what Sam, Roger and Grace see further in — an internal note, a comment not addressed to them — is the separate, already-settled split, not this rule
 proof: none
 ```
 
@@ -3668,3 +3743,41 @@ who: the PM, Apoorva Ankit
 status: open
 ```
 
+```question
+id: q.legal-request-does-a-legal-requester-read-their-own-request
+blocks: [legal-request.r.a-legal-person-who-raised-a-request]
+ask: A Legal user who is not an admin raised a request themselves. Can they still see it? (On 2026-11-19 the PM said other Legal roles see the requests shared with them, that they are part of the business team of, or assigned to them, and did not name the requester.)
+options: [yes, a Legal person who raised a request reads it as its requester | no, they read only the requests shared with them, on whose business team they are, or assigned to them, even one they raised]
+recommended: yes, a Legal person who raised a request reads it as its requester
+default_if_no_answer: wait
+door: one-way
+who: Hitansh Chandra
+status: answered
+answer: yes, the recommended option — pm:answers.md "Yes for both". Hitansh Chandra on Atlas LB-925, reply e_6b06a043a9c6f5154801acc7 to comment e_6b0668db98a13c0e2ada638f, 2026-11-25. dec.2026-11-25.a-legal-requester-and-the-deal-team-read-their-request carries it
+```
+
+```question
+id: q.legal-request-is-the-business-team-the-deal-team
+blocks: [legal-request.r.what-a-requests-business-team-is]
+ask: "Business team": is that the request's Deal Team tab? (The 2026-11-19 answer lets other Legal roles read a request when "they are part of business team"; a request holds no list by that name, only its Deal Team of stakeholders.)
+options: [yes, the business team is the request's Deal Team, so a Legal person on it reads the request | no, the business team is something else, which the PM names]
+recommended: yes, the business team is the request's Deal Team, so a Legal person on it reads the request
+default_if_no_answer: wait
+door: one-way
+who: Hitansh Chandra
+status: answered
+answer: yes, the recommended option — pm:answers.md "Yes for both". Hitansh Chandra on Atlas LB-925, reply e_6b06a043a9c6f5154801acc7 to comment e_6b0668db98a13c0e2ada638f, 2026-11-25. dec.2026-11-25.a-legal-requester-and-the-deal-team-read-their-request carries it
+```
+
+```question
+id: q.legal-request-what-sharing-a-request-with-a-lawyer-means
+blocks: [feat.intake-work.scope.share]
+ask: Since 2026-11-19 a Legal person who is not a Legal Admin reads a request "shared with them" (legal-request.r.who-may-read-a-request). The book has no way to share a request: the request menu's Share item is out of scope (feat.intake-work.scope.share), and sharing a Repository document gives no access to its request (legal-repository-document.r.access-by-source-and-share). What shares a request with a lawyer, and who may do it?
+options: [nothing yet: until a Share is designed, nothing shares a request with a Legal Senior or Junior, who reads one as its requester, its assignee or on its Deal Team | bring the request menu's Share item in scope, open to the assignee and a Legal Admin, naming Legal people only | sharing a Repository document also shares its request]
+recommended: nothing yet: until a Share is designed, nothing shares a request with a Legal Senior or Junior, who reads one as its requester, its assignee or on its Deal Team
+default_if_no_answer: wait
+door: one-way
+who: product
+status: open
+answer: none
+```

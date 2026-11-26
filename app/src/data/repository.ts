@@ -299,6 +299,15 @@ export interface RepositoryDocument {
    * document that landed after the release; no backfill), so the pane's Download offers it
    * (legal-repository-document.r.the-read-says-what-the-request-is) */
   hasCertificate: boolean
+  /** LB-925: the Intake request a Clavia document came from, as Get reads it for this person
+   * (legal-repository-document.r.the-read-says-what-the-request-is): its number, such as RQ-1042;
+   * '' for any other source, and for a Clavia document that landed before 2026-11-19 (no
+   * backfill, legal-repository-document.r.an-older-clavia-document-has-no-request) */
+  requestNumber: string
+  /** the request still exists; false when Get says it is gone, or sends nothing */
+  requestExists: boolean
+  /** the person reading may open the request (Intake decides, legal-request.r.a-read-asks-who-is-reading) */
+  requestCanOpen: boolean
   /** see RepositoryRow: 'editor' or 'viewer', and what they may do */
   access: string
   canEdit: boolean
@@ -902,7 +911,17 @@ function documentOf(d: Raw): RepositoryDocument {
     fileUrl: str(d.fileUrl),
     // only a plain true counts: a server older than LB-926 sends nothing, and Download stays direct
     hasCertificate: d.hasCertificate === true,
+    ...requestOf(d),
   }
+}
+
+/** LB-925: the request part of Get's `document`. Only a Clavia document has one; whatever else
+ * comes back for another source is dropped, so no other document ever shows a Request line. */
+export function requestOf(d: Raw): Pick<RepositoryDocument, 'requestNumber' | 'requestExists' | 'requestCanOpen'> {
+  const requestNumber = str(d.source) === 'clavia' ? str(d.requestNumber).trim() : ''
+  if (!requestNumber) return { requestNumber: '', requestExists: false, requestCanOpen: false }
+  const requestExists = d.requestExists === true
+  return { requestNumber, requestExists, requestCanOpen: requestExists && d.requestCanOpen === true }
 }
 
 // ─── Calling ───────────────────────────────────────────────────────────────────────

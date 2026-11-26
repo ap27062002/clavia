@@ -22,3 +22,4 @@ slice: feat.repository-add
 | write-proofs | feature_proofs.py agree (no --slice), review section 2 | todo.733337 |
 | write-proofs | P24 | todo.544833 |
 | write-proofs | - | none |
+| write-proofs | - | none |

@@ -711,6 +711,9 @@ Copy a question's answer line from questions.md into the table, then fill in who
 | q.legal-request-mail-a-sender-with-no-account-gets-the-link | Aashima Chopra | 2026-11-24 | Yes; they sign in |
 | q.legal-request-mail-the-view-in-clavia-link-in-a-mail | Aashima Chopra | 2026-11-24 | Keep it, as a link to the request in Clavia |
 | q.legal-request-mail-no-template-for-a-self-serve-nda | Aashima Chopra | 2026-11-24 | like it is done in slack flow |
+| q.legal-repository-document-may-a-junior-read-every-request | Hitansh Chandra (Atlas LB-925 reply, comment e_6afeeccb98a13c0e2a78f408) | 2026-11-19 | Every legal role cannot see every request, only a legal admin can see every request. Other legal roles only see the request that have been shared with them or they are part of business team or they are assignee |
+| q.legal-request-does-a-legal-requester-read-their-own-request | Hitansh Chandra (Atlas LB-925 reply e_6b06a043a9c6f5154801acc7 to comment e_6b0668db98a13c0e2ada638f) | 2026-11-25 | Yes for both. Asked: "A Legal user who is not an admin raised a request themselves. Can they still see it? Recommended: yes." |
+| q.legal-request-is-the-business-team-the-deal-team | Hitansh Chandra (Atlas LB-925 reply e_6b06a043a9c6f5154801acc7 to comment e_6b0668db98a13c0e2ada638f) | 2026-11-25 | Yes for both. Asked: "\"Business team\": is that the request's Deal Team tab? Recommended: yes." |
 | q.legal-request-teams-what-each-starter-fills-in | Nishtha Sharma | 2026-11-25 | a short example ask the person edits before sending, as the prototype shows |
 | q.legal-request-teams-check-on-my-requests | Nishtha Sharma | 2026-11-25 | it asks which request they mean, by number or title, and answers that one as an ask for an update does |
 | q.legal-request-teams-an-edit-before-the-request-is-raised | Nishtha Sharma | 2026-11-25 | the card stays as Clavia read the first words, and the person can press Not now and ask again; a second edit gets the note again |

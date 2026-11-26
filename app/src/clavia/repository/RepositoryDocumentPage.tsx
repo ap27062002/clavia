@@ -13,6 +13,7 @@
 import { Fragment, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { toast } from 'sonner'
+import { Paperclip } from 'lucide-react'
 import { FileViewer } from '@/components/FileViewer'
 import { DocxPreview } from '@/clavia/shared/DocxPreview'
 import EmptyState from '@/clavia/shared/EmptyState'
@@ -196,6 +197,36 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
       <span className="rqd-l" title={label}>{label}</span>
       <span className="rqd-v">{children}</span>
     </div>
+  )
+}
+
+/** LB-925: a Clavia document's Request line (screen.repository-details.request): the request's
+ * number with a clip, as a link that opens it in Intake in a new tab
+ * (legal-repository-document.r.a-clavia-document-shows-its-request). For someone who may not open
+ * it, the link looks the same, but a press stays on the document, opens nothing and says so
+ * (legal-repository-document.r.no-access-to-the-request-shows-a-message). Get already said which,
+ * so the press asks nothing again. No number — a document that landed before 19 Nov — is "—"
+ * (legal-repository-document.r.an-older-clavia-document-has-no-request). */
+export function RequestLink({ number, exists, canOpen }: { number: string; exists: boolean; canOpen: boolean }) {
+  if (!number || !exists) return <span className="rqv-none">{BLANK}</span>
+  const label = (
+    <>
+      <Paperclip className="rp-req-ic" aria-hidden="true" />
+      <span className="rp-req-t">{number}</span>
+    </>
+  )
+  if (canOpen) {
+    return (
+      <a className="rp-req" href={`/intake/${encodeURIComponent(number)}`} target="_blank" rel="noopener noreferrer" title={number}>
+        {label}
+      </a>
+    )
+  }
+  // a button, not an <a>: a middle or right click on an <a> would still open the address
+  return (
+    <button className="rp-req" type="button" title={number} onClick={() => toast.error(`You don't have access to ${number}.`)}>
+      {label}
+    </button>
   )
 }
 
@@ -839,6 +870,11 @@ function DocumentPage() {
                   />
                 )}
               </Row>
+              {d.source === 'clavia' && (
+                <Row label="Request">
+                  <RequestLink number={d.requestNumber} exists={d.requestExists} canOpen={d.requestCanOpen} />
+                </Row>
+              )}
               <Row label="Source">
                 <SourceCell source={d.source} label={d.sourceLabel} />
               </Row>
