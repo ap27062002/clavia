@@ -133,6 +133,10 @@ function UploadEngine({ publish, onList }: { publish: (api: UploadsApi | null) =
   /** cards a busyBatch refusal switched to another running upload: no later part of the choice
    *  is sent or added, and its lines are no longer drawn */
   const switched = useRef(new Set<string>())
+  /** cards dropped because the browser is now signed in as someone else: no later part of the
+   *  choice is sent or added, and no later answer says anything (r.another-sign-in-sees-no-card).
+   *  Kept past the drop, which clears the marks above */
+  const notMine = useRef(new Set<string>())
   /** sends go one batch after another: the uploader pairs its answers with the files added since its last call */
   const queue = useRef<Promise<unknown>>(Promise.resolve())
   const seq = useRef(0)
@@ -256,14 +260,14 @@ function UploadEngine({ publish, onList }: { publish: (api: UploadsApi | null) =
         patch(key, (b) => ({ ...b, sending: false, phase: 'done' }))
         return true
       }
-      const over = () => stopped.current.has(key) || switched.current.has(key)
+      const over = () => stopped.current.has(key) || switched.current.has(key) || notMine.current.has(key)
       const run = sendInParts<File>({
         parts,
         send: (part) => send(part, over),
         stopped: over,
         addFiles: (files, batch) => calls.addFiles(files, source, batch),
         onSent: (i, { sent, failed }) => {
-          if (switched.current.has(key)) return
+          if (switched.current.has(key) || notMine.current.has(key)) return
           // each File sent is kept, by the name it went under, until its card closes (for a retry)
           for (const s of sent) byName.set(s.legal.name, [...(byName.get(s.legal.name) ?? []), s.file])
           setPart(i, [...sent.map((s) => localLine(s.legal.name, 'in-process')), ...failed.map((f) => localLine(f.name, 'not-added', SEND_FAILED))])
@@ -359,6 +363,15 @@ function UploadEngine({ publish, onList }: { publish: (api: UploadsApi | null) =
           return
         }
         failSince.current.delete(b.batch)
+        // the browser is now signed in as someone else: none of the batch's files are theirs. The
+        // card is the uploader's only, so it goes quietly, with no message and no notice, and
+        // nothing is cancelled (legal-repository-import.r.another-sign-in-sees-no-card). A card
+        // still sending stops there: its later parts would be added under the new sign-in
+        if (answer.notYours) {
+          notMine.current.add(key)
+          drop(key)
+          return
+        }
         // the batch is gone: a read answers no file at all for a batch this card had counted files
         // for, past sending and after its first read, so it was cancelled elsewhere (another tab's
         // Cancel). It ends here as Cancel does: nothing was added (r.cancel-adds-nothing), no notice,

@@ -1,0 +1,40 @@
+{
+ "slice": "slice.legal-repository-import-another-sign-in-sees-no-card",
+ "book": "prd",
+ "inventory": "prd-work/inventory.json",
+ "made_at": "2026-11-26T09:06:00Z",
+ "seeds": [
+  "legal-repository-import.r.another-sign-in-sees-no-card",
+  "legal-repository-import.r.cancel-adds-nothing",
+  "legal-repository-import.r.another-sign-in-sees-no-card"
+ ],
+ "rows": [
+  {
+   "id": "legal-repository-import",
+   "kind": "thing",
+   "page": "part-6-vault/legal-repository-import/00-about.md",
+   "why": [
+    "thing of legal-repository-import.r.another-sign-in-sees-no-card",
+    "thing of legal-repository-import.r.cancel-adds-nothing"
+   ]
+  },
+  {
+   "id": "legal-repository-import.r.another-sign-in-sees-no-card",
+   "kind": "rule",
+   "page": "part-6-vault/legal-repository-import/00-about.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-repository-import.r.cancel-adds-nothing",
+   "kind": "rule",
+   "page": "part-6-vault/legal-repository-import/00-about.md",
+   "why": [
+    "seed"
+   ]
+  }
+ ],
+ "code": [],
+ "json_paths": []
+}

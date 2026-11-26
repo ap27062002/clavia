@@ -917,6 +917,39 @@ then:
 proof: none
 ```
 
+#### legal-repository-import.r.another-sign-in-sees-no-card · A browser now signed in as someone else shows no card for the upload
+**If** the upload's status answers that the batch holds files but none of them are the signed-in person's (the browser was signed in as someone other than the uploader, in this tab or another), **then the system shall** remove the card and Upload details at once, and stop watching that batch in this tab, with no message, no "Upload cancelled. Nothing was added." and no upload notice; nothing of the upload is cancelled, and it carries on for its uploader.
+
+```rule
+id: legal-repository-import.r.another-sign-in-sees-no-card
+ears: unwanted
+uses: [legal-repository-import.f.batch]
+cases: [state]
+states: []
+status: decided
+decision: dec.2026-11-25.another-sign-in-sees-no-upload-card
+questions: []
+examples: [legal-repository-import.x.ravi-signs-in-where-priya-uploads]
+proofs: []
+sources:
+  - pm:request-2026-11-25-repository-upload-another-sign-in.md "It should not be visible to another user at all, it should only be visible to the user who has uploaded the file(s)."
+```
+
+```example
+id: legal-repository-import.x.ravi-signs-in-where-priya-uploads
+rules: [legal-repository-import.r.another-sign-in-sees-no-card]
+case: state
+states: []
+given:
+  - Priya's upload of 6 files runs and its card shows on her Repository list
+when: in another tab of the same browser she signs out and Ravi signs in, and her tab reads the upload's status again
+then:
+  - the card goes from her tab with no message, and "Upload cancelled. Nothing was added." does not show
+  - no upload notice shows in that tab when the batch ends
+  - read back: the 6 files are still checked, and when Priya signs in again they are in her list or her Upload details
+proof: none
+```
+
 #### legal-repository-import.r.passed-files-are-added-together-at-the-end · Each file is added as it passes, and the batch's added files show in the list together when it ends
 **When** a file of a batch passes every check, **the system shall** add it as a document at once, behind the scenes, while the rest of the batch is still being checked, and show it in no list (legal-repository-import.r.a-file-in-process-shows-in-no-row); **when** the batch ends, it shall show every document the batch added as a normal row in the Repository list, together. A retry is a batch of its own: a first batch's added files show when it ends, never waiting for its retries, and the files a retry adds show when that retry ends, or, for one file retried from its row, as soon as it passes.
 

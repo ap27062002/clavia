@@ -7,7 +7,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 - Inventory: `prd-work/inventory.json`
 - Made: 2026-11-02T21:26:38Z
 
-**515 confirmed, 0 still to check, 489 dropped.**
+**516 confirmed, 0 still to check, 489 dropped.**
 
 ## Counts
 
@@ -15,14 +15,14 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 |---|---|
 | privacy | 10 |
 | part-way | 1 |
-| normal | 504 |
+| normal | 505 |
 
 | kind | rows |
 |---|---|
 | missing-action | 93 |
 | marked-not-built | 14 |
 | missing-screen-control | 63 |
-| rule-differs | 302 |
+| rule-differs | 303 |
 | privacy | 1 |
 | access | 24 |
 | stale-code | 9 |
@@ -234,6 +234,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | slice.legal-repository-import-add-from-connection | 7 |
 | slice.legal-repository-import-add-from-device | 5 |
 | slice.legal-repository-import-add-signed-in-clavia | 1 |
+| slice.legal-repository-import-another-sign-in-sees-no-card | 1 |
 | slice.legal-repository-import-check | 1 |
 | slice.legal-repository-import-upload-busy-says-so | 1 |
 | slice.legal-repository-list-count | 1 |
@@ -366,7 +367,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | part-1-chat | 71 |
 | part-2-playbooks | 75 |
 | part-4-requests | 202 |
-| part-6-vault | 93 |
+| part-6-vault | 94 |
 | part-9-settings | 19 |
 | screens | 54 |
 | unplaced | 1 |
@@ -392,7 +393,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 |---|---|---|---|---|---|---|
 | rule-differs:legal-request.r.a-fully-signed-request-moves-itself | rule-differs | legal-request.r.a-fully-signed-request-moves-itself | [decided] When every document is signed, the request moves itself to Signed and leaves the dashboard: When the last document on a request that needs signing is signed, the system shall move the request to Signed itself, with nobody pressing anything. | The highest saved signing run (Signing v18) never moves the status to done: on the last signature it keeps the S-30 branch (status picks only signature, waiting or negotiation) and writes the Activity line 'everything on this request is signed: mark it completed when you are ready'. LB-838 says the live tenant already moves it; if so, the repo export of that version is missing and is owed in the slice's PR. | be:entities/WORKFLOW_DEFINITION/6addd56ffabd1f57db884308_18.json "String k = outN == n ? 'signature'" | slice.legal-request-signed-moves-itself |
 
-## Confirmed: normal (504)
+## Confirmed: normal (505)
 
 | id | kind | book id | target says | code does | source | slice |
 |---|---|---|---|---|---|---|
@@ -822,6 +823,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | rule-differs:legal-repository-import.add-from-connection.t.sharepoint.add-from-head | rule-differs | legal-repository-import.add-from-connection.t.sharepoint | legal-repository-import.add-from-connection.t.sharepoint / .t.google-drive: "SharePoint, under Add from" / "Google Drive, under Add from"; prd/screens/part-6-vault.md screen.repository-upload-menu.sharepoint / .google-drive: "the Upload menu, under the label Add from" | the Upload menu listed a connected drive under a plain rule separator, with the bare label ("SharePoint" or "Google Drive"), disabled, no "Add from" heading and no brand logo | fe:clavia/repository/RepositoryListScreen.tsx "items.push({ rule: true })" | slice.repository-look-matches-prototype |
 | rule-differs:legal-repository-import.add-from-device.r.a-second-upload-while-one-runs.upload-busy-says-so | rule-differs | legal-repository-import.add-from-device.r.a-second-upload-while-one-runs | Upload is off for the uploader while a batch is processing, so a second upload cannot start; it names no tooltip for Upload while the card shows, and no case for a second upload that still reaches the server from a tab or device that has not caught up | an Upload made while another upload of the same person already runs (another tab or device) is refused by add-files with busyBatch; before this fix the chosen files were dropped with no clear message, the corner card switched to the other upload with the server's words ("Your upload of ... is still in process") in small red text, and Upload's tooltip while a batch ran read "Wait until your upload finishes, or cancel it." (Hitansh Chandra, QA, Atlas LB-996). The code on fix/lb-996-upload-busy now shows "Another upload is in progress. Try again once it's done." as Upload's tooltip while the card shows, and as a toast when a pick still gets through, with nothing sent | fe:data/repositoryImport.ts "Another upload is in progress. Try again once it's done." | slice.legal-repository-import-upload-busy-says-so |
 | rule-differs:legal-repository-import.add-from-device.r.leaving-while-files-are-sent | rule-differs | legal-repository-import.add-from-device.r.leaving-while-files-are-sent | the rule names no group size for add-files; each part sent through the uploader is imported (add-files) as soon as it is sent, so a person who leaves part way loses only the files not yet sent (Atlas LB-811) | on main, files are grouped into parts of SEND_PART (3) before each add-files call, so a part of up to 3 files is added in one call; the backend's 14 Nov fix (Atlas LB-811, backend PR unify-apps/uacode#61393) wants one add-files call per file, made as each file finishes uploading, the first call starting the batch and every later call joining it with `batch` | fe:data/repositoryImport.ts "export const SEND_PART = 3" | slice.repository-import-add-files-per-file |
+| rule-differs:legal-repository-import.r.another-sign-in-sees-no-card | rule-differs | legal-repository-import.r.another-sign-in-sees-no-card | when the upload's status answers that the batch holds files but none are the signed-in person's (the browser is now signed in as someone else), the card and Upload details go at once with no message, no "Upload cancelled. Nothing was added." and no notice, and nothing is cancelled | on origin/main the status parse read no notYours, so an answer with no file of the signed-in person's for a batch the card had counted files for was taken as a cancel in another tab: the card showed "Upload cancelled. Nothing was added." (Hitansh Chandra, QA, Atlas LB-1019, 23 Nov). The code on fix/lb-1019-not-yours reads notYours and drops the card quietly before the cancelled-elsewhere check | fe:clavia/repository/RepositoryUploads.tsx "if (answer.notYours) {" | slice.legal-repository-import-another-sign-in-sees-no-card |
 | rule-differs:legal-repository-import.r.the-card-shows-on-the-list-only.no-status-read-on-open | rule-differs | legal-repository-import.r.the-card-shows-on-the-list-only | while a batch is processing, the card shows on the Repository list only, and shows again, as it now stands, when the uploader comes back to the list (survives a reload) | on main, the corner card only ever came from a choice made in this tab: UploadEngine's mount effect called status with no batch only to read `sources` (the connected drives); a reload, or opening the list in a second tab, while the person's own upload kept running elsewhere showed no card at all, and add-files refused while that same upload ran with the ordinary 'could not be added' words, giving no way back to it | fe:clavia/repository/RepositoryUploads.tsx "which drives are connected: status answers `sources` (with no batch, only them)" | slice.lb-864-upload-corner-card-resume |
 | rule-differs:screen.repository-details.how-records-open | rule-differs | screen.repository-details | The switcher opens another document in place: When a Legal user picks a document in the switcher (opened from the document's name), the system shall open that document's details page in place; the switcher lists documents by name with "<Counterparty> · <Type>", narrows as its search is typed, and says "No documents match." when nothing does. | the app has no Repository details page and no switcher, so no record opens another document in place; the rail still holds the old Vault item, hidden this phase, and no code in app/src names the Repository | fe:clavia/railNav.ts "{ to: '/vault', label: 'Vault', icon: 'vault' }," | slice.legal-repository-details-switcher |
 | rule-differs:screen.repository-end-date-calendar.header-and-weekdays-differ-from-datepicker | rule-differs | screen.repository-end-date-calendar | built like Intake's own date picker (see screen.intake-list.due-button) in look and keys | the custom-range calendar's header was a plain, non-interactive span (never a button), with prev/next month arrows only, so clicking "November 2026" did nothing and reaching a date two years out took 24 arrow clicks; its weekday heads were its own one-letter row ("M T W T F S S") rather than the app's own two-letter row ("Mo Tu We Th Fr Sa Su") every other date field (Intake's due-date picker, the Repository document page's date fields) uses (Atlas LB-886) | fe:clavia/repository/RepositoryListScreen.tsx "onClick={() => setView(view === 'day' ? 'month' : 'year')}" | slice.lb-886-range-calendar-month-year |

@@ -9,7 +9,7 @@ status: generated
 
 Made by `build.py`. Do not edit by hand.
 
-Things: 26. Actions: 177. Rules: 1566 (conflict 6, decided 984, removed 186, today 220, unknown 170). Ripple rows: 133. Part-way rows: 32. Questions: 1097.
+Things: 26. Actions: 177. Rules: 1567 (conflict 6, decided 985, removed 186, today 220, unknown 170). Ripple rows: 133. Part-way rows: 32. Questions: 1097.
 
 ## Per part
 
@@ -20,7 +20,7 @@ Things: 26. Actions: 177. Rules: 1566 (conflict 6, decided 984, removed 186, tod
 | part-2-playbooks | 195 | 7 | 96 |
 | part-3-templates | 12 | 0 | 9 |
 | part-4-requests | 761 | 57 | 565 |
-| part-6-vault | 235 | 15 | 144 |
+| part-6-vault | 236 | 15 | 144 |
 | part-7-contracts | 18 | 14 | 7 |
 | part-9-settings | 96 | 27 | 61 |
 | screens | 0 | 0 | 6 |
@@ -211,7 +211,7 @@ Things: 26. Actions: 177. Rules: 1566 (conflict 6, decided 984, removed 186, tod
 | part-6-vault/legal-repository-document/share.md | 6 | 0 | 0 |
 | part-6-vault/legal-repository-field/00-about.md | 9 | 0 | 3 |
 | part-6-vault/legal-repository-field/edit.md | 10 | 0 | 7 |
-| part-6-vault/legal-repository-import/00-about.md | 24 | 1 | 9 |
+| part-6-vault/legal-repository-import/00-about.md | 25 | 1 | 9 |
 | part-6-vault/legal-repository-import/add-from-connection.md | 5 | 0 | 3 |
 | part-6-vault/legal-repository-import/add-from-device.md | 5 | 0 | 3 |
 | part-6-vault/legal-repository-import/add-signed-in-clavia.md | 6 | 4 | 5 |

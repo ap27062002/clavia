@@ -399,6 +399,9 @@ export interface StatusAnswer {
   /** status with no `batch`: the caller's own upload still running, so its card can come back
    *  on a reload; '' when nothing of theirs is running (Atlas LB-864, Pranshu). */
   batch?: string
+  /** the asked batch holds files, but none are the caller's: the browser is now signed in as
+   *  someone else (legal-repository-import.r.another-sign-in-sees-no-card, Atlas LB-1019) */
+  notYours: boolean
 }
 
 export type ImportParsed<T, R extends RepositoryRefusal = RepositoryRefusal> = ({ ok: true } & T) | ({ ok: false } & R)
@@ -510,6 +513,7 @@ export function parseStatus(envelope: unknown): ImportParsed<StatusAnswer> {
       .filter((g): g is DetailsSection => g !== null),
     detailsSubtitle: str(out.detailsSubtitle),
     retryAll: out.retryAll === true,
+    notYours: out.notYours === true,
     ...(out.sources !== undefined ? { sources: toSources(out.sources) } : {}),
     ...(sourceOf(out.source) ? { source: sourceOf(out.source) } : {}),
     ...(str(out.batch) ? { batch: str(out.batch) } : {}),

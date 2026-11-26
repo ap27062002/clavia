@@ -105,6 +105,15 @@ function List() {
       },
       'pick',
     ),
+    createElement(
+      'button',
+      {
+        type: 'button',
+        onClick: () =>
+          api.choose(['One.pdf', 'Two.pdf', 'Three.pdf'].map((n) => new File([n], n, { type: 'application/pdf' }))),
+      },
+      'pick3',
+    ),
     createElement(UploadCornerCard, { api, onGone: () => undefined, onHidden: () => document.getElementById('heading')?.focus() }),
   )
 }
@@ -566,6 +575,89 @@ describe('a batch cancelled in another tab (r.cancel-adds-nothing)', () => {
     await tick()
     expect(card()?.textContent).toContain('Uploading 2 files')
     expect(cancelMock).not.toHaveBeenCalled()
+  })
+})
+
+describe('a browser now signed in as someone else (r.another-sign-in-sees-no-card, Atlas LB-1019)', () => {
+  it('a read answering notYours removes the card on the list with no message, no notice and no cancel sent', async () => {
+    await startOnList()
+    expect(card()?.textContent).toContain('Uploading 2 files')
+    toastMock.mockClear()
+    statusMock.mockImplementation(async (batch) => (batch ? answer({ batch, total: 0, lines: [], canCancel: false, notYours: true }) : nothing()))
+    await tick()
+    expect(card()).toBeNull()
+    expect(toastMock).not.toHaveBeenCalled()
+    expect(watch()).toBeNull()
+    await tick()
+    expect(notice()).toBeNull()
+    expect(cancelMock).not.toHaveBeenCalled()
+  })
+
+  it('a notYours read while parts are still being sent stops the rest: no later part is added, and a later answer shows nothing', async () => {
+    statusMock.mockImplementation(async (batch) => (batch ? answer({ batch, total: 0, lines: [], canCancel: false, notYours: true }) : nothing()))
+    let second: (r: AddFilesResult) => void = () => undefined
+    addFilesMock
+      .mockResolvedValueOnce({ ok: true, batch: 'b1', imports: [], count: 1, message: '' })
+      .mockImplementationOnce(() => new Promise<AddFilesResult>((done) => (second = done)))
+      .mockResolvedValue({ ok: true, batch: 'b1', imports: [], count: 1, message: '' })
+    await mount('/repository')
+    await act(async () => button('pick3')!.click())
+    await flush()
+    // the first part made batch b1; the second part's add-files is still on its way
+    expect(addFilesMock).toHaveBeenCalledTimes(2)
+    await tick()
+    // the browser is now someone else's: the card goes quietly, mid-send
+    expect(card()).toBeNull()
+    // the second part's answer comes back refused, naming another upload
+    await act(async () => second({ ok: false, forbidden: false, error: 'Your upload is still in process', busyBatch: 'b-busy' }))
+    await flush()
+    await tick()
+    // the third part is never added under the new sign-in, and nothing is said or shown
+    expect(addFilesMock).toHaveBeenCalledTimes(2)
+    expect(toastMock).not.toHaveBeenCalled()
+    expect(card()).toBeNull()
+    expect(notice()).toBeNull()
+    expect(cancelMock).not.toHaveBeenCalled()
+  })
+
+  it('a notYours read while parts are still being sent adds no later part under the new sign-in', async () => {
+    statusMock.mockImplementation(async (batch) => (batch ? answer({ batch, total: 0, lines: [], canCancel: false, notYours: true }) : nothing()))
+    let second: (r: AddFilesResult) => void = () => undefined
+    addFilesMock
+      .mockResolvedValueOnce({ ok: true, batch: 'b1', imports: [], count: 1, message: '' })
+      .mockImplementationOnce(() => new Promise<AddFilesResult>((done) => (second = done)))
+      .mockResolvedValue({ ok: true, batch: 'b1', imports: [], count: 1, message: '' })
+    await mount('/repository')
+    await act(async () => button('pick3')!.click())
+    await flush()
+    expect(addFilesMock).toHaveBeenCalledTimes(2)
+    await tick()
+    expect(card()).toBeNull()
+    await act(async () => second({ ok: true, batch: 'b1', imports: [], count: 1, message: '' }))
+    await flush()
+    await tick()
+    // the third part waited behind the second: it is never added once the card went
+    expect(addFilesMock).toHaveBeenCalledTimes(2)
+    expect(toastMock).not.toHaveBeenCalled()
+    expect(card()).toBeNull()
+    // nothing is left to warn about on leave
+    const leave = new Event('beforeunload', { cancelable: true })
+    window.dispatchEvent(leave)
+    expect(leave.defaultPrevented).toBe(false)
+  })
+
+  it('a hidden card watched from Intake goes quietly too, and no notice shows later', async () => {
+    sessionStorage.setItem(WATCH_KEY, JSON.stringify({ batch: 'b1', hidden: true }))
+    statusMock.mockImplementation(async (batch) => (batch ? answer({ batch, total: 0, lines: [], canCancel: false, notYours: true }) : nothing()))
+    await mount('/intake')
+    await tick()
+    await tick()
+    expect(toastMock).not.toHaveBeenCalled()
+    expect(watch()).toBeNull()
+    expect(notice()).toBeNull()
+    await act(async () => go('/repository'))
+    await flush()
+    expect(card()).toBeNull()
   })
 })
 

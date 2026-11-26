@@ -1,0 +1,20 @@
+[
+ {
+  "id": "rule-differs:legal-repository-import.r.another-sign-in-sees-no-card",
+  "kind": "rule-differs",
+  "book_id": "legal-repository-import.r.another-sign-in-sees-no-card",
+  "part": "part-6-vault",
+  "target_says": "when the upload's status answers that the batch holds files but none are the signed-in person's (the browser is now signed in as someone else), the card and Upload details go at once with no message, no \"Upload cancelled. Nothing was added.\" and no notice, and nothing is cancelled",
+  "code_does": "on origin/main the status parse read no notYours, so an answer with no file of the signed-in person's for a batch the card had counted files for was taken as a cancel in another tab: the card showed \"Upload cancelled. Nothing was added.\" (Hitansh Chandra, QA, Atlas LB-1019, 23 Nov). The code on fix/lb-1019-not-yours reads notYours and drops the card quietly before the cancelled-elsewhere check",
+  "source": "fe:clavia/repository/RepositoryUploads.tsx \"if (answer.notYours) {\"",
+  "severity": "normal",
+  "slice": "slice.legal-repository-import-another-sign-in-sees-no-card",
+  "feature": "feat.repository-add.scope.upload-files",
+  "level": "",
+  "status": "confirmed",
+  "reason": "book error: the book had no rule for a tab now signed in as someone other than the uploader, so the page took a status with none of the files for a cancel. Reported by QA (Hitansh Chandra, Atlas LB-1019); book fixed first by chg.2026-11-25.another-sign-in-sees-no-card (dec.2026-11-25.another-sign-in-sees-no-upload-card)",
+  "found_by": "dev-loop another-sign-in-sees-no-card",
+  "hint": "",
+  "keep_near": ""
+ }
+]
