@@ -70,7 +70,8 @@ function buildRequest(text, files, step) {
     : /\?|can we|are we|is it|do we|allowed|enforceable/i.test(text) && !files.length ? 'Legal question' : 'New contract';
   const kind = (PB_KINDS.find(k => k.re.test(all)) || {}).id;
   const pb = kind && pbList().find(p => p.id === kind);
-  const tpl = MX_SEED.templates.find(t => t.id === (MX_TPL_KINDS.find(([re]) => re.test(all)) || [])[1]);
+  /* never an archived template (19 Nov) */
+  const tpl = [mxTemplate((MX_TPL_KINDS.find(([re]) => re.test(all)) || [])[1])].find(t => t && t.status !== 'archived');
   const title = (text ? draftName(text) : files[0]?.replace(/\.[a-z0-9]+$/i, '')) || 'Untitled request';
   const n = Math.max(...mxData().requests.map(r => +r.id.split('-')[1] || 0)) + 1;
   step('Reading the request');
@@ -654,7 +655,7 @@ function submitRequest(text, files, step) {
 /* ── the form: the four questions legal asks before anything else ── */
 function requestForm() {
   const f = { title: '', how: 'template', templates: [], files: [], counterparty: '', address: '' };
-  const tpls = mxData().templates.filter(t => t.status === 'live');
+  const tpls = mxData().templates.filter(mxTplOffered);   // published only: not drafts, not in approval, not archived
   const dim = h('div', { class: 'pb-dim mx-rqf-dim', onclick: (e) => { if (e.target === dim) close(); } });
   const onKey = (e) => { if (e.key === 'Escape') { e.stopPropagation(); e.preventDefault(); close(); } };
   const close = () => { removeEventListener('keydown', onKey, true); dim.classList.add('is-closing'); setTimeout(() => dim.remove(), 150); };
@@ -1279,7 +1280,8 @@ function mxTemplateFor(r) {
     : r.type === 'Termination' ? 'non-renewal'
     : r.type === 'Drafting' ? (/order form|seats/i.test(r.title + r.detail) ? 'order-form' : /reseller|resell/i.test(r.title + r.detail) ? 'reseller' : 'msa-short')
     : r.type === 'Privacy' && !MX_CONTRACT_OF[r.counterparty] ? 'dpa' : null);
-  return id ? mxTemplate(id) : null;
+  const t = id ? mxTemplate(id) : null;
+  return t && t.status !== 'archived' ? t : null;   // an archived template is never suggested (19 Nov)
 }
 function mxFirstPass(r) {
   const tpl = mxTemplateFor(r);

@@ -1952,7 +1952,8 @@ function openByHash(hash) {
   const art = /^artifact\/(.+)$/.exec(hash);
   if (art) {
     const aid = decodeURIComponent(art[1]);
-    const a = ARTIFACTS[aid] || (typeof pbArtifactById === 'function' ? pbArtifactById(aid) : null);
+    const a = ARTIFACTS[aid] || (typeof pbArtifactById === 'function' ? pbArtifactById(aid) : null)
+      || (typeof tplArtifactById === 'function' ? tplArtifactById(aid) : null);
     /* the link named an artifact and there is none — that is the 404,
        arrived at the way it actually happens */
     if (!a) { go('artifacts'); notFound(); return true; }
@@ -1960,7 +1961,7 @@ function openByHash(hash) {
     hashArtifact = a.id;
     /* a playbook lives in Playbooks, so that is what sits behind it and
        what closing it comes back to */
-    go(a.kind === 'playbook' ? 'playbooks' : 'artifacts');
+    go(a.kind === 'playbook' ? 'playbooks' : a.kind === 'template' ? 'templates' : 'artifacts');
     /* the address of an artifact opens the artifact, not the library with
        something docked beside it — a link somebody sends you should land
        on the thing itself */
@@ -1981,6 +1982,7 @@ function openByHash(hash) {
   /* a playbook's conversation is made when it is first opened, so a link
      to it makes it again */
   if (typeof pbSessionRoute === 'function' && pbSessionRoute(id)) return true;
+  if (typeof tplSessionRoute === 'function' && tplSessionRoute(id)) return true;
   return false;
 }
 
@@ -3716,6 +3718,8 @@ function renderBot(m) {
       const a = ARTIFACTS[m.inline];
       el.append(h('div', { class: 'msg-inline' }, RENDER[a.kind](a, { inline: true })));
     } else if (m.artifact) el.append(artifactCard(m.artifact));
+    /* a card the flow draws itself (template placeholders, 20 Nov) */
+    if (m.widget) el.append(m.widget(m));
     el.append(msgActions(m));
     if (m.suggest?.length) el.append(suggestList(m));
     /* the header total is the sum of these, so it moves when one lands,
@@ -3859,6 +3863,8 @@ function taggedPerson(text) {
 let peerRunning = false;
 
 function answer(prompt) {
+  /* a new template being described or extracted answers its own questions first (template-new.js) */
+  if (thread?.id?.startsWith('tpn-') && typeof tpnTurn === 'function' && tpnTurn(prompt)) return;
   /* a conversation building a skill answers as the skill; a prompt that
      carries a skill runs it (skills.js) */
   if (thread?.id?.startsWith('sk-ses-') && typeof skBuildTurn === 'function') return skBuildTurn(ARTIFACTS[thread.id.slice(7)], prompt);
@@ -3866,6 +3872,8 @@ function answer(prompt) {
   /* a conversation working on a playbook is asked about that playbook */
   const onPb = ARTIFACTS[lastArtifactIn()];
   if (onPb?.kind === 'playbook' && typeof playbookTurn === 'function') return playbookTurn(onPb, prompt);
+  /* and one working on a template, about that template (template-chat.js) */
+  if (onPb?.kind === 'template' && typeof templateTurn === 'function') return templateTurn(onPb, prompt);
   /* a conversation building a request answers as the request */
   const onRq = thread?.id?.startsWith('rq-ses-') ? ARTIFACTS[thread.id.slice(7)] : null;
   if ((onRq || onPb)?.kind === 'request' && typeof requestTurn === 'function') return requestTurn(onRq || onPb, prompt);

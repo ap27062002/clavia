@@ -1,6 +1,6 @@
 /* ================================================================
    Tokens — single light canvas, dark rail. Committed, no dark mode.
-================================================================ */
+ ================================================================ */
 /* The tokens (colours, rail, radius, motion, fonts) are in tokens.css, made from
    design/tokens.json at the repo root. Edit them there, then run `node design/copy.mjs`. */
 
@@ -28,7 +28,7 @@ body {
 
 /* ================================================================
    Rail
-================================================================ */
+ ================================================================ */
 .app { display: flex; height: 100vh; overflow: hidden; }
 
 /* ── one page, no workspace around it ──
@@ -237,7 +237,7 @@ body[data-bare="true"] .br-dock { padding-left: 22px; padding-right: 22px; }
    Collapsed rail
    56px wide. Padding is tuned so the logo and every icon keep the
    exact same x-centre they had when expanded — only labels move.
-================================================================ */
+ ================================================================ */
 .app[data-rail="collapsed"] { --rail-w: 56px; }
 
 .app[data-rail="collapsed"] .rail-item-label,
@@ -297,7 +297,7 @@ body[data-bare="true"] .br-dock { padding-left: 22px; padding-right: 22px; }
 
 /* ================================================================
    Main
-================================================================ */
+ ================================================================ */
 .main { flex: 1; min-width: 0; display: flex; flex-direction: column; background: var(--bg-grad); }
 /* the day is a list on a page, not a scene — the cream the gradient lands
    on put a horizon behind it */
@@ -462,11 +462,14 @@ code, .mono { font-family: var(--mono); font-size: 0.92em; }
 
 /* ================================================================
    Conversation
-================================================================ */
+ ================================================================ */
 .thread {
-  flex: 1; min-height: 0;
+  flex: 1; min-height: 0; min-width: 0;
   display: grid;
   grid-template-rows: auto 1fr auto;
+  /* one column that never grows past the view: a wide child pushed it to
+     its min-content and the chat slid under the request panel (24 Nov) */
+  grid-template-columns: minmax(0, 1fr);
 }
 
 /* Title left, then everything that acts on the thread together at the
@@ -557,7 +560,7 @@ code, .mono { font-family: var(--mono); font-size: 0.92em; }
 
 /* ================================================================
    Trace — the working shown above an answer
-================================================================ */
+ ================================================================ */
 
 .trace { margin: 0; }
 /* The trace is wrapped in a host so it can be swapped without rebuilding the
@@ -1073,7 +1076,7 @@ code, .mono { font-family: var(--mono); font-size: 0.92em; }
 
 /* ================================================================
    The animated mark (vector)
-================================================================ */
+ ================================================================ */
 .mark { display: block; line-height: 0; color: var(--accent); }
 .mark svg { width: 100%; height: 100%; display: block; overflow: visible; }
 .mark circle {
@@ -1150,7 +1153,7 @@ code, .mono { font-family: var(--mono); font-size: 0.92em; }
 
 /* ================================================================
    Sharing a conversation
-================================================================ */
+ ================================================================ */
 .sh-dim {
   position: fixed; inset: 0; z-index: 300;
   background: rgba(20, 20, 19, .28);
