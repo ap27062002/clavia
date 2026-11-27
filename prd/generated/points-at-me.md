@@ -75,6 +75,9 @@ Actions that reach people in this thing's part-way states:
 |---|---|---|---|---|---|
 | obj-lb-playbook.l.source-eb-playbook | obj-lb-playbook | id only | keep e-playbook.r.a-gone-agent-playbook-is-skipped | n/a: the agent's playbook has no archived state this app knows of | n/a: the agent's playbooks are never merged by this app |
 
+## google-docs-add-on
+None.
+
 ## legal-activity
 None.
 

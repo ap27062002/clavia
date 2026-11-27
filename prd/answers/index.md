@@ -311,6 +311,19 @@ Thing page: [part-6-vault/legal-repository-import/00-about.md](../part-6-vault/l
 - [Check an incoming file, and add it only if it is signed by all and readable](legal-repository-import-check.md) (`legal-repository-import.check`)
 - [Retry a file that could not be read, in Upload details](legal-repository-import-retry.md) (`legal-repository-import.retry`)
 
+## google-docs-add-on
+
+Thing page: [part-7-contracts/google-docs-add-on/00-about.md](../part-7-contracts/google-docs-add-on/00-about.md)
+
+- [Apply a playbook suggestion to the Google Doc, as a suggestion, with a comment or without tracking](google-docs-add-on-apply-suggestion.md) (`google-docs-add-on.apply-suggestion`)
+- [Ask Clavia about the open Google Doc in the sidebar's Ask Clavia tab](google-docs-add-on-ask-clavia.md) (`google-docs-add-on.ask-clavia`)
+- [Erase a Google Docs run after 90 days with no run, or when its reader's account is removed](google-docs-add-on-erase-a-run.md) (`google-docs-add-on.erase-a-run`)
+- [Ask Clavia for other wording on a card in the Google Docs sidebar (Edit with AI)](google-docs-add-on-refine-suggestion.md) (`google-docs-add-on.refine-suggestion`)
+- [Run a playbook on the open Google Doc from the Clavia sidebar](google-docs-add-on-run-playbook.md) (`google-docs-add-on.run-playbook`)
+- [Accept the other side's suggestions from the Clavia sidebar in Google Docs](google-docs-add-on-settle-their-suggestion.md) (`google-docs-add-on.settle-their-suggestion`)
+- [Sign in to Clavia inside the Google Docs sidebar](google-docs-add-on-sign-in.md) (`google-docs-add-on.sign-in`)
+- [Undo an apply from the Clavia sidebar in Google Docs](google-docs-add-on-undo-suggestion.md) (`google-docs-add-on.undo-suggestion`)
+
 ## obj-lb-contract-review-clause
 
 Thing page: [part-7-contracts/obj-lb-contract-review-clause/00-about.md](../part-7-contracts/obj-lb-contract-review-clause/00-about.md)

@@ -346,6 +346,25 @@ goal: bring a request's NDA to our playbook's positions from the side pane besid
 | 9 | legal-document.add | actor.lawyer (Ben) | change during a run | Ben uploads v2 of the Northwind NDA while Ana's Playbook tab shows her run. What the tab shows is legal-document.run-playbook.r.a-new-version-after-a-run | none |
 | 10 | legal-document.run-playbook | actor.lawyer (Ana) | reader: again on the new version | Ana presses Re-run. The list is of v2's clauses | until the run ends; look again every 10 seconds, up to 3 minutes |
 
+## journey.ana-reviews-the-nda-in-google-docs · Ana checks a contract in Google Docs against the playbook from the Clavia sidebar
+
+actor: actor.lawyer
+goal: bring a contract open in Google Docs to our playbook's positions from a Clavia sidebar beside it, as she can in Word
+
+Every step is a target with no code yet (feat.contract-review-in-editor). What each step shows is the Word pane's way, as Vinay Khatri answered on 2026-11-26.
+
+| n | action | who | scene | must be seen | wait |
+|---|---|---|---|---|---|
+| 1 | google-docs-add-on.sign-in | actor.lawyer (Ana) | lead-in | Ana opens the Northwind NDA in Google Docs, picks Clavia in the add-on menu and signs in. The sidebar shows the Playbook pane (google-docs-add-on.sign-in.r.signs-in-as-the-pm-settles) | none |
+| 2 | google-docs-add-on.run-playbook | actor.lawyer (Ana) | build | Ana picks the Mutual NDA playbook and presses Run. The sidebar lists the NDA's clauses with their cards; Go to clause on the Liability card selects that clause in the document (google-docs-add-on.run-playbook.r.a-run-checks-the-document-as-word-does) | until the run ends; look again every 30 seconds, up to 15 minutes (a run takes about 10 minutes, heard clause by clause; google-docs-add-on.run-playbook.r.a-long-run-is-heard-clause-by-clause) |
+| 3 | google-docs-add-on.refine-suggestion | actor.lawyer (Ana) | change: the card only | on the Liability card Ana presses Edit with AI and asks for twelve months of fees. The card shows Clavia's new wording; the Google Doc is unchanged (google-docs-add-on.refine-suggestion.r.edit-with-ai-rewrites-the-card) | none |
+| 4 | google-docs-add-on.apply-suggestion | actor.lawyer (Ana) | change | Ana presses Apply as tracked change on the Term card. The Term clause shows a Google suggestion under Ana's name; the card shows Undo (google-docs-add-on.apply-suggestion.r.three-ways-to-apply) | none |
+| 5 | google-docs-add-on.undo-suggestion | actor.lawyer (Ana) | undo | Ana presses Undo on the Term card. The suggestion is gone and the Term clause reads as before (google-docs-add-on.undo-suggestion.r.undo-takes-the-apply-back) | none |
+| 6 | google-docs-add-on.settle-their-suggestion | actor.lawyer (Ana) | change: the other side's words | Northwind suggested a 12-month cap in the Liability clause, and the analysis says to accept it. Ana presses Accept changes on the Liability card; the cap is part of the clause, with no suggestion left (google-docs-add-on.settle-their-suggestion.r.accept-changes-in-the-doc) | none |
+| 7 | google-docs-add-on.run-playbook | actor.lawyer (Ana) | reader: again on the changed document | Ana presses Re-run playbook. The Liability card reads the clause with the accepted cap | until the run ends; look again every 30 seconds, up to 15 minutes (a run takes about 10 minutes, heard clause by clause; google-docs-add-on.run-playbook.r.a-long-run-is-heard-clause-by-clause) |
+| 8 | google-docs-add-on.ask-clavia | actor.lawyer (Ana) | reader: asks about the changed document | Ana presses Ask Clavia in the tab bar at the foot of the sidebar and asks how long confidentiality lasts. Clavia answers quoting the Term clause; the Google Doc is unchanged (google-docs-add-on.ask-clavia.r.clavia-answers-from-the-google-doc) | until Clavia answers |
+| 9 | google-docs-add-on.erase-a-run | actor.google-docs-run-erase-timer | erase: the run's keep ends | 91 days pass with no new run by Ana of the Mutual NDA playbook on the Northwind NDA, and the erase timer runs. Ana's run and its review clause rows are gone; the NDA in Google Docs is unchanged (google-docs-add-on.erase-a-run.r.after-90-days-with-no-run) | until the timer's next run after day 90 |
+
 ## The Templates stories (part-3-templates)
 
 Six stories for the Templates feature of 26 Nov 2026, and one short walk. None of it is built
