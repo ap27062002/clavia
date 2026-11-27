@@ -13,7 +13,7 @@ Each line names where its words come from. The action's own page is [part-1-chat
 ## In short
 
 - **Who may:** Lawyer (`actor.lawyer`), Legal admin (`actor.legal-admin`).
-- **Started from:** "the carded thing's name, with a line under it" on One reply (at most one per reply, under the words); "Open <the thing's name> (the aria-label)" on One conversation (the header, and only while this conversation has carded something); "no words: nobody presses it" on One conversation (`event: auto`. It runs when a conversation whose handle begins rq-ses- is opened); the Request kind on Canvas kinds; the a request being put together, opened beside the conversation kind on What a card under a reply leads to.
+- **Started from:** "the carded thing's name, with a line under it" on One reply (at most one per reply, under the words, except in a template flow, where a reply carries one card for each template made (conv.template-drafting.r.one-card-per-template-and-the-first-opens-beside); a template card reads the template's name, Template · Draft and Open (ours: the template card is not built)); "Open <the thing's name> (the aria-label)" on One conversation (the header, and only while this conversation has carded something); "no words: nobody presses it" on One conversation (`event: auto`. It runs when a conversation whose handle begins rq-ses- is opened); the Request kind on Canvas kinds; the a request being put together, opened beside the conversation kind on What a card under a reply leads to.
 - **Where the code starts it:** `screen.thread-screen.request-canvas`, `screen.bot-turn.artifact-card`.
 - **Its own rules:** 4 (1 decided, 3 unknown).
 - **Linked things it reaches:** 1 rows. **People part way through:** 0 rows.
@@ -99,7 +99,7 @@ Step kinds, content kinds and filters that store a link it reaches (section 3 sa
 ## 9. Rules on other pages that decide part of this
 
 - [canvas.r.the-frame-never-checks-what-it-points-at](../part-1-chat/canvas/00-about.md) · The frame keeps a handle, not a record (today).
-- [chat-thread.ask.r.one-typed-message-at-a-time](../part-1-chat/chat-thread/ask.md) · A typed message is refused while the reply is still running (unknown; open: q.chat-ask-no-screen-reaches-the-chat-store-flows).
+- [chat-thread.ask.r.one-typed-message-at-a-time](../part-1-chat/chat-thread/ask.md) · A chat of the store refuses a typed message while the reply runs, and says so (unknown; open: q.chat-ask-no-screen-reaches-the-chat-store-flows).
 - [canvas.r.one-at-a-time](../part-1-chat/canvas/00-about.md) · One thing in the canvas, and opening another replaces it (today).
 - [canvas.r.who-may](../part-1-chat/canvas/00-about.md) · The frame opens for anyone, and the playbook viewer checks who is looking (today).
 

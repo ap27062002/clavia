@@ -70,7 +70,7 @@ None: no history rule names this action.
 - **empty-input**: [chat-thread.redline-against-a-playbook.r.a-file-with-no-playbook-is-asked-about](../part-1-chat/chat-thread/redline-against-a-playbook.md) · A contract sent with no playbook is asked about, with the likely one offered in a press (decided; open: q.chat-thread-redline-against-a-playbook-the-playbook-chip, q.chat-thread-redline-against-a-playbook-no-contract-sent).
 - **outside**: n/a, the playbook goes to the app's own agent and to nothing outside the app.
 - **read-cap**: n/a, it hands every position of one playbook, and no position is left out.
-- **same-time**: [chat-thread.ask.r.one-typed-message-at-a-time](../part-1-chat/chat-thread/ask.md) · A typed message is refused while the reply is still running (unknown; open: q.chat-ask-no-screen-reaches-the-chat-store-flows).
+- **same-time**: [chat-thread.ask.r.one-typed-message-at-a-time](../part-1-chat/chat-thread/ask.md) · A chat of the store refuses a typed message while the reply runs, and says so (unknown; open: q.chat-ask-no-screen-reaches-the-chat-store-flows).
 - **server-check**: [q.chat-thread-a-job-checks-who-may-on-the-server](../part-1-chat/chat-thread/00-about.md). Open question: Each chat job runs for the person who pressed Send, and the PM's answer of 2026-11-18 is that the reads use "the signed-in person's own" permissions everywhere. Must the server check, on every call a job makes, that this person may write in the conversation and may open each thing the job reads, so a call made around the screen is refused too?
 - **time**: [q.chat-turn-mark-up-a-document-which-playbook-version](../part-1-chat/chat-turn/show-tracked-changes-on-a-document.md). Open question: A playbook can have a published version and a newer draft its owner is still writing. Anyone but the owner reads the published version (canvas.s.older-version). When a job marks up a document against a playbook, which version is the agent handed, and named under the title?
 - **who-may**: [chat-turn.hand-the-playbook-to-the-agent.r.the-agent-is-handed-the-playbook](../part-1-chat/chat-turn/hand-the-playbook-to-the-agent.md) · The agent is handed the chosen playbook's positions and fallbacks, so each card shows them (decided; open: q.chat-turn-mark-up-a-document-which-playbook-version, q.chat-turn-mark-up-a-document-a-card-keeps-the-playbooks-words).
@@ -82,7 +82,7 @@ None: no row on its page says the screen and the system disagree.
 ## 9. Rules on other pages that decide part of this
 
 - [chat-thread.redline-against-a-playbook.r.a-file-with-no-playbook-is-asked-about](../part-1-chat/chat-thread/redline-against-a-playbook.md) · A contract sent with no playbook is asked about, with the likely one offered in a press (decided; open: q.chat-thread-redline-against-a-playbook-the-playbook-chip, q.chat-thread-redline-against-a-playbook-no-contract-sent).
-- [chat-thread.ask.r.one-typed-message-at-a-time](../part-1-chat/chat-thread/ask.md) · A typed message is refused while the reply is still running (unknown; open: q.chat-ask-no-screen-reaches-the-chat-store-flows).
+- [chat-thread.ask.r.one-typed-message-at-a-time](../part-1-chat/chat-thread/ask.md) · A chat of the store refuses a typed message while the reply runs, and says so (unknown; open: q.chat-ask-no-screen-reaches-the-chat-store-flows).
 
 ## 10. Open questions on the way
 

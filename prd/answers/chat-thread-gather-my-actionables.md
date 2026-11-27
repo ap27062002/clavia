@@ -55,7 +55,7 @@ None: it changes no link, and no end-of-life or copy answer applies.
 ## 4. People part way through
 
 - **Still running on chat-turn** (`chat-turn.s.running`): **block**. A person whose reply is still running cannot start this job in the same conversation: a typed Send is refused and keeps their words. A reply running in another conversation is untouched.
-  - Rule [chat-thread.ask.r.one-typed-message-at-a-time](../part-1-chat/chat-thread/ask.md) (unknown; open: q.chat-ask-no-screen-reaches-the-chat-store-flows): **While** a reply in the open conversation is still running, **when** somebody sends a message from the box docked under it, **then the system shall** refuse to take it, leave what they typed in the box, and say that Clavia is still answering.
+  - Rule [chat-thread.ask.r.one-typed-message-at-a-time](../part-1-chat/chat-thread/ask.md) (unknown; open: q.chat-ask-no-screen-reaches-the-chat-store-flows): **While** a reply in an open conversation of the chat store is still running, **when** somebody sends a message from the box docked under it, **then the system shall** refuse to take it, leave what they typed in the box, and say that Clavia is still answering.
 
 ## 5. Step kinds and triggers it reaches
 
@@ -73,7 +73,7 @@ None: no history rule names this action.
 - **copy**: n/a, a run of the job is not a record, and a conversation is never copied.
 - **deleted-link**: [q.chat-thread-gather-my-actionables-the-ask-is-gone](../part-1-chat/chat-thread/gather-my-actionables.md). Open question: An ask is in the inbox, and the message or the contract behind it is deleted, or the person may no longer read it, before they reply or press Post reply. What does the inbox do?
 - **empty-input**: n/a, the job takes no input. Its pill stages nothing, and the prompt names no file.
-- **input-while-busy**: [chat-thread.ask.r.one-typed-message-at-a-time](../part-1-chat/chat-thread/ask.md) · A typed message is refused while the reply is still running (unknown; open: q.chat-ask-no-screen-reaches-the-chat-store-flows).
+- **input-while-busy**: [chat-thread.ask.r.one-typed-message-at-a-time](../part-1-chat/chat-thread/ask.md) · A chat of the store refuses a typed message while the reply runs, and says so (unknown; open: q.chat-ask-no-screen-reaches-the-chat-store-flows).
 - **outside**: [chat-thread.gather-my-actionables.r.each-place-is-read-through-a-connection](../part-1-chat/chat-thread/gather-my-actionables.md) · Each outside place is read only through a connection to it, and a place with none is said (unknown; open: q.chat-thread-gather-my-actionables-a-place-not-connected, q.chat-thread-gather-my-actionables-whose-connection-reads).
 - **outside-must-not-hold**: [q.chat-thread-what-a-job-sends-out-must-not-hold](../part-1-chat/chat-thread/00-about.md). Open question: Some jobs can hand words to people outside the app: the deal review pack's email to the other side, a summary or an issues list emailed on, the calendar's deadline email to contract owners, and the inbox's reply posted where an ask came from. What must such an output never hold, and what shape must it keep?
 - **outside-value**: [chat-turn.build-an-actionables-inbox.r.post-reply-posts-once-in-the-thread-it-came-from](../part-1-chat/chat-turn/build-an-actionables-inbox.md) · Post reply posts once, as the person, where the ask came from (unknown; open: q.chat-thread-gather-my-actionables-post-reply-as-the-person).
@@ -89,7 +89,7 @@ None: no row on its page says the screen and the system disagree.
 
 ## 9. Rules on other pages that decide part of this
 
-- [chat-thread.ask.r.one-typed-message-at-a-time](../part-1-chat/chat-thread/ask.md) · A typed message is refused while the reply is still running (unknown; open: q.chat-ask-no-screen-reaches-the-chat-store-flows).
+- [chat-thread.ask.r.one-typed-message-at-a-time](../part-1-chat/chat-thread/ask.md) · A chat of the store refuses a typed message while the reply runs, and says so (unknown; open: q.chat-ask-no-screen-reaches-the-chat-store-flows).
 - [chat-turn.build-an-actionables-inbox.r.post-reply-posts-once-in-the-thread-it-came-from](../part-1-chat/chat-turn/build-an-actionables-inbox.md) · Post reply posts once, as the person, where the ask came from (unknown; open: q.chat-thread-gather-my-actionables-post-reply-as-the-person).
 - [chat-turn.build-an-actionables-inbox.r.the-inbox-groups-by-when-it-is-due-and-says-where-each-ask-came-from](../part-1-chat/chat-turn/build-an-actionables-inbox.md) · The inbox groups asks by when they are due, and every one says where it came from and what it says (unknown; open: q.chat-turn-calendar-and-inbox-are-built-as, q.chat-thread-gather-my-actionables-what-each-due-group-holds, q.chat-thread-gather-my-actionables-what-the-tiles-count, q.chat-thread-gather-my-actionables-what-a-quick-action-starts, q.chat-thread-gather-my-actionables-undoing-a-done-tick, q.chat-thread-gather-my-actionables-narrowing-it-in-words, q.chat-thread-gather-my-actionables-snooze).
 

@@ -13,9 +13,9 @@ Each line names where its words come from. The action's own page is [part-1-chat
 ## In short
 
 - **Who may:** Lawyer (`actor.lawyer`), Requester (`actor.requester`).
-- **Started from:** "the suggested question, in its own words, under the heading Suggestions" on One reply (under the reply, until one of them is taken); "Enter, without Shift" on The ask box (the box); "Send (the aria-label), and it is off until there is something to send" on The ask box (bottom right of the box); "Submit Request, or Open <request key> once it is sent" on Request preview in chat (the bottom of the preview panel. It sends the literal words Submit the request into the conversation, and the chat turn that follows is what reaches the automation. The action belongs to part-1-chat).
-- **Where the code starts it:** `screen.composer.send`, `screen.bot-turn.suggestion`, `screen.request-artifact.submit`.
-- **Its own rules:** 19 (3 decided, 1 removed, 5 today, 10 unknown).
+- **Started from:** "the suggested question, in its own words, under the heading Suggestions" on One reply (under the reply, until one of them is taken); "Enter, without Shift" on The ask box (the box); "Send (the aria-label), and it is off until there is something to send, and, in a template's chat, while Clavia is still working (chat-thread.ask.r.a-template-chat-keeps-a-typed-message-in-the-box)" on The ask box (bottom right of the box); "1 to 4 pick an option, Enter moves on" on The question card (ours: not built yet. Keys pressed on the keyboard, while the card is up and nobody is typing (chat-turn.r.question-card-keys)); "Next, or on the last question the flow's own word: Draft It in Describe, Next in Upload and Extract (conv.template-drafting.r.the-last-button-says-draft-it-or-next)" on The question card (ours: not built yet. The footer's main button); "Skip" on The question card (ours: not built yet. The footer, left of the main button, only on a question that can be skipped); "Submit Request, or Open <request key> once it is sent" on Request preview in chat (the bottom of the preview panel. It sends the literal words Submit the request into the conversation, and the chat turn that follows is what reaches the automation. The action belongs to part-1-chat).
+- **Where the code starts it:** `screen.composer.send`, `screen.bot-turn.suggestion`, `screen.request-artifact.submit`, `screen.question-card.next`, `screen.question-card.skip`, `screen.question-card.key`.
+- **Its own rules:** 20 (4 decided, 1 removed, 5 today, 10 unknown).
 - **Linked things it reaches:** 0 rows. **People part way through:** 1 rows.
 - **At a glance:** people in chat-turn.s.running → block. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
 
@@ -82,10 +82,16 @@ section 4 has no rows.
 - Status: unknown; open: q.chat-ask-no-screen-reaches-the-chat-store-flows.
 - Example chat-thread.ask.x.the-fallback-says-it-found-nothing: Given Ana is in a conversation with no flow prefix. When Ana asks "what is our policy on employee share options?". Then the reply says nothing in the playbooks or vaults answers that directly, and names the SaaS playbook; it asks her to name the contract or the counterparty; the trace above it still claims a search of the company's paper and a search of the web; read back: the conversation opened again from History holds that fallback reply under her question.
 
-#### chat-thread.ask.r.one-typed-message-at-a-time · A typed message is refused while the reply is still running
-**While** a reply in the open conversation is still running, **when** somebody sends a message from the box docked under it, **then the system shall** refuse to take it, leave what they typed in the box, and say that Clavia is still answering.
+#### chat-thread.ask.r.a-template-chat-keeps-a-typed-message-in-the-box · In a template's chat, a typed message waits in the box with send off until the reply ends
+**While** Clavia is still working on a reply in a chat a template flow runs in (Describe, Upload, Extract, or a template's conversation), **when** somebody types a message, **the system shall** not send it: the words stay in the box, and the send button stays off until the reply ends, when it comes on again with the words still there.
+- Status: decided.
+- Example chat-thread.ask.x.a-template-chat-keeps-a-typed-message-in-the-box: Given Grace has asked Clavia to describe a consulting agreement template, and its reply is still on its research step. When Grace types "also add a non-solicit clause" in the box. Then the send button stays off, and Enter sends nothing; her words stay in the box, and nothing is added to the conversation; no message such as One moment is posted.
+- Example chat-thread.ask.x.send-comes-back-when-the-reply-ends: Given the same box still holds "also add a non-solicit clause". When Clavia's reply lands, with its card for the Consulting agreement, and Grace presses send. Then the send button came on when the reply ended, and the words go as her next message; read back: the conversation shows her message under Clavia's reply, and Clavia's next reply answers it.
+
+#### chat-thread.ask.r.one-typed-message-at-a-time · A chat of the store refuses a typed message while the reply runs, and says so
+**While** a reply in an open conversation of the chat store is still running, **when** somebody sends a message from the box docked under it, **then the system shall** refuse to take it, leave what they typed in the box, and say that Clavia is still answering.
 - Status: unknown; open: q.chat-ask-no-screen-reaches-the-chat-store-flows.
-- Example chat-thread.ask.x.one-typed-message-at-a-time: Given Ana has just sent a message and the reply is three seconds into its run. When Ana types a second message and presses send. Then nothing is added to the conversation; her words are still in the box, so she does not have to type them again; a message says Clavia is still answering.
+- Example chat-thread.ask.x.one-typed-message-at-a-time: Given Ana has just sent a message in a conversation of the chat store and the reply is three seconds into its run. When Ana types a second message and presses send. Then nothing is added to the conversation; her words are still in the box, so she does not have to type them again; a message says Clavia is still answering.
 
 #### chat-thread.ask.r.a-suggestion-is-not-refused-while-a-reply-runs · A suggestion under an older reply is taken even while a newer one runs
 **While** a reply in the open conversation is still running, **when** somebody presses a suggestion under an earlier reply whose own set has not been pressed before, **then the system shall** take it, send it as the next message and start a second reply, because the refusal is in the box and not in the action.
@@ -149,8 +155,9 @@ None: it changes no link, and no end-of-life or copy answer applies.
 
 ## 4. People part way through
 
-- **Still running on chat-turn** (`chat-turn.s.running`): **block**. Somebody who sends a typed message while the reply is still running is refused, keeps their words and is told to wait; the same words pressed as a suggestion under an older reply are taken instead, and two replies then run together.
-  - Rule [chat-thread.ask.r.one-typed-message-at-a-time](../part-1-chat/chat-thread/ask.md) · A typed message is refused while the reply is still running (its words are above).
+- **Still running on chat-turn** (`chat-turn.s.running`): **block**. In a template's chat, somebody who types while the reply is still running keeps their words in the box, with send off until the reply ends. In a chat of the store a typed message is refused and they are told to wait (chat-thread.ask.r.one-typed-message-at-a-time), while the same words pressed as a suggestion under an older reply are taken, and two replies then run together.
+  - Rule [chat-thread.ask.r.a-template-chat-keeps-a-typed-message-in-the-box](../part-1-chat/chat-thread/ask.md) · In a template's chat, a typed message waits in the box with send off until the reply ends (its words are above).
+  - Rule [chat-thread.ask.r.one-typed-message-at-a-time](../part-1-chat/chat-thread/ask.md) · A chat of the store refuses a typed message while the reply runs, and says so (its words are above).
 
 ## 5. Step kinds and triggers it reaches
 
@@ -172,18 +179,18 @@ None: no history rule names this action.
 - **part-done**: [chat-thread.ask.r.the-intake-flow-renames-the-conversation](../part-1-chat/chat-thread/ask.md) · The intake flow writes the draft's own title over the conversation's name (unknown; open: q.chat-ask-no-screen-reaches-the-chat-store-flows).
 - **same-time**: [chat-thread.ask.r.a-suggestion-is-not-refused-while-a-reply-runs](../part-1-chat/chat-thread/ask.md) · A suggestion under an older reply is taken even while a newer one runs (unknown; open: q.chat-ask-no-screen-reaches-the-chat-store-flows).
 - **time**: [chat-thread.ask.r.the-pace-is-a-display-decision](../part-1-chat/chat-thread/ask.md) · The reply is spread out on a clock that starts nothing (unknown; open: q.chat-ask-no-screen-reaches-the-chat-store-flows).
-- **who-may**: [chat-thread.r.only-the-starter-may-read-it](../part-1-chat/chat-thread/00-about.md) · Only the person who started a conversation may read it, and only they can let anybody else in (decided).
+- **who-may**: [chat-thread.r.only-the-starter-may-read-it](../part-1-chat/chat-thread/00-about.md) · Only the person who started a conversation may read it, and only they can let anybody else in, outside a template's conversation (decided).
 
 ## 8. Where the screen says something else
 
-- screen.composer.send shows: Clavia is still answering — send that once it lands.. What really happens: true of the box, and not of the conversation: a suggestion under an older reply is taken at that same moment and starts a second reply (rule [chat-thread.ask.r.a-suggestion-is-not-refused-while-a-reply-runs](../part-1-chat/chat-thread/ask.md)).
+- screen.composer.send shows: Clavia is still answering — send that once it lands.. What really happens: shown in a chat of the store only (chat-thread.ask.r.one-typed-message-at-a-time). True of the box, and not of the conversation: a suggestion under an older reply is taken at that same moment and starts a second reply (chat-thread.ask.r.a-suggestion-is-not-refused-while-a-reply-runs). A template's chat shows no message at all: send is off (chat-thread.ask.r.a-template-chat-keeps-a-typed-message-in-the-box). (rule [chat-thread.ask.r.a-suggestion-is-not-refused-while-a-reply-runs](../part-1-chat/chat-thread/ask.md)).
 - screen.composer.apps shows: {n} connected. What really happens: a count of ticks in one menu in one box, which is forgotten when the box is thrown away. Nothing is connected, and four of the five arrive ticked (rule [chat-thread.ask.r.the-apps-menu-connects-nothing](../part-1-chat/chat-thread/ask.md)).
 - screen.composer.send shows: Submitted. {id} is with legal now. What really happens: the request is added to a store in the page. No record is written anywhere, nothing reaches legal, and after a reload neither the request nor the conversation that claimed it exists. It is filed for the developers as the finding that Submit with AI reports a success it did not have. No person reaches this text this phase (rule [q.chat-ask-no-screen-reaches-the-chat-store-flows](../part-1-chat/chat-thread/ask.md)).
 - screen.composer.model shows: Claude Sonnet 5. What really happens: the name of whichever of the six models was last picked, which nothing reads. The description beside each one — hardest thinking, stays inside your own network, fastest at high volume — describes a choice that reaches nothing (rule [chat-thread.ask.r.the-model-choice-never-reaches-the-turn](../part-1-chat/chat-thread/ask.md)).
 
 ## 9. Rules on other pages that decide part of this
 
-- [chat-thread.r.only-the-starter-may-read-it](../part-1-chat/chat-thread/00-about.md) · Only the person who started a conversation may read it, and only they can let anybody else in (decided).
+- [chat-thread.r.only-the-starter-may-read-it](../part-1-chat/chat-thread/00-about.md) · Only the person who started a conversation may read it, and only they can let anybody else in, outside a template's conversation (decided).
 
 ## 10. Open questions on the way
 

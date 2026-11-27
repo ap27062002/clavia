@@ -50,7 +50,7 @@ None: it changes no link, and no end-of-life or copy answer applies.
 ## 4. People part way through
 
 - **Still running on chat-turn** (`chat-turn.s.running`): **block**. A person whose reply is still running cannot start this job in the same conversation: a typed Send is refused and keeps their words. A reply running in another conversation is untouched.
-  - Rule [chat-thread.ask.r.one-typed-message-at-a-time](../part-1-chat/chat-thread/ask.md) (unknown; open: q.chat-ask-no-screen-reaches-the-chat-store-flows): **While** a reply in the open conversation is still running, **when** somebody sends a message from the box docked under it, **then the system shall** refuse to take it, leave what they typed in the box, and say that Clavia is still answering.
+  - Rule [chat-thread.ask.r.one-typed-message-at-a-time](../part-1-chat/chat-thread/ask.md) (unknown; open: q.chat-ask-no-screen-reaches-the-chat-store-flows): **While** a reply in an open conversation of the chat store is still running, **when** somebody sends a message from the box docked under it, **then the system shall** refuse to take it, leave what they typed in the box, and say that Clavia is still answering.
 
 ## 5. Step kinds and triggers it reaches
 
@@ -68,12 +68,12 @@ None: no history rule names this action.
 - **copy**: n/a, a run of the job is not a record, and a conversation is never copied.
 - **deleted-link**: [q.chat-thread-a-job-input-is-gone](../part-1-chat/chat-thread/00-about.md). Open question: A chip in the composer names something the job will read — a playbook, a Repository contract, a message in another system — and that thing is deleted, or the person may no longer open it, between the chip being added and Send being pressed. What does the job do?
 - **empty-input**: [q.chat-thread-build-a-renewal-calendar-no-dates](../part-1-chat/chat-thread/build-a-renewal-calendar.md). Open question: A calendar is asked for, and none of the contracts it reads (the Repository's that the person may open, or the bundle sent) has a term, renewal, notice or option date. What does the person see?
-- **input-while-busy**: [chat-thread.ask.r.one-typed-message-at-a-time](../part-1-chat/chat-thread/ask.md) · A typed message is refused while the reply is still running (unknown; open: q.chat-ask-no-screen-reaches-the-chat-store-flows).
+- **input-while-busy**: [chat-thread.ask.r.one-typed-message-at-a-time](../part-1-chat/chat-thread/ask.md) · A chat of the store refuses a typed message while the reply runs, and says so (unknown; open: q.chat-ask-no-screen-reaches-the-chat-store-flows).
 - **outside**: [q.chat-thread-build-a-renewal-calendar-email-to-owners](../part-1-chat/chat-thread/build-a-renewal-calendar.md). Open question: R-9.5 lets a calendar's "email deadlines to contract owners". That sends mail to real people. Does the app send it, and who gets it?
 - **outside-must-not-hold**: [q.chat-thread-what-a-job-sends-out-must-not-hold](../part-1-chat/chat-thread/00-about.md). Open question: Some jobs can hand words to people outside the app: the deal review pack's email to the other side, a summary or an issues list emailed on, the calendar's deadline email to contract owners, and the inbox's reply posted where an ask came from. What must such an output never hold, and what shape must it keep?
 - **outside-value**: [q.chat-thread-build-a-renewal-calendar-email-to-owners](../part-1-chat/chat-thread/build-a-renewal-calendar.md). Open question: R-9.5 lets a calendar's "email deadlines to contract owners". That sends mail to real people. Does the app send it, and who gets it?
 - **read-cap**: [q.chat-thread-build-a-renewal-calendar-how-many-contracts](../part-1-chat/chat-thread/build-a-renewal-calendar.md). Open question: The calendar over the Repository reads every contract the person may open. Does it stop at some number, and what does the person see past it?
-- **same-time**: [chat-thread.ask.r.one-typed-message-at-a-time](../part-1-chat/chat-thread/ask.md) · A typed message is refused while the reply is still running (unknown; open: q.chat-ask-no-screen-reaches-the-chat-store-flows).
+- **same-time**: [chat-thread.ask.r.one-typed-message-at-a-time](../part-1-chat/chat-thread/ask.md) · A chat of the store refuses a typed message while the reply runs, and says so (unknown; open: q.chat-ask-no-screen-reaches-the-chat-store-flows).
 - **server-check**: [q.chat-thread-a-job-checks-who-may-on-the-server](../part-1-chat/chat-thread/00-about.md). Open question: Each chat job runs for the person who pressed Send, and the PM's answer of 2026-11-18 is that the reads use "the signed-in person's own" permissions everywhere. Must the server check, on every call a job makes, that this person may write in the conversation and may open each thing the job reads, so a call made around the screen is refused too?
 - **time**: [chat-thread.build-a-renewal-calendar.r.a-calendar-reply-leads-with-what-is-about-to-bite](../part-1-chat/chat-thread/build-a-renewal-calendar.md) · A calendar's reply leads with what is about to bite, and what has already gone by (decided; open: q.chat-thread-build-a-renewal-calendar-a-contract-it-could-not-read, q.chat-thread-build-a-renewal-calendar-the-follow-ups).
 - **who-may**: [chat-thread.build-a-renewal-calendar.r.a-renewal-calendar-reads-the-dates-out-of-the-clauses-the-person-may-see](../part-1-chat/chat-thread/build-a-renewal-calendar.md) · A renewal calendar is read out of the clauses, over the contracts the person may already open (decided; open: q.chat-thread-build-a-renewal-calendar-a-bundle-of-files).
@@ -84,7 +84,7 @@ None: no row on its page says the screen and the system disagree.
 
 ## 9. Rules on other pages that decide part of this
 
-- [chat-thread.ask.r.one-typed-message-at-a-time](../part-1-chat/chat-thread/ask.md) · A typed message is refused while the reply is still running (unknown; open: q.chat-ask-no-screen-reaches-the-chat-store-flows).
+- [chat-thread.ask.r.one-typed-message-at-a-time](../part-1-chat/chat-thread/ask.md) · A chat of the store refuses a typed message while the reply runs, and says so (unknown; open: q.chat-ask-no-screen-reaches-the-chat-store-flows).
 
 ## 10. Open questions on the way
 

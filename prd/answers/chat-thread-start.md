@@ -84,7 +84,7 @@ None: no history rule names this action.
 - **outside**: [chat-thread.start.x.puts-the-message-first-and-then-runs](../part-1-chat/chat-thread/start.md). Given Ana has started no conversation this visit. When a conversation is started with her message "Summarise the Acme Corp NDA.". Then a new conversation is made, and the rail's History does not list it; its only turn is in Ana's own bubble, with that message; the browser is on that conversation and its reply has already started; nothing left the browser, and no record anywhere outside the page changed; read back: opening the conversation's address again, in the same visit, shows her turn and its reply.
 - **same-time**: [chat-thread.start.r.the-handle-counts-up-and-starts-again](../part-1-chat/chat-thread/start.md) · The handle is a number that starts again every time the app loads (today; answered: q.chat-is-not-stored).
 - **time**: n/a, the conversation exists the moment the message is sent; what takes time afterwards is the reply, which is chat-thread.ask.r.the-pace-is-a-display-decision.
-- **who-may**: [chat-thread.r.only-the-starter-may-read-it](../part-1-chat/chat-thread/00-about.md) · Only the person who started a conversation may read it, and only they can let anybody else in (decided).
+- **who-may**: [chat-thread.r.only-the-starter-may-read-it](../part-1-chat/chat-thread/00-about.md) · Only the person who started a conversation may read it, and only they can let anybody else in, outside a template's conversation (decided).
 
 ## 8. Where the screen says something else
 
@@ -93,7 +93,7 @@ None: no row on its page says the screen and the system disagree.
 ## 9. Rules on other pages that decide part of this
 
 - [chat-thread.ask.r.the-pace-is-a-display-decision](../part-1-chat/chat-thread/ask.md) · The reply is spread out on a clock that starts nothing (unknown; open: q.chat-ask-no-screen-reaches-the-chat-store-flows).
-- [chat-thread.r.only-the-starter-may-read-it](../part-1-chat/chat-thread/00-about.md) · Only the person who started a conversation may read it, and only they can let anybody else in (decided).
+- [chat-thread.r.only-the-starter-may-read-it](../part-1-chat/chat-thread/00-about.md) · Only the person who started a conversation may read it, and only they can let anybody else in, outside a template's conversation (decided).
 
 ## 10. Open questions on the way
 

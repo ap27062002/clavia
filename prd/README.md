@@ -22,7 +22,7 @@ There is one part per main menu item, in menu order:
 | `part-0-front` | the overview, features, people, goals and glossary |
 | `part-1-chat` | Chat |
 | `part-2-playbooks` | Playbooks |
-| `part-3-templates` | Templates |
+| `part-3-templates` | Templates (in the rail again since 2026-11-26, between Playbooks and Intake, for everyone: dec.2026-11-26.templates-is-in-the-menu-now) |
 | `part-4-requests` | Requests |
 | `part-5-agents` | Agents |
 | `part-6-vault` | Repository (it replaced the Vault on 2026-11-12, dec.2026-11-12.repository-replaces-vault; the folder keeps its fixed name) |

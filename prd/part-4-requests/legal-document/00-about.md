@@ -109,6 +109,7 @@ Made by the script into [generated/points-at-me.md](../../generated/points-at-me
 
 | started by | runs | full answer |
 |---|---|---|
+| the made a draft for <counterparty> kind on Template activity events (`kind.legal-template-activity.draft-made`) | legal-document.add | [open](../../answers/legal-document-add.md) |
 | Clavia (agent) (`actor.clavia`) | legal-document.propose-edits-by-chat | [open](../../answers/legal-document-propose-edits-by-chat.md) |
 | Editor connector (outside) (`actor.editor-connector`) | legal-document.reclaim-as-version | [open](../../answers/legal-document-reclaim-as-version.md) |
 

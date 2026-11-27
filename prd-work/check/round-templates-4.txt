@@ -1,0 +1,449 @@
+K01 block 0
+K02 block 0
+K03 block 0
+K44 block 0
+K74 block 0
+K45 block 0
+K65 block 0
+K05 block 0
+K06 block 0
+K08 block 0
+K24 warn 16 part-2-playbooks/obj-lb-playbook/00-about.md part-4-requests/legal-activity/legal-intake-change-deal-team.md part-4-requests/legal-activity/legal-intake-update-field.md part-2-playbooks/obj-lb-playbook/00-about.md:130 part-9-settings/legal-intake-settings/00-about.md:52
+K24 listed in known-faults.json at 16: it warns until it reaches 0, and blocks on any item above 16 (it fails 16 now)
+R50 report 859 feat.chat-flows.scope.four-stored-things-unused actor.clavia actor.clavia actor.docusign-connect actor.docusign-connect
+K07 block 0
+K73 block 0
+K93 block 0
+K08b block 0
+K09 block 0
+K12 block 0
+K13 block 0
+K95 warn 3 part-1-chat/feature-chat-flows.md part-4-requests/feature-intake-submit.md part-4-requests/feature-intake-submit.md
+K95 listed in known-faults.json at 3: it warns until it reaches 0, and blocks on any item above 3 (it fails 3 now)
+K14 block 0
+K15 block 0
+K15b block 0
+K17 block 0
+K18 block 0
+K19 block 0
+K20 block 0
+K21 block 0
+K22 block 0
+K23 block 0
+K26 block 0
+K77 warn 62 canvas.close.k.deleted-link canvas.close.k.empty-input canvas.open-playbook.k.deleted-link canvas.open-playbook.k.empty-input canvas.open-request.k.deleted-link
+K77 listed in known-faults.json at 80: it warns until it reaches 0, and blocks on any item above 80 (it fails 62 now)
+K82 warn 77 canvas.close.k.server-check canvas.open-playbook.k.server-check canvas.open-request.k.server-check canvas.set-expanded.k.server-check canvas.set-version.k.server-check
+K82 listed in known-faults.json at 83: it warns until it reaches 0, and blocks on any item above 83 (it fails 77 now)
+K91 warn 26 canvas.close.k.outside-value canvas.open-playbook.k.outside-value canvas.open-request.k.outside-value canvas.set-expanded.k.outside-value canvas.set-version.k.outside-value
+K91 listed in known-faults.json at 30: it warns until it reaches 0, and blocks on any item above 30 (it fails 26 now)
+K105 warn 29 canvas.close.k.outside-must-not-hold canvas.open-playbook.k.outside-must-not-hold canvas.open-request.k.outside-must-not-hold canvas.set-expanded.k.outside-must-not-hold canvas.set-version.k.outside-must-not-hold
+K105 listed in known-faults.json at 33: it warns until it reaches 0, and blocks on any item above 33 (it fails 29 now)
+K109 warn 59 chat-thread.rename legal-activity.legal-intake-change-deal-team legal-email.create legal-email.log-reply legal-email.mark-sent
+K109 listed in known-faults.json at 64: it warns until it reaches 0, and blocks on any item above 64 (it fails 59 now)
+K110 warn 127 legal-activity.legal-intake-update-field.r.a-move-into-done-masks-nothing legal-activity.legal-intake-update-field.r.a-move-to-cancelled-or-signed-is-not-offered-an-undo legal-activity.legal-intake-update-field.r.a-move-to-cancelled-or-signed-is-not-offered-an-undo legal-activity.legal-intake-update-field.r.a-side-needs-the-waiting-status legal-activity.legal-intake-update-field.r.a-status-may-follow-any-other-but-done-is-closed
+K110 listed in known-faults.json at 196: it warns until it reaches 0, and blocks on any item above 196 (it fails 127 now)
+K96 warn 25 canvas.close.k.numeric-range canvas.open-playbook.k.numeric-range canvas.open-request.k.numeric-range canvas.set-version.k.numeric-range canvas.set-width.k.numeric-range
+K96 listed in known-faults.json at 25: it warns until it reaches 0, and blocks on any item above 25 (it fails 25 now)
+K98 block 0
+K100 warn 13 chat-thread.playbook-thread.k.lands-where chat-thread.seed.k.lands-where legal-comment.sync-comment.k.read-when-run legal-document.add.k.lands-where legal-document.open-in-editor.k.read-when-run
+K100 listed in known-faults.json at 17: it warns until it reaches 0, and blocks on any item above 17 (it fails 13 now)
+K106 warn 10 chat-thread.playbook-thread.k.lost-answer chat-thread.seed.k.lost-answer legal-document.add.k.lost-answer legal-email.create.k.lost-answer legal-repository-import.add-from-connection.k.lost-answer
+K106 listed in known-faults.json at 11: it warns until it reaches 0, and blocks on any item above 11 (it fails 10 now)
+K108 block 0
+K78 block 0
+K111 block 0
+R53 report 8 feat.template-page.scope.fallback-clauses feat.template-review.scope.notifications feat.templates-library.scope.approval-flow feat.templates-library.scope.change-many-at-once feat.templates-library.scope.contract-types-in-settings
+R47 report 0
+K79 warn 19 q.canvas-a-list-canvas-can-never-leave-full-screen q.legal-intake-settings-create-request-write-order-against-nothing-left q.legal-intake-settings-notice-deadline-on-a-day-off q.legal-intake-settings-re-route-and-a-hand-set-due q.legal-intake-settings-split-switch
+K79 listed in known-faults.json at 30: it warns until it reaches 0, and blocks on any item above 30 (it fails 19 now)
+K27 block 0
+K28 block 0
+K29 block 0
+K46 block 0
+K47 block 0
+K48 block 0
+K67 block 0
+K49 block 0
+K50 block 0
+K51 block 0
+K52 block 0
+K53 block 0
+F1 block 0
+F2 block 0
+F3 block 0
+F4 block 0
+K54 block 0
+K55 block 0
+K69 block 0
+K70 block 0
+K71 block 0
+K83 warn 35 screen.bot-turn.k.speed screen.canvas.k.speed screen.composer.k.speed screen.confirm-delete-clause.k.speed screen.confirm-delete-playbook.k.speed
+K83 listed in known-faults.json at 37: it warns until it reaches 0, and blocks on any item above 37 (it fails 35 now)
+K92 warn 36 screen.bot-turn.k.keyboard screen.canvas.k.keyboard screen.composer.k.keyboard screen.confirm-delete-clause.k.keyboard screen.confirm-delete-playbook.k.keyboard
+K92 listed in known-faults.json at 38: it warns until it reaches 0, and blocks on any item above 38 (it fails 36 now)
+K104 warn 49 screen.artifact-blocked.k.where-items-show screen.bot-turn.k.where-items-show screen.canvas.k.where-items-show screen.composer.k.where-items-show screen.confirm-delete-clause.k.where-items-show
+K104 listed in known-faults.json at 51: it warns until it reaches 0, and blocks on any item above 51 (it fails 49 now)
+K107 warn 49 screen.artifact-blocked.k.dialogs screen.bot-turn.k.dialogs screen.canvas.k.dialogs screen.composer.k.dialogs screen.confirm-delete-clause.k.dialogs
+K107 listed in known-faults.json at 51: it warns until it reaches 0, and blocks on any item above 51 (it fails 49 now)
+K87 warn 36 screen.bot-turn.k.how-records-open screen.canvas.k.how-records-open screen.composer.k.how-records-open screen.confirm-delete-clause.k.how-records-open screen.confirm-delete-playbook.k.how-records-open
+K87 listed in known-faults.json at 38: it warns until it reaches 0, and blocks on any item above 38 (it fails 36 now)
+K86 warn 32 feat.chat-ask feat.chat-ask feat.chat-canvas feat.chat-canvas feat.chat-flows
+K86 listed in known-faults.json at 34: it warns until it reaches 0, and blocks on any item above 34 (it fails 32 now)
+K85 block 0
+K75 block 0
+K76 block 0
+K80 warn 6 legal-activity.legal-intake-add-note.r.a-mention-outside-the-deal-team-is-refused-or-adds-them legal-document.delete.r.a-document-out-for-signature-or-signed-warns-first obj-lb-contract-review-clause.r.the-version-text-is-one-block obj-lb-playbook.edit-description.r.the-description-is-saved-when-typing-stops obj-lb-playbook.lb-playbook-archive-delete.r.a-confirmed-delete-goes-out-at-once
+K80 listed in known-faults.json at 6: it warns until it reaches 0, and blocks on any item above 6 (it fails 6 now)
+K81 block 0
+K72 block 0
+K89 block 0
+K90 block 0
+K56 block 0
+R29 report 91 canvas.open-template.t.card canvas.open-template.t.deleted canvas.open-template.t.no-access chat-thread.template-thread.t.edit-with-chat chat-thread.template-thread.t.lets-work-on
+K57 block 0
+K68 block 0
+K58 block 0
+K59 block 0
+K60 block 0
+K66 block 0
+K61 block 0
+K62 block 0
+K63 block 0
+R44 report 3 legal-repository-document.keep.seven-years-after-expiry legal-template.keep.until-deleted obj-lb-request.keep.for-ever
+R51 report 44 conv.money.r.a-money-figure-is-a-dollar-sign-and-two-decimals canvas.open-an-output-from-its-card.r.a-memo-or-an-issues-list-carries-its-redline chat-thread.ask.r.the-trace-is-written-into-the-code chat-turn.r.the-cost-is-worked-out-from-the-length-of-the-answer chat-turn.r.a-turn-has-no-id
+R52 report 83 feat.chat-ask.scope.apps feat.chat-ask.scope.composer feat.chat-ask.scope.cost feat.chat-ask.scope.model-picker feat.chat-ask.scope.no-model
+K64 block 0
+K32 block 0
+K42 block 0
+K43 block 0
+K36 block 0
+INV1 block 48 ai-agent-user-setting.save-profile-field canvas.close canvas.open-playbook canvas.open-request canvas.set-expanded
+    ai-agent-user-setting.save-profile-field started_from ['screen.settings.general-full-name', 'screen.settings.general-call-me', 'screen.settings.general-instructions'] is not in the inventory (the action is not in it)
+    canvas.close started_from ['screen.canvas.close', 'screen.canvas.back', 'screen.canvas.route-change', 'screen.canvas.escape'] is not in the inventory (the action is not in it)
+    canvas.open-playbook started_from ['screen.bot-turn.artifact-card', 'screen.thread-screen.artifact-shortcut', 'screen.canvas.edit-with-chat', 'screen.playbooks-list-screen.open-playbook', 'screen.project-page.open-playbook', 'screen.playbook-chat.reply-card'] is not in the inventory (the action is not in it)
+    canvas.open-request started_from ['screen.thread-screen.request-canvas', 'screen.bot-turn.artifact-card'] is not in the inventory (the action is not in it)
+    canvas.set-expanded started_from ['screen.canvas.full-screen', 'screen.canvas.escape'] is not in the inventory (the action is not in it)
+    canvas.set-version started_from ['screen.canvas.version-pick'] is not in the inventory (the action is not in it)
+    canvas.set-width started_from ['screen.canvas.resize'] is not in the inventory (the action is not in it)
+    chat-thread.ask started_from ['screen.composer.send', 'screen.bot-turn.suggestion', 'screen.request-artifact.submit', 'screen.question-card.next', 'screen.question-card.skip', 'screen.question-card.key'] is not in the inventory (the action is not in it)
+    chat-thread.playbook-thread started_from ['screen.canvas.edit-with-chat', 'screen.playbooks-list-screen.edit-with-chat'] is not in the inventory (the action is not in it)
+    chat-thread.remove started_from ['screen.title.delete'] is not in the inventory (the action is not in it)
+    chat-thread.rename started_from ['screen.rename-chat.update', 'screen.rename-chat.enter'] is not in the inventory (the action is not in it)
+    chat-thread.seed started_from ['screen.project-page.chat'] is not in the inventory (the action is not in it)
+    legal-activity.legal-intake-change-deal-team started_from ['screen.request-page.add-stakeholder', 'screen.request-page.remove-stakeholder'] is not in its inventory row
+    legal-activity.legal-intake-update-field started_from ['screen.intake-list.status-option', 'screen.intake-list.assignee-option', 'screen.intake-list.due-button', 'screen.request-page.assignee-option', 'screen.request-page.more-mark-completed', 'screen.request-page.remove-stakeholder', 'screen.request-page.status-option-cancelled', 'screen.request-page.more-message'] is not in its inventory row
+    legal-document.add started_from ['screen.request-page.upload-document', 'screen.request-page.version-upload-dialog', 'screen.request-form.submit'] is not in its inventory row
+    legal-document.delete started_from ['screen.request-page.delete-document'] is not in the inventory (the action is not in it)
+    legal-document.download started_from ['screen.request-page.download'] is not in the inventory (the action is not in it)
+    legal-document.edit-in-place started_from ['screen.request-page.live-doc'] is not in the inventory (the action is not in it)
+    legal-document.propose-edits-by-chat started_from ['screen.request-page.ask-clavia', 'screen.home-screen.send'] is not in the inventory (the action is not in it)
+    legal-document.reclaim-as-version started_from ['timer.editor-idle'] is not in the inventory (the action is not in it)
+    legal-document.reconnect-editor started_from ['screen.request-page.reconnect-editor'] is not in the inventory (the action is not in it)
+    legal-document.update started_from ['screen.request-page.rename-document', 'screen.request-page.rename-version'] is not in the inventory (the action is not in it)
+    legal-email.create started_from ['screen.request-page.email-review-open-in-outlook'] is not in its inventory row
+    legal-email.log-reply started_from ['actor.outlook-connector'] is not in the inventory (the action is not in it)
+    legal-email.mark-sent started_from ['actor.outlook-connector'] is not in the inventory (the action is not in it)
+    legal-intake-settings.legal-intake-create-request started_from ['screen.request-form.submit'] is not in its inventory row
+    legal-intake-settings.save-company started_from ['screen.settings.general-company-name'] is not in the inventory (the action is not in it)
+    legal-repository-document.set-counterparty started_from ['screen.repository-details.counterparty-name-save', 'screen.repository-details.counterparty-name-input', 'screen.repository-details.counterparty-remove'] is not in the inventory (the action is not in it)
+    legal-request.delete started_from ['screen.intake-list.row-delete', 'screen.request-page.more-delete'] is not in the inventory (the action is not in it)
+    legal-request.legal-intake-update-draft started_from ['actor.clavia', 'actor.requester'] is not in its inventory row
+    obj-lb-playbook-clause.add started_from ['screen.playbook-view.add-clause-after', 'screen.playbook-view.section-add-clause', 'screen.playbook-view.add-section', 'screen.playbook-view.empty-add-clause', 'screen.playbook-view.empty-add-section', 'screen.playbook-view.undo-delete'] is not in the inventory (the action is not in it)
+    obj-lb-playbook-clause.edit started_from ['screen.playbook-view.clause-title', 'screen.playbook-view.starting-position', 'screen.playbook-view.not-acceptable', 'screen.playbook-view.fallback', 'screen.playbook-view.add-fallback', 'screen.playbook-view.fallback-remove'] is not in the inventory (the action is not in it)
+    obj-lb-playbook-clause.remove started_from ['screen.confirm-delete-clause.delete', 'screen.confirm-delete-section.delete', 'screen.playbook-view.delete-clause'] is not in the inventory (the action is not in it)
+    obj-lb-playbook-clause.rename-section started_from ['screen.playbook-view.section-name'] is not in the inventory (the action is not in it)
+    obj-lb-playbook-clause.reorder started_from ['screen.playbook-view.drag'] is not in the inventory (the action is not in it)
+    obj-lb-playbook.create started_from ['screen.new-playbook-menu.build-manually'] is not in the inventory (the action is not in it)
+    obj-lb-playbook.edit-description started_from ['screen.playbook-view.description'] is not in the inventory (the action is not in it)
+    obj-lb-playbook.lb-playbook-archive-archive started_from ['screen.playbook-artifact.archive'] is not in its inventory row
+    obj-lb-playbook.lb-playbook-archive-delete started_from ['screen.playbooks-list-screen.delete', 'screen.confirm-delete-playbook.delete'] is not in its inventory row
+    obj-lb-playbook.lb-playbook-archive-unarchive started_from ['screen.playbook-artifact.restore-to-drafts', 'screen.playbook-artifact.archived-banner-restore'] is not in its inventory row
+    obj-lb-playbook.lb-playbook-import-from-eb started_from ['screen.playbook-chat.reply-done', 'screen.playbook-chat.reply-card'] is not in its inventory row
+    obj-lb-playbook.lb-playbook-restore-version started_from ['screen.playbook-artifact.restore-version'] is not in the inventory (the action is not in it)
+    obj-lb-playbook.rename started_from ['screen.rename-playbook-dialog.rename', 'screen.rename-playbook-dialog.name', 'screen.rename-playbook-dialog.undo', 'screen.playbook-artifact.name', 'screen.playbook-artifact.rename', 'screen.playbook-view.title'] is not in the inventory (the action is not in it)
+    obj-lb-playbook.save-chat-id started_from ['screen.playbook-chat.first-turn'] is not in the inventory (the action is not in it)
+    office-add-in.download-file started_from ['screen.settings.get-app-add-in'] is not in the inventory (the action is not in it)
+    skill.create-skill started_from ['screen.settings.skills-add-create', 'screen.settings.skills-create-submit', 'screen.settings.skills-add-upload'] is not in the inventory (the action is not in it)
+    skill.delete-skill started_from ['screen.settings.skills-row-delete', 'screen.settings.skills-delete-confirm'] is not in the inventory (the action is not in it)
+    skill.edit-skill started_from ['screen.settings.skills-row', 'screen.settings.skills-row-edit', 'screen.settings.skills-editor-save'] is not in the inventory (the action is not in it)
+INV5 block 67 legal-activity.legal-intake-add-note legal-activity.legal-intake-add-note legal-activity.legal-intake-add-note legal-activity.legal-intake-add-note legal-activity.legal-intake-add-note
+    legal-activity.legal-intake-add-note: the inventory starts it from screen.contract-page.send, and its page names it in neither started_from nor not_started_from (in part-4-requests/legal-activity/legal-intake-add-note.md)
+    legal-activity.legal-intake-add-note: the inventory starts it from screen.email-with-outlook.open-in-outlook, and its page names it in neither started_from nor not_started_from (in part-4-requests/legal-activity/legal-intake-add-note.md)
+    legal-activity.legal-intake-add-note: the inventory starts it from screen.request-page.add-then-post, and its page names it in neither started_from nor not_started_from (in part-4-requests/legal-activity/legal-intake-add-note.md)
+    legal-activity.legal-intake-add-note: the inventory starts it from screen.request-page.post-it-to-the-request, and its page names it in neither started_from nor not_started_from (in part-4-requests/legal-activity/legal-intake-add-note.md)
+    legal-activity.legal-intake-add-note: the inventory starts it from screen.request-page.send, and its page names it in neither started_from nor not_started_from (in part-4-requests/legal-activity/legal-intake-add-note.md)
+    legal-activity.legal-intake-add-note: the inventory starts it from screen.request-page.success, and its page names it in neither started_from nor not_started_from (in part-4-requests/legal-activity/legal-intake-add-note.md)
+    legal-activity.legal-intake-add-note: the inventory starts it from screen.request-page.upload-version, and its page names it in neither started_from nor not_started_from (in part-4-requests/legal-activity/legal-intake-add-note.md)
+    legal-activity.legal-intake-add-note: the inventory starts it from screen.requester-portal.send-reply, and its page names it in neither started_from nor not_started_from (in part-4-requests/legal-activity/legal-intake-add-note.md)
+    legal-activity.legal-intake-add-note: the inventory starts it from screen.upload-version-dialog.try-again, and its page names it in neither started_from nor not_started_from (in part-4-requests/legal-activity/legal-intake-add-note.md)
+    legal-activity.legal-intake-add-note: the inventory starts it from screen.upload-version-dialog.upload, and its page names it in neither started_from nor not_started_from (in part-4-requests/legal-activity/legal-intake-add-note.md)
+    legal-activity.legal-intake-change-deal-team: the inventory starts it from screen.deal-team-step.add-then-send, and its page names it in neither started_from nor not_started_from (in part-4-requests/legal-activity/legal-intake-change-deal-team.md)
+    legal-activity.legal-intake-change-deal-team: the inventory starts it from screen.request-page.add-a-stakeholder, and its page names it in neither started_from nor not_started_from (in part-4-requests/legal-activity/legal-intake-change-deal-team.md)
+    legal-activity.legal-intake-change-deal-team: the inventory starts it from screen.request-page.add-then-post, and its page names it in neither started_from nor not_started_from (in part-4-requests/legal-activity/legal-intake-change-deal-team.md)
+    legal-activity.legal-intake-change-deal-team: the inventory starts it from screen.word-tag-prompt.add-to-deal-team, and its page names it in neither started_from nor not_started_from (in part-4-requests/legal-activity/legal-intake-change-deal-team.md)
+    legal-activity.legal-intake-update-field: the inventory starts it from 6addd56ffabd1f57db884308, and its page names it in neither started_from nor not_started_from (in part-4-requests/legal-activity/legal-intake-update-field.md)
+    legal-activity.legal-intake-update-field: the inventory starts it from screen.assignee-menu.assign-an-attorney, and its page names it in neither started_from nor not_started_from (in part-4-requests/legal-activity/legal-intake-update-field.md)
+    legal-activity.legal-intake-update-field: the inventory starts it from screen.cancel-with-envelopes.void-and-cancel, and its page names it in neither started_from nor not_started_from (in part-4-requests/legal-activity/legal-intake-update-field.md)
+    legal-activity.legal-intake-update-field: the inventory starts it from screen.due-button.due-change-set-a-due-date, and its page names it in neither started_from nor not_started_from (in part-4-requests/legal-activity/legal-intake-update-field.md)
+    legal-activity.legal-intake-update-field: the inventory starts it from screen.request-page.company-number, and its page names it in neither started_from nor not_started_from (in part-4-requests/legal-activity/legal-intake-update-field.md)
+    legal-activity.legal-intake-update-field: the inventory starts it from screen.request-page.company-type, and its page names it in neither started_from nor not_started_from (in part-4-requests/legal-activity/legal-intake-update-field.md)
+    legal-activity.legal-intake-update-field: the inventory starts it from screen.request-page.counterparty-name, and its page names it in neither started_from nor not_started_from (in part-4-requests/legal-activity/legal-intake-update-field.md)
+    legal-activity.legal-intake-update-field: the inventory starts it from screen.request-page.deal-name, and its page names it in neither started_from nor not_started_from (in part-4-requests/legal-activity/legal-intake-update-field.md)
+    legal-activity.legal-intake-update-field: the inventory starts it from screen.request-page.governing-law, and its page names it in neither started_from nor not_started_from (in part-4-requests/legal-activity/legal-intake-update-field.md)
+    legal-activity.legal-intake-update-field: the inventory starts it from screen.request-page.post-it-to-the-request, and its page names it in neither started_from nor not_started_from (in part-4-requests/legal-activity/legal-intake-update-field.md)
+    legal-activity.legal-intake-update-field: the inventory starts it from screen.request-page.registered-in, and its page names it in neither started_from nor not_started_from (in part-4-requests/legal-activity/legal-intake-update-field.md)
+    legal-activity.legal-intake-update-field: the inventory starts it from screen.request-page.registered-office, and its page names it in neither started_from nor not_started_from (in part-4-requests/legal-activity/legal-intake-update-field.md)
+    legal-activity.legal-intake-update-field: the inventory starts it from screen.request-page.set-field, and its page names it in neither started_from nor not_started_from (in part-4-requests/legal-activity/legal-intake-update-field.md)
+    legal-activity.legal-intake-update-field: the inventory starts it from screen.request-page.set-field-2, and its page names it in neither started_from nor not_started_from (in part-4-requests/legal-activity/legal-intake-update-field.md)
+    legal-activity.legal-intake-update-field: the inventory starts it from screen.request-page.set-field-3, and its page names it in neither started_from nor not_started_from (in part-4-requests/legal-activity/legal-intake-update-field.md)
+    legal-activity.legal-intake-update-field: the inventory starts it from screen.request-page.set-field-4, and its page names it in neither started_from nor not_started_from (in part-4-requests/legal-activity/legal-intake-update-field.md)
+    legal-activity.legal-intake-update-field: the inventory starts it from screen.request-page.set-field-5, and its page names it in neither started_from nor not_started_from (in part-4-requests/legal-activity/legal-intake-update-field.md)
+    legal-activity.legal-intake-update-field: the inventory starts it from screen.request-page.set-field-6, and its page names it in neither started_from nor not_started_from (in part-4-requests/legal-activity/legal-intake-update-field.md)
+    legal-activity.legal-intake-update-field: the inventory starts it from screen.request-page.set-field-7, and its page names it in neither started_from nor not_started_from (in part-4-requests/legal-activity/legal-intake-update-field.md)
+    legal-activity.legal-intake-update-field: the inventory starts it from screen.request-page.set-the-deal-owner, and its page names it in neither started_from nor not_started_from (in part-4-requests/legal-activity/legal-intake-update-field.md)
+    legal-activity.legal-intake-update-field: the inventory starts it from screen.status-button.move-back-to, and its page names it in neither started_from nor not_started_from (in part-4-requests/legal-activity/legal-intake-update-field.md)
+    legal-activity.legal-intake-update-field: the inventory starts it from screen.status-button.pick, and its page names it in neither started_from nor not_started_from (in part-4-requests/legal-activity/legal-intake-update-field.md)
+    legal-document.add: the inventory starts it from 6adca356a9322f77ca4a336b, and its page names it in neither started_from nor not_started_from (in part-4-requests/legal-document/add.md)
+    legal-document.add: the inventory starts it from 6ae307518ca2527ac1dab5bb, and its page names it in neither started_from nor not_started_from (in part-4-requests/legal-document/add.md)
+    legal-document.add: the inventory starts it from 6ae5fdc8bd879d1920878b09, and its page names it in neither started_from nor not_started_from (in part-4-requests/legal-document/add.md)
+    legal-document.add: the inventory starts it from 6ae729e36db84f2d754854f6, and its page names it in neither started_from nor not_started_from (in part-4-requests/legal-document/add.md)
+    legal-document.add: the inventory starts it from 6af2b44dbee3263b44ea6eed, and its page names it in neither started_from nor not_started_from (in part-4-requests/legal-document/add.md)
+    legal-document.add: the inventory starts it from 6afb41035d7fcf7766b33e57, and its page names it in neither started_from nor not_started_from (in part-4-requests/legal-document/add.md)
+    legal-document.add: the inventory starts it from 6afb410b5d7fcf7766b33ff9, and its page names it in neither started_from nor not_started_from (in part-4-requests/legal-document/add.md)
+    legal-document.add: the inventory starts it from 6afb41105d7fcf7766b34258, and its page names it in neither started_from nor not_started_from (in part-4-requests/legal-document/add.md)
+    legal-document.add: the inventory starts it from 6afc40367be01c18daea091a, and its page names it in neither started_from nor not_started_from (in part-4-requests/legal-document/add.md)
+    legal-document.add: the inventory starts it from 6b016e524116f0432c093de3, and its page names it in neither started_from nor not_started_from (in part-4-requests/legal-document/add.md)
+    legal-document.add: the inventory starts it from 6b01764e4116f0432c0948c6, and its page names it in neither started_from nor not_started_from (in part-4-requests/legal-document/add.md)
+    legal-document.add: the inventory starts it from screen.request-document-artifact.open-in-word, and its page names it in neither started_from nor not_started_from (in part-4-requests/legal-document/add.md)
+    legal-document.add: the inventory starts it from screen.request-form.submit-request, and its page names it in neither started_from nor not_started_from (in part-4-requests/legal-document/add.md)
+    legal-document.add: the inventory starts it from screen.request-page.open-in-word, and its page names it in neither started_from nor not_started_from (in part-4-requests/legal-document/add.md)
+    legal-document.add: the inventory starts it from screen.request-page.pick-their-paper, and its page names it in neither started_from nor not_started_from (in part-4-requests/legal-document/add.md)
+    legal-document.add: the inventory starts it from screen.request-page.pick-their-paper-2, and its page names it in neither started_from nor not_started_from (in part-4-requests/legal-document/add.md)
+    legal-document.add: the inventory starts it from screen.request-page.upload-version, and its page names it in neither started_from nor not_started_from (in part-4-requests/legal-document/add.md)
+    legal-document.add: the inventory starts it from screen.upload-version-dialog.try-again, and its page names it in neither started_from nor not_started_from (in part-4-requests/legal-document/add.md)
+    legal-document.add: the inventory starts it from screen.upload-version-dialog.upload, and its page names it in neither started_from nor not_started_from (in part-4-requests/legal-document/add.md)
+    legal-email.create: the inventory starts it from screen.email-with-outlook.open-in-outlook, and its page names it in neither started_from nor not_started_from (in part-4-requests/legal-email/create.md)
+    legal-intake-settings.legal-intake-create-request: the inventory starts it from 6add049cf14ba609d4f92000, and its page names it in neither started_from nor not_started_from (in part-9-settings/legal-intake-settings/legal-intake-create-request.md)
+    legal-intake-settings.legal-intake-create-request: the inventory starts it from 6ae307518ca2527ac1dab5bb, and its page names it in neither started_from nor not_started_from (in part-9-settings/legal-intake-settings/legal-intake-create-request.md)
+    legal-intake-settings.legal-intake-create-request: the inventory starts it from 6af4cb85b9a14c13dd4ff411, and its page names it in neither started_from nor not_started_from (in part-9-settings/legal-intake-settings/legal-intake-create-request.md)
+    legal-intake-settings.legal-intake-create-request: the inventory starts it from 6afb41035d7fcf7766b33e57, and its page names it in neither started_from nor not_started_from (in part-9-settings/legal-intake-settings/legal-intake-create-request.md)
+    legal-intake-settings.legal-intake-create-request: the inventory starts it from 6afb410b5d7fcf7766b33ff9, and its page names it in neither started_from nor not_started_from (in part-9-settings/legal-intake-settings/legal-intake-create-request.md)
+    legal-intake-settings.legal-intake-create-request: the inventory starts it from 6afb41105d7fcf7766b34258, and its page names it in neither started_from nor not_started_from (in part-9-settings/legal-intake-settings/legal-intake-create-request.md)
+    legal-intake-settings.legal-intake-create-request: the inventory starts it from 6afc40367be01c18daea091a, and its page names it in neither started_from nor not_started_from (in part-9-settings/legal-intake-settings/legal-intake-create-request.md)
+    legal-request.legal-intake-update-draft: the inventory starts it from screen.card.change, and its page names it in neither started_from nor not_started_from (in part-4-requests/legal-request/legal-intake-update-draft.md)
+    legal-request.legal-intake-update-draft: the inventory starts it from screen.edit-value.find, and its page names it in neither started_from nor not_started_from (in part-4-requests/legal-request/legal-intake-update-draft.md)
+    legal-request.legal-intake-update-draft: the inventory starts it from screen.edit-value.value, and its page names it in neither started_from nor not_started_from (in part-4-requests/legal-request/legal-intake-update-draft.md)
+    obj-lb-playbook.lb-playbook-archive-unarchive: the inventory starts it from screen.playbook-artifact.restoring, and its page names it in neither started_from nor not_started_from (in part-2-playbooks/obj-lb-playbook/lb-playbook-archive-unarchive.md)
+INV2 block 124 chargepoint-legal-playbook-final.legal-playbook-knowledge-base e-artifact-detail.legal-intake-show-request e-skill-ai-agent.legal-intake-skills-create e-skill-ai-agent.legal-intake-skills-delete e-skill-ai-agent.legal-intake-skills-update
+    chargepoint-legal-playbook-final.legal-playbook-knowledge-base has no action page and no not-written row
+    e-artifact-detail.legal-intake-show-request has no action page and no not-written row
+    e-skill-ai-agent.legal-intake-skills-create has no action page and no not-written row
+    e-skill-ai-agent.legal-intake-skills-delete has no action page and no not-written row
+    e-skill-ai-agent.legal-intake-skills-update has no action page and no not-written row
+    legal-activity.legal-document-propose-edits has no action page and no not-written row
+    legal-activity.legal-intake-change-deal-team-lb-612-qa-test-copy-delete-me has no action page and no not-written row
+    legal-activity.legal-intake-docusign-change-signer has no action page and no not-written row
+    legal-activity.legal-intake-docusign-download has no action page and no not-written row
+    legal-activity.legal-intake-docusign-handoff has no action page and no not-written row
+    legal-activity.legal-intake-docusign-remind has no action page and no not-written row
+    legal-activity.legal-intake-docusign-send has no action page and no not-written row
+    legal-activity.legal-intake-docusign-sync has no action page and no not-written row
+    legal-activity.legal-intake-docusign-void has no action page and no not-written row
+    legal-activity.legal-intake-lift-out-joined-ask has no action page and no not-written row
+    legal-activity.legal-intake-mask-at-completion has no action page and no not-written row
+    legal-activity.legal-intake-qa-test-records-test-only-activity has no action page and no not-written row
+    legal-activity.legal-intake-qa-test-records-test-only-cleanup has no action page and no not-written row
+    legal-activity.legal-intake-qa-test-records-test-only-draft has no action page and no not-written row
+    legal-activity.legal-intake-qa-test-records-test-only-dropeditorfile has no action page and no not-written row
+    legal-activity.legal-intake-send-reply-to-channel has no action page and no not-written row
+    legal-activity.legal-intake-slack-form-submit has no action page and no not-written row
+    legal-comment.legal-document-word-comments-banner-fix-qa-test-copy-delete-me-sweep has no action page and no not-written row
+    legal-comment.legal-document-word-comments-lb-506-qa-test-copy-delete-me-sweep has no action page and no not-written row
+    legal-comment.legal-document-word-comments-lb-561-test-sweep has no action page and no not-written row
+    legal-comment.legal-document-word-comments-lb-612-list-legal-qa-test-copy-delete-me-sweep has no action page and no not-written row
+    legal-comment.legal-document-word-comments-lb-612-qa-test-copy-delete-me-sweep has no action page and no not-written row
+    legal-comment.legal-document-word-comments-lb-862-test-copy-delete-me-sweep has no action page and no not-written row
+    legal-comment.legal-document-word-comments-sweep has no action page and no not-written row
+    legal-comment.legal-intake-delete-request has no action page and no not-written row
+    legal-comment.legal-intake-delete-request-lb-561-test has no action page and no not-written row
+    legal-comment.legal-playbook-comments-add has no action page and no not-written row
+    legal-comment.legal-playbook-comments-delete has no action page and no not-written row
+    legal-comment.legal-playbook-comments-delete-reply has no action page and no not-written row
+    legal-comment.legal-playbook-comments-edit has no action page and no not-written row
+    legal-comment.legal-playbook-comments-edit-reply has no action page and no not-written row
+    legal-comment.legal-playbook-comments-reopen has no action page and no not-written row
+    legal-comment.legal-playbook-comments-reply has no action page and no not-written row
+    legal-comment.legal-playbook-comments-resolve has no action page and no not-written row
+    legal-document.add-lb-561-test has no action page and no not-written row
+    legal-document.approval-lb-561-test has no action page and no not-written row
+    legal-document.change-lb-561-test has no action page and no not-written row
+    legal-document.compare-lb-561-test has no action page and no not-written row
+    legal-document.editor-sync has no action page and no not-written row
+    legal-document.editor-sync-lb-561-test has no action page and no not-written row
+    legal-document.legal-email-what-changed has no action page and no not-written row
+    legal-document.legal-intake-signing-lb-561-test has no action page and no not-written row
+    legal-document.record-edit has no action page and no not-written row
+    legal-document.record-edit-lb-561-test has no action page and no not-written row
+    legal-document.sharepoint-lb-561-test-open has no action page and no not-written row
+    legal-document.sharepoint-lb-561-test-push has no action page and no not-written row
+    legal-document.sharepoint-lb-561-test-reconnect has no action page and no not-written row
+    legal-document.sharepoint-lb-561-test-remove has no action page and no not-written row
+    legal-document.sharepoint-open has no action page and no not-written row
+    legal-document.sharepoint-push has no action page and no not-written row
+    legal-document.sharepoint-reconnect has no action page and no not-written row
+    legal-document.sharepoint-remove has no action page and no not-written row
+    legal-document.sync-now has no action page and no not-written row
+    legal-document.sync-now-lb-561-test has no action page and no not-written row
+    legal-document.word-add-in-changes has no action page and no not-written row
+    legal-document.word-add-in-comments has no action page and no not-written row
+    legal-document.word-add-in-find has no action page and no not-written row
+    legal-document.word-add-in-lb-561-test-changes has no action page and no not-written row
+    legal-document.word-add-in-lb-561-test-comments has no action page and no not-written row
+    legal-document.word-add-in-lb-561-test-find has no action page and no not-written row
+    legal-document.word-clash has no action page and no not-written row
+    legal-document.word-clash-lb-561-test has no action page and no not-written row
+    legal-email.check has no action page and no not-written row
+    legal-repository-document.legal-repository-delete has no action page and no not-written row
+    legal-repository-document.legal-repository-delete-lb-871-test-copy-delete-me has no action page and no not-written row
+    legal-repository-document.legal-repository-share-access has no action page and no not-written row
+    legal-repository-document.legal-repository-share-invite has no action page and no not-written row
+    legal-repository-document.legal-repository-share-remove has no action page and no not-written row
+    legal-repository-document.legal-repository-update has no action page and no not-written row
+    legal-repository-document.legal-repository-update-lb-871-admin-test-copy-delete-me has no action page and no not-written row
+    legal-repository-document.legal-repository-update-lb-871-test-copy-delete-me has no action page and no not-written row
+    legal-repository-import.add-clavia has no action page and no not-written row
+    legal-repository-import.add-files has no action page and no not-written row
+    legal-repository-import.add-names has no action page and no not-written row
+    legal-repository-import.cancel has no action page and no not-written row
+    legal-repository-import.legal-repository-check has no action page and no not-written row
+    legal-repository-import.legal-repository-timer has no action page and no not-written row
+    legal-repository-import.legal-repository-timer-lb-871-test-copy-claude-delete-me has no action page and no not-written row
+    legal-repository-import.run-batch has no action page and no not-written row
+    legal-repository-import.stall has no action page and no not-written row
+    legal-request.claude-delete-me-restore-867-copy has no action page and no not-written row
+    legal-request.legal-intake-check-details has no action page and no not-written row
+    legal-request.legal-intake-create-request-gated has no action page and no not-written row
+    legal-request.legal-intake-create-request-gated-lb-561-test has no action page and no not-written row
+    legal-request.legal-intake-create-request-gated-lb-867-fail-write-copy-delete-me has no action page and no not-written row
+    legal-request.legal-intake-create-request-gated-lb-867-non-legal-copy-delete-me has no action page and no not-written row
+    legal-request.legal-intake-create-request-gated-lb-867-test-copy-delete-me has no action page and no not-written row
+    legal-request.legal-intake-docusign-event-apply has no action page and no not-written row
+    legal-request.legal-intake-join-channel-ask has no action page and no not-written row
+    legal-request.legal-intake-refresh-summary has no action page and no not-written row
+    legal-request.legal-intake-route-request has no action page and no not-written row
+    legal-request.legal-intake-take-channel-reply has no action page and no not-written row
+    obj-lb-contract-review-clause.lb-review-analyse-document has no action page and no not-written row
+    obj-lb-contract-review-clause.lb-review-analyse-document-sonnet-5-5-test-not-in-playbook has no action page and no not-written row
+    obj-lb-contract-review-clause.lb-review-analyse-document-speed-test-not-in-playbook-pass has no action page and no not-written row
+    obj-lb-contract.create has no action page and no not-written row
+    obj-lb-contract.lb-review-analyse-document-speed-test has no action page and no not-written row
+    obj-lb-playbook-clause.lb-playbook-add-clause has no action page and no not-written row
+    obj-lb-playbook-clause.lb-playbook-edit-clause has no action page and no not-written row
+    obj-lb-playbook-clause.lb-playbook-remove-clauses has no action page and no not-written row
+    obj-lb-playbook-clause.lb-playbook-rename has no action page and no not-written row
+    obj-lb-playbook-clause.lb-playbook-rename-section has no action page and no not-written row
+    obj-lb-playbook-clause.lb-playbook-reorder has no action page and no not-written row
+    obj-lb-playbook-clause.lb-playbook-restore-version has no action page and no not-written row
+    obj-lb-playbook-clause.lb-playbook-set-audience has no action page and no not-written row
+    obj-lb-playbook-clause.lb-playbook-set-description has no action page and no not-written row
+    obj-lb-playbook-clause.lb-playbook-set-link-name has no action page and no not-written row
+    obj-lb-playbook-clause.lb-playbook-set-source-eb has no action page and no not-written row
+    obj-lb-playbook-version.lb-playbook-publish-lb-762-list-snapshot-copy has no action page and no not-written row
+    obj-lb-playbook.lb-playbook-create has no action page and no not-written row
+    obj-lb-playbook.lb-playbook-duplicate-lb-762-fallbacks-list-copy has no action page and no not-written row
+    obj-lb-playbook.lb-playbook-fallback-move has no action page and no not-written row
+    obj-lb-playbook.lb-playbook-fallback-move-2 has no action page and no not-written row
+    obj-lb-playbook.lb-playbook-save-chat-id has no action page and no not-written row
+    obj-lb-review-batch-answer.lb-review-analyse-document-sonnet-5-5-test-batch-scorer has no action page and no not-written row
+    obj-lb-review-batch-answer.lb-review-analyse-document-speed-test-batch-scorer has no action page and no not-written row
+    obj-lb-routing-rule.create has no action page and no not-written row
+    obj-lb-routing-rule.update has no action page and no not-written row
+    obj-lb-workspace.update has no action page and no not-written row
+INV3 block 18 obj-lb-request.l.? legal-activity.l.? legal-activity.l.? legal-email.l.? legal-intake-settings.l.?
+    obj-lb-request.l.? thread_ref.message_id -> service-hub-message: no link row on obj-lb-request with to = service-hub-message
+    legal-activity.l.? msg.sentId -> unknown: no link row on legal-activity whose stored at names 'sentId'
+    legal-activity.l.? msg.caseId -> service-hub-case: no link row on legal-activity with to = service-hub-case
+    legal-email.l.? replyIds[] -> unknown: no link row on legal-email whose stored at names 'replyIds'
+    legal-intake-settings.l.? channels.slack.legalChannelId -> unknown: no link row on legal-intake-settings whose stored at names 'legalChannelId'
+    legal-intake-settings.l.? legalAccess.adminRoleIds[] -> unknown: no link row on legal-intake-settings whose stored at names 'adminRoleIds'
+    legal-intake-settings.l.? legalAccess.applicationId -> unknown: no link row on legal-intake-settings whose stored at names 'applicationId'
+    legal-intake-settings.l.? legalAccess.legalRoleIds[] -> unknown: no link row on legal-intake-settings whose stored at names 'legalRoleIds'
+    legal-intake-settings.l.? legalAccess.legalTeamId -> unknown: no link row on legal-intake-settings whose stored at names 'legalTeamId'
+    legal-intake-settings.l.? legalAccess.teamAdminRoleId -> unknown: no link row on legal-intake-settings whose stored at names 'teamAdminRoleId'
+    legal-intake-settings.l.? outlook.connectionId -> unknown: no link row on legal-intake-settings whose stored at names 'connectionId'
+    legal-intake-settings.l.? playbookSharing.workspaceUserGroupId -> unknown: no link row on legal-intake-settings whose stored at names 'workspaceUserGroupId'
+    legal-intake-settings.l.? sharepoint.connectionId -> unknown: no link row on legal-intake-settings whose stored at names 'connectionId'
+    legal-intake-settings.l.? signing.docusign.connectionId -> unknown: no link row on legal-intake-settings whose stored at names 'connectionId'
+    legal-request.l.? thread.threadId -> unknown: no link row on legal-request whose stored at names 'threadId'
+    legal-request.l.? thread.conversationId -> unknown: no link row on legal-request whose stored at names 'conversationId'
+    legal-request.l.? thread.deploymentId -> ai-agent-deployment: no link row on legal-request with to = ai-agent-deployment
+    legal-request.l.? thread.connectionId -> unknown: no link row on legal-request whose stored at names 'connectionId'
+INV4 block 7 ai-agent ai-agent-deployment application-details customer-profile e-skill-ai-agent
+    ai-agent has no folder and no not-written row
+    ai-agent-deployment has no folder and no not-written row
+    application-details has no folder and no not-written row
+    customer-profile has no folder and no not-written row
+    e-skill-ai-agent has no folder and no not-written row
+    obj-lb-review-batch-answer has no folder and no not-written row
+    service-hub-attachment has no folder and no not-written row
+R01 report 1059 canvas.open-template.r.a-gone-template-keeps-the-frame-open canvas.open-template.r.a-template-opens-beside-the-conversation canvas.open-template.r.it-opens-on-the-latest-draft-or-the-published-version canvas.open-template.r.never-from-the-list canvas.open-template.r.the-frame-draws-the-template-page
+R03 report 2 obj-lb-playbook.lb-playbook-import-from-eb~obj-lb-contract-review-clause.l.playbook-clause chat-thread.build-a-deal-review-pack~chat-turn.s.running
+R04 report 1450 conv.deleted-link.r.a-deleted-link-reads-as-deleted conv.deleted-link.r.a-person-with-no-name-reads-unknown-user conv.deleted-link.r.a-name-still-loading-shows-no-name conv.messages.r.every-message-uses-the-one-message-area conv.messages.r.repository-messages-copy-intakes
+R05 report 5 conflict=12 decided=1499 removed=195 today=219 unknown=263
+R06 report 101 q.legal-template-which-research-service q.legal-template-the-model-sees-what q.legal-template-when-ranked-sources-disagree q.canvas-what-a-reload-keeps q.canvas-citation-chips-on-export
+R07 report 0
+R08 report 0
+R09 report 0
+R13 report 39 chat-thread.start chat-turn.build-a-calendar chat-turn.build-a-deck chat-turn.build-a-table chat-turn.build-an-actionables-inbox
+R14 report 0
+R31 report 16 legal-activity.history.thread legal-comment.history.activity-line legal-document.history.version-line legal-email.history.activity-line legal-request.history.activity
+R15 report 17 legal-activity.legal-intake-update-field.r.a-move-backwards-warns-the-person-first legal-activity.legal-intake-update-field.r.a-waiting-side-needs-the-waiting-status legal-activity.legal-intake-update-field.r.cancelled-comes-from-the-early-statuses-and-never-from-the-finished-one legal-activity.legal-intake-update-field.r.done-is-the-end-and-nothing-reopens-it legal-activity.legal-intake-update-field~legal-request.l.followers
+R43 report 3 changes/done/chg.2026-10-30.one-empty-state.md changes/done/chg.2026-11-02.playbook-comments.md changes/done/chg.2026-11-06.lb-498-reopen-playbook-thread.md
+R45 report 6 q.canvas-track-changes-starts-on-for-which-documents q.chat-thread-which-playbook-a-summary-memo-or-list-uses q.legal-activity-mail-a-shared-document-is-emailed-with-its-file q.legal-request-mail-a-mail-that-is-not-for-legal q.legal-request-mail-a-thread-with-two-requests
+R41 report 0
+R16 report 19 dec.2026-10-29.only-the-legal-side-may-be-given-a-request dec.2026-10-30.delete-is-reversible-for-now dec.2026-10-31.comment-word-sync-in-full dec.2026-10-31.legal-request-where-the-read-boundary-sits dec.2026-10-31.playbook-sharing-follows-the-enterprise-chat
+R17 report 218 dec.2026-10-28.delete-is-a-hard-delete dec.2026-10-28.history-keeps-a-name-until-erasure dec.2026-10-28.history-keeps-a-name-until-erasure dec.2026-10-28.history-keeps-a-name-until-erasure dec.2026-10-28.history-keeps-a-name-until-erasure
+R18 report 31 dec.2026-10-29.nothing-is-masked-access-is-the-protection dec.2026-10-31.intake-people-are-platform-users dec.2026-10-31.legal-request-where-the-read-boundary-sits dec.2026-10-31.playbook-sharing-follows-the-enterprise-chat dec.2026-10-31.simple-request-accessibility
+R19 report 1 dec.2026-10-29.a-stale-write-is-refused
+K84 warn 3 dec.2026-10-31.a-mention-is-an-id-and-a-name dec.2026-11-02.download-copies-are-swept-after-a-day dec.2026-11-02.editor-sync-runs-for-the-timer-or-a-caller-who-may-act
+K84 listed in known-faults.json at 3: it warns until it reaches 0, and blocks on any item above 3 (it fails 3 now)
+R38 report 109 duty.intake-keep-request legal-activity.history.thread legal-activity.keep.with-request legal-activity.r.a-thread-row-is-kept-whole-and-for-ever legal-comment.keep.with-request
+R20 report 280 ai-agent-user-setting.r.the-chat-reads-the-profile ai-agent-user-setting.save-profile-field.r.names-trimmed-instructions-as-typed canvas.export-a-document.r.a-chip-is-kept-as-a-footnote-when-the-work-leaves canvas.open-request.r.a-request-conversation-opens-its-own-draft canvas.open-request.r.an-empty-draft-says-the-request-takes-shape-here
+R21 report 4 legal-activity.post-update-to-channel.r.an-update-that-cannot-be-posted legal-email.r.never-sends-only-drafts legal-repository-document.set-terminated.r.the-dropdown-has-three-choices legal-template.fill-with-clavia.r.one-fill-at-a-time-and-unreadable-files
+R22 report 87 canvas.open-template.r.the-frame-draws-the-template-page chat-thread.r.chat-does-what-the-ai-flows-do conv.template-drafting.r.the-plan-labels legal-activity.legal-intake-change-deal-team.r.records-the-person-their-title-and-side legal-activity.r.the-routing-line-is-kept-and-not-shown
+R24 report 5 legal-document.delete~legal-comment.l.document legal-repository-document.erase-after-retention~legal-repository-import.l.document legal-request.delete~legal-activity.l.request legal-request.delete~legal-comment.l.request legal-request.delete~legal-document.l.request
+R25 report 0
+R26 report 25 chat-turn.show-proposals-on-a-document.r.a-document-opened-to-edit-is-untouched legal-intake-settings.legal-intake-create-request.r.routing-sets-an-owner-and-not-the-status legal-repository-document.r.an-older-clavia-document-has-no-request legal-repository-document.r.the-keys-the-request-does-not-give legal-template.describe.r.case-known-type-we-dont-have
+R27 report 2 dec.2026-11-21.another-writer-is-offered-to-the-deal-team dec.2026-11-21.another-writer-is-offered-to-the-deal-team
+R28 report 5 legal-document legal-email legal-template-version obj-lb-document-version skill
+R30 report 6 chat-thread.remove~obj-lb-playbook.l.chat legal-document.delete~legal-document.l.artifact legal-request.delete~legal-activity.l.request legal-request.delete~legal-comment.l.request legal-request.delete~legal-document.l.request
+R32 report 176 decisions/dec.2026-10-29.kept-for-ever-and-only-free-text-masked.md:21 decisions/dec.2026-10-29.masked-text-reads-masked-once-done.md:14 decisions/dec.2026-11-05.a-draft-declares-no-deal-and-draft-files.md:36 decisions/dec.2026-11-10.an-edit-clears-a-versions-approval.md:57 decisions/dec.2026-11-11.a-request-delete-is-refused-until-every-copy-can-be-erased.md:59
+R34 report 1 check-crashed
+R39 report 30 chat-thread.ask legal-activity.legal-intake-add-note legal-activity.legal-intake-update-field legal-activity.post-update-to-channel legal-activity.send-reply-to-channel
+J1 block 0
+J2 block 0
+J3 block 0
+J4 block 0
+J5 block 0
+J6 block 0
+J7 block 0
+J8 block 0
+J9 block 0
+R35 report 16 canvas.close canvas.open-playbook canvas.open-request canvas.set-expanded canvas.set-version
+R36 report 0
+R37 report 0
+D1 block 0 skipped: no --done given
+D2 block 0 skipped: no --done given
+D3 block 0 skipped: no --done given
+D4 block 0 skipped: no --done given
+D5 block 0 skipped: no --done given
+R10 report 193 ai-agent-user-setting.save-profile-field canvas.close canvas.copy-or-show-a-clean-copy canvas.export-a-document canvas.lay-out-the-chat-and-the-panel
+R11 report 194 kind.legal-comment-status.open kind.legal-comment-status.replied kind.legal-comment-status.resolved kind.legal-email-status.draft kind.legal-email-status.pending
+R12 report 185 screen.ask-tab.apply screen.ask-tab.apply-all screen.assignee-menu.assign-an-attorney screen.cancel-with-envelopes.void-and-cancel screen.card.change
+R23 report 142 canvas.copy-or-show-a-clean-copy canvas.export-a-document canvas.lay-out-the-chat-and-the-panel canvas.open-an-output-from-its-card canvas.open-template
+R46 report 46 screen.ask-tab screen.assignee-menu screen.cancel-with-envelopes screen.card screen.change-signer-dialog
+R48 report 420 screen.artifact-blocked.back screen.bot-turn.artifact-card screen.bot-turn.cite screen.bot-turn.cost-chip screen.bot-turn.more-copy
+R42 report 1 ai-agent-user-setting.legal-intake-save-profile
+R40 report 20 legal-document.doc-api legal-document.doc-api-lb-561-test legal-document.document-card legal-document.export legal-document.export-lb-561-test
+R49 report 0

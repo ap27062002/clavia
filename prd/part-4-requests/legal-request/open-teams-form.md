@@ -60,7 +60,7 @@ foot (proto:teams-v1/teams.html "Create request"). The prototype also draws a Re
 post pinned in a channel; both are out (dec.2026-11-25.legals-own-teams-channel-on-slacks-rules-and-no-tab).
 
 #### legal-request.open-teams-form.r.the-same-fields-as-the-slack-form · The Teams form asks what the Slack form asks
-**When** the Teams form opens, **the system shall** ask exactly what the Slack form asks, the kind before anything else and then the fields of the kind picked, as these Slack rules say: legal-request.open-slack-form.r.the-question-kind-asks-three-things, legal-request.open-slack-form.r.the-contract-kind-asks-the-new-request-fields, legal-request.open-slack-form.r.what-the-contract-kind-requires and legal-request.open-slack-form.r.which-templates-are-offered.
+**When** the Teams form opens, **the system shall** ask exactly what the Slack form asks, the kind before anything else and then the fields of the kind picked, as these Slack rules say: legal-request.open-slack-form.r.the-question-kind-asks-three-things, legal-request.open-slack-form.r.the-contract-kind-asks-the-new-request-fields, legal-request.open-slack-form.r.what-the-contract-kind-requires and legal-request.open-slack-form.r.which-templates-are-offered, so its Our template list too holds every Published template, from its last published version.
 
 ```rule
 id: legal-request.open-teams-form.r.the-same-fields-as-the-slack-form
@@ -76,6 +76,7 @@ proofs: []
 sources:
   - pm:request-2026-11-25-teams-intake.md "It starts by asking what the person needs. There are two choices."
   - pm:request-2026-11-25-teams-intake.md "These are the same fields as New Request in the app."
+  - pm:request-2026-11-26-templates.md "the Slack and Teams forms, and Submit with AI. Intake always uses the published version."
   - proto:teams-v1/teams.html "What do you need?"
   - proto:teams-v1/teams.html "Get a contract drafted or reviewed"
   - proto:teams-v1/teams.html "Request title"

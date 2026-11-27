@@ -21,6 +21,8 @@ Actions of other things that change links this thing holds:
 
 | ripple row | answer | rule |
 |---|---|---|
+| legal-template.archive~canvas.l.template | keep | legal-template.archive.r.an-archived-template-is-read-only-and-offered-nowhere |
+| legal-template.delete~canvas.l.template | keep | legal-template.r.a-deleted-templates-link-says-so |
 | obj-lb-playbook.lb-playbook-archive-archive~canvas.l.playbook | keep | obj-lb-playbook.r.who-may-see-a-playbook |
 | obj-lb-playbook.lb-playbook-archive-delete~canvas.l.playbook | keep | canvas.r.the-frame-never-checks-what-it-points-at |
 
@@ -28,6 +30,7 @@ Actions of other things that change links this thing holds:
 | link | held by | depends on | if deleted | if archived | if merged |
 |---|---|---|---|---|---|
 | chat-turn.l.artifact-thread | chat-turn | id only | cascade chat-thread.remove.r.takes-its-turns | n/a: a conversation has no archive and no archived state; Archive on a conversation of the chat store is drawn off with a reason and cannot be picked | n/a: conversations are never merged; no action folds two into one |
+| legal-template.l.conversation | legal-template | id only | clear legal-template.r.a-deleted-conversation-clears-the-link | n/a: a conversation has no archive and no archived state | n/a: conversations are never merged |
 
 Actions of other things that change links this thing holds:
 
@@ -49,7 +52,7 @@ Actions that reach people in this thing's part-way states:
 
 | part-way row | answer | rule |
 |---|---|---|
-| chat-thread.ask~chat-turn.s.running | block | chat-thread.ask.r.one-typed-message-at-a-time |
+| chat-thread.ask~chat-turn.s.running | block | chat-thread.ask.r.a-template-chat-keeps-a-typed-message-in-the-box |
 | chat-thread.build-a-deal-review-pack~chat-turn.s.running | block | chat-thread.ask.r.one-typed-message-at-a-time |
 | chat-thread.build-a-renewal-calendar~chat-turn.s.running | block | chat-thread.ask.r.one-typed-message-at-a-time |
 | chat-thread.compare-two-versions~chat-turn.s.running | block | chat-thread.ask.r.one-typed-message-at-a-time |
@@ -64,6 +67,7 @@ Actions that reach people in this thing's part-way states:
 | chat-thread.seed~chat-turn.s.running | keep | n/a: the write puts a whole conversation in front of the list and reads no turn of any other; the conversation it adds carries no running flag on any turn |
 | chat-thread.start~chat-turn.s.running | keep | n/a: nothing in this action reads or writes another conversation's turns; the write it makes puts a conversation in front of the list and touches no turn in any other |
 | chat-thread.summarise-a-contract~chat-turn.s.running | block | chat-thread.ask.r.one-typed-message-at-a-time |
+| chat-thread.template-thread~chat-turn.s.running | keep | chat-thread.template-thread.r.opens-the-templates-conversation-with-it-beside |
 | chat-thread.write-a-memo-on-a-document~chat-turn.s.running | block | chat-thread.ask.r.one-typed-message-at-a-time |
 
 ## e-playbook
@@ -185,6 +189,9 @@ Actions of other things that change links this thing holds:
 | legal-document.delete~legal-request.l.main-document | clear | legal-document.delete.r.a-delete-takes-the-threads-and-the-row |
 | legal-intake-settings.legal-intake-create-request~legal-request.l.submitter | keep | n/a: the target of this key is outside this app and nothing of it is touched; q.legal-request-platform-user-target asks what stands behind the key |
 | legal-intake-settings.legal-intake-create-request~legal-request.l.templates | keep | n/a: the template row itself is not touched |
+| legal-template-version.publish~legal-request.l.templates | old-for-started | legal-template-version.publish.r.publish-makes-the-next-version-and-puts-it-in-use |
+| legal-template.archive~legal-request.l.templates | keep | legal-template.archive.r.an-archived-template-is-read-only-and-offered-nowhere |
+| legal-template.delete~legal-request.l.templates | keep | legal-template.delete.r.a-deleted-template-is-offered-nowhere |
 | obj-lb-playbook.lb-playbook-archive-archive~legal-request.l.playbook | keep | obj-lb-playbook.lb-playbook-archive-archive.r.archive-keeps-clauses-and-versions |
 | obj-lb-playbook.lb-playbook-archive-delete~legal-request.l.playbook | keep | conv.deleted-link.r.a-deleted-link-reads-as-deleted |
 
@@ -199,7 +206,94 @@ Actions that reach people in this thing's part-way states:
 ## legal-template
 | link | held by | depends on | if deleted | if archived | if merged |
 |---|---|---|---|---|---|
-| legal-request.l.templates | legal-request | id only | n/a: no automation deletes a template; the one that touches the table only lists it | n/a: a template has no archived state; `live` false is the nearest, and nothing sets it | n/a: templates are never merged |
+| canvas.l.template | canvas | id only | keep legal-template.r.a-deleted-templates-link-says-so | keep legal-template.archive.r.an-archived-template-is-read-only-and-offered-nowhere | n/a: templates are never merged; no template action folds two into one |
+| legal-request.l.templates | legal-request | id only | keep legal-template.delete.r.a-deleted-template-is-offered-nowhere | keep legal-template.archive.r.an-archived-template-is-read-only-and-offered-nowhere | n/a: templates are never merged |
+| legal-template-comment.l.template | legal-template-comment | id only | cascade legal-template.delete.r.what-a-delete-takes | keep legal-template.archive.r.archive-keeps-versions-comments-and-activity | n/a: templates are never merged |
+| legal-template-field.l.template | legal-template-field | id only | cascade legal-template.delete.r.what-a-delete-takes | keep legal-template.archive.r.archive-keeps-versions-comments-and-activity | n/a: templates are never merged |
+| legal-template-suggestion.l.template | legal-template-suggestion | id only | cascade legal-template.delete.r.what-a-delete-takes | keep legal-template.archive.r.archive-keeps-versions-comments-and-activity | n/a: templates are never merged |
+| legal-template-version.l.template | legal-template-version | id only | cascade legal-template.delete.r.what-a-delete-takes | keep legal-template.archive.r.archive-keeps-versions-comments-and-activity | n/a: templates are never merged |
+
+Actions of other things that change links this thing holds:
+
+| ripple row | answer | rule |
+|---|---|---|
+| chat-thread.remove~legal-template.l.conversation | clear | legal-template.r.a-deleted-conversation-clears-the-link |
+| chat-thread.template-thread~legal-template.l.conversation | keep | chat-thread.template-thread.r.a-template-with-no-conversation-gets-one |
+
+Actions that reach people in this thing's part-way states:
+
+| part-way row | answer | rule |
+|---|---|---|
+| legal-template-version.publish~legal-template.s.open-in-word | block | legal-template-version.publish.r.word-changes-not-yet-back-stay-in-the-draft |
+| legal-template.archive~legal-template.s.open-in-word | clear | legal-template.archive.r.an-open-word-session-goes-into-the-draft-first |
+| legal-template.delete~legal-template.s.open-in-word | clear | legal-template.delete.r.what-a-delete-takes |
+| legal-template.edit-with-chat~legal-template.s.open-in-word | block | legal-template.edit-with-chat.r.while-someone-has-it-open-in-word |
+| legal-template.reclaim-into-the-draft~legal-template.s.open-in-word | clear | legal-template.reclaim-into-the-draft.r.a-closed-session-goes-into-the-draft |
+| legal-template.restore-a-version~legal-template.s.open-in-word | block | legal-template.restore-a-version.r.others-at-work-on-the-draft |
+| legal-template.rework-with-chat~legal-template.s.open-in-word | block | legal-template.rework-with-chat.r.while-someone-has-it-open-in-word |
+| legal-template.set-placeholder-style~legal-template.s.open-in-word | keep | legal-template.set-placeholder-style.r.an-open-word-file-and-two-picks |
+| legal-template.share~legal-template.s.open-in-word | keep | legal-template.share.r.a-removed-editors-work-in-progress |
+| legal-template.take-a-new-version-from-a-file~legal-template.s.open-in-word | block | legal-template.take-a-new-version-from-a-file.r.while-the-kept-template-is-open-in-word |
+| legal-template.update~legal-template.s.open-in-word | keep | legal-template.update.r.two-people-in-one-paragraph |
+
+## legal-template-comment
+None.
+
+Actions of other things that change links this thing holds:
+
+| ripple row | answer | rule |
+|---|---|---|
+| legal-template.archive~legal-template-comment.l.template | keep | legal-template.archive.r.archive-keeps-versions-comments-and-activity |
+| legal-template.clone~legal-template-comment.l.template | keep | legal-template.clone.r.the-copy-carries-no-comments-activity-versions-or-sharing |
+| legal-template.delete~legal-template-comment.l.template | cascade | legal-template.delete.r.what-a-delete-takes |
+| legal-template.reclaim-into-the-draft~legal-template-comment.l.template | keep | legal-template-comment.r.a-thread-outlives-its-words |
+| legal-template.restore-a-version~legal-template-comment.l.template | keep | legal-template-comment.r.a-thread-outlives-its-words |
+| legal-template.restore~legal-template-comment.l.template | keep | legal-template.restore.r.restore-always-comes-back-as-a-draft |
+| legal-template.update~legal-template-comment.l.template | keep | legal-template-comment.r.a-thread-outlives-its-words |
+
+## legal-template-field
+| link | held by | depends on | if deleted | if archived | if merged |
+|---|---|---|---|---|---|
+| legal-template-suggestion.l.field | legal-template-suggestion | id only | keep legal-template-suggestion.r.a-suggestion-whose-text-or-field-is-gone | n/a: a field has no archive | n/a: fields are never merged |
+
+Actions of other things that change links this thing holds:
+
+| ripple row | answer | rule |
+|---|---|---|
+| legal-template.archive~legal-template-field.l.template | keep | legal-template.archive.r.archive-keeps-versions-comments-and-activity |
+| legal-template.clone~legal-template-field.l.template | copy | legal-template.clone.r.the-copy-is-a-draft-v1-owned-by-the-cloner |
+| legal-template.delete~legal-template-field.l.template | cascade | legal-template.delete.r.what-a-delete-takes |
+
+## legal-template-suggestion
+None.
+
+Actions of other things that change links this thing holds:
+
+| ripple row | answer | rule |
+|---|---|---|
+| legal-template-field.delete-placeholder~legal-template-suggestion.l.field | keep | legal-template-suggestion.r.a-suggestion-whose-text-or-field-is-gone |
+| legal-template-field.delete~legal-template-suggestion.l.field | keep | legal-template-suggestion.r.a-suggestion-whose-text-or-field-is-gone |
+| legal-template-field.rename~legal-template-suggestion.l.field | keep | legal-template-field.rename.r.renames-every-placeholder |
+| legal-template-version.publish~legal-template-suggestion.l.template | keep | legal-template-version.publish.r.only-accepted-wording-is-published |
+| legal-template.archive~legal-template-suggestion.l.template | keep | legal-template.archive.r.archive-keeps-versions-comments-and-activity |
+| legal-template.clone~legal-template-suggestion.l.template | keep | legal-template.clone.r.the-copy-carries-no-comments-activity-versions-or-sharing |
+| legal-template.delete~legal-template-suggestion.l.template | cascade | legal-template.delete.r.what-a-delete-takes |
+| legal-template.reclaim-into-the-draft~legal-template-suggestion.l.template | keep | legal-template-suggestion.r.a-suggestion-survives-a-change-to-its-text |
+| legal-template.restore-a-version~legal-template-suggestion.l.template | keep | legal-template-suggestion.r.a-suggestion-survives-a-change-to-its-text |
+| legal-template.restore~legal-template-suggestion.l.template | keep | legal-template.restore.r.restore-always-comes-back-as-a-draft |
+| legal-template.update~legal-template-suggestion.l.template | keep | legal-template-suggestion.r.a-suggestion-survives-a-change-to-its-text |
+
+## legal-template-version
+None.
+
+Actions of other things that change links this thing holds:
+
+| ripple row | answer | rule |
+|---|---|---|
+| legal-template.archive~legal-template-version.l.template | keep | legal-template.archive.r.archive-keeps-versions-comments-and-activity |
+| legal-template.clone~legal-template-version.l.template | keep | legal-template.clone.r.the-copy-carries-no-comments-activity-versions-or-sharing |
+| legal-template.delete~legal-template-version.l.template | cascade | legal-template.delete.r.what-a-delete-takes |
+| legal-template.restore-a-version~legal-template-version.l.template | keep | legal-template-version.r.a-version-never-changes |
 
 ## obj-lb-contract-review-clause
 None.

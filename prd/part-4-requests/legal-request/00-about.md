@@ -129,13 +129,19 @@ Every link here is unenforced: the store declares `foreignKeyConstraintEnforced:
 | legal-request.l.deal-owner | unknown | `deal.ownerUserId` | one | nothing | id only | unknown q.legal-request-deal-owner-target | unknown q.legal-request-deal-owner-target | unknown q.legal-request-deal-owner-target | n/a: no automation writes a second request from an existing one | be:entities/ENTITY_TYPE/legal_request_21.json "ownerUserId" |
 | legal-request.l.deal-crm | unknown | `deal.crmId` | one | nothing | id only | unknown q.legal-request-crm-id-target | unknown q.legal-request-crm-id-target | unknown q.legal-request-crm-id-target | n/a: no automation writes a second request from an existing one | be:entities/ENTITY_TYPE/legal_request_21.json "crmId" |
 | legal-request.l.contact-crm | unknown | `contact.crmId` | one | nothing | id only | unknown q.legal-request-crm-id-target | unknown q.legal-request-crm-id-target | unknown q.legal-request-crm-id-target | n/a: no automation writes a second request from an existing one | be:entities/ENTITY_TYPE/legal_request_21.json "crmId" |
-| legal-request.l.templates | legal-template | `templateIds[]` | many | nothing | id only | n/a: no automation deletes a template; the one that touches the table only lists it | n/a: a template has no archived state; `live` false is the nearest, and nothing sets it | n/a: templates are never merged | n/a: no automation writes a second request from an existing one | be:entities/ENTITY_TYPE/legal_request_21.json "templateIds" · be:entities/WORKFLOW_DEFINITION/6add09274c0e205463f33859_18.json "Legal Intake \| List Templates" |
+| legal-request.l.templates | legal-template | `templateIds[]` | many | nothing | id only | keep legal-template.delete.r.a-deleted-template-is-offered-nowhere | keep legal-template.archive.r.an-archived-template-is-read-only-and-offered-nowhere | n/a: templates are never merged | n/a: no automation writes a second request from an existing one | be:entities/ENTITY_TYPE/legal_request_21.json "templateIds" · be:entities/WORKFLOW_DEFINITION/6add09274c0e205463f33859_18.json "Legal Intake \| List Templates" · pm:request-2026-11-26-templates.md "Archived and deleted templates are no longer offered; a form where one was picked says it is no longer available (Intake's rule)." |
 | legal-request.l.assignee | n/a: a platform user of the tenant (`USER`), which is not a record of this app and has no page | `assignee` | one | nothing | id only | unknown q.legal-request-platform-user-target | unknown q.legal-request-platform-user-target | unknown q.legal-request-platform-user-target | n/a: no automation writes a second request from an existing one | be:entities/ENTITY_TYPE/legal_request_21.json "USER" · be:entities/ENTITY_TYPE/legal_request_21.json "foreignKeyConstraintEnforced" |
 | legal-request.l.followers | n/a: a platform user of the tenant (`USER`), which is not a record of this app and has no page | `followers[]` | many | nothing | id only | unknown q.legal-request-platform-user-target | unknown q.legal-request-platform-user-target | unknown q.legal-request-platform-user-target | n/a: no automation writes a second request from an existing one | be:entities/ENTITY_TYPE/legal_request_21.json "followers" · fe:data/intakeRecords.ts "which nothing on screen writes any more." |
 | legal-request.l.main-document | legal-document | `mainDocumentId` | one | nothing | id only | clear legal-document.delete.r.a-delete-takes-the-threads-and-the-row | n/a: documents have no archive | n/a: documents are never merged | n/a: no automation writes a second request from an existing one | be:entities/ENTITY_TYPE/legal_request_21.json "mainDocumentId" · be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_34.json "case 'mainDocumentId': set('mainDocumentId', str(value))" |
 | legal-request.l.playbook | obj-lb-playbook | `playbookId` | one | nothing | id only | keep conv.deleted-link.r.a-deleted-link-reads-as-deleted | keep obj-lb-playbook.lb-playbook-archive-archive.r.archive-keeps-clauses-and-versions | n/a: playbooks are never merged by Intake | n/a: no automation writes a second request from an existing one | be:entities/ENTITY_TYPE/legal_request_21.json "playbookId" |
 | legal-request.l.contract | n/a: a contract, stored in `OBJ_lb_contract`, whose thing page belongs to part-7-contracts and is not written | `contractId`, written by `LB \| contract.open_from_request` with the new contract's key, which refuses a request whose `contractId` is already set | one | nothing | id only | n/a: no action in the inventory deletes a contract | n/a: contracts have no archive in the store | n/a: contracts are never merged | n/a: no automation writes a second request from an existing one | be:entities/ENTITY_TYPE/legal_request_21.json "ENTITY_ID:OBJ_lb_contract" · be:entities/WORKFLOW_DEFINITION/6ae1a1900b29da15b974fb0c_17.json "properties.contractId" |
 | legal-request.l.draft-case | n/a: a chat case, stored in `service_hub_case`, which this app does not define; see the Not written table on part-0-front/features.md | `draftCaseId` | one | nothing | id only | n/a: no action in this app deletes a chat case | n/a: chat cases have no archive in this app | n/a: chat cases are never merged in this app | n/a: no automation writes a second request from an existing one | be:entities/ENTITY_TYPE/legal_request_21.json "draftCaseId" · be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_41.json "n_req.outputs.properties.draftCaseId" · be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_41.json "service_hub_case" |
+
+**A template that is archived or deleted.** Templates never writes a request: a request keeps the template key it
+named, whether the template is later Archived or deleted. The template is then offered nowhere, a form or a
+draft's card where it was picked and not yet submitted says it is no longer available
+(legal-request.r.a-picked-template-that-is-gone), and a document already drafted from it is not changed. A
+restored template comes back as a Draft and is offered again only once it is published.
 
 ## 7. Points at me
 Made by the script into [generated/points-at-me.md](../../generated/points-at-me.md). Not written here.
@@ -160,6 +166,8 @@ Made by the script into [generated/points-at-me.md](../../generated/points-at-me
 | legal-document.delete (Delete a document) | legal-request.l.main-document | clear | A delete takes the comment threads and the row with every version, for good | legal-document.delete.r.a-delete-takes-the-threads-and-the-row | [open](../../answers/legal-document-delete.md) |
 | obj-lb-playbook.lb-playbook-archive-archive (Archive a playbook on purpose, so reviews stop using it) | legal-request.l.playbook | keep | Archiving changes only the status; clauses and versions stay | obj-lb-playbook.lb-playbook-archive-archive.r.archive-keeps-clauses-and-versions | [open](../../answers/obj-lb-playbook-lb-playbook-archive-archive.md) |
 | obj-lb-playbook.lb-playbook-archive-delete (Delete a playbook, completely and without condition) | legal-request.l.playbook | keep | A link to a thing that is gone shows a plain deleted state | conv.deleted-link.r.a-deleted-link-reads-as-deleted | [open](../../answers/obj-lb-playbook-lb-playbook-archive-delete.md) |
+| legal-template.archive (Archive a template, with Undo) | legal-request.l.templates | keep | An archived template is read only and offered nowhere | legal-template.archive.r.an-archived-template-is-read-only-and-offered-nowhere | [open](../../answers/legal-template-archive.md) |
+| legal-template.delete (Delete a template, after a dialog, with Undo) | legal-request.l.templates | keep | A deleted template is offered nowhere | legal-template.delete.r.a-deleted-template-is-offered-nowhere | [open](../../answers/legal-template-delete.md) |
 | legal-activity.legal-intake-add-note (Say something on a request: a reply the person who asked will read, or a note that stays inside legal) | legal-activity.l.request | keep | the request keeps every line already on it and gains one more; one field of it is written, its last-active moment, and nothing else about it is touched | legal-activity.legal-intake-add-note.r.writes-one-line-and-marks-the-request-active | [open](../../answers/legal-activity-legal-intake-add-note.md) |
 | legal-activity.legal-intake-change-deal-team (Add a person to a request's deal team, or take them off) | legal-activity.l.request | keep | the request keeps its thread and gains one line | legal-activity.legal-intake-change-deal-team.r.add-a-known-user-once | [open](../../answers/legal-activity-legal-intake-change-deal-team.md) |
 | legal-activity.legal-intake-change-deal-team (Add a person to a request's deal team, or take them off) | legal-request.l.assignee | clear | taking the assignee off the deal team clears the request's assignee | legal-activity.legal-intake-change-deal-team.r.removing-the-assignee-unassigns | [open](../../answers/legal-activity-legal-intake-change-deal-team.md) |
@@ -185,7 +193,10 @@ Made by the script into [generated/points-at-me.md](../../generated/points-at-me
 | legal-email.mark-sent (Mark an email sent once Outlook's own Sent Items shows it went) | legal-email.l.request | keep | the request's own row is never written; only its thread gains the "Emailed" line | legal-email.mark-sent.r.the-sent-item-is-what-writes-emailed | [open](../../answers/legal-email-mark-sent.md) |
 | legal-intake-settings.legal-intake-create-request (Submit a request) | legal-activity.l.request | keep | the two lines this run opens the thread with are given the id of the request it has just written, and the request row is not read or changed again to attach them | n/a: the request row is not touched by the pointer; what the request itself gets is in writes_fields | [open](../../answers/legal-intake-settings-legal-intake-create-request.md) |
 | legal-intake-settings.legal-intake-create-request (Submit a request) | legal-request.l.submitter | keep | the platform's own user record is never written: the run takes the signed-in person's handle from the run context and copies it onto the request it makes, and reads no row to do it | n/a: the target of this key is outside this app and nothing of it is touched; q.legal-request-platform-user-target asks what stands behind the key | [open](../../answers/legal-intake-settings-legal-intake-create-request.md) |
-| legal-intake-settings.legal-intake-create-request (Submit a request) | legal-request.l.templates | keep | a template row is read for its key and its live flag and is never written; ticking it on a request changes nothing about the template itself, and the first draft made from it is a document of its own | n/a: the template row itself is not touched | [open](../../answers/legal-intake-settings-legal-intake-create-request.md) |
+| legal-intake-settings.legal-intake-create-request (Submit a request) | legal-request.l.templates | keep | a template row is read for its key and whether it is offered, its live flag today and its Published status once Templates is built (legal-template.c.is-offered), and is never written; ticking it on a request changes nothing about the template itself, and the first draft made from it, from its last published version, is a document of its own | n/a: the template row itself is not touched | [open](../../answers/legal-intake-settings-legal-intake-create-request.md) |
+| legal-template-version.publish (Publish a template, making its next version) | legal-request.l.templates | old-for-started | a request whose document was already drafted from the earlier version keeps that document; a draft made after the publish comes from version N | legal-template-version.publish.r.publish-makes-the-next-version-and-puts-it-in-use | [open](../../answers/legal-template-version-publish.md) |
+| legal-template.archive (Archive a template, with Undo) | legal-request.l.templates | keep | a request keeps the template it named; the template is no longer offered, and a form where it was picked says it is no longer available, by Intake's rule | legal-template.archive.r.an-archived-template-is-read-only-and-offered-nowhere | [open](../../answers/legal-template-archive.md) |
+| legal-template.delete (Delete a template, after a dialog, with Undo) | legal-request.l.templates | keep | a request keeps what it named; the template is offered nowhere, and a form where it was picked says it is no longer available, by Intake's rule | legal-template.delete.r.a-deleted-template-is-offered-nowhere | [open](../../answers/legal-template-delete.md) |
 | obj-lb-playbook.lb-playbook-archive-archive (Archive a playbook on purpose, so reviews stop using it) | legal-request.l.playbook | keep | a request keeps the playbook id it holds; no request run writes one today | obj-lb-playbook.lb-playbook-archive-archive.r.archive-keeps-clauses-and-versions | [open](../../answers/obj-lb-playbook-lb-playbook-archive-archive.md) |
 | obj-lb-playbook.lb-playbook-archive-delete (Delete a playbook, completely and without condition) | legal-request.l.playbook | keep | a request keeps the playbook id it holds, and a screen that shows it shows the plain deleted state. No request run writes this id today, so every request holds none | conv.deleted-link.r.a-deleted-link-reads-as-deleted | [open](../../answers/obj-lb-playbook-lb-playbook-archive-delete.md) |
 | legal-activity.legal-intake-update-field (Change one field of a request) | legal-request.s.waiting-on-counterparty | clear | a wait on the other side is cleared when the status leaves Waiting, and a second line says the other side is no longer being waited on | legal-activity.legal-intake-update-field.r.leaving-waiting-writes-two-entries | [open](../../answers/legal-activity-legal-intake-update-field.md) |
@@ -927,38 +938,134 @@ proof: none
 ```
 
 #### legal-request.r.the-request-form-counts-the-templates-it-holds · The request form counts the templates it can offer and the ones chosen
-**The system shall** say on the new request form how many approved templates it can offer, until one is chosen, and then how many are chosen, counting only the templates whose status is live in the app's own template list, which the browser holds and which no server read fills.
+**The system shall** say on the new request form how many templates it can offer, until one is chosen, and then how many are chosen, counting every Published template of the one stored library (legal-template.c.is-offered), each offered from its last published version, and never a Draft, an Archived or a deleted one. Not built yet: today the form counts the templates whose status is live in a list the browser holds and no server read fills (legal-template.conflict.screens-read-another-store).
 
 ```rule
 id: legal-request.r.the-request-form-counts-the-templates-it-holds
 ears: ubiquitous
-feature: feat.intake-work.scope.prototype-controls
-uses: [legal-request.f.template-ids]
+feature: feat.use-template.scope.intake
+uses: [legal-request.f.template-ids, legal-template.c.is-offered, legal-template-version.c.is-the-last-published]
 cases: []
-states: []
-status: today
-decision: none
+states: [legal-template.s.published]
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
 questions: []
 examples: [legal-request.x.three-approved-then-one-chosen]
 proofs: []
 sources:
-  - fe:clavia/intake/RequestForm.tsx "const templates = useMemo(() => all.filter((t) => t.status === 'live'), [all])"
+  - pm:request-2026-11-26-templates.md "is offered in Intake: the New Request form's"
+  - pm:request-2026-11-26-templates.md "Intake always uses the published version."
   - fe:clavia/intake/RequestForm.tsx "approved, ready to fill"
-  - fe:clavia/data/templateStore.ts "templates: SEED_TEMPLATES,"
 ```
+
+**What runs today.** The form filters the browser's own template list on a `live` status
+(`fe:clavia/intake/RequestForm.tsx "const templates = useMemo(() => all.filter((t) => t.status === 'live'), [all])"`),
+and that list is a seed built into the app (`fe:clavia/data/templateStore.ts "templates: SEED_TEMPLATES,"`), so
+the form draws at once and a template published on the Templates page is not counted until the form reads the
+stored library. The words on the row stay as today's. What the form shows before that read answers is
+legal-request.r.the-request-form-before-its-templates-are-read.
 
 ```example
 id: legal-request.x.three-approved-then-one-chosen
 rules: [legal-request.r.the-request-form-counts-the-templates-it-holds]
 case: outside
+states: [legal-template.s.published]
+given:
+  - the library holds three Published templates (Mutual NDA, Vendor MSA, SaaS MSA), one Draft (DPA) and one Archived (Order Form)
+when: Ana opens Fill in a form, and then chooses Vendor MSA
+then:
+  - before she chooses, the template row says 3 approved, ready to fill, and the picker lists the three Published templates only
+  - after she chooses, it says 1 chosen
+  - read back: Roger publishes DPA, and when Ana opens the form again the row says 4 approved, ready to fill
+proof: none
+```
+
+#### legal-request.r.the-request-form-before-its-templates-are-read · The request form draws at once and its templates come when read
+**While** the New Request form waits for its read of the Published templates, **the system shall** show the form drawn at once, with "Loading templates…" on the Our templates tile, and open the tile's picker after the read has answered; if that read fails, the tile says "The templates could not be loaded" with Try again, and Their paper still works.
+
+```rule
+id: legal-request.r.the-request-form-before-its-templates-are-read
+ears: state
+feature: feat.use-template.scope.intake
+uses: [legal-request.r.the-request-form-counts-the-templates-it-holds, legal-template.c.is-offered]
+cases: [before-first-answer, piece-fails]
+states: []
+level: edge
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-request.x.the-templates-read-fails]
+proofs: []
+sources:
+  - pm:answers.md "the form draws at once; the Our templates tile reads Loading templates… until the read answers, and its picker opens once it has; a failed read says The templates could not be loaded, with Try again, and Their paper still works"
+```
+
+```example
+id: legal-request.x.the-templates-read-fails
+rules: [legal-request.r.the-request-form-before-its-templates-are-read]
+case: piece-fails
 states: []
 given:
-  - the app's template list holds three live templates and one draft template
-when: Ana opens Fill in a form, and then chooses one template
+  - Priya opens New Request, and the read of the Published templates fails
+when: the form has drawn
 then:
-  - before she chooses, the template row says 3 approved, ready to fill, and the draft template is not counted
-  - after she chooses, it says 1 chosen
-  - the form draws at once, because nothing it shows waits on a read
+  - the Our templates tile says The templates could not be loaded, with Try again, and Priya can still pick Their paper
+proof: none
+```
+
+
+#### legal-request.r.a-picked-template-that-is-gone · A template archived or deleted after it was picked on the form is no longer available
+**If** a template picked on the New Request form, or put on a draft's card beside a Submit with AI chat, is Archived or deleted by the time the request is submitted, **then the system shall** keep the form or the card open with what was filled in, mark that template as no longer available, raise nothing, and let the person take it off and pick a Published one or their paper, the same way the Slack and Teams forms do (legal-request.submit-slack-form.r.a-template-gone-by-submit).
+
+```rule
+id: legal-request.r.a-picked-template-that-is-gone
+ears: unwanted
+feature: feat.use-template.scope.intake
+uses: [legal-request.f.template-ids, legal-template.c.is-offered, legal-request.submit-slack-form.r.a-template-gone-by-submit]
+cases: [deleted-link]
+states: [legal-template.s.archived]
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+level: edge
+examples: [legal-request.x.saas-msa-is-archived-before-submit, legal-request.x.another-template-goes-ahead]
+proofs: []
+sources:
+  - pm:request-2026-11-26-templates.md "Archived and deleted templates are no longer offered; a form where one was picked says it is no longer available (Intake's rule)."
+  - pm:request-2026-11-26-templates.md "A request form where it was picked says it is no longer available (Intake's rule)."
+  - pm:answers.md "the form stays open, says the template is no longer there, and raises nothing"
+  - pm:request-2026-11-26-templates.md "changed to the Templates request's"
+```
+
+Not built yet: today the form reads its templates from the browser's list, which nothing archives or deletes.
+A request already raised keeps the template it named (legal-request.l.templates), and its drafted document is not
+changed.
+
+```example
+id: legal-request.x.saas-msa-is-archived-before-submit
+rules: [legal-request.r.a-picked-template-that-is-gone]
+case: deleted-link
+states: [legal-template.s.archived]
+given:
+  - Ana has the New Request form open, titled NDA for Acme, with the Published template SaaS MSA picked and Acme Ltd as the counterparty
+when: Roger archives SaaS MSA, and then Ana presses Submit Request
+then:
+  - the form stays open with her title and counterparty, and SaaS MSA is marked as no longer available
+  - read back: the Intake list shows no new request
+proof: none
+```
+
+```example
+id: legal-request.x.another-template-goes-ahead
+rules: [legal-request.r.a-picked-template-that-is-gone]
+case: deleted-link
+states: [legal-template.s.published]
+given:
+  - the same form, with SaaS MSA marked as no longer available
+when: Ana takes SaaS MSA off, picks the Published Vendor MSA, and presses Submit Request
+then:
+  - the request is raised with a first draft from Vendor MSA's last published version
+  - read back: the new request's Documents tab shows the Vendor MSA draft
 proof: none
 ```
 
@@ -3780,4 +3887,18 @@ door: one-way
 who: product
 status: open
 answer: none
+```
+
+```question
+id: q.legal-request-the-form-before-its-templates-are-read
+blocks: [screen.request-form.k.before-first-answer]
+ask: Once the New Request form reads the Published templates from the stored library (legal-request.r.the-request-form-counts-the-templates-it-holds), the read takes a moment, where today the browser's own list draws at once. What does the form show before that read answers, and if it fails?
+options: [the form draws at once; the Our templates tile reads Loading templates… until the read answers, and its picker opens once it has; a failed read says The templates could not be loaded, with Try again, and Their paper still works (recommended) | the whole form waits behind one loader until the templates are read | the form draws at once with no count until the read answers]
+recommended: the form draws at once; the Our templates tile reads Loading templates… until the read answers, and its picker opens once it has; a failed read says The templates could not be loaded, with Try again, and Their paper still works
+default_if_no_answer: the form draws at once; the Our templates tile reads Loading templates… until the read answers, and its picker opens once it has; a failed read says The templates could not be loaded, with Try again, and Their paper still works
+door: two-way
+level: edge
+who: [product]
+status: answered
+answer: the recommended option, written as legal-request.r.the-request-form-before-its-templates-are-read, Hitansh Chandra on 2026-11-27 - pm:answers.md "the form draws at once; the Our templates tile reads Loading templates… until the read answers, and its picker opens once it has; a failed read says The templates could not be loaded, with Try again, and Their paper still works"
 ```

@@ -13,7 +13,7 @@ Each line names where its words come from. The action's own page is [part-1-chat
 ## In short
 
 - **Who may:** Lawyer (`actor.lawyer`), Requester (`actor.requester`).
-- **Started from:** "the chat's own title" on One project's own page (other part: part-8-projects. The same item control as screen.project-page.open-playbook, taking a different branch when the item is a chat. Two ids for one button, because the two branches start two different actions); "Create Draft" on One template's own edit screen (other part: part-3-templates. The foot of one template's page).
+- **Started from:** "the chat's own title" on One project's own page (other part: part-8-projects. The same item control as screen.project-page.open-playbook, taking a different branch when the item is a chat. Two ids for one button, because the two branches start two different actions); "Create Draft" on One template's page (other part: part-3-templates. The foot of one template's page, as today; the screen is the Intake part's, since Use Template is Intake's as it already stands (Hitansh Chandra, 2026-11-27)).
 - **Where the code starts it:** `screen.project-page.chat`, `screen.template-page.create-draft`.
 - **Its own rules:** 3 (3 unknown).
 - **Linked things it reaches:** 0 rows. **People part way through:** 1 rows.
@@ -71,7 +71,7 @@ None: no history rule names this action.
 - **outside**: n/a, nothing reaches outside the browser. Taking a conversation in writes one list in the page and tells nothing else.
 - **same-time**: [chat-thread.seed.r.a-handle-already-in-the-list-is-left-alone](../part-1-chat/chat-thread/seed.md) · A conversation already there is returned untouched (unknown; open: q.chat-thread-seed-waits-for-templates-and-projects).
 - **time**: n/a, it takes effect at once, and starts nothing that has to be waited for.
-- **who-may**: [chat-thread.r.only-the-starter-may-read-it](../part-1-chat/chat-thread/00-about.md) · Only the person who started a conversation may read it, and only they can let anybody else in (decided).
+- **who-may**: [chat-thread.r.only-the-starter-may-read-it](../part-1-chat/chat-thread/00-about.md) · Only the person who started a conversation may read it, and only they can let anybody else in, outside a template's conversation (decided).
 
 ## 8. Where the screen says something else
 
@@ -79,7 +79,7 @@ None: no history rule names this action.
 
 ## 9. Rules on other pages that decide part of this
 
-- [chat-thread.r.only-the-starter-may-read-it](../part-1-chat/chat-thread/00-about.md) · Only the person who started a conversation may read it, and only they can let anybody else in (decided).
+- [chat-thread.r.only-the-starter-may-read-it](../part-1-chat/chat-thread/00-about.md) · Only the person who started a conversation may read it, and only they can let anybody else in, outside a template's conversation (decided).
 
 ## 10. Open questions on the way
 

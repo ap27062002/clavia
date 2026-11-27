@@ -172,13 +172,13 @@ sources:
 How it looks: each missing field says Please complete this required field. under it, and a missing
 template says Choose the template to start from.
 
-#### legal-request.open-slack-form.r.which-templates-are-offered · The templates offered are the ones the New Request form offers
-**When** the form shows Start from our template, **the system shall** offer the same templates the New Request form in the app lists, all of them, one to be chosen, with a search box when there are more than Slack shows at once.
+#### legal-request.open-slack-form.r.which-templates-are-offered · The templates offered are the ones the New Request form offers: every Published template
+**When** the form shows Start from our template, **the system shall** offer the same templates the New Request form in the app lists (legal-request.r.the-request-form-counts-the-templates-it-holds), so every template that is offered (legal-template.c.is-offered), all of them, one to be chosen, with a search box when there are more than Slack shows at once.
 
 ```rule
 id: legal-request.open-slack-form.r.which-templates-are-offered
 ears: event
-uses: [legal-request.f.template-ids]
+uses: [legal-request.f.template-ids, legal-template.c.is-offered, legal-template-version.c.is-the-last-published]
 cases: [scope]
 states: []
 status: decided
@@ -190,6 +190,8 @@ proofs: []
 sources:
   - pm:request-2026-11-21-slack-form-and-updates.md "start from our template (choose one) or their paper (upload it);"
   - pm:answers.md "the same templates the New Request form in the app lists, all of them, with a search box when there are more than Slack shows at once"
+  - pm:request-2026-11-26-templates.md "is offered in Intake: the New Request form's"
+  - pm:request-2026-11-26-templates.md "the Slack and Teams forms, and Submit with AI. Intake always uses the published version."
 ```
 
 #### legal-request.open-slack-form.r.who-may-use-the-form · Anybody in the connected workspace may open the form
@@ -247,10 +249,10 @@ rules: [legal-request.open-slack-form.r.the-contract-kind-asks-the-new-request-f
 case: outside
 states: []
 given:
-  - the form is open for Priya; the workspace has the templates Mutual NDA and MSA
+  - the form is open for Priya; the workspace has the Published templates Mutual NDA and MSA, and the Draft template DPA
 when: she picks Get a contract drafted or reviewed
 then:
-  - the form shows Title, Start from our template (Mutual NDA, MSA) or Their paper (upload), Counterparty name, and optional Due date, Counterparty address and Details
+  - the form shows Title, Start from our template (Mutual NDA, MSA, and not the Draft DPA) or Their paper (upload), Counterparty name, and optional Due date, Counterparty address and Details
   - read back: with Title, Mutual NDA and Acme filled in, the form submits
 proof: none
 ```
