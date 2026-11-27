@@ -19,6 +19,7 @@ import { DocumentHostProvider } from '@/documentHost/context'
 import { lazyWithReload } from '@/lib/lazyWithReload'
 import { WordTabBar } from '@/word/WordTabBar'
 
+import { isSidebarOrigin } from './bridge/protocol'
 import type { DocsTransport } from './bridge/transport'
 import { sidebarOrigins } from './config'
 import { useGoogleDocsHost } from './useGoogleDocsHost'
@@ -138,7 +139,7 @@ export function unlistedSidebarOrigin(
 ): string | null {
   const parent = win.location.ancestorOrigins?.length ? win.location.ancestorOrigins[0] : null
   if (!parent || !/\.googleusercontent\.com$|\.usercontent\.goog$/.test(parent)) return null
-  return allowed.includes(parent) ? null : parent
+  return isSidebarOrigin(parent, allowed) ? null : parent
 }
 
 function Waiting({ label }: { label: string }) {

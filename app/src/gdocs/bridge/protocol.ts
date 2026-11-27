@@ -8,6 +8,8 @@
 //   sidebar -> app  { channel, kind: 'hello', token }   on load, and again when the app asks
 //   app -> sidebar  { channel, kind: 'hello?' }          the app asks for the hello
 
+import { ANY_APPS_SCRIPT_SIDEBAR } from '../config'
+
 export const CHANNEL = 'clavia-gdocs'
 
 /** Every op the sidebar relays, and the Code.gs server function it calls. */
@@ -41,12 +43,17 @@ export interface HelloMessage {
   token: string | null
 }
 
+/** Any Apps Script sidebar's origin. */
+const APPS_SCRIPT_SIDEBAR = /^https:\/\/[a-z0-9-]+-script\.googleusercontent\.com$/
+
 /**
  * True only for one of our own add-on deployments' sidebar origins, listed exactly (../config.ts).
  * Any Apps Script project, an attacker's too, gets a `*-script.googleusercontent.com` origin, so no
- * pattern is trusted. With an empty list nothing may drive the document.
+ * pattern is trusted, except where the list itself holds ANY_APPS_SCRIPT_SIDEBAR, which config.ts
+ * adds on testing hosts only. With an empty list nothing may drive the document.
  */
-export const isSidebarOrigin = (origin: string, allowed: readonly string[]): boolean => allowed.includes(origin)
+export const isSidebarOrigin = (origin: string, allowed: readonly string[]): boolean =>
+  allowed.includes(origin) || (allowed.includes(ANY_APPS_SCRIPT_SIDEBAR) && APPS_SCRIPT_SIDEBAR.test(origin))
 
 export function isOurs(data: unknown): data is { channel: typeof CHANNEL; kind: string } {
   return typeof data === 'object' && data !== null && (data as { channel?: unknown }).channel === CHANNEL

@@ -146,3 +146,22 @@ describe('the sidebar origin shown when it is not allowed yet', () => {
     expect(unlistedSidebarOrigin(framedBy(), [])).toBeNull()
   })
 })
+
+describe('any Apps Script sidebar on testing hosts only (2026-11-27)', () => {
+  it('QA and localhost take any *-script.googleusercontent.com; production never does', async () => {
+    const { sidebarOrigins, ANY_APPS_SCRIPT_SIDEBAR } = await import('../config')
+    const { isSidebarOrigin } = await import('../bridge/protocol')
+    const someone = 'https://n-abc123-0lu-script.googleusercontent.com'
+    const qa = sidebarOrigins({ MODE: 'production' }, 'app-7d0745e1e831-qa.tensor-qa.unifyapps.com')
+    expect(qa).toContain(ANY_APPS_SCRIPT_SIDEBAR)
+    expect(isSidebarOrigin(someone, qa)).toBe(true)
+    expect(isSidebarOrigin('https://evil.example', qa)).toBe(false)
+    expect(isSidebarOrigin('https://docs.google.com', qa)).toBe(false)
+    expect(isSidebarOrigin(someone, sidebarOrigins({ MODE: 'development' }, 'localhost'))).toBe(true)
+    for (const host of ['app-7d0745e1e831.tensor.unifyapps.com', 'legal.example.com', 'tensor-qa.unifyapps.com.evil.example']) {
+      const prod = sidebarOrigins({ MODE: 'production' }, host)
+      expect(prod).not.toContain(ANY_APPS_SCRIPT_SIDEBAR)
+      expect(isSidebarOrigin(someone, prod)).toBe(false)
+    }
+  })
+})

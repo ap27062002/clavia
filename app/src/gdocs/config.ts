@@ -25,8 +25,29 @@ export function parseOrigins(list: string | undefined): string[] {
     .filter((origin) => /^https:\/\/[^/\s]+$/.test(origin))
 }
 
-/** The exact origins allowed to frame this page as the Google Docs sidebar. */
-export function sidebarOrigins(env: { MODE?: string; VITE_GDOCS_SIDEBAR_ORIGINS?: string } = import.meta.env): readonly string[] {
+/**
+ * TESTING ONLY: on these hosts, any Apps Script sidebar may frame the page (the person's decision of
+ * 2026-11-27, so testers can each paste the add-on without a rebuild per address). It is decided
+ * by the page's own address at run time, so the production app can never take it, whatever the
+ * build. The cost on QA: any Apps Script add-on a tester installed could use that tester's QA Clavia
+ * login and open Doc. Remove before customers use QA.
+ */
+const ANY_SIDEBAR_HOSTS: readonly RegExp[] = [/\.tensor-qa\.unifyapps\.com$/, /^localhost$/, /^127\.0\.0\.1$/]
+
+/** The entry in the allowed list that stands for any Apps Script sidebar (testing hosts only). */
+export const ANY_APPS_SCRIPT_SIDEBAR = 'https://*-script.googleusercontent.com'
+
+/** Whether this page runs on a testing host that takes any Apps Script sidebar. */
+export function anySidebarAllowedOn(hostname: string): boolean {
+  return ANY_SIDEBAR_HOSTS.some((host) => host.test(hostname))
+}
+
+/** The origins allowed to frame this page as the Google Docs sidebar. */
+export function sidebarOrigins(
+  env: { MODE?: string; VITE_GDOCS_SIDEBAR_ORIGINS?: string } = import.meta.env,
+  hostname: string = typeof window === 'undefined' ? '' : window.location.hostname,
+): readonly string[] {
   const byMode = SIDEBAR_ORIGINS_BY_MODE[env.MODE ?? ''] ?? []
-  return [...new Set([...byMode, ...parseOrigins(env.VITE_GDOCS_SIDEBAR_ORIGINS)])]
+  const any = anySidebarAllowedOn(hostname) ? [ANY_APPS_SCRIPT_SIDEBAR] : []
+  return [...new Set([...byMode, ...parseOrigins(env.VITE_GDOCS_SIDEBAR_ORIGINS), ...any])]
 }
