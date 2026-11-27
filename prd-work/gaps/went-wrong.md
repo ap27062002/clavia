@@ -123,3 +123,6 @@ slice: gaps
 | write-prd | K42 | todo.329819 |
 | write-prd | Way 3 step 6 / CHANGES.md | todo.410883 |
 | write-prd | K65 | todo.221355 |
+| write-prd | K109 | todo.826770 |
+| write-prd | K65 | todo.509737 |
+| write-prd | K03 | todo.463643 |

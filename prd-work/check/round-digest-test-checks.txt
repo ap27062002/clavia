@@ -1,0 +1,608 @@
+known  ok   a listed check warns until it reaches 0, never above its count
+nums  ok   each number, whole
+K01   fired   (also fired: F3, K03)
+K02   fired   (also fired: none)
+K03   fired   (also fired: K26, K36)
+K05   fired   (also fired: none)
+K06   fired   (also fired: none)
+K07   fired   (also fired: none)
+K08   fired   (also fired: K36)
+K08b  fired   (also fired: none)
+K09   fired   (also fired: K36)
+K12   fired   (also fired: none)
+K13   fired   (also fired: K36)
+K14   fired   (also fired: K36)
+K15   fired   (also fired: none)
+K15b  fired   (also fired: K36, K55)
+K17   fired   (also fired: K36)
+K18   fired   (also fired: K03, K19, K36)
+K19   fired   (also fired: K36)
+K20   fired   (also fired: none)
+K21   fired   (also fired: K36)
+K22   fired   (also fired: none)
+K23   fired   (also fired: K03, K36)
+K24   fired   (also fired: none)
+K26   fired   (also fired: K36)
+K77   fired   (also fired: K36)
+K78   fired   (also fired: K36)
+K79   fired   (also fired: none)
+K27   fired   (also fired: none)
+K28   fired   (also fired: none)
+K29   fired   (also fired: K03)
+F1    fired   (also fired: K36)
+F2    fired   (also fired: K36)
+F3    fired   (also fired: K15)
+F4    fired   (also fired: K100, K36)
+K32   fired   (also fired: none)
+K42   fired   (also fired: none)
+K43   fired   (also fired: none)
+K36   fired   (also fired: none)
+K44   fired   (also fired: K36)
+K45   fired   (also fired: none)
+J1    fired   (also fired: J3, J7, J9, K03)
+J2    fired   (also fired: K06)
+J3    fired   (also fired: none)
+J4    fired   (also fired: K36)
+J5    fired   (also fired: none)
+J6    fired   (also fired: none)
+J7    fired   (also fired: J3, J9)
+J8    fired   (also fired: J9, K12, K26, K36, K82)
+J9    fired   (also fired: none)
+INV1  fired   (also fired: INV5, K36)
+INV2  fired   (also fired: none)
+INV3  fired   (also fired: none)
+INV4  fired   (also fired: none)
+K46   fired   (also fired: none)
+K47   fired   (also fired: none)
+K48   fired   (also fired: none)
+K49   fired   (also fired: none)
+K50   fired   (also fired: K36)
+K51   fired   (also fired: K36, K49)
+K52   fired   (also fired: none)
+K67   fired   (also fired: K24, K46, K56)
+K53   fired   (also fired: K36)
+K84   fired   (also fired: none)
+D1    fired   (also fired: K36)
+D4    fired   (also fired: D3, INV2, INV3, INV4, J1, K03, K36, K65, K72)
+D5    fired   (also fired: J1, K36)
+D2    fired   (also fired: none)
+D3    fired   (also fired: none)
+K54   fired   (also fired: K36)
+K55   fired   (also fired: K15b, K36)
+K56   fired   (also fired: none)
+K57   fired   (also fired: none)
+K58   fired   (also fired: none)
+K59   fired   (also fired: K36)
+K95   fired   (also fired: none)
+K60   fired   (also fired: K08)
+K66   fired   (also fired: none)
+K61   fired   (also fired: K36)
+K62   fired   (also fired: none)
+K63   fired   (also fired: none)
+K64   fired   (also fired: INV1, J9, K03, K05, K08, K08b, K09, K12, K13, K15b, K17, K26, K36, K77, K78)
+K65   fired   (also fired: none)
+K68   fired   (also fired: none)
+K69   fired   (also fired: K36)
+K71   fired   (also fired: K22, K36)
+K73   fired   (also fired: none)
+K74   fired   (also fired: K36)
+K75   fired   (also fired: K36)
+K76   fired   (also fired: K36)
+K72   fired   (also fired: none)
+K80   fired   (also fired: K36)
+K83   fired   (also fired: none)
+K82   fired   (also fired: K36)
+K91   fired   (also fired: K36)
+K105  fired   (also fired: K36)
+K104  fired   (also fired: none)
+K92   fired   (also fired: none)
+K86   fired   (also fired: none)
+K81   fired   (also fired: none)
+K70   fired   (also fired: none)
+K85   fired   (also fired: K36)
+K87   fired   (also fired: none)
+K89   fired   (also fired: none)
+K90   fired   (also fired: K36)
+K96   fired   (also fired: K36)
+K98   fired   (also fired: K36)
+K100  fired   (also fired: K36)
+K106  fired   (also fired: K36)
+K107  fired   (also fired: none)
+K108  fired   (also fired: none)
+K93   fired   (also fired: K36)
+K109  fired   (also fired: none)
+K110  fired   (also fired: none)
+K111  fired   (also fired: none)
+INV5  fired   (also fired: none)
+K06   fired   a ripple row says unknown and names no question, on an action page, not in the proof store
+K65   fired   a done change note whose later rows never moved (#215)
+K86   fired   a feature's load names an edge question, so a feature at depth small never asks it
+K86   fired   a feature's load names a target its own '5. Targets' does not list, so no proof row is asked
+K86   fired   a feature's cost names something that is not a target, a Cost row, a question or n/a: reason
+K85   fired   the thing's about page overview still cites the replaced decision
+K83   fired   a speed row names something that is not a target
+K83   fired   a speed row names a target no feature page names, so the proofs step never asks it a row
+K82   fired   a write whose 'reads' names a thing never says where its read stops (read-cap)
+K82   fired   a read action never says where its read stops (read-cap)
+K26   fired   a read-cap row names something that is not a rule, example, question or n/a: reason
+K79   fired   a rule names a level that is not main or edge
+K78   fired   an action names a scope row no feature page has
+K78   fired   an action names a scope row marked out
+K78   fired   an action names two home features
+K78   fired   an action names a row of a removed feature page
+J1    fired   a journey step names an action page that is removed
+J2    fired   a journey step has no wait cell
+F2    fired   a history row copies a personal field and the decision allowing it was an agent's own choice
+K03   fired   a right name written plain that the book never writes as code is still read as an id
+K69   fired   the state table names the from-state by its label after 'on' ('on an open task')
+K55   fired   an archive cell says n/a while an archived state is entered by an action that is not a delete
+K03   fired   a link says to unknown and names no question
+K03   fired   an action page names a hard part id (hp.) that only a decision page may name
+K42   fired   a live page copies a sentence of a live rule, while a removed rule sits on the same page (#211)
+K42   fired   a decision page copies a sentence from an action page (only decision to decision is allowed)
+K05   fired   a thing's fields table has a column in place of 'personal'; the check reports the header and never crashes
+K05   fired   the proofs page says 'proves (row ids)'; the column is 'proves' everywhere
+K03   fired   a proof on the proofs page proves a rule no page defines
+INV1  fired   the inventory gives only a false start, and the page keeps its own start without dropping the false one
+INV1  fired   not_started_from gives no reason
+INV1  fired   not_started_from names a ref the inventory row does not have
+K12   fired   two actions with one verb share a started_from
+K13   fired   started_by names something that is not an action
+K14   fired   a control names one action twice
+F2    fired   a history row copies a personal field; its conflict row names it, but the question is not open
+F2    fired   a question blocks the history row, but no conflict row on the page names the question
+INV3  fired   one target of a multi-target path has no link row
+INV3  fired   an unknown target with no link row that stores the key
+INV3  fired   a path that is not marked own_handle is not skipped
+K44   fired   with no inventory, a started_from that looks like a book id is defined nowhere
+K08   fired   a live part-way row names a removed rule
+K24   fired   a source cites a page of the book itself
+K24   fired   a quote in prose, not in a source cell, is not in its file
+K24   fired   a source still has a line number (the shape before upgrade_book.py)
+F2    fired   a history record that is the thing's own row keeps a personal field its writer writes
+F2    fired   a history row's record text names a personal field
+F2    fired   a ripple row writes an audit row that keeps a personal field
+K47   fired   a PM answer row answers a question the book does not have
+K47   fired   the pm: quote is on the row, but not in its answer cell
+K47   fired   a request file with no who: in its front matter
+K47   fired   a pm: source, and the README alias table has no pm row
+K48   fired   a ripple row is today, and its only source is a PM answer
+K51   fired   a ripple row is decided, and names an open one-way door
+INV1  fired   a page marked ours: no-code-yet, but the inventory has the action with a start, and the page names another
+INV1  fired   no started_from, no actor starts it, and started_by names something that is not an action
+K05   fired   a change note's bug key is not a bug id
+D1    fired   a one-way door answered by a decision an agent made alone
+D1    fired   a one-way door answered by an agent's pick for a person (a delegated decision)
+K65   fired   a change note's changed list names a row that does not exist anywhere in the book
+K22   fired   a conventions rule has no example
+K62   fired   a stored name is text on one thing and choice on another
+K62   fired   a stored name is personal on one thing and not on the other
+K68   fired   a ripple row cites a rule the decision changes, and is not in its changes
+K26   fired   an action whose writes_fields reach a second stored thing needs the new part-done case too
+K26   fired   a screen action whose record has another writer, and that calls outside, answers neither changed-while-open nor input-while-busy
+K26   fired   a screen action that calls outside the app answers changed-while-open but not input-while-busy
+K72   fired   a screen that loads in pieces says nothing about a direct link or a cleared filter
+K72   fired   a screen that loads in pieces names only the order, a direct link and a cleared filter: nothing on the loading sign once some cards are drawn, or on a page whose read fails
+K72   fired   a screen case names something that is not a rule, example, question or n/a: reason
+K80   fired   a rule says what remembers the earlier value, and never how long it lasts
+K73   fired   a field's required cell names a value its mode field does not list
+K73   fired   a mode field lists no values in its type cell
+K74   fired   a done/<part>.json gap row cites a retired id
+K74   fired   old_ids names a live id that no page defines
+K26   fired   a read action with no scope case
+K26   fired   a read from a paged, filtered list whose scope rule names only the caller scope
+K26   fired   an action whose outside case is answered says same-time n/a
+K26   fired   an action that writes 2 things answers part-done (a step refused) but not call-fails (a step throws)
+K72   fired   a how-records-open row names something that is not a rule, example, question or n/a: reason
+K90   fired   a screen's where cell names an answered question
+K90   fired   a where cell says ours, and then only an answered question
+K90   fired   a where cell names 2 answered questions and no place
+K96   fired   an action writes a number field and does not say its lowest and highest values (numeric-range)
+K96   fired   a copy action does not say which copied ids point at the original (copied-ids)
+K100  fired   an action that edits a kind list does not say which action reads the settings it saves (read-when-run)
+K108  fired   the one rule that tells the two owners apart is removed
+K84   fired   the decision of who receives a reminder is the agent's own pick
+K93   fired   an example says a new task's status is a value the field does not list
+INV1  fired   the reader read every screen, gives Mark done's action no start, and the page names the book's control
+INV1  fired   one no-code page is not read, and the page's start is a control row on a screen the reader did read
+INV1  fired   the reader did not read the screens, and the page names a start that is no control row of the book
+K110  fired   a refusal tells the person to finish the task first, and its rule uses an action that is removed, so nothing offers it
+K111  fired   an in row says it is built later
+R48   listed   the code took out the Export button, and its control row still reads as live (#215)
+R46   listed   the inventory has controls on a screen that has no screen row (#224)
+R45   listed   an open question holds an answer seen on a ticket, not saved yet (#225)
+R44   listed   a keep row of a thing with a personal field names only the delete of the whole record (#217)
+R42   listed   a not-written row names an id the inventory does not have (#220)
+R43   listed   a change note moved to done names no row (#220)
+R41   listed   a not-written row for code that nothing calls
+R39   listed   an action with 11 main rules, one more than a ticket may reach
+R35   listed   an action page with no reads key
+R36   listed   an important reader whose inputs are all changes
+R37   listed   a book with no journeys page
+R15   listed   a renamed rule: a link row on another page still names its old id
+R16   listed   a decision with an empty changes list
+R17   listed   a second decision changes a rule that still names the first decision
+R18   listed   chosen is cut short of its option
+R38   listed   two decisions of one day change the same row
+R19   listed   a delegated decision does not say which step picked the option
+R19   listed   a delegated decision names a step that is not on the list
+R21   listed   a refusal rule whose only quote is a button on the screen
+R30   listed   a ripple row that clears stored data is decided and nothing quotes code
+R32   listed   a source quotes a data file's description field instead of a line that runs
+R34   listed   a source quotes a definition saved ahead of the deployed one
+R23   listed   an ours: no-code-yet page that INV1 skips is listed
+R24   listed   a ripple row gives the link row's answer under another rule
+R25   listed   a sweep action has no ripple row for a link into the thing it deletes
+R26   listed   a decided rule's title has a number its sentence does not
+R27   listed   the option a decision did not choose is still on a page of the thing it changes
+R29   listed   a screen row says match yes and names a decided rule that quotes no code
+R22   listed   a decided rule says a number that none of its quotes holds
+R22   listed   a rule says 3 and its quote says 30
+R26   listed   a title says 3 and its sentence says 30
+R49   listed   the reader did not read the screens, and Mark done's action starts only from the book's control row
+R48   listed   one no-code page is not read, and a control row on a screen the reader did read is not in the code
+R51   listed   a rule uses the due date, and no action writes it any more (#223)
+R52   listed   on the PM-floor sample book, a scope row marked in quotes only code (#217)
+R53   listed   the export row is out, built after reminders work (#285)
+R40   ok   a called read-only item with no page is named
+R40   ok   naming it blocks nothing
+R40   ok   one with a not-written reason is not named
+R40   ok   one with no known caller is not named
+R40   ok   once it has a page it is not named
+R40   ok   K77 asks the new page's empty-input case
+R40   ok   a called read-only item with no table to hold its row is named
+pass  ok   #215: an open change note applies its rows in planned parts; the rows of the later part wait (K65)
+pass  ok   #212: a link points at a thing the book leaves out on purpose (a not-written row): K03 and INV3 both pass
+pass  ok   #212: an action that creates a task is named on its project's update row too (K12)
+pass  ok   #212: an action only an actor starts names no started_from; K13 and INV1 both pass
+pass  ok   #216: a decision page's table lists the rows it is about by id; it names them, it does not define them again (K02)
+pass  ok   #213: a question splits its options with ' | ', the shape a decision's options may take (K28)
+pass  ok   #213: a ' | ' inside brackets does not pick the separator; the options still split on ';' (K28)
+pass  ok   #339: an option names a PR, 'as built in #12'; ' #' starts no comment in a block, so the list keeps all 3 (K28)
+pass  ok   #339: a chat app's option names a channel, 'post in #general', and the list keeps all its options (K28)
+pass  ok   #211: a removed rule keeps its old words, no example and a quote of gone code (K21, K22, K24)
+pass  ok   #211: a removed rule under the floor decision quotes no pm: source (K46)
+pass  ok   #211: a live sentence that repeats a removed rule's sentence is not a copy (K42)
+pass  ok   #290: a removed action, split into a new one, keeps its old start; it owes no verb row and no case rows, and its old start is no shared control (K12, K26)
+pass  ok   #275: a section's table is followed by a table that only explains it (K05)
+pass  ok   a proof row's test data holds the plain word unknown, a stored value, not an open point (K06)
+pass  ok   #275: a cell holds a word that only starts with 'unknown', like a mark or an id part (K06)
+pass  ok   #275: a thing's actions table goes on in a second table with the same header, under a ### heading (K12)
+pass  ok   #290: the same removed action, with no row in its thing's actions table (K12)
+pass  ok   #243: two pages share a short status tail after a semicolon (K42)
+pass  ok   K90: a where cell says the place and names the answered question that settled it
+pass  ok   K86: a feature's load names a target listed under its own '5. Targets'
+pass  ok   K86: a feature's load and cost may each name a main question that asks the number
+pass  ok   K85: a decision replaces an older one, and every live page cites only the newer one
+pass  ok   a request file quotes the words in a summary table too: the plain line with who: and date: still counts
+pass  ok   K83: a screen's speed row names a target that its feature page names
+pass  ok   K81: a target's number may have a decimal point and a unit with no space
+pass  ok   K81: a target whose number is not known yet says unknown and names the question that asks it
+pass  ok   K80: an only-on-change rule names what remembers the old value and how long it lasts
+pass  ok   K69 fixed: the lock example refuses Mark done on a task already done, not on the open task Mark done leaves
+pass  ok   K69: a refusal that is not a lock rule (case outside) in the from-state is not two answers
+pass  ok   #33: a screen action whose outside case is n/a is not asked input-while-busy
+pass  ok   a history row copies a personal field because a person decided it must (F2's third road; R31 lists it)
+pass  ok   the inventory gives an action only a false start; the page drops it with a reason (not_started_from)
+pass  ok   a decision page names the slice id, hp., q., case and history ids from the slice work folder
+pass  ok   2 decision pages share a sentence (each decision stands alone)
+pass  ok   a control calls one of 2 actions by state ('a or b')
+pass  ok   a control runs 2 actions ('a, b')
+pass  ok   2 actions with one standard verb, each started from its own place
+pass  ok   an action started by another action (started_by)
+pass  ok   an action whose started_from is the automation of another action (inventory)
+pass  ok   inventory kind values with underscores match dashed kind ids
+pass  ok   prose that names a file, a comma, then a quote (not a source)
+pass  ok   a removed action page that nothing starts (K13 skips it)
+pass  ok   a removed action page with no started_from (INV1 skips it, as K13 does)
+pass  ok   #54: a read action names the scope it reads in
+pass  ok   #99: a read from a paged, filtered list names the filters it follows and how much it reads
+pass  ok   #68: a rename names its live id, and the gap rows cite the live id
+pass  ok   #61: a mode field lists every value, and marks the one that picks no field
+pass  ok   #55, #98: a screen that loads in pieces says what a direct link opens, what a cleared filter brings back, what the loading sign does once some cards are drawn, and what a page shows when its read fails
+pass  ok   #78: an action that writes 2 things answers part-done and call-fails
+pass  ok   a rule with status removed that no live row names
+pass  ok   a renamed rule: a link row on another page still names its old id (R15 lists it)
+pass  ok   an email address in an example and a .md file name in a decision are not ids
+pass  ok   a history row names a decision beside its copied fields
+pass  ok   a book with no journeys page: J1 to J4 find nothing, so an old book does not fail (R37 lists it)
+pass  ok   K84: a person's decision on a one-way door passes
+pass  ok   K84: an agent's pick for a person on a two-way door passes
+pass  ok   R38: two decisions on one row on different days are not listed
+pass  ok   a delegated decision names the step that picked it
+pass  ok   options split on ' | ' when an option holds ';', and a note in brackets does not split
+pass  ok   a ';' list whose option holds ' | ': the chosen option is one whole option (R18)
+pass  ok   a ';' list whose option holds ' | ': the recommended option is still marked (K49)
+pass  ok   a one-way door names its recommended option with a 'recommended:' key
+pass  ok   a floor decision with 'reference:' and no changes (its rules carry it)
+pass  ok   INV1 skips an ours: no-code-yet page the inventory does not have (R23 lists it)
+pass  ok   INV1 skips an ours: no-code-yet page whose inventory row lists no start
+pass  ok   a change note that fixes a book bug names it (bug: bug.<slug>)
+pass  ok   a right written as code somewhere (`project.write`) and a .json file name, both written plain in a decision, are not ids
+pass  ok   INV1 accepts an action that only another action starts (started_by)
+pass  ok   a keep row names a rule a decision changes, and names that decision too
+pass  ok   a keep row names a rule a decision changes, and is in that decision's changes
+pass  ok   a conventions page holds a rule that holds on every screen
+pass  ok   a stored name differs in type on 2 things, and a conflict row names the field
+pass  ok   #283: one writer of a field refuses on the record's state, and another writer has no such rule
+pass  ok   #297: a short screen text row that says what really happens (K98)
+pass  ok   #276: a rule that says 'the notes the member wrote' keeps nothing for later
+pass  ok   #276: a rule remembers a value in a screen part, whose words name a row
+pass  ok   #215: a control the code took out keeps its row and id, marked gone (R48)
+pass  ok   #288: a screen case row holds a kind CASES.md does not list yet (K72)
+pass  ok   #314: lands-where names an open question (the person may pick the folder, not decided yet)
+pass  ok   #314: a game's new save sits in the one slot the game picks (lands-where n/a)
+pass  ok   #314: a chatbot's new chat sits at the top, in no folder (lands-where names the rule that says so)
+pass  ok   #293: an action that edits a kind list names the rule of the action that runs each step (read-when-run)
+pass  ok   #293: an enterprise flow's step setting that nothing reads asks a question (read-when-run)
+pass  ok   #293: a video app's playlist edit saves no setting a step reads (read-when-run n/a)
+pass  ok   #318: a chat app's new message names the rule or question that says how a lost send is checked (lost-answer)
+pass  ok   #265: a video app's upload dialog names an open question for what it shows while the upload runs
+pass  ok   #154: a chat app's message stores its channel and its author at 2 paths, so no rule is asked: only links that share one path need it (task.l.project and task.l.labels in the clean book); a rule that also uses the field passes
+pass  ok   #154: a chat app's thread key holds a project id and a task id at once, one before the `:` and one after, so no rule is asked: both ids are always there
+pass  ok   #284: a who-may rule with only the call it refuses is listed by no check
+pass  ok   K93: a rule and its example set the status to a value the field lists
+pass  ok   #214: the reader did not read a no-code app's pages, and the page's start is a control row of the book
+pass  ok   #214: with the screens not read, an action a timer starts is not listed as started only by the book
+pass  ok   #222: a mention list (a chat app's shape) decides who may see a record, and every writer has a rule naming it (K109)
+pass  ok   #247: a state is entered by a screen control, as a game level a button unlocks (K110)
+pass  ok   #285: an out row says when it is built (K111)
+pass  ok   #285: a game's level editor waits for season 2, and an out reason that says 'later' in its words is no mark (K111)
+pass  ok   #278: the page names both starts the inventory gives (INV5)
+pass  ok   #278: the page drops the second start with a reason (INV5)
+K89   ok   a sorted book
+note: K36 (generated/, answers/ and 00-contents.md match a fresh build of the whole book) is skipped in a narrow run; it cannot be judged from one page. Run the full 'check.py <book-dir>' before merge, or add --only K36 to run it here too (slow).
+K89   ok   #158: 'has no filter', from a backend refusal
+K89   ok   #158: the same claim in other words
+K89   ok   a data check that quotes only code, with no mark, is not sorted yet
+K89   ok   a data check that says it is ours passes, whatever its words
+K89   ok   a figure row names an example, and the example's rule guesses from code
+K89   ok   a second figure rule on one screen, which no row can name, guesses a number
+K89   ok   a rule says one menu, from code
+K89   ok   the rule says 3 and the quote says 30
+K89   ok   the number is only in the code quote
+K89   ok   the quote holds the number
+K89   ok   the quote writes the number as a word
+K89   ok   the rule writes 1000 and the quote 1,000
+K89   ok   a figure's 0 for an empty list is no guess
+K89   ok   a number marked ours
+K89   ok   unknown, with its question
+K89   ok   #182: the where cell of a control comes from code, and the book says nothing else
+K89   ok   #182: the where cell of a screen comes from code
+K89   ok   #182: a control quotes what the reference shows
+K89   ok   #182: a control waits on a question
+K89   ok   a code quote plus a frame says 'offer no filter'
+K89   ok   a number is held only by a frame
+K89   ok   a frame shows where a control sits
+K89   ok   a rule says 3d and the quote says 30 days
+K89   ok   a rule says 500ms and the quote says 100ms
+K89   ok   a rule says 3 and the quote says 3d
+K89   ok   a rule says 100ms and the quote says 100ms
+K89   ok   a rule says 50 and the quote says fifty
+K89   ok   a rule says 15 and the quote says fifteen
+K89   ok   a rule says 100 and the quote says one hundred
+K89   ok   a rule says 100 and the quote says a hundred
+K89   ok   a rule says 205 and the quote says two hundred and five
+K89   ok   a rule says 25 and the quote says twenty-five
+K89   ok   a rule says 2000 and the quote says two thousand
+K89   ok   a rule says 50 and the quote says fifteen
+K89   ok   a rule says 3 and the quote says two-three
+K89   ok   a rule says 5 and the quote says two-three
+K89   ok   a rule says 10k and the quote says 10,000
+K89   ok   a rule says 10,000 and the quote says 10k
+K89   ok   a rule says 10k and the quote says ten thousand
+K89   ok   a rule says 10,000 and the quote says 10 thousand
+K89   ok   a rule says 5M and the quote says 5 million
+K89   ok   a rule says 10k and the quote says 1,000
+K89   ok   letters that are no unit make no number
+K89   ok   a place in a line, a name and a code are no numbers
+K89   ok   a book whose only reference is the PM team has no reference product
+K89   ok   a floor of frames only has no product behind its rules
+K89   ok   a PM-only book with one decision that holds a pm: quote under reference:
+K89   ok   a PM-only book with one decision that holds silent: under reference:
+K89   ok   a PM-only book with one decision that holds the word silent under reference:
+K89   ok   a PM-only book with one decision that holds a docs quote under reference:
+K89   ok   a control names an answered question
+build ok   a missing rule id is reported, not a crash
+narrow ok   --changed task/remind.md keeps K28, drops K02 (an untouched, unlinked page)
+narrow ok   --changed overview.md: K42 lists its copy of an unchanged page
+narrow ok   a no-id fault on an untouched page is dropped
+show  ok   a blocking check prints all 7 items; a report prints one line
+D2    ok   a replaced decision with no rows of its own passes D2 and R16
+R50   listed   rows quoting a changed source, biggest first, read ones left out
+R01   ok   R01 lists the rules no proofs.md row proves, and only those
+cases ok   CASES.md and the code that asks each kind agree
+K24   ok   a quote into sweep_1.json, when only sweep_2.json is saved, is reported moved
+K62   ok   no link joins report and label: passes
+K62   ok   a link joins report and label: blocks
+R34   ok   deployedVersion 1 is a count; workflowVersion 3 = version 3 is not ahead
+pipe  ok   K06 names the raw | inside a quote
+build ok   answer pages call an answered question answered, never open
+build ok   grid.md lists each action and link pair once
+K01 block 0 skipped: not requested (--only)
+K02 block 0 skipped: not requested (--only)
+K03 block 0 skipped: not requested (--only)
+K44 block 0 skipped: not requested (--only)
+K74 block 0 skipped: not requested (--only)
+K45 block 0 skipped: not requested (--only)
+K65 block 0 skipped: not requested (--only)
+K05 block 0 skipped: not requested (--only)
+K06 block 0 skipped: not requested (--only)
+K08 block 0 skipped: not requested (--only)
+K24 block 1 screens/index.md:18
+    screens/index.md:18 screen.label-admin: quote not in app:web/LabelAdmin.tsx: export function LabelAdmin
+R50 report 0 skipped: not requested (--only)
+K07 block 0 skipped: not requested (--only)
+K73 block 0 skipped: not requested (--only)
+K93 block 0 skipped: not requested (--only)
+K08b block 0 skipped: not requested (--only)
+K09 block 0 skipped: not requested (--only)
+K12 block 0 skipped: not requested (--only)
+K13 block 0 skipped: not requested (--only)
+K95 block 0 skipped: not requested (--only)
+K14 block 0 skipped: not requested (--only)
+K15 block 0 skipped: not requested (--only)
+K15b block 0 skipped: not requested (--only)
+K17 block 0 skipped: not requested (--only)
+K18 block 0 skipped: not requested (--only)
+K19 block 0 skipped: not requested (--only)
+K20 block 0 skipped: not requested (--only)
+K21 block 0 skipped: not requested (--only)
+K22 block 0 skipped: not requested (--only)
+K23 block 0 skipped: not requested (--only)
+K26 block 0 skipped: not requested (--only)
+K77 block 0 skipped: not requested (--only)
+K82 block 0 skipped: not requested (--only)
+K91 block 0 skipped: not requested (--only)
+K105 block 0 skipped: not requested (--only)
+K109 block 0 skipped: not requested (--only)
+K110 block 0 skipped: not requested (--only)
+K96 block 0 skipped: not requested (--only)
+K98 block 0 skipped: not requested (--only)
+K100 block 0 skipped: not requested (--only)
+K106 block 0 skipped: not requested (--only)
+K108 block 0 skipped: not requested (--only)
+K78 block 0 skipped: not requested (--only)
+K111 block 0 skipped: not requested (--only)
+R53 report 0 skipped: not requested (--only)
+R47 report 0 skipped: not requested (--only)
+K79 block 0 skipped: not requested (--only)
+K27 block 0 skipped: not requested (--only)
+K28 block 0 skipped: not requested (--only)
+K29 block 0 skipped: not requested (--only)
+K46 block 0 skipped: not requested (--only)
+K47 block 0 skipped: not requested (--only)
+K48 block 0 skipped: not requested (--only)
+K67 block 0 skipped: not requested (--only)
+K49 block 0 skipped: not requested (--only)
+K50 block 0 skipped: not requested (--only)
+K51 block 0 skipped: not requested (--only)
+K52 block 0 skipped: not requested (--only)
+K53 block 0 skipped: not requested (--only)
+F1 block 0 skipped: not requested (--only)
+F2 block 0 skipped: not requested (--only)
+F3 block 0 skipped: not requested (--only)
+F4 block 0 skipped: not requested (--only)
+K54 block 0 skipped: not requested (--only)
+K55 block 0 skipped: not requested (--only)
+K69 block 0 skipped: not requested (--only)
+K70 block 0 skipped: not requested (--only)
+K71 block 0 skipped: not requested (--only)
+K83 block 0 skipped: not requested (--only)
+K92 block 0 skipped: not requested (--only)
+K104 block 0 skipped: not requested (--only)
+K107 block 0 skipped: not requested (--only)
+K87 block 0 skipped: not requested (--only)
+K86 block 0 skipped: not requested (--only)
+K85 block 0 skipped: not requested (--only)
+K75 block 0 skipped: not requested (--only)
+K76 block 0 skipped: not requested (--only)
+K80 block 0 skipped: not requested (--only)
+K81 block 0 skipped: not requested (--only)
+K72 block 0 skipped: not requested (--only)
+K89 block 0 skipped: not requested (--only)
+K90 block 0 skipped: not requested (--only)
+K56 block 0 skipped: not requested (--only)
+R29 report 0 skipped: not requested (--only)
+K57 block 0 skipped: not requested (--only)
+K68 block 0 skipped: not requested (--only)
+K58 block 0 skipped: not requested (--only)
+K59 block 0 skipped: not requested (--only)
+K60 block 0 skipped: not requested (--only)
+K66 block 0 skipped: not requested (--only)
+K61 block 0 skipped: not requested (--only)
+K62 block 0 skipped: not requested (--only)
+K63 block 0 skipped: not requested (--only)
+R44 report 0 skipped: not requested (--only)
+R51 report 0 skipped: not requested (--only)
+R52 report 0 skipped: not requested (--only)
+K64 block 0 skipped: not requested (--only)
+K32 block 0 skipped: not requested (--only)
+K42 block 0 skipped: not requested (--only)
+K43 block 0 skipped: not requested (--only)
+INV1 block 0 skipped: no --inventory given
+INV2 block 0 skipped: no --inventory given
+INV3 block 0 skipped: no --inventory given
+INV4 block 0 skipped: no --inventory given
+INV5 block 0 skipped: no --inventory given
+R01 report 0 skipped: not requested (--only)
+R03 report 0 skipped: not requested (--only)
+R04 report 0 skipped: not requested (--only)
+R05 report 0 skipped: not requested (--only)
+R06 report 0 skipped: not requested (--only)
+R07 report 0 skipped: not requested (--only)
+R08 report 0 skipped: not requested (--only)
+R09 report 0 skipped: not requested (--only)
+R13 report 0 skipped: not requested (--only)
+R14 report 0 skipped: not requested (--only)
+R31 report 0 skipped: not requested (--only)
+R15 report 0 skipped: not requested (--only)
+R43 report 0 skipped: not requested (--only)
+R45 report 0 skipped: not requested (--only)
+R41 report 0 skipped: not requested (--only)
+R16 report 0 skipped: not requested (--only)
+R17 report 0 skipped: not requested (--only)
+R18 report 0 skipped: not requested (--only)
+R19 report 0 skipped: not requested (--only)
+K84 block 0 skipped: not requested (--only)
+R38 report 0 skipped: not requested (--only)
+R20 report 0 skipped: not requested (--only)
+R21 report 0 skipped: not requested (--only)
+R22 report 0 skipped: not requested (--only)
+R24 report 0 skipped: not requested (--only)
+R25 report 0 skipped: not requested (--only)
+R26 report 0 skipped: not requested (--only)
+R27 report 0 skipped: not requested (--only)
+R28 report 0 skipped: not requested (--only)
+R30 report 0 skipped: not requested (--only)
+R32 report 0 skipped: not requested (--only)
+R34 report 0 skipped: not requested (--only)
+R39 report 0 skipped: not requested (--only)
+J1 block 0 skipped: not requested (--only)
+J2 block 0 skipped: not requested (--only)
+J3 block 0 skipped: not requested (--only)
+J4 block 0 skipped: not requested (--only)
+J5 block 0 skipped: not requested (--only)
+J6 block 0 skipped: not requested (--only)
+J7 block 0 skipped: not requested (--only)
+J8 block 0 skipped: not requested (--only)
+J9 block 0 skipped: not requested (--only)
+R35 report 0 skipped: not requested (--only)
+R36 report 0 skipped: not requested (--only)
+R37 report 0 skipped: not requested (--only)
+D1 block 0 skipped: no --done given
+D2 block 0 skipped: no --done given
+D3 block 0 skipped: no --done given
+D4 block 0 skipped: no --done given
+D5 block 0 skipped: no --done given
+R10 report 0 skipped: no --inventory given
+R11 report 0 skipped: no --inventory given
+R12 report 0 skipped: no --inventory given
+R23 report 0 skipped: no --inventory given
+R42 report 0 skipped: no --inventory given
+R46 report 0 skipped: no --inventory given
+R40 report 0 skipped: no --inventory given
+R48 report 0 skipped: no --inventory given
+R49 report 0 skipped: no --inventory given
+narrow ok   --changed-since fails a code-only change that breaks a quote
+only  ok   --only R07 pulls in F1 (DEPENDS) and matches the full run
+levels ok   edge door, labels at small: waits
+levels ok   edge door, labels at full: blocks
+levels ok   main door, labels at small: blocks
+rules ok   10 main rules fit one ticket (10 reached)
+rules ok   11 main rules are too big (11 reached)
+rules ok   edge rules do not count (10 reached)
+waits ok   a main one-way question that is open: the rule waits
+waits ok   the same question, reached through its action's missing-action row
+waits ok   a two-way question does not wait
+waits ok   an edge one-way question on a feature at depth full waits
+waits ok   an edge one-way question on a feature at depth small does not wait
+waits ok   an answered one-way question does not wait
+edge  ok   main decided, nothing built yet: edge opens before any code
+edge  ok   a main question still open
+edge  ok   only an edge question open
+edge  ok   planted: a feature already at full is never asked
+open_edge ok   small to full in both places, the book still passes
+cache ok   mutating one ids_in() result does not change the next call
+
+ok: clean sample book passes; 208 planted faults, each fired its check; 36 report cases listed; 99 accepted changes pass; a missing rule id does not stop the build; templates match the checks

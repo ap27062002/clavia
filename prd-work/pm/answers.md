@@ -872,3 +872,25 @@ Copy a question's answer line from questions.md into the table, then fill in who
 | q.legal-request-channel-missing-details-no-template-or-several-match | Nishtha Sharma | 2026-11-27 | it names the matching templates, or every template the form offers when none matches, and asks which one; the one named becomes the first draft |
 | q.legal-request-channel-missing-details-our-template-by-mail | Nishtha Sharma | 2026-11-27 | yes: the first draft is made from the template picked, as for a Slack or Teams ask |
 | q.legal-request-channel-missing-details-template-pick-after-the-templates-book | Nishtha Sharma | 2026-11-27 | the Templates book's way in the thread too: Clavia picks the Published template that fits by type, side, jurisdiction and language and names it on the confirm; when several fit it names them and asks which, and when none fits it names every Published template and asks |
+| q.legal-request-digest-who-gets-it | Nishtha Sharma | 2026-11-27 | People can set this up in the settings of what notifications they want. If they dont have anything assigned they will just receive something along the lines of nothing is aissged to that person today |
+| q.legal-request-digest-obligations-coming-up | Nishtha Sharma | 2026-11-27 | the digest ships with requests only, and obligations join it once the book defines them |
+| q.ai-agent-user-setting-where-the-digest-time-is-picked | Nishtha Sharma | 2026-11-27 | in the Clavia app, on Settings, one place for Slack and Teams, so nothing per-person is set in Teams |
+| q.ai-agent-user-setting-the-default-digest-time | Nishtha Sharma | 2026-11-27 | 9:00, as the prototype shows |
+| q.ai-agent-user-setting-which-digest-times-are-offered | Nishtha Sharma | 2026-11-27 | lets keep it any time they can pick throughout the day. Not only 8:00 - 10 :00 am |
+| q.legal-request-digest-which-requests-and-in-what-order | Nishtha Sharma | 2026-11-27 | every open request assigned to them (New, In progress, Waiting), soonest due first and those with no due date last |
+| q.legal-request-digest-more-than-twelve | Nishtha Sharma | 2026-11-27 | every row, however many |
+| q.legal-request-digest-nothing-to-list | Nishtha Sharma | 2026-11-27 | yes, saying "Nothing needs you today.", as the prototype shows |
+| q.legal-request-digest-what-a-working-morning-is | Nishtha Sharma | 2026-11-27 | Intake's own working days and holiday list (the ones due dates are counted with), on the person's own date in their time zone |
+| q.legal-request-digest-one-a-day | Nishtha Sharma | 2026-11-27 | at most one digest a person a working day, a refused one tried until 11:00 their time and then skipped, and a changed time starting the next working morning once today's has gone |
+| q.legal-activity-assignee-message-which-key-details | Nishtha Sharma | 2026-11-27 | type, who asked (From), counterparty and due date, as the prototype shows, leaving out any the request lacks |
+| q.legal-activity-assignee-message-assigned-by-a-routing-rule | Nishtha Sharma | 2026-11-27 | Clavia, with the routing rule's name |
+| q.legal-activity-assignee-message-assigning-yourself | Nishtha Sharma | 2026-11-27 | yes, every assignment sends one |
+| q.legal-activity-assignee-message-the-person-who-had-it | Nishtha Sharma | 2026-11-27 | no, the request leaves her next digest |
+| q.legal-activity-assignee-message-no-slack-or-teams-match | Nishtha Sharma | 2026-11-27 | nothing is sent there, and the assignment stands |
+| q.legal-activity-assignee-message-slack-and-teams-both-connected | Nishtha Sharma | 2026-11-27 | to both, so each app shows the same thing |
+| q.legal-activity-assignee-message-sent-once-and-when-it-cannot-go | Nishtha Sharma | 2026-11-27 | at most one message per assignment, nothing for a request no longer theirs, and a refused message tried again three times over an hour, then dropped |
+| q.legal-activity-assignee-message-a-line-on-the-request | Nishtha Sharma | 2026-11-27 | no, the assignment already wrote its own line |
+| q.ai-agent-user-setting-who-has-notification-settings | Nishtha Sharma | 2026-11-27 | anyone signed in, a Non-Legal person too |
+| q.ai-agent-user-setting-which-notifications-a-person-sets | Nishtha Sharma | 2026-11-27 | the daily digest (with its time) and the assignment message, both switchable, both on until the person turns one off |
+| q.legal-request-digest-how-long-a-refused-one-is-tried | Nishtha Sharma | 2026-11-27 | for up to one hour after the person's time, then skipped that day |
+| q.legal-request-slack-where-the-edit-note-goes | Nishtha Sharma | 2026-11-27 | in the thread of the edited message, as a message only they see |

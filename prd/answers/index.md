@@ -184,6 +184,7 @@ Thing page: [part-4-requests/legal-activity/00-about.md](../part-4-requests/lega
 - [Post each update the requester view shows into the request's joined Slack thread or Teams conversation, or email it in the request's mail thread](legal-activity-post-update-to-channel.md) (`legal-activity.post-update-to-channel`)
 - [Send legal's reply to the asker out to the joined channel thread or mail](legal-activity-send-reply-to-channel.md) (`legal-activity.send-reply-to-channel`)
 - [Bring the asker's answer in a joined thread back into the request](legal-activity-take-channel-reply.md) (`legal-activity.take-channel-reply`)
+- [Tell a person in Slack and Teams that a request has been assigned to them](legal-activity-tell-the-assignee.md) (`legal-activity.tell-the-assignee`)
 
 ## legal-comment
 
@@ -225,7 +226,7 @@ Thing page: [part-4-requests/legal-email/00-about.md](../part-4-requests/legal-e
 
 Thing page: [part-4-requests/legal-request/00-about.md](../part-4-requests/legal-request/00-about.md)
 
-- [Answer an edit of the Teams post that raised a request with a private note, and change nothing](legal-request-answer-an-edited-post.md) (`legal-request.answer-an-edited-post`)
+- [Answer an edit of the Teams post or Slack message that raised a request with a private note, and change nothing](legal-request-answer-an-edited-post.md) (`legal-request.answer-an-edited-post`)
 - [Answer a general ask in the thread, and ask whether it did](legal-request-answer-channel-ask.md) (`legal-request.answer-channel-ask`)
 - [Answer an ask for an update in the joined thread with who has the request and its status](legal-request-answer-update-ask.md) (`legal-request.answer-update-ask`)
 - [Ask for the details when a mail to legal does not say what is needed](legal-request-ask-for-mail-details.md) (`legal-request.ask-for-mail-details`)
@@ -250,6 +251,7 @@ Thing page: [part-4-requests/legal-request/00-about.md](../part-4-requests/legal
 - [Reply to a mail ask first, by its kind, and raise it once the sender confirms](legal-request-reply-to-mail-ask.md) (`legal-request.reply-to-mail-ask`)
 - [Send a Teams Reply in a 1:1 chat with Clavia to the request of the message it replies to](legal-request-route-teams-chat-reply.md) (`legal-request.route-teams-chat-reply`)
 - [Keep the channel thread on the request, so replies reach the asker](legal-request-save-channel-thread.md) (`legal-request.save-channel-thread`)
+- [Send each person a daily digest of the work assigned to them, every working day at their time, in Slack and Teams](legal-request-send-daily-digest.md) (`legal-request.send-daily-digest`)
 - [Show Clavia's three prompt starters when a person opens a 1:1 chat with Clavia in Teams](legal-request-show-teams-prompt-starters.md) (`legal-request.show-teams-prompt-starters`)
 - [Start the channel agent, with its tools and its instructions](legal-request-start-channel-agent.md) (`legal-request.start-channel-agent`)
 - [Submit the Slack or Teams request form and raise the request from it](legal-request-submit-slack-form.md) (`legal-request.submit-slack-form`)
@@ -347,6 +349,7 @@ Thing page: [part-7-contracts/obj-lb-document-version/00-about.md](../part-7-con
 Thing page: [part-9-settings/ai-agent-user-setting/00-about.md](../part-9-settings/ai-agent-user-setting/00-about.md)
 
 - [Save my full name, what Clavia calls me, or my instructions](ai-agent-user-setting-save-profile-field.md) (`ai-agent-user-setting.save-profile-field`)
+- [Set my daily digest on Clavia's Settings, whether it comes and the time of day it arrives](ai-agent-user-setting-set-digest-time.md) (`ai-agent-user-setting.set-digest-time`)
 
 ## legal-intake-settings
 

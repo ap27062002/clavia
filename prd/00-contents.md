@@ -241,6 +241,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Post each update the requester view shows into the request's joined Slack thread or Teams conversation, or email it in the request's mail thread](part-4-requests/legal-activity/post-update-to-channel.md) | legal-activity.post-update-to-channel | action | draft | 14 | 3 | 6 |
 | [Send legal's reply to the asker out to the joined channel thread or mail](part-4-requests/legal-activity/send-reply-to-channel.md) | legal-activity.send-reply-to-channel | action | draft | 23 | 3 | 12 |
 | [Bring the asker's answer in a joined thread back into the request](part-4-requests/legal-activity/take-channel-reply.md) | legal-activity.take-channel-reply | action | draft | 19 | 2 | 11 |
+| [Tell a person in Slack and Teams that a request has been assigned to them](part-4-requests/legal-activity/tell-the-assignee.md) | legal-activity.tell-the-assignee | action | draft | 13 | 0 | 8 |
 | [Legal comment](part-4-requests/legal-comment/00-about.md) | legal-comment | thing | draft | 26 | 0 | 31 |
 | [Sync a comment with Word or Google Docs](part-4-requests/legal-comment/sync-comment.md) | legal-comment.sync-comment | action | draft | 20 | 4 | 19 |
 | [Legal document](part-4-requests/legal-document/00-about.md) | legal-document | thing | draft | 14 | 0 | 18 |
@@ -266,7 +267,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Log a counterparty's reply on the request's thread](part-4-requests/legal-email/log-reply.md) | legal-email.log-reply | action | draft | 3 | 0 | 3 |
 | [Mark an email sent once Outlook's own Sent Items shows it went](part-4-requests/legal-email/mark-sent.md) | legal-email.mark-sent | action | draft | 3 | 0 | 3 |
 | [Legal request](part-4-requests/legal-request/00-about.md) | legal-request | thing | draft | 65 | 1 | 76 |
-| [Answer an edit of the Teams post that raised a request with a private note, and change nothing](part-4-requests/legal-request/answer-an-edited-post.md) | legal-request.answer-an-edited-post | action | draft | 6 | 1 | 2 |
+| [Answer an edit of the Teams post or Slack message that raised a request with a private note, and change nothing](part-4-requests/legal-request/answer-an-edited-post.md) | legal-request.answer-an-edited-post | action | draft | 7 | 1 | 3 |
 | [Answer a general ask in the thread, and ask whether it did](part-4-requests/legal-request/answer-channel-ask.md) | legal-request.answer-channel-ask | action | draft | 9 | 0 | 4 |
 | [Answer an ask for an update in the joined thread with who has the request and its status](part-4-requests/legal-request/answer-update-ask.md) | legal-request.answer-update-ask | action | draft | 14 | 0 | 7 |
 | [Ask for the details when a mail to legal does not say what is needed](part-4-requests/legal-request/ask-for-mail-details.md) | legal-request.ask-for-mail-details | action | draft | 6 | 3 | 3 |
@@ -277,7 +278,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Lift a wrongly joined ask out into a request of its own](part-4-requests/legal-request/lift-out-joined-ask.md) | legal-request.lift-out-joined-ask | action | draft | 5 | 0 | 2 |
 | [Hear each new message on Gmail](part-4-requests/legal-request/listen-to-gmail.md) | legal-request.listen-to-gmail | action | draft | 3 | 3 | 0 |
 | [Hear each new message on Outlook](part-4-requests/legal-request/listen-to-outlook.md) | legal-request.listen-to-outlook | action | draft | 3 | 3 | 2 |
-| [Hear each new message on Slack](part-4-requests/legal-request/listen-to-slack.md) | legal-request.listen-to-slack | action | draft | 2 | 2 | 0 |
+| [Hear each new message on Slack](part-4-requests/legal-request/listen-to-slack.md) | legal-request.listen-to-slack | action | draft | 4 | 3 | 1 |
 | [Hear each new message on Teams](part-4-requests/legal-request/listen-to-teams.md) | legal-request.listen-to-teams | action | draft | 3 | 2 | 0 |
 | [Match the sender of a channel ask to an app user](part-4-requests/legal-request/match-channel-sender.md) | legal-request.match-channel-sender | action | draft | 5 | 2 | 4 |
 | [Notice a message in Slack, Teams or a mailbox that may be an ask for legal](part-4-requests/legal-request/notice-channel-ask.md) | legal-request.notice-channel-ask | action | draft | 10 | 2 | 7 |
@@ -291,6 +292,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Reply to a mail ask first, by its kind, and raise it once the sender confirms](part-4-requests/legal-request/reply-to-mail-ask.md) | legal-request.reply-to-mail-ask | action | draft | 4 | 0 | 4 |
 | [Send a Teams Reply in a 1:1 chat with Clavia to the request of the message it replies to](part-4-requests/legal-request/route-teams-chat-reply.md) | legal-request.route-teams-chat-reply | action | draft | 5 | 0 | 2 |
 | [Keep the channel thread on the request, so replies reach the asker](part-4-requests/legal-request/save-channel-thread.md) | legal-request.save-channel-thread | action | draft | 8 | 3 | 5 |
+| [Send each person a daily digest of the work assigned to them, every working day at their time, in Slack and Teams](part-4-requests/legal-request/send-daily-digest.md) | legal-request.send-daily-digest | action | draft | 15 | 1 | 9 |
 | [Show Clavia's three prompt starters when a person opens a 1:1 chat with Clavia in Teams](part-4-requests/legal-request/show-teams-prompt-starters.md) | legal-request.show-teams-prompt-starters | action | draft | 4 | 0 | 2 |
 | [Start the channel agent, with its tools and its instructions](part-4-requests/legal-request/start-channel-agent.md) | legal-request.start-channel-agent | action | draft | 2 | 2 | 1 |
 | [Submit the Slack or Teams request form and raise the request from it](part-4-requests/legal-request/submit-slack-form.md) | legal-request.submit-slack-form | action | draft | 18 | 3 | 9 |
@@ -373,10 +375,11 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Intake settings](part-9-settings/feature-settings-intake.md) | feat.settings-intake | feature | draft | 0 | 0 | 0 |
 | [A person's profile (the enterprise chat app's user setting)](part-9-settings/ai-agent-user-setting/00-about.md) | ai-agent-user-setting | thing | draft | 3 | 1 | 3 |
 | [Save my full name, what Clavia calls me, or my instructions](part-9-settings/ai-agent-user-setting/save-profile-field.md) | ai-agent-user-setting.save-profile-field | action | draft | 5 | 1 | 1 |
+| [Set my daily digest on Clavia's Settings, whether it comes and the time of day it arrives](part-9-settings/ai-agent-user-setting/set-digest-time.md) | ai-agent-user-setting.set-digest-time | action | draft | 7 | 1 | 6 |
 | [Intake settings](part-9-settings/legal-intake-settings/00-about.md) | legal-intake-settings | thing | draft | 2 | 0 | 4 |
 | [Connect a Gmail mailbox so Clavia can hear asks there](part-9-settings/legal-intake-settings/connect-gmail-mailbox.md) | legal-intake-settings.connect-gmail-mailbox | action | draft | 8 | 5 | 1 |
 | [Connect an Outlook mailbox so Clavia can hear asks there](part-9-settings/legal-intake-settings/connect-outlook-mailbox.md) | legal-intake-settings.connect-outlook-mailbox | action | draft | 3 | 0 | 0 |
-| [Connect Slack so Clavia can hear asks there](part-9-settings/legal-intake-settings/connect-slack.md) | legal-intake-settings.connect-slack | action | draft | 14 | 12 | 16 |
+| [Connect Slack so Clavia can hear asks there](part-9-settings/legal-intake-settings/connect-slack.md) | legal-intake-settings.connect-slack | action | draft | 15 | 13 | 17 |
 | [Connect Teams so Clavia can hear asks there](part-9-settings/legal-intake-settings/connect-teams.md) | legal-intake-settings.connect-teams | action | draft | 6 | 0 | 4 |
 | [Disconnect Slack or Gmail so Clavia stops hearing asks there](part-9-settings/legal-intake-settings/disconnect-channel.md) | legal-intake-settings.disconnect-channel | action | draft | 3 | 3 | 2 |
 | [Submit a request](part-9-settings/legal-intake-settings/legal-intake-create-request.md) | legal-intake-settings.legal-intake-create-request | action | draft | 22 | 1 | 8 |
@@ -818,11 +821,16 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [A version holds the name, type, language, jurisdiction and placeholder style too](decisions/dec.2026-11-27.a-version-holds-the-details-too.md) | dec.2026-11-27.a-version-holds-the-details-too | decision | agreed | 0 | 0 | 0 |
 | [An archived template is seen by the same people as a draft](decisions/dec.2026-11-27.an-archived-template-is-seen-as-a-draft.md) | dec.2026-11-27.an-archived-template-is-seen-as-a-draft | decision | agreed | 0 | 0 | 0 |
 | [An Editor may share a template from list Share, as well as from the chat](decisions/dec.2026-11-27.an-editor-shares-from-the-list-too.md) | dec.2026-11-27.an-editor-shares-from-the-list-too | decision | agreed | 0 | 0 | 0 |
+| [Anyone signed in, a Non-Legal person too, has the notification settings on Clavia's Settings](decisions/dec.2026-11-27.anyone-signed-in-has-notification-settings.md) | dec.2026-11-27.anyone-signed-in-has-notification-settings | decision | agreed | 0 | 0 | 0 |
 | [Each file source of the template flows is the company's one connection; a source not connected is not offered](decisions/dec.2026-11-27.each-file-source-is-one-company-connection.md) | dec.2026-11-27.each-file-source-is-one-company-connection | decision | agreed | 0 | 0 | 0 |
+| [Each person chooses in their notification settings whether they get the daily digest, and one with nothing assigned is told so](decisions/dec.2026-11-27.each-person-chooses-the-daily-digest-in-their-notification-settings.md) | dec.2026-11-27.each-person-chooses-the-daily-digest-in-their-notification-settings | decision | agreed | 0 | 0 | 0 |
 | [A mail ask is asked for what a contract request is missing before its confirm, as in Slack and Teams, and the request-created email no longer asks](decisions/dec.2026-11-27.mail-asks-for-what-is-missing-before-its-confirm.md) | dec.2026-11-27.mail-asks-for-what-is-missing-before-its-confirm | decision | agreed | 0 | 0 | 0 |
 | [Only the people who can see a template's draft see its Activity tab](decisions/dec.2026-11-27.only-who-sees-the-draft-sees-activity.md) | dec.2026-11-27.only-who-sees-the-draft-sees-activity | decision | agreed | 0 | 0 | 0 |
 | [Only the people who can see a template's draft see its comment threads](decisions/dec.2026-11-27.only-who-sees-the-draft-sees-its-threads.md) | dec.2026-11-27.only-who-sees-the-draft-sees-its-threads | decision | agreed | 0 | 0 | 0 |
 | [Sharing one of several templates made in one chat shares them all, after a warning that names the others](decisions/dec.2026-11-27.sharing-one-template-of-a-chat-shares-them-all.md) | dec.2026-11-27.sharing-one-template-of-a-chat-shares-them-all | decision | agreed | 0 | 0 | 0 |
+| [The daily digest ships with requests only; obligations join it once the book defines them](decisions/dec.2026-11-27.the-daily-digest-ships-with-requests-only.md) | dec.2026-11-27.the-daily-digest-ships-with-requests-only | decision | agreed | 0 | 0 | 0 |
+| [The daily digest, with its time, and the assignment message are each a switch, on until the person turns it off](decisions/dec.2026-11-27.the-digest-and-the-assignment-message-are-switches-on-until-turned-off.md) | dec.2026-11-27.the-digest-and-the-assignment-message-are-switches-on-until-turned-off | decision | agreed | 0 | 0 | 0 |
+| [A person sets their daily digest on Clavia's Settings, one place for Slack and Teams, and nothing per-person is set in Teams](decisions/dec.2026-11-27.the-digest-time-is-set-on-clavias-settings.md) | dec.2026-11-27.the-digest-time-is-set-on-clavias-settings | decision | agreed | 0 | 0 | 0 |
 | [When sources disagree, the person's own words win; any other disagreement is asked, and the law is never overruled without a question](decisions/dec.2026-11-27.the-persons-words-win-and-other-disagreements-are-asked.md) | dec.2026-11-27.the-persons-words-win-and-other-disagreements-are-asked | decision | agreed | 0 | 0 | 0 |
 
 ## conventions

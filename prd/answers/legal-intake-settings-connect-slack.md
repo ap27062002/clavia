@@ -15,7 +15,7 @@ Each line names where its words come from. The action's own page is [part-9-sett
 - **Who may:** Legal admin (`actor.legal-admin`).
 - **Started from:** "Finish setup" on Deployments (ours: the foot of the last step of screen.deployments.slack-steps); Legal admin (side × level: Legal access, Admin (the Legal Admins team)).
 - **Where the code starts it:** `actor.legal-admin`, `screen.deployments.slack-connect`.
-- **Its own rules:** 14 (4 conflict, 2 decided, 8 unknown).
+- **Its own rules:** 15 (4 conflict, 2 decided, 9 unknown).
 - **Linked things it reaches:** 0 rows. **People part way through:** 0 rows.
 
 ## 1. What it does
@@ -96,6 +96,11 @@ Not built yet (`ours: no-code-yet`). A legal admin connects the company's Slack 
 - Status: decided; answered: q.legal-intake-settings-the-slack-grant-for-the-form-and-files.
 - Example legal-intake-settings.connect-slack.x.the-wider-grant: Given Lena, a Legal Admin, connects the company's Slack workspace. When Slack shows the list of what the app asks for. Then the list holds, beside what the doorways need, the create shortcut for the request form, presses on the app's messages, reading files in its threads, and posting files; read back: in Slack, Priya finds Clavia's request form under the create shortcut.
 
+#### legal-intake-settings.connect-slack.r.edits-are-heard-on-what-is-granted · Hearing an edit of a message asks the workspace for nothing more
+**When** Slack is connected, **the system shall** hear an edit of a message that raised a request through the message events already asked for, and ask the workspace for nothing more, as the open question confirms.
+- Status: unknown; open: q.legal-intake-settings-slack-edits-on-the-granted-events.
+- Example legal-intake-settings.connect-slack.x.an-edit-needs-no-more: Given Lena connected Slack with the four bot events, and RQ-2310 was raised from Dev's message in #sales-deals. When Dev edits that message. Then Clavia hears the edit and sends Dev the edit note (q.legal-intake-settings-slack-edits-on-the-granted-events, recommended - with no further grant); read back: Slack's list of what the app asks for is the same as before.
+
 ## 3. What happens to linked things
 
 None: it changes no link, and no end-of-life or copy answer applies.
@@ -156,6 +161,7 @@ None.
 - [q.legal-request-channel-which-is-legals-own](../part-9-settings/legal-intake-settings/connect-slack.md) (one-way door, answered): Which Slack channel is legal's own, who names it, and how many may there be? Settings is open to anyone signed in, and every line in that channel gets a reply from Clavia. If no answer: wait.
 - [q.legal-intake-settings-a-paused-or-failed-channel](../part-9-settings/legal-intake-settings/connect-slack.md) (two-way door, open): What words does a channel show while it is being connected, when it is paused, and when it failed? The design draws only not connected and live. The platform leaves a new listener paused until its record turns it on, and a token can be refused. This asks the words only; what a legal admin can do from a paused or failed channel is q.legal-intake-settings-resume-or-retry. If no answer: Connecting… while it runs, Paused, and Failed with the reason.
 - [q.legal-intake-settings-how-a-channel-connection-is-made](../part-9-settings/legal-intake-settings/connect-slack.md) (two-way door, open): How does the app make the Slack and Gmail connections? The backend note opens the platform's connect page in a popup (/runtime-auth/new/slack) and takes the connection's id from its message. The design asks for the bot and user tokens on the app's own screen, which needs a call that makes a connection from them, and the note names none. Where the tokens are held meanwhile is q.legal-intake-settings-where-slack-tokens-are-held, a one-way door of its own; this one stays two-way because its default, the popup, never puts a token in the app. If no answer: the platform's popup, opened from the set-up, for both channels.
+- [q.legal-intake-settings-slack-edits-on-the-granted-events](../part-9-settings/legal-intake-settings/connect-slack.md) (two-way door, open): To answer an edit of a Slack message that raised a request, the app must hear the edit. Does Slack send it on the message events already asked for (for channels, private channels and direct messages), in every place a request can be raised, and can the private note be sent with the grants already asked for? If no answer: yes: the edit comes on the events already asked for, and nothing more is asked.
 - [q.legal-intake-settings-slack-first-step](../part-9-settings/legal-intake-settings/connect-slack.md) (two-way door, open): The design's Slack set-up starts with Download the Clavia app, from Settings › Get App & Extension. That tab holds only the Word add-in since Atlas LB-629, and Slack needs nothing installed from the app. What is this step? If no answer: drop it: the set-up starts with making the Slack app.
 - [q.legal-intake-settings-slack-request-url-step](../part-9-settings/legal-intake-settings/connect-slack.md) (two-way door, open): Where does the step that gives Slack's request URL go? Slack sends nothing until the admin pastes it under Event Subscriptions and adds the four bot events. The design has no such step. If no answer: a step after the tokens, with the URL, a copy button and the paste steps, and I've pasted it.
 

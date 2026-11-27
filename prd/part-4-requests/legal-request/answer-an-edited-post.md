@@ -3,11 +3,11 @@ id: legal-request.answer-an-edited-post
 kind: action
 thing: legal-request
 verb: domain
-title: Answer an edit of the Teams post that raised a request with a private note, and change nothing
+title: Answer an edit of the Teams post or Slack message that raised a request with a private note, and change nothing
 feature: feat.intake-channels.scope.teams-no-editing-after-submission
 who_may: [actor.channel]
 started_from: [actor.channel]
-started_by: [legal-request.listen-to-teams]
+started_by: [legal-request.listen-to-teams, legal-request.listen-to-slack]
 touches: []
 writes_fields: []
 writes_history: []
@@ -18,7 +18,7 @@ status: draft
 old_ids: []
 ---
 
-# Answer an edit of the Teams post that raised a request with a private note, and change nothing
+# Answer an edit of the Teams post or Slack message that raised a request with a private note, and change nothing
 
 <!-- made by build.py: start. Do not edit by hand. -->
 > **Full answer:** [answers/legal-request-answer-an-edited-post.md](../../answers/legal-request-answer-an-edited-post.md) joins this page with every linked thing, person part way through, kind, trigger and question it reaches.
@@ -30,6 +30,11 @@ When the person edits the original post or message a request was raised from, in
 their 1:1 chat with Clavia, the request does not change. Clavia sends them a private note, seen only
 by them, saying the request is already with legal and to reply with anything new. Nothing is
 written on the request.
+
+Since 2026-11-27 Slack does the same (pm:request-2026-11-27-slack-edited-message.md "Same as Teams (Recommended)").
+Slack's listener hands it the edit (legal-request.listen-to-slack.r.hands-on-an-edit). Where the note
+goes in Slack is legal-request.answer-an-edited-post.r.where-the-slack-note-goes. Mail is not covered:
+a sent mail cannot be edited, and a corrected mail in the thread is a reply (pm:request-2026-11-27-slack-edited-message.md "a sent mail cannot be edited").
 
 ## 2. Rules
 
@@ -45,12 +50,14 @@ states: []
 status: decided
 decision: dec.2026-10-27.pm-is-the-reference
 questions: []
-examples: [legal-request.answer-an-edited-post.x.priya-edits-her-post]
+examples: [legal-request.answer-an-edited-post.x.priya-edits-her-post, legal-request.answer-an-edited-post.x.dev-edits-his-slack-message]
 proofs: []
 sources:
   - pm:request-2026-11-25-teams-intake.md "A request can't be edited from Teams once it's submitted."
   - pm:request-2026-11-25-teams-intake.md "If the person edits their original post, the request doesn't change."
   - proto:teams-v1/teams.html "once submitted, a request can't be edited from Teams: the post changes, the request doesn't"
+  - pm:request-2026-11-27-slack-edited-message.md "Same as Teams (Recommended)"
+  - pm:request-2026-11-27-slack-edited-message.md "The request doesn't change"
 ```
 
 #### legal-request.answer-an-edited-post.r.a-private-note-says-it-is-with-legal · Clavia sends the person a private note that the request is already with legal
@@ -65,11 +72,13 @@ states: []
 status: decided
 decision: dec.2026-10-27.pm-is-the-reference
 questions: []
-examples: [legal-request.answer-an-edited-post.x.priya-edits-her-post]
+examples: [legal-request.answer-an-edited-post.x.priya-edits-her-post, legal-request.answer-an-edited-post.x.dev-edits-his-slack-message]
 proofs: []
 sources:
   - pm:request-2026-11-25-teams-intake.md "Clavia sends them a private note saying the request is already with legal, and to reply with anything new."
   - proto:teams-v1/teams.html "is already with legal, so editing this message doesn’t change it. If something has changed, reply here and I’ll add it."
+  - pm:request-2026-11-27-slack-edited-message.md "Clavia sends them a private note"
+  - pm:request-2026-11-27-slack-edited-message.md "RQ-n is already with legal, so editing this message doesn't change it. If something has changed, reply here and I'll add it."
 ```
 
 How it looks: one short message from Clavia, marked Only you can see this message, reading "RQ-2301
@@ -77,8 +86,12 @@ is already with legal, so editing this message doesn't change it. If something h
 here and I'll add it.", with the number in bold (proto:teams-v1/teams.html "Only you can see this message").
 Its words are the prototype's, under her words.
 
-#### legal-request.answer-an-edited-post.r.where-the-note-goes · Where the private note is sent
-**When** the edit is of a post in a channel, **the system shall** send the private note where the open question decides; in a 1:1 chat, it is sent in that chat.
+In Slack the note has the same words, which are hers (pm:request-2026-11-27-slack-edited-message.md "reply here and I'll add it"),
+with the number in bold, from Clavia, marked Only visible to you (proto:slack-v2/slack.html "Only visible to you").
+The Slack prototype says reply in this thread; her words win.
+
+#### legal-request.answer-an-edited-post.r.where-the-note-goes · Where the private note is sent in Teams
+**When** the edit is of a Teams post in a channel, **the system shall** send the private note where the open question decides; in a 1:1 chat, it is sent in that chat.
 
 ```rule
 id: legal-request.answer-an-edited-post.r.where-the-note-goes
@@ -95,6 +108,28 @@ proofs: []
 sources:
   - pm:request-2026-11-25-teams-intake.md "Clavia sends them a private note saying the request is already with legal, and to reply with anything new."
   - pm:request-2026-11-25-teams-intake.md "in a 1:1 chat, in the chat itself;"
+```
+
+#### legal-request.answer-an-edited-post.r.where-the-slack-note-goes · Where the private note is sent in Slack
+**When** the edited Slack message is in a channel or a thread, **the system shall** send the private note in the thread of the edited message, as a message only the person sees; when it is in the person's direct message with Clavia, it is sent in that direct message.
+
+```rule
+id: legal-request.answer-an-edited-post.r.where-the-slack-note-goes
+ears: event
+uses: [legal-request.f.thread]
+cases: [outside]
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: [q.legal-request-slack-where-the-edit-note-goes]
+level: edge
+feature: feat.intake-channels.scope.slack-no-editing-after-submission
+examples: [legal-request.answer-an-edited-post.x.dev-edits-his-slack-message]
+proofs: []
+sources:
+  - pm:request-2026-11-27-slack-edited-message.md "Clavia sends them a private note"
+  - pm:request-2026-11-27-slack-edited-message.md "reply here and I'll add it"
+  - pm:answers.md "in the thread of the edited message, as a message only they see"
 ```
 
 #### legal-request.answer-an-edited-post.r.an-edit-before-it-is-raised · An edit of a message still waiting on the confirm card
@@ -115,6 +150,7 @@ proofs: []
 sources:
   - pm:request-2026-11-25-teams-intake.md "only when the person gives the details in a message, in a channel or a chat."
   - pm:answers.md "the card stays as Clavia read the first words, and the person can press Not now and ask again"
+  - pm:request-2026-11-27-slack-edited-message.md "Same as Teams (Recommended)"
 ```
 
 #### legal-request.answer-an-edited-post.r.a-gone-request-gets-no-note · An edit of a post whose request is gone gets nothing
@@ -133,6 +169,7 @@ examples: [legal-request.answer-an-edited-post.x.the-request-was-deleted, legal-
 proofs: []
 sources:
   - pm:answers.md "nothing, with no reply"
+  - pm:request-2026-11-27-slack-edited-message.md "Same as Teams (Recommended)"
 ```
 
 #### legal-request.answer-an-edited-post.r.a-second-edit · A second edit of the same post
@@ -148,11 +185,12 @@ status: decided
 decision: dec.2026-10-27.pm-is-the-reference
 questions: [q.legal-request-teams-an-edit-before-the-request-is-raised]
 level: edge
-examples: [legal-request.answer-an-edited-post.x.priya-edits-her-post]
+examples: [legal-request.answer-an-edited-post.x.priya-edits-her-post, legal-request.answer-an-edited-post.x.dev-edits-his-slack-message]
 proofs: []
 sources:
   - pm:request-2026-11-25-teams-intake.md "If the person edits their original post, the request doesn't change."
   - pm:answers.md "a second edit gets the note again"
+  - pm:request-2026-11-27-slack-edited-message.md "Same as Teams (Recommended)"
 ```
 
 ## 3. Examples
@@ -169,6 +207,21 @@ then:
   - RQ-2301 still says due Friday, and its details are the words she first wrote
   - Priya, and nobody else, gets Clavia's note that RQ-2301 is already with legal and to reply with anything new (where: q.legal-request-teams-where-the-edit-note-goes, recommended - her 1:1 chat with Clavia, naming RQ-2301)
   - read back: RQ-2301's Activity holds no new line, and the post's other readers see no note
+proof: none
+```
+
+```example
+id: legal-request.answer-an-edited-post.x.dev-edits-his-slack-message
+rules: [legal-request.answer-an-edited-post.r.an-edit-changes-nothing, legal-request.answer-an-edited-post.r.a-private-note-says-it-is-with-legal, legal-request.answer-an-edited-post.r.where-the-slack-note-goes, legal-request.answer-an-edited-post.r.a-second-edit]
+case: outside
+states: []
+given:
+  - RQ-2310 was raised in Slack from Dev's message in #sales-deals, "@Clavia review the Brightline order form, due Friday"
+when: Dev edits the message to say "due Thursday", then edits it again to add "and the DPA"
+then:
+  - RQ-2310 still says due Friday, and its details are the words he first wrote
+  - after each edit, Dev, and nobody else, gets Clavia's note "RQ-2310 is already with legal, so editing this message doesn't change it. If something has changed, reply here and I'll add it.", marked Only visible to you (in the thread of his message)
+  - read back: RQ-2310's Activity holds no new line, and the channel's other members see no note
 proof: none
 ```
 
@@ -213,7 +266,7 @@ None: the request is already raised; nobody is part way through anything this ch
 | legal-request.answer-an-edited-post.k.same-time | same-time | legal-request.answer-an-edited-post.r.a-second-edit |
 | legal-request.answer-an-edited-post.k.copy | copy | n/a: nothing is stored, so nothing can be copied |
 | legal-request.answer-an-edited-post.k.outside | outside | legal-request.answer-an-edited-post.r.a-private-note-says-it-is-with-legal |
-| legal-request.answer-an-edited-post.k.who-may | who-may | n/a: Teams lets only the post's author edit it, and the note goes only to that person |
+| legal-request.answer-an-edited-post.k.who-may | who-may | n/a: Teams and Slack let only the author of a post or message edit it, and the note goes only to that person |
 | legal-request.answer-an-edited-post.k.time | time | n/a: an edit at any time after the request is raised gets the same note; nothing waits |
 | legal-request.answer-an-edited-post.k.empty-input | empty-input | legal-request.answer-an-edited-post.r.an-edit-changes-nothing |
 | legal-request.answer-an-edited-post.k.deleted-link | deleted-link | legal-request.answer-an-edited-post.r.a-gone-request-gets-no-note |
@@ -222,10 +275,10 @@ None: the request is already raised; nobody is part way through anything this ch
 | legal-request.answer-an-edited-post.k.outside-value | outside-value | legal-request.answer-an-edited-post.r.a-private-note-says-it-is-with-legal |
 | legal-request.answer-an-edited-post.k.outside-must-not-hold | outside-must-not-hold | legal-request.read-channel-ask.r.what-a-reply-must-not-hold |
 | legal-request.answer-an-edited-post.k.part-done | part-done | n/a: it writes nothing; it sends one note |
-| legal-request.answer-an-edited-post.k.call-fails | call-fails | n/a: it writes nothing; a note Teams refuses is not sent, and the request is unchanged either way |
+| legal-request.answer-an-edited-post.k.call-fails | call-fails | n/a: it writes nothing; a note Teams or Slack refuses is not sent, and the request is unchanged either way |
 
 ## 7. Screen text that must match
-None: the note is drawn by Teams, not by the app. Its words are in the rules above.
+None: the note is drawn by Teams or Slack, not by the app. Its words are in the rules above.
 
 ## 8. Open questions
 
@@ -255,4 +308,18 @@ level: edge
 who: the PM, Nishtha Sharma
 status: answered
 answer: the first option, the recommended one, Nishtha Sharma on 2026-11-25 - pm:answers.md "the card stays as Clavia read the first words, and the person can press Not now and ask again; a second edit gets the note again"
+```
+
+```question
+id: q.legal-request-slack-where-the-edit-note-goes
+blocks: [legal-request.answer-an-edited-post.r.where-the-slack-note-goes]
+ask: In Slack, when the person edits a message in a channel or a thread that raised a request, where does the private note go? Slack can show a message to one person only inside a conversation (Only visible to you), and such a message is not kept: it is gone after a reload or on another device.
+options: [in the thread of the edited message, as a message only they see (the Slack prototype's way); in their direct message with Clavia, naming the request; in the thread as a message only they see, and in their direct message with Clavia when Slack refuses that]
+recommended: in the thread of the edited message, as a message only they see (the Slack prototype's way)
+default_if_no_answer: in the thread of the edited message, as a message only they see (the Slack prototype's way)
+door: two-way
+level: edge
+who: the PM, Nishtha Sharma
+status: answered
+answer: the first option, the recommended one, Nishtha Sharma on 2026-11-27 - pm:answers.md "in the thread of the edited message, as a message only they see"
 ```
