@@ -6,15 +6,15 @@
     "react/jsx-runtime"
   ],
   "entries": {
-    "hooks/object": "https://cdn.unifyapps.com/lib/app-builder-sdk/qa/hooks/object-DpUVMlBW.js",
-    "hooks/user": "https://cdn.unifyapps.com/lib/app-builder-sdk/qa/hooks/user-Dtws38Gj.js",
-    "hooks/upload": "https://cdn.unifyapps.com/lib/app-builder-sdk/qa/hooks/upload-euKEDpPw.js",
-    "hooks/workflow": "https://cdn.unifyapps.com/lib/app-builder-sdk/qa/hooks/workflow-Btm4f78S.js",
-    "hooks/permissions": "https://cdn.unifyapps.com/lib/app-builder-sdk/qa/hooks/permissions-TILCSBjp.js",
-    "hooks/copilot": "https://cdn.unifyapps.com/lib/app-builder-sdk/qa/hooks/copilot-BRg83tm1.js",
-    "hooks/auth": "https://cdn.unifyapps.com/lib/app-builder-sdk/qa/hooks/auth-CEo6tBkR.js",
-    "index": "https://cdn.unifyapps.com/lib/app-builder-sdk/qa/index-B-8Ak7LL.js",
-    "session-chat": "https://cdn.unifyapps.com/lib/app-builder-sdk/qa/session-chat-CeE-zUJK.js"
+    "hooks/object": "https://cdn.unifyapps.com/lib/app-builder-sdk/uat/hooks/object-dpCqfmpm.js",
+    "hooks/user": "https://cdn.unifyapps.com/lib/app-builder-sdk/uat/hooks/user-BMsXKM58.js",
+    "hooks/upload": "https://cdn.unifyapps.com/lib/app-builder-sdk/uat/hooks/upload-hjBxw3Yd.js",
+    "hooks/workflow": "https://cdn.unifyapps.com/lib/app-builder-sdk/uat/hooks/workflow-BVpwNiRe.js",
+    "hooks/permissions": "https://cdn.unifyapps.com/lib/app-builder-sdk/uat/hooks/permissions-UJS1IaOu.js",
+    "hooks/copilot": "https://cdn.unifyapps.com/lib/app-builder-sdk/uat/hooks/copilot-ScnYZS7-.js",
+    "hooks/auth": "https://cdn.unifyapps.com/lib/app-builder-sdk/uat/hooks/auth-DMNj7dP1.js",
+    "index": "https://cdn.unifyapps.com/lib/app-builder-sdk/uat/index-rE89DG7O.js",
+    "session-chat": "https://cdn.unifyapps.com/lib/app-builder-sdk/uat/session-chat-B2SiBCN4.js"
   },
   "needs": {
     "hooks/object": {
@@ -73,7 +73,7 @@
         "react-dom",
         "react/jsx-runtime"
       ],
-      "stylesheet": "https://cdn.unifyapps.com/lib/app-builder-sdk/qa/a/app-builder-sdk-m0F5lHWV.css"
+      "stylesheet": "https://cdn.unifyapps.com/lib/app-builder-sdk/uat/a/app-builder-sdk-yXeVenUn.css"
     }
   }
 }
