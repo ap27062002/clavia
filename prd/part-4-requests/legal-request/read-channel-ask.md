@@ -30,6 +30,8 @@ that came through a doorway. It has the sender matched to a user (legal-request.
 whether the message was for legal. Then it reads which kind of ask it is: an agreement or a
 negotiation, or a general ask. It says in the thread what it read, and waits. Nothing is raised here.
 
+- An agreement or a negotiation that leaves out what a contract request needs is first asked for it
+  in the thread (legal-request.ask-for-missing-details).
 - An agreement or a negotiation that the person lets stand goes to legal-request.raise-from-channel.
 - A general ask goes to legal-request.answer-channel-ask.
 - A reading the words do not plainly pick asks the person which it is.
@@ -42,7 +44,7 @@ legal-request.read-channel-ask.r.what-a-reply-must-not-hold stands beside it unc
 ## 2. Rules
 
 #### legal-request.read-channel-ask.r.legals-own-channel-asks-first · In legal's own channel, the first reply asks only whether the message was for legal
-**When** a message arrives in legal's own channel, **the system shall** reply in a thread under it asking only whether the message was for legal, and **shall** read which kind of ask it is once somebody in that thread says yes.
+**When** a message arrives in legal's own channel, in Slack or in legal's own Teams channel, named by a Legal Admin, **the system shall** reply in a thread under it asking only whether the message was for legal, and **shall** read which kind of ask it is once somebody in that thread says yes.
 
 ```rule
 id: legal-request.read-channel-ask.r.legals-own-channel-asks-first
@@ -51,16 +53,20 @@ uses: [legal-request.f.where]
 cases: [outside]
 states: []
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-11-25.every-message-in-teams-legal-requests-is-asked-about
 questions: []
 examples: [legal-request.read-channel-ask.x.chatter-in-ask-legal, legal-request.read-channel-ask.x.yes-it-was-for-legal]
 proofs: []
 sources:
   - pm:answers.md "every message in legal's own channel starts a thread Clavia replies in, and the reply asks whether this was for legal"
+  - pm:answers.md "every message there starts a reply from Clavia asking whether it was for legal, as in Slack's channel of legal's own"
   - pm:answers.md "one reply that asks only whether the message was for legal, and the reading she already ruled on takes it from there"
+  - pm:request-2026-11-25-teams-intake.md "okay then keep the same legal reuest thing in teams too with slack rules applied for how many can be created and all of that"
 ```
 
 Which channel is legal's own is set when Slack is connected: legal-intake-settings.connect-slack.
+In Teams it is set the same way when Teams is connected
+(legal-intake-settings.connect-teams.r.which-channel-is-legals-own, dec.2026-11-25.legals-own-teams-channel-on-slacks-rules-and-no-tab).
 
 #### legal-request.read-channel-ask.r.reads-which-kind-of-ask · The first step is to tell an agreement or a negotiation from a general ask
 **When** an ask is read, **the system shall** decide first whether it is an agreement or a negotiation, or a general ask, and **shall** let that one reading decide what happens next.
@@ -120,7 +126,9 @@ sources:
 ```
 
 How it looks: for an agreement or a negotiation, the reading is the confirm, one message laid out as
-legal-request.raise-from-channel.r.the-confirm-shows-title-type-and-details describes. For a tag
+legal-request.raise-from-channel.r.the-confirm-shows-title-type-and-details describes; when the ask
+leaves out what a contract request needs, the reading is first Clavia's ask for it, whose lead line
+names what it read (legal-request.ask-for-missing-details.r.asks-for-what-is-missing). For a tag
 with no words the prototype has only a help line, which is not taken: her answer is the question
 what the person needs.
 
@@ -237,8 +245,8 @@ given:
   - #ask-legal is legal's own channel; Clavia asked "Was this for legal?" under Omar's message "need the Globex MSA reviewed"
 when: Omar replies "yes"
 then:
-  - Clavia reads the message and says "I read this as an agreement to review: the Globex MSA. Raise it as a request?"
-  - read back: the thread now holds the question and the reading, and still no request
+  - Clavia reads it as an agreement to review, the Globex MSA, and before this goes to legal asks whether it is our paper or Globex's and whether there is a due date (legal-request.ask-for-missing-details)
+  - read back: the thread now holds the question and that ask, and still no request
 proof: none
 ```
 
@@ -251,7 +259,7 @@ given:
   - Slack is connected
 when: Priya tags the app with "@Clavia we need an NDA with Acme"
 then:
-  - Clavia replies "I read this as an agreement: an NDA with Acme. Raise it as a request?"
+  - Clavia replies with what it read, an NDA with Acme, and before this goes to legal asks whether it is our paper or Acme's and whether there is a due date (legal-request.ask-for-missing-details)
   - nothing is raised, and nothing is answered
   - read back: the Intake list shows no request for Acme until Priya says yes
 proof: none

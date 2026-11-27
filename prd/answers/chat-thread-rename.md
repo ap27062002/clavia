@@ -102,7 +102,7 @@ None: no history rule names this action.
 - **outside**: n/a, for a conversation of the chat store nothing leaves the browser, and nothing outside the page is told the name changed.
 - **same-time**: n/a, one person, one dialog. The dialog is the only way in, and only one can be open at a time, because it dims the page behind it.
 - **time**: n/a, the name changes at once, in the header.
-- **who-may**: [chat-thread.r.only-the-starter-may-read-it](../part-1-chat/chat-thread/00-about.md) · Only the person who started a conversation may read it, and only they can let anybody else in (decided).
+- **who-may**: [chat-thread.r.only-the-starter-may-read-it](../part-1-chat/chat-thread/00-about.md) · Only the person who started a conversation may read it, and only they can let anybody else in, outside a template's conversation (decided).
 
 ## 8. Where the screen says something else
 
@@ -110,7 +110,7 @@ None: no row on its page says the screen and the system disagree.
 
 ## 9. Rules on other pages that decide part of this
 
-- [chat-thread.r.only-the-starter-may-read-it](../part-1-chat/chat-thread/00-about.md) · Only the person who started a conversation may read it, and only they can let anybody else in (decided).
+- [chat-thread.r.only-the-starter-may-read-it](../part-1-chat/chat-thread/00-about.md) · Only the person who started a conversation may read it, and only they can let anybody else in, outside a template's conversation (decided).
 
 ## 10. Open questions on the way
 

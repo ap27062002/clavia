@@ -317,6 +317,17 @@ from the moment the first one lands. The agent's draft path does send both, and 
 and the count is right. q.legal-intake-settings-create-document-count-is-a-promise asks which of the
 two ways is the one to keep.
 
+**Which templates it drafts from.** Only Published templates, each from its last published version
+(legal-template.r.drafts-come-from-the-published-version), their blanks filled as Intake fills them today;
+a template picked and since Archived or deleted is
+no longer available, and nothing is raised (legal-request.r.a-picked-template-that-is-gone). Today the run reads
+the templates by their `live` flag. It also picks a template itself at submit, for a chat draft on our paper that
+has none, from the same fixed map of request types the update run uses
+(`be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_49.json "if (pick && live.contains(pick)) { tplIds = [pick]; picked = pick }"`).
+That map goes (dec.2026-11-26.clavia-offers-the-template-that-fits): the template is the one Clavia picked in the
+chat, or the person, and the submit adds none of its own
+(legal-request.legal-intake-update-draft.r.submit-with-ai-picks-the-template-that-fits).
+
 #### legal-intake-settings.legal-intake-create-request.r.writes-two-lines · Every new request opens its thread with two lines, one from the submitter and one from Clavia
 **When** a request is stored, **the system shall** write two lines on its activity thread: a submitted line recorded as the submitter, naming the files that came with it, and, a second later, a line recorded as Clavia carrying the routing sentence and saying who the request went to or that it went to nobody.
 
@@ -1151,7 +1162,7 @@ proof: none
 | id | link | answer | what happens to the linked thing | rule | status | source |
 |---|---|---|---|---|---|---|
 | legal-intake-settings.legal-intake-create-request~legal-request.l.submitter | legal-request.l.submitter | keep | the platform's own user record is never written: the run takes the signed-in person's handle from the run context and copies it onto the request it makes, and reads no row to do it | n/a: the target of this key is outside this app and nothing of it is touched; q.legal-request-platform-user-target asks what stands behind the key | today | be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_49.json "Map submitter = [userId: channelAsk ? str(p.submitterUserId) : userId, name: str(p.submitterName) ?: userName" |
-| legal-intake-settings.legal-intake-create-request~legal-request.l.templates | legal-request.l.templates | keep | a template row is read for its key and its live flag and is never written; ticking it on a request changes nothing about the template itself, and the first draft made from it is a document of its own | n/a: the template row itself is not touched | today | be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_49.json "legal_template" |
+| legal-intake-settings.legal-intake-create-request~legal-request.l.templates | legal-request.l.templates | keep | a template row is read for its key and whether it is offered, its live flag today and its Published status once Templates is built (legal-template.c.is-offered), and is never written; ticking it on a request changes nothing about the template itself, and the first draft made from it, from its last published version, is a document of its own | n/a: the template row itself is not touched | today | be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_49.json "legal_template" |
 | legal-intake-settings.legal-intake-create-request~legal-activity.l.request | legal-activity.l.request | keep | the two lines this run opens the thread with are given the id of the request it has just written, and the request row is not read or changed again to attach them | n/a: the request row is not touched by the pointer; what the request itself gets is in writes_fields | today | be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_49.json "asMap(a) + [requestId: requestId]" |
 | legal-intake-settings.legal-intake-create-request~legal-activity.l.who | legal-activity.l.who | copy | whoever the run is acting as is copied into each of the two lines rather than pointed at, so the lines read the same for ever afterwards however the platform user behind them changes; the Clavia line carries no handle at all | legal-intake-settings.legal-intake-create-request.r.writes-two-lines | today | be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_49.json "acts << [who: submitter, ev: 'submit'" |
 

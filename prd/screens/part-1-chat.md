@@ -36,7 +36,9 @@ Restore this version, is gone from the code since the playbook parity pass of 20
 part nobody has written. Their rows are here, each with its own quote, marked `other part: <folder>`
 in the where cell. They are here rather than nowhere because an action's `started_from` has to name a
 control that exists, and a part with no screens page can define none. The id does not migrate when
-that part is written: re-owning one needs an `old_ids:` rename.
+that part is written: re-owning one needs an `old_ids:` rename. One of the six, the template page's
+Create Draft, stays here under its own id: Use Template is the Intake part's, as it already stands
+(Hitansh Chandra, 2026-11-27), so part 3 does not take its row.
 
 One control that starts an action of this part is **already defined on
 [part-4-requests.md](part-4-requests.md)** and is deliberately not repeated here:
@@ -51,9 +53,9 @@ Both rows stay on part-4-requests.md, which is the part that owns what they do n
 
 | control | words shown | answer page |
 |---|---|---|
-| screen.bot-turn.artifact-card | the carded thing's name, with a line under it | [answers/canvas-open-playbook.md](../answers/canvas-open-playbook.md) or [answers/canvas-open-request.md](../answers/canvas-open-request.md) |
+| screen.bot-turn.artifact-card | the carded thing's name, with a line under it | [answers/canvas-open-playbook.md](../answers/canvas-open-playbook.md) or [answers/canvas-open-request.md](../answers/canvas-open-request.md) or [answers/canvas-open-template.md](../answers/canvas-open-template.md) |
 | screen.bot-turn.clause-chip | a small clause chip, such as §3 or Preamble | [answers/canvas-open-the-clause-a-chip-cites.md](../answers/canvas-open-the-clause-a-chip-cites.md) |
-| screen.bot-turn.follow-up | one follow-up, in its own words, in the Suggestions list | [answers/chat-turn-press-a-suggestion.md](../answers/chat-turn-press-a-suggestion.md) |
+| screen.bot-turn.follow-up | one follow-up, in its own words, in the Suggestions list | [answers/chat-turn-press-a-suggestion.md](../answers/chat-turn-press-a-suggestion.md) or [answers/legal-template-describe.md](../answers/legal-template-describe.md) or [answers/legal-template-edit-with-chat.md](../answers/legal-template-edit-with-chat.md) |
 | screen.bot-turn.output-card | the output's icon, title, type and formats, with an Open or Close toggle | [answers/canvas-open-an-output-from-its-card.md](../answers/canvas-open-an-output-from-its-card.md) |
 | screen.bot-turn.suggestion | the suggested question, in its own words, under the heading Suggestions | [answers/chat-thread-ask.md](../answers/chat-thread-ask.md) |
 | screen.canvas.back | Back to Playbooks (the aria-label and the title) | [answers/canvas-close.md](../answers/canvas-close.md) |
@@ -65,10 +67,11 @@ Both rows stay on part-4-requests.md, which is the part that owns what they do n
 | screen.canvas.route-change | no words: nobody presses it | [answers/canvas-close.md](../answers/canvas-close.md) |
 | screen.canvas.version-pick | one version: v<n>, its own title, and the day and time it was taken, or Latest on the newest | [answers/canvas-set-version.md](../answers/canvas-set-version.md) |
 | screen.composer.enter | Enter, without Shift | [answers/chat-thread-ask.md](../answers/chat-thread-ask.md) |
-| screen.composer.send | Send (the aria-label), and it is off until there is something to send | [answers/chat-thread-ask.md](../answers/chat-thread-ask.md) |
+| screen.composer.send | Send (the aria-label), and it is off until there is something to send, and, in a template's chat, while Clavia is still working (chat-thread.ask.r.a-template-chat-keeps-a-typed-message-in-the-box) | [answers/chat-thread-ask.md](../answers/chat-thread-ask.md) or [answers/legal-template-describe.md](../answers/legal-template-describe.md) or [answers/legal-template-edit-with-chat.md](../answers/legal-template-edit-with-chat.md) |
 | screen.confirm-delete-clause.delete | Delete | [answers/obj-lb-playbook-clause-remove.md](../answers/obj-lb-playbook-clause-remove.md) |
 | screen.confirm-delete-playbook.delete | Delete, under This will permanently delete “<name>” with its clauses and versions, even if it was published or a contract uses it. | [answers/obj-lb-playbook-lb-playbook-archive-delete.md](../answers/obj-lb-playbook-lb-playbook-archive-delete.md) |
 | screen.confirm-delete-section.delete | Delete, under This will delete “<section>” and the <n> clauses in it. | [answers/obj-lb-playbook-clause-remove.md](../answers/obj-lb-playbook-clause-remove.md) |
+| screen.create-template-page.send | Send, on once there is text or a file | [answers/legal-template-describe.md](../answers/legal-template-describe.md) |
 | screen.deployments.disconnect | Disconnect | [answers/legal-intake-settings-disconnect-channel.md](../answers/legal-intake-settings-disconnect-channel.md) |
 | screen.deployments.gmail-connect | Connect, and Connect Gmail to set the intake inbox and choose who is always copied on replies. above it | [answers/legal-intake-settings-connect-gmail-mailbox.md](../answers/legal-intake-settings-connect-gmail-mailbox.md) |
 | screen.deployments.slack-connect | Finish setup | [answers/legal-intake-settings-connect-slack.md](../answers/legal-intake-settings-connect-slack.md) |
@@ -93,6 +96,22 @@ Both rows stay on part-4-requests.md, which is the part that owns what they do n
 | screen.document-editor.tag-pick | one Intake request, with the likely matches first | [answers/canvas-tag-a-document-to-a-request.md](../answers/canvas-tag-a-document-to-a-request.md) |
 | screen.document-editor.track-changes | Track changes, a toggle | [answers/canvas-switch-show-or-track-changes.md](../answers/canvas-switch-show-or-track-changes.md) |
 | screen.document-editor.view-playbook-clause | View playbook clause | [answers/canvas-open-the-clause-a-chip-cites.md](../answers/canvas-open-the-clause-a-chip-cites.md) |
+| screen.extract-contracts-dialog.continue-in-chat | Continue in Chat, off with no files | [answers/legal-template-extract.md](../answers/legal-template-extract.md) |
+| screen.google-docs-sidebar.add-comment | Add comment | [answers/google-docs-add-on-apply-suggestion.md](../answers/google-docs-add-on-apply-suggestion.md) |
+| screen.google-docs-sidebar.add-missing | Add as tracked change, Add without tracking, Add with comment | [answers/google-docs-add-on-apply-suggestion.md](../answers/google-docs-add-on-apply-suggestion.md) |
+| screen.google-docs-sidebar.apply-tracked | Apply as tracked change | [answers/google-docs-add-on-apply-suggestion.md](../answers/google-docs-add-on-apply-suggestion.md) |
+| screen.google-docs-sidebar.apply-untracked | Apply without tracking | [answers/google-docs-add-on-apply-suggestion.md](../answers/google-docs-add-on-apply-suggestion.md) |
+| screen.google-docs-sidebar.apply-with-comment | Apply with comment | [answers/google-docs-add-on-apply-suggestion.md](../answers/google-docs-add-on-apply-suggestion.md) |
+| screen.google-docs-sidebar.ask-card-apply | Apply, with the same menu as a Playbook card | [answers/google-docs-add-on-apply-suggestion.md](../answers/google-docs-add-on-apply-suggestion.md) |
+| screen.google-docs-sidebar.ask-card-undo | Undo | [answers/google-docs-add-on-undo-suggestion.md](../answers/google-docs-add-on-undo-suggestion.md) |
+| screen.google-docs-sidebar.ask-send | the composer, sent with Send or Enter | [answers/google-docs-add-on-ask-clavia.md](../answers/google-docs-add-on-ask-clavia.md) |
+| screen.google-docs-sidebar.edit-with-ai | Edit with AI | [answers/google-docs-add-on-refine-suggestion.md](../answers/google-docs-add-on-refine-suggestion.md) |
+| screen.google-docs-sidebar.rerun | Re-run playbook | [answers/google-docs-add-on-run-playbook.md](../answers/google-docs-add-on-run-playbook.md) |
+| screen.google-docs-sidebar.run | Run | [answers/google-docs-add-on-run-playbook.md](../answers/google-docs-add-on-run-playbook.md) |
+| screen.google-docs-sidebar.run-another | Run another playbook | [answers/google-docs-add-on-run-playbook.md](../answers/google-docs-add-on-run-playbook.md) |
+| screen.google-docs-sidebar.sign-in | Sign in | [answers/google-docs-add-on-sign-in.md](../answers/google-docs-add-on-sign-in.md) |
+| screen.google-docs-sidebar.their-accept | Accept changes, on the other side's suggestions, turning into Undo once pressed | [answers/google-docs-add-on-settle-their-suggestion.md](../answers/google-docs-add-on-settle-their-suggestion.md) |
+| screen.google-docs-sidebar.undo | Undo, after an apply | [answers/google-docs-add-on-undo-suggestion.md](../answers/google-docs-add-on-undo-suggestion.md) |
 | screen.intake-list.assignee-option | one Legal-side user's name | [answers/legal-activity-legal-intake-update-field.md](../answers/legal-activity-legal-intake-update-field.md) |
 | screen.intake-list.assignee-reroute | Run the routing rules again | [answers/obj-lb-request-lb-intake-route-request.md](../answers/obj-lb-request-lb-intake-route-request.md) |
 | screen.intake-list.due-button | the due date, for example 20 Nov 2026, or Set a date | [answers/legal-activity-legal-intake-update-field.md](../answers/legal-activity-legal-intake-update-field.md) |
@@ -143,6 +162,9 @@ Both rows stay on part-4-requests.md, which is the part that owns what they do n
 | screen.project-page.open-playbook | the item's own name | [answers/canvas-open-playbook.md](../answers/canvas-open-playbook.md) |
 | screen.publish-playbook-dialog.link-name | the link name after /playbooks/; fixed after the first publish | [answers/obj-lb-playbook-set-link-name.md](../answers/obj-lb-playbook-set-link-name.md) |
 | screen.publish-playbook-dialog.publish-changes-publish | Publish, Publish Changes, Publishing… while it runs; held back with a reason in its tooltip, left out when the line under the URL already gives the same reason | [answers/obj-lb-playbook-set-link-name.md](../answers/obj-lb-playbook-set-link-name.md) or [answers/obj-lb-playbook-set-audience.md](../answers/obj-lb-playbook-set-audience.md) or [answers/obj-lb-playbook-version-lb-playbook-publish.md](../answers/obj-lb-playbook-version-lb-playbook-publish.md) |
+| screen.question-card.key | 1 to 4 pick an option, Enter moves on | [answers/chat-thread-ask.md](../answers/chat-thread-ask.md) |
+| screen.question-card.next | Next, or on the last question the flow's own word: Draft It in Describe, Next in Upload and Extract (conv.template-drafting.r.the-last-button-says-draft-it-or-next) | [answers/chat-thread-ask.md](../answers/chat-thread-ask.md) |
+| screen.question-card.skip | Skip | [answers/chat-thread-ask.md](../answers/chat-thread-ask.md) |
 | screen.rename-chat.enter | Enter | [answers/chat-thread-rename.md](../answers/chat-thread-rename.md) |
 | screen.rename-chat.update | Update, drawn off while the field is empty or a save is running | [answers/chat-thread-rename.md](../answers/chat-thread-rename.md) |
 | screen.rename-playbook-dialog.name | Playbook name (the aria-label); Untitled playbook when empty | [answers/obj-lb-playbook-rename.md](../answers/obj-lb-playbook-rename.md) |
@@ -236,6 +258,7 @@ Both rows stay on part-4-requests.md, which is the part that owns what they do n
 | screen.settings.general-full-name | Full Name, a box holding the saved full name, or the platform username when none is saved; Enter  full name when empty | [answers/ai-agent-user-setting-save-profile-field.md](../answers/ai-agent-user-setting-save-profile-field.md) |
 | screen.settings.general-instructions | Instructions for Clavia, with Clavia will keep these instructions in mind across all chats under it, and a box holding the saved instructions | [answers/ai-agent-user-setting-save-profile-field.md](../answers/ai-agent-user-setting-save-profile-field.md) |
 | screen.settings.get-app-add-in | Download, on the Add-In card | [answers/office-add-in-download-file.md](../answers/office-add-in-download-file.md) |
+| screen.settings.notifications-digest | two switches, each on until the person turns it off: Daily digest, with the time it arrives, a time of day the person picks to the minute, 9:00 until they pick one; and the assignment message | [answers/ai-agent-user-setting-set-digest-time.md](../answers/ai-agent-user-setting-set-digest-time.md) |
 | screen.settings.skills-add-upload | Upload Skill, Add .md, .zip, or .skill file under it | [answers/skill-create-skill.md](../answers/skill-create-skill.md) |
 | screen.settings.skills-create-submit | Create a skill, Give your skill a name and help agents understand when to use it.; Skill name (with the hint `e.g. Lead Qualifier`) and Description, each label followed by a red required mark *, Cancel and Create skill, off until both boxes hold text; Creating… while it saves; a refusal in red under the boxes | [answers/skill-create-skill.md](../answers/skill-create-skill.md) |
 | screen.settings.skills-delete-confirm | Delete Skill, Are you sure you want to delete this skill?, Cancel and Delete in red; Deleting… while it runs; a refusal in red | [answers/skill-delete-skill.md](../answers/skill-delete-skill.md) |
@@ -243,14 +266,49 @@ Both rows stay on part-4-requests.md, which is the part that owns what they do n
 | screen.share-playbook-dialog.general-access | Restricted, or Everyone at the workspace | [answers/obj-lb-playbook-set-audience.md](../answers/obj-lb-playbook-set-audience.md) |
 | screen.share-playbook-dialog.invite | Invite, after Invite people | [answers/obj-lb-playbook-set-audience.md](../answers/obj-lb-playbook-set-audience.md) |
 | screen.share-playbook-dialog.remove-access | Remove access, under a person's Viewer | [answers/obj-lb-playbook-set-audience.md](../answers/obj-lb-playbook-set-audience.md) |
+| screen.template-clone-dialog.clone | Clone, off while the name is empty; Enter clones | [answers/legal-template-clone.md](../answers/legal-template-clone.md) |
+| screen.template-comments.comment-send | Send, or Enter, on a new comment | [answers/legal-template-comment-add.md](../answers/legal-template-comment-add.md) |
+| screen.template-comments.reply-send | Enter in the Reply box, or its send arrow | [answers/legal-template-comment-reply.md](../answers/legal-template-comment-reply.md) |
+| screen.template-comments.thread-reopen | Reopen thread | [answers/legal-template-comment-reopen.md](../answers/legal-template-comment-reopen.md) |
+| screen.template-comments.thread-resolve | Resolve thread | [answers/legal-template-comment-resolve.md](../answers/legal-template-comment-resolve.md) |
+| screen.template-delete-dialog.delete | Delete, shown as dangerous | [answers/legal-template-delete.md](../answers/legal-template-delete.md) |
+| screen.template-page.archive | Archive | [answers/legal-template-archive.md](../answers/legal-template-archive.md) |
 | screen.template-page.create-draft | Create Draft | [answers/chat-thread-seed.md](../answers/chat-thread-seed.md) |
-| screen.templates-list.edit-template | "Edit" | [answers/legal-template-update.md](../answers/legal-template-update.md) |
-| screen.templates-list.new-template | "New Template" | [answers/legal-template-create.md](../answers/legal-template-create.md) |
-| screen.templates-list.open-in-word | "Open in Word" | [answers/legal-template-open-in-editor.md](../answers/legal-template-open-in-editor.md) |
-| screen.templates-list.publish | "Publish" | [answers/legal-template-update.md](../answers/legal-template-update.md) |
+| screen.template-page.detail-jurisdiction-option | a jurisdiction or a region, with its flag | [answers/legal-template-set-detail.md](../answers/legal-template-set-detail.md) |
+| screen.template-page.detail-language-option | a language | [answers/legal-template-set-detail.md](../answers/legal-template-set-detail.md) |
+| screen.template-page.detail-status-option | Draft, Published or Archived, as the changes the row offers | [answers/legal-template-archive.md](../answers/legal-template-archive.md) or [answers/legal-template-restore.md](../answers/legal-template-restore.md) |
+| screen.template-page.detail-type-option | a contract type | [answers/legal-template-set-detail.md](../answers/legal-template-set-detail.md) |
+| screen.template-page.edit-with-chat | Edit with Chat | [answers/chat-thread-template-thread.md](../answers/chat-thread-template-thread.md) |
+| screen.template-page.field-list-create | Create “<words>” | [answers/legal-template-field-add.md](../answers/legal-template-field-add.md) |
+| screen.template-page.field-menu-delete | Delete | [answers/legal-template-field-delete.md](../answers/legal-template-field-delete.md) |
+| screen.template-page.field-menu-rename | Rename | [answers/legal-template-field-rename.md](../answers/legal-template-field-rename.md) |
+| screen.template-page.field-rename | a pencil (Rename) | [answers/legal-template-field-rename.md](../answers/legal-template-field-rename.md) |
+| screen.template-page.open-in-word | Open in Word | [answers/legal-template-open-in-editor.md](../answers/legal-template-open-in-editor.md) |
+| screen.template-page.placeholder-delete | Delete Placeholder | [answers/legal-template-field-delete-placeholder.md](../answers/legal-template-field-delete-placeholder.md) |
+| screen.template-page.placeholder-rename | the field's name, in a box | [answers/legal-template-field-rename.md](../answers/legal-template-field-rename.md) |
+| screen.template-page.placeholder-style-option | Square brackets (default), Parentheses, Curly braces, Double braces or Merge fields, each with how it looks | [answers/legal-template-set-placeholder-style.md](../answers/legal-template-set-placeholder-style.md) |
+| screen.template-page.rename | Rename | [answers/legal-template-update.md](../answers/legal-template-update.md) |
+| screen.template-page.restore | Restore | [answers/legal-template-restore.md](../answers/legal-template-restore.md) |
+| screen.template-page.suggestion-accept | Accept, on a suggestion's mark, or for all of one Editor's | [answers/legal-template-suggestion-accept.md](../answers/legal-template-suggestion-accept.md) |
+| screen.template-page.suggestion-reject | Reject, on a suggestion's mark, or for all of one Editor's | [answers/legal-template-suggestion-reject.md](../answers/legal-template-suggestion-reject.md) |
+| screen.template-page.title | the template's name, as the title of the document | [answers/legal-template-update.md](../answers/legal-template-update.md) |
+| screen.template-page.version-band-restore | Restore this version | [answers/legal-template-restore-a-version.md](../answers/legal-template-restore-a-version.md) |
+| screen.template-page.wording | the wording, laid out as its Word file | [answers/legal-template-update.md](../answers/legal-template-update.md) |
+| screen.template-publish-box.publish | Publish v1, or Publish v5 (the next number) | [answers/legal-template-version-publish.md](../answers/legal-template-version-publish.md) |
+| screen.template-share-dialog.add-person | a box to add people by name | [answers/legal-template-share.md](../answers/legal-template-share.md) |
+| screen.template-share-dialog.remove | remove | [answers/legal-template-share.md](../answers/legal-template-share.md) |
+| screen.template-share-dialog.role-option | Editor or Commenter | [answers/legal-template-share.md](../answers/legal-template-share.md) |
+| screen.template-thread-delete-dialog.delete | Delete | [answers/legal-template-comment-delete.md](../answers/legal-template-comment-delete.md) |
+| screen.template-toast.undo | Undo | [answers/legal-template-archive.md](../answers/legal-template-archive.md) or [answers/legal-template-delete.md](../answers/legal-template-delete.md) or [answers/legal-template-field-delete-placeholder.md](../answers/legal-template-field-delete-placeholder.md) or [answers/legal-template-field-delete.md](../answers/legal-template-field-delete.md) or [answers/legal-template-comment-resolve.md](../answers/legal-template-comment-resolve.md) or [answers/legal-template-comment-reopen.md](../answers/legal-template-comment-reopen.md) or [answers/legal-template-comment-delete.md](../answers/legal-template-comment-delete.md) |
+| screen.templates-list.row-archive | Archive | [answers/legal-template-archive.md](../answers/legal-template-archive.md) |
+| screen.templates-list.row-download | Download | [answers/legal-template-download.md](../answers/legal-template-download.md) |
+| screen.templates-list.row-restore | Restore | [answers/legal-template-restore.md](../answers/legal-template-restore.md) |
+| screen.templates-list.status-cell-option | Draft, Published or Archived, as the status changes the cell offers | [answers/legal-template-archive.md](../answers/legal-template-archive.md) or [answers/legal-template-restore.md](../answers/legal-template-restore.md) |
 | screen.thread-screen.artifact-shortcut | Open <the thing's name> (the aria-label) | [answers/canvas-open-playbook.md](../answers/canvas-open-playbook.md) or [answers/canvas-open-request.md](../answers/canvas-open-request.md) |
 | screen.thread-screen.request-canvas | no words: nobody presses it | [answers/canvas-open-request.md](../answers/canvas-open-request.md) |
 | screen.title.delete | Delete, with D as its key hint, drawn as a danger item | [answers/chat-thread-remove.md](../answers/chat-thread-remove.md) |
+| screen.trace.try-again | Try again | [answers/legal-template-describe.md](../answers/legal-template-describe.md) or [answers/legal-template-upload.md](../answers/legal-template-upload.md) or [answers/legal-template-extract.md](../answers/legal-template-extract.md) or [answers/legal-template-edit-with-chat.md](../answers/legal-template-edit-with-chat.md) or [answers/legal-template-rework-with-chat.md](../answers/legal-template-rework-with-chat.md) |
+| screen.upload-templates-dialog.upload | Upload, or Upload N Files; off with no files | [answers/legal-template-upload.md](../answers/legal-template-upload.md) |
 | screen.web-review.accept-all | Accept all | [answers/obj-lb-contract-review-clause-accept-all.md](../answers/obj-lb-contract-review-clause-accept-all.md) |
 | screen.web-review.clause-edit-save | Save | [answers/obj-lb-contract-review-clause-edit-clause.md](../answers/obj-lb-contract-review-clause-edit-clause.md) |
 | screen.web-review.finish-review | Finish review | [answers/obj-lb-document-version-finish-review.md](../answers/obj-lb-document-version-finish-review.md) |
@@ -267,12 +325,13 @@ Both rows stay on part-4-requests.md, which is the part that owns what they do n
 |---|---|---|---|
 | screen.home-screen | New Chat | route /. Since 2026-10-31 it is the Clavia agent through the platform's own copilot, which draws its own greeting and its own ask box (fe:clavia/home/HomeScreen.tsx "<ClaviaCopilot"). The same screen at /chat/c/<case> is the copilot resumed on that conversation, which is where History opens a conversation about no playbook (fe:App.tsx "/chat/c/:caseId"). A conversation started here moves to that address as soon as its first message has made it, on the same copilot, so the reply coming in is kept and New Chat opens an empty chat again (Atlas LB-485; fe:clavia/home/HomeScreen.tsx "navigate(to, { replace: true })") | fe:App.tsx "element={<HomeScreen />}" |
 | screen.thread-screen | One conversation | route /chat/:threadId | fe:App.tsx "element={<ThreadScreen />}" |
-| screen.rail | The nav rail | down the left of every screen inside the shell | fe:clavia/Shell.tsx "aria-label=" |
+| screen.rail | The nav rail | down the left of every screen inside the shell. Its menu entries, in order, are New Chat, Playbooks, Templates and Intake; Templates sits between Playbooks and Intake and is shown to everyone signed in (dec.2026-11-26.templates-is-in-the-menu-now; ours: today Templates is still hidden, see The nav rail below) | fe:clavia/Shell.tsx "aria-label=" · pm:request-2026-11-26-templates.md "is a top-level navigation item, between Playbooks and Intake, shown to **everyone** signed in." |
 | screen.composer | The ask box | one row docked at the foot of screen.thread-screen. The greeting no longer draws it: screen.home-screen is the agent's copilot, with a box of its own | fe:clavia/chat/Composer.tsx "export default function Composer(" |
 | screen.title | The conversation's name and its menu | top left of the thread header | fe:clavia/chat/ThreadScreen.tsx "function Title({" |
 | screen.user-turn | One message you sent | the conversation, right-hand bubbles | fe:clavia/chat/ThreadScreen.tsx "function UserTurn({ m, agent }" |
 | screen.bot-turn | One reply | the conversation, left-hand replies | fe:clavia/chat/ThreadScreen.tsx "function Turn({ m, onAsk, openMenu, agent }" |
 | screen.trace | How it got there | folded into the top of every reply | fe:clavia/chat/Trace.tsx "<div className=" |
+| screen.question-card | The question card | ours: not built yet. It rises above the chat box, in place over the foot of the conversation, while Clavia asks; one card at a time, and it goes once its answers are posted. Only the template flows use it (conv.template-drafting.r.questions-use-the-existing-card; the PM team kept the Chat part to creating and changing templates on 2026-11-27), following the Intake Submit with AI card | pm:request-2026-11-26-templates.md "The card rises above the chat box. **One question at a time.**" · proto:src/template-new.js "h('span', { class: 'tpn-rec' }, 'Recommended')" |
 | screen.canvas | The canvas | the panel beside the conversation, and the split line before it | fe:clavia/artifact/ArtifactPanel.tsx "export default function ArtifactPanel()" |
 | screen.output-panel | The panel beside the chat, the target | ours: not built yet. The right of the chat, where an output a reply made opens: a document, a table, a deck, an email, a calendar or an inbox. Its header holds Expand and Close on every kind. It is not today's canvas frame, screen.canvas, which holds a playbook or a request | pm:request-2026-11-18-chat-prd.md "When an output opens, the chat narrows to about 38% (360 to 520 px) and the right panel takes the rest." |
 | screen.document-editor | The document editor, the target | ours: not built yet. The kind of screen.output-panel that shows a document with tracked changes or proposals: its header holds Context, Tag, Export, More, Expand and Close, with the page, its change column and the Show changes and Track changes toggles below | pm:request-2026-11-18-chat-prd.md "R-1.3 Open the redline in the editor" |
@@ -286,19 +345,24 @@ Both rows stay on part-4-requests.md, which is the part that owns what they do n
 
 ## Controls
 
-One hundred and twenty-seven rows: 121 this part's own, and 6 `other part:` rows. **Forty-nine reach an action**,
-and all forty-nine reach an action of this part — the master chat calls no automation at all, so
-not one row here names one. The other 78 say `no action:` and give the reason: they navigate, open a
+One hundred and thirty-five rows: 129 this part's own, and 6 `other part:` rows. **Fifty-three reach an action**.
+Every one of them reaches an action of this part, and three also reach a Templates action of
+part-3 (screen.composer.send, screen.bot-turn.follow-up and screen.trace.try-again, since the
+Templates request of 2026-11-26) — the master chat calls no automation at all, so not one row here
+names one. The other 82 say `no action:` and give the reason: they navigate, open a
 menu or a dialog, change only what is on screen, show a message and change nothing, cannot be picked,
 or write the platform case behind an agent conversation, which no action page of this book describes.
 
 The plan of 2026-10-29 put the figure at 65. It was 79, and on 2026-10-31 it became 81, because the
 rail now lists the person's pinned and recent conversations with the agent, then 79 again the same
 day, because the playbook parity pass took Back to latest and Restore this version off the canvas,
-and then 97, because the History parity pass added the History page (eight rows), the Rename Chat
+then 97, because the History parity pass added the History page (eight rows), the Rename Chat
 dialog (six) in place of the name box (two), the Delete chat question (two) and the rail's row menu
 and View all (five), and took this store's History rows away (one). The number that matters is not
-65 or 97 but that no row here is a control the code does not have. **Eleven of the 97 do nothing**:
+65 or 97 but that no row here is a control the code does not have, except the rows marked `ours:`,
+which are the target and say so. Later passes brought it to 127, and the Templates request of
+2026-11-26 to 134: the question card's seven controls and a failed step's Try again were added, and
+the template page's Create Draft left for part-3. **Eleven of the 97 do nothing**:
 eight are stubs that say what they wait for (screen.thread-screen.more-view-files only while nothing
 is carded), and three are drawn off with a reason in a conversation of the chat store. Those eleven
 are written as what they are, under [conv.not-built-yet](../conventions/not-built-yet.md), and never
@@ -315,11 +379,14 @@ what is typed into it**, and where the two are separate this page gives the acti
 
 ### The nav rail
 
-The rail draws three nav entries, New Chat, Playbooks and Intake, and this page takes one of them,
-New Chat, because it is this part's own menu area; the other two open the parts they name and their
-rows belong there. **Since Atlas LB-573 the other five are hidden for this phase:** Templates,
-Agents, Vault, Contracts and Projects leave the menu until they come into scope
-(fe:clavia/railNav.ts "export const HIDDEN_THIS_PHASE"). Only the menu entries go. Their routes,
+The rail draws three nav entries today, New Chat, Playbooks and Intake, and this page takes one of
+them, New Chat, because it is this part's own menu area; the other two open the parts they name and
+their rows belong there. **A fourth entry, Templates, comes back to the menu**: it sits after Playbooks and
+before Intake, and nobody signed in is left without it (dec.2026-11-26.templates-is-in-the-menu-now,
+which lifts LB-573 for Templates only; ours: not built). Its entry is part-3's, as the Templates list screen.templates-list. **Since Atlas LB-573 the
+other four are hidden for this phase:** Agents, Vault, Contracts and Projects leave the menu until
+they come into scope (fe:clavia/railNav.ts "export const HIDDEN_THIS_PHASE"); the code's list still
+holds Templates too, until the change is built. Only the menu entries go. Their routes,
 pages and book parts stay, so a link from another screen or a typed address still opens them, and on
 one of those pages no rail entry is marked as current. The rail's wordmark, which is also a link to `/`, is the same navigation as New Chat and gets
 no row of its own. Collapse is rail chrome rather than this part's, and is defined here because no
@@ -496,7 +563,7 @@ code, `noModel`, which draws no model button; nothing in this part renders it.
 | id | control (words shown) | where | action | who sees it | source |
 |---|---|---|---|---|---|
 | screen.composer.box | the placeholder, which the host sets: Write a message… in a conversation, and a picked Create entry's own hint while one is set. New Chat's greeting box asks Ask anything, or hand over a piece of work… (proto:src/app.js "Ask anything, or hand over a piece of work…"); once that chat is a conversation, sent or reopened from History, its box says Write a message… like every conversation's (proto:src/app.js "Write a message…"; Atlas LB-563; fe:clavia/chat/chatStart.ts "return home && !opening ? CONVERSATION_PLACEHOLDER : placeholder") | the box itself | no action: a text area. The words are held in it until it is sent, and nothing is stored on the way. It starts at one line, or at the height its host gives it (New Chat's greeting box, Projects, a new playbook), and grows with each line up to 168 pixels, then scrolls inside itself, in every place that draws it, the same as the request page's Ask about box (screen.request-page.ask-clavia) (Atlas LB-920). Until Atlas LB-920 only the box docked under a conversation grew; every other one kept its height and scrolled from the first extra line. For a while under Atlas LB-920 every box grew to 384 pixels or 40% of the window, whichever was smaller, which the PM found too tall | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/chat/Composer.tsx "aria-label={ariaLabel}" · fe:clavia/chat/Composer.tsx "every box grows to fit what is typed, up to the stylesheet's cap" · fe:clavia/clavia.css "--ask-max: 168px;" |
-| screen.composer.send | Send (the aria-label), and it is off until there is something to send | bottom right of the box | chat-thread.ask | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/chat/Composer.tsx "disabled={!canSend" |
+| screen.composer.send | Send (the aria-label), and it is off until there is something to send, and, in a template's chat, while Clavia is still working (chat-thread.ask.r.a-template-chat-keeps-a-typed-message-in-the-box) | bottom right of the box | chat-thread.ask, legal-template.describe or legal-template.edit-with-chat | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/chat/Composer.tsx "disabled={!canSend" |
 | screen.composer.enter | Enter, without Shift | the box | chat-thread.ask | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/chat/Composer.tsx "if (e.key === 'Enter' && !e.shiftKey)" |
 | screen.composer.backspace-eats-pill | Backspace, with the caret at the very start | the box, while at least one chip is set | no action: drops the last chip of the row. Nothing is sent and nothing is stored | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/chat/Composer.tsx "if (e.key === 'Backspace' && sorted.length" |
 | screen.composer.pill-remove | Remove <the chip's own label> (the title) | the chip row above the box | no action: drops that chip from the row | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/chat/Composer.tsx "onClick={() => removePill(p)}" |
@@ -611,16 +678,19 @@ visible there, and the code leaves it out (fe:clavia/history/HistoryScreen.tsx "
 | screen.bot-turn.more-copy | Copy | that reply's menu | no action: browser only, and the same clipboard write as screen.bot-turn.copy from a second place | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/chat/ThreadScreen.tsx "label: 'Copy', icon: 'copy'" |
 | screen.bot-turn.more-move-to-project | Move to project | that reply's menu. **A control the PM has decided to take away** (2026-10-29), with the other two, under the same answer | no action: a stub. It shows `Moving chats into projects comes with the project page.` This is the only one of the three that offers to move a single turn, and a turn cannot be pointed at (chat-turn.r.a-turn-has-no-id), which is the strongest reason this one in particular was never going to work | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/chat/ThreadScreen.tsx "label: 'Move to project'" |
 | screen.bot-turn.cite | the citation's own label, or its title when it has none, with Source: <title> as the aria-label | inside the reply's words, where a bracketed number was written | no action: shows that citation's title as a message. It does not open the source it names | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/chat/Markdown.tsx "aria-label={`Source: ${c.title}`}" |
-| screen.bot-turn.artifact-card | the carded thing's name, with a line under it | at most one per reply, under the words | canvas.open-playbook or canvas.open-request | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/chat/ThreadScreen.tsx "onClick={() => openArtifact(a)}>" |
+| screen.bot-turn.artifact-card | the carded thing's name, with a line under it | at most one per reply, under the words, except in a template flow, where a reply carries one card for each template made (conv.template-drafting.r.one-card-per-template-and-the-first-opens-beside); a template card reads the template's name, Template · Draft and Open (ours: the template card is not built) | canvas.open-playbook or canvas.open-request or canvas.open-template | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/chat/ThreadScreen.tsx "onClick={() => openArtifact(a)}>" |
 | screen.bot-turn.suggestion | the suggested question, in its own words, under the heading Suggestions | under the reply, until one of them is taken | chat-thread.ask | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/chat/ThreadScreen.tsx "{m.suggest.map((t) => (" |
 | screen.bot-turn.clause-chip | a small clause chip, such as §3 or Preamble | ours: not built yet. Inside the reply's words, after each claim, and inside a memo, a table or a deck the reply made. It is not today's screen.bot-turn.cite, which shows a title and opens nothing | canvas.open-the-clause-a-chip-cites | actor.lawyer, actor.legal-admin | pm:request-2026-11-18-chat-prd.md "with clause citations as small chips (§3, Preamble) that jump to that spot in the panel." |
 | screen.bot-turn.output-card | the output's icon, title, type and formats, with an Open or Close toggle | ours: not built yet. One card per output, under the reply's words. It is not today's screen.bot-turn.artifact-card, which opens a playbook or a request | canvas.open-an-output-from-its-card | actor.lawyer, actor.legal-admin | pm:request-2026-11-18-chat-prd.md "One output card per artifact (icon, title, type and formats, Open/Close toggle)." |
-| screen.bot-turn.follow-up | one follow-up, in its own words, in the Suggestions list | ours: not built yet. Two to six of them at the foot of the reply. It is not today's screen.bot-turn.suggestion, which asks the written-out planner | chat-turn.press-a-suggestion | actor.lawyer, actor.legal-admin | pm:request-2026-11-18-chat-prd.md "list of 2 to 6 follow-ups. Clicking one sends it as a user message." |
+| screen.bot-turn.follow-up | one follow-up, in its own words, in the Suggestions list | ours: not built yet. Two to six of them at the foot of the reply, and up to three under a template reply (conv.template-drafting.r.up-to-three-suggestions). It is not today's screen.bot-turn.suggestion, which asks the written-out planner | chat-turn.press-a-suggestion, legal-template.describe or legal-template.edit-with-chat | actor.lawyer, actor.legal-admin | pm:request-2026-11-18-chat-prd.md "list of 2 to 6 follow-ups. Clicking one sends it as a user message." |
 
-A card's five kinds and the canvas's two do not line up: a playbook card and a request card open
-beside the conversation, and a template, contract or document card navigates away instead
-(chat-turn.r.three-card-kinds-leave-the-chat). That is why one row carries `a or b` and not three
-actions. screen.bot-turn.suggestion has one more way out: a suggestion whose words name a request
+A card's five kinds and the canvas's three do not line up: a playbook card, a request card and, since
+the Templates request of 2026-11-26, a template card open beside the conversation
+(canvas.r.it-takes-three-of-the-five-kinds-a-turn-can-card), and a contract or document card
+navigates away instead (chat-turn.r.two-card-kinds-leave-the-chat). That is why one row carries
+`a or b or c` and not five actions. A follow-up such as Turn it into a template starts
+legal-template.describe, and one under a template reply asks for a change, legal-template.edit-with-chat;
+a message sent in a template's chat is the same (screen.composer.send). screen.bot-turn.suggestion has one more way out: a suggestion whose words name a request
 opens Intake rather than asking anything
 (chat-thread.ask.r.a-suggestion-that-names-a-request-opens-it-instead).
 
@@ -629,6 +699,35 @@ opens Intake rather than asking anything
 | id | control (words shown) | where | action | who sees it | source |
 |---|---|---|---|---|---|
 | screen.trace.toggle | a line summing up what the reply says it did, for example the number of steps | the top of every reply that has a trace | no action: folds the steps open or shut | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/chat/Trace.tsx "aria-expanded={open} onClick={() => onToggle(!open)}" |
+| screen.trace.try-again | Try again | ours: not built yet. On a step of a template flow that failed, beside the reason it gives; none on a step that did not fail (chat-turn.r.a-failed-step-offers-try-again) | legal-template.describe or legal-template.upload or legal-template.extract or legal-template.edit-with-chat or legal-template.rework-with-chat | actor.lawyer, actor.legal-admin, actor.requester | pm:request-2026-11-26-templates.md "If a step fails, it shows the reason and **Try again** (from that step); nothing half-made is left in the list." |
+
+The flow that failed is the one Try again runs again, from the step that failed; it is the
+person's press, never a retry by itself.
+
+### The question card
+
+Seven rows, all `ours: not built yet`. The card rises above the chat box while Clavia asks, one
+question at a time and at most four to a card (chat-turn.r.question-card-one-question-at-a-time,
+chat-turn.r.question-card-at-most-four-at-a-time). Nothing on it is sent until the last question:
+then its answers go as the person's own message (chat-turn.r.question-card-answers-post-as-one-message),
+which is why the three controls that can move on from the last question name chat-thread.ask and the
+other four change only the card. Typing in the chat box while the card is up answers it too, through
+screen.composer.send (chat-turn.r.question-card-typing-answers-the-current-question).
+
+| id | control (words shown) | where | action | who sees it | source |
+|---|---|---|---|---|---|
+| screen.question-card.back | a Back arrow | ours: not built yet. Left of the question, on the card's top row, from the second question on | no action: shows the question before, with its answer kept (chat-turn.r.question-card-back-keeps-the-answer) | actor.lawyer, actor.legal-admin, actor.requester | pm:request-2026-11-26-templates.md "- Top: a **Back** arrow (from the second question), the question in bold, and one **step dot** per question when there is more than one." |
+| screen.question-card.step-dot | one dot per question, the one on show marked | ours: not built yet. The card's top row, only when the card holds more than one question | no action: shows how many questions the card holds and which is on show; it is not pressed (chat-turn.r.question-card-top-row) | actor.lawyer, actor.legal-admin, actor.requester | pm:request-2026-11-26-templates.md "- Top: a **Back** arrow (from the second question), the question in bold, and one **step dot** per question when there is more than one." |
+| screen.question-card.option | the option's label, its number from 1 to 4, and Recommended on the recommended one | ours: not built yet. One row per option, under the question; the recommended one starts selected | no action: selects that option on the card; nothing is sent until the last question (chat-turn.r.question-card-option-rows) | actor.lawyer, actor.legal-admin, actor.requester | pm:request-2026-11-26-templates.md "- Each option is a row with its label, a **Recommended** tag on the recommended one, and its number (1–4). The recommended option is selected from the start." · proto:src/template-new.js "h('span', { class: 'tpn-rec' }, 'Recommended')" |
+| screen.question-card.something-else | Something else (the placeholder of a free-text row) | ours: not built yet. The last row, on every question that is not fixed choice | no action: takes the person's own words, and typing in it selects it (chat-turn.r.question-card-something-else, chat-turn.r.question-card-something-else-keeps-the-words) | actor.lawyer, actor.legal-admin, actor.requester | pm:request-2026-11-26-templates.md "a free-text row, on every question except those marked " · proto:src/template-new.js "placeholder: 'Something else'" |
+| screen.question-card.skip | Skip | ours: not built yet. The footer, left of the main button, only on a question that can be skipped | chat-thread.ask | actor.lawyer, actor.legal-admin, actor.requester | pm:request-2026-11-26-templates.md "- Footer: **Skip** (only on questions that can be skipped) and the main button: **Next**, or on the last question the flow's own word" |
+| screen.question-card.next | Next, or on the last question the flow's own word: Draft It in Describe, Next in Upload and Extract (conv.template-drafting.r.the-last-button-says-draft-it-or-next) | ours: not built yet. The footer's main button | chat-thread.ask | actor.lawyer, actor.legal-admin, actor.requester | pm:request-2026-11-26-templates.md "- Footer: **Skip** (only on questions that can be skipped) and the main button: **Next**, or on the last question the flow's own word" · proto:src/template-new.js "last ? (s.go \|\| 'Draft It') : 'Next'" |
+| screen.question-card.key | 1 to 4 pick an option, Enter moves on | ours: not built yet. Keys pressed on the keyboard, while the card is up and nobody is typing (chat-turn.r.question-card-keys) | chat-thread.ask | actor.lawyer, actor.legal-admin, actor.requester | pm:request-2026-11-26-templates.md "- Keys: 1–4 pick an option, Enter moves on, while nobody is typing." |
+
+Skip, Next and Enter move on from one question to the next and send nothing; only on the card's last
+question do they post its answers, which is the one moment each calls chat-thread.ask. Whoever may not
+send in the conversation may not answer its card either: in a template's conversation that is
+legal-template.edit-with-chat.r.who-may-send.
 
 ### The canvas
 
@@ -700,15 +799,17 @@ Twenty-seven rows, none built yet. They are the Chat PRD's panel (screen.output-
 ### Controls on other parts' screens
 
 Six rows. Each starts an action of this part from a screen whose part is not written, so there is
-no other page that could carry it. The where cell names the folder the row moves to when that part
-is written.
+no other page that could carry it. The template page's Create Draft is the one exception: part-3-templates
+is written now, but the PM team put Use Template (section 12 of the request) with the Intake part on
+2026-11-27, "as it already stands", so today's button keeps its row here, live, as on main. The where
+cell names the folder the row moves to when that part is written.
 
 | id | control (words shown) | where | action | who sees it | source |
 |---|---|---|---|---|---|
 | screen.playbooks-list-screen.open-playbook | no words: nobody presses it | other part: part-2-playbooks. `event: auto`. Opening /playbooks/:id — by a link, a reload or the list — puts that playbook in the canvas, full screen and marked as from a list | canvas.open-playbook | actor.lawyer, actor.legal-admin, actor.link-guesser | fe:clavia/screens/PlaybooksScreen.tsx "if (playbookId && !gone) openArtifact(playbookArtifact(playbookId)" |
 | screen.project-page.open-playbook | the item's own name | other part: part-8-projects. One item of a project's list, when that item is a playbook | canvas.open-playbook | actor.lawyer, actor.legal-admin | fe:clavia/projects/ProjectPage.tsx "openArtifact(playbookArtifact(it.ref), { route:" |
 | screen.project-page.chat | the chat's own title | other part: part-8-projects. The same item control as screen.project-page.open-playbook, taking a different branch when the item is a chat. Two ids for one button, because the two branches start two different actions | chat-thread.seed | actor.lawyer, actor.legal-admin | fe:clavia/projects/ProjectPage.tsx "if (it.type === 'chat') return openChat(" |
-| screen.template-page.create-draft | Create Draft | other part: part-3-templates. The foot of one template's page | chat-thread.seed | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/templates/TemplatePage.tsx "onClick={createDraft}>" |
+| screen.template-page.create-draft | Create Draft | other part: part-3-templates. The foot of one template's page, as today; the screen is the Intake part's, since Use Template is Intake's as it already stands (Hitansh Chandra, 2026-11-27) | chat-thread.seed | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/templates/TemplatePage.tsx "onClick={createDraft}>" |
 | screen.vault-page.ask-clavia | Ask Clavia | other part: part-6-vault. The header of one vault's page, until the Vault was taken out | no action: gone: the Vault page was taken out, and the Repository replaces it with no Ask Clavia (dec.2026-11-12.repository-replaces-vault, q.legal-repository-no-ask-clavia) | actor.lawyer, actor.legal-admin | fe:App.tsx "an old /vault or /vault/:id link opens its list" |
 | screen.vault-file.ask-clavia | Ask Clavia | other part: part-6-vault. One file's row menu, and again in the quick-look footer, until the Vault was taken out | no action: gone: the Vault page was taken out, and the Repository replaces it with no Ask Clavia (dec.2026-11-12.repository-replaces-vault, q.legal-repository-no-ask-clavia) | actor.lawyer, actor.legal-admin | fe:App.tsx "an old /vault or /vault/:id link opens its list" |
 
@@ -853,6 +954,15 @@ reply are the three that come in pieces.
 | screen.trace.k.piece-fails | piece-fails | n/a: a step reads nothing, so no step can fail; in a playbook's conversation a failed save shows as not saved on the step |
 | screen.trace.k.direct-link | direct-link | n/a: the trace has no address of its own; a finished reply's steps are drawn all at once and do not play in again |
 | screen.trace.k.filter-cleared | filter-cleared | n/a: the trace has no filter |
+| screen.question-card.k.figures | figures | chat-turn.r.question-card-top-row |
+| screen.question-card.k.before-first-answer | before-first-answer | n/a: the card reads nothing; it rises with its questions already in Clavia's turn, and before that turn lands the working steps show instead (chat-turn.r.a-failed-step-offers-try-again for one that fails) |
+| screen.question-card.k.loads-in-pieces | loads-in-pieces | n/a: the card is drawn whole from one turn, all its questions at once, and shows them one at a time (chat-turn.r.question-card-one-question-at-a-time) |
+| screen.question-card.k.speed | speed | n/a: the card makes no read of its own, and no load target is written for part-1 |
+| screen.question-card.k.how-records-open | how-records-open | n/a: the card names no record; its questions and options are words |
+| screen.question-card.k.where-items-show | where-items-show | chat-turn.r.question-card-option-rows |
+| screen.question-card.k.keyboard | keyboard | chat-turn.r.question-card-keys |
+| screen.question-card.k.dialogs | dialogs | n/a: the card opens no dialog; it is itself drawn in place over the foot of the conversation, and goes once its answers are posted |
+| screen.question-card.k.after-a-reload | after-a-reload | chat-turn.r.question-card-back-keeps-the-answer |
 | screen.output-panel.k.figures | figures | n/a: the panel's frame shows no number; each output's own figures are its own action's |
 | screen.output-panel.k.before-first-answer | before-first-answer | q.canvas-what-a-reload-keeps |
 | screen.output-panel.k.loads-in-pieces | loads-in-pieces | n/a: not built yet; what it reads is the output's own record, by the id its card holds (chat-turn.show-an-output-beside-the-chat.r.an-output-opens-in-the-wrapped-viewer-in-clavias-chat) |

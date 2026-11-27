@@ -9,7 +9,7 @@ parent: chat-thread
 held_by: []
 runs: no
 status: draft
-old_ids: []
+old_ids: [chat-turn.r.three-card-kinds-leave-the-chat -> chat-turn.r.two-card-kinds-leave-the-chat, chat-turn.x.three-card-kinds-leave-the-chat -> chat-turn.x.two-card-kinds-leave-the-chat]
 ---
 
 # Turn
@@ -17,8 +17,9 @@ old_ids: []
 ## 1. What it is
 One exchange in a conversation: either a person's bubble, which holds the words they sent, or the
 assistant's reply, which holds four things beside its answer — the trace of what it says it did, the
-citations the answer points into, at most one card for something in the product, and a short list of
-follow-up questions. Five controls act on one turn by itself, which is why it has a page of its own.
+citations the answer points into, at most one card for something in the product (in a template flow,
+one card for each template made, conv.template-drafting.r.one-card-per-template-and-the-first-opens-beside),
+and a short list of follow-up questions. Five controls act on one turn by itself, which is why it has a page of its own.
 Nothing writes a turn without writing the conversation that holds it, so no action here writes a field
 of a turn. **Its actions are the outputs a reply makes.** Four of them make the platform's own
 artifact: chat-turn.build-a-table, chat-turn.build-a-deck, chat-turn.write-a-document and
@@ -49,6 +50,13 @@ the reason Retry and Edit can only show a message, the reason a turn cannot be p
 the reason a price shown against a turn cannot be tied to anything later. See
 chat-turn.r.a-turn-has-no-id.
 
+**The question card is a turn's too.** When a reply asks the person something, it asks on the
+question card above the chat box, and the answers come back as the person's next turn; the card's
+rules are below, under The question card, and a working step that fails offers Try again
+(chat-turn.r.a-failed-step-offers-try-again). Both are written here for the template flows only
+(Describe, Upload, Extract, Edit with Chat and Rework with Chat): on 2026-11-27 the PM team kept the
+Chat part to creating and changing templates, so no other chat asks on the card or gets this Try again.
+
 What a turn's card leads to, and the twenty-two systems a trace step can name, are the two closed
 lists of this part: [kind.chat-artifact](../kinds-chat-artifact.md) and
 [kind.trace-source](../kinds-trace-source.md). Nothing behind either of them is ever called.
@@ -59,9 +67,9 @@ lists of this part: [kind.chat-artifact](../kinds-chat-artifact.md) and
 | chat-turn.f.role | whose turn | `role` | choice | yes | no | n/a: not an id | `user` for a person's bubble, `bot` for the assistant's reply. The list is closed by the declared type and has no third value; which fields a turn has depends on it, and the two shapes share only this field and the words | fe:clavia/chat/types.ts "role: 'user'" · fe:clavia/chat/types.ts "role: 'bot'" |
 | chat-turn.f.text | the words | `text` | text | yes | yes | n/a: not an id | on a person's turn, exactly what they sent, with any pills they had set joined onto the front of it (chat-thread.ask.r.pills-are-flattened-into-the-text). On the assistant's turn, the answer, in which blank lines make paragraphs, leading dashes make a list, doubled stars make bold and a bracketed number makes a citation. Marked personal because a person's own words sit in it as typed | fe:clavia/chat/types.ts "text: string" · fe:clavia/chat/types.ts "/** The answer. Blank lines make paragraphs, leading dashes a list, **bold**, [n] a cite. */" |
 | chat-turn.f.files | files sent with it | `files` | json | no | yes | n/a: keys are name, and a file name is not an id | the files a person attached to their message. Nothing writes it: the composer's Upload file shows a message and attaches nothing, and the View files item on the conversation says there are none. A file name is a value a person chose, so it is marked personal | fe:clavia/chat/types.ts "files?: { name: string" · fe:clavia/chat/Composer.tsx "toast('File upload comes with the Vault, in a later phase.')" |
-| chat-turn.f.steps | the trace | `steps` | json | yes | no | n/a: keys are source, query, rows, count and running, and not one of them is an id | what the reply says it did before it answered, in order: each step names the system it went to from kind.trace-source, the words it looked for, the rows it says came back, and either a count of its own or the number of rows (chat-turn.r.a-step-counts-its-own-results). On the written planner's turns every one of those values is a sentence typed into the code | fe:clavia/chat/types.ts "steps: TraceStep[]" · fe:clavia/chat/types.ts "export interface TraceStep {" · fe:clavia/chat/planner.ts "count: 'fallback' }," |
+| chat-turn.f.steps | the trace | `steps` | json | yes | no | n/a: keys are source, query, rows, count and running, and not one of them is an id | what the reply says it did before it answered, in order: each step names the system it went to from kind.trace-source, the words it looked for, the rows it says came back, and either a count of its own or the number of rows (chat-turn.r.a-step-counts-its-own-results). On the written planner's turns every one of those values is a sentence typed into the code. The target adds a failed step: it shows its reason and Try again (chat-turn.r.a-failed-step-offers-try-again) | fe:clavia/chat/types.ts "steps: TraceStep[]" · fe:clavia/chat/types.ts "export interface TraceStep {" · fe:clavia/chat/planner.ts "count: 'fallback' }," |
 | chat-turn.f.cites | citations | `cites` | json | no | no | n/a: keys are source, title and label, and not one of them is an id | the sources the answer's bracketed numbers point at, in order. A citation is a title and a system, not a pointer to any record, and it is matched to the answer by counting — see chat-turn.r.a-citation-is-counted-off-the-list | fe:clavia/chat/types.ts "cites?: Cite[]" · fe:clavia/chat/types.ts "export interface Cite {" |
-| chat-turn.f.artifact | the card | `artifact` | json | no | no | chat-turn.l.artifact-thread, chat-turn.l.artifact-playbook | at most one card under the answer, offering to open the thing the turn produced or pointed at: a kind from kind.chat-artifact, a name, a subtitle and an address. Two of the five kinds open beside the conversation and three leave it (chat-turn.r.three-card-kinds-leave-the-chat). Its address is the only place in a turn where an id of another record is kept, and it is kept inside a path | fe:clavia/chat/types.ts "artifact?: ChatArtifact" · fe:clavia/chat/types.ts "export interface ChatArtifact {" |
+| chat-turn.f.artifact | the card | `artifact` | json | no | no | chat-turn.l.artifact-thread, chat-turn.l.artifact-playbook | at most one card under the answer, offering to open the thing the turn produced or pointed at; in a template flow (Describe, Upload, Extract), one card for each template made, the first opened beside the chat (conv.template-drafting.r.one-card-per-template-and-the-first-opens-beside), so the field holds every one of them there. Each card holds a kind from kind.chat-artifact, a name, a subtitle and an address. Three of the five kinds open beside the conversation, a playbook, a request and, since the Templates request of 2026-11-26, a template (canvas.r.it-takes-three-of-the-five-kinds-a-turn-can-card), and two leave it (chat-turn.r.two-card-kinds-leave-the-chat). Its address is the only place in a turn where an id of another record is kept, and it is kept inside a path | fe:clavia/chat/types.ts "artifact?: ChatArtifact" · fe:clavia/chat/types.ts "export interface ChatArtifact {" |
 | chat-turn.f.suggest | suggestions | `suggest` | list | no | no | n/a: not an id | the follow-up questions offered under the reply, each one a sentence written into the code. Pressing one sends it as the next message, and the whole set then goes for good, even if the answer is never read | fe:clavia/chat/types.ts "suggest?: string[]" · fe:clavia/chat/ThreadScreen.tsx "setSuggestUsed(true)" |
 | chat-turn.f.thinking | still running | `thinking` | bool | no | no | n/a: not an id | true from the moment the reply is put in the list until the last of its timers writes the answer. It is what the screen reads to open the trace, to grey the price out and to refuse a second message; it is written as the part-way state chat-turn.s.running below | fe:clavia/chat/types.ts "thinking?: boolean" · fe:clavia/chat/chatStore.ts "const thinking: BotMessage = { role: 'bot', steps: [], text: '', thinking: true }" |
 | chat-turn.f.cost | what the turn cost | nothing: worked out on read from the turn itself | number | no | no | n/a: not an id | the figure in dollars on the chip under the answer. It is not stored and not billed: it is arithmetic over how many rows the trace claims, how many steps were not reasoning and how many words the answer runs to, kept in a weak cache against the turn so the same turn gives the same figure. See chat-turn.r.the-cost-is-worked-out-from-the-length-of-the-answer | fe:clavia/chat/cost.ts "export function costOf(m: BotMessage) {" · fe:clavia/chat/cost.ts "const cache = new WeakMap<BotMessage, number>()" |
@@ -101,7 +109,7 @@ Made by the script into [generated/points-at-me.md](../../generated/points-at-me
 |---|---|---|---|---|---|
 | chat-thread.remove (Delete a conversation) | chat-turn.l.artifact-thread | cascade | Every turn goes with it, including one still running | chat-thread.remove.r.takes-its-turns | [open](../../answers/chat-thread-remove.md) |
 | chat-thread.remove (Delete a conversation) | chat-turn.l.artifact-thread | cascade | a turn whose card points back at this conversation is inside this conversation, so it goes with it: the card and the turn are deleted together and no card is left pointing at a conversation that has gone. The only card of this shape is the one the intake flow puts on its own replies, whose address is its own conversation | chat-thread.remove.r.takes-its-turns | [open](../../answers/chat-thread-remove.md) |
-| chat-thread.ask (Send a message in a conversation, and get the turn it runs) | chat-turn.s.running | block | somebody who sends a typed message while the reply is still running is refused, keeps their words and is told to wait; the same words pressed as a suggestion under an older reply are taken instead, and two replies then run together | chat-thread.ask.r.one-typed-message-at-a-time | [open](../../answers/chat-thread-ask.md) |
+| chat-thread.ask (Send a message in a conversation, and get the turn it runs) | chat-turn.s.running | block | in a template's chat, somebody who types while the reply is still running keeps their words in the box, with send off until the reply ends. In a chat of the store a typed message is refused and they are told to wait (chat-thread.ask.r.one-typed-message-at-a-time), while the same words pressed as a suggestion under an older reply are taken, and two replies then run together | chat-thread.ask.r.a-template-chat-keeps-a-typed-message-in-the-box | [open](../../answers/chat-thread-ask.md) |
 | chat-thread.build-a-deal-review-pack (Build a deal review pack from a redline: issues table, deck, memo and email) | chat-turn.s.running | block | a person whose reply is still running cannot start this job in the same conversation: a typed Send is refused and keeps their words. A reply running in another conversation is untouched | chat-thread.ask.r.one-typed-message-at-a-time | [open](../../answers/chat-thread-build-a-deal-review-pack.md) |
 | chat-thread.build-a-renewal-calendar (Build a renewal calendar from the term, renewal, notice and option clauses) | chat-turn.s.running | block | a person whose reply is still running cannot start this job in the same conversation: a typed Send is refused and keeps their words. A reply running in another conversation is untouched | chat-thread.ask.r.one-typed-message-at-a-time | [open](../../answers/chat-thread-build-a-renewal-calendar.md) |
 | chat-thread.compare-two-versions (Compare two versions, and show their edits as tracked changes on ours) | chat-turn.s.running | block | a person whose reply is still running cannot start this job in the same conversation: a typed Send is refused and keeps their words. A reply running in another conversation is untouched | chat-thread.ask.r.one-typed-message-at-a-time | [open](../../answers/chat-thread-compare-two-versions.md) |
@@ -116,6 +124,7 @@ Made by the script into [generated/points-at-me.md](../../generated/points-at-me
 | chat-thread.seed (Take in a conversation another screen wrote) | chat-turn.s.running | keep | a reply running in any other conversation is untouched, and the conversation taken in has no reply running in it: every turn it arrives with is already finished, and this action starts none | n/a: the write puts a whole conversation in front of the list and reads no turn of any other; the conversation it adds carries no running flag on any turn | [open](../../answers/chat-thread-seed.md) |
 | chat-thread.start (Start a conversation from a message) | chat-turn.s.running | keep | a reply still running in some other conversation is left exactly as it was: its timers go on firing against their own conversation and their own position in it, and the new conversation starts a reply of its own beside them | n/a: nothing in this action reads or writes another conversation's turns; the write it makes puts a conversation in front of the list and touches no turn in any other | [open](../../answers/chat-thread-start.md) |
 | chat-thread.summarise-a-contract (Summarise a contract in a Word document) | chat-turn.s.running | block | a person whose reply is still running cannot start this job in the same conversation: a typed Send is refused and keeps their words. A reply running in another conversation is untouched | chat-thread.ask.r.one-typed-message-at-a-time | [open](../../answers/chat-thread-summarise-a-contract.md) |
+| chat-thread.template-thread (Open the conversation a template is changed in) | chat-turn.s.running | keep | nothing is stopped: a reply still running in the template's conversation goes on, and opening the chat again shows it as it stands, with send off until it ends (chat-thread.ask.r.a-template-chat-keeps-a-typed-message-in-the-box) | chat-thread.template-thread.r.opens-the-templates-conversation-with-it-beside | [open](../../answers/chat-thread-template-thread.md) |
 | chat-thread.write-a-memo-on-a-document (Write a memo on a document, in the house format) | chat-turn.s.running | block | a person whose reply is still running cannot start this job in the same conversation: a typed Send is refused and keeps their words. A reply running in another conversation is untouched | chat-thread.ask.r.one-typed-message-at-a-time | [open](../../answers/chat-thread-write-a-memo-on-a-document.md) |
 
 **Its own actions that other things start:**
@@ -153,6 +162,14 @@ Made by the script into [generated/points-at-me.md](../../generated/points-at-me
 | the action Edit a document: open it as uploaded, and turn an instruction into proposals (`chat-thread.edit-a-document`) | chat-turn.mark-up-a-document | [open](../../answers/chat-turn-mark-up-a-document.md) |
 | the action Compare two versions, and show their edits as tracked changes on ours (`chat-thread.compare-two-versions`) | chat-turn.mark-up-a-document | [open](../../answers/chat-turn-mark-up-a-document.md) |
 | the action Send a message in a conversation, and get the turn it runs (`chat-thread.ask`) | chat-turn.mark-up-a-document | [open](../../answers/chat-turn-mark-up-a-document.md) |
+| the 2. Add a missing clause kind on The eight kinds of suggestion under a template reply (`kind.template-suggestion.add-a-missing-clause`) | chat-turn.press-a-suggestion | [open](../../answers/chat-turn-press-a-suggestion.md) |
+| the 5. Add a missing field kind on The eight kinds of suggestion under a template reply (`kind.template-suggestion.add-a-missing-field`) | chat-turn.press-a-suggestion | [open](../../answers/chat-turn-press-a-suggestion.md) |
+| the 1. Fix a drafting mistake kind on The eight kinds of suggestion under a template reply (`kind.template-suggestion.fix-a-drafting-mistake`) | chat-turn.press-a-suggestion | [open](../../answers/chat-turn-press-a-suggestion.md) |
+| the 4. Improve a weak clause kind on The eight kinds of suggestion under a template reply (`kind.template-suggestion.improve-a-weak-clause`) | chat-turn.press-a-suggestion | [open](../../answers/chat-turn-press-a-suggestion.md) |
+| the 8. Simplify wording kind on The eight kinds of suggestion under a template reply (`kind.template-suggestion.simplify-wording`) | chat-turn.press-a-suggestion | [open](../../answers/chat-turn-press-a-suggestion.md) |
+| the 7. Tidy fields kind on The eight kinds of suggestion under a template reply (`kind.template-suggestion.tidy-fields`) | chat-turn.press-a-suggestion | [open](../../answers/chat-turn-press-a-suggestion.md) |
+| the 6. Turn written text into a field kind on The eight kinds of suggestion under a template reply (`kind.template-suggestion.turn-text-into-a-field`) | chat-turn.press-a-suggestion | [open](../../answers/chat-turn-press-a-suggestion.md) |
+| the 3. Update for a change in the law kind on The eight kinds of suggestion under a template reply (`kind.template-suggestion.update-for-the-law`) | chat-turn.press-a-suggestion | [open](../../answers/chat-turn-press-a-suggestion.md) |
 | the action Build the issues table a chat job asks for, as the platform's own table beside the chat (`chat-turn.build-a-table`) | chat-turn.show-an-output-beside-the-chat | [open](../../answers/chat-turn-show-an-output-beside-the-chat.md) |
 | the action Build the deck a chat job asks for, as the platform's own deck beside the chat (`chat-turn.build-a-deck`) | chat-turn.show-an-output-beside-the-chat | [open](../../answers/chat-turn-show-an-output-beside-the-chat.md) |
 | the action Write the memo or document a chat job asks for, as the platform's own document beside the chat (`chat-turn.write-a-document`) | chat-turn.show-an-output-beside-the-chat | [open](../../answers/chat-turn-show-an-output-beside-the-chat.md) |
@@ -178,9 +195,9 @@ Made by the script into [generated/points-at-me.md](../../generated/points-at-me
 ## 8. Conditions
 | id | name | test, in plain words | source |
 |---|---|---|---|
-| chat-turn.c.card-opens-beside-the-chat | the card opens in the canvas instead of leaving | the card's kind is playbook and its address is a playbook page, or its kind is request and its address is an `rq-ses-` conversation in this app. Both the kind and the shape of the address have to agree; a card of either kind with any other address navigates away like the rest | fe:clavia/artifact/getArtifactState.ts "const key = /^\/playbooks\/(.+)$/.exec(artifact.href)?.[1]" · fe:clavia/artifact/getArtifactState.ts "const draftId = /^\/chat\/rq-ses-(.+)$/.exec(artifact.href)?.[1]" · fe:clavia/chat/ThreadScreen.tsx "if (state) openArtifact(state, { route: pathname })" |
+| chat-turn.c.card-opens-beside-the-chat | the card opens in the canvas instead of leaving | the card's kind is playbook and its address is a playbook page, or its kind is request and its address is an `rq-ses-` conversation in this app, or its kind is template and its address is a template page (canvas.c.kind-opens-beside; ours: the template half is not built, and today a template card navigates away). Both the kind and the shape of the address have to agree; a card of either kind with any other address navigates away like the rest | fe:clavia/artifact/getArtifactState.ts "const key = /^\/playbooks\/(.+)$/.exec(artifact.href)?.[1]" · fe:clavia/artifact/getArtifactState.ts "const draftId = /^\/chat\/rq-ses-(.+)$/.exec(artifact.href)?.[1]" · fe:clavia/chat/ThreadScreen.tsx "if (state) openArtifact(state, { route: pathname })" · pm:request-2026-11-26-templates.md "and its card in a chat reply opens it beside that chat." |
 
-This condition is today's code. The four outputs of this page's actions are a target, with no code
+This condition is today's code, with the template half added as the target. The four outputs of this page's actions are a target, with no code
 yet: how their cards open beside the chat is each one's "opens beside the chat" rule, and
 q.chat-turn-which-chat-shows-the-outputs.
 
@@ -269,19 +286,19 @@ what that leads a reader to believe, is conv.money.r.nothing-meters-a-money-figu
 written there rather than here because both of the screens that show money rest on it, and this page
 holds only how the figure for one turn is arrived at.
 
-#### chat-turn.r.three-card-kinds-leave-the-chat · A template, a contract or a document card takes the reader out of the conversation
-**When** a card whose kind is template, contract or doc is opened, **the system shall** navigate to the address written on it, which leaves the conversation and closes whatever the canvas was showing beside it.
+#### chat-turn.r.two-card-kinds-leave-the-chat · A contract or a document card takes the reader out of the conversation
+**When** a card whose kind is contract or doc is opened, **the system shall** navigate to the address written on it, which leaves the conversation and closes whatever the canvas was showing beside it. A template card no longer does: it opens beside the conversation (canvas.open-template).
 
 ```rule
-id: chat-turn.r.three-card-kinds-leave-the-chat
+id: chat-turn.r.two-card-kinds-leave-the-chat
 ears: event
 uses: [chat-turn.f.artifact]
 cases: []
 states: []
 status: unknown
 decision: none
-questions: [q.chat-turn-no-ask-makes-these-replies, q.chat-three-card-kinds-leave-the-chat]
-examples: [chat-turn.x.three-card-kinds-leave-the-chat]
+questions: [q.chat-turn-no-ask-makes-these-replies, q.canvas-which-card-kinds-open-beside-the-conversation, q.canvas-a-chat-store-card-leaves-the-chat]
+examples: [chat-turn.x.two-card-kinds-leave-the-chat]
 proofs: []
 sources:
   - fe:clavia/chat/ThreadScreen.tsx "else navigate(a.href)"
@@ -291,7 +308,12 @@ sources:
 
 The PM's sentence for this part is that the canvas follows whichever flow is running
 (`pm:request-2026-10-29-chat.md "rest tthe flows the canvas evrything remains according to the flow"`),
-and leaving the conversation to read a template is the one thing that rules out. Two of the two
+and leaving the conversation to read what the chat pointed at is the one thing that rules out.
+**The template card left this rule on 2026-11-26**, when the Templates request made a template an
+artifact handled as a playbook is (pm:request-2026-11-26-templates.md "the rule that a template card leaves the chat"),
+so the rule's old id, which named three kinds, became this one. Today's code still sends a template
+card away (`fe:clavia/chat/ThreadScreen.tsx "else navigate(a.href)"`); that gap is
+canvas.conflict.five-card-kinds-two-canvas-kinds. Two of the two
 contract cards the planner can produce make it worse: both carry an address that does not exist, so
 the reader is taken out of the conversation and landed on nothing — see
 chat-turn.conflict.the-contract-card-points-at-a-handle-nothing-answers.
@@ -335,6 +357,304 @@ sources:
   - fe:clavia/chat/Trace.tsx "{rows.length === 1 ? ("
 ```
 
+### The question card, which the template flows ask with
+
+The card a template flow asks its questions on. It is part-1's because the card is drawn in the chat,
+but only the template flows use it: on 2026-11-27 the PM team kept the Chat part to creating and
+changing templates, and nothing else. The template flows take it as it stands (which of them ask is conv.template-drafting.r.questions-use-the-existing-card),
+and it follows the Intake Submit with AI card (feat.intake-submit.scope.one-question). Which
+flows ask, what they ask and the words around the card (how many questions, the flow's last button,
+a skipped value left as a field) are the flows' own: for templates, conv.template-drafting. The card
+is drawn on screen.question-card. None of it is built (`ours: no-code-yet`); every rule here is
+decided from the Templates request of 2026-11-26, the part the person placed in part-1 when asked
+where Part B goes (dec.2026-11-26.part-b-lives-in-two-parts).
+
+#### chat-turn.r.question-card-one-question-at-a-time · The card rises above the chat box and shows one question at a time
+**When** Clavia asks the person something in a template flow (conv.template-drafting.r.questions-use-the-existing-card), **the system shall** raise the question card above the chat box and show one question on it at a time, the next coming when the current one is answered or skipped, and not before.
+
+```rule
+id: chat-turn.r.question-card-one-question-at-a-time
+ears: event
+uses: [screen.question-card]
+cases: []
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: [q.chat-turn-question-card-after-a-reload]
+examples: [chat-turn.x.question-card-three-questions-one-by-one]
+proofs: []
+sources:
+  - pm:request-2026-11-26-templates.md "The card rises above the chat box. **One question at a time.**"
+  - pm:request-2026-11-26-templates.md "Used by Describe, Upload and Extract (and by Edit with Chat when an ask is unclear). It follows the Intake Submit with AI card and the design."
+  - pm:request-2026-11-26-templates.md "For the chat section as well, we should only stick to the ases around creating template,nothing else"
+```
+
+#### chat-turn.r.question-card-at-most-four-at-a-time · A card carries at most four questions; more come in another round
+**When** Clavia needs more than four answers in a template flow, **the system shall** put no more than four questions on one card, ask the rest on a further card that rises after the first card's answers are posted, never before, and never show two cards on screen together.
+
+```rule
+id: chat-turn.r.question-card-at-most-four-at-a-time
+ears: event
+uses: [screen.question-card, chat-turn.r.question-card-answers-post-as-one-message]
+cases: [numeric-range]
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [chat-turn.x.question-card-six-questions-two-cards]
+proofs: []
+sources:
+  - pm:request-2026-11-26-templates.md "**At most four questions at a time; if more are needed, another round follows."
+  - pm:request-2026-11-26-templates.md "- At most **4 questions at a time**, one card on screen at a time. If more are needed, Clavia asks another round."
+```
+
+#### chat-turn.r.question-card-top-row · The top row: Back from the second question, the question in bold, a dot per question
+**While** the card is up, **the system shall** show along its top a Back arrow from the second question on (none on the first), the question in bold, and one step dot for each question on the card, marking the one on show; a card of one question shows no dots.
+
+```rule
+id: chat-turn.r.question-card-top-row
+ears: state
+uses: [screen.question-card.back, screen.question-card.step-dot]
+cases: []
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [chat-turn.x.question-card-three-questions-one-by-one, chat-turn.x.question-card-one-question-has-no-dots]
+proofs: []
+sources:
+  - pm:request-2026-11-26-templates.md "- Top: a **Back** arrow (from the second question), the question in bold, and one **step dot** per question when there is more than one."
+```
+
+#### chat-turn.r.question-card-option-rows · Each option is a numbered row, and the recommended one starts selected
+**While** a question is on the card, **the system shall** show each of its options as a row holding the option's label, its number from 1 to 4, and a Recommended tag on the recommended option only, and **shall** have the recommended option already selected when the question appears; a question with no recommended option starts with none selected.
+
+```rule
+id: chat-turn.r.question-card-option-rows
+ears: state
+uses: [screen.question-card.option]
+cases: [empty-input]
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [chat-turn.x.question-card-three-questions-one-by-one, chat-turn.x.question-card-no-recommended-option]
+proofs: []
+sources:
+  - pm:request-2026-11-26-templates.md "- Each option is a row with its label, a **Recommended** tag on the recommended one, and its number (1–4). The recommended option is selected from the start."
+  - pm:request-2026-11-26-templates.md "A Recommended option appears only when it has a basis."
+```
+
+A question with no basis for a recommendation has no Recommended tag
+(conv.template-drafting.r.the-basis-is-written-above-the-card), so nothing is selected for the person;
+Next then waits for a pick, a Something else or, where it may, Skip.
+
+#### chat-turn.r.question-card-something-else · Something else is a free-text row on every question but a fixed choice
+**While** a question is on the card and is not marked fixed choice, **the system shall** show a last row, Something else, that takes free text, and **shall** select that row as soon as the person types in it; a fixed-choice question has no Something else row.
+
+```rule
+id: chat-turn.r.question-card-something-else
+ears: state
+uses: [screen.question-card.something-else]
+cases: []
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [chat-turn.x.question-card-something-else-is-kept, chat-turn.x.question-card-fixed-choice-takes-a-matching-word]
+proofs: []
+sources:
+  - pm:request-2026-11-26-templates.md "a free-text row, on every question except those marked "
+  - pm:request-2026-11-26-templates.md "below. Typing selects it."
+```
+
+#### chat-turn.r.question-card-footer · The footer: Skip where a question may be skipped, and the main button
+**While** a question is on the card, **the system shall** show in the card's footer a Skip button only when that question can be skipped, and a main button that reads Next on every question but the last; on the last question the main button reads the flow's own word (for the template flows, conv.template-drafting.r.the-last-button-says-draft-it-or-next).
+
+```rule
+id: chat-turn.r.question-card-footer
+ears: state
+uses: [screen.question-card.skip, screen.question-card.next]
+cases: []
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [chat-turn.x.question-card-three-questions-one-by-one]
+proofs: []
+sources:
+  - pm:request-2026-11-26-templates.md "- Footer: **Skip** (only on questions that can be skipped) and the main button: **Next**, or on the last question the flow's own word"
+```
+
+#### chat-turn.r.question-card-keys · Keys 1 to 4 pick, Enter moves on, while nobody is typing
+**While** the card is up and the person is not typing in the chat box or in Something else, **the system shall** take the keys 1 to 4 as picking the option of that number and Enter as the main button; while the person is typing, those keys type as usual and Enter does not move the card on.
+
+```rule
+id: chat-turn.r.question-card-keys
+ears: state
+uses: [screen.question-card.key, chat-turn.r.question-card-footer]
+cases: []
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [chat-turn.x.question-card-keys-while-not-typing]
+proofs: []
+sources:
+  - pm:request-2026-11-26-templates.md "- Keys: 1–4 pick an option, Enter moves on, while nobody is typing."
+```
+
+#### chat-turn.r.question-card-answers-post-as-one-message · On the last question the answers go as the person's own message
+**When** the person moves on from the last question of a card, **the system shall** post every answer of the card as one message from the person, one line per question reading `<Short name>: <answer>`, or `<Short name>: Skipped` for a question skipped, send it as a message of the conversation (chat-thread.ask), and take the card down.
+
+```rule
+id: chat-turn.r.question-card-answers-post-as-one-message
+ears: event
+uses: [chat-turn.f.text, chat-thread.ask, screen.question-card.next, screen.question-card.skip]
+cases: []
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [chat-turn.x.question-card-three-questions-one-by-one]
+proofs: []
+sources:
+  - pm:request-2026-11-26-templates.md "- On the last question, the answers are posted as **the person's message**, one line per question: `<Short name>: <answer>` or `<Short name>: Skipped`."
+```
+
+Nothing a card holds is sent before then: Back, a pick, Something else and Skip on any question
+but the last change only the card on screen. So an answered card is in the conversation as plain
+words a reader can scroll back to, and a card abandoned part way leaves nothing in it. Who may post
+the answers is who may send in that conversation; in a template's conversation that is
+legal-template.edit-with-chat.r.who-may-send.
+
+#### chat-turn.r.question-card-typing-answers-the-current-question · Typing in the chat box while a card is up answers the question on show
+**While** the card is up, **when** the person types in the chat box and sends, **the system shall** take the words as the Something else answer of the question on show and move on as the main button would, except for the skip words of chat-turn.r.question-card-typed-skip-skips-only-skippable and a fixed-choice question (chat-turn.r.question-card-fixed-choice-typed-words).
+
+```rule
+id: chat-turn.r.question-card-typing-answers-the-current-question
+ears: complex
+uses: [screen.composer.send, chat-turn.r.question-card-something-else]
+cases: []
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [chat-turn.x.question-card-typed-in-the-box]
+proofs: []
+sources:
+  - pm:request-2026-11-26-templates.md "- **Typing in the chat box while a card is up** answers the current question as Something else, except:"
+```
+
+#### chat-turn.r.question-card-typed-skip-skips-only-skippable · Typed skip words skip only what may be skipped; a needed question stays
+**While** the card is up in a template flow (conv.template-drafting.r.questions-use-the-existing-card), **when** the person types skip, draft it, just draft it, go ahead or build it, **the system shall** skip every remaining question on the card that can be skipped; **if** a question that must be answered is among them, **then the system shall** keep the card on that question and have Clavia say "I need this one before I can draft it.", and draft or build nothing. The words are the template flows': the Templates request gives them, while Intake's Submit with AI card makes every question skippable, with Clavia saying what it will then assume (feat.intake-submit.scope.one-question).
+
+```rule
+id: chat-turn.r.question-card-typed-skip-skips-only-skippable
+ears: complex
+uses: [chat-turn.r.question-card-footer, screen.composer.send]
+cases: [bad-input]
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [chat-turn.x.question-card-typed-skip-stops-at-a-needed-one, chat-turn.x.question-card-typed-skip-skips-the-rest]
+proofs: []
+sources:
+  - pm:request-2026-11-26-templates.md "skip **only the questions that can be skipped**. A question that must be answered stays, and Clavia says: "
+  - pm:request-2026-11-26-templates.md "I need this one before I can draft it."
+  - pm:request-2026-11-26-templates.md "never skips a card that must be answered."
+  - pm:request-2026-11-26-templates.md "(Fixes the design, which skipped needed questions too.)"
+```
+
+**This fixes the design**, which let a typed skip pass over a needed question too. The five words
+are matched as the whole message, so "skip the confidentiality question" is an ordinary Something
+else answer, not a skip.
+
+#### chat-turn.r.question-card-fixed-choice-typed-words · On a fixed-choice question, typed words pick a matching option or are refused
+**While** a fixed-choice question is on the card, **when** the person types in the chat box, **the system shall** pick the option whose label the words match; **if** they match no option, **then the system shall** pick nothing, keep the question on show, and have Clavia say "Pick one of the options above."
+
+```rule
+id: chat-turn.r.question-card-fixed-choice-typed-words
+ears: complex
+uses: [screen.question-card.option, screen.composer.send]
+cases: [bad-input]
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [chat-turn.x.question-card-fixed-choice-refuses-other-words, chat-turn.x.question-card-fixed-choice-takes-a-matching-word]
+proofs: []
+sources:
+  - pm:request-2026-11-26-templates.md "On a fixed-choice question, typed words that match an option pick it; anything else gets "
+  - pm:request-2026-11-26-templates.md "Pick one of the options above."
+```
+
+#### chat-turn.r.question-card-something-else-keeps-the-words · Something else keeps the person's words and uses them
+**When** the person answers with Something else, in its row or by typing in the chat box, **the system shall** keep their words exactly as typed, post them as that question's answer, and have Clavia work from those words, never from the recommended option it replaced.
+
+```rule
+id: chat-turn.r.question-card-something-else-keeps-the-words
+ears: event
+uses: [chat-turn.r.question-card-something-else, chat-turn.r.question-card-answers-post-as-one-message]
+cases: []
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [chat-turn.x.question-card-something-else-is-kept]
+proofs: []
+sources:
+  - pm:request-2026-11-26-templates.md "- **Something else** keeps the person's words and uses them. (Fixes the design, which lost them on the kind question.)"
+```
+
+#### chat-turn.r.question-card-back-keeps-the-answer · Back returns to the question before, with its answer kept
+**When** the person presses Back, **the system shall** show the previous question with the answer the person gave it still selected or typed, and keep every later answer already given, so moving on again changes nothing the person did not change. After a reload, or when the person leaves the conversation and comes back, the card comes back on its first question with nothing kept, since its answers are sent only after its last question.
+
+```rule
+id: chat-turn.r.question-card-back-keeps-the-answer
+ears: event
+uses: [screen.question-card.back]
+cases: []
+states: []
+remembers: the card on screen, until its answers are posted or the page is reloaded
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: [q.chat-turn-question-card-after-a-reload]
+examples: [chat-turn.x.question-card-back-keeps-the-answer]
+proofs: []
+sources:
+  - pm:request-2026-11-26-templates.md "- Back returns to the previous question with its answer kept."
+  - pm:answers.md "the card comes back on its first question with nothing kept, since its answers are sent only after its last question"
+```
+
+### Working steps
+
+#### chat-turn.r.a-failed-step-offers-try-again · A step that fails says why and offers Try again from that step
+**If** a working step of a reply in a template flow (Describe, Upload, Extract, Edit with Chat or Rework with Chat) fails, **then the system shall** show on that step the reason it failed and a Try again button that runs the work again from that step, keeping the steps before it, and **shall** leave nothing half-made behind: no half-made record is added to the list where the flow's work appears (for a template flow, the Templates list).
+
+```rule
+id: chat-turn.r.a-failed-step-offers-try-again
+ears: unwanted
+uses: [chat-turn.f.steps, screen.trace.try-again]
+cases: [call-fails, part-done]
+states: [chat-turn.s.running]
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [chat-turn.x.a-failed-step-offers-try-again, chat-turn.x.try-again-runs-from-the-failed-step]
+proofs: []
+sources:
+  - pm:request-2026-11-26-templates.md "If a step fails, it shows the reason and **Try again** (from that step); nothing half-made is left in the list."
+  - pm:request-2026-11-26-templates.md "For the chat section as well, we should only stick to the ases around creating template,nothing else"
+```
+
+What each step says while it works is the flow's own: for templates, a step names what it did and,
+after a middle dot, its result (conv.template-drafting.r.working-steps-name-what-and-the-result).
+Today's trace has no failed step at all, because the written planner's steps cannot fail
+(chat-turn.r.a-step-counts-its-own-results). Try again is the person's own press and starts the
+flow's action again (screen.trace.try-again); it never runs by itself.
+
 ```example
 id: chat-turn.x.a-turn-has-no-id
 rules: [chat-turn.r.a-turn-has-no-id]
@@ -368,16 +688,16 @@ proof: none
 ```
 
 ```example
-id: chat-turn.x.three-card-kinds-leave-the-chat
-rules: [chat-turn.r.three-card-kinds-leave-the-chat]
+id: chat-turn.x.two-card-kinds-leave-the-chat
+rules: [chat-turn.r.two-card-kinds-leave-the-chat]
 case: n/a: an always-true rule, not a case
 states: []
 given:
   - Ana is in a conversation about renewals with a playbook open beside it
-  - the latest reply carries a card of kind template, for the Notice of Non-renewal
+  - the latest reply carries a card of kind contract, for the Acme master agreement
 when: Ana presses Open on that card
 then:
-  - the conversation is left for the template's own page
+  - the conversation is left for the address written on the card
   - the playbook that was open beside the conversation is closed
   - nothing told Ana before she pressed it that she was leaving
 proof: none
@@ -413,6 +733,211 @@ then:
   - the first step reads 3 results
   - the second step shows no count, and its one row is shown on its own line rather than as a list
   - the third step reads fallback
+proof: none
+```
+
+```example
+id: chat-turn.x.question-card-three-questions-one-by-one
+rules: [chat-turn.r.question-card-one-question-at-a-time, chat-turn.r.question-card-top-row, chat-turn.r.question-card-option-rows, chat-turn.r.question-card-footer, chat-turn.r.question-card-answers-post-as-one-message]
+case: n/a: a plain behaviour, not a case
+states: []
+given:
+  - Grace asks Clavia to describe a mutual NDA template, and Clavia has three questions: Kind (must be answered), Our side and Governing law (both may be skipped)
+when: Grace keeps Kind's recommended option, picks option 2 for Our side, and presses Skip on Governing law, the last question
+then:
+  - the card rises above the chat box with Kind alone on it, no Back arrow, three step dots with the first marked, the recommended option already selected and tagged Recommended, and no Skip in the footer
+  - after Next, Our side shows with a Back arrow and the second dot marked, and Skip in the footer
+  - on Governing law the main button reads the flow's own word, Draft It
+  - after Skip on the last question the card goes, and one message from Grace is posted with three lines, Kind, Our side and Governing law: Skipped
+  - read back: scrolling the conversation up after Clavia's reply shows Grace's three-line message, and no card
+proof: none
+```
+
+```example
+id: chat-turn.x.question-card-one-question-has-no-dots
+rules: [chat-turn.r.question-card-top-row]
+case: n/a: a plain behaviour, not a case
+states: []
+given:
+  - Roger asks Clavia, in a template's conversation, to change the notice period, and the template has two notice clauses
+when: Clavia asks one question, which clause
+then:
+  - the card shows that one question in bold, with no Back arrow and no step dots
+proof: none
+```
+
+```example
+id: chat-turn.x.question-card-no-recommended-option
+rules: [chat-turn.r.question-card-option-rows]
+case: empty-input
+states: []
+given:
+  - Clavia asks Grace which of two counterparties' forms to start from, and it has no basis to recommend either
+when: the question shows
+then:
+  - neither option carries a Recommended tag and neither is selected
+  - Next does nothing until Grace picks one, writes Something else, or presses Skip where the question may be skipped
+proof: none
+```
+
+```example
+id: chat-turn.x.question-card-six-questions-two-cards
+rules: [chat-turn.r.question-card-at-most-four-at-a-time]
+case: numeric-range
+states: []
+given:
+  - Clavia needs six answers from Grace before it can draft
+when: Grace answers the first card
+then:
+  - the first card holds four questions, with four step dots
+  - only after her four answers are posted as her message does a second card rise, with the other two questions and two step dots
+  - no moment shows two cards at once
+  - read back: the conversation holds two messages from Grace, one of four lines and one of two
+proof: none
+```
+
+```example
+id: chat-turn.x.question-card-keys-while-not-typing
+rules: [chat-turn.r.question-card-keys]
+case: n/a: a plain behaviour, not a case
+states: []
+given:
+  - a card is up on a question with three options, and Grace's cursor is not in any box
+when: Grace presses 3, then Enter; on the next question she clicks into Something else and types "2 years"
+then:
+  - the third option is selected, and Enter moves the card on as Next would
+  - while she types "2 years", the 2 is typed into the row and selects no option, and Enter does not move the card on
+proof: none
+```
+
+```example
+id: chat-turn.x.question-card-typed-in-the-box
+rules: [chat-turn.r.question-card-typing-answers-the-current-question]
+case: n/a: a plain behaviour, not a case
+states: []
+given:
+  - a card is up on Confidentiality period, which is not fixed choice, with 3 years recommended
+when: Grace types "5 years for trade secrets, 3 for the rest" in the chat box and sends
+then:
+  - the words become the Something else answer of Confidentiality period, and the card moves on to the next question
+  - nothing is sent to the conversation until the card's last question is passed
+proof: none
+```
+
+```example
+id: chat-turn.x.question-card-typed-skip-stops-at-a-needed-one
+rules: [chat-turn.r.question-card-typed-skip-skips-only-skippable]
+case: bad-input
+states: []
+given:
+  - a card of three questions is on its first, Who shares confidential information?, which must be answered; the other two may be skipped
+when: Grace types "go ahead" in the chat box and sends
+then:
+  - the two skippable questions are marked skipped, and the card stays on the first question
+  - Clavia says I need this one before I can draft it.
+  - nothing is drafted, and no template is added to the Templates list
+proof: none
+```
+
+```example
+id: chat-turn.x.question-card-typed-skip-skips-the-rest
+rules: [chat-turn.r.question-card-typed-skip-skips-only-skippable]
+case: n/a: just across the line, every question left may be skipped
+states: []
+given:
+  - Grace has answered the one needed question of a card, and the two left may be skipped
+when: Grace types "just draft it"
+then:
+  - both are skipped, and her answers are posted as one message with the last two lines reading Skipped
+  - Clavia goes on to draft
+  - read back: the Templates list shows the new draft once Clavia's reply lands
+proof: none
+```
+
+```example
+id: chat-turn.x.question-card-fixed-choice-refuses-other-words
+rules: [chat-turn.r.question-card-fixed-choice-typed-words]
+case: bad-input
+states: []
+given:
+  - a fixed-choice card asks Roger whose words stay, with the options Their words and As it was before my change
+when: Roger types "whatever is shorter"
+then:
+  - no option is picked and the question stays on show
+  - Clavia says Pick one of the options above.
+proof: none
+```
+
+```example
+id: chat-turn.x.question-card-fixed-choice-takes-a-matching-word
+rules: [chat-turn.r.question-card-fixed-choice-typed-words, chat-turn.r.question-card-something-else]
+case: n/a: just across the line, the words match an option
+states: []
+given:
+  - the same fixed-choice card, which has no Something else row
+when: Roger types "their words"
+then:
+  - Their words is picked, as if he had pressed it, and the card moves on
+proof: none
+```
+
+```example
+id: chat-turn.x.question-card-something-else-is-kept
+rules: [chat-turn.r.question-card-something-else, chat-turn.r.question-card-something-else-keeps-the-words]
+case: n/a: a plain behaviour, not a case
+states: []
+given:
+  - the card's first question asks what kind of document Grace means, with Mutual NDA recommended
+when: Grace types "a one-way NDA for a pilot with a hospital" in Something else and presses Next
+then:
+  - Something else is selected as soon as she types, and the recommended option is no longer selected
+  - her message posts Kind: a one-way NDA for a pilot with a hospital, word for word
+  - read back: Clavia's reply drafts a one-way NDA for a pilot, not the mutual NDA the card had recommended
+proof: none
+```
+
+```example
+id: chat-turn.x.question-card-back-keeps-the-answer
+rules: [chat-turn.r.question-card-back-keeps-the-answer]
+case: n/a: a plain behaviour, not a case
+states: []
+given:
+  - Grace typed "Northwind Ltd" for the first question and picked option 2 on the second, and is on the third
+when: Grace presses Back twice, then Next twice
+then:
+  - the first question shows "Northwind Ltd" still in Something else, and the second shows option 2 still selected
+  - the card is back on the third question with nothing she had chosen lost
+  - read back: when she reloads the page with the card still up, the card comes back on its first question with nothing she chose kept
+proof: none
+```
+
+```example
+id: chat-turn.x.a-failed-step-offers-try-again
+rules: [chat-turn.r.a-failed-step-offers-try-again]
+case: call-fails
+states: [chat-turn.s.running]
+given:
+  - Clavia is drafting a consulting agreement template for Grace, and its step Searched the web for consulting agreements fails because the search service does not answer
+when: the step gives up
+then:
+  - the step shows the reason and a Try again button, and the steps before it keep their results
+  - no template is added to the Templates list, and the reply carries no card
+  - read back: the Templates list, opened after the failure, holds no consulting agreement
+proof: none
+```
+
+```example
+id: chat-turn.x.try-again-runs-from-the-failed-step
+rules: [chat-turn.r.a-failed-step-offers-try-again]
+case: n/a: just across the line, the step works on the second try
+states: [chat-turn.s.running]
+given:
+  - the same failed web search step, with Looked through your templates already done before it
+when: Grace presses Try again and the search answers this time
+then:
+  - the run starts again at the web search, and Looked through your templates is not run a second time
+  - the flow goes on to draft, and the reply carries one card for the template made
+  - read back: the Templates list shows one Consulting agreement, Draft v1, not two
 proof: none
 ```
 
@@ -462,7 +987,7 @@ proof: none
 | chat-turn.conflict.the-contract-card-points-at-a-handle-nothing-answers | both contract cards the written planner can produce carry an address under `/requests/`, so pressing Open takes the reader there | each of the same two cards names its contract in its own subtitle under a different handle, and that is the handle the Contracts part uses, so the address leads to a page for a record that is not there | q.chat-three-card-kinds-leave-the-chat | fe:clavia/chat/planner.ts "href: '/requests/RQ-149' }," · fe:clavia/chat/planner.ts "href: '/requests/RQ-150' }," |
 | chat-turn.conflict.the-agent-has-one-of-the-four-output-tools | chat-turn.switch-on-the-table-tool.r.the-agent-may-build-a-table, chat-turn.switch-on-the-deck-tool.r.the-agent-may-build-a-deck, chat-turn.instruct-the-document-tool.r.the-agent-may-write-a-document chat-turn.switch-on-the-email-tool.r.the-agent-may-draft-an-email and chat-turn.show-an-output-beside-the-chat.r.the-agent-may-show-an-output: the agent has all four output tools and the capability that shows them, because the PRD's deal review pack builds all four, each as the platform's own artifact (dec.2026-11-19.chat-outputs-are-platform-artifacts) | the Clavia agent as saved in this repo has one of them: the document tool. Its tool list names `createDocxOrPdf` and no tool for a deck, a table or an email, and `renderArtifact`, the tool that shows an output beside the chat, is not among the capabilities it lists as on. This is version 124, saved on 2026-11-06; the live agent is at version 161, and `backend/` is behind it | n/a: today's code against the target, named and not asked. The PM ruled the Chat PRD is the target and the pages already here stay as today (pm:request-2026-11-18-chat-prd.md "It is the target, and the pages already there stay as they are."), so switching the three tools on is the work of chat-turn.switch-on-the-deck-tool, chat-turn.switch-on-the-table-tool and chat-turn.switch-on-the-email-tool, and checking that the capability that shows an output is on (the research of the live agent says it is) is chat-turn.show-an-output-beside-the-chat | be:docs/agents/clavia-agent.md "createDocxOrPdf (built-in, editable document)" · be:docs/agents/clavia-agent.md "Other capabilities on: executeCodeInSandbox, loadSkill" · be:docs/agents/clavia-agent.md "Version 124 (draft, 2026-11-06, the LB-499 export" · pm:request-2026-11-18-chat-prd.md "R-2.1 Build four artifacts from the redline as it stands" |
 | chat-turn.conflict.the-table-tool-makes-up-rows | chat-turn.switch-on-the-table-tool.r.a-table-never-makes-up-a-row: a table holds only the rows the review gives it | the platform's own table tool tells the model, in its own instructions, to make up at least five rows that look real when it is given none. The platform's code is not in this repo, so it is not quoted | n/a: the rule is decided under the PRD's traceability line, which a made-up row breaks, so the build must stop the tool's instruction | pm:request-2026-11-18-chat-prd.md "1. Traceability: every claim in chat, memo, table, deck or email cites a clause" |
-| chat-turn.conflict.a-reply-with-nothing-to-offer-has-no-suggestions | chat-turn.draw-a-reply.r.every-reply-has-the-same-five-parts: every reply ends with a Suggestions list of two to six follow-ups | the shared Chat prototype shows no suggestions on a redline with no changes, on a comparison of two identical versions, or on a reply that only asks a question | q.chat-turn-every-reply-offers-follow-ups | pm:request-2026-11-18-chat-prd.md "list of 2 to 6 follow-ups" |
+| chat-turn.conflict.a-reply-with-nothing-to-offer-has-no-suggestions | chat-turn.draw-a-reply.r.every-reply-has-the-same-five-parts: every reply outside the template flows ends with a Suggestions list of two to six follow-ups (a template flow's reply carries up to three, or none rather than filler) | the shared Chat prototype shows no suggestions on a redline with no changes, on a comparison of two identical versions, or on a reply that only asks a question | q.chat-turn-every-reply-offers-follow-ups | pm:request-2026-11-18-chat-prd.md "list of 2 to 6 follow-ups" |
 | chat-turn.conflict.the-agent-marks-up-only-a-requests-document | chat-turn.show-tracked-changes-on-a-document.r.the-agent-may-mark-up-a-document: the agent writes tracked changes into a document sent in the chat | the agent's two tools that write tracked changes, `propose_edit` and `compare_versions`, write only into a request's own stored documents, and its document tool makes a new file. This is version 124 as saved in this repo; the live agent is at version 161 | n/a: today's code against the target, named and not asked. The PM ruled the Chat PRD is the target and the pages already here stay as today (pm:request-2026-11-18-chat-prd.md "It is the target, and the pages already there stay as they are."), so giving the agent a way to mark up a chat document is the work of this action's tickets | be:docs/automations/legal-document-propose-edit.md "Clavia's change to a request document goes into its live doc as tracked inserts and deletes" · be:docs/automations/legal-document-compare.md "each `<ins>` a `w:ins` and each `<del>` a `w:del`" · be:docs/agents/clavia-agent.md "createDocxOrPdf (built-in, editable document)" · pm:request-2026-11-18-chat-prd.md "R-1.4 Each change is a tracked change (red strike, green underline)." |
 | chat-turn.conflict.the-agent-has-no-way-to-open-a-calendar-or-an-inbox | chat-turn.build-a-calendar.r.the-agent-can-open-a-calendar-beside-the-chat and chat-turn.build-an-actionables-inbox.r.the-agent-can-open-an-inbox-beside-the-chat: the agent opens a renewal calendar and an actionables inbox beside the chat | the Clavia agent as saved in this repo has no tool for a calendar or an inbox. Its one output tool makes a document, and its other capabilities are the code sandbox and skills. This is version 124, saved on 2026-11-06, and `backend/` is behind the live agent | n/a: today's code against the target, named and not asked. The PM ruled the Chat PRD is the target and the pages already here stay as today (pm:request-2026-11-18-chat-prd.md "It is the target, and the pages already there stay as they are."). What the two are built as is the separate question q.chat-turn-calendar-and-inbox-are-built-as | be:docs/agents/clavia-agent.md "createDocxOrPdf (built-in, editable document)" · be:docs/agents/clavia-agent.md "Other capabilities on: executeCodeInSandbox, loadSkill" · be:docs/agents/clavia-agent.md "Version 124 (draft, 2026-11-06, the LB-499 export" · pm:request-2026-11-18-chat-prd.md "R-9.3 Panel: four KPI tiles" · pm:request-2026-11-18-chat-prd.md "R-10.3 Panel: KPI tiles, source filter chips with counts" |
 
@@ -617,10 +1142,10 @@ answer: none
 ```question
 id: q.chat-turn-every-reply-offers-follow-ups
 blocks: [chat-turn.conflict.a-reply-with-nothing-to-offer-has-no-suggestions]
-ask: chat-turn.draw-a-reply.r.every-reply-has-the-same-five-parts says every reply ends with two to six suggestions. In the shared Chat prototype a reply with nothing to work on has none: a redline with no changes, a comparison of two versions that are the same, and a reply that only asks a question. Which holds?
-options: [the PRD: every reply offers two to six follow-ups, even with nothing to change | as the shared Chat prototype does: a reply with no result offers none]
-recommended: the PRD: every reply offers two to six follow-ups, even with nothing to change
-default_if_no_answer: the PRD: every reply offers two to six follow-ups, even with nothing to change
+ask: chat-turn.draw-a-reply.r.every-reply-has-the-same-five-parts says every reply outside the template flows ends with two to six suggestions. In the shared Chat prototype a reply with nothing to work on has none: a redline with no changes, a comparison of two versions that are the same, and a reply that only asks a question. Which holds for those replies? The template flows are settled apart, by the Templates request: up to three, and none rather than filler when Clavia has just asked a question, its last step failed or nothing is worth suggesting (conv.template-drafting.r.up-to-three-suggestions, conv.template-drafting.r.none-rather-than-filler), whatever this question's answer.
+options: [the Chat PRD: every reply outside the template flows offers two to six follow-ups, even with nothing to change | as the shared Chat prototype does: a reply with no result offers none]
+recommended: the Chat PRD: every reply outside the template flows offers two to six follow-ups, even with nothing to change
+default_if_no_answer: the Chat PRD: every reply outside the template flows offers two to six follow-ups, even with nothing to change
 door: two-way
 level: edge
 who: the PM, Apoorva Ankit
@@ -630,8 +1155,8 @@ answer: none
 
 ```question
 id: q.chat-turn-no-ask-makes-these-replies
-blocks: [chat-turn.r.a-citation-is-counted-off-the-list, chat-turn.r.a-step-counts-its-own-results, chat-turn.r.the-cost-is-worked-out-from-the-length-of-the-answer, chat-turn.r.three-card-kinds-leave-the-chat]
-ask: These 4 rules say how a reply of the chat store is drawn: its citation chips, the count on a step, the price on a turn, and a template, contract or document card. Only the chat store's own flows make such a reply (the written planner, the intake flow and Edit with chat's written turns), and no screen draws a reply of the store this phase. The book names no message that makes a reply of that shape, and Templates is hidden. So no proof row can test them. Which ask makes such a reply, or should the rules leave the target?
+blocks: [chat-turn.r.a-citation-is-counted-off-the-list, chat-turn.r.a-step-counts-its-own-results, chat-turn.r.the-cost-is-worked-out-from-the-length-of-the-answer, chat-turn.r.two-card-kinds-leave-the-chat]
+ask: These 4 rules say how a reply of the chat store is drawn: its citation chips, the count on a step, the price on a turn, and a contract or document card. Only the chat store's own flows make such a reply (the written planner, the intake flow and Edit with chat's written turns), and no screen draws a reply of the store this phase. The book names no message that makes a reply of that shape. So no proof row can test them. Which ask makes such a reply, or should the rules leave the target?
 options: [take them out of the book's target: mark them removed, keep them as the record of what the code does, and no proof row tests them | keep them as the target, and name the ask that makes such a reply, so a proof row can run | keep them unknown until a screen reaches the chat store again]
 recommended: take them out of the book's target: mark them removed, keep them as the record of what the code does, and no proof row tests them
 default_if_no_answer: take them out of the book's target: mark them removed, keep them as the record of what the code does, and no proof row tests them
@@ -640,4 +1165,18 @@ level: edge
 who: [product]
 status: open
 answer: none
+```
+
+```question
+id: q.chat-turn-question-card-after-a-reload
+blocks: [chat-turn.r.question-card-back-keeps-the-answer]
+ask: A question card is up and the person has answered some of its questions, which nothing has sent yet, when the page reloads or the person leaves the conversation and comes back. What does the conversation show?
+options: [the card comes back on its first question with nothing kept, since its answers are sent only after its last question | the card comes back on the question the person was on, with the answers given so far kept for that person | no card comes back, and Clavia asks its questions again in a new card when the person next sends anything]
+recommended: the card comes back on its first question with nothing kept, since its answers are sent only after its last question
+default_if_no_answer: the card comes back on its first question with nothing kept, since its answers are sent only after its last question
+door: two-way
+level: edge
+who: [product]
+status: answered
+answer: the recommended option — pm:answers.md "the card comes back on its first question with nothing kept, since its answers are sent only after its last question". Decided by Hitansh Chandra, 2026-11-27
 ```

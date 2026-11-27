@@ -89,7 +89,7 @@ None: this thing has no part-way state, so nothing reaches one through it.
 Made by the script into [generated/points-at-me.md](../../generated/points-at-me.md). Not written here.
 
 <!-- made by build.py: start. Do not edit by hand. -->
-**What happens when someone acts on it:** [Say something on a request: a reply the person who asked will read, or a note that stays inside legal](../../answers/legal-activity-legal-intake-add-note.md), [Add a person to a request's deal team, or take them off](../../answers/legal-activity-legal-intake-change-deal-team.md), [Change one field of a request](../../answers/legal-activity-legal-intake-update-field.md), [Post each update the requester view shows into the request's joined Slack thread](../../answers/legal-activity-post-update-to-channel.md), [Send legal's reply to the asker out to the joined channel thread or mail](../../answers/legal-activity-send-reply-to-channel.md), [Bring the asker's answer in a joined thread back into the request](../../answers/legal-activity-take-channel-reply.md).
+**What happens when someone acts on it:** [Say something on a request: a reply the person who asked will read, or a note that stays inside legal](../../answers/legal-activity-legal-intake-add-note.md), [Add a person to a request's deal team, or take them off](../../answers/legal-activity-legal-intake-change-deal-team.md), [Change one field of a request](../../answers/legal-activity-legal-intake-update-field.md), [Show what Clavia sends a person directly, and an @-mention of them, in their Teams Activity feed with a badge](../../answers/legal-activity-notify-teams-activity-feed.md), [Post each update the requester view shows into the request's joined Slack thread or Teams conversation, or email it in the request's mail thread](../../answers/legal-activity-post-update-to-channel.md), [Send legal's reply to the asker out to the joined channel thread or mail](../../answers/legal-activity-send-reply-to-channel.md), [Bring the asker's answer in a joined thread back into the request](../../answers/legal-activity-take-channel-reply.md), [Tell a person in Slack and Teams that a request has been assigned to them](../../answers/legal-activity-tell-the-assignee.md).
 
 **Everything that reaches me.** Every action on another thing that changes this thing. The answer and its rule live on the page in the last column.
 
@@ -139,9 +139,24 @@ Made by the script into [generated/points-at-me.md](../../generated/points-at-me
 | the Counterparty kind on Who a legal request waits on (`kind.legal-request-waiting-on.counterparty`) | legal-activity.legal-intake-update-field | [open](../../answers/legal-activity-legal-intake-update-field.md) |
 | the Legal kind on Who a legal request waits on (`kind.legal-request-waiting-on.legal`) | legal-activity.legal-intake-update-field | [open](../../answers/legal-activity-legal-intake-update-field.md) |
 | the Requester kind on Who a legal request waits on (`kind.legal-request-waiting-on.requester`) | legal-activity.legal-intake-update-field | [open](../../answers/legal-activity-legal-intake-update-field.md) |
+| Channel (outside) (`actor.channel`) | legal-activity.notify-teams-activity-feed | [open](../../answers/legal-activity-notify-teams-activity-feed.md) |
+| the action Post the one standard "request created" message, in the thread or in the form's direct message (`legal-request.post-request-created-message`) | legal-activity.notify-teams-activity-feed | [open](../../answers/legal-activity-notify-teams-activity-feed.md) |
+| the action Post each update the requester view shows into the request's joined Slack thread or Teams conversation, or email it in the request's mail thread (`legal-activity.post-update-to-channel`) | legal-activity.notify-teams-activity-feed | [open](../../answers/legal-activity-notify-teams-activity-feed.md) |
+| the action Send legal's reply to the asker out to the joined channel thread or mail (`legal-activity.send-reply-to-channel`) | legal-activity.notify-teams-activity-feed | [open](../../answers/legal-activity-notify-teams-activity-feed.md) |
+| the action Answer an edit of the Teams post or Slack message that raised a request with a private note, and change nothing (`legal-request.answer-an-edited-post`) | legal-activity.notify-teams-activity-feed | [open](../../answers/legal-activity-notify-teams-activity-feed.md) |
+| the action Tell a person in Slack and Teams that a request has been assigned to them (`legal-activity.tell-the-assignee`) | legal-activity.notify-teams-activity-feed | [open](../../answers/legal-activity-notify-teams-activity-feed.md) |
+| the action Send each person a daily digest of the work assigned to them, every working day at their time, in Slack and Teams (`legal-request.send-daily-digest`) | legal-activity.notify-teams-activity-feed | [open](../../answers/legal-activity-notify-teams-activity-feed.md) |
+| the Update to the requester kind on The mail templates Clavia sends from legal's shared address (`kind.intake-mail-template.update`) | legal-activity.post-update-to-channel | [open](../../answers/legal-activity-post-update-to-channel.md) |
 | Channel (outside) (`actor.channel`) | legal-activity.post-update-to-channel | [open](../../answers/legal-activity-post-update-to-channel.md) |
+| the Message from legal kind on The mail templates Clavia sends from legal's shared address (`kind.intake-mail-template.message-from-legal`) | legal-activity.send-reply-to-channel | [open](../../answers/legal-activity-send-reply-to-channel.md) |
 | the action Say something on a request: a reply the person who asked will read, or a note that stays inside legal (`legal-activity.legal-intake-add-note`) | legal-activity.send-reply-to-channel | [open](../../answers/legal-activity-send-reply-to-channel.md) |
+| the Add this file? kind on The mail templates Clavia sends from legal's shared address (`kind.intake-mail-template.file-ask`) | legal-activity.take-channel-reply | [open](../../answers/legal-activity-take-channel-reply.md) |
+| the Your reply was passed on kind on The mail templates Clavia sends from legal's shared address (`kind.intake-mail-template.passed-on`) | legal-activity.take-channel-reply | [open](../../answers/legal-activity-take-channel-reply.md) |
 | Channel (outside) (`actor.channel`) | legal-activity.take-channel-reply | [open](../../answers/legal-activity-take-channel-reply.md) |
+| the action Send a Teams Reply in a 1:1 chat with Clavia to the request of the message it replies to (`legal-request.route-teams-chat-reply`) | legal-activity.take-channel-reply | [open](../../answers/legal-activity-take-channel-reply.md) |
+| Channel (outside) (`actor.channel`) | legal-activity.tell-the-assignee | [open](../../answers/legal-activity-tell-the-assignee.md) |
+| the action Change one field of a request (`legal-activity.legal-intake-update-field`) | legal-activity.tell-the-assignee | [open](../../answers/legal-activity-tell-the-assignee.md) |
+| the action Submit a request (`legal-intake-settings.legal-intake-create-request`) | legal-activity.tell-the-assignee | [open](../../answers/legal-activity-tell-the-assignee.md) |
 
 <!-- made by build.py: end -->
 
@@ -734,6 +749,8 @@ Three of the automations that write a line change nothing else but the request, 
 | bring the asker's answer in from a joined channel thread | legal-activity.take-channel-reply | pm:answers.md "what the asker says back comes into the request" |
 | send a reply to the asker out to the joined channel thread | legal-activity.send-reply-to-channel | pm:answers.md "only a reply somebody addresses to the asker travels out to the channel" |
 | post each requester-view update to the joined thread | legal-activity.post-update-to-channel | pm:request-2026-11-21-slack-form-and-updates.md "Every update that appears on the request's requester view in Intake is posted in the thread." |
+| show what Clavia sends a person in their Teams Activity feed | legal-activity.notify-teams-activity-feed | pm:request-2026-11-25-teams-intake.md "Anything Clavia sends a person directly also appears in their Teams Activity feed, with a badge." |
+| tell a person in Slack and Teams that a request was assigned to them | legal-activity.tell-the-assignee | pm:request-2026-11-27-assignment-and-daily-digest.md "When a request is assigned to a person, that person gets a direct message" |
 
 **Why no core verb names an action.** Read from this object's own side nothing updates a line at
 all: of the saved automations that name it, every write node is a create and every other node only

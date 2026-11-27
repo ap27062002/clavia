@@ -57,12 +57,14 @@ sources:
 ```
 
 **This is the rule the canvas's one contradiction with the PM runs through.** The target is that the
-canvas follows the flow (canvas.r.the-canvas-follows-the-flow). A card for a template or a contract
-calls the router, the router changes the page, and this rule then closes the canvas — so for three
-of the five kinds a turn can card, following the card costs the canvas and the conversation
-together. Nothing on screen says it will. See
-canvas.r.it-takes-two-of-the-five-kinds-a-turn-can-card and
-q.chat-three-card-kinds-leave-the-chat.
+canvas follows the flow (canvas.r.the-canvas-follows-the-flow). A card for a contract or a document
+calls the router, the router changes the page, and this rule then closes the canvas — so for two of
+the five kinds a turn can card, following the card costs the canvas and the conversation together
+(chat-turn.r.two-card-kinds-leave-the-chat). Nothing on screen says it will. A template card no
+longer does so under the Templates request of 2026-11-26: it opens beside the conversation
+(canvas.open-template), though today's code still sends it to the template's page and so through this
+rule. See canvas.r.it-takes-three-of-the-five-kinds-a-turn-can-card and
+q.canvas-which-card-kinds-open-beside-the-conversation.
 
 The test is a comparison of two strings and nothing else, so two conversations about the same
 playbook are two different pages and the canvas does not carry from one to the other. The one move
@@ -186,12 +188,12 @@ case: outside
 states: [canvas.s.closed]
 given:
   - Priya is in conversation C1 with playbook PB-1 in the canvas beside it, opened from a card in C1
-  - a later bot turn in C1 cards a template
-when: Priya clicks the template card
+  - a later bot turn in C1 cards a contract
+when: Priya clicks the contract card
 then:
-  - the app goes to the template's own page
+  - the app goes to the address on the card
   - the canvas closes, because the page is no longer the one it was opened for
-  - C1 is off the screen too, so Priya has lost the conversation and the playbook beside it to read one template
+  - C1 is off the screen too, so Priya has lost the conversation and the playbook beside it to read one contract
   - read back: pressing Back shows C1 again with no canvas beside it, until Priya presses PB-1's card again
 proof: none
 ```

@@ -13,8 +13,8 @@ Each line names where its words come from. The action's own page is [part-4-requ
 ## In short
 
 - **Who may:** Lawyer (`actor.lawyer`), Legal admin (`actor.legal-admin`).
-- **Started from:** the action Say something on a request: a reply the person who asked will read, or a note that stays inside legal.
-- **Its own rules:** 20 (16 decided, 1 removed, 3 unknown).
+- **Started from:** the Message from legal kind on The mail templates Clavia sends from legal's shared address; the action Say something on a request: a reply the person who asked will read, or a note that stays inside legal.
+- **Its own rules:** 23 (18 decided, 2 removed, 3 unknown).
 - **Linked things it reaches:** 0 rows. **People part way through:** 0 rows.
 
 ## 1. What it does
@@ -30,6 +30,12 @@ Only legal sends one: a deal-team member who is not legal writes no comment in t
 and a message carries words only (dec.2026-11-23.a-comment-carries-no-document).
 The warning about who is in the room comes first, on the composer
 (legal-activity.legal-intake-add-note.r.a-reply-to-a-channel-shows-who-is-in-the-room).
+
+Since 2026-11-24 a request raised from a mail works the same way: legal's question goes to the
+requester's mail thread as one email made from a template, and to the requester view
+(pm:request-2026-11-24-intake-by-email.md, section 5). Her words also sent a comment's attachments
+with it. On 2026-11-24 she chose to keep the 2026-11-23 ruling instead: a comment carries no document,
+in mail too (dec.2026-11-24.a-comment-carries-no-document-in-mail-too). The email carries words only.
 
 legal-activity.legal-intake-add-note.r.a-reply-is-delivered-where-the-person-asked already says a
 reply is delivered and a note that does not @-mention the person who asked never is. This page is
@@ -135,11 +141,26 @@ the delivery itself.
 **When** a comment that tags the requester, or a Message [Requester], goes out through the request's source, **the system shall** send its words only, with nothing attached, because no document can be added to a comment or to a Message [Requester].
 - Status: decided; answered: q.legal-activity-channel-a-comment-carries-no-document.
 - Example legal-activity.send-reply-to-channel.x.sams-comment-has-no-attach: Given RQ-2140 came from Priya's thread in #deal-acme; version 2 of the Acme NDA is on the request's Documents tab. When Sam posts "@Requester version 2 is ready for you" on RQ-2140. Then Priya's thread gets Sam's words with no file; version 2 reaches her only as a document listed on her requester view, and no update is posted for it; read back: the thread holds no file from Sam's comment.
+- Example legal-activity.send-reply-to-channel.x.sam-attaches-the-schedule-for-kim: Given RQ-2190 was raised from Kim's mail to legal's Outlook mailbox; the price schedule is on its Documents tab. When Sam posts "@Requester please check the price schedule". Then the comment box offers no Attach, and the email to Kim carries Sam's words only, with no file (dec.2026-11-23.a-comment-carries-no-document, in mail too); read back: the mail thread holds Sam's email with no file.
 
 #### legal-activity.send-reply-to-channel.r.a-tagged-message-and-what-clavia-shares · Is legal's tagged message held to what Clavia may share in Slack
 **When** legal's tagged message goes out through the source, **the system shall** send its words as legal wrote them, after the room is shown, as legal's own deliberate send, and **shall not** hold them to what Clavia says about a request (legal-request.answer-update-ask.r.only-the-requester-view-is-said-about-a-request).
 - Status: decided; answered: q.legal-activity-channel-is-a-tagged-message-held-to-what-clavia-shares.
 - Example legal-activity.send-reply-to-channel.x.sam-tags-priya-about-the-cap: Given RQ-2140 came from Priya's thread in #deal-acme, where three people are not on the deal team. When Sam posts "@Priya Shah their cap is too low; can we live with 2x fees?" on RQ-2140. Then Sam's words go into the thread as written, after the room is shown, and are not swapped for the message to view it in Clavia; read back: the thread holds Sam's words once.
+
+#### legal-activity.send-reply-to-channel.r.legals-message-is-emailed-from-its-template · Legal's message to the requester is one email made from the message-from-legal template
+**When** legal's message to the requester, a comment that tags them or a Message [Requester], goes out on a request raised from a mail, **the system shall** send it as one email in the request's mail thread, made from the message-from-legal template (kind.intake-mail-template.message-from-legal), with the lawyer's name and legal's words filled in and the request number kept in the subject, and **shall** not email it again as an update.
+- Status: decided.
+- Example legal-activity.send-reply-to-channel.x.sam-messages-kim-by-mail: Given RQ-2190, in Drafting, was raised from Kim's mail "NDA for Kestrel" to legal's Gmail mailbox, with Joe on Cc. When Sam uses Message Kim to send "Which Kestrel company signs?". Then one email goes as a reply-all to Kim and Joe in the thread, subject "Re: NDA for Kestrel [RQ-2190]", made from the message-from-legal template, reading "Sam (legal): Which Kestrel company signs?"; no update email is sent for the same message; read back: the mail thread holds the one email, and Kim's requester view shows Sam's message under Messages.
+
+#### legal-activity.send-reply-to-channel.r.a-comment-s-attachments-are-emailed-with-it · Removed: the files attached to legal's comment or message went with the email
+**When** legal's comment that tags the requester, or a Message [Requester], goes out on a request raised from a mail with files attached to it, **the system shall** attach those files to the email in the request's mail thread, and **shall** show them with the message on the requester view.
+- Status: removed; answered: q.legal-activity-mail-a-comment-carries-its-attachments.
+
+#### legal-activity.send-reply-to-channel.r.where-a-tag-goes-in-teams · In Teams, a tag of the requester goes to the replies to the request's post, or to the requester's 1:1 chat with Clavia
+**When** legal tags the requester, or uses Message [Requester], on a request raised from Teams, **the system shall** send the one message to the replies to the request's post, also for a request whose person started there and then filled in the form, or, for a request from a 1:1 chat or made straight from the Teams form, to the requester's 1:1 chat with Clavia; anybody tagged with the requester is tagged in it as legal-activity.send-reply-to-channel.r.others-tagged-are-in-the-one-message says.
+- Status: decided.
+- Example legal-activity.send-reply-to-channel.x.sam-tags-priya-in-her-teams-chat: Given RQ-2301 came from Priya's Teams form; Lee Wong is in Teams with lee@ourco.com. When Sam posts an Activity comment on RQ-2301, "@Requester @Lee Wong can we use the 2024 template?". Then Priya's 1:1 chat with Clavia gets one message from Clavia, "Sam (legal): @Priya Shah @Lee Wong can we use the 2024 template?", with Priya and Lee tagged in it; read back: Priya's requester view shows the message under Messages, and no channel holds it.
 
 ## 3. What happens to linked things
 
@@ -152,7 +173,9 @@ None: no part-way state reaches this action.
 
 ## 5. Step kinds and triggers it reaches
 
-None: no kind runs it, it edits no kind list, it writes no history type, and no kind stores a link it reaches.
+Kinds that run this action:
+
+- Message from legal (kind.intake-mail-template.message-from-legal): the Message from legal kind on The mail templates Clavia sends from legal's shared address. Home: [kind.intake-mail-template.message-from-legal](../part-4-requests/kinds-intake-mail-template.md).
 
 ## 6. History rows it writes
 
@@ -177,6 +200,7 @@ None: no history rule names this action.
 - **tagged-not-found**: [legal-activity.send-reply-to-channel.r.a-tagged-person-not-found-is-a-plain-name](../part-4-requests/legal-activity/send-reply-to-channel.md) · A tagged person the source has no user for is written as a plain name (decided).
 - **time**: n/a, a reply goes out when it is written.
 - **who-may**: [legal-activity.legal-intake-add-note.r.legal-or-the-person-who-asked](../part-4-requests/legal-activity/legal-intake-add-note.md) · Any signed-in user may post on any request; only a caller who is not signed in is turned away (today).
+- **who-receives**: [legal-activity.send-reply-to-channel.r.who-a-tagged-mail-reply-goes-to](../part-4-requests/legal-activity/send-reply-to-channel.md) · Who is on a tagged reply to a mail thread (decided; answered: q.legal-activity-channel-who-a-tagged-mail-reply-goes-to).
 
 ## 8. Where the screen says something else
 
@@ -198,6 +222,7 @@ None: no row on its page says the screen and the system disagree.
 - [q.legal-activity-channel-is-a-tagged-persons-handle-kept](../part-4-requests/legal-activity/send-reply-to-channel.md) (one-way door, open): To tag a person on Slack or Teams, their login email is looked up there and their user id comes back. Is that user id kept anywhere, and for how long? It is personal data and a new stored value. If no answer: wait.
 - [q.legal-activity-channel-where-a-deal-team-member-tags-the-requester](../part-4-requests/legal-activity/send-reply-to-channel.md) (one-way door, answered): You said on 2026-11-23 that a deal-team member who is not legal may tag the requester in a comment, and it goes out the same as legal's. A Non-Legal member reaches no request page today: their one box is Reply on the requester view, which has no tag picker and no @Requester. Where do they write that comment? If no answer: wait.
 - [q.legal-activity-channel-who-a-tagged-mail-reply-goes-to](../part-4-requests/legal-activity/send-reply-to-channel.md) (one-way door, answered): A request came from a mail, and legal tags the requester and others. Your words say it is "a reply on the email thread" with the others "in CC". Does the reply also go to the other people on the first mail, some of whom may be outside the company? Clavia's own reply to a mail ask goes to everyone on it, as reply-all (2026-11-21). If no answer: wait.
+- [q.legal-activity-mail-a-comment-carries-its-attachments](../part-4-requests/legal-activity/send-reply-to-channel.md) (one-way door, answered): Aashima Chopra's 2026-11-24 request says attachments on legal's comment, or on a Message [Requester], go with it to the requester's mail thread. Nishtha Sharma ruled on 2026-11-23 that a comment carries no document, and the Attach button goes from the comment box and from Message [Requester] (dec.2026-11-23.a-comment-carries-no-document). Which holds, and does the Attach button come back? If no answer: wait.
 - [q.legal-request-channel-a-reply-from-legal-that-did-not-go-out](../part-4-requests/legal-activity/send-reply-to-channel.md) (one-way door, open): Legal's reply is written on the request, and the channel refuses it or does not answer. What happens? A sent mark is a new value on the line. If no answer: wait.
 - [q.legal-request-channel-whose-name-a-reply-goes-out-under](../part-4-requests/legal-activity/send-reply-to-channel.md) (one-way door, answered): A reply from legal goes out into Slack, Teams or a mail. Under whose name? The app posts as itself; a lawyer's own name needs that lawyer's own connection. If no answer: wait.
 

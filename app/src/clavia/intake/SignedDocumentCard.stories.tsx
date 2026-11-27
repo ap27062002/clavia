@@ -3,8 +3,7 @@
 import type { Meta, StoryObj } from '@storybook/react'
 import { Info } from 'lucide-react'
 import type { LegalEnvelope } from '@/data/intakeRecords'
-import { WorkingCard } from '@/clavia/shared/WorkingCard'
-import SignedDocumentCard, { filingSteps, signedDraftLine } from './SignedDocumentCard'
+import SignedDocumentCard, { signedDraftLine } from './SignedDocumentCard'
 
 const meta: Meta = { title: 'Intake/Signed document card' }
 export default meta
@@ -73,10 +72,10 @@ export const PlainWithFacts: StoryObj = {
 }
 
 export const Filing: StoryObj = {
-  name: 'Filing (the working card)',
+  name: 'Filing (the signed card, with a status line)',
   render: () => (
-    <div className="rqart-wc" style={{ maxWidth: 520 }}>
-      <WorkingCard title="Filing the signed Mutual NDA" sub="From DocuSign · envelope 3F2A-91C7" steps={filingSteps(2, 'RQ-1644')} at={2} />
+    <div style={{ maxWidth: 460, padding: 24 }}>
+      <SignedDocumentCard envelope={envelope({ docusign: { envelopeId: '3F2A-91C7-4D0B-8E21' } })} state={{ k: 'filing' }} fileName="Mutual NDA v6.pdf" onDownload={() => undefined} />
     </div>
   ),
 }

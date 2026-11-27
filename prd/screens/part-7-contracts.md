@@ -11,6 +11,8 @@ Every redline control on the web Review screen, with the one action it calls. Be
 
 **This page holds only the redline targets.** Review is at route `/review`, opened with the contract's key (fe:App.tsx "element={<ReviewScreen />}"). Its controls today, Start review, Apply, Grade and Complete review, call actions that are not-written rows on [features.md](../part-0-front/features.md), so they get rows here when their pages are written. Every row below is a target with no code yet. Its words come from the request of 2026-11-01, never from code. The prototype artifact the request names is not saved in this repo, so no `proto` quote is possible. The Word add-in's pane is another session's, and is not indexed here.
 
+**The Clavia sidebar in Google Docs (feat.contract-review-in-editor) is indexed here too.** It is a target with no code yet. Its words follow the Word pane's, which is the recommended reference (q.google-docs-add-on-run-playbook-same-as-word); Google draws the add-on menu and the sidebar's frame.
+
 **The Contracts item is hidden from the nav rail for this phase (Atlas LB-573).** The routes `/requests` and `/review` stay, for links from other screens and a typed address.
 
 <!-- made by build.py: start. Do not edit by hand. -->
@@ -18,9 +20,9 @@ Every redline control on the web Review screen, with the one action it calls. Be
 
 | control | words shown | answer page |
 |---|---|---|
-| screen.bot-turn.artifact-card | the carded thing's name, with a line under it | [answers/canvas-open-playbook.md](../answers/canvas-open-playbook.md) or [answers/canvas-open-request.md](../answers/canvas-open-request.md) |
+| screen.bot-turn.artifact-card | the carded thing's name, with a line under it | [answers/canvas-open-playbook.md](../answers/canvas-open-playbook.md) or [answers/canvas-open-request.md](../answers/canvas-open-request.md) or [answers/canvas-open-template.md](../answers/canvas-open-template.md) |
 | screen.bot-turn.clause-chip | a small clause chip, such as §3 or Preamble | [answers/canvas-open-the-clause-a-chip-cites.md](../answers/canvas-open-the-clause-a-chip-cites.md) |
-| screen.bot-turn.follow-up | one follow-up, in its own words, in the Suggestions list | [answers/chat-turn-press-a-suggestion.md](../answers/chat-turn-press-a-suggestion.md) |
+| screen.bot-turn.follow-up | one follow-up, in its own words, in the Suggestions list | [answers/chat-turn-press-a-suggestion.md](../answers/chat-turn-press-a-suggestion.md) or [answers/legal-template-describe.md](../answers/legal-template-describe.md) or [answers/legal-template-edit-with-chat.md](../answers/legal-template-edit-with-chat.md) |
 | screen.bot-turn.output-card | the output's icon, title, type and formats, with an Open or Close toggle | [answers/canvas-open-an-output-from-its-card.md](../answers/canvas-open-an-output-from-its-card.md) |
 | screen.bot-turn.suggestion | the suggested question, in its own words, under the heading Suggestions | [answers/chat-thread-ask.md](../answers/chat-thread-ask.md) |
 | screen.canvas.back | Back to Playbooks (the aria-label and the title) | [answers/canvas-close.md](../answers/canvas-close.md) |
@@ -32,10 +34,11 @@ Every redline control on the web Review screen, with the one action it calls. Be
 | screen.canvas.route-change | no words: nobody presses it | [answers/canvas-close.md](../answers/canvas-close.md) |
 | screen.canvas.version-pick | one version: v<n>, its own title, and the day and time it was taken, or Latest on the newest | [answers/canvas-set-version.md](../answers/canvas-set-version.md) |
 | screen.composer.enter | Enter, without Shift | [answers/chat-thread-ask.md](../answers/chat-thread-ask.md) |
-| screen.composer.send | Send (the aria-label), and it is off until there is something to send | [answers/chat-thread-ask.md](../answers/chat-thread-ask.md) |
+| screen.composer.send | Send (the aria-label), and it is off until there is something to send, and, in a template's chat, while Clavia is still working (chat-thread.ask.r.a-template-chat-keeps-a-typed-message-in-the-box) | [answers/chat-thread-ask.md](../answers/chat-thread-ask.md) or [answers/legal-template-describe.md](../answers/legal-template-describe.md) or [answers/legal-template-edit-with-chat.md](../answers/legal-template-edit-with-chat.md) |
 | screen.confirm-delete-clause.delete | Delete | [answers/obj-lb-playbook-clause-remove.md](../answers/obj-lb-playbook-clause-remove.md) |
 | screen.confirm-delete-playbook.delete | Delete, under This will permanently delete “<name>” with its clauses and versions, even if it was published or a contract uses it. | [answers/obj-lb-playbook-lb-playbook-archive-delete.md](../answers/obj-lb-playbook-lb-playbook-archive-delete.md) |
 | screen.confirm-delete-section.delete | Delete, under This will delete “<section>” and the <n> clauses in it. | [answers/obj-lb-playbook-clause-remove.md](../answers/obj-lb-playbook-clause-remove.md) |
+| screen.create-template-page.send | Send, on once there is text or a file | [answers/legal-template-describe.md](../answers/legal-template-describe.md) |
 | screen.deployments.disconnect | Disconnect | [answers/legal-intake-settings-disconnect-channel.md](../answers/legal-intake-settings-disconnect-channel.md) |
 | screen.deployments.gmail-connect | Connect, and Connect Gmail to set the intake inbox and choose who is always copied on replies. above it | [answers/legal-intake-settings-connect-gmail-mailbox.md](../answers/legal-intake-settings-connect-gmail-mailbox.md) |
 | screen.deployments.slack-connect | Finish setup | [answers/legal-intake-settings-connect-slack.md](../answers/legal-intake-settings-connect-slack.md) |
@@ -60,6 +63,22 @@ Every redline control on the web Review screen, with the one action it calls. Be
 | screen.document-editor.tag-pick | one Intake request, with the likely matches first | [answers/canvas-tag-a-document-to-a-request.md](../answers/canvas-tag-a-document-to-a-request.md) |
 | screen.document-editor.track-changes | Track changes, a toggle | [answers/canvas-switch-show-or-track-changes.md](../answers/canvas-switch-show-or-track-changes.md) |
 | screen.document-editor.view-playbook-clause | View playbook clause | [answers/canvas-open-the-clause-a-chip-cites.md](../answers/canvas-open-the-clause-a-chip-cites.md) |
+| screen.extract-contracts-dialog.continue-in-chat | Continue in Chat, off with no files | [answers/legal-template-extract.md](../answers/legal-template-extract.md) |
+| screen.google-docs-sidebar.add-comment | Add comment | [answers/google-docs-add-on-apply-suggestion.md](../answers/google-docs-add-on-apply-suggestion.md) |
+| screen.google-docs-sidebar.add-missing | Add as tracked change, Add without tracking, Add with comment | [answers/google-docs-add-on-apply-suggestion.md](../answers/google-docs-add-on-apply-suggestion.md) |
+| screen.google-docs-sidebar.apply-tracked | Apply as tracked change | [answers/google-docs-add-on-apply-suggestion.md](../answers/google-docs-add-on-apply-suggestion.md) |
+| screen.google-docs-sidebar.apply-untracked | Apply without tracking | [answers/google-docs-add-on-apply-suggestion.md](../answers/google-docs-add-on-apply-suggestion.md) |
+| screen.google-docs-sidebar.apply-with-comment | Apply with comment | [answers/google-docs-add-on-apply-suggestion.md](../answers/google-docs-add-on-apply-suggestion.md) |
+| screen.google-docs-sidebar.ask-card-apply | Apply, with the same menu as a Playbook card | [answers/google-docs-add-on-apply-suggestion.md](../answers/google-docs-add-on-apply-suggestion.md) |
+| screen.google-docs-sidebar.ask-card-undo | Undo | [answers/google-docs-add-on-undo-suggestion.md](../answers/google-docs-add-on-undo-suggestion.md) |
+| screen.google-docs-sidebar.ask-send | the composer, sent with Send or Enter | [answers/google-docs-add-on-ask-clavia.md](../answers/google-docs-add-on-ask-clavia.md) |
+| screen.google-docs-sidebar.edit-with-ai | Edit with AI | [answers/google-docs-add-on-refine-suggestion.md](../answers/google-docs-add-on-refine-suggestion.md) |
+| screen.google-docs-sidebar.rerun | Re-run playbook | [answers/google-docs-add-on-run-playbook.md](../answers/google-docs-add-on-run-playbook.md) |
+| screen.google-docs-sidebar.run | Run | [answers/google-docs-add-on-run-playbook.md](../answers/google-docs-add-on-run-playbook.md) |
+| screen.google-docs-sidebar.run-another | Run another playbook | [answers/google-docs-add-on-run-playbook.md](../answers/google-docs-add-on-run-playbook.md) |
+| screen.google-docs-sidebar.sign-in | Sign in | [answers/google-docs-add-on-sign-in.md](../answers/google-docs-add-on-sign-in.md) |
+| screen.google-docs-sidebar.their-accept | Accept changes, on the other side's suggestions, turning into Undo once pressed | [answers/google-docs-add-on-settle-their-suggestion.md](../answers/google-docs-add-on-settle-their-suggestion.md) |
+| screen.google-docs-sidebar.undo | Undo, after an apply | [answers/google-docs-add-on-undo-suggestion.md](../answers/google-docs-add-on-undo-suggestion.md) |
 | screen.intake-list.assignee-option | one Legal-side user's name | [answers/legal-activity-legal-intake-update-field.md](../answers/legal-activity-legal-intake-update-field.md) |
 | screen.intake-list.assignee-reroute | Run the routing rules again | [answers/obj-lb-request-lb-intake-route-request.md](../answers/obj-lb-request-lb-intake-route-request.md) |
 | screen.intake-list.due-button | the due date, for example 20 Nov 2026, or Set a date | [answers/legal-activity-legal-intake-update-field.md](../answers/legal-activity-legal-intake-update-field.md) |
@@ -110,6 +129,9 @@ Every redline control on the web Review screen, with the one action it calls. Be
 | screen.project-page.open-playbook | the item's own name | [answers/canvas-open-playbook.md](../answers/canvas-open-playbook.md) |
 | screen.publish-playbook-dialog.link-name | the link name after /playbooks/; fixed after the first publish | [answers/obj-lb-playbook-set-link-name.md](../answers/obj-lb-playbook-set-link-name.md) |
 | screen.publish-playbook-dialog.publish-changes-publish | Publish, Publish Changes, Publishing… while it runs; held back with a reason in its tooltip, left out when the line under the URL already gives the same reason | [answers/obj-lb-playbook-set-link-name.md](../answers/obj-lb-playbook-set-link-name.md) or [answers/obj-lb-playbook-set-audience.md](../answers/obj-lb-playbook-set-audience.md) or [answers/obj-lb-playbook-version-lb-playbook-publish.md](../answers/obj-lb-playbook-version-lb-playbook-publish.md) |
+| screen.question-card.key | 1 to 4 pick an option, Enter moves on | [answers/chat-thread-ask.md](../answers/chat-thread-ask.md) |
+| screen.question-card.next | Next, or on the last question the flow's own word: Draft It in Describe, Next in Upload and Extract (conv.template-drafting.r.the-last-button-says-draft-it-or-next) | [answers/chat-thread-ask.md](../answers/chat-thread-ask.md) |
+| screen.question-card.skip | Skip | [answers/chat-thread-ask.md](../answers/chat-thread-ask.md) |
 | screen.rename-chat.enter | Enter | [answers/chat-thread-rename.md](../answers/chat-thread-rename.md) |
 | screen.rename-chat.update | Update, drawn off while the field is empty or a save is running | [answers/chat-thread-rename.md](../answers/chat-thread-rename.md) |
 | screen.rename-playbook-dialog.name | Playbook name (the aria-label); Untitled playbook when empty | [answers/obj-lb-playbook-rename.md](../answers/obj-lb-playbook-rename.md) |
@@ -203,6 +225,7 @@ Every redline control on the web Review screen, with the one action it calls. Be
 | screen.settings.general-full-name | Full Name, a box holding the saved full name, or the platform username when none is saved; Enter  full name when empty | [answers/ai-agent-user-setting-save-profile-field.md](../answers/ai-agent-user-setting-save-profile-field.md) |
 | screen.settings.general-instructions | Instructions for Clavia, with Clavia will keep these instructions in mind across all chats under it, and a box holding the saved instructions | [answers/ai-agent-user-setting-save-profile-field.md](../answers/ai-agent-user-setting-save-profile-field.md) |
 | screen.settings.get-app-add-in | Download, on the Add-In card | [answers/office-add-in-download-file.md](../answers/office-add-in-download-file.md) |
+| screen.settings.notifications-digest | two switches, each on until the person turns it off: Daily digest, with the time it arrives, a time of day the person picks to the minute, 9:00 until they pick one; and the assignment message | [answers/ai-agent-user-setting-set-digest-time.md](../answers/ai-agent-user-setting-set-digest-time.md) |
 | screen.settings.skills-add-upload | Upload Skill, Add .md, .zip, or .skill file under it | [answers/skill-create-skill.md](../answers/skill-create-skill.md) |
 | screen.settings.skills-create-submit | Create a skill, Give your skill a name and help agents understand when to use it.; Skill name (with the hint `e.g. Lead Qualifier`) and Description, each label followed by a red required mark *, Cancel and Create skill, off until both boxes hold text; Creating… while it saves; a refusal in red under the boxes | [answers/skill-create-skill.md](../answers/skill-create-skill.md) |
 | screen.settings.skills-delete-confirm | Delete Skill, Are you sure you want to delete this skill?, Cancel and Delete in red; Deleting… while it runs; a refusal in red | [answers/skill-delete-skill.md](../answers/skill-delete-skill.md) |
@@ -210,14 +233,49 @@ Every redline control on the web Review screen, with the one action it calls. Be
 | screen.share-playbook-dialog.general-access | Restricted, or Everyone at the workspace | [answers/obj-lb-playbook-set-audience.md](../answers/obj-lb-playbook-set-audience.md) |
 | screen.share-playbook-dialog.invite | Invite, after Invite people | [answers/obj-lb-playbook-set-audience.md](../answers/obj-lb-playbook-set-audience.md) |
 | screen.share-playbook-dialog.remove-access | Remove access, under a person's Viewer | [answers/obj-lb-playbook-set-audience.md](../answers/obj-lb-playbook-set-audience.md) |
+| screen.template-clone-dialog.clone | Clone, off while the name is empty; Enter clones | [answers/legal-template-clone.md](../answers/legal-template-clone.md) |
+| screen.template-comments.comment-send | Send, or Enter, on a new comment | [answers/legal-template-comment-add.md](../answers/legal-template-comment-add.md) |
+| screen.template-comments.reply-send | Enter in the Reply box, or its send arrow | [answers/legal-template-comment-reply.md](../answers/legal-template-comment-reply.md) |
+| screen.template-comments.thread-reopen | Reopen thread | [answers/legal-template-comment-reopen.md](../answers/legal-template-comment-reopen.md) |
+| screen.template-comments.thread-resolve | Resolve thread | [answers/legal-template-comment-resolve.md](../answers/legal-template-comment-resolve.md) |
+| screen.template-delete-dialog.delete | Delete, shown as dangerous | [answers/legal-template-delete.md](../answers/legal-template-delete.md) |
+| screen.template-page.archive | Archive | [answers/legal-template-archive.md](../answers/legal-template-archive.md) |
 | screen.template-page.create-draft | Create Draft | [answers/chat-thread-seed.md](../answers/chat-thread-seed.md) |
-| screen.templates-list.edit-template | "Edit" | [answers/legal-template-update.md](../answers/legal-template-update.md) |
-| screen.templates-list.new-template | "New Template" | [answers/legal-template-create.md](../answers/legal-template-create.md) |
-| screen.templates-list.open-in-word | "Open in Word" | [answers/legal-template-open-in-editor.md](../answers/legal-template-open-in-editor.md) |
-| screen.templates-list.publish | "Publish" | [answers/legal-template-update.md](../answers/legal-template-update.md) |
+| screen.template-page.detail-jurisdiction-option | a jurisdiction or a region, with its flag | [answers/legal-template-set-detail.md](../answers/legal-template-set-detail.md) |
+| screen.template-page.detail-language-option | a language | [answers/legal-template-set-detail.md](../answers/legal-template-set-detail.md) |
+| screen.template-page.detail-status-option | Draft, Published or Archived, as the changes the row offers | [answers/legal-template-archive.md](../answers/legal-template-archive.md) or [answers/legal-template-restore.md](../answers/legal-template-restore.md) |
+| screen.template-page.detail-type-option | a contract type | [answers/legal-template-set-detail.md](../answers/legal-template-set-detail.md) |
+| screen.template-page.edit-with-chat | Edit with Chat | [answers/chat-thread-template-thread.md](../answers/chat-thread-template-thread.md) |
+| screen.template-page.field-list-create | Create “<words>” | [answers/legal-template-field-add.md](../answers/legal-template-field-add.md) |
+| screen.template-page.field-menu-delete | Delete | [answers/legal-template-field-delete.md](../answers/legal-template-field-delete.md) |
+| screen.template-page.field-menu-rename | Rename | [answers/legal-template-field-rename.md](../answers/legal-template-field-rename.md) |
+| screen.template-page.field-rename | a pencil (Rename) | [answers/legal-template-field-rename.md](../answers/legal-template-field-rename.md) |
+| screen.template-page.open-in-word | Open in Word | [answers/legal-template-open-in-editor.md](../answers/legal-template-open-in-editor.md) |
+| screen.template-page.placeholder-delete | Delete Placeholder | [answers/legal-template-field-delete-placeholder.md](../answers/legal-template-field-delete-placeholder.md) |
+| screen.template-page.placeholder-rename | the field's name, in a box | [answers/legal-template-field-rename.md](../answers/legal-template-field-rename.md) |
+| screen.template-page.placeholder-style-option | Square brackets (default), Parentheses, Curly braces, Double braces or Merge fields, each with how it looks | [answers/legal-template-set-placeholder-style.md](../answers/legal-template-set-placeholder-style.md) |
+| screen.template-page.rename | Rename | [answers/legal-template-update.md](../answers/legal-template-update.md) |
+| screen.template-page.restore | Restore | [answers/legal-template-restore.md](../answers/legal-template-restore.md) |
+| screen.template-page.suggestion-accept | Accept, on a suggestion's mark, or for all of one Editor's | [answers/legal-template-suggestion-accept.md](../answers/legal-template-suggestion-accept.md) |
+| screen.template-page.suggestion-reject | Reject, on a suggestion's mark, or for all of one Editor's | [answers/legal-template-suggestion-reject.md](../answers/legal-template-suggestion-reject.md) |
+| screen.template-page.title | the template's name, as the title of the document | [answers/legal-template-update.md](../answers/legal-template-update.md) |
+| screen.template-page.version-band-restore | Restore this version | [answers/legal-template-restore-a-version.md](../answers/legal-template-restore-a-version.md) |
+| screen.template-page.wording | the wording, laid out as its Word file | [answers/legal-template-update.md](../answers/legal-template-update.md) |
+| screen.template-publish-box.publish | Publish v1, or Publish v5 (the next number) | [answers/legal-template-version-publish.md](../answers/legal-template-version-publish.md) |
+| screen.template-share-dialog.add-person | a box to add people by name | [answers/legal-template-share.md](../answers/legal-template-share.md) |
+| screen.template-share-dialog.remove | remove | [answers/legal-template-share.md](../answers/legal-template-share.md) |
+| screen.template-share-dialog.role-option | Editor or Commenter | [answers/legal-template-share.md](../answers/legal-template-share.md) |
+| screen.template-thread-delete-dialog.delete | Delete | [answers/legal-template-comment-delete.md](../answers/legal-template-comment-delete.md) |
+| screen.template-toast.undo | Undo | [answers/legal-template-archive.md](../answers/legal-template-archive.md) or [answers/legal-template-delete.md](../answers/legal-template-delete.md) or [answers/legal-template-field-delete-placeholder.md](../answers/legal-template-field-delete-placeholder.md) or [answers/legal-template-field-delete.md](../answers/legal-template-field-delete.md) or [answers/legal-template-comment-resolve.md](../answers/legal-template-comment-resolve.md) or [answers/legal-template-comment-reopen.md](../answers/legal-template-comment-reopen.md) or [answers/legal-template-comment-delete.md](../answers/legal-template-comment-delete.md) |
+| screen.templates-list.row-archive | Archive | [answers/legal-template-archive.md](../answers/legal-template-archive.md) |
+| screen.templates-list.row-download | Download | [answers/legal-template-download.md](../answers/legal-template-download.md) |
+| screen.templates-list.row-restore | Restore | [answers/legal-template-restore.md](../answers/legal-template-restore.md) |
+| screen.templates-list.status-cell-option | Draft, Published or Archived, as the status changes the cell offers | [answers/legal-template-archive.md](../answers/legal-template-archive.md) or [answers/legal-template-restore.md](../answers/legal-template-restore.md) |
 | screen.thread-screen.artifact-shortcut | Open <the thing's name> (the aria-label) | [answers/canvas-open-playbook.md](../answers/canvas-open-playbook.md) or [answers/canvas-open-request.md](../answers/canvas-open-request.md) |
 | screen.thread-screen.request-canvas | no words: nobody presses it | [answers/canvas-open-request.md](../answers/canvas-open-request.md) |
 | screen.title.delete | Delete, with D as its key hint, drawn as a danger item | [answers/chat-thread-remove.md](../answers/chat-thread-remove.md) |
+| screen.trace.try-again | Try again | [answers/legal-template-describe.md](../answers/legal-template-describe.md) or [answers/legal-template-upload.md](../answers/legal-template-upload.md) or [answers/legal-template-extract.md](../answers/legal-template-extract.md) or [answers/legal-template-edit-with-chat.md](../answers/legal-template-edit-with-chat.md) or [answers/legal-template-rework-with-chat.md](../answers/legal-template-rework-with-chat.md) |
+| screen.upload-templates-dialog.upload | Upload, or Upload N Files; off with no files | [answers/legal-template-upload.md](../answers/legal-template-upload.md) |
 | screen.web-review.accept-all | Accept all | [answers/obj-lb-contract-review-clause-accept-all.md](../answers/obj-lb-contract-review-clause-accept-all.md) |
 | screen.web-review.clause-edit-save | Save | [answers/obj-lb-contract-review-clause-edit-clause.md](../answers/obj-lb-contract-review-clause-edit-clause.md) |
 | screen.web-review.finish-review | Finish review | [answers/obj-lb-document-version-finish-review.md](../answers/obj-lb-document-version-finish-review.md) |
@@ -233,6 +291,7 @@ Every redline control on the web Review screen, with the one action it calls. Be
 | id | screen | where | source |
 |---|---|---|---|
 | screen.web-review | Review (web) | one contract read against its playbook, route /review?contract=<key> | fe:clavia/screens/ReviewScreen.tsx "const contractKey = params.get('contract') ?? undefined" |
+| screen.google-docs-sidebar | Clavia sidebar in Google Docs | target, no code yet: Google's add-on sidebar beside the open Google Doc, opened from Clavia's entry in the add-on menu | pm:request-2026-11-26-google-docs-add-in.md "Create google doc add - in" |
 
 ## Controls
 
@@ -249,6 +308,30 @@ Every redline control on the web Review screen, with the one action it calls. Be
 | screen.web-review.history | History | target, no code yet: beside the suggestion cards | no action: it opens the list of every accept, reject, edit and restore, newest first, which obj-lb-contract-review-clause.history.redline-line describes | actor.lawyer | pm:request-2026-11-01-web-review-redline.md "History of decisions." |
 | screen.web-review.restore-original | Restore original | target, no code yet: where it sits waits on q.obj-lb-contract-review-clause-what-restore-original-undoes | obj-lb-contract-review-clause.restore-original | actor.lawyer | pm:request-2026-11-01-web-review-redline.md "Restore original." |
 | screen.web-review.finish-review | Finish review | target, no code yet: the screen's header | obj-lb-document-version.finish-review | actor.lawyer | pm:request-2026-11-01-web-review-redline.md "Finish review." |
+| screen.google-docs-sidebar.open-clavia | Clavia, in Google Docs' add-on menu | target, no code yet: Google Docs' add-on menu | no action: it opens the sidebar and writes nothing; see google-docs-add-on.r.opens-from-the-add-on-menu | actor.lawyer | pm:request-2026-11-26-google-docs-add-in.md "Create google doc add - in" |
+| screen.google-docs-sidebar.sign-in | Sign in | target, no code yet: the sidebar, while nobody is signed in | google-docs-add-on.sign-in | actor.lawyer | fe:word/WordSignIn.tsx "Signing in is the login page's own (routes/Login.tsx): the same" |
+| screen.google-docs-sidebar.playbook-pick | one published playbook's name | target, no code yet: the top of the Playbook pane | no action: it picks the playbook the next Run uses, and writes nothing | actor.lawyer | pm:request-2026-11-26-google-docs-add-in.md "Playbook first, Ask later" |
+| screen.google-docs-sidebar.run | Run | target, no code yet: under the picked playbook | google-docs-add-on.run-playbook | actor.lawyer | pm:request-2026-11-26-google-docs-add-in.md "Playbook first, Ask later" |
+| screen.google-docs-sidebar.rerun | Re-run playbook | target, no code yet: the pane, after a run or when a run failed | google-docs-add-on.run-playbook | actor.lawyer | fe:review/PlaybookReviewScreen.tsx "Couldn't run the playbook" |
+| screen.google-docs-sidebar.go-to-clause | Go to clause, on each clause card | target, no code yet: on each clause card | no action: it moves Google Docs' selection to the clause and writes nothing; see google-docs-add-on.run-playbook.r.go-to-clause | actor.lawyer | pm:request-2026-11-26-google-docs-add-in.md "we have build word add in for sharepoint check from there how can this be achived" |
+| screen.google-docs-sidebar.position-pick | Starting Position, or Fallback 1 to N | target, no code yet: on each clause card | no action: it picks the wording the next Apply or Edit with AI uses, and writes nothing | actor.lawyer | pm:request-2026-11-26-google-docs-add-in.md "we have build word add in for sharepoint check from there how can this be achived" |
+| screen.google-docs-sidebar.apply-tracked | Apply as tracked change | target, no code yet: the card's Apply menu | google-docs-add-on.apply-suggestion | actor.lawyer | fe:review/labels.ts "tracked: 'Apply as tracked change'," |
+| screen.google-docs-sidebar.apply-with-comment | Apply with comment | target, no code yet: the card's Apply menu | google-docs-add-on.apply-suggestion | actor.lawyer | fe:review/labels.ts "comment: 'Apply with comment'," |
+| screen.google-docs-sidebar.apply-untracked | Apply without tracking | target, no code yet: the card's Apply menu | google-docs-add-on.apply-suggestion | actor.lawyer | fe:review/labels.ts "untracked: 'Apply without tracking'," |
+| screen.google-docs-sidebar.undo | Undo, after an apply | target, no code yet: on a card the person applied | google-docs-add-on.undo-suggestion | actor.lawyer | fe:review/labels.ts "Without tracking writes the wording straight in, and offers no Undo once applied." |
+| screen.google-docs-sidebar.their-accept | Accept changes, on the other side's suggestions, turning into Undo once pressed | target, no code yet: on a clause card that holds the other side's suggestions | google-docs-add-on.settle-their-suggestion | actor.lawyer | fe:review/parts/AcceptChangesButton.tsx "Takes the other side's tracked changes on this clause, or puts them back." |
+| screen.google-docs-sidebar.edit-with-ai | Edit with AI | target, no code yet: on each clause card | google-docs-add-on.refine-suggestion | actor.lawyer | fe:data/wordPlaybooks.ts "Edit with AI. Data source" |
+| screen.google-docs-sidebar.add-missing | Add as tracked change, Add without tracking, Add with comment | target, no code yet: the Add menu on a missing clause's card | google-docs-add-on.apply-suggestion | actor.lawyer | fe:review/labels.ts "/** The same three choices on a missing clause's card, which adds the clause (LB-632). */" |
+| screen.google-docs-sidebar.add-comment | Add comment | target, no code yet: on a card already applied | google-docs-add-on.apply-suggestion | actor.lawyer | pm:answers.md "in, all of them, as the Word pane has them" |
+| screen.google-docs-sidebar.run-another | Run another playbook | target, no code yet: the pane, after a run or when a run failed | google-docs-add-on.run-playbook | actor.lawyer | pm:answers.md "in, all of them, as the Word pane has them" |
+| screen.google-docs-sidebar.filter | the risk bar, the filter and search over the clause list | target, no code yet: above the clause list | no action: it narrows what the list shows and writes nothing; see google-docs-add-on.run-playbook.r.the-word-panes-list-extras | actor.lawyer | pm:answers.md "in, all of them, as the Word pane has them" |
+| screen.google-docs-sidebar.dismiss | dismiss a proposal, and bring it back | target, no code yet: on each clause card | no action: it changes only what the sidebar shows and writes nothing; see google-docs-add-on.run-playbook.r.the-word-panes-list-extras | actor.lawyer | pm:answers.md "in, all of them, as the Word pane has them" |
+| screen.google-docs-sidebar.tab-playbook | Playbook, with the open book | target, no code yet: the tab bar at the foot of the sidebar, on the left, as the Word pane has it | no action: switches the sidebar to the Playbook pane, and writes nothing | actor.lawyer, actor.legal-admin | fe:word/WordPane.tsx "Playbook on the left, Ask Clavia on the right" |
+| screen.google-docs-sidebar.tab-ask | Ask Clavia, with the Clavia quill | target, no code yet: the tab bar at the foot of the sidebar, on the right, as the Word pane has it | no action: switches the sidebar to the Ask Clavia tab, and writes nothing | actor.lawyer, actor.legal-admin | fe:word/WordPane.tsx "Playbook on the left, Ask Clavia on the right" |
+| screen.google-docs-sidebar.ask-send | the composer, sent with Send or Enter | target, no code yet: the foot of the Ask Clavia tab | google-docs-add-on.ask-clavia | actor.lawyer, actor.legal-admin | pm:request-2026-11-26-google-docs-add-in.md "has all features supported in teh microsoft word add in" |
+| screen.google-docs-sidebar.ask-skill-library | / at the start of a word, then a skill's own name from the menu under the box | target, no code yet: typed into the Ask Clavia composer; the menu opens under it (google-docs-add-on.ask-clavia.r.the-word-ask-tabs-way) | no action: opens the skill library and puts the picked skill in the box as one chip. It is not pressed: typing opens it | actor.lawyer, actor.legal-admin | pm:request-2026-11-26-google-docs-add-in.md "has all features supported in teh microsoft word add in" |
+| screen.google-docs-sidebar.ask-card-apply | Apply, with the same menu as a Playbook card | target, no code yet: the foot of one of Clavia's clause cards in the Ask Clavia chat | google-docs-add-on.apply-suggestion | actor.lawyer, actor.legal-admin | pm:request-2026-11-26-google-docs-add-in.md "has all features supported in teh microsoft word add in" |
+| screen.google-docs-sidebar.ask-card-undo | Undo | target, no code yet: on an Ask Clavia clause card once it is applied | google-docs-add-on.undo-suggestion | actor.lawyer, actor.legal-admin | pm:request-2026-11-26-google-docs-add-in.md "has all features supported in teh microsoft word add in" |
 
 ## Screen cases
 | id | case | rule, example or reason |
@@ -260,3 +343,15 @@ Every redline control on the web Review screen, with the one action it calls. Be
 | screen.web-review.k.piece-fails | piece-fails | n/a: failed clauses show their own error line in the clause panel while the text still shows, and a failed text read is not said: the pane draws the clauses one by one instead |
 | screen.web-review.k.direct-link | direct-link | obj-lb-contract-review-clause.x.theirs-v3-is-shown |
 | screen.web-review.k.filter-cleared | filter-cleared | n/a: the Review screen has no filter to clear |
+| screen.google-docs-sidebar.k.figures | figures | google-docs-add-on.run-playbook.r.a-run-checks-the-document-as-word-does |
+| screen.google-docs-sidebar.k.before-first-answer | before-first-answer | google-docs-add-on.run-playbook.r.a-run-checks-the-document-as-word-does |
+| screen.google-docs-sidebar.k.loads-in-pieces | loads-in-pieces | google-docs-add-on.run-playbook.r.a-run-checks-the-document-as-word-does |
+| screen.google-docs-sidebar.k.direct-link | direct-link | n/a: the sidebar opens from the add-on menu only, never from a link to one item |
+| screen.google-docs-sidebar.k.filter-cleared | filter-cleared | google-docs-add-on.run-playbook.r.the-word-panes-list-extras |
+| screen.google-docs-sidebar.k.partly-loaded | partly-loaded | google-docs-add-on.run-playbook.r.a-run-checks-the-document-as-word-does |
+| screen.google-docs-sidebar.k.piece-fails | piece-fails | google-docs-add-on.run-playbook.r.the-document-cannot-be-read |
+| screen.google-docs-sidebar.k.speed | speed | n/a: the sidebar carries target.google-docs-sidebar-load, and a run is heard clause by clause (google-docs-add-on.run-playbook.r.a-long-run-is-heard-clause-by-clause) |
+| screen.google-docs-sidebar.k.how-records-open | how-records-open | n/a: the sidebar names no record of the app that a person opens; a card's Go to clause moves the Google Doc, google-docs-add-on.run-playbook.r.go-to-clause |
+| screen.google-docs-sidebar.k.where-items-show | where-items-show | google-docs-add-on.run-playbook.r.a-run-checks-the-document-as-word-does |
+| screen.google-docs-sidebar.k.keyboard | keyboard | google-docs-add-on.run-playbook.r.a-run-checks-the-document-as-word-does |
+| screen.google-docs-sidebar.k.dialogs | dialogs | google-docs-add-on.run-playbook.r.a-run-checks-the-document-as-word-does |

@@ -1,6 +1,9 @@
 import { Loader2 } from 'lucide-react'
 import { useState } from 'react'
 
+import { useHostKind } from '@/documentHost/context'
+
+import { inHost } from '../logic/hostWords'
 import type { AcceptButtonState } from '../logic/wordRecords'
 import type { AcceptResult } from '../session/useWordActions'
 
@@ -12,6 +15,7 @@ export default function AcceptChangesButton({
   state: AcceptButtonState
   onPress: () => Promise<AcceptResult>
 }) {
+  const kind = useHostKind()
   const [isBusy, setIsBusy] = useState(false)
   const [message, setMessage] = useState<{ text: string; isError: boolean }>()
 
@@ -19,7 +23,7 @@ export default function AcceptChangesButton({
     setIsBusy(true)
     setMessage(undefined)
     const result = await onPress().catch(
-      (): AcceptResult => ({ ok: false, message: 'Word could not change this clause. Try again.' }),
+      (): AcceptResult => ({ ok: false, message: inHost('Word could not change this clause. Try again.', kind) }),
     )
     setIsBusy(false)
     if (result.message) setMessage({ text: result.message, isError: !result.ok })

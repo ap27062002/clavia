@@ -9,31 +9,31 @@ status: generated
 
 Made by `build.py`. Do not edit by hand.
 
-Things: 26. Actions: 169. Rules: 1466 (conflict 6, decided 902, removed 182, today 220, unknown 156). Ripple rows: 131. Part-way rows: 32. Questions: 1052.
+Things: 31. Actions: 222. Rules: 2286 (conflict 6, decided 1660, removed 220, today 219, unknown 181). Ripple rows: 193. Part-way rows: 43. Questions: 1309.
 
 ## Per part
 
 | part | rules | open | questions |
 |---|---|---|---|
-| part-0-front | 0 | 0 | 30 |
-| part-1-chat | 236 | 57 | 175 |
+| part-0-front | 0 | 0 | 31 |
+| part-1-chat | 265 | 56 | 181 |
 | part-2-playbooks | 195 | 7 | 96 |
-| part-3-templates | 12 | 0 | 9 |
-| part-4-requests | 665 | 43 | 524 |
-| part-6-vault | 235 | 15 | 144 |
-| part-7-contracts | 18 | 14 | 7 |
-| part-9-settings | 92 | 27 | 57 |
-| screens | 0 | 0 | 6 |
-| conventions | 13 | 0 | 4 |
+| part-3-templates | 481 | 5 | 123 |
+| part-4-requests | 811 | 59 | 596 |
+| part-6-vault | 236 | 15 | 144 |
+| part-7-contracts | 57 | 15 | 45 |
+| part-9-settings | 104 | 29 | 68 |
+| screens | 0 | 0 | 9 |
+| conventions | 137 | 2 | 16 |
 
 ## Per page
 
 | page | rules | open | questions |
 |---|---|---|---|
-| part-0-front/features.md | 0 | 0 | 28 |
+| part-0-front/features.md | 0 | 0 | 29 |
 | part-0-front/goals-duties-cost.md | 0 | 0 | 2 |
 | part-1-chat/kinds-panel-surface.md | 0 | 0 | 1 |
-| part-1-chat/canvas/00-about.md | 22 | 2 | 44 |
+| part-1-chat/canvas/00-about.md | 22 | 1 | 44 |
 | part-1-chat/canvas/close.md | 5 | 0 | 0 |
 | part-1-chat/canvas/copy-or-show-a-clean-copy.md | 2 | 0 | 0 |
 | part-1-chat/canvas/export-a-document.md | 2 | 1 | 0 |
@@ -41,6 +41,7 @@ Things: 26. Actions: 169. Rules: 1466 (conflict 6, decided 902, removed 182, tod
 | part-1-chat/canvas/open-an-output-from-its-card.md | 4 | 0 | 0 |
 | part-1-chat/canvas/open-playbook.md | 5 | 0 | 1 |
 | part-1-chat/canvas/open-request.md | 4 | 3 | 2 |
+| part-1-chat/canvas/open-template.md | 6 | 0 | 0 |
 | part-1-chat/canvas/open-the-clause-a-chip-cites.md | 3 | 1 | 0 |
 | part-1-chat/canvas/set-expanded.md | 5 | 0 | 1 |
 | part-1-chat/canvas/set-version.md | 7 | 2 | 0 |
@@ -49,8 +50,8 @@ Things: 26. Actions: 169. Rules: 1466 (conflict 6, decided 902, removed 182, tod
 | part-1-chat/canvas/settle-every-change.md | 1 | 0 | 0 |
 | part-1-chat/canvas/switch-show-or-track-changes.md | 3 | 0 | 0 |
 | part-1-chat/canvas/tag-a-document-to-a-request.md | 1 | 1 | 0 |
-| part-1-chat/chat-thread/00-about.md | 30 | 1 | 21 |
-| part-1-chat/chat-thread/ask.md | 19 | 10 | 3 |
+| part-1-chat/chat-thread/00-about.md | 31 | 1 | 22 |
+| part-1-chat/chat-thread/ask.md | 20 | 10 | 3 |
 | part-1-chat/chat-thread/build-a-deal-review-pack.md | 3 | 0 | 4 |
 | part-1-chat/chat-thread/build-a-renewal-calendar.md | 2 | 0 | 16 |
 | part-1-chat/chat-thread/compare-two-versions.md | 3 | 0 | 4 |
@@ -65,8 +66,9 @@ Things: 26. Actions: 169. Rules: 1466 (conflict 6, decided 902, removed 182, tod
 | part-1-chat/chat-thread/seed.md | 3 | 3 | 1 |
 | part-1-chat/chat-thread/start.md | 4 | 0 | 0 |
 | part-1-chat/chat-thread/summarise-a-contract.md | 3 | 0 | 5 |
+| part-1-chat/chat-thread/template-thread.md | 6 | 0 | 4 |
 | part-1-chat/chat-thread/write-a-memo-on-a-document.md | 1 | 0 | 5 |
-| part-1-chat/chat-turn/00-about.md | 5 | 4 | 9 |
+| part-1-chat/chat-turn/00-about.md | 19 | 4 | 10 |
 | part-1-chat/chat-turn/build-a-calendar.md | 7 | 7 | 3 |
 | part-1-chat/chat-turn/build-a-deck.md | 2 | 1 | 1 |
 | part-1-chat/chat-turn/build-a-table.md | 6 | 1 | 3 |
@@ -76,7 +78,7 @@ Things: 26. Actions: 169. Rules: 1466 (conflict 6, decided 902, removed 182, tod
 | part-1-chat/chat-turn/hand-the-playbook-to-the-agent.md | 2 | 1 | 1 |
 | part-1-chat/chat-turn/hand-the-review-state-to-the-agent.md | 2 | 1 | 1 |
 | part-1-chat/chat-turn/instruct-the-document-tool.md | 1 | 0 | 0 |
-| part-1-chat/chat-turn/press-a-suggestion.md | 2 | 0 | 0 |
+| part-1-chat/chat-turn/press-a-suggestion.md | 3 | 0 | 0 |
 | part-1-chat/chat-turn/show-an-output-beside-the-chat.md | 2 | 1 | 1 |
 | part-1-chat/chat-turn/show-proposals-on-a-document.md | 4 | 0 | 0 |
 | part-1-chat/chat-turn/show-tracked-changes-on-a-document.md | 7 | 2 | 2 |
@@ -109,11 +111,57 @@ Things: 26. Actions: 169. Rules: 1466 (conflict 6, decided 902, removed 182, tod
 | part-2-playbooks/obj-lb-playbook-clause/reorder.md | 4 | 0 | 0 |
 | part-2-playbooks/obj-lb-playbook-version/00-about.md | 7 | 0 | 2 |
 | part-2-playbooks/obj-lb-playbook-version/lb-playbook-publish.md | 17 | 0 | 5 |
-| part-3-templates/legal-template/00-about.md | 0 | 0 | 4 |
+| part-3-templates/feature-template-describe.md | 0 | 0 | 1 |
+| part-3-templates/feature-template-edit-with-chat.md | 0 | 0 | 1 |
+| part-3-templates/feature-template-extract.md | 0 | 0 | 1 |
+| part-3-templates/feature-template-page.md | 0 | 0 | 1 |
+| part-3-templates/feature-template-review.md | 0 | 0 | 1 |
+| part-3-templates/feature-template-upload.md | 0 | 0 | 1 |
+| part-3-templates/feature-template-word-and-download.md | 0 | 0 | 1 |
+| part-3-templates/feature-templates-library.md | 0 | 0 | 2 |
+| part-3-templates/feature-templates-list.md | 0 | 0 | 1 |
+| part-3-templates/feature-use-template.md | 0 | 0 | 1 |
+| part-3-templates/kinds-template-card.md | 0 | 0 | 1 |
+| part-3-templates/legal-template/00-about.md | 71 | 1 | 17 |
+| part-3-templates/legal-template/archive.md | 7 | 0 | 1 |
+| part-3-templates/legal-template/clone.md | 8 | 0 | 1 |
 | part-3-templates/legal-template/create.md | 3 | 0 | 1 |
-| part-3-templates/legal-template/open-in-editor.md | 4 | 0 | 1 |
-| part-3-templates/legal-template/reclaim-as-version.md | 2 | 0 | 1 |
-| part-3-templates/legal-template/update.md | 3 | 0 | 2 |
+| part-3-templates/legal-template/delete.md | 8 | 0 | 4 |
+| part-3-templates/legal-template/describe.md | 57 | 0 | 7 |
+| part-3-templates/legal-template/download-filled.md | 3 | 0 | 1 |
+| part-3-templates/legal-template/download.md | 5 | 0 | 1 |
+| part-3-templates/legal-template/edit-with-chat.md | 33 | 0 | 6 |
+| part-3-templates/legal-template/extract.md | 32 | 0 | 2 |
+| part-3-templates/legal-template/fill-with-clavia.md | 10 | 0 | 2 |
+| part-3-templates/legal-template/make-a-draft.md | 8 | 0 | 2 |
+| part-3-templates/legal-template/open-in-editor.md | 10 | 0 | 4 |
+| part-3-templates/legal-template/reclaim-into-the-draft.md | 6 | 0 | 2 |
+| part-3-templates/legal-template/restore-a-version.md | 5 | 0 | 1 |
+| part-3-templates/legal-template/restore.md | 3 | 0 | 0 |
+| part-3-templates/legal-template/rework-with-chat.md | 19 | 0 | 1 |
+| part-3-templates/legal-template/set-detail.md | 8 | 0 | 1 |
+| part-3-templates/legal-template/set-placeholder-style.md | 5 | 0 | 1 |
+| part-3-templates/legal-template/share.md | 12 | 3 | 5 |
+| part-3-templates/legal-template/take-a-new-version-from-a-file.md | 10 | 0 | 3 |
+| part-3-templates/legal-template/update.md | 15 | 0 | 7 |
+| part-3-templates/legal-template/upload.md | 31 | 0 | 0 |
+| part-3-templates/legal-template-comment/00-about.md | 7 | 0 | 3 |
+| part-3-templates/legal-template-comment/add.md | 10 | 0 | 6 |
+| part-3-templates/legal-template-comment/delete.md | 4 | 0 | 2 |
+| part-3-templates/legal-template-comment/reopen.md | 1 | 0 | 0 |
+| part-3-templates/legal-template-comment/reply.md | 4 | 0 | 3 |
+| part-3-templates/legal-template-comment/resolve.md | 2 | 0 | 1 |
+| part-3-templates/legal-template-field/00-about.md | 12 | 0 | 5 |
+| part-3-templates/legal-template-field/add.md | 7 | 0 | 1 |
+| part-3-templates/legal-template-field/delete-placeholder.md | 5 | 0 | 0 |
+| part-3-templates/legal-template-field/delete.md | 4 | 0 | 0 |
+| part-3-templates/legal-template-field/rename.md | 6 | 0 | 1 |
+| part-3-templates/legal-template-suggestion/00-about.md | 7 | 0 | 3 |
+| part-3-templates/legal-template-suggestion/accept.md | 9 | 0 | 5 |
+| part-3-templates/legal-template-suggestion/create.md | 10 | 0 | 2 |
+| part-3-templates/legal-template-suggestion/reject.md | 2 | 0 | 0 |
+| part-3-templates/legal-template-version/00-about.md | 5 | 0 | 4 |
+| part-3-templates/legal-template-version/publish.md | 17 | 1 | 5 |
 | part-4-requests/feature-intake-channels.md | 0 | 0 | 29 |
 | part-4-requests/feature-intake-list.md | 0 | 0 | 3 |
 | part-4-requests/feature-intake-requester-view.md | 0 | 0 | 1 |
@@ -123,12 +171,14 @@ Things: 26. Actions: 169. Rules: 1466 (conflict 6, decided 902, removed 182, tod
 | part-4-requests/legal-activity/legal-intake-add-note.md | 20 | 1 | 5 |
 | part-4-requests/legal-activity/legal-intake-change-deal-team.md | 6 | 0 | 7 |
 | part-4-requests/legal-activity/legal-intake-update-field.md | 26 | 0 | 7 |
-| part-4-requests/legal-activity/post-update-to-channel.md | 7 | 2 | 5 |
-| part-4-requests/legal-activity/send-reply-to-channel.md | 20 | 3 | 11 |
-| part-4-requests/legal-activity/take-channel-reply.md | 12 | 2 | 9 |
+| part-4-requests/legal-activity/notify-teams-activity-feed.md | 5 | 0 | 2 |
+| part-4-requests/legal-activity/post-update-to-channel.md | 14 | 3 | 6 |
+| part-4-requests/legal-activity/send-reply-to-channel.md | 23 | 3 | 12 |
+| part-4-requests/legal-activity/take-channel-reply.md | 19 | 2 | 11 |
+| part-4-requests/legal-activity/tell-the-assignee.md | 13 | 0 | 8 |
 | part-4-requests/legal-comment/00-about.md | 26 | 0 | 31 |
 | part-4-requests/legal-comment/sync-comment.md | 20 | 4 | 19 |
-| part-4-requests/legal-document/00-about.md | 14 | 0 | 17 |
+| part-4-requests/legal-document/00-about.md | 14 | 0 | 18 |
 | part-4-requests/legal-document/accept-reject-change.md | 6 | 0 | 4 |
 | part-4-requests/legal-document/add.md | 13 | 1 | 11 |
 | part-4-requests/legal-document/apply-suggestion.md | 19 | 1 | 17 |
@@ -150,28 +200,37 @@ Things: 26. Actions: 169. Rules: 1466 (conflict 6, decided 902, removed 182, tod
 | part-4-requests/legal-email/create.md | 15 | 0 | 12 |
 | part-4-requests/legal-email/log-reply.md | 3 | 0 | 3 |
 | part-4-requests/legal-email/mark-sent.md | 3 | 0 | 3 |
-| part-4-requests/legal-request/00-about.md | 61 | 1 | 72 |
+| part-4-requests/legal-request/00-about.md | 65 | 1 | 76 |
+| part-4-requests/legal-request/answer-an-edited-post.md | 7 | 1 | 3 |
 | part-4-requests/legal-request/answer-channel-ask.md | 9 | 0 | 4 |
-| part-4-requests/legal-request/answer-update-ask.md | 11 | 0 | 6 |
+| part-4-requests/legal-request/answer-update-ask.md | 14 | 0 | 7 |
+| part-4-requests/legal-request/ask-for-mail-details.md | 6 | 3 | 3 |
+| part-4-requests/legal-request/ask-for-missing-details.md | 14 | 0 | 11 |
 | part-4-requests/legal-request/delete.md | 7 | 0 | 3 |
 | part-4-requests/legal-request/join-channel-ask.md | 6 | 1 | 5 |
-| part-4-requests/legal-request/legal-intake-update-draft.md | 16 | 0 | 8 |
+| part-4-requests/legal-request/legal-intake-update-draft.md | 19 | 0 | 8 |
 | part-4-requests/legal-request/lift-out-joined-ask.md | 5 | 0 | 2 |
 | part-4-requests/legal-request/listen-to-gmail.md | 3 | 3 | 0 |
 | part-4-requests/legal-request/listen-to-outlook.md | 3 | 3 | 2 |
-| part-4-requests/legal-request/listen-to-slack.md | 2 | 2 | 0 |
-| part-4-requests/legal-request/listen-to-teams.md | 2 | 2 | 0 |
-| part-4-requests/legal-request/match-channel-sender.md | 3 | 2 | 2 |
-| part-4-requests/legal-request/notice-channel-ask.md | 8 | 2 | 6 |
-| part-4-requests/legal-request/offer-two-ways-to-ask.md | 8 | 0 | 4 |
+| part-4-requests/legal-request/listen-to-slack.md | 4 | 3 | 1 |
+| part-4-requests/legal-request/listen-to-teams.md | 3 | 2 | 0 |
+| part-4-requests/legal-request/match-channel-sender.md | 5 | 2 | 4 |
+| part-4-requests/legal-request/notice-channel-ask.md | 10 | 2 | 7 |
+| part-4-requests/legal-request/offer-two-ways-to-ask.md | 9 | 0 | 4 |
 | part-4-requests/legal-request/open-slack-form.md | 7 | 0 | 3 |
-| part-4-requests/legal-request/post-request-created-message.md | 7 | 0 | 4 |
-| part-4-requests/legal-request/raise-from-channel.md | 13 | 4 | 6 |
+| part-4-requests/legal-request/open-teams-form.md | 3 | 0 | 1 |
+| part-4-requests/legal-request/post-request-created-message.md | 18 | 1 | 6 |
+| part-4-requests/legal-request/raise-from-channel.md | 14 | 4 | 6 |
+| part-4-requests/legal-request/raise-from-mail.md | 15 | 4 | 5 |
 | part-4-requests/legal-request/read-channel-ask.md | 8 | 0 | 5 |
-| part-4-requests/legal-request/reply-to-mail-ask.md | 4 | 0 | 2 |
-| part-4-requests/legal-request/save-channel-thread.md | 3 | 1 | 2 |
+| part-4-requests/legal-request/reply-to-mail-ask.md | 4 | 0 | 4 |
+| part-4-requests/legal-request/route-teams-chat-reply.md | 5 | 0 | 2 |
+| part-4-requests/legal-request/save-channel-thread.md | 8 | 3 | 5 |
+| part-4-requests/legal-request/send-daily-digest.md | 15 | 1 | 9 |
+| part-4-requests/legal-request/show-teams-prompt-starters.md | 4 | 0 | 2 |
 | part-4-requests/legal-request/start-channel-agent.md | 2 | 2 | 1 |
-| part-4-requests/legal-request/submit-slack-form.md | 17 | 3 | 9 |
+| part-4-requests/legal-request/submit-slack-form.md | 18 | 3 | 9 |
+| part-4-requests/legal-request/turn-away-mail.md | 6 | 2 | 5 |
 | part-4-requests/obj-lb-request/00-about.md | 4 | 0 | 11 |
 | part-4-requests/obj-lb-request/add-stakeholder.md | 3 | 0 | 3 |
 | part-4-requests/obj-lb-request/assign.md | 3 | 0 | 2 |
@@ -203,12 +262,21 @@ Things: 26. Actions: 169. Rules: 1466 (conflict 6, decided 902, removed 182, tod
 | part-6-vault/legal-repository-document/share.md | 6 | 0 | 0 |
 | part-6-vault/legal-repository-field/00-about.md | 9 | 0 | 3 |
 | part-6-vault/legal-repository-field/edit.md | 10 | 0 | 7 |
-| part-6-vault/legal-repository-import/00-about.md | 24 | 1 | 9 |
+| part-6-vault/legal-repository-import/00-about.md | 25 | 1 | 9 |
 | part-6-vault/legal-repository-import/add-from-connection.md | 5 | 0 | 3 |
 | part-6-vault/legal-repository-import/add-from-device.md | 5 | 0 | 3 |
 | part-6-vault/legal-repository-import/add-signed-in-clavia.md | 6 | 4 | 5 |
 | part-6-vault/legal-repository-import/check.md | 10 | 1 | 8 |
 | part-6-vault/legal-repository-import/retry.md | 12 | 0 | 4 |
+| part-7-contracts/google-docs-add-on/00-about.md | 7 | 1 | 9 |
+| part-7-contracts/google-docs-add-on/apply-suggestion.md | 6 | 0 | 4 |
+| part-7-contracts/google-docs-add-on/ask-clavia.md | 7 | 0 | 7 |
+| part-7-contracts/google-docs-add-on/erase-a-run.md | 2 | 0 | 1 |
+| part-7-contracts/google-docs-add-on/refine-suggestion.md | 1 | 0 | 1 |
+| part-7-contracts/google-docs-add-on/run-playbook.md | 9 | 0 | 9 |
+| part-7-contracts/google-docs-add-on/settle-their-suggestion.md | 3 | 0 | 3 |
+| part-7-contracts/google-docs-add-on/sign-in.md | 2 | 0 | 2 |
+| part-7-contracts/google-docs-add-on/undo-suggestion.md | 2 | 0 | 2 |
 | part-7-contracts/obj-lb-contract-review-clause/00-about.md | 6 | 2 | 3 |
 | part-7-contracts/obj-lb-contract-review-clause/accept-all.md | 1 | 1 | 0 |
 | part-7-contracts/obj-lb-contract-review-clause/accept-suggestion.md | 1 | 1 | 0 |
@@ -221,11 +289,12 @@ Things: 26. Actions: 169. Rules: 1466 (conflict 6, decided 902, removed 182, tod
 | part-9-settings/feature-settings-app.md | 0 | 0 | 15 |
 | part-9-settings/ai-agent-user-setting/00-about.md | 3 | 1 | 3 |
 | part-9-settings/ai-agent-user-setting/save-profile-field.md | 5 | 1 | 1 |
+| part-9-settings/ai-agent-user-setting/set-digest-time.md | 7 | 1 | 6 |
 | part-9-settings/legal-intake-settings/00-about.md | 2 | 0 | 4 |
 | part-9-settings/legal-intake-settings/connect-gmail-mailbox.md | 8 | 5 | 1 |
 | part-9-settings/legal-intake-settings/connect-outlook-mailbox.md | 3 | 0 | 0 |
-| part-9-settings/legal-intake-settings/connect-slack.md | 14 | 12 | 16 |
-| part-9-settings/legal-intake-settings/connect-teams.md | 2 | 0 | 0 |
+| part-9-settings/legal-intake-settings/connect-slack.md | 15 | 13 | 17 |
+| part-9-settings/legal-intake-settings/connect-teams.md | 6 | 0 | 4 |
 | part-9-settings/legal-intake-settings/disconnect-channel.md | 3 | 3 | 2 |
 | part-9-settings/legal-intake-settings/legal-intake-create-request.md | 22 | 1 | 8 |
 | part-9-settings/legal-intake-settings/let-a-channel-caller-create.md | 1 | 1 | 0 |
@@ -237,10 +306,12 @@ Things: 26. Actions: 169. Rules: 1466 (conflict 6, decided 902, removed 182, tod
 | part-9-settings/skill/delete-skill.md | 3 | 0 | 0 |
 | part-9-settings/skill/edit-skill.md | 3 | 0 | 0 |
 | screens/part-1-chat.md | 0 | 0 | 6 |
+| screens/part-3-templates.md | 0 | 0 | 3 |
 | conventions/deleted-link.md | 3 | 0 | 1 |
 | conventions/messages.md | 2 | 0 | 1 |
 | conventions/money.md | 4 | 0 | 0 |
 | conventions/not-built-yet.md | 4 | 0 | 2 |
+| conventions/template-drafting.md | 124 | 2 | 12 |
 
 ## Not written
 

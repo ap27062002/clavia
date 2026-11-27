@@ -988,6 +988,59 @@
       },
       "standard": false,
       "version": 0
+    },
+    "e_6b05524e21997f6c6857c5a6": {
+      "createdTime": 1795510862086,
+      "deleted": false,
+      "entityType": "solution_linked_assets",
+      "id": "e_6b05524e21997f6c6857c5a6",
+      "lastModifiedBy": 195542,
+      "lastPlatformUpdateBy": 195542,
+      "lastPlatformUpdateOn": 1795510862086,
+      "modifiedTime": 1795510862086,
+      "ownerUserId": 195542,
+      "properties": {
+        "asset_id": "6b011e0f9c6ddc2267b73934",
+        "state": "COMPLETED",
+        "solution_id": "e_6af4bf612d067e7ff85c719f",
+        "asset_class": "WORKFLOW_DEFINITION"
+      },
+      "standard": false,
+      "version": 0
+    },
+    "e_6b05531a21997f6c6857e2dd": {
+      "createdTime": 1795511066408,
+      "deleted": false,
+      "entityType": "solution_document",
+      "id": "e_6b05531a21997f6c6857e2dd",
+      "lastModifiedBy": 195542,
+      "lastPlatformUpdateBy": 195542,
+      "lastPlatformUpdateOn": 1795511066408,
+      "modifiedTime": 1795511066408,
+      "ownerUserId": 195542,
+      "properties": {
+        "document": "---\nnebula: 3\nslug: \"legal-intake-before-turn\"\nname: \"Legal Intake | Before Turn\"\nsummary: \"Clavia's prerequisite action before each turn: the chat's model, then a hidden note with a brief of the chat's request on its first turn, or what changed since the person's previous message, told only as much as that reader may read.\"\nentities: [{\"kind\":\"automation\",\"name\":\"Legal Intake | Before Turn\"}]\nplanIds: []\nupdatedAt: \"2026-11-24T09:03:58.577Z\"\n---\nAutomation id `6adcef0b3eb44e40e00be9a4`. On QA: saved version 60, deployed as version 46 (2026-11-24, LB-1027), non-standard until uacode #65422 merges. Export: `backend/entities/WORKFLOW_DEFINITION/6adcef0b3eb44e40e00be9a4_60.json` (draft v60, the deployed one). The orbit versions below are the history before the QA move.\n\n## What it does\n\n1. **The model** (`n_mdSess`, `n_mdAgent`, `n_mdPick`, `n_mdSet`): when the chat picked no model, the agent's own model is put in the session, so the round after a tool gets a model id.\n2. **Which turn** (`n_turn`): from the chat's case, its request draft and its messages, `brief` (the first turn about a request), `note` (a later one) or `none`.\n3. **The brief** (`n_brief`, first turn): the request, its people, its documents (each with its doc id, or \"a file only\"; a comparison is named \"a comparison\" and is not called read-only since LB-480), comments and recent activity, posted to the chat as a hidden message (`n_tellB`).\n4. **The note** (`n_note`, later turns): what changed on the request since the person's previous message, posted as a hidden message (`n_tell`) when there is anything; LB-425 names the person's own card edits as their answers.\n5. **Who is reading** (`n_rdIf`, `n_rdWho`, `n_rdr`, since QA v45): decides once what the person in the chat may be told, and the brief and the note both use it (legal-request.r.a-read-asks-who-is-reading). The side and level come from the role ids in Settings `legalAccess` (dec.2026-11-19.side-and-level-roles-given-by-six-teams); who may read the request follows LB-1023 (a draft: its asker or an Admin; otherwise also the assignee and the deal team). The legal side hears every line; anyone else on the request hears only the lines their Activity and Comments tabs show; anyone else hears nothing about it, not even that it exists. A channel chat (Slack, DMs included) always gets the asker's view. The role lookup `n_rdWho` runs only for a signed-in person in the app (`n_rdIf`: not a channel chat and a user id above 0), because a Slack turn runs as the system user and the lookup fails for it. With `legalAccess` missing any of its five role lists, a reader in the app is told nothing.\n6. **A joined ask** (`n_jrIf`, `n_jreq`, since QA v44): the request a channel ask joined is read only when the ask joined one (`joinedTo` exists); before, `n_jreq` failed on every run.\n\n## Versions on orbit\n\n- v4 (2026-10-31): the `n_pb*` steps that told the chat about changed playbooks were taken out; that note is its own automation now (`Clavia | Playbooks note`, switched off, see `backend/docs/agents/clavia-agent.md`). The repo's `_2` export still had them; this export does not.\n- v6 (2026-11-04, LB-425): `n_note` names card edits as the person's own answers.\n- v7 (2026-11-05, LB-480): `n_brief` no longer says \"a comparison (read-only)\"; a comparison reads \", a comparison, doc <id>\" (or \", a comparison, a file only\" for one saved before LB-480). Tested old against new on four documents: only the two comparison lines changed.\n\n## Versions on QA (2026-11-24)\n\n- v42: the thread-file instructions to the agent are gone; Take Channel Reply asks about files itself (see `legal-intake-slack-threads.md`).\n- v43, v44: `n_jrIf` guards `n_jreq`, so a run no longer fails when the ask joined nothing.\n- v45: the reader check (step 5). QA's v29 had one; a sync overwrote it and it was rebuilt on the six-team role ids. Tested on QA RQ-1802 in #clavia-test: with v44 Clavia was handed an internal note (C, the fee cap); with v45 the requester was told only the public line legal wrote to them, and legal (a direct run of `n_note`) still gets both.\n- v46: `n_rdIf` guards the role lookup; Slack turns complete again with no failed step.\n\nThe repo copy is uacode `configs/platform-features/ai-agents/asset-repository/WORKFLOW_DEFINITION/6adcef0b3eb44e40e00be9a4.json` (uacode #65422); its node cases are in `scripts/legal-intake/legal-intake-node-tests.json`.",
+        "solutionId": "e_6af4bf612d067e7ff85c719f"
+      },
+      "standard": false,
+      "version": 0
+    },
+    "e_6b05532c21997f6c6857e4f7": {
+      "createdTime": 1795511084839,
+      "deleted": false,
+      "entityType": "solution_document",
+      "id": "e_6b05532c21997f6c6857e4f7",
+      "lastModifiedBy": 195542,
+      "lastPlatformUpdateBy": 195542,
+      "lastPlatformUpdateOn": 1795511084839,
+      "modifiedTime": 1795511084839,
+      "ownerUserId": 195542,
+      "properties": {
+        "document": "---\nnebula: 3\nslug: \"legal-intake-slack-threads\"\nname: \"Slack threads reach the request (LB-1027)\"\nsummary: \"A reply in a filed Slack thread, a DM included, reaches Legal Intake | Take Channel Reply: it comes into the request, files are asked about, the markup reads as written, and a deleted request's thread gets nothing.\"\nentities: [{\"kind\":\"automation\",\"name\":\"Legal Intake | Take Channel Reply\"},{\"kind\":\"automation\",\"name\":\"Legal Intake | Slack Room Members\"},{\"kind\":\"automation\",\"name\":\"AI Agent(Slack Deployment)\"}]\nplanIds: []\nupdatedAt: \"2026-11-24T09:04:26.709Z\"\n---\nOn QA (2026-11-24): Take Channel Reply `6b016e524116f0432c093de3` saved v9, deployed v8; Slack Room Members `6b018d584116f0432c09607c` saved v7, deployed v6; the Clavia Slack trigger `6b011e0f9c6ddc2267b73934` (\"AI Agent(Slack Deployment)\", deployment e_6b011e2e…) v7. All three non-standard until uacode #65422 merges; the trigger is patched by hand from that PR's `configs/library/workflow/ai-agent/slack.json`. Exports: `backend/entities/WORKFLOW_DEFINITION/6b016e524116f0432c093de3_9.json`, `6b018d584116f0432c09607c_7.json`, `6b011e0f9c6ddc2267b73934_7.json`.\n\n## Why (LB-1027)\n\nA reply in a Slack DM thread whose request was already filed was lost and the person saw a \"sign-in\" error. The Slack trigger made every DM message a doorway (legal-request.notice-channel-ask.r.slack-has-three-doorways), so the reply started a new Clavia turn as the system user, adding it was refused (\"not signed in\"), and it never reached Take Channel Reply (legal-activity.take-channel-reply.r.the-askers-answer-comes-in).\n\n## What it does\n\n1. **The trigger** (Clavia branch only): `n_door` also returns `dmThread`. After `n_cvName`, a DM reply in a thread that has a request goes to Take Channel Reply (`n_dmIf` → `n_dmTake`, CONTINUE → `n_dmTIf` on status written, repeat, closed or gone → `n_dmUn` removes the reaction → `n_dmStop`); any other DM message is a turn (`2e5Ob`), as before. Every other agent's path is unchanged.\n2. **Files in a reply** (Take Channel Reply): Clavia asks \"I see you have uploaded something, do you want me to add this in documents in the request? Reply yes or no.\" (legal-activity.take-channel-reply.r.a-file-in-a-reply-is-added-to-the-request), then whether it is a different version of a document already there (legal-activity.take-channel-reply.r.a-matching-file-becomes-the-next-version). Only the person who posted the file answers (legal-activity.take-channel-reply.r.a-file-from-somebody-else-is-asked-about). A short yes/no writes no line, and a second delivery of the same answer acts once (`thread.fileAnswerKeys`, legal-activity.take-channel-reply.r.a-line-comes-in-once). A file that is not Word, or cannot be fetched, leaves a note on the line (legal-activity.take-channel-reply.r.a-file-comes-in-with-the-line).\n3. **Confirm lines** (legal-activity.take-channel-reply.r.clavia-confirms-it-was-passed-on): \"Added this to RQ-n for <first name>|legal.\", or \"Sent your answer to <first name> on RQ-n.\" when the request was waiting on the requester.\n4. **Closed and deleted requests**: a deleted request's thread gets nothing (legal-activity.take-channel-reply.r.a-deleted-request-takes-nothing, dec.2026-11-21.a-gone-request-thread-gets-nothing). A closed one says once, in a DM: \"RQ-n is closed. To start a new request, send me a new message, not a reply in this thread.\"\n5. **Slack markup reads as written**: user mentions are named through `[Slack] Get User` (`66acfe1b`, the bot token of the thread's own connection), a channel with no name through Slack Room Members with the new `nameOnly` input (it returns the name after `n_info`, without the member list), and links, bold, italic, strike and `&amp;` are converted (Slack only).\n\n## Tested\n\nLocal first (tenant 1, driver threads RQ-2054 in a channel and RQ-2055 in a DM), then QA in a DM with Clavia on RQ-1828: filed; legal's message reached the DM; the reply wrote a line, cleared Waiting and Clavia said \"Sent your answer to Naman on RQ-1828.\"; a redline added as v2 and a side letter as its own document; a PDF got the note; the closed notice once; the deleted request silent. In #clavia-test a reply line read \"Update for @naman.kumar: Hooli posted draft v3 (https://example.com/hooli-nda) in #clavia-test, …\". The repo copies and their node cases are in uacode #65422.",
+        "solutionId": "e_6af4bf612d067e7ff85c719f"
+      },
+      "standard": false,
+      "version": 0
     }
   },
   "counters": {}

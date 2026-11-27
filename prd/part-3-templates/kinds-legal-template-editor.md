@@ -10,19 +10,20 @@ status: draft
 # Legal template editor kinds
 
 ## 1. What the list is
-Not built yet (`ours: no-code-yet`). The `provider` key inside `legal-template.f.editor-file`
-names whichever of the two connected editors is holding that template's live session right now.
-[dec.2026-10-31.template-editor-file-lives-in-the-shared-library-folder](../decisions/dec.2026-10-31.template-editor-file-lives-in-the-shared-library-folder.md)
-put the file in one shared folder for the whole template library, on whichever of the
-workspace's own SharePoint site or Google shared drive is connected — the same pair of editors
-`legal-document.f.editor-file` already names, reused rather than invented afresh.
+The `provider` key inside `legal-template.f.editor-file` names the outside editor that holds a
+template's Word file and its open session. Since 26 Nov there is one: a template opens in Word through
+the company's one SharePoint connection, as in Intake (legal-template.open-in-editor), and its file lives
+in the one shared library folder (legal-intake-settings.f.template-library-folder), which
+dec.2026-11-26.word-edits-go-into-the-draft keeps. Google Docs is gone for templates and its row stays
+below as removed. A closed session's changes come back into the draft, never as a version
+(legal-template.reclaim-into-the-draft). Nothing of it is built (`ours: no-code-yet`).
 
 ## 2. Kinds
 | id | value stored | label | status | calls actions | stores links | outside effect | listens to | source |
 |---|---|---|---|---|---|---|---|---|
-| kind.legal-template-editor.sharepoint | `sharepoint` | SharePoint Word | planned | n/a: opening a template in an editor and reclaiming the result as a version have no action page built yet, owed under dec.2026-10-31.template-editor-file-lives-in-the-shared-library-folder | n/a: it is a value on the record, and stores no id of its own | yes | n/a: it is not a trigger | pm:request-2026-10-31-sharepoint.md "templates need to be stored in SharePoint, and objects, and then used to open them in Word and draft" |
-| kind.legal-template-editor.google | `google` | Google Docs | planned | n/a: the same two, owed under dec.2026-10-31.template-editor-file-lives-in-the-shared-library-folder | n/a: it is a value on the record, and stores no id of its own | yes | n/a: it is not a trigger | pm:answers.md "real version history, like documents" |
+| kind.legal-template-editor.sharepoint | `sharepoint` | SharePoint Word | planned | legal-template.open-in-editor, legal-template.reclaim-into-the-draft | n/a: it is a value on the record, and stores no id of its own | yes | n/a: it is not a trigger; the idle timer and the editor connector start the close (timer.editor-idle, actor.editor-connector) | pm:request-2026-11-26-templates.md "Works **as in Intake**: through the company's one SharePoint connection, the template's Word file is made once and reused" |
+| kind.legal-template-editor.google | `google` | Google Docs | removed | n/a: removed; a template opens in Word through the one SharePoint connection only | n/a: it is a value on the record, and stores no id of its own | yes | n/a: it is not a trigger | pm:request-2026-11-26-templates.md "Works **as in Intake**: through the company's one SharePoint connection" |
 
 ## 3. Open questions
-None of its own: whatever is still open sits on the two action pages that read this value, not
-on the list itself.
+None of its own: what is still open about Word sessions sits on the two action pages that read this
+value (q.legal-template-open-in-word-open-points, q.legal-template-reclaim-what-comes-back-from-word).

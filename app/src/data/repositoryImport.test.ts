@@ -454,6 +454,12 @@ describe('reading the answers: anything but ok === true is a refusal', () => {
     const nothing = parseStatus({ response: { ok: true, total: 0 } })
     expect(nothing.ok && nothing.batch).toBeUndefined()
   })
+  it("status says when none of the asked batch's files are the caller's (Atlas LB-1019)", () => {
+    const other = parseStatus({ response: { ok: true, total: 0, done: false, notYours: true } })
+    expect(other.ok && other.notYours).toBe(true)
+    const own = parseStatus({ response: { ok: true, total: 2, done: false } })
+    expect(own.ok && own.notYours).toBe(false)
+  })
   it('reads the state words the server may send', () => {
     expect(stateOf('not-added')).toBe('not-added')
     expect(stateOf('not_added')).toBe('not-added')

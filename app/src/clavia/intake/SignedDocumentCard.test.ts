@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { LegalEnvelope } from '@/data/intakeRecords'
 import type { Filing } from '@/data/repositoryFiling'
-import { filedSentence, filingSteps, signedCardState, signedDraftLine, signedSentence, signingServiceName } from './SignedDocumentCard'
+import { filedSentence, filingStartedAt, signedCardState, signedDraftLine, signedSentence, signingServiceName } from './SignedDocumentCard'
 
 // LB-862 (legal-document.r.a-signed-document-shows-a-card-not-a-preview): the card's sentence —
 // who, through what, when. Where the final copy now lives is the filed card's (signedCardState, below).
@@ -44,8 +44,9 @@ describe('signedCardState', () => {
   it('added with no record to open: the plain card', () => {
     expect(signedCardState(read(f({})), 'd1')).toEqual({ k: 'plain' })
   })
-  it('in process: filing, on its step', () => {
-    expect(signedCardState(read(f({ state: 'in-process', step: 'checking-duplicates' })), 'd1')).toEqual({ k: 'filing', at: 2 })
+  it('in process: filing, whatever its step', () => {
+    expect(signedCardState(read(f({ state: 'in-process', step: 'checking-duplicates' })), 'd1')).toEqual({ k: 'filing' })
+    expect(signedCardState(read(f({ state: 'in-process' })), 'd1')).toEqual({ k: 'filing' })
   })
   it('not added or gone: not filed, with the reason in plain words', () => {
     expect(signedCardState(read(f({ state: 'not-added', reason: 'not-signed' })), 'd1')).toEqual({ k: 'not-filed', reason: 'Not signed by all parties' })
@@ -73,19 +74,18 @@ describe('the design’s words', () => {
     expect(filedSentence(e, null)).toBe('Signed by everyone through DocuSign on 15 Nov. The final copy is in the Repository.')
     expect(filedSentence(e, '  ')).toBe('Signed by everyone through DocuSign on 15 Nov. The final copy is in the Repository.')
   })
-  it('filing: the design’s four steps, the signatures counted and the request named', () => {
-    expect(filingSteps(2, 'RQ-1644')).toEqual([
-      { label: 'Received the signed copy', meta: '2 signatures' },
-      { label: 'Checking every signature' },
-      { label: 'Filing it in the Repository' },
-      { label: 'Linking it to RQ-1644' },
-    ])
-    expect(filingSteps(1)[0].meta).toBe('1 signature')
-    expect(filingSteps(0)[0].meta).toBeUndefined()
-    expect(filingSteps(0)[3].label).toBe('Linking it to the request')
-  })
   it('a draft: not the signed version, and where the signed copy is once it is filed', () => {
     expect(signedDraftLine(1, false)).toBe('This is draft v1, not the signed version.')
     expect(signedDraftLine(2, true)).toBe('This is draft v2, not the signed version. The signed copy is in the Repository.')
+  })
+})
+
+// LB-1047: the filing's clock starts when the signed copy was kept, not when the page opened
+describe('filingStartedAt', () => {
+  it('is when DocuSign’s signed PDF was kept, else when the envelope ended, else unknown', () => {
+    expect(filingStartedAt({ ended: 2_000, docusign: { keptAt: 1_000 } })).toBe(1_000)
+    expect(filingStartedAt({ ended: 2_000, docusign: {} })).toBe(2_000)
+    expect(filingStartedAt({})).toBeUndefined()
+    expect(filingStartedAt(undefined)).toBeUndefined()
   })
 })

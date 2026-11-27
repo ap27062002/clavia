@@ -8,6 +8,7 @@ import type { DocumentHost } from '@/documentHost/types'
 import type { ClauseRecords } from '@/word/engine/types'
 
 import { documentIdentity, runSource } from '../logic/documentHash'
+import { hostName } from '../logic/hostWords'
 import { toLibraryRows, toPlaybookSummary } from '../logic/libraryRows'
 import type { PlaybookRow } from '../logic/livePlaybooks'
 import { getReview } from '../logic/reviewBag'
@@ -44,10 +45,15 @@ export async function readDocumentText(host: Pick<DocumentHost, 'readText' | 'ki
   const documentText = (document.data as { text?: unknown } | null)?.text
   if (!document.ok || typeof documentText !== 'string') {
     // the web host says why in its own words ("Can't read this document."); Word's is the open file
+    const plain = `Could not read the document from ${hostName(host.kind)}. Make sure a document is open and try again.`
     throw new Error(
       host.kind === 'web'
         ? document.error || "Can't read this document."
-        : 'Could not read the document from Word. Make sure a document is open and try again.',
+        : // Google says why it refused (an API switched off, a permission the add-on lacks), and
+          // only that names what to fix; Word's own words stay as they were
+          host.kind === 'google' && document.error
+          ? `${plain} Google Docs said: ${document.error}`
+          : plain,
     )
   }
   return documentText
@@ -249,7 +255,12 @@ export function useReviewSession(sessionKey: string) {
     /** Why Run and Re-run are off: a run is going in this pane (B4.1); undefined when they are on. */
     runGoingWhy: watched ? RUN_GOING : undefined,
     /** why a run cannot start here, in words; the Word pane's own line when absent */
-    cannotRunWhy: host.kind === 'web' && !host.available ? "Can't read this document. Upload it again as a new version to review it here." : undefined,
+    cannotRunWhy:
+      host.kind === 'web' && !host.available
+        ? "Can't read this document. Upload it again as a new version to review it here."
+        : host.kind === 'google' && !host.available
+          ? 'Open this pane inside Google Docs to run a playbook on your document.'
+          : undefined,
     onOpenPlaybook: openPlaybook,
     onRerun: canWrite && chosenRow ? rerun : undefined,
     onChangePosition: changePosition,

@@ -6,14 +6,14 @@ verb: domain
 title: Send a message in a conversation, and get the turn it runs
 feature: feat.chat-ask.scope.composer
 who_may: [actor.lawyer, actor.requester]
-started_from: [screen.composer.send, screen.bot-turn.suggestion, screen.request-artifact.submit]
+started_from: [screen.composer.send, screen.bot-turn.suggestion, screen.request-artifact.submit, screen.question-card.next, screen.question-card.skip, screen.question-card.key]
 started_by: []
 touches: []
 writes_fields: [chat-thread.f.messages, chat-thread.f.title]
 writes_history: []
 edits_kinds: []
 status: draft
-old_ids: []
+old_ids: [chat-thread.ask.r.the-chat-store-refuses-a-second-message -> chat-thread.ask.r.one-typed-message-at-a-time, chat-thread.ask.x.the-chat-store-refuses-a-second-message -> chat-thread.ask.x.one-typed-message-at-a-time]
 ---
 
 # Send a message in a conversation, and get the turn it runs
@@ -235,8 +235,33 @@ It is the most truthful reply in the part, and it is still a written one: the th
 claim a search of the company's own paper, a search of the web and a piece of reasoning, and the
 playbook it names is always the same one.
 
-#### chat-thread.ask.r.one-typed-message-at-a-time · A typed message is refused while the reply is still running
-**While** a reply in the open conversation is still running, **when** somebody sends a message from the box docked under it, **then the system shall** refuse to take it, leave what they typed in the box, and say that Clavia is still answering.
+#### chat-thread.ask.r.a-template-chat-keeps-a-typed-message-in-the-box · In a template's chat, a typed message waits in the box with send off until the reply ends
+**While** Clavia is still working on a reply in a chat a template flow runs in (Describe, Upload, Extract, or a template's conversation), **when** somebody types a message, **the system shall** not send it: the words stay in the box, and the send button stays off until the reply ends, when it comes on again with the words still there.
+
+```rule
+id: chat-thread.ask.r.a-template-chat-keeps-a-typed-message-in-the-box
+ears: complex
+uses: [chat-turn.f.thinking, screen.composer.send]
+cases: [same-time, input-while-busy]
+states: [chat-turn.s.running]
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [chat-thread.ask.x.a-template-chat-keeps-a-typed-message-in-the-box, chat-thread.ask.x.send-comes-back-when-the-reply-ends]
+proofs: []
+sources:
+  - pm:request-2026-11-26-templates.md "While Clavia is working, a typed message is not sent: it stays in the box and the send button is off until the reply ends."
+  - pm:request-2026-11-26-templates.md "(Same as Intake. The design instead posts "
+```
+
+**This replaces the design's line.** The Templates prototype posts "One moment: I am still working on
+the last step." when a second message is sent; the request replaces that with the box keeping the
+words and send staying off, as Intake does. Nothing is posted, so the conversation holds no message
+the person did not mean to send. This is for the template chats only; every other chat keeps
+chat-thread.ask.r.one-typed-message-at-a-time, which is the Chat part's.
+
+#### chat-thread.ask.r.one-typed-message-at-a-time · A chat of the store refuses a typed message while the reply runs, and says so
+**While** a reply in an open conversation of the chat store is still running, **when** somebody sends a message from the box docked under it, **then the system shall** refuse to take it, leave what they typed in the box, and say that Clavia is still answering.
 
 ```rule
 id: chat-thread.ask.r.one-typed-message-at-a-time
@@ -254,6 +279,11 @@ sources:
   - fe:clavia/chat/ThreadScreen.tsx "toast('Clavia is still answering — send that once it lands.')"
   - fe:clavia/chat/Composer.tsx "if (sent === false) return"
 ```
+
+This is what the code does today, and it keeps the id it always had: every chat job's same-time row
+and the proof of a second typed message name it for this behaviour. The template chats' rule above
+has an id of its own. The press is taken and then refused, so send looks on; the template chats' rule
+keeps send off instead.
 
 #### chat-thread.ask.r.a-suggestion-is-not-refused-while-a-reply-runs · A suggestion under an older reply is taken even while a newer one runs
 **While** a reply in the open conversation is still running, **when** somebody presses a suggestion under an earlier reply whose own set has not been pressed before, **then the system shall** take it, send it as the next message and start a second reply, because the refusal is in the box and not in the action.
@@ -637,12 +667,41 @@ proof: none
 ```
 
 ```example
+id: chat-thread.ask.x.a-template-chat-keeps-a-typed-message-in-the-box
+rules: [chat-thread.ask.r.a-template-chat-keeps-a-typed-message-in-the-box]
+case: same-time
+states: [chat-turn.s.running]
+given:
+  - Grace has asked Clavia to describe a consulting agreement template, and its reply is still on its research step
+when: Grace types "also add a non-solicit clause" in the box
+then:
+  - the send button stays off, and Enter sends nothing
+  - her words stay in the box, and nothing is added to the conversation
+  - no message such as One moment is posted
+proof: none
+```
+
+```example
+id: chat-thread.ask.x.send-comes-back-when-the-reply-ends
+rules: [chat-thread.ask.r.a-template-chat-keeps-a-typed-message-in-the-box]
+case: n/a: just across the line, the reply has ended
+states: []
+given:
+  - the same box still holds "also add a non-solicit clause"
+when: Clavia's reply lands, with its card for the Consulting agreement, and Grace presses send
+then:
+  - the send button came on when the reply ended, and the words go as her next message
+  - read back: the conversation shows her message under Clavia's reply, and Clavia's next reply answers it
+proof: none
+```
+
+```example
 id: chat-thread.ask.x.one-typed-message-at-a-time
 rules: [chat-thread.ask.r.one-typed-message-at-a-time]
 case: same-time
 states: [chat-turn.s.running]
 given:
-  - Ana has just sent a message and the reply is three seconds into its run
+  - Ana has just sent a message in a conversation of the chat store and the reply is three seconds into its run
 when: Ana types a second message and presses send
 then:
   - nothing is added to the conversation
@@ -857,7 +916,7 @@ chat-thread.l.draft, is written when the conversation is made and never again, s
 ## 5. People part way through
 | id | state or kind | answer | what happens to the person | rule | status | source |
 |---|---|---|---|---|---|---|
-| chat-thread.ask~chat-turn.s.running | chat-turn.s.running | block | somebody who sends a typed message while the reply is still running is refused, keeps their words and is told to wait; the same words pressed as a suggestion under an older reply are taken instead, and two replies then run together | chat-thread.ask.r.one-typed-message-at-a-time | today | see chat-thread.ask.r.one-typed-message-at-a-time |
+| chat-thread.ask~chat-turn.s.running | chat-turn.s.running | block | in a template's chat, somebody who types while the reply is still running keeps their words in the box, with send off until the reply ends. In a chat of the store a typed message is refused and they are told to wait (chat-thread.ask.r.one-typed-message-at-a-time), while the same words pressed as a suggestion under an older reply are taken, and two replies then run together | chat-thread.ask.r.a-template-chat-keeps-a-typed-message-in-the-box | decided | see chat-thread.ask.r.a-template-chat-keeps-a-typed-message-in-the-box |
 
 ## 6. Other cases
 | id | case | rule, example or reason |
@@ -884,7 +943,7 @@ of them had already fired — with the one certainty that the reply they were dr
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |
 |---|---|---|---|---|---|
-| chat-thread.ask.t.still-answering | screen.composer.send | Clavia is still answering — send that once it lands. | true of the box, and not of the conversation: a suggestion under an older reply is taken at that same moment and starts a second reply | chat-thread.ask.r.a-suggestion-is-not-refused-while-a-reply-runs | no |
+| chat-thread.ask.t.still-answering | screen.composer.send | Clavia is still answering — send that once it lands. | shown in a chat of the store only (chat-thread.ask.r.one-typed-message-at-a-time). True of the box, and not of the conversation: a suggestion under an older reply is taken at that same moment and starts a second reply (chat-thread.ask.r.a-suggestion-is-not-refused-while-a-reply-runs). A template's chat shows no message at all: send is off (chat-thread.ask.r.a-template-chat-keeps-a-typed-message-in-the-box). | chat-thread.ask.r.a-suggestion-is-not-refused-while-a-reply-runs | no |
 | chat-thread.ask.t.apps-connected | screen.composer.apps | {n} connected | a count of ticks in one menu in one box, which is forgotten when the box is thrown away. Nothing is connected, and four of the five arrive ticked | chat-thread.ask.r.the-apps-menu-connects-nothing | no |
 | chat-thread.ask.t.submitted-is-with-legal | screen.composer.send | Submitted. {id} is with legal now | the request is added to a store in the page. No record is written anywhere, nothing reaches legal, and after a reload neither the request nor the conversation that claimed it exists. It is filed for the developers as the finding that Submit with AI reports a success it did not have. No person reaches this text this phase | q.chat-ask-no-screen-reaches-the-chat-store-flows | no |
 | chat-thread.ask.t.model-name | screen.composer.model | Claude Sonnet 5 | the name of whichever of the six models was last picked, which nothing reads. The description beside each one — hardest thinking, stays inside your own network, fastest at high volume — describes a choice that reaches nothing | chat-thread.ask.r.the-model-choice-never-reaches-the-turn | no |

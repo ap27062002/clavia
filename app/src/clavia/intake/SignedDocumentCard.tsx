@@ -19,7 +19,10 @@
 //   filed      the design's words: "Signed and filed", who signed through what and when, that the
 //              final copy is in the Repository filed under the request's counterparty, and the facts
 //              Filed in, File and Envelope; Open in Repository and Download PDF;
-//   filing     the app's working card with the design's four filing steps, never blank;
+//   filing     the signed card at once, as the plain card draws it, with "Filing in the
+//              Repository…" as a status line in it until the filing ends filed or not filed
+//              (LB-1047: "Filing as a status, not a blocker", Hitansh Chandra, 24 Nov,
+//              q.legal-document-filing-shows-as-a-line-on-the-signed-card);
 //   not filed  everyone signed, the signed copy is safe on the request, the reason, and Download
 //              signed PDF. The design's Try again is not built: the Repository has no call that
 //              files a signed copy again (a PM question, left open on LB-862);
@@ -34,8 +37,7 @@ import { useNavigate } from 'react-router-dom'
 import { Download, Folder, Info } from 'lucide-react'
 import type { LegalEnvelope } from '@/data/intakeRecords'
 import { repositoryDocumentPath, type RepositoryRead } from '@/data/repository'
-import { filingReason, filingStepAt, useSignedFiling, type FilingAnswer } from '@/data/repositoryFiling'
-import { WorkingCard } from '@/clavia/shared/WorkingCard'
+import { filingReason, useSignedFiling, type FilingAnswer } from '@/data/repositoryFiling'
 
 const SEAL_D = 'M12 2.8l2.1 1.5 2.6-.1.8 2.5 2.1 1.5-.8 2.5.8 2.5-2.1 1.5-.8 2.5-2.6-.1L12 21.2l-2.1-1.5-2.6.1-.8-2.5-2.1-1.5.8-2.5-.8-2.5 2.1-1.5.8-2.5 2.6.1z M8.6 12.2l2.3 2.2 4.6-4.8'
 // the design's own warn mark for not filed: a ring with a stroke and a dot
@@ -68,25 +70,11 @@ export function filedSentence(e: LegalEnvelope | undefined, counterparty?: strin
   return `${signedSentence(e)} The final copy is in the Repository${cp ? `, filed under ${cp}` : ''}.`
 }
 
-/**
- * The working card's steps while the signed copy is filed, the design's four
- * (SignedDocumentState.html, Filing); the server's own step codes stand under them by
- * `filingStepAt` (data/repositoryFiling.ts).
- */
-export function filingSteps(signatures: number, request?: string): { label: string; meta?: string }[] {
-  return [
-    { label: 'Received the signed copy', meta: signatures > 0 ? `${signatures} signature${signatures === 1 ? '' : 's'}` : undefined },
-    { label: 'Checking every signature' },
-    { label: 'Filing it in the Repository' },
-    { label: `Linking it to ${request?.trim() || 'the request'}` },
-  ]
-}
-
 /** What the signed card shows, from the Repository's filing answer for this one document. */
 export type SignedCardState =
   | { k: 'plain' }
   | { k: 'filed'; repositoryDocumentId: string; documentName: string }
-  | { k: 'filing'; at: number }
+  | { k: 'filing' }
   | { k: 'not-filed'; reason: string }
 
 const PLAIN = { k: 'plain' } as const satisfies SignedCardState
@@ -102,7 +90,7 @@ export function signedCardState(read: Pick<RepositoryRead<FilingAnswer>, 'data' 
   const f = read.data.filings.find((x) => x.requestDocumentId === documentId)
   if (!f) return PLAIN
   if (f.state === 'added') return f.repositoryDocumentId ? { k: 'filed', repositoryDocumentId: f.repositoryDocumentId, documentName: f.documentName } : PLAIN
-  if (f.state === 'in-process') return { k: 'filing', at: filingStepAt(f.step) }
+  if (f.state === 'in-process') return { k: 'filing' }
   // not-added and gone alike: the gone state's own words and a Try again are PM questions on LB-862,
   // so it keeps the not-filed card's words for now
   return { k: 'not-filed', reason: filingReason(f) }
@@ -131,8 +119,8 @@ export default function SignedDocumentCard({
   counterparty?: string | null
   /** the name Download saves the signed copy under, the plain card's File fact; left out when unknown */
   fileName?: string
-  /** filed or not filed, from `signedCardState`; plain when not given (filing is `SignedDocumentPanel`'s working card) */
-  state?: Exclude<SignedCardState, { k: 'filing' }>
+  /** filed, filing or not filed, from `signedCardState`; plain when not given */
+  state?: SignedCardState
   /** Download PDF (q.legal-document-where-the-certificate-sits-on-the-signed-card answered: certificate stays off the card) */
   onDownload: () => void
   /** Open in Repository, on the filed card alone */
@@ -161,6 +149,7 @@ export default function SignedDocumentCard({
     )
   }
   const filed = state.k === 'filed' ? state : null
+  const filing = state.k === 'filing'
   const dsId = envelope?.docusign?.envelopeId
   // the design's facts: where it is filed, the file, and the envelope it came from, for anyone who
   // needs to trace it. The filing answer names no folder and no page count, so Filed in is the
@@ -182,6 +171,16 @@ export default function SignedDocumentCard({
         {filed && <p className="rqp-signed-title">Signed and filed</p>}
         <p className={filed ? 'rqp-signed-line' : 'rqp-signed-line is-lead'}>{filed ? filedSentence(envelope, counterparty) : signedSentence(envelope)}</p>
       </div>
+      {/* being filed: a status line, never a card in front of the signed copy (LB-1047) */}
+      {filing && (
+        <p className="rqp-signed-status" role="status">
+          <svg className="wc-spin" viewBox="0 0 18 18" width="14" height="14" aria-hidden="true">
+            <circle cx="9" cy="9" r="7" fill="none" stroke="var(--line)" strokeWidth="1.8" />
+            <path d="M9 2a7 7 0 0 1 7 7" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+          </svg>
+          Filing in the Repository…
+        </p>
+      )}
       {facts.length > 0 && (
         <dl className="rqp-signed-facts">
           {facts.map(([k, v]) => (
@@ -215,32 +214,33 @@ export default function SignedDocumentCard({
 }
 
 /**
+ * When the signed copy's filing started: when the DocuSign side kept the signed PDF, which is what
+ * the Repository files, else when the envelope stopped being out. The filing's clock starts here,
+ * not when the page opened (LB-1047).
+ */
+export const filingStartedAt = (envelope: LegalEnvelope | undefined): number | undefined => envelope?.docusign?.keptAt || envelope?.ended || undefined
+
+/**
  * The signed card in the document panel, with where its copy is filed: legal asks the Repository
  * by the envelope's DocuSign id (`useSignedFiling`, read again every few seconds while it is
  * filed); anyone else asks nothing and sees the plain card, as the Repository is legal's own
- * (the /repository route is legal only). While it is filed, the app's working card with the
- * Repository's own check steps stands in its place.
+ * (the /repository route is legal only). While it is filed, the card shows at once with a
+ * status line saying so (LB-1047).
  */
 export function SignedDocumentPanel({
   documentId,
-  title,
   envelope,
   legal,
   counterparty,
-  request,
   fileName,
   onDownload,
   downloadBusy,
 }: {
   documentId: string
-  /** the document's name on screen, for the working card's title */
-  title: string
   envelope: LegalEnvelope | undefined
   legal: boolean
   /** the request's counterparty, for the filed card's "filed under" */
   counterparty?: string | null
-  /** the request's number (RQ-1644), for the working card's "Linking it to …" */
-  request?: string
   /** the name Download saves the signed copy under, for the plain card's File fact */
   fileName?: string
   onDownload: () => void
@@ -248,20 +248,8 @@ export function SignedDocumentPanel({
 }) {
   const navigate = useNavigate()
   const dsId = legal ? envelope?.docusign?.envelopeId?.trim() || undefined : undefined
-  const read = useSignedFiling(dsId, documentId)
+  const read = useSignedFiling(dsId, documentId, filingStartedAt(envelope))
   const state = signedCardState(dsId ? read : undefined, documentId)
-  if (state.k === 'filing') {
-    return (
-      <div className="rqart-wc">
-        <WorkingCard
-          title={`Filing the signed ${title}`}
-          sub={`From ${signingServiceName(envelope?.provider)}${dsId ? ` · envelope ${dsId.slice(0, 9)}` : ''}`}
-          steps={filingSteps((envelope?.signers ?? []).filter((s) => s.state === 'signed').length, request)}
-          at={state.at}
-        />
-      </div>
-    )
-  }
   return (
     <SignedDocumentCard
       envelope={envelope}
@@ -288,7 +276,7 @@ export const signedDraftLine = (n: number, filed: boolean) =>
  */
 export function SignedDraftLine({ n, documentId, envelope, legal }: { n: number; documentId: string; envelope: LegalEnvelope | undefined; legal: boolean }) {
   const dsId = legal ? envelope?.docusign?.envelopeId?.trim() || undefined : undefined
-  const read = useSignedFiling(dsId, documentId)
+  const read = useSignedFiling(dsId, documentId, filingStartedAt(envelope))
   // the design's banner: the info mark before the words (its colours are the `.rqp-old.is-signed` line's)
   return (
     <span className="rqp-old-signed">

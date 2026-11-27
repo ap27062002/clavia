@@ -10395,6 +10395,24 @@
    "keep_near": ""
   },
   {
+   "id": "rule-differs:legal-document.r.a-signed-document-shows-a-card-not-a-preview.filing-card-hides-the-copy",
+   "kind": "rule-differs",
+   "book_id": "legal-document.r.a-signed-document-shows-a-card-not-a-preview",
+   "part": "part-4-requests",
+   "target_says": "while the signed copy is being filed, the card shows at once with the file, the envelope and Download PDF, and says Filing in the Repository… as a status line in it, until the filing ends filed or not filed (pm:answers.md \"Filing as a status, not a blocker\")",
+   "code_does": "while the filing answer says in-process, the panel puts the full working card in front of the signed copy; it gives up after two minutes from when the page opened and then shows the plain card with no word, so every visit to a filing that never ends shows the working card again for two minutes (Atlas LB-1047, RQ-1823)",
+   "source": "fe:clavia/intake/SignedDocumentCard.tsx \"title={`Filing the signed ${title}`}\"",
+   "severity": "normal",
+   "slice": "slice.lb-1047-signed-card-filing-line",
+   "feature": "feat.every-version-editable.scope.signing",
+   "level": "",
+   "status": "confirmed",
+   "reason": "LB-1047: read on origin/main 4aed9237e. Book error: the rule asked for the working card in front of the copy while it is filed; Hitansh Chandra asked for a status line instead, saved as an answer and carried into the rule. Also a code error: the two-minute clock restarted on every visit. Severity normal: screen only, no stored data, access or message.",
+   "found_by": "dev-loop LB-1047",
+   "hint": "",
+   "keep_near": ""
+  },
+  {
    "id": "rule-differs:legal-document.run-playbook.r.a-clause-shows-its-section-number.doubled-numbers-missing-adds-and-bullets",
    "kind": "rule-differs",
    "book_id": "legal-document.run-playbook.r.a-clause-shows-its-section-number",
@@ -15460,6 +15478,24 @@
    "reason": "LB-811 (14 Nov): the backend's add-files, status, update, delete, download and import calls changed shape; this row is the one UI ask of the eight that is a code change (send one add-files call per file instead of grouping them), from Atlas LB-811 e_098f8ee6770743bf86d1228b",
    "found_by": "lb-811-audit",
    "hint": "Atlas LB-811",
+   "keep_near": ""
+  },
+  {
+   "id": "rule-differs:legal-repository-import.r.another-sign-in-sees-no-card",
+   "kind": "rule-differs",
+   "book_id": "legal-repository-import.r.another-sign-in-sees-no-card",
+   "part": "part-6-vault",
+   "target_says": "when the upload's status answers that the batch holds files but none are the signed-in person's (the browser is now signed in as someone else), the card and Upload details go at once with no message, no \"Upload cancelled. Nothing was added.\" and no notice, and nothing is cancelled",
+   "code_does": "on origin/main the status parse read no notYours, so an answer with no file of the signed-in person's for a batch the card had counted files for was taken as a cancel in another tab: the card showed \"Upload cancelled. Nothing was added.\" (Hitansh Chandra, QA, Atlas LB-1019, 23 Nov). The code on fix/lb-1019-not-yours reads notYours and drops the card quietly before the cancelled-elsewhere check",
+   "source": "fe:clavia/repository/RepositoryUploads.tsx \"if (answer.notYours) {\"",
+   "severity": "normal",
+   "slice": "slice.legal-repository-import-another-sign-in-sees-no-card",
+   "feature": "feat.repository-add.scope.upload-files",
+   "level": "",
+   "status": "confirmed",
+   "reason": "book error: the book had no rule for a tab now signed in as someone other than the uploader, so the page took a status with none of the files for a cancel. Reported by QA (Hitansh Chandra, Atlas LB-1019); book fixed first by chg.2026-11-25.another-sign-in-sees-no-card (dec.2026-11-25.another-sign-in-sees-no-upload-card)",
+   "found_by": "dev-loop another-sign-in-sees-no-card",
+   "hint": "",
    "keep_near": ""
   },
   {

@@ -15,7 +15,7 @@ old_ids: []
 # Chat message
 
 ## 1. What it is
-One message in a platform chat case. The app does not define the record: it belongs to the platform's chat, and `Legal Intake | Before Turn` reads it before the assistant answers (be:entities/WORKFLOW_DEFINITION/6adcef0b3eb44e40e00be9a4_53.json "service_hub_message"). This page is planned so that a link can name it; nothing in the app writes a message, and the Chat part is not written.
+One message in a platform chat case. The app does not define the record: it belongs to the platform's chat, and `Legal Intake | Before Turn` reads it before the assistant answers (be:entities/WORKFLOW_DEFINITION/6adcef0b3eb44e40e00be9a4_60.json "service_hub_message"). This page is planned so that a link can name it; nothing in the app writes a message, and the Chat part is not written.
 
 <!-- made by build.py: start. Do not edit by hand. -->
 

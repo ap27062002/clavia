@@ -6,8 +6,9 @@ import { applyCardStateFor, unappliedCodesIn } from '@/word/unapplied/unapplied'
 import type { ReviewClause } from '../logic/reviewClauses'
 import { addedText, afterAddUndone, selectedOption, toAddEngineClause, toEngineClause } from '../logic/reviewClauses'
 import { afterEarlierAdds } from '../logic/sectionNumbers'
-import { type AcceptButtonState, acceptStateOf, appliedIn, appliedWithoutTracking, keepApplyTrace } from '../logic/wordRecords'
+import { type AcceptButtonState, acceptedInDocument as isAcceptedInDocument, acceptStateOf, appliedIn, keepApplyTrace, offersUndo } from '../logic/wordRecords'
 import type { ApplyMode } from '../types'
+import { inHost } from '../logic/hostWords'
 import { useEventCallback } from './useEventCallback'
 
 interface Options {
@@ -143,11 +144,11 @@ export function useWordActions({ host, clauses, records, onRecordsSettled, docum
     if (host.hasUndoableAccept(before, clauseId)) {
       const outcome = await host.undoAccept({ clause: engineClause, records: before })
       settle(outcome, before)
-      return resultOf(outcome.level, 'undo')
+      return resultOf(outcome.level, 'undo', host.kind)
     }
     const outcome = await host.accept({ clause: engineClause, records: before })
     settle(outcome, before)
-    return resultOf(outcome.level, 'accept')
+    return resultOf(outcome.level, 'accept', host.kind)
   })
 
   // a fresh function each render on purpose: the button follows the records
@@ -156,8 +157,11 @@ export function useWordActions({ host, clauses, records, onRecordsSettled, docum
     return clause ? acceptStateOf(clause, records) : undefined
   }
 
-  // an apply without tracking is permanent: it offers no Undo (LB-636)
-  const canUndo = (clauseId: string) => !appliedWithoutTracking(records, clauseId)
+  // someone accepted the pane's suggestion in the document: Undo is gone, and the card says so
+  // (Google Docs, google-docs-add-on.undo-suggestion.r.after-an-accept; gdocs/googleDocsHost.ts)
+  const acceptedInDocument = (clauseId: string) => isAcceptedInDocument(records, clauseId)
+  // an apply without tracking is permanent: it offers no Undo (LB-636); nor does an accepted one
+  const canUndo = (clauseId: string) => offersUndo(records, clauseId)
 
   const appliedClauseIds = useMemo(() => appliedIn(records), [records])
   // what each added clause wrote (LB-632), so its card can show the number it now has in the document
@@ -179,6 +183,7 @@ export function useWordActions({ host, clauses, records, onRecordsSettled, docum
     applySuggestion,
     undoSuggestion,
     canUndo,
+    acceptedInDocument,
     commentSuggestion,
     acceptOrUndo,
     getAcceptState,
@@ -195,7 +200,12 @@ function withOrWithout(ids: ReadonlySet<string>, id: string, isIn: boolean): Rea
   return next
 }
 
-function resultOf(level: EngineOutcome['level'], what: 'accept' | 'undo'): AcceptResult {
+function resultOf(level: EngineOutcome['level'], what: 'accept' | 'undo', kind: DocumentHost['kind']): AcceptResult {
+  const result = wordedResultOf(level, what)
+  return result.message ? { ...result, message: inHost(result.message, kind) } : result
+}
+
+function wordedResultOf(level: EngineOutcome['level'], what: 'accept' | 'undo'): AcceptResult {
   if (level === 'success' || level === 'info') return { ok: true }
   if (level === 'warning') {
     return {

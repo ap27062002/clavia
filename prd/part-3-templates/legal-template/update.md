@@ -3,157 +3,608 @@ id: legal-template.update
 kind: action
 thing: legal-template
 verb: update
-title: Edit a template's wording, or approve it
-feature: feat.templates-library.scope.the-stored-record
-who_may: [actor.legal-admin]
-started_from: [screen.templates-list.edit-template, screen.templates-list.publish]
+title: Type into a template's wording, or rename it
+feature: feat.template-page.scope.wording
+who_may: [actor.legal-admin, actor.lawyer, actor.requester]
+started_from: [screen.template-page.wording, screen.template-page.title, screen.template-page.rename]
 started_by: []
-touches: []
-writes_fields: [legal-template.f.title, legal-template.f.kind, legal-template.f.request-type, legal-template.f.description, legal-template.f.blocks, legal-template.f.field-list, legal-template.f.live]
+touches: [legal-template-suggestion.l.template, legal-template-comment.l.template]
+writes_fields: [legal-template.f.blocks, legal-template.f.title, legal-template.f.last-updated, legal-template-suggestion.f.text-changed-since]
 writes_history: []
 edits_kinds: []
 reads: []
+ours: no-code-yet
 status: draft
 old_ids: []
 ---
 
-# Edit a template's wording, or approve it
+# Type into a template's wording, or rename it
 
 <!-- made by build.py: start. Do not edit by hand. -->
 > **Full answer:** [answers/legal-template-update.md](../../answers/legal-template-update.md) joins this page with every linked thing, person part way through, kind, trigger and question it reaches.
 <!-- made by build.py: end -->
 
 ## 1. What it does
-Not built yet (`ours: no-code-yet`). Two verbs on one automation, the same split
-[legal-document.update](../legal-document/update.md) draws between renaming a document and
-renaming a version: **edit** writes any of the template's own fields except `live`, and
-**approve** flips `live` on or off and touches nothing else. A legal admin reaches edit on the
-template's own screen and approve through Publish (and its reverse, Unpublish).
+On the template page the wording sits in the middle, laid out as its Word file
+(legal-template.r.the-wording-is-laid-out-as-its-word-file). The owner and Legal Admins type straight
+into it; there is no Save button, and each change saves a moment after typing stops, into the draft
+(legal-template.r.every-change-goes-into-the-draft). Typing in the title renames the template, as Name ▾
+→ Rename does. An Editor's typing and renames are suggestions instead (legal-template-suggestion.create);
+a Commenter and everyone else read only. Typing a name in brackets makes a placeholder
+(legal-template-field.add). Nothing of it is built (`ours: no-code-yet`).
+
+Until 26 Nov this page was "edit or approve": a legal admin edited a template that took effect at once,
+and approved it by setting it live. Under dec.2026-11-26.owner-or-legal-admin-publishes and
+dec.2026-11-26.word-edits-go-into-the-draft, approving is now Publish (legal-template-version.publish),
+and every edit waits in the draft until then; the old rules stay below as removed.
 
 ## 2. Rules
 
-#### legal-template.update.r.editing-does-not-touch-live · Editing a template's wording never changes whether it is live
-**When** a legal admin edits a template's title, kind, request type, description, blocks or field list, **the system shall** write only the fields given and **shall not** change `live`, so a live template's current words can be corrected without first taking it out of use and putting it back.
+#### legal-template.update.r.who-may · Who changes the wording and the name, and how
+**The system shall** let the owner and Legal Admins change a template's wording and name directly, take every change an Editor makes as a suggestion, and let a Commenter and everyone else read only, changing nothing; a call from anyone else is refused on the server.
 
+```rule
+id: legal-template.update.r.who-may
+ears: ubiquitous
+uses: [legal-template.c.may-change, legal-template.c.may-suggest, legal-template.c.is-read-only-for-the-person, legal-template.f.owner, legal-template.f.shared-with]
+cases: [who-may, server-check]
+states: [legal-template.s.draft, legal-template.s.published]
+status: decided
+decision: dec.2026-11-26.owner-or-legal-admin-publishes
+questions: []
+examples: [legal-template.update.x.lena-types-nothing, legal-template.update.x.roger-fixes-clause-4]
+sources:
+  - pm:request-2026-11-26-templates.md "3.2 Roles: Change the wording, fields and details directly · The owner and Legal Admins"
+  - pm:request-2026-11-26-templates.md "**Commenters** and everyone else read only."
+  - pm:request-2026-11-26-templates.md "Every control is shown only to the people who may use it; the server checks every action."
+```
+
+#### legal-template.update.r.the-owner-and-legal-admins-type-straight-in · The owner and Legal Admins type straight into the wording
+**When** the owner or a Legal Admin types in the wording of a template that is not read only, **the system shall** put the change straight into the draft, with no mark, and leave the published version as it was until the next Publish.
+
+```rule
+id: legal-template.update.r.the-owner-and-legal-admins-type-straight-in
+ears: event
+uses: [legal-template.c.may-change, legal-template.f.blocks, legal-template.c.has-unpublished-changes]
+cases: []
+states: [legal-template.s.draft, legal-template.s.published]
+status: decided
+decision: dec.2026-11-26.word-edits-go-into-the-draft
+questions: []
+examples: [legal-template.update.x.roger-fixes-clause-4]
+sources:
+  - pm:request-2026-11-26-templates.md "The **owner and Legal Admins** type straight into it."
+  - pm:request-2026-11-26-templates.md "Everything — typing in Clavia, edits in Word, changes asked of Clavia, accepted suggestions — goes into the template's"
+```
+
+#### legal-template.update.r.an-editors-typing-is-a-suggestion · An Editor's typing becomes a suggested change
+**When** an Editor types in the wording, **the system shall** make each change a suggested change of theirs (legal-template-suggestion.create) and leave the draft as it was.
+
+```rule
+id: legal-template.update.r.an-editors-typing-is-a-suggestion
+ears: event
+uses: [legal-template.c.may-suggest, legal-template-suggestion.create, legal-template-suggestion.create.r.every-editor-change-is-a-suggestion]
+cases: []
+states: [legal-template.s.draft, legal-template.s.published]
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-template.update.x.matt-suggests-thirty-days]
+sources:
+  - pm:request-2026-11-26-templates.md "**Editors'** typing becomes **suggested changes** (9.9)."
+  - pm:request-2026-11-26-templates.md "is a **suggested change**, not a change to the draft."
+```
+
+How the suggestion looks and who sees it is legal-template-suggestion's
+(legal-template-suggestion.r.shown-as-word-shows-tracked-changes, legal-template-suggestion.r.who-sees-the-marks).
+
+#### legal-template.update.r.typing-saves-a-moment-after-it-stops · Typing saves a moment after it stops
+**When** typing in the wording or the title stops for a moment, **the system shall** save what was typed, with no Save button, move the template's Last updated to that moment, and change nothing else of the template: not its owner, its status, its share list or its conversation.
+
+```rule
+id: legal-template.update.r.typing-saves-a-moment-after-it-stops
+ears: event
+uses: [legal-template.f.blocks, legal-template.f.title, legal-template.f.last-updated, legal-template.f.owner, legal-template.f.status, legal-template.f.shared-with, legal-template.f.conversation]
+cases: [time]
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-template.update.x.roger-fixes-clause-4]
+sources:
+  - pm:request-2026-11-26-templates.md "Typing saves a moment after it stops; there is no Save button. Every save moves Last updated."
+```
+
+How long "a moment" is, the request does not give a number; the rule moves no other field
+(legal-template.r.last-updated-moves-on-every-change-and-never-on-use).
+
+#### legal-template.update.r.typing-in-the-title-renames · Typing in the title renames the template
+**When** the owner or a Legal Admin types in the template's title, or picks Name ▾ → Rename and edits the name in the header, **the system shall** rename the template, keep the new name on Enter and put the old one back on Escape, and show "Renamed". When a name another Published template has is checked is legal-template.update.r.when-a-new-name-is-checked.
+
+```rule
+id: legal-template.update.r.typing-in-the-title-renames
+ears: event
+uses: [legal-template.f.title, legal-template.c.may-change, legal-template.r.two-published-templates-never-share-a-name]
+cases: [keyboard]
+states: [legal-template.s.draft, legal-template.s.published]
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-template.update.x.grace-renames-from-name-menu]
+sources:
+  - pm:request-2026-11-26-templates.md "Typing in the title renames the template."
+  - pm:request-2026-11-26-templates.md "Name ▾ → Rename (edits the name in the header; Enter keeps, Escape puts it back), or typing in the title."
+  - pm:request-2026-11-26-templates.md "The name check for published templates is made at Publish (2.7)."
+  - pm:request-2026-11-26-templates.md "14. Messages: Renamed · "
+```
+
+The new name is the draft's name; the published version keeps its old name until the next
+Publish, since a version holds the name (dec.2026-11-27.a-version-holds-the-details-too), and what a rename of a Published template shows
+until then is legal-template.update.r.renaming-a-published-template. A key never changes with a rename
+(legal-template.f.key), so requests that named the template still find it.
+
+#### legal-template.update.r.when-a-new-name-is-checked · A draft's new name is checked at Publish
+**When** a template that is not Published is renamed, on its page (the title or Name ▾ → Rename) or by asking Clavia in Edit with Chat, **the system shall** keep the new name, whatever other templates are called, and check it against the other Published templates' names at Publish, which refuses a taken name (legal-template-version.publish.r.a-taken-name-is-refused); a rename of a Published template is checked at once (legal-template.update.r.renaming-a-published-template).
+
+```rule
+id: legal-template.update.r.when-a-new-name-is-checked
+ears: event
+uses: [legal-template.f.title, legal-template.c.name-is-free, legal-template.r.two-published-templates-never-share-a-name, legal-template-version.publish.r.a-taken-name-is-refused, legal-template.edit-with-chat.r.ask-rename-the-template]
+cases: [bad-input]
+states: [legal-template.s.draft, legal-template.s.published]
+level: edge
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-template.update.x.one-name-two-ways]
+sources:
+  - pm:request-2026-11-26-templates.md "The name check for published templates is made at Publish (2.7)."
+  - pm:request-2026-11-26-templates.md "A draft may hold any name; the check is made at Publish."
+  - pm:request-2026-11-26-templates.md "Renames it (published names must be unique: a clash is refused)"
+  - pm:request-2026-11-26-templates.md "is already a published template's name. Pick another."
+  - pm:answers.md "the check at Publish, for both: a rename on the page and one asked in Edit with Chat are kept, and Publish refuses a taken name"
+  - pm:answers.md "renaming a Published template to another Published template's name is refused at once, and the person is told a template with that name already exists"
+```
+
+#### legal-template.update.r.renaming-a-published-template · A Published template is never renamed to another Published template's name
+**If** the owner or a Legal Admin renames a Published template to the name of another Published template, compared ignoring case and spaces at the ends, **then the system shall** refuse the rename at once, put the old name back and say "A template with that name already exists."; a rename to a free name is kept in the draft, shown on the template page, and the template goes on being listed and offered under its published version's name until the next Publish.
+
+```rule
+id: legal-template.update.r.renaming-a-published-template
+ears: unwanted
+uses: [legal-template.f.title, legal-template-version.f.details, legal-template.r.two-published-templates-never-share-a-name, legal-template.c.name-is-free, legal-template.update.r.when-a-new-name-is-checked]
+cases: [bad-input]
+states: [legal-template.s.published]
+level: edge
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-template.update.x.saas-msa-renamed-to-a-published-name]
+sources:
+  - pm:request-2026-11-26-templates.md "Two **published** templates may not share a name (compared ignoring case and spaces at the ends)."
+  - pm:request-2026-11-26-templates.md "Changes made after publishing wait in the draft until the next Publish (2.5)"
+  - pm:request-2026-11-26-templates.md "The name check for published templates is made at Publish (2.7)."
+  - pm:answers.md "renaming a Published template to another Published template's name is refused at once, and the person is told a template with that name already exists"
+  - pm:answers.md "should not be allowed, we hould show this template type alreday exits"
+```
+
+The request says both that two Published templates never share a name and that the check is made at
+Publish. Hitansh Chandra settled it on 2026-11-27: a Published template's rename to a taken name is
+refused at once, and a draft's name is checked at Publish. A version keeps its own name
+(legal-template-version.f.details, dec.2026-11-27.a-version-holds-the-details-too).
+
+#### legal-template.update.r.an-editors-rename-is-a-suggestion · An Editor's rename is a suggestion
+**When** an Editor types in the title or uses Rename, **the system shall** make the new name a suggested change of theirs, and leave the template's name as it was until the owner or a Legal Admin accepts it.
+
+```rule
+id: legal-template.update.r.an-editors-rename-is-a-suggestion
+ears: event
+uses: [legal-template.c.may-suggest, legal-template.f.title, legal-template-suggestion.create, legal-template-suggestion.create.r.an-editors-rename-is-a-suggestion]
+cases: []
+states: [legal-template.s.draft, legal-template.s.published]
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-template.update.x.matt-suggests-a-new-name]
+sources:
+  - pm:request-2026-11-26-templates.md "For Editors it is a suggestion."
+  - pm:request-2026-11-26-templates.md "Suggestions to fields and details are suggestions too"
+```
+
+#### legal-template.update.r.enter-in-the-title-and-in-a-paragraph · Enter in the title and in a paragraph
+**When** a person who may change the wording presses Enter, **the system shall** move from the title to the first paragraph, and in a paragraph start a new paragraph.
+
+```rule
+id: legal-template.update.r.enter-in-the-title-and-in-a-paragraph
+ears: event
+uses: [legal-template.f.blocks]
+cases: [keyboard]
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-template.update.x.roger-adds-a-paragraph]
+sources:
+  - pm:request-2026-11-26-templates.md "Enter in the title moves to the first paragraph; Enter in a paragraph starts a new one."
+```
+
+#### legal-template.update.r.read-only-takes-no-typing · A read-only template takes no typing
+**If** the template is Archived, or an older version is on show, **then the system shall** take no typing, rename or paste in the wording or the title, for anyone, and a call that arrives anyway is refused and changes nothing.
+
+```rule
+id: legal-template.update.r.read-only-takes-no-typing
+ears: unwanted
+uses: [legal-template.c.is-read-only, legal-template.restore]
+cases: [locked]
+states: [legal-template.s.archived]
+level: edge
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-template.update.x.roger-on-v3, legal-template.update.x.roger-fixes-clause-4]
+sources:
+  - pm:request-2026-11-26-templates.md "An archived template is read only, offered nowhere (Intake, Use Template), and keeps its versions, comments and activity."
+  - pm:request-2026-11-26-templates.md "Picking an older version shows it **read only**, with a band:"
+```
+
+The way out of an older version is Back to latest; of an Archived template, Restore.
+
+#### legal-template.update.r.a-blank-name-puts-the-old-one-back · A name left empty puts the old one back
+**If** the name is emptied in the title or in Rename and the person presses Enter or leaves it, **then the system shall** put the old name back and save nothing.
+
+```rule
+id: legal-template.update.r.a-blank-name-puts-the-old-one-back
+ears: unwanted
+uses: [legal-template.f.title]
+cases: [empty-input]
+states: []
+level: edge
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-template.update.x.grace-empties-the-name, legal-template.update.x.grace-renames-from-name-menu]
+sources:
+  - pm:request-2026-11-26-templates.md "Name ▾ → Rename (edits the name in the header; Enter keeps, Escape puts it back), or typing in the title."
+  - pm:answers.md "the old name comes back and nothing is saved"
+```
+
+#### legal-template.update.r.two-people-in-one-paragraph · Two people typing in one paragraph
+**When** two people's saves of the same paragraph arrive one after the other, the owner and a Legal Admin, or one of them and a Word session, **the system shall** keep each paragraph's own last save, show it to the other at once, and save the other paragraphs of each person as they are.
+
+```rule
+id: legal-template.update.r.two-people-in-one-paragraph
+ears: event
+uses: [legal-template.f.blocks, legal-template.f.editor-file]
+cases: [same-time, changed-while-open, in-progress]
+states: [legal-template.s.open-in-word]
+level: edge
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: [q.legal-template-update-same-time]
+examples: [legal-template.update.x.grace-and-roger-in-clause-7, legal-template.update.x.roger-types-while-grace-is-in-word]
+sources:
+  - pm:request-2026-11-26-templates.md "while it is open in Word the page in Clavia follows the changes"
+  - pm:answers.md "each paragraph saves on its own; the later save of a paragraph wins and the other sees it at once; other paragraphs of each are kept"
+```
+
+A change Clavia is making in the same paragraph is conv.template-drafting.r.a-persons-words-win-in-the-same-paragraph.
+
+#### legal-template.update.r.a-save-and-its-suggestion-marks-land-together · A save and the marks it puts on waiting suggestions land together
+**If** a save of typing fails, or would write the draft but not the "The text changed since this was suggested" mark on a waiting suggestion it changes the text of, **then the system shall** leave the draft and every suggestion as they were before that save and say the change was not saved.
+
+```rule
+id: legal-template.update.r.a-save-and-its-suggestion-marks-land-together
+ears: unwanted
+uses: [legal-template.f.blocks, legal-template-suggestion.f.text-changed-since]
+cases: [part-done, call-fails]
+states: []
+level: edge
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-template.update.x.the-mark-cannot-be-written]
+sources:
+  - pm:request-2026-11-26-templates.md "If the owner changes text that has a waiting suggestion, the suggestion stays, marked"
+  - pm:answers.md "the writes land together or not at all: the draft, the suggestions and Activity stay as they were, and the person is told it did not go through"
+```
+
+#### legal-template.update.r.editing-does-not-touch-live · Editing a template's wording never changes whether it is live
 ```rule
 id: legal-template.update.r.editing-does-not-touch-live
 ears: event
 uses: [legal-template.f.live]
 cases: [outside]
 states: []
-status: decided
-decision: dec.2026-10-31.legal-template-is-the-library
+status: removed
+decision: dec.2026-10-27.pm-is-the-reference
 questions: [q.legal-template-update-editing-a-live-template]
-examples: [legal-template.update.x.editing-a-live-template]
-proofs: []
+examples: []
 sources:
   - pm:answers.md "yes — the stored object is the library: the Templates screens read and write it, a legal admin approves a template by making it live, and the browser list goes"
 ```
 
-#### legal-template.update.r.approve-sets-live-and-nothing-else · Approve sets live true or false, and writes nothing else
-**When** a legal admin presses Publish or Unpublish, **the system shall** write `live` to the given value and **shall** write no other field, so approval is a decision about the words already on the row, not a second chance to change them.
+Removed on 2026-11-26: there is no live switch, and an edit to a Published template waits in the
+draft until Publish (legal-template.update.r.the-owner-and-legal-admins-type-straight-in).
 
+#### legal-template.update.r.approve-sets-live-and-nothing-else · Approve sets live true or false, and writes nothing else
 ```rule
 id: legal-template.update.r.approve-sets-live-and-nothing-else
 ears: event
 uses: [legal-template.f.live]
 cases: [outside]
-states: [legal-template.s.live, legal-template.s.not-live]
-status: decided
-decision: dec.2026-10-31.legal-template-is-the-library
-questions: []
-examples: [legal-template.update.x.publish-makes-it-live]
-proofs: []
-sources:
-  - pm:answers.md "a legal admin approves a template by making it live"
-```
-
-#### legal-template.update.r.who-may · Only a legal admin may edit or approve a template
-**The system shall** offer editing and Publish/Unpublish to a legal admin only, the same role [create](create.md) is gated to.
-
-```rule
-id: legal-template.update.r.who-may
-ears: ubiquitous
-uses: []
-cases: [who-may]
 states: []
-status: decided
-decision: dec.2026-10-31.legal-template-is-the-library
-questions: [q.legal-template-create-who-else-may]
-examples: [legal-template.update.x.a-lawyer-does-not-see-publish]
-proofs: []
+status: removed
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: []
 sources:
   - pm:answers.md "a legal admin approves a template by making it live"
 ```
+
+Removed on 2026-11-26: approving is now Publish, by the owner or a Legal Admin
+(legal-template-version.publish.r.who-may).
 
 ## 3. Examples
 
 ```example
-id: legal-template.update.x.editing-a-live-template
-rules: [legal-template.update.r.editing-does-not-touch-live]
-case: outside
-states: [legal-template.s.live]
-given:
-  - "Mutual NDA v2" is live and offered today
-when: Grace fixes a typo in one paragraph and saves
-then:
-  - only blocks is written
-  - the template stays live throughout, and is offered with the fixed wording the moment the save lands
-proof: none
-```
-
-```example
-id: legal-template.update.x.publish-makes-it-live
-rules: [legal-template.update.r.approve-sets-live-and-nothing-else]
-case: outside
-states: [legal-template.s.not-live]
-given:
-  - "Mutual NDA v2" is a draft, not live
-when: Grace presses Publish
-then:
-  - live is set true, and nothing else on the row changes
-  - the template is now offered by both readers
-  - read back: reopening the Templates list afterward shows "Mutual NDA v2" among the live templates, and the request form's picker now offers it too
-proof: none
-```
-
-```example
-id: legal-template.update.x.a-lawyer-does-not-see-publish
+id: legal-template.update.x.lena-types-nothing
 rules: [legal-template.update.r.who-may]
 case: who-may
-states: []
+states: [legal-template.s.draft]
 given:
-  - Ana is a lawyer, not a legal admin
-when: Ana opens a template's own screen
+  - Lena is a Commenter on the Draft "DPA (EU)"; Priya, Non-legal, has no share on the Published "Mutual NDA (UK)"
+when: Lena types in clause 2 of "DPA (EU)", and Priya types in the title of "Mutual NDA (UK)"
 then:
-  - she can read it, but sees no field she can edit and no Publish or Unpublish control
+  - neither keystroke goes in, and no suggestion is made
+  - a save call Lena sends straight to the server is refused and the draft is unchanged
+proof: none
+```
+
+```example
+id: legal-template.update.x.roger-fixes-clause-4
+rules: [legal-template.update.r.who-may, legal-template.update.r.the-owner-and-legal-admins-type-straight-in, legal-template.update.r.typing-saves-a-moment-after-it-stops, legal-template.update.r.read-only-takes-no-typing]
+case: happy path
+states: [legal-template.s.published]
+given:
+  - "Mutual NDA (UK)" is Published at v4, last updated on 24 Sep; Roger Bennett is a Legal Admin
+when: on 3 Nov at 14:05 Roger types "thirty" over "30" in clause 4 and stops
+then:
+  - the change saves with no Save button and no mark; Details reads "v5 · v4 published"
+  - its owner, status and share list are as before
+  - read back: Roger goes back to the list and it reads Last updated "Today, 14:05"; Priya makes a draft with Use Template and gets v4's "30"
+proof: none
+```
+
+```example
+id: legal-template.update.x.matt-suggests-thirty-days
+rules: [legal-template.update.r.an-editors-typing-is-a-suggestion]
+case: happy path
+states: [legal-template.s.published]
+given:
+  - Matt Rivera is an Editor of "Mutual NDA (UK)"
+when: Matt types "thirty" over "30" in clause 4
+then:
+  - "30" shows struck through and "thirty" marked, as Matt's suggestion; the draft still reads "30"
+  - read back: Roger reopens the template and sees Matt's mark on clause 4; Lena, a Commenter, sees "30" and no mark
+proof: none
+```
+
+```example
+id: legal-template.update.x.grace-renames-from-name-menu
+rules: [legal-template.update.r.typing-in-the-title-renames, legal-template.update.r.a-blank-name-puts-the-old-one-back]
+case: keyboard
+states: [legal-template.s.draft]
+given:
+  - Grace owns the Draft "Mutual NDA"; "Mutual NDA (UK)" is Published
+when: Grace picks Name ▾ → Rename, types "Mutual NDA (UK)" and presses Enter
+then:
+  - the message says "Renamed"; nothing is refused, since a draft may hold any name
+  - read back: Grace reloads the list; the row reads "Mutual NDA (UK)", and only Publish will refuse the name
+proof: none
+```
+
+```example
+id: legal-template.update.x.matt-suggests-a-new-name
+rules: [legal-template.update.r.an-editors-rename-is-a-suggestion]
+case: happy path
+states: [legal-template.s.draft]
+given:
+  - Matt Rivera is an Editor of "DPA (EU)"
+when: Matt types "DPA (EU, processors)" in the title
+then:
+  - the name stays "DPA (EU)", and Matt's suggestion to rename it waits for Roger
+  - read back: Roger reopens the page and sees Matt's suggested name on the title; the list still reads "DPA (EU)"
+proof: none
+```
+
+```example
+id: legal-template.update.x.roger-adds-a-paragraph
+rules: [legal-template.update.r.enter-in-the-title-and-in-a-paragraph]
+case: keyboard
+states: [legal-template.s.draft]
+given:
+  - Roger has his cursor at the end of the title of "DPA (EU)"
+when: he presses Enter, moves to the end of clause 1 and presses Enter again, then types "Sub-processors."
+then:
+  - the first Enter moves to the first paragraph; the second starts a new paragraph after clause 1
+  - read back: Roger reloads the page; "Sub-processors." is its own paragraph after clause 1
+proof: none
+```
+
+```example
+id: legal-template.update.x.roger-on-v3
+rules: [legal-template.update.r.read-only-takes-no-typing]
+case: locked
+states: [legal-template.s.published]
+given:
+  - Roger is looking at v3 of "Mutual NDA (UK)" under the band "Viewing v3 · 5 Sep 2026 · Roger Bennett"
+when: he types in clause 2 and in the title
+then:
+  - nothing goes in; Back to latest brings the draft back, where he may type
+proof: none
+```
+
+```example
+id: legal-template.update.x.grace-empties-the-name
+rules: [legal-template.update.r.a-blank-name-puts-the-old-one-back]
+case: empty-input
+states: [legal-template.s.draft]
+given:
+  - Grace owns "SoW (US)"
+when: she clears the title and clicks into clause 1
+then:
+  - the title reads "SoW (US)" again and nothing is saved
+proof: none
+```
+
+```example
+id: legal-template.update.x.grace-and-roger-in-clause-7
+rules: [legal-template.update.r.two-people-in-one-paragraph]
+case: same-time
+states: [legal-template.s.draft]
+given:
+  - Grace owns "SoW (US)" and Roger is a Legal Admin; both have clause 7 open
+when: Grace's save of clause 7 lands, then Roger's a second later; Grace also changed clause 2
+then:
+  - clause 7 reads as Roger typed it, and Grace sees it change at once
+  - read back: Grace reloads the page; clause 7 is Roger's and clause 2 is hers
+proof: none
+```
+
+```example
+id: legal-template.update.x.roger-types-while-grace-is-in-word
+rules: [legal-template.update.r.two-people-in-one-paragraph]
+case: in-progress
+states: [legal-template.s.open-in-word]
+given:
+  - Grace has "SoW (US)" open in Word in Editing; Roger types in clause 3 in Clavia
+when: Grace's Word session closes with a change to clause 9 only
+then:
+  - the draft has Roger's clause 3 and Grace's clause 9
+  - read back: Roger reloads the page and sees both
+proof: none
+```
+
+```example
+id: legal-template.update.x.the-mark-cannot-be-written
+rules: [legal-template.update.r.a-save-and-its-suggestion-marks-land-together]
+case: part-done
+states: [legal-template.s.published, legal-template-suggestion.s.waiting]
+given:
+  - Matt Rivera's suggestion waits on clause 4 of "Mutual NDA (UK)"; the server will fail the write of the suggestion's mark
+when: Roger Bennett types "thirty" over "30" in clause 4 and stops
+then:
+  - clause 4 still reads "30" in the draft, Matt's suggestion waits without the mark, and Roger is told the change was not saved
+  - read back: Roger reloads the page and clause 4 reads "30"
+proof: none
+```
+
+```example
+id: legal-template.update.x.one-name-two-ways
+rules: [legal-template.update.r.when-a-new-name-is-checked]
+case: bad-input
+states: [legal-template.s.draft]
+given:
+  - "Mutual NDA (UK)" is Published; Grace owns two Drafts, "Mutual NDA" and "Supplier NDA"
+when: Grace renames "Mutual NDA" to "Mutual NDA (UK)" in its title, and in "Supplier NDA"'s Edit with Chat asks Clavia "Rename it to Mutual NDA (UK)"
+then:
+  - both renames are kept: the title shows "Renamed" and Clavia's reply names the new name
+  - when Grace presses Publish v1 on either, the box says "Another published template is called Mutual NDA (UK). Rename this one before publishing."
+  - read back: Grace reloads the list on Draft; both rows read "Mutual NDA (UK)"
+proof: none
+```
+
+```example
+id: legal-template.update.x.saas-msa-renamed-to-a-published-name
+rules: [legal-template.update.r.renaming-a-published-template]
+case: bad-input
+states: [legal-template.s.published]
+given:
+  - "SaaS MSA" and "Vendor MSA" are both Published at v4
+when: Roger Bennett, a Legal Admin, renames "SaaS MSA" to "Vendor MSA" in its title and presses Enter
+then:
+  - the rename is refused at once: the title reads "SaaS MSA" again and "A template with that name already exists." shows
+  - read back: Roger reloads the template page; its title reads "SaaS MSA", and the list on Published holds one "Vendor MSA"
 proof: none
 ```
 
 ## 4. Ripple
-None: this action touches no link. It writes only the one template's own fields.
+| id | link | answer | what happens to the linked thing | rule | status | source |
+|---|---|---|---|---|---|---|
+| legal-template.update~legal-template-suggestion.l.template | legal-template-suggestion.l.template | keep | a waiting suggestion on words the owner or a Legal Admin changes stays, marked "The text changed since this was suggested", and accepting it still applies it | legal-template-suggestion.r.a-suggestion-survives-a-change-to-its-text | decided | see legal-template-suggestion.r.a-suggestion-survives-a-change-to-its-text |
+| legal-template.update~legal-template-comment.l.template | legal-template-comment.l.template | keep | a thread whose words are changed away stays, with nothing highlighted | legal-template-comment.r.a-thread-outlives-its-words | decided | see legal-template-comment.r.a-thread-outlives-its-words |
 
 ## 5. People part way through
-None: an edit or an approval takes effect in one call and puts nobody into a part-way state.
+| id | state or kind | answer | what happens to the person | rule | status | source |
+|---|---|---|---|---|---|---|
+| legal-template.update~legal-template.s.open-in-word | legal-template.s.open-in-word | keep | the person in Word keeps working; what they change comes into the draft beside the typing in Clavia, and for one paragraph the last save is kept | legal-template.update.r.two-people-in-one-paragraph | decided | see legal-template.update.r.two-people-in-one-paragraph |
 
 ## 6. Other cases
 | id | case | rule, example or reason |
 |---|---|---|
-| legal-template.update.k.same-time | same-time | q.legal-template-update-same-time |
-| legal-template.update.k.copy | copy | n/a: editing copies nothing |
-| legal-template.update.k.outside | outside | legal-template.update.x.editing-a-live-template |
+| legal-template.update.k.same-time | same-time | legal-template.update.r.two-people-in-one-paragraph |
+| legal-template.update.k.copy | copy | n/a: typing copies nothing |
+| legal-template.update.k.outside | outside | n/a: typing saves into the draft inside the app; the Word file follows it when it is next opened (legal-template.open-in-editor) |
 | legal-template.update.k.who-may | who-may | legal-template.update.r.who-may |
-| legal-template.update.k.time | time | n/a: it takes effect the moment the call runs |
-| legal-template.update.k.changed-while-open | changed-while-open | n/a: not built yet; the template edit screen's own reload behaviour on a stale read is not asked here |
-| legal-template.update.k.input-while-busy | input-while-busy | n/a: not built yet; the busy shape for Publish and for saving an edit is not asked here |
+| legal-template.update.k.server-check | server-check | legal-template.r.the-server-checks-every-action |
+| legal-template.update.k.time | time | legal-template.update.r.typing-saves-a-moment-after-it-stops |
+| legal-template.update.k.changed-while-open | changed-while-open | legal-template.update.r.two-people-in-one-paragraph |
+| legal-template.update.k.empty-input | empty-input | legal-template.update.r.a-blank-name-puts-the-old-one-back |
+| legal-template.update.k.deleted-link | deleted-link | legal-template.delete.r.a-gone-template-refuses-what-an-open-page-sends |
+| legal-template.update.k.locked | locked | legal-template.update.r.read-only-takes-no-typing |
+| legal-template.update.k.bad-input | bad-input | legal-template-field.r.every-bracket-style-makes-a-field |
+| legal-template.update.k.part-done | part-done | legal-template.update.r.a-save-and-its-suggestion-marks-land-together |
+| legal-template.update.k.call-fails | call-fails | legal-template.update.r.a-save-and-its-suggestion-marks-land-together |
 
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |
 |---|---|---|---|---|---|
-| legal-template.update.t.edit | screen.templates-list.edit-template | "Edit" | not built yet: today it opens the template's own screen against the browser-only list, under legal-template.conflict.screens-read-another-store | legal-template.update.r.editing-does-not-touch-live | no, not yet — see `ours: no-code-yet` above |
-| legal-template.update.t.publish | screen.templates-list.publish | "Publish" | not built yet: today it writes to the browser-only list, under legal-template.conflict.screens-read-another-store | legal-template.update.r.approve-sets-live-and-nothing-else | no, not yet — see `ours: no-code-yet` above |
+| legal-template.update.t.renamed | screen.template-page.rename | Renamed | the draft's name changes; a template that is not Published has its new name checked at Publish (legal-template.update.r.when-a-new-name-is-checked), and a Published template's new name waits for its next Publish (legal-template.update.r.renaming-a-published-template) | legal-template.update.r.typing-in-the-title-renames | n/a: no code yet |
+| legal-template.update.t.name-exists | screen.template-page.rename | A template with that name already exists. | a Published template renamed to another Published template's name keeps its old name | legal-template.update.r.renaming-a-published-template | n/a: no code yet |
 
 ## 8. Open questions
+
+```question
+id: q.legal-template-a-draft-write-that-stops-part-way
+blocks: [legal-template.update.r.a-save-and-its-suggestion-marks-land-together, legal-template.restore-a-version.r.a-restore-lands-whole-or-not-at-all]
+ask: A write of a template's draft (a save of typing, or Restore this version) also puts "The text changed since this was suggested" on the waiting suggestions whose text it changes, and a restore writes an Activity line. When one of these writes fails and the others do not, or the whole write fails, what happens?
+options: [the writes land together or not at all: the draft, the suggestions and Activity stay as they were, and the person is told it did not go through (recommended) | the draft write stands and a missed mark or Activity line is written again until it lands | the draft write stands and a missed mark is left off; accepting the suggestion still applies it]
+recommended: the writes land together or not at all: the draft, the suggestions and Activity stay as they were, and the person is told it did not go through
+default_if_no_answer: the writes land together or not at all: the draft, the suggestions and Activity stay as they were, and the person is told it did not go through
+door: two-way
+level: edge
+who: [product, engineering]
+status: answered
+answer: the recommended option, Hitansh Chandra on 2026-11-27 - pm:answers.md "the writes land together or not at all: the draft, the suggestions and Activity stay as they were, and the person is told it did not go through"
+```
+
+```question
+id: q.legal-template-two-people-type-at-once
+blocks: [legal-template.update.r.two-people-in-one-paragraph, legal-template.update~legal-template.s.open-in-word]
+ask: Two people type in one paragraph of a template's draft at once (the owner and a Legal Admin, or one of them in Clavia and one in Word). Whose words stay?
+options: [each paragraph saves on its own; the later save of a paragraph wins and the other sees it at once; other paragraphs of each are kept (recommended) | the later save is refused with a message, as a stale write is for anything else (dec.2026-10-29.a-stale-write-is-refused) | both versions of the paragraph are kept for a person to pick]
+recommended: each paragraph saves on its own; the later save of a paragraph wins and the other sees it at once; other paragraphs of each are kept
+default_if_no_answer: each paragraph saves on its own; the later save of a paragraph wins and the other sees it at once; other paragraphs of each are kept
+door: two-way
+level: edge
+who: [product, engineering]
+status: answered
+answer: the recommended option, Hitansh Chandra on 2026-11-27 - pm:answers.md "each paragraph saves on its own; the later save of a paragraph wins and the other sees it at once; other paragraphs of each are kept"
+```
+
+```question
+id: q.legal-template-update-a-blank-name
+blocks: [legal-template.update.r.a-blank-name-puts-the-old-one-back]
+ask: A person empties the template's name in the title or in Rename and moves on. What happens?
+options: [the old name comes back and nothing is saved (recommended) | the empty name is kept and the list shows Untitled | the person cannot leave the title until it has a name]
+recommended: the old name comes back and nothing is saved
+default_if_no_answer: the old name comes back and nothing is saved
+door: two-way
+level: edge
+who: [product]
+status: answered
+answer: the recommended option, Hitansh Chandra on 2026-11-27 - pm:answers.md "the old name comes back and nothing is saved"
+```
 
 ```question
 id: q.legal-template-update-editing-a-live-template
@@ -165,12 +616,12 @@ default_if_no_answer: yes: a live template's edit takes effect at once, and a le
 door: two-way
 who: the PM, Apoorva Ankit
 status: answered
-answer: deferred to the Templates chapter — pm:answers.md "that we would take up in templates". The recommended option stands in the meantime, since it was already the default and this is a two-way door: takes effect at once, unpublish-edit-republish for staging. Not reopened as part of this pass
+answer: deferred to the Templates chapter — pm:answers.md "that we would take up in templates". Taken up there on 2026-11-26 by Hitansh Chandra: an edit goes into the draft and waits for Publish, with no live switch and no Unpublish — pm:request-2026-11-26-templates.md "Into the draft; Publish makes versions (Recommended)". The rule it blocked is removed; legal-template.update.r.the-owner-and-legal-admins-type-straight-in holds the answer
 ```
 
 ```question
 id: q.legal-template-update-same-time
-blocks: [legal-template.update.k.same-time]
+blocks: [legal-template.update.r.two-people-in-one-paragraph]
 ask: Two legal admins editing the same template at the same moment can each write a version of the fields that leaves out the other's change — the same shape of race legal-document.update already accepts for a document's rename. Is that acceptable here too, or does a template's own edit need a guard?
 options: [acceptable, for the same reason the document rename race is: a lost edit is a small, visible mistake, and whoever notices redoes it (recommended); the write should use a conditional update, so the second save refuses instead of silently overwriting; the developers' own judgement, once there is a real multi-user test to run against]
 recommended: acceptable, for the same reason the document rename race is: a lost edit is a small, visible mistake, and whoever notices redoes it
@@ -178,5 +629,41 @@ default_if_no_answer: acceptable, for the same reason the document rename race i
 door: two-way
 who: the PM, Apoorva Ankit
 status: answered
-answer: the recommended option — pm:answers.md "acceptable, for the same reason the document rename race is: a lost edit is a small, visible mistake, and whoever notices redoes it"
+answer: the recommended option — pm:answers.md "acceptable, for the same reason the document rename race is: a lost edit is a small, visible mistake, and whoever notices redoes it". It held for a whole-row edit; the draft now saves paragraph by paragraph, so which save of one paragraph wins is asked again in q.legal-template-two-people-type-at-once
 ```
+
+```question
+id: q.legal-template-when-a-new-name-is-checked
+blocks: [legal-template.update.r.when-a-new-name-is-checked, legal-template.edit-with-chat.r.ask-rename-the-template]
+ask: The request leaves the check that two Published templates never share a name to Publish for a rename on the template page (2.7, 10.7), but says a rename asked of Clavia in Edit with Chat refuses a clash at once ("<name> is already a published template's name. Pick another."). Which holds?
+options: [the check at Publish, for both: a rename on the page and one asked in Edit with Chat are kept, and Publish refuses a taken name (recommended) | a clash is refused at once, for both, with the Edit with Chat words on the page too | each as the request says: at Publish on the page, at once in Edit with Chat]
+recommended: the check at Publish, for both: a rename on the page and one asked in Edit with Chat are kept, and Publish refuses a taken name
+default_if_no_answer: the check at Publish, for both: a rename on the page and one asked in Edit with Chat are kept, and Publish refuses a taken name
+door: two-way
+level: edge
+who: [product]
+status: answered
+answer: the recommended option, for a template that is not Published; a Published template's rename to a taken name is refused at once (q.legal-template-renaming-a-published-template), Hitansh Chandra on 2026-11-27 - pm:answers.md "the check at Publish, for both: a rename on the page and one asked in Edit with Chat are kept, and Publish refuses a taken name"
+```
+
+Recommended because 2.7 and 10.7 both say the check is made at Publish and "a draft may hold any
+name", and one field (legal-template.f.title) should be checked one way whoever writes it. Under it,
+Edit with Chat's "Pick another." reply is not used for a rename.
+
+```question
+id: q.legal-template-renaming-a-published-template
+blocks: [legal-template.update.r.renaming-a-published-template]
+ask: The owner renames a Published template to the name of another Published template. Until its next Publish, what do the list, Intake and Use Template show?
+options: [the new name waits in the draft and shows on the template page; the template is listed and offered under its published version's name until the next Publish, where the name check runs (recommended) | the rename of a Published template is checked at once and refused on a clash | the new name shows everywhere at once, and two Published templates share a name until the next Publish]
+recommended: the new name waits in the draft and shows on the template page; the template is listed and offered under its published version's name until the next Publish, where the name check runs
+default_if_no_answer: the new name waits in the draft and shows on the template page; the template is listed and offered under its published version's name until the next Publish, where the name check runs
+door: two-way
+level: edge
+who: [product]
+status: answered
+answer: not one of the options: the rename is refused at once, with A template with that name already exists., Hitansh Chandra on 2026-11-27 - pm:answers.md "renaming a Published template to another Published template's name is refused at once, and the person is told a template with that name already exists"
+```
+
+Recommended because the request keeps every change made after publishing in the draft until the next
+Publish, and checks the name at Publish; this keeps both, and keeps
+legal-template.r.two-published-templates-never-share-a-name true.

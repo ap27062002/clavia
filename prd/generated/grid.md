@@ -9,11 +9,12 @@ status: generated
 
 Made by `build.py`. Do not edit by hand.
 
-Required pairs: 163. Full grid (every action x every link of its thing, in or out): 1058 pairs, 946 not answered anywhere. The full grid is only counted.
+Required pairs: 236. Full grid (every action x every link of its thing, in or out): 1503 pairs, 1331 not answered anywhere. The full grid is only counted.
 
 | action | link, state or kind | why required | answer |
 |---|---|---|---|
 | chat-thread.remove | chat-turn.l.artifact-thread | end-of-life, link in | cascade chat-thread.remove.r.takes-its-turns |
+| chat-thread.remove | legal-template.l.conversation | end-of-life, link in | clear legal-template.r.a-deleted-conversation-clears-the-link |
 | legal-document.delete | legal-comment.l.document | end-of-life, link in | cascade legal-comment.r.a-delete-takes-the-comments-with-it |
 | legal-document.delete | legal-email.l.attachment-document | end-of-life, link in | keep legal-email.r.an-email-outlives-its-document |
 | legal-document.delete | legal-email.l.document | end-of-life, link in | keep legal-email.r.an-email-outlives-its-document |
@@ -25,6 +26,23 @@ Required pairs: 163. Full grid (every action x every link of its thing, in or ou
 | legal-request.delete | legal-document.l.request | end-of-life, link in | cascade legal-document.r.a-request-delete-takes-every-document-and-version |
 | legal-request.delete | legal-email.l.request | end-of-life, link in | keep legal-email.r.an-email-survives-its-request |
 | legal-request.delete | legal-repository-document.l.request | end-of-life, link in | cascade legal-request.delete.r.also-deletes-the-repository-copy |
+| legal-template-field.delete | legal-template-suggestion.l.field | end-of-life, link in | keep legal-template-suggestion.r.a-suggestion-whose-text-or-field-is-gone |
+| legal-template.archive | canvas.l.template | end-of-life, link in | keep legal-template.archive.r.an-archived-template-is-read-only-and-offered-nowhere |
+| legal-template.archive | legal-request.l.templates | end-of-life, link in | keep legal-template.archive.r.an-archived-template-is-read-only-and-offered-nowhere |
+| legal-template.archive | legal-template-comment.l.template | end-of-life, link in | keep legal-template.archive.r.archive-keeps-versions-comments-and-activity |
+| legal-template.archive | legal-template-field.l.template | end-of-life, link in | keep legal-template.archive.r.archive-keeps-versions-comments-and-activity |
+| legal-template.archive | legal-template-suggestion.l.template | end-of-life, link in | keep legal-template.archive.r.archive-keeps-versions-comments-and-activity |
+| legal-template.archive | legal-template-version.l.template | end-of-life, link in | keep legal-template.archive.r.archive-keeps-versions-comments-and-activity |
+| legal-template.clone | legal-template.l.conversation | copy, link out | clear legal-template.clone.r.the-copy-carries-no-comments-activity-versions-or-sharing |
+| legal-template.clone | legal-template.l.editor-session-users | copy, link out | clear legal-template.clone.r.the-copy-carries-no-comments-activity-versions-or-sharing |
+| legal-template.clone | legal-template.l.owner | copy, link out | clear legal-template.clone.r.the-copy-is-a-draft-v1-owned-by-the-cloner |
+| legal-template.clone | legal-template.l.shared-with | copy, link out | clear legal-template.clone.r.the-copy-carries-no-comments-activity-versions-or-sharing |
+| legal-template.delete | canvas.l.template | end-of-life, link in | keep legal-template.r.a-deleted-templates-link-says-so |
+| legal-template.delete | legal-request.l.templates | end-of-life, link in | keep legal-template.delete.r.a-deleted-template-is-offered-nowhere |
+| legal-template.delete | legal-template-comment.l.template | end-of-life, link in | cascade legal-template.delete.r.what-a-delete-takes |
+| legal-template.delete | legal-template-field.l.template | end-of-life, link in | cascade legal-template.delete.r.what-a-delete-takes |
+| legal-template.delete | legal-template-suggestion.l.template | end-of-life, link in | cascade legal-template.delete.r.what-a-delete-takes |
+| legal-template.delete | legal-template-version.l.template | end-of-life, link in | cascade legal-template.delete.r.what-a-delete-takes |
 | obj-lb-playbook-clause.remove | obj-lb-contract-review-clause.l.playbook-clause | end-of-life, link in | keep obj-lb-playbook-clause.remove.r.a-clause-a-review-cites-is-removed-too |
 | obj-lb-playbook-clause.remove | obj-lb-playbook-version.l.snapshot-clauses | end-of-life, link in | keep obj-lb-playbook-clause.remove.r.versions-keep-a-removed-clause |
 | obj-lb-playbook.lb-playbook-archive-archive | canvas.l.playbook | end-of-life, link in | keep obj-lb-playbook.r.who-may-see-a-playbook |
@@ -49,11 +67,13 @@ Required pairs: 163. Full grid (every action x every link of its thing, in or ou
 | canvas.close | canvas.l.request-draft | touches | clear canvas.close.r.closing-records-nothing-and-asks-nothing |
 | canvas.open-playbook | canvas.l.playbook | touches | keep canvas.r.the-frame-never-checks-what-it-points-at |
 | canvas.open-request | canvas.l.request-draft | touches | keep canvas.r.the-frame-never-checks-what-it-points-at |
+| canvas.open-template | canvas.l.template | touches | keep canvas.open-template.r.a-template-opens-beside-the-conversation |
 | canvas.set-version | canvas.l.playbook | touches | keep canvas.set-version.r.an-older-version-is-read-only |
 | chat-thread.playbook-thread | chat-thread.l.playbook | touches | new-for-all chat-thread.playbook-thread.r.the-address-names-the-playbook |
 | chat-thread.playbook-thread | obj-lb-playbook.l.chat | touches | keep chat-thread.playbook-thread.r.the-playbooks-chat-id-picks-the-chat |
 | chat-thread.remove | obj-lb-playbook.l.chat | touches | clear obj-lb-playbook.save-chat-id.r.a-deleted-chat-clears-the-id |
 | chat-thread.request-thread | chat-thread.l.draft | touches | new-for-all chat-thread.request-thread.r.the-draft-comes-first-and-names-the-conversation |
+| chat-thread.template-thread | legal-template.l.conversation | touches | keep chat-thread.template-thread.r.a-template-with-no-conversation-gets-one |
 | legal-activity.legal-intake-add-note | legal-activity.l.document | touches | keep legal-activity.legal-intake-add-note.r.a-mention-a-document-and-a-file-reach-no-screen |
 | legal-activity.legal-intake-add-note | legal-activity.l.request | touches | keep legal-activity.legal-intake-add-note.r.writes-one-line-and-marks-the-request-active |
 | legal-activity.legal-intake-add-note | legal-activity.l.who | touches | copy legal-activity.legal-intake-add-note.r.the-author-is-the-signed-in-person-or-clavia-on-their-behalf |
@@ -107,12 +127,54 @@ Required pairs: 163. Full grid (every action x every link of its thing, in or ou
 | legal-request.legal-intake-update-draft | legal-request.l.deal-crm | touches | keep legal-request.legal-intake-update-draft.r.the-turn-and-what-follows-from-it-are-written-and-a-value-it-cannot-read-is-reported |
 | legal-request.legal-intake-update-draft | legal-request.l.draft-case | touches | keep legal-request.legal-intake-update-draft.r.the-chat-is-renamed-after-the-draft |
 | legal-request.legal-intake-update-draft | legal-request.l.submitter | touches | copy legal-request.legal-intake-update-draft.r.nobody-is-asked-who-is-calling |
-| legal-request.legal-intake-update-draft | legal-request.l.templates | touches | keep legal-request.legal-intake-update-draft.r.the-turn-and-what-follows-from-it-are-written-and-a-value-it-cannot-read-is-reported |
+| legal-request.legal-intake-update-draft | legal-request.l.templates | touches | keep legal-request.legal-intake-update-draft.r.submit-with-ai-picks-the-template-that-fits |
 | legal-request.lift-out-joined-ask | legal-activity.l.request | touches | keep legal-request.lift-out-joined-ask.r.a-joined-line-becomes-its-own-request |
 | legal-request.raise-from-channel | legal-request.l.submitter | touches | keep legal-request.raise-from-channel.r.an-unmatched-sender-routes-like-any-other |
+| legal-request.raise-from-channel | legal-request.l.templates | touches | keep legal-request.raise-from-channel.r.what-the-request-holds |
+| legal-request.raise-from-mail | legal-document.l.request | touches | keep legal-request.raise-from-mail.r.only-the-mails-files-become-documents |
+| legal-request.raise-from-mail | legal-request.l.submitter | touches | keep legal-request.match-channel-sender.r.a-forward-is-the-original-senders-ask |
+| legal-request.raise-from-mail | legal-request.l.templates | touches | keep legal-request.raise-from-mail.r.only-the-mails-files-become-documents |
 | legal-request.submit-slack-form | legal-document.l.request | touches | keep legal-request.submit-slack-form.r.uploaded-files-become-documents |
 | legal-request.submit-slack-form | legal-request.l.submitter | touches | keep legal-request.open-slack-form.r.who-may-use-the-form |
 | legal-request.submit-slack-form | legal-request.l.templates | touches | keep legal-request.submit-slack-form.r.a-chosen-template-becomes-the-first-draft |
+| legal-template-comment.add | legal-template-comment.l.author | touches | keep legal-template-comment.add.r.a-comment-on-selected-words |
+| legal-template-comment.add | legal-template-comment.l.template | touches | keep legal-template-comment.add.r.writes-a-commented-line |
+| legal-template-comment.delete | legal-template-comment.l.template | touches | keep legal-template-comment.delete.r.the-commented-line-stays |
+| legal-template-comment.reply | legal-template-comment.l.reply-author | touches | keep legal-template-comment.reply.r.a-reply-joins-the-thread |
+| legal-template-field.delete-placeholder | legal-template-suggestion.l.field | touches | keep legal-template-suggestion.r.a-suggestion-whose-text-or-field-is-gone |
+| legal-template-field.rename | legal-template-suggestion.l.field | touches | keep legal-template-field.rename.r.renames-every-placeholder |
+| legal-template-suggestion.accept | legal-template-suggestion.l.field | touches | cascade legal-template-suggestion.accept.r.an-accepted-change-goes-into-the-draft |
+| legal-template-suggestion.accept | legal-template-suggestion.l.template | touches | cascade legal-template-suggestion.accept.r.an-accepted-change-goes-into-the-draft |
+| legal-template-suggestion.create | legal-template-suggestion.l.author | touches | keep legal-template-suggestion.create.r.every-editor-change-is-a-suggestion |
+| legal-template-suggestion.create | legal-template-suggestion.l.field | touches | keep legal-template-suggestion.r.field-and-detail-changes-are-suggestions-too |
+| legal-template-suggestion.create | legal-template-suggestion.l.template | touches | keep legal-template-suggestion.create.r.a-suggestion-leaves-the-template-as-it-was |
+| legal-template-suggestion.reject | legal-template-suggestion.l.template | touches | keep legal-template-suggestion.reject.r.a-rejected-change-leaves-the-draft-as-it-was |
+| legal-template-version.publish | legal-request.l.templates | touches | old-for-started legal-template-version.publish.r.publish-makes-the-next-version-and-puts-it-in-use |
+| legal-template-version.publish | legal-template-suggestion.l.template | touches | keep legal-template-version.publish.r.only-accepted-wording-is-published |
+| legal-template-version.publish | legal-template-version.l.template | touches | keep legal-template-version.publish.r.publish-makes-the-next-version-and-puts-it-in-use |
+| legal-template.clone | legal-template-comment.l.template | touches | keep legal-template.clone.r.the-copy-carries-no-comments-activity-versions-or-sharing |
+| legal-template.clone | legal-template-field.l.template | touches | copy legal-template.clone.r.the-copy-is-a-draft-v1-owned-by-the-cloner |
+| legal-template.clone | legal-template-suggestion.l.template | touches | keep legal-template.clone.r.the-copy-carries-no-comments-activity-versions-or-sharing |
+| legal-template.clone | legal-template-version.l.template | touches | keep legal-template.clone.r.the-copy-carries-no-comments-activity-versions-or-sharing |
+| legal-template.delete | legal-template.l.conversation | touches | keep legal-template.delete.r.what-a-delete-takes |
+| legal-template.describe | legal-template.l.conversation | touches | keep legal-template.describe.r.makes-one-draft-template |
+| legal-template.describe | legal-template.l.owner | touches | keep legal-template.describe.r.the-owner-is-the-person-and-clavia-shares-it-with-no-one |
+| legal-template.extract | legal-template.l.conversation | touches | keep legal-template.extract.r.makes-one-draft-per-group |
+| legal-template.extract | legal-template.l.owner | touches | keep legal-template.extract.r.the-person-owns-what-extract-builds |
+| legal-template.open-in-editor | legal-template.l.editor-session-users | touches | keep legal-template.open-in-editor.r.as-in-intake-through-the-one-sharepoint-connection |
+| legal-template.reclaim-into-the-draft | legal-template-comment.l.template | touches | keep legal-template-comment.r.a-thread-outlives-its-words |
+| legal-template.reclaim-into-the-draft | legal-template-suggestion.l.template | touches | keep legal-template-suggestion.r.a-suggestion-survives-a-change-to-its-text |
+| legal-template.reclaim-into-the-draft | legal-template.l.editor-session-users | touches | clear legal-template.reclaim-into-the-draft.r.a-closed-session-goes-into-the-draft |
+| legal-template.restore-a-version | legal-template-comment.l.template | touches | keep legal-template-comment.r.a-thread-outlives-its-words |
+| legal-template.restore-a-version | legal-template-suggestion.l.template | touches | keep legal-template-suggestion.r.a-suggestion-survives-a-change-to-its-text |
+| legal-template.restore-a-version | legal-template-version.l.template | touches | keep legal-template-version.r.a-version-never-changes |
+| legal-template.restore | legal-template-comment.l.template | touches | keep legal-template.restore.r.restore-always-comes-back-as-a-draft |
+| legal-template.restore | legal-template-suggestion.l.template | touches | keep legal-template.restore.r.restore-always-comes-back-as-a-draft |
+| legal-template.share | legal-template.l.shared-with | touches | keep legal-template.share.r.a-removal-takes-access-at-once |
+| legal-template.update | legal-template-comment.l.template | touches | keep legal-template-comment.r.a-thread-outlives-its-words |
+| legal-template.update | legal-template-suggestion.l.template | touches | keep legal-template-suggestion.r.a-suggestion-survives-a-change-to-its-text |
+| legal-template.upload | legal-template.l.conversation | touches | keep legal-template.upload.r.makes-one-draft-per-template |
+| legal-template.upload | legal-template.l.owner | touches | keep legal-template.upload.r.the-person-owns-each-template-and-no-one-else-is-added |
 | obj-lb-document-version.finish-review | obj-lb-document-version.l.document | touches | unknown q.obj-lb-contract-review-clause-where-redline-work-is-saved |
 | obj-lb-playbook-clause.add | obj-lb-playbook-clause.l.playbook | touches | keep obj-lb-playbook-clause.add.r.a-new-clause-lands-where-asked |
 | obj-lb-playbook-version.lb-playbook-publish | obj-lb-playbook-version.l.author | touches | keep obj-lb-playbook-version.r.the-author-is-the-platform-stamp |
@@ -144,7 +206,7 @@ Required pairs: 163. Full grid (every action x every link of its thing, in or ou
 | obj-lb-request.lb-intake-route-request | obj-lb-request.l.assignee | touches | new-for-all obj-lb-request.lb-intake-route-request.r.first-rule-that-fits-wins |
 | obj-lb-request.lb-intake-route-request | obj-lb-request.l.deal | touches | keep obj-lb-request.lb-intake-route-request.r.deal-value-needs-a-deal |
 | obj-lb-request.lb-intake-route-request | obj-lb-request.l.rule | touches | new-for-all obj-lb-request.lb-intake-route-request.r.no-rule-fits-waits-for-a-lawyer |
-| chat-thread.ask | chat-turn.s.running | part-way | block chat-thread.ask.r.one-typed-message-at-a-time |
+| chat-thread.ask | chat-turn.s.running | part-way | block chat-thread.ask.r.a-template-chat-keeps-a-typed-message-in-the-box |
 | chat-thread.build-a-deal-review-pack | chat-turn.s.running | part-way | block chat-thread.ask.r.one-typed-message-at-a-time |
 | chat-thread.build-a-renewal-calendar | chat-turn.s.running | part-way | block chat-thread.ask.r.one-typed-message-at-a-time |
 | chat-thread.compare-two-versions | chat-turn.s.running | part-way | block chat-thread.ask.r.one-typed-message-at-a-time |
@@ -159,6 +221,7 @@ Required pairs: 163. Full grid (every action x every link of its thing, in or ou
 | chat-thread.seed | chat-turn.s.running | part-way | keep n/a: the write puts a whole conversation in front of the list and reads no turn of any other; the conversation it adds carries no running flag on any turn |
 | chat-thread.start | chat-turn.s.running | part-way | keep n/a: nothing in this action reads or writes another conversation's turns; the write it makes puts a conversation in front of the list and touches no turn in any other |
 | chat-thread.summarise-a-contract | chat-turn.s.running | part-way | block chat-thread.ask.r.one-typed-message-at-a-time |
+| chat-thread.template-thread | chat-turn.s.running | part-way | keep chat-thread.template-thread.r.opens-the-templates-conversation-with-it-beside |
 | chat-thread.write-a-memo-on-a-document | chat-turn.s.running | part-way | block chat-thread.ask.r.one-typed-message-at-a-time |
 | legal-activity.legal-intake-update-field | legal-request.s.waiting-on-counterparty | part-way | clear legal-activity.legal-intake-update-field.r.leaving-waiting-writes-two-entries |
 | legal-activity.legal-intake-update-field | legal-request.s.waiting-on-legal | part-way | clear legal-activity.legal-intake-update-field.r.leaving-waiting-writes-two-entries |
@@ -172,7 +235,17 @@ Required pairs: 163. Full grid (every action x every link of its thing, in or ou
 | legal-repository-document.set-end-date | legal-repository-document.s.past-retention | part-way | clear legal-repository-document.erase-after-retention.r.a-document-back-in-force-is-not-erased |
 | legal-repository-document.set-renewal | legal-repository-document.s.past-retention | part-way | clear legal-repository-document.erase-after-retention.r.a-document-back-in-force-is-not-erased |
 | legal-repository-document.set-terminated | legal-repository-document.s.past-retention | part-way | clear legal-repository-document.erase-after-retention.r.a-document-back-in-force-is-not-erased |
-| legal-template.open-in-editor | kind.legal-template-editor.google | part-way | n/a: not a wait state n/a: see legal-template.open-in-editor.r.a-templates-file-is-made-once |
-| legal-template.open-in-editor | kind.legal-template-editor.sharepoint | part-way | n/a: not a wait state n/a: see legal-template.open-in-editor.r.a-templates-file-is-made-once |
+| legal-template-version.publish | legal-template.s.open-in-word | part-way | block legal-template-version.publish.r.word-changes-not-yet-back-stay-in-the-draft |
+| legal-template.archive | legal-template.s.open-in-word | part-way | clear legal-template.archive.r.an-open-word-session-goes-into-the-draft-first |
+| legal-template.delete | legal-template.s.open-in-word | part-way | clear legal-template.delete.r.what-a-delete-takes |
+| legal-template.edit-with-chat | legal-template.s.open-in-word | part-way | block legal-template.edit-with-chat.r.while-someone-has-it-open-in-word |
+| legal-template.open-in-editor | kind.legal-template-editor.sharepoint | part-way | keep legal-template.open-in-editor.r.a-templates-file-is-made-once |
+| legal-template.reclaim-into-the-draft | legal-template.s.open-in-word | part-way | clear legal-template.reclaim-into-the-draft.r.a-closed-session-goes-into-the-draft |
+| legal-template.restore-a-version | legal-template.s.open-in-word | part-way | block legal-template.restore-a-version.r.others-at-work-on-the-draft |
+| legal-template.rework-with-chat | legal-template.s.open-in-word | part-way | block legal-template.rework-with-chat.r.while-someone-has-it-open-in-word |
+| legal-template.set-placeholder-style | legal-template.s.open-in-word | part-way | keep legal-template.set-placeholder-style.r.an-open-word-file-and-two-picks |
+| legal-template.share | legal-template.s.open-in-word | part-way | keep legal-template.share.r.a-removed-editors-work-in-progress |
+| legal-template.take-a-new-version-from-a-file | legal-template.s.open-in-word | part-way | block legal-template.take-a-new-version-from-a-file.r.while-the-kept-template-is-open-in-word |
+| legal-template.update | legal-template.s.open-in-word | part-way | keep legal-template.update.r.two-people-in-one-paragraph |
 | obj-lb-request.lb-intake-change-status | obj-lb-request.s.waiting-for-legal | part-way | clear obj-lb-request.lb-intake-change-status.r.sets-and-clears-the-waiting-side |
 | obj-lb-request.lb-intake-change-status | obj-lb-request.s.waiting-for-requester | part-way | clear obj-lb-request.lb-intake-change-status.r.sets-and-clears-the-waiting-side |

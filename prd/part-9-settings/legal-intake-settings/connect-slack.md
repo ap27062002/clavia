@@ -320,7 +320,42 @@ legal-intake-settings.connect-slack.r.what-the-app-may-read asked for what the f
 nothing more. Nishtha Sharma's request of 2026-11-21 needed more than that, and she settled the wider
 grant on a card (dec.2026-11-21.connecting-slack-asks-for-the-form-and-files-grant).
 
+#### legal-intake-settings.connect-slack.r.edits-are-heard-on-what-is-granted · Hearing an edit of a message asks the workspace for nothing more
+**When** Slack is connected, **the system shall** hear an edit of a message that raised a request through the message events already asked for, and ask the workspace for nothing more, as the open question confirms.
+
+```rule
+id: legal-intake-settings.connect-slack.r.edits-are-heard-on-what-is-granted
+ears: event
+uses: [legal-request.f.source]
+cases: [outside]
+states: []
+status: unknown
+decision: none
+questions: [q.legal-intake-settings-slack-edits-on-the-granted-events]
+level: edge
+feature: feat.intake-channels.scope.slack-no-editing-after-submission
+examples: [legal-intake-settings.connect-slack.x.an-edit-needs-no-more]
+proofs: []
+sources:
+  - pm:request-2026-11-21-channel-deploy.md "Under Subscribe to bot events, add app_mention, message.channels, message.groups and message.im."
+  - pm:request-2026-11-27-slack-edited-message.md "Same as Teams (Recommended)"
+```
+
 ## 3. Examples
+
+```example
+id: legal-intake-settings.connect-slack.x.an-edit-needs-no-more
+rules: [legal-intake-settings.connect-slack.r.edits-are-heard-on-what-is-granted]
+case: outside
+states: []
+given:
+  - Lena connected Slack with the four bot events, and RQ-2310 was raised from Dev's message in #sales-deals
+when: Dev edits that message
+then:
+  - Clavia hears the edit and sends Dev the edit note (q.legal-intake-settings-slack-edits-on-the-granted-events, recommended - with no further grant)
+  - read back: Slack's list of what the app asks for is the same as before
+proof: none
+```
 
 ```example
 id: legal-intake-settings.connect-slack.x.lena-connects-slack
@@ -663,4 +698,18 @@ level: main
 who: the PM, Nishtha Sharma
 status: answered
 answer: the first option, Nishtha Sharma on 2026-11-21 - pm:answers.md "yes: connecting Slack also asks for the create shortcut, presses on the app's messages, reading files in its joined threads and posting files, and nothing more". Carried by dec.2026-11-21.connecting-slack-asks-for-the-form-and-files-grant
+```
+
+```question
+id: q.legal-intake-settings-slack-edits-on-the-granted-events
+blocks: [legal-intake-settings.connect-slack.r.edits-are-heard-on-what-is-granted]
+ask: To answer an edit of a Slack message that raised a request, the app must hear the edit. Does Slack send it on the message events already asked for (for channels, private channels and direct messages), in every place a request can be raised, and can the private note be sent with the grants already asked for?
+options: [yes: the edit comes on the events already asked for, and nothing more is asked | no: a further event or scope is needed, and the PM decides whether connecting Slack asks for it]
+recommended: yes: the edit comes on the events already asked for, and nothing more is asked
+default_if_no_answer: yes: the edit comes on the events already asked for, and nothing more is asked
+door: two-way
+level: edge
+who: engineering
+status: open
+answer: none
 ```

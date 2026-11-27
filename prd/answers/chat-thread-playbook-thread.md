@@ -109,7 +109,7 @@ None: no history rule names this action.
 - **outside**: n/a, nothing leaves the app. The chat is the platform's own record in the same tenant.
 - **same-time**: [obj-lb-playbook.save-chat-id.r.two-first-chats-at-once](../part-2-playbooks/obj-lb-playbook/save-chat-id.md) · When two editors start a chat at once, the first one stored stays (decided; answered: q.obj-lb-playbook-two-first-chats).
 - **time**: n/a, the chat opens the moment the control is pressed, and nothing waits for a time.
-- **who-may**: [chat-thread.r.only-the-starter-may-read-it](../part-1-chat/chat-thread/00-about.md) · Only the person who started a conversation may read it, and only they can let anybody else in (decided).
+- **who-may**: [chat-thread.r.only-the-starter-may-read-it](../part-1-chat/chat-thread/00-about.md) · Only the person who started a conversation may read it, and only they can let anybody else in, outside a template's conversation (decided).
 
 ## 8. Where the screen says something else
 
@@ -120,7 +120,7 @@ None: no row on its page says the screen and the system disagree.
 - [obj-lb-playbook.lb-playbook-duplicate.r.a-copy-starts-with-no-chat](../part-2-playbooks/obj-lb-playbook/lb-playbook-duplicate.md) · A copy starts with no chat of its own (today; answered: q.obj-lb-playbook-chat-id-when-copied-or-gone).
 - [obj-lb-playbook.save-chat-id.r.a-deleted-chat-clears-the-id](../part-2-playbooks/obj-lb-playbook/save-chat-id.md) · When the chat is deleted, the id is cleared (decided; answered: q.obj-lb-playbook-chat-id-when-copied-or-gone).
 - [obj-lb-playbook.save-chat-id.r.two-first-chats-at-once](../part-2-playbooks/obj-lb-playbook/save-chat-id.md) · When two editors start a chat at once, the first one stored stays (decided; answered: q.obj-lb-playbook-two-first-chats).
-- [chat-thread.r.only-the-starter-may-read-it](../part-1-chat/chat-thread/00-about.md) · Only the person who started a conversation may read it, and only they can let anybody else in (decided).
+- [chat-thread.r.only-the-starter-may-read-it](../part-1-chat/chat-thread/00-about.md) · Only the person who started a conversation may read it, and only they can let anybody else in, outside a template's conversation (decided).
 
 ## 10. Open questions on the way
 

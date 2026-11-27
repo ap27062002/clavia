@@ -22,6 +22,7 @@ Thing page: [part-1-chat/canvas/00-about.md](../part-1-chat/canvas/00-about.md)
 - [Press an output card under a reply to open its output beside the chat](canvas-open-an-output-from-its-card.md) (`canvas.open-an-output-from-its-card`)
 - [Open a playbook in the canvas](canvas-open-playbook.md) (`canvas.open-playbook`)
 - [Open a request draft in the canvas](canvas-open-request.md) (`canvas.open-request`)
+- [Open a template beside the conversation](canvas-open-template.md) (`canvas.open-template`)
 - [Press a clause chip, or View playbook clause, to open the clause a claim rests on](canvas-open-the-clause-a-chip-cites.md) (`canvas.open-the-clause-a-chip-cites`)
 - [Put the canvas full screen, or beside the conversation again](canvas-set-expanded.md) (`canvas.set-expanded`)
 - [Read an older version in the canvas](canvas-set-version.md) (`canvas.set-version`)
@@ -50,6 +51,7 @@ Thing page: [part-1-chat/chat-thread/00-about.md](../part-1-chat/chat-thread/00-
 - [Take in a conversation another screen wrote](chat-thread-seed.md) (`chat-thread.seed`)
 - [Start a conversation from a message](chat-thread-start.md) (`chat-thread.start`)
 - [Summarise a contract in a Word document](chat-thread-summarise-a-contract.md) (`chat-thread.summarise-a-contract`)
+- [Open the conversation a template is changed in](chat-thread-template-thread.md) (`chat-thread.template-thread`)
 - [Write a memo on a document, in the house format](chat-thread-write-a-memo-on-a-document.md) (`chat-thread.write-a-memo-on-a-document`)
 
 ## chat-turn
@@ -111,14 +113,65 @@ Thing page: [part-2-playbooks/obj-lb-playbook/00-about.md](../part-2-playbooks/o
 - [Choose who can view a published playbook](obj-lb-playbook-set-audience.md) (`obj-lb-playbook.set-audience`)
 - [Give a playbook its link name at the first publish](obj-lb-playbook-set-link-name.md) (`obj-lb-playbook.set-link-name`)
 
+## legal-template-comment
+
+Thing page: [part-3-templates/legal-template-comment/00-about.md](../part-3-templates/legal-template-comment/00-about.md)
+
+- [Start a comment thread on a template, on selected words or on the whole template](legal-template-comment-add.md) (`legal-template-comment.add`)
+- [Delete a comment thread on a template](legal-template-comment-delete.md) (`legal-template-comment.delete`)
+- [Reopen a resolved comment thread on a template](legal-template-comment-reopen.md) (`legal-template-comment.reopen`)
+- [Reply in a template's comment thread](legal-template-comment-reply.md) (`legal-template-comment.reply`)
+- [Resolve a template's comment thread](legal-template-comment-resolve.md) (`legal-template-comment.resolve`)
+
+## legal-template-field
+
+Thing page: [part-3-templates/legal-template-field/00-about.md](../part-3-templates/legal-template-field/00-about.md)
+
+- [Add a field by typing a placeholder](legal-template-field-add.md) (`legal-template-field.add`)
+- [Delete a field, turning its placeholders back into words](legal-template-field-delete.md) (`legal-template-field.delete`)
+- [Delete one placeholder, and its field when it was the last](legal-template-field-delete-placeholder.md) (`legal-template-field.delete-placeholder`)
+- [Rename a field everywhere it is used](legal-template-field-rename.md) (`legal-template-field.rename`)
+
+## legal-template-suggestion
+
+Thing page: [part-3-templates/legal-template-suggestion/00-about.md](../part-3-templates/legal-template-suggestion/00-about.md)
+
+- [Accept an Editor's suggested change into the template's draft](legal-template-suggestion-accept.md) (`legal-template-suggestion.accept`)
+- [Keep an Editor's change to a template as a suggested change](legal-template-suggestion-create.md) (`legal-template-suggestion.create`)
+- [Reject an Editor's suggested change](legal-template-suggestion-reject.md) (`legal-template-suggestion.reject`)
+
+## legal-template-version
+
+Thing page: [part-3-templates/legal-template-version/00-about.md](../part-3-templates/legal-template-version/00-about.md)
+
+- [Publish a template, making its next version](legal-template-version-publish.md) (`legal-template-version.publish`)
+
 ## legal-template
 
 Thing page: [part-3-templates/legal-template/00-about.md](../part-3-templates/legal-template/00-about.md)
 
+- [Archive a template, with Undo](legal-template-archive.md) (`legal-template.archive`)
+- [Clone a template into a new draft](legal-template-clone.md) (`legal-template.clone`)
 - [Add a template to the library](legal-template-create.md) (`legal-template.create`)
-- [Open a template in Word or Google Docs](legal-template-open-in-editor.md) (`legal-template.open-in-editor`)
-- [Reclaim an editor session as a new template version](legal-template-reclaim-as-version.md) (`legal-template.reclaim-as-version`)
-- [Edit a template's wording, or approve it](legal-template-update.md) (`legal-template.update`)
+- [Delete a template, after a dialog, with Undo](legal-template-delete.md) (`legal-template.delete`)
+- [Describe a template and let Clavia draft it](legal-template-describe.md) (`legal-template.describe`)
+- [Download a template as a .docx](legal-template-download.md) (`legal-template.download`)
+- [Download the filled document from Use Template](legal-template-download-filled.md) (`legal-template.download-filled`)
+- [Change a template by asking Clavia in its conversation](legal-template-edit-with-chat.md) (`legal-template.edit-with-chat`)
+- [Extract a template from signed contracts](legal-template-extract.md) (`legal-template.extract`)
+- [Fill a template's fields with Clavia on Use Template](legal-template-fill-with-clavia.md) (`legal-template.fill-with-clavia`)
+- [Create a draft document from a template](legal-template-make-a-draft.md) (`legal-template.make-a-draft`)
+- [Open a template in Word, in Editing or Reviewing](legal-template-open-in-editor.md) (`legal-template.open-in-editor`)
+- [Bring a closed Word session's changes into the draft](legal-template-reclaim-into-the-draft.md) (`legal-template.reclaim-into-the-draft`)
+- [Restore an archived template as a draft](legal-template-restore.md) (`legal-template.restore`)
+- [Restore an older version into the draft](legal-template-restore-a-version.md) (`legal-template.restore-a-version`)
+- [Rework a template in its conversation when the change is one of scope](legal-template-rework-with-chat.md) (`legal-template.rework-with-chat`)
+- [Change a template's type, jurisdiction or language in Details](legal-template-set-detail.md) (`legal-template.set-detail`)
+- [Choose how a template's placeholders look](legal-template-set-placeholder-style.md) (`legal-template.set-placeholder-style`)
+- [Share a template as Editor or Commenter](legal-template-share.md) (`legal-template.share`)
+- [Take a new version of a kept template from an uploaded file or signed contracts](legal-template-take-a-new-version-from-a-file.md) (`legal-template.take-a-new-version-from-a-file`)
+- [Type into a template's wording, or rename it](legal-template-update.md) (`legal-template.update`)
+- [Upload existing templates and keep them as they are](legal-template-upload.md) (`legal-template.upload`)
 
 ## legal-activity
 
@@ -127,9 +180,11 @@ Thing page: [part-4-requests/legal-activity/00-about.md](../part-4-requests/lega
 - [Say something on a request: a reply the person who asked will read, or a note that stays inside legal](legal-activity-legal-intake-add-note.md) (`legal-activity.legal-intake-add-note`)
 - [Add a person to a request's deal team, or take them off](legal-activity-legal-intake-change-deal-team.md) (`legal-activity.legal-intake-change-deal-team`)
 - [Change one field of a request](legal-activity-legal-intake-update-field.md) (`legal-activity.legal-intake-update-field`)
-- [Post each update the requester view shows into the request's joined Slack thread](legal-activity-post-update-to-channel.md) (`legal-activity.post-update-to-channel`)
+- [Show what Clavia sends a person directly, and an @-mention of them, in their Teams Activity feed with a badge](legal-activity-notify-teams-activity-feed.md) (`legal-activity.notify-teams-activity-feed`)
+- [Post each update the requester view shows into the request's joined Slack thread or Teams conversation, or email it in the request's mail thread](legal-activity-post-update-to-channel.md) (`legal-activity.post-update-to-channel`)
 - [Send legal's reply to the asker out to the joined channel thread or mail](legal-activity-send-reply-to-channel.md) (`legal-activity.send-reply-to-channel`)
 - [Bring the asker's answer in a joined thread back into the request](legal-activity-take-channel-reply.md) (`legal-activity.take-channel-reply`)
+- [Tell a person in Slack and Teams that a request has been assigned to them](legal-activity-tell-the-assignee.md) (`legal-activity.tell-the-assignee`)
 
 ## legal-comment
 
@@ -171,8 +226,11 @@ Thing page: [part-4-requests/legal-email/00-about.md](../part-4-requests/legal-e
 
 Thing page: [part-4-requests/legal-request/00-about.md](../part-4-requests/legal-request/00-about.md)
 
+- [Answer an edit of the Teams post or Slack message that raised a request with a private note, and change nothing](legal-request-answer-an-edited-post.md) (`legal-request.answer-an-edited-post`)
 - [Answer a general ask in the thread, and ask whether it did](legal-request-answer-channel-ask.md) (`legal-request.answer-channel-ask`)
 - [Answer an ask for an update in the joined thread with who has the request and its status](legal-request-answer-update-ask.md) (`legal-request.answer-update-ask`)
+- [Ask for the details when a mail to legal does not say what is needed](legal-request-ask-for-mail-details.md) (`legal-request.ask-for-mail-details`)
+- [Ask in the thread for what a contract request is missing, before the confirm](legal-request-ask-for-missing-details.md) (`legal-request.ask-for-missing-details`)
 - [Delete a request for good](legal-request-delete.md) (`legal-request.delete`)
 - [Join a second ask from the same person about the same thing to the first request](legal-request-join-channel-ask.md) (`legal-request.join-channel-ask`)
 - [Make and fill the assistant's draft request in a chat](legal-request-legal-intake-update-draft.md) (`legal-request.legal-intake-update-draft`)
@@ -185,13 +243,19 @@ Thing page: [part-4-requests/legal-request/00-about.md](../part-4-requests/legal
 - [Notice a message in Slack, Teams or a mailbox that may be an ask for legal](legal-request-notice-channel-ask.md) (`legal-request.notice-channel-ask`)
 - [Offer two ways in when somebody asks Clavia to create a request without saying what it is for](legal-request-offer-two-ways-to-ask.md) (`legal-request.offer-two-ways-to-ask`)
 - [Open the Slack request form, from Slack's create shortcut or from Clavia's option](legal-request-open-slack-form.md) (`legal-request.open-slack-form`)
+- [Open the request form inside Teams, from Clavia's option](legal-request-open-teams-form.md) (`legal-request.open-teams-form`)
 - [Post the one standard "request created" message, in the thread or in the form's direct message](legal-request-post-request-created-message.md) (`legal-request.post-request-created-message`)
 - [Raise a request from a channel ask, and reply in the thread with its number and link](legal-request-raise-from-channel.md) (`legal-request.raise-from-channel`)
+- [Raise a request from a mail to legal's shared address once the sender confirms](legal-request-raise-from-mail.md) (`legal-request.raise-from-mail`)
 - [Read a channel ask, say what it is, and wait for the person to let it stand](legal-request-read-channel-ask.md) (`legal-request.read-channel-ask`)
 - [Reply to a mail ask first, by its kind, and raise it once the sender confirms](legal-request-reply-to-mail-ask.md) (`legal-request.reply-to-mail-ask`)
+- [Send a Teams Reply in a 1:1 chat with Clavia to the request of the message it replies to](legal-request-route-teams-chat-reply.md) (`legal-request.route-teams-chat-reply`)
 - [Keep the channel thread on the request, so replies reach the asker](legal-request-save-channel-thread.md) (`legal-request.save-channel-thread`)
+- [Send each person a daily digest of the work assigned to them, every working day at their time, in Slack and Teams](legal-request-send-daily-digest.md) (`legal-request.send-daily-digest`)
+- [Show Clavia's three prompt starters when a person opens a 1:1 chat with Clavia in Teams](legal-request-show-teams-prompt-starters.md) (`legal-request.show-teams-prompt-starters`)
 - [Start the channel agent, with its tools and its instructions](legal-request-start-channel-agent.md) (`legal-request.start-channel-agent`)
-- [Submit the Slack request form and raise the request from it](legal-request-submit-slack-form.md) (`legal-request.submit-slack-form`)
+- [Submit the Slack or Teams request form and raise the request from it](legal-request-submit-slack-form.md) (`legal-request.submit-slack-form`)
+- [Turn a mail away with one reply when it is not a legal matter](legal-request-turn-away-mail.md) (`legal-request.turn-away-mail`)
 
 ## obj-lb-request-activity
 
@@ -250,6 +314,19 @@ Thing page: [part-6-vault/legal-repository-import/00-about.md](../part-6-vault/l
 - [Check an incoming file, and add it only if it is signed by all and readable](legal-repository-import-check.md) (`legal-repository-import.check`)
 - [Retry a file that could not be read, in Upload details](legal-repository-import-retry.md) (`legal-repository-import.retry`)
 
+## google-docs-add-on
+
+Thing page: [part-7-contracts/google-docs-add-on/00-about.md](../part-7-contracts/google-docs-add-on/00-about.md)
+
+- [Apply a playbook suggestion to the Google Doc, as a suggestion, with a comment or without tracking](google-docs-add-on-apply-suggestion.md) (`google-docs-add-on.apply-suggestion`)
+- [Ask Clavia about the open Google Doc in the sidebar's Ask Clavia tab](google-docs-add-on-ask-clavia.md) (`google-docs-add-on.ask-clavia`)
+- [Erase a Google Docs run after 90 days with no run, or when its reader's account is removed](google-docs-add-on-erase-a-run.md) (`google-docs-add-on.erase-a-run`)
+- [Ask Clavia for other wording on a card in the Google Docs sidebar (Edit with AI)](google-docs-add-on-refine-suggestion.md) (`google-docs-add-on.refine-suggestion`)
+- [Run a playbook on the open Google Doc from the Clavia sidebar](google-docs-add-on-run-playbook.md) (`google-docs-add-on.run-playbook`)
+- [Accept the other side's suggestions from the Clavia sidebar in Google Docs](google-docs-add-on-settle-their-suggestion.md) (`google-docs-add-on.settle-their-suggestion`)
+- [Sign in to Clavia inside the Google Docs sidebar](google-docs-add-on-sign-in.md) (`google-docs-add-on.sign-in`)
+- [Undo an apply from the Clavia sidebar in Google Docs](google-docs-add-on-undo-suggestion.md) (`google-docs-add-on.undo-suggestion`)
+
 ## obj-lb-contract-review-clause
 
 Thing page: [part-7-contracts/obj-lb-contract-review-clause/00-about.md](../part-7-contracts/obj-lb-contract-review-clause/00-about.md)
@@ -272,6 +349,7 @@ Thing page: [part-7-contracts/obj-lb-document-version/00-about.md](../part-7-con
 Thing page: [part-9-settings/ai-agent-user-setting/00-about.md](../part-9-settings/ai-agent-user-setting/00-about.md)
 
 - [Save my full name, what Clavia calls me, or my instructions](ai-agent-user-setting-save-profile-field.md) (`ai-agent-user-setting.save-profile-field`)
+- [Set my daily digest on Clavia's Settings, whether it comes and the time of day it arrives](ai-agent-user-setting-set-digest-time.md) (`ai-agent-user-setting.set-digest-time`)
 
 ## legal-intake-settings
 

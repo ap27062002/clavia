@@ -13,7 +13,7 @@ Each line names where its words come from. The action's own page is [part-4-requ
 ## In short
 
 - **Who may:** Lawyer (`actor.lawyer`), Legal admin (`actor.legal-admin`), Requester (`actor.requester`).
-- **Started from:** "Upload a document, with Uploading… while the file goes up and Adding… while it is put on the request" on Request page (the bottom of the Documents tab); "Upload v<n>: the file, its size and v<n> of <document>; Version name, filled with Our revision or <counterparty's first name>’s markup; Comment, optional; Cancel and Upload" on Request page (a dialog over the page, opened by screen.request-page.version-upload-new or screen.request-page.doc-menu-upload-new. Whose version it is is guessed from the file name and not asked: the counterparty's first name, markup, comments or redline in it reads as theirs, and the guess only fills the name, which can be changed).
+- **Started from:** "Upload a document, with Uploading… while the file goes up and Adding… while it is put on the request" on Request page (the bottom of the Documents tab); "Upload v<n>: the file, its size and v<n> of <document>; Version name, filled with Our revision or <counterparty's first name>’s markup; Comment, optional; Cancel and Upload" on Request page (a dialog over the page, opened by screen.request-page.version-upload-new or screen.request-page.doc-menu-upload-new. Whose version it is is guessed from the file name and not asked: the counterparty's first name, markup, comments or redline in it reads as theirs, and the guess only fills the name, which can be changed); the made a draft for <counterparty> kind on Template activity events.
 - **Where the code starts it:** `screen.request-page.upload-document`, `screen.request-page.version-upload-dialog`, `screen.request-form.submit`.
 - **Its own rules:** 13 (10 decided, 2 today, 1 unknown).
 - **Linked things it reaches:** 2 rows. **People part way through:** 0 rows.
@@ -112,6 +112,10 @@ None: no part-way state reaches this action.
 
 
 ## 5. Step kinds and triggers it reaches
+
+Kinds that run this action:
+
+- made a draft for <counterparty> (kind.legal-template-activity.draft-made): the made a draft for <counterparty> kind on Template activity events. Home: [kind.legal-template-activity.draft-made](../part-3-templates/kinds-legal-template-activity.md).
 
 History types it writes, and the triggers that listen to them:
 

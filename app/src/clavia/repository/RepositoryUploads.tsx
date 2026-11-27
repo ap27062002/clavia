@@ -37,6 +37,7 @@
 // there; today neither is connected on QA or UAT, so the menu shows Upload Files alone
 // (legal-repository-import.r.files-come-through-the-one-company-connection).
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useLocation } from 'react-router-dom'
 import { toast } from 'sonner'
 import { useUppy, type UploadedFile } from '@unifyapps/app-builder-sdk/hooks/upload'
 import { failureMessage } from '@/data/callable'
@@ -132,12 +133,22 @@ function UploadEngine({ publish, onList }: { publish: (api: UploadsApi | null) =
   /** cards a busyBatch refusal switched to another running upload: no later part of the choice
    *  is sent or added, and its lines are no longer drawn */
   const switched = useRef(new Set<string>())
+  /** cards dropped because the browser is now signed in as someone else: no later part of the
+   *  choice is sent or added, and no later answer says anything (r.another-sign-in-sees-no-card).
+   *  Kept past the drop, which clears the marks above */
+  const notMine = useRef(new Set<string>())
   /** sends go one batch after another: the uploader pairs its answers with the files added since its last call */
   const queue = useRef<Promise<unknown>>(Promise.resolve())
   const seq = useRef(0)
   const polling = useRef(new Set<string>())
   /** what this tab held before this mount wrote anything: a reload's hide flag (read once) */
   const [held] = useState(readWatch)
+  /** the engine mounted on the Repository list: a reload there ends a hide made with the card's ×
+   *  (legal-repository-import.r.hiding-the-card, dec.2026-11-25.a-reload-of-the-repository-list-shows-a-hidden-card).
+   *  A tab holding a watch mounts the engine at load, so this is where it loaded; a later mount holds
+   *  no watch (`held` is null) and the flag changes nothing. The router matches paths in any case. */
+  const { pathname } = useLocation()
+  const [loadedOnList] = useState(() => pathname.replace(/\/+$/, '').toLowerCase() === '/repository')
   /** each server batch's first failed status read in a row (a read that works clears it) */
   const failSince = useRef(new Map<string, number>())
   /** the server batches a notice was raised for: once per batch */
@@ -249,14 +260,14 @@ function UploadEngine({ publish, onList }: { publish: (api: UploadsApi | null) =
         patch(key, (b) => ({ ...b, sending: false, phase: 'done' }))
         return true
       }
-      const over = () => stopped.current.has(key) || switched.current.has(key)
+      const over = () => stopped.current.has(key) || switched.current.has(key) || notMine.current.has(key)
       const run = sendInParts<File>({
         parts,
         send: (part) => send(part, over),
         stopped: over,
         addFiles: (files, batch) => calls.addFiles(files, source, batch),
         onSent: (i, { sent, failed }) => {
-          if (switched.current.has(key)) return
+          if (switched.current.has(key) || notMine.current.has(key)) return
           // each File sent is kept, by the name it went under, until its card closes (for a retry)
           for (const s of sent) byName.set(s.legal.name, [...(byName.get(s.legal.name) ?? []), s.file])
           setPart(i, [...sent.map((s) => localLine(s.legal.name, 'in-process')), ...failed.map((f) => localLine(f.name, 'not-added', SEND_FAILED))])
@@ -352,6 +363,15 @@ function UploadEngine({ publish, onList }: { publish: (api: UploadsApi | null) =
           return
         }
         failSince.current.delete(b.batch)
+        // the browser is now signed in as someone else: none of the batch's files are theirs. The
+        // card is the uploader's only, so it goes quietly, with no message and no notice, and
+        // nothing is cancelled (legal-repository-import.r.another-sign-in-sees-no-card). A card
+        // still sending stops there: its later parts would be added under the new sign-in
+        if (answer.notYours) {
+          notMine.current.add(key)
+          drop(key)
+          return
+        }
         // the batch is gone: a read answers no file at all for a batch this card had counted files
         // for, past sending and after its first read, so it was cancelled elsewhere (another tab's
         // Cancel). It ends here as Cancel does: nothing was added (r.cancel-adds-nothing), no notice,
@@ -455,8 +475,9 @@ function UploadEngine({ publish, onList }: { publish: (api: UploadsApi | null) =
             local: [],
             status: a,
             pending: [],
-            // hidden with its × before the reload: hidden until the batch ends (o.01)
-            hidden: !a.done && held?.batch === a.batch && held.hidden,
+            // hidden with its × before the reload: hidden until the batch ends (o.01), unless the
+            // reload was of the Repository list, which shows the card again (r.hiding-the-card)
+            hidden: !a.done && held?.batch === a.batch && held.hidden && !loadedOnList,
           },
         ])
         // an end this page did not watch raises no notice (check.k.end-after-a-reload)
@@ -468,7 +489,7 @@ function UploadEngine({ publish, onList }: { publish: (api: UploadsApi | null) =
       live = false
       clearTimeout(again)
     }
-  }, [calls, held])
+  }, [calls, held, loadedOnList])
 
   // leaving while files are still being sent (or a sent part's add-files is on its way): the
   // browser's own warning (add-from-device.r.leaving-while-files-are-sent)
@@ -483,8 +504,8 @@ function UploadEngine({ publish, onList }: { publish: (api: UploadsApi | null) =
     return () => window.removeEventListener('beforeunload', warn)
   }, [anySending])
 
-  // this tab keeps the running batch's id and hide flag, so a reload keeps a hidden card hidden and
-  // any Shell page watches the end; the end, Cancel and Close take it away
+  // this tab keeps the running batch's id and hide flag, so a reload of any other page keeps a hidden
+  // card hidden and any Shell page watches the end; the end, Cancel and Close take it away
   const card = batches[0] ?? null
   const watchBatch = card && card.phase !== 'done' ? card.batch : ''
   const watchHidden = !!card?.hidden

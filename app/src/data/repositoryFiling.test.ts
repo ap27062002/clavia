@@ -1,17 +1,18 @@
 import { describe, expect, it } from 'vitest'
 import {
-  FILING_POLL_CAP_MS,
+  FILING_FAST_MS,
+  FILING_SLOW_POLL_MS,
   REPOSITORY_FILING,
   filingParams,
   filingPollMs,
+  filingRanLong,
   filingReason,
+  filingSince,
   filingStateOf,
-  filingStepAt,
   filingStillRuns,
   parseFiling,
-  withoutStuckFiling,
 } from './repositoryFiling'
-import { CHECK_STEPS, SEND_FAILED, STATUS_POLL_MS } from './repositoryImport'
+import { SEND_FAILED, STATUS_POLL_MS } from './repositoryImport'
 
 // LB-862 (legal-document.r.a-signed-document-shows-a-card-not-a-preview): Legal Repository |
 // Filing (6afb456e3f798f3a6f5f5042) answers where each signed document of one DocuSign envelope was filed.
@@ -119,35 +120,21 @@ describe('asking again', () => {
     expect(filingPollMs({}, 'd1', false)).toBe(false)
   })
 
-  it('never after a failed read, even with a running answer still held from before', () => {
-    expect(filingPollMs({ data: running, error: new Error('502') }, 'd1', false)).toBe(false)
+  it('never after a failed first read; a failed read with a running answer held from before asks again slowly', () => {
+    expect(filingPollMs({ error: new Error('502') }, 'd1', false)).toBe(false)
+    expect(filingPollMs({ data: running, error: new Error('502') }, 'd1', false)).toBe(FILING_SLOW_POLL_MS)
+    expect(filingPollMs({ data: { ok: true, filings: [{ requestDocumentId: 'd1', state: 'added' }] }, error: new Error('502') }, 'd1', false)).toBe(false)
   })
 
-  it('never once it has run about two minutes; that running filing is then read as none, so the plain card shows', () => {
-    expect(FILING_POLL_CAP_MS).toBe(120_000)
-    expect(filingPollMs({ data: running }, 'd1', true)).toBe(false)
-    const answer = parseFiling({ ok: true, filings: [...running.filings, { requestDocumentId: 'd2', state: 'in-process' }] })
-    if (!answer.ok) throw new Error('parsed')
-    expect(withoutStuckFiling(answer, 'd1').filings.map((f) => f.requestDocumentId)).toEqual(['d2'])
+  // LB-1047: never given up on with no word; the backend ends every filing (LB-1044)
+  it('every half minute once it has run about two minutes, until it ends', () => {
+    expect(FILING_FAST_MS).toBe(120_000)
+    expect(filingPollMs({ data: running }, 'd1', true)).toBe(FILING_SLOW_POLL_MS)
+    expect(filingPollMs({ data: { ok: true, filings: [{ requestDocumentId: 'd1', state: 'not-added' }] } }, 'd1', true)).toBe(false)
   })
 })
 
-describe('the filing’s step and reason, in the card’s words', () => {
-  it('the six server steps under the design’s four: received, checking signatures, filing, (linking)', () => {
-    expect(['reading', 'recognising-text', 'checking-signatures', 'checking-duplicates', 'matching', 'extracting'].map(filingStepAt)).toEqual([0, 0, 1, 2, 2, 2])
-  })
-
-  it('a step by its code, its label or its number; the first when none is known', () => {
-    expect(filingStepAt('CHECKING-SIGNATURES')).toBe(1)
-    expect(filingStepAt('Extracting fields')).toBe(2)
-    expect(filingStepAt(CHECK_STEPS[1])).toBe(0)
-    expect(filingStepAt('3')).toBe(1)
-    expect(filingStepAt('4')).toBe(2)
-    expect(filingStepAt('7')).toBe(0)
-    expect(filingStepAt('')).toBe(0)
-    expect(filingStepAt('something else')).toBe(0)
-  })
-
+describe('the filing’s reason, in the card’s words', () => {
   it('a reason code in the words the Repository’s upload uses; anything else as given', () => {
     expect(filingReason({ state: 'not-added', reason: 'not-signed' })).toBe('Not signed by all parties')
     expect(filingReason({ state: 'not-added', reason: 'unreadable' })).toBe(SEND_FAILED)
@@ -162,5 +149,19 @@ describe('the filing’s step and reason, in the card’s words', () => {
     expect(filingStillRuns(answer, 'd2')).toBe(false)
     expect(filingStillRuns(parseFiling({ ok: false, forbidden: true }), 'd1')).toBe(false)
     expect(filingStillRuns(undefined, 'd1')).toBe(false)
+  })
+})
+
+describe('the filing’s clock (LB-1047)', () => {
+  it('starts at the filing’s own start, or when the page first saw it run, whichever is earlier', () => {
+    expect(filingSince(1_000, undefined, 9_000)).toBe(1_000)
+    expect(filingSince(1_000, 500, 9_000)).toBe(500)
+    expect(filingSince(undefined, 4_000, 9_000)).toBe(4_000)
+    expect(filingSince(0, undefined, 9_000)).toBe(9_000)
+  })
+
+  it('has run long at two minutes, not before', () => {
+    expect(filingRanLong(0, FILING_FAST_MS - 1)).toBe(false)
+    expect(filingRanLong(0, FILING_FAST_MS)).toBe(true)
   })
 })

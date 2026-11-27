@@ -457,6 +457,24 @@ describe("Get's answer", () => {
     expect(p.deleted).toBe(false)
     expect(p.notFound).toBe(false)
   })
+  // LB-925: Get says, with a Clavia document, its request's number, whether it still exists and
+  // whether this reader may open it (legal-repository-document.r.the-read-says-what-the-request-is)
+  it('reads a Clavia document\'s request, and whether the reader may open it', () => {
+    const read = (doc: Record<string, unknown>) => {
+      const p = parseGetAnswer({ response: { ok: true, document: { id: 'd1', name: 'Birch Labs DPA', ...doc }, fields: [] } })
+      if (!p.ok || !p.document) throw new Error('no document')
+      const { requestNumber, requestExists, requestCanOpen } = p.document
+      return { requestNumber, requestExists, requestCanOpen }
+    }
+    expect(read({ source: 'clavia', requestNumber: 'RQ-1042', requestExists: true, requestCanOpen: true })).toEqual({ requestNumber: 'RQ-1042', requestExists: true, requestCanOpen: true })
+    expect(read({ source: 'clavia', requestNumber: 'RQ-1042', requestExists: true, requestCanOpen: false })).toEqual({ requestNumber: 'RQ-1042', requestExists: true, requestCanOpen: false })
+    // a gone request is never openable, whatever canOpen says
+    expect(read({ source: 'clavia', requestNumber: 'RQ-1042', requestExists: false, requestCanOpen: true })).toEqual({ requestNumber: 'RQ-1042', requestExists: false, requestCanOpen: false })
+    // an older Clavia document (no backfill), and a server that sends nothing yet
+    expect(read({ source: 'clavia' })).toEqual({ requestNumber: '', requestExists: false, requestCanOpen: false })
+    // only a Clavia document has a request
+    expect(read({ source: 'device-upload', requestNumber: 'RQ-1042', requestExists: true, requestCanOpen: true })).toEqual({ requestNumber: '', requestExists: false, requestCanOpen: false })
+  })
   // LB-872: Get (v17) keeps a cleared field in `fields`, `value: ""` and `cleared: true`
   it('reads a cleared field as cleared, and any other field as not', () => {
     const p = parseGetAnswer({

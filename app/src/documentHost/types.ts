@@ -1,11 +1,13 @@
 // The document a Playbook review or an Ask Clavia chat works on, wherever it lives (LB-544,
 // part of LB-541). The review and Ask screens ask THIS for every read and write, never Word or
-// the Doc API directly, so the same screens run in two places:
+// the Doc API directly, so the same screens run in three places:
 //
 //   - the Word add-in's pane, on the open Word document (word/useWordHost.ts: Office.js, the
 //     word.js tool bundle and the Word engine);
 //   - the web app's request Documents tab, on the request's live document (the web host, made
-//     through `Legal Document | Doc API`: LB-546 to LB-549).
+//     through `Legal Document | Doc API`: LB-546 to LB-549);
+//   - the Clavia sidebar in Google Docs, on the open Google Doc (gdocs/googleDocsHost.ts: the
+//     Docs API through a DocsTransport and the Google engine, LB-1077).
 //
 // The write calls keep the Word engine's shape on purpose (a clause, the records of what was
 // already written, and an outcome with a level, a code and the new records), so the review's
@@ -58,7 +60,7 @@ export interface ClauseArgs {
 
 export interface DocumentHost {
   /** Which host this is, for the few words that name it ("Check it in Word"). */
-  kind: 'word' | 'web'
+  kind: 'word' | 'web' | 'google'
   /** True once the document can be read and written here. */
   available: boolean
   /**

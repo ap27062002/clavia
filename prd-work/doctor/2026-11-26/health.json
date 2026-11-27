@@ -1,0 +1,1940 @@
+{
+ "run": {
+  "date": "2026-11-26",
+  "main_commit": "cdefbd390",
+  "main_problem": null,
+  "tracker_read_at": "2026-11-26T10:18:06+00:00",
+  "tracker_problem": null,
+  "tickets_read": 357,
+  "skill_version": "git:37cdd11a5 files:882d9a07"
+ },
+ "tiles": {
+  "one_way_doors_open": 78,
+  "rules_unknown_or_conflict": 176,
+  "serious_gaps": 10,
+  "open_questions": 275,
+  "tracker_drift": 261,
+  "days_since_gap_scan": 24
+ },
+ "book": {
+  "things": 26,
+  "actions": 177,
+  "rules": 1566,
+  "questions_total": 1097,
+  "rules_unknown": 170,
+  "rules_conflict": 6,
+  "rules_decided": 984,
+  "rules_today": 220,
+  "rules_removed": 186,
+  "per_part": [
+   {
+    "part": "part-0-front",
+    "rules": "0",
+    "open": "0",
+    "questions": "30"
+   },
+   {
+    "part": "part-1-chat",
+    "rules": "236",
+    "open": "57",
+    "questions": "175"
+   },
+   {
+    "part": "part-2-playbooks",
+    "rules": "195",
+    "open": "7",
+    "questions": "96"
+   },
+   {
+    "part": "part-3-templates",
+    "rules": "12",
+    "open": "0",
+    "questions": "9"
+   },
+   {
+    "part": "part-4-requests",
+    "rules": "761",
+    "open": "57",
+    "questions": "565"
+   },
+   {
+    "part": "part-6-vault",
+    "rules": "235",
+    "open": "15",
+    "questions": "144"
+   },
+   {
+    "part": "part-7-contracts",
+    "rules": "18",
+    "open": "14",
+    "questions": "7"
+   },
+   {
+    "part": "part-9-settings",
+    "rules": "96",
+    "open": "27",
+    "questions": "61"
+   },
+   {
+    "part": "screens",
+    "rules": "0",
+    "open": "0",
+    "questions": "6"
+   },
+   {
+    "part": "conventions",
+    "rules": "13",
+    "open": "0",
+    "questions": "4"
+   }
+  ],
+  "questions_open": 275,
+  "one_way_open": 78,
+  "two_way_open": 197,
+  "check_lines": [
+   {
+    "id": "K01",
+    "kind": "block",
+    "count": 0,
+    "first": ""
+   },
+   {
+    "id": "K02",
+    "kind": "block",
+    "count": 0,
+    "first": ""
+   },
+   {
+    "id": "K03",
+    "kind": "block",
+    "count": 0,
+    "first": ""
+   },
+   {
+    "id": "K44",
+    "kind": "block",
+    "count": 0,
+    "first": ""
+   },
+   {
+    "id": "K74",
+    "kind": "block",
+    "count": 0,
+    "first": ""
+   },
+   {
+    "id": "K45",
+    "kind": "block",
+    "count": 0,
+    "first": ""
+   },
+   {
+    "id": "K65",
+    "kind": "block",
+    "count": 0,
+    "first": ""
+   },
+   {
+    "id": "K05",
+    "kind": "block",
+    "count": 0,
+    "first": ""
+   },
+   {
+    "id": "K06",
+    "kind": "block",
+    "count": 0,
+    "first": ""
+   },
+   {
+    "id": "K08",
+    "kind": "block",
+    "count": 0,
+    "first": ""
+   },
+   {
+    "id": "R50",
+    "kind": "report",
+    "count": 885,
+    "first": "feat.chat-flows.scope.four-stored-things-unused actor.clavia actor.clavia actor.docusign-connect actor.docusign-connect"
+   },
+   {
+    "id": "K07",
+    "kind": "block",
+    "count": 0,
+    "first": ""
+   },
+   {
+    "id": "K73",
+    "kind": "block",
+    "count": 0,
+    "first": ""
+   },
+   {
+    "id": "K93",
+    "kind": "block",
+    "count": 0,
+    "first": ""
+   },
+   {
+    "id": "K09",
+    "kind": "block",
+    "count": 0,
+    "first": ""
+   },
+   {
+    "id": "K12",
+    "kind": "block",
+    "count": 0,
+    "first": ""
+   },
+   {
+    "id": "K13",
+    "kind": "block",
+    "count": 0,
+    "first": ""
+   },
+   {
+    "id": "K14",
+    "kind": "block",
+    "count": 0,
+    "first": ""
+   },
+   {
+    "id": "K15",
+    "kind": "block",
+    "count": 0,
+    "first": ""
+   },
+   {
+    "id": "K17",
+    "kind": "block",
+    "count": 0,
+    "first": ""
+   },
+   {
+    "id": "K18",
+    "kind": "block",
+    "count": 0,
+    "first": ""
+   },
+   {
+    "id": "K19",
+    "kind": "block",
+    "count": 0,
+    "first": ""
+   },
+   {
+    "id": "K20",
+    "kind": "block",
+    "count": 0,
+    "first": ""
+   },
+   {
+    "id": "K21",
+    "kind": "block",
+    "count": 0,
+    "first": ""
+   },
+   {
+    "id": "K22",
+    "kind": "block",
+    "count": 0,
+    "first": ""
+   },
+   {
+    "id": "K23",
+    "kind": "block",
+    "count": 0,
+    "first": ""
+   },
+   {
+    "id": "K26",
+    "kind": "block",
+    "count": 0,
+    "first": ""
+   },
+   {
+    "id": "K98",
+    "kind": "block",
+    "count": 0,
+    "first": ""
+   },
+   {
+    "id": "K108",
+    "kind": "block",
+    "count": 0,
+    "first": ""
+   },
+   {
+    "id": "K78",
+    "kind": "block",
+    "count": 0,
+    "first": ""
+   },
+   {
+    "id": "K111",
+    "kind": "block",
+    "count": 0,
+    "first": ""
+   },
+   {
+    "id": "R53",
+    "kind": "report",
+    "count": 0,
+    "first": ""
+   },
+   {
+    "id": "R47",
+    "kind": "report",
+    "count": 0,
+    "first": ""
+   },
+   {
+    "id": "K27",
+    "kind": "block",
+    "count": 0,
+    "first": ""
+   },
+   {
+    "id": "K28",
+    "kind": "block",
+    "count": 0,
+    "first": ""
+   },
+   {
+    "id": "K29",
+    "kind": "block",
+    "count": 0,
+    "first": ""
+   },
+   {
+    "id": "K46",
+    "kind": "block",
+    "count": 0,
+    "first": ""
+   },
+   {
+    "id": "K47",
+    "kind": "block",
+    "count": 0,
+    "first": ""
+   },
+   {
+    "id": "K48",
+    "kind": "block",
+    "count": 0,
+    "first": ""
+   },
+   {
+    "id": "K67",
+    "kind": "block",
+    "count": 0,
+    "first": ""
+   },
+   {
+    "id": "K49",
+    "kind": "block",
+    "count": 0,
+    "first": ""
+   },
+   {
+    "id": "K50",
+    "kind": "block",
+    "count": 0,
+    "first": ""
+   },
+   {
+    "id": "K51",
+    "kind": "block",
+    "count": 0,
+    "first": ""
+   },
+   {
+    "id": "K52",
+    "kind": "block",
+    "count": 0,
+    "first": ""
+   },
+   {
+    "id": "K53",
+    "kind": "block",
+    "count": 0,
+    "first": ""
+   },
+   {
+    "id": "F1",
+    "kind": "block",
+    "count": 0,
+    "first": ""
+   },
+   {
+    "id": "F2",
+    "kind": "block",
+    "count": 0,
+    "first": ""
+   },
+   {
+    "id": "F3",
+    "kind": "block",
+    "count": 0,
+    "first": ""
+   },
+   {
+    "id": "F4",
+    "kind": "block",
+    "count": 0,
+    "first": ""
+   },
+   {
+    "id": "K54",
+    "kind": "block",
+    "count": 0,
+    "first": ""
+   },
+   {
+    "id": "K55",
+    "kind": "block",
+    "count": 0,
+    "first": ""
+   },
+   {
+    "id": "K69",
+    "kind": "block",
+    "count": 0,
+    "first": ""
+   },
+   {
+    "id": "K70",
+    "kind": "block",
+    "count": 0,
+    "first": ""
+   },
+   {
+    "id": "K71",
+    "kind": "block",
+    "count": 0,
+    "first": ""
+   },
+   {
+    "id": "K85",
+    "kind": "block",
+    "count": 0,
+    "first": ""
+   },
+   {
+    "id": "K75",
+    "kind": "block",
+    "count": 0,
+    "first": ""
+   },
+   {
+    "id": "K76",
+    "kind": "block",
+    "count": 0,
+    "first": ""
+   },
+   {
+    "id": "K81",
+    "kind": "block",
+    "count": 0,
+    "first": ""
+   },
+   {
+    "id": "K72",
+    "kind": "block",
+    "count": 0,
+    "first": ""
+   },
+   {
+    "id": "K89",
+    "kind": "block",
+    "count": 0,
+    "first": ""
+   },
+   {
+    "id": "K90",
+    "kind": "block",
+    "count": 0,
+    "first": ""
+   },
+   {
+    "id": "K56",
+    "kind": "block",
+    "count": 0,
+    "first": ""
+   },
+   {
+    "id": "R29",
+    "kind": "report",
+    "count": 14,
+    "first": "legal-activity.legal-intake-update-field.t.row-mark-completed legal-activity.legal-intake-update-field.t.row-reopen legal-activity.legal-intake-update-field.t.status-option-cancelled legal-document.delete.t.delete-question legal-document.open-in-editor.t.menu-item"
+   },
+   {
+    "id": "K57",
+    "kind": "block",
+    "count": 0,
+    "first": ""
+   },
+   {
+    "id": "K68",
+    "kind": "block",
+    "count": 0,
+    "first": ""
+   },
+   {
+    "id": "K58",
+    "kind": "block",
+    "count": 0,
+    "first": ""
+   },
+   {
+    "id": "K59",
+    "kind": "block",
+    "count": 0,
+    "first": ""
+   },
+   {
+    "id": "K60",
+    "kind": "block",
+    "count": 0,
+    "first": ""
+   },
+   {
+    "id": "K66",
+    "kind": "block",
+    "count": 0,
+    "first": ""
+   },
+   {
+    "id": "K61",
+    "kind": "block",
+    "count": 0,
+    "first": ""
+   },
+   {
+    "id": "K62",
+    "kind": "block",
+    "count": 0,
+    "first": ""
+   },
+   {
+    "id": "K63",
+    "kind": "block",
+    "count": 0,
+    "first": ""
+   },
+   {
+    "id": "R44",
+    "kind": "report",
+    "count": 2,
+    "first": "legal-repository-document.keep.seven-years-after-expiry obj-lb-request.keep.for-ever"
+   },
+   {
+    "id": "R51",
+    "kind": "report",
+    "count": 42,
+    "first": "conv.money.r.a-money-figure-is-a-dollar-sign-and-two-decimals canvas.open-an-output-from-its-card.r.a-memo-or-an-issues-list-carries-its-redline chat-thread.ask.r.the-trace-is-written-into-the-code chat-turn.r.the-cost-is-worked-out-from-the-length-of-the-answer chat-turn.r.a-turn-has-no-id"
+   },
+   {
+    "id": "R52",
+    "kind": "report",
+    "count": 87,
+    "first": "feat.chat-ask.scope.apps feat.chat-ask.scope.composer feat.chat-ask.scope.cost feat.chat-ask.scope.model-picker feat.chat-ask.scope.no-model"
+   },
+   {
+    "id": "K64",
+    "kind": "block",
+    "count": 0,
+    "first": ""
+   },
+   {
+    "id": "K32",
+    "kind": "block",
+    "count": 0,
+    "first": ""
+   },
+   {
+    "id": "K42",
+    "kind": "block",
+    "count": 0,
+    "first": ""
+   },
+   {
+    "id": "K43",
+    "kind": "block",
+    "count": 0,
+    "first": ""
+   },
+   {
+    "id": "K36",
+    "kind": "block",
+    "count": 0,
+    "first": ""
+   },
+   {
+    "id": "INV1",
+    "kind": "block",
+    "count": 0,
+    "first": "skipped: no --inventory given"
+   },
+   {
+    "id": "INV2",
+    "kind": "block",
+    "count": 0,
+    "first": "skipped: no --inventory given"
+   },
+   {
+    "id": "INV3",
+    "kind": "block",
+    "count": 0,
+    "first": "skipped: no --inventory given"
+   },
+   {
+    "id": "INV4",
+    "kind": "block",
+    "count": 0,
+    "first": "skipped: no --inventory given"
+   },
+   {
+    "id": "INV5",
+    "kind": "block",
+    "count": 0,
+    "first": "skipped: no --inventory given"
+   },
+   {
+    "id": "R01",
+    "kind": "report",
+    "count": 545,
+    "first": "chat-thread.r.when-the-words-are-read-wrongly conv.deleted-link.r.a-name-still-loading-shows-no-name conv.deleted-link.r.a-person-with-no-name-reads-unknown-user conv.messages.r.every-message-uses-the-one-message-area conv.messages.r.repository-messages-copy-intakes"
+   },
+   {
+    "id": "R03",
+    "kind": "report",
+    "count": 4,
+    "first": "obj-lb-playbook.lb-playbook-import-from-eb~obj-lb-contract-review-clause.l.playbook-clause chat-thread.build-a-deal-review-pack~chat-turn.s.running legal-template.open-in-editor~kind.legal-template-editor.sharepoint legal-template.open-in-editor~kind.legal-template-editor.google"
+   },
+   {
+    "id": "R04",
+    "kind": "report",
+    "count": 1077,
+    "first": "conv.deleted-link.r.a-deleted-link-reads-as-deleted conv.deleted-link.r.a-person-with-no-name-reads-unknown-user conv.deleted-link.r.a-name-still-loading-shows-no-name conv.messages.r.every-message-uses-the-one-message-area conv.messages.r.repository-messages-copy-intakes"
+   },
+   {
+    "id": "R05",
+    "kind": "report",
+    "count": 5,
+    "first": "conflict=6 decided=984 removed=186 today=220 unknown=170"
+   },
+   {
+    "id": "R06",
+    "kind": "report",
+    "count": 78,
+    "first": "q.canvas-what-a-reload-keeps q.canvas-citation-chips-on-export q.canvas-citation-a-reader-who-may-not-open-the-source q.canvas-a-redline-tag-writes-to-intake q.canvas-accept-all-also-takes-the-persons-own-edits"
+   },
+   {
+    "id": "R07",
+    "kind": "report",
+    "count": 0,
+    "first": ""
+   },
+   {
+    "id": "R08",
+    "kind": "report",
+    "count": 0,
+    "first": ""
+   },
+   {
+    "id": "R09",
+    "kind": "report",
+    "count": 0,
+    "first": ""
+   },
+   {
+    "id": "R13",
+    "kind": "report",
+    "count": 36,
+    "first": "chat-thread.start chat-turn.build-a-calendar chat-turn.build-a-deck chat-turn.build-a-table chat-turn.build-an-actionables-inbox"
+   },
+   {
+    "id": "R14",
+    "kind": "report",
+    "count": 0,
+    "first": ""
+   },
+   {
+    "id": "R31",
+    "kind": "report",
+    "count": 16,
+    "first": "legal-activity.history.thread legal-comment.history.activity-line legal-document.history.version-line legal-email.history.activity-line legal-request.history.activity"
+   },
+   {
+    "id": "R15",
+    "kind": "report",
+    "count": 17,
+    "first": "legal-activity.legal-intake-update-field.r.a-move-backwards-warns-the-person-first legal-activity.legal-intake-update-field.r.a-waiting-side-needs-the-waiting-status legal-activity.legal-intake-update-field.r.cancelled-comes-from-the-early-statuses-and-never-from-the-finished-one legal-activity.legal-intake-update-field.r.done-is-the-end-and-nothing-reopens-it legal-activity.legal-intake-update-field~legal-request.l.followers"
+   },
+   {
+    "id": "R43",
+    "kind": "report",
+    "count": 3,
+    "first": "changes/done/chg.2026-10-30.one-empty-state.md changes/done/chg.2026-11-02.playbook-comments.md changes/done/chg.2026-11-06.lb-498-reopen-playbook-thread.md"
+   },
+   {
+    "id": "R45",
+    "kind": "report",
+    "count": 6,
+    "first": "q.canvas-track-changes-starts-on-for-which-documents q.chat-thread-which-playbook-a-summary-memo-or-list-uses q.legal-activity-mail-a-shared-document-is-emailed-with-its-file q.legal-request-mail-a-mail-that-is-not-for-legal q.legal-request-mail-a-thread-with-two-requests"
+   },
+   {
+    "id": "R41",
+    "kind": "report",
+    "count": 0,
+    "first": ""
+   },
+   {
+    "id": "R16",
+    "kind": "report",
+    "count": 19,
+    "first": "dec.2026-10-29.only-the-legal-side-may-be-given-a-request dec.2026-10-30.delete-is-reversible-for-now dec.2026-10-31.comment-word-sync-in-full dec.2026-10-31.legal-request-where-the-read-boundary-sits dec.2026-10-31.playbook-sharing-follows-the-enterprise-chat"
+   },
+   {
+    "id": "R17",
+    "kind": "report",
+    "count": 203,
+    "first": "dec.2026-10-28.delete-is-a-hard-delete dec.2026-10-28.history-keeps-a-name-until-erasure dec.2026-10-28.history-keeps-a-name-until-erasure dec.2026-10-28.history-keeps-a-name-until-erasure dec.2026-10-28.history-keeps-a-name-until-erasure"
+   },
+   {
+    "id": "R18",
+    "kind": "report",
+    "count": 31,
+    "first": "dec.2026-10-29.nothing-is-masked-access-is-the-protection dec.2026-10-31.intake-people-are-platform-users dec.2026-10-31.legal-request-where-the-read-boundary-sits dec.2026-10-31.playbook-sharing-follows-the-enterprise-chat dec.2026-10-31.simple-request-accessibility"
+   },
+   {
+    "id": "R19",
+    "kind": "report",
+    "count": 1,
+    "first": "dec.2026-10-29.a-stale-write-is-refused"
+   },
+   {
+    "id": "R38",
+    "kind": "report",
+    "count": 99,
+    "first": "duty.intake-keep-request legal-activity.history.thread legal-activity.keep.with-request legal-activity.r.a-thread-row-is-kept-whole-and-for-ever legal-comment.keep.with-request"
+   },
+   {
+    "id": "R20",
+    "kind": "report",
+    "count": 181,
+    "first": "ai-agent-user-setting.r.the-chat-reads-the-profile ai-agent-user-setting.save-profile-field.r.names-trimmed-instructions-as-typed canvas.export-a-document.r.a-chip-is-kept-as-a-footnote-when-the-work-leaves canvas.open-request.r.a-request-conversation-opens-its-own-draft canvas.open-request.r.an-empty-draft-says-the-request-takes-shape-here"
+   },
+   {
+    "id": "R21",
+    "kind": "report",
+    "count": 3,
+    "first": "legal-activity.post-update-to-channel.r.an-update-that-cannot-be-posted legal-email.r.never-sends-only-drafts legal-repository-document.set-terminated.r.the-dropdown-has-three-choices"
+   },
+   {
+    "id": "R22",
+    "kind": "report",
+    "count": 61,
+    "first": "chat-thread.r.chat-does-what-the-ai-flows-do legal-activity.legal-intake-change-deal-team.r.records-the-person-their-title-and-side legal-activity.r.the-routing-line-is-kept-and-not-shown legal-comment.r.old-assigned-threads-are-tagged-once legal-comment.r.phase-1-comments-are-read-only"
+   },
+   {
+    "id": "R24",
+    "kind": "report",
+    "count": 5,
+    "first": "legal-document.delete~legal-comment.l.document legal-repository-document.erase-after-retention~legal-repository-import.l.document legal-request.delete~legal-activity.l.request legal-request.delete~legal-comment.l.request legal-request.delete~legal-document.l.request"
+   },
+   {
+    "id": "R25",
+    "kind": "report",
+    "count": 0,
+    "first": ""
+   },
+   {
+    "id": "R26",
+    "kind": "report",
+    "count": 4,
+    "first": "chat-turn.show-proposals-on-a-document.r.a-document-opened-to-edit-is-untouched legal-intake-settings.legal-intake-create-request.r.routing-sets-an-owner-and-not-the-status legal-repository-document.r.an-older-clavia-document-has-no-request legal-repository-document.r.the-keys-the-request-does-not-give"
+   },
+   {
+    "id": "R27",
+    "kind": "report",
+    "count": 2,
+    "first": "dec.2026-11-21.another-writer-is-offered-to-the-deal-team dec.2026-11-21.another-writer-is-offered-to-the-deal-team"
+   },
+   {
+    "id": "R28",
+    "kind": "report",
+    "count": 4,
+    "first": "legal-document legal-email obj-lb-document-version skill"
+   },
+   {
+    "id": "R30",
+    "kind": "report",
+    "count": 6,
+    "first": "chat-thread.remove~obj-lb-playbook.l.chat legal-document.delete~legal-document.l.artifact legal-request.delete~legal-activity.l.request legal-request.delete~legal-comment.l.request legal-request.delete~legal-document.l.request"
+   },
+   {
+    "id": "R32",
+    "kind": "report",
+    "count": 179,
+    "first": "decisions/dec.2026-10-29.kept-for-ever-and-only-free-text-masked.md:21 decisions/dec.2026-10-29.masked-text-reads-masked-once-done.md:14 decisions/dec.2026-11-05.a-draft-declares-no-deal-and-draft-files.md:36 decisions/dec.2026-11-10.an-edit-clears-a-versions-approval.md:57 decisions/dec.2026-11-11.a-request-delete-is-refused-until-every-copy-can-be-erased.md:59"
+   },
+   {
+    "id": "R34",
+    "kind": "report",
+    "count": 1,
+    "first": "check-crashed"
+   },
+   {
+    "id": "R39",
+    "kind": "report",
+    "count": 24,
+    "first": "chat-thread.ask legal-activity.legal-intake-add-note legal-activity.legal-intake-update-field legal-activity.post-update-to-channel legal-activity.send-reply-to-channel"
+   },
+   {
+    "id": "J1",
+    "kind": "block",
+    "count": 0,
+    "first": ""
+   },
+   {
+    "id": "J2",
+    "kind": "block",
+    "count": 0,
+    "first": ""
+   },
+   {
+    "id": "J3",
+    "kind": "block",
+    "count": 0,
+    "first": ""
+   },
+   {
+    "id": "J4",
+    "kind": "block",
+    "count": 0,
+    "first": ""
+   },
+   {
+    "id": "J5",
+    "kind": "block",
+    "count": 0,
+    "first": ""
+   },
+   {
+    "id": "J6",
+    "kind": "block",
+    "count": 0,
+    "first": ""
+   },
+   {
+    "id": "J7",
+    "kind": "block",
+    "count": 0,
+    "first": ""
+   },
+   {
+    "id": "J8",
+    "kind": "block",
+    "count": 0,
+    "first": ""
+   },
+   {
+    "id": "J9",
+    "kind": "block",
+    "count": 0,
+    "first": ""
+   },
+   {
+    "id": "R35",
+    "kind": "report",
+    "count": 17,
+    "first": "canvas.close canvas.open-playbook canvas.open-request canvas.set-expanded canvas.set-version"
+   },
+   {
+    "id": "R36",
+    "kind": "report",
+    "count": 0,
+    "first": ""
+   },
+   {
+    "id": "R37",
+    "kind": "report",
+    "count": 0,
+    "first": ""
+   },
+   {
+    "id": "D1",
+    "kind": "block",
+    "count": 0,
+    "first": "skipped: no --done given"
+   },
+   {
+    "id": "D2",
+    "kind": "block",
+    "count": 0,
+    "first": "skipped: no --done given"
+   },
+   {
+    "id": "D3",
+    "kind": "block",
+    "count": 0,
+    "first": "skipped: no --done given"
+   },
+   {
+    "id": "D4",
+    "kind": "block",
+    "count": 0,
+    "first": "skipped: no --done given"
+   },
+   {
+    "id": "D5",
+    "kind": "block",
+    "count": 0,
+    "first": "skipped: no --done given"
+   },
+   {
+    "id": "R10",
+    "kind": "report",
+    "count": 0,
+    "first": "skipped: no --inventory given"
+   },
+   {
+    "id": "R11",
+    "kind": "report",
+    "count": 0,
+    "first": "skipped: no --inventory given"
+   },
+   {
+    "id": "R12",
+    "kind": "report",
+    "count": 0,
+    "first": "skipped: no --inventory given"
+   },
+   {
+    "id": "R23",
+    "kind": "report",
+    "count": 0,
+    "first": "skipped: no --inventory given"
+   },
+   {
+    "id": "R42",
+    "kind": "report",
+    "count": 0,
+    "first": "skipped: no --inventory given"
+   },
+   {
+    "id": "R46",
+    "kind": "report",
+    "count": 0,
+    "first": "skipped: no --inventory given"
+   },
+   {
+    "id": "R40",
+    "kind": "report",
+    "count": 0,
+    "first": "skipped: no --inventory given"
+   },
+   {
+    "id": "R48",
+    "kind": "report",
+    "count": 0,
+    "first": "skipped: no --inventory given"
+   },
+   {
+    "id": "R49",
+    "kind": "report",
+    "count": 0,
+    "first": "skipped: no --inventory given"
+   }
+  ],
+  "check_block": 0,
+  "check_report": 32,
+  "things_without_feature": 3,
+  "too_big_actions": [
+   "chat-thread.ask",
+   "legal-activity.legal-intake-add-note",
+   "legal-activity.legal-intake-update-field",
+   "legal-activity.post-update-to-channel",
+   "legal-activity.send-reply-to-channel",
+   "legal-activity.take-channel-reply",
+   "legal-comment.sync-comment",
+   "legal-document.apply-suggestion",
+   "legal-document.ask-in-pane",
+   "legal-document.edit-in-place",
+   "legal-document.open-in-editor",
+   "legal-document.run-playbook",
+   "legal-email.create",
+   "legal-intake-settings.connect-slack",
+   "legal-intake-settings.legal-intake-create-request",
+   "legal-request.answer-update-ask",
+   "legal-request.legal-intake-update-draft",
+   "legal-request.post-request-created-message",
+   "legal-request.raise-from-channel",
+   "legal-request.submit-slack-form",
+   "obj-lb-playbook-version.lb-playbook-publish",
+   "obj-lb-playbook.lb-playbook-archive-delete",
+   "obj-lb-playbook.lb-playbook-duplicate",
+   "obj-lb-playbook.lb-playbook-import-from-eb"
+  ]
+ },
+ "features": [
+  {
+   "id": "feat.chat-ask",
+   "name": "Ask Clavia",
+   "part": "part-1-chat",
+   "depth": "full",
+   "in_or_out": "in",
+   "things": 2,
+   "actions": 35,
+   "rules": {
+    "decided": 72,
+    "removed": 8,
+    "today": 36,
+    "unknown": 46
+   },
+   "gaps": {
+    "privacy": 1,
+    "normal": 33
+   },
+   "slices": 38,
+   "proofs_pass": 0,
+   "proofs_fail": 0,
+   "proofs_not_run": 0,
+   "tickets_done": 0,
+   "tickets_open": 27
+  },
+  {
+   "id": "feat.chat-threads",
+   "name": "Your conversations",
+   "part": "part-1-chat",
+   "depth": "full",
+   "in_or_out": "in",
+   "things": 1,
+   "actions": 16,
+   "rules": {
+    "decided": 39,
+    "removed": 8,
+    "today": 35,
+    "unknown": 16
+   },
+   "gaps": {
+    "privacy": 1,
+    "normal": 13
+   },
+   "slices": 17,
+   "proofs_pass": 0,
+   "proofs_fail": 0,
+   "proofs_not_run": 0,
+   "tickets_done": 0,
+   "tickets_open": 9
+  },
+  {
+   "id": "feat.chat-flows",
+   "name": "Every AI flow starts here",
+   "part": "part-1-chat",
+   "depth": "full",
+   "in_or_out": "in",
+   "things": 3,
+   "actions": 50,
+   "rules": {
+    "decided": 103,
+    "today": 62,
+    "unknown": 56,
+    "removed": 14,
+    "conflict": 1
+   },
+   "gaps": {
+    "privacy": 1,
+    "normal": 48
+   },
+   "slices": 53,
+   "proofs_pass": 0,
+   "proofs_fail": 0,
+   "proofs_not_run": 0,
+   "tickets_done": 0,
+   "tickets_open": 35
+  },
+  {
+   "id": "feat.chat-canvas",
+   "name": "The canvas beside the conversation",
+   "part": "part-1-chat",
+   "depth": "full",
+   "in_or_out": "in",
+   "things": 1,
+   "actions": 15,
+   "rules": {
+    "decided": 31,
+    "today": 26,
+    "unknown": 10,
+    "removed": 6,
+    "conflict": 1
+   },
+   "gaps": {
+    "normal": 15
+   },
+   "slices": 15,
+   "proofs_pass": 0,
+   "proofs_fail": 0,
+   "proofs_not_run": 0,
+   "tickets_done": 0,
+   "tickets_open": 8
+  },
+  {
+   "id": "feat.intake-list",
+   "name": "Find a request",
+   "part": "part-4-requests",
+   "depth": "medium",
+   "in_or_out": "in",
+   "things": 2,
+   "actions": 36,
+   "rules": {
+    "decided": 219,
+    "today": 19,
+    "removed": 67,
+    "unknown": 39
+   },
+   "gaps": {
+    "privacy": 3,
+    "part-way": 1,
+    "normal": 37
+   },
+   "slices": 37,
+   "proofs_pass": 0,
+   "proofs_fail": 0,
+   "proofs_not_run": 0,
+   "tickets_done": 0,
+   "tickets_open": 14
+  },
+  {
+   "id": "feat.intake-submit",
+   "name": "Submit a request",
+   "part": "part-4-requests",
+   "depth": "full",
+   "in_or_out": "in",
+   "things": 2,
+   "actions": 36,
+   "rules": {
+    "decided": 219,
+    "today": 19,
+    "removed": 67,
+    "unknown": 39
+   },
+   "gaps": {
+    "privacy": 3,
+    "part-way": 1,
+    "normal": 37
+   },
+   "slices": 37,
+   "proofs_pass": 0,
+   "proofs_fail": 0,
+   "proofs_not_run": 0,
+   "tickets_done": 0,
+   "tickets_open": 14
+  },
+  {
+   "id": "feat.intake-triage",
+   "name": "Route it and chase what is missing",
+   "part": "part-4-requests",
+   "depth": "full",
+   "in_or_out": "in",
+   "things": 1,
+   "actions": 8,
+   "rules": {
+    "removed": 54,
+    "decided": 11
+   },
+   "gaps": {
+    "normal": 5
+   },
+   "slices": 6,
+   "proofs_pass": 0,
+   "proofs_fail": 0,
+   "proofs_not_run": 0,
+   "tickets_done": 0,
+   "tickets_open": 0
+  },
+  {
+   "id": "feat.intake-work",
+   "name": "Work a request",
+   "part": "part-4-requests",
+   "depth": "full",
+   "in_or_out": "in",
+   "things": 3,
+   "actions": 16,
+   "rules": {
+    "today": 24,
+    "decided": 104,
+    "unknown": 9,
+    "removed": 81
+   },
+   "gaps": {
+    "privacy": 2,
+    "normal": 23
+   },
+   "slices": 20,
+   "proofs_pass": 0,
+   "proofs_fail": 0,
+   "proofs_not_run": 0,
+   "tickets_done": 0,
+   "tickets_open": 2
+  },
+  {
+   "id": "feat.intake-requester-view",
+   "name": "Requester view",
+   "part": "part-4-requests",
+   "depth": "medium",
+   "in_or_out": "in",
+   "things": 2,
+   "actions": 18,
+   "rules": {
+    "decided": 159,
+    "removed": 41,
+    "today": 18,
+    "unknown": 5
+   },
+   "gaps": {
+    "privacy": 1,
+    "normal": 93
+   },
+   "slices": 68,
+   "proofs_pass": 0,
+   "proofs_fail": 0,
+   "proofs_not_run": 0,
+   "tickets_done": 0,
+   "tickets_open": 0
+  },
+  {
+   "id": "feat.templates-library",
+   "name": "The template library",
+   "part": "part-3-templates",
+   "depth": "unknown (q.templates-depth)",
+   "in_or_out": "in",
+   "things": 1,
+   "actions": 4,
+   "rules": {
+    "decided": 12
+   },
+   "gaps": {},
+   "slices": 0,
+   "proofs_pass": 0,
+   "proofs_fail": 0,
+   "proofs_not_run": 0,
+   "tickets_done": 0,
+   "tickets_open": 0
+  },
+  {
+   "id": "feat.settings-intake",
+   "name": "Intake settings",
+   "part": "part-9-settings",
+   "depth": "unknown (q.settings-depth)",
+   "in_or_out": "in",
+   "things": 1,
+   "actions": 8,
+   "rules": {
+    "today": 13,
+    "decided": 29,
+    "conflict": 5,
+    "unknown": 18
+   },
+   "gaps": {
+    "normal": 14
+   },
+   "slices": 10,
+   "proofs_pass": 0,
+   "proofs_fail": 0,
+   "proofs_not_run": 0,
+   "tickets_done": 0,
+   "tickets_open": 5
+  },
+  {
+   "id": "feat.settings-app",
+   "name": "The Settings modal",
+   "part": "part-9-settings",
+   "depth": "unknown (q.settings-app-depth)",
+   "in_or_out": "in",
+   "things": 4,
+   "actions": 13,
+   "rules": {
+    "decided": 50,
+    "unknown": 22,
+    "today": 19,
+    "conflict": 5
+   },
+   "gaps": {
+    "normal": 16
+   },
+   "slices": 11,
+   "proofs_pass": 0,
+   "proofs_fail": 0,
+   "proofs_not_run": 0,
+   "tickets_done": 0,
+   "tickets_open": 5
+  },
+  {
+   "id": "feat.intake-documents",
+   "name": "A request's documents",
+   "part": "part-4-requests",
+   "depth": "small",
+   "in_or_out": "in",
+   "things": 3,
+   "actions": 28,
+   "rules": {
+    "decided": 182,
+    "removed": 78,
+    "today": 18,
+    "unknown": 5
+   },
+   "gaps": {
+    "privacy": 1,
+    "normal": 104
+   },
+   "slices": 75,
+   "proofs_pass": 0,
+   "proofs_fail": 0,
+   "proofs_not_run": 0,
+   "tickets_done": 0,
+   "tickets_open": 0
+  },
+  {
+   "id": "feat.request-doc-playbook-ask",
+   "name": "Playbook and Ask Clavia beside a request's document",
+   "part": "part-4-requests",
+   "depth": "medium",
+   "in_or_out": "in",
+   "things": 1,
+   "actions": 17,
+   "rules": {
+    "decided": 152,
+    "removed": 19,
+    "today": 18,
+    "unknown": 5
+   },
+   "gaps": {
+    "privacy": 1,
+    "normal": 92
+   },
+   "slices": 67,
+   "proofs_pass": 0,
+   "proofs_fail": 0,
+   "proofs_not_run": 0,
+   "tickets_done": 0,
+   "tickets_open": 0
+  },
+  {
+   "id": "feat.web-review-redline",
+   "name": "Redline a contract on the web Review screen",
+   "part": "part-7-contracts",
+   "depth": "unknown (q.web-review-redline-depth)",
+   "in_or_out": "in",
+   "things": 2,
+   "actions": 7,
+   "rules": {
+    "today": 5,
+    "unknown": 13
+   },
+   "gaps": {},
+   "slices": 0,
+   "proofs_pass": 0,
+   "proofs_fail": 0,
+   "proofs_not_run": 0,
+   "tickets_done": 0,
+   "tickets_open": 0
+  },
+  {
+   "id": "feat.every-version-editable",
+   "name": "Every version of a document is editable",
+   "part": "part-4-requests",
+   "depth": "full (dec.2026-11-11.every-version-editable-depth)",
+   "in_or_out": "in",
+   "things": 2,
+   "actions": 18,
+   "rules": {
+    "today": 21,
+    "decided": 191,
+    "unknown": 9,
+    "removed": 19
+   },
+   "gaps": {
+    "privacy": 1,
+    "normal": 96
+   },
+   "slices": 72,
+   "proofs_pass": 0,
+   "proofs_fail": 0,
+   "proofs_not_run": 0,
+   "tickets_done": 0,
+   "tickets_open": 0
+  },
+  {
+   "id": "feat.intake-channels",
+   "name": "An ask becomes a request from a channel",
+   "part": "part-4-requests",
+   "depth": "full",
+   "in_or_out": "in",
+   "things": 2,
+   "actions": 35,
+   "rules": {
+    "today": 43,
+    "decided": 294,
+    "unknown": 48,
+    "removed": 18
+   },
+   "gaps": {
+    "privacy": 5,
+    "part-way": 1,
+    "normal": 49
+   },
+   "slices": 45,
+   "proofs_pass": 0,
+   "proofs_fail": 0,
+   "proofs_not_run": 0,
+   "tickets_done": 0,
+   "tickets_open": 16
+  },
+  {
+   "id": "feat.playbooks-list",
+   "name": "Find a playbook",
+   "part": "part-2-playbooks",
+   "depth": "full",
+   "in_or_out": "in",
+   "things": 1,
+   "actions": 14,
+   "rules": {
+    "removed": 15,
+    "today": 35,
+    "decided": 82,
+    "unknown": 4
+   },
+   "gaps": {
+    "privacy": 1,
+    "normal": 51
+   },
+   "slices": 40,
+   "proofs_pass": 0,
+   "proofs_fail": 0,
+   "proofs_not_run": 0,
+   "tickets_done": 0,
+   "tickets_open": 8
+  },
+  {
+   "id": "feat.playbooks-build",
+   "name": "Build and change a playbook",
+   "part": "part-2-playbooks",
+   "depth": "full",
+   "in_or_out": "in",
+   "things": 2,
+   "actions": 19,
+   "rules": {
+    "removed": 16,
+    "today": 44,
+    "decided": 102,
+    "unknown": 7
+   },
+   "gaps": {
+    "privacy": 1,
+    "normal": 54
+   },
+   "slices": 46,
+   "proofs_pass": 0,
+   "proofs_fail": 0,
+   "proofs_not_run": 0,
+   "tickets_done": 0,
+   "tickets_open": 9
+  },
+  {
+   "id": "feat.playbooks-publish",
+   "name": "Publish a playbook and choose who sees it",
+   "part": "part-2-playbooks",
+   "depth": "full",
+   "in_or_out": "in",
+   "things": 2,
+   "actions": 15,
+   "rules": {
+    "removed": 16,
+    "today": 50,
+    "decided": 90,
+    "unknown": 4
+   },
+   "gaps": {
+    "privacy": 2,
+    "normal": 55
+   },
+   "slices": 41,
+   "proofs_pass": 0,
+   "proofs_fail": 0,
+   "proofs_not_run": 0,
+   "tickets_done": 0,
+   "tickets_open": 8
+  },
+  {
+   "id": "feat.playbooks-archive-and-delete",
+   "name": "Copy, archive, delete and hand over a playbook",
+   "part": "part-2-playbooks",
+   "depth": "full",
+   "in_or_out": "in",
+   "things": 1,
+   "actions": 14,
+   "rules": {
+    "removed": 15,
+    "today": 35,
+    "decided": 82,
+    "unknown": 4
+   },
+   "gaps": {
+    "privacy": 1,
+    "normal": 51
+   },
+   "slices": 40,
+   "proofs_pass": 0,
+   "proofs_fail": 0,
+   "proofs_not_run": 0,
+   "tickets_done": 0,
+   "tickets_open": 8
+  },
+  {
+   "id": "feat.repository-list",
+   "name": "Find a signed document",
+   "part": "part-6-vault",
+   "depth": "full",
+   "in_or_out": "in",
+   "things": 1,
+   "actions": 11,
+   "rules": {
+    "decided": 115,
+    "removed": 19,
+    "unknown": 9
+   },
+   "gaps": {
+    "privacy": 1,
+    "normal": 55
+   },
+   "slices": 37,
+   "proofs_pass": 0,
+   "proofs_fail": 0,
+   "proofs_not_run": 0,
+   "tickets_done": 0,
+   "tickets_open": 9
+  },
+  {
+   "id": "feat.repository-add",
+   "name": "Add signed documents",
+   "part": "part-6-vault",
+   "depth": "full",
+   "in_or_out": "in",
+   "things": 2,
+   "actions": 16,
+   "rules": {
+    "decided": 164,
+    "removed": 26,
+    "unknown": 15
+   },
+   "gaps": {
+    "privacy": 1,
+    "normal": 68
+   },
+   "slices": 45,
+   "proofs_pass": 0,
+   "proofs_fail": 0,
+   "proofs_not_run": 0,
+   "tickets_done": 0,
+   "tickets_open": 13
+  },
+  {
+   "id": "feat.repository-details",
+   "name": "Read and correct one document",
+   "part": "part-6-vault",
+   "depth": "full",
+   "in_or_out": "in",
+   "things": 2,
+   "actions": 12,
+   "rules": {
+    "decided": 134,
+    "removed": 19,
+    "unknown": 9
+   },
+   "gaps": {
+    "privacy": 1,
+    "normal": 61
+   },
+   "slices": 39,
+   "proofs_pass": 0,
+   "proofs_fail": 0,
+   "proofs_not_run": 0,
+   "tickets_done": 0,
+   "tickets_open": 10
+  },
+  {
+   "id": "feat.repository-download-and-delete",
+   "name": "Download and delete",
+   "part": "part-6-vault",
+   "depth": "full",
+   "in_or_out": "in",
+   "things": 1,
+   "actions": 11,
+   "rules": {
+    "decided": 115,
+    "removed": 19,
+    "unknown": 9
+   },
+   "gaps": {
+    "privacy": 1,
+    "normal": 55
+   },
+   "slices": 37,
+   "proofs_pass": 0,
+   "proofs_fail": 0,
+   "proofs_not_run": 0,
+   "tickets_done": 0,
+   "tickets_open": 9
+  }
+ ],
+ "gaps": {
+  "made_at": "2026-11-02T21:26:38Z",
+  "confirmed": 515,
+  "candidate": 0,
+  "dropped": 489,
+  "serious": 10,
+  "by_severity": {
+   "privacy": 10,
+   "part-way": 1,
+   "normal": 504
+  },
+  "by_kind": {
+   "access": 24,
+   "privacy": 1,
+   "rule-differs": 302,
+   "missing-action": 93,
+   "missing-screen-control": 63,
+   "sibling-differs": 8,
+   "marked-not-built": 14,
+   "missing-automation-file": 1,
+   "stale-code": 9
+  },
+  "by_part": {
+   "part-1-chat": 71,
+   "part-2-playbooks": 75,
+   "part-4-requests": 202,
+   "part-6-vault": 93,
+   "part-9-settings": 19,
+   "screens": 54,
+   "unplaced": 1
+  }
+ },
+ "findings": {
+  "total": 183,
+  "by_part": {
+   "before-2026-11-15": {
+    "gap": 13,
+    "stale": 1
+   },
+   "part-1-chat": {
+    "gap": 24,
+    "mismatch": 13,
+    "bug": 1,
+    "stale": 1
+   },
+   "part-2-playbooks": {
+    "access": 1,
+    "withdrawn": 1,
+    "fixed": 1,
+    "book-error": 1,
+    "gap": 1,
+    "privacy": 1,
+    "stale": 6
+   },
+   "part-4-requests": {
+    "gap": 26,
+    "book": 4,
+    "bug": 2,
+    "book-error": 3,
+    "stale": 9
+   },
+   "part-6-vault": {
+    "book-error": 7,
+    "stale": 2,
+    "gap": 19,
+    "mismatch": 6,
+    "proof": 6,
+    "bug": 1,
+    "log": 1
+   },
+   "part-7-contracts": {
+    "stale": 1
+   },
+   "part-9-settings": {
+    "stale": 5,
+    "code-quality": 2,
+    "privacy": 1,
+    "gap": 12,
+    "access": 6,
+    "book-error": 3,
+    "log": 2
+   }
+  }
+ },
+ "proofs": {
+  "total": 669,
+  "pass": 0,
+  "fail": 0,
+  "not_run": 669,
+  "features_to_write": [
+   "feat.chat-ask",
+   "feat.intake-list",
+   "feat.intake-requester-view",
+   "feat.intake-triage",
+   "feat.templates-library"
+  ]
+ },
+ "unknown": {
+  "inventory_days": 3,
+  "as_built_days": null,
+  "things_no_page": 22,
+  "actions_no_page": 143,
+  "not_written": 0,
+  "no_page_first": [
+   "ai-agent",
+   "ai-agent-deployment",
+   "application-details",
+   "chargepoint-document-text",
+   "chargepoint-legal-playbook-final",
+   "customer-profile",
+   "e-ai-agent-conversation-state",
+   "e-artifact-detail",
+   "e-asset",
+   "e-skill-ai-agent",
+   "ms-addin-contract-review",
+   "obj-lb-connector",
+   "obj-lb-contract",
+   "obj-lb-counterparty",
+   "obj-lb-deal",
+   "obj-lb-member",
+   "obj-lb-request-document",
+   "obj-lb-review-batch-answer",
+   "obj-lb-routing-rule",
+   "obj-lb-workspace"
+  ],
+  "book_commits_since_scan": 314,
+  "features_never_reviewed": 25,
+  "nightly": [
+   {
+    "feature": "feat.chat-ask",
+    "last_review": null
+   },
+   {
+    "feature": "feat.chat-canvas",
+    "last_review": null
+   },
+   {
+    "feature": "feat.chat-flows",
+    "last_review": null
+   },
+   {
+    "feature": "feat.chat-threads",
+    "last_review": null
+   },
+   {
+    "feature": "feat.playbooks-archive-and-delete",
+    "last_review": null
+   },
+   {
+    "feature": "feat.playbooks-build",
+    "last_review": null
+   },
+   {
+    "feature": "feat.playbooks-list",
+    "last_review": null
+   },
+   {
+    "feature": "feat.playbooks-publish",
+    "last_review": null
+   },
+   {
+    "feature": "feat.templates-library",
+    "last_review": null
+   },
+   {
+    "feature": "feat.every-version-editable",
+    "last_review": null
+   },
+   {
+    "feature": "feat.intake-channels",
+    "last_review": null
+   },
+   {
+    "feature": "feat.intake-documents",
+    "last_review": null
+   },
+   {
+    "feature": "feat.intake-list",
+    "last_review": null
+   },
+   {
+    "feature": "feat.intake-requester-view",
+    "last_review": null
+   },
+   {
+    "feature": "feat.intake-submit",
+    "last_review": null
+   },
+   {
+    "feature": "feat.intake-triage",
+    "last_review": null
+   },
+   {
+    "feature": "feat.intake-work",
+    "last_review": null
+   },
+   {
+    "feature": "feat.request-doc-playbook-ask",
+    "last_review": null
+   },
+   {
+    "feature": "feat.repository-add",
+    "last_review": null
+   },
+   {
+    "feature": "feat.repository-details",
+    "last_review": null
+   },
+   {
+    "feature": "feat.repository-download-and-delete",
+    "last_review": null
+   },
+   {
+    "feature": "feat.repository-list",
+    "last_review": null
+   },
+   {
+    "feature": "feat.web-review-redline",
+    "last_review": null
+   },
+   {
+    "feature": "feat.settings-app",
+    "last_review": null
+   },
+   {
+    "feature": "feat.settings-intake",
+    "last_review": null
+   }
+  ]
+ },
+ "pm": {
+  "questions_open": 275,
+  "ready_to_answer": 310,
+  "ready_by_group": {
+   "product": 261,
+   "engineering": 49
+  },
+  "ready_problem": null,
+  "features_ready_for_edge": [],
+  "one_way_open": 78,
+  "two_way_open": 197,
+  "answers_7_days": 167,
+  "awaiting_pm": 38,
+  "awaiting_pm_oldest_days": 24
+ },
+ "sync": {
+  "missing_ticket": 235,
+  "ticket_no_gap_row": 24,
+  "drift_now": 2,
+  "done_open_on_main": 1,
+  "closed_on_main_ticket_open": 1,
+  "missing_ticket_first": [
+   "slice.activity-approval-withdraw-line-names-who",
+   "slice.activity-field-date-keeps-year",
+   "slice.activity-signing-sent-line-names-signers",
+   "slice.added-heading-look-and-section-numbers",
+   "slice.anchor-clause-itself-split",
+   "slice.apply-suggestion-late-comment",
+   "slice.ask-chip-split-clause",
+   "slice.ask-clavia-clause-chip",
+   "slice.ask-clavia-thoughts-summary",
+   "slice.ask-stale-chip-and-stalled-tool",
+   "slice.ask-web-host-clienttools-drops-pending-calls",
+   "slice.ask-web-host-goto-ignores-strict",
+   "slice.b1-11-a-changed-clause-is-refused",
+   "slice.b4-1-one-run-at-a-time",
+   "slice.canvas-building-card-layout",
+   "slice.canvas-open-request-card",
+   "slice.canvas-request-card-fits-narrow",
+   "slice.canvas-set-width-request-doc-pane",
+   "slice.canvas-width-default",
+   "slice.chat-ask-composer-control-places"
+  ],
+  "ticket_no_gap_row_first": [
+   "LB-920",
+   "LB-1024",
+   "LB-1013",
+   "LB-1025",
+   "LB-1026",
+   "LB-1014",
+   "LB-752",
+   "LB-1001",
+   "LB-1003",
+   "LB-1004",
+   "LB-1008",
+   "LB-1009",
+   "LB-1005",
+   "LB-1006",
+   "LB-1010",
+   "LB-1011",
+   "LB-1007",
+   "LB-1002",
+   "LB-1015",
+   "LB-1017"
+  ],
+  "drift_now_first": [
+   "LB-766: the gap row is closed, Atlas has not reached Done",
+   "LB-769: atlas says Done, the gap row is still open"
+  ],
+  "done_open_on_main_first": [
+   "LB-769"
+  ],
+  "closed_on_main_ticket_open_first": [
+   "LB-766"
+  ],
+  "total": 261,
+  "tickets_read": 357,
+  "by_status": {
+   "awaiting-pm": 38,
+   "dev-blocked": 1,
+   "dev-review": 5,
+   "dev-todo": 62,
+   "done": 63,
+   "in-dev": 3,
+   "in-qa": 172,
+   "unknown:Backlog": 3,
+   "unknown:Canceled": 6,
+   "unknown:Duplicate": 2,
+   "unknown:In Design": 1,
+   "unknown:Research": 1
+  },
+  "awaiting_pm": 38,
+  "awaiting_pm_oldest_days": 24
+ },
+ "stale_files": [],
+ "skill_todo_open": 460,
+ "progress": {
+  "person_steps": 1,
+  "questions_asked": 710,
+  "proofs_first_time": 0,
+  "proofs_run": 0
+ },
+ "sources": {
+  "book": "<book>/generated/coverage.md, <book>/generated/questions.md, write-prd check.py and levels.py",
+  "features": "<book>/part-0-front/features.md, each feature page, gaps.json, tracker.json",
+  "gaps": "<work>/gaps/gaps.json",
+  "findings": "<work>/findings/*.md",
+  "proofs": "<book>/proofs.md",
+  "unknown": "<work>/inventory.json, book page ids, git log",
+  "pm": "<book>/generated/questions.md, <work>/pm/answers.md, tracker.json; ready_to_answer from pm-loop next_questions.py",
+  "sync": "tracker.json (or tracker-*.json) and lead-loop reconcile, on the working copy and on origin/main",
+  "stale_files": "git log",
+  "progress": "<work>/next-step/log.jsonl, <work>/pm/answers.md, <work>/slices/*/questions.md and proof-results.md"
+ },
+ "last": {}
+}

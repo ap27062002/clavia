@@ -1,11 +1,11 @@
 ---
 id: book.answer-legal-request-submit-slack-form
 kind: generated
-title: What happens when someone does this: Submit the Slack request form and raise the request from it
+title: What happens when someone does this: Submit the Slack or Teams request form and raise the request from it
 status: generated
 ---
 
-# What happens when: Submit the Slack request form and raise the request from it
+# What happens when: Submit the Slack or Teams request form and raise the request from it
 
 Action `legal-request.submit-slack-form`. Made by `build.py` from the one home of each fact. Do not edit by hand.
 Each line names where its words come from. The action's own page is [part-4-requests/legal-request/submit-slack-form.md](../part-4-requests/legal-request/submit-slack-form.md).
@@ -13,9 +13,9 @@ Each line names where its words come from. The action's own page is [part-4-requ
 ## In short
 
 - **Who may:** Channel (`actor.channel`).
-- **Started from:** Channel (outside); the action Open the Slack request form, from Slack's create shortcut or from Clavia's option.
+- **Started from:** Channel (outside); the action Open the Slack request form, from Slack's create shortcut or from Clavia's option; the action Open the request form inside Teams, from Clavia's option.
 - **Where the code starts it:** `actor.channel`.
-- **Its own rules:** 17 (14 decided, 3 unknown).
+- **Its own rules:** 18 (15 decided, 3 unknown).
 - **Linked things it reaches:** 3 rows. **People part way through:** 0 rows.
 - **At a glance:** legal-document.l.request → keep; legal-request.l.submitter → keep; legal-request.l.templates → keep. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
 
@@ -24,9 +24,11 @@ Each line names where its words come from. The action's own page is [part-4-requ
 Not built yet (`ours: no-code-yet`). The person submits the Slack request form
 (legal-request.open-slack-form). The request is made by the one create run, as for every channel
 ask, with source Slack. Uploaded files become the request's documents, and a chosen template becomes
-its first draft. Then Clavia posts the request-created message in the person's direct message with
-Clavia (legal-request.post-request-created-message), and that direct message is the request's thread
-(legal-request.save-channel-thread.r.a-form-request-is-joined-to-the-dm).
+its first draft. Then Clavia posts the request-created message in the channel thread the form was opened from, when
+the person started there, or else in the person's direct message with Clavia
+(legal-request.post-request-created-message), and that thread or direct message is the request's thread
+(legal-request.save-channel-thread.r.a-form-request-is-joined-to-the-dm,
+dec.2026-11-25.a-form-started-in-a-channel-stays-in-that-thread).
 
 Two of Nishtha Sharma's words met a decision of Apoorva Ankit's, and she answered both on cards on
 2026-11-21. The form raises at once, with no reading shown and no confirm, because the fields are the
@@ -69,8 +71,9 @@ it read and waits. A form with no due date makes a request with no due date, and
 - Example legal-request.submit-slack-form.x.priya-asks-a-question: Given Priya (priya@acme.example, a platform user) opened the Slack form and picked Ask legal a question. When she writes "Can we share the Acme pricing sheet with their auditor under our current NDA?", attaches acme-nda.docx, leaves Due date empty and submits. Then RQ-2160 is made with source Slack, Priya as the submitter, a title made from her words, her full words as the details and as the AI summary, and acme-nda.docx as its one document; RQ-2160 has no due date; Clavia posts the request-created message for RQ-2160 in Priya's direct message with Clavia; read back: the Intake list shows RQ-2160 with Source Slack and No due date in its Due column, after every dated request when sorted by due date and never overdue, and its Documents tab shows acme-nda.docx.
 
 #### legal-request.submit-slack-form.r.a-chosen-template-becomes-the-first-draft · A chosen template becomes the request's first draft
-**When** the form is submitted with one of our templates chosen, **the system shall** make the request's first draft from that template.
+**When** the form is submitted with one of our templates chosen, **the system shall** make the request's first draft from that template's last published version (legal-template.r.drafts-come-from-the-published-version).
 - Status: decided.
+- Uses the test [legal-template-version.c.is-the-last-published](../part-3-templates/legal-template-version/00-about.md) (is the last published version): it has the highest number of its template's versions, and the template is Published. Intake and Use Template draft from this version, and only this one; an Archived template's newest version is offered nowhere
 - Example legal-request.submit-slack-form.x.priya-asks-for-an-nda: Given Priya opened the Slack form and picked Get a contract drafted or reviewed; the workspace has the template Mutual NDA. When she fills Title "NDA with Acme", chooses Mutual NDA, writes Acme Ltd as the counterparty name, sets a due date of 28 November, and submits. Then RQ-2161 is made with the title NDA with Acme, counterparty Acme Ltd, our paper, and a first draft from Mutual NDA; 28 November is kept as the date Priya asked for; read back: RQ-2161's page shows the counterparty Acme Ltd and the first draft from Mutual NDA on its Documents tab.
 
 #### legal-request.submit-slack-form.r.no-due-date-means-none · A form with no due date makes a request with no due date
@@ -105,10 +108,11 @@ it read and waits. A form with no due date makes a request with no due date, and
 - Status: decided; answered: q.legal-request-channel-a-form-file-the-request-cannot-hold.
 - Example legal-request.submit-slack-form.x.a-pdf-of-their-paper: Given Priya picked Get a contract drafted or reviewed and uploaded their paper as a PDF of the Globex MSA. When she submits, and a document cannot be made from the PDF. Then RQ-2162 is made without the file, and the request-created message says the Globex MSA PDF did not come in; read back: RQ-2162's Documents tab is empty.
 
-#### legal-request.submit-slack-form.r.a-template-gone-by-submit · A template deleted while the form was open is named back to the person
-**If** the template the person chose is gone by the time the form is submitted, **then the system shall** keep the form open, say the template is no longer there, and raise nothing.
+#### legal-request.submit-slack-form.r.a-template-gone-by-submit · A template archived or deleted while the form was open is named back to the person
+**If** the template the person chose is Archived or deleted by the time the form is submitted, **then the system shall** keep the form open, say the template is no longer available, and raise nothing. The New Request form in the app does the same (legal-request.r.a-picked-template-that-is-gone).
 - Status: decided; answered: q.legal-request-channel-a-form-template-that-is-gone.
-- Example legal-request.submit-slack-form.x.the-template-is-gone: Given Priya chose MSA on the open form, and Sam then deleted the MSA template. When Priya submits. Then the form stays open and says MSA is no longer there; read back: the Intake list shows no new request.
+- Example legal-request.submit-slack-form.x.the-template-is-gone: Given Priya chose MSA on the open form, and Sam then deleted the MSA template. When Priya submits. Then the form stays open and says MSA is no longer available; read back: the Intake list shows no new request.
+- Example legal-request.submit-slack-form.x.the-template-is-archived: Given Priya chose Mutual NDA on the open Teams form, and Roger then archived Mutual NDA. When Priya submits. Then the form stays open and says Mutual NDA is no longer available; read back: the Intake list shows no new request, and Mutual NDA is no longer in the form's template list when Priya opens it again.
 - Example legal-request.submit-slack-form.x.priya-asks-for-an-nda: Given Priya opened the Slack form and picked Get a contract drafted or reviewed; the workspace has the template Mutual NDA. When she fills Title "NDA with Acme", chooses Mutual NDA, writes Acme Ltd as the counterparty name, sets a due date of 28 November, and submits. Then RQ-2161 is made with the title NDA with Acme, counterparty Acme Ltd, our paper, and a first draft from Mutual NDA; 28 November is kept as the date Priya asked for; read back: RQ-2161's page shows the counterparty Acme Ltd and the first draft from Mutual NDA on its Documents tab.
 
 #### legal-request.submit-slack-form.r.one-submission-makes-one-request · One submission makes one request, however often it is pressed or delivered
@@ -126,6 +130,11 @@ it read and waits. A form with no due date makes a request with no due date, and
 - Status: decided; answered: q.legal-request-channel-who-may-use-the-form.
 - Example legal-request.submit-slack-form.x.priya-asks-a-question: Given Priya (priya@acme.example, a platform user) opened the Slack form and picked Ask legal a question. When she writes "Can we share the Acme pricing sheet with their auditor under our current NDA?", attaches acme-nda.docx, leaves Due date empty and submits. Then RQ-2160 is made with source Slack, Priya as the submitter, a title made from her words, her full words as the details and as the AI summary, and acme-nda.docx as its one document; RQ-2160 has no due date; Clavia posts the request-created message for RQ-2160 in Priya's direct message with Clavia; read back: the Intake list shows RQ-2160 with Source Slack and No due date in its Due column, after every dated request when sorted by due date and never overdue, and its Documents tab shows acme-nda.docx.
 
+#### legal-request.submit-slack-form.r.the-teams-form-submits-the-same-way · The Teams form is submitted as the Slack form is: it raises at once, with no confirm card
+**When** a person submits Clavia's request form inside Teams, **the system shall** raise the request straight away by the rules of this page, with no confirm card: its uploaded files become its documents, a chosen template becomes its first draft, and with no due date it has none, which legal sets later; its source is Teams, and its request-created card goes where legal-request.post-request-created-message.r.where-the-teams-card-goes says: in the post or chat the form was opened from.
+- Status: decided.
+- Example legal-request.submit-slack-form.x.priya-submits-in-teams: Given Priya opened the form from Clavia's option in her 1:1 chat with Clavia and picked Get a contract drafted or reviewed. When she submits the title "Northwind order form", Their paper with Northwind-order-form.docx, the counterparty Northwind, and no due date. Then RQ-2303 is raised at once, with no confirm card, Source Teams, Northwind-order-form.docx as its document and no due date; read back: the Intake list shows RQ-2303 with No due date, and Priya's 1:1 chat with Clavia holds its request-created card.
+
 ## 3. What happens to linked things
 
 ### Links this action changes
@@ -134,7 +143,7 @@ it read and waits. A form with no due date makes a request with no due date, and
   - Rule [legal-request.submit-slack-form.r.uploaded-files-become-documents](../part-4-requests/legal-request/submit-slack-form.md) · Files uploaded on the form become the request's documents (its words are above).
 - **legal-request.l.submitter** (legal-request → unknown): **keep**. A matched sender's platform user is pointed at and never written; a sender no user has is kept as a name and an address, and nothing is pointed at (dec.2026-11-21.anybody-in-the-workspace-may-use-the-form).
   - Rule [legal-request.open-slack-form.r.who-may-use-the-form](../part-4-requests/legal-request/open-slack-form.md) (decided; answered: q.legal-request-channel-who-may-use-the-form): **When** anybody in the connected Slack workspace opens the form, **the system shall** open it for them, match them to a user by address as legal-request.match-channel-sender does for every other doorway, and keep them as a name and an address when no user has it.
-- **legal-request.l.templates** (legal-request → legal-template): **keep**. The chosen template is pointed at and never written; its copy becomes the first draft.
+- **legal-request.l.templates** (legal-request → legal-template): **keep**. The chosen template is pointed at and never written; its last published version becomes the first draft.
   - Rule [legal-request.submit-slack-form.r.a-chosen-template-becomes-the-first-draft](../part-4-requests/legal-request/submit-slack-form.md) · A chosen template becomes the request's first draft (its words are above).
 
 ## 4. People part way through
@@ -160,7 +169,7 @@ History types it writes, and the triggers that listen to them:
 
 - **call-fails**: [legal-request.submit-slack-form.r.a-failed-submit-says-so](../part-4-requests/legal-request/submit-slack-form.md) · A submit whose create run fails says so, and leaves nothing (unknown; open: q.legal-request-channel-a-form-that-fails).
 - **copy**: n/a, a request is never copied.
-- **deleted-link**: [legal-request.submit-slack-form.r.a-template-gone-by-submit](../part-4-requests/legal-request/submit-slack-form.md) · A template deleted while the form was open is named back to the person (decided; answered: q.legal-request-channel-a-form-template-that-is-gone).
+- **deleted-link**: [legal-request.submit-slack-form.r.a-template-gone-by-submit](../part-4-requests/legal-request/submit-slack-form.md) · A template archived or deleted while the form was open is named back to the person (decided; answered: q.legal-request-channel-a-form-template-that-is-gone).
 - **empty-input**: [legal-request.submit-slack-form.r.a-question-with-no-details-is-refused](../part-4-requests/legal-request/submit-slack-form.md) · Ask legal a question with no details is not submitted (decided).
 - **lands-where**: n/a, a request is filed in no folder; it lands in the Intake list and routing picks its owner.
 - **outside**: [legal-request.submit-slack-form.r.submitting-raises-the-request](../part-4-requests/legal-request/submit-slack-form.md) · Submitting the form raises the request, with no reading shown (decided; answered: q.legal-request-channel-the-form-raises-without-a-reading).

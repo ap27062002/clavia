@@ -1,0 +1,21 @@
+/* The Clavia sidebar in Google Docs (LB-1077): the Word pane's Playbook review (review.css,
+   word.css), narrowed to Google's sidebar, which is always 300 px wide
+   (q.google-docs-add-on-sidebar-width: the Apply menu opens over the card, long clause names
+   wrap). Only what 300 px needs is here; every rule is scoped to .gdocs-pane, so the Word pane and
+   a request's document keep their own look. */
+
+.gdocs-pane {
+  width: 100%;
+  min-width: 0;
+}
+
+/* the sidebar's own origin when it is not on the allowed list (GoogleDocsPane, unlistedSidebarOrigin) */
+.gdocs-unlisted {
+  margin: 0;
+  padding: 8px 12px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--muted-foreground);
+  border-bottom: 1px solid var(--border);
+  overflow-wrap: anywhere;
+}

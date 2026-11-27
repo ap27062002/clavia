@@ -41,7 +41,7 @@ draft, a memo, a summary, a comparison and a template are all a Word-like page w
 | kind.chat-job.memo-from-a-document | `memo` | write a memo on a document, in the house format where one is attached — the document editor, with a redline card beside it | planned | chat-thread.write-a-memo-on-a-document | n/a: not written yet | no | n/a: a job is started by a person pressing Send and listens to nothing | n/a: nothing is built, so no code says it; what this job is comes from the Chat PRD, quoted on the rules that carry it |
 | kind.chat-job.issues-list | `issues` | pull the issues out of a document into a table — the table, with a redline card beside it | planned | chat-thread.pull-an-issues-list | n/a: not written yet | no | n/a: a job is started by a person pressing Send and listens to nothing | n/a: nothing is built, so no code says it; what this job is comes from the Chat PRD, quoted on the rules that carry it |
 | kind.chat-job.compare-two-versions | `compare` | diff a counterparty's version against ours and show their edits as tracked changes on ours — the document editor | planned | chat-thread.compare-two-versions | n/a: not written yet | no | n/a: a job is started by a person pressing Send and listens to nothing | n/a: nothing is built, so no code says it; what this job is comes from the Chat PRD, quoted on the rules that carry it |
-| kind.chat-job.template-from-precedents | `template` | build a template from precedents, or from a redline, replacing deal detail with placeholders — the document editor | planned | n/a: no action runs this job yet; whether it gets one is the PM's call | n/a: not written yet | no | n/a: a job is started by a person pressing Send and listens to nothing | n/a: nothing is built, so no code says it; what this job is comes from the Chat PRD, quoted on the rules that carry it |
+| kind.chat-job.template-from-precedents | `template` | build a template from precedents, or from a redline, replacing deal detail with placeholders — the document editor | planned | legal-template.extract or legal-template.describe | n/a: not written yet | no | n/a: a job is started by a person pressing Send and listens to nothing | pm:request-2026-11-26-templates.md "part-1's canvas rule that a template from precedents follows the newest one" |
 | kind.chat-job.renewal-calendar | `calendar` | read term, renewal, notice and option clauses and lay the dates out — the calendar | planned | chat-thread.build-a-renewal-calendar | n/a: not written yet | no | n/a: a job is started by a person pressing Send and listens to nothing | n/a: nothing is built, so no code says it; what this job is comes from the Chat PRD, quoted on the rules that carry it |
 | kind.chat-job.my-actionables | `actionables` | gather the asks that mention the person, wherever they came from — the actionables inbox | planned | chat-thread.gather-my-actionables | n/a: not written yet | no | n/a: a job is started by a person pressing Send and listens to nothing | n/a: nothing is built, so no code says it; what this job is comes from the Chat PRD, quoted on the rules that carry it |
 
@@ -67,6 +67,16 @@ it fills in. Several reach the same job: a pill is a way in, not a thing of its 
 | Issues list from a document | the sample NDA | Pull the issues from this NDA into an issues list. | kind.chat-job.issues-list |
 | Compare two versions | the version we sent and the one that came back marked up | Compare these two versions and redline what changed. | kind.chat-job.compare-two-versions |
 | Template from precedents | three precedents | Create a mutual NDA template from these precedents. | kind.chat-job.template-from-precedents |
+
+**The template-from-precedents job now runs the Templates flows** (the Templates request of 2026-11-26).
+A template from precedents runs Extract when the precedents are
+signed contracts, and Describe when it starts from a redline or the person's words; a skipped wording
+question then keeps what most of the precedents agreed, a tie going to the newest
+(legal-template.extract.r.skipped-is-majority-and-a-tie-is-the-newest), which replaced the canvas
+rule that the template follows the newest one. It writes no template version: what it
+makes is a Draft at v1 (legal-template.r.a-template-clavia-makes-starts-as-a-draft-v1). Drafting from a
+template is not this feature's: section 12 of the request (Use Template) is the Intake part's, as it already
+stands (Hitansh Chandra, 2026-11-27), so its job stays as it was.
 
 Two of the pills carry a job's second way in rather than a job of their own: Template + precedent
 is drafting with something to copy from, and Renewal calendar from uploads is the calendar over

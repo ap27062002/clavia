@@ -1,51 +1,101 @@
 ---
 id: feat.templates-library
 kind: feature
-title: The template library
+title: Publish and keep the library
 part: part-3-templates
-depth: unknown
+depth: full
 status: draft
-actors: [actor.lawyer, actor.clavia]
+actors: [actor.legal-admin, actor.lawyer, actor.requester]
+load: [q.feat-templates-library-load-and-cost]
+cost: [q.feat-templates-library-load-and-cost]
 ---
 
-# The template library
+# Publish and keep the library
 
 ## 1. Job
-When the business asks for something legal has written before, I want our approved wording kept in one place with the blanks named, so a request's first draft starts from our own paper and nobody retypes an NDA.
+When the company's paper changes, I want to publish a template's next version, put away the ones we no longer use, bring one back, copy one, or delete one, so every new document is drafted from the wording legal has approved and nothing else.
 
 ## 2. In and out
-This part was opened on 2026-10-29 by the Intake re-point, which needed the stored template written down because three Legal automations read it. It was not opened by a run of its own, and that is why most of this table is a boundary rather than a scope: what is in is the record and the readers, and what is out is every screen a person would actually use to maintain one.
+This page kept its id when Hitansh Chandra's request of 26 Nov 2026 rescoped it from the stored record alone to the library job (dec.2026-11-26.templates-is-written-from-the-request). Rows the code-era page had are kept as `out` rows, each saying what took its place.
 
 | id | in or out | what | reason | source |
 |---|---|---|---|---|
-| feat.templates-library.scope.the-stored-record | in | the stored template: its key, its wording as ordered paragraphs, the named blanks, which request type it says it is for, and the one flag that decides whether anything will offer it | it is the record three Legal automations read, so the book owes a reader what each column means before it owes anybody a screen; [legal-template/00-about.md](legal-template/00-about.md) is that page and it is the whole of this part today | be:entities/ENTITY_TYPE/legal_template_12.json "An approved template a request's first draft is filled from" |
-| feat.templates-library.scope.live-is-the-only-filter | in | that the live flag is the one column anything filters on, so a template with it unset is invisible to every reader at once | it is the only behaviour of this thing a person can affect, and nothing in the app sets it on the stored record; legal-template.s.live and legal-template.s.not-live carry it | be:entities/ENTITY_TYPE/legal_template_12.json "live" |
-| feat.templates-library.scope.the-four-kinds | in | the four shapes of paper a template says it is: an agreement, an addendum, an order form or a letter | the closed list has its own page, [kinds-legal-template-kind.md](kinds-legal-template-kind.md), and nothing in the app filters or branches on the value, which is worth a reader knowing before they build a filter on it | be:entities/ENTITY_TYPE/legal_template_12.json "kind" |
-| feat.templates-library.scope.who-writes-one | in, as a record of both lists and of neither being picked | who maintains the library, and which of the two lists is it: the stored record that drafts are made from, or the list the Templates screens keep in the browser | the two have no connection at all, and the PM deferred the choice to this chapter on 2026-10-30, so what is in scope is both lists and the consequence of neither being picked: a template added on the Templates screen can never reach a draft, and the browser list is per-person and per-device. q.legal-template-who-writes-one on [legal-template/00-about.md](legal-template/00-about.md) carries the deferral, with legal-template.conflict.screens-read-another-store setting out the split | fe:clavia/data/templateStore.ts "templates: SEED_TEMPLATES," |
-| feat.templates-library.scope.publish-changes-nothing-stored | in | that pressing Publish on a template says it is published and changes one value in the browser's own list, reaching neither the stored record nor anything that reads it | it is the second shape on [not-built-yet.md](../conventions/not-built-yet.md) — a control whose choice looks as though it landed — and on this surface it is the sharpest case of it, because the word published is what a person would rely on to know a template may be used | fe:clavia/templates/TemplatePage.tsx "update(t.id, { status: 'live' })" |
-| feat.templates-library.scope.a-request-first-draft | out | turning a template into a request's first draft, filling its blanks from the request and saving the result as a document | out of scope here: the action that does it is `Legal Document \| Add`, which is a not-written row on [features.md](../part-0-front/features.md) because its page is owed: documents came back into scope on 2026-10-30 under [dec.2026-10-30.intake-documents-back-in](../decisions/dec.2026-10-30.intake-documents-back-in.md), and the seven document pages are a pass of their own. It is also the only thing a stored template is for, which is why this part reads thin | be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_42.json "properties_key" |
-| feat.templates-library.scope.picking-a-type-standard | out | picking the standard template for a request type when nobody chose one | out of scope here: it is a step inside `Legal Intake \| Create Request`, whose page is in part-9-settings because that run owns the number allocator. legal-template.conflict.request-type-is-not-what-picks-one records that the step never reads the request-type column at all | be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_49.json "if (pick && live.contains(pick)) { tplIds = [pick]; picked = pick }" |
-| feat.templates-library.scope.template-screens | out | the Templates screens themselves: the list with its Use, Edit, Duplicate and Delete items, the new-template dialog, and the template page where the wording and the blanks are typed | out of scope this run: there is no screens page for this part, and there cannot honestly be one from the inventory, which holds one control for the whole surface. Writing the screens means reading them off the files, which is a run of its own | fe:clavia/templates/TemplatesListScreen.tsx "{ label: 'Duplicate', onSelect: (row) => duplicate(row.id) }," |
-| feat.templates-library.scope.open-in-word | out | downloading a template for Word from the template page | out of scope this run: it is the one control of this part the inventory holds, it calls nothing and does its work in the browser, and one browser-only control is not a screens page | fe:clavia/templates/TemplatePage.tsx "onClick={toWord}>" |
-| feat.templates-library.scope.picker-on-the-request-form | out | the template picker on the request form, which offers templates to attach when a request is raised | out of scope here: it is a control of the request form and belongs to feat.intake-submit, and it reads the browser's list rather than the stored record, which is the same split as the row above it | fe:clavia/intake/RequestForm.tsx "all.filter((t) => t.status === 'live')" |
-| feat.templates-library.scope.versions | out | earlier versions of a template's wording, and going back to one | out of scope because there is nothing to write: the record keeps one version number on the row and no earlier wording anywhere, so raising the number overwrites what the last one said and there is no version to go back to | be:entities/ENTITY_TYPE/legal_template_12.json "version" |
+| feat.templates-library.scope.the-stored-record | in | the stored template: its name, status, versions, owner, contract type, language, jurisdiction, placeholder style, fields, drafts made, dates, description and wording ([legal-template/00-about.md](legal-template/00-about.md)), and the messages of the request's section 14 | every screen and every flow of this part reads and writes this one record | pm:request-2026-11-26-templates.md "Templates is where the legal team keeps the company's **own standard paper**" |
+| feat.templates-library.scope.statuses | in | three statuses, Draft, Published and Archived; only a published template is offered in Intake and Use Template, and an archived one is read only (dec.2026-11-26.owner-or-legal-admin-publishes) | the status says whether a template may be used | pm:request-2026-11-26-templates.md "Three statuses in this version:" · pm:request-2026-11-26-templates.md "Replace both (Recommended)" |
+| feat.templates-library.scope.status-changes | in | the status changes that make sense, by actions and from the Status cell and the Status row in Details, by the owner or a Legal Admin only; the three changes refused with their messages | a status menu must not offer a change that skips Publish or Restore | pm:request-2026-11-26-templates.md "but only the changes that make sense. By the owner or a Legal Admin only." |
+| feat.templates-library.scope.versions | in | Publish makes the next version from the draft; every published version is kept and opens read only; Intake and Use Template use the last published version (was out: the code keeps one number on the row) | a document must be drafted from wording that has been approved and does not move under it | pm:request-2026-11-26-templates.md "Intake and Use Template always use the **last published version**, never unpublished changes." · pm:request-2026-11-26-templates.md "Into the draft; Publish makes versions (Recommended)" |
+| feat.templates-library.scope.publish | in | the Publish button above the template for the owner and Legal Admins, its three hovers, the small box (first time, replacing, suggestions waiting, already published), and the refusal when another published template has the same name. Only accepted wording is published; an archived template cannot be | publishing is the one act that puts wording in use | pm:request-2026-11-26-templates.md "Publishing makes the next version, sets Published, writes Activity" · pm:request-2026-11-26-templates.md "Only accepted wording is published. Archived templates cannot be published (restore first)." |
+| feat.templates-library.scope.names | in | two published templates never share a name, compared ignoring case and spaces at the ends and checked at Publish; a draft may hold any name; Clavia numbers a name that is taken, Mutual NDA (2) | Intake offers templates by name, so two published ones of one name would be a guess | pm:request-2026-11-26-templates.md "A draft may hold any name; the check is made at Publish." |
+| feat.templates-library.scope.contract-types | in | a template's type is one of the company's contract types, the seven the Repository uses plus Other, from the one list the Repository picks from (dec.2026-11-26.templates-use-the-contract-types, dec.2026-11-26.contract-types-stay-in-part-6). Several published templates may share a type | one list of types across the app, so Intake, Templates and the Repository agree | pm:request-2026-11-26-templates.md "The Repository picks from the same list." · pm:request-2026-11-26-templates.md "Till the time we build settings, please take them from repository." |
+| feat.templates-library.scope.roles | in | who sees and does what (the request's section 3.2): Legal roles create and clone; the owner and Legal Admins change, publish, archive, restore, delete and restore versions; Editors suggest; Commenters comment; everyone sees and uses a published template. Every control shows only to who may use it, and the server checks every action | permissions are a one-way door, and the request settles each | pm:request-2026-11-26-templates.md "Every control is shown only to the people who may use it; the server checks every action." |
+| feat.templates-library.scope.archive | in | Archive from the row ⋯, Name ▾, the Status cell or Details, with no dialog and an Undo; an archived template is read only, offered nowhere, and keeps its versions, comments and activity | the way to take a template out of use, since there is no Unpublish | pm:request-2026-11-26-templates.md "An archived template is read only, offered nowhere (Intake, Use Template), and keeps its versions, comments and activity." |
+| feat.templates-library.scope.restore | in | Restore from the same four places; it always comes back as a draft | a template put away by mistake must be able to come back, and must be published again on purpose | pm:request-2026-11-26-templates.md "It always comes back as a **Draft**." |
+| feat.templates-library.scope.delete | in | Delete from the row ⋯ and Name ▾, any status, by the owner or a Legal Admin: a dialog first, then the template is removed with an Undo while the message shows. Documents already drafted from it are not changed. Once the message goes, it is gone for good with its versions, fields, suggestions, comments, Activity and Word file, and its conversation stays in History (legal-template.delete.r.what-a-delete-takes) | removing paper legal no longer wants, without touching what was drafted from it | pm:request-2026-11-26-templates.md "It is removed from Templates for everyone. Documents already drafted from it are not changed." |
+| feat.templates-library.scope.in-approval | out | the In Approval status | later: feat.templates-library.scope.approval-flow; it returns with the approval flow | pm:request-2026-11-26-templates.md "the **In Approval** status returns." |
+| feat.templates-library.scope.approval-flow | out | an approval before publishing: owners who are not Legal Admins send a template for approval (Settings › Templates › Approval flow) | later: section 15 of the request; in this version the owner or a Legal Admin publishes with no approval | pm:request-2026-11-26-templates.md "Approval before publishing comes later (section 15)." |
+| feat.templates-library.scope.unpublish | out | an Unpublish | the request has none: a template is taken out of use by archiving it | pm:request-2026-11-26-templates.md "There is **no Unpublish**: to take a template out of use, archive it." |
+| feat.templates-library.scope.change-owner | out | changing a template's owner | the owner never changes, and no one may change it | pm:request-2026-11-26-templates.md "No one — the owner never changes" |
+| feat.templates-library.scope.contract-types-in-settings | out | contract types managed in Settings: added, renamed and removed. When it comes, the list moves from part-6-vault to part-9-settings, kept as the person asked | later: section 15 of the request, after the Settings screen for contract types is built; until then the seven plus Other, read from the Repository's list (dec.2026-11-26.contract-types-stay-in-part-6) | pm:request-2026-11-26-templates.md "until then the seven plus Other." · pm:request-2026-11-26-templates.md "But keep note for future please." |
+| feat.templates-library.scope.change-many-at-once | out | changing many templates at once: a company policy change ("payment terms are now 45 days everywhere"), a change in the law across every template, or merging near-duplicate templates into one | later: section 15 of the request | pm:request-2026-11-26-templates.md "a company policy change (" · pm:request-2026-11-26-templates.md "payment terms are now 45 days everywhere" · pm:request-2026-11-26-templates.md "a change in the law across every template, or merging near-duplicate templates into one." |
+| feat.templates-library.scope.live-is-the-only-filter | out | the live flag as the one column anything filters on (was in) | replaced by feat.templates-library.scope.statuses under dec.2026-11-26.owner-or-legal-admin-publishes: Draft, Published and Archived replace the live switch | pm:request-2026-11-26-templates.md "Draft / Published / Archived and versions replace the live switch" |
+| feat.templates-library.scope.the-four-kinds | out | the four kinds of paper, agreement, addendum, order form and letter (was in) | replaced by feat.templates-library.scope.contract-types under dec.2026-11-26.templates-use-the-contract-types | pm:request-2026-11-26-templates.md "contract types (the seven plus Other) replace the four kinds." |
+| feat.templates-library.scope.who-writes-one | out | which list is the library, and who may change it (was in, as a record of both lists) | answered and replaced: the stored object is the library, and the owner or a Legal Admin publishes it (dec.2026-11-26.owner-or-legal-admin-publishes) | pm:request-2026-11-26-templates.md "the owner or a Legal Admin publishes, with no approval in this version" |
+| feat.templates-library.scope.publish-changes-nothing-stored | out | today's Publish, which changes one value in the browser's own list and reaches nothing stored (was in) | replaced by feat.templates-library.scope.publish; the browser-only Publish of today is a finding (f.templates-screens-read-the-browser-list) | fe:clavia/templates/TemplatePage.tsx "update(t.id, { status: 'live' })" |
+| feat.templates-library.scope.template-screens | out | the Templates screens | the reason changed: they are written now, as feat.templates-list and feat.template-page | fe:clavia/templates/TemplatesListScreen.tsx "{ label: 'Duplicate', onSelect: (row) => duplicate(row.id) }," |
+| feat.templates-library.scope.open-in-word | out | opening a template in Word | the reason changed: it is feat.template-word-and-download.scope.open-in-word now | fe:clavia/templates/TemplatePage.tsx "onClick={toWord}>" |
+| feat.templates-library.scope.a-request-first-draft | out | turning a template into a request's first draft | the reason changed: the draft a request gets is part-4's legal-document.add, and Use Template is the Intake part's since 2026-11-27 | be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_42.json "properties_key" |
+| feat.templates-library.scope.picking-a-type-standard | out | picking the standard template for a request type from a map in the automation | the reason changed: the map goes, and Clavia offers the published template that fits the request (dec.2026-11-26.clavia-offers-the-template-that-fits, feat.use-template.scope.submit-with-ai-picks) | be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_49.json "if (pick && live.contains(pick)) { tplIds = [pick]; picked = pick }" |
+| feat.templates-library.scope.picker-on-the-request-form | out | the template picker on the request form | the reason changed: it is part-4's control, and it offers every published template (feat.use-template.scope.intake) | fe:clavia/intake/RequestForm.tsx "all.filter((t) => t.status === 'live')" |
 
 ## 3. How a user does it
-Two steps, and neither has the halves a step row is meant to carry. A step names a screen control and the one action it calls; this part has no screens page to give the first and no action at all to give the second, so both cells say why rather than invent an id. The steps themselves are real: a person does maintain templates, and a person does attach one to a request.
-
 | id | step | screen control | action |
 |---|---|---|---|
-| feat.templates-library.step.maintain-a-template | write a template's wording and its named blanks on the template page, and press Publish to say it may be used | n/a: this part has no screens page, so no control id exists to name here. The inventory holds one control for the whole Templates surface and it calls nothing, which is why feat.templates-library.scope.template-screens leaves the screens out | n/a: nothing in this app writes the stored template, so there is no action to call; what Publish does reach is one value in the browser's own list, which feat.templates-library.scope.publish-changes-nothing-stored carries. What this step will one day write was deferred to this chapter on 2026-10-30, under q.legal-template-who-writes-one, so this cell says what Publish reaches today and nothing about what it ought to reach |
-| feat.templates-library.step.attach-one-to-a-request | pick a template when raising a request, so its wording becomes that request's first draft | n/a: the picker is a control of the request form and belongs to feat.intake-submit, so it is indexed on [screens/part-4-requests.md](../screens/part-4-requests.md) rather than here | n/a: the action is `Legal Document \| Add`, which is a not-written row on [features.md](../part-0-front/features.md) because its page is owed under [dec.2026-10-30.intake-documents-back-in](../decisions/dec.2026-10-30.intake-documents-back-in.md), and which fails before any write in any case |
+| feat.templates-library.step.publish | publish the draft from the Publish box | screen.template-publish-box.publish | legal-template-version.publish |
+| feat.templates-library.step.archive | archive a template from Name ▾ | screen.template-page.archive | legal-template.archive |
+| feat.templates-library.step.restore | restore an archived template as a draft | screen.template-page.restore | legal-template.restore |
+| feat.templates-library.step.status | archive a template from the Status row in Details | screen.template-page.detail-status-option | legal-template.archive |
+| feat.templates-library.step.delete | delete a template in the Delete dialog | screen.template-delete-dialog.delete | legal-template.delete |
 
 ## 4. Work with no screen
-None: nothing runs on its own against a template. The three automations that read one are each started by something else — a request being created, a document being added, or a caller asking for the live list — so each is work of the part that owns it rather than of this one.
+None: no timer or program changes a template's status or versions; each change on this page starts from a person's control.
 
 ## 5. Targets
-None: no target on [goals-duties-cost.md](../part-0-front/goals-duties-cost.md) names a template, and this page does not open one. All three targets written there are about Intake, by that page's own words.
+None: publishing, archiving and cloning have no number set yet; see the load question below.
 
 ## 6. Slices
-None: no slice is written yet; the slices page is not part of the 2026-10-29 run.
+None: the Templates part has no slices yet.
 
 ## 7. Questions about scope
-Depth: unknown, under q.templates-depth on [features.md](../part-0-front/features.md). That question is only how much to write in the meantime. The prior one, q.legal-template-who-writes-one, was closed on 2026-10-30 by being deferred to this chapter: it is answered in form and open in substance, so what there is to write at all is still to be settled here, with this book recording both lists and picking neither. q.legal-template-request-type-picks-nothing is still to be asked, and decides whether the record's own request-type column means anything. Both are on [legal-template/00-about.md](legal-template/00-about.md) and neither is redefined here.
+Depth: full (dec.2026-11-26.templates-depth). q.templates-depth, answered small on 2026-10-30, was replaced by q.templates-full-run.
+
+```question
+id: q.feat-templates-library-load-and-cost
+blocks: [feat.templates-library]
+ask: How many people publish, archive, restore, delete or clone templates at once, how many times a day, and what may one such call cost? Each writes the template row, and Publish also writes a version and checks every published name. The request gives no number.
+options: [5 people at once, 50 calls a day, a call under 0.1 cent; 20 people at once, 500 calls a day, a call under 0.5 cent]
+recommended: 5 people at once, 50 calls a day, a call under 0.1 cent
+default_if_no_answer: 5 people at once, 50 calls a day, a call under 0.1 cent
+door: two-way
+level: main
+who: [engineering]
+status: open
+answer: none
+```
+
+```question
+id: q.legal-template-settings-words-before-settings
+blocks: [legal-template.describe.t.filed-under-other, feat.templates-library.scope.contract-types-in-settings]
+ask: When Clavia files a template under Other, the reply ends "If you need the type, ask a Legal Admin to add it in Settings." (also in Upload's and Extract's replies), but no screen can add a contract type until Settings is built (feat.templates-library.scope.contract-types-in-settings, later). Keep the words now?
+options: [keep the words; the control comes with Settings (recommended) | until Settings is built, say only "If you need the type, ask a Legal Admin." | leave the second sentence out until Settings is built]
+recommended: keep the words; the control comes with Settings
+default_if_no_answer: keep the words; the control comes with Settings
+door: two-way
+level: edge
+who: [product]
+status: answered
+answer: the recommended option, Hitansh Chandra on 2026-11-27 - pm:answers.md "keep the words; the control comes with Settings"
+```
+
+Recommended because they are the request's own words, and the Legal Admin who is asked can add the
+type once the Settings row is built; until then the type is Other, and nothing else is promised.
+

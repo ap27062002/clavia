@@ -29,7 +29,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | page | id | kind | status | rules | open | questions |
 |---|---|---|---|---|---|---|
 | [Actors](part-0-front/actors.md) | book.actors | front | draft | 0 | 0 | 0 |
-| [Features](part-0-front/features.md) | book.features | front | draft | 0 | 0 | 28 |
+| [Features](part-0-front/features.md) | book.features | front | draft | 0 | 0 | 29 |
 | [Glossary](part-0-front/glossary.md) | book.glossary | front | draft | 0 | 0 | 0 |
 | [Goals, duties and cost](part-0-front/goals-duties-cost.md) | book.goals-duties-cost | front | draft | 0 | 0 | 2 |
 | [What Legal Brain is](part-0-front/overview.md) | book.overview | front | draft | 0 | 0 | 0 |
@@ -47,7 +47,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [The jobs Chat does, and the surface each one ends in](part-1-chat/kinds-chat-job.md) | kind.chat-job | kinds | draft | 0 | 0 | 0 |
 | [What the panel beside the chat can be](part-1-chat/kinds-panel-surface.md) | kind.panel-surface | kinds | draft | 0 | 0 | 1 |
 | [Where a step, a result row or a citation says it went](part-1-chat/kinds-trace-source.md) | kind.trace-source | kinds | draft | 0 | 0 | 0 |
-| [Canvas](part-1-chat/canvas/00-about.md) | canvas | thing | draft | 22 | 2 | 44 |
+| [Canvas](part-1-chat/canvas/00-about.md) | canvas | thing | draft | 22 | 1 | 44 |
 | [Close the canvas](part-1-chat/canvas/close.md) | canvas.close | action | draft | 5 | 0 | 0 |
 | [Copy the clean draft or the issues summary, or show the clean copy, from the editor's More menu](part-1-chat/canvas/copy-or-show-a-clean-copy.md) | canvas.copy-or-show-a-clean-copy | action | draft | 2 | 0 | 0 |
 | [Export a document from the editor, as Word with or without its tracked changes, or as PDF](part-1-chat/canvas/export-a-document.md) | canvas.export-a-document | action | draft | 2 | 1 | 0 |
@@ -55,6 +55,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Press an output card under a reply to open its output beside the chat](part-1-chat/canvas/open-an-output-from-its-card.md) | canvas.open-an-output-from-its-card | action | draft | 4 | 0 | 0 |
 | [Open a playbook in the canvas](part-1-chat/canvas/open-playbook.md) | canvas.open-playbook | action | draft | 5 | 0 | 1 |
 | [Open a request draft in the canvas](part-1-chat/canvas/open-request.md) | canvas.open-request | action | draft | 4 | 3 | 2 |
+| [Open a template beside the conversation](part-1-chat/canvas/open-template.md) | canvas.open-template | action | draft | 6 | 0 | 0 |
 | [Press a clause chip, or View playbook clause, to open the clause a claim rests on](part-1-chat/canvas/open-the-clause-a-chip-cites.md) | canvas.open-the-clause-a-chip-cites | action | draft | 3 | 1 | 0 |
 | [Put the canvas full screen, or beside the conversation again](part-1-chat/canvas/set-expanded.md) | canvas.set-expanded | action | draft | 5 | 0 | 1 |
 | [Read an older version in the canvas](part-1-chat/canvas/set-version.md) | canvas.set-version | action | draft | 7 | 2 | 0 |
@@ -63,8 +64,8 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Accept every change, reject every change, or reset the review, from the editor's More menu](part-1-chat/canvas/settle-every-change.md) | canvas.settle-every-change | action | draft | 1 | 0 | 0 |
 | [Turn Show changes or Track changes on or off in the editor](part-1-chat/canvas/switch-show-or-track-changes.md) | canvas.switch-show-or-track-changes | action | draft | 3 | 0 | 0 |
 | [Tag a document to an Intake request from the editor](part-1-chat/canvas/tag-a-document-to-a-request.md) | canvas.tag-a-document-to-a-request | action | draft | 1 | 1 | 0 |
-| [Conversation](part-1-chat/chat-thread/00-about.md) | chat-thread | thing | draft | 30 | 1 | 21 |
-| [Send a message in a conversation, and get the turn it runs](part-1-chat/chat-thread/ask.md) | chat-thread.ask | action | draft | 19 | 10 | 3 |
+| [Conversation](part-1-chat/chat-thread/00-about.md) | chat-thread | thing | draft | 31 | 1 | 22 |
+| [Send a message in a conversation, and get the turn it runs](part-1-chat/chat-thread/ask.md) | chat-thread.ask | action | draft | 20 | 10 | 3 |
 | [Build a deal review pack from a redline: issues table, deck, memo and email](part-1-chat/chat-thread/build-a-deal-review-pack.md) | chat-thread.build-a-deal-review-pack | action | draft | 3 | 0 | 4 |
 | [Build a renewal calendar from the term, renewal, notice and option clauses](part-1-chat/chat-thread/build-a-renewal-calendar.md) | chat-thread.build-a-renewal-calendar | action | draft | 2 | 0 | 16 |
 | [Compare two versions, and show their edits as tracked changes on ours](part-1-chat/chat-thread/compare-two-versions.md) | chat-thread.compare-two-versions | action | draft | 3 | 0 | 4 |
@@ -79,8 +80,9 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Take in a conversation another screen wrote](part-1-chat/chat-thread/seed.md) | chat-thread.seed | action | draft | 3 | 3 | 1 |
 | [Start a conversation from a message](part-1-chat/chat-thread/start.md) | chat-thread.start | action | removed | 4 | 0 | 0 |
 | [Summarise a contract in a Word document](part-1-chat/chat-thread/summarise-a-contract.md) | chat-thread.summarise-a-contract | action | draft | 3 | 0 | 5 |
+| [Open the conversation a template is changed in](part-1-chat/chat-thread/template-thread.md) | chat-thread.template-thread | action | draft | 6 | 0 | 4 |
 | [Write a memo on a document, in the house format](part-1-chat/chat-thread/write-a-memo-on-a-document.md) | chat-thread.write-a-memo-on-a-document | action | draft | 1 | 0 | 5 |
-| [Turn](part-1-chat/chat-turn/00-about.md) | chat-turn | thing | draft | 5 | 4 | 9 |
+| [Turn](part-1-chat/chat-turn/00-about.md) | chat-turn | thing | draft | 19 | 4 | 10 |
 | [Build the renewal calendar a chat job asks for, beside the chat](part-1-chat/chat-turn/build-a-calendar.md) | chat-turn.build-a-calendar | action | draft | 7 | 7 | 3 |
 | [Build the deck a chat job asks for, as the platform's own deck beside the chat](part-1-chat/chat-turn/build-a-deck.md) | chat-turn.build-a-deck | action | draft | 2 | 1 | 1 |
 | [Build the issues table a chat job asks for, as the platform's own table beside the chat](part-1-chat/chat-turn/build-a-table.md) | chat-turn.build-a-table | action | draft | 6 | 1 | 3 |
@@ -91,7 +93,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Hand the agent the redline's review state, so every output agrees with it](part-1-chat/chat-turn/hand-the-review-state-to-the-agent.md) | chat-turn.hand-the-review-state-to-the-agent | action | draft | 2 | 1 | 1 |
 | [Tell the agent's document tool what each job's document holds](part-1-chat/chat-turn/instruct-the-document-tool.md) | chat-turn.instruct-the-document-tool | action | draft | 1 | 0 | 0 |
 | [Show a document with tracked changes beside the chat, for the person to accept or reject one by one](part-1-chat/chat-turn/mark-up-a-document.md) | chat-turn.mark-up-a-document | action | removed | 0 | 0 | 0 |
-| [Press a follow-up under a reply, which sends it as your own message about its own output](part-1-chat/chat-turn/press-a-suggestion.md) | chat-turn.press-a-suggestion | action | draft | 2 | 0 | 0 |
+| [Press a follow-up under a reply, which sends it as your own message about its own output](part-1-chat/chat-turn/press-a-suggestion.md) | chat-turn.press-a-suggestion | action | draft | 3 | 0 | 0 |
 | [Show an output beside the chat, in the platform's viewer inside Clavia's own chat](part-1-chat/chat-turn/show-an-output-beside-the-chat.md) | chat-turn.show-an-output-beside-the-chat | action | draft | 2 | 1 | 1 |
 | [Open a person's own document as it was sent, with proposals that wait until they are applied](part-1-chat/chat-turn/show-proposals-on-a-document.md) | chat-turn.show-proposals-on-a-document | action | draft | 4 | 0 | 0 |
 | [Show a document with tracked changes beside the chat, for the person to accept or reject one by one](part-1-chat/chat-turn/show-tracked-changes-on-a-document.md) | chat-turn.show-tracked-changes-on-a-document | action | draft | 7 | 2 | 2 |
@@ -140,14 +142,68 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 
 | page | id | kind | status | rules | open | questions |
 |---|---|---|---|---|---|---|
-| [The template library](part-3-templates/feature-templates-library.md) | feat.templates-library | feature | draft | 0 | 0 | 0 |
+| [Describe a template](part-3-templates/feature-template-describe.md) | feat.template-describe | feature | draft | 0 | 0 | 1 |
+| [Edit with Chat](part-3-templates/feature-template-edit-with-chat.md) | feat.template-edit-with-chat | feature | draft | 0 | 0 | 1 |
+| [Extract from signed contracts](part-3-templates/feature-template-extract.md) | feat.template-extract | feature | draft | 0 | 0 | 1 |
+| [Read and change one template](part-3-templates/feature-template-page.md) | feat.template-page | feature | draft | 0 | 0 | 1 |
+| [Share, comment and suggest](part-3-templates/feature-template-review.md) | feat.template-review | feature | draft | 0 | 0 | 1 |
+| [Upload templates](part-3-templates/feature-template-upload.md) | feat.template-upload | feature | draft | 0 | 0 | 1 |
+| [Open in Word and Download](part-3-templates/feature-template-word-and-download.md) | feat.template-word-and-download | feature | draft | 0 | 0 | 1 |
+| [Publish and keep the library](part-3-templates/feature-templates-library.md) | feat.templates-library | feature | draft | 0 | 0 | 2 |
+| [Find a template](part-3-templates/feature-templates-list.md) | feat.templates-list | feature | draft | 0 | 0 | 1 |
+| [Templates in Intake](part-3-templates/feature-use-template.md) | feat.use-template | feature | draft | 0 | 0 | 1 |
+| [Template activity events](part-3-templates/kinds-legal-template-activity.md) | kind.legal-template-activity | kinds | draft | 0 | 0 | 0 |
 | [Legal template editor kinds](part-3-templates/kinds-legal-template-editor.md) | kind.legal-template-editor | kinds | draft | 0 | 0 | 0 |
-| [Legal template kinds](part-3-templates/kinds-legal-template-kind.md) | kind.legal-template-kind | kinds | draft | 0 | 0 | 0 |
-| [Legal template](part-3-templates/legal-template/00-about.md) | legal-template | thing | draft | 0 | 0 | 4 |
-| [Add a template to the library](part-3-templates/legal-template/create.md) | legal-template.create | action | draft | 3 | 0 | 1 |
-| [Open a template in Word or Google Docs](part-3-templates/legal-template/open-in-editor.md) | legal-template.open-in-editor | action | draft | 4 | 0 | 1 |
-| [Reclaim an editor session as a new template version](part-3-templates/legal-template/reclaim-as-version.md) | legal-template.reclaim-as-version | action | draft | 2 | 0 | 1 |
-| [Edit a template's wording, or approve it](part-3-templates/legal-template/update.md) | legal-template.update | action | draft | 3 | 0 | 2 |
+| [Legal template kinds](part-3-templates/kinds-legal-template-kind.md) | kind.legal-template-kind | kinds | removed | 0 | 0 | 0 |
+| [Template placeholder styles](part-3-templates/kinds-legal-template-placeholder-style.md) | kind.legal-template-placeholder-style | kinds | draft | 0 | 0 | 0 |
+| [Every card a template flow asks with](part-3-templates/kinds-template-card.md) | kind.template-card | kinds | draft | 0 | 0 | 1 |
+| [The cases Clavia works out before it drafts a template](part-3-templates/kinds-template-case.md) | kind.template-case | kinds | draft | 0 | 0 | 0 |
+| [The seven checks Clavia runs before it shows a draft](part-3-templates/kinds-template-check.md) | kind.template-check | kinds | draft | 0 | 0 | 0 |
+| [The points Clavia settles before drafting any template](part-3-templates/kinds-template-point.md) | kind.template-point | kinds | draft | 0 | 0 | 0 |
+| [Where Clavia's knowledge comes from, in order](part-3-templates/kinds-template-source.md) | kind.template-source | kinds | draft | 0 | 0 | 0 |
+| [The six steps a template flow runs](part-3-templates/kinds-template-step.md) | kind.template-step | kinds | draft | 0 | 0 | 0 |
+| [The eight kinds of suggestion under a template reply](part-3-templates/kinds-template-suggestion.md) | kind.template-suggestion | kinds | draft | 0 | 0 | 0 |
+| [The three groups a value falls in, for what becomes a field](part-3-templates/kinds-template-value-group.md) | kind.template-value-group | kinds | draft | 0 | 0 | 0 |
+| [Legal template](part-3-templates/legal-template/00-about.md) | legal-template | thing | draft | 71 | 1 | 17 |
+| [Archive a template, with Undo](part-3-templates/legal-template/archive.md) | legal-template.archive | action | draft | 7 | 0 | 1 |
+| [Clone a template into a new draft](part-3-templates/legal-template/clone.md) | legal-template.clone | action | draft | 8 | 0 | 1 |
+| [Add a template to the library](part-3-templates/legal-template/create.md) | legal-template.create | action | removed | 3 | 0 | 1 |
+| [Delete a template, after a dialog, with Undo](part-3-templates/legal-template/delete.md) | legal-template.delete | action | draft | 8 | 0 | 4 |
+| [Describe a template and let Clavia draft it](part-3-templates/legal-template/describe.md) | legal-template.describe | action | draft | 57 | 0 | 7 |
+| [Download the filled document from Use Template](part-3-templates/legal-template/download-filled.md) | legal-template.download-filled | action | removed | 3 | 0 | 1 |
+| [Download a template as a .docx](part-3-templates/legal-template/download.md) | legal-template.download | action | draft | 5 | 0 | 1 |
+| [Change a template by asking Clavia in its conversation](part-3-templates/legal-template/edit-with-chat.md) | legal-template.edit-with-chat | action | draft | 33 | 0 | 6 |
+| [Extract a template from signed contracts](part-3-templates/legal-template/extract.md) | legal-template.extract | action | draft | 32 | 0 | 2 |
+| [Fill a template's fields with Clavia on Use Template](part-3-templates/legal-template/fill-with-clavia.md) | legal-template.fill-with-clavia | action | removed | 10 | 0 | 2 |
+| [Create a draft document from a template](part-3-templates/legal-template/make-a-draft.md) | legal-template.make-a-draft | action | removed | 8 | 0 | 2 |
+| [Open a template in Word, in Editing or Reviewing](part-3-templates/legal-template/open-in-editor.md) | legal-template.open-in-editor | action | draft | 10 | 0 | 4 |
+| [Bring a closed Word session's changes into the draft](part-3-templates/legal-template/reclaim-into-the-draft.md) | legal-template.reclaim-into-the-draft | action | draft | 6 | 0 | 2 |
+| [Restore an older version into the draft](part-3-templates/legal-template/restore-a-version.md) | legal-template.restore-a-version | action | draft | 5 | 0 | 1 |
+| [Restore an archived template as a draft](part-3-templates/legal-template/restore.md) | legal-template.restore | action | draft | 3 | 0 | 0 |
+| [Rework a template in its conversation when the change is one of scope](part-3-templates/legal-template/rework-with-chat.md) | legal-template.rework-with-chat | action | draft | 19 | 0 | 1 |
+| [Change a template's type, jurisdiction or language in Details](part-3-templates/legal-template/set-detail.md) | legal-template.set-detail | action | draft | 8 | 0 | 1 |
+| [Choose how a template's placeholders look](part-3-templates/legal-template/set-placeholder-style.md) | legal-template.set-placeholder-style | action | draft | 5 | 0 | 1 |
+| [Share a template as Editor or Commenter](part-3-templates/legal-template/share.md) | legal-template.share | action | draft | 12 | 3 | 5 |
+| [Take a new version of a kept template from an uploaded file or signed contracts](part-3-templates/legal-template/take-a-new-version-from-a-file.md) | legal-template.take-a-new-version-from-a-file | action | draft | 10 | 0 | 3 |
+| [Type into a template's wording, or rename it](part-3-templates/legal-template/update.md) | legal-template.update | action | draft | 15 | 0 | 7 |
+| [Upload existing templates and keep them as they are](part-3-templates/legal-template/upload.md) | legal-template.upload | action | draft | 31 | 0 | 0 |
+| [Template comment thread](part-3-templates/legal-template-comment/00-about.md) | legal-template-comment | thing | draft | 7 | 0 | 3 |
+| [Start a comment thread on a template, on selected words or on the whole template](part-3-templates/legal-template-comment/add.md) | legal-template-comment.add | action | draft | 10 | 0 | 6 |
+| [Delete a comment thread on a template](part-3-templates/legal-template-comment/delete.md) | legal-template-comment.delete | action | draft | 4 | 0 | 2 |
+| [Reopen a resolved comment thread on a template](part-3-templates/legal-template-comment/reopen.md) | legal-template-comment.reopen | action | draft | 1 | 0 | 0 |
+| [Reply in a template's comment thread](part-3-templates/legal-template-comment/reply.md) | legal-template-comment.reply | action | draft | 4 | 0 | 3 |
+| [Resolve a template's comment thread](part-3-templates/legal-template-comment/resolve.md) | legal-template-comment.resolve | action | draft | 2 | 0 | 1 |
+| [Template field](part-3-templates/legal-template-field/00-about.md) | legal-template-field | thing | draft | 12 | 0 | 5 |
+| [Add a field by typing a placeholder](part-3-templates/legal-template-field/add.md) | legal-template-field.add | action | draft | 7 | 0 | 1 |
+| [Delete one placeholder, and its field when it was the last](part-3-templates/legal-template-field/delete-placeholder.md) | legal-template-field.delete-placeholder | action | draft | 5 | 0 | 0 |
+| [Delete a field, turning its placeholders back into words](part-3-templates/legal-template-field/delete.md) | legal-template-field.delete | action | draft | 4 | 0 | 0 |
+| [Rename a field everywhere it is used](part-3-templates/legal-template-field/rename.md) | legal-template-field.rename | action | draft | 6 | 0 | 1 |
+| [Suggested change](part-3-templates/legal-template-suggestion/00-about.md) | legal-template-suggestion | thing | draft | 7 | 0 | 3 |
+| [Accept an Editor's suggested change into the template's draft](part-3-templates/legal-template-suggestion/accept.md) | legal-template-suggestion.accept | action | draft | 9 | 0 | 5 |
+| [Keep an Editor's change to a template as a suggested change](part-3-templates/legal-template-suggestion/create.md) | legal-template-suggestion.create | action | draft | 10 | 0 | 2 |
+| [Reject an Editor's suggested change](part-3-templates/legal-template-suggestion/reject.md) | legal-template-suggestion.reject | action | draft | 2 | 0 | 0 |
+| [Template version](part-3-templates/legal-template-version/00-about.md) | legal-template-version | thing | draft | 5 | 0 | 4 |
+| [Publish a template, making its next version](part-3-templates/legal-template-version/publish.md) | legal-template-version.publish | action | draft | 17 | 1 | 5 |
 
 ## part-4-requests
 
@@ -162,6 +218,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Route it and chase what is missing](part-4-requests/feature-intake-triage.md) | feat.intake-triage | feature | draft | 0 | 0 | 0 |
 | [Work a request](part-4-requests/feature-intake-work.md) | feat.intake-work | feature | draft | 0 | 0 | 0 |
 | [Playbook and Ask Clavia beside a request's document](part-4-requests/feature-request-doc-playbook-ask.md) | feat.request-doc-playbook-ask | feature | draft | 0 | 0 | 0 |
+| [The mail templates Clavia sends from legal's shared address](part-4-requests/kinds-intake-mail-template.md) | kind.intake-mail-template | kinds | draft | 0 | 0 | 0 |
 | [Legal activity events](part-4-requests/kinds-legal-activity-ev.md) | kind.legal-activity-ev | kinds | draft | 0 | 0 | 0 |
 | [Legal comment origin kinds](part-4-requests/kinds-legal-comment-origin.md) | kind.legal-comment-origin | kinds | draft | 0 | 0 | 1 |
 | [Legal document editor kinds](part-4-requests/kinds-legal-document-editor.md) | kind.legal-document-editor | kinds | draft | 0 | 0 | 0 |
@@ -180,12 +237,14 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Say something on a request: a reply the person who asked will read, or a note that stays inside legal](part-4-requests/legal-activity/legal-intake-add-note.md) | legal-activity.legal-intake-add-note | action | draft | 20 | 1 | 5 |
 | [Add a person to a request's deal team, or take them off](part-4-requests/legal-activity/legal-intake-change-deal-team.md) | legal-activity.legal-intake-change-deal-team | action | draft | 6 | 0 | 7 |
 | [Change one field of a request](part-4-requests/legal-activity/legal-intake-update-field.md) | legal-activity.legal-intake-update-field | action | draft | 26 | 0 | 7 |
-| [Post each update the requester view shows into the request's joined Slack thread](part-4-requests/legal-activity/post-update-to-channel.md) | legal-activity.post-update-to-channel | action | draft | 7 | 2 | 5 |
-| [Send legal's reply to the asker out to the joined channel thread or mail](part-4-requests/legal-activity/send-reply-to-channel.md) | legal-activity.send-reply-to-channel | action | draft | 20 | 3 | 11 |
-| [Bring the asker's answer in a joined thread back into the request](part-4-requests/legal-activity/take-channel-reply.md) | legal-activity.take-channel-reply | action | draft | 12 | 2 | 9 |
+| [Show what Clavia sends a person directly, and an @-mention of them, in their Teams Activity feed with a badge](part-4-requests/legal-activity/notify-teams-activity-feed.md) | legal-activity.notify-teams-activity-feed | action | draft | 5 | 0 | 2 |
+| [Post each update the requester view shows into the request's joined Slack thread or Teams conversation, or email it in the request's mail thread](part-4-requests/legal-activity/post-update-to-channel.md) | legal-activity.post-update-to-channel | action | draft | 14 | 3 | 6 |
+| [Send legal's reply to the asker out to the joined channel thread or mail](part-4-requests/legal-activity/send-reply-to-channel.md) | legal-activity.send-reply-to-channel | action | draft | 23 | 3 | 12 |
+| [Bring the asker's answer in a joined thread back into the request](part-4-requests/legal-activity/take-channel-reply.md) | legal-activity.take-channel-reply | action | draft | 19 | 2 | 11 |
+| [Tell a person in Slack and Teams that a request has been assigned to them](part-4-requests/legal-activity/tell-the-assignee.md) | legal-activity.tell-the-assignee | action | draft | 13 | 0 | 8 |
 | [Legal comment](part-4-requests/legal-comment/00-about.md) | legal-comment | thing | draft | 26 | 0 | 31 |
 | [Sync a comment with Word or Google Docs](part-4-requests/legal-comment/sync-comment.md) | legal-comment.sync-comment | action | draft | 20 | 4 | 19 |
-| [Legal document](part-4-requests/legal-document/00-about.md) | legal-document | thing | draft | 14 | 0 | 17 |
+| [Legal document](part-4-requests/legal-document/00-about.md) | legal-document | thing | draft | 14 | 0 | 18 |
 | [Accept or reject the tracked changes in a request's document](part-4-requests/legal-document/accept-reject-change.md) | legal-document.accept-reject-change | action | draft | 6 | 0 | 4 |
 | [Add a document to a request, or a new version to a document, and only a Word .docx](part-4-requests/legal-document/add.md) | legal-document.add | action | draft | 13 | 1 | 11 |
 | [Apply a suggested wording to a clause of a request's document](part-4-requests/legal-document/apply-suggestion.md) | legal-document.apply-suggestion | action | draft | 19 | 1 | 17 |
@@ -207,28 +266,37 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Draft and hand a document email to Outlook](part-4-requests/legal-email/create.md) | legal-email.create | action | draft | 15 | 0 | 12 |
 | [Log a counterparty's reply on the request's thread](part-4-requests/legal-email/log-reply.md) | legal-email.log-reply | action | draft | 3 | 0 | 3 |
 | [Mark an email sent once Outlook's own Sent Items shows it went](part-4-requests/legal-email/mark-sent.md) | legal-email.mark-sent | action | draft | 3 | 0 | 3 |
-| [Legal request](part-4-requests/legal-request/00-about.md) | legal-request | thing | draft | 61 | 1 | 72 |
+| [Legal request](part-4-requests/legal-request/00-about.md) | legal-request | thing | draft | 65 | 1 | 76 |
+| [Answer an edit of the Teams post or Slack message that raised a request with a private note, and change nothing](part-4-requests/legal-request/answer-an-edited-post.md) | legal-request.answer-an-edited-post | action | draft | 7 | 1 | 3 |
 | [Answer a general ask in the thread, and ask whether it did](part-4-requests/legal-request/answer-channel-ask.md) | legal-request.answer-channel-ask | action | draft | 9 | 0 | 4 |
-| [Answer an ask for an update in the joined thread with who has the request and its status](part-4-requests/legal-request/answer-update-ask.md) | legal-request.answer-update-ask | action | draft | 11 | 0 | 6 |
+| [Answer an ask for an update in the joined thread with who has the request and its status](part-4-requests/legal-request/answer-update-ask.md) | legal-request.answer-update-ask | action | draft | 14 | 0 | 7 |
+| [Ask for the details when a mail to legal does not say what is needed](part-4-requests/legal-request/ask-for-mail-details.md) | legal-request.ask-for-mail-details | action | draft | 6 | 3 | 3 |
+| [Ask in the thread for what a contract request is missing, before the confirm](part-4-requests/legal-request/ask-for-missing-details.md) | legal-request.ask-for-missing-details | action | draft | 14 | 0 | 11 |
 | [Delete a request for good](part-4-requests/legal-request/delete.md) | legal-request.delete | action | draft | 7 | 0 | 3 |
 | [Join a second ask from the same person about the same thing to the first request](part-4-requests/legal-request/join-channel-ask.md) | legal-request.join-channel-ask | action | draft | 6 | 1 | 5 |
-| [Make and fill the assistant's draft request in a chat](part-4-requests/legal-request/legal-intake-update-draft.md) | legal-request.legal-intake-update-draft | action | draft | 16 | 0 | 8 |
+| [Make and fill the assistant's draft request in a chat](part-4-requests/legal-request/legal-intake-update-draft.md) | legal-request.legal-intake-update-draft | action | draft | 19 | 0 | 8 |
 | [Lift a wrongly joined ask out into a request of its own](part-4-requests/legal-request/lift-out-joined-ask.md) | legal-request.lift-out-joined-ask | action | draft | 5 | 0 | 2 |
 | [Hear each new message on Gmail](part-4-requests/legal-request/listen-to-gmail.md) | legal-request.listen-to-gmail | action | draft | 3 | 3 | 0 |
 | [Hear each new message on Outlook](part-4-requests/legal-request/listen-to-outlook.md) | legal-request.listen-to-outlook | action | draft | 3 | 3 | 2 |
-| [Hear each new message on Slack](part-4-requests/legal-request/listen-to-slack.md) | legal-request.listen-to-slack | action | draft | 2 | 2 | 0 |
-| [Hear each new message on Teams](part-4-requests/legal-request/listen-to-teams.md) | legal-request.listen-to-teams | action | draft | 2 | 2 | 0 |
-| [Match the sender of a channel ask to an app user](part-4-requests/legal-request/match-channel-sender.md) | legal-request.match-channel-sender | action | draft | 3 | 2 | 2 |
-| [Notice a message in Slack, Teams or a mailbox that may be an ask for legal](part-4-requests/legal-request/notice-channel-ask.md) | legal-request.notice-channel-ask | action | draft | 8 | 2 | 6 |
-| [Offer two ways in when somebody asks Clavia to create a request without saying what it is for](part-4-requests/legal-request/offer-two-ways-to-ask.md) | legal-request.offer-two-ways-to-ask | action | draft | 8 | 0 | 4 |
+| [Hear each new message on Slack](part-4-requests/legal-request/listen-to-slack.md) | legal-request.listen-to-slack | action | draft | 4 | 3 | 1 |
+| [Hear each new message on Teams](part-4-requests/legal-request/listen-to-teams.md) | legal-request.listen-to-teams | action | draft | 3 | 2 | 0 |
+| [Match the sender of a channel ask to an app user](part-4-requests/legal-request/match-channel-sender.md) | legal-request.match-channel-sender | action | draft | 5 | 2 | 4 |
+| [Notice a message in Slack, Teams or a mailbox that may be an ask for legal](part-4-requests/legal-request/notice-channel-ask.md) | legal-request.notice-channel-ask | action | draft | 10 | 2 | 7 |
+| [Offer two ways in when somebody asks Clavia to create a request without saying what it is for](part-4-requests/legal-request/offer-two-ways-to-ask.md) | legal-request.offer-two-ways-to-ask | action | draft | 9 | 0 | 4 |
 | [Open the Slack request form, from Slack's create shortcut or from Clavia's option](part-4-requests/legal-request/open-slack-form.md) | legal-request.open-slack-form | action | draft | 7 | 0 | 3 |
-| [Post the one standard "request created" message, in the thread or in the form's direct message](part-4-requests/legal-request/post-request-created-message.md) | legal-request.post-request-created-message | action | draft | 7 | 0 | 4 |
-| [Raise a request from a channel ask, and reply in the thread with its number and link](part-4-requests/legal-request/raise-from-channel.md) | legal-request.raise-from-channel | action | draft | 13 | 4 | 6 |
+| [Open the request form inside Teams, from Clavia's option](part-4-requests/legal-request/open-teams-form.md) | legal-request.open-teams-form | action | draft | 3 | 0 | 1 |
+| [Post the one standard "request created" message, in the thread or in the form's direct message](part-4-requests/legal-request/post-request-created-message.md) | legal-request.post-request-created-message | action | draft | 18 | 1 | 6 |
+| [Raise a request from a channel ask, and reply in the thread with its number and link](part-4-requests/legal-request/raise-from-channel.md) | legal-request.raise-from-channel | action | draft | 14 | 4 | 6 |
+| [Raise a request from a mail to legal's shared address once the sender confirms](part-4-requests/legal-request/raise-from-mail.md) | legal-request.raise-from-mail | action | draft | 15 | 4 | 5 |
 | [Read a channel ask, say what it is, and wait for the person to let it stand](part-4-requests/legal-request/read-channel-ask.md) | legal-request.read-channel-ask | action | draft | 8 | 0 | 5 |
-| [Reply to a mail ask first, by its kind, and raise it once the sender confirms](part-4-requests/legal-request/reply-to-mail-ask.md) | legal-request.reply-to-mail-ask | action | draft | 4 | 0 | 2 |
-| [Keep the channel thread on the request, so replies reach the asker](part-4-requests/legal-request/save-channel-thread.md) | legal-request.save-channel-thread | action | draft | 3 | 1 | 2 |
+| [Reply to a mail ask first, by its kind, and raise it once the sender confirms](part-4-requests/legal-request/reply-to-mail-ask.md) | legal-request.reply-to-mail-ask | action | draft | 4 | 0 | 4 |
+| [Send a Teams Reply in a 1:1 chat with Clavia to the request of the message it replies to](part-4-requests/legal-request/route-teams-chat-reply.md) | legal-request.route-teams-chat-reply | action | draft | 5 | 0 | 2 |
+| [Keep the channel thread on the request, so replies reach the asker](part-4-requests/legal-request/save-channel-thread.md) | legal-request.save-channel-thread | action | draft | 8 | 3 | 5 |
+| [Send each person a daily digest of the work assigned to them, every working day at their time, in Slack and Teams](part-4-requests/legal-request/send-daily-digest.md) | legal-request.send-daily-digest | action | draft | 15 | 1 | 9 |
+| [Show Clavia's three prompt starters when a person opens a 1:1 chat with Clavia in Teams](part-4-requests/legal-request/show-teams-prompt-starters.md) | legal-request.show-teams-prompt-starters | action | draft | 4 | 0 | 2 |
 | [Start the channel agent, with its tools and its instructions](part-4-requests/legal-request/start-channel-agent.md) | legal-request.start-channel-agent | action | draft | 2 | 2 | 1 |
-| [Submit the Slack request form and raise the request from it](part-4-requests/legal-request/submit-slack-form.md) | legal-request.submit-slack-form | action | draft | 17 | 3 | 9 |
+| [Submit the Slack or Teams request form and raise the request from it](part-4-requests/legal-request/submit-slack-form.md) | legal-request.submit-slack-form | action | draft | 18 | 3 | 9 |
+| [Turn a mail away with one reply when it is not a legal matter](part-4-requests/legal-request/turn-away-mail.md) | legal-request.turn-away-mail | action | draft | 6 | 2 | 5 |
 | [Request](part-4-requests/obj-lb-request/00-about.md) | obj-lb-request | thing | removed | 4 | 0 | 11 |
 | [Add a stakeholder to a request](part-4-requests/obj-lb-request/add-stakeholder.md) | obj-lb-request.add-stakeholder | action | removed | 3 | 0 | 3 |
 | [Give a request to a lawyer](part-4-requests/obj-lb-request/assign.md) | obj-lb-request.assign | action | removed | 3 | 0 | 2 |
@@ -267,7 +335,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Share a document: add or remove Viewers, set General access, copy its link](part-6-vault/legal-repository-document/share.md) | legal-repository-document.share | action | draft | 6 | 0 | 0 |
 | [Repository custom field](part-6-vault/legal-repository-field/00-about.md) | legal-repository-field | thing | draft | 9 | 0 | 3 |
 | [Correct the value of one custom field](part-6-vault/legal-repository-field/edit.md) | legal-repository-field.edit | action | draft | 10 | 0 | 7 |
-| [Repository import](part-6-vault/legal-repository-import/00-about.md) | legal-repository-import | thing | draft | 24 | 1 | 9 |
+| [Repository import](part-6-vault/legal-repository-import/00-about.md) | legal-repository-import | thing | draft | 25 | 1 | 9 |
 | [Add signed files from SharePoint or Google Drive through the company connection](part-6-vault/legal-repository-import/add-from-connection.md) | legal-repository-import.add-from-connection | action | draft | 5 | 0 | 3 |
 | [Upload signed files from the computer into the Repository](part-6-vault/legal-repository-import/add-from-device.md) | legal-repository-import.add-from-device | action | draft | 5 | 0 | 3 |
 | [A document every signer signed in DocuSign lands in the Repository, exactly once](part-6-vault/legal-repository-import/add-signed-in-clavia.md) | legal-repository-import.add-signed-in-clavia | action | draft | 6 | 4 | 5 |
@@ -278,7 +346,17 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 
 | page | id | kind | status | rules | open | questions |
 |---|---|---|---|---|---|---|
+| [Review a contract inside its editor](part-7-contracts/feature-contract-review-in-editor.md) | feat.contract-review-in-editor | feature | draft | 0 | 0 | 0 |
 | [Redline a contract on the web Review screen](part-7-contracts/feature-web-review-redline.md) | feat.web-review-redline | feature | draft | 0 | 0 | 0 |
+| [Clavia for Google Docs (the add-on and its sidebar)](part-7-contracts/google-docs-add-on/00-about.md) | google-docs-add-on | thing | draft | 7 | 1 | 9 |
+| [Apply a playbook suggestion to the Google Doc, as a suggestion, with a comment or without tracking](part-7-contracts/google-docs-add-on/apply-suggestion.md) | google-docs-add-on.apply-suggestion | action | draft | 6 | 0 | 4 |
+| [Ask Clavia about the open Google Doc in the sidebar's Ask Clavia tab](part-7-contracts/google-docs-add-on/ask-clavia.md) | google-docs-add-on.ask-clavia | action | draft | 7 | 0 | 7 |
+| [Erase a Google Docs run after 90 days with no run, or when its reader's account is removed](part-7-contracts/google-docs-add-on/erase-a-run.md) | google-docs-add-on.erase-a-run | action | draft | 2 | 0 | 1 |
+| [Ask Clavia for other wording on a card in the Google Docs sidebar (Edit with AI)](part-7-contracts/google-docs-add-on/refine-suggestion.md) | google-docs-add-on.refine-suggestion | action | draft | 1 | 0 | 1 |
+| [Run a playbook on the open Google Doc from the Clavia sidebar](part-7-contracts/google-docs-add-on/run-playbook.md) | google-docs-add-on.run-playbook | action | draft | 9 | 0 | 9 |
+| [Accept the other side's suggestions from the Clavia sidebar in Google Docs](part-7-contracts/google-docs-add-on/settle-their-suggestion.md) | google-docs-add-on.settle-their-suggestion | action | draft | 3 | 0 | 3 |
+| [Sign in to Clavia inside the Google Docs sidebar](part-7-contracts/google-docs-add-on/sign-in.md) | google-docs-add-on.sign-in | action | draft | 2 | 0 | 2 |
+| [Undo an apply from the Clavia sidebar in Google Docs](part-7-contracts/google-docs-add-on/undo-suggestion.md) | google-docs-add-on.undo-suggestion | action | draft | 2 | 0 | 2 |
 | [Contract review clause](part-7-contracts/obj-lb-contract-review-clause/00-about.md) | obj-lb-contract-review-clause | thing | draft | 6 | 2 | 3 |
 | [Accept every open suggestion on the web Review screen](part-7-contracts/obj-lb-contract-review-clause/accept-all.md) | obj-lb-contract-review-clause.accept-all | action | draft | 1 | 1 | 0 |
 | [Accept one suggested change on the web Review screen](part-7-contracts/obj-lb-contract-review-clause/accept-suggestion.md) | obj-lb-contract-review-clause.accept-suggestion | action | draft | 1 | 1 | 0 |
@@ -297,11 +375,12 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Intake settings](part-9-settings/feature-settings-intake.md) | feat.settings-intake | feature | draft | 0 | 0 | 0 |
 | [A person's profile (the enterprise chat app's user setting)](part-9-settings/ai-agent-user-setting/00-about.md) | ai-agent-user-setting | thing | draft | 3 | 1 | 3 |
 | [Save my full name, what Clavia calls me, or my instructions](part-9-settings/ai-agent-user-setting/save-profile-field.md) | ai-agent-user-setting.save-profile-field | action | draft | 5 | 1 | 1 |
+| [Set my daily digest on Clavia's Settings, whether it comes and the time of day it arrives](part-9-settings/ai-agent-user-setting/set-digest-time.md) | ai-agent-user-setting.set-digest-time | action | draft | 7 | 1 | 6 |
 | [Intake settings](part-9-settings/legal-intake-settings/00-about.md) | legal-intake-settings | thing | draft | 2 | 0 | 4 |
 | [Connect a Gmail mailbox so Clavia can hear asks there](part-9-settings/legal-intake-settings/connect-gmail-mailbox.md) | legal-intake-settings.connect-gmail-mailbox | action | draft | 8 | 5 | 1 |
 | [Connect an Outlook mailbox so Clavia can hear asks there](part-9-settings/legal-intake-settings/connect-outlook-mailbox.md) | legal-intake-settings.connect-outlook-mailbox | action | draft | 3 | 0 | 0 |
-| [Connect Slack so Clavia can hear asks there](part-9-settings/legal-intake-settings/connect-slack.md) | legal-intake-settings.connect-slack | action | draft | 14 | 12 | 16 |
-| [Connect Teams so Clavia can hear asks there](part-9-settings/legal-intake-settings/connect-teams.md) | legal-intake-settings.connect-teams | action | draft | 2 | 0 | 0 |
+| [Connect Slack so Clavia can hear asks there](part-9-settings/legal-intake-settings/connect-slack.md) | legal-intake-settings.connect-slack | action | draft | 15 | 13 | 17 |
+| [Connect Teams so Clavia can hear asks there](part-9-settings/legal-intake-settings/connect-teams.md) | legal-intake-settings.connect-teams | action | draft | 6 | 0 | 4 |
 | [Disconnect Slack or Gmail so Clavia stops hearing asks there](part-9-settings/legal-intake-settings/disconnect-channel.md) | legal-intake-settings.disconnect-channel | action | draft | 3 | 3 | 2 |
 | [Submit a request](part-9-settings/legal-intake-settings/legal-intake-create-request.md) | legal-intake-settings.legal-intake-create-request | action | draft | 22 | 1 | 8 |
 | [Let a channel make a request though it is not a signed-in person](part-9-settings/legal-intake-settings/let-a-channel-caller-create.md) | legal-intake-settings.let-a-channel-caller-create | action | draft | 1 | 1 | 0 |
@@ -319,7 +398,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 |---|---|---|---|---|---|---|
 | ["Screens index: the master chat"](screens/part-1-chat.md) | book.screens-part-1-chat | screens | draft | 0 | 0 | 6 |
 | [Screens index: Playbooks](screens/part-2-playbooks.md) | book.screens-part-2-playbooks | screens | draft | 0 | 0 | 0 |
-| [Screens index: Templates](screens/part-3-templates.md) | book.screens-part-3-templates | screens | draft | 0 | 0 | 0 |
+| [Screens index: Templates](screens/part-3-templates.md) | book.screens-part-3-templates | screens | draft | 0 | 0 | 3 |
 | [Screens index: Intake](screens/part-4-requests.md) | book.screens-part-4-requests | screens | draft | 0 | 0 | 0 |
 | [Screens index: Repository](screens/part-6-vault.md) | book.screens-part-6-vault | screens | draft | 0 | 0 | 0 |
 | [Screens index: Contracts](screens/part-7-contracts.md) | book.screens-part-7-contracts | screens | draft | 0 | 0 | 0 |
@@ -628,6 +707,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [A Repository delete and the 7-year erase take a Clavia document's certificate with it, for good](decisions/dec.2026-11-19.legal-repository-document-delete-erases-the-certificate.md) | dec.2026-11-19.legal-repository-document-delete-erases-the-certificate | decision | agreed | 0 | 0 | 0 |
 | [Every open thread already assigned to a Non-Legal person tags that person, once](decisions/dec.2026-11-19.old-assigned-threads-are-tagged-once.md) | dec.2026-11-19.old-assigned-threads-are-tagged-once | decision | agreed | 0 | 0 | 0 |
 | [A note that names someone outside legal reaches them, however old it is](decisions/dec.2026-11-19.old-notes-reach-the-people-they-name.md) | dec.2026-11-19.old-notes-reach-the-people-they-name | decision | agreed | 0 | 0 | 0 |
+| [Only a Legal Admin reads every request; another Legal person reads the ones shared with them, of whose business team they are part, or assigned to them](decisions/dec.2026-11-19.only-a-legal-admin-reads-every-request.md) | dec.2026-11-19.only-a-legal-admin-reads-every-request | decision | agreed | 0 | 0 | 0 |
 | [Anyone who can see a playbook may comment on it, on either side; the switch adds no side check to comments](decisions/dec.2026-11-19.playbook-comments-stay-with-the-audience.md) | dec.2026-11-19.playbook-comments-stay-with-the-audience | decision | agreed | 0 | 0 | 0 |
 | [A person's side and level are two app roles, given by one of six teams, and every gate reads those roles](decisions/dec.2026-11-19.side-and-level-roles-given-by-six-teams.md) | dec.2026-11-19.side-and-level-roles-given-by-six-teams | decision | agreed | 0 | 0 | 0 |
 | [The new keys are filled and people are placed before the gates switch, so nobody loses access part way](decisions/dec.2026-11-19.side-and-level-switch-order.md) | dec.2026-11-19.side-and-level-switch-order | decision | agreed | 0 | 0 | 0 |
@@ -671,14 +751,91 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [A Word author whose email no app user has stays an outside author, and their full name is not tried](decisions/dec.2026-11-23.an-unknown-word-email-keeps-the-author-outside.md) | dec.2026-11-23.an-unknown-word-email-keeps-the-author-outside | decision | agreed | 0 | 0 | 0 |
 | [About an intake request, legal's internal comments and its documents never reach the asker; everything else is answered](decisions/dec.2026-11-23.internal-notes-and-documents-never-reach-the-asker.md) | dec.2026-11-23.internal-notes-and-documents-never-reach-the-asker | decision | agreed | 0 | 0 | 0 |
 | [Legal's tagged message is legal's own send, and its words go as written, after the room is shown](decisions/dec.2026-11-23.legals-tagged-message-goes-as-written.md) | dec.2026-11-23.legals-tagged-message-goes-as-written | decision | agreed | 0 | 0 | 0 |
+| [A Legal Junior has exactly a Legal Senior's rights over playbooks](decisions/dec.2026-11-23.obj-lb-playbook-whether-a-junior-matches-a-senior.md) | dec.2026-11-23.obj-lb-playbook-whether-a-junior-matches-a-senior | decision | agreed | 0 | 0 | 0 |
 | [A legal admin deletes any request, and the person a request is assigned to deletes that one, whatever their level](decisions/dec.2026-11-23.the-assignee-may-delete-the-request-assigned-to-them.md) | dec.2026-11-23.the-assignee-may-delete-the-request-assigned-to-them | decision | agreed | 0 | 0 | 0 |
 | [The request-created message fits the sharing rule as it is](decisions/dec.2026-11-23.the-request-created-message-fits-the-sharing-rule.md) | dec.2026-11-23.the-request-created-message-fits-the-sharing-rule | decision | agreed | 0 | 0 | 0 |
 | [What Clavia may say about a request holds in Slack, Teams, Outlook and Gmail alike](decisions/dec.2026-11-23.the-sharing-rule-covers-every-channel-and-mailbox.md) | dec.2026-11-23.the-sharing-rule-covers-every-channel-and-mailbox | decision | agreed | 0 | 0 | 0 |
 | [The message to view it in Clavia carries its link for every asker; one with no account signs in and sees what they are permitted](decisions/dec.2026-11-23.the-view-in-clavia-message-links-every-asker.md) | dec.2026-11-23.the-view-in-clavia-message-links-every-asker | decision | agreed | 0 | 0 | 0 |
 | [The deal team adds its own members, the assignee or a legal requester removes them, the requester is never removed, and a removal takes the request away](decisions/dec.2026-11-23.who-changes-the-deal-team-and-what-a-removal-takes-away.md) | dec.2026-11-23.who-changes-the-deal-team-and-what-a-removal-takes-away | decision | agreed | 0 | 0 | 0 |
 | [Who can view a playbook, and its link name, stay the owner's alone — the one thing a Legal Admin does not do on every playbook](decisions/dec.2026-11-23.who-sets-a-playbooks-audience-stays-the-owners.md) | dec.2026-11-23.who-sets-a-playbooks-audience-stays-the-owners | decision | agreed | 0 | 0 | 0 |
+| [A comment carries no document in mail too](decisions/dec.2026-11-24.a-comment-carries-no-document-in-mail-too.md) | dec.2026-11-24.a-comment-carries-no-document-in-mail-too | decision | agreed | 0 | 0 | 0 |
+| [A file from somebody copied on the mail is added the same way as the requester's file](decisions/dec.2026-11-24.a-copied-persons-mail-file-is-asked-about-too.md) | dec.2026-11-24.a-copied-persons-mail-file-is-asked-about-too | decision | agreed | 0 | 0 | 0 |
+| [A forward of a mail from outside the company: the original sender is the requester](decisions/dec.2026-11-24.a-forward-of-an-outsiders-mail-has-the-original-sender-as-requester.md) | dec.2026-11-24.a-forward-of-an-outsiders-mail-has-the-original-sender-as-requester | decision | agreed | 0 | 0 | 0 |
+| [A mail from outside the company is taken, as in Slack, and not turned away](decisions/dec.2026-11-24.a-mail-from-outside-the-company-is-taken-as-in-slack.md) | dec.2026-11-24.a-mail-from-outside-the-company-is-taken-as-in-slack | decision | agreed | 0 | 0 | 0 |
+| [A mail sender with no account gets the link in the request-created email, and signs in](decisions/dec.2026-11-24.a-mail-sender-with-no-account-gets-the-link.md) | dec.2026-11-24.a-mail-sender-with-no-account-gets-the-link | decision | agreed | 0 | 0 | 0 |
+| [A self-serve NDA asked for by mail is drafted from our template, as in Slack](decisions/dec.2026-11-24.a-self-serve-nda-by-mail-is-drafted-as-in-slack.md) | dec.2026-11-24.a-self-serve-nda-by-mail-is-drafted-as-in-slack | decision | agreed | 0 | 0 | 0 |
 | [A step with no answer for 5 minutes is tried once more, then the file is Not added](decisions/dec.2026-11-24.a-step-with-no-answer-for-5-minutes-is-tried-once-more.md) | dec.2026-11-24.a-step-with-no-answer-for-5-minutes-is-tried-once-more | decision | agreed | 0 | 0 | 0 |
+| [A file in the requester's mail reply: Clavia asks first, like Slack, in an email of its own](decisions/dec.2026-11-24.clavia-asks-before-adding-a-mail-file.md) | dec.2026-11-24.clavia-asks-before-adding-a-mail-file | decision | agreed | 0 | 0 | 0 |
 | [Deployments shows only where the tenant's settings switch turns it on](decisions/dec.2026-11-24.deployments-shows-only-where-the-tenant-turns-it-on.md) | dec.2026-11-24.deployments-shows-only-where-the-tenant-turns-it-on | decision | agreed | 0 | 0 | 0 |
+| [The email that points to Clavia keeps its link to the request in Clavia](decisions/dec.2026-11-24.the-view-in-clavia-email-keeps-its-link.md) | dec.2026-11-24.the-view-in-clavia-email-keeps-its-link | decision | agreed | 0 | 0 | 0 |
+| [A request started in a channel and finished on the form answers in that channel thread and stays joined to it, in Slack and Teams](decisions/dec.2026-11-25.a-form-started-in-a-channel-stays-in-that-thread.md) | dec.2026-11-25.a-form-started-in-a-channel-stays-in-that-thread | decision | agreed | 0 | 0 | 0 |
+| [A Legal Admin chooses legal's own Teams channel and its name, and the app gives the means to add the Request legal tab to it](decisions/dec.2026-11-25.a-legal-admin-chooses-legals-own-teams-channel.md) | dec.2026-11-25.a-legal-admin-chooses-legals-own-teams-channel | decision | agreed | 0 | 0 | 0 |
+| [A Legal person reads a request they raised, and a request's business team is its Deal Team](decisions/dec.2026-11-25.a-legal-requester-and-the-deal-team-read-their-request.md) | dec.2026-11-25.a-legal-requester-and-the-deal-team-read-their-request | decision | agreed | 0 | 0 | 0 |
+| [A reload of the Repository list shows a hidden upload card again](decisions/dec.2026-11-25.a-reload-of-the-repository-list-shows-a-hidden-card.md) | dec.2026-11-25.a-reload-of-the-repository-list-shows-a-hidden-card | decision | agreed | 0 | 0 | 0 |
+| [A browser now signed in as someone else shows no card for the upload](decisions/dec.2026-11-25.another-sign-in-sees-no-upload-card.md) | dec.2026-11-25.another-sign-in-sees-no-upload-card | decision | agreed | 0 | 0 | 0 |
+| [Anybody in the connected Teams organisation may open and submit the request form, as for the Slack form](decisions/dec.2026-11-25.anybody-in-the-teams-organisation-may-use-the-form.md) | dec.2026-11-25.anybody-in-the-teams-organisation-may-use-the-form | decision | agreed | 0 | 0 | 0 |
+| [Connecting Teams also asks for the 1:1 chat, the tab and its form, posting and pinning in Legal requests, files and the Activity feed, and nothing more](decisions/dec.2026-11-25.connecting-teams-asks-for-the-chat-tab-and-feed.md) | dec.2026-11-25.connecting-teams-asks-for-the-chat-tab-and-feed | decision | agreed | 0 | 0 | 0 |
+| [Every message in legal's own Teams channel, named by a Legal Admin, starts a reply from Clavia asking whether it was for legal, as in Slack's channel of legal's own](decisions/dec.2026-11-25.every-message-in-teams-legal-requests-is-asked-about.md) | dec.2026-11-25.every-message-in-teams-legal-requests-is-asked-about | decision | agreed | 0 | 0 | 0 |
+| [Teams has exactly one channel of legal's own, named by a Legal Admin when Teams is connected, as for Slack; the Request legal tab and its pinned post are out](decisions/dec.2026-11-25.legals-own-teams-channel-on-slacks-rules-and-no-tab.md) | dec.2026-11-25.legals-own-teams-channel-on-slacks-rules-and-no-tab | decision | agreed | 0 | 0 | 0 |
+| [A chat in the Google Docs sidebar is kept for the person, reopens only on that Google Doc, and History does not list it](decisions/dec.2026-11-26.a-google-docs-ask-chat-stays-out-of-history.md) | dec.2026-11-26.a-google-docs-ask-chat-stays-out-of-history | decision | agreed | 0 | 0 | 0 |
+| [A Google Docs run is replaced by the next run, and erased after 90 days with no run or when the reader's account is removed](decisions/dec.2026-11-26.a-google-docs-run-is-erased-after-90-days.md) | dec.2026-11-26.a-google-docs-run-is-erased-after-90-days | decision | agreed | 0 | 0 | 0 |
+| [A Google Docs run is kept as the Word pane keeps its run, marked source google](decisions/dec.2026-11-26.a-google-docs-run-is-kept-as-the-word-pane-keeps-it.md) | dec.2026-11-26.a-google-docs-run-is-kept-as-the-word-pane-keeps-it | decision | agreed | 0 | 0 | 0 |
+| [A run, an apply, an undo or a settle in the Google Docs sidebar writes no history in the app](decisions/dec.2026-11-26.a-google-docs-sidebar-writes-no-history-in-the-app.md) | dec.2026-11-26.a-google-docs-sidebar-writes-no-history-in-the-app | decision | agreed | 0 | 0 | 0 |
+| [Ask Clavia's edits in Google Docs come as clause cards the person applies, a Google suggestion first](decisions/dec.2026-11-26.ask-clavia-edits-in-google-docs-are-clause-cards-the-person-applies.md) | dec.2026-11-26.ask-clavia-edits-in-google-docs-are-clause-cards-the-person-applies | decision | agreed | 0 | 0 | 0 |
+| [Ask Clavia in the Google Docs sidebar is the real Clavia agent, reading only the open Google Doc with the Word pane's document tools](decisions/dec.2026-11-26.ask-clavia-in-the-google-docs-sidebar-is-the-agent-reading-the-open-doc.md) | dec.2026-11-26.ask-clavia-in-the-google-docs-sidebar-is-the-agent-reading-the-open-doc | decision | agreed | 0 | 0 | 0 |
+| [Clavia works out a request's type and offers the published template that fits; the request-type map goes](decisions/dec.2026-11-26.clavia-offers-the-template-that-fits.md) | dec.2026-11-26.clavia-offers-the-template-that-fits | decision | agreed | 0 | 0 | 0 |
+| [How Clavia thinks before it drafts a template is decided as the request proposes](decisions/dec.2026-11-26.clavias-template-drafting-is-decided.md) | dec.2026-11-26.clavias-template-drafting-is-decided | decision | agreed | 0 | 0 | 0 |
+| [The contract-type list stays on the Repository's page until Settings manages it](decisions/dec.2026-11-26.contract-types-stay-in-part-6.md) | dec.2026-11-26.contract-types-stay-in-part-6 | decision | agreed | 0 | 0 | 0 |
+| [Google's pages may frame the app, app-wide, as planned for the Office sites and the Word pane](decisions/dec.2026-11-26.google-may-frame-the-app-app-wide.md) | dec.2026-11-26.google-may-frame-the-app-app-wide | decision | agreed | 0 | 0 | 0 |
+| [Only the Legal access role may ask Clavia in the Google Docs sidebar, checked on the server for every call](decisions/dec.2026-11-26.only-the-legal-access-role-asks-clavia-in-the-google-docs-sidebar.md) | dec.2026-11-26.only-the-legal-access-role-asks-clavia-in-the-google-docs-sidebar | decision | agreed | 0 | 0 | 0 |
+| [Only the Legal access role may use the Clavia sidebar in Google Docs, checked on the server for every call](decisions/dec.2026-11-26.only-the-legal-access-role-uses-the-google-docs-sidebar.md) | dec.2026-11-26.only-the-legal-access-role-uses-the-google-docs-sidebar | decision | agreed | 0 | 0 | 0 |
+| [The owner or a Legal Admin publishes a template, with no approval, and three statuses replace the live switch](decisions/dec.2026-11-26.owner-or-legal-admin-publishes.md) | dec.2026-11-26.owner-or-legal-admin-publishes | decision | agreed | 0 | 0 | 0 |
+| [How Clavia behaves with templates lives in Templates, and what every chat shares lives in Chat](decisions/dec.2026-11-26.part-b-lives-in-two-parts.md) | dec.2026-11-26.part-b-lives-in-two-parts | decision | agreed | 0 | 0 | 0 |
+| [A template's comment threads live in Templates, with their own actions](decisions/dec.2026-11-26.template-comments-live-in-part-3.md) | dec.2026-11-26.template-comments-live-in-part-3 | decision | agreed | 0 | 0 | 0 |
+| [All ten Templates features are written at full depth](decisions/dec.2026-11-26.templates-depth.md) | dec.2026-11-26.templates-depth | decision | agreed | 0 | 0 | 0 |
+| [Templates is in the rail now, for everyone](decisions/dec.2026-11-26.templates-is-in-the-menu-now.md) | dec.2026-11-26.templates-is-in-the-menu-now | decision | agreed | 0 | 0 | 0 |
+| [The Templates part is written from Hitansh Chandra's request, and he decides for the PM team](decisions/dec.2026-11-26.templates-is-written-from-the-request.md) | dec.2026-11-26.templates-is-written-from-the-request | decision | agreed | 0 | 0 | 0 |
+| [A template's type is one of the company's contract types, and the four kinds go](decisions/dec.2026-11-26.templates-use-the-contract-types.md) | dec.2026-11-26.templates-use-the-contract-types | decision | agreed | 0 | 0 | 0 |
+| [The Google Doc's words Clavia reads go to the platform's agent for the turn only](decisions/dec.2026-11-26.the-google-doc-text-is-sent-for-the-ask-turn-only.md) | dec.2026-11-26.the-google-doc-text-is-sent-for-the-ask-turn-only | decision | agreed | 0 | 0 | 0 |
+| [A Google Doc's text goes to the analysis only for the run and is not kept](decisions/dec.2026-11-26.the-google-doc-text-is-sent-for-the-run-only.md) | dec.2026-11-26.the-google-doc-text-is-sent-for-the-run-only | decision | agreed | 0 | 0 | 0 |
+| [The Google Docs sidebar runs on any Google Doc the person can edit](decisions/dec.2026-11-26.the-google-docs-sidebar-runs-on-any-google-doc-the-person-can-edit.md) | dec.2026-11-26.the-google-docs-sidebar-runs-on-any-google-doc-the-person-can-edit | decision | agreed | 0 | 0 | 0 |
+| [The Google Docs sidebar signs in by a pop-up and a token, lasting as long as the app's own sign-in](decisions/dec.2026-11-26.the-google-docs-sidebar-signs-in-by-pop-up-and-token.md) | dec.2026-11-26.the-google-docs-sidebar-signs-in-by-pop-up-and-token | decision | agreed | 0 | 0 | 0 |
+| [The Google Docs sidebar writes suggestions and comments under the signed-in Google user's own name](decisions/dec.2026-11-26.the-google-docs-sidebar-writes-under-the-google-users-name.md) | dec.2026-11-26.the-google-docs-sidebar-writes-under-the-google-users-name | decision | agreed | 0 | 0 | 0 |
+| [The three ways to apply in Google Docs: a suggestion, a suggestion with a comment, or a plain edit](decisions/dec.2026-11-26.the-three-ways-to-apply-in-google-docs.md) | dec.2026-11-26.the-three-ways-to-apply-in-google-docs | decision | agreed | 0 | 0 | 0 |
+| [The Word pane's other parts are all in the Google Docs sidebar's first version](decisions/dec.2026-11-26.the-word-panes-extras-are-in-the-google-docs-sidebar.md) | dec.2026-11-26.the-word-panes-extras-are-in-the-google-docs-sidebar | decision | agreed | 0 | 0 | 0 |
+| [Undo after Accept changes keeps its copy in the sidebar's memory only](decisions/dec.2026-11-26.undo-after-accept-keeps-its-copy-in-the-sidebars-memory.md) | dec.2026-11-26.undo-after-accept-keeps-its-copy-in-the-sidebars-memory | decision | agreed | 0 | 0 | 0 |
+| [Word changes go into a template's draft, only Publish makes a version, and the one library folder stays](decisions/dec.2026-11-26.word-edits-go-into-the-draft.md) | dec.2026-11-26.word-edits-go-into-the-draft | decision | agreed | 0 | 0 | 0 |
+| [A person asked for a due date who says there is none gets a request with no due date, and legal sets one later](decisions/dec.2026-11-27.a-channel-ask-with-no-due-date-has-none.md) | dec.2026-11-27.a-channel-ask-with-no-due-date-has-none | decision | agreed | 0 | 0 | 0 |
+| [The owner, a chat Admin or a Legal Admin shares a template's chat, and each change is written to its one share list](decisions/dec.2026-11-27.a-chat-admin-shares-a-templates-chat.md) | dec.2026-11-27.a-chat-admin-shares-a-templates-chat | decision | agreed | 0 | 0 | 0 |
+| [A Contributor on a template's chat shares only from list Share; in the chat only the owner, a chat Admin or a Legal Admin shares](decisions/dec.2026-11-27.a-chat-contributor-shares-only-from-the-list.md) | dec.2026-11-27.a-chat-contributor-shares-only-from-the-list | decision | agreed | 0 | 0 | 0 |
+| [A deleted template's conversation stays with the people who had it, who read and send as before](decisions/dec.2026-11-27.a-deleted-templates-chat-stays-with-its-people.md) | dec.2026-11-27.a-deleted-templates-chat-stays-with-its-people | decision | agreed | 0 | 0 | 0 |
+| [A deleted thread's commented line stays with a deleted mark, and the delete writes its own Activity line](decisions/dec.2026-11-27.a-deleted-threads-line-stays-marked-and-the-delete-is-logged.md) | dec.2026-11-27.a-deleted-threads-line-stays-marked-and-the-delete-is-logged | decision | agreed | 0 | 0 | 0 |
+| [A field's example is made up, never a value from a deal](decisions/dec.2026-11-27.a-field-example-is-made-up.md) | dec.2026-11-27.a-field-example-is-made-up | decision | agreed | 0 | 0 | 0 |
+| [A file in an agreement ask before the raise is not taken as their paper; Clavia asks whether to add it to the request](decisions/dec.2026-11-27.a-file-before-the-raise-is-asked-about.md) | dec.2026-11-27.a-file-before-the-raise-is-asked-about | decision | agreed | 0 | 0 | 0 |
+| [A mail ask on our template gets its first draft from the template picked, as a Slack or Teams ask does](decisions/dec.2026-11-27.a-mail-ask-on-our-template-is-drafted-from-the-template-picked.md) | dec.2026-11-27.a-mail-ask-on-our-template-is-drafted-from-the-template-picked | decision | agreed | 0 | 0 | 0 |
+| [A new template asked for in a template's conversation is described in a new chat, owned by who asked, offered to Legal roles only](decisions/dec.2026-11-27.a-new-template-from-a-conversation-is-described-in-a-new-chat.md) | dec.2026-11-27.a-new-template-from-a-conversation-is-described-in-a-new-chat | decision | agreed | 0 | 0 | 0 |
+| [A template made in a chat already shared starts shared with that chat's people](decisions/dec.2026-11-27.a-shared-chats-people-share-the-template-made-in-it.md) | dec.2026-11-27.a-shared-chats-people-share-the-template-made-in-it | decision | agreed | 0 | 0 | 0 |
+| [A deleted template is held while its message shows, then gone for good with everything it holds; its conversation stays](decisions/dec.2026-11-27.a-template-delete-is-for-good.md) | dec.2026-11-27.a-template-delete-is-for-good | decision | agreed | 0 | 0 | 0 |
+| [A template's conversation is read by the template's owner, Legal Admins and its share list](decisions/dec.2026-11-27.a-templates-people-read-its-conversation.md) | dec.2026-11-27.a-templates-people-read-its-conversation | decision | agreed | 0 | 0 | 0 |
+| [In a Slack, Teams or mail thread, "our template" gets the Published template that fits, as the Templates book picks it](decisions/dec.2026-11-27.a-typed-thread-picks-its-template-the-templates-books-way.md) | dec.2026-11-27.a-typed-thread-picks-its-template-the-templates-books-way | decision | agreed | 0 | 0 | 0 |
+| [A version holds the name, type, language, jurisdiction and placeholder style too](decisions/dec.2026-11-27.a-version-holds-the-details-too.md) | dec.2026-11-27.a-version-holds-the-details-too | decision | agreed | 0 | 0 | 0 |
+| [An archived template is seen by the same people as a draft](decisions/dec.2026-11-27.an-archived-template-is-seen-as-a-draft.md) | dec.2026-11-27.an-archived-template-is-seen-as-a-draft | decision | agreed | 0 | 0 | 0 |
+| [An Editor may share a template from list Share, as well as from the chat](decisions/dec.2026-11-27.an-editor-shares-from-the-list-too.md) | dec.2026-11-27.an-editor-shares-from-the-list-too | decision | agreed | 0 | 0 | 0 |
+| [Anyone signed in, a Non-Legal person too, has the notification settings on Clavia's Settings](decisions/dec.2026-11-27.anyone-signed-in-has-notification-settings.md) | dec.2026-11-27.anyone-signed-in-has-notification-settings | decision | agreed | 0 | 0 | 0 |
+| [Each file source of the template flows is the company's one connection; a source not connected is not offered](decisions/dec.2026-11-27.each-file-source-is-one-company-connection.md) | dec.2026-11-27.each-file-source-is-one-company-connection | decision | agreed | 0 | 0 | 0 |
+| [Each person chooses in their notification settings whether they get the daily digest, and one with nothing assigned is told so](decisions/dec.2026-11-27.each-person-chooses-the-daily-digest-in-their-notification-settings.md) | dec.2026-11-27.each-person-chooses-the-daily-digest-in-their-notification-settings | decision | agreed | 0 | 0 | 0 |
+| [Where Google takes no suggestion is settled by one real call on a table cell, a header and a footer, and a clause across two cells or two tabs is refused with its reason](decisions/dec.2026-11-27.google-docs-places-without-suggestions-come-from-one-real-call.md) | dec.2026-11-27.google-docs-places-without-suggestions-come-from-one-real-call | decision | agreed | 0 | 0 | 0 |
+| [A mail ask is asked for what a contract request is missing before its confirm, as in Slack and Teams, and the request-created email no longer asks](decisions/dec.2026-11-27.mail-asks-for-what-is-missing-before-its-confirm.md) | dec.2026-11-27.mail-asks-for-what-is-missing-before-its-confirm | decision | agreed | 0 | 0 | 0 |
+| [Only the people who can see a template's draft see its Activity tab](decisions/dec.2026-11-27.only-who-sees-the-draft-sees-activity.md) | dec.2026-11-27.only-who-sees-the-draft-sees-activity | decision | agreed | 0 | 0 | 0 |
+| [Only the people who can see a template's draft see its comment threads](decisions/dec.2026-11-27.only-who-sees-the-draft-sees-its-threads.md) | dec.2026-11-27.only-who-sees-the-draft-sees-its-threads | decision | agreed | 0 | 0 | 0 |
+| [Sharing one of several templates made in one chat shares them all, after a warning that names the others](decisions/dec.2026-11-27.sharing-one-template-of-a-chat-shares-them-all.md) | dec.2026-11-27.sharing-one-template-of-a-chat-shares-them-all | decision | agreed | 0 | 0 | 0 |
+| [The daily digest ships with requests only; obligations join it once the book defines them](decisions/dec.2026-11-27.the-daily-digest-ships-with-requests-only.md) | dec.2026-11-27.the-daily-digest-ships-with-requests-only | decision | agreed | 0 | 0 | 0 |
+| [The daily digest, with its time, and the assignment message are each a switch, on until the person turns it off](decisions/dec.2026-11-27.the-digest-and-the-assignment-message-are-switches-on-until-turned-off.md) | dec.2026-11-27.the-digest-and-the-assignment-message-are-switches-on-until-turned-off | decision | agreed | 0 | 0 | 0 |
+| [A person sets their daily digest on Clavia's Settings, one place for Slack and Teams, and nothing per-person is set in Teams](decisions/dec.2026-11-27.the-digest-time-is-set-on-clavias-settings.md) | dec.2026-11-27.the-digest-time-is-set-on-clavias-settings | decision | agreed | 0 | 0 | 0 |
+| [The Google Docs add-on asks for the documents scope and the sidebar](decisions/dec.2026-11-27.the-google-docs-add-on-asks-for-the-documents-scope.md) | dec.2026-11-27.the-google-docs-add-on-asks-for-the-documents-scope | decision | agreed | 0 | 0 | 0 |
+| [The Google Docs add-on is a Private install in UnifyApps' own domain, for testing](decisions/dec.2026-11-27.the-google-docs-add-on-is-private-to-unifyapps-for-testing.md) | dec.2026-11-27.the-google-docs-add-on-is-private-to-unifyapps-for-testing | decision | agreed | 0 | 0 | 0 |
+| [The Google Docs run erase runs once a day, and a removed reader's runs go on its next run, so within a day](decisions/dec.2026-11-27.the-google-docs-run-erase-runs-once-a-day.md) | dec.2026-11-27.the-google-docs-run-erase-runs-once-a-day | decision | agreed | 0 | 0 | 0 |
+| [When sources disagree, the person's own words win; any other disagreement is asked, and the law is never overruled without a question](decisions/dec.2026-11-27.the-persons-words-win-and-other-disagreements-are-asked.md) | dec.2026-11-27.the-persons-words-win-and-other-disagreements-are-asked | decision | agreed | 0 | 0 | 0 |
 
 ## conventions
 
@@ -688,6 +845,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Where a short message after an action appears, and for how long](conventions/messages.md) | conv.messages | conventions | draft | 2 | 0 | 1 |
 | [How a money figure is shown, and what is behind it](conventions/money.md) | conv.money | conventions | draft | 4 | 0 | 0 |
 | [A control that is not built yet, and how to tell the three shapes apart](conventions/not-built-yet.md) | conv.not-built-yet | conventions | draft | 4 | 0 | 2 |
+| [How Clavia drafts and changes a template, in every template flow](conventions/template-drafting.md) | conv.template-drafting | conventions | draft | 124 | 2 | 12 |
 
 ## journeys.md
 

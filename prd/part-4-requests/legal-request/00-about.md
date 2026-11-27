@@ -129,7 +129,7 @@ Every link here is unenforced: the store declares `foreignKeyConstraintEnforced:
 | legal-request.l.deal-owner | unknown | `deal.ownerUserId` | one | nothing | id only | unknown q.legal-request-deal-owner-target | unknown q.legal-request-deal-owner-target | unknown q.legal-request-deal-owner-target | n/a: no automation writes a second request from an existing one | be:entities/ENTITY_TYPE/legal_request_21.json "ownerUserId" |
 | legal-request.l.deal-crm | unknown | `deal.crmId` | one | nothing | id only | unknown q.legal-request-crm-id-target | unknown q.legal-request-crm-id-target | unknown q.legal-request-crm-id-target | n/a: no automation writes a second request from an existing one | be:entities/ENTITY_TYPE/legal_request_21.json "crmId" |
 | legal-request.l.contact-crm | unknown | `contact.crmId` | one | nothing | id only | unknown q.legal-request-crm-id-target | unknown q.legal-request-crm-id-target | unknown q.legal-request-crm-id-target | n/a: no automation writes a second request from an existing one | be:entities/ENTITY_TYPE/legal_request_21.json "crmId" |
-| legal-request.l.templates | legal-template | `templateIds[]` | many | nothing | id only | n/a: no automation deletes a template; the one that touches the table only lists it | n/a: a template has no archived state; `live` false is the nearest, and nothing sets it | n/a: templates are never merged | n/a: no automation writes a second request from an existing one | be:entities/ENTITY_TYPE/legal_request_21.json "templateIds" · be:entities/WORKFLOW_DEFINITION/6add09274c0e205463f33859_18.json "Legal Intake \| List Templates" |
+| legal-request.l.templates | legal-template | `templateIds[]` | many | nothing | id only | keep legal-template.delete.r.a-deleted-template-is-offered-nowhere | keep legal-template.archive.r.an-archived-template-is-read-only-and-offered-nowhere | n/a: templates are never merged | n/a: no automation writes a second request from an existing one | be:entities/ENTITY_TYPE/legal_request_21.json "templateIds" · be:entities/WORKFLOW_DEFINITION/6add09274c0e205463f33859_18.json "Legal Intake \| List Templates" · pm:request-2026-11-26-templates.md "Archived and deleted templates are no longer offered; a form where one was picked says it is no longer available (Intake's rule)." |
 | legal-request.l.assignee | n/a: a platform user of the tenant (`USER`), which is not a record of this app and has no page | `assignee` | one | nothing | id only | unknown q.legal-request-platform-user-target | unknown q.legal-request-platform-user-target | unknown q.legal-request-platform-user-target | n/a: no automation writes a second request from an existing one | be:entities/ENTITY_TYPE/legal_request_21.json "USER" · be:entities/ENTITY_TYPE/legal_request_21.json "foreignKeyConstraintEnforced" |
 | legal-request.l.followers | n/a: a platform user of the tenant (`USER`), which is not a record of this app and has no page | `followers[]` | many | nothing | id only | unknown q.legal-request-platform-user-target | unknown q.legal-request-platform-user-target | unknown q.legal-request-platform-user-target | n/a: no automation writes a second request from an existing one | be:entities/ENTITY_TYPE/legal_request_21.json "followers" · fe:data/intakeRecords.ts "which nothing on screen writes any more." |
 | legal-request.l.main-document | legal-document | `mainDocumentId` | one | nothing | id only | clear legal-document.delete.r.a-delete-takes-the-threads-and-the-row | n/a: documents have no archive | n/a: documents are never merged | n/a: no automation writes a second request from an existing one | be:entities/ENTITY_TYPE/legal_request_21.json "mainDocumentId" · be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_34.json "case 'mainDocumentId': set('mainDocumentId', str(value))" |
@@ -137,11 +137,17 @@ Every link here is unenforced: the store declares `foreignKeyConstraintEnforced:
 | legal-request.l.contract | n/a: a contract, stored in `OBJ_lb_contract`, whose thing page belongs to part-7-contracts and is not written | `contractId`, written by `LB \| contract.open_from_request` with the new contract's key, which refuses a request whose `contractId` is already set | one | nothing | id only | n/a: no action in the inventory deletes a contract | n/a: contracts have no archive in the store | n/a: contracts are never merged | n/a: no automation writes a second request from an existing one | be:entities/ENTITY_TYPE/legal_request_21.json "ENTITY_ID:OBJ_lb_contract" · be:entities/WORKFLOW_DEFINITION/6ae1a1900b29da15b974fb0c_17.json "properties.contractId" |
 | legal-request.l.draft-case | n/a: a chat case, stored in `service_hub_case`, which this app does not define; see the Not written table on part-0-front/features.md | `draftCaseId` | one | nothing | id only | n/a: no action in this app deletes a chat case | n/a: chat cases have no archive in this app | n/a: chat cases are never merged in this app | n/a: no automation writes a second request from an existing one | be:entities/ENTITY_TYPE/legal_request_21.json "draftCaseId" · be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_41.json "n_req.outputs.properties.draftCaseId" · be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_41.json "service_hub_case" |
 
+**A template that is archived or deleted.** Templates never writes a request: a request keeps the template key it
+named, whether the template is later Archived or deleted. The template is then offered nowhere, a form or a
+draft's card where it was picked and not yet submitted says it is no longer available
+(legal-request.r.a-picked-template-that-is-gone), and a document already drafted from it is not changed. A
+restored template comes back as a Draft and is offered again only once it is published.
+
 ## 7. Points at me
 Made by the script into [generated/points-at-me.md](../../generated/points-at-me.md). Not written here.
 
 <!-- made by build.py: start. Do not edit by hand. -->
-**What happens when someone acts on it:** [Answer a general ask in the thread, and ask whether it did](../../answers/legal-request-answer-channel-ask.md), [Answer an ask for an update in the joined thread with who has the request and its status](../../answers/legal-request-answer-update-ask.md), [Delete a request for good](../../answers/legal-request-delete.md), [Join a second ask from the same person about the same thing to the first request](../../answers/legal-request-join-channel-ask.md), [Make and fill the assistant's draft request in a chat](../../answers/legal-request-legal-intake-update-draft.md), [Lift a wrongly joined ask out into a request of its own](../../answers/legal-request-lift-out-joined-ask.md), [Hear each new message on Gmail](../../answers/legal-request-listen-to-gmail.md), [Hear each new message on Outlook](../../answers/legal-request-listen-to-outlook.md), [Hear each new message on Slack](../../answers/legal-request-listen-to-slack.md), [Hear each new message on Teams](../../answers/legal-request-listen-to-teams.md), [Match the sender of a channel ask to an app user](../../answers/legal-request-match-channel-sender.md), [Notice a message in Slack, Teams or a mailbox that may be an ask for legal](../../answers/legal-request-notice-channel-ask.md), [Offer two ways in when somebody asks Clavia to create a request without saying what it is for](../../answers/legal-request-offer-two-ways-to-ask.md), [Open the Slack request form, from Slack's create shortcut or from Clavia's option](../../answers/legal-request-open-slack-form.md), [Post the one standard "request created" message, in the thread or in the form's direct message](../../answers/legal-request-post-request-created-message.md), [Raise a request from a channel ask, and reply in the thread with its number and link](../../answers/legal-request-raise-from-channel.md), [Read a channel ask, say what it is, and wait for the person to let it stand](../../answers/legal-request-read-channel-ask.md), [Reply to a mail ask first, by its kind, and raise it once the sender confirms](../../answers/legal-request-reply-to-mail-ask.md), [Keep the channel thread on the request, so replies reach the asker](../../answers/legal-request-save-channel-thread.md), [Start the channel agent, with its tools and its instructions](../../answers/legal-request-start-channel-agent.md), [Submit the Slack request form and raise the request from it](../../answers/legal-request-submit-slack-form.md).
+**What happens when someone acts on it:** [Answer an edit of the Teams post or Slack message that raised a request with a private note, and change nothing](../../answers/legal-request-answer-an-edited-post.md), [Answer a general ask in the thread, and ask whether it did](../../answers/legal-request-answer-channel-ask.md), [Answer an ask for an update in the joined thread with who has the request and its status](../../answers/legal-request-answer-update-ask.md), [Ask for the details when a mail to legal does not say what is needed](../../answers/legal-request-ask-for-mail-details.md), [Ask in the thread for what a contract request is missing, before the confirm](../../answers/legal-request-ask-for-missing-details.md), [Delete a request for good](../../answers/legal-request-delete.md), [Join a second ask from the same person about the same thing to the first request](../../answers/legal-request-join-channel-ask.md), [Make and fill the assistant's draft request in a chat](../../answers/legal-request-legal-intake-update-draft.md), [Lift a wrongly joined ask out into a request of its own](../../answers/legal-request-lift-out-joined-ask.md), [Hear each new message on Gmail](../../answers/legal-request-listen-to-gmail.md), [Hear each new message on Outlook](../../answers/legal-request-listen-to-outlook.md), [Hear each new message on Slack](../../answers/legal-request-listen-to-slack.md), [Hear each new message on Teams](../../answers/legal-request-listen-to-teams.md), [Match the sender of a channel ask to an app user](../../answers/legal-request-match-channel-sender.md), [Notice a message in Slack, Teams or a mailbox that may be an ask for legal](../../answers/legal-request-notice-channel-ask.md), [Offer two ways in when somebody asks Clavia to create a request without saying what it is for](../../answers/legal-request-offer-two-ways-to-ask.md), [Open the Slack request form, from Slack's create shortcut or from Clavia's option](../../answers/legal-request-open-slack-form.md), [Open the request form inside Teams, from Clavia's option](../../answers/legal-request-open-teams-form.md), [Post the one standard "request created" message, in the thread or in the form's direct message](../../answers/legal-request-post-request-created-message.md), [Raise a request from a channel ask, and reply in the thread with its number and link](../../answers/legal-request-raise-from-channel.md), [Raise a request from a mail to legal's shared address once the sender confirms](../../answers/legal-request-raise-from-mail.md), [Read a channel ask, say what it is, and wait for the person to let it stand](../../answers/legal-request-read-channel-ask.md), [Reply to a mail ask first, by its kind, and raise it once the sender confirms](../../answers/legal-request-reply-to-mail-ask.md), [Send a Teams Reply in a 1:1 chat with Clavia to the request of the message it replies to](../../answers/legal-request-route-teams-chat-reply.md), [Keep the channel thread on the request, so replies reach the asker](../../answers/legal-request-save-channel-thread.md), [Send each person a daily digest of the work assigned to them, every working day at their time, in Slack and Teams](../../answers/legal-request-send-daily-digest.md), [Show Clavia's three prompt starters when a person opens a 1:1 chat with Clavia in Teams](../../answers/legal-request-show-teams-prompt-starters.md), [Start the channel agent, with its tools and its instructions](../../answers/legal-request-start-channel-agent.md), [Submit the Slack or Teams request form and raise the request from it](../../answers/legal-request-submit-slack-form.md), [Turn a mail away with one reply when it is not a legal matter](../../answers/legal-request-turn-away-mail.md).
 
 **Links that store my id.** Each row is defined on the holder's page, with its answers when I am deleted, archived or merged.
 
@@ -160,6 +166,8 @@ Made by the script into [generated/points-at-me.md](../../generated/points-at-me
 | legal-document.delete (Delete a document) | legal-request.l.main-document | clear | A delete takes the comment threads and the row with every version, for good | legal-document.delete.r.a-delete-takes-the-threads-and-the-row | [open](../../answers/legal-document-delete.md) |
 | obj-lb-playbook.lb-playbook-archive-archive (Archive a playbook on purpose, so reviews stop using it) | legal-request.l.playbook | keep | Archiving changes only the status; clauses and versions stay | obj-lb-playbook.lb-playbook-archive-archive.r.archive-keeps-clauses-and-versions | [open](../../answers/obj-lb-playbook-lb-playbook-archive-archive.md) |
 | obj-lb-playbook.lb-playbook-archive-delete (Delete a playbook, completely and without condition) | legal-request.l.playbook | keep | A link to a thing that is gone shows a plain deleted state | conv.deleted-link.r.a-deleted-link-reads-as-deleted | [open](../../answers/obj-lb-playbook-lb-playbook-archive-delete.md) |
+| legal-template.archive (Archive a template, with Undo) | legal-request.l.templates | keep | An archived template is read only and offered nowhere | legal-template.archive.r.an-archived-template-is-read-only-and-offered-nowhere | [open](../../answers/legal-template-archive.md) |
+| legal-template.delete (Delete a template, after a dialog, with Undo) | legal-request.l.templates | keep | A deleted template is offered nowhere | legal-template.delete.r.a-deleted-template-is-offered-nowhere | [open](../../answers/legal-template-delete.md) |
 | legal-activity.legal-intake-add-note (Say something on a request: a reply the person who asked will read, or a note that stays inside legal) | legal-activity.l.request | keep | the request keeps every line already on it and gains one more; one field of it is written, its last-active moment, and nothing else about it is touched | legal-activity.legal-intake-add-note.r.writes-one-line-and-marks-the-request-active | [open](../../answers/legal-activity-legal-intake-add-note.md) |
 | legal-activity.legal-intake-change-deal-team (Add a person to a request's deal team, or take them off) | legal-activity.l.request | keep | the request keeps its thread and gains one line | legal-activity.legal-intake-change-deal-team.r.add-a-known-user-once | [open](../../answers/legal-activity-legal-intake-change-deal-team.md) |
 | legal-activity.legal-intake-change-deal-team (Add a person to a request's deal team, or take them off) | legal-request.l.assignee | clear | taking the assignee off the deal team clears the request's assignee | legal-activity.legal-intake-change-deal-team.r.removing-the-assignee-unassigns | [open](../../answers/legal-activity-legal-intake-change-deal-team.md) |
@@ -185,7 +193,10 @@ Made by the script into [generated/points-at-me.md](../../generated/points-at-me
 | legal-email.mark-sent (Mark an email sent once Outlook's own Sent Items shows it went) | legal-email.l.request | keep | the request's own row is never written; only its thread gains the "Emailed" line | legal-email.mark-sent.r.the-sent-item-is-what-writes-emailed | [open](../../answers/legal-email-mark-sent.md) |
 | legal-intake-settings.legal-intake-create-request (Submit a request) | legal-activity.l.request | keep | the two lines this run opens the thread with are given the id of the request it has just written, and the request row is not read or changed again to attach them | n/a: the request row is not touched by the pointer; what the request itself gets is in writes_fields | [open](../../answers/legal-intake-settings-legal-intake-create-request.md) |
 | legal-intake-settings.legal-intake-create-request (Submit a request) | legal-request.l.submitter | keep | the platform's own user record is never written: the run takes the signed-in person's handle from the run context and copies it onto the request it makes, and reads no row to do it | n/a: the target of this key is outside this app and nothing of it is touched; q.legal-request-platform-user-target asks what stands behind the key | [open](../../answers/legal-intake-settings-legal-intake-create-request.md) |
-| legal-intake-settings.legal-intake-create-request (Submit a request) | legal-request.l.templates | keep | a template row is read for its key and its live flag and is never written; ticking it on a request changes nothing about the template itself, and the first draft made from it is a document of its own | n/a: the template row itself is not touched | [open](../../answers/legal-intake-settings-legal-intake-create-request.md) |
+| legal-intake-settings.legal-intake-create-request (Submit a request) | legal-request.l.templates | keep | a template row is read for its key and whether it is offered, its live flag today and its Published status once Templates is built (legal-template.c.is-offered), and is never written; ticking it on a request changes nothing about the template itself, and the first draft made from it, from its last published version, is a document of its own | n/a: the template row itself is not touched | [open](../../answers/legal-intake-settings-legal-intake-create-request.md) |
+| legal-template-version.publish (Publish a template, making its next version) | legal-request.l.templates | old-for-started | a request whose document was already drafted from the earlier version keeps that document; a draft made after the publish comes from version N | legal-template-version.publish.r.publish-makes-the-next-version-and-puts-it-in-use | [open](../../answers/legal-template-version-publish.md) |
+| legal-template.archive (Archive a template, with Undo) | legal-request.l.templates | keep | a request keeps the template it named; the template is no longer offered, and a form where it was picked says it is no longer available, by Intake's rule | legal-template.archive.r.an-archived-template-is-read-only-and-offered-nowhere | [open](../../answers/legal-template-archive.md) |
+| legal-template.delete (Delete a template, after a dialog, with Undo) | legal-request.l.templates | keep | a request keeps what it named; the template is offered nowhere, and a form where it was picked says it is no longer available, by Intake's rule | legal-template.delete.r.a-deleted-template-is-offered-nowhere | [open](../../answers/legal-template-delete.md) |
 | obj-lb-playbook.lb-playbook-archive-archive (Archive a playbook on purpose, so reviews stop using it) | legal-request.l.playbook | keep | a request keeps the playbook id it holds; no request run writes one today | obj-lb-playbook.lb-playbook-archive-archive.r.archive-keeps-clauses-and-versions | [open](../../answers/obj-lb-playbook-lb-playbook-archive-archive.md) |
 | obj-lb-playbook.lb-playbook-archive-delete (Delete a playbook, completely and without condition) | legal-request.l.playbook | keep | a request keeps the playbook id it holds, and a screen that shows it shows the plain deleted state. No request run writes this id today, so every request holds none | conv.deleted-link.r.a-deleted-link-reads-as-deleted | [open](../../answers/obj-lb-playbook-lb-playbook-archive-delete.md) |
 | legal-activity.legal-intake-update-field (Change one field of a request) | legal-request.s.waiting-on-counterparty | clear | a wait on the other side is cleared when the status leaves Waiting, and a second line says the other side is no longer being waited on | legal-activity.legal-intake-update-field.r.leaving-waiting-writes-two-entries | [open](../../answers/legal-activity-legal-intake-update-field.md) |
@@ -201,8 +212,18 @@ Made by the script into [generated/points-at-me.md](../../generated/points-at-me
 
 | started by | runs | full answer |
 |---|---|---|
+| Channel (outside) (`actor.channel`) | legal-request.answer-an-edited-post | [open](../../answers/legal-request-answer-an-edited-post.md) |
+| the action Hear each new message on Teams (`legal-request.listen-to-teams`) | legal-request.answer-an-edited-post | [open](../../answers/legal-request-answer-an-edited-post.md) |
+| the action Hear each new message on Slack (`legal-request.listen-to-slack`) | legal-request.answer-an-edited-post | [open](../../answers/legal-request-answer-an-edited-post.md) |
 | the action Read a channel ask, say what it is, and wait for the person to let it stand (`legal-request.read-channel-ask`) | legal-request.answer-channel-ask | [open](../../answers/legal-request-answer-channel-ask.md) |
+| the Who has it and its status kind on The mail templates Clavia sends from legal's shared address (`kind.intake-mail-template.update-answer`) | legal-request.answer-update-ask | [open](../../answers/legal-request-answer-update-ask.md) |
 | the action Notice a message in Slack, Teams or a mailbox that may be an ask for legal (`legal-request.notice-channel-ask`) | legal-request.answer-update-ask | [open](../../answers/legal-request-answer-update-ask.md) |
+| the action Send a Teams Reply in a 1:1 chat with Clavia to the request of the message it replies to (`legal-request.route-teams-chat-reply`) | legal-request.answer-update-ask | [open](../../answers/legal-request-answer-update-ask.md) |
+| the Ask for the details kind on The mail templates Clavia sends from legal's shared address (`kind.intake-mail-template.ask-for-details`) | legal-request.ask-for-mail-details | [open](../../answers/legal-request-ask-for-mail-details.md) |
+| Channel (outside) (`actor.channel`) | legal-request.ask-for-mail-details | [open](../../answers/legal-request-ask-for-mail-details.md) |
+| the action Reply to a mail ask first, by its kind, and raise it once the sender confirms (`legal-request.reply-to-mail-ask`) | legal-request.ask-for-mail-details | [open](../../answers/legal-request-ask-for-mail-details.md) |
+| Channel (outside) (`actor.channel`) | legal-request.ask-for-missing-details | [open](../../answers/legal-request-ask-for-missing-details.md) |
+| the action Read a channel ask, say what it is, and wait for the person to let it stand (`legal-request.read-channel-ask`) | legal-request.ask-for-missing-details | [open](../../answers/legal-request-ask-for-missing-details.md) |
 | the action Raise a request from a channel ask, and reply in the thread with its number and link (`legal-request.raise-from-channel`) | legal-request.join-channel-ask | [open](../../answers/legal-request-join-channel-ask.md) |
 | Clavia (agent) (`actor.clavia`) | legal-request.legal-intake-update-draft | [open](../../answers/legal-request-legal-intake-update-draft.md) |
 | Channel (outside) (`actor.channel`) | legal-request.listen-to-gmail | [open](../../answers/legal-request-listen-to-gmail.md) |
@@ -217,20 +238,36 @@ Made by the script into [generated/points-at-me.md](../../generated/points-at-me
 | the action Read a channel ask, say what it is, and wait for the person to let it stand (`legal-request.read-channel-ask`) | legal-request.offer-two-ways-to-ask | [open](../../answers/legal-request-offer-two-ways-to-ask.md) |
 | Channel (outside) (`actor.channel`) | legal-request.open-slack-form | [open](../../answers/legal-request-open-slack-form.md) |
 | the action Offer two ways in when somebody asks Clavia to create a request without saying what it is for (`legal-request.offer-two-ways-to-ask`) | legal-request.open-slack-form | [open](../../answers/legal-request-open-slack-form.md) |
+| Channel (outside) (`actor.channel`) | legal-request.open-teams-form | [open](../../answers/legal-request-open-teams-form.md) |
+| the action Offer two ways in when somebody asks Clavia to create a request without saying what it is for (`legal-request.offer-two-ways-to-ask`) | legal-request.open-teams-form | [open](../../answers/legal-request-open-teams-form.md) |
+| the Request created kind on The mail templates Clavia sends from legal's shared address (`kind.intake-mail-template.request-created`) | legal-request.post-request-created-message | [open](../../answers/legal-request-post-request-created-message.md) |
 | the action Raise a request from a channel ask, and reply in the thread with its number and link (`legal-request.raise-from-channel`) | legal-request.post-request-created-message | [open](../../answers/legal-request-post-request-created-message.md) |
-| the action Submit the Slack request form and raise the request from it (`legal-request.submit-slack-form`) | legal-request.post-request-created-message | [open](../../answers/legal-request-post-request-created-message.md) |
+| the action Submit the Slack or Teams request form and raise the request from it (`legal-request.submit-slack-form`) | legal-request.post-request-created-message | [open](../../answers/legal-request-post-request-created-message.md) |
+| the action Raise a request from a mail to legal's shared address once the sender confirms (`legal-request.raise-from-mail`) | legal-request.post-request-created-message | [open](../../answers/legal-request-post-request-created-message.md) |
 | Channel (outside) (`actor.channel`) | legal-request.raise-from-channel | [open](../../answers/legal-request-raise-from-channel.md) |
 | the action Read a channel ask, say what it is, and wait for the person to let it stand (`legal-request.read-channel-ask`) | legal-request.raise-from-channel | [open](../../answers/legal-request-raise-from-channel.md) |
 | the action Answer a general ask in the thread, and ask whether it did (`legal-request.answer-channel-ask`) | legal-request.raise-from-channel | [open](../../answers/legal-request-raise-from-channel.md) |
-| the action Reply to a mail ask first, by its kind, and raise it once the sender confirms (`legal-request.reply-to-mail-ask`) | legal-request.raise-from-channel | [open](../../answers/legal-request-raise-from-channel.md) |
+| the action Ask in the thread for what a contract request is missing, before the confirm (`legal-request.ask-for-missing-details`) | legal-request.raise-from-channel | [open](../../answers/legal-request-raise-from-channel.md) |
+| Channel (outside) (`actor.channel`) | legal-request.raise-from-mail | [open](../../answers/legal-request-raise-from-mail.md) |
+| the action Reply to a mail ask first, by its kind, and raise it once the sender confirms (`legal-request.reply-to-mail-ask`) | legal-request.raise-from-mail | [open](../../answers/legal-request-raise-from-mail.md) |
 | the action Notice a message in Slack, Teams or a mailbox that may be an ask for legal (`legal-request.notice-channel-ask`) | legal-request.read-channel-ask | [open](../../answers/legal-request-read-channel-ask.md) |
 | the action Notice a message in Slack, Teams or a mailbox that may be an ask for legal (`legal-request.notice-channel-ask`) | legal-request.reply-to-mail-ask | [open](../../answers/legal-request-reply-to-mail-ask.md) |
+| Channel (outside) (`actor.channel`) | legal-request.route-teams-chat-reply | [open](../../answers/legal-request-route-teams-chat-reply.md) |
+| the action Hear each new message on Teams (`legal-request.listen-to-teams`) | legal-request.route-teams-chat-reply | [open](../../answers/legal-request-route-teams-chat-reply.md) |
 | the action Raise a request from a channel ask, and reply in the thread with its number and link (`legal-request.raise-from-channel`) | legal-request.save-channel-thread | [open](../../answers/legal-request-save-channel-thread.md) |
 | the action Join a second ask from the same person about the same thing to the first request (`legal-request.join-channel-ask`) | legal-request.save-channel-thread | [open](../../answers/legal-request-save-channel-thread.md) |
-| the action Submit the Slack request form and raise the request from it (`legal-request.submit-slack-form`) | legal-request.save-channel-thread | [open](../../answers/legal-request-save-channel-thread.md) |
+| the action Submit the Slack or Teams request form and raise the request from it (`legal-request.submit-slack-form`) | legal-request.save-channel-thread | [open](../../answers/legal-request-save-channel-thread.md) |
+| the action Raise a request from a mail to legal's shared address once the sender confirms (`legal-request.raise-from-mail`) | legal-request.save-channel-thread | [open](../../answers/legal-request-save-channel-thread.md) |
+| Daily digest (timer) (`actor.daily-digest-timer`) | legal-request.send-daily-digest | [open](../../answers/legal-request-send-daily-digest.md) |
+| Channel (outside) (`actor.channel`) | legal-request.show-teams-prompt-starters | [open](../../answers/legal-request-show-teams-prompt-starters.md) |
 | the action Notice a message in Slack, Teams or a mailbox that may be an ask for legal (`legal-request.notice-channel-ask`) | legal-request.start-channel-agent | [open](../../answers/legal-request-start-channel-agent.md) |
 | Channel (outside) (`actor.channel`) | legal-request.submit-slack-form | [open](../../answers/legal-request-submit-slack-form.md) |
 | the action Open the Slack request form, from Slack's create shortcut or from Clavia's option (`legal-request.open-slack-form`) | legal-request.submit-slack-form | [open](../../answers/legal-request-submit-slack-form.md) |
+| the action Open the request form inside Teams, from Clavia's option (`legal-request.open-teams-form`) | legal-request.submit-slack-form | [open](../../answers/legal-request-submit-slack-form.md) |
+| the Not a legal matter kind on The mail templates Clavia sends from legal's shared address (`kind.intake-mail-template.not-legal`) | legal-request.turn-away-mail | [open](../../answers/legal-request-turn-away-mail.md) |
+| the Only for people in the company kind on The mail templates Clavia sends from legal's shared address (`kind.intake-mail-template.outside-sender`) | legal-request.turn-away-mail | [open](../../answers/legal-request-turn-away-mail.md) |
+| Channel (outside) (`actor.channel`) | legal-request.turn-away-mail | [open](../../answers/legal-request-turn-away-mail.md) |
+| the action Reply to a mail ask first, by its kind, and raise it once the sender confirms (`legal-request.reply-to-mail-ask`) | legal-request.turn-away-mail | [open](../../answers/legal-request-turn-away-mail.md) |
 
 <!-- made by build.py: end -->
 
@@ -496,8 +533,8 @@ then:
 proof: none
 ```
 
-#### legal-request.r.who-may-read-a-request · Everybody reads the requests they are on, legal included; a level adds more on top; everyone else reads nothing
-**The system shall** let a person read a request when they are on it — the person who asked, the person it is assigned to, or somebody on its deal team or stakeholders — and with it its whole thread and every document on it, at the row level: whether a request shows up for them at all. A person on the legal side **shall** read a request on the same test and no other, so being a lawyer is not by itself a reason to see a request. **The system shall** let nobody else read it, and **shall** tell them nothing, not even whether it exists; what a level role adds on top of this is legal-request.r.roles-widen-who-may-read. What sub-parts of a readable request each of those readers sees further in — an internal note, a comment, a document marked for the requester's side — is the separate, already-settled split this rule does not reopen.
+#### legal-request.r.who-may-read-a-request · A Legal Admin reads every request; any other Legal person reads the ones shared with them, on whose Deal Team they are, assigned to them, or that they raised; everyone reads the requests they are on; everyone else reads nothing
+**The system shall** let a person read a request when they are on it — the person who asked, the person it is assigned to, or somebody on its deal team or stakeholders — and with it its whole thread and every document on it, at the row level: whether a request shows up for them at all. **The system shall** let a Legal Admin read every request. **The system shall** let a Legal person who is not a Legal Admin read a request that has been shared with them, whose Deal Team they are on (legal-request.r.what-a-requests-business-team-is), that is assigned to them, or that they raised (legal-request.r.a-legal-person-who-raised-a-request), and no other, so being a lawyer is not by itself a reason to see a request. **The system shall** let nobody else read it, and **shall** tell them nothing, not even whether it exists; what a level role adds on top of this, a Senior's reportees' requests and an Admin's every request, is legal-request.r.roles-widen-who-may-read. What sub-parts of a readable request each of those readers sees further in — an internal note, a comment, a document marked for the requester's side — is the separate, already-settled split this rule does not reopen.
 
 ```rule
 id: legal-request.r.who-may-read-a-request
@@ -507,19 +544,91 @@ uses: [legal-request.f.submitter, legal-request.f.deal-team, legal-request.f.ass
 cases: [who-may]
 states: []
 status: decided
-decision: dec.2026-11-23.a-level-narrows-which-requests-a-person-reads
-questions: [q.legal-request-who-may-read-a-request-is-narrowed-by-level]
+decision: dec.2026-11-25.a-legal-requester-and-the-deal-team-read-their-request
+questions: [q.legal-request-who-may-read-a-request-is-narrowed-by-level, q.legal-request-does-a-legal-requester-read-their-own-request, q.legal-request-is-the-business-team-the-deal-team]
 examples: [legal-request.x.the-three-groups-who-may-read]
 proofs: []
 sources:
+  - pm:answers.md "only a legal admin can see every request"
+  - pm:answers.md "Other legal roles only see the request that have been shared with them or they are part of business team or they are assignee"
   - pm:answers.md "a legal senior sees the requests they are on and their reportees' requests, a legal junior only their own; the legal side no longer reads every request"
   - pm:answers.md "let us be very simple in our approach about accessibility: a person who is a requester, a person who is the attorney, deal team / stakeholders are the only ones who would be able to see the intake / request row in their dashboard per request. There is no complexity here"
-  - pm:request-2026-11-01-teams-roles-visibility.md "see all the things inside of their and their junior / reportee"
+  - pm:answers.md "Yes for both"
 ```
 
 **The blanket legal read was taken away on 2026-11-23, and that resolved a contradiction the book carried.** Until that day this rule let legal — "a lawyer or a legal admin" — read every request, and said in as many words that there was no "assigned lawyer only" narrowing. Above it, legal-request.r.roles-widen-who-may-read said a Senior sees their own requests and their reportees' and a Junior only their own, and this page called both of those widenings that took nothing away. The two could not both hold. A blanket read for the whole legal side, set beside a Junior who sees only their own, is a narrowing dressed as an addition, and the book had carried it that way since 2026-11-01 without noticing. Row R-01 of the role test sheet of 21 November put it in front of the PM, who settled it as dec.2026-11-23.a-level-narrows-which-requests-a-person-reads: the base is the requests a person is on, and the level adds. The 2026-10-31 answer still stands for what it actually said — three groups, no finer split, no exception list — and what is withdrawn is only the reading of "the attorney" as the whole legal side rather than the lawyer on that request.
 
 **On 2026-11-23, before the decision, R-01 was reported to engineering as "not a bug, the app matches the PRD".** That was said on the strength of the blanket read and is withdrawn: the app's narrower behaviour is what is wanted, and the book was what was wrong.
+
+**The Legal side, as Hitansh Chandra answered on Atlas LB-925.** His 2026-11-19 answer is dec.2026-11-19.only-a-legal-admin-reads-every-request, and his "Yes for both" of 2026-11-25 is dec.2026-11-25.a-legal-requester-and-the-deal-team-read-their-request; together they give the Legal side the same test as everybody, plus "shared with them". The book has no way to share a request yet (q.legal-request-what-sharing-a-request-with-a-lawyer-means), so that path is written and reached by nobody today. A Senior's reportees stay with legal-request.r.roles-widen-who-may-read, and so does the Admin on the Non-Legal side. **No code has the narrowing for the Legal side:** the gated reads still let any caller with the Legal side read every request (dec.2026-11-01.reads-go-through-gated-automations); that is a gap, not a rule.
+
+#### legal-request.r.a-legal-person-who-raised-a-request · A Legal person who raised a request reads it as its requester
+**Where** a Legal person who is not a Legal Admin raised a request, **the system shall** let them read it as its requester, with its whole thread and every document on it, even when it is not shared with them, not assigned to them and they are not on its Deal Team.
+
+```rule
+id: legal-request.r.a-legal-person-who-raised-a-request
+ears: optional
+feature: feat.intake-work.scope.prototype-controls
+uses: [legal-request.f.submitter]
+cases: [who-may]
+states: []
+status: decided
+decision: dec.2026-11-25.a-legal-requester-and-the-deal-team-read-their-request
+questions: [q.legal-request-does-a-legal-requester-read-their-own-request]
+examples: [legal-request.x.omar-raised-rq-1063]
+proofs: []
+sources:
+  - pm:answers.md "A Legal user who is not an admin raised a request themselves. Can they still see it? Recommended: yes."
+  - pm:answers.md "Yes for both"
+```
+
+```example
+id: legal-request.x.omar-raised-rq-1063
+rules: [legal-request.r.a-legal-person-who-raised-a-request]
+case: who-may
+states: []
+given:
+  - Omar is a Legal Junior and raised RQ-1063
+  - RQ-1063 is assigned to Ana; nobody shared it with Omar, and he is not on its Deal Team
+when: Omar opens RQ-1063
+then:
+  - Omar reads RQ-1063, its whole thread and every document on it, because he raised it
+proof: none
+```
+
+#### legal-request.r.what-a-requests-business-team-is · A request's business team is its Deal Team
+**Where** a Legal person who is not a Legal Admin is on a request's Deal Team (its one list of stakeholders, legal-request.r.a-follower-is-a-stakeholder-and-one-list-carries-both), **the system shall** count them as part of the request's business team and let them read it, even when it is neither shared with them nor assigned to them.
+
+```rule
+id: legal-request.r.what-a-requests-business-team-is
+ears: optional
+feature: feat.intake-work.scope.prototype-controls
+uses: [legal-request.f.deal-team]
+cases: [who-may]
+states: []
+status: decided
+decision: dec.2026-11-25.a-legal-requester-and-the-deal-team-read-their-request
+questions: [q.legal-request-is-the-business-team-the-deal-team]
+examples: [legal-request.x.dev-on-rq-1064s-deal-team]
+proofs: []
+sources:
+  - pm:answers.md "is that the request's Deal Team tab? Recommended: yes."
+  - pm:answers.md "Yes for both"
+```
+
+```example
+id: legal-request.x.dev-on-rq-1064s-deal-team
+rules: [legal-request.r.what-a-requests-business-team-is]
+case: who-may
+states: []
+given:
+  - Dev is a Legal Junior; a Legal Admin added him to RQ-1064's Deal Team with Add a stakeholder
+  - RQ-1064 was raised by Priya in sales and is assigned to Ana; nobody shared it with Dev
+when: Dev opens RQ-1064
+then:
+  - Dev reads RQ-1064, because being on its Deal Team makes him part of its business team
+proof: none
+```
 
 #### legal-request.r.roles-widen-who-may-read · A level says how far past the requests you are on you read: an Admin reads every request, a Senior adds their reportees', a Junior adds none
 **The system shall** give each person, on either side, the requests their level adds on top of [legal-request.r.who-may-read-a-request](00-about.md): an Admin shall see every request and all the things inside each; a Senior shall see the requests they are on and their reportees' requests, and all the things inside those; a Junior shall see only the requests they are on, and the level adds them nothing; and each of the three levels may raise a request. A Legal Senior and a Legal Junior read no further than this, so neither reads a request they are not on. What a request shows once it is open is the person's side: Legal gets the legal view, Non-Legal gets the requester view and may read and reply on the activity — per the matrix on dec.2026-11-01.teams-and-roles-decide-visibility, which this rule does not restate.
@@ -688,14 +797,17 @@ rules: [legal-request.r.who-may-read-a-request]
 case: who-may
 states: []
 given:
-  - RQ-1052 was asked by Roger, is on Grace's own deal team, and is read by Ana, a lawyer with no part on it at all
+  - RQ-1052 was asked by Roger, in sales, has Grace, in finance, on its deal team, and is assigned to Sam, a Legal Senior
+  - Lena is a Legal Admin with no part on RQ-1052; Ana is a Legal Junior with no part on it, and nobody shared it with her
   - Priya, in sales, has no part on RQ-1052 and never asked for it
-when: each of the four opens the request
+when: each of the six opens the request
 then:
-  - Ana reads it, because she is legal, whether or not RQ-1052 is the one assigned to her
+  - Lena reads it, because a Legal Admin reads every request
+  - Sam reads it, with its whole thread and every document, because it is assigned to him
   - Roger and Grace read it too, because each is the requester or on the deal team
+  - Ana reads nothing and is not told whether RQ-1052 exists, though she is on the Legal side
   - Priya reads nothing, and is not told whether RQ-1052 exists
-  - what each of the first three sees further in — an internal note, a comment not addressed to them — is the separate, already-settled split, not this rule
+  - what Sam, Roger and Grace see further in — an internal note, a comment not addressed to them — is the separate, already-settled split, not this rule
 proof: none
 ```
 
@@ -831,38 +943,134 @@ proof: none
 ```
 
 #### legal-request.r.the-request-form-counts-the-templates-it-holds · The request form counts the templates it can offer and the ones chosen
-**The system shall** say on the new request form how many approved templates it can offer, until one is chosen, and then how many are chosen, counting only the templates whose status is live in the app's own template list, which the browser holds and which no server read fills.
+**The system shall** say on the new request form how many templates it can offer, until one is chosen, and then how many are chosen, counting every Published template of the one stored library (legal-template.c.is-offered), each offered from its last published version, and never a Draft, an Archived or a deleted one. Not built yet: today the form counts the templates whose status is live in a list the browser holds and no server read fills (legal-template.conflict.screens-read-another-store).
 
 ```rule
 id: legal-request.r.the-request-form-counts-the-templates-it-holds
 ears: ubiquitous
-feature: feat.intake-work.scope.prototype-controls
-uses: [legal-request.f.template-ids]
+feature: feat.use-template.scope.intake
+uses: [legal-request.f.template-ids, legal-template.c.is-offered, legal-template-version.c.is-the-last-published]
 cases: []
-states: []
-status: today
-decision: none
+states: [legal-template.s.published]
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
 questions: []
 examples: [legal-request.x.three-approved-then-one-chosen]
 proofs: []
 sources:
-  - fe:clavia/intake/RequestForm.tsx "const templates = useMemo(() => all.filter((t) => t.status === 'live'), [all])"
+  - pm:request-2026-11-26-templates.md "is offered in Intake: the New Request form's"
+  - pm:request-2026-11-26-templates.md "Intake always uses the published version."
   - fe:clavia/intake/RequestForm.tsx "approved, ready to fill"
-  - fe:clavia/data/templateStore.ts "templates: SEED_TEMPLATES,"
 ```
+
+**What runs today.** The form filters the browser's own template list on a `live` status
+(`fe:clavia/intake/RequestForm.tsx "const templates = useMemo(() => all.filter((t) => t.status === 'live'), [all])"`),
+and that list is a seed built into the app (`fe:clavia/data/templateStore.ts "templates: SEED_TEMPLATES,"`), so
+the form draws at once and a template published on the Templates page is not counted until the form reads the
+stored library. The words on the row stay as today's. What the form shows before that read answers is
+legal-request.r.the-request-form-before-its-templates-are-read.
 
 ```example
 id: legal-request.x.three-approved-then-one-chosen
 rules: [legal-request.r.the-request-form-counts-the-templates-it-holds]
 case: outside
+states: [legal-template.s.published]
+given:
+  - the library holds three Published templates (Mutual NDA, Vendor MSA, SaaS MSA), one Draft (DPA) and one Archived (Order Form)
+when: Ana opens Fill in a form, and then chooses Vendor MSA
+then:
+  - before she chooses, the template row says 3 approved, ready to fill, and the picker lists the three Published templates only
+  - after she chooses, it says 1 chosen
+  - read back: Roger publishes DPA, and when Ana opens the form again the row says 4 approved, ready to fill
+proof: none
+```
+
+#### legal-request.r.the-request-form-before-its-templates-are-read · The request form draws at once and its templates come when read
+**While** the New Request form waits for its read of the Published templates, **the system shall** show the form drawn at once, with "Loading templates…" on the Our templates tile, and open the tile's picker after the read has answered; if that read fails, the tile says "The templates could not be loaded" with Try again, and Their paper still works.
+
+```rule
+id: legal-request.r.the-request-form-before-its-templates-are-read
+ears: state
+feature: feat.use-template.scope.intake
+uses: [legal-request.r.the-request-form-counts-the-templates-it-holds, legal-template.c.is-offered]
+cases: [before-first-answer, piece-fails]
+states: []
+level: edge
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-request.x.the-templates-read-fails]
+proofs: []
+sources:
+  - pm:answers.md "the form draws at once; the Our templates tile reads Loading templates… until the read answers, and its picker opens once it has; a failed read says The templates could not be loaded, with Try again, and Their paper still works"
+```
+
+```example
+id: legal-request.x.the-templates-read-fails
+rules: [legal-request.r.the-request-form-before-its-templates-are-read]
+case: piece-fails
 states: []
 given:
-  - the app's template list holds three live templates and one draft template
-when: Ana opens Fill in a form, and then chooses one template
+  - Priya opens New Request, and the read of the Published templates fails
+when: the form has drawn
 then:
-  - before she chooses, the template row says 3 approved, ready to fill, and the draft template is not counted
-  - after she chooses, it says 1 chosen
-  - the form draws at once, because nothing it shows waits on a read
+  - the Our templates tile says The templates could not be loaded, with Try again, and Priya can still pick Their paper
+proof: none
+```
+
+
+#### legal-request.r.a-picked-template-that-is-gone · A template archived or deleted after it was picked on the form is no longer available
+**If** a template picked on the New Request form, or put on a draft's card beside a Submit with AI chat, is Archived or deleted by the time the request is submitted, **then the system shall** keep the form or the card open with what was filled in, mark that template as no longer available, raise nothing, and let the person take it off and pick a Published one or their paper, the same way the Slack and Teams forms do (legal-request.submit-slack-form.r.a-template-gone-by-submit).
+
+```rule
+id: legal-request.r.a-picked-template-that-is-gone
+ears: unwanted
+feature: feat.use-template.scope.intake
+uses: [legal-request.f.template-ids, legal-template.c.is-offered, legal-request.submit-slack-form.r.a-template-gone-by-submit]
+cases: [deleted-link]
+states: [legal-template.s.archived]
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+level: edge
+examples: [legal-request.x.saas-msa-is-archived-before-submit, legal-request.x.another-template-goes-ahead]
+proofs: []
+sources:
+  - pm:request-2026-11-26-templates.md "Archived and deleted templates are no longer offered; a form where one was picked says it is no longer available (Intake's rule)."
+  - pm:request-2026-11-26-templates.md "A request form where it was picked says it is no longer available (Intake's rule)."
+  - pm:answers.md "the form stays open, says the template is no longer there, and raises nothing"
+  - pm:request-2026-11-26-templates.md "changed to the Templates request's"
+```
+
+Not built yet: today the form reads its templates from the browser's list, which nothing archives or deletes.
+A request already raised keeps the template it named (legal-request.l.templates), and its drafted document is not
+changed.
+
+```example
+id: legal-request.x.saas-msa-is-archived-before-submit
+rules: [legal-request.r.a-picked-template-that-is-gone]
+case: deleted-link
+states: [legal-template.s.archived]
+given:
+  - Ana has the New Request form open, titled NDA for Acme, with the Published template SaaS MSA picked and Acme Ltd as the counterparty
+when: Roger archives SaaS MSA, and then Ana presses Submit Request
+then:
+  - the form stays open with her title and counterparty, and SaaS MSA is marked as no longer available
+  - read back: the Intake list shows no new request
+proof: none
+```
+
+```example
+id: legal-request.x.another-template-goes-ahead
+rules: [legal-request.r.a-picked-template-that-is-gone]
+case: deleted-link
+states: [legal-template.s.published]
+given:
+  - the same form, with SaaS MSA marked as no longer available
+when: Ana takes SaaS MSA off, picks the Published Vendor MSA, and presses Submit Request
+then:
+  - the request is raised with a first draft from Vendor MSA's last published version
+  - read back: the new request's Documents tab shows the Vendor MSA draft
 proof: none
 ```
 
@@ -1208,13 +1416,17 @@ proof: none
 | notice a message in a channel that may be an ask | legal-request.notice-channel-ask | pm:answers.md "a message becomes an ask when legal is mentioned in it or the app is tagged" |
 | read a channel ask and say what it is | legal-request.read-channel-ask | pm:answers.md "being tagged starts a reading and not a request" |
 | answer a general channel ask in the thread | legal-request.answer-channel-ask | pm:answers.md "A general ask is answered in the thread and the person is asked whether that did" |
+| ask for what a contract request is missing before the confirm | legal-request.ask-for-missing-details | pm:request-2026-11-25-ask-for-missing-details.md "Before the confirm, Clavia asks in the thread for what a contract request needs (counterparty, our template or their paper, due date if any), then shows the confirm with everything filled in" |
 | raise a request from a channel ask | legal-request.raise-from-channel | pm:answers.md "a reply in the thread with the request number and a link, and the thread stays joined" |
 | reply to a mail ask first | legal-request.reply-to-mail-ask | pm:answers.md "Email is the same shape, replying first basis the request type and confirmation" |
+| raise a request from a confirmed mail ask | legal-request.raise-from-mail | pm:request-2026-11-24-intake-by-email.md "which of two kinds of request" |
+| ask for the details of a mail that does not say what it needs | legal-request.ask-for-mail-details | pm:request-2026-11-24-intake-by-email.md "Clavia replies asking for the details." |
+| turn away a mail that is not a legal matter | legal-request.turn-away-mail | pm:request-2026-11-24-intake-by-email.md "Clavia replies saying who to ask instead." |
 | join a second ask to the first request | legal-request.join-channel-ask | pm:answers.md "a second ask from the same person about the same thing within a short window joins the first" |
 | lift a joined ask out into its own request | legal-request.lift-out-joined-ask | pm:answers.md "the joined line can be lifted out into a request of its own" |
 | offer two ways in to an ask with no subject | legal-request.offer-two-ways-to-ask | pm:request-2026-11-21-slack-form-and-updates.md "When someone asks Clavia to create a request without saying what it's for, Clavia replies with two options:" |
 | open the Slack request form | legal-request.open-slack-form | pm:request-2026-11-21-slack-form-and-updates.md "The form opens from Slack's create shortcut, or from the option Clavia gives in section 1." |
-| submit the Slack request form | legal-request.submit-slack-form | pm:request-2026-11-21-slack-form-and-updates.md "Submitting raises the request." |
+| submit the Slack or Teams request form | legal-request.submit-slack-form | pm:request-2026-11-21-slack-form-and-updates.md "Submitting raises the request." |
 | post the request-created message | legal-request.post-request-created-message | pm:request-2026-11-21-slack-form-and-updates.md "The message shows the request number and its key details." |
 | read | legal-request.answer-update-ask | pm:request-2026-11-21-slack-form-and-updates.md "If the requester asks for an update, Clavia replies with who has the request and its status. Nothing is added to the request." |
 | hear each new Slack message | legal-request.listen-to-slack | pm:answers.md "a direct mention anywhere the app can see" |
@@ -1224,6 +1436,11 @@ proof: none
 | match a channel sender to an app user | legal-request.match-channel-sender | pm:answers.md "match on the email address the channel gives" |
 | start the channel agent with its tools | legal-request.start-channel-agent | pm:answers.md "the playbooks and the standard clauses, and the executed contracts" |
 | save the channel thread on the request | legal-request.save-channel-thread | pm:answers.md "the thread stays joined" |
+| show the prompt starters of a Teams 1:1 chat | legal-request.show-teams-prompt-starters | pm:request-2026-11-25-teams-intake.md "Teams shows Clavia's prompt starters instead of a welcome message" |
+| open the request form inside Teams | legal-request.open-teams-form | pm:request-2026-11-25-teams-intake.md "The form opens inside Teams." |
+| answer an edit of the Teams post or Slack message that raised a request | legal-request.answer-an-edited-post | pm:request-2026-11-25-teams-intake.md "If the person edits their original post, the request doesn't change." |
+| send a Teams Reply in a 1:1 chat to its request | legal-request.route-teams-chat-reply | pm:request-2026-11-25-teams-intake.md "The reply goes to that message's request." |
+| send each person a daily digest of their requests | legal-request.send-daily-digest | pm:request-2026-11-27-assignment-and-daily-digest.md "tasks assigned to that person is comes as daily digest" |
 
 ## 11. History rule
 Almost every write to a request puts a row on its activity thread, which is its own record and its own page. One row covers those that do, because they all write the same record the same way: the run works out the line, writes the change, and writes the line. The exception is the draft-building run, legal-request.legal-intake-update-draft, which writes a request over and over while it is still a draft and leaves no line at any point — see legal-request.legal-intake-update-draft.r.a-draft-leaves-no-trail.
@@ -3640,3 +3857,55 @@ who: the PM, Apoorva Ankit
 status: open
 ```
 
+```question
+id: q.legal-request-does-a-legal-requester-read-their-own-request
+blocks: [legal-request.r.a-legal-person-who-raised-a-request]
+ask: A Legal user who is not an admin raised a request themselves. Can they still see it? (On 2026-11-19 the PM said other Legal roles see the requests shared with them, that they are part of the business team of, or assigned to them, and did not name the requester.)
+options: [yes, a Legal person who raised a request reads it as its requester | no, they read only the requests shared with them, on whose business team they are, or assigned to them, even one they raised]
+recommended: yes, a Legal person who raised a request reads it as its requester
+default_if_no_answer: wait
+door: one-way
+who: Hitansh Chandra
+status: answered
+answer: yes, the recommended option — pm:answers.md "Yes for both". Hitansh Chandra on Atlas LB-925, reply e_6b06a043a9c6f5154801acc7 to comment e_6b0668db98a13c0e2ada638f, 2026-11-25. dec.2026-11-25.a-legal-requester-and-the-deal-team-read-their-request carries it
+```
+
+```question
+id: q.legal-request-is-the-business-team-the-deal-team
+blocks: [legal-request.r.what-a-requests-business-team-is]
+ask: "Business team": is that the request's Deal Team tab? (The 2026-11-19 answer lets other Legal roles read a request when "they are part of business team"; a request holds no list by that name, only its Deal Team of stakeholders.)
+options: [yes, the business team is the request's Deal Team, so a Legal person on it reads the request | no, the business team is something else, which the PM names]
+recommended: yes, the business team is the request's Deal Team, so a Legal person on it reads the request
+default_if_no_answer: wait
+door: one-way
+who: Hitansh Chandra
+status: answered
+answer: yes, the recommended option — pm:answers.md "Yes for both". Hitansh Chandra on Atlas LB-925, reply e_6b06a043a9c6f5154801acc7 to comment e_6b0668db98a13c0e2ada638f, 2026-11-25. dec.2026-11-25.a-legal-requester-and-the-deal-team-read-their-request carries it
+```
+
+```question
+id: q.legal-request-what-sharing-a-request-with-a-lawyer-means
+blocks: [feat.intake-work.scope.share]
+ask: Since 2026-11-19 a Legal person who is not a Legal Admin reads a request "shared with them" (legal-request.r.who-may-read-a-request). The book has no way to share a request: the request menu's Share item is out of scope (feat.intake-work.scope.share), and sharing a Repository document gives no access to its request (legal-repository-document.r.access-by-source-and-share). What shares a request with a lawyer, and who may do it?
+options: [nothing yet: until a Share is designed, nothing shares a request with a Legal Senior or Junior, who reads one as its requester, its assignee or on its Deal Team | bring the request menu's Share item in scope, open to the assignee and a Legal Admin, naming Legal people only | sharing a Repository document also shares its request]
+recommended: nothing yet: until a Share is designed, nothing shares a request with a Legal Senior or Junior, who reads one as its requester, its assignee or on its Deal Team
+default_if_no_answer: wait
+door: one-way
+who: product
+status: open
+answer: none
+```
+
+```question
+id: q.legal-request-the-form-before-its-templates-are-read
+blocks: [screen.request-form.k.before-first-answer]
+ask: Once the New Request form reads the Published templates from the stored library (legal-request.r.the-request-form-counts-the-templates-it-holds), the read takes a moment, where today the browser's own list draws at once. What does the form show before that read answers, and if it fails?
+options: [the form draws at once; the Our templates tile reads Loading templates… until the read answers, and its picker opens once it has; a failed read says The templates could not be loaded, with Try again, and Their paper still works (recommended) | the whole form waits behind one loader until the templates are read | the form draws at once with no count until the read answers]
+recommended: the form draws at once; the Our templates tile reads Loading templates… until the read answers, and its picker opens once it has; a failed read says The templates could not be loaded, with Try again, and Their paper still works
+default_if_no_answer: the form draws at once; the Our templates tile reads Loading templates… until the read answers, and its picker opens once it has; a failed read says The templates could not be loaded, with Try again, and Their paper still works
+door: two-way
+level: edge
+who: [product]
+status: answered
+answer: the recommended option, written as legal-request.r.the-request-form-before-its-templates-are-read, Hitansh Chandra on 2026-11-27 - pm:answers.md "the form draws at once; the Our templates tile reads Loading templates… until the read answers, and its picker opens once it has; a failed read says The templates could not be loaded, with Try again, and Their paper still works"
+```

@@ -74,7 +74,7 @@ None: no history rule names this action.
 - **part-done**: n/a, the draft and the conversation are made one line apart with nothing between them that can fail, so there is no half of this to be left behind. What a half-finished run of the flow afterwards leaves is chat-thread.ask.k.part-done.
 - **same-time**: n/a, two of these cannot collide. The draft's id carries the clock and a counter, so each gets its own, and each conversation goes in front of the list one at a time.
 - **time**: n/a, both the draft and the conversation exist the moment the menu item is pressed; the waiting begins with the first message, under chat-thread.ask.r.the-pace-is-a-display-decision.
-- **who-may**: [chat-thread.r.only-the-starter-may-read-it](../part-1-chat/chat-thread/00-about.md) · Only the person who started a conversation may read it, and only they can let anybody else in (decided).
+- **who-may**: [chat-thread.r.only-the-starter-may-read-it](../part-1-chat/chat-thread/00-about.md) · Only the person who started a conversation may read it, and only they can let anybody else in, outside a template's conversation (decided).
 
 ## 8. Where the screen says something else
 
@@ -83,7 +83,7 @@ None: no history rule names this action.
 ## 9. Rules on other pages that decide part of this
 
 - [chat-thread.ask.r.the-pace-is-a-display-decision](../part-1-chat/chat-thread/ask.md) · The reply is spread out on a clock that starts nothing (unknown; open: q.chat-ask-no-screen-reaches-the-chat-store-flows).
-- [chat-thread.r.only-the-starter-may-read-it](../part-1-chat/chat-thread/00-about.md) · Only the person who started a conversation may read it, and only they can let anybody else in (decided).
+- [chat-thread.r.only-the-starter-may-read-it](../part-1-chat/chat-thread/00-about.md) · Only the person who started a conversation may read it, and only they can let anybody else in, outside a template's conversation (decided).
 - [chat-thread.r.nothing-is-stored](../part-1-chat/chat-thread/00-about.md) · Every conversation lives in the browser and nowhere else (removed; answered: q.chat-is-not-stored).
 
 ## 10. Open questions on the way

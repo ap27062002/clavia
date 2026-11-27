@@ -1,0 +1,201 @@
+{
+ "slice": "slice.lb-925-repository-clavia-request",
+ "book": "prd",
+ "inventory": "prd-work/inventory.json",
+ "made_at": "2026-11-19T11:04:05Z",
+ "seeds": [
+  "legal-repository-document.r.a-clavia-document-shows-its-request",
+  "legal-repository-document.r.no-access-to-the-request-shows-a-message",
+  "legal-repository-document.r.an-older-clavia-document-has-no-request",
+  "legal-repository-document.r.the-read-says-what-the-request-is",
+  "legal-repository-document.f.request",
+  "legal-repository-document.add.r.a-clavia-document-takes-its-request-and-certificate"
+ ],
+ "rows": [
+  {
+   "id": "dec.2026-11-19.a-clavia-document-links-its-request-and-keeps-its-certificate",
+   "kind": "decision",
+   "page": "decisions/dec.2026-11-19.a-clavia-document-links-its-request-and-keeps-its-certificate.md",
+   "why": [
+    "named by legal-repository-document.add.r.a-clavia-document-takes-its-request-and-certificate"
+   ]
+  },
+  {
+   "id": "legal-repository-document",
+   "kind": "thing",
+   "page": "part-6-vault/legal-repository-document/00-about.md",
+   "why": [
+    "thing of legal-repository-document.r.a-clavia-document-shows-its-request",
+    "thing of legal-repository-document.r.no-access-to-the-request-shows-a-message",
+    "thing of legal-repository-document.r.an-older-clavia-document-has-no-request",
+    "thing of legal-repository-document.r.the-read-says-what-the-request-is",
+    "thing of legal-repository-document.f.request",
+    "thing of legal-repository-document.add.r.a-clavia-document-takes-its-request-and-certificate"
+   ]
+  },
+  {
+   "id": "legal-repository-document.add",
+   "kind": "action",
+   "page": "part-6-vault/legal-repository-document/add.md",
+   "why": [
+    "action of legal-repository-document.add.r.a-clavia-document-takes-its-request-and-certificate"
+   ]
+  },
+  {
+   "id": "legal-repository-document.add.r.a-clavia-document-takes-its-request-and-certificate",
+   "kind": "rule",
+   "page": "part-6-vault/legal-repository-document/add.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-repository-document.f.certificate",
+   "kind": "field",
+   "page": "part-6-vault/legal-repository-document/00-about.md",
+   "why": [
+    "named by legal-repository-document.add.r.a-clavia-document-takes-its-request-and-certificate"
+   ]
+  },
+  {
+   "id": "legal-repository-document.f.request",
+   "kind": "field",
+   "page": "part-6-vault/legal-repository-document/00-about.md",
+   "why": [
+    "seed",
+    "named by legal-repository-document.add.r.a-clavia-document-takes-its-request-and-certificate"
+   ]
+  },
+  {
+   "id": "legal-repository-document.f.source",
+   "kind": "field",
+   "page": "part-6-vault/legal-repository-document/00-about.md",
+   "why": [
+    "named by legal-repository-document.add.r.a-clavia-document-takes-its-request-and-certificate"
+   ]
+  },
+  {
+   "id": "legal-repository-document.r.a-clavia-document-shows-its-request",
+   "kind": "rule",
+   "page": "part-6-vault/legal-repository-document/00-about.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-repository-document.r.an-older-clavia-document-has-no-request",
+   "kind": "rule",
+   "page": "part-6-vault/legal-repository-document/00-about.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-repository-document.r.no-access-to-the-request-shows-a-message",
+   "kind": "rule",
+   "page": "part-6-vault/legal-repository-document/00-about.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-repository-document.r.the-read-says-what-the-request-is",
+   "kind": "rule",
+   "page": "part-6-vault/legal-repository-document/00-about.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-repository-import.x.an-envelope-with-two-documents",
+   "kind": "example",
+   "page": "part-6-vault/legal-repository-import/00-about.md",
+   "why": [
+    "named by legal-repository-document.add.r.a-clavia-document-takes-its-request-and-certificate"
+   ]
+  }
+ ],
+ "code": [
+  {
+   "file": "be:entities/ENTITY_TYPE/legal_repository_document_3.json",
+   "why": [
+    "names table legal_repository_document, legal_repository_import"
+   ],
+   "version": 3,
+   "highest": 3
+  },
+  {
+   "file": "be:entities/ENTITY_TYPE/legal_repository_import_3.json",
+   "why": [
+    "names table legal_repository_document, legal_repository_import"
+   ],
+   "version": 3,
+   "highest": 3
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af6f0d52b51f02afcc9084b_8.json",
+   "why": [
+    "names table legal_repository_document, legal_repository_import"
+   ],
+   "version": 8,
+   "highest": 8
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af6f0d72b51f02afcc908f1_8.json",
+   "why": [
+    "names table legal_repository_document"
+   ],
+   "version": 8,
+   "highest": 8
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af6f0d8f3a78544d06d12fe_8.json",
+   "why": [
+    "names table legal_repository_document"
+   ],
+   "version": 8,
+   "highest": 8
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af6f0ddf3a78544d06d13b3_11.json",
+   "why": [
+    "names table legal_repository_document, legal_repository_import"
+   ],
+   "version": 11,
+   "highest": 11
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af6f0e72b51f02afcc90e53_7.json",
+   "why": [
+    "names table legal_repository_document"
+   ],
+   "version": 7,
+   "highest": 7
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af6f0e9f3a78544d06d173a_13.json",
+   "why": [
+    "names table legal_repository_document, legal_repository_import"
+   ],
+   "version": 13,
+   "highest": 13
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af6f0ea2b51f02afcc91098_14.json",
+   "why": [
+    "names table legal_repository_document, legal_repository_import"
+   ],
+   "version": 14,
+   "highest": 14
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af6f0ec2b51f02afcc911ad_7.json",
+   "why": [
+    "names table legal_repository_document, legal_repository_import"
+   ],
+   "version": 7,
+   "highest": 7
+  }
+ ],
+ "json_paths": []
+}

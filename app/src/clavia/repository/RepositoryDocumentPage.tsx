@@ -13,6 +13,7 @@
 import { Fragment, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { toast } from 'sonner'
+import { Paperclip } from 'lucide-react'
 import { FileViewer } from '@/components/FileViewer'
 import { DocxPreview } from '@/clavia/shared/DocxPreview'
 import EmptyState from '@/clavia/shared/EmptyState'
@@ -64,6 +65,17 @@ const DownloadIc = () => (
   <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     <path d="M8 2.5v8M4.5 7 8 10.5 11.5 7" />
     <path d="M3 13.5h10" />
+  </svg>
+)
+/** A page with a seal on its corner, for the certificate of completion in the Download menu
+ * (LB-926, Hitansh 24 Nov: "the file-with-seal icon for \"Download certificate\""). */
+const CertificateIc = () => (
+  <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M9.5 1.75H4.25a1.25 1.25 0 0 0-1.25 1.25v10a1.25 1.25 0 0 0 1.25 1.25H7" />
+    <path d="M9.5 1.75 13 5.25V7" />
+    <path d="M9.5 1.75v3.5H13" />
+    <circle cx="11.5" cy="10.25" r="2.25" />
+    <path d="m10.25 12.2-.5 2.55 1.75-.9 1.75.9-.5-2.55" />
   </svg>
 )
 /** The switcher's chevron (the prototype's own, proto:prototype/src/repository.js
@@ -188,6 +200,36 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
   )
 }
 
+/** LB-925: a Clavia document's Request line (screen.repository-details.request): the request's
+ * number with a clip, as a link that opens it in Intake in a new tab
+ * (legal-repository-document.r.a-clavia-document-shows-its-request). For someone who may not open
+ * it, the link looks the same, but a press stays on the document, opens nothing and says so
+ * (legal-repository-document.r.no-access-to-the-request-shows-a-message). Get already said which,
+ * so the press asks nothing again. No number — a document that landed before 19 Nov — is "—"
+ * (legal-repository-document.r.an-older-clavia-document-has-no-request). */
+export function RequestLink({ number, exists, canOpen }: { number: string; exists: boolean; canOpen: boolean }) {
+  if (!number || !exists) return <span className="rqv-none">{BLANK}</span>
+  const label = (
+    <>
+      <Paperclip className="rp-req-ic" aria-hidden="true" />
+      <span className="rp-req-t">{number}</span>
+    </>
+  )
+  if (canOpen) {
+    return (
+      <a className="rp-req" href={`/intake/${encodeURIComponent(number)}`} target="_blank" rel="noopener noreferrer" title={number}>
+        {label}
+      </a>
+    )
+  }
+  // a button, not an <a>: a middle or right click on an <a> would still open the address
+  return (
+    <button className="rp-req" type="button" title={number} onClick={() => toast.error(`You don't have access to ${number}.`)}>
+      {label}
+    </button>
+  )
+}
+
 /** A date field's value as a clickable control, opening our own calendar (Today + Clear). */
 function DateField({
   value,
@@ -285,9 +327,9 @@ type DownloadWhat = 'document' | 'certificate'
 
 /** The two items of the pane's Download menu, in the book's order
  * (screen.repository-details.download-document, screen.repository-details.download-certificate). */
-const DOWNLOAD_CHOICES: { key: DownloadWhat; name: string }[] = [
-  { key: 'document', name: 'Download document' },
-  { key: 'certificate', name: 'Download certificate' },
+const DOWNLOAD_CHOICES: { key: DownloadWhat; name: string; icon: ReactNode }[] = [
+  { key: 'document', name: 'Download document', icon: <DownloadIc /> },
+  { key: 'certificate', name: 'Download certificate', icon: <CertificateIc /> },
 ]
 
 /** The pane header's Download (screen.repository-details.download). A document that keeps a
@@ -309,7 +351,10 @@ function DownloadButton({ hasCertificate, onDownload }: { hasCertificate: boolea
           <DownloadIc />
         </button>
       </Tip>
-      {hasCertificate && anchor && <ChoiceMenu anchor={anchor} onClose={close} choices={DOWNLOAD_CHOICES} onPick={(k) => onDownload(k as DownloadWhat)} />}
+      {hasCertificate && anchor && (
+        // its right edge on the button's, not out toward the × (LB-926, Hitansh 24 Nov)
+        <ChoiceMenu anchor={anchor} onClose={close} choices={DOWNLOAD_CHOICES} onPick={(k) => onDownload(k as DownloadWhat)} alignRight className="rqp-dl-menu" />
+      )}
     </>
   )
 }
@@ -825,6 +870,11 @@ function DocumentPage() {
                   />
                 )}
               </Row>
+              {d.source === 'clavia' && (
+                <Row label="Request">
+                  <RequestLink number={d.requestNumber} exists={d.requestExists} canOpen={d.requestCanOpen} />
+                </Row>
+              )}
               <Row label="Source">
                 <SourceCell source={d.source} label={d.sourceLabel} />
               </Row>

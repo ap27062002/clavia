@@ -2330,7 +2330,10 @@ sources:
 ```
 
 Who may open a request is Intake's to decide, at the server (legal-request.r.a-read-asks-who-is-reading);
-this rule only says what the Repository shows when the answer is no. The page knows before the
+this rule only says what the Repository shows when the answer is no. The answer can be no for a
+Legal user (legal-request.r.who-may-read-a-request): a Viewer or an Editor of the document who did
+not raise the request, is not its assignee, is not on its Deal Team and was not shared it is refused. A Legal
+Admin never is. The page knows before the
 press, from the document's read (legal-repository-document.r.the-read-says-what-the-request-is).
 
 ```example
@@ -2339,7 +2342,8 @@ rules: [legal-repository-document.r.no-access-to-the-request-shows-a-message, le
 case: how-records-open
 states: []
 given:
-  - Ravi is a Viewer of "Birch Labs DPA", which came from RQ-1042, and may not open RQ-1042
+  - Ravi is a Legal Junior and a Viewer of "Birch Labs DPA", which came from RQ-1042
+  - RQ-1042 was raised by Priya in sales and is assigned to Sam; Ravi did not raise it, is not on its Deal Team, and nobody shared it with him, so he may not open it (legal-request.r.who-may-read-a-request)
 when: he presses RQ-1042 in Document Fields
 then:
   - "You don't have access to RQ-1042." shows, no tab opens, and the document page stays
@@ -3622,7 +3626,7 @@ door: one-way
 level: main
 who: the PM, Apoorva Ankit
 status: answered
-answer: the recommended option, only their own — pm:answers.md "a legal senior sees the requests they are on and their reportees' requests, a legal junior only their own; the legal side no longer reads every request". Apoorva Ankit on 2026-11-23, answering row R-01 of the role test sheet of 21 November rather than this question, which asked the same thing from the Repository's side. The disagreement this question names is the one dec.2026-11-23.a-level-narrows-which-requests-a-person-reads settles: legal-request.r.who-may-read-a-request no longer gives the legal side a blanket read, so a Junior reads only the requests they are on and the no-access message is a message a Junior really sees, not a guard that never fires
+answer: the recommended option, only their own — pm:answers.md "a legal senior sees the requests they are on and their reportees' requests, a legal junior only their own; the legal side no longer reads every request". Apoorva Ankit on 2026-11-23, answering row R-01 of the role test sheet of 21 November rather than this question, which asked the same thing from the Repository's side. The disagreement this question names is the one dec.2026-11-23.a-level-narrows-which-requests-a-person-reads settles: legal-request.r.who-may-read-a-request no longer gives the legal side a blanket read, so a Junior reads only the requests they are on and the no-access message is a message a Junior really sees, not a guard that never fires. Hitansh Chandra gave the same answer on Atlas LB-925, 2026-11-19 — pm:answers.md "only a legal admin can see every request" — carried by dec.2026-11-19.only-a-legal-admin-reads-every-request
 ```
 
 ```question

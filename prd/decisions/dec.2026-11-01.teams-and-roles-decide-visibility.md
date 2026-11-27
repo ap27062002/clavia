@@ -43,6 +43,11 @@ none of them restates the table.
 | **which requests show** | every request, and all the things inside each | their own and their reportees', and all the things inside those | only their own |
 | **may raise a request** | yes | yes | yes |
 
+"Their own" was read more narrowly later. On the Legal side a Junior or Senior reads only the requests
+they are on (raised, assigned to them, on its Deal Team) or that were shared with them, and no longer
+every request: see legal-request.r.who-may-read-a-request (dec.2026-11-23.a-level-narrows-which-requests-a-person-reads,
+dec.2026-11-19.only-a-legal-admin-reads-every-request, dec.2026-11-25.a-legal-requester-and-the-deal-team-read-their-request).
+
 The role picks the set of requests; the team picks what a shown request looks like and which of its
 comments and messages the person reads:
 

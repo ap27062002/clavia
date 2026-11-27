@@ -7,6 +7,12 @@ status: agreed
 
 # A template's editor file lives in one shared library folder, and a Word save becomes a real version
 
+> **Replaced in part on 2026-11-27 by [dec.2026-11-26.word-edits-go-into-the-draft](dec.2026-11-26.word-edits-go-into-the-draft.md).**
+> Hitansh Chandra answered "Into the draft; Publish makes versions (Recommended)" at the Templates plan check.
+> What still holds from this page: one shared library folder, one Word file per template, made once and reused,
+> now through the company's one SharePoint connection. What ends: a Word save making a new version. A closed
+> Word session's changes go into the template's draft, and only Publish makes a version. The page is kept as the record.
+
 ## 1. Question
 [dec.2026-10-31.legal-template-is-the-library](dec.2026-10-31.legal-template-is-the-library.md)
 made `legal_template` the real library a legal admin writes. Giving it the same Open in Word
@@ -30,7 +36,7 @@ decided_by: Apoorva Ankit
 date: 2026-10-31
 answers: [q.legal-template-storage-folder, q.legal-template-storage-versions]
 changes: [legal-intake-settings.f.template-library-folder, legal-template.f.editor-file, legal-template.f.versions]
-may_change_if: a workspace connects both SharePoint and Google at once and a template's file has to move editors, the same open case the document decision already carries
+may_change_if: templates are offered an editor other than the company's one SharePoint connection, so a file may live outside the one library folder (until 2026-11-27 this read: a workspace connects both SharePoint and Google at once). Its version half has already changed: dec.2026-11-26.word-edits-go-into-the-draft replaced it on 2026-11-27
 ```
 
 ## 3. Why
@@ -62,7 +68,7 @@ first open:
 
 **What this does not settle.** The actions themselves —
 [legal-template.open-in-editor](../part-3-templates/legal-template/open-in-editor.md) and
-[legal-template.reclaim-as-version](../part-3-templates/legal-template/reclaim-as-version.md) —
+[legal-template.reclaim-into-the-draft](../part-3-templates/legal-template/reclaim-into-the-draft.md) —
 are written alongside this decision and carry their own open questions, the same split the
 document actions kept from their own decision. Re-deriving `field-list` from edited paragraph text
 is new logic no automation has today; it is the one piece of this shape without a document-side

@@ -111,6 +111,17 @@ describe('a document with a certificate: Download opens a menu (download-offers-
     expect(run).not.toHaveBeenCalled()
   })
 
+  it('draws a glyph before each item, marks the button open, and the menu takes its own look (LB-926 look, Hitansh 24 Nov)', async () => {
+    await open(DOCUMENT)
+    await act(async () => downloadButton().click())
+    expect(menuItems().map((b) => !!b.querySelector('.ic svg'))).toEqual([true, true])
+    expect(downloadButton().getAttribute('aria-expanded')).toBe('true')
+    const menu = document.querySelector<HTMLElement>('[role="menu"]')!
+    expect(menu.classList.contains('rqp-dl-menu')).toBe(true)
+    // its own width, not stretched to the button's: a spanning menu sets an inline width
+    expect(menu.style.width).toBe('')
+  })
+
   it('Download certificate asks for what: "certificate" and saves it under the name the server gives', async () => {
     await open(DOCUMENT)
     await act(async () => downloadButton().click())

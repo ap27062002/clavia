@@ -1,0 +1,20 @@
+---
+finder: code
+slice: slice.legal-repository-import-another-sign-in-sees-no-card
+status: done
+skill_version: git:3c1df3f55
+---
+
+# Hard parts found by reading: code
+
+The change in one sentence: when a status read answers `notYours` (the browser is now signed in as
+someone other than the uploader), the card and Upload details go at once, the tab stops watching
+the batch, with no message, no "Upload cancelled. Nothing was added.", no notice, and nothing is
+cancelled. What makes it false in real use is listed below.
+
+| id | hard part | why it is hard for this change | evidence | status |
+|---|---|---|---|---|
+| code.1 | The page knows another sign-in only through the backend's `notYours`. The Import export on disk (v58) sends no `notYours`; its status answer for another person is `total: n` with n 0, so the read falls to the cancelled-elsewhere check and the false "Upload cancelled. Nothing was added." comes back. | Only QA v79 sends the flag. An environment on an older Import version, or a UAT-to-QA import that puts one back, undoes the fix with no frontend change, and no frontend test can see it (the tests mock `notYours: true`). | be:entities/WORKFLOW_DEFINITION/6af6f0e9f3a78544d06d173a_58.json "lines: lines, total: n, added: added"; fe:data/repositoryImport.ts "notYours: out.notYours === true"; fe:clavia/repository/RepositoryUploads.tsx "const gone = answer.total === 0" | open: today.md o.01, h.01; backend/entities holds no export of v79 |
+| code.2 | A `notYours` read while the card is still sending parts drops the card, and `drop` also clears the card's `stopped` and `switched` marks. The choice's `over()` then reads false, so `sendInParts` goes on: later parts are sent and add-files is asked for them, now under the new sign-in, into the uploader's batch. A later refused part can still `toast(UPLOAD_BUSY)` or `rereadList()` after the "quiet" drop. | The poll runs from the moment the card has a batch, still in phase `sending` (`wantsStatus`), and the `notYours` check sits before every phase test. The rule says nothing of the upload is touched and it "carries on for its uploader"; files of the uploader's pick made into imports under another person break both, and a toast breaks "no message". | fe:clavia/repository/RepositoryUploads.tsx "export function wantsStatus(b: UploadBatch)"; fe:clavia/repository/RepositoryUploads.tsx "const over = () => stopped.current.has(key)"; fe:clavia/repository/RepositoryUploads.tsx "switched.current.delete(key)"; fe:data/repositoryImport.ts "if (o.stopped?.()) break" | open: both new tests start the `notYours` read on a card already checking; none drops a card mid-send and counts later add-files or toasts |
+| code.3 | The drop is for good in that tab. When the uploader signs back in (in this tab or another), this tab has no card, no watch and no status read for the batch; only the open read on a new mount rebuilds a card. The end notice for the batch is never raised in this tab. | Switching accounts and back is the likely real case (QA's report). The rule says the upload carries on for its uploader, but here the uploader sees an empty corner and Upload on until a reload, and the notice the hidden-card rules promise never comes. | fe:clavia/repository/RepositoryUploads.tsx "clearWatch()"; fe:clavia/repository/RepositoryUploads.tsx "void calls.status().then((a) => {" | open: no book row or test says what a tab shows after the uploader signs back in without a reload |
+| code.4 | Dropping the card removes the leave warning too: `anySending` is read from the cards, so a tab whose card was dropped mid-send no longer warns on leave, and leaving cuts the uploader's remaining parts off. | Joined with code.2: the drop can happen while parts are on their way, and the rule add-from-device.r.leaving-while-files-are-sent warns only while a card is sending. | fe:clavia/repository/RepositoryUploads.tsx "const anySending = batches.some((b) => b.sending)" | open: no test leaves a tab after a mid-send `notYours` drop |

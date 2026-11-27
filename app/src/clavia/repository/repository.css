@@ -347,3 +347,11 @@
    stacking group, z-index 2) blends with the image, so under a mark the paper turns #FBF0CF and
    the printed words stay readable through it; the rest of the layer is clear */
 .rp-doc .react-pdf__Page__textContent { mix-blend-mode: multiply; }
+
+/* LB-925: a Clavia document's Request line — the request's number with a clip, as a link
+   (screen.repository-details.request); the no-access button looks the same */
+.rqp.rp-doc .rqv .rqd-v .rp-req { display: inline-flex; align-items: center; gap: 4px; max-width: 100%; min-width: 0; padding: 0; border: 0; background: none; font: inherit; color: var(--text); text-decoration: underline; text-decoration-color: #C9C4BB; text-underline-offset: 3px; cursor: pointer; }
+.rqp.rp-doc .rqv .rqd-v .rp-req:hover { text-decoration-color: currentColor; }
+.rqp.rp-doc .rqv .rqd-v .rp-req:focus-visible { outline: 2px solid var(--line-strong); outline-offset: 2px; border-radius: 3px; }
+.rp-req-ic { flex: none; width: 14px; height: 14px; color: var(--text-soft); }
+.rp-req-t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

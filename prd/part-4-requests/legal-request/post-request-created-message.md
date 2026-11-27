@@ -7,7 +7,7 @@ title: Post the one standard "request created" message, in the thread or in the 
 feature: feat.intake-channels.scope.the-request-created-message
 who_may: [actor.channel]
 started_from: []
-started_by: [legal-request.raise-from-channel, legal-request.submit-slack-form]
+started_by: [legal-request.raise-from-channel, legal-request.submit-slack-form, legal-request.raise-from-mail]
 touches: []
 writes_fields: []
 writes_history: []
@@ -26,11 +26,21 @@ old_ids: []
 
 ## 1. What it does
 Not built yet (`ours: no-code-yet`). Once a request is made from Slack, Clavia posts one standard
-"request created" message: in the thread the ask came from, or, for the Slack form, in the person's
-direct message with Clavia. It shows the request's number and key details and links to the
+"request created" message: in the thread the ask came from, also when a person started in a channel thread and finished on the
+form, or, for a request made straight from the Slack form, in the person's
+direct message with Clavia (dec.2026-11-25.a-form-started-in-a-channel-stays-in-that-thread). It shows the request's number and key details and links to the
 request's requester view. The thread stays joined to the request
 (legal-request.save-channel-thread). It is the message legal-request.raise-from-channel.r.replies-with-the-number-and-a-link
 names, given one standard shape by Nishtha Sharma's request of 2026-11-21, section 4.
+
+**By mail, the same message is a "request created" mail** (Aashima Chopra's request of 2026-11-24,
+section 3). Clavia sends it in the same mail thread, to everyone on the mail. It shows the number,
+the key details and the one link to the requester view, puts the number in the subject line, and
+lists every request when one mail raised several. It asks for nothing (see
+legal-request.ask-for-missing-details.r.mail-asks-too). Every
+mail Clavia sends, this one and the others, is made from a template; the templates are listed on
+kinds-intake-mail-template.md. Their look and wording will come later from the prototype, with no
+prototype page to quote yet.
 
 ## 2. Rules
 
@@ -53,8 +63,8 @@ sources:
   - pm:request-2026-11-21-slack-form-and-updates.md "4. Request created"
 ```
 
-#### legal-request.post-request-created-message.r.where-it-goes · In the thread the ask came from, or in the direct message for the form
-**When** the request-created message is posted, **the system shall** post it in the same thread the ask came from, or, for a request raised from the Slack form, in the person's direct message with Clavia.
+#### legal-request.post-request-created-message.r.where-it-goes · In the thread the ask came from, or in the direct message for a form with no channel message
+**When** the request-created message is posted, **the system shall** post it in the same thread the ask came from, also when the person started in a channel thread and then filled in the Slack form from Clavia's two options; only for a request made straight from the Slack form, with no channel message to start from, **shall** it post it in the person's direct message with Clavia.
 
 ```rule
 id: legal-request.post-request-created-message.r.where-it-goes
@@ -63,13 +73,15 @@ uses: [legal-request.f.thread, legal-request.f.where]
 cases: [outside]
 states: []
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-11-25.a-form-started-in-a-channel-stays-in-that-thread
 questions: []
 examples: [legal-request.post-request-created-message.x.rq-2140-in-the-thread, legal-request.post-request-created-message.x.rq-2160-in-the-dm]
 proofs: []
 sources:
   - pm:request-2026-11-21-slack-form-and-updates.md "in the same thread;"
   - pm:request-2026-11-21-slack-form-and-updates.md "or, for the form, in the person's direct message with Clavia."
+  - pm:request-2026-11-25-form-from-a-channel.md "If a request is started in a channel and the person then fills in the form"
+  - pm:request-2026-11-25-form-from-a-channel.md "only a request made straight from the form, with no channel message to start from, gets it in the person's direct message with Clavia."
 ```
 
 #### legal-request.post-request-created-message.r.number-key-details-and-a-link · It shows the number and the key details, and links to the requester view
@@ -163,7 +175,7 @@ sources:
   - pm:answers.md "the message with no link for them"
 ```
 
-The thread staying joined is legal-request.save-channel-thread.r.a-form-request-is-joined-to-the-dm for the form, and the thread map for every other doorway.
+The thread staying joined is legal-request.save-channel-thread.r.a-form-request-is-joined-to-the-dm for a request made straight from the form, and the thread map for every other doorway, a form started in a channel thread among them.
 
 #### legal-request.post-request-created-message.r.holds-only-what-everyone-may-see · The request-created message holds only what everyone may see
 **When** the request-created message is posted in Slack, **the system shall** hold in it what legal-request.post-request-created-message.r.which-key-details says and nothing more: the title and the type are the asker's own ask, and the rest is on the requester view, so it fits what everyone may see as it is.
@@ -189,6 +201,256 @@ The requester view shows the number, the day it was sent, the due date, who in l
 whether legal is waiting on the requester (feat.intake-requester-view.scope.what-it-shows). The
 message also shows the title and the type, which that row does not name; Nishtha Sharma said on
 2026-11-23 that they are the asker's own ask, so the message fits as it is.
+
+#### legal-request.post-request-created-message.r.by-mail-in-the-same-thread · A request raised from a mail gets a "request created" mail in the same thread
+**When** a request is raised from a mail, **the system shall** send the "request created" mail as a reply in the same mail thread, showing the request's number and the key details legal-request.post-request-created-message.r.which-key-details names, with a link to the request's requester view.
+
+```rule
+id: legal-request.post-request-created-message.r.by-mail-in-the-same-thread
+ears: event
+uses: [legal-request.f.number, legal-request.f.thread, legal-request.f.title, legal-request.f.status]
+cases: [outside]
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+feature: feat.intake-channels.scope.mail-request-created-email
+examples: [legal-request.post-request-created-message.x.rq-2202-by-mail]
+proofs: []
+sources:
+  - pm:request-2026-11-24-intake-by-email.md "Clavia replies in the same email thread"
+  - pm:request-2026-11-24-intake-by-email.md "shows the request number and its key details."
+  - pm:request-2026-11-24-intake-by-email.md "a link to the request's requester view."
+```
+
+#### legal-request.post-request-created-message.r.the-only-mail-with-the-link · It is the only mail in the thread with a link to the requester view
+**When** later mails go out in a mail thread joined to a request, **the system shall** put no link to the requester view in any of them, so the "request created" mail stays the one mail in the thread that has it.
+
+```rule
+id: legal-request.post-request-created-message.r.the-only-mail-with-the-link
+ears: event
+uses: [legal-request.f.thread]
+cases: [outside-must-not-hold]
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+feature: feat.intake-channels.scope.mail-request-created-email
+examples: [legal-request.post-request-created-message.x.rq-2202-by-mail]
+proofs: []
+sources:
+  - pm:request-2026-11-24-intake-by-email.md "the only email in the thread"
+```
+
+The message that asks a person to view more in Clavia (legal-request.answer-update-ask.r.what-the-view-in-clavia-message-says) links to the request in Clavia, not to the requester view; whether it counts as a second link like this is in the notes for the PM.
+
+#### legal-request.post-request-created-message.r.the-subject-holds-the-number · Once a request exists, the subject line of every mail Clavia sends holds its number
+**When** Clavia sends a mail in a thread joined to a request, from the "request created" mail on, **the system shall** put the request's number in the subject line.
+
+```rule
+id: legal-request.post-request-created-message.r.the-subject-holds-the-number
+ears: event
+uses: [legal-request.f.number, legal-request.f.thread]
+cases: [outside-value]
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+feature: feat.intake-channels.scope.mail-request-created-email
+examples: [legal-request.post-request-created-message.x.rq-2202-by-mail, legal-request.post-request-created-message.x.two-requests-one-mail]
+proofs: []
+sources:
+  - pm:request-2026-11-24-intake-by-email.md "The request number goes in the subject line"
+  - pm:request-2026-11-24-intake-by-email.md "has the request number once a request exists."
+```
+
+The number is shown; a later mail is joined by its mail thread, not by the number (legal-request.save-channel-thread.r.a-later-mail-is-joined-by-its-thread).
+
+#### legal-request.post-request-created-message.r.the-mail-asks-for-what-is-missing · The "request created" mail asks for what the request is missing
+**When** a request raised from a mail is missing something its kind needs (a file, or the counterparty's name), **the system shall** list each missing item in the "request created" mail and ask the requester to reply with it.
+
+```rule
+id: legal-request.post-request-created-message.r.the-mail-asks-for-what-is-missing
+ears: event
+uses: [legal-request.f.counterparty-name, legal-request.f.thread]
+cases: [empty-input]
+states: []
+status: removed
+decision: dec.2026-11-27.mail-asks-for-what-is-missing-before-its-confirm
+questions: []
+feature: feat.intake-channels.scope.mail-what-a-request-holds
+examples: [legal-request.post-request-created-message.x.rq-2203-is-missing-two-things]
+proofs: []
+sources:
+  - pm:request-2026-11-24-intake-by-email.md "no file is attached or no counterparty is named"
+  - pm:request-2026-11-24-intake-by-email.md "the requester's reply adds it to the request."
+```
+
+**Removed on 2026-11-27** by dec.2026-11-27.mail-asks-for-what-is-missing-before-its-confirm. What holds now: legal-request.ask-for-missing-details.r.mail-asks-too and legal-request.raise-from-mail.r.what-is-missing-is-asked-before-the-confirm. The block stays so the old wording can be read.
+
+#### legal-request.post-request-created-message.r.one-mail-for-several-requests · One mail that raised several requests gets one "request created" mail listing them all
+**When** one mail raised two requests or more, **the system shall** send one "request created" mail that lists every one of them, each with its number, its key details and its link.
+
+```rule
+id: legal-request.post-request-created-message.r.one-mail-for-several-requests
+ears: event
+uses: [legal-request.f.number, legal-request.f.thread]
+cases: [outside]
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+feature: feat.intake-channels.scope.mail-request-created-email
+examples: [legal-request.post-request-created-message.x.two-requests-one-mail]
+proofs: []
+sources:
+  - pm:request-2026-11-24-intake-by-email.md "email lists all of them."
+```
+
+#### legal-request.post-request-created-message.r.a-mail-sender-with-no-account-gets-the-link · A mail sender with no account in the app gets the link too
+**When** the requester of a request raised from a mail has no account in the app, **the system shall** still put the link to the requester view in the "request created" mail, and they sign in to open it.
+
+```rule
+id: legal-request.post-request-created-message.r.a-mail-sender-with-no-account-gets-the-link
+ears: event
+uses: [legal-request.f.submitter]
+cases: [who-may, deleted-link]
+states: []
+status: decided
+decision: dec.2026-11-24.a-mail-sender-with-no-account-gets-the-link
+questions: [q.legal-request-mail-a-sender-with-no-account-gets-the-link]
+feature: feat.intake-channels.scope.mail-request-created-email
+examples: [legal-request.post-request-created-message.x.ken-has-no-account]
+proofs: []
+sources:
+  - pm:request-2026-11-24-intake-by-email.md "a link to the request's requester view."
+  - pm:answers.md "Yes; they sign in"
+```
+
+For a request raised from a mail this holds instead of
+legal-request.post-request-created-message.r.a-link-the-asker-cannot-open, which still holds in Slack
+and Teams and is not changed. A sender outside the company, kept as a name and an address, gets the
+link too and signs in.
+
+#### legal-request.post-request-created-message.r.every-mail-is-made-from-a-template · Every mail Clavia sends is made from the one template for its kind, filled in when it is sent
+**When** Clavia sends any mail from legal's shared address, **the system shall** make it from the one template for that kind of mail (kinds-intake-mail-template.md), keep the template's fixed wording and layout, and fill its spaces with the request's own details, such as who asked, its number, the lawyer who has it and where it stands, at the moment it sends.
+
+```rule
+id: legal-request.post-request-created-message.r.every-mail-is-made-from-a-template
+ears: event
+uses: [legal-request.f.number, legal-request.f.assignee-name, legal-request.f.status, legal-request.f.submitter]
+cases: [outside-value]
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+feature: feat.intake-channels.scope.mail-templates
+examples: [legal-request.post-request-created-message.x.rq-2202-by-mail]
+proofs: []
+sources:
+  - pm:request-2026-11-24-intake-by-email.md "made from a template."
+  - pm:request-2026-11-24-intake-by-email.md "one template for each kind of email"
+  - pm:request-2026-11-24-intake-by-email.md "fixed wording and layout"
+  - pm:request-2026-11-24-intake-by-email.md "Clavia fills these in when it sends"
+```
+
+A space whose value is empty is filled as legal-request.post-request-created-message.r.which-key-details says: Not assigned yet for the lawyer, and no due date line when there is none.
+
+#### legal-request.post-request-created-message.r.the-same-templates-in-outlook-and-gmail · Outlook and Gmail use the same templates, formatted
+**When** Clavia sends a mail from Outlook or from Gmail, **the system shall** use the same template for the same kind of mail, formatted with bold text, tables and links.
+
+```rule
+id: legal-request.post-request-created-message.r.the-same-templates-in-outlook-and-gmail
+ears: event
+uses: [legal-request.f.source]
+cases: [outside-value]
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+feature: feat.intake-channels.scope.mail-templates
+examples: [legal-request.post-request-created-message.x.rq-2202-by-mail]
+proofs: []
+sources:
+  - pm:request-2026-11-24-intake-by-email.md "same templates are used for Outlook and Gmail."
+  - pm:request-2026-11-24-intake-by-email.md "formatted, with bold text, tables and links."
+```
+
+#### legal-request.post-request-created-message.r.where-templates-live · The templates are fixed in the app, their wording taken from the prototype
+**When** Clavia makes a mail from a template, **the system shall** read the template fixed in the app, its look and wording taken from the prototype once it is there, and **shall** offer no admin a way to edit it.
+
+```rule
+id: legal-request.post-request-created-message.r.where-templates-live
+ears: event
+uses: [legal-request.f.thread]
+cases: [outside-value]
+states: []
+status: unknown
+decision: none
+questions: [q.legal-request-mail-where-templates-live]
+feature: feat.intake-channels.scope.mail-templates
+examples: [legal-request.post-request-created-message.x.rq-2202-by-mail]
+proofs: []
+sources:
+  - pm:request-2026-11-24-intake-by-email.md "wording of each template will be added later."
+```
+
+### Added on 2026-11-25: the request-created card in Teams
+
+#### legal-request.post-request-created-message.r.where-the-teams-card-goes · In Teams, the card goes as a reply to the post, in the 1:1 chat, or for a form with no channel message in the person's 1:1 chat with Clavia
+**When** a request is raised from Teams, **the system shall** post its request-created card as a reply to the post in a channel, also when the person started there and then filled in the form from Clavia's two options, and in the chat itself for a 1:1 chat, also when the person filled in the form from Clavia's two options there.
+
+```rule
+id: legal-request.post-request-created-message.r.where-the-teams-card-goes
+ears: event
+uses: [legal-request.f.thread, legal-request.f.source]
+cases: [outside]
+states: []
+status: decided
+decision: dec.2026-11-25.a-form-started-in-a-channel-stays-in-that-thread
+questions: []
+feature: feat.intake-channels.scope.teams-request-created-card
+examples: [legal-request.post-request-created-message.x.rq-2301-in-teams]
+proofs: []
+sources:
+  - pm:request-2026-11-25-teams-intake.md "in a channel, as a reply to the post;"
+  - pm:request-2026-11-25-teams-intake.md "in a 1:1 chat, in the chat itself;"
+  - pm:request-2026-11-25-teams-intake.md "from the form, in the person's 1:1 chat with Clavia."
+  - pm:request-2026-11-25-form-from-a-channel.md "If a request is started in a channel and the person then fills in the form"
+  - pm:request-2026-11-25-form-from-a-channel.md "only a request made straight from the form, with no channel message to start from, gets it in the person's direct message with Clavia."
+```
+
+#### legal-request.post-request-created-message.r.the-teams-card · The Teams card shows the number and key details, links to the requester view, and is the only card with an action
+**When** the request-created card is posted in Teams, **the system shall** show the request's number and its key details (legal-request.post-request-created-message.r.which-key-details), link to the request's requester view in Clavia, and be the only card in the conversation with an action on it from then on; the link follows legal-request.post-request-created-message.r.a-link-the-asker-cannot-open as in Slack.
+
+```rule
+id: legal-request.post-request-created-message.r.the-teams-card
+ears: event
+uses: [legal-request.f.thread, legal-request.f.title, legal-request.f.type]
+cases: [outside]
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+feature: feat.intake-channels.scope.teams-request-created-card
+examples: [legal-request.post-request-created-message.x.rq-2301-in-teams]
+proofs: []
+sources:
+  - pm:request-2026-11-25-teams-intake.md "The card shows the request number and its key details, and links to the request's requester view in Clavia."
+  - pm:request-2026-11-25-teams-intake.md "It's the only card in the conversation with an action on it."
+  - proto:teams-v1/teams.html "View in Clavia"
+```
+
+How it looks: a card whose first line is the number and created, "RQ-2301 created", in bold; then
+labelled fields, Request (the title), Type, Status and Assigned to, which reads Not assigned yet until
+a lawyer has it (proto:teams-v1/teams.html "Assigned to"; proto:teams-v1/teams.html "Not assigned yet");
+one button, View in Clavia, opening the requester view; and a last small line, "Updates will follow in
+this thread. Reply here to add anything." in a channel, or "Updates will follow in this chat. Use Reply
+on this card to add anything." in a 1:1 chat
+(proto:teams-v1/teams.html "Updates will follow in this thread. Reply here to add anything.";
+proto:teams-v1/teams.html "Updates will follow in this chat. Use Reply on this card to add anything.").
+The two options and the confirm card before it keep their own buttons, as in Slack. The prototype
+redraws the card as the request moves; that is not taken.
 
 ## 3. Examples
 
@@ -248,6 +510,79 @@ then:
 proof: none
 ```
 
+```example
+id: legal-request.post-request-created-message.x.rq-2202-by-mail
+rules: [legal-request.post-request-created-message.r.by-mail-in-the-same-thread, legal-request.post-request-created-message.r.the-only-mail-with-the-link, legal-request.post-request-created-message.r.the-subject-holds-the-number, legal-request.post-request-created-message.r.every-mail-is-made-from-a-template, legal-request.post-request-created-message.r.the-same-templates-in-outlook-and-gmail, legal-request.post-request-created-message.r.where-templates-live]
+case: outside
+states: []
+given:
+  - Omar mailed "Please review the attached Globex MSA" to legal@acme.example on Gmail, replied "yes", and RQ-2202 was raised, routed to Sam
+when: the "request created" mail is sent
+then:
+  - Omar's mail thread gets a reply with the subject "RE: Please review the attached Globex MSA [RQ-2202]"
+  - it is made from the request-created template, in bold and a table: Request Review of the Globex MSA, Type Contract review, Status New, Assigned to Sam, and one link to RQ-2202's requester view
+  - Sam's later message to Omar in that thread also has RQ-2202 in its subject, and no link to the requester view
+  - read back: the link opens RQ-2202's requester view, and the thread holds one mail with that link
+proof: none
+```
+
+```example
+id: legal-request.post-request-created-message.x.rq-2203-is-missing-two-things
+rules: [legal-request.post-request-created-message.r.the-mail-asks-for-what-is-missing]
+case: empty-input
+states: []
+given:
+  - Lena's mail "Can legal review the reseller agreement?" had no file and named no counterparty, and RQ-2203 was raised
+when: the "request created" mail is sent
+then:
+  - it lists two missing items, the agreement's file and the counterparty's name, and asks Lena to reply with them
+  - read back: after Lena replies with Reseller.docx and "Northwind Traders", RQ-2203's page shows the document and the counterparty Northwind Traders
+proof: none
+```
+
+```example
+id: legal-request.post-request-created-message.x.two-requests-one-mail
+rules: [legal-request.post-request-created-message.r.one-mail-for-several-requests, legal-request.post-request-created-message.r.the-subject-holds-the-number]
+case: outside
+states: []
+given:
+  - one mail of Omar's raised RQ-2205 (the Globex NDA) and RQ-2206 (the Initech logo question)
+when: the "request created" mail is sent
+then:
+  - one mail goes, listing RQ-2205 and RQ-2206, each with its key details and its own link, with both numbers in the subject
+  - read back: Omar's thread holds one "request created" mail, not two
+proof: none
+```
+
+```example
+id: legal-request.post-request-created-message.x.ken-has-no-account
+rules: [legal-request.post-request-created-message.r.a-mail-sender-with-no-account-gets-the-link]
+case: who-may
+states: []
+given:
+  - Ken (ken@acme.example) is in the company and has no account in the app; RQ-2208 was raised from his mail
+when: the "request created" mail is sent
+then:
+  - it holds the link to RQ-2208's requester view
+  - read back: Ken opens the link, signs in, and sees what he is permitted to see of RQ-2208
+proof: none
+```
+
+```example
+id: legal-request.post-request-created-message.x.rq-2301-in-teams
+rules: [legal-request.post-request-created-message.r.where-the-teams-card-goes, legal-request.post-request-created-message.r.the-teams-card]
+case: outside
+states: []
+given:
+  - in her 1:1 chat with Clavia, Priya opens the request form from Clavia's option and submits it, asking legal a question with no due date
+when: RQ-2301 is raised
+then:
+  - Priya's 1:1 chat with Clavia gets one card, RQ-2301 created, with Request, Type, Status New and Assigned to Not assigned yet, and the View in Clavia button
+  - no Teams channel gets anything
+  - read back: View in Clavia opens RQ-2301's requester view; the card is the only message in her chat with a button on it
+proof: none
+```
+
 ## 4. Ripple
 None: this action changes no link.
 
@@ -269,9 +604,10 @@ None: the request has just been made, so nobody is part way through it.
 | legal-request.post-request-created-message.k.outside-value | outside-value | legal-request.post-request-created-message.r.number-key-details-and-a-link |
 | legal-request.post-request-created-message.k.outside-must-not-hold | outside-must-not-hold | legal-request.read-channel-ask.r.what-a-reply-must-not-hold |
 | legal-request.post-request-created-message.k.message-that-cannot-be-posted | message-that-cannot-be-posted | legal-request.raise-from-channel.r.a-made-request-whose-reply-fails |
+| legal-request.post-request-created-message.k.who-receives | who-receives | legal-request.reply-to-mail-ask.r.the-reply-goes-to-everyone-on-the-mail |
 
 ## 7. Screen text that must match
-None: the message is drawn in Slack. The link opens screen.requester-portal, whose words are on feat.intake-requester-view.
+None: the message is drawn in Slack or in the mail reader. The link opens screen.requester-portal, whose words are on feat.intake-requester-view.
 
 ## 8. Open questions
 
@@ -329,4 +665,35 @@ level: main
 who: the PM, Nishtha Sharma
 status: answered
 answer: the first option, Nishtha Sharma on 2026-11-23 - pm:answers.md "yes, it fits as it is: the title and the type are the asker's own ask, and the rest is on the requester view". Carried by dec.2026-11-23.the-request-created-message-fits-the-sharing-rule
+```
+
+```question
+id: q.legal-request-mail-where-templates-live
+blocks: [legal-request.post-request-created-message.r.where-templates-live]
+ask: Every mail Clavia sends is made from a template, one per kind of mail, and their look and wording will be added later. Where are the templates kept: fixed in the app, or stored so a legal admin can change their wording later?
+options: [fixed in the app, wording from the prototype, no admin editing | stored as rows a legal admin edits in Settings, starting from the prototype's wording | fixed in the app now, with admin editing added later]
+recommended: fixed in the app, wording from the prototype, no admin editing
+default_if_no_answer: wait
+door: one-way
+level: main
+who: the PM, Aashima Chopra
+status: open
+seen: chat 2026-11-24, Aashima Chopra "they would be added in prototype later"
+seen: chat 2026-11-24, Aashima Chopra "will confirm this later"
+seen: chat 2026-11-24, Aashima Chopra "will be added in the prototype later"
+answer: none
+```
+
+```question
+id: q.legal-request-mail-a-sender-with-no-account-gets-the-link
+blocks: [legal-request.post-request-created-message.r.a-mail-sender-with-no-account-gets-the-link]
+ask: Your words say the "request created" mail has a link to the request's requester view. Nishtha Sharma ruled on 2026-11-21 that a sender with no user in the app gets the request-created message with no link, and on 2026-11-23 that the message to view more in Clavia carries its link for every asker, who signs in. A mail sender in the company with no account: does their "request created" mail have the link?
+options: [yes: the link goes to every requester, and one with no account signs in and sees what they are permitted | no: no link for a sender with no user, as ruled on 2026-11-21]
+recommended: yes: the link goes to every requester, and one with no account signs in and sees what they are permitted
+default_if_no_answer: wait
+door: one-way
+level: main
+who: the PM, Aashima Chopra
+status: answered
+answer: the first option, the recommended one, Aashima Chopra on 2026-11-24 - pm:answers.md "Yes; they sign in". Carried by dec.2026-11-24.a-mail-sender-with-no-account-gets-the-link
 ```

@@ -10,6 +10,14 @@ export function DocumentHostProvider({ host, children }: { host: DocumentHost; c
   return <DocumentHostContext.Provider value={host}>{children}</DocumentHostContext.Provider>
 }
 
+/**
+ * Which host the screen runs in, for the words that name it; 'word' outside a provider, as the
+ * pane's words were before the host existed (a story, a test).
+ */
+export function useHostKind(): DocumentHost['kind'] {
+  return useContext(DocumentHostContext)?.kind ?? 'word'
+}
+
 /** The document host of the screen this runs in. A screen outside a provider is a wiring mistake. */
 export function useDocumentHost(): DocumentHost {
   const host = useContext(DocumentHostContext)

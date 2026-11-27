@@ -25,7 +25,7 @@ old_ids: []
 <!-- made by build.py: end -->
 
 ## 1. What it does
-Not built yet (`ours: no-code-yet`). Teams' listener, set up once Teams is connected (legal-intake-settings.connect-teams). Graph tells it a message exists; it fetches that message, then gives it to legal-request.notice-channel-ask.
+Not built yet (`ours: no-code-yet`). Teams' listener, set up once Teams is connected (legal-intake-settings.connect-teams). Graph tells it a message exists; it fetches that message, then gives it to legal-request.notice-channel-ask. Since 2026-11-25 it also hears what the other Teams ways in need: a 1:1 chat with Clavia, a press on Clavia's confirm card, a submitted Teams form, a Teams Reply in a 1:1 chat, and an edit of a post that raised a request (legal-request.listen-to-teams.r.hears-what-the-other-ways-in-need).
 
 ## 2. Rules
 
@@ -67,6 +67,28 @@ sources:
   - pm:answers.md "Clavia says what it read and waits, everywhere, before anything is made"
 ```
 
+#### legal-request.listen-to-teams.r.hears-what-the-other-ways-in-need · It also hears the 1:1 chat, presses on Clavia's card, the Teams form, a Reply in a 1:1 chat, and an edit of a post
+**When** a person writes in their 1:1 chat with Clavia, presses Raise request or Not now, submits the Teams form, uses Teams' Reply on one of Clavia's messages in a 1:1 chat, or edits a post or message, **the system shall** hand the message to legal-request.notice-channel-ask, the press to legal-request.raise-from-channel, the form to legal-request.submit-slack-form, the Reply to legal-request.route-teams-chat-reply, and the edit of a post that raised a request to legal-request.answer-an-edited-post.
+
+```rule
+id: legal-request.listen-to-teams.r.hears-what-the-other-ways-in-need
+ears: event
+uses: [legal-request.f.source, legal-request.f.thread]
+cases: [outside]
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+feature: feat.intake-channels.scope.the-three-in-teams
+examples: [legal-request.listen-to-teams.x.an-edit-is-heard]
+proofs: []
+sources:
+  - pm:request-2026-11-25-teams-intake.md "A 1:1 chat with Clavia."
+  - pm:request-2026-11-25-teams-intake.md "The form opens inside Teams."
+  - pm:request-2026-11-25-teams-intake.md "In a 1:1 chat there are no threads, so the requester uses Teams' Reply on one of Clavia's messages about the request."
+  - pm:request-2026-11-25-teams-intake.md "If the person edits their original post, the request doesn't change."
+```
+
 ## 3. Examples
 
 ```example
@@ -94,6 +116,20 @@ when: Teams delivers the same message again
 then:
   - it is not handed on again
   - read back: Priya's thread holds one reply from Clavia
+proof: none
+```
+
+```example
+id: legal-request.listen-to-teams.x.an-edit-is-heard
+rules: [legal-request.listen-to-teams.r.hears-what-the-other-ways-in-need]
+case: outside
+states: []
+given:
+  - RQ-2302 was raised from Priya's post in Sales deals
+when: Priya edits that post
+then:
+  - the edit is handed to legal-request.answer-an-edited-post, not to the doorway test
+  - read back: RQ-2302 is unchanged, and no second request is made from the edited words
 proof: none
 ```
 

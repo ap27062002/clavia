@@ -1,8 +1,10 @@
 import { useMemo, useState } from 'react'
 
 import { Skeleton } from '@/components/ui/skeleton'
+import { useHostKind } from '@/documentHost/context'
 
 import { filterPlaybooks } from '../logic/filterPlaybooks'
+import { inHost } from '../logic/hostWords'
 import type { PlaybookSummary } from '../types'
 import Placeholder from './Placeholder'
 import PlaybookRow from './PlaybookRow'
@@ -89,6 +91,7 @@ export default function LibraryList({
   /** the line shown when a run cannot start; Word's own line when absent */
   cannotRunWhy?: string
 }) {
+  const kind = useHostKind()
   const [query, setQuery] = useState('')
   const visible = useMemo(() => filterPlaybooks(playbooks, query), [playbooks, query])
   const hasPlaybooks = !isLoading && !loadError && playbooks.length > 0
@@ -107,7 +110,7 @@ export default function LibraryList({
 
       {!canRun && playbooks.length > 0 ? (
         <p className="word-rv-note">
-          {cannotRunWhy ?? 'Open this pane inside Word to run a playbook on your document.'} You can still read each playbook here.
+          {cannotRunWhy ?? inHost('Open this pane inside Word to run a playbook on your document.', kind)} You can still read each playbook here.
         </p>
       ) : null}
 

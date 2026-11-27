@@ -5,7 +5,7 @@ thing: chat-turn
 verb: domain
 title: Press a follow-up under a reply, which sends it as your own message about its own output
 feature: feat.chat-ask.scope.follow-ups
-who_may: [actor.lawyer, actor.legal-admin]
+who_may: [actor.lawyer, actor.legal-admin, actor.requester]
 started_from: [screen.bot-turn.follow-up]
 started_by: []
 touches: []
@@ -27,7 +27,7 @@ old_ids: [chat-turn.r.a-suggestion-carries-the-thing-it-is-about -> chat-turn.pr
 ## 1. What it does
 Not built yet (`ours: no-code-yet`).
 
-A reply ends with two to six follow-ups. A press sends one as the person's own message, and it acts on the output it belongs to, whatever the panel shows. A starter pill on the home screen is not this: it stages and runs nothing (chat-thread.r.a-starter-pill-stages-and-never-runs).
+A reply ends with two to six follow-ups. A reply in a template flow carries up to three instead, after a template is made and after each Edit with Chat change, written by Clavia from the template as it now reads: how many and of which kinds is conv.template-drafting.r.up-to-three-suggestions, with the kinds on kind.template-suggestion. A press works the same under either: it sends one as the person's own message, and it acts on the output it belongs to, whatever the panel shows. In a template's conversation anyone who may send there may press, a Non-legal person shared on the template as Editor too (chat-turn.press-a-suggestion.r.in-a-templates-conversation-whoever-may-send-may-press). A starter pill on the home screen is not this: it stages and runs nothing (chat-thread.r.a-starter-pill-stages-and-never-runs).
 
 ## 2. Rules
 
@@ -47,6 +47,26 @@ examples: [chat-turn.press-a-suggestion.x.a-follow-up-is-sent]
 proofs: []
 sources:
   - pm:request-2026-11-18-chat-prd.md "list of 2 to 6 follow-ups. Clicking one sends it as a user message."
+```
+
+#### chat-turn.press-a-suggestion.r.in-a-templates-conversation-whoever-may-send-may-press · In a template's conversation, whoever may send there may press a suggestion
+**While** a reply sits in a template's conversation, **when** someone who may send there presses one of its suggestions (the template's owner, a Legal Admin, or a person shared on it as Editor, a Non-legal Editor included: legal-template.edit-with-chat.r.who-may-send), **the system shall** send it as that person's message, so it does what their typed ask would do: an Editor's lands as suggested changes (legal-template.edit-with-chat.r.an-editors-ask-lands-as-suggestions); a Commenter, who may not send, sends nothing by a press (legal-template.edit-with-chat.r.a-commenter-reads-and-cannot-send).
+
+```rule
+id: chat-turn.press-a-suggestion.r.in-a-templates-conversation-whoever-may-send-may-press
+ears: complex
+uses: [chat-turn.f.suggest, legal-template.c.may-suggest, legal-template.c.may-change]
+cases: [who-may]
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [chat-turn.press-a-suggestion.x.matt-presses-a-suggestion-in-the-templates-conversation]
+proofs: []
+sources:
+  - pm:request-2026-11-26-templates.md "The template's owner, Legal Admins, and people shared as Editor (Admin or Contributor in chat share)."
+  - pm:request-2026-11-26-templates.md "Clicking one sends it as the person's message."
+  - pm:request-2026-11-26-templates.md "A Commenter reads the conversation but cannot send messages"
 ```
 
 #### chat-turn.press-a-suggestion.r.a-suggestion-carries-the-thing-it-is-about · A follow-up acts on the artifact it belongs to, not on whatever the panel happens to be showing
@@ -75,6 +95,21 @@ the template's one placeholder. The developers' side of it is a finding of a lat
 what the product should do.
 
 ## 3. Examples
+
+```example
+id: chat-turn.press-a-suggestion.x.matt-presses-a-suggestion-in-the-templates-conversation
+rules: [chat-turn.press-a-suggestion.r.in-a-templates-conversation-whoever-may-send-may-press]
+case: who-may
+states: [legal-template.s.published]
+given:
+  - "Customer MSA" is owned by Roger Bennett; Matt Rivera, Non-legal, is shared on it as Editor; Clavia's last reply in its conversation offers "Define Confidential Information"
+when: Matt presses "Define Confidential Information"
+then:
+  - the words are sent as Matt's message, and Clavia's change lands as a suggested change marked "Matt Rivera via Clavia"
+  - the draft itself is not changed
+  - read back: Roger, reopening Customer MSA after a reload, sees Matt's suggestion on the definitions
+proof: none
+```
 
 ```example
 id: chat-turn.press-a-suggestion.x.a-follow-up-is-sent

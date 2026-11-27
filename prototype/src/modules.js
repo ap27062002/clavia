@@ -35,6 +35,22 @@ const MX = {
 /* Seeded once, then the saved copy is the only copy. */
 function mxData() {
   if (!state.mx || state.mxSeedV !== MX_SEED_V) { state.mx = structuredClone(MX_SEED); state.mxSeedV = MX_SEED_V; save(); }
+  /* saved before In Approval existed (16 Nov): the seeded templates take the statuses the seed now has,
+     so the list mixes drafts, ones waiting for sign-off and published ones */
+  if (state.mxTplApproval !== 3) {
+    for (const s of MX_SEED.templates) {
+      const t = state.mx.templates.find(x => x.id === s.id);
+      if (t) { t.status = s.status; if (s.id === 'reseller') t.updated = s.updated; }
+    }
+    state.mxTplApproval = 3; save();
+  }
+  /* templates added to the seed later (20 Nov: the enterprise MSA) join a saved copy once, at the top; one deleted stays gone */
+  for (const id of ['msa-enterprise']) {
+    if ((state.mxAdded ||= []).includes(id)) continue;
+    const s = MX_SEED.templates.find(x => x.id === id);
+    if (s && !state.mx.templates.some(x => x.id === id)) state.mx.templates.unshift(structuredClone(s));
+    state.mxAdded.push(id); save();
+  }
   return state.mx;
 }
 const mxNow = () => new Date().toISOString();
@@ -143,6 +159,9 @@ const MX_ST = {
     closed: { label: 'Closed',  color: '#B5B0A7', svg: MX_DONE },
   },
 };
+/* a template's statuses as a set mxStatusBtn can change in the list (19 Nov): the playbook marks, their colours */
+MX_ST.tpl = Object.fromEntries([['draft', '#C28A1E'], ['approval', '#4F78C4'], ['live', '#3A8457'], ['archived', '#B5B0A7']]
+  .map(([k, color]) => [k, { label: PB_STATUS[k].label, color, svg: PB_STATUS[k].svg }]));
 const mxStatus = (set, k) => h('span', { class: 'pb-st mx-st', style: `--st:${MX_ST[set][k].color}` },
   h('span', { class: 'pb-st-ic', html: MX_ST[set][k].svg }), MX_ST[set][k].label);
 /* a status you can change where you see it */
@@ -180,6 +199,20 @@ function mxTable(cfg) {
   const head = h('div', { class: 'pb-tr pb-thead', role: 'row' });
   const table = h('div', { class: 'pb-table', role: 'table', 'aria-label': cfg.label, style: `--pb-cols:${cfg.grid}` }, head, rows, empty);
   const alt = h('div', { class: 'mx-alt', hidden: true });
+  /* columns a person can add, hide and drag into order (cfg.columns; 19 Nov). The first column is locked.
+     Kept per list in state.cols[cfg.columnsKey]; cfg.cols follows them on every paint. */
+  const colDef = cfg.columns ? cfg.columns.filter(c => !c.off).map(c => c.key) : null;
+  const colKeys = () => {
+    const saved = state.cols?.[cfg.columnsKey];
+    const keys = (saved || colDef).filter(k => cfg.columns.some(c => c.key === k));
+    const lock = cfg.columns[0].key;
+    return [lock, ...keys.filter(k => k !== lock)];
+  };
+  const syncCols = () => {
+    if (!cfg.columns) return;
+    cfg.cols = colKeys().map(k => cfg.columns.find(c => c.key === k));
+    table.style.setProperty('--pb-cols', cfg.cols.map(c => c.track).join(' ') + ' 32px');
+  };
   const tabList = () => { const own = typeof cfg.tabs === 'function' ? cfg.tabs() : cfg.tabs || [], all = { k: 'all', label: cfg.allLabel || 'All' };
     return cfg.allLast ? [...own, all] : [all, ...own]; };
 
@@ -217,13 +250,13 @@ function mxTable(cfg) {
   const rowEl = (item) => {
     const more = cfg.menu ? h('button', { class: 'pb-row-more', type: 'button', 'aria-label': 'More actions', 'data-tip': 'More Actions',
       html: PB_SVG.dots, onclick: (e) => { e.stopPropagation(); mxGlyphs(); menu(more, cfg.menu(item, row).filter(Boolean)); } }) : null;
-    const cells = cfg.cells(item);
-    const row = h('div', { class: 'pb-tr pb-row' + (MX.flash === item.id ? ' is-new' : ''), role: 'row', tabindex: '0', 'data-id': item.id,
+    const cells = cfg.columns ? cfg.cols.map(c => c.cell(item)) : cfg.cells(item);
+    const row = h('div', { class: 'pb-tr pb-row' + ([].concat(MX.flash).includes(item.id) ? ' is-new' : ''), role: 'row', tabindex: '0', 'data-id': item.id,
       onclick: () => cfg.open(item, row),
       onkeydown: (e) => { if (e.key === 'Enter' && e.target === row) cfg.open(item, row); } },
       ...cells.map((c, i) => h('span', { class: 'pb-td' + (i === 0 ? ' pb-td-name' : '') + (cfg.cols[i]?.num ? ' pb-td-num' : '')
         + (cfg.cols[i]?.cls ? ' ' + cfg.cols[i].cls : ''), role: 'cell' }, c)),
-      h('span', { class: 'pb-td pb-td-act', role: 'cell' }, more));
+      h('span', { class: 'pb-td pb-td-act', role: 'cell' }, cfg.rowAct?.(item), more));
     return row;
   };
 
@@ -231,6 +264,7 @@ function mxTable(cfg) {
   const fval = (f, x) => f.of(x) ?? '';
   const passes = (x) => (cfg.filters || []).every(f => !(st.filters?.[f.key]?.length) || (f.test ? st.filters[f.key].some(v => f.test(v, x)) : st.filters[f.key].includes(fval(f, x))));
   function paint() {
+    syncCols();
     const q = st.find.trim().toLowerCase();
     const all = cfg.items().filter(passes);
     paintTabs(all);
@@ -248,7 +282,23 @@ function mxTable(cfg) {
       const list = all.filter(x => st.tab === 'all' || (tabDef?.in ? tabDef.in(x) : cfg.tabOf(x) === st.tab))
         .filter(x => !q || cfg.text(x).toLowerCase().includes(q))
         .sort((a, b) => { const x = cfg.val(a, key), y = cfg.val(b, key); return (x < y ? -1 : x > y ? 1 : 0) * dir; });
-      rows.replaceChildren(...list.map(rowEl));
+      /* grouped (19 Nov): a quiet heading per value, its mark, name and count; a click folds it */
+      const g = cfg.groups?.find(x => x.key === st.group);
+      if (g) {
+        const buckets = new Map();
+        list.forEach(x => { const v = g.of(x) ?? ''; if (!buckets.has(v)) buckets.set(v, []); buckets.get(v).push(x); });
+        const keys = [...buckets.keys()].sort((a, b) => (g.order ? g.order(a) - g.order(b) : 0) || String(a).localeCompare(String(b)));
+        st.folded ||= {};
+        rows.replaceChildren(...keys.flatMap(v => {
+          const fk = g.key + ':' + v, shut = !!st.folded[fk];
+          return [h('button', { class: 'pb-grp' + (shut ? ' is-shut' : ''), type: 'button', 'aria-expanded': String(!shut),
+            onclick: () => { st.folded[fk] = !shut; paint(); } },
+            h('span', { class: 'pb-grp-c', html: PB_SVG.chev }), g.mark ? g.mark(v) : null,
+            h('span', { class: 'pb-grp-t' }, (g.label_of ? g.label_of(v) : v) || 'None'), h('span', { class: 'pb-grp-n' }, String(buckets.get(v).length))),
+            ...(shut ? [] : buckets.get(v).map(rowEl))];
+        }));
+      } else rows.replaceChildren(...list.map(rowEl));
+      rows.classList.toggle('is-grouped', !!g);
       empty.replaceChildren(q ? `Nothing matches “${st.find.trim()}”.`
         : st.tab === 'all' ? (cfg.empty || 'Nothing here yet.') : `Nothing under ${tab.label}.`);
       empty.hidden = list.length > 0;
@@ -286,9 +336,14 @@ function mxTable(cfg) {
       n.textContent = on.length ? String(on.reduce((s, f) => s + st.filters[f.key].length, 0)) : '';
       fbtn.classList.toggle('is-on', on.length > 0);
     };
-    function openFilters(anchor = fbtn, only = null) {
-      mxFilterPop({ anchor, filters: cfg.filters, items: cfg.items(), st, only, onChange: paint });
+    function openFilters(anchor = fbtn, only = null, onClose) {
+      mxFilterPop({ anchor, filters: cfg.filters, items: cfg.items(), st, only, onChange: paint, onClose, counts: cfg.counts !== false });
     }
+    /* one field's dropdown; an added field closed with nothing chosen leaves the bar again */
+    const openFilter = (anchor, k) => openFilters(anchor, k, () => {
+      if (!st.extra?.includes(k) || st.filters[k]?.length) return;
+      st.extra = st.extra.filter(x => x !== k); paintDrops();
+    });
     /* the critical fields as quiet dropdowns in place of tabs: a view, then one per field (cfg.drops) */
     if (cfg.drops) {
       const CHEV = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 6.5 8 10l3.5-3.5"/></svg>';
@@ -298,34 +353,264 @@ function mxTable(cfg) {
         const tl = tabList(), cur = tl.find(t => t.k === st.tab) || tl[0];
         const count = (t) => t.k === 'all' ? all.length : all.filter(x => t.in ? t.in(x) : cfg.tabOf(x) === t.k).length;
         const view = h('button', { class: 'mx-dd is-view', type: 'button', 'aria-haspopup': 'menu',
-          onclick: (e) => { e.stopPropagation(); mxViewPop({ anchor: e.currentTarget, views: tl.map(t => ({ label: t.label, n: count(t), on: t.k === st.tab, run: () => { st.tab = t.k; paint(); } })) }); } },
-          cur.label, h('span', { class: 'mx-dd-n' }, String(count(cur))), h('span', { class: 'mx-dd-c', html: CHEV }));
-        const fields = cfg.drops.map(k => cfg.filters.find(f => f.key === k)).filter(Boolean).map(f => {
+          onclick: (e) => { e.stopPropagation(); mxViewPop({ anchor: e.currentTarget, find: !!cfg.viewFind, counts: cfg.counts !== false, views: tl.map(t => ({ label: t.label, mark: t.mark, n: count(t), on: t.k === st.tab, run: () => { st.tab = t.k; paint(); } })) }); } },
+          cur.label, cfg.viewCount === false ? null : h('span', { class: 'mx-dd-n' }, String(count(cur))), h('span', { class: 'mx-dd-c', html: CHEV }));
+        /* filters added with + (cfg.more) sit after the fixed ones and look the same; one left empty goes again */
+        st.extra = (st.extra || []).filter(k => cfg.more?.includes(k));
+        const fields = [...cfg.drops, ...st.extra].map(k => cfg.filters.find(f => f.key === k)).filter(Boolean).map(f => {
           const on = st.filters[f.key] || [];
           const say = on.length ? `${f.label}: ${nameOf(f, on[0])}${on.length > 1 ? ' +' + (on.length - 1) : ''}` : f.label;
           const btn = h('button', { class: 'mx-dd' + (on.length ? ' is-on' : ''), type: 'button', 'aria-haspopup': 'true',
-            onclick: (e) => { e.stopPropagation(); openFilters(btn, f.key); } }, say, h('span', { class: 'mx-dd-c', html: CHEV }));
+            onclick: (e) => { e.stopPropagation(); openFilter(btn, f.key); } }, say, h('span', { class: 'mx-dd-c', html: CHEV }));
+          btn.dataset.k = f.key;
           return btn;
         });
-        dropsEl.replaceChildren(view, h('span', { class: 'mx-drops-sep' }), ...fields);
+        const left = (cfg.more || []).filter(k => !st.extra.includes(k)).map(k => cfg.filters.find(f => f.key === k)).filter(Boolean);
+        const add = left.length ? h('button', { class: 'mx-dd mx-dd-add', type: 'button', 'aria-haspopup': 'menu',
+          /* "+ Add", not a bare plus (20 Nov): it says what it does without a tooltip */
+          html: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M8 3.5v9M3.5 8h9"/></svg><span>Add</span>',
+          onclick: (e) => { e.stopPropagation(); menu(e.currentTarget, left.map(f => ({ label: f.label, run: () => {
+            st.extra.push(f.key); paintDrops();
+            const b = dropsEl.querySelector(`.mx-dd[data-k="${f.key}"]`);
+            if (b) { b.classList.add('is-new'); openFilter(b, f.key); }
+          } })));
+          /* the menu opens from the left edge of "+ Add", under its plus (20 Nov) */
+          const a = e.currentTarget.getBoundingClientRect();
+          if (openMenu) openMenu.style.left = Math.min(a.left, innerWidth - openMenu.offsetWidth - 12) + 'px'; } }) : null;
+        dropsEl.replaceChildren(...[view, h('span', { class: 'mx-drops-sep' }), ...fields, add].filter(Boolean));   // no "+ Add" when nothing is left to add: a null here printed as text (20 Nov)
       };
     }
   }
 
+  /* group by: a quiet icon, the list of fields it can group on; on while a grouping is set */
+  /* the three right-hand icons share the search glyph's drawing: 24 grid, 1.7 stroke, round ends (19 Nov) */
+  const GRP_IC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="6" rx="1.8"/><rect x="3.5" y="13.5" width="17" height="6" rx="1.8"/></svg>';
+  const grpBtn = cfg.groups ? h('button', { class: 'mx-barbtn mx-grpbtn', type: 'button', 'aria-label': 'Group By', 'data-tip': 'Group By', 'aria-haspopup': 'dialog', html: GRP_IC,
+    onclick: (e) => { e.stopPropagation(); mxGroupPop(grpBtn, [
+      { key: null, label: 'No grouping' },
+      ...cfg.groups.map(g => ({ key: g.key, label: g.label }))], st.group,
+      (k) => { st.group = k; paint(); paintGrp(); }); } }) : null;
+  const paintGrp = () => grpBtn?.classList.toggle('is-on', !!st.group);
+  paintGrp();
+  /* a column added, hidden or moved (20 Nov): the columns that stay slide to their new place, a new one fades in */
+  const colFlip = (change) => {
+    const was = new Map(cfg.cols.map((c, i) => [c.key, head.children[i]?.getBoundingClientRect().left]));
+    change();
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const ease = 'cubic-bezier(.2,0,0,1)';
+    cfg.cols.forEach((c, i) => {
+      const cells = [head.children[i], ...rows.querySelectorAll(`.pb-tr > :nth-child(${i + 1})`)].filter(Boolean);
+      const x0 = was.get(c.key);
+      if (x0 == null) return cells.forEach(el => el.animate([{ opacity: 0, transform: 'translateX(-8px)' }, { opacity: 1, transform: 'none' }], { duration: 320, easing: ease, delay: 60, fill: 'backwards' }));
+      const dx = x0 - head.children[i].getBoundingClientRect().left;
+      if (Math.abs(dx) > 0.5) cells.forEach(el => el.animate([{ transform: `translateX(${dx}px)` }, { transform: 'none' }], { duration: 320, easing: ease }));
+    });
+  };
+  /* the columns button, just before search */
+  const colBtn = cfg.columns ? h('button', { class: 'mx-barbtn mx-colbtn', type: 'button', 'aria-label': 'Columns', 'data-tip': 'Columns', 'aria-haspopup': 'dialog',
+    html: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 7.5h9M17.5 7.5H20M4 16.5h2.5M11 16.5h9"/><circle cx="15.2" cy="7.5" r="2.2"/><circle cx="8.8" cy="16.5" r="2.2"/></svg>',
+    onclick: (e) => { e.stopPropagation(); mxColsPop({ anchor: colBtn, columns: cfg.columns, def: colDef, get: colKeys,
+      set: (keys) => colFlip(() => { (state.cols ||= {})[cfg.columnsKey] = keys; save(); paint(); }),
+      reset: () => colFlip(() => { if (state.cols) delete state.cols[cfg.columnsKey]; save(); paint(); }) }); } }) : null;
+
   paint();
   return { el: h('div', { class: 'pb-card' + (cfg.filters ? ' has-filters' : '') },
-    h('div', { class: 'pb-bar-list' + (dropsEl ? ' has-drops' : '') }, dropsEl || tabs, fbtn ? h('span', { class: 'mx-fwrap' }, fbtn) : null, search), table, alt), paint };
+    h('div', { class: 'pb-bar-list' + (dropsEl ? ' has-drops' : '') + (colBtn || grpBtn ? ' has-cols' : '') }, dropsEl || tabs, fbtn ? h('span', { class: 'mx-fwrap' }, fbtn) : null,
+      colBtn || grpBtn ? h('span', { class: 'mx-bartools' }, grpBtn, colBtn) : null, search), table, alt), paint };
+}
+
+/* Group by (20 Nov): a list of names only, since any list can group on any field. The character is in the motion:
+   a soft highlight rests on the one chosen and glides to whichever row the pointer is on. Three takes on marking the
+   chosen one; V flips between them while the menu is open: 1 a tick at the end, 2 an ink rail on the highlight, 3 a radio dot */
+let MX_GRP_V = 1;
+function mxGroupPop(anchor, rows, now, done) {
+  if (openMenu && openMenu.dataset.for === 'mx-grp') return closeMenu();
+  closeMenu();
+  const list = h('div', { class: 'mx-grp-list' });
+  const glide = h('span', { class: 'mx-grp-glide', 'aria-hidden': 'true' });
+  const el = h('div', { class: 'menu mx-grp-pop is-v' + MX_GRP_V, role: 'menu', 'data-for': 'mx-grp' }, list);
+  let onRow = null;
+  const btns = rows.map((r, i) => {
+    const on = (r.key || null) === (now || null);
+    const b = h('button', { class: 'mx-grp-r' + (on ? ' is-on' : '') + (r.key ? '' : ' is-none'), type: 'button', role: 'menuitemradio', 'aria-checked': String(on),
+      onclick: () => { closeMenu(); if (!on) done(r.key); },
+      onpointerenter: () => moveTo(b), onfocus: () => moveTo(b) },
+      h('span', { class: 'mx-grp-dot', 'aria-hidden': 'true' }),
+      h('span', { class: 'mx-grp-l' }, r.label),
+      h('span', { class: 'mx-grp-tick', html: on ? TICK_IC : '' }));
+    return b;
+  });
+  const chosen = btns.find(b => b.classList.contains('is-on')) || btns[0];
+  const moveTo = (b, still) => {
+    onRow = b;
+    glide.classList.toggle('is-still', !!still);
+    glide.classList.toggle('on-chosen', b === chosen);
+    glide.style.transform = `translateY(${b.offsetTop}px)`; glide.style.height = b.offsetHeight + 'px';
+  };
+  list.append(glide, btns[0], h('div', { class: 'mx-grp-rule' }), ...btns.slice(1));
+  list.addEventListener('pointerleave', () => moveTo(chosen));
+  el.addEventListener('keydown', (e) => {
+    if (e.key.toLowerCase() !== 'v' || e.metaKey || e.ctrlKey) return;
+    e.preventDefault(); el.classList.remove('is-v' + MX_GRP_V); MX_GRP_V = MX_GRP_V % 3 + 1; el.classList.add('is-v' + MX_GRP_V);
+  });
+  document.body.append(el);
+  openMenu = el;
+  const r = anchor.getBoundingClientRect();
+  el.style.top = (r.bottom + 6) + 'px';
+  el.style.left = Math.max(12, Math.min(r.right - el.offsetWidth, innerWidth - el.offsetWidth - 12)) + 'px';
+  moveTo(chosen, true); requestAnimationFrame(() => glide.classList.remove('is-still')); chosen.focus({ preventScroll: true });
+  el.classList.add('opening');
+  el.addEventListener('click', e => e.stopPropagation());
+  anchor.setAttribute('aria-expanded', 'true');
+  const watch = new MutationObserver(() => { if (!el.isConnected) { anchor.setAttribute('aria-expanded', 'false'); watch.disconnect(); } });
+  watch.observe(document.body, { childList: true });
+}
+
+/* Columns (19 Nov): what the table shows, in its order. Drag a row by its grip to move it (the table follows as it
+   lands), × hides it, and the fields below add one at the end. The first column stays put. Alt+↑/↓ moves a row too. */
+function mxColsPop({ anchor, columns, def, get, set, reset }) {
+  const open = document.querySelector('.mx-cols');
+  if (open) { open.__shut?.(); if (open.__anchor === anchor) return; }
+  const byKey = (k) => columns.find(c => c.key === k);
+  const GRIP = '<svg viewBox="0 0 16 16" fill="currentColor"><circle cx="6" cy="4" r="1.1"/><circle cx="10" cy="4" r="1.1"/><circle cx="6" cy="8" r="1.1"/><circle cx="10" cy="8" r="1.1"/><circle cx="6" cy="12" r="1.1"/><circle cx="10" cy="12" r="1.1"/></svg>';
+  const X = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7"/></svg>';
+  const PLUS = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M8 3.5v9M3.5 8h9"/></svg>';
+  const LOCK = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><rect x="3.5" y="7" width="9" height="6.5" rx="1.5"/><path d="M5.5 7V5.2a2.5 2.5 0 0 1 5 0V7"/></svg>';
+  const pop = h('div', { class: 'mx-cols', role: 'dialog', 'aria-label': 'Columns' });
+  const shown = h('div', { class: 'mx-cols-list', role: 'list' });
+  const rest = h('div', { class: 'mx-cols-rest' });
+  const foot = h('div', { class: 'mx-cols-foot' });
+  pop.append(shown, rest, foot);
+  let fresh = null;   // a column just added: it slides in
+
+  /* every change re-lays the popover out with a FLIP: a column moving between the list and "Add a column" glides
+     there, the rest close up, and the popover's height follows (20 Nov, "too jerky") */
+  const paintPop = () => {
+    const from = new Map([...pop.querySelectorAll('[data-k]')].map(el => [el.dataset.k, el.getBoundingClientRect().top]));
+    const h0 = pop.isConnected ? pop.offsetHeight : 0;
+    layPop();
+    if (!h0 || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const ease = 'cubic-bezier(.2,0,0,1)';
+    pop.querySelectorAll('[data-k]').forEach(el => {
+      const y0 = from.get(el.dataset.k);
+      if (y0 == null) return el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: ease });
+      const dy = y0 - el.getBoundingClientRect().top;
+      if (Math.abs(dy) > 0.5) el.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration: 300, easing: ease });
+    });
+    const h1 = pop.offsetHeight;
+    if (h1 !== h0) pop.animate([{ height: h0 + 'px' }, { height: h1 + 'px' }], { duration: 300, easing: ease });
+  };
+  const layPop = () => {
+    const keys = get();
+    shown.replaceChildren(...keys.map((k, i) => {
+      const c = byKey(k), lock = i === 0;
+      const row = h('div', { class: 'mx-cols-row' + (lock ? ' is-lock' : '') + (k === fresh ? ' is-new' : ''), role: 'listitem', tabindex: lock ? '-1' : '0', 'data-k': k,
+        'aria-label': c.label + (lock ? ' (always shown)' : ', Alt+arrow keys to move'),
+        onkeydown: (e) => {
+          if (lock || !e.altKey || !['ArrowUp', 'ArrowDown'].includes(e.key)) return;
+          e.preventDefault();
+          const to = i + (e.key === 'ArrowUp' ? -1 : 1);
+          if (to < 1 || to >= keys.length) return;
+          const next = keys.slice(); next.splice(i, 1); next.splice(to, 0, k);
+          set(next.slice(1)); paintPop(); shown.querySelector(`[data-k="${k}"]`)?.focus();
+        } },
+        h('span', { class: 'mx-cols-grip', html: lock ? LOCK : GRIP, 'aria-hidden': 'true' }),
+        h('span', { class: 'mx-cols-t' }, c.label),
+        lock ? null : h('button', { class: 'mx-cols-x', type: 'button', 'aria-label': 'Hide ' + c.label, 'data-tip': 'Hide Column', html: X,
+          onclick: (e) => { e.stopPropagation(); set(get().filter(x => x !== k).slice(1)); paintPop(); } }));
+      if (!lock) row.addEventListener('pointerdown', (e) => drag(e, row, i));
+      return row;
+    }));
+    fresh = null;
+    const hidden = columns.filter(c => !keys.includes(c.key));
+    rest.hidden = !hidden.length;
+    rest.replaceChildren(h('div', { class: 'mx-cols-h' }, 'Add a column'),
+      ...hidden.map(c => h('button', { class: 'mx-cols-add', type: 'button', 'data-k': c.key,
+        onclick: () => { fresh = c.key; set([...get().slice(1), c.key]); paintPop(); } },
+        h('span', { class: 'mx-cols-grip', html: PLUS, 'aria-hidden': 'true' }), h('span', { class: 'mx-cols-t' }, c.label))));
+    const same = keys.slice(1).join() === def.filter(k => k !== columns[0].key).join();
+    foot.hidden = same;
+    foot.replaceChildren(h('button', { class: 'mx-fclear', type: 'button', onclick: () => { reset(); paintPop(); } }, 'Reset to default'));
+  };
+
+  /* drag: the row lifts and follows the pointer; the others make room; the table takes the order as it lands */
+  function drag(e, row, from) {
+    if (e.button !== 0 || e.target.closest('.mx-cols-x')) return;
+    const rows = [...shown.children], y0 = e.clientY;
+    const step = row.offsetHeight + 2;
+    let to = from, live = false;
+    const move = (ev) => {
+      const dy = ev.clientY - y0;
+      if (!live) { if (Math.abs(dy) < 3) return; live = true; pop.classList.add('is-dragging'); row.classList.add('is-lift'); row.setPointerCapture?.(e.pointerId); }
+      const lim = Math.max((1 - from) * step - 6, Math.min((rows.length - 1 - from) * step + 6, dy));
+      row.style.transform = `translateY(${lim}px)`;
+      to = Math.max(1, Math.min(rows.length - 1, from + Math.round(dy / step)));
+      rows.forEach((r, j) => { if (r === row) return;
+        const s = from < j && j <= to ? -step : to <= j && j < from ? step : 0;
+        r.style.transform = s ? `translateY(${s}px)` : ''; });
+    };
+    const up = () => {
+      removeEventListener('pointermove', move); removeEventListener('pointerup', up); removeEventListener('pointercancel', up);
+      if (!live) return;
+      row.classList.add('is-settle');
+      row.style.transform = `translateY(${(to - from) * step}px)`;
+      setTimeout(() => {
+        pop.classList.remove('is-dragging');
+        const keys = get(); const [k] = keys.splice(from, 1); keys.splice(to, 0, k);
+        if (to !== from) { fresh = null; set(keys.slice(1)); }
+        paintPop();
+        const landed = shown.querySelector(`[data-k="${k}"]`);
+        landed?.classList.add('is-landed'); setTimeout(() => landed?.classList.remove('is-landed'), 600);
+      }, 170);
+    };
+    addEventListener('pointermove', move); addEventListener('pointerup', up); addEventListener('pointercancel', up);
+  }
+
+  paintPop();
+  document.body.append(pop);
+  const r = anchor.getBoundingClientRect();
+  pop.style.top = (r.bottom + 6) + 'px';
+  pop.style.left = Math.max(12, Math.min(r.left, innerWidth - pop.offsetWidth - 12)) + 'px';
+  anchor.setAttribute('aria-expanded', 'true');
+  pop.__anchor = anchor;
+  const shut = (e) => {
+    if (e && (e.type === 'keydown' ? e.key !== 'Escape' : pop.contains(e.target) || anchor.contains(e.target))) return;
+    pop.remove(); anchor.setAttribute('aria-expanded', 'false');
+    removeEventListener('mousedown', shut, true); removeEventListener('keydown', shut, true);
+  };
+  pop.__shut = () => shut();
+  addEventListener('mousedown', shut, true); addEventListener('keydown', shut, true);
 }
 
 /* the view picker, drawn exactly like a field dropdown: a box, the name, its count; one view at a time */
-function mxViewPop({ anchor, views }) {
+function mxViewPop({ anchor, views, find = false, title = null, counts = true }) {
   document.querySelector('.mx-fpop')?.remove();
   const TICK = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4 8.3 2.6 2.6L12 5.4"/></svg>';
-  const pop = h('div', { class: 'mx-fpop is-one', role: 'dialog', 'aria-label': 'View' },
-    h('div', { class: 'mx-fpop-secs' }, h('div', { class: 'mx-fpop-sec' }, ...views.map(v => h('button', { class: 'mx-fpop-opt' + (v.on ? ' is-on' : '') + (!v.n && !v.on ? ' is-zero' : ''), type: 'button', role: 'menuitemradio', 'aria-checked': String(!!v.on),
+  /* with find (19 Nov): Search on top, ↑/↓ and Enter, as the Details pickers have it */
+  const sec = h('div', { class: 'mx-fpop-sec' });
+  let at = Math.max(0, views.findIndex(v => v.on)), shown = views;
+  const paint = () => {
+    const k = q ? q.value.trim().toLowerCase() : '';
+    shown = views.filter(v => !k || v.label.toLowerCase().includes(k));
+    at = Math.min(at, Math.max(shown.length - 1, 0));
+    sec.replaceChildren(...shown.map((v, i) => h('button', { class: 'mx-fpop-opt' + (v.on ? ' is-on' : '') + (v.n === 0 && !v.on ? ' is-zero' : '') + (find && i === at ? ' is-at' : ''), type: 'button', role: 'menuitemradio', 'aria-checked': String(!!v.on),
       onclick: () => { close(); v.run(); } },
-      h('span', { class: 'mx-fpop-box', html: TICK }), h('span', { class: 'mx-fpop-t' }, v.label), h('span', { class: 'mx-fpop-n' }, String(v.n)))))));
+      h('span', { class: 'mx-fpop-box', html: TICK }), v.mark ? v.mark() : null, h('span', { class: 'mx-fpop-t' }, v.label),
+      counts ? h('span', { class: 'mx-fpop-n' }, String(v.n)) : null)));   /* Templates: no count at the end (20 Nov); other lists keep theirs */
+  };
+  const q = find ? h('input', { class: 'mx-fpop-q', type: 'text', placeholder: 'Search', 'aria-label': 'Search', autocomplete: 'off',
+    oninput: () => { at = 0; paint(); },
+    onkeydown: (e) => {
+      if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && shown.length) { e.preventDefault(); at = (at + (e.key === 'ArrowDown' ? 1 : -1) + shown.length) % shown.length; paint(); }
+      else if (e.key === 'Enter' && shown[at]) { e.preventDefault(); close(); shown[at].run(); }
+    } }) : null;
+  const pop = h('div', { class: 'mx-fpop is-one', role: 'dialog', 'aria-label': title || 'View' },
+    title ? h('div', { class: 'mx-fpop-h mx-fpop-title' }, title) : null,
+    q ? h('div', { class: 'mx-fpop-head' }, h('span', { class: 'mx-ap-glass', html: PB_SVG.search }), q) : null,
+    h('div', { class: 'mx-fpop-secs' }, sec));
+  paint();
   document.body.append(pop);
+  if (q) setTimeout(() => q.focus(), 0);
   const r = anchor.getBoundingClientRect();
   pop.style.top = (r.bottom + 6) + 'px';
   pop.style.left = Math.min(r.left, innerWidth - pop.offsetWidth - 12) + 'px';
@@ -337,19 +622,32 @@ function mxViewPop({ anchor, views }) {
 
 /* the filter panel, for every field or for one (a dropdown in the list's head). Any number of values per
    field; a row stays if it has one of them. Typing finds a field or a value. Escape or a click outside closes. */
-function mxFilterPop({ anchor, filters, items, st, only = null, onChange, find = true }) {
+function mxFilterPop({ anchor, filters, items, st, only = null, onChange, onClose, find = true, counts = true }) {
   document.querySelector('.mx-fpop')?.remove();
   st.filters ||= {};
   const fval = (f, x) => f.of(x) ?? '';
   const nameOf = (f, v) => (f.label_of ? f.label_of(v) : v) || f.none || '—';
   const list = only ? filters.filter(f => f.key === only) : filters;
   const pop = h('div', { class: 'mx-fpop' + (only ? ' is-one' : ''), role: 'dialog', 'aria-label': only ? list[0]?.label : 'Filter' });
-  const fq = h('input', { class: 'mx-fpop-q', type: 'text', placeholder: only ? `Find ${list[0]?.label.toLowerCase()}…` : 'Filter by…', 'aria-label': 'Find', autocomplete: 'off', oninput: () => paintPop() });
+  /* ↑/↓ walk the choices and Enter ticks one, as the Details pickers do (19 Nov) */
+  let at = -1;
+  const opts = () => [...secs.querySelectorAll('.mx-fpop-opt')];
+  const markAt = () => opts().forEach((o, i) => o.classList.toggle('is-at', i === at));
+  /* the Templates list (counts: false) says 'Search' (19 Nov); other lists keep their own words */
+  const fq = h('input', { class: 'mx-fpop-q', type: 'text',
+    placeholder: !counts ? 'Search' : only ? `Find ${list[0]?.label.toLowerCase()}…` : 'Filter by…',
+    'aria-label': only ? 'Search ' + list[0]?.label.toLowerCase() : 'Search filters', autocomplete: 'off',
+    oninput: () => { at = fq.value.trim() ? 0 : -1; paintPop(); },
+    onkeydown: (e) => {
+      const o = opts();
+      if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && o.length) { e.preventDefault(); at = (at + (e.key === 'ArrowDown' ? 1 : -1) + o.length) % o.length; markAt(); o[at].scrollIntoView({ block: 'nearest' }); }
+      else if (e.key === 'Enter' && o[at]) { e.preventDefault(); o[at].click(); }
+    } });
   const secs = h('div', { class: 'mx-fpop-secs' });
   const ffoot = h('div', { class: 'mx-fpop-foot' });
   /* a search box only where there is something to search: the whole panel, or a long list */
   const longest = Math.max(...list.map(f => f.fixed ? f.fixed.length : new Set(items.map(x => fval(f, x))).size));
-  const needFind = find && (!only || longest > 7);   // find: false for a list whose chips have no search box (Repository)
+  const needFind = find && (!only || longest > 7 || !!list[0]?.find);   // find: false for a list whose chips have no search box (Repository)
   /* a custom date range, for a field that has one */
   const rf = only && list[0]?.range ? list[0] : null;
   const rangeRow = rf ? h('button', { class: 'mx-fpop-opt mx-fpop-cal-go', type: 'button', onclick: () => openCal() },
@@ -397,7 +695,7 @@ function mxFilterPop({ anchor, filters, items, st, only = null, onChange, find =
   const paintFoot = () => { const n = onCount(); ffoot.hidden = !n;
     ffoot.replaceChildren(h('span', { class: 'mx-fpop-on' }, `${n} selected`),
       h('button', { class: 'mx-fclear', type: 'button', onclick: () => { list.forEach(f => { delete st.filters[f.key]; }); onChange(); paintPop(); } }, 'Clear')); };
-  const paintPop = () => { paintFoot(); paintSecs(); };
+  const paintPop = () => { paintFoot(); paintSecs(); markAt(); };
   const paintSecs = () => secs.replaceChildren(...list.map(f => {
     const t = fq.value.trim().toLowerCase();
     const custom = (st.filters[f.key] || []).filter(v => String(v).startsWith('range:'));
@@ -414,7 +712,7 @@ function mxFilterPop({ anchor, filters, items, st, only = null, onChange, find =
           h('span', { class: 'mx-fpop-box', html: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4 8.3 2.6 2.6L12 5.4"/></svg>' }),
           f.mark ? f.mark(v) : null,
           h('span', { class: 'mx-fpop-t' }, nameOf(f, v)),
-          h('span', { class: 'mx-fpop-n' }, String(n)));
+          counts ? h('span', { class: 'mx-fpop-n' }, String(n)) : null);   /* Templates: no count at the end (20 Nov); other lists keep theirs */
       }));
   }));
   paintPop();
@@ -428,6 +726,7 @@ function mxFilterPop({ anchor, filters, items, st, only = null, onChange, find =
     if (e.type === 'keydown' ? e.key !== 'Escape' : pop.contains(e.target) || anchor.contains(e.target)) return;
     pop.remove(); anchor.setAttribute('aria-expanded', 'false');
     removeEventListener('mousedown', shut, true); removeEventListener('keydown', shut, true);
+    onClose?.();
   };
   addEventListener('mousedown', shut, true); addEventListener('keydown', shut, true);
 }
@@ -850,71 +1149,232 @@ function fileLook(v, f) {
    ================================================================== */
 const mxTemplate = (id) => mxData().templates.find(t => t.id === id) || null;
 /* the seeded templates have been revised a few times; anything made here starts at 1 */
-const MX_TPL_VER = { 'mutual-nda': 4, 'one-way-nda': 2, 'msa-short': 3, dpa: 2, 'order-form': 5, 'non-renewal': 1, reseller: 1 };
+const MX_TPL_VER = { 'msa-enterprise': 6, 'mutual-nda': 4, 'one-way-nda': 2, 'msa-short': 3, dpa: 2, 'order-form': 5, 'non-renewal': 1, reseller: 1 };
 const mxTplVer = (t) => t.version || MX_TPL_VER[t.id] || 1;
+/* a template's statuses, in the order it moves through them (16 Nov). Archived (19 Nov): kept for the record,
+   offered to no one. Only a published template is offered when someone picks one (Intake, a request's first pass). */
+const MX_TPL_ST = ['draft', 'approval', 'live', 'archived'];
+const mxTplOffered = (t) => !!t && t.status === 'live';
 const MX_TPL_TABS = { Agreement: 'Agreements', Addendum: 'Addenda', 'Order form': 'Order Forms', Letter: 'Letters' };
+/* a template's language: its own field once it has one; the seed has none yet, so a few are named here */
+const MX_TPL_LANG = { dpa: 'German', 'non-renewal': 'French' };
+const mxTplLang = (t) => t.language || MX_TPL_LANG[t.id] || 'English';
+/* a template's type (19 Nov): the contract types an in-house team keeps (TPL_TYPE_GROUPS, template-chat.js).
+   The seeds were filed under broad kinds (Agreement, Letter…); they read as what they are until someone sets one. */
+const MX_TPL_TYPE_SEED = { 'msa-enterprise': 'Master Services Agreement', 'mutual-nda': 'Non-Disclosure Agreement', 'one-way-nda': 'Non-Disclosure Agreement', 'msa-short': 'Master Services Agreement',
+  dpa: 'Data Processing Addendum', 'order-form': 'Order Form', 'non-renewal': 'Notice of Non-renewal', reseller: 'Reseller Agreement' };
+const MX_TPL_BROAD = ['Agreement', 'Addendum', 'Order form', 'Letter', 'Policy'];
+const mxTplType = (t) => !t.kind || MX_TPL_BROAD.includes(t.kind) ? (MX_TPL_TYPE_SEED[t.id] || t.kind || 'Agreement') : t.kind;
 
 function templatesView() {
   const o = MX.templates.open;
   if (o === 'new') return mxCreatePage({ view: 'templates', back: 'Templates', title: 'Create New Template',
-    placeholder: 'Describe the document you want a template for, or add one of your own', run: buildTemplate });
+    placeholder: 'Describe the document you want a template for, or add one of your own',
+    /* sent, it carries on in the chat: questions, then the draft beside it (template-new.js, 19 Nov) */
+    run: typeof TPN_FLOWS !== 'undefined' && TPN_FLOWS ? tpnFromCreate : buildTemplate });
   /* #templates/<id> is the template itself; #templates/<id>/use is a document being made from it */
   const [id, sub] = (o || '').split('/');
   const t = id && mxTemplate(id);
   if (o && !t) MX.templates.open = null;
+  /* the template itself opens full screen with the Playbooks header (19 Nov): name and versions,
+     Edit with Chat, Publish. The list stays behind it. The Use page is still its own page. */
+  if (t && sub !== 'use' && typeof tplView === 'function') {
+    MX.templates.open = null;
+    queueMicrotask(() => tplView(t));
+    return templateList();
+  }
   return t ? templatePage(t, sub === 'use') : templateList();
+}
+
+/* a template as a file Word opens: filled where vals fill it, the rest as blanks in the template's brackets.
+   Open in Word on the template page comes here. */
+function mxTplWord(t, vals = {}) {
+  const esc = (x) => x.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const txt = (x) => esc(x).replace(/\{\{([a-z0-9_]+)\}\}/gi, (_, k) => esc(vals[k]?.trim() || mxBlankOut(t, k)));
+  const body = t.body.filter(b => (b.h ?? b.p).trim()).map(b => b.h !== undefined ? `<h2>${txt(b.h)}</h2>` : `<p>${txt(b.p)}</p>`).join('');
+  const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8">`
+    + `<title>${esc(t.name || 'Untitled template')}</title><style>body{font-family:Georgia,serif;font-size:12pt;line-height:1.5}`
+    + `h1{font-size:20pt;font-weight:normal;margin:0 0 18pt}h2{font-size:12pt;margin:18pt 0 6pt}p{margin:0 0 10pt}</style></head>`
+    + `<body><h1>${esc(t.name || 'Untitled template')}</h1>${body}</body></html>`;
+  const a = h('a', { href: URL.createObjectURL(new Blob(['﻿' + html], { type: 'application/msword' })),
+    download: `${(t.name || 'Untitled template').replace(/[\\/:*?"<>|]+/g, ' ').trim()}.doc` });
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  pbToast(`“${t.name || 'Untitled template'}” is downloading for Word`);
+}
+
+/* a date as a filter: fixed spans back from today (empty ones dimmed), and a custom range ("range:<from>:<to>") */
+const MX_WHEN_BUCKETS = ['This week', 'This month', 'Past 3 months', 'Older'];
+function mxWhenFilter(key, label) {
+  const bucket = (iso) => { const d = (Date.now() - new Date(iso)) / 864e5; return d <= 7 ? 'This week' : d <= 31 ? 'This month' : d <= 92 ? 'Past 3 months' : 'Older'; };
+  const day = (iso) => new Date(iso + 'T12:00:00');
+  const fmt = (a, b) => { const A = day(a), B = day(b), m = (x) => x.toLocaleDateString('en-GB', { month: 'short' });
+    return A.getMonth() === B.getMonth() ? `${A.getDate()}–${B.getDate()} ${m(B)}` : `${A.getDate()} ${m(A)} – ${B.getDate()} ${m(B)}`; };
+  return { key, label, of: (x) => bucket(x[key]), fixed: MX_WHEN_BUCKETS, range: true, order: (v) => MX_WHEN_BUCKETS.indexOf(v),
+    test: (v, x) => { if (!String(v).startsWith('range:')) return bucket(x[key]) === v;
+      const [, a, b] = v.split(':'); const t = new Date(x[key]); return t >= day(a).setHours(0, 0, 0, 0) && t <= day(b).setHours(23, 59, 59, 999); },
+    label_of: (v) => String(v).startsWith('range:') ? fmt(v.split(':')[1], v.split(':')[2]) : v };
 }
 
 function templateList() {
   const d = mxData();
   const t = mxTable({
     label: 'Templates', st: MX.templates.list, empty: 'No templates yet.',
-    grid: 'minmax(190px, 2.2fr) minmax(84px, 1fr) minmax(96px, 1fr) minmax(60px, 1fr) minmax(48px, 1fr) minmax(132px, 1fr) minmax(112px, 1fr) 32px',
-    cols: [{ key: 'name', label: 'Name' }, { key: 'kind', label: 'Type' }, { key: 'status', label: 'Status' },
-      { key: 'version', label: 'Version', num: true }, { key: 'used', label: 'Used', num: true },
-      { key: 'owner', label: 'Owner' }, { key: 'updated', label: 'Last updated', desc: true, cls: 'pb-td-when' }],
-    tabs: () => Object.entries(MX_TPL_TABS).filter(([k]) => d.templates.some(x => x.kind === k)).map(([k, label]) => ({ k, label })),
-    tabOf: (x) => x.kind,
+    /* Used is off for now (16 Nov); put the column, its 48px track and its cell back together.
+       Type is off too (17 Nov): its column was a minmax(84px, 1fr) track after Name, cell x.kind.
+       The Type filter dropdown stays. */
+    /* every column a person can show (19 Nov); off ones wait under Columns → Add a column */
+    columnsKey: 'templates',
+    columns: [
+      { key: 'name', label: 'Name', track: 'minmax(190px, 2.2fr)', cell: (x) => [mxTile('tpl'), h('span', { class: 'pb-row-name' }, x.name || 'Untitled template')] },
+      /* changed where it is seen (19 Nov), as the template's own Details change it */
+      { key: 'status', label: 'Status', track: 'minmax(118px, 1fr)', cell: (x) => typeof tpnBusy === 'function' && tpnBusy(x) ? tpnBusyStatus() : mxStatusBtn('tpl', x, (k) => {
+        if (k === 'live') { if (typeof tplEnsureVersions === 'function') tplEnsureVersions(x); x.published = x.versions ? x.versions.length - 1 : null; }
+        else x.published = null;
+        save();
+        if (typeof tplLog === 'function') tplLog(x, { ev: 'detail', what: `changed status to ${PB_STATUS[k].label}` });
+        setTimeout(() => t.paint(), 420);
+      }) },
+      { key: 'version', label: 'Version', num: true, track: 'minmax(60px, .8fr)', cell: (x) => 'v' + mxTplVer(x) },
+      { key: 'owner', label: 'Owner', track: 'minmax(132px, 1fr)', cell: (x) => mxPerson(x.owner) },
+      { key: 'updated', label: 'Last updated', desc: true, cls: 'pb-td-when', track: 'minmax(112px, 1fr)', cell: (x) => pbWhen(x.updated) },
+      { key: 'kind', label: 'Type', off: true, track: 'minmax(150px, 1.4fr)', cell: (x) => mxTplType(x) },
+      /* with its flag, as the filter and Details show it (20 Nov); a region such as EMEA has its globe */
+      { key: 'jurisdiction', label: 'Jurisdiction', off: true, track: 'minmax(130px, 1.1fr)', cell: (x) => { const v = typeof tplProp === 'function' ? tplProp(x, 'jurisdiction') || '' : '';
+        if (!v) return ''; const f = typeof TPL_JURIS !== 'undefined' && TPL_JURIS.find(([n]) => n === v)?.[1];
+        return h('span', { class: 'mx-juris' }, h('span', { class: 'tpl-flag', 'aria-hidden': 'true' }, f || '🌐'), h('span', { class: 'mx-juris-t' }, v)); } },
+      { key: 'language', label: 'Language', off: true, track: 'minmax(96px, 1fr)', cell: (x) => mxTplLang(x) },
+      { key: 'fields', label: 'Fields', num: true, off: true, track: 'minmax(56px, .7fr)', cell: (x) => String(x.fields?.length || 0) },
+      { key: 'used', label: 'Drafts made', num: true, off: true, track: 'minmax(84px, .8fr)', cell: (x) => String(x.used || 0) },
+    ],
+    /* dropdowns in place of tabs, as Intake has them: Status as the view, then Type, Owner and Language */
+    tabs: () => MX_TPL_ST.map(k => ({ k, label: PB_STATUS[k].label,
+      mark: () => h('span', { class: 'pb-st mx-fpop-st', 'data-st': k }, h('span', { class: 'pb-st-ic', html: PB_STATUS[k].svg })) })),
+    tabOf: (x) => x.status, allLabel: 'All Status', viewCount: false, viewFind: true, counts: false,   // no count on the button (16 Nov), nor in the menus (20 Nov)
+    drops: ['kind', 'owner', 'language'],
+    filters: [
+      /* each with Search and the marks the Details pickers use (19 Nov): faces, language codes, flags */
+      { key: 'kind', label: 'Type', find: true, of: (x) => mxTplType(x) },
+      { key: 'owner', label: 'Owner', find: true, of: (x) => x.owner || '',
+        mark: (v) => mxFace(v, 'pb-av mx-fpop-av'), label_of: (v) => v && v === USER.name ? `${v} (You)` : v,
+        order: (v) => v === USER.name ? -1 : 0 },
+      { key: 'language', label: 'Language', find: true, of: (x) => mxTplLang(x), order: (v) => v === 'English' ? -1 : 0,
+        mark: (v) => { const c = typeof TPL_LANGS !== 'undefined' && TPL_LANGS.find(([n]) => n === v)?.[1]; return c ? h('span', { class: 'tpl-lang' }, c) : null; } },
+      /* added with + (19 Nov): the rest of a template's details, one dropdown each once chosen */
+      { key: 'jurisdiction', label: 'Jurisdiction', find: true,
+        mark: (v) => { const f = typeof TPL_JURIS !== 'undefined' && TPL_JURIS.find(([n]) => n === v)?.[1]; return f ? h('span', { class: 'tpl-flag' }, f) : null; }, of: (x) => typeof tplProp === 'function' ? tplProp(x, 'jurisdiction') || '' : '' },
+      mxWhenFilter('updated', 'Last updated'),
+    ],
+    more: ['jurisdiction', 'updated'],
+    /* group by (19 Nov): the fields a legal team sorts its templates by, each heading with the mark its picker uses */
+    groups: [
+      { key: 'status', label: 'Status', of: (x) => x.status, label_of: (k) => PB_STATUS[k]?.label, order: (k) => MX_TPL_ST.indexOf(k),
+        mark: (k) => h('span', { class: 'pb-st', 'data-st': k }, h('span', { class: 'pb-st-ic', html: PB_STATUS[k]?.svg || '' })) },
+      { key: 'kind', label: 'Type', of: (x) => mxTplType(x) },
+      { key: 'owner', label: 'Owner', of: (x) => x.owner || '', mark: (v) => mxFace(v, 'pb-av mx-fpop-av') },
+      { key: 'language', label: 'Language', of: (x) => mxTplLang(x), order: (v) => v === 'English' ? -1 : 0,
+        mark: (v) => { const c = typeof TPL_LANGS !== 'undefined' && TPL_LANGS.find(([n]) => n === v)?.[1]; return c ? h('span', { class: 'tpl-lang' }, c) : null; } },
+      { key: 'jurisdiction', label: 'Jurisdiction', of: (x) => typeof tplProp === 'function' ? tplProp(x, 'jurisdiction') || '' : '',
+        mark: (v) => { const f = typeof TPL_JURIS !== 'undefined' && TPL_JURIS.find(([n]) => n === v)?.[1]; return f ? h('span', { class: 'tpl-flag' }, f) : null; } },
+    ],
     items: () => d.templates,
-    text: (x) => [x.name, x.kind, x.owner, x.description].join(' '),
-    val: (x, k) => k === 'used' ? x.used : k === 'updated' ? x.updated : k === 'version' ? mxTplVer(x)
-      : k === 'status' ? PB_ORDER[x.status] : (x[k] || '').toLowerCase(),
-    cells: (x) => [[mxTile('tpl'), h('span', { class: 'pb-row-name' }, x.name || 'Untitled template')], x.kind, pbStatus(x.status), 'v' + mxTplVer(x),
-      String(x.used), mxPerson(x.owner), pbWhen(x.updated)],
-    open: (x) => mxOpen('templates', x.id),
+    text: (x) => [x.name, mxTplType(x), x.owner, x.description, mxTplLang(x)].join(' '),
+    val: (x, k) => k === 'used' ? (x.used || 0) : k === 'updated' ? x.updated : k === 'version' ? mxTplVer(x)
+      : k === 'status' ? MX_TPL_ST.indexOf(x.status) : k === 'fields' ? (x.fields?.length || 0)
+      : k === 'kind' ? mxTplType(x).toLowerCase() : k === 'language' ? mxTplLang(x).toLowerCase()
+      : k === 'jurisdiction' ? String(typeof tplProp === 'function' ? tplProp(x, 'jurisdiction') || '' : '').toLowerCase()
+      : (x[k] || '').toLowerCase(),
+    /* straight over the list, as a playbook opens: no second paint of the list underneath (19 Nov) */
+    open: (x) => tplView(x),
     menu: (x, row) => [
       { label: 'Use Template', icon: 'fillin', run: () => mxOpen('templates', x.id + '/use') },
-      { label: 'Open', icon: 'files', run: () => mxOpen('templates', x.id) },
-      { label: 'Duplicate', icon: 'copy', run: () => {
+      { label: 'Open', icon: 'files', run: () => tplView(x) },
+      /* Clone (19 Nov, was Duplicate): asks for the new one's name first, one already filled in to keep or change.
+         The clone starts its own life: a draft at v1, its own trail, nothing used yet; its wording, fields and details come along. */
+      { label: 'Clone', icon: 'copy', run: () => tplCloneDialog(x, (name) => {
         const c = structuredClone(x);
-        Object.assign(c, { id: pbUid('tpl'), name: (x.name || 'Untitled template') + ' copy', status: 'draft', used: 0, version: 1, owner: USER.name, updated: mxNow() });
+        for (const k of ['versions', 'activity', 'published', 'synced']) delete c[k];
+        Object.assign(c, { id: pbUid('tpl'), name, kind: mxTplType(x), status: 'draft', used: 0, version: 1, owner: USER.name, updated: mxNow(), language: mxTplLang(x) });
+        c.activity = [{ who: USER.name, when: mxNow(), ev: 'create', what: `cloned this from ${x.name || 'Untitled template'}`, v: 1 }];
         d.templates.splice(d.templates.indexOf(x) + 1, 0, c); save(); MX.flash = c.id; t.paint();
-      } },
+        pbToast(`Cloned as “${name}”`);
+      }) },
       { rule: true },
       { label: 'Delete', icon: 'trash', danger: true, run: () => mxRemove(d.templates, x, row, 'template', (back) => back && t.paint()) },
     ],
   });
+  /* a template that finishes being read repaints the list where it stands (20 Nov) */
+  MX.templates.repaint = () => t.paint();
+  /* the ways to start a template (16 Nov): describe it, upload your own, build it from past
+     contracts, or turn a signed contract into one */
+  /* the menu's marks are the list's own paper tiles (20 Nov), each with a small sign of the way in at its corner */
+  const wayTile = (cls, badge) => () => h('span', { class: 'mx-way-tile' }, h('span', { class: 'mx-tile ' + cls }), h('span', { class: 'mx-way-badge' }, badge()));
+  const svg = (d) => () => h('span', { html: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>' }).firstChild;
+  const pickFiles = (multiple, done, accept = '.doc,.docx,.pdf,.rtf,.txt,.odt') => {
+    const pick = h('input', { type: 'file', multiple, accept, style: 'display:none' });
+    pick.onchange = () => { const files = [...(pick.files || [])]; pick.remove(); if (files.length) done(files); };
+    document.body.append(pick); pick.click();
+  };
   return mxListPage('Templates', mxCta('New Template', (btn, keyboard) => pbWaysMenu(btn, 'mx-tpl-new', [
-    { key: 'ai', name: 'Build with AI', desc: 'Describe the document, and Clavia drafts it with its blanks named.',
-      icon: () => quillEl('static', { cls: 'pb-way-quill' }) },
-    { key: 'upload', name: 'Upload Template', desc: 'Upload one of your own agreements, and its terms become the blanks.',
-      icon: () => { const w = h('span', { html: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + APM_IC.upload + '</svg>' }); return w.firstChild; } },
-    { key: 'blank', name: 'Start blank', desc: 'An empty page. Write it, and mark the blanks yourself.', icon: PB_WAYS[2].icon },
+    { key: 'ai', name: 'Describe a template', desc: 'AI drafts the template from your description.',
+      icon: wayTile('mx-tile--tpl', () => quillEl('static', { cls: 'pb-way-quill' })) },
+    { key: 'upload', name: 'Upload templates', desc: 'Upload one or more of your existing templates as Word files.',
+      icon: wayTile('mx-tile--file', () => h('span', { html: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 12.5V4M4.5 7.5 8 4l3.5 3.5"/></svg>' }).firstChild) },
+    { key: 'signed', name: 'Extract from signed contracts', desc: 'AI builds a template from one or more signed contracts.',
+      icon: wayTile('mx-tile--vault', () => h('span', { html: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12.5c1.5-.2 2.2-2.5 3.2-2.5S7 12 8.2 12s1.8-3.4 3-3.4c.8 0 1 .9 1.8.9"/></svg>' }).firstChild) },
   ], (k) => {
+    /* the three ways in, redesigned end to end (19 Nov, template-new.js); TPN_FLOWS = false goes back to the menus below */
+    if (typeof TPN_FLOWS !== 'undefined' && TPN_FLOWS) return tpnStart(k);
     if (k === 'ai') return mxOpen('templates', 'new');
-    if (k === 'upload') {
-      /* a file from your computer: its name and kind are enough to start from, as with Build with AI */
-      const pick = h('input', { type: 'file', accept: '.doc,.docx,.pdf,.rtf,.txt,.odt', style: 'display:none' });
-      pick.onchange = () => {
-        const f = pick.files?.[0]; pick.remove();
-        if (!f) return;
-        newTemplate(templateFrom(f.name, f.name), true);
-        pbToast(`Made a template from “${f.name}”`);
-      };
-      document.body.append(pick); pick.click();
-      return;
-    }
-    newTemplate({ name: '', kind: 'Agreement', description: '', fields: [], body: [{ h: '' }, { p: '' }] });
+    /* the two that need files ask where they are first: this computer opens the system dialog, a
+       connected source opens its own picker (16 Nov). Whatever the source, what happens next is the same. */
+    const fromUpload = (files) => {
+      /* each file becomes a draft template; one opens, several stay in the list */
+      if (files.length === 1) { newTemplate(templateFrom(files[0].name, files[0].name), true); return pbToast(`Made a template from “${files[0].name}”`); }
+      const made = files.map(f => { const t = { id: pbUid('tpl'), status: 'draft', owner: USER.name, updated: mxNow(), used: 0, version: 1, language: 'English', ...templateFrom(f.name, f.name) }; mxData().templates.unshift(t); return t; });
+      save(); MX.flash = made[0].id; mxClose('templates'); go('templates');
+      pbToast(`Added ${made.length} templates`);
+    };
+    /* one signed contract or several (scripted for now: the template starts from the first file) */
+    const fromSigned = (files) => {
+      newTemplate(templateFrom(files[0].name, files[0].name), true);
+      pbToast(files.length === 1 ? `Made a template from “${files[0].name}”` : `Made a template from ${files.length} contracts`);
+    };
+    /* where the files come from (16 Nov): a second menu in the same shape as the first. This computer
+       opens the system dialog, Vault lists what is already saved there, a connected source opens its own picker */
+    const brand = (id) => () => h('span', { html: pbBrand(id, 18) }).firstChild;
+    const FROM = {
+      computer: { name: 'This computer', icon: svg('<rect x="3.5" y="5" width="17" height="11" rx="1.5"/><path d="M2 19h20"/>') },
+      vault: { name: 'Vault', icon: () => h('span', { html: MX_VAULT_MARK }).firstChild },
+      sharepoint: { name: 'SharePoint', icon: brand('sharepoint') },
+      onedrive: { name: 'OneDrive', icon: brand('onedrive') },
+      drive: { name: 'Google Drive', icon: brand('drive') },
+      imanage: { name: 'iManage', icon: brand('imanage') },
+      docusign: { name: 'DocuSign', icon: brand('docusign') },
+    };
+    const sourceMenu = (rows, accept, done) => setTimeout(() => pbWaysMenu(btn, 'mx-tpl-src',
+      rows.map(([key, desc]) => ({ key, desc, ...FROM[key] })), (src) => {
+      if (src === 'computer') return pickFiles(true, done, accept);
+      if (src === 'vault') return mxPick({ title: 'From Vault', sub: 'Choose one or more documents', action: 'Add',
+        groups: mxData().vaults.map(v => ({ label: v.name, items: v.files.map(f => ({ id: f.name, label: f.name, sub: f.size })) })),
+        onDone: (names) => done(names.map(n => ({ name: n, src }))) });
+      sourcePicker(src, (names) => done(names.map(n => ({ name: n, src }))));
+    }, { keyboard }), 0);
+    if (k === 'upload') return sourceMenu([
+      ['computer', 'Choose Word files saved on your computer.'],
+      ['vault', 'Use documents already saved in a vault.'],
+      ['sharepoint', 'Choose files from your SharePoint sites.'],
+      ['onedrive', 'Choose files from your OneDrive.'],
+      ['drive', 'Choose files from your Google Drive.'],
+      ['imanage', 'Choose files from your iManage workspaces.'],
+    ], '.doc,.docx', fromUpload);
+    if (k === 'signed') return sourceMenu([
+      ['computer', 'Choose contracts saved on your computer.'],
+      ['vault', 'Use contracts already saved in a vault.'],
+      ['docusign', 'Choose completed envelopes from DocuSign.'],
+      ['sharepoint', 'Choose contracts from your SharePoint sites.'],
+      ['imanage', 'Choose contracts from iManage workspaces.'],
+    ], undefined, fromSigned);
   }, { keyboard }), true), t.el);
 }
 
@@ -931,18 +1391,55 @@ const MX_TPL_KINDS = [[/\bone[- ]way|unilateral/i, 'one-way-nda'], [/\b(nda|non-
   [/\breseller|channel|distribut/i, 'reseller'], [/./, 'msa-short']];
 function templateFrom(text, name) {
   const seed = MX_SEED.templates.find(t => t.id === MX_TPL_KINDS.find(([re]) => re.test(text))[1]);
-  const clean = name ? name.replace(/\.[a-z0-9]+$/i, '').replace(/\s*\((signed|their paper)\)/i, '') : draftName(text);
-  return { name: clean || seed.name, kind: seed.kind, description: seed.description,
+  /* described, it is named for what it is: "a mutual NDA for early partnership talks" is a Mutual NDA */
+  const said = !name && text.replace(/^\s*(?:i need |we need |create |draft |make |build )?(?:a|an|the|our)\s+/i, '')
+    .split(/\s+(?:for|to|so|about|where|when|that|which|with|between)\s+|[.,;:\n]/i)[0].trim().replace(/\s+template$/i, '');
+  const named = said && said.split(/\s+/).length <= 5 ? said.replace(/\b[a-z]/, c => c.toUpperCase()) : seed.name;
+  const clean = name ? name.replace(/\.[a-z0-9]+$/i, '').replace(/\s*\((signed|their paper|completed)\)/i, '') : named;
+  return { name: clean || seed.name, kind: mxTplType(seed), description: seed.description,
     fields: structuredClone(seed.fields), body: structuredClone(seed.body) };
 }
+/* Describe a template (16 Nov): the same journey as a playbook. The steps run on the create page,
+   then the conversation opens with the draft beside it, to change in chat and publish from there. */
 function buildTemplate(text, files, step) {
   const from = text || files.join(' ');
-  step(files.length ? `Reading ${files[0]}` : 'Working out what the document needs');
-  setTimeout(() => step('Drafting it, and naming the blanks'), 1100);
-  setTimeout(() => { MX.templates.open = null; newTemplate(templateFrom(from, text ? null : files[0]), true); }, 2300);
+  const draft = templateFrom(from, text ? null : files[0]);
+  const sections = draft.body.filter(b => b.h !== undefined).length;
+  const steps = [
+    files.length ? `Reading ${files.length === 1 ? files[0] : files.length + ' files'}` : 'Reading your description',
+    `Choosing ${sections} sections`,
+    `Marking ${draft.fields.length} fields to fill in`,
+  ];
+  let i = 0;
+  const tick = () => {
+    step(steps[i]);
+    if (++i < steps.length) return setTimeout(tick, 800);
+    setTimeout(() => {
+      if (state.view !== 'templates' || MX.templates.open !== 'new') return;   // left while it was writing
+      const t = { id: pbUid('tpl'), status: 'draft', owner: USER.name, updated: mxNow(), used: 0, version: 1, ...draft };
+      mxData().templates.unshift(t); save();
+      MX.flash = t.id;
+      MX.templates.open = null;
+      tplEditInChat(t, tplBuiltIntro(t, text, files));
+    }, 800);
+  };
+  tick();
 }
 
 const mxFieldLabel = (t, key) => t.fields.find(f => f.key === key)?.label || key;
+/* the standard ways a blank is written in a template */
+/* the ways a blank is written in a template: the standard brackets (16 Nov). Square brackets are the default. */
+const MX_BLANK = {
+  square: { label: 'Square brackets', l: '[', r: ']' },
+  round: { label: 'Parentheses', l: '(', r: ')' },
+  curly: { label: 'Curly braces', l: '{', r: '}' },
+  double: { label: 'Double braces', l: '{{', r: '}}' },
+  merge: { label: 'Merge fields', l: '«', r: '»' },
+};
+const mxBlankKey = (t) => MX_BLANK[t.blank] ? t.blank : 'square';
+const mxBlankFmt = (k, label) => MX_BLANK[k].l + label + MX_BLANK[k].r;
+const mxBlankText = (t, key) => mxBlankFmt(mxBlankKey(t), mxFieldLabel(t, key));
+const mxBlankOut = mxBlankText;
 
 /* ── a sentence about the deal, read into a template's blanks ─────────
    Scripted for now: the kinds of thing people say when they ask for an
@@ -1001,7 +1498,70 @@ function mxReadDeal(t, text) {
    are written and kept (use = false), and a document being made from it,
    where the blanks are filled by hand, from a document, or from a sentence
    about the deal (use = true). Only the second has values. */
-function templatePage(t, use = false) {
+/* the playbook's bar across the top of the sheet (Fields · count · search · plus): built 19 Nov, then off the
+   same day ("not needed in the template"). True puts it back. */
+const TPL_SHEET_BAR = false;
+/* ── the document as Word lays it out: Letter pages, one under the next, with the canvas between (20 Nov) ──
+   The sheet stays one element, so editing is untouched; a break is a spacer between two blocks that fills the
+   rest of its page, shows the gap, and starts the next page at its top margin. A paragraph that would not fit
+   moves to the next page whole. Repaints on resize and on any change to the text. */
+const MX_PAGE_GAP = 20;
+function mxPaginate(sheet, body) {
+  let busy = false, tm = 0, w0 = 0, last = '';
+  sheet.classList.add('is-paged');
+  const run = () => {
+    if (!sheet.isConnected || busy) return;
+    /* typing that leaves every block the same height moves no page; only a new line, block or width does (20 Nov) */
+    const blocks = [...body.children].filter(x => !x.classList.contains('mx-pg'));
+    const sig = sheet.offsetWidth + ':' + blocks.map(x => x.offsetHeight).join(',');
+    if (sig === last) return;
+    busy = true;
+    const sc = sheet.closest('.mx-tpl-doc'), y = sc?.scrollTop;
+    body.querySelectorAll(':scope > .mx-pg').forEach(x => x.remove());
+    body.style.paddingBottom = '';
+    const w = sheet.offsetWidth;
+    (sheet.parentElement || sheet).style.setProperty('--pz', (w / 816).toFixed(4));   // type and margins at Word's size for this page's width; the strip above the sheet reads it too
+    const cs = getComputedStyle(sheet);
+    const padT = parseFloat(cs.paddingLeft) || 0, padB = parseFloat(cs.paddingBottom) || 0;   // a page's top margin is its side margin; the first page's may hold the sheet's bar
+    const pageH = Math.round(w * 11 / 8.5), step = pageH + MX_PAGE_GAP;
+    const top = (el) => el.getBoundingClientRect().top - sheet.getBoundingClientRect().top;
+    const bot = (el) => el.getBoundingClientRect().bottom - sheet.getBoundingClientRect().top;
+    let k = 0;
+    for (const el of blocks) {
+      const limit = k * step + pageH - padB;
+      if (bot(el) <= limit || top(el) <= k * step + padT + 1) continue;   // fits, or is already first on its page
+      const br = h('div', { class: 'mx-pg', contenteditable: 'false', 'aria-hidden': 'true' }, h('span', { class: 'mx-pg-gap' }));
+      el.before(br);
+      const at = top(br);
+      br.style.height = ((k + 1) * step + padT - at) + 'px';
+      br.firstChild.style.top = (k * step + pageH - sheet.clientTop) + 'px';
+      k++;
+      while (bot(el) > k * step + pageH - padB) k++;   // a block taller than a page runs on; the next page starts after it
+    }
+    /* the last page is a whole page */
+    const end = (k + 1) * step - MX_PAGE_GAP;
+    const short = end - sheet.offsetHeight;
+    if (short > 0) body.style.paddingBottom = short + 'px';
+    if (sc && sc.scrollTop !== y) sc.scrollTop = y;
+    last = sheet.offsetWidth + ':' + blocks.map(x => x.offsetHeight).join(',');
+    mo.takeRecords();
+    busy = false;
+  };
+  const later = () => { clearTimeout(tm); tm = setTimeout(run, 140); };
+  const mo = new MutationObserver(later);
+  mo.observe(body, { childList: true, subtree: true, characterData: true });
+  const ro = new ResizeObserver(() => { if (!sheet.isConnected) return ro.disconnect(), mo.disconnect();
+    if (sheet.offsetWidth && sheet.offsetWidth !== w0) { w0 = sheet.offsetWidth; later(); } });
+  ro.observe(sheet);
+  document.fonts?.ready.then(later);
+}
+
+function templatePage(t, use = false, opt = {}) {
+  /* opt.pane: drawn in the artifact pane beside its chat (no way back, no bar: the pane's header has
+     the name, versions and Publish). opt.ro: an older version, which reads only. opt.onEdit: a hand
+     edit, so the pane can keep the current version in step. */
+  const ro = !!opt.ro, pane = !!opt.pane;
+  const keep = () => { t.updated = mxNow(); opt.onEdit?.(); save(); };
   const vals = use ? (MX.templates.values[t.id] ||= {}) : {};
   const filled = () => t.fields.filter(f => vals[f.key]?.trim()).length;
   const prog = h('span', { class: 'mx-fill-n' });
@@ -1014,7 +1574,7 @@ function templatePage(t, use = false) {
       const k = el.dataset.key;
       if (only && k !== only) continue;
       const val = vals[k]?.trim();
-      el.textContent = val || mxFieldLabel(t, k);
+      el.textContent = val || mxBlankText(t, k);
       el.classList.toggle('is-set', !!val);
       if (flash && val) { el.classList.remove('is-hit'); void el.offsetWidth; el.classList.add('is-hit'); }
     }
@@ -1031,16 +1591,28 @@ function templatePage(t, use = false) {
   let last = null;       // where the caret last was, for a new blank
   const block = (b) => {
     const isH = b.h !== undefined;
-    if (use) { const el = h(isH ? 'h2' : 'p', { class: isH ? 'mx-doc-h' : 'mx-doc-p' }); fill(el, isH ? b.h : b.p); return el; }
+    if (use || ro) { const el = h(isH ? 'h2' : 'p', { class: isH ? 'mx-doc-h' : 'mx-doc-p' }); fill(el, isH ? b.h : b.p); return el; }
     const el = h(isH ? 'h2' : 'p', { class: isH ? 'mx-doc-h' : 'mx-doc-p', contenteditable: 'plaintext-only', spellcheck: 'false',
       'data-ph': isH ? 'Heading' : 'Write here',
-      oninput: () => { b[isH ? 'h' : 'p'] = read(el); t.updated = mxNow(); save(); },
+      oninput: () => {
+        /* a blank typed in the template's own brackets becomes a placeholder, and its field joins the list (19 Nov) */
+        const n0 = t.fields.length, got = autoBlank(el);
+        b[isH ? 'h' : 'p'] = read(el); keep();
+        if (t.fields.length > n0) tplLog(t, { ev: 'field', what: `added the field ${got.label}` });
+        if (got) {
+          paintChips(); paintFields(); paintProg();
+          const row = fieldsEl.querySelector(`.mx-fi[data-key="${got.key}"]`);
+          if (row) { row.classList.remove('is-flash'); void row.offsetWidth; row.classList.add('is-flash'); row.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+          const c = el.querySelector(`.mx-chip[data-key="${got.key}"]`);
+          c?.classList.add('is-hit');
+        }
+      },
       onkeydown: (e) => {
         if (e.key !== 'Enter') return;
         /* Enter starts the next paragraph rather than breaking this one */
         e.preventDefault();
         const nb = { p: '' };
-        t.body.splice(t.body.indexOf(b) + 1, 0, nb); save();
+        t.body.splice(t.body.indexOf(b) + 1, 0, nb); keep();
         const ne = block(nb); el.after(ne); ne.focus();
       },
       onblur: () => { const s = getSelection(); if (s.rangeCount && el.contains(s.anchorNode)) last = s.getRangeAt(0).cloneRange(); } });
@@ -1052,17 +1624,221 @@ function templatePage(t, use = false) {
   };
   /* a long name takes a second line rather than being cut off */
   const title = h('textarea', { class: 'mx-doc-title', rows: '1', placeholder: 'Untitled template', 'aria-label': 'Template name',
-    oninput: (e) => { t.name = e.target.value.replace(/\n/g, ' '); t.updated = mxNow(); save(); },
+    oninput: (e) => { t.name = e.target.value.replace(/\n/g, ' '); keep(); },
     onkeydown: (e) => { if (e.key === 'Enter') { e.preventDefault(); docBody.firstElementChild?.focus(); } } });
   title.value = t.name;
-  const docBody = h('div', { class: 'mx-doc-body' }, ...t.body.filter(b => !use || (b.h ?? b.p).trim()).map(block));
-  const sheet = h('article', { class: 'mx-doc' + (use ? ' is-use' : '') },
-    use ? h('h1', { class: 'mx-doc-title' }, t.name || 'Untitled template') : title, docBody);
+  const docBody = h('div', { class: 'mx-doc-body' }, ...t.body.filter(b => !(use || ro) || (b.h ?? b.p).trim()).map(block));
+  /* the one tip a template keeps (19 Nov): a placeholder can be typed anywhere, in the template's own brackets.
+     It sits above the sheet, on the canvas.
+     It follows the chosen style (square when the style is parentheses, which are not converted), and its x hides
+     it for good. Only while the template is being kept, never on a draft or an older version. */
+  const hintChip = h('span', { class: 'mx-hint-chip' });
+  const paintHint = () => { const k = mxBlankKey(t), v = MX_BLANK[k === 'round' ? 'square' : k]; hintChip.textContent = v.l + 'Field name' + v.r; };
+  /* the strip is the tip, or, while a field is chosen, the way through its places (paintStrip, below) */
+  const hint = use || ro ? null : h('div', { class: 'mx-doc-hint' });
+  const hintTip = () => ['Type ', hintChip, ' anywhere to add a placeholder.',
+    h('button', { class: 'mx-hint-x', type: 'button', 'aria-label': 'Hide this tip', 'data-tip': 'Hide Tip', html: PBV_X,
+      onclick: () => { state.tplHintOff = true; save(); paintStrip(); } })];
+  paintHint();
+  const sheet = h('article', { class: 'mx-doc' + (use || ro ? ' is-use' : '') },
+    use || ro ? h('h1', { class: 'mx-doc-title' }, t.name || 'Untitled template') : title, docBody);
   /* a blank in the document and its field find each other */
   sheet.addEventListener('click', (e) => {
     const c = e.target.closest('.mx-chip');
-    if (c) fieldsEl.querySelector(`input[data-key="${c.dataset.key}"]`)?.focus();
+    if (!c) return;
+    if (use) return fieldsEl.querySelector(`input[data-key="${c.dataset.key}"]`)?.focus();
+    /* keeping the template: a placeholder opens where it is, to rename or delete (19 Nov) */
+    if (!ro) {
+      if (curField === c.dataset.key) { curAt = placesOf(curField).indexOf(c); paintPlaces(false); }
+      chipPop(c);
+    }
   });
+  /* pressing a placeholder must not drop the caret beside it first */
+  sheet.addEventListener('mousedown', (e) => { if (!use && !ro && e.target.closest('.mx-chip')) e.preventDefault(); });
+
+  /* ── a placeholder, clicked in the document: its field's name to edit, and delete ──
+     The name is the field's, so a rename shows in every place that field is and in the list.
+     Delete takes this placeholder out of the wording; the last one of a field takes the field too. Undo puts both back. */
+  let chipPopEl = null;
+  function chipPop(c) {
+    chipPopEl?.__close();
+    const key = c.dataset.key, f = t.fields.find(x => x.key === key);
+    if (!f) return;
+    const was = f.label;
+    c.classList.add('is-on');
+    const name = h('input', { class: 'doc-pop-field mx-cp-in', value: f.label, 'aria-label': 'Field name', placeholder: 'Field name', spellcheck: 'false',
+      oninput: () => { const v = name.value.replace(/\s+/g, ' ').trim(); if (!v) return; f.label = v; keep(); paintChips(key); paintFields(); },
+      onkeydown: (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); close(); }
+        if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); name.value = was; f.label = was; keep(); paintChips(key); paintFields(); close(); }
+      } });
+    const del = h('button', { class: 'pbv-icon mx-cp-del', type: 'button', 'aria-label': 'Delete placeholder', 'data-tip': 'Delete Placeholder',
+      onclick: () => { close(); removeChip(c); },
+      html: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + GLYPHS.trash + '</svg>' });
+    const pop = h('div', { class: 'doc-pop mx-cp', role: 'dialog', 'aria-label': 'Placeholder' }, name, del);
+    document.body.append(pop);
+    const place = () => {
+      if (!c.isConnected) return close();
+      const r = c.getBoundingClientRect();
+      pop.style.left = Math.max(8, Math.min(innerWidth - pop.offsetWidth - 8, r.left - 4)) + 'px';
+      pop.style.top = (r.bottom + 6) + 'px';
+    };
+    const away = (e) => { if (!pop.contains(e.target) && !c.contains(e.target)) close(); };
+    const close = () => {
+      if (!f.label.trim()) f.label = was;
+      if (f.label !== was && !pop.__logged) { pop.__logged = true; tplLog(t, { ev: 'field', what: `renamed ${was} to ${f.label}` }); }
+      pop.remove(); c.classList.remove('is-on');
+      document.removeEventListener('mousedown', away, true);
+      docScroll.removeEventListener('scroll', place);
+      if (chipPopEl === pop) chipPopEl = null;
+    };
+    pop.__close = close; chipPopEl = pop;
+    place();
+    document.addEventListener('mousedown', away, true);
+    docScroll.addEventListener('scroll', place, { passive: true });
+    name.focus(); name.select();
+  }
+  function removeChip(c) {
+    /* the paragraph or heading it sits in: the chip itself is contenteditable="false", so it must not match */
+    const key = c.dataset.key, host = c.parentElement?.closest('[contenteditable="plaintext-only"]');
+    if (!host?.__b) return;
+    const snap = { body: structuredClone(t.body), fields: structuredClone(t.fields) };
+    c.remove();
+    /* the sentence closes up around where it was */
+    const txt = read(host).replace(/ {2,}/g, ' ').replace(/ ([,.;:)\u201D\u2019])/g, '$1').replace(/\( /g, '(');
+    host.__b[host.tagName === 'H2' ? 'h' : 'p'] = txt; fill(host, txt);
+    const gone = !sheet.querySelector(`.mx-chip[data-key="${key}"]`);
+    if (gone) t.fields.splice(t.fields.findIndex(x => x.key === key), 1);
+    keep(); paintChips(); paintFields(); paintProg();
+    const label = snap.fields.find(x => x.key === key)?.label || key;
+    tplLog(t, { ev: 'field', what: gone ? `deleted the field ${label}` : `deleted a ${label} placeholder` });
+    pbToast(gone ? 'Placeholder and its field deleted' : 'Placeholder deleted', { label: 'Undo', run: () => {
+      t.activity?.pop();
+      t.body.splice(0, t.body.length, ...snap.body); t.fields.splice(0, t.fields.length, ...snap.fields); keep();
+      docBody.replaceChildren(...t.body.map(block)); paintChips(); paintFields(); paintProg();
+    } });
+  }
+  /* a blank typed in brackets: the template's own style, and square brackets always (what lawyers type).
+     Parentheses are left alone: legal wording is full of them. Returns the field it went to, if any. */
+  function autoBlank(el) {
+    const k = mxBlankKey(t), styles = [MX_BLANK.square];
+    if (k !== 'square' && k !== 'round') styles.unshift(MX_BLANK[k]);
+    const rx = (x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    for (const n of [...el.childNodes]) {
+      if (n.nodeType !== 3) continue;
+      for (const st of styles) {
+        const m = new RegExp(rx(st.l) + '([^' + rx(st.l + st.r) + '\\n]{1,60}?)' + rx(st.r)).exec(n.data);
+        if (!m || !m[1].trim()) continue;
+        const f = fieldFor(m[1]);
+        const rest = n.splitText(m.index);
+        rest.data = rest.data.slice(m[0].length);
+        const c = chip(f.key);
+        rest.before(c);
+        /* the caret carries on just after it */
+        const r = document.createRange(); r.setStart(rest, 0); r.collapse(true);
+        const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
+        return f;
+      }
+    }
+    return null;
+  }
+  /* the field a name belongs to: the one already called that, or a new one */
+  function fieldFor(name) {
+    const label = name.trim().replace(/\s+/g, ' ');
+    let f = t.fields.find(x => (x.label || '').toLowerCase() === label.toLowerCase());
+    if (!f) {
+      const base = label.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '') || 'field';
+      let key = base, i = 2;
+      while (t.fields.some(x => x.key === key)) key = base + '_' + i++;
+      f = { key, label: label.replace(/^[a-z]/, (ch) => ch.toUpperCase()), hint: '' };
+      t.fields.push(f);
+    }
+    return f;
+  }
+
+  /* ── an opened bracket offers the fields there are (19 Nov) ──
+     Type {{, {, [ or « and the template's fields open at the caret; what you type after it narrows them.
+     Up and down move, Enter or Tab puts the field in as a placeholder, Escape closes. When the words are not a
+     field yet, the last line makes one. Closing the bracket yourself still works as before. */
+  const AC_OPEN = /(\{\{|\[|\{|«)([^\[\]{}«»\n]{0,40})$/;
+  let ac = null;
+  const acClose = () => { ac?.el.remove(); ac = null; };
+  const acRows = (q) => {
+    const k = q.trim().toLowerCase();
+    const rows = t.fields.filter(f => !k || (f.label || '').toLowerCase().includes(k)).map(f => ({ f, label: f.label }));
+    if (k && !t.fields.some(f => (f.label || '').toLowerCase() === k)) rows.push({ make: true, label: q.trim().replace(/\s+/g, ' ') });
+    return rows;
+  };
+  const acPaint = () => {
+    const v = MX_BLANK[mxBlankKey(t) === 'round' ? 'square' : mxBlankKey(t)];
+    ac.el.replaceChildren(...ac.rows.map((row, i) => h('button', { class: 'menu-item tpl-ac-it' + (i === ac.at ? ' is-at' : '') + (row.make ? ' is-make' : ''),
+      type: 'button', role: 'option', 'aria-selected': String(i === ac.at),
+      onmousedown: (e) => e.preventDefault(),        // the caret stays in the sentence
+      onmousemove: () => { if (ac.at !== i) { ac.at = i; acPaint(); } },
+      onclick: () => acPick(i) },
+      row.make ? h('span', { class: 'tpl-ac-ic', html: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M8 3.5v9M3.5 8h9"/></svg>' })
+        : h('span', { class: 'mx-fi-ic tpl-ac-ic' }, h('span', {}, v.l), h('span', {}, v.r)),
+      h('span', { class: 'menu-label' }, row.make ? h('span', {}, 'Create ', h('b', {}, '“' + row.label + '”')) : row.label))));
+    ac.el.querySelector('.is-at')?.scrollIntoView({ block: 'nearest' });
+  };
+  const acPlace = () => {
+    if (!ac) return;
+    const r = document.createRange(); r.setStart(ac.node, ac.start); r.setEnd(ac.node, Math.min(ac.node.length, ac.start + 1));
+    const box = r.getBoundingClientRect();
+    if (!box.height) return acClose();
+    ac.el.style.left = Math.max(8, Math.min(innerWidth - ac.el.offsetWidth - 8, box.left - 6)) + 'px';
+    const below = box.bottom + 6, h0 = ac.el.offsetHeight;
+    ac.el.style.top = (below + h0 > innerHeight - 8 ? Math.max(8, box.top - h0 - 6) : below) + 'px';
+  };
+  function acCheck() {
+    const sel = getSelection();
+    if (!sel.rangeCount || !sel.isCollapsed) return acClose();
+    const n = sel.anchorNode;
+    if (!n || n.nodeType !== 3 || !docBody.contains(n)) return acClose();
+    const host = n.parentElement?.closest('[contenteditable="plaintext-only"]');
+    const m = host && AC_OPEN.exec(n.data.slice(0, sel.anchorOffset));
+    if (!m) return acClose();
+    const rows = acRows(m[2]);
+    if (!rows.length) return acClose();
+    if (!ac) { ac = { el: h('div', { class: 'menu tpl-ac', role: 'listbox', 'aria-label': 'Fields' }), at: 0 }; document.body.append(ac.el);
+      docScroll.addEventListener('scroll', acPlace, { passive: true }); }   // added once; the same function is not added twice
+    const same = ac.query === m[2];
+    Object.assign(ac, { host, node: n, start: m.index, end: sel.anchorOffset, query: m[2], rows, at: same ? Math.min(ac.at, rows.length - 1) : 0 });
+    acPaint(); acPlace();
+  }
+  function acPick(i) {
+    const row = ac?.rows[i];
+    if (!row) return acClose();
+    const { host, node, start, end } = ac;
+    const made = !row.f, f = row.f || fieldFor(row.label);
+    const rest = node.splitText(start);
+    rest.data = rest.data.slice(end - start);
+    const c = chip(f.key);
+    rest.before(c);
+    acClose();
+    const r = document.createRange(); r.setStart(rest, 0); r.collapse(true);
+    const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
+    host.__b[host.tagName === 'H2' ? 'h' : 'p'] = read(host); keep();
+    paintChips(); paintFields(); paintProg();
+    c.classList.add('is-hit');
+    const row2 = fieldsEl.querySelector(`.mx-fi[data-key="${f.key}"]`);
+    if (row2) { row2.classList.remove('is-flash'); void row2.offsetWidth; row2.classList.add('is-flash'); row2.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+    if (made) tplLog(t, { ev: 'field', what: `added the field ${f.label}` });
+  }
+  if (!use && !ro) {
+    docBody.addEventListener('input', acCheck);
+    docBody.addEventListener('keyup', (e) => { if (!/^(ArrowUp|ArrowDown|Enter|Tab|Escape)$/.test(e.key)) acCheck(); });
+    docBody.addEventListener('mouseup', () => setTimeout(acCheck, 0));
+    docBody.addEventListener('focusout', () => setTimeout(() => { if (!docBody.contains(document.activeElement)) acClose(); }, 0));
+    /* caught first, so the paragraph's own Enter (a new paragraph) and the panel's Escape never see these */
+    docBody.addEventListener('keydown', (e) => {
+      if (!ac) return;
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); e.stopPropagation(); ac.at = (ac.at + (e.key === 'ArrowDown' ? 1 : -1) + ac.rows.length) % ac.rows.length; acPaint(); }
+      else if (e.key === 'Enter' || e.key === 'Tab') { e.preventDefault(); e.stopPropagation(); acPick(ac.at); }
+      else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); acClose(); }
+    }, true);
+  }
+
   const lit = (key, on) => {
     for (const el of sheet.querySelectorAll('.mx-chip')) el.classList.toggle('is-lit', on && el.dataset.key === key);
   };
@@ -1083,29 +1859,163 @@ function templatePage(t, use = false) {
         onfocus: () => focusChip(f.key), onblur: () => lit(f.key, false) });
       return h('label', { class: 'mx-f' }, h('div', { class: 'mx-f-top' }, h('span', { class: 'mx-f-l' }, f.label || 'Untitled field')), input);
     }
-    /* keeping the template: the field's name, and an example of what goes in it */
-    const hint = h('input', { class: 'mx-f-in mx-f-hint', 'data-key': f.key, value: f.hint || '', placeholder: 'An example value',
-      'aria-label': `Example for ${f.label}`,
-      oninput: (e) => { f.hint = e.target.value; t.updated = mxNow(); save(); },
-      onfocus: () => focusChip(f.key), onblur: () => lit(f.key, false) });
-    const name = h('input', { class: 'mx-f-l', value: f.label, 'aria-label': 'Field name', placeholder: 'Field name',
-      oninput: (e) => { f.label = e.target.value; save(); paintChips(f.key); },
-      onfocus: () => focusChip(f.key), onblur: () => lit(f.key, false) });
-    return h('div', { class: 'mx-f is-keep' },
-      h('div', { class: 'mx-f-top' }, name,
-        h('button', { class: 'pbv-icon mx-f-del', type: 'button', 'aria-label': 'Delete field', 'data-tip': 'Delete Field', html: PBV_TRASH,
-          onclick: () => {
-            t.fields.splice(t.fields.indexOf(f), 1);
-            /* its blanks go back to being plain words */
-            for (const el of [...sheet.querySelectorAll(`.mx-chip[data-key="${f.key}"]`)]) {
-              const host = el.closest('[contenteditable]'); el.replaceWith(f.label); host.__b[host.tagName === 'H2' ? 'h' : 'p'] = read(host);
-            }
-            save(); paintFields(); paintProg();
-          } })),
-      h('label', { class: 'mx-f-eg' }, h('span', {}, 'e.g.'), hint));
+    /* keeping the template (16 Nov): the fields as an outline, the way a playbook lists its clauses.
+       A row is the field mark and its name; clicking one shows where it is in the
+       document. Rename and the menu come on hover. An older version shows the same list, reading only. */
+    const name = h('span', { class: 'mx-fi-t', spellcheck: 'false' }, f.label || 'Untitled field');
+    const rename = () => {
+      if (ro) return;
+      const was = f.label;
+      name.contentEditable = 'plaintext-only'; name.focus();
+      const r = document.createRange(); r.selectNodeContents(name); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
+      const done = (ok) => {
+        name.contentEditable = 'false';
+        f.label = ok && name.textContent.trim() ? name.textContent.replace(/\s+/g, ' ').trim() : was;
+        name.textContent = f.label;
+        if (f.label !== was) { keep(); paintChips(f.key); if (was !== 'New field') tplLog(t, { ev: 'field', what: `renamed ${was} to ${f.label}` }); else tplLog(t, { ev: 'field', what: `added the field ${f.label}` }); }
+      };
+      name.onkeydown = (e) => { e.stopPropagation(); if (e.key === 'Enter') { e.preventDefault(); name.blur(); } if (e.key === 'Escape') { name.textContent = was; name.blur(); } };
+      name.onblur = () => { name.onblur = null; done(true); };
+    };
+    const del = () => {
+      t.fields.splice(t.fields.indexOf(f), 1);
+      /* its blanks go back to being plain words */
+      for (const el of [...sheet.querySelectorAll(`.mx-chip[data-key="${f.key}"]`)]) {
+        const host = el.parentElement.closest('[contenteditable="plaintext-only"]'); el.replaceWith(f.label); host.__b[host.tagName === 'H2' ? 'h' : 'p'] = read(host);
+      }
+      keep(); paintFields(); paintProg();
+      tplLog(t, { ev: 'field', what: `deleted the field ${f.label}` });
+    };
+    const sug = !ro && t.suggested?.includes(f.key);
+    const row = h('div', { class: 'mx-fi' + (curField === f.key ? ' is-on' : '') + (sug ? ' is-sug' : ''), 'data-key': f.key, role: 'button', tabindex: '0',
+      onclick: (e) => { if (name.isContentEditable || e.target.closest('.pbv-icon')) return; showField(f.key); },
+      onkeydown: (e) => { if (e.key === 'Enter' && !name.isContentEditable) showField(f.key); },
+      ondblclick: () => rename(),
+      onmouseenter: () => lit(f.key, true), onmouseleave: () => lit(f.key, curField === f.key) },
+      h('span', { class: 'mx-fi-ic' }, h('span', {}, MX_BLANK[mxBlankKey(t)].l), h('span', {}, MX_BLANK[mxBlankKey(t)].r)),
+      name,
+      /* how many times it is used, quietly at the end of every row, 1 included (19 Nov) */
+      ((n) => h('span', { class: 'mx-fi-n', 'data-tip': n === 0 ? 'Not in the document yet' : n === 1 ? 'Used once' : `Used in ${n} places` }, String(n)))(sheet.querySelectorAll(`.mx-chip[data-key="${f.key}"]`).length),
+      ro ? null : h('span', { class: 'mx-fi-acts' },
+        h('button', { class: 'pbv-icon', type: 'button', 'aria-label': 'Rename ' + f.label, 'data-tip': 'Rename Field', html: PBV_PENCIL,
+          onclick: (e) => { e.stopPropagation(); rename(); } }),
+        h('button', { class: 'pbv-icon', type: 'button', 'aria-label': 'Field options', 'data-tip': 'More', html: PB_SVG.dots,
+          onclick: (e) => { e.stopPropagation(); menu(e.currentTarget, [
+            { label: 'Rename', run: rename },
+            { rule: true },
+            { label: 'Delete', danger: true, run: del },
+          ]); } })));
+    row.__rename = rename;
+    return row;
   };
+  /* the field you clicked: its row stays marked, its blanks stay lit, and the document goes to the first one */
+  /* ── a field and its places (19 Nov) ──
+     Clicking a field lights every placeholder of it, takes you to the first, and the strip at the top of the sheet
+     becomes the way through them: "used in 2 places · 1 of 2", up and down. Clicking the field again, or the arrows,
+     or ↑/↓, goes to the next; marks on the canvas's right edge show where each one is. Escape or × lets go. */
+  let curField = null, curAt = 0;
+  const placesOf = (key) => key ? [...sheet.querySelectorAll(`.mx-chip[data-key="${key}"]`)] : [];
+  const showField = (key) => {
+    if (key === curField) curAt = (curAt + 1) % Math.max(1, placesOf(key).length);
+    else { curField = key; curAt = 0; }
+    for (const r of fieldsEl.querySelectorAll('.mx-fi')) r.classList.toggle('is-on', r.dataset.key === key);
+    paintPlaces(true);
+  };
+  const stepPlace = (d) => { const n = placesOf(curField).length; if (!n) return; curAt = (curAt + d + n) % n; paintPlaces(true); };
+  const letGo = () => {
+    curField = null; curAt = 0;
+    for (const r of fieldsEl.querySelectorAll('.mx-fi')) r.classList.remove('is-on');
+    for (const el of sheet.querySelectorAll('.mx-chip')) el.classList.remove('is-lit', 'is-cur');
+    paintStrip(); paintRail();
+  };
+  function paintPlaces(go) {
+    const all = placesOf(curField);
+    if (curAt >= all.length) curAt = 0;
+    for (const el of sheet.querySelectorAll('.mx-chip')) {
+      const mine = el.dataset.key === curField;
+      el.classList.toggle('is-lit', mine);
+      el.classList.toggle('is-cur', mine && el === all[curAt]);
+    }
+    const c = all[curAt];
+    if (c && go) {
+      c.classList.remove('is-hit'); void c.offsetWidth; c.classList.add('is-hit');
+      const r = c.getBoundingClientRect(), box = docScroll.getBoundingClientRect();
+      if (r.top < box.top + 70 || r.bottom > box.bottom - 40) docScroll.scrollBy({ top: r.top - box.top - box.height * .4, behavior: 'smooth' });
+    }
+    paintStrip(); paintRail();
+  }
+  /* the strip: the field's way through its places, or the tip, or nothing */
+  function paintStrip() {
+    if (!hint) return;
+    const f = curField && t.fields.find(x => x.key === curField);
+    if (f) {
+      const n = placesOf(curField).length, v = MX_BLANK[mxBlankKey(t) === 'round' ? 'square' : mxBlankKey(t)];
+      const arrow = (d, tip, path) => h('button', { class: 'pbv-icon mx-nav-btn', type: 'button', 'aria-label': tip, 'data-tip': tip, disabled: n < 2,
+        html: `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${path}"/></svg>`,
+        onclick: () => stepPlace(d) });
+      hint.hidden = false; hint.classList.add('is-nav');
+      hint.replaceChildren(
+        h('span', { class: 'mx-hint-chip is-field' }, v.l + f.label + v.r),
+        h('span', {}, n === 0 ? 'is not in the document yet' : n === 1 ? 'is used once' : `is used in ${n} places`),
+        h('span', { class: 'mx-nav-r' },
+          n > 1 ? h('span', { class: 'mx-nav-n' }, `${curAt + 1} of ${n}`) : null,
+          n > 1 ? arrow(-1, 'Previous Place', 'M4 10l4-4 4 4') : null,
+          n > 1 ? arrow(1, 'Next Place', 'M4 6l4 4 4-4') : null,
+          h('button', { class: 'pbv-icon mx-nav-btn', type: 'button', 'aria-label': 'Done', 'data-tip': 'Done  (Esc)', html: PBV_X, onclick: letGo })));
+      return;
+    }
+    hint.classList.remove('is-nav', 'is-sug');
+    /* fields Clavia suggested when the template came from a file (19 Nov): marked until someone keeps or removes them */
+    const sug = (t.suggested || []).filter(k => t.fields.some(x => x.key === k));
+    for (const el of sheet.querySelectorAll('.mx-chip')) el.classList.toggle('is-sug', sug.includes(el.dataset.key));
+    if (sug.length && !ro) {
+      const v = MX_BLANK[mxBlankKey(t) === 'round' ? 'square' : mxBlankKey(t)];
+      hint.hidden = false; hint.classList.add('is-sug');
+      hint.replaceChildren(
+        h('span', { class: 'mx-sug-n' }, sug.length === 1 ? '1 suggested field' : `${sug.length} suggested fields`),
+        ...sug.slice(0, 3).map(k => h('button', { class: 'mx-hint-chip is-field mx-sug-chip', type: 'button', onclick: () => showField(k) }, v.l + t.fields.find(x => x.key === k).label + v.r)),
+        ...(sug.length > 3 ? [h('span', { class: 'mx-sug-more' }, `+${sug.length - 3}`)] : []),
+        h('span', { class: 'mx-nav-r' },
+          h('button', { class: 'mx-sug-btn', type: 'button', onclick: () => {
+            const was = t.suggested; t.suggested = []; save(); paintFields(); paintStrip();
+            tplLog(t, { ev: 'field', what: `kept ${mxPlural(sug.length, 'suggested field')}` });
+            pbToast(sug.length === 1 ? 'Field kept' : `${sug.length} fields kept`, { label: 'Undo', run: () => { t.suggested = was; (t.activity || []).pop(); save(); paintFields(); paintStrip(); } });
+          } }, 'Keep All')));
+      return;
+    }
+    hint.hidden = !!state.tplHintOff;
+    if (!state.tplHintOff) hint.replaceChildren(...hintTip());
+  }
+  /* the canvas's right edge: a mark for each place, where it sits in the whole document; the current one in ink */
+  const rail = use || ro ? null : h('div', { class: 'mx-tpl-rail', 'aria-hidden': 'true' });
+  function paintRail() {
+    if (!rail) return;
+    const all = placesOf(curField);
+    if (!all.length || !docScroll.isConnected) return rail.replaceChildren();
+    const box = docScroll.getBoundingClientRect(), H = docScroll.scrollHeight;
+    rail.replaceChildren(...all.map((c, i) => {
+      const y = c.getBoundingClientRect().top - box.top + docScroll.scrollTop;
+      return h('button', { class: 'mx-tpl-tick' + (i === curAt ? ' is-cur' : ''), type: 'button', tabindex: '-1', style: `top:${(y / H * 100).toFixed(2)}%`,
+        onclick: () => { curAt = i; paintPlaces(true); } });
+    }));
+  }
+  if (rail) {
+    new ResizeObserver(() => { if (curField) paintRail(); }).observe(sheet);
+    /* the strip knows when it is pinned */
+    queueMicrotask(() => docScroll.addEventListener('scroll', () => hint?.classList.toggle('is-stuck', docScroll.scrollTop > 0), { passive: true }));
+    /* ↑/↓ walk the places while a field is chosen and nothing is being typed; Escape lets go */
+    const keys = (e) => {
+      if (!sheet.isConnected) return removeEventListener('keydown', keys, true);
+      if (!curField || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.target.closest?.('input, textarea, [contenteditable="plaintext-only"], [contenteditable="true"]')) return;
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); e.stopPropagation(); stepPlace(e.key === 'ArrowDown' ? 1 : -1); }
+      else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); letGo(); }
+    };
+    addEventListener('keydown', keys, true);
+  }
   const fieldsEl = h('div', { class: 'mx-fs' });
-  const paintFields = () => fieldsEl.replaceChildren(...t.fields.map(fieldRow));
+  let paintCount = null;   // the sheet's bar counts the fields, in the pane (19 Nov)
+  const paintFields = () => { fieldsEl.replaceChildren(...t.fields.map(fieldRow)); paintCount?.(); };
   /* a new blank goes where the caret last was in the document */
   const addField = () => {
     let n = t.fields.length + 1, key;
@@ -1113,12 +2023,12 @@ function templatePage(t, use = false) {
     const f = { key, label: 'New field', hint: '' };
     t.fields.push(f);
     const c = chip(key);
-    const host = last && sheet.contains(last.startContainer) ? last.startContainer.parentElement.closest('[contenteditable]') || last.startContainer : null;
+    const host = last && sheet.contains(last.startContainer) ? (last.startContainer.nodeType === 1 ? last.startContainer : last.startContainer.parentElement)?.closest('[contenteditable="plaintext-only"]') || null : null;
     if (host && last) { last.collapse(false); last.insertNode(c); }
     else { const p = docBody.querySelector('.mx-doc-p:last-of-type') || docBody.lastElementChild; p.append(' ', c); }
-    const el = c.closest('[contenteditable]'); el.__b[el.tagName === 'H2' ? 'h' : 'p'] = read(el);
-    save(); paintFields(); paintChips(); paintProg();
-    const name = fieldsEl.querySelector('.mx-f:last-child .mx-f-l'); name.focus(); name.select();
+    const el = c.parentElement.closest('[contenteditable="plaintext-only"]'); el.__b[el.tagName === 'H2' ? 'h' : 'p'] = read(el);
+    keep(); paintFields(); paintChips(); paintProg();
+    fieldsEl.querySelector('.mx-fi:last-child')?.__rename();
   };
 
   /* values arrive one after another, so you can see where each one went */
@@ -1184,7 +2094,7 @@ function templatePage(t, use = false) {
 
   /* ── the draft: the template with what you filled in, as a document in a chat ── */
   const draft = () => {
-    const txt = (s) => s.replace(/\{\{([a-z0-9_]+)\}\}/gi, (_, k) => vals[k]?.trim() || `[${mxFieldLabel(t, k)}]`);
+    const txt = (s) => s.replace(/\{\{([a-z0-9_]+)\}\}/gi, (_, k) => vals[k]?.trim() || mxBlankOut(t, k));
     const blocks = [{ t: 'h1', v: t.name || 'Untitled' },
       ...t.body.filter(b => (b.h ?? b.p).trim()).map(b => b.h !== undefined ? { t: 'h2', v: txt(b.h) } : { t: 'p', v: txt(b.p) })];
     const who = vals.counterparty?.trim();
@@ -1193,6 +2103,7 @@ function templatePage(t, use = false) {
     const a = defineArtifact({ id, kind: 'doc', name: `${t.name || 'Draft'}${who ? ' — ' + who : ''}`, ext: 'docx',
       sub: 'From template', versions: [{ name: 'First draft', when: 'Today · ' + now, by: 'Assistant', blocks }] });
     t.used++; t.updated = mxNow(); save();
+    tplLog(t, { ev: 'draft', what: `made a draft${who ? ' for ' + who : ''}`, v: mxTplVer(t) });
     /* the request it was made for hears about it */
     const req = from && typeof mxIntake === 'function' && mxIntake().find(x => x.id === from.id);
     if (req) {
@@ -1230,22 +2141,12 @@ function templatePage(t, use = false) {
   };
 
   /* ── Open in Word: the template as it stands, filled where it is filled, as a file Word opens ── */
-  const toWord = () => {
-    const esc = (x) => x.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-    const txt = (x) => esc(x).replace(/\{\{([a-z0-9_]+)\}\}/gi, (_, k) => esc(vals[k]?.trim() || `[${mxFieldLabel(t, k)}]`));
-    const body = t.body.filter(b => (b.h ?? b.p).trim()).map(b => b.h !== undefined ? `<h2>${txt(b.h)}</h2>` : `<p>${txt(b.p)}</p>`).join('');
-    const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8">`
-      + `<title>${esc(t.name || 'Untitled template')}</title><style>body{font-family:Georgia,serif;font-size:12pt;line-height:1.5}`
-      + `h1{font-size:20pt;font-weight:normal;margin:0 0 18pt}h2{font-size:12pt;margin:18pt 0 6pt}p{margin:0 0 10pt}</style></head>`
-      + `<body><h1>${esc(t.name || 'Untitled template')}</h1>${body}</body></html>`;
-    const a = h('a', { href: URL.createObjectURL(new Blob(['\ufeff' + html], { type: 'application/msword' })),
-      download: `${(t.name || 'Untitled template').replace(/[\\/:*?"<>|]+/g, ' ').trim()}.doc` });
-    document.body.append(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-    pbToast(`“${t.name || 'Untitled template'}” is downloading for Word`);
-  };
+  const toWord = () => mxTplWord(t, vals);
 
-  const docScroll = h('div', { class: 'mx-tpl-doc' }, sheet);
+
+  /* the tip sits on the canvas above the sheet, not in the document (19 Nov) */
+  const docScroll = h('div', { class: 'mx-tpl-doc' }, hint, sheet);
+  mxPaginate(sheet, docBody);
   /* a draft started from a request goes back to that request */
   const from = use && MX.templates.from?.tpl === t.id ? MX.templates.from : null;
   const back = use
@@ -1255,22 +2156,224 @@ function templatePage(t, use = false) {
         h('span', { class: 'mx-back-ar', html: PB_SVG.chev }), 'Templates');
   const word = h('button', { class: 'btn mx-word', type: 'button', onclick: toWord },
     h('img', { src: 'assets/brand/word.svg', alt: '', 'aria-hidden': 'true' }), 'Open in Word');
-  const page = h('div', { class: 'mx-tpl' + (use ? ' is-use' : '') },
-    h('aside', { class: 'mx-tpl-side' }, back,
+  /* how a blank is written in the document (16 Nov): one tile per kind of bracket, the chosen one marked.
+     The field list shows the same brackets, so the two always agree. */
+  const blankCur = () => mxBlankKey(t);
+  sheet.dataset.blank = blankCur();
+  /* 17 Nov: one dropdown, the chosen brackets and their name on the button; the menu lists the five */
+  const bkGlyph = (v) => h('span', { class: 'mx-bk-g' }, v.l + ' ' + v.r);
+  const blankBtn = use || ro ? null : h('button', { class: 'mx-bk-dd', type: 'button', 'aria-haspopup': 'true', 'aria-label': 'Placeholder Style',
+    onclick: (e) => { e.stopPropagation();
+      pbWaysMenu(blankBtn, 'tpl-blank-' + t.id, Object.entries(MX_BLANK).map(([k, v]) => ({ key: k, name: v.label, on: k === blankCur(), icon: () => bkGlyph(v) })),
+        (k) => { if (k === blankCur()) return; t.blank = k; keep(); sheet.dataset.blank = k; paintChips(); paintBlank(); paintFields();
+          tplLog(t, { ev: 'field', what: `changed placeholders to ${MX_BLANK[k].label.toLowerCase()}` }); },
+        { small: true });
+      /* the menu lines up under the dropdown, the same width */
+      if (openMenu?.dataset.for === 'tpl-blank-' + t.id) { const r = blankBtn.getBoundingClientRect(); openMenu.style.width = r.width + 'px'; openMenu.style.left = r.left + 'px';
+        /* from the footer it opens upward */
+        openMenu.style.top = Math.max(12, r.top - openMenu.offsetHeight - 6) + 'px'; } } });
+  const paintBlank = () => { const v = MX_BLANK[blankCur()]; paintHint();
+    blankBtn?.replaceChildren(bkGlyph(v), h('span', { class: 'mx-bk-n' }, v.label), h('span', { class: 'mx-bk-chev', html: PB_SVG.chev })); };
+  paintBlank();
+  /* the field list folds away, as a playbook's clause list does (16 Nov) */
+  const showSide = (on) => {
+    MX.templates.sideHidden = !on;
+    const pg = sheet.closest('.mx-tpl');
+    pg?.classList.toggle('is-side-hidden', !on);
+    if (pg) pg.querySelector('.mx-tpl-side').inert = !on;
+  };
+  const hideBtn = use ? null : h('button', { class: 'pbv-icon', type: 'button', 'aria-label': 'Hide the field list',
+    'data-tip': 'Hide Field List', html: PBV_PANEL, onclick: () => showSide(false) });
+  const showBtn = use ? null : h('button', { class: 'pbv-icon mx-show-side', type: 'button', 'aria-label': 'Show the field list',
+    'data-tip': 'Show Field List', html: PBV_PANEL, onclick: () => showSide(true) });
+  const sideHead = h('div', { class: 'mx-tpl-side-head' },
+    h('span', { class: 'mx-tpl-side-t' }, h('span', { class: 'pbv-cap' }, use ? 'Fill in' : 'Fields'), use ? prog : null),
+    h('span', { class: 'pb-grow' }), hideBtn);
+  const hidden = !use && MX.templates.sideHidden ? ' is-side-hidden' : '';
+  /* the field style sits in a footer at the bottom of the fields list (17 Nov) */
+  const blankRow = blankBtn ? h('div', { class: 'mx-blank-row' }, h('span', { class: 'mx-blank-lab' }, 'Placeholder Style'), blankBtn) : null;
+  if (pane) {
+    /* the side's three tabs (19 Nov): Fields as it was, the template's Details, and its Activity.
+       An older version shows the template's own details and trail, reading only. */
+    const rec = opt.tpl || t;
+    let sideTab = MX.templates.sideTab || 'fields';
+    const aside = h('aside', { class: 'mx-tpl-side has-tabs', inert: !!hidden });
+    /* words only (19 Nov), with how many where a number means something: fields, and things that happened */
+    const counts = { fields: h('span', { class: 'tpl-tab-n' }), activity: h('span', { class: 'tpl-tab-n' }) };
+    const paintCounts = () => { counts.fields.textContent = t.fields.length; counts.activity.textContent = tplTrail(rec).length; };
+    paintCount = paintCounts; TPL.paintTabCounts = () => { if (counts.fields.isConnected) paintCounts(); };
+    const tabBtn = (k, label) => h('button', { class: 'tpl-tab', type: 'button', role: 'tab', 'data-k': k, 'aria-selected': String(k === sideTab),
+      onclick: () => { sideTab = MX.templates.sideTab = k; paintSide(); } }, h('span', {}, label), counts[k] || null);
+    /* three looks for the same three tabs, to choose between (19 Nov): T flips them on any template */
+    const tabsEl = h('div', { class: 'tpl-tabs', 'data-style': tplTabsStyle() },
+      h('div', { class: 'tpl-seg', role: 'tablist' }, tabBtn('fields', 'Fields'), tabBtn('details', 'Details'), tabBtn('activity', 'Activity')));
+    /* the list's fold button lives in the header now (19 Nov), beside the way back, so the tabs have the side's width */
+    const paintSide = () => {
+      for (const b of tabsEl.querySelectorAll('.tpl-tab')) b.setAttribute('aria-selected', String(b.dataset.k === sideTab));
+      aside.replaceChildren(tabsEl, ...(sideTab === 'details' ? [h('div', { class: 'tpl-side-scroll' }, tplDetails(rec, { ro, onChange: () => opt.onEdit?.() }))]
+        : sideTab === 'activity' ? [h('div', { class: 'tpl-side-scroll' }, tplActivity(rec))]
+        : [fieldsEl, blankRow].filter(Boolean)));
+    };
+    paintSide(); paintCounts();
+    const page = h('div', { class: 'mx-tpl is-pane has-head-toggle' + (ro ? ' is-ro' : '') + hidden }, aside,
+      h('div', { class: 'mx-tpl-main' }, showBtn, docScroll, rail));
+    paintStrip();
+    page.__sideShown = () => !page.classList.contains('is-side-hidden');
+    page.__toggleSide = () => showSide(!page.__sideShown());
+    /* the fold handle on the side's edge (19 Nov): a small round button that shows when the side or its edge is
+       hovered, ‹ to fold the side away; folded, it waits at the canvas's left edge, › to bring it back. It rides
+       the edge as the side is dragged wider or narrower. */
+    const knob = h('button', { class: 'tpl-knob', type: 'button' });
+    const paintKnob = () => {
+      const on = page.__sideShown();
+      knob.dataset.tip = on ? 'Hide Side Panel' : 'Show Side Panel';
+      knob.setAttribute('aria-label', knob.dataset.tip);
+      knob.innerHTML = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+        + (on ? '<path d="M9.5 4 5.5 8l4 4"/>' : '<path d="M6.5 4l4 4-4 4"/>') + '</svg>';
+    };
+    /* one side at a time (19 Nov): bringing the fields back closes the comments, and opening the comments folds the fields */
+    page.__setSide = (on) => { showSide(on); paintKnob(); };
+    knob.onclick = () => { page.__toggleSide(); paintKnob(); if (page.__sideShown() && page.__cmts?.on()) page.__cmts.show(false, { keepSide: true }); };
+    paintKnob();
+    page.append(knob);
+    if (TPL_SHEET_BAR) { tplSheetBar(page); page.classList.add('has-sbar'); }
+    tplSideResize(page);
+    paintFields(); paintChips(); paintProg();
+    return page;
+  }
+
+  /* ── the sheet's bar, as a playbook's (19 Nov): what it holds and how many, search, and one plus ──
+     Fields and its count; the glass searches the wording (`/` opens it, Enter walks the matches);
+     the plus adds a field where the caret was, or a new section. No fold-all: a template has nothing to fold. */
+  function tplSheetBar(page) {
+    const count = h('span', { class: 'pbv-count' });
+    paintCount = () => { count.textContent = t.fields.length; };
+    const hits = { list: [], cur: -1 };
+    const findCt = h('span', { class: 'pbv-find-ct', 'aria-live': 'polite' });
+    const paintHits = () => {
+      CSS.highlights?.delete('pbv-find'); CSS.highlights?.delete('tpl-find-cur');
+      const q = qIn.value.trim().toLowerCase();
+      hits.list = [];
+      if (q) {
+        const walk = document.createTreeWalker(docBody, NodeFilter.SHOW_TEXT);
+        for (let n; (n = walk.nextNode());) {
+          const low = n.data.toLowerCase();
+          for (let i = 0, at; (at = low.indexOf(q, i)) >= 0; i = at + q.length) {
+            const r = new Range(); r.setStart(n, at); r.setEnd(n, at + q.length); hits.list.push(r);
+          }
+        }
+        if (hits.list.length && window.Highlight) CSS.highlights.set('pbv-find', new Highlight(...hits.list));
+      }
+      if (hits.cur >= hits.list.length) hits.cur = -1;
+      if (hits.cur >= 0 && window.Highlight) CSS.highlights.set('tpl-find-cur', new Highlight(hits.list[hits.cur]));
+      const n = hits.list.length;
+      findCt.textContent = !q ? '' : !n ? 'No matches' : hits.cur >= 0 ? `${hits.cur + 1} of ${n}` : `${n} ${n === 1 ? 'match' : 'matches'}`;
+      find.classList.toggle('has-q', !!q);
+    };
+    const stepHit = (d) => {
+      const n = hits.list.length; if (!n) return;
+      hits.cur = (hits.cur + d + n) % n; paintHits();
+      const r = hits.list[hits.cur].getBoundingClientRect(), box = docScroll.getBoundingClientRect();
+      if (r.top < box.top + 80 || r.bottom > box.bottom - 40) docScroll.scrollBy({ top: r.top - box.top - box.height / 3, behavior: 'smooth' });
+    };
+    const closeFind = () => { qIn.value = ''; hits.cur = -1; paintHits(); find.classList.remove('is-open'); qIn.blur(); };
+    const qIn = h('input', { type: 'search', placeholder: 'Search the template', 'aria-label': 'Search the template',
+      oninput: () => { hits.cur = -1; paintHits(); },
+      onkeydown: (e) => {
+        if (e.key === 'Escape') { e.stopPropagation(); closeFind(); }
+        if (e.key === 'Enter') { e.preventDefault(); stepHit(e.shiftKey ? -1 : 1); }
+      },
+      onblur: () => { if (!qIn.value) find.classList.remove('is-open'); } });
+    const find = h('div', { class: 'pb-find pbv-find' },
+      h('button', { class: 'pb-find-btn', type: 'button', 'aria-label': 'Search the template', 'data-tip': 'Search Template  ( / )',
+        html: PB_SVG.search, onclick: () => { find.classList.add('is-open'); qIn.focus(); } }),
+      qIn, findCt,
+      h('button', { class: 'pbv-find-x', type: 'button', 'aria-label': 'Clear search', 'data-tip': 'Clear Search', html: PBV_X,
+        onmousedown: (e) => e.preventDefault(),
+        onclick: () => { qIn.value = ''; hits.cur = -1; paintHits(); qIn.focus(); } }));
+    /* typing in the document moves the words under the marks, so they are found again */
+    let rehit = 0;
+    docBody.addEventListener('input', () => { if (!qIn.value) return; clearTimeout(rehit); rehit = setTimeout(paintHits, 120); });
+    const add = ro ? null : h('button', { class: 'pbv-add', type: 'button', 'aria-label': 'Add', 'data-tip': 'Add Field or Section',
+      'aria-haspopup': 'menu', 'aria-expanded': 'false',
+      onmousedown: (e) => e.preventDefault(),         // the caret stays where the field is to go
+      onclick: (e) => { e.stopPropagation(); pbWaysMenu(e.currentTarget, 'tpl-add', [
+        { key: 'field', name: 'Add New Field', icon: () => bkGlyph(MX_BLANK[blankCur()]) },
+        { key: 'section', name: 'Add New Section', icon: () => h('span', { html: PBV_ADD_SECTION }) },
+      ], (k) => k === 'field' ? addField() : addSection(), { keyboard: e.detail === 0, small: true }); } },
+      icon('plus', 'ico ico-14'));
+    const bar = h('div', { class: 'pbv-bar mx-tpl-sbar' },
+      h('span', { class: 'pbv-bar-t' }, 'Fields'), count, h('span', { class: 'pb-grow' }), find, add);
+    sheet.prepend(bar);
+    docScroll.addEventListener('scroll', () => bar.classList.toggle('is-stuck', docScroll.scrollTop > 24), { passive: true });
+    /* `/` anywhere (but not while typing) starts a search, while this template is on screen */
+    const slash = (e) => {
+      if (!page.isConnected) return removeEventListener('keydown', slash);
+      if (e.key !== '/' || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.target.closest?.('input, textarea, [contenteditable="plaintext-only"], [contenteditable="true"]')) return;
+      e.preventDefault(); find.classList.add('is-open'); qIn.focus();
+    };
+    addEventListener('keydown', slash);
+  }
+  /* a new section: a heading and an empty paragraph after the one the caret was in, or at the end */
+  function addSection() {
+    const at = last && sheet.contains(last.startContainer) ? (last.startContainer.nodeType === 1 ? last.startContainer : last.startContainer.parentElement)?.closest('[contenteditable="plaintext-only"]') : null;
+    const hb = { h: '' }, pb2 = { p: '' };
+    const i = at?.__b ? t.body.indexOf(at.__b) + 1 : t.body.length;
+    t.body.splice(i, 0, hb, pb2); keep();
+    const he = block(hb), pe = block(pb2);
+    if (at) at.after(he, pe); else docBody.append(he, pe);
+    he.scrollIntoView({ block: 'center', behavior: 'smooth' }); he.focus({ preventScroll: true });
+  }
+
+  /* ── the field list's edge can be dragged, as a playbook's clause list can (19 Nov) ──
+     Wider for long field names, narrower to give the document room; kept for next time. */
+  function tplSideResize(page) {
+    const W = { min: 220, max: 460, base: 335 };
+    const setW = (w) => {
+      const v = Math.round(Math.max(W.min, Math.min(W.max, w)));
+      page.style.setProperty('--tpl-side-w', v + 'px'); handle.setAttribute('aria-valuenow', String(v));
+      return v;
+    };
+    const handle = h('div', { class: 'pbv-resize mx-tpl-resize', role: 'separator', tabindex: '0',
+      'aria-orientation': 'vertical', 'aria-label': 'Resize the field list',
+      'aria-valuemin': String(W.min), 'aria-valuemax': String(W.max),
+      title: 'Drag to resize · double-click to reset',
+      ondblclick: () => { state.tplSideW = setW(W.base); save(); },
+      onkeydown: (e) => {
+        const step = e.key === 'ArrowLeft' ? -16 : e.key === 'ArrowRight' ? 16 : 0;
+        if (!step) return;
+        e.preventDefault(); state.tplSideW = setW((state.tplSideW || W.base) + step); save();
+      },
+      onpointerdown: (e) => {
+        if (e.button !== 0) return;
+        e.preventDefault();
+        const x0 = e.clientX, w0 = page.querySelector('.mx-tpl-side').getBoundingClientRect().width;
+        let w = w0;
+        page.classList.add('is-resizing');
+        const move = (ev) => { w = setW(w0 + ev.clientX - x0); };
+        const up = () => {
+          removeEventListener('pointermove', move); removeEventListener('pointerup', up); removeEventListener('pointercancel', up);
+          page.classList.remove('is-resizing'); state.tplSideW = w; save();
+        };
+        addEventListener('pointermove', move); addEventListener('pointerup', up); addEventListener('pointercancel', up);
+      } });
+    setW(state.tplSideW || W.base);
+    page.append(handle);
+  }
+  const page = h('div', { class: 'mx-tpl' + (use ? ' is-use' : '') + hidden },
+    h('aside', { class: 'mx-tpl-side', inert: !!hidden }, back,
       use ? fillAsk() : null,
-      h('div', { class: 'mx-tpl-side-head' },
-        h('span', { class: 'mx-tpl-side-t' }, h('span', { class: 'pbv-cap' }, use ? 'Fill in' : 'Fields'), prog)),
+      sideHead,
       fieldsEl,
-      use ? null : h('div', { class: 'mx-tpl-links' },
-        h('button', { class: 'pbv-add-fb', type: 'button', onclick: addField }, 'Add Field'))),
+      blankRow),
     h('div', { class: 'mx-tpl-main' },
-      h('div', { class: 'mx-tpl-bar' },
+      h('div', { class: 'mx-tpl-bar' }, showBtn,
         use
           ? h('span', { class: 'mx-tpl-kind' }, h('span', { class: 'mx-tpl-new' }, `New ${t.name || 'document'}`),
               h('span', { class: 'mx-dot' }, 'from the template'))
-          : h('span', { class: 'mx-tpl-kind' }, pbStatus(t.status), h('span', { class: 'mx-dot' }, t.kind),
-              h('span', { class: 'mx-dot' }, 'v' + mxTplVer(t)),
-              h('span', { class: 'mx-dot' }, `Used ${mxPlural(t.used, 'time')}`)),
+          /* the status · type · version · used line is off (19 Nov): the list already says all four */
+          : null,
         h('span', { class: 'pb-grow' }),
         !use && t.status === 'draft' ? h('button', { class: 'btn', type: 'button',
           onclick: () => { t.status = 'live'; t.updated = mxNow(); save(); go('templates'); pbToast(`“${t.name || 'Untitled template'}” is published`); } }, 'Publish') : null,

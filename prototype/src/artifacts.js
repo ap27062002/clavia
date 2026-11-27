@@ -3367,6 +3367,7 @@ function openArtifact(a, { full = false } = {}) {
            decision made two different ways */
         a.kind === 'mail' || !EXPORT[a.kind] ? null : exportControl(a),
         a.kind === 'agent' ? null : pubBtn,
+        ...(made.trail || []),   // a kind's primary action, after Publish (templates: Use Template)
         full ? null : chatBtn,
         ic('<path d="M6 6l12 12M18 6L6 18"/>', 'Close', close),
       ),

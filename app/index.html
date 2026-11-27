@@ -89,6 +89,38 @@
         };
       })();
     </script>
+    <!-- The Google Docs sidebar (src/gdocs/README.md). Google's add-on sidebar frames this app at
+         /gdocs, and the page reaches the document through the sidebar page by postMessage, so no
+         script of Google's loads here. Only the Playbook review's face, Inter, as on the Word pages. -->
+    <script>
+      (function () {
+        var path = window.location.pathname;
+        var returnTo = new URLSearchParams(window.location.search).get('returnTo') || '';
+        // anchored to the app's base (Vite's BASE_URL, as src/lib/appBase.ts reads it: '' for a
+        // relative build), so a '/gdocs' elsewhere in a path is not the sidebar
+        var base = '%BASE_URL%';
+        var prefix = base.charAt(0) === '/' ? base.replace(/\/+$/, '') : '';
+        var underGdocs = function (pathname) {
+          return pathname === prefix + '/gdocs' || pathname.indexOf(prefix + '/gdocs/') === 0;
+        };
+        var returnPath = '';
+        try {
+          returnPath = returnTo ? new URL(returnTo, window.location.origin).pathname : '';
+        } catch (error) {
+          // a returnTo that is not a url: not the sidebar's
+        }
+        var isGdocsPage = underGdocs(path);
+        // a signed-out sidebar is sent to <base>/login?returnTo=<base>/gdocs...
+        var isLoginPage = path === prefix + '/login' || path === prefix + '/login/';
+        var isLoginForGdocs = isLoginPage && underGdocs(returnPath);
+        if (!isGdocsPage && !isLoginForGdocs) return;
+        window.__gdocsLoaderRan = true;
+        var inter = document.createElement('link');
+        inter.rel = 'stylesheet';
+        inter.href = 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap';
+        document.head.appendChild(inter);
+      })();
+    </script>
     <script>
       // document.write, so office.js loads before the app's own script and only on Word pages
       // (never on the Word test page, which brings its own fake)
