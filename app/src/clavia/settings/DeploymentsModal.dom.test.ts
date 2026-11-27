@@ -397,7 +397,7 @@ describe('Deployments (screen.deployments)', () => {
     // the waiting line is announced, its spinner is not
     const line = document.body.querySelector('.dp-busy')!
     expect(line.getAttribute('role')).toBe('status')
-    expect(line.querySelector('.dp-spin')!.getAttribute('aria-hidden')).toBe('true')
+    expect(line.querySelector('.cv-ring')!.getAttribute('aria-hidden')).toBe('true')
     return popup
   }
 

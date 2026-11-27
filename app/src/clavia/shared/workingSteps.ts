@@ -72,11 +72,17 @@ export const failRun = (run: WorkRun, now: number, count: number, beatMs: number
 /** Try again: the same call again, from the red step, the ticks before it kept. */
 export const retryRun = (run: WorkRun, now: number): WorkRun => startRun(now, run.from, run.hold)
 
-/** The answer came: every step ticked, held a moment (FINISH_HOLD_MS) before the card goes. */
+/** The answer came: every step ticked, held a moment (FINISH_HOLD_MS), then faded (FINISH_FADE_MS) before the card goes. */
 export const finishRun = (run: WorkRun): WorkRun => ({ ...run, failed: undefined, done: true })
 
-/** How long a finished card stays, every step ticked, before it goes: the prototype's 400 ms. */
+/** How long a finished card stays, every step ticked, before it fades: the prototype's 400 ms. */
 export const FINISH_HOLD_MS = 400
+
+/** How long the finished card's fade runs (`.wc-leaving`): the prototype's 250 ms. */
+export const FINISH_FADE_MS = 250
+
+/** When a finished card is taken away: held, then faded, as the prototype's leave() does (650 ms). */
+export const FINISH_GONE_MS = FINISH_HOLD_MS + FINISH_FADE_MS
 
 /** A count the backend does not send (LB-559, question 3: "dummy for all"): the same number
  *  every time for the same seed, between `min` and `max`. It is not a real count. */

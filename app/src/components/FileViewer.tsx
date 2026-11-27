@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { RingWords } from '@/clavia/shared/Ring'
 import { useQuery } from '@tanstack/react-query'
 import { Document, Page, pdfjs } from 'react-pdf'
 import type { PDFDocumentProxy } from 'pdfjs-dist'
@@ -12,7 +13,6 @@ import * as XLSX from 'xlsx'
 import { AlertCircle, Download } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { Skeleton } from '@/components/ui/skeleton'
 import {
   Table,
   TableBody,
@@ -24,6 +24,7 @@ import {
 import { cn } from '@/lib/utils'
 import { applyHighlightToContainer, findAcrossPageBreak, findPassageInTextPages, findSentenceAcrossSpans, findSentenceApprox, type MatchRange, type PageMark } from '@/lib/textHighlight'
 import { columnOrder, createScanReader, looksScanned, readScannedPage, rectsForWords, type OcrWord, type PageRect } from '@/lib/scanOcr'
+import OpeningNote from '@/clavia/shared/OpeningNote'
 
 // react-pdf's worker, bundled by Vite (?url) and version-pinned to react-pdf's OWN pdfjs-dist
 // (4.4.168 — see package.json). The worker build version MUST equal the API version or pdf.js
@@ -144,15 +145,8 @@ function DownloadCard({ url, name, note }: { url: string; name: string; note: st
   )
 }
 
-function Loading() {
-  return (
-    <div className="space-y-3 p-6">
-      <Skeleton className="h-6 w-1/3" />
-      <Skeleton className="h-4 w-full" />
-      <Skeleton className="h-4 w-5/6" />
-      <Skeleton className="h-4 w-2/3" />
-    </div>
-  )
+function Loading({ pdf = false }: { pdf?: boolean }) {
+  return <OpeningNote text={pdf ? 'Opening the PDF…' : 'Opening the document…'} />
 }
 
 /** A `data:` URI already carries its bytes, so decode it inline — fetching one would hit the
@@ -281,12 +275,27 @@ function DocxView({ url, name, highlightText, fitWidth = false }: { url: string;
   if (error || failed)
     return <DownloadCard url={url} name={name} note="This document couldn't be previewed." />
   // docx-preview ships the document's own styles — do NOT wrap it in `prose`.
-  if (!fitWidth) return <div ref={hostRef} className="h-full overflow-auto bg-white p-4" />
+  // read, but not drawn yet: the words over the page while docx-preview draws it (LB-571)
+  const drawing = drawn === 0 && (
+    <div className="absolute inset-0 grid place-items-center bg-white">
+      <OpeningNote text="Opening the document…" />
+    </div>
+  )
+  if (!fitWidth)
+    return (
+      <div className="relative h-full">
+        <div ref={hostRef} className="h-full overflow-auto bg-white p-4" />
+        {drawing}
+      </div>
+    )
   // `fv-paper`: the page's own frame around the pages (the Repository's repository.css), in place
   // of docx-preview's grey band and heavy shadow
   return (
-    <div ref={outerRef} className="fv-paper h-full overflow-auto">
-      <div ref={hostRef} />
+    <div className="relative h-full">
+      <div ref={outerRef} className="fv-paper h-full overflow-auto">
+        <div ref={hostRef} />
+      </div>
+      {drawing}
     </div>
   )
 }
@@ -508,7 +517,7 @@ function PdfView({ url, name, highlightText, fitWidth = false }: { url: string; 
       <div ref={pagesRef}>
       <Document
         file={file}
-        loading={<Loading />}
+        loading={<Loading pdf />}
         onLoadSuccess={(doc) => {
           setNumPages(doc.numPages)
           pdfRef.current = doc
@@ -521,6 +530,7 @@ function PdfView({ url, name, highlightText, fitWidth = false }: { url: string; 
           return (
             <div key={n} data-page={n}>
               <Page
+                loading={<RingWords label="Opening the page…" />}
                 pageNumber={n}
                 devicePixelRatio={pixelRatio}
                 onLoadSuccess={() => setPagesLoaded((k) => k + 1)}
@@ -595,12 +605,17 @@ function TextView({ url, name }: { url: string; name: string }) {
 
 function ImageView({ url, name }: { url: string; name: string }) {
   const [failed, setFailed] = useState(false)
+  // still loading: the words a file opening says, in the image's place (LB-571)
+  const [shown, setShown] = useState(false)
   if (failed) return <DownloadCard url={url} name={name} note="This image couldn't be previewed." />
   return (
     <div className="flex h-full items-center justify-center overflow-auto p-4">
+      {!shown && <OpeningNote text="Opening the image…" />}
       <img
         src={url}
         alt={name}
+        hidden={!shown}
+        onLoad={() => setShown(true)}
         onError={() => setFailed(true)}
         className="max-h-full max-w-full object-contain"
       />

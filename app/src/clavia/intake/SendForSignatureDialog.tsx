@@ -10,6 +10,8 @@
 //
 // LB-559: while the draft is made, the working card stands in the dialog's place; a failure turns
 // its step red, with Try again (the same call) and Close (back to the dialog, picks as they were).
+// LB-571 (2026-11-17): once the draft is made the card is held 400ms and faded 250ms before the
+// dialog goes, as the prototype's leave() does.
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { IntakeDocument } from '@/clavia/data/intake'
 import ClaviaDialog from '@/clavia/shared/ClaviaDialog'
@@ -17,7 +19,7 @@ import { RunCard } from '@/clavia/shared/WorkingCard'
 import { WAIT, draftWork, samePicks, type Work } from '@/clavia/shared/waitCards'
 import { toast } from 'sonner'
 import { EnvelopeAlreadyOut, openDocuSignTab, type DocuSignTab } from '@/data/signing'
-import { FINISH_HOLD_MS, runWork, type WorkRun } from '@/clavia/shared/workingSteps'
+import { FINISH_GONE_MS, runWork, type WorkRun } from '@/clavia/shared/workingSteps'
 import { ListFrom } from '@/clavia/shared/Menus'
 import { Tile, extOf } from '@/clavia/shared/cells'
 import { pbWhen } from '@/clavia/data/pbFormat'
@@ -156,7 +158,8 @@ export default function SendForSignatureDialog({
     )
     if (!end.done) return tab.close()
     showDocuSign(tab, url)
-    hold.current = setTimeout(close, FINISH_HOLD_MS)
+    // every step ticked, held and faded (the card's own leave), then the dialog goes
+    hold.current = setTimeout(close, FINISH_GONE_MS)
   }
 
   // Try again is the send the card names: if the documents moved on since, or it can no longer

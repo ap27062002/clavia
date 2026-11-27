@@ -11,9 +11,9 @@
 // The run itself is started by this page and heard clause by clause, as in Word
 // (q.google-docs-add-on-run-playbook-a-long-run): no Apps Script call waits on it.
 
+import { RingWords } from '@/clavia/shared/Ring'
 import { Suspense, type ReactNode } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
-import { LoaderCircle } from 'lucide-react'
 
 import { DocumentHostProvider } from '@/documentHost/context'
 import { lazyWithReload } from '@/lib/lazyWithReload'
@@ -49,7 +49,7 @@ export default function GoogleDocsPane() {
   return (
     <GoogleDocsPaneFrame>
       {sidebar.status === 'connecting' ? (
-        <Waiting label="Connecting to Google Docs" />
+        <Waiting label="Connecting to Google Docs…" />
       ) : sidebar.status === 'no-sidebar' ? (
         // no listed sidebar said hello: no token was sent, and neither screen is drawn, so a page
         // that frames this one without being our add-on can drive nothing
@@ -118,7 +118,7 @@ export function GoogleDocsPaneScreen({
     <DocumentHostProvider host={host}>
       {/* clips the history drawer, which waits off to the right, as in the Word pane (LB-240) */}
       <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden">
-        <Suspense fallback={<Waiting label="Loading" />}>
+        <Suspense fallback={<Waiting label="Loading…" />}>
           {isPlaybook ? (children ?? <PlaybookReviewScreen />) : <GoogleAsk transport={transport} />}
         </Suspense>
       </div>
@@ -145,7 +145,7 @@ export function unlistedSidebarOrigin(
 function Waiting({ label }: { label: string }) {
   return (
     <div className="flex h-full flex-1 items-center justify-center text-muted-foreground">
-      <LoaderCircle className="size-5 animate-spin" aria-label={label} />
+      <RingWords size="md" label={label} />
     </div>
   )
 }

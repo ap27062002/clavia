@@ -54,7 +54,7 @@ export interface CompareWork {
   pair: [number, number]
   /** the card's title: Comparing <side> with <side>, or v<a> with v<b> of <document> */
   head: string
-  /** under it: the one document, or both */
+  /** under it: each side and its version's name */
   sub: string
   /** Reading each side, with its version name once ticked, then the two the automation does */
   steps: WorkStep[]
@@ -88,7 +88,8 @@ export function compareWork(
     nextV: to.versions.length + 1,
     pair: [a.k + 1, b.k + 1],
     head: two ? `Comparing ${sideA} with ${sideB}` : `Comparing v${a.k + 1} with v${b.k + 1} of ${bare(to)}`,
-    sub: two ? `${short(from)} and ${short(to)}` : short(to),
+    // each side with its version's name, as the prototype's compareInto says it (PR #394)
+    sub: `${sideA} · ${va.name} and ${sideB} · ${vb.name}`,
     // `Legal Document | Compare` answers with no clause or change counts, so these two are
     // dummies, as the PM chose on LB-559 ("3> dummy for all"): the same for the same two versions
     steps: [

@@ -4,6 +4,7 @@
 // on the platform's e_skill_ai_agent object (@/data/skills); `Legal Intake | Skills` saves them
 // and decides who may: anyone signed in adds one, only its author changes or deletes it.
 import { useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import Ring, { RingWords } from '@/clavia/shared/Ring'
 import ClaviaDialog, { DialogEscapeOwner } from '@/clavia/shared/ClaviaDialog'
 import { Markdown } from '@/clavia/chat/Markdown'
 import { failureMessage } from '@/data/callable'
@@ -430,7 +431,7 @@ export function SkillsTab() {
         <div className="sm-head-t">
           <div className="sm-title">
             <h2>Skills</h2>
-            <span className="sm-count">{skills.length}</span>
+            <span className="sm-count">{loading ? <Ring label="Counting…" /> : skills.length}</span>
             <span className="sm-help">
               <Svg d={I.help} />
             </span>
@@ -534,7 +535,7 @@ export function SkillsTab() {
             {loading ? (
               <tr>
                 <td colSpan={4} className="sm-table-empty">
-                  <span className="sk-spin" role="status" aria-label="Loading skills" />
+                  <RingWords label="Loading skills…" />
                 </td>
               </tr>
             ) : error ? (

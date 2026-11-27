@@ -1,6 +1,5 @@
 import { useMemo, useState } from 'react'
 
-import { Skeleton } from '@/components/ui/skeleton'
 import { useHostKind } from '@/documentHost/context'
 
 import { filterPlaybooks } from '../logic/filterPlaybooks'
@@ -9,6 +8,7 @@ import type { PlaybookSummary } from '../types'
 import Placeholder from './Placeholder'
 import PlaybookRow from './PlaybookRow'
 import SearchBox from './SearchBox'
+import { RingNote } from '@/clavia/shared/Ring'
 
 /** No playbook matched the search (www PlaybooksEmptyState). */
 function NoMatch({ onClear }: { onClear: () => void }) {
@@ -115,18 +115,7 @@ export default function LibraryList({
       ) : null}
 
       {isLoading ? (
-        <div aria-busy aria-label="Loading playbooks" className="flex flex-col gap-3 px-4 pt-2">
-          {[0, 1, 2, 3].map((index) => (
-            <div className="flex items-center gap-3" key={index}>
-              <Skeleton className="h-8 w-[26px]" />
-              <div className="flex flex-1 flex-col gap-1.5">
-                <Skeleton className="h-3.5 w-2/3" />
-                <Skeleton className="h-3 w-1/3" />
-              </div>
-              <Skeleton className="h-[30px] w-[88px]" />
-            </div>
-          ))}
-        </div>
+        <RingNote label="Loading playbooks…" />
       ) : loadError ? (
         <Placeholder
           action={{ label: 'Try again', press: onReload }}

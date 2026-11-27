@@ -25,6 +25,8 @@ export const CONNECTOR_TEXT = {
   askAdmin: 'Ask your admin to set this up.',
   connect: 'Connect',
   checking: 'Checking…',
+  /** Connect while the Microsoft sign-in window is open (proto:src/settings.js "Waiting for"), LB-571 */
+  waitingMicrosoft: 'Waiting for Microsoft…',
   failed: 'Couldn’t check this connection. Try again later.',
 } as const
 

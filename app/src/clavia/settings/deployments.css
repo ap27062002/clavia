@@ -191,13 +191,6 @@
 .dp-banner.is-failed { background: var(--dp-err-bg); color: var(--dp-err); }
 .dp-error { font-size: 11.5px; line-height: 1.5; color: var(--dp-err); }
 .dp-busy { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--dp-text-3); }
-.dp-spin {
-  width: 14px; height: 14px; flex: none; border-radius: 50%; box-sizing: border-box;
-  border: 2px solid var(--dp-border); border-top-color: var(--dp-brand);
-  animation: dp-spin .8s linear infinite;
-}
-@keyframes dp-spin { to { transform: rotate(360deg); } }
-@media (prefers-reduced-motion: reduce) { .dp-spin { animation-duration: 2s; } }
 
 /* ---------- Gmail ---------- */
 .dp-offnote {

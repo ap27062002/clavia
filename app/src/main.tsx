@@ -5,6 +5,7 @@ import App from './App.tsx'
 import { AppBuilderProvider } from '@unifyapps/app-builder-sdk'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { Toaster } from '@/components/ui/sonner'
+import PageLoader from '@/clavia/shared/PageLoader'
 
 // Code-builder preview only: load the visual select/edit bridge. The flag is
 // baked in by the preview build (VITE_SELECT_MODE=1); a real deploy build drops
@@ -52,6 +53,12 @@ createRoot(document.getElementById('root')!).render(
       baseUrl={entityApiBase}
       interfaceId={APPLICATION_ID}
       isPreview={IS_PREVIEW}
+      // while the SDK reads the app's own settings, the app's ring and words, not the SDK's dots (LB-571)
+      interfaceFallback={
+        <div style={{ display: 'flex', minHeight: '100dvh' }}>
+          <PageLoader label="Opening Clavia…" />
+        </div>
+      }
     >
       <TooltipProvider>
         <App />

@@ -1574,6 +1574,8 @@
   padding: 12px 12px 12px 0;
 }
 .main[data-expanded="true"] .artifact-panel { padding: 12px; }
+/* an artifact still opening: its ring in the middle of the panel (PageLoader) */
+.artifact-panel > .rqp-page-loading { height: 100%; }
 .deck-view {
   height: 100%;
   display: grid; grid-template-rows: auto minmax(0, 1fr) auto;
@@ -2864,6 +2866,7 @@ body[data-bare] .br-pane { display: none; }
 /* a version with no Word file yet shows its stored text in the frame's pane (VersionDocxView `text`): it scrolls itself */
 .rqp-scroll.is-frame > .rqp-page { flex: 1; min-height: 0; overflow-y: auto; }
 .docx-view--note { align-items: center; justify-content: flex-start; gap: 8px; padding-top: 24px; }
+/* a Word file still opening: the one ring in the middle of the pane (LB-571) */
 .docx-preview-note { font-size: 13px; color: var(--text-faint); text-align: center; margin: 24px 0; }
 /* The signed-document card (LB-862, legal-document.r.a-signed-document-shows-a-card-not-a-preview):
    replaces the Word previewer for the version on show once it is the signed copy, a PDF docx-preview
@@ -3159,10 +3162,7 @@ body[data-bare] .br-pane { display: none; }
 .rqp-live-word { position: absolute; display: flex; align-items: center; gap: 12px; height: 30px; padding: 0 10px; border-radius: 8px; background: #FBF7EE; color: #6B5320; font-size: 12.5px; pointer-events: auto; }
 .rqp-live-word > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rqp-save-line { align-self: center; margin-right: 6px; font-size: 12.5px; color: var(--text-faint, var(--cv-text-faint)); white-space: nowrap; }
-.rqp-live-loading { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; min-height: max(240px, calc(100vh - 106px)); color: var(--text-soft); font-size: 13.5px; }
-.rqp-live-spin { animation: rqpLiveSpin 0.9s linear infinite; }
-@keyframes rqpLiveSpin { to { transform: rotate(360deg); } }
-@media (prefers-reduced-motion: reduce) { .rqp-live-spin { display: none; } }
+.rqp-live-loading { display: block; }
 .rqp-live[contenteditable="true"] { outline: 0; cursor: text; }
 .rqp-live h2 { font-size: 22px; font-weight: 600; margin: 18px 0 8px; }
 .rqp-live h3 { font-size: 18px; font-weight: 600; margin: 16px 0 6px; }
@@ -4015,7 +4015,7 @@ body[data-bare] .br-pane { display: none; }
 .rqp-cmtpop-list[hidden] { display: none; }
 .rqp-dc-ring { flex: none; width: 16px; height: 16px; margin-right: 8px; border-radius: 50%; border: 2px solid #ECE9E3; border-top-color: var(--rail-bg); animation: rqb-spin .8s linear infinite; }
 .rqp-dc.is-pending { min-height: 52px; }
-.rqp-page.is-working { background: none !important; box-shadow: none !important; min-height: 0; padding: 0; display: flex; align-items: center; justify-content: center; height: 100%; }
+.rqp-page.is-working { background: none !important; box-shadow: none !important; min-height: 0; padding: 0; display: flex; align-items: center; justify-content: center; height: 100%; width: 100%; }
 .rqp-bar .rqp-tool--icon, .rqp-bar .rqp-fold { width: 30px; height: 30px; }
 .rqp-bar .rqp-tool--word { height: 30px; }
 .rqp-bar .rqp-docsw { height: 30px; }
@@ -6278,7 +6278,6 @@ button.pbp-scope:hover { background: var(--cv-hover); }
 .pbv-sk-gap { display: block; height: 10px; }
 @media (prefers-reduced-motion: reduce) { .pbv-sk { animation: none; } }
 /* Publish while it runs: the enterprise chat's loading Button. The request page's ring, in the button's own colour */
-.pbp-spin { flex: none; width: 12px; height: 12px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; animation: rqb-spin .8s linear infinite; }
 /* the card clips to its rounded corners; while the people list is open it floats over the
    card's edge instead of being cut off by it (the enterprise chat's list is a popper) */
 .sh-card-pub:has(.pbp-list) { overflow: visible; }
@@ -6597,18 +6596,10 @@ body > .cc-panel {
 .rqo-cmt-doc { display: flex; flex-wrap: wrap; gap: 6px; align-items: baseline; font-size: 12.5px; color: var(--text-faint); }
 .rqo-cmt-q { overflow: hidden; max-width: 100%; text-overflow: ellipsis; white-space: nowrap; font-style: italic; }
 
-/* ── A list that is loading: one spinner in the exact centre of the room under the filter bar.
-   `--stk2` is the height of the page title and the bar above the table (ListPage's fit pass
-   measures it), so the box runs from under the bar to the foot of the window. The ring is the enterprise chat's
-   Loader (composer-plus.css, .cpa-spin), copied so a list never depends on the chat's sheet. ── */
+/* ── A list that is loading: the one ring (.cv-ring, Ring.tsx) in the exact centre of the room under
+   the filter bar. `--stk2` is the height of the page title and the bar above the table (ListPage's
+   fit pass measures it), so the box runs from under the bar to the foot of the window. ── */
 .pb-loading { display: grid; place-items: center; min-height: calc(100dvh - var(--stk2, 180px)); }
-.pb-loading-spin {
-  width: 24px; height: 24px; border-radius: 50%; box-sizing: border-box;
-  border: 2px solid #F2F0EE; border-top-color: #0C2011;
-  animation: pb-loading-spin .8s linear infinite;
-}
-@keyframes pb-loading-spin { to { transform: rotate(360deg); } }
-@media (prefers-reduced-motion: reduce) { .pb-loading-spin { animation-duration: 2.4s; } }
 
 /* A chat with a composer of its own (CopilotDock: every copilot chat — New Chat, Submit with AI,
    a playbook's chat, Ask about a request; LB-274, LB-229) hides the copilot's. The copilot draws it in its input panel, sticky at the bottom once there are
@@ -6996,7 +6987,10 @@ p[data-lb-skipped] { display: none; }
   gap: 14px;
   font-family: var(--font);
   text-align: left;
+  transition: opacity var(--base) var(--ease), transform var(--base) var(--ease);
 }
+/* every step ticked and held 400ms: it fades as it goes (WorkingCard, FINISH_GONE_MS) */
+.wc-card.wc-leaving { opacity: 0; transform: translateY(4px); }
 .wc-head { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 3px 12px; align-items: start; }
 .wc-mark { width: 22px; height: 22px; margin-top: 1px; }
 .wc-title { font-size: 14.5px; font-weight: 600; line-height: 1.35; color: var(--text); overflow-wrap: anywhere; }
@@ -7033,6 +7027,7 @@ p[data-lb-skipped] { display: none; }
 .rqart-wc { display: grid; place-items: center; padding: 24px 16px; }
 @media (prefers-reduced-motion: reduce) {
   .wc-spin { animation: none; }
+  .wc-card { transition: none; }
 }
 
 /* a second ask Clavia joined to this request: its label, and Lift out or where it went (LB-944, LB-945) */

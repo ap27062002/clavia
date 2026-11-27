@@ -45,6 +45,7 @@ import {
 } from '@/data/composerAttachments'
 import { useAgentSkills, useAgentStandardTools } from '@/data/composerPlatform'
 import '@/clavia/chat/composer-plus.css'
+import Ring, { RingNote } from '@/clavia/shared/Ring'
 
 /* icons in the house style — 24 grid, 1.7 stroke, round caps */
 const PI = {
@@ -73,6 +74,9 @@ const TOOL_ICON: Record<ComposerTool, IconKey> = { deepResearch: 'telescope' }
  * brings the mic back as it was.
  */
 const DICTATION = false
+
+/** what a screen reader hears while the agent's skills load: a ring is drawn, not the words */
+const AGENT_SKILLS_LOADING = 'Loading skills…'
 
 /** Microsoft's four squares, as the enterprise chat's SvgMicrosoft. */
 const MsLogo = () => (
@@ -515,14 +519,14 @@ export default function Composer({
     focusEnd()
   }
   const tokList = tok ? tokItems(tok.kind, tok.q) : []
-  // the agent's skill list said plainly when it is loading, empty or could not be read (LB-870);
-  // the box still sends either way
+  // the agent's skill list said plainly when it is empty or could not be read, and a ring while
+  // it loads (LB-870); the box still sends either way
   const agentSkillLine =
     tok?.kind === 'skill' && cp
       ? agentSkills.isError
         ? 'Skills could not be loaded. You can still send your message.'
         : agentSkills.isPending
-          ? 'Loading skills…'
+          ? AGENT_SKILLS_LOADING
           : !agentSkills.data?.length
             ? 'No skills are offered here.'
             : null
@@ -689,11 +693,11 @@ export default function Composer({
                 {image ? (
                   failed ? (
                     <svg className="cpa-noimg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-label="Upload failed"><rect x="3" y="3" width="18" height="18" rx="2" /><circle cx="8.5" cy="8.5" r="1.5" /><path d="M21 15l-5-5L5 21" /></svg>
-                  ) : loading || !f.previewUrl ? <span className="cpa-spin" aria-label="Uploading" /> : <img className="cpa-thumb" src={f.previewUrl} alt={f.name} />
+                  ) : loading || !f.previewUrl ? <Ring label="Uploading" className="cpa-ring" /> : <img className="cpa-thumb" src={f.previewUrl} alt={f.name} />
                 ) : (
                   <>
                     <span className="cpa-ic">
-                      {loading ? <span className="cpa-spin" aria-label="Uploading" /> : <img src={fileGlyph(f.name, f.type)} alt="" />}
+                      {loading ? <Ring label="Uploading" className="cpa-ring" /> : <img src={fileGlyph(f.name, f.type)} alt="" />}
                     </span>
                     <span className="cpa-txt">
                       <span className="cpa-name">{f.name}</span>
@@ -861,7 +865,7 @@ export default function Composer({
                   <span className="lbl">
                     <span className="nmm">{SHAREPOINT_ROW_TEXT[sp.row]}</span>
                   </span>
-                  {sp.row === 'loading' && <span className="cpa-spin sp-row-spin" aria-hidden="true" />}
+                  {sp.row === 'loading' && <Ring className="sp-row-spin" />}
                 </button>
                 {offered.length > 0 && <div className="cpa-rule" />}
                 {offered.map((k) =>
@@ -1030,7 +1034,9 @@ export default function Composer({
       </div>
       <div className="tokmenu opening" hidden={!tok}>
         {tok?.kind === 'skill' && <div className="hd">Skills</div>}
-        {agentSkillLine ? (
+        {agentSkillLine === AGENT_SKILLS_LOADING ? (
+          <RingNote label={agentSkillLine} />
+        ) : agentSkillLine ? (
           <div className="none" role="status">
             {agentSkillLine}
           </div>

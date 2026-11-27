@@ -20,6 +20,7 @@ import { useOneAtATime } from '@/clavia/shared/oneAtATime'
 import { CommentCard, Composer, SelectionButton, StatusFilter, type Selected } from '@/clavia/intake/CommentsPane'
 import { commentCounts, failureMessage, personName, usePeople } from '@/data'
 import { commentsReadReason, spotChanged, usePlaybookCommentActions, type PlaybookComment, type PlaybookCommentsRead } from '@/data/playbookComments'
+import { RingNote } from '@/clavia/shared/Ring'
 
 /** One clause as comments need it: its key on the sheet, its record id, its words now. */
 export interface CommentClause {
@@ -351,7 +352,7 @@ export function PlaybookCommentsPane({
         {draft && !draft.clauseKey ? draftCard : null}
 
         {!available && <p className="rqp-cp-none">Comments are not available yet.</p>}
-        {available && loading && total === 0 && <p className="rqp-cp-none">Loading the comments…</p>}
+        {available && loading && total === 0 && <RingNote label="Loading the comments…" />}
         {available && !!error && total === 0 && <p className="rqp-cp-none">The comments could not be loaded: {commentsReadReason(error)}</p>}
         {available && !loading && !error && total === 0 && !draftCard && (
           <div className="rqp-cp-empty">

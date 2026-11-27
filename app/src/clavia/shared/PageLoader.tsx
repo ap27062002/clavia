@@ -1,11 +1,11 @@
-// A page or a record still being read: the request page's circular loader, in the middle of the
-// room it has (asked 2026-11-02). No words on screen; `label` is what a screen reader hears.
-import { LoaderCircle } from 'lucide-react'
+// A page or a record still being read: the ring in the middle of the room it has, with its words
+// beside it on screen (PM, LB-571 question 5, answer C).
+import { RingWords } from './Ring'
 
 export default function PageLoader({ label }: { label: string }) {
   return (
-    <div className="rqp-host rqp-page-loading" role="status" aria-label={label}>
-      <LoaderCircle className="size-6 animate-spin" aria-hidden />
+    <div className="rqp-host rqp-page-loading">
+      <RingWords size="md" label={label} />
     </div>
   )
 }

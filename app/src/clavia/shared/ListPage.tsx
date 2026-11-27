@@ -11,6 +11,7 @@ import EmptyState, { type EmptyAction, type EmptyGlyph } from '@/clavia/shared/E
 import { fitColumns, tracksWidth } from '@/clavia/shared/fitColumns'
 import { ScrollMore } from '@/clavia/shared/ScrollMore'
 import { MoreDots, NavIcon, SearchGlyph, SortArrow } from '@/clavia/icons'
+import Ring, { RingWords } from '@/clavia/shared/Ring'
 
 export interface ListColumn<T> {
   key: string
@@ -147,6 +148,9 @@ export interface ListTableProps<T> {
    * cannot count the others from `items`, so it counts them from its own read.
    */
   tabCount?: (tab: ListTab<T>) => number
+  /** The rows behind the tab counts are still being read: each tab shows the ring, not a 0
+   *  (LB-571). Defaults to `loading`. */
+  counting?: boolean
   /**
    * Shown instead of the table and the empty line: a list that is loading, or
    * whose read failed, has no rows to draw and must not read as "none yet".
@@ -303,6 +307,7 @@ export function ListTable<T>({
   tab: tabProp,
   onTabChange,
   tabCount,
+  counting = loading,
   status,
 }: ListTableProps<T>) {
   const navigate = useNavigate()
@@ -381,7 +386,7 @@ export function ListTable<T>({
                 onClick={() => setTab(t.key)}
               >
                 {t.label}
-                <span className="pb-tab-n">{tabCount ? tabCount(t) : items.filter(t.match).length}</span>
+                <span className="pb-tab-n">{counting ? <Ring label={`Counting ${t.label}…`} /> : tabCount ? tabCount(t) : items.filter(t.match).length}</span>
               </button>
             ))}
             {bodyTabs.map((b) => (
@@ -494,9 +499,9 @@ export function ListTable<T>({
         ) : errorLabel ? (
           <EmptyState size="page" tone="error" title="This list could not be loaded" line={errorLabel} className="mx-alt" />
         ) : loading && rows.length === 0 ? (
-          // a spinner in the exact centre of the room under the bar, not a line of text
-          <div className="pb-loading" role="status" aria-label="Loading">
-            <span className="pb-loading-spin" />
+          // the ring and its words in the exact centre of the room under the bar (LB-571)
+          <div className="pb-loading">
+            <RingWords size="md" label="Loading the list…" />
           </div>
         ) : (
           rows.length === 0 &&

@@ -1,7 +1,8 @@
-import { Check, Loader2, MessageSquare, RefreshCw, Undo2, X } from 'lucide-react'
+import { Check, MessageSquare, RefreshCw, Undo2, X } from 'lucide-react'
 import { useRef, useState } from 'react'
 
 import { ClaviaQuill } from '@/clavia/Quill'
+import Ring from '@/clavia/shared/Ring'
 import { UnappliedCard } from '@/word/unapplied/UnappliedCard'
 import { useHostKind } from '@/documentHost/context'
 import { applyCardStateFor, applyOutcomeMessage } from '@/word/unapplied/unapplied'
@@ -203,24 +204,26 @@ function ProposalCard({
             />
           ) : (
             <>
-              {onEditWithAi ? (
+              {onEditWithAi && isRewriting ? (
+                // the prototype's busy pill while the wording is rewritten: the quill at work and
+                // "Rewriting", where the button stood (LB-571, 2026-11-17)
+                <div className="word-rv-ai-busy" role="status">
+                  <ClaviaQuill state="work" tone="paper" />
+                  <span className="word-rv-ai-busy-w">Rewriting</span>
+                </div>
+              ) : onEditWithAi ? (
                 <button
                   aria-pressed={false}
                   className="word-rv-ai-button"
-                  disabled={isRewriting}
                   onClick={() => { setPanel('refine') }}
                   type="button"
                 >
                   {/* the green Clavia quill, as the ChargePoint add-in draws its brand glyph here (LB-251) */}
-                  {isRewriting ? (
-                    <Loader2 aria-hidden className="animate-spin" />
-                  ) : (
-                    <ClaviaQuill className="word-rv-ai-quill" size={14} tone="paper" />
-                  )}
+                  <ClaviaQuill className="word-rv-ai-quill" size={14} tone="paper" />
                   Edit with AI
                 </button>
               ) : null}
-              <span className="word-rv-spacer" />
+              {isRewriting && onEditWithAi ? null : <span className="word-rv-spacer" />}
             </>
           )}
           {onApply ? (
@@ -291,7 +294,7 @@ function AppliedCard({
       <div className="word-rv-applied-foot">
         {isPending ? (
           <span className="word-rv-applied-state" data-tone="pending" role="status">
-            <Loader2 aria-hidden className="animate-spin" />
+            <Ring className="size-3.5!" />
             Working in {hostName(kind)}…
           </span>
         ) : (

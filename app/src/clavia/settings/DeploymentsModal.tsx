@@ -16,6 +16,7 @@
 // Slack's steps 1, 2 and 4 ("I've installed it", "I've created the app", "I've added the URL") are
 // this browser's own progress and nothing is saved for them; step 3 is done once a deployment
 // exists. The design's fifth step is not drawn (above), so the progress counts four.
+import Ring from '@/clavia/shared/Ring'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
@@ -219,8 +220,8 @@ const CopyIcon = () => (
 )
 const TILE_ICON: Record<ChannelKey, () => ReactNode> = { slack: ChatIcon, gmail: MailIcon }
 
-// the spinner is decorative: the words beside it are what the status line announces
-const Spin = () => <span className="dp-spin" aria-hidden="true" />
+// the app's ring (LB-571), decorative: the words beside it are what the status line announces
+const Spin = () => <Ring />
 const BusyLine = ({ text }: { text: string }) => (
   <div className="dp-busy" role="status" aria-live="polite">
     <Spin />
@@ -610,7 +611,7 @@ export default function DeploymentsModal() {
                     >
                       <span className={`dp-tile dp-tile--${key}`} aria-hidden="true" />
                       <span className="dp-tab-n">{CHANNELS[key].label}</span>
-                      {word && <span className={`dp-dot is-${v.state}`} role="img" title={word} aria-label={word} />}
+                      {v.loading ? <Ring /> : word && <span className={`dp-dot is-${v.state}`} role="img" title={word} aria-label={word} />}
                     </button>
                   )
                 })}
@@ -952,7 +953,7 @@ function GmailInbox({ deployment }: { deployment: ChannelDeployment }) {
           <span className="dp-mail-s">{DEPLOY_TEXT.inboxSub}</span>
         </div>
         <span className="dp-chip-val" title={name.data || undefined}>
-          {name.data || DEPLOY_TEXT.inboxUnknown}
+          {name.isLoading ? <Ring label={DEPLOY_TEXT.loading} /> : name.data || DEPLOY_TEXT.inboxUnknown}
         </span>
       </div>
     </div>

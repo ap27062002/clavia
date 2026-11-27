@@ -9,6 +9,7 @@ import { Document, Page } from 'react-pdf'
 import { FileViewer } from '@/components/FileViewer'
 import { downloadSentFile, type PreviewKind, type SentFile } from '@/data/composerAttachments'
 import '@/clavia/chat/media-viewer.css'
+import { RingWords } from '@/clavia/shared/Ring'
 
 const API_BASE = import.meta.env.VITE_ENTITY_API_BASE || ''
 
@@ -94,11 +95,11 @@ function PdfPane({ file }: { file: SentFile }) {
             <p className="mv-state-d">Something went wrong. Please try again</p>
           </div>
         ) : (
-          <Document file={src} loading={<div className="mv-state"><span className="cpa-spin" /></div>} onLoadSuccess={(d) => setPages(d.numPages)} onLoadError={() => setFailed(true)}>
+          <Document file={src} loading={<div className="mv-state"><RingWords size="md" label="Opening the PDF…" /></div>} onLoadSuccess={(d) => setPages(d.numPages)} onLoadError={() => setFailed(true)}>
             {width > 0 &&
               Array.from({ length: pages }, (_, i) => (
                 <div key={i} data-page={i + 1} className="mv-pdf-page">
-                  <Page pageNumber={i + 1} width={pageWidth} rotate={rotate} renderTextLayer renderAnnotationLayer />
+                  <Page pageNumber={i + 1} width={pageWidth} rotate={rotate} renderTextLayer renderAnnotationLayer loading={<div className="mv-state"><RingWords label="Opening the page…" /></div>} />
                 </div>
               ))}
           </Document>
@@ -110,6 +111,8 @@ function PdfPane({ file }: { file: SentFile }) {
 
 function Body({ file, kind }: { file: SentFile; kind: PreviewKind }) {
   const [broken, setBroken] = useState(false)
+  // an image still loading: the ring and words in its place (LB-571)
+  const [shown, setShown] = useState(false)
   if (kind === 'image')
     return broken ? (
       <div className="mv-panel">
@@ -118,7 +121,14 @@ function Body({ file, kind }: { file: SentFile; kind: PreviewKind }) {
         </div>
       </div>
     ) : (
-      <img className="mv-img" src={file.url} alt={file.name} onError={() => setBroken(true)} />
+      <>
+        {!shown && (
+          <div className="mv-state">
+            <RingWords size="md" label="Opening the image…" />
+          </div>
+        )}
+        <img className="mv-img" src={file.url} alt={file.name} hidden={!shown} onLoad={() => setShown(true)} onError={() => setBroken(true)} />
+      </>
     )
   if (kind === 'video') return <video className="mv-img" src={file.url} controls />
   if (kind === 'pdf') return <PdfPane file={file} />

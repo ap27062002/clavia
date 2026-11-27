@@ -23,6 +23,7 @@ import {
   type HistorySort,
   type RailConversation,
 } from '@/data/chatCase'
+import { RingNote, RingWords } from '@/clavia/shared/Ring'
 
 /** How long the search box waits for typing to stop before it asks. */
 const SEARCH_WAIT_MS = 300
@@ -186,7 +187,7 @@ export default function HistoryScreen() {
       </div>
 
       {loading ? (
-        <p className="hx-line">Loading your chats…</p>
+        <RingNote label="Loading your chats…" />
       ) : recent.unavailable ? (
         <p className="hx-line">Chat history is not available in this workspace.</p>
       ) : failed ? (
@@ -206,7 +207,11 @@ export default function HistoryScreen() {
               footer={
                 <>
                   <div ref={end} aria-hidden="true" />
-                  {recent.loadingMore && <p className="hx-line hx-line-more">Loading more…</p>}
+                  {recent.loadingMore && (
+                    <div className="hx-line hx-line-more">
+                      <RingWords label="Loading more…" />
+                    </div>
+                  )}
                 </>
               }
             />

@@ -52,6 +52,7 @@ import {
   type RepositoryUpdateResult,
 } from '@/data/repository'
 import { saveFromUrl } from '@/lib/saveFile'
+import { RingNote, RingWords } from '@/clavia/shared/Ring'
 
 /** How long typing in a server-searched box waits for a pause before asking (as the Repository
  * list's own search does, RepositoryListScreen's `SEARCH_PAUSE_MS`). */
@@ -500,7 +501,7 @@ function DocumentSwitcher({ current, today, onOpen }: { current: RepositoryDocum
           </div>
           <div className="mx-fpop-secs rp-switcher-list">
             <div className="mx-fpop-sec">
-              {loadingFirst && <div className="rp-switcher-note">Loading…</div>}
+              {loadingFirst && <RingNote label="Loading…" />}
               {!loadingFirst && !rows.length && <div className="rp-switcher-note">No documents match.</div>}
               {rows.map((row) => (
                 <button
@@ -753,7 +754,10 @@ function DocumentPage() {
     return (
       <div className="pb mx mx-page">
         <RepositoryBack to={back} />
-        <div className="rqp-page-loading">Loading…</div>
+        {/* the one ring in the middle of the room under Back, as a list waits (LB-571) */}
+        <div className="pb-loading">
+          <RingWords size="md" label="Opening the document…" />
+        </div>
       </div>
     )
 
@@ -783,7 +787,16 @@ function DocumentPage() {
       </div>
     )
 
-  if (!d) return null
+  // no answer yet and no read under way (a paused or offline read): still waiting, never a blank page (LB-571)
+  if (!d)
+    return (
+      <div className="pb mx mx-page">
+        <RepositoryBack to={back} />
+        <div className="pb-loading">
+          <RingWords size="md" label="Opening the document…" />
+        </div>
+      </div>
+    )
   // a Viewer reads and downloads; only an Editor (the owner or a Legal Admin) changes a field
   // (legal-repository-document.r.viewer-and-editor)
   const ro = !d.canEdit

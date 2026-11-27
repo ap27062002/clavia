@@ -26,6 +26,7 @@ import '@/word/word.css'
 
 import requestDocPrompt from './requestDocPrompt.txt?raw'
 import { paneVersion, paneWriteBlocked } from './versionDoc'
+import { RingNote } from '@/clavia/shared/Ring'
 
 // lazy: the copilot brings the platform's block runtime (see App.tsx)
 const AskScreen = lazyWithReload(() => import('@/ask/AskScreen'))
@@ -106,7 +107,7 @@ export default function DocAsk({
   if (olderLine) return <p className="rqp-cp-none">{olderLine}</p>
   return (
     <DocumentHostProvider host={host}>
-      <Suspense fallback={<p className="rqp-cp-none">Opening Ask Clavia…</p>}>
+      <Suspense fallback={<RingNote label="Opening Ask Clavia…" />}>
         {/* the Word pane's Ask look (word.css, scoped to .word-pane), embedded in the page */}
         <div className="rqp-cp-ask word-pane word-pane--embedded relative flex h-full min-h-0 flex-col">
           <AskScreen place={place} />

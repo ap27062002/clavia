@@ -131,7 +131,7 @@ describe('the pane with no listed sidebar', () => {
     sidebarState = { status: 'connecting' }
     await open('/gdocs')
     expect(screen()).toBeUndefined()
-    expect(container.querySelector('[aria-label="Connecting to Google Docs"]')).not.toBeNull()
+    expect(container.querySelector('.cv-ring-words[role="status"]')?.textContent).toBe('Connecting to Google Docs…')
   })
 })
 

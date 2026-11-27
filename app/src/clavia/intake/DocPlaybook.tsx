@@ -24,6 +24,7 @@ import { ReviewSheetContainer } from '@/review/sheetContainer'
 import { paneSessionKey, paneVersion, paneWriteBlocked } from './versionDoc'
 
 import type { IntakeDocument } from '@/clavia/data/intake'
+import { RingNote } from '@/clavia/shared/Ring'
 
 // lazy: the review screen and its engine load when the tab is first opened
 const PlaybookReviewScreen = lazyWithReload(() => import('@/review/PlaybookReviewScreen'))
@@ -74,7 +75,7 @@ export default function DocPlaybook({
     <DocumentHostProvider host={host}>
       <ReviewSheetContainer.Provider value={sheets}>
         <div className="rqp-cp-sheets" ref={setSheets}>
-          <Suspense fallback={<p className="rqp-cp-none">Opening the playbook review…</p>}>
+          <Suspense fallback={<RingNote label="Opening the playbook review…" />}>
             {/* one review per version on show, kept while the page is open and not after a reload;
                 a run going finishes into the key it started under, whatever is on show by then */}
             <PlaybookReviewScreen key={sessionKey} sessionKey={sessionKey} />

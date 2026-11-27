@@ -12,7 +12,7 @@
 // SuggestionCard makes (`applyClause`, `undoApply`), and an apply that did not land is shown with
 // the review's own UnappliedCard, from the same code tables. Nothing about Word is decided here.
 
-import { Check, ChevronDown, ChevronRight, ChevronUp, Loader2, Undo2, X } from 'lucide-react'
+import { Check, ChevronDown, ChevronRight, ChevronUp, Undo2, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 
 import {
@@ -21,6 +21,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
+import Ring from '@/clavia/shared/Ring'
 import { useDocumentHost } from '@/documentHost/context'
 import { clearsRecord } from '@/word/engine/undo/messages'
 import { APPLY_MODES } from '@/review/labels'
@@ -193,7 +194,7 @@ function SettledRow({
         onClick={onUndo}
         type="button"
       >
-        {isUndoing ? <Loader2 className="animate-spin" /> : <Undo2 />}
+        {isUndoing ? <Ring className="size-3!" /> : <Undo2 />}
       </button>
     </div>
   )
@@ -406,7 +407,7 @@ function ApplyPill({
     <DropdownMenu>
       <DropdownMenuTrigger asChild disabled={disabled}>
         <button aria-label="Apply" className="word-cp-apply" data-busy={isPending} type="button">
-          {isPending ? <Loader2 aria-hidden className="animate-spin" /> : null}
+          {isPending ? <Ring className="size-3!" /> : null}
           <span className="word-cp-apply-label">Apply</span>
           <ChevronDown aria-hidden />
         </button>
@@ -474,7 +475,7 @@ function AskCommentComposer({
           Cancel
         </button>
         <button className="word-cp-solid-button" disabled={isSending || !draft.trim()} onClick={() => void send()} type="button">
-          {isSending ? <Loader2 aria-hidden className="animate-spin" /> : null}
+          {isSending ? <Ring /> : null}
           Apply
         </button>
       </div>

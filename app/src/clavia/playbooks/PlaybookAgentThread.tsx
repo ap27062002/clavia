@@ -402,6 +402,8 @@ function PlaybookCopilot({
             },
           ]}
         />
+        {/* the chat stays hidden while its access is checked: the ring and words in its place (LB-571) */}
+        {hiding && !accessCheckFailed && <PageLoader label="Opening this chat…" />}
         <div ref={host} className="cv-copilot-chat relative min-h-0 flex-1" data-can-send={String(canSend)} data-own-composer="true" hidden={hiding}>
           <ClaviaAvatars root={host} />
           <SkippedAnswers root={host} />

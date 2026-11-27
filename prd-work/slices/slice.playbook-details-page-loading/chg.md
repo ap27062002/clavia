@@ -65,3 +65,28 @@ sources:
 | screen.request-page.ask-clavia | Ask about <request key> (the placeholder) | the chat box at the bottom of the page | no action: since LB-81 it navigates to this request's own ask screen on Enter, carrying the typed words in the address, and starts no conversation on the master chat (chat-thread.start.r.a-request-page-ask-leaves-this-surface). While that screen's code loads it draws one circular loader in its middle. Then the typed words stand where the reply's thread will be, under the way back to the request, until the chat has started. The loader under the way back is for the address with no question and no conversation in it, while the request is read | actor.lawyer, actor.legal-admin | fe:clavia/intake/RequestPage.tsx "placeholder={`Ask about ${r.request_key}`}" · fe:clavia/intake/RequestPage.tsx "/ask?q=${encodeURIComponent(t)}" · fe:clavia/assistant/AskAboutRequest.tsx "<PageLoader label=" · fe:App.tsx "<Suspense fallback={<PageLoader label=" |
 
 The other rows are on their pages in this PR.
+
+## Round 2 (PR #789, 2026-11-20): one loading look, and the 5 PM answers of 17 Nov
+
+- word.ring: a page, a list, a table, a menu or Settings shows the ring with its words beside it
+  (q.loading-pages-and-tables, answer C); a busy button or an upload's thumbnail shows the ring alone.
+- The rows that said "the ring, read aloud as X" now say "the ring with the words X beside it"
+  (chat-thread History paging, the Intake list, the requester's request page, web review).
+- legal-request: five answered questions added (q.loading-upload-slow-line,
+  q.loading-cards-for-flows-not-built, q.loading-reading-card-close,
+  q.loading-words-while-a-file-opens, q.loading-pages-and-tables).
+- No row changed for LB-342 (Upload v<n> keeps its dialog open) or screen.login.continue (the pen):
+  the code keeps what the book says.
+
+## Round 3 (PR #789, 2026-11-28): every remaining wait, checked against the book
+
+- word.ring: a person's name that waits for the people list shows the ring with "Loading…", never —,
+  No owner or Unassigned (under q.loading-pages-and-tables, answer C: a table or page waits with words).
+  A count before its first answer shows the ring alone, except the Intake list's faint 0.
+- legal-request.r.the-intake-list-counts-what-the-server-counts is unchanged: the code had turned
+  Intake's first count into a ring, against the rule, and was put back to the faint 0.
+- legal-request: three open two-way questions, each recommending what is built:
+  q.loading-counts-before-their-answer, q.loading-download-toast, q.loading-share-title-before-the-name.
+  They run on their defaults until the PM answers.
+- The book missed these: round 3 was built from a code sweep before the rows were written. Written
+  here after a book-vs-code check found the Intake conflict.

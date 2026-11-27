@@ -47,6 +47,7 @@ import { ScrollMore } from '@/clavia/shared/ScrollMore'
 import { mergeBatches, type BatchRead } from '@/clavia/shared/scrollBatches'
 import { NavIcon } from '@/clavia/icons'
 import { ListTable, type ListColumn } from '@/clavia/shared/ListPage'
+import { RingWords } from '@/clavia/shared/Ring'
 import { FilterPop, WaysMenu } from '@/clavia/shared/Menus'
 import { ClaviaQuill } from '@/clavia/Quill'
 import { Face } from '@/clavia/shared/Face'
@@ -328,7 +329,8 @@ export default function IntakeListScreen() {
             <span className="mx-dlg-n">{name}</span>
           </span>
         ) : (
-          <span className="rqv-none">—</span>
+          // someone filed it, but the people are still being read (LB-571)
+          r.submitter_user_id && people.loading ? <RingWords label="Loading…" /> : <span className="rqv-none">—</span>
         )
       },
     },
@@ -444,7 +446,7 @@ export default function IntakeListScreen() {
         anchor={pop.anchor}
         onClose={closePop}
         label={f.label}
-        note={(key === 'assignees' || key === 'submitters') && people.loading ? 'Loading people…' : undefined}
+        loading={(key === 'assignees' || key === 'submitters') && people.loading ? 'Loading people…' : undefined}
         options={choices.map((c) => ({ ...c, on: on.includes(c.key), n: countOf(c.key) }))}
         onToggle={(v) => narrow(key, v)}
       />

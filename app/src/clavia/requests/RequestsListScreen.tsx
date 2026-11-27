@@ -18,6 +18,7 @@ import {
 import ListPage, { type ListColumn, type ListTab } from '@/clavia/shared/ListPage'
 import { ModuleStatus, OwnerCell, fmtDay } from '@/clavia/shared/cells'
 import type { StatusMark } from '@/clavia/icons'
+import { RingWords } from '@/clavia/shared/Ring'
 
 const STATUS_LOOK: Record<ContractStatus, { color: string; mark: StatusMark }> = {
   new: { color: '#9A968E', mark: 'ring' },
@@ -97,7 +98,9 @@ export default function RequestsListScreen() {
   const status = error ? (
     <p className="pb-empty mx-alt">These contracts could not be loaded. Check your connection and try again.</p>
   ) : loading ? (
-    <p className="pb-empty mx-alt">Loading contracts…</p>
+    <div className="pb-loading">
+      <RingWords size="md" label="Loading contracts…" />
+    </div>
   ) : null
 
   return (
@@ -111,6 +114,7 @@ export default function RequestsListScreen() {
       columns={columns}
       tabs={tabs}
       status={status}
+      counting={loading}
       cols="minmax(240px, 2.2fr) minmax(104px, 1fr) minmax(140px, 1fr) minmax(112px, 1fr) minmax(76px, 1fr) 32px"
       searchPlaceholder="Search contracts"
       searchText={(c) =>

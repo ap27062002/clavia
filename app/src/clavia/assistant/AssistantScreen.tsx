@@ -16,6 +16,8 @@
 // The agent needs no DEPLOYMENT for this route: the callables route reaches it from `agentId`
 // alone. It learns what to do from its intake-drafting skill, and builds the draft with its
 // update_draft tool (`Legal Intake | Update Draft`), which stamps the draft with this chat's id.
+import Ring from '@/clavia/shared/Ring'
+import PageLoader from '@/clavia/shared/PageLoader'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
@@ -161,6 +163,8 @@ function Head({ onHide }: { onHide: (hidden: boolean) => void }) {
   const [commenting, setCommenting] = useState(false)
   const filesView = draft?.view
   const title = chatCase?.title ?? draft?.view?.title ?? draft?.title ?? 'New request'
+  // a saved chat still being read: the ring, not "New request" and $0.00 (LB-571)
+  const reading = !!chatCase?.loading && !chatCase.title
   const open = (anchor: HTMLElement, items: MenuEntry[]) => setMenu({ anchor, items })
 
   const titleItems: MenuEntry[] = [
@@ -230,12 +234,12 @@ function Head({ onHide }: { onHide: (hidden: boolean) => void }) {
             open(e.currentTarget, titleItems)
           }}
         >
-          <span className="thread-title-text">{title}</span>
+          <span className="thread-title-text">{reading ? <Ring label="Opening this chat…" /> : title}</span>
           <span className="caret" aria-hidden="true" />
         </button>
         <div className="presence" />
         <div className="thread-cost">
-          <CostButton total={chatCase?.cost ?? 0} />
+          {reading ? <Ring /> : <CostButton total={chatCase?.cost ?? 0} />}
         </div>
         <div className="thread-share">
           {chatCase ? (
@@ -346,6 +350,8 @@ export default function AssistantScreen({ chatId }: {
         <CaseSendWatch onCanSend={setCanSend} />
         {!started && <Opening onStart={begin} />}
         {/* mounted from the start so sendMessage works; shown once the first message is sent */}
+        {/* the chat stays hidden while its access is checked: the ring and words in its place (LB-571) */}
+        {started && hiding && <PageLoader label="Opening this chat…" />}
         <div ref={chatBox} className="cv-copilot-chat relative min-h-0 flex-1" data-own-composer="true" hidden={!started || hiding}>
           <ClaviaAvatars root={chatBox} />
           <SkippedAnswers root={chatBox} />

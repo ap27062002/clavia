@@ -5,10 +5,10 @@
 // they were stored (people's and Clavia's). The only control is the clean copy, which reads it
 // as if every mark were accepted. Compare does not offer it (LB-459 leaves that out).
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
-import { LoaderCircle } from 'lucide-react'
 import { useDocApi } from '@/data'
 import { failureMessage } from '@/data/callable'
 import { readSnapshot, snapshotHtml } from '@/data/docSnapshot'
+import OpeningNote from '@/clavia/shared/OpeningNote'
 
 const EMPTY = 'The edited words came back empty.'
 
@@ -89,9 +89,8 @@ export default function SnapshotView({
     return (
       <>
         {notice}
-        <div className="rqp-live-loading" role="status">
-          <LoaderCircle className="rqp-live-spin" size={22} aria-hidden="true" />
-          <span>Opening the edited words…</span>
+        <div className="rqp-live-loading">
+          <OpeningNote text="Opening the edited words…" />
         </div>
       </>
     )

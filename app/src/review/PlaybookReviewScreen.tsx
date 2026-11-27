@@ -17,6 +17,7 @@ import LibrarySheet from './parts/LibrarySheet'
 import Placeholder from './parts/Placeholder'
 import PlaybookClauseSheet from './parts/PlaybookClauseSheet'
 import ReviewHead from './parts/ReviewHead'
+import RunProgressCard, { runCardLabel } from './parts/RunProgressCard'
 import RunStatusBar from './parts/RunStatusBar'
 import { ACCEPTED_IN_DOCUMENT, type SuggestionActions, UNDO_CHANGED_SINCE } from './parts/SuggestionCard'
 import { useAppliedClauses, useDismissedClauses } from './session/useAppliedAndDismissed'
@@ -204,6 +205,12 @@ function ReviewBody({
       ].join(':')
     : ''
 
+  // the prototype's loading card while a run has judged nothing yet (LB-571, 2026-11-17): it takes
+  // the whole pane, as the prototype's does, and gives way to the list once the first verdict lands
+  if (isRunning && finishedCount === 0) {
+    return <RunProgressCard label={runCardLabel(host.source().title, review.playbookName)} />
+  }
+
   return (
     <>
       <ReviewHead
@@ -270,6 +277,7 @@ function ReviewBody({
           }}
           openClauseId={openClauseId}
           renderDetail={renderDetail}
+          runLabel={runCardLabel(host.source().title, review.playbookName)}
           scrollKey={session.reviewKey}
           viewPlaybookClause={(clauseId) =>
             hasPlaybookClause(clauseId) ? () => { onViewPlaybookClause(clauseId) } : undefined

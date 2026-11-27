@@ -3,13 +3,13 @@
 // a sign-in fails, and every sign-in run in a pop-up (r.signs-in-as-the-pm-settles). Drawn by the
 // login page (routes/Login.tsx) when it opens inside the sidebar.
 
+import { RingWords } from '@/clavia/shared/Ring'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 
 import WordSignIn, { type WordSignInProvider } from '@/word/WordSignIn'
 import { appBase } from '@/lib/appBase'
 
-import { LoaderCircle } from 'lucide-react'
 import { getApiUserContext } from '@unifyapps/app-builder-sdk/hooks/user'
 
 import { SidebarNotConnected } from '../GoogleDocsPane'
@@ -136,7 +136,7 @@ export default function GoogleDocsSignIn({
   if (connected === undefined) {
     return (
       <div className="flex h-dvh items-center justify-center text-muted-foreground">
-        <LoaderCircle className="size-5 animate-spin" aria-label="Connecting to Google Docs" />
+        <RingWords size="md" label="Connecting to Google Docs…" />
       </div>
     )
   }

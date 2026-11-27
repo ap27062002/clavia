@@ -30,13 +30,6 @@
 .sk-badge svg { width: 12px; height: 12px; }
 .sk-badge--you { background: #FEF0E7; color: #B54708; }
 
-.sk-spin {
-  display: inline-block; width: 20px; height: 20px; box-sizing: border-box;
-  border: 2px solid var(--sm-line-2); border-top-color: var(--sm-brand); border-radius: 50%;
-  animation: sk-spin .8s linear infinite;
-}
-@keyframes sk-spin { to { transform: rotate(360deg); } }
-
 .sk-menu {
   position: absolute; z-index: 5; top: calc(100% + 4px); right: 0; min-width: 160px; padding: 4px;
   display: flex; flex-direction: column; border: 1px solid var(--sm-line-2); border-radius: 10px; background: var(--cv-surface);

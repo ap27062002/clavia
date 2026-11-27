@@ -5,7 +5,7 @@
 
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { LoaderCircle } from 'lucide-react'
+import Ring from '@/clavia/shared/Ring'
 import type { WaitingFor } from '@/lib/waitingTab'
 
 const SAID: Record<WaitingFor, { title: string; line: string }> = {
@@ -29,7 +29,7 @@ export default function OpeningPage({ what }: { what: WaitingFor }) {
 
   return (
     <main className="flex min-h-dvh flex-col items-center justify-center gap-3 p-6 text-center" aria-busy={!stale}>
-      {!stale && <LoaderCircle className="size-6 animate-spin text-muted-foreground" aria-hidden />}
+      {!stale && <Ring size="md" />}
       <p className="text-base font-medium text-foreground">{stale ? 'This is taking too long.' : said.title}</p>
       <p className="max-w-sm text-sm text-muted-foreground">{stale ? 'Go back to the request and try again.' : said.line}</p>
       {stale && (

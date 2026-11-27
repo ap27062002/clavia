@@ -188,7 +188,7 @@ sources:
   - pm:answers.md "4> yes"
   - proto:src/modules-work.js "['Finding the parties, dates and governing law', law || r.counterparty || '']];"
   - proto:src/modules-work.js "['Checking approval rules', (typeof mxApprovalRules"
-  - fe:clavia/shared/waitCards.ts "{ label: 'Finding the parties, dates and governing law', meta: counterparty || undefined },"
+  - fe:clavia/shared/waitCards.ts "{ label: 'Finding the parties, dates and governing law', meta: law || counterparty || undefined },"
   - fe:clavia/shared/waitCards.ts "{ label: 'Checking approval rules', meta: 'none' },"
   - fe:clavia/intake/RequestPage.tsx "const addingHere = adding && adding.requestId === r.id && doc && !docHidden && !workHere ? adding : null"
   - fe:clavia/intake/UploadVersionDialog.tsx "onRetry={() => void go(run)}"

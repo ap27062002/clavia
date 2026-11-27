@@ -6,7 +6,7 @@
 // A failed make keeps the file on show and says why, with Try again. When the file cannot be
 // fetched or drawn, the viewer says why and `fallback` (the version's words) shows under it (LB-580).
 // While a Word file is on its way (its revision read, or one being made because the version has none
-// of its own), the pane waits on "Opening the document…" rather than showing the plain words first
+// of its own), the pane waits on its ring ("Opening the document…" to a screen reader) rather than showing the plain words first
 // and the styled page seconds later; past WORD_WAIT_MS the words show meanwhile, under a line.
 //
 // The version on show is never drawn as Word when it is the signed copy: signing comes back as a
@@ -22,6 +22,7 @@ import { downloadName, showsSignedCard, type LiveVersion } from '@/clavia/intake
 import { docxChoice, forgetMade, liveDocOf, paneBody, slowAfter, UPDATING_LINE, useVersionDocx, WHILE_MADE_LINE, wordsWhileMade, type DocxChoice } from '@/clavia/intake/versionDocx'
 import { versionInWord } from '@/clavia/intake/wordSessions'
 import { DocxView, isDocxFailure, type DocxViewState } from '@/clavia/shared/docxView/DocxView'
+import OpeningNote from '@/clavia/shared/OpeningNote'
 
 export default function VersionDocxView({
   doc,
@@ -159,8 +160,8 @@ export default function VersionDocxView({
         // the Word file is slow to make: its words meanwhile, swapped for the file once it is drawn
         whileMade
       ) : (
-        <div className="docx-view docx-view--note" data-state="loading" role="status" aria-busy>
-          <p className="docx-preview-note">Opening the document…</p>
+        <div className="docx-view docx-view--note" data-state="loading" aria-busy>
+          <OpeningNote text="Opening the document…" />
         </div>
       )}
     </>

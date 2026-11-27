@@ -80,6 +80,7 @@ import {
 } from '@/clavia/playbooks/playbookListRules'
 import { PlaybookDownload } from '@/clavia/playbooks/downloadPlaybook'
 import { toast } from 'sonner'
+import Ring, { RingWords } from '@/clavia/shared/Ring'
 
 // the playbook chat made ready while the list is on screen (CopilotWarm)
 const CopilotWarm = lazyWithReload(() => import('@/clavia/playbooks/CopilotWarm'))
@@ -215,7 +216,8 @@ export default function PlaybooksListScreen() {
         num: true,
         // a dash while the one clause read is out, when it failed or was cut: never a
         // number that may be wrong
-        render: (p) => p.clauseCount,
+        // still being counted: the ring, not the dash a failed count shows (LB-571)
+        render: (p) => (p.clauseCount === '—' && countsLoading ? <Ring label="Counting…" /> : p.clauseCount),
         sortValue: (p) => (p.clauseCount === '—' ? -1 : p.clauseCount),
       },
       {
@@ -336,7 +338,9 @@ export default function PlaybooksListScreen() {
   const statusLine = error ? (
     <p className="pb-empty mx-alt">{listErrorLine(error)}</p>
   ) : loading ? (
-    <p className="pb-empty mx-alt">Loading playbooks…</p>
+    <div className="pb-loading">
+      <RingWords size="md" label="Loading playbooks…" />
+    </div>
   ) : null
   // what the table could not show: a cut read, a failed or cut clause count
   const notes = error || loading
@@ -408,6 +412,7 @@ export default function PlaybooksListScreen() {
       where={ofStatus}
       tabCount={(t) => rows.filter((r) => ofStatus(r) && (allTabs.find((x) => x.key === t.key)?.match(r) ?? true)).length}
       status={statusLine}
+      counting={loading}
       // the Playbooks page's own search box says just this ("Search artifacts..." is a hidden one)
       searchPlaceholder="Search"
       searchText={(p) => [p.name, p.ownerName, p.description].filter(Boolean).join(' ')}

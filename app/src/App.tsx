@@ -185,7 +185,7 @@ export default function App() {
             <Route
               path="/assistant"
               element={
-                <Suspense fallback={<div className="flex h-full items-center justify-center p-8">Opening the assistant…</div>}>
+                <Suspense fallback={<PageLoader label="Opening the assistant…" />}>
                   <AssistantScreen />
                 </Suspense>
               }

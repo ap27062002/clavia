@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import {
+  FINISH_FADE_MS,
+  FINISH_GONE_MS,
+  FINISH_HOLD_MS,
   SLOW_AFTER_MS,
   dummyCount,
   failRun,
@@ -169,16 +172,6 @@ describe('runWork', () => {
   })
 })
 
-describe('dummyCount', () => {
-  it('is the same for the same seed, and inside its range', () => {
-    expect(dummyCount('a:0:a:2:clauses', 8, 24)).toBe(dummyCount('a:0:a:2:clauses', 8, 24))
-    for (const seed of ['x', 'y', 'doc-1:0:doc-1:1', '']) {
-      const n = dummyCount(seed, 1, 12)
-      expect(n).toBeGreaterThanOrEqual(1)
-      expect(n).toBeLessThanOrEqual(12)
-    }
-  })
-})
 
 describe('words', () => {
   it('counts as the prototype does', () => {
@@ -187,5 +180,24 @@ describe('words', () => {
     expect(sizeSaid(420)).toBe('1 KB')
     expect(sizeSaid(48_000)).toBe('48 KB')
     expect(sizeSaid(2_400_000)).toBe('2.4 MB')
+  })
+})
+
+describe('a finished card goes as the prototype’s leave() does', () => {
+  it('holds 400 ms, fades 250 ms, and is gone at 650 ms', () => {
+    expect(FINISH_HOLD_MS).toBe(400)
+    expect(FINISH_FADE_MS).toBe(250)
+    expect(FINISH_GONE_MS).toBe(650)
+  })
+})
+
+describe('dummyCount', () => {
+  it('is the same for the same seed, and inside its range', () => {
+    expect(dummyCount('a:0:a:2:clauses', 8, 24)).toBe(dummyCount('a:0:a:2:clauses', 8, 24))
+    for (const seed of ['x', 'y', 'doc-1:0:doc-1:1', '']) {
+      const n = dummyCount(seed, 1, 12)
+      expect(n).toBeGreaterThanOrEqual(1)
+      expect(n).toBeLessThanOrEqual(12)
+    }
   })
 })

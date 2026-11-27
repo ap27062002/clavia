@@ -8,6 +8,7 @@ import { useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNod
 import { createPortal } from 'react-dom'
 import { DialogEscapeOwner } from './ClaviaDialog'
 import { onPressInFrame } from '@/lib/menuOutside'
+import { RingNote } from './Ring'
 
 /** Which control a menu is open under, as state a button can own. */
 export function useMenuAnchor() {
@@ -350,6 +351,7 @@ export function PeopleMenu({
   search,
   rows,
   empty,
+  loading,
   remove,
   onPick,
   onClose,
@@ -366,6 +368,8 @@ export function PeopleMenu({
   search?: string
   rows: PersonRow[]
   empty: string
+  /** Set while the people are still on their way: a ring stands where `empty` would (it is what a screen reader hears). */
+  loading?: string
   remove?: { label: string; run: () => void }
   onPick: (key: string) => void
   onClose: () => void
@@ -413,7 +417,11 @@ export function PeopleMenu({
       ) : null}
       <div className="mx-ap-list" role="listbox">
         {shown.length === 0 ? (
-          <div className="mx-ap-none">{rows.length === 0 ? empty : `No one matches “${query.trim()}”`}</div>
+          rows.length === 0 && loading ? (
+            <RingNote label={loading} />
+          ) : (
+            <div className="mx-ap-none">{rows.length === 0 ? empty : `No one matches “${query.trim()}”`}</div>
+          )
         ) : (
           shown.map((p) => (
             <button
@@ -486,7 +494,7 @@ const BOX_TICK = (
  * One field's choices as the prototype's filter panel (modules.js mxFilterPop / mxViewPop,
  * `mx-fpop is-one`): a box per option, ticked when it is on. A filter stays open while you
  * tick; `one` (a view) closes on the pick. `note` stands in for the list when there is
- * nothing to choose from yet.
+ * nothing to choose from yet; `loading` (what a screen reader hears) draws the ring instead.
  */
 export function FilterPop({
   anchor,
@@ -496,6 +504,7 @@ export function FilterPop({
   onClose,
   one = false,
   note,
+  loading,
 }: {
   anchor: HTMLElement
   label: string
@@ -504,6 +513,7 @@ export function FilterPop({
   onClose: () => void
   one?: boolean
   note?: string
+  loading?: string
 }) {
   const el = usePopover(anchor, onClose, false)
   return createPortal(
@@ -516,14 +526,12 @@ export function FilterPop({
       onKeyDown={(e) => arrowKeys(e, '.mx-fpop-opt')}
     >
       <div className="mx-fpop-secs">
-        {note ? (
+        {loading || note ? (
           // wrapped in `.mx-fpop-sec` so the "Nothing matches" pseudo-element
-          // (`.mx-fpop-secs:not(:has(.mx-fpop-sec))::after`) does not draw over a real note —
-          // "Loading…" and "Nothing matches" showing at once (LB-880). The same wrap
-          // RepositoryDocumentPage's switcher list already uses for its own "Loading…".
-          <div className="mx-fpop-sec">
-            <div className="mx-ap-none">{note}</div>
-          </div>
+          // (`.mx-fpop-secs:not(:has(.mx-fpop-sec))::after`) does not draw over the ring or a
+          // real note — a wait and "Nothing matches" showing at once (LB-880). The same wrap
+          // RepositoryDocumentPage's switcher list already uses for its own wait.
+          <div className="mx-fpop-sec">{loading ? <RingNote label={loading} /> : <div className="mx-ap-none">{note}</div>}</div>
         ) : (
           <div className="mx-fpop-sec">
             {options.map((o) => (

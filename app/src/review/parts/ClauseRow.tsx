@@ -1,4 +1,4 @@
-import { ChevronRight, Loader2 } from 'lucide-react'
+import { ChevronRight } from 'lucide-react'
 
 import { POSITION_LABEL } from '../labels'
 import type { ReviewedClause } from '../types'
@@ -7,7 +7,8 @@ import ClauseMark from './ClauseMark'
 /**
  * One clause in the list, as www's ClauseRow draws it: its 18px mark, its title in text-sm
  * regular, and a 12px chevron that turns as the row opens. A clause still waiting for its verdict
- * shows a spinner in the mark's place and a shimmering title. A clause with nothing to open but a
+ * shows the prototype's row spinner in the mark's place and its title as is (the wait follows the
+ * prototype, LB-571, 2026-11-17). A clause with nothing to open but a
  * playbook clause to read ends in "View playbook clause" instead. Styles in review.css,
  * `.word-rv-row*`.
  */
@@ -32,8 +33,9 @@ export default function ClauseRow({
   const content = (
     <>
       {isAnalysing ? (
-        <span aria-label="Analyzing" className="word-rv-spinner" role="img">
-          <Loader2 aria-hidden className="animate-spin" />
+        <span className="word-rv-spinner">
+          {/* the prototype's row spinner, .jv-rowspin (LB-571, 2026-11-17) */}
+          <span aria-label="Analyzing" className="word-rv-rowspin" role="img" />
         </span>
       ) : (
         <ClauseMark label={POSITION_LABEL[clause.position]} position={clause.position} />

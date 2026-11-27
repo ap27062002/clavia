@@ -22,6 +22,7 @@
 // The audience is the app's own rule (see `@/data/playbookAccess`): the platform's role
 // lets every user of the app read every row, so the screens are what hide a playbook.
 import { useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import Ring, { RingNote } from '@/clavia/shared/Ring'
 import { toast } from 'sonner'
 
 import {
@@ -425,7 +426,7 @@ export default function PublishPlaybookDialog({
                         aria-disabled={!canPublish || undefined}
                         onClick={canPublish ? () => void run() : undefined}
                       >
-                        {busy && <span className="pbp-spin" aria-hidden="true" />}
+                        {busy && <Ring />}
                         {busy ? 'Publishing…' : published ? 'Publish Changes' : 'Publish'}
                       </button>
                     </TooltipTrigger>
@@ -785,7 +786,7 @@ function RestrictedPanel({
               }}
             >
               {options.length === 0 ? (
-                <p className="pbp-list-empty">{isSearching ? 'Loading options...' : 'No options found'}</p>
+                isSearching ? <RingNote label="Loading options..." /> : <p className="pbp-list-empty">No options found</p>
               ) : (
                 options.map((u) => {
                   const on = picked.includes(u.id)

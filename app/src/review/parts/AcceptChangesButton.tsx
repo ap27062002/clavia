@@ -1,5 +1,5 @@
-import { Loader2 } from 'lucide-react'
 import { useState } from 'react'
+import Ring from '@/clavia/shared/Ring'
 
 import { useHostKind } from '@/documentHost/context'
 
@@ -33,7 +33,7 @@ export default function AcceptChangesButton({
     <div className="flex flex-col items-start gap-1.5">
       {/* www AcceptChangesButton: the xs neutral outline Button, "Accept changes" or "Undo" */}
       <button className="word-rv-outline-button" disabled={isBusy} onClick={() => void press()} type="button">
-        {isBusy ? <Loader2 aria-hidden className="animate-spin" /> : null}
+        {isBusy ? <Ring className="size-3!" /> : null}
         {state === 'accept' ? 'Accept changes' : 'Undo'}
       </button>
       {message ? (

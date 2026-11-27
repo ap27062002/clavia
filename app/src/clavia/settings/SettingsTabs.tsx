@@ -5,8 +5,9 @@
 // opens the platform's connect page (dec.2026-11-16.connector-levels). Download, on the Add-In card,
 // saves the Word add-in's manifest for this app's address (addInDownload.ts), with no backend.
 import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { RingNote, RingWords } from '@/clavia/shared/Ring'
 import { ADD_IN_TEXT, canMakeAddInFile, downloadAddInFile } from './addInDownload'
-import { useCompanyName } from '@/data/intakeRecords'
+import { useCompanyName, useIntakeSettings } from '@/data/intakeRecords'
 import { useSaveProfileField, useUserProfile } from '@/data/userProfile'
 import { useSaveSettingsField } from '@/data/saveSettings'
 import { isLegalAdmin } from '@/data/members'
@@ -102,6 +103,7 @@ function useSavedBox<F extends string>(field: F, stored: string, save: (field: F
 
 export function GeneralTab({ name }: { name: string }) {
   const company = useCompanyName()
+  const companyLoading = useIntakeSettings().loading
   const { profile, loading } = useUserProfile()
   const save = useSaveProfileField()
   const fullName = useSavedBox('fullName', profile.fullName, save)
@@ -118,6 +120,12 @@ export function GeneralTab({ name }: { name: string }) {
     <div className="sm-general">
       <section className="sm-sec">
         <h2 className="sm-sec-t">Profile</h2>
+        {/* the profile still on its first read: the ring and its words, not empty boxes (LB-571) */}
+        {loading ? (
+          <div className="sm-sec-b">
+            <RingNote label="Loading your profile…" />
+          </div>
+        ) : (
         <div className="sm-sec-b">
           <div className="sm-row">
             <span className="sm-row-l">Avatar</span>
@@ -161,6 +169,7 @@ export function GeneralTab({ name }: { name: string }) {
             </p>
           )}
         </div>
+        )}
       </section>
 
       {/* the company name, saved by Legal Intake | Save Settings (LB-629) */}
@@ -168,7 +177,7 @@ export function GeneralTab({ name }: { name: string }) {
         <h2 className="sm-sec-t is-strong">Workspace</h2>
         <div className="sm-rows">
           <Row label="Company name" htmlFor="sm-company">
-            <TextBox id="sm-company" placeholder="Enter company name" disabled={!admin} {...companyBox} />
+            {companyLoading ? <RingWords label="Loading…" /> : <TextBox id="sm-company" placeholder="Enter company name" disabled={!admin} {...companyBox} />}
           </Row>
           {companyBox.failed && (
             <p className="sm-error" role="alert">
@@ -198,7 +207,7 @@ function ConnectorStatus({ state, onConnect }: { state: ConnectorState; onConnec
       </button>
     )
   if (state === 'ask-admin') return <span className="sm-conn-state">{CONNECTOR_TEXT.notConnected}</span>
-  if (state === 'loading') return <span className="sm-conn-spin" role="status" aria-label={CONNECTOR_TEXT.checking} />
+  if (state === 'loading') return <RingWords label={CONNECTOR_TEXT.checking} />
   return null
 }
 

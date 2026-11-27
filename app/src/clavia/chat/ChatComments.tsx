@@ -13,6 +13,7 @@ import { useUserNames } from '@/data/users'
 import { useSignedInUser } from '@/data/signedInUser'
 import { chatAge } from '@/clavia/history/chatAge'
 import { TRASH_ICON } from '@/clavia/intake/CommentsPane'
+import { RingNote } from '@/clavia/shared/Ring'
 
 const COMMENT_IC = (
   <svg className="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -63,7 +64,7 @@ export function ChatCommentsPanel({
   // the chat's people: its owner and everyone given a role on it
   const { mappings } = useChatRoleMappings(caseId)
   const members = [...new Set([ownerId, ...peopleGrants(mappings).map((g) => g.principalId)].filter((id): id is string => !!id))]
-  const { names } = useUserNames([...members, ...comments.map((c) => c.ownerUserId)])
+  const { names, loading: namesLoading } = useUserNames([...members, ...comments.map((c) => c.ownerUserId)])
   const [text, setText] = useState('')
   const [sending, setSending] = useState(false)
 
@@ -91,7 +92,8 @@ export function ChatCommentsPanel({
 
   let list
   if (error) list = <p className="cc-state">Something went wrong</p>
-  else if (loading) list = <p className="cc-state" role="status">Loading…</p>
+  // the comments, then their writers' names: never "Unknown user" for a name still being read (LB-571)
+  else if (loading || (namesLoading && comments.length > 0)) list = <RingNote label="Loading the comments…" />
   else if (!comments.length)
     list = (
       <div className="cc-empty">

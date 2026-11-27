@@ -61,11 +61,13 @@ import { groupAnswers, linesReachBack, oneFeed, signedInAs } from './requesterFe
 import { whoHasIt } from './whoHasIt'
 import { Face } from '@/clavia/shared/Face'
 import EmptyState from '@/clavia/shared/EmptyState'
+import PageLoader from '@/clavia/shared/PageLoader'
 import { Tile } from '@/clavia/shared/cells'
 import { useOneAtATime } from '@/clavia/shared/oneAtATime'
 import { documentsState, sentAnswer } from './requesterAnswers'
 import { requesterSigning } from './envelopeCard'
 import { keepFrom } from './intakeUrl'
+import { RingNote } from '@/clavia/shared/Ring'
 
 /** How many older pages the requester view reads on its own, looking for a first message. */
 const AUTO_READS = 4
@@ -207,10 +209,9 @@ export default function RequesterPortal() {
   // message to the actual requester for a moment.
   if (loading || me.loading) {
     return (
-      <div className="cv-app rqo" style={{ minHeight: '100vh' }}>
-        <main className="rqo-page">
-          <p className="rqo-none">Loading your request…</p>
-        </main>
+      // one ring in the middle of the page, nothing else drawn until the reads answer
+      <div className="cv-app rqo" style={{ minHeight: '100vh', display: 'flex' }}>
+        <PageLoader label="Loading your request…" />
       </div>
     )
   }
@@ -556,7 +557,7 @@ export default function RequesterPortal() {
                 actions={[{ label: 'Try again', onClick: retryDocs }]}
               />
             ) : docsShow === 'loading' ? (
-              <p className="rqo-none">Loading the documents…</p>
+              <RingNote label="Loading the documents…" />
             ) : docsShow === 'list' ? (
               docRows.map((d) => {
                 const versions = (versionRows ?? []).filter((v) => v.document === d.id)
@@ -595,7 +596,7 @@ export default function RequesterPortal() {
                 actions={[{ label: 'Try again', onClick: retryMessages }]}
               />
             ) : !activityRows || (said.length === 0 && (activityLoading || autoPending)) || (commentsLoading && comments.length === 0 && !commentsError) ? (
-              <p className="rqp-empty">Loading the messages…</p>
+              <RingNote label="Loading the messages…" />
             ) : (
               feed.length === 0 &&
               !commentsError && (

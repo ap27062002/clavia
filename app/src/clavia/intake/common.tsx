@@ -11,6 +11,7 @@
 //     with `failureMessage`.
 //   * The UI keeps its four statuses (plus Cancelled). The legal object has more — the
 //     mapping both ways is `fromLegalStatus` / `toLegalStatus` in the data layer.
+import { RingWords } from '@/clavia/shared/Ring'
 import { toast } from 'sonner'
 import {
   ENTITY,
@@ -768,11 +769,12 @@ export function DealOwnerButton({
 }) {
   const { anchor, toggle, close } = useMenuAnchor()
   const name = personName(people, userId)
+  const waiting = !name && !!userId && people.loading
   return (
     <>
       {cell ? (
         <CellPick disabled={busy} popup="listbox" label={name ? `The deal is owned by ${name}. Change` : 'Set the deal owner'} onClick={toggle}>
-          <CellWho name={name} none="No owner" />
+          <CellWho name={name} none="No owner" waiting={waiting} />
         </CellPick>
       ) : (
       <button
@@ -784,7 +786,7 @@ export function DealOwnerButton({
         onClick={toggle}
       >
         {name ? <Face name={name} className="pb-av" /> : null}
-        {name ? <span className="pb-owner-n">{name}</span> : <span className="mx-atty-t">No owner</span>}
+        {name ? <span className="pb-owner-n">{name}</span> : waiting ? <RingWords label="Loading…" /> : <span className="mx-atty-t">No owner</span>}
         <span className="mx-atty-chev">
           <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
             <path d="M4.5 6.5 8 10l3.5-3.5" />
@@ -798,7 +800,8 @@ export function DealOwnerButton({
           onClose={close}
           label="Set the deal owner"
           head={name ? `${name} owns the deal` : 'The deal has no owner'}
-          empty={people.loading ? 'Loading people…' : 'Nobody to choose from yet.'}
+          empty="Nobody to choose from yet."
+          loading={people.loading ? 'Loading people…' : undefined}
           rows={people.users.map((u) => ({ key: u.id, name: u.name, on: u.id === userId, face: <Face name={u.name} className="pb-av mx-ap-av" /> }))}
           onPick={(uid) => onPick(uid, people.byId.get(uid)?.name ?? uid)}
           // An empty string is how the field stores nobody — the key stays, which is what the
@@ -814,8 +817,10 @@ export function DealOwnerButton({
  * Who has it, and a picker of the app's users to give it to. Never prints a raw id: the
  * name the request stored is shown, then the user's own name.
  */
-/** A person as a detail row shows one: a face and the name (and a quiet sub-label), or a quiet word for nobody. */
-export function CellWho({ name, sub, none }: { name: string | null | undefined; sub?: string; none: string }) {
+/** A person as a detail row shows one: a face and the name (and a quiet sub-label), or a quiet word for nobody.
+ *  `waiting`: someone is set but the people are still being read, so the ring, not `none` (LB-571). */
+export function CellWho({ name, sub, none, waiting }: { name: string | null | undefined; sub?: string; none: string; waiting?: boolean }) {
+  if (!name && waiting) return <RingWords label="Loading…" />
   return name ? (
     <span className="rqv-who">
       <Face name={name} className="pb-av rqv-av" />
@@ -830,6 +835,7 @@ export function CellWho({ name, sub, none }: { name: string | null | undefined; 
 export function AssigneeButton({ r, people, cell }: { r: RequestRow; people: People; /** drawn as a detail row's value (`CellPick`) */ cell?: boolean }) {
   const { assign, isPending } = useAssign()
   const name = personName(people, r.assignee_user_id, r.assignee_name)
+  const waiting = !name && !!r.assignee_user_id && people.loading
   // a legal admin only (canAssign); anyone else sees who has it and cannot change it
   const me = useSignedInUser()
   const may = canAssign(me)
@@ -844,7 +850,7 @@ export function AssigneeButton({ r, people, cell }: { r: RequestRow; people: Peo
           title={may || me.loading ? undefined : 'Only a legal admin can assign a request'}
           onClick={toggle}
         >
-          <CellWho name={name} none="Unassigned" />
+          <CellWho name={name} none="Unassigned" waiting={waiting} />
         </CellPick>
       ) : (
       <button
@@ -857,7 +863,7 @@ export function AssigneeButton({ r, people, cell }: { r: RequestRow; people: Peo
         onClick={toggle}
       >
         {name ? <Face name={name} className="pb-av" /> : null}
-        {name ? <span className="pb-owner-n">{name}</span> : <span className="mx-atty-t">Unassigned</span>}
+        {name ? <span className="pb-owner-n">{name}</span> : waiting ? <RingWords label="Loading…" /> : <span className="mx-atty-t">Unassigned</span>}
         <span className="mx-atty-chev">
           <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
             <path d="M4.5 6.5 8 10l3.5-3.5" />
@@ -911,12 +917,9 @@ function AssigneeMenu({
       label="Assign an attorney"
       search="Assign to…"
       empty={
-        people.loading || sideLoading
-          ? 'Loading people…'
-          : sideError
-            ? 'Could not read who is on the legal side. Try again later.'
-            : 'Nobody on the legal side to choose from yet.'
+        sideError ? 'Could not read who is on the legal side. Try again later.' : 'Nobody on the legal side to choose from yet.'
       }
+      loading={people.loading || sideLoading ? 'Loading people…' : undefined}
       rows={rows.map((p) => ({ key: p.id, name: p.name, on: p.on, you: p.you, why: p.why, after: p.after, face: <Face name={p.name} className="pb-av mx-ap-av" /> }))}
       note={sidePartial ? 'Some teams could not be read, so someone on the legal side may be missing.' : undefined}
       onPick={(id) => void assign(r, people.byId.get(id) ?? null)}

@@ -30,6 +30,7 @@ import { NO_WORD_FOR_REDLINE, pdfComparison, readDocuments, shortTitle, showsSig
 import { versionLocked } from '@/clavia/intake/versionDoc'
 import { needsOwnDoc, ownDocLine, useVersionDocs } from '@/clavia/intake/ownVersionDoc'
 import EmptyState from '@/clavia/shared/EmptyState'
+import PageLoader from '@/clavia/shared/PageLoader'
 import { Tip } from '@/clavia/shared/Tip'
 import { useEmailOutlookButton } from '@/clavia/intake/useEmailOutlookButton'
 import word from '@/clavia/icons/brand/word.svg'
@@ -110,7 +111,7 @@ export default function RequestDocumentArtifact({ documentId, requestNumber }: {
     if (error || docsError) {
       return <EmptyState size="box" tone="error" title="This document could not be loaded" line={failureMessage(error ?? docsError, 'Try again in a moment.')} />
     }
-    if (loading || docsLoading || (r && !docRows) || signedIn.loading) return <div className="pbv-gone">Opening…</div>
+    if (loading || docsLoading || (r && !docRows) || signedIn.loading) return <PageLoader label="Opening…" />
     // q.legal-document-chat-edits-panel-document-gone: built as the recommended option
     if (!r || !doc || !ver) {
       return (

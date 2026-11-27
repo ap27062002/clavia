@@ -4,8 +4,8 @@
 // open (./googleAskAccess.ts); Apply on a proposal's card goes through the Google host, which
 // writes a Google suggestion in the person's name. It never changes the document itself.
 
+import { RingWords } from '@/clavia/shared/Ring'
 import { useEffect, useState } from 'react'
-import { LoaderCircle } from 'lucide-react'
 
 import type { AskPlace } from '@/ask/AskScreen'
 import { allCards } from '@/ask/clauseCard/cardStore'
@@ -111,7 +111,7 @@ export default function GoogleAsk({ transport }: { transport: DocsTransport | un
   if (!place) {
     return (
       <div className="flex h-full flex-1 items-center justify-center text-muted-foreground">
-        <LoaderCircle className="size-5 animate-spin" aria-label="Loading" />
+        <RingWords size="md" label="Loading…" />
       </div>
     )
   }

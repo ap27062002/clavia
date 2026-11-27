@@ -3,7 +3,8 @@
 // tab instead, it just says so.
 
 import { useEffect, useState } from 'react'
-import { CheckCircle2, LoaderCircle } from 'lucide-react'
+import { CheckCircle2 } from 'lucide-react'
+import Ring from '@/clavia/shared/Ring'
 
 import { reportSignedIn } from '@/word/office'
 
@@ -23,7 +24,7 @@ export default function SignedInPage() {
   return (
     <main className="flex min-h-dvh flex-col items-center justify-center gap-3 p-6 text-center">
       {state === 'sending' ? (
-        <LoaderCircle className="size-6 animate-spin text-muted-foreground" aria-hidden />
+        <Ring size="md" />
       ) : (
         <CheckCircle2 className="size-6 text-emerald-600" aria-hidden />
       )}

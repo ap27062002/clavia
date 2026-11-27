@@ -25,8 +25,8 @@ import { ComparePendingRow, CompareWorkCard, PaneWorkCard } from '@/clavia/intak
 import { ReadingCard } from '@/clavia/intake/ReadingCard'
 import { WAIT, pickedFor, readWork, uploadDocWork, uploadWhy, type Work } from '@/clavia/shared/waitCards'
 import type { UploadedFile } from '@unifyapps/app-builder-sdk/hooks/upload'
+import { FINISH_GONE_MS, failRun, finishRun, retryRun, startRun, type WorkRun } from '@/clavia/shared/workingSteps'
 import { useMqttSubscribe } from '@unifyapps/app-builder-sdk'
-import { FINISH_HOLD_MS, failRun, finishRun, retryRun, startRun, type WorkRun } from '@/clavia/shared/workingSteps'
 import type { LiveDocHandle } from '@/clavia/intake/LiveDocEditor'
 // the editor's parts load only with DOCUMENT_EDITING on (./editorParts)
 import { DocxPreview, LiveDocEditor, SnapshotView, preloadEditorParts, useEditorPartsReady } from '@/clavia/intake/editorParts'
@@ -223,6 +223,8 @@ import { remoteDocs, type RemoteDocs } from './remoteDocs'
 import { LEGAL_INTAKE_DOCUSIGN_CALL, openDocuSignTab, sendBindingFor, useDocuSignHandoff, useEnvelopeAction, useEnvelopeSync, useSendForSignature } from '@/data/signing'
 import type { LegalEnvelope } from '@/data/intakeRecords'
 import { Tip } from '@/clavia/shared/Tip'
+import { RingNote } from '@/clavia/shared/Ring'
+import OpeningNote from '@/clavia/shared/OpeningNote'
 import { useEmailOutlookButton } from './useEmailOutlookButton'
 import { withoutDeleted } from './deletedDocs'
 import { dealTeamPowers } from './dealTeamAccess'
@@ -1340,7 +1342,7 @@ export default function RequestPage() {
       )
       // every step ticked, with its counts, a moment before the card goes
       setComparing((c) => (c && c.run === run ? { ...c, run: finishRun(run) } : c))
-      later(() => setComparing((c) => (c && c.run.done ? null : c)), FINISH_HOLD_MS)
+      later(() => setComparing((c) => (c && c.run.done ? null : c)), FINISH_GONE_MS)
     } catch (failure) {
       const why = failureMessage(failure, 'Legal Document | Compare did not finish.')
       // a version added before editing was ready has no editable text to compare
@@ -2523,7 +2525,7 @@ export default function RequestPage() {
     if (refusedDocx) toast.error(refusedDocx)
     if (!docx.length) return
     const side = sideOf(cpName, '')
-    const workOf = (f: { name: string; size: number }) => uploadDocWork(f, side || null, cpName)
+    const workOf = (f: { name: string; size: number }) => uploadDocWork(f, side || null, cpName, r.governing_law || null)
     const count = 3
     const show = (work: Work, run: WorkRun, retry?: () => void, drop?: () => void) => setAdding({ requestId: r.id, work, run, retry, drop })
     // a failure: red on the card when it is on show (and the run stops there), else a toast
@@ -2579,7 +2581,7 @@ export default function RequestPage() {
       }
       // every file in: each step ticked a moment, then the card goes
       setAdding((a) => (a ? { ...a, run: finishRun(a.run) } : a))
-      later(() => setAdding((a) => (a?.run.done ? null : a)), FINISH_HOLD_MS)
+      later(() => setAdding((a) => (a?.run.done ? null : a)), FINISH_GONE_MS)
       // An uploaded .docx's own comments are stored before Add Document answers, so they are
       // read again too — or the pane says "No comments yet" until a reload.
       refresh(ENTITY.legalDocument, ENTITY.legalActivity, ENTITY.legalRequest, ENTITY.legalComment)
@@ -2604,6 +2606,9 @@ export default function RequestPage() {
       }
       await addEach(results, pickedFor(files, results))
     }
+    // with the document pane shut (or a compare's card in it) the card has no place to stand:
+    // a toast says the reading began, as the prototype's takeFile does
+    if (!doc || docHidden || compareShown.current) docx.forEach((f) => toast(`Reading ${f.name}…`))
     await uploadAll(docx)
   }
 
@@ -2652,7 +2657,7 @@ export default function RequestPage() {
         )}
       </div>
     )
-  const who = (name: string | null, sub?: string) => <CellWho name={name} sub={sub} none="Unassigned" />
+  const who = (name: string | null, sub?: string, waiting?: boolean) => <CellWho name={name} sub={sub} none="Unassigned" waiting={waiting} />
   const dueDays = daysUntil(r.due)
   // the assignee or a legal admin (dec.2026-11-02.who-may-change-a-request), as DueButton
   const mayChangeDue = !editing && canWorkRequest(signedIn, r.assignee_user_id)
@@ -2766,7 +2771,7 @@ export default function RequestPage() {
               onPick={(code) => void setField(r, waitingOnEdit(code))}
             />,
           )}
-          {cell('Submitted by', who(submitter, r.team ? labelOf(TEAM_LABEL, r.team) : undefined))}
+          {cell('Submitted by', who(submitter, r.team ? labelOf(TEAM_LABEL, r.team) : undefined, !!r.submitter_user_id && people.loading))}
           {cell('Submitted on', longDate(r.created_at))}
           {cell('Came in on', r.source_where ? `${sourceLabel(r.source)} · ${r.source_where}` : sourceLabel(r.source) || null)}
           {/* SEVEN FIELDS THE STORE ALREADY HELD AND NOTHING READ (LB-125). Each is on
@@ -3320,7 +3325,8 @@ export default function RequestPage() {
             sub: u.email,
             face: <Face name={u.name} className="pb-av mx-ap-av" />,
           }))}
-          empty={people.loading ? 'Loading people…' : 'Nobody to name here.'}
+          empty="Nobody to name here."
+          loading={people.loading ? 'Loading people…' : undefined}
           onPick={pickMention}
           onClose={() => setMentionAt(null)}
         />
@@ -3333,7 +3339,7 @@ export default function RequestPage() {
           actions={[{ label: 'Try again', onClick: () => refetchActivity() }]}
         />
       ) : activityLoading && !held ? (
-        <p className="rqp-empty">Loading the activity…</p>
+        <RingNote label="Loading the activity…" />
       ) : shownEvents.length === 0 ? (
         <EmptyState size="box" icon="chat" title="No activity yet" line="Nothing has happened on this request yet. Replies, notes and changes will show here." />
       ) : (
@@ -3381,12 +3387,17 @@ export default function RequestPage() {
     summary: (
       <>
         {/* LB-559: the first read, as the working card in the summary's place, until it answers */}
+        {/* LB-571: while it reads, the box is the prototype's: is-busy runs the hairline along its
+            foot (modules.css .rqp-ai.is-busy, brRun) under the same folding head */}
         {!summary && !summaryRefused && (summaryFetching || summaryFailed) && (
-          <section className="rqp-ai">
-            <div className="rqp-ai-h">
+          <section className={`rqp-ai${summaryFetching && !summaryFailed ? ' is-busy' : ''}${aiFold ? ' is-folded' : ''}`}>
+            <button className="rqp-ai-h" type="button" aria-expanded={!aiFold} onClick={() => setAiFold((f) => !f)}>
               <span className="rqp-ai-star">{SPARK_ONE}</span>
               <span>AI Summary</span>
-            </div>
+              <span className="rqp-ai-chev">
+                <I d={DOWN} size={14} />
+              </span>
+            </button>
             <div className="rqp-ai-body">
           <ReadingCard
             key={r.id}
@@ -3495,7 +3506,7 @@ export default function RequestPage() {
     docs: (
       <>
         {docsShown.kind === 'loading' ? (
-          <p className="rqp-empty">Loading the documents…</p>
+          <RingNote label="Loading the documents…" />
         ) : docsShown.kind === 'error' ? (
           <EmptyState size="box" tone="error" line={docsShown.reason} actions={[{ label: 'Try again', onClick: () => refetchDocs() }]} />
         ) : docsShown.kind === 'empty' ? (
@@ -3573,7 +3584,8 @@ export default function RequestPage() {
       />
     ) : (
       <aside className="rqp-cpanel rqp-cpanel--tab" aria-label="Comments">
-        <CommentsEmpty anchorable={false} canStart={false} />
+        {/* the documents the comments sit on are still being read (LB-571) */}
+        {docsShown.kind === 'loading' ? <RingNote label="Loading the comments…" /> : <CommentsEmpty anchorable={false} canStart={false} />}
       </aside>
     ),
     details,
@@ -3623,7 +3635,8 @@ export default function RequestPage() {
             onClose={addTeam.close}
             label="Add a stakeholder"
             search="Find someone…"
-            empty={people.loading ? 'Loading people…' : 'Everybody who uses the app is already on this request.'}
+            empty="Everybody who uses the app is already on this request."
+            loading={people.loading ? 'Loading people…' : undefined}
             rows={teamCandidates.map((u) => ({ key: u.id, name: u.name, sub: u.email, face: <Face name={u.name} className="pb-av mx-ap-av" /> }))}
             onPick={(id) => void changeTeam('add', id)}
           />
@@ -3776,6 +3789,12 @@ export default function RequestPage() {
           </div>
         </div>
 
+        {/* the address names a document, and the documents are still being read (LB-571) */}
+        {!doc && docId && docsShown.kind === 'loading' && (
+          <section className="rqp-right">
+            <OpeningNote text="Opening the document…" />
+          </section>
+        )}
         {doc && ver && (
           <section className={`rqp-right${cmtPane || chgOpen ? ' has-cmts' : ''}`}>
             <header className="rqp-bar">

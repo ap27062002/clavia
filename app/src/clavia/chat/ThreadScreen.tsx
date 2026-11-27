@@ -2,6 +2,7 @@
 // with its menu, what the chat has cost, Share, then the turns — the person's
 // bubbles, and the assistant's trace, answer, cites, card, actions and
 // suggestions — with the composer docked under them.
+import { RingWords } from '@/clavia/shared/Ring'
 import { downloadSentFile, fileGlyph, fileTypeName, isShownImage, previewKindOf, sentFilesLayout, type ComposerExtra, type PreviewKind, type SentFile } from '@/data/composerAttachments'
 import '@/clavia/chat/sent-files.css'
 import { Fragment, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
@@ -221,7 +222,14 @@ function SentFiles({ files }: { files: NonNullable<UserMessage['files']> }) {
         })}
       </div>
       {open && (
-        <Suspense fallback={null}>
+        // the viewer's code is still loading: the ring and words over the page (LB-571)
+        <Suspense
+          fallback={
+            <div style={{ position: 'fixed', inset: 0, zIndex: 50, display: 'grid', placeItems: 'center' }}>
+              <RingWords size="md" label="Opening the file…" />
+            </div>
+          }
+        >
           <MediaViewer file={open.file} kind={open.kind} onClose={() => setOpen(undefined)} />
         </Suspense>
       )}

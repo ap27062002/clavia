@@ -3,6 +3,7 @@
 // than carrying the last one's draft across.
 import { Suspense } from 'react'
 import PlaybookOpening from '@/clavia/playbooks/PlaybookOpening'
+import PageLoader from '@/clavia/shared/PageLoader'
 import { getArtifactRemountKey } from '@/clavia/artifact/getArtifactState'
 import { CanvasType, type ArtifactState } from '@/clavia/artifact/types'
 import { ChatRequestArtifactLazy, PlaybookArtifactLazy, PlaybookIncomingArtifactLazy, RequestDocumentArtifactLazy, RequestDraftArtifactLazy } from '@/clavia/artifact/viewersLazy'
@@ -27,7 +28,7 @@ function Viewer({ artifact }: { artifact: ArtifactState }) {
 
 export default function ArtifactViewer({ artifact }: { artifact: ArtifactState }) {
   return (
-    <Suspense fallback={artifact.type === CanvasType.Playbook ? <PlaybookOpening>Opening the playbook…</PlaybookOpening> : <div className="pbv-gone">Opening…</div>}>
+    <Suspense fallback={artifact.type === CanvasType.Playbook ? <PlaybookOpening>Opening the playbook…</PlaybookOpening> : <PageLoader label="Opening…" />}>
       <Viewer artifact={artifact} />
     </Suspense>
   )

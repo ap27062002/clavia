@@ -59,7 +59,6 @@ import { toast } from 'sonner'
 import { registerUnsavedWork } from '@/clavia/unsavedWork'
 import { createPortal } from 'react-dom'
 import { ClaviaQuill } from '@/clavia/Quill'
-import { LoaderCircle } from 'lucide-react'
 import { docxLook, docxLookNow, NO_LOOK, type DocxLookFile, type DocxPara } from '@/clavia/intake/docxRuns'
 import { alignTabs, blockAt, coversGap, openGaps, pastHidden, takeSpace, watchTabs } from '@/clavia/intake/tabGaps'
 import { authorLabel, whenShort } from '@/data/trackChanges'
@@ -98,6 +97,7 @@ import {
   joinAtEdge,
   wrapHighlight,
 } from '@/clavia/intake/trackedTyping'
+import OpeningNote from '@/clavia/shared/OpeningNote'
 
 /**
  * The leave-save of an editor that just closed, per live doc: an editor opened on the same doc
@@ -1695,9 +1695,8 @@ export default function LiveDocEditor({
         </div>
       )}
       {load.k === 'loading' && (
-        <div className="rqp-live-loading" role="status">
-          <LoaderCircle className="rqp-live-spin" size={22} aria-hidden="true" />
-          <span>Opening the document…</span>
+        <div className="rqp-live-loading">
+          <OpeningNote text="Opening the document…" />
         </div>
       )}
       <div className={`rqp-live-body${showChanges && ready && changesSlot === undefined ? ' has-chg' : ''}`}>

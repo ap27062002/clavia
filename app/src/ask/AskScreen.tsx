@@ -14,7 +14,6 @@
 // reached the copilot (LB-236).
 
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
-import { LoaderCircle } from 'lucide-react'
 import { useQueryClient } from '@tanstack/react-query'
 import {
   CopilotChat,
@@ -40,6 +39,7 @@ import { ClockIcon, MessagePlusSquareIcon, XCloseIcon } from './icons'
 import { WORD_COPILOT_SETTINGS, wordCopilotAddOns } from './copilotSettings'
 import { refreshCopilotHistory } from './historyRefresh'
 import wordSystemPrompt from './wordSystemPrompt.txt?raw'
+import { RingWords } from '@/clavia/shared/Ring'
 
 /** The old add-in's tag, so its history drawer lists the same conversations. */
 const CHAT_SOURCE = 'EXTENSION'
@@ -111,8 +111,8 @@ export default function AskScreen({ place }: { place?: AskPlace }) {
 
 function Loading() {
   return (
-    <div className="flex h-full items-center justify-center text-muted-foreground">
-      <LoaderCircle className="size-5 animate-spin" aria-label="Loading" />
+    <div className="flex h-full items-center justify-center">
+      <RingWords size="md" label="Loading…" />
     </div>
   )
 }

@@ -31,10 +31,11 @@ import { toast } from 'sonner'
 import { useArtifactStore } from '@/clavia/artifact/artifactStore'
 import { CLOSE_D, CONTRACT_D, EXPAND_D, Ic } from '@/clavia/artifact/components/icons'
 import { useAssistantBridge } from '@/clavia/assistant/assistantBridge'
-import { useChatDraft, useChatDraftReread } from '@/clavia/assistant/useChatDraft'
+import { useChatDraft, useChatDraftLoading, useChatDraftReread } from '@/clavia/assistant/useChatDraft'
+import { RingNote } from '@/clavia/shared/Ring'
 import { RunCard } from '@/clavia/shared/WorkingCard'
-import { WAIT, buildWork, submitWork, templateOf, type Work } from '@/clavia/shared/waitCards'
-import { FINISH_HOLD_MS, runWork, startRun, type WorkRun } from '@/clavia/shared/workingSteps'
+import { WAIT, buildWork, submitSub, submitWork, templateOf, type Work } from '@/clavia/shared/waitCards'
+import { FINISH_GONE_MS, runWork, startRun, type WorkRun } from '@/clavia/shared/workingSteps'
 import salesforce from '@/clavia/icons/brand/salesforce.svg'
 import { CellPick, FieldPicker, FieldText, useDatePicker } from '@/clavia/intake/common'
 import {
@@ -98,8 +99,12 @@ function useSubmit(view: IntakeCardView | undefined, from: string | undefined, s
     const end = await runWork(
       async (reached) => {
         const made = await createRequest({ requestId })
-        // the number it was given is the first step's result
-        work = { ...work, steps: work.steps.map((x, i) => (i === 0 ? { ...x, meta: made.number ?? x.meta } : x)) }
+        // the number it was given is the first step's result, and leads the line under the title
+        work = {
+          ...work,
+          sub: made.number ? submitSub(made.number, from ?? null) : work.sub,
+          steps: work.steps.map((x, i) => (i === 0 ? { ...x, meta: made.number ?? x.meta } : x)),
+        }
         reached(count - 1)
         await reread()
       },
@@ -107,7 +112,7 @@ function useSubmit(view: IntakeCardView | undefined, from: string | undefined, s
       // Create Request says when it is done, so Creating the request stays until it does
       { count, beatMs: WAIT.submit.beatMs, after: after?.run, hold: true, why: (e) => failureMessage(e, 'The request was not submitted. Try again.') },
     )
-    if (end.done) hold.current = setTimeout(() => show(null), FINISH_HOLD_MS)
+    if (end.done) hold.current = setTimeout(() => show(null), FINISH_GONE_MS)
     else void reread()
   }
 }
@@ -217,6 +222,7 @@ function EditValue({ row, edit, busy, onSave }: { row: CardRow; edit: CardEdit; 
 function Card({ view, editable, building }: { view: IntakeCardView | undefined; editable: boolean; building: boolean }) {
   const { save, isPending } = useUpdateDraftCard()
   const reread = useChatDraftReread()
+  const draftLoading = useChatDraftLoading()
   // the row being saved, so it reads as busy while every input waits
   const [saving, setSaving] = useState<string | null>(null)
   const change = async (row: CardRow, edit: CardEdit, value: string | boolean | number) => {
@@ -237,6 +243,13 @@ function Card({ view, editable, building }: { view: IntakeCardView | undefined; 
   // no draft yet, or a draft with no type: Building your request while the agent answers
   // (LB-559), else the empty card, in the view's words once there is one
   if ((!view || view.state === 'empty') && building) return <BuildCard />
+  // a saved chat's draft still on its first read: the ring, not the empty card (LB-571)
+  if (!view && draftLoading)
+    return (
+      <div className="rqart">
+        <RingNote label="Loading the request…" />
+      </div>
+    )
   if (!view || view.state === 'empty')
     return (
       <div className="rqart">

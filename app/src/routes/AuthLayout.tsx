@@ -1,8 +1,9 @@
 import * as React from 'react'
-import { AlertCircle, Eye, EyeOff, LoaderCircle, Mail } from 'lucide-react'
+import { AlertCircle, Eye, EyeOff, Mail } from 'lucide-react'
 import { ClaviaQuill } from '@/clavia/Quill'
 import forest from '@/assets/clavia/login-forest.jpg'
 import './auth.css'
+import { RingWords } from '@/clavia/shared/Ring'
 
 // The frame every sign-in page draws (LB-779): the PM's artifact "Clavia Sign-in Pages"
 // (prototype/handoff/login/Login.html). The left half is the brand — the photograph, the
@@ -132,8 +133,8 @@ export function AuthButton({
 /** While the page waits on the platform before it can draw a form. */
 export function AuthLoading() {
   return (
-    <div className="lg-spin" role="status" aria-label="Loading">
-      <LoaderCircle aria-hidden="true" />
+    <div className="lg-spin">
+      <RingWords size="md" label="Loading…" />
     </div>
   )
 }

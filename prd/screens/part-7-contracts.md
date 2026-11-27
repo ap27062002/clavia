@@ -340,9 +340,9 @@ Every redline control on the web Review screen, with the one action it calls. Be
 | id | case | rule, example or reason |
 |---|---|---|
 | screen.web-review.k.figures | figures | q.obj-lb-contract-review-clause-where-redline-work-is-saved |
-| screen.web-review.k.before-first-answer | before-first-answer | n/a: today the screen shows "Loading the review…" until the contract answers, and the redline adds no read of its own until q.obj-lb-contract-review-clause-where-redline-work-is-saved is answered |
+| screen.web-review.k.before-first-answer | before-first-answer | n/a: today the screen shows the ring with the words "Loading the review…" beside it, until the contract answers, and the redline adds no read of its own until q.obj-lb-contract-review-clause-where-redline-work-is-saved is answered |
 | screen.web-review.k.loads-in-pieces | loads-in-pieces | obj-lb-contract-review-clause.r.the-text-is-the-newest-counterparty-version |
-| screen.web-review.k.partly-loaded | partly-loaded | n/a: the contract pane says Loading the contract… only while both the text and the clauses are out, and the clause panel says Loading the review… until its clauses answer |
+| screen.web-review.k.partly-loaded | partly-loaded | n/a: the contract pane shows the ring with the words Loading the contract… beside it only while both the text and the clauses are out, and the clause panel shows the ring with the words Loading the review… beside it until its clauses answer |
 | screen.web-review.k.piece-fails | piece-fails | n/a: failed clauses show their own error line in the clause panel while the text still shows, and a failed text read is not said: the pane draws the clauses one by one instead |
 | screen.web-review.k.direct-link | direct-link | obj-lb-contract-review-clause.x.theirs-v3-is-shown |
 | screen.web-review.k.filter-cleared | filter-cleared | n/a: the Review screen has no filter to clear |

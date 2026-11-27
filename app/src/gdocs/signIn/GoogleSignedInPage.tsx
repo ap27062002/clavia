@@ -3,8 +3,9 @@
 // token when the server gives one, and closes. The Word pane's /word/signed-in, with
 // window.opener in place of Office's dialog. Opened in a plain browser tab instead, it says so.
 
+import Ring from '@/clavia/shared/Ring'
 import { useEffect, useState } from 'react'
-import { CheckCircle2, LoaderCircle } from 'lucide-react'
+import { CheckCircle2 } from 'lucide-react'
 
 import { reportSignedIn } from './sidebarSignIn'
 
@@ -26,7 +27,7 @@ export default function GoogleSignedInPage() {
   return (
     <main className="flex min-h-dvh flex-col items-center justify-center gap-3 p-6 text-center">
       {state === 'sending' ? (
-        <LoaderCircle className="size-6 animate-spin text-muted-foreground" aria-hidden />
+        <Ring size="md" />
       ) : (
         <CheckCircle2 className="size-6 text-emerald-600" aria-hidden />
       )}

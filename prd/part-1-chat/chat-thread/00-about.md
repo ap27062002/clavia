@@ -631,7 +631,7 @@ Who may see a chat is its grants (chat-thread.r.only-the-starter-may-read-it), s
 with the reader is listed and nobody else's is (`f.chat-history-reads-all-chats`). The Pinned table is read whole, up to 2000, in one read.
 
 #### chat-thread.r.the-history-page-reads-thirty-at-a-time · Recents comes thirty at a time
-**While** the History page's Recents table is on screen, **the system shall** read it thirty conversations at a time, read the next thirty when its end comes within reach of the screen, say `Loading more…` while it does, and stop when the platform says there are no more; a new sort or a new search **shall** start the list again from its first thirty, leaving the rows it had on screen, faded, until the new ones land.
+**While** the History page's Recents table is on screen, **the system shall** read it thirty conversations at a time, read the next thirty when its end comes within reach of the screen, show the ring with the words `Loading more…` beside it, while it does, and stop when the platform says there are no more; a new sort or a new search **shall** start the list again from its first thirty, leaving the rows it had on screen, faded, until the new ones land.
 
 ```rule
 id: chat-thread.r.the-history-page-reads-thirty-at-a-time
@@ -1287,7 +1287,7 @@ given:
   - Ana has seventy conversations with the agent, none pinned
 when: she opens the History page and scrolls to the foot of Recents, twice
 then:
-  - Recents shows thirty, then sixty, then seventy, with Loading more… under the list while each next part is read
+  - Recents shows thirty, then sixty, then seventy, with the ring with the words Loading more… beside it under the list while each next part is read
   - after the seventieth nothing more is read
 proof: none
 ```

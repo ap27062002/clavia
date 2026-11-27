@@ -5,6 +5,7 @@
 // (HistoryScreen): the next batch is asked for about a screen BEFORE the end shows, so a
 // steady scroll does not stop at an empty edge.
 import { useEffect, useRef } from 'react'
+import { RingWords } from '@/clavia/shared/Ring'
 
 export function ScrollMore({
   say,
@@ -54,7 +55,7 @@ export function ScrollMore({
 
   if (!say && !hasMore && !loadingMore && !failed) return null
   return (
-    <div ref={end} className={`flex items-center gap-3 px-4 py-2.5 ${center ? 'justify-center' : 'justify-end'}`} aria-live="polite">
+    <div ref={end} className={`flex items-center gap-3 px-4 py-2.5 ${center || (loadingMore && !failed) ? 'justify-center' : 'justify-end'}`} aria-live="polite">
       {failed ? (
         <>
           <span className="mx-created">More could not be loaded.</span>
@@ -65,7 +66,7 @@ export function ScrollMore({
           )}
         </>
       ) : loadingMore ? (
-        <span className="mx-created">Loading more…</span>
+        <RingWords label="Loading more…" />
       ) : (
         say && <span className="mx-created">{say}</span>
       )}

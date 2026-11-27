@@ -101,6 +101,7 @@ import {
 import './repository.css'
 import sharepointLogo from '@/clavia/icons/brand/sharepoint.svg'
 import driveLogo from '@/clavia/icons/brand/drive.svg'
+import Ring, { RingNote, RingWords } from '@/clavia/shared/Ring'
 
 /** How long the search box waits after the last keystroke before it reads, as Intake's does. */
 const SEARCH_PAUSE_MS = 300
@@ -650,7 +651,8 @@ function ConnectedList() {
               hold yet, so no number shows at all — "0" would read as a real, counted answer
               (LB-880). */}
           <span className={`mx-dd-n${allN !== undefined && first?.answer ? '' : ' is-reading'}`} aria-busy={!first?.answer}>
-            {displayAllN}
+            {/* before the first answer, the ring in the number's place (LB-571) */}
+            {displayAllN === undefined ? <Ring label="Counting…" /> : displayAllN}
           </span>
         </button>
         <span className="mx-drops-sep" />
@@ -808,7 +810,8 @@ function ConnectedList() {
         anchor={pop.anchor}
         onClose={closePop}
         label={chip.label}
-        note={!answer ? 'Loading…' : offered.length ? undefined : 'No values yet'}
+        loading={!answer ? 'Loading…' : undefined}
+        note={offered.length ? undefined : 'No values yet'}
         options={offered.map((f) => ({
           key: f.value,
           label: f.label || nameOf(key, f.value),
@@ -867,8 +870,8 @@ function ConnectedList() {
         )
       case 'loading':
         return (
-          <div className="pb-loading" role="status" aria-label="Loading">
-            <span className="pb-loading-spin" />
+          <div className="pb-loading">
+            <RingWords size="md" label="Loading documents…" />
           </div>
         )
       case 'none-yet':
@@ -1299,8 +1302,8 @@ function GroupRows({
           <RowLine key={r.id} r={r} cols={cols} inGroup onOpen={onOpen} onDownload={onDownload} onDeleteRequest={onDeleteRequest} />
         ))}
       {list.loading && (
-        <div className="rp-grp-wait" role="status">
-          Loading…
+        <div className="rp-grp-wait">
+          <RingWords label="Loading…" />
         </div>
       )}
       {list.failed && (
@@ -1442,7 +1445,7 @@ function EndDateMenu({
         loading ? (
           <div className="mx-fpop-secs">
             <div className="mx-fpop-sec">
-              <div className="mx-ap-none">Loading…</div>
+              <RingNote label="Loading…" />
             </div>
           </div>
         ) : (

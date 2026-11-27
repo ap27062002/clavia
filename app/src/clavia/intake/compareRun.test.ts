@@ -57,7 +57,7 @@ describe('compareWork', () => {
     expect(compareWork(docs, { di: 0, k: 0 }, { di: 0, k: 2 }, true, 'Redline of v1 and v3', short)).toMatchObject({
       name: 'MSA — v1 vs v3',
       head: 'Comparing v1 with v3 of MSA',
-      sub: 'MSA',
+      sub: 'MSA v1 · Draft and MSA v3 · Our revision',
     })
     const steps = compareWork(docs, { di: 0, k: 0 }, { di: 0, k: 2 }, true, '', short)!.steps
     expect(steps.map((s) => s.label)).toEqual(['Reading MSA v1', 'Reading MSA v3', 'Lining up the clauses', 'Marking every change'])
@@ -86,9 +86,9 @@ describe('compareWork', () => {
     expect(compareWork(files, { di: 0, k: 0 }, { di: 0, k: 1 }, false, '', (d) => d.title)?.head).toBe('Comparing v1 with v2 of Acme NDA')
   })
 
-  it('takes the typed name of a new document, and names both documents under the head', () => {
+  it('takes the typed name of a new document, and names both sides and their versions under the head', () => {
     const w = compareWork(docs, { di: 0, k: 1 }, { di: 1, k: 0 }, false, ' Their markup vs DPA ', short)
-    expect(w).toMatchObject({ name: 'Their markup vs DPA', sub: 'MSA and DPA' })
+    expect(w).toMatchObject({ name: 'Their markup vs DPA', sub: 'MSA v2 · Their markup and DPA v1 · Draft' })
   })
 
   it('falls back to the reference name when the typed one is blank', () => {

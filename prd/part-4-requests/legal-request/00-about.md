@@ -902,7 +902,7 @@ proof: none
 ```
 
 #### legal-request.r.the-intake-list-loads-in-three-reads · The Intake list draws its rows, its counts and its people from separate reads, and its address holds what is asked for
-**The system shall** draw the Intake list's rows, the count of each view and filter choice, and the people its Assigned to and Submitted by menus offer from separate reads, showing Loading… in the table until the first batch of rows answers, each count still out showing its last number, or 0 before its first (see legal-request.r.the-intake-list-counts-what-the-server-counts), and Loading people… in a people menu still waiting; it **shall** keep the view, the filters, the search and the sort a column heading picked in the address, so a link, and ← Intake from a request opened from the list, opens the same list in the same order, and never how far the list was scrolled, so a link opens at the top; an old link's page number is dropped. It **shall** start again at the top of the view, with every request in it, when the filters are cleared, still in the sort it had.
+**The system shall** draw the Intake list's rows, the count of each view and filter choice, and the people its Assigned to and Submitted by menus offer from separate reads, showing the ring with the words Loading the list… beside it in the table until the first batch of rows answers, each count still out showing its last number, or 0 before its first (see legal-request.r.the-intake-list-counts-what-the-server-counts), and Loading people… in a people menu still waiting; it **shall** keep the view, the filters, the search and the sort a column heading picked in the address, so a link, and ← Intake from a request opened from the list, opens the same list in the same order, and never how far the list was scrolled, so a link opens at the top; an old link's page number is dropped. It **shall** start again at the top of the view, with every request in it, when the filters are cleared, still in the sort it had.
 
 ```rule
 id: legal-request.r.the-intake-list-loads-in-three-reads
@@ -936,7 +936,7 @@ given:
   - Priya is on the Following view, scrolled down past the first 25 requests, with Waiting ticked under Status, and the list sorted by Due date turned round
 when: she sends the address to Tom, who opens it, and then presses Clear filters
 then:
-  - Tom's list opens on Following at the top, with Waiting ticked and sorted by Due date turned round, and says Loading… until its rows answer
+  - Tom's list opens on Following at the top, with Waiting ticked and sorted by Due date turned round, and shows the ring with Loading the list… beside it until its rows answer
   - each count beside a view says 0 until its own read answers, never blank
   - Clear filters takes the ticks off and starts again at the top of Following, with every request he follows, still sorted by Due date turned round
 proof: none
@@ -1150,7 +1150,7 @@ given:
   - Roger submitted RQ-1052, which has one reply to him and one shared document at its second version
 when: Roger opens the link to its requester view
 then:
-  - the page says Loading your request… until RQ-1052 and his session have both answered
+  - the page shows the ring with the words Loading your request… beside it until RQ-1052 and his session have both answered
   - the page then draws, and for a moment, before the thread read answers, says No messages yet where the reply will be
   - the shared document shows v2
 proof: none
@@ -1204,7 +1204,7 @@ cases: [call-fails, time]
 states: []
 status: decided
 decision: dec.2026-10-27.pm-is-the-reference
-questions: [q.working-card-which-waits, q.working-card-on-a-failure, q.working-card-still-working-line]
+questions: [q.working-card-which-waits, q.working-card-on-a-failure, q.working-card-still-working-line, q.loading-upload-slow-line, q.loading-cards-for-flows-not-built, q.loading-reading-card-close, q.loading-words-while-a-file-opens, q.loading-pages-and-tables, q.loading-counts-before-their-answer, q.loading-download-toast, q.loading-share-title-before-the-name]
 examples: [legal-request.x.a-send-fails-and-is-tried-again]
 proofs: []
 sources:
@@ -1295,6 +1295,107 @@ door: two-way
 who: the PM, Apoorva Ankit
 status: answered
 answer: yes — pm:answers.md "4> yes". Apoorva Ankit on Atlas LB-559, 2026-11-10 (comment e_6af36f6f2a78505607d4db65). Each wait says its own line after "Still working.", as the prototype has it; Compare's is the one asked about
+```
+
+```question
+id: q.loading-upload-slow-line
+blocks: [legal-request.r.every-wait-shows-the-working-card]
+ask: A request takes only Word files, so the sample app's upload slow line about scanned files is never true. What does the upload card say after 8 s on one step? (LB-571)
+options: ["Long contracts can take up to a minute." (recommended); the sample app's words about scanned files; no slow line on upload]
+recommended: "Long contracts can take up to a minute."
+default_if_no_answer: "Long contracts can take up to a minute."
+door: two-way
+who: the PM, Apoorva Ankit
+status: answered
+answer: A, Long contracts can take up to a minute. — pm:answers.md "true for a Word file, not the sample app's line about scanned files". Apoorva Ankit on Atlas LB-571, 2026-11-17
+```
+
+```question
+id: q.loading-cards-for-flows-not-built
+blocks: [legal-request.r.every-wait-shows-the-working-card]
+ask: Four waits with a working card in the sample app are on flows the app does not have (ask for an approval, look up the other side, send the standard NDA to sign, an email into a request), and so are Read the summary again and Export requests. When do they get their card? (LB-571)
+options: [add each card when its flow is built, on that flow's ticket (recommended); build these flows now, inside LB-571; drop these cards]
+recommended: add each card when its flow is built, on that flow's ticket
+default_if_no_answer: add each card when its flow is built, on that flow's ticket
+door: two-way
+who: the PM, Apoorva Ankit
+status: answered
+answer: A, each card comes with its flow's own ticket — pm:answers.md "is added when that flow is built, on that flow's ticket". Apoorva Ankit on Atlas LB-571, 2026-11-17
+```
+
+```question
+id: q.loading-reading-card-close
+blocks: [legal-request.r.every-wait-shows-the-working-card]
+ask: A failed "Reading the request" card shows a red step with Try again. The sample app also shows Close but never says what it does. What does the app offer? (LB-571)
+options: [Close fades the card and the box says it could not read the request, with Read again (recommended); Close fades the card and leaves the box empty; no Close, only Try again]
+recommended: Close fades the card and the box says it could not read the request, with Read again
+default_if_no_answer: Close fades the card and the box says it could not read the request, with Read again
+door: two-way
+who: the PM, Apoorva Ankit
+status: answered
+answer: C, no Close, only Try again — pm:answers.md "a failed "Reading the request" card has no Close, only Try again". Apoorva Ankit on Atlas LB-571, 2026-11-17
+```
+
+```question
+id: q.loading-words-while-a-file-opens
+blocks: [legal-request.r.every-wait-shows-the-working-card]
+ask: The sample app's file screen says "Opening the PDF…" while a file opens, but its motion notes say a loader is a plain ring with no words. Which does the app show on the Request, saved contracts and file screens? (LB-571)
+options: [words, as the file screen shows them (recommended); the plain ring with no words]
+recommended: words, as the file screen shows them
+default_if_no_answer: words, as the file screen shows them
+door: two-way
+who: the PM, Apoorva Ankit
+status: answered
+answer: A, words: Opening the PDF… for a PDF and Opening the document… for a Word file — pm:answers.md "while a file opens it says so in words". Apoorva Ankit on Atlas LB-571, 2026-11-17
+```
+
+```question
+id: q.loading-pages-and-tables
+blocks: [legal-request.r.every-wait-shows-the-working-card]
+ask: The sample app's pages and tables hold made-up data and never wait, so they show no loading state to copy. Every list page, Settings and the menus read real data and do wait. What do they show meanwhile? (LB-571)
+options: [the plain ring alone (recommended); pale empty rows in the shape of the table; the ring with words beside it, like "Loading the list…"]
+recommended: the plain ring alone
+default_if_no_answer: the plain ring alone
+door: two-way
+who: the PM, Apoorva Ankit
+status: answered
+answer: C, the ring with words beside it, like Loading the list…; carried by word.ring — pm:answers.md "shows the ring with words beside it, like "Loading the list…"". Apoorva Ankit on Atlas LB-571, 2026-11-17
+```
+
+```question
+id: q.loading-counts-before-their-answer
+blocks: [legal-request.r.every-wait-shows-the-working-card]
+ask: A number beside a tab or in a table (the Playbooks list's All, Yours and Shared with you, the Repository's All, the Skills count, a playbook's clause count) is read after the page opens. Before its first answer, what does its place show? The Intake list keeps its faint 0 (legal-request.r.the-intake-list-counts-what-the-server-counts). (LB-571)
+options: [the ring alone in the number's place, no words, as built; a faint 0, as the Intake list shows; the ring on the Intake list too, which changes its rule]
+recommended: the ring alone in the number's place, no words, as built
+default_if_no_answer: the ring alone in the number's place, no words, as built
+door: two-way
+who: the PM, Apoorva Ankit
+status: open
+```
+
+```question
+id: q.loading-download-toast
+blocks: [legal-request.r.every-wait-shows-the-working-card]
+ask: Download on a playbook's row reads its clauses (or its published version) before the Word file is saved. On a slow line that takes seconds and nothing on screen changes. What shows meanwhile? (LB-571)
+options: [a toast "Preparing the download…" until the file is saved or the read fails, as built; nothing, as before; the ring on the row's menu button]
+recommended: a toast "Preparing the download…" until the file is saved or the read fails, as built
+default_if_no_answer: a toast "Preparing the download…" until the file is saved or the read fails, as built
+door: two-way
+who: the PM, Apoorva Ankit
+status: open
+```
+
+```question
+id: q.loading-share-title-before-the-name
+blocks: [legal-request.r.every-wait-shows-the-working-card]
+ask: The playbook Share dialog's title names the playbook. While the playbook is still being read the name is not known yet, and the title said "Share “Untitled playbook”". What does it say until the name comes? (LB-571)
+options: [Share alone, then Share “<name>”, as built; Share “Untitled playbook”, as before; the ring in the name's place]
+recommended: Share alone, then Share “<name>”, as built
+default_if_no_answer: Share alone, then Share “<name>”, as built
+door: two-way
+who: the PM, Apoorva Ankit
+status: open
 ```
 
 ```question

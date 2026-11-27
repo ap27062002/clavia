@@ -58,6 +58,14 @@ export function PlaybookDownload({ row, mine, onDone }: { row: PlaybookRow; mine
   const { versions, loading: versionsLoading, error: versionsError } = usePlaybookVersions(mine ? undefined : row.playbook_key)
   const loading = mine ? clausesLoading : versionsLoading
   const error = mine ? clausesError : versionsError
+  // the clauses or versions are still being read: say so, so the click is not lost (LB-571)
+  useEffect(() => {
+    if (!loading) return
+    const id = toast('Preparing the download…', { duration: Infinity })
+    return () => {
+      toast.dismiss(id)
+    }
+  }, [loading])
   useEffect(() => {
     if (loading) return
     const published = versions.find((v) => v.number === row.published_version)

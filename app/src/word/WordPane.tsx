@@ -14,13 +14,13 @@ import { lazyWithReload } from '@/lib/lazyWithReload'
 import { DocumentHostProvider } from '@/documentHost/context'
 import { useWordHost } from '@/word/useWordHost'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
-import { LoaderCircle } from 'lucide-react'
 
 import { useWordLiveSync } from '@/word/live/useWordLiveSync'
 
 import { WordTabBar } from './WordTabBar'
 
 import './word.css'
+import { RingWords } from '@/clavia/shared/Ring'
 
 // the tab bar has its own file, so the Google Docs sidebar takes it without the Word pane's Office code
 export { WordTabBar }
@@ -60,8 +60,8 @@ export function WordPaneScreen({ isPlaybook, onSwitch }: { isPlaybook: boolean; 
       <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden">
         <Suspense
           fallback={
-            <div className="flex h-full items-center justify-center text-muted-foreground">
-              <LoaderCircle className="size-5 animate-spin" aria-label="Loading" />
+            <div className="flex h-full items-center justify-center">
+              <RingWords size="md" label="Loading…" />
             </div>
           }
         >

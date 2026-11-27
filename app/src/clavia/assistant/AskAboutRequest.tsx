@@ -267,6 +267,8 @@ export default function AskAboutRequest() {
                 setSearchParams(next, { replace: true, state: wayBack })
               }}
             />
+            {/* the chat stays hidden while its access is checked: the ring and words in its place (LB-571) */}
+            {hidingResumed && <PageLoader label="Opening this chat…" />}
             <div className="relative min-h-0 flex-1" data-own-composer="true" hidden={hidingResumed}>
               <CopilotChat onGeneratingResponseChange={onGeneratingChange} />
             </div>

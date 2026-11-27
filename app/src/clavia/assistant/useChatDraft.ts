@@ -22,6 +22,13 @@ export function useChatDraft(): RequestRow | undefined {
   return caseId ? data?.[0] : undefined
 }
 
+/** Whether the open chat's draft is still on its first read (LB-571: the card waits, not "takes shape here"). */
+export function useChatDraftLoading(): boolean {
+  const caseId = useAssistantBridge((s) => s.caseId)
+  const { data, loading } = useDraftForChat(caseId)
+  return !!caseId && loading && data === undefined
+}
+
 /** Reads the open chat's draft again, such as after the card's own Submit. */
 export function useChatDraftReread(): () => Promise<unknown> {
   const caseId = useAssistantBridge((s) => s.caseId)
