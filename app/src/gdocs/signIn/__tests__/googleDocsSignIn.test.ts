@@ -9,6 +9,12 @@ let hello: { token: string | null } | null = null
 const sendToken = vi.fn()
 const userContext = vi.fn(async () => ({ user: { id: 'u-1' } }))
 
+const navigated = vi.hoisted(() => [] as string[])
+// the pane opens inside the page (no page load: the deployed server would send it to /login)
+vi.mock('react-router-dom', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('react-router-dom')>()),
+  useNavigate: () => (to: string) => void navigated.push(to),
+}))
 vi.mock('@/word/WordSignIn', () => ({ default: () => createElement('button', { 'data-sign-in': '' }, 'Sign in') }))
 vi.mock('@unifyapps/app-builder-sdk/hooks/user', () => ({ getApiUserContext: () => userContext() }))
 vi.mock('../../GoogleDocsPane', () => ({ SidebarNotConnected: () => createElement('p', { 'data-gdocs-state': 'not-connected' }, 'not connected') }))
@@ -28,7 +34,7 @@ const { default: GoogleDocsSignIn } = await import('../GoogleDocsSignIn')
 
 let root: Root
 let container: HTMLElement
-const replaced: string[] = []
+const replaced = navigated
 
 async function show() {
   await act(async () => {
@@ -40,7 +46,6 @@ async function show() {
 beforeEach(() => {
   sendToken.mockClear()
   replaced.length = 0
-  vi.spyOn(window.location, 'replace').mockImplementation((url: string | URL) => void replaced.push(String(url)))
   container = document.createElement('div')
   document.body.appendChild(container)
   root = createRoot(container)

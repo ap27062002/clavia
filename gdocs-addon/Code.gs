@@ -16,9 +16,12 @@
 //
 // Book: feat.contract-review-in-editor, google-docs-add-on (part-7-contracts).
 
-// The app's /gdocs page, one per environment. QA by default.
+// The app's pane, one per environment. QA by default. It opens through /login?returnTo=/gdocs, not
+// /gdocs itself: the deployed app's server sends any page load with no session cookie to /login,
+// and inside Google's frame there is never one (the login travels as a header). The login page is
+// always served; it checks the token and moves to /gdocs inside the page, with no new page load.
 var APP_URLS = {
-  qa: 'https://app-7d0745e1e831-qa.tensor-qa.unifyapps.com/gdocs',
+  qa: 'https://app-7d0745e1e831-qa.tensor-qa.unifyapps.com/login?returnTo=%2Fgdocs',
 };
 var APP_ENV = 'qa';
 

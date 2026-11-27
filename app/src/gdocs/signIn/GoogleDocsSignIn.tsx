@@ -3,7 +3,8 @@
 // a sign-in fails, and every sign-in run in a pop-up (r.signs-in-as-the-pm-settles). Drawn by the
 // login page (routes/Login.tsx) when it opens inside the sidebar.
 
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 
 import WordSignIn, { type WordSignInProvider } from '@/word/WordSignIn'
 import { appBase } from '@/lib/appBase'
@@ -66,6 +67,13 @@ export default function GoogleDocsSignIn({
   const [popupError, setPopupError] = useState<string>()
   /** Whether a listed sidebar said hello: undefined while waiting for it. */
   const [connected, setConnected] = useState<boolean>()
+  // Into the pane without loading a page: the deployed app's server sends every page load with no
+  // session cookie to /login, and inside Google's frame there is never one (the token is a header,
+  // which a page load cannot carry). A full reload of /gdocs would bounce back here forever.
+  // held in a ref, so the one-time token check below never runs again when navigate changes
+  const navigate = useRef(useNavigate())
+  navigate.current = useNavigate()
+  const openPane = useCallback(() => navigate.current('/gdocs', { replace: true }), [])
 
   // the login page opened inside the sidebar. Nothing is offered until a listed sidebar says
   // hello: framed by anyone else, no token is sent and no sign-in is offered, so another page
@@ -87,7 +95,7 @@ export default function GoogleDocsSignIn({
         if (works && live) {
           if (!hello.token) await connection?.saveToken(kept).catch(() => undefined)
           setSignedIn(true)
-          window.location.replace(gdocsLanding())
+          openPane()
           return
         }
       }
@@ -96,7 +104,7 @@ export default function GoogleDocsSignIn({
     return () => {
       live = false
     }
-  }, [])
+  }, [openPane])
 
   const signIn = useCallback((identityProviderId?: string) => {
     setPopupError(undefined)
@@ -116,13 +124,13 @@ export default function GoogleDocsSignIn({
           await sidebarConnection()?.saveToken(token).catch(() => undefined)
         }
         setSignedIn(true)
-        window.location.replace(gdocsLanding())
+        openPane()
       })
       .catch((caught: Error) => {
         setPending(false)
         setPopupError(caught.message)
       })
-  }, [])
+  }, [openPane])
 
   if (connected === false) return <SidebarNotConnected />
   if (connected === undefined) {
