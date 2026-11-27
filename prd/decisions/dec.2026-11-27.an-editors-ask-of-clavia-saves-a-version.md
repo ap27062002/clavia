@@ -27,4 +27,9 @@ may_change_if: Versions ▸ fills with versions of suggestions nobody accepted
 ```
 
 ## 3. Why
+Since later on 2026-11-27 an Editor's ask changes the draft directly and saves a version as anyone's
+ask does; there are no suggestions for it to hold (dec.2026-11-27.editors-edit-the-draft-directly,
+which now carries legal-template-version.r.an-editors-ask-of-clavia-saves-a-version). Its version
+half stands.
+
 One-way, as it sets what is kept in a template's history. The question was filed two-way and its recommended answer was no; the PM chose a version. The suggestions in such a version stay suggestions: Publish still puts only accepted wording in use (legal-template-version.publish.r.only-accepted-wording-is-published).

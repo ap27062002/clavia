@@ -22,7 +22,7 @@ door: one-way
 decided_by: Hitansh Chandra
 date: 2026-11-27
 answers: [q.legal-template-two-editors-in-the-one-word-file]
-changes: [legal-template-suggestion.r.who-sees-the-marks, legal-template.open-in-editor.r.whose-marks-the-word-file-holds, feat.template-review.scope.who-sees-suggestions, legal-template.edit-with-chat.t.suggested-for-the-owner]
+changes: [legal-template-suggestion.s.waiting, legal-template-suggestion.r.who-sees-the-marks, legal-template.open-in-editor.r.whose-marks-the-word-file-holds, feat.template-review.scope.who-sees-suggestions]
 may_change_if: an Editor's suggestions must be kept from other Editors or from Commenters, for example for a client's own paper
 ```
 

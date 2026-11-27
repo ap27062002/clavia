@@ -15,7 +15,7 @@ edits_kinds: []
 reads: [chat-thread, legal-template-field]
 ours: no-code-yet
 status: draft
-old_ids: []
+old_ids: [legal-template.edit-with-chat.r.an-editors-ask-lands-as-suggestions -> legal-template.edit-with-chat.r.an-editors-ask-changes-the-draft]
 ---
 
 # Change a template by asking Clavia in its conversation
@@ -32,14 +32,18 @@ stands when the message is sent, makes the change in the template beside the cha
 what it changed. Every change goes into the draft (legal-template.r.every-change-goes-into-the-draft),
 and each reply that changes the draft also saves a new numbered version, marked as made by Clavia
 (legal-template-version.r.each-clavia-change-saves-a-version); Intake keeps using the published
-version until someone publishes. The owner's and a Legal Admin's asks change the draft directly; an Editor's
-land as suggested changes. A small change runs three steps; a change of scope (a new clause, another
+version until someone publishes. Whichever of the three asks, the change goes straight into the draft
+and never waits for anyone to accept it (dec.2026-11-27.editors-edit-the-draft-directly). Edit with
+Chat works in both of the company's edit modes. In Clavia mode it is one of two ways to change the
+content, beside typing in Clavia's own .docx editor; in Word mode, where the content is read only in
+Clavia, it is the only way to change the content from Clavia, fields included, and its changes sync live
+into an open Word file (legal-template.edit-with-chat.r.works-in-both-edit-modes). A small change runs three steps; a change of scope (a new clause, another
 jurisdiction, a translation) runs all six, as legal-template.rework-with-chat. Commenters read the
 conversation and cannot send. Nothing of this is built (`ours: no-code-yet`).
 
 Field changes are made by legal-template-field.add, .rename and .delete, and detail changes by
-legal-template.set-detail and legal-template.set-placeholder-style, each started from here; an
-Editor's changes are made by legal-template-suggestion.create. What every flow shares (never
+legal-template.set-detail and legal-template.set-placeholder-style, each started from here, for an
+Editor as for the owner. What every flow shares (never
 publishing or managing a template, acting with the asker's rights, a person's words winning in the
 paragraph both touched, the question card's template words, suggestions after a reply) is on
 `conv.template-drafting`.
@@ -54,7 +58,7 @@ paragraph both touched, the question card's template words, suggestions after a 
 ```rule
 id: legal-template.edit-with-chat.r.who-may-send
 ears: unwanted
-uses: [legal-template.c.may-change, legal-template.c.may-suggest, legal-template.f.shared-with, legal-template.f.owner]
+uses: [legal-template.c.may-change, legal-template.f.shared-with, legal-template.f.owner]
 cases: [who-may, server-check]
 states: []
 status: decided
@@ -196,44 +200,73 @@ sources:
   - pm:request-2026-11-26-templates.md "an Owner's or Legal Admin's ask in chat changes the draft directly"
 ```
 
-#### legal-template.edit-with-chat.r.an-editors-ask-lands-as-suggestions · An Editor's ask lands as suggested changes
-**When** the person asking is an Editor of the template (legal-template.c.may-suggest), **the system shall** leave the draft as it is and start legal-template-suggestion.create for each change, marked "<Editor> via Clavia" (legal-template-suggestion.r.a-change-asked-of-clavia-carries-both-names), for the owner or a Legal Admin to accept, each one the Editor's (legal-template-suggestion.create.r.a-change-asked-of-clavia-is-the-editors), and end the reply as legal-template.edit-with-chat.r.the-ending-of-an-editors-reply says.
+#### legal-template.edit-with-chat.r.an-editors-ask-changes-the-draft · An Editor's ask changes the draft and saves a version, as anyone's does
+**When** the person asking is an Editor of the template (legal-template.c.may-change), **the system shall** make the change in the draft directly, as for the owner or a Legal Admin (legal-template.edit-with-chat.r.each-change-is-saved-in-the-draft): move Last updated, save a new version marked as made by Clavia (legal-template-version.r.each-clavia-change-saves-a-version, legal-template-version.r.an-editors-ask-of-clavia-saves-a-version), and end the reply as legal-template.edit-with-chat.r.the-ending-of-an-editors-reply says; no part of the change waits as a suggested change (legal-template-suggestion.create.r.a-change-asked-of-clavia-is-no-suggestion).
 
 ```rule
-id: legal-template.edit-with-chat.r.an-editors-ask-lands-as-suggestions
+id: legal-template.edit-with-chat.r.an-editors-ask-changes-the-draft
 ears: event
-uses: [legal-template.c.may-suggest, legal-template.f.blocks]
+uses: [legal-template.c.may-change, legal-template.f.blocks, legal-template.f.last-updated, legal-template-version.r.each-clavia-change-saves-a-version]
 cases: []
 states: []
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-11-27.editors-edit-the-draft-directly
 questions: []
 examples: [legal-template.edit-with-chat.x.matt-asks-to-shorten-the-indemnity]
 sources:
-  - pm:request-2026-11-26-templates.md "When the person asking is an **Editor**, the changes land as **suggested changes**"
-  - pm:request-2026-11-26-templates.md "for the owner or a Legal Admin to accept, and the reply ends:"
+  - pm:request-2026-11-26-templates.md "Lets change the permissions of Editor, they would be able to edit in word as well as Clavia."
+  - pm:request-2026-11-26-templates.md "Editors edit the draft directly in both places, like the owner and Legal Admins"
+  - pm:request-2026-11-26-templates.md "Direct edits, no suggestions"
 ```
 
+Before 27 Nov this rule was legal-template.edit-with-chat.r.an-editors-ask-changes-the-draft: the
+request left the draft alone on an Editor's ask and made each change a suggestion for the owner or a Legal
+Admin to accept. dec.2026-11-27.editors-edit-the-draft-directly ended that.
+
 #### legal-template.edit-with-chat.r.the-ending-of-an-editors-reply · How a reply to an Editor ends
-**When** Clavia replies to an Editor of the template in its conversation after a change, **the system shall** end a reply in a B10.3 shape (a reword, a field, a rename and the like) with "Suggested for <owner> to review." (legal-template.edit-with-chat.t.suggested-for-the-owner), and a reply shaped as after drafting (B2.9, such as another jurisdiction with Change this one) with B4.2's next step, "…and the owner or a Legal Admin can publish it."
+**When** Clavia replies to an Editor of the template in its conversation after a change, **the system shall** end a reply in a B10.3 shape (a reword, a field, a rename and the like) as it ends anyone's, with "Saved in the draft, not yet published." (legal-template.edit-with-chat.t.saved-in-the-draft), and a reply shaped as after drafting (B2.9, such as another jurisdiction with Change this one) with B4.2's next step, "…and the owner or a Legal Admin can publish it.", since an Editor does not publish.
 
 ```rule
 id: legal-template.edit-with-chat.r.the-ending-of-an-editors-reply
 ears: event
-uses: [legal-template.c.may-suggest, legal-template.f.owner, legal-template.c.may-manage]
+uses: [legal-template.c.may-change, legal-template.f.owner, legal-template.c.may-manage]
 cases: [who-may]
 states: []
 level: edge
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-11-27.editors-edit-the-draft-directly
 questions: [q.legal-template-the-ending-of-an-editors-reply]
 examples: [legal-template.edit-with-chat.x.matt-asks-to-shorten-the-indemnity, conv.template-drafting.x.the-reply-ending-for-an-editor]
 sources:
-  - pm:answers.md "a reply in a B10.3 shape (a reword, a field, a rename and the like) ends "
-  - pm:answers.md "a reply as after drafting (B2.9, such as another jurisdiction with Change this one) ends with B4.2's next step, "
-  - pm:request-2026-11-26-templates.md "Suggested for <owner> to review."
+  - pm:request-2026-11-26-templates.md "Direct edits, no suggestions"
+  - pm:request-2026-11-26-templates.md "Saved in the draft, not yet published."
   - pm:request-2026-11-26-templates.md "(When the person is not the owner, e.g. an Editor in Edit with Chat: "
   - pm:request-2026-11-26-templates.md "…and the owner or a Legal Admin can publish it."
+```
+
+The request ended a B10.3-shaped reply to an Editor with "Suggested for <owner> to review.", and
+q.legal-template-the-ending-of-an-editors-reply chose that line for it. Since an Editor's ask no longer
+lands as suggestions, that line ended on 27 Nov under dec.2026-11-27.editors-edit-the-draft-directly; the
+B4.2 next step still holds.
+
+#### legal-template.edit-with-chat.r.works-in-both-edit-modes · Edit with Chat works in both edit modes; in Word mode it is Clavia's only way to change the content
+**When** the template's owner, a Legal Admin or an Editor asks for a change in the template's conversation, **the system shall** make it whichever edit mode the company has set; **while** that mode is Word (legal-template.c.wording-is-edited-in-word), where the content is read only in Clavia (legal-template.r.in-word-mode-the-content-is-read-only-in-clavia), it shall still make content changes asked there, the wording, fields and placeholders included (a field in Clavia comes through the chat, not the template's own controls), and sync them live into a Word file someone has open (legal-template.edit-with-chat.r.while-someone-has-it-open-in-word).
+
+```rule
+id: legal-template.edit-with-chat.r.works-in-both-edit-modes
+ears: complex
+uses: [legal-template.c.wording-is-edited-in-word, legal-template.c.may-change, legal-template.f.blocks, legal-template.f.field-list]
+cases: []
+states: []
+status: decided
+decision: dec.2026-11-27.in-word-mode-the-content-is-read-only-in-clavia
+questions: []
+examples: [legal-template.edit-with-chat.x.matt-adds-a-field-in-word-mode]
+sources:
+  - pm:request-2026-11-26-templates.md "But we can still change using the chat via agent.. so thats fine"
+  - pm:request-2026-11-26-templates.md "content changes are made in Word or by asking Clavia in the chat."
+  - pm:request-2026-11-26-templates.md "a name typed in brackets in Word makes a field when it syncs; in Clavia a field comes through the chat (Clavia), not the template's own controls."
+  - pm:request-2026-11-26-templates.md "If Clavia - then there would be native docx editor which would have all major functionalities from word, and everything can be don through the artefact or the chat via agent."
 ```
 
 #### legal-template.edit-with-chat.r.a-small-change-runs-three-steps · A small change runs three steps; a change of scope runs all six
@@ -653,7 +686,7 @@ level: edge
 status: decided
 decision: dec.2026-10-27.pm-is-the-reference
 questions: [q.legal-template-clavia-changes-the-draft-while-open-in-word, q.legal-template-what-the-chat-shows-while-clavia-waits-for-word]
-examples: [legal-template.edit-with-chat.x.roger-is-in-word-while-grace-asks]
+examples: [legal-template.edit-with-chat.x.roger-is-in-word-while-grace-asks, legal-template.edit-with-chat.x.matt-adds-a-field-in-word-mode]
 sources:
   - pm:request-2026-11-26-templates.md "while it is open in Word the page in Clavia follows the changes; when the Word session closes, its changes come back into the"
   - pm:request-2026-11-26-templates.md "the person's words win in the paragraph both touched, and the reply says"
@@ -756,16 +789,32 @@ proof: none
 
 ```example
 id: legal-template.edit-with-chat.x.matt-asks-to-shorten-the-indemnity
-rules: [legal-template.edit-with-chat.r.an-editors-ask-lands-as-suggestions, legal-template.edit-with-chat.r.ask-reword-a-clause, legal-template.edit-with-chat.r.the-ending-of-an-editors-reply]
+rules: [legal-template.edit-with-chat.r.an-editors-ask-changes-the-draft, legal-template.edit-with-chat.r.ask-reword-a-clause, legal-template.edit-with-chat.r.the-ending-of-an-editors-reply]
 case: happy
 states: [legal-template.s.published]
 given:
-  - "Customer MSA" is owned by Roger Bennett; Matt Rivera, Non-legal, is its Editor
+  - "Customer MSA" is owned by Roger Bennett and published at v4; Matt Rivera, Non-legal, is its Editor
 when: Matt types "shorten the indemnity"
 then:
-  - the draft is not changed; the shorter indemnity is a suggested change marked "Matt Rivera via Clavia", and Clavia saves a version holding it, marked as made by Clavia (legal-template-version.r.an-editors-ask-of-clavia-saves-a-version)
-  - the reply ends "Suggested for Roger Bennett to review.", since a reword is a B10.3 shape
-  - read back: Roger, reopening Customer MSA, sees the suggestion on the indemnity; so does everyone else who can see the draft, Matt and its other Editors included (legal-template-suggestion.r.who-sees-the-marks)
+  - Clavia shortens the indemnity in the draft at once; nothing waits as a suggestion, and Clavia saves v5, marked as made by Clavia, not in use (legal-template-version.r.an-editors-ask-of-clavia-saves-a-version)
+  - the reply reads "Changed Indemnity: …" and ends "Saved in the draft, not yet published.", since a reword is a B10.3 shape
+  - read back: Roger, reopening Customer MSA, reads the shorter indemnity in the draft with no suggestion on it, and its Versions list ends at v5, made by Clavia, with v4 still in use
+proof: none
+```
+
+```example
+id: legal-template.edit-with-chat.x.matt-adds-a-field-in-word-mode
+rules: [legal-template.edit-with-chat.r.works-in-both-edit-modes, legal-template.edit-with-chat.r.while-someone-has-it-open-in-word]
+case: happy
+states: [legal-template.s.open-in-word]
+given:
+  - the company edits templates in Word; "Customer MSA" is owned by Roger Bennett, and Matt Rivera is its Editor
+  - Roger has Customer MSA open in Word; on the template page in Clavia the Fields tab offers no Create, Rename or Delete
+when: Matt types in the template's conversation "add a field for the notice address"
+then:
+  - Clavia adds the field [Notice Address] in the draft, saves a version marked as made by Clavia, and the change shows in Roger's open Word file
+  - the reply ends "Saved in the draft, not yet published."
+  - read back: Matt reloads the template page; the Fields tab lists Notice Address, still with no Create, Rename or Delete
 proof: none
 ```
 
@@ -947,7 +996,7 @@ rules: [legal-template.edit-with-chat.r.while-someone-has-it-open-in-word]
 case: in-progress
 states: [legal-template.s.open-in-word]
 given:
-  - Roger Bennett has "Customer MSA" open in Word, in Editing
+  - Roger Bennett has "Customer MSA" open in Word
 when: Grace asks Clavia "make the cap 24 months"
 then:
   - Clavia makes the cap 24 months in the draft at once, the change shows in Roger's open Word file, and the reply says it is done
@@ -996,7 +1045,6 @@ Field, detail and suggestion changes are their own actions, each with its own ri
 | legal-template.edit-with-chat.t.commenter-box | screen.composer.box | You can comment on this template but not change it. | the box of a Commenter takes no typing; comments are made on the template page (screen.template-page.comment-on-selection) | legal-template.edit-with-chat.r.a-commenter-reads-and-cannot-send | yes |
 | legal-template.edit-with-chat.t.archived-box | screen.composer.box | This template is archived. Restore it to a draft to change it. | nothing can be sent; Restore in the template's menu (screen.template-page.restore) brings it back as a draft, for its owner or a Legal Admin | legal-template.edit-with-chat.r.an-archived-template-takes-no-change | yes |
 | legal-template.edit-with-chat.t.saved-in-the-draft | screen.bot-turn | Saved in the draft, not yet published. | the change is in the draft and saved as a new version marked as made by Clavia, not in use; Intake keeps using the published version until Publish | legal-template.edit-with-chat.r.each-change-is-saved-in-the-draft | yes |
-| legal-template.edit-with-chat.t.suggested-for-the-owner | screen.bot-turn | Suggested for <owner> to review. | the draft is not changed; each change is a suggestion marked "<Editor> via Clavia", seen by everyone who can see the draft (legal-template-suggestion.r.who-sees-the-marks); it ends a reply in a B10.3 shape; a reply shaped as after drafting ends with B4.2's "…and the owner or a Legal Admin can publish it." instead | legal-template.edit-with-chat.r.the-ending-of-an-editors-reply | yes |
 | legal-template.edit-with-chat.t.changed-a-section | screen.bot-turn | Changed <section>: <one-line summary of what changed>. | that clause only was rewritten, in the template's language and jurisdiction | legal-template.edit-with-chat.r.ask-reword-a-clause | yes |
 | legal-template.edit-with-chat.t.removed-a-section | screen.bot-turn | Removed <heading> and its N paragraphs. <Fields> were only used there and are removed too. | the heading, its paragraphs and the fields used only there are gone from the draft | legal-template.edit-with-chat.r.ask-remove-a-section | yes |
 | legal-template.edit-with-chat.t.moved-a-section | screen.bot-turn | Moved <heading> after <heading>. | the section now sits after the named one | legal-template.edit-with-chat.r.ask-move-a-section | yes |
@@ -1093,7 +1141,7 @@ On 2026-11-27 Hitansh Chandra replaced this "for now" answer with live sync (q.l
 
 ```question
 id: q.legal-template-the-ending-of-an-editors-reply
-blocks: [legal-template.edit-with-chat.r.the-ending-of-an-editors-reply, legal-template.edit-with-chat.t.suggested-for-the-owner]
+blocks: [legal-template.edit-with-chat.r.the-ending-of-an-editors-reply]
 ask: An Editor asks Clavia for a change in a template's conversation, and the change lands as suggestions. B10.2 says the reply then ends "Suggested for <owner> to review." B4.2 says a reply ends with the next step, and, "when the person is not the owner, e.g. an Editor in Edit with Chat", with "…and the owner or a Legal Admin can publish it." Which line ends an Editor's reply?
 options: [a reply in a B10.3 shape (a reword, a field, a rename and the like) ends "Suggested for <owner> to review."; a reply as after drafting (B2.9, such as another jurisdiction with Change this one) ends with B4.2's next step, "…and the owner or a Legal Admin can publish it." (recommended) | every Editor reply that changed something ends "Suggested for <owner> to review." only | every Editor reply ends with B4.2's next step, then "Suggested for <owner> to review."]
 recommended: a reply in a B10.3 shape (a reword, a field, a rename and the like) ends "Suggested for <owner> to review."; a reply as after drafting (B2.9, such as another jurisdiction with Change this one) ends with B4.2's next step, "…and the owner or a Legal Admin can publish it."
@@ -1104,6 +1152,8 @@ who: [product]
 status: answered
 answer: the recommended option — pm:answers.md "a reply in a B10.3 shape (a reword, a field, a rename and the like) ends ". Decided by Hitansh Chandra, 2026-11-27
 ```
+
+On 2026-11-27 Hitansh Chandra made Editors edit the draft directly (dec.2026-11-27.editors-edit-the-draft-directly), so an Editor's ask no longer lands as suggestions: "Suggested for <owner> to review." ends no reply now, a B10.3-shaped reply to an Editor ends "Saved in the draft, not yet published." as anyone's does, and the B4.2 next step of this answer still holds.
 
 ```question
 id: q.legal-template-edit-with-chat-after-delete

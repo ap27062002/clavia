@@ -290,8 +290,8 @@ Both rows stay on part-4-requests.md, which is the part that owns what they do n
 | screen.template-page.placeholder-style-option | Square brackets (default), Parentheses, Curly braces, Double braces or Merge fields, each with how it looks | [answers/legal-template-set-placeholder-style.md](../answers/legal-template-set-placeholder-style.md) |
 | screen.template-page.rename | Rename | [answers/legal-template-update.md](../answers/legal-template-update.md) |
 | screen.template-page.restore | Restore | [answers/legal-template-restore.md](../answers/legal-template-restore.md) |
-| screen.template-page.suggestion-accept | Accept, on a suggestion's mark, or for all of one Editor's | [answers/legal-template-suggestion-accept.md](../answers/legal-template-suggestion-accept.md) |
-| screen.template-page.suggestion-reject | Reject, on a suggestion's mark, or for all of one Editor's | [answers/legal-template-suggestion-reject.md](../answers/legal-template-suggestion-reject.md) |
+| screen.template-page.suggestion-accept | Accept, on a suggestion's mark, or for all of one author's | [answers/legal-template-suggestion-accept.md](../answers/legal-template-suggestion-accept.md) |
+| screen.template-page.suggestion-reject | Reject, on a suggestion's mark, or for all of one author's | [answers/legal-template-suggestion-reject.md](../answers/legal-template-suggestion-reject.md) |
 | screen.template-page.title | the template's name, as the title of the document | [answers/legal-template-update.md](../answers/legal-template-update.md) |
 | screen.template-page.version-band-restore | Restore this version | [answers/legal-template-restore-a-version.md](../answers/legal-template-restore-a-version.md) |
 | screen.template-page.wording | the wording, laid out as its Word file; read only for everyone while the company edits templates in Word (legal-template.update.r.the-wording-follows-the-edit-mode) | [answers/legal-template-update.md](../answers/legal-template-update.md) |

@@ -23,11 +23,15 @@ decided_by: Hitansh Chandra
 date: 2026-11-27
 replaces: [dec.2026-10-31.template-editor-file-lives-in-the-shared-library-folder]
 answers: [q.legal-template-storage-versions, q.legal-template-storage-folder]
-changes: [feat.template-word-and-download.scope.back-into-the-draft, legal-intake-settings.f.template-library-folder, legal-template.f.editor-file, legal-template.f.version, legal-template.f.versions, legal-template.open-in-editor.r.a-templates-file-is-made-once, legal-template.open-in-editor.r.as-in-intake-through-the-one-sharepoint-connection, legal-template.open-in-editor.r.the-library-folder-is-made-once, legal-template.open-in-editor~kind.legal-template-editor.sharepoint, legal-template.open-in-editor~legal-template.l.editor-session-users, legal-template.r.wording-changes-in-clavia-and-in-word, legal-template.reclaim-into-the-draft.r.a-closed-or-idle-session-becomes-a-version, legal-template.reclaim-into-the-draft.r.a-closed-session-goes-into-the-draft, legal-template.reclaim-into-the-draft.r.an-editors-session-comes-back-as-suggestions, legal-template.reclaim-into-the-draft.r.field-list-is-re-derived-from-the-edited-paragraphs, legal-template.reclaim-into-the-draft~legal-template.l.editor-session-users, legal-template.reclaim-into-the-draft~legal-template.s.open-in-word, legal-template.update.r.the-owner-and-legal-admins-type-straight-in]
+changes: [feat.template-word-and-download.scope.back-into-the-draft, legal-intake-settings.f.template-library-folder, legal-template.f.editor-file, legal-template.f.version, legal-template.f.versions, legal-template.open-in-editor.r.a-templates-file-is-made-once, legal-template.open-in-editor.r.as-in-intake-through-the-one-sharepoint-connection, legal-template.open-in-editor.r.the-library-folder-is-made-once, legal-template.open-in-editor~kind.legal-template-editor.sharepoint, legal-template.open-in-editor~legal-template.l.editor-session-users, legal-template.reclaim-into-the-draft.r.a-closed-or-idle-session-becomes-a-version, legal-template.reclaim-into-the-draft.r.a-closed-session-goes-into-the-draft, legal-template.reclaim-into-the-draft.r.field-list-is-re-derived-from-the-edited-paragraphs, legal-template.reclaim-into-the-draft~legal-template.l.editor-session-users, legal-template.reclaim-into-the-draft~legal-template.s.open-in-word, legal-template.update.r.the-owner-and-legal-admins-type-straight-in]
 may_change_if: a Word session must be kept as a version of its own, for example for a record of who changed what in Word
 ```
 
 ## 3. Why
+Since later on 2026-11-27 an Editor's Word session is no longer opened in Reviewing: everyone's Word
+changes go into the draft, and only a change Word tracked waits as a suggestion
+(dec.2026-11-27.editors-edit-the-draft-directly).
+
 Since 2026-11-27 its "Publish makes versions" half holds only for people's changes: each change Clavia
 makes saves a version too (dec.2026-11-27.an-agent-change-saves-a-version). Word changes still go
 into the draft with no version, and the library folder stays.

@@ -26,7 +26,9 @@ when Clavia made it, an example value; there is no field type, required flag or 
 A field is not a record of its own today: it is one item of its template's field list
 (legal-template.f.field-list), and each published version keeps its own copy of the list
 (legal-template-version.f.fields). People add, rename and delete one field by itself, which is why it
-has a page. A placeholder, one place a field is used, is part of the wording and has no page.
+has a page. Since 27 Nov an Editor's field change lands in the draft just as the owner's does
+(dec.2026-11-27.editors-edit-the-draft-directly); under Word mode no field control works on the
+template page, and where fields change then is legal-template-field.add.r.in-word-mode-a-field-comes-from-word-or-the-chat. A placeholder, one place a field is used, is part of the wording and has no page.
 Nothing of the new shape is built; the item today holds a key, a label and a `from`, which
 Intake's drafting still reads (legal-template-field.f.from).
 
@@ -76,8 +78,8 @@ Made by the script into [generated/points-at-me.md](../../generated/points-at-me
 |---|---|---|---|---|---|
 | legal-template.archive (Archive a template, with Undo) | legal-template-field.l.template | keep | Archive keeps versions, comments, activity, fields and waiting suggestions | legal-template.archive.r.archive-keeps-versions-comments-and-activity | [open](../../answers/legal-template-archive.md) |
 | legal-template.delete (Delete a template, after a dialog, with Undo) | legal-template-field.l.template | cascade | What a delete takes, and when it is final | legal-template.delete.r.what-a-delete-takes | [open](../../answers/legal-template-delete.md) |
-| legal-template-suggestion.accept (Accept an Editor's suggested change into the template's draft) | legal-template-suggestion.l.field | cascade | an accepted field suggestion renames or deletes the field it names, with every placeholder of it, as the field's own action does | legal-template-suggestion.accept.r.an-accepted-change-goes-into-the-draft | [open](../../answers/legal-template-suggestion-accept.md) |
-| legal-template-suggestion.create (Keep an Editor's change to a template as a suggested change) | legal-template-suggestion.l.field | keep | a field the suggestion would rename or delete stays as it is, listed and used as before, until the suggestion is accepted | legal-template-suggestion.r.field-and-detail-changes-are-suggestions-too | [open](../../answers/legal-template-suggestion-create.md) |
+| legal-template-suggestion.accept (Accept a suggested change into the template's draft) | legal-template-suggestion.l.field | cascade | an accepted suggestion whose words hold a new placeholder adds its field, as legal-template-field.add does; one whose words took a field's last placeholder takes the field away | legal-template-suggestion.accept.r.an-accepted-change-goes-into-the-draft | [open](../../answers/legal-template-suggestion-accept.md) |
+| legal-template-suggestion.create (Keep a tracked change to a template as a suggested change) | legal-template-suggestion.l.field | keep | a field a tracked placeholder names stays as it is, listed and used as before, until the suggestion is accepted | legal-template-suggestion.r.only-wording-is-suggested | [open](../../answers/legal-template-suggestion-create.md) |
 | legal-template.archive (Archive a template, with Undo) | legal-template-field.l.template | keep | every field is kept with its name and example; Fields shows them read only | legal-template.archive.r.archive-keeps-versions-comments-and-activity | [open](../../answers/legal-template-archive.md) |
 | legal-template.clone (Clone a template into a new draft) | legal-template-field.l.template | copy | the copy holds the same fields, with their names and examples, inside its own row; the original's fields are unchanged | legal-template.clone.r.the-copy-is-a-draft-v1-owned-by-the-cloner | [open](../../answers/legal-template-clone.md) |
 | legal-template.delete (Delete a template, after a dialog, with Undo) | legal-template-field.l.template | cascade | the fields go with the template's row | legal-template.delete.r.what-a-delete-takes | [open](../../answers/legal-template-delete.md) |

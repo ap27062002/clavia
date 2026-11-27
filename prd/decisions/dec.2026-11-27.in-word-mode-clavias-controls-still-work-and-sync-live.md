@@ -22,9 +22,17 @@ door: one-way
 decided_by: Hitansh Chandra
 date: 2026-11-27
 answers: []
-changes: [legal-template.r.in-word-mode-only-typing-moves-to-word, legal-template.restore-a-version.r.others-at-work-on-the-draft, legal-template.restore-a-version~legal-template.s.open-in-word, legal-template.set-placeholder-style.r.an-open-word-file-and-two-picks, legal-template.set-placeholder-style~legal-template.s.open-in-word]
+changes: [legal-template.restore-a-version.r.others-at-work-on-the-draft, legal-template.restore-a-version~legal-template.s.open-in-word]
 may_change_if: live sync into an open Word file loses a person's typing there
 ```
 
 ## 3. Why
+Since later on 2026-11-27 only its Restore this version half holds: in Word mode the template's content
+in Clavia, wording, fields, placeholders, the placeholder style and suggestions, is read only, so
+accepting or rejecting, the field and placeholder controls and the style no longer work in Clavia
+(dec.2026-11-27.in-word-mode-the-content-is-read-only-in-clavia, which replaces
+legal-template.r.in-word-mode-only-typing-moves-to-word with
+legal-template.r.in-word-mode-the-content-is-read-only-in-clavia). Its Restore half stands: a restore
+from the Versions list still lands at once in a Word file someone has open.
+
 One-way: it decides who may change the wording from where while the company edits in Word, a permission, and it changes what happens to a person part way through a Word session. It replaces two earlier answers of the same day for an open Word file: a placeholder style no longer waits for the session to close (q.legal-template-placeholder-style-open-points), and Restore this version is no longer stopped while someone is in Word (q.legal-template-restore-a-version-while-others-work); both now sync into the open file live, as Clavia's own changes do. Publish is still stopped while a session is open, as Intake stops a send for signature (legal-template-version.publish.r.word-changes-not-yet-back-stay-in-the-draft).

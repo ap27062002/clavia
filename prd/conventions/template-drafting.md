@@ -220,21 +220,27 @@ sources:
 ```
 
 #### conv.template-drafting.r.clavia-acts-with-the-askers-rights · Clavia acts with the rights of the person asking
-**When** a person asks Clavia in a template's chat to change it, **the system shall** have the change made with that person's rights: an owner's or a Legal Admin's ask changes the draft directly, and an Editor's ask lands as suggested changes (legal-template-suggestion.create) carrying both names, by legal-template-suggestion.r.a-change-asked-of-clavia-carries-both-names; a Commenter cannot send (legal-template.edit-with-chat.r.a-commenter-reads-and-cannot-send).
+**When** Clavia is asked for a change in a template's conversation, **the system shall** make it with the rights of the person who asked: the owner's, a Legal Admin's and an Editor's ask all change the draft directly (legal-template.c.may-change), an Editor's as the owner's does, and each saves a version as anyone's does (legal-template-version.r.each-clavia-change-saves-a-version); no ask lands as suggested changes (legal-template-suggestion.create.r.a-change-asked-of-clavia-is-no-suggestion); a Commenter cannot send (legal-template.edit-with-chat.r.a-commenter-reads-and-cannot-send); and nobody's ask publishes or manages the template (conv.template-drafting.r.never-publishes-or-manages-a-template).
 
 ```rule
 id: conv.template-drafting.r.clavia-acts-with-the-askers-rights
 ears: event
-uses: [legal-template.c.may-change, legal-template.c.may-suggest, legal-template.f.owner, legal-template.f.shared-with, legal-template-suggestion.f.via-clavia, legal-template-suggestion.f.author]
+uses: [legal-template.c.may-change, legal-template.f.owner, legal-template.f.shared-with, legal-template-version.r.each-clavia-change-saves-a-version]
 cases: [who-may]
 states: [legal-template.s.draft, legal-template.s.published]
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-11-27.editors-edit-the-draft-directly
 questions: []
 examples: [conv.template-drafting.x.the-same-ask-from-roger-and-matt]
 sources:
-  - pm:request-2026-11-26-templates.md "**Clavia acts with the rights of the person asking:** an Owner's or Legal Admin's ask in chat changes the draft directly; an Editor's ask lands as suggested changes."
+  - pm:request-2026-11-26-templates.md "**Clavia acts with the rights of the person asking:** an Owner's or Legal Admin's ask in chat changes the draft directly"
+  - pm:request-2026-11-26-templates.md "Editors edit the draft directly in both places, like the owner and Legal Admins"
+  - pm:request-2026-11-26-templates.md "Direct edits, no suggestions"
 ```
+
+The request went on: "an Editor's ask lands as suggested changes", each carrying both names. That half
+ended on 27 Nov under dec.2026-11-27.editors-edit-the-draft-directly: an Editor's ask now changes the
+draft directly; the rights still decide who may send and that Clavia never publishes or manages.
 
 ### The chat every flow runs in
 
@@ -2538,12 +2544,13 @@ rules: [conv.template-drafting.r.clavia-acts-with-the-askers-rights]
 case: who-may
 states: [legal-template.s.published]
 given:
-  - Roger owns the Published "Vendor MSA"; Matt is shared on it as an Editor; the cap reads 12 months of fees
-when: Matt asks in its chat "make the cap 24 months", and later Roger asks the same in the same chat
+  - Roger owns "Vendor MSA", Published at v4; Matt is shared on it as an Editor, and Lena as a Commenter; the cap reads 12 months of fees
+when: Matt asks in its chat "make the cap 24 months", later Roger asks "make the cap 18 months" in the same chat, and Lena tries to send "make it 36"
 then:
-  - after Matt's ask, the draft still reads 12 months; a suggested change "Matt Rivera via Clavia" shows 24 months to Matt, Roger and Legal Admins, and the reply ends "Suggested for Roger Bennett to review."
-  - after Roger's ask, the draft reads 24 months and the reply ends "Saved in the draft, not yet published."
-  - read back: Roger reopens "Vendor MSA" from the list; its draft reads 24 months, and Matt's suggestion still waits
+  - after Matt's ask, the draft reads 24 months with no suggestion marks, Clavia saves v5, and the reply ends "Saved in the draft, not yet published."
+  - after Roger's ask, the draft reads 18 months, Clavia saves v6, and the reply ends the same way
+  - Lena's box says "You can comment on this template but not change it." and nothing is sent
+  - read back: Roger reopens "Vendor MSA" from the list; its draft reads 18 months, no suggestion waits, and Versions ▸ lists v6 and v5 made by Clavia above v4 in use
 proof: none
 ```
 

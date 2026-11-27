@@ -33,7 +33,13 @@ when it changed the draft (legal-template-version.r.each-clavia-change-saves-a-v
 holds no change since it, Publish makes no new number. When the draft holds changes no version has,
 typed by hand or made in Word, Publish makes the next number from it. Earlier versions
 stay in the history, read only (legal-template-version.r.every-published-version-is-kept-and-opens-read-only).
-Only accepted wording goes in; suggestions still waiting stay waiting and are named in the box. A
+Only accepted wording goes in; suggestions still waiting stay waiting and are named in the box. Since
+27 Nov the only suggestions are the changes Word tracked, because someone turned on Word's own Track
+changes, whoever made them; nobody's change is a suggestion because they are an Editor
+(dec.2026-11-27.editors-edit-the-draft-directly). Whichever edit mode the company has set, Publish is
+offered: in Word mode, where the template's content is read only in Clavia, Publish still works in Clavia
+(legal-template.r.in-word-mode-the-content-is-read-only-in-clavia), though not while someone has the
+template open in Word (legal-template-version.publish.r.word-changes-not-yet-back-stay-in-the-draft). A
 name another Published template already has is refused. An Archived template is never published.
 There is no approval in this version and no Unpublish (legal-template.r.there-is-no-unpublish).
 Nothing of it is built (`ours: no-code-yet`): today Publish sets a status in browser memory
@@ -195,8 +201,8 @@ sources:
   - pm:request-2026-11-26-templates.md "Publish with suggestions waiting: allowed, with a warning (10.1)."
 ```
 
-The count is of suggestions in Waiting on this template, of every Editor, and everyone who can see
-the draft sees all of them (legal-template-suggestion.r.who-sees-the-marks). For exactly one waiting
+The count is of suggestions in Waiting on this template, every change Word tracked that is still waiting,
+whoever made it in Word, and everyone who can see the draft sees all of them (legal-template-suggestion.r.who-sees-the-marks). For exactly one waiting
 suggestion this line does not show: the singular line of legal-template-version.publish.r.one-suggestion-waiting-words shows instead.
 
 #### legal-template-version.publish.r.a-taken-name-is-refused · A name another published template has is refused
@@ -511,8 +517,8 @@ rules: [legal-template-version.publish.r.publish-makes-the-next-version-and-puts
 case: happy path
 states: [legal-template.s.published, legal-template-suggestion.s.waiting]
 given:
-  - "SaaS MSA" is Published at v4; its draft has a new liability clause Roger typed and one accepted suggestion of Matt Rivera's
-  - three more of Matt's suggestions are waiting
+  - "SaaS MSA" is Published at v4; its draft has a new liability clause Roger typed and one accepted suggestion, a change Matt Rivera made in Word with Track changes on
+  - three more of Matt's tracked changes wait as suggestions
 when: Roger opens the box, reads "3 suggested changes are still waiting. They won't be in the published version.", and presses Publish v5
 then:
   - v5 holds the new liability clause and the accepted suggestion, and none of the three waiting ones
@@ -672,11 +678,11 @@ rules: [legal-template-version.publish.r.word-changes-not-yet-back-stay-in-the-d
 case: in-progress
 states: [legal-template.s.open-in-word]
 given:
-  - Matt Rivera has "SaaS MSA" open in Word in Reviewing and has typed a change there; it has not come back yet
+  - Matt Rivera, its Editor, has "SaaS MSA" open in Word and has typed a change there; it has not come back yet
 when: Roger presses Publish v5
 then:
   - no v5 is made, and Roger is told Word editing is still going on
-  - read back: when Matt's session closes, his change shows as his suggestion on the draft, and Roger's next Publish makes v5
+  - read back: when Matt's session closes, his change is in the draft, and Roger's next Publish makes v5 holding it
 proof: none
 ```
 
@@ -752,7 +758,7 @@ proof: none
 | legal-template-version.publish.t.changes-since-hover | screen.template-page.publish | Publish, hover: vN has changes. New documents are still created from vM | the draft holds changes saved since vM was published, or Clavia saved vN since; documents are still drafted from vM until the next Publish | legal-template-version.publish.r.the-button-follows-the-state | n/a: no code yet |
 | legal-template-version.publish.t.publish-v1-box | screen.template-publish-box.publish | Publish v1 · Once v1 is published, everyone can use it in Intake and Use Template. · Cancel · Publish v1 (vN in place of v1 when Clavia saved later versions first, as Publish v3) | the first Publish puts the newest version in use, v1 or the one Clavia saved last, making no new number unless changes by hand follow it, and sets the template Published; everyone signed in may then see and use it | legal-template-version.publish.r.publish-makes-the-next-version-and-puts-it-in-use | n/a: no code yet |
 | legal-template-version.publish.t.replace-box | screen.template-publish-box.publish | Publish v5 · New documents are created from v4 today. v5 replaces it; v4 stays in the history. · Cancel · Publish v5 | v5 becomes the version documents are drafted from, made now or saved by Clavia before; v4 is kept and opens read only from Versions ▸ | legal-template-version.publish.r.publish-makes-the-next-version-and-puts-it-in-use | n/a: no code yet |
-| legal-template-version.publish.t.suggestions-waiting | screen.template-publish-box.publish | 3 suggested changes are still waiting. They won't be in the published version. | the waiting suggestions of every Editor are counted; they stay waiting and are left out of the version | legal-template-version.publish.r.publish-with-suggestions-waiting-warns | n/a: no code yet |
+| legal-template-version.publish.t.suggestions-waiting | screen.template-publish-box.publish | 3 suggested changes are still waiting. They won't be in the published version. | every waiting suggestion is counted, each a change Word tracked, whoever made it; they stay waiting and are left out of the version | legal-template-version.publish.r.publish-with-suggestions-waiting-warns | n/a: no code yet |
 | legal-template-version.publish.t.already-published-box | screen.template-page.publish | v4 is published · New documents are created from this version. Change it here and publish again when it is ready. | nothing has changed since v4, so there is no button; a change to the draft starts v5 (legal-template.update is the way to change it) | legal-template-version.publish.r.the-box-says-what-publishing-does | n/a: no code yet |
 | legal-template-version.publish.t.published | screen.template-publish-box.publish | v5 is published. | version 5 is in use for every new draft, written at this press or saved by Clavia before it; the message shows in the one message area (conv.messages.r.every-message-uses-the-one-message-area) | legal-template-version.publish.r.publish-makes-the-next-version-and-puts-it-in-use | n/a: no code yet |
 | legal-template-version.publish.t.name-taken | screen.template-publish-box.publish | Another published template is called <name>. Rename this one before publishing. | nothing is published; the rename the message asks for is Name ▾ → Rename or typing in the title (screen.template-page.rename, legal-template.update) | legal-template-version.publish.r.a-taken-name-is-refused | n/a: no code yet |

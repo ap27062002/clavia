@@ -15,7 +15,7 @@ edits_kinds: []
 reads: []
 ours: no-code-yet
 status: draft
-old_ids: []
+old_ids: [legal-template.set-detail.r.an-editors-change-is-a-suggestion -> legal-template.set-detail.r.an-editors-change-goes-into-the-draft, legal-template.set-detail.x.matt-suggests-german -> legal-template.set-detail.x.matt-sets-german]
 ---
 
 # Change a template's type, jurisdiction or language in Details
@@ -29,36 +29,56 @@ The Details tab of the template page lists Type, Jurisdiction, Language, Owner, 
 Created and Last updated. Clavia sets Type, Language and Jurisdiction when it makes a template
 (conv.template-drafting.r.how-the-type-is-set, conv.template-drafting.r.how-the-language-is-set,
 conv.template-drafting.r.how-the-jurisdiction-is-set); anyone who can edit changes them later here. The
-owner and Legal Admins pick a value from a searchable list and it saves at once, with an Activity line;
-an Editor's pick is a suggestion. Owner is read only for everyone
+owner, Legal Admins and Editors pick a value from a searchable list and it saves at once, with an
+Activity line (dec.2026-11-27.editors-edit-the-draft-directly). Owner is read only for everyone
 (legal-template.r.the-owner-never-changes); Status offers the allowed changes, which are Archive and
 Restore (legal-template.archive, legal-template.restore); Version, Created and Last updated are worked
 out (legal-template.r.the-version-detail, legal-template.r.dates-on-the-template-page). Nothing of it is
 built (`ours: no-code-yet`).
 
 
-**Word mode:** it works here too (legal-template.r.in-word-mode-only-typing-moves-to-word).
+**Word mode:** Type, Jurisdiction and Language stay open to change in Clavia, unlike the wording
+(legal-template.set-detail.r.details-work-in-word-mode).
 ## 2. Rules
 
 #### legal-template.set-detail.r.who-may · Who changes the type, jurisdiction and language
-**The system shall** let the owner and Legal Admins change Type, Jurisdiction and Language directly, take an Editor's change of any of them as a suggestion, and show them read only to a Commenter and everyone else.
+**The system shall** let the owner, Legal Admins and Editors change Type, Jurisdiction and Language directly, and show them read only to a Commenter and everyone else.
 
 ```rule
 id: legal-template.set-detail.r.who-may
 ears: ubiquitous
-uses: [legal-template.c.may-change, legal-template.c.may-suggest, legal-template.c.is-read-only-for-the-person, legal-template.f.owner, legal-template.f.shared-with]
+uses: [legal-template.c.may-change, legal-template.c.is-read-only-for-the-person, legal-template.f.owner, legal-template.f.shared-with]
 cases: [who-may]
 states: [legal-template.s.draft, legal-template.s.published]
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-11-27.editors-edit-the-draft-directly
 questions: []
 examples: [legal-template.set-detail.x.lena-reads-details, legal-template.set-detail.x.roger-sets-germany]
 sources:
-  - pm:request-2026-11-26-templates.md "9.6 Details tab: Type · The owner, Legal Admins (Editors: as a suggestion) · Searchable list of the company's contract types"
   - pm:request-2026-11-26-templates.md "Anyone who can edit changes these later in the template's Details tab."
+  - pm:request-2026-11-26-templates.md "Editors edit the draft directly in both places, like the owner and Legal Admins"
 ```
 
-The server refuses a change from anyone else (legal-template.r.the-server-checks-every-action).
+The server refuses a change from anyone else (legal-template.r.the-server-checks-every-action). The
+request had an Editor's pick kept as a suggestion (pm:request-2026-11-26-templates.md "9.6 Details tab: Type · The owner, Legal Admins (Editors: as a suggestion) · Searchable list of the company's contract types");
+that ended on 27 Nov.
+
+#### legal-template.set-detail.r.details-work-in-word-mode · The Details tab works in both edit modes
+**While** the company edits templates in Word, **the system shall** keep Type, Jurisdiction and Language changeable in the Details tab in Clavia, for the owner, Legal Admins and Editors, as in Clavia mode, the template's content around them being read only (legal-template.r.in-word-mode-the-content-is-read-only-in-clavia).
+
+```rule
+id: legal-template.set-detail.r.details-work-in-word-mode
+ears: state
+uses: [legal-template.c.wording-is-edited-in-word, legal-template.c.may-change, legal-template.f.type, legal-template.f.jurisdiction, legal-template.f.language]
+cases: [locked]
+states: [legal-template.s.draft, legal-template.s.published]
+status: decided
+decision: dec.2026-11-27.in-word-mode-the-content-is-read-only-in-clavia
+questions: []
+examples: [legal-template.set-detail.x.matt-sets-german]
+sources:
+  - pm:request-2026-11-26-templates.md "Publish, Versions (view and restore), Share, Archive, Restore, Delete, Clone, Download, comments and the Details tab still work"
+```
 
 #### legal-template.set-detail.r.the-type-list-is-the-contract-types · Type offers the contract types, searchable
 **When** a person who may change the template opens Type, in Details, **the system shall** offer a searchable list of the company's contract types, the same list the Repository uses (legal-template.r.the-type-is-one-of-the-contract-types), with the current one marked.
@@ -106,7 +126,7 @@ states: []
 status: decided
 decision: dec.2026-10-27.pm-is-the-reference
 questions: []
-examples: [legal-template.set-detail.x.matt-suggests-german]
+examples: [legal-template.set-detail.x.matt-sets-german]
 sources:
   - pm:request-2026-11-26-templates.md "9.6 Details tab: Language · Same · Searchable list of languages"
 ```
@@ -115,7 +135,7 @@ Picking another language than the wording is in changes only the detail here. Th
 make a bilingual template or only change the label belong to Edit with Chat (legal-template.edit-with-chat).
 
 #### legal-template.set-detail.r.a-detail-saves-at-once-and-writes-activity · A detail saves at once and writes an Activity line
-**When** the owner or a Legal Admin picks a value in the Type, Jurisdiction or Language row, **the system shall** save it at once, with no Save button, write the Activity line "changed <detail> to <value>", move Last updated, and leave the owner, the status, the share list and the conversation as they were.
+**When** the owner, a Legal Admin or an Editor picks a value in the Type, Jurisdiction or Language row, **the system shall** save it at once, with no Save button, write the Activity line "changed <detail> to <value>", move Last updated, and leave the owner, the status, the share list and the conversation as they were.
 
 ```rule
 id: legal-template.set-detail.r.a-detail-saves-at-once-and-writes-activity
@@ -137,22 +157,22 @@ A detail changed on a Published template goes into the draft and waits there lik
 version holds the details too (legal-template-version.f.details, dec.2026-11-27.a-version-holds-the-details-too);
 it is the detail the next Publish carries.
 
-#### legal-template.set-detail.r.an-editors-change-is-a-suggestion · An Editor's detail change is a suggestion
-**When** an Editor picks a value in the Type, Jurisdiction or Language row, **the system shall** make it a suggested change of theirs (legal-template-suggestion.create), leave the detail as it was, and write no "changed" Activity line until it is accepted.
+#### legal-template.set-detail.r.an-editors-change-goes-into-the-draft · An Editor changes a detail as the owner does
+**When** an Editor picks a value in the Type, Jurisdiction or Language row, **the system shall** save it at once as legal-template.set-detail.r.a-detail-saves-at-once-and-writes-activity says, with its "changed" Activity line, and make no suggestion of it.
 
 ```rule
-id: legal-template.set-detail.r.an-editors-change-is-a-suggestion
+id: legal-template.set-detail.r.an-editors-change-goes-into-the-draft
 ears: event
-uses: [legal-template.c.may-suggest, legal-template-suggestion.create, legal-template-suggestion.create.r.every-editor-change-is-a-suggestion]
+uses: [legal-template.c.may-change, legal-template.f.type, legal-template.f.jurisdiction, legal-template.f.language, legal-template-suggestion.r.only-wording-is-suggested]
 cases: []
 states: [legal-template.s.draft, legal-template.s.published]
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-11-27.editors-edit-the-draft-directly
 questions: []
-examples: [legal-template.set-detail.x.matt-suggests-german]
+examples: [legal-template.set-detail.x.matt-sets-german]
 sources:
-  - pm:request-2026-11-26-templates.md "9.6 Details tab: Type · The owner, Legal Admins (Editors: as a suggestion) · Searchable list of the company's contract types"
-  - pm:request-2026-11-26-templates.md "Suggestions to fields and details are suggestions too"
+  - pm:request-2026-11-26-templates.md "Editors edit the draft directly in both places, like the owner and Legal Admins"
+  - pm:request-2026-11-26-templates.md "Direct edits, no suggestions"
 ```
 
 #### legal-template.set-detail.r.read-only-details-take-no-change · Details take no change while the template is read only
@@ -239,16 +259,16 @@ proof: none
 ```
 
 ```example
-id: legal-template.set-detail.x.matt-suggests-german
-rules: [legal-template.set-detail.r.an-editors-change-is-a-suggestion, legal-template.set-detail.r.the-language-list]
+id: legal-template.set-detail.x.matt-sets-german
+rules: [legal-template.set-detail.r.an-editors-change-goes-into-the-draft, legal-template.set-detail.r.the-language-list, legal-template.set-detail.r.details-work-in-word-mode]
 case: happy path
 states: [legal-template.s.draft]
 given:
-  - Matt Rivera is an Editor of "DPA (EU)", whose Language is English
-when: Matt opens Language, searches "germ" and picks German
+  - the company edits templates in Word; Matt Rivera is an Editor of "DPA (EU)", whose Language is English
+when: Matt opens Language in Details in Clavia, searches "germ" and picks German
 then:
-  - Language still reads English; Matt's suggestion to make it German waits for Roger
-  - read back: Roger reopens Details and sees Matt's suggested German on Language; Activity has no "changed Language" line
+  - Language reads German at once, with no suggestion; the wording around it stays read only
+  - read back: Roger reopens Details; Language reads German, and Activity reads "Matt Rivera changed Language to German"
 proof: none
 ```
 
@@ -306,7 +326,7 @@ and no other wait state of a template holds them.
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |
 |---|---|---|---|---|---|
-| legal-template.set-detail.t.activity-line | screen.template-page.detail-type-option | changed <detail> to <value> | the Activity line written for every detail the owner or a Legal Admin changes; an Editor's pick writes no such line until it is accepted | legal-template.set-detail.r.a-detail-saves-at-once-and-writes-activity | n/a: no code yet |
+| legal-template.set-detail.t.activity-line | screen.template-page.detail-type-option | changed <detail> to <value> | the Activity line written for every detail the owner, a Legal Admin or an Editor changes, in either edit mode | legal-template.set-detail.r.a-detail-saves-at-once-and-writes-activity | n/a: no code yet |
 
 ## 8. Open questions
 

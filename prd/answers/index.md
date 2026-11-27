@@ -136,9 +136,9 @@ Thing page: [part-3-templates/legal-template-field/00-about.md](../part-3-templa
 
 Thing page: [part-3-templates/legal-template-suggestion/00-about.md](../part-3-templates/legal-template-suggestion/00-about.md)
 
-- [Accept an Editor's suggested change into the template's draft](legal-template-suggestion-accept.md) (`legal-template-suggestion.accept`)
-- [Keep an Editor's change to a template as a suggested change](legal-template-suggestion-create.md) (`legal-template-suggestion.create`)
-- [Reject an Editor's suggested change](legal-template-suggestion-reject.md) (`legal-template-suggestion.reject`)
+- [Accept a suggested change into the template's draft](legal-template-suggestion-accept.md) (`legal-template-suggestion.accept`)
+- [Keep a tracked change to a template as a suggested change](legal-template-suggestion-create.md) (`legal-template-suggestion.create`)
+- [Reject a suggested change](legal-template-suggestion-reject.md) (`legal-template-suggestion.reject`)
 
 ## legal-template-version
 
@@ -161,7 +161,7 @@ Thing page: [part-3-templates/legal-template/00-about.md](../part-3-templates/le
 - [Extract a template from signed contracts](legal-template-extract.md) (`legal-template.extract`)
 - [Fill a template's fields with Clavia on Use Template](legal-template-fill-with-clavia.md) (`legal-template.fill-with-clavia`)
 - [Create a draft document from a template](legal-template-make-a-draft.md) (`legal-template.make-a-draft`)
-- [Open a template in Word, in Editing or Reviewing](legal-template-open-in-editor.md) (`legal-template.open-in-editor`)
+- [Open a template in Word](legal-template-open-in-editor.md) (`legal-template.open-in-editor`)
 - [Bring a closed Word session's changes into the draft](legal-template-reclaim-into-the-draft.md) (`legal-template.reclaim-into-the-draft`)
 - [Restore an archived template as a draft](legal-template-restore.md) (`legal-template.restore`)
 - [Restore an older version into the draft](legal-template-restore-a-version.md) (`legal-template.restore-a-version`)

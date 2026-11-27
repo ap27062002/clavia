@@ -15,7 +15,7 @@ edits_kinds: []
 reads: []
 ours: no-code-yet
 status: draft
-old_ids: []
+old_ids: [legal-template.update.r.an-editors-typing-is-a-suggestion -> legal-template.update.r.an-editors-typing-goes-into-the-draft, legal-template.update.r.an-editors-rename-is-a-suggestion -> legal-template.update.r.an-editors-rename-goes-into-the-draft, legal-template.update.x.matt-suggests-thirty-days -> legal-template.update.x.matt-types-thirty-days, legal-template.update.x.matt-suggests-a-new-name -> legal-template.update.x.matt-renames-the-dpa]
 ---
 
 # Type into a template's wording, or rename it
@@ -27,13 +27,19 @@ old_ids: []
 ## 1. What it does
 On the template page the wording sits in the middle, laid out as its Word file
 (legal-template.r.the-wording-is-laid-out-as-its-word-file). Whether anyone types in it at all is the
-company's edit mode: in Clavia mode it is typed here, and in Word mode it is read only here and edited
-in Word (legal-template.update.r.the-wording-follows-the-edit-mode). In Clavia mode the owner and Legal Admins type straight
-into it; there is no Save button, and each change saves a moment after typing stops, into the draft
+company's edit mode: in Clavia mode it is typed here, in a .docx editor of Clavia's own that has Word's
+main features, and everything can also be asked of Clavia in the chat
+(legal-template.r.in-clavia-mode-a-docx-editor-with-words-main-features), as Hitansh Chandra put it:
+pm:request-2026-11-26-templates.md "If Clavia - then there would be native docx editor which would have all major functionalities from word, and everything can be don through the artefact or the chat via agent."
+In Word mode the content is read only here and changed in Word or by asking Clavia in the chat
+(legal-template.update.r.the-wording-follows-the-edit-mode). In Clavia mode the owner, Legal Admins and
+Editors type straight into it (dec.2026-11-27.editors-edit-the-draft-directly); there is no Save button,
+and each change saves a moment after typing stops, into the draft
 (legal-template.r.every-change-goes-into-the-draft). Typing in the title renames the template, as Name ▾
-→ Rename does. An Editor's typing and renames are suggestions instead (legal-template-suggestion.create);
-a Commenter and everyone else read only. Typing a name in brackets makes a placeholder
-(legal-template-field.add). Nothing of it is built (`ours: no-code-yet`).
+→ Rename does. A Commenter and everyone else read only. Typing a name in brackets makes a placeholder
+(legal-template-field.add). The editor has Word's Track changes: a change typed here while it is on waits as a suggestion for the
+owner or a Legal Admin to settle in Clavia (legal-template.update.r.tracked-changes-in-the-clavia-editor).
+Nothing of it is built (`ours: no-code-yet`).
 
 Until 26 Nov this page was "edit or approve": a legal admin edited a template that took effect at once,
 and approved it by setting it live. Under dec.2026-11-26.owner-or-legal-admin-publishes and
@@ -42,47 +48,70 @@ and every edit waits in the draft until then; the old rules stay below as remove
 
 ## 2. Rules
 
-#### legal-template.update.r.who-may · Who changes the wording and the name, and how
-**The system shall** let the owner and Legal Admins change a template's wording and name directly, take every change an Editor makes as a suggestion, and let a Commenter and everyone else read only, changing nothing; a call from anyone else is refused on the server.
+#### legal-template.update.r.who-may · Who changes the wording and the name
+**The system shall** let the owner, Legal Admins and Editors change a template's wording and name directly, an Editor as the owner does, and let a Commenter and everyone else read only, changing nothing; a call from anyone else is refused on the server.
 
 ```rule
 id: legal-template.update.r.who-may
 ears: ubiquitous
-uses: [legal-template.c.may-change, legal-template.c.may-suggest, legal-template.c.is-read-only-for-the-person, legal-template.f.owner, legal-template.f.shared-with]
+uses: [legal-template.c.may-change, legal-template.c.is-read-only-for-the-person, legal-template.f.owner, legal-template.f.shared-with]
 cases: [who-may, server-check]
 states: [legal-template.s.draft, legal-template.s.published]
 status: decided
-decision: dec.2026-11-26.owner-or-legal-admin-publishes
+decision: dec.2026-11-27.editors-edit-the-draft-directly
 questions: []
-examples: [legal-template.update.x.lena-types-nothing, legal-template.update.x.roger-fixes-clause-4]
+examples: [legal-template.update.x.lena-types-nothing, legal-template.update.x.roger-fixes-clause-4, legal-template.update.x.matt-types-thirty-days]
 sources:
-  - pm:request-2026-11-26-templates.md "3.2 Roles: Change the wording, fields and details directly · The owner and Legal Admins"
+  - pm:request-2026-11-26-templates.md "Lets change the permissions of Editor, they would be able to edit in word as well as Clavia."
+  - pm:request-2026-11-26-templates.md "Editors edit the draft directly in both places, like the owner and Legal Admins"
   - pm:request-2026-11-26-templates.md "**Commenters** and everyone else read only."
   - pm:request-2026-11-26-templates.md "Every control is shown only to the people who may use it; the server checks every action."
 ```
 
 #### legal-template.update.r.the-wording-follows-the-edit-mode · The wording is typed in Clavia only in Clavia mode
-**While** the company edits templates in Word (legal-template.c.wording-is-edited-in-word), **the system shall** show every template's wording read only in Clavia, for the owner and Legal Admins too, take no typing in it and refuse on the server a wording change sent from the page, and send the person to Open in Word to change it; every other control that changes the template still works in Clavia and syncs into an open Word file (legal-template.r.in-word-mode-only-typing-moves-to-word), and the changes Clavia makes on an ask still land. **While** the company edits templates in Clavia, **the system shall** take typing as legal-template.update.r.the-owner-and-legal-admins-type-straight-in and legal-template.update.r.an-editors-typing-is-a-suggestion say.
+**While** the company edits templates in Word (legal-template.c.wording-is-edited-in-word), **the system shall** show every template's content read only in Clavia, for the owner, Legal Admins and Editors too, take no typing in the wording or the title and refuse on the server a wording change sent from the page, and leave content changes to Word and to asking Clavia in the chat (legal-template.r.in-word-mode-the-content-is-read-only-in-clavia), whose changes still land. **While** the company edits templates in Clavia, **the system shall** take typing as legal-template.update.r.the-owner-and-legal-admins-type-straight-in and legal-template.update.r.an-editors-typing-goes-into-the-draft say.
 
 ```rule
 id: legal-template.update.r.the-wording-follows-the-edit-mode
 ears: state
-uses: [legal-template.c.wording-is-edited-in-word, legal-intake-settings.f.template-edit-mode, legal-template.f.blocks, legal-template.c.may-change, legal-template.c.may-suggest]
+uses: [legal-template.c.wording-is-edited-in-word, legal-intake-settings.f.template-edit-mode, legal-template.f.blocks, legal-template.c.may-change]
 cases: [locked, server-check]
 states: [legal-template.s.draft, legal-template.s.published]
 status: decided
-decision: dec.2026-11-27.templates-are-edited-in-word-or-in-clavia
+decision: dec.2026-11-27.in-word-mode-the-content-is-read-only-in-clavia
 questions: []
 examples: [legal-template.update.x.word-mode-keeps-roger-out-of-the-wording, legal-template.update.x.roger-fixes-clause-4]
 sources:
-  - pm:request-2026-11-26-templates.md "Word mode: the wording is read only in Clavia and edited in Word (Editors in Reviewing)."
+  - pm:request-2026-11-26-templates.md "in Word mode the template's content in Clavia (wording, fields, placeholders, suggestions) is read only"
+  - pm:request-2026-11-26-templates.md "content changes are made in Word or by asking Clavia in the chat."
   - pm:request-2026-11-26-templates.md "Clavia mode: typed in Clavia, and Open in Word becomes Download."
   - pm:request-2026-11-26-templates.md "In both, Edit with Chat changes still land, with live sync to Word."
-  - pm:request-2026-11-26-templates.md "they still work in Clavia and sync into the Word file live; only typing the wording happens in Word."
 ```
 
-#### legal-template.update.r.the-owner-and-legal-admins-type-straight-in · The owner and Legal Admins type straight into the wording
-**While** the company edits templates in Clavia, **when** the owner or a Legal Admin types in the wording of a template that is not read only, **the system shall** put the change straight into the draft, with no mark, and leave the published version as it was until the next Publish.
+#### legal-template.update.r.renaming-in-word-mode · The name is changed in Clavia in Word mode too
+**While** the company edits templates in Word, **the system shall** keep Name ▾ → Rename working in Clavia for the owner, Legal Admins and Editors, the name not being the template's content, while the title in the wording stays read only like the rest of it.
+
+```rule
+id: legal-template.update.r.renaming-in-word-mode
+ears: state
+uses: [legal-template.c.wording-is-edited-in-word, legal-template.f.title, legal-template.c.may-change]
+cases: [locked]
+states: [legal-template.s.draft, legal-template.s.published]
+level: edge
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-template.update.x.word-mode-keeps-roger-out-of-the-wording]
+sources:
+  - pm:answers.md "yes: the name is not content; Name ▾ → Rename still works in Clavia, while the title in the wording is read only like the rest of it"
+  - pm:request-2026-11-26-templates.md "in Word mode the template's content in Clavia (wording, fields, placeholders, suggestions) is read only; Publish, Versions (view and restore), Share, Archive, Restore, Delete, Clone, Download, comments and the Details tab still work"
+```
+
+The name is in neither of the PM's two lists; Hitansh Chandra answered on 2026-11-27 that Rename
+works in Clavia in both modes (q.legal-template-word-mode-rename).
+
+#### legal-template.update.r.the-owner-and-legal-admins-type-straight-in · The owner, Legal Admins and Editors type straight into the wording
+**While** the company edits templates in Clavia, **when** the owner, a Legal Admin or an Editor types in the wording of a template that is not read only, **the system shall** put the change straight into the draft, with no mark unless tracked changes are on (legal-template.update.r.tracked-changes-in-the-clavia-editor), and leave the published version as it was until the next Publish.
 
 ```rule
 id: legal-template.update.r.the-owner-and-legal-admins-type-straight-in
@@ -99,26 +128,45 @@ sources:
   - pm:request-2026-11-26-templates.md "Everything — typing in Clavia, edits in Word, changes asked of Clavia, accepted suggestions — goes into the template's"
 ```
 
-#### legal-template.update.r.an-editors-typing-is-a-suggestion · An Editor's typing becomes a suggested change
-**While** the company edits templates in Clavia, **when** an Editor types in the wording, **the system shall** make each change a suggested change of theirs (legal-template-suggestion.create) and leave the draft as it was.
+#### legal-template.update.r.an-editors-typing-goes-into-the-draft · An Editor's typing goes into the draft
+**While** the company edits templates in Clavia, **when** an Editor types in the wording, **the system shall** put the change straight into the draft, as the owner's typing goes, and make no suggestion of it unless tracked changes are on (legal-template.update.r.tracked-changes-in-the-clavia-editor).
 
 ```rule
-id: legal-template.update.r.an-editors-typing-is-a-suggestion
+id: legal-template.update.r.an-editors-typing-goes-into-the-draft
 ears: complex
-uses: [legal-template.c.wording-is-edited-in-word, legal-template.c.may-suggest, legal-template-suggestion.create, legal-template-suggestion.create.r.every-editor-change-is-a-suggestion]
+uses: [legal-template.c.wording-is-edited-in-word, legal-template.c.may-change, legal-template.f.blocks]
 cases: []
 states: [legal-template.s.draft, legal-template.s.published]
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-11-27.editors-edit-the-draft-directly
 questions: []
-examples: [legal-template.update.x.matt-suggests-thirty-days]
+examples: [legal-template.update.x.matt-types-thirty-days]
 sources:
-  - pm:request-2026-11-26-templates.md "**Editors'** typing becomes **suggested changes** (9.9)."
-  - pm:request-2026-11-26-templates.md "is a **suggested change**, not a change to the draft."
+  - pm:request-2026-11-26-templates.md "Editors edit the draft directly in both places, like the owner and Legal Admins"
+  - pm:request-2026-11-26-templates.md "Direct edits, no suggestions"
 ```
 
-How the suggestion looks and who sees it is legal-template-suggestion's
-(legal-template-suggestion.r.shown-as-word-shows-tracked-changes, legal-template-suggestion.r.who-sees-the-marks).
+The request made an Editor's typing a suggested change (pm:request-2026-11-26-templates.md "**Editors'** typing becomes **suggested changes** (9.9)."); Hitansh Chandra changed the Editor's permissions on 27 Nov.
+
+#### legal-template.update.r.tracked-changes-in-the-clavia-editor · Tracked changes in Clavia's editor
+**While** the company edits templates in Clavia and a person who may change the draft has turned on Track changes in Clavia's editor, **when** they change the wording, **the system shall** keep each change as a waiting suggestion of theirs (legal-template-suggestion.create), shown as Word shows a tracked change, for the owner or a Legal Admin to accept or reject in Clavia.
+
+```rule
+id: legal-template.update.r.tracked-changes-in-the-clavia-editor
+ears: complex
+uses: [legal-template.c.wording-is-edited-in-word, legal-template.c.may-suggest, legal-template-suggestion.create]
+cases: []
+states: [legal-template.s.draft, legal-template.s.published]
+level: edge
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-template.update.x.matt-types-thirty-days]
+sources:
+  - pm:answers.md "yes: Track changes is one of the editor's Word features; anyone who may change the draft may turn it on, as in Word, and a change made while it is on waits as a suggestion that the owner or a Legal Admin accepts or rejects in Clavia"
+  - pm:request-2026-11-26-templates.md "If Clavia - then there would be native docx editor which would have all major functionalities from word, and everything can be don through the artefact or the chat via agent."
+  - pm:request-2026-11-26-templates.md "suggested changes then come only from Word's own tracked changes when someone turns them on"
+```
 
 #### legal-template.update.r.typing-saves-a-moment-after-it-stops · Typing saves a moment after it stops
 **When** typing in the wording or the title stops for a moment, **the system shall** save what was typed, with no Save button, move the template's Last updated to that moment, and change nothing else of the template: not its owner, its status, its share list or its conversation.
@@ -141,7 +189,7 @@ How long "a moment" is, the request does not give a number; the rule moves no ot
 (legal-template.r.last-updated-moves-on-every-change-and-never-on-use).
 
 #### legal-template.update.r.typing-in-the-title-renames · Typing in the title renames the template
-**When** the owner or a Legal Admin types in the template's title, or picks Name ▾ → Rename and edits the name in the header, **the system shall** rename the template, keep the new name on Enter and put the old one back on Escape, and show "Renamed". When a name another Published template has is checked is legal-template.update.r.when-a-new-name-is-checked.
+**When** the owner, a Legal Admin or an Editor types in the template's title, or picks Name ▾ → Rename and edits the name in the header, **the system shall** rename the template, keep the new name on Enter and put the old one back on Escape, and show "Renamed". When a name another Published template has is checked is legal-template.update.r.when-a-new-name-is-checked.
 
 ```rule
 id: legal-template.update.r.typing-in-the-title-renames
@@ -189,7 +237,7 @@ sources:
 ```
 
 #### legal-template.update.r.renaming-a-published-template · A Published template is never renamed to another Published template's name
-**If** the owner or a Legal Admin renames a Published template to the name of another Published template, compared ignoring case and spaces at the ends, **then the system shall** refuse the rename at once, put the old name back and say "A template with that name already exists."; a rename to a free name is kept in the draft, shown on the template page, and the template goes on being listed and offered under its published version's name until the next Publish.
+**If** the owner, a Legal Admin or an Editor renames a Published template to the name of another Published template, compared ignoring case and spaces at the ends, **then the system shall** refuse the rename at once, put the old name back and say "A template with that name already exists."; a rename to a free name is kept in the draft, shown on the template page, and the template goes on being listed and offered under its published version's name until the next Publish.
 
 ```rule
 id: legal-template.update.r.renaming-a-published-template
@@ -215,23 +263,24 @@ Publish. Hitansh Chandra settled it on 2026-11-27: a Published template's rename
 refused at once, and a draft's name is checked at Publish. A version keeps its own name
 (legal-template-version.f.details, dec.2026-11-27.a-version-holds-the-details-too).
 
-#### legal-template.update.r.an-editors-rename-is-a-suggestion · An Editor's rename is a suggestion
-**When** an Editor types in the title or uses Rename, **the system shall** make the new name a suggested change of theirs, and leave the template's name as it was until the owner or a Legal Admin accepts it.
+#### legal-template.update.r.an-editors-rename-goes-into-the-draft · An Editor renames the template as the owner does
+**When** an Editor types in the title or uses Rename, **the system shall** rename the template in the draft, as an owner's rename does (legal-template.update.r.typing-in-the-title-renames), with the same name checks (legal-template.update.r.when-a-new-name-is-checked, legal-template.update.r.renaming-a-published-template).
 
 ```rule
-id: legal-template.update.r.an-editors-rename-is-a-suggestion
+id: legal-template.update.r.an-editors-rename-goes-into-the-draft
 ears: event
-uses: [legal-template.c.may-suggest, legal-template.f.title, legal-template-suggestion.create, legal-template-suggestion.create.r.an-editors-rename-is-a-suggestion]
+uses: [legal-template.c.may-change, legal-template.f.title]
 cases: []
 states: [legal-template.s.draft, legal-template.s.published]
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-11-27.editors-edit-the-draft-directly
 questions: []
-examples: [legal-template.update.x.matt-suggests-a-new-name]
+examples: [legal-template.update.x.matt-renames-the-dpa]
 sources:
-  - pm:request-2026-11-26-templates.md "For Editors it is a suggestion."
-  - pm:request-2026-11-26-templates.md "Suggestions to fields and details are suggestions too"
+  - pm:request-2026-11-26-templates.md "Editors edit the draft directly in both places, like the owner and Legal Admins"
 ```
+
+The request made an Editor's rename a suggestion (pm:request-2026-11-26-templates.md "For Editors it is a suggestion."); that ended on 27 Nov.
 
 #### legal-template.update.r.enter-in-the-title-and-in-a-paragraph · Enter in the title and in a paragraph
 **When** a person who may change the wording presses Enter, **the system shall** move from the title to the first paragraph, and in a paragraph start a new paragraph.
@@ -386,16 +435,17 @@ proof: none
 
 ```example
 id: legal-template.update.x.word-mode-keeps-roger-out-of-the-wording
-rules: [legal-template.update.r.the-wording-follows-the-edit-mode]
+rules: [legal-template.update.r.the-wording-follows-the-edit-mode, legal-template.update.r.renaming-in-word-mode]
 case: locked
 states: [legal-template.s.published]
 given:
-  - the company edits templates in Word; Roger Bennett owns "Mutual NDA (UK)"
-when: Roger clicks into clause 4 on the template page and types, and then sends a wording change straight to the server
+  - the company edits templates in Word; Roger Bennett owns "Mutual NDA (UK)"; Matt Rivera is its Editor
+when: Roger clicks into clause 4 on the template page and types, then sends a wording change straight to the server; then he picks Name ▾ → Rename and types "Mutual NDA (England)"
 then:
-  - the wording takes no typing, and Open in Word in the header is how he changes it
+  - the wording takes no typing; Open in Word in the header, or an ask of Clavia in the chat, is how he or Matt changes it
   - the change sent to the server is refused, and the draft is as it was
-  - read back: Roger reloads the page; clause 4 reads as before
+  - the rename is kept in the draft, as Rename works in Clavia in both modes
+  - read back: Roger reloads the page; clause 4 reads as before and the header reads "Mutual NDA (England)"
 proof: none
 ```
 
@@ -415,16 +465,17 @@ proof: none
 ```
 
 ```example
-id: legal-template.update.x.matt-suggests-thirty-days
-rules: [legal-template.update.r.an-editors-typing-is-a-suggestion]
+id: legal-template.update.x.matt-types-thirty-days
+rules: [legal-template.update.r.an-editors-typing-goes-into-the-draft, legal-template.update.r.who-may, legal-template.update.r.tracked-changes-in-the-clavia-editor]
 case: happy path
 states: [legal-template.s.published]
 given:
-  - Matt Rivera is an Editor of "Mutual NDA (UK)"
-when: Matt types "thirty" over "30" in clause 4
+  - the company edits templates in Clavia; Matt Rivera is an Editor of "Mutual NDA (UK)", Published at v4
+when: Matt types "thirty" over "30" in clause 4 and stops
 then:
-  - "30" shows struck through and "thirty" marked, as Matt's suggestion; the draft still reads "30"
-  - read back: Roger reopens the template and sees Matt's mark on clause 4; Lena, a Commenter, sees "30" and no mark
+  - the draft reads "thirty" at once, with no mark, as Roger's typing would; Details reads "v5 · v4 published" (legal-template.c.has-unpublished-changes)
+  - had Matt turned on Track changes first, "30" would show struck through and "thirty" marked, as his waiting suggestion (legal-template.update.r.tracked-changes-in-the-clavia-editor)
+  - read back: Roger reopens the template; clause 4 reads "thirty" and no suggestion waits on it; Lena, a Commenter, sees "thirty" too
 proof: none
 ```
 
@@ -443,16 +494,16 @@ proof: none
 ```
 
 ```example
-id: legal-template.update.x.matt-suggests-a-new-name
-rules: [legal-template.update.r.an-editors-rename-is-a-suggestion]
+id: legal-template.update.x.matt-renames-the-dpa
+rules: [legal-template.update.r.an-editors-rename-goes-into-the-draft]
 case: happy path
 states: [legal-template.s.draft]
 given:
-  - Matt Rivera is an Editor of "DPA (EU)"
-when: Matt types "DPA (EU, processors)" in the title
+  - Matt Rivera is an Editor of the Draft "DPA (EU)"
+when: Matt types "DPA (EU, processors)" in the title and presses Enter
 then:
-  - the name stays "DPA (EU)", and Matt's suggestion to rename it waits for Roger
-  - read back: Roger reopens the page and sees Matt's suggested name on the title; the list still reads "DPA (EU)"
+  - the message says "Renamed", and the name is "DPA (EU, processors)" in the header
+  - read back: Roger opens the Templates list; the row reads "DPA (EU, processors)", with no suggestion waiting on the name
 proof: none
 ```
 
@@ -570,7 +621,7 @@ proof: none
 ## 4. Ripple
 | id | link | answer | what happens to the linked thing | rule | status | source |
 |---|---|---|---|---|---|---|
-| legal-template.update~legal-template-suggestion.l.template | legal-template-suggestion.l.template | keep | a waiting suggestion on words the owner or a Legal Admin changes stays, marked "The text changed since this was suggested", and accepting it still applies it | legal-template-suggestion.r.a-suggestion-survives-a-change-to-its-text | decided | see legal-template-suggestion.r.a-suggestion-survives-a-change-to-its-text |
+| legal-template.update~legal-template-suggestion.l.template | legal-template-suggestion.l.template | keep | a waiting suggestion on words the owner, a Legal Admin or an Editor changes stays, marked "The text changed since this was suggested", and accepting it still applies it | legal-template-suggestion.r.a-suggestion-survives-a-change-to-its-text | decided | see legal-template-suggestion.r.a-suggestion-survives-a-change-to-its-text |
 | legal-template.update~legal-template-comment.l.template | legal-template-comment.l.template | keep | a thread whose words are changed away stays, with nothing highlighted | legal-template-comment.r.a-thread-outlives-its-words | decided | see legal-template-comment.r.a-thread-outlives-its-words |
 
 ## 5. People part way through

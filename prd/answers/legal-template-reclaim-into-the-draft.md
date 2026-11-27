@@ -29,9 +29,10 @@ version: a Word edit makes no number, and only Clavia's changes and Publish make
 (legal-template.r.every-change-goes-into-the-draft). A session
 closes as Intake's do: once no change has reached Clavia from the file for the idle length Intake uses
 (legal-document.reclaim-as-version.r.a-session-close-makes-no-version), which the idle timer notices,
-or when the editor connector says the file changed. The owner's and Legal Admins' Editing sessions
-change the draft directly; an Editor's Reviewing session comes back as that Editor's suggested
-changes (legal-template-suggestion.create). No person starts it. Nothing of it is built
+or when the editor connector says the file changed. Whoever's session it is, the owner's, a Legal
+Admin's or an Editor's, its changes go into the draft directly; only the changes Word tracked, because
+someone turned on Word's own Track changes, come back as suggested changes (legal-template-suggestion.create),
+whoever made them (dec.2026-11-27.editors-edit-the-draft-directly). No person starts it. Nothing of it is built
 (`ours: no-code-yet`).
 
 Until 26 Nov this action saved a closed or idle session as a new version, under
@@ -51,14 +52,14 @@ rename_ids.py, and the old rules stay below as removed.
 #### legal-template.reclaim-into-the-draft.r.a-closed-session-goes-into-the-draft · A closed Word session's changes go into the draft, never a version
 **When** a template's Word session closes, the idle length passing with no change reaching Clavia from the file, **the system shall** bring the file's changes into the template's draft, move Last updated, make no version, write no Activity line of its own, stamp the session closed on the Word file, and leave the owner, the status, the share list and the conversation as they were.
 - Status: decided.
-- Example legal-template.reclaim-into-the-draft.x.graces-session-closes: Given "Mutual NDA (UK)" is Published at v4; Grace owns it and has it open in Word in Editing, last updated 24 Sep. When on 3 Nov at 10:00 she rewrites clause 5, stops, and the idle length passes. Then clause 5 is in the draft as she wrote it; no version is made; Activity has no new line; read back: Roger opens the template page; clause 5 reads as Grace wrote it, Details reads "v5 · v4 published", Versions ▸ still lists v1 to v4, and the list reads Last updated "Today, 10:00".
+- Example legal-template.reclaim-into-the-draft.x.graces-session-closes: Given "Mutual NDA (UK)" is Published at v4; Grace owns it and has it open in Word, last updated 24 Sep. When on 3 Nov at 10:00 she rewrites clause 5, stops, and the idle length passes. Then clause 5 is in the draft as she wrote it; no version is made; Activity has no new line; read back: Roger opens the template page; clause 5 reads as Grace wrote it, Details reads "v5 · v4 published", Versions ▸ still lists v1 to v4, and the list reads Last updated "Today, 10:00".
 - Example legal-template.reclaim-into-the-draft.x.grace-and-roger-close-together: Given Grace and Roger Bennett both have "Mutual NDA (UK)" open in Word; Grace changes clause 2 and Roger clause 8. When neither types for the idle length. Then both changes come back into the draft, once each; read back: Grace reloads the page; clause 2 is hers and clause 8 is Roger's.
 
-#### legal-template.reclaim-into-the-draft.r.an-editors-session-comes-back-as-suggestions · An Editor's Reviewing session comes back as their suggestions
-**When** an Editor's Reviewing session closes, **the system shall** turn each tracked change in the file into a suggested change of that Editor's (legal-template-suggestion.create) and leave the draft as it was.
+#### legal-template.reclaim-into-the-draft.r.tracked-changes-come-back-as-suggestions · A closed session's tracked changes come back as suggestions, whoever made them; everything else goes into the draft
+**When** a Word session closes and its file holds changes that Word tracked, because someone turned on Word's own Track changes, **the system shall** turn each tracked change still waiting in the file into a suggested change (legal-template-suggestion.create, legal-template-suggestion.create.r.a-tracked-change-is-a-suggestion) under the name of the person who made it, whoever that is, the owner, a Legal Admin or an Editor; bring every change Word did not track into the draft (legal-template.reclaim-into-the-draft.r.a-closed-session-goes-into-the-draft); and take a tracked change accepted or rejected in Word as settled, as Word left it (legal-template.open-in-editor.r.accept-or-reject-in-word). No change is a suggestion because of the role of the person who made it.
 - Status: decided.
-- Uses the test [legal-template.c.may-suggest](../part-3-templates/legal-template/00-about.md) (may suggest changes): the person is on the share list as Editor (in chat share, Admin or Contributor), is neither the owner nor a Legal Admin, and the template is not read only. Then every change they make, typed in Clavia, made in Word in Reviewing mode or asked of Clavia, is a suggestion (legal-template-suggestion) and not a change to the draft
-- Example legal-template.reclaim-into-the-draft.x.matts-review-comes-back: Given Matt Rivera, an Editor of "SaaS MSA", deletes "30" and types "45" in the payment clause in Word, in Reviewing. When his session closes. Then the draft still reads "30"; Matt's suggestion to change it to "45" waits, marked as his; read back: Roger reopens "SaaS MSA" and sees Matt's suggestion on the payment clause; Ana, another Editor, does not.
+- Uses the test [legal-template.c.may-suggest](../part-3-templates/legal-template/00-about.md) (may make a change that waits as a suggestion): legal-template.c.may-change holds for the person and the change is a tracked change, made while someone had Track changes on, in the template's Word file or in Clavia's own .docx editor (legal-template.update.r.tracked-changes-in-the-clavia-editor). Nobody's change is a suggestion because of their role: an Editor's change goes into the draft as the owner's does, and only a tracked change waits as a suggestion (legal-template-suggestion), for the owner or a Legal Admin to accept or reject (dec.2026-11-27.editors-edit-the-draft-directly)
+- Example legal-template.reclaim-into-the-draft.x.matts-tracked-change-comes-back: Given Matt Rivera, an Editor of "SaaS MSA", has it open in Word and rewords the notice clause with Track changes off; he then turns Track changes on, deletes "30" and types "45" in the payment clause. When his session closes. Then the notice clause reads as Matt wrote it in the draft; the draft still reads "30"; a suggestion to change it to "45" waits, marked as Matt's; read back: Roger reopens "SaaS MSA"; the notice clause is Matt's wording, and the suggestion on the payment clause waits for him or a Legal Admin to accept or reject; Ana, another Editor, sees it too.
 
 #### legal-template.reclaim-into-the-draft.r.placeholders-typed-in-word · Placeholders and fields that come back from Word
 **When** a session's changes come back, **the system shall** make a placeholder of each name typed in any of the design's bracket styles, placing the field of that name or making it when none has it, as typing on the page does (legal-template-field.r.every-bracket-style-makes-a-field); a field whose every place was taken out in Word stays in the list as not in the document yet, and a name changed in Word between brackets is a new field.
@@ -85,14 +86,15 @@ rename_ids.py, and the old rules stay below as removed.
 - **legal-template-comment.l.template** (legal-template-comment → legal-template): **keep**. A thread whose words were changed away in Word stays, with nothing highlighted.
   - Rule [legal-template-comment.r.a-thread-outlives-its-words](../part-3-templates/legal-template-comment/00-about.md) (decided): **When** the words a thread is tied to are changed away, **the system shall** keep the thread, with its comments and replies, and light nothing when it is clicked.
 - **legal-template-suggestion.l.template** (legal-template-suggestion → legal-template): **keep**. A waiting suggestion on words changed in Word stays, marked "The text changed since this was suggested".
-  - Rule [legal-template-suggestion.r.a-suggestion-survives-a-change-to-its-text](../part-3-templates/legal-template-suggestion/00-about.md) (decided): **When** the owner or a Legal Admin changes text that has a waiting suggestion, **the system shall** keep the suggestion waiting, mark it "The text changed since this was suggested", and still apply it when it is accepted.
+  - Rule [legal-template-suggestion.r.a-suggestion-survives-a-change-to-its-text](../part-3-templates/legal-template-suggestion/00-about.md) (decided): **When** someone who may change the draft changes text that has a waiting suggestion, **the system shall** keep the suggestion waiting, mark it "The text changed since this was suggested", and still apply it when it is accepted.
 - **legal-template.l.editor-session-users** (legal-template → n/a: a platform user of the tenant, which is not a record of this app and has no page): **clear**. The session is stamped closed, so the people who had the file open no longer count as in Word; their platform users are unchanged.
   - Rule [legal-template.reclaim-into-the-draft.r.a-closed-session-goes-into-the-draft](../part-3-templates/legal-template/reclaim-into-the-draft.md) · A closed Word session's changes go into the draft, never a version (its words are above).
 
 ## 4. People part way through
 
-- **Has the template open in Word on legal-template** (`legal-template.s.open-in-word`): **clear**. The person's session ends: their changes are in the draft, or in their suggestions for an Editor; their next Open in Word opens the same file again.
+- **Has the template open in Word on legal-template** (`legal-template.s.open-in-word`): **clear**. The person's session ends: their changes are in the draft, whoever they are, and only the changes Word tracked wait as suggestions (legal-template.reclaim-into-the-draft.r.tracked-changes-come-back-as-suggestions); their next Open in Word opens the same file again.
   - Rule [legal-template.reclaim-into-the-draft.r.a-closed-session-goes-into-the-draft](../part-3-templates/legal-template/reclaim-into-the-draft.md) · A closed Word session's changes go into the draft, never a version (its words are above).
+  - Rule [legal-template.reclaim-into-the-draft.r.tracked-changes-come-back-as-suggestions](../part-3-templates/legal-template/reclaim-into-the-draft.md) · A closed session's tracked changes come back as suggestions, whoever made them; everything else goes into the draft (its words are above).
 
 ## 5. Step kinds and triggers it reaches
 
@@ -133,7 +135,7 @@ None: no row on its page says the screen and the system disagree.
 - [legal-template.archive.r.an-open-word-session-goes-into-the-draft-first](../part-3-templates/legal-template/archive.md) · A Word session open at the archive comes into the draft first (decided).
 - [legal-template.update.r.two-people-in-one-paragraph](../part-3-templates/legal-template/update.md) · Two people typing in one paragraph (decided; answered: q.legal-template-update-same-time).
 - [legal-template.delete.r.what-a-delete-takes](../part-3-templates/legal-template/delete.md) · What a delete takes, and when it is final (decided).
-- [legal-template.open-in-editor.r.who-may-and-in-which-mode](../part-3-templates/legal-template/open-in-editor.md) · Who opens it in Word, and in which mode (decided).
+- [legal-template.open-in-editor.r.who-may-and-in-which-mode](../part-3-templates/legal-template/open-in-editor.md) · Who opens it in Word (decided).
 
 ## 10. Open questions on the way
 

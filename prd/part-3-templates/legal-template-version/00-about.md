@@ -155,7 +155,7 @@ proof: none
 ```
 
 #### legal-template-version.r.each-clavia-change-saves-a-version · Each change Clavia makes saves a new numbered version, not yet in use
-**When** Clavia makes a template (Describe, Upload, Extract), or changes a template on someone's ask (in Edit with Chat, a rework, or a file taken as a new version of a kept template; an undo asked of Clavia and a detail or field it sets included), **the system shall** save the draft as it then stands as a version, marked as made by Clavia: the template it makes is v1 (legal-template.r.a-template-clavia-makes-starts-as-a-draft-v1), and each change after saves the next number after the template's newest (v2, v3 before a first Publish; v5 after v4, then v6), one version for each of Clavia's replies that changes the template; it lists the version in Versions ▸ and leaves the published version in use: Intake and Use Template keep drafting from it until Publish puts the latest version in use (legal-template-version.publish). On an Editor's ask the version holds the Editor's suggestions (legal-template-version.r.an-editors-ask-of-clavia-saves-a-version). A reply that changes nothing saves none. Typing by hand, a Word edit, an accepted suggestion and Restore this version save no version: they stay in the draft with no new number until Publish.
+**When** Clavia makes a template (Describe, Upload, Extract), or changes a template on someone's ask (in Edit with Chat, a rework, or a file taken as a new version of a kept template; an undo asked of Clavia and a detail or field it sets included), **the system shall** save the draft as it then stands as a version, marked as made by Clavia: the template it makes is v1 (legal-template.r.a-template-clavia-makes-starts-as-a-draft-v1), and each change after saves the next number after the template's newest (v2, v3 before a first Publish; v5 after v4, then v6), one version for each of Clavia's replies that changes the template; it lists the version in Versions ▸ and leaves the published version in use: Intake and Use Template keep drafting from it until Publish puts the latest version in use (legal-template-version.publish). On an Editor's ask it is the same: the Editor's ask changes the draft, and the version holds the draft with the change in it (legal-template-version.r.an-editors-ask-of-clavia-saves-a-version). A reply that changes nothing saves none. Typing by hand, a Word edit, an accepted suggestion and Restore this version save no version: they stay in the draft with no new number until Publish.
 
 ```rule
 id: legal-template-version.r.each-clavia-change-saves-a-version
@@ -209,24 +209,30 @@ then:
 proof: none
 ```
 
-#### legal-template-version.r.an-editors-ask-of-clavia-saves-a-version · An Editor's ask of Clavia makes suggestions, and saves a version holding them
-**When** Clavia acts on the ask of an Editor of the template, **the system shall** make the Editor's suggested changes (legal-template-suggestion.create.r.a-change-asked-of-clavia-is-the-editors), leave the draft's own wording as it was, and save a version, the next number, marked as made by Clavia, holding the draft with those suggestions in it as suggestions still waiting; when the owner or a Legal Admin later accepts them, the accept saves no version (an accept is a person's change), and Publish puts only accepted wording in use (legal-template-version.publish.r.only-accepted-wording-is-published).
+#### legal-template-version.r.an-editors-ask-of-clavia-saves-a-version · An Editor's ask of Clavia changes the draft and saves a version, as anyone's does
+**When** Clavia acts on the ask of an Editor of the template, **the system shall** make the change in the draft directly, as for the owner or a Legal Admin (legal-template.edit-with-chat.r.an-editors-ask-changes-the-draft), and save a version, the next number, marked as made by Clavia, holding the draft with the change in it (legal-template-version.r.each-clavia-change-saves-a-version); nothing of the change waits as a suggestion (legal-template-suggestion.create.r.a-change-asked-of-clavia-is-no-suggestion), and the version in use stays in use until the owner or a Legal Admin publishes (legal-template-version.publish).
 
 ```rule
 id: legal-template-version.r.an-editors-ask-of-clavia-saves-a-version
 ears: event
-uses: [legal-template.c.may-suggest, legal-template-suggestion.create.r.a-change-asked-of-clavia-is-the-editors, legal-template-version.f.number, legal-template-version.f.made-by]
+uses: [legal-template.c.may-change, legal-template-suggestion.create.r.a-change-asked-of-clavia-is-no-suggestion, legal-template-version.f.number, legal-template-version.f.made-by, legal-template-version.f.wording]
 cases: [who-may]
 states: []
 level: edge
 status: decided
-decision: dec.2026-11-27.an-editors-ask-of-clavia-saves-a-version
+decision: dec.2026-11-27.editors-edit-the-draft-directly
 questions: [q.legal-template-version-an-editors-ask-of-clavia]
 examples: [legal-template-version.x.matts-ask-saves-a-version]
 sources:
   - pm:answers.md "Yes, a version too (an Editor's ask of Clavia also saves a version, holding their suggestions)"
-  - pm:request-2026-11-26-templates.md "For an Editor, the new wording lands as **suggested changes** for the owner or a Legal Admin to accept (§B1.7)."
+  - pm:request-2026-11-26-templates.md "Editors edit the draft directly in both places, like the owner and Legal Admins"
+  - pm:request-2026-11-26-templates.md "Direct edits, no suggestions"
 ```
+
+On 27 Nov Hitansh Chandra first had an Editor's ask save a version holding the Editor's suggestions
+(dec.2026-11-27.an-editors-ask-of-clavia-saves-a-version); the same day he made Editors edit the draft
+directly (dec.2026-11-27.editors-edit-the-draft-directly). The version half stays; the version now holds
+the draft with the Editor's change in it, and the "holding their suggestions" half ended.
 
 ```example
 id: legal-template-version.x.matts-ask-saves-a-version
@@ -234,11 +240,12 @@ rules: [legal-template-version.r.an-editors-ask-of-clavia-saves-a-version]
 case: who-may
 states: [legal-template.s.published]
 given:
-  - "DPA (EU)" is Published at v3; Matt Rivera is an Editor of it
+  - "DPA (EU)" is Published at v3, owned by Roger Bennett; Matt Rivera is an Editor of it
 when: Matt asks Clavia in its conversation to add a sub-processor clause
 then:
-  - the clause waits as Matt's suggestion, marked "Matt Rivera via Clavia", the draft's own wording is as it was, and Clavia saves v4, marked as made by Clavia, holding the clause as Matt's waiting suggestion
-  - read back: Roger, the owner, reloads the page; Versions ▸ lists the draft, v4 marked as made by Clavia, then v3 in use; Roger publishes without accepting it, and the version in use holds no sub-processor clause
+  - the clause goes into the draft at once, with no suggestion marks, and Clavia saves v4, marked as made by Clavia, holding the draft with the clause in it
+  - Intake still offers DPA (EU) from v3
+  - read back: Roger, the owner, reloads the page; the draft holds the clause, Versions ▸ lists the draft, v4 marked as made by Clavia, then v3 in use, and Details reads "v4 · v3 published"
 proof: none
 ```
 
@@ -269,7 +276,7 @@ given:
   - "Mutual NDA (UK)" is Published at v4; the company edits templates in Word, and Roger Bennett has it open in Word, where his change to the liability clause has synced into the draft
 when: Matt Rivera, its Editor, asks Clavia in its conversation to shorten the notice clause, while Roger is still typing in the termination clause in Word
 then:
-  - Clavia saves v5 holding Roger's liability change and Matt's notice suggestion, not the termination wording still being typed
+  - Clavia saves v5 holding Roger's liability change and Matt's shorter notice clause, not the termination wording still being typed
   - read back: Roger reloads the page after Word closes; the draft holds the termination change too, Versions ▸ lists v5 then v4, and Details reads "v6 · v4 published", the termination change waiting for the next Publish
 proof: none
 ```
@@ -606,6 +613,10 @@ who: [product]
 status: answered
 answer: not the recommended option: an Editor's ask saves a version holding their suggestions, Hitansh Chandra on 2026-11-27 - pm:answers.md "Yes, a version too (an Editor's ask of Clavia also saves a version, holding their suggestions)". Carried by dec.2026-11-27.an-editors-ask-of-clavia-saves-a-version
 ```
+
+Later on 27 Nov Editors were made to edit the draft directly (dec.2026-11-27.editors-edit-the-draft-directly),
+so the question's ground, that an Editor's ask leaves the draft as it was, no longer holds: the answer's
+version half stays, and the version holds the draft with the Editor's change in it, not suggestions.
 
 It was recommended because a version holds the draft, and an Editor's ask leaves the draft as it was.
 The question decides what a template's stored history holds, so it is a one-way door, decided by a person.

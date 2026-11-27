@@ -15,7 +15,7 @@ Each line names where its words come from. The action's own page is [part-3-temp
 - **Who may:** Legal admin (`actor.legal-admin`), Lawyer (`actor.lawyer`), Requester (`actor.requester`).
 - **Started from:** "Delete" on One template's page (ours: a field row's ⋯, second); "Undo" on Template messages (ours: on a message with Undo (<name> is archived., <name> deleted., Placeholder deleted, Placeholder and its field deleted, Field deleted, Thread resolved, Thread reopened, Thread deleted), only while it shows, 10 seconds; it sends a second call to the action whose message it is, which puts back what the change took (legal-template.r.what-undo-takes-back)); the deleted a field (also when Delete Placeholder took the last place) kind on Template activity events; the action Change a template by asking Clavia in its conversation.
 - **Where the code starts it:** `screen.template-page.field-menu-delete`.
-- **Its own rules:** 4 (4 decided).
+- **Its own rules:** 5 (5 decided).
 - **Linked things it reaches:** 2 rows. **People part way through:** 0 rows.
 - **At a glance:** legal-template-suggestion.l.field → keep; legal-template-suggestion.l.field → keep. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
 
@@ -23,39 +23,46 @@ Each line names where its words come from. The action's own page is [part-3-temp
 
 In the Fields tab, ⋯ → Delete on a field's row removes the field; each of its placeholders turns back
 into the field's name as plain words. There is no dialog: the message "Field deleted" offers Undo for 10
-seconds (legal-template.r.undo-messages-stay-ten-seconds, legal-template.r.what-undo-takes-back). An
-Editor's delete is a suggestion. Deleting one place only is Delete Placeholder
+seconds (legal-template.r.undo-messages-stay-ten-seconds, legal-template.r.what-undo-takes-back). The
+owner, Legal Admins and Editors delete straight in the draft, an Editor as the owner does
+(dec.2026-11-27.editors-edit-the-draft-directly). Deleting one place only is Delete Placeholder
 (legal-template-field.delete-placeholder); Clavia's "remove a field" in the template's conversation asks
 first what should stand instead (legal-template.edit-with-chat). A published version keeps its own copy
 of the field (legal-template-version.f.fields). Nothing of it is built (`ours: no-code-yet`).
 
 
-**Word mode:** it works here too (legal-template.r.in-word-mode-only-typing-moves-to-word).
+**Word mode:** the Fields tab offers no Delete; where a field goes then is
+legal-template-field.delete.r.in-word-mode-no-delete-in-clavia.
 
 (from [part-3-templates/legal-template-field/delete.md](../part-3-templates/legal-template-field/delete.md))
 
 ## 2. Rules it follows
 
 #### legal-template-field.delete.r.who-may · Who deletes a field
-**The system shall** offer ⋯ → Delete on a field's row to the owner, Legal Admins and Editors, take an Editor's delete as a suggestion, and offer it to no one else.
+**The system shall** show ⋯ → Delete on each row of Fields to whoever may change the draft, the owner, a Legal Admin or an Editor, whose delete lands in the draft at once, and hide it from all others.
 - Status: decided.
-- Uses the test [legal-template.c.may-change](../part-3-templates/legal-template/00-about.md) (may change the draft directly): legal-template.c.may-manage holds and the template is not read only (legal-template.c.is-read-only). Then their typing, renames, field changes, details and Clavia's changes on their ask go straight into the draft
-- Uses the test [legal-template.c.may-suggest](../part-3-templates/legal-template/00-about.md) (may suggest changes): the person is on the share list as Editor (in chat share, Admin or Contributor), is neither the owner nor a Legal Admin, and the template is not read only. Then every change they make, typed in Clavia, made in Word in Reviewing mode or asked of Clavia, is a suggestion (legal-template-suggestion) and not a change to the draft
-- Uses the test [legal-template.c.is-read-only-for-the-person](../part-3-templates/legal-template/00-about.md) (is read only for this person): neither legal-template.c.may-change nor legal-template.c.may-suggest holds for the person: a Commenter, and everyone else who may see the template. They read the wording and change nothing
+- Uses the test [legal-template.c.may-change](../part-3-templates/legal-template/00-about.md) (may change the draft directly): the person owns the template, is a Legal Admin, or is on its share list as Editor (in chat share, Admin or Contributor), and the template is not read only (legal-template.c.is-read-only). Then their typing, renames, field changes, details and Clavia's changes on their ask go straight into the draft, in Clavia and in Word, wherever the company's edit mode lets the change be made (legal-template.c.wording-is-edited-in-word). Since 27 Nov an Editor changes the draft directly, like the owner and Legal Admins (dec.2026-11-27.editors-edit-the-draft-directly)
+- Uses the test [legal-template.c.is-read-only-for-the-person](../part-3-templates/legal-template/00-about.md) (is read only for this person): legal-template.c.may-change does not hold for the person: a Commenter, and everyone else who may see the template. They read the wording in Clavia and change nothing; a Commenter is not offered Open in Word (dec.2026-11-27.a-commenter-sees-the-template-in-clavia-only)
 - Example legal-template-field.delete.x.lena-has-no-delete: Given Lena is a Commenter on "DPA (EU)". When Lena hovers the Region row in Fields. Then no ⋯ shows, and a delete Lena sends straight to the server is refused.
 - Example legal-template-field.delete.x.roger-deletes-region: Given "DPA (EU)" has the field Region in 2 places. When Roger Bennett picks ⋯ → Delete on Region and lets "Field deleted" go. Then no dialog shows; both places read "Region" as plain words; Activity's top line reads "You deleted a field" Region; read back: Roger reloads the page; Fields has no Region, and clause 4 reads "Region" with no placeholder.
 
 #### legal-template-field.delete.r.placeholders-turn-back-into-words · Delete removes the field and turns its placeholders back into words
-**When** the owner or a Legal Admin deletes a field, **the system shall** remove it from the Fields list, turn each of its placeholders into the field's name as plain words, with no dialog, show "Field deleted" with Undo for 10 seconds, write the Activity line "deleted a field", and move Last updated.
+**When** the owner, a Legal Admin or an Editor deletes a field, **the system shall** remove it from the Fields list, turn each of its placeholders into the field's name as plain words, with no dialog, show "Field deleted" with Undo for 10 seconds, write the Activity line "deleted a field", and move Last updated.
 - Status: decided.
 - Example legal-template-field.delete.x.roger-deletes-region: Given "DPA (EU)" has the field Region in 2 places. When Roger Bennett picks ⋯ → Delete on Region and lets "Field deleted" go. Then no dialog shows; both places read "Region" as plain words; Activity's top line reads "You deleted a field" Region; read back: Roger reloads the page; Fields has no Region, and clause 4 reads "Region" with no placeholder.
 - Example legal-template-field.delete.x.roger-undoes-the-delete: Given "DPA (EU)" has the field Region in 2 places. When Roger deletes Region and presses Undo 5 seconds into "Field deleted". Then Region is back in Fields, used in 2 places; read back: Roger reloads the page; [Region] is a placeholder in both places.
 
-#### legal-template-field.delete.r.an-editors-delete-is-a-suggestion · An Editor's delete is a suggestion
-**When** an Editor deletes a field, **the system shall** make it a suggested change of theirs, keep the field and its placeholders until the owner or a Legal Admin accepts it, and show no "Field deleted" message.
+#### legal-template-field.delete.r.an-editors-delete-goes-into-the-draft · An Editor deletes a field as the owner does
+**When** an Editor deletes a field, **the system shall** delete it in the draft as legal-template-field.delete.r.placeholders-turn-back-into-words says, with "Field deleted" and Undo, and make no suggestion of it.
 - Status: decided.
-- Uses the test [legal-template.c.may-suggest](../part-3-templates/legal-template/00-about.md) (may suggest changes): the person is on the share list as Editor (in chat share, Admin or Contributor), is neither the owner nor a Legal Admin, and the template is not read only. Then every change they make, typed in Clavia, made in Word in Reviewing mode or asked of Clavia, is a suggestion (legal-template-suggestion) and not a change to the draft
-- Example legal-template-field.delete.x.matt-suggests-deleting-region: Given Matt Rivera is an Editor of "DPA (EU)", which has the field Region. When Matt picks ⋯ → Delete on Region. Then Region stays in Fields and in the wording; Matt's suggestion to delete it waits for Roger; read back: Roger reopens Fields; Region is there with Matt's suggestion beside it.
+- Uses the test [legal-template.c.may-change](../part-3-templates/legal-template/00-about.md) (may change the draft directly): the person owns the template, is a Legal Admin, or is on its share list as Editor (in chat share, Admin or Contributor), and the template is not read only (legal-template.c.is-read-only). Then their typing, renames, field changes, details and Clavia's changes on their ask go straight into the draft, in Clavia and in Word, wherever the company's edit mode lets the change be made (legal-template.c.wording-is-edited-in-word). Since 27 Nov an Editor changes the draft directly, like the owner and Legal Admins (dec.2026-11-27.editors-edit-the-draft-directly)
+- Example legal-template-field.delete.x.matt-deletes-region: Given the company edits templates in Clavia; Matt Rivera is an Editor of "DPA (EU)", which has the field Region in 2 places. When Matt picks ⋯ → Delete on Region and lets "Field deleted" go. Then Region is gone from Fields, both places read "Region" as plain words, and no suggestion waits; read back: Roger reopens Fields; there is no Region, and Activity reads "Matt Rivera deleted a field".
+
+#### legal-template-field.delete.r.in-word-mode-no-delete-in-clavia · In Word mode a field is deleted in Word or by asking Clavia
+**While** the company edits templates in Word (legal-template.c.wording-is-edited-in-word), **the system shall** offer no ⋯ → Delete on a field's row, for everyone, the owner and Legal Admins too, and refuse on the server a delete sent from the page; a field goes when its last placeholder is taken out in Word and the change syncs, or when Clavia removes it on an ask in the chat, which syncs into an open Word file live (legal-template.edit-with-chat.r.while-someone-has-it-open-in-word).
+- Status: decided.
+- Uses the test [legal-template.c.wording-is-edited-in-word](../part-3-templates/legal-template/00-about.md) (the content is edited in Word): the company's template edit mode (legal-intake-settings.f.template-edit-mode) is `word`. Then the template's content in Clavia, its wording, fields, placeholders, placeholder style and suggestions, is read only, for the owner and Legal Admins too; content changes are made in Word or by asking Clavia in the chat, and Open in Word opens Word (legal-template.r.in-word-mode-the-content-is-read-only-in-clavia, dec.2026-11-27.in-word-mode-the-content-is-read-only-in-clavia). When it is `clavia`, the template is edited in Clavia's own .docx editor and through the chat, and Open in Word becomes Download (dec.2026-11-27.templates-are-edited-in-word-or-in-clavia). An empty setting counts as Clavia (legal-intake-settings.set-template-edit-mode.r.the-mode-before-anyone-sets-it). While the company's SharePoint connection is missing or has dropped, the mode counts as `clavia` until it is back (legal-intake-settings.set-template-edit-mode.r.word-mode-needs-sharepoint). Read when the template page is read; nothing on the template stores it
+- Example legal-template-field.delete.x.word-mode-has-no-delete: Given the company edits templates in Word; Roger Bennett owns "DPA (EU)", which has the field Region. When Roger hovers the Region row in Fields, sends a delete for it straight to the server, then asks Clavia in the chat "remove the Region field". Then no ⋯ shows and the call is refused; Clavia asks what should stand instead, then removes the field in the draft and saves the next version; read back: Roger reloads the page; Fields has no Region.
 
 #### legal-template-field.delete.r.read-only-fields-stay · A read-only template's fields stay
 **If** a template is read only, Archived or showing an older version, **then the system shall** hide ⋯ → Delete on every field row and refuse a field delete sent anyway.
@@ -68,14 +75,14 @@ of the field (legal-template-version.f.fields). Nothing of it is built (`ours: n
 
 ### Links this action changes
 
-- **legal-template-suggestion.l.field** (legal-template-suggestion → legal-template-field): **keep**. A waiting suggestion on the deleted field, such as a rename of it, keeps waiting, marked "This suggestion is no longer valid.", and can only be rejected.
+- **legal-template-suggestion.l.field** (legal-template-suggestion → legal-template-field): **keep**. A waiting suggestion whose tracked words hold a placeholder of the deleted field keeps waiting, marked "This suggestion is no longer valid.", and can only be rejected.
   - Rule [legal-template-suggestion.r.a-suggestion-whose-text-or-field-is-gone](../part-3-templates/legal-template-suggestion/00-about.md) (decided): **If** the words a waiting suggestion is on are deleted from the draft, or the field it renames or deletes is deleted, **the system shall** keep it waiting and mark it "This suggestion is no longer valid."; accepting a wording suggestion puts its inserted words where its text was, and a field suggestion whose field is gone can only be rejected.
 
 ### Things that point at this legal-template-field, when it is deleted
 
 Each answer lives on the link row of the thing that stores the id. A cascade takes that thing too, so its own links are listed under it. Those lower rows say what happens when that thing is deleted by itself; the cascade rule above them comes first.
 
-- **legal-template-suggestion.l.field** (legal-template-suggestion stores it at planned `change.fieldKey`, when legal-template-suggestion.f.kind = field): **keep**. Home: [legal-template-suggestion.l.field](../part-3-templates/legal-template-suggestion/00-about.md).
+- **legal-template-suggestion.l.field** (legal-template-suggestion stores it at planned `change.fieldKey`, when the tracked words hold a placeholder): **keep**. Home: [legal-template-suggestion.l.field](../part-3-templates/legal-template-suggestion/00-about.md).
   - Rule [legal-template-suggestion.r.a-suggestion-whose-text-or-field-is-gone](../part-3-templates/legal-template-suggestion/00-about.md) · A suggestion whose text or field is gone (its words are above).
 
 ## 4. People part way through

@@ -38,7 +38,8 @@ A version also holds the name and details, and a restore still writes back the w
 (dec.2026-11-27.a-version-holds-the-details-too).
 
 
-**Word mode:** it works here too (legal-template.r.in-word-mode-only-typing-moves-to-word).
+**Word mode:** the content is read only in Clavia, yet Restore this version is still offered; a file
+open in Word takes the restored wording at once (legal-template.restore-a-version.r.others-at-work-on-the-draft).
 ## 2. Rules
 
 #### legal-template.restore-a-version.r.who-may · Only the owner or a Legal Admin restores a version into the draft
@@ -108,12 +109,12 @@ sources:
 ```
 
 #### legal-template.restore-a-version.r.others-at-work-on-the-draft · A restore while someone has the template open in Word syncs into their file live
-**While** someone has the template open in Word, **when** the owner or a Legal Admin presses Restore this version, **the system shall** write the version over the draft as it stands, the Word edits already synced into it included, and sync the restored wording into the open Word file at once, as a change Clavia makes is synced (legal-template.r.in-word-mode-only-typing-moves-to-word); an edit still being made in Word lands on the restored draft after it. A restore while someone types in the draft in Clavia writes the version over the draft and shows the restored draft to everyone at once. Unlike Publish (legal-template-version.publish.r.word-changes-not-yet-back-stay-in-the-draft), a restore is not stopped.
+**While** someone has the template open in Word, **when** the owner or a Legal Admin presses Restore this version, **the system shall** write the version over the draft as it stands, the Word edits already synced into it included, and sync the restored wording into the open Word file at once, as a change Clavia makes is synced (legal-template.r.in-word-mode-the-content-is-read-only-in-clavia); an edit still being made in Word lands on the restored draft after it. A restore while someone types in the draft in Clavia writes the version over the draft and shows the restored draft to everyone at once. Unlike Publish (legal-template-version.publish.r.word-changes-not-yet-back-stay-in-the-draft), a restore is not stopped.
 
 ```rule
 id: legal-template.restore-a-version.r.others-at-work-on-the-draft
 ears: complex
-uses: [legal-template.f.blocks, legal-template.f.editor-file, legal-template.r.in-word-mode-only-typing-moves-to-word]
+uses: [legal-template.f.blocks, legal-template.f.editor-file, legal-template.r.in-word-mode-the-content-is-read-only-in-clavia]
 cases: [same-time, changed-while-open, in-progress]
 states: [legal-template.s.open-in-word]
 level: edge
@@ -124,6 +125,7 @@ examples: [legal-template.restore-a-version.x.grace-is-in-word-when-v3-comes-bac
 sources:
   - pm:request-2026-11-26-templates.md "**Restore this version** writes an old version's wording and fields back into the draft; it publishes nothing."
   - pm:request-2026-11-26-templates.md "they still work in Clavia and sync into the Word file live; only typing the wording happens in Word."
+  - pm:request-2026-11-26-templates.md "Publish, Versions (view and restore), Share, Archive, Restore, Delete, Clone, Download, comments and the Details tab still work"
 ```
 
 Hitansh Chandra first answered that a restore is stopped while someone is in Word, as Publish is

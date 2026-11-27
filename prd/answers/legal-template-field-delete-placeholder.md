@@ -15,7 +15,7 @@ Each line names where its words come from. The action's own page is [part-3-temp
 - **Who may:** Legal admin (`actor.legal-admin`), Lawyer (`actor.lawyer`), Requester (`actor.requester`).
 - **Started from:** "Delete Placeholder" on One template's page (ours: the placeholder's small box); "Undo" on Template messages (ours: on a message with Undo (<name> is archived., <name> deleted., Placeholder deleted, Placeholder and its field deleted, Field deleted, Thread resolved, Thread reopened, Thread deleted), only while it shows, 10 seconds; it sends a second call to the action whose message it is, which puts back what the change took (legal-template.r.what-undo-takes-back)); the deleted a field (also when Delete Placeholder took the last place) kind on Template activity events.
 - **Where the code starts it:** `screen.template-page.placeholder-delete`.
-- **Its own rules:** 5 (5 decided).
+- **Its own rules:** 6 (6 decided).
 - **Linked things it reaches:** 1 rows. **People part way through:** 0 rows.
 - **At a glance:** legal-template-suggestion.l.field → keep. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
 
@@ -25,28 +25,29 @@ Clicking a placeholder in the wording opens a small box with its name (renaming 
 everywhere, legal-template-field.rename) and **Delete Placeholder**. Delete Placeholder removes that one
 place from the wording; when it was the field's last place, the field goes too. The message says
 "Placeholder deleted", or "Placeholder and its field deleted" when the field went, with Undo for 10
-seconds (legal-template.r.undo-messages-stay-ten-seconds). An Editor's Delete Placeholder is a suggestion.
+seconds (legal-template.r.undo-messages-stay-ten-seconds). An Editor deletes a placeholder as the owner
+does (dec.2026-11-27.editors-edit-the-draft-directly).
 To keep a field's words and drop the field everywhere, Delete in the Fields tab turns every placeholder
 back into words (legal-template-field.delete). Nothing of it is built (`ours: no-code-yet`).
 
 
-**Word mode:** it works here too (legal-template.r.in-word-mode-only-typing-moves-to-word).
+**Word mode:** a clicked placeholder shows its name read only, with no Delete Placeholder
+(legal-template-field.delete-placeholder.r.in-word-mode-none-in-clavia).
 
 (from [part-3-templates/legal-template-field/delete-placeholder.md](../part-3-templates/legal-template-field/delete-placeholder.md))
 
 ## 2. Rules it follows
 
 #### legal-template-field.delete-placeholder.r.who-may · Who deletes a placeholder
-**The system shall** offer Delete Placeholder in a placeholder's box to the owner, Legal Admins and Editors, take an Editor's as a suggestion, and offer it to no one else.
+**The system shall** offer Delete Placeholder in a placeholder's box to the owner, Legal Admins and Editors, each deleting straight in the draft, and offer it to no one else.
 - Status: decided.
-- Uses the test [legal-template.c.may-change](../part-3-templates/legal-template/00-about.md) (may change the draft directly): legal-template.c.may-manage holds and the template is not read only (legal-template.c.is-read-only). Then their typing, renames, field changes, details and Clavia's changes on their ask go straight into the draft
-- Uses the test [legal-template.c.may-suggest](../part-3-templates/legal-template/00-about.md) (may suggest changes): the person is on the share list as Editor (in chat share, Admin or Contributor), is neither the owner nor a Legal Admin, and the template is not read only. Then every change they make, typed in Clavia, made in Word in Reviewing mode or asked of Clavia, is a suggestion (legal-template-suggestion) and not a change to the draft
-- Uses the test [legal-template.c.is-read-only-for-the-person](../part-3-templates/legal-template/00-about.md) (is read only for this person): neither legal-template.c.may-change nor legal-template.c.may-suggest holds for the person: a Commenter, and everyone else who may see the template. They read the wording and change nothing
+- Uses the test [legal-template.c.may-change](../part-3-templates/legal-template/00-about.md) (may change the draft directly): the person owns the template, is a Legal Admin, or is on its share list as Editor (in chat share, Admin or Contributor), and the template is not read only (legal-template.c.is-read-only). Then their typing, renames, field changes, details and Clavia's changes on their ask go straight into the draft, in Clavia and in Word, wherever the company's edit mode lets the change be made (legal-template.c.wording-is-edited-in-word). Since 27 Nov an Editor changes the draft directly, like the owner and Legal Admins (dec.2026-11-27.editors-edit-the-draft-directly)
+- Uses the test [legal-template.c.is-read-only-for-the-person](../part-3-templates/legal-template/00-about.md) (is read only for this person): legal-template.c.may-change does not hold for the person: a Commenter, and everyone else who may see the template. They read the wording in Clavia and change nothing; a Commenter is not offered Open in Word (dec.2026-11-27.a-commenter-sees-the-template-in-clavia-only)
 - Example legal-template-field.delete-placeholder.x.lena-sees-only-the-name: Given Lena is a Commenter on "Vendor MSA". When Lena clicks [Customer] in clause 2. Then the box shows Customer, with no Delete Placeholder and no way to rename; a delete Lena sends straight to the server is refused.
 - Example legal-template-field.delete-placeholder.x.roger-deletes-one-of-three: Given "Vendor MSA" has [Customer] in 3 places. When Roger Bennett clicks [Customer] in clause 9 and presses Delete Placeholder. Then that place is gone from clause 9 and the message says "Placeholder deleted" with Undo; read back: Roger reloads the page; Fields lists Customer "Used in 2 places", and clause 9 has no placeholder.
 
 #### legal-template-field.delete-placeholder.r.removes-that-one-place · Delete Placeholder removes that one place
-**When** the owner or a Legal Admin presses Delete Placeholder, **the system shall** remove that one placeholder from the wording, keep the field and its other places, show "Placeholder deleted" with Undo for 10 seconds, and move Last updated.
+**When** the owner, a Legal Admin or an Editor presses Delete Placeholder, **the system shall** remove that one placeholder from the wording, keep the field and its other places, show "Placeholder deleted" with Undo for 10 seconds, and move Last updated.
 - Status: decided.
 - Example legal-template-field.delete-placeholder.x.roger-deletes-one-of-three: Given "Vendor MSA" has [Customer] in 3 places. When Roger Bennett clicks [Customer] in clause 9 and presses Delete Placeholder. Then that place is gone from clause 9 and the message says "Placeholder deleted" with Undo; read back: Roger reloads the page; Fields lists Customer "Used in 2 places", and clause 9 has no placeholder.
 
@@ -55,11 +56,17 @@ back into words (legal-template-field.delete). Nothing of it is built (`ours: no
 - Status: decided.
 - Example legal-template-field.delete-placeholder.x.roger-deletes-the-last-cure-period: Given "Vendor MSA" has the field Cure period used once, in clause 12. When Roger clicks {Cure period} in clause 12 and presses Delete Placeholder. Then the message says "Placeholder and its field deleted" with Undo; Activity's top line reads "You deleted a field" Cure period; read back: Roger reloads Fields; there is no Cure period.
 
-#### legal-template-field.delete-placeholder.r.an-editors-is-a-suggestion · An Editor's Delete Placeholder is a suggestion
-**When** an Editor presses Delete Placeholder, **the system shall** make the removal a suggested change of theirs and keep the placeholder, and its field, until the owner or a Legal Admin accepts it.
+#### legal-template-field.delete-placeholder.r.an-editors-goes-into-the-draft · An Editor's Delete Placeholder goes into the draft
+**When** an Editor presses Delete Placeholder, **the system shall** remove the place, and the field with its last place, in the draft as the owner's press does, with the same message and Undo, and make no suggestion of it.
 - Status: decided.
-- Uses the test [legal-template.c.may-suggest](../part-3-templates/legal-template/00-about.md) (may suggest changes): the person is on the share list as Editor (in chat share, Admin or Contributor), is neither the owner nor a Legal Admin, and the template is not read only. Then every change they make, typed in Clavia, made in Word in Reviewing mode or asked of Clavia, is a suggestion (legal-template-suggestion) and not a change to the draft
-- Example legal-template-field.delete-placeholder.x.matt-suggests-removing-a-place: Given Matt Rivera is an Editor of "Vendor MSA", which has [Customer] in 3 places. When Matt clicks [Customer] in clause 9 and presses Delete Placeholder. Then the place stays, marked struck through as Matt's suggestion; read back: Roger reopens the page; Customer still reads "Used in 3 places", with Matt's suggested removal in clause 9.
+- Uses the test [legal-template.c.may-change](../part-3-templates/legal-template/00-about.md) (may change the draft directly): the person owns the template, is a Legal Admin, or is on its share list as Editor (in chat share, Admin or Contributor), and the template is not read only (legal-template.c.is-read-only). Then their typing, renames, field changes, details and Clavia's changes on their ask go straight into the draft, in Clavia and in Word, wherever the company's edit mode lets the change be made (legal-template.c.wording-is-edited-in-word). Since 27 Nov an Editor changes the draft directly, like the owner and Legal Admins (dec.2026-11-27.editors-edit-the-draft-directly)
+- Example legal-template-field.delete-placeholder.x.matt-removes-a-place: Given the company edits templates in Clavia; Matt Rivera is an Editor of "Vendor MSA", which has [Customer] in 3 places. When Matt clicks [Customer] in clause 9 and presses Delete Placeholder. Then the place is gone from clause 9 at once, "Placeholder deleted" shows with Undo, and no suggestion waits; read back: Roger reopens the page; Customer reads "Used in 2 places".
+
+#### legal-template-field.delete-placeholder.r.in-word-mode-none-in-clavia · In Word mode a placeholder is taken out in Word or by asking Clavia
+**While** the company edits templates in Word (legal-template.c.wording-is-edited-in-word), **the system shall** show a clicked placeholder's name read only with no Delete Placeholder, for everyone, the owner and Legal Admins too, and refuse on the server a delete sent from the page; a place is taken out in Word, coming into the draft when the change syncs, or by asking Clavia in the chat, which syncs into an open Word file live (legal-template.edit-with-chat.r.while-someone-has-it-open-in-word).
+- Status: decided.
+- Uses the test [legal-template.c.wording-is-edited-in-word](../part-3-templates/legal-template/00-about.md) (the content is edited in Word): the company's template edit mode (legal-intake-settings.f.template-edit-mode) is `word`. Then the template's content in Clavia, its wording, fields, placeholders, placeholder style and suggestions, is read only, for the owner and Legal Admins too; content changes are made in Word or by asking Clavia in the chat, and Open in Word opens Word (legal-template.r.in-word-mode-the-content-is-read-only-in-clavia, dec.2026-11-27.in-word-mode-the-content-is-read-only-in-clavia). When it is `clavia`, the template is edited in Clavia's own .docx editor and through the chat, and Open in Word becomes Download (dec.2026-11-27.templates-are-edited-in-word-or-in-clavia). An empty setting counts as Clavia (legal-intake-settings.set-template-edit-mode.r.the-mode-before-anyone-sets-it). While the company's SharePoint connection is missing or has dropped, the mode counts as `clavia` until it is back (legal-intake-settings.set-template-edit-mode.r.word-mode-needs-sharepoint). Read when the template page is read; nothing on the template stores it
+- Example legal-template-field.delete-placeholder.x.word-mode-shows-the-name-only: Given the company edits templates in Word; Roger Bennett owns "Vendor MSA", which has [Customer] in 3 places. When Roger clicks [Customer] in clause 9 in Clavia, then sends a Delete Placeholder for it straight to the server. Then the box shows "Customer" read only, with no Delete Placeholder, and the call is refused; read back: Roger reloads the page; Customer still reads "Used in 3 places".
 
 #### legal-template-field.delete-placeholder.r.read-only-placeholders-stay · A read-only template's placeholders stay
 **If** the template is Archived, or an older version is on show, **then the system shall** show a clicked placeholder's name with no Delete Placeholder and no rename, and refuse a delete that arrives anyway.
@@ -72,7 +79,7 @@ back into words (legal-template-field.delete). Nothing of it is built (`ours: no
 
 ### Links this action changes
 
-- **legal-template-suggestion.l.field** (legal-template-suggestion → legal-template-field): **keep**. When the last place takes the field with it, a waiting suggestion on that field keeps waiting, marked "This suggestion is no longer valid.", and can only be rejected.
+- **legal-template-suggestion.l.field** (legal-template-suggestion → legal-template-field): **keep**. When the last place takes the field with it, a waiting suggestion whose tracked words hold that field keeps waiting, marked "This suggestion is no longer valid.", and can only be rejected.
   - Rule [legal-template-suggestion.r.a-suggestion-whose-text-or-field-is-gone](../part-3-templates/legal-template-suggestion/00-about.md) (decided): **If** the words a waiting suggestion is on are deleted from the draft, or the field it renames or deletes is deleted, **the system shall** keep it waiting and mark it "This suggestion is no longer valid."; accepting a wording suggestion puts its inserted words where its text was, and a field suggestion whose field is gone can only be rejected.
 
 ## 4. People part way through

@@ -22,9 +22,13 @@ door: one-way
 decided_by: Hitansh Chandra
 date: 2026-11-27
 answers: []
-changes: [legal-template.open-in-editor.r.whose-marks-the-word-file-holds, legal-template.open-in-editor.r.accept-or-reject-in-word]
+changes: [legal-template.open-in-editor.r.whose-marks-the-word-file-holds]
 may_change_if: tracked changes made in Clavia read badly in Word
 ```
 
 ## 3. Why
+Since later on 2026-11-27 its "(Editors cannot)" half ends: whatever Word lets a person do in the
+file, an Editor's accept or reject included, counts (dec.2026-11-27.word-is-trusted-as-it-is). The
+file still shows every waiting suggestion as a tracked change.
+
 One-way: it decides who may settle a suggestion from where, a permission. It replaces the earlier answer that the shared file holds the draft without suggestions (q.legal-template-open-in-word-open-points).

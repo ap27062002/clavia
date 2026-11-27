@@ -145,8 +145,8 @@ Required pairs: 241. Full grid (every action x every link of its thing, in or ou
 | legal-template-field.rename | legal-template-suggestion.l.field | touches | keep legal-template-field.rename.r.renames-every-placeholder |
 | legal-template-suggestion.accept | legal-template-suggestion.l.field | touches | cascade legal-template-suggestion.accept.r.an-accepted-change-goes-into-the-draft |
 | legal-template-suggestion.accept | legal-template-suggestion.l.template | touches | cascade legal-template-suggestion.accept.r.an-accepted-change-goes-into-the-draft |
-| legal-template-suggestion.create | legal-template-suggestion.l.author | touches | keep legal-template-suggestion.create.r.every-editor-change-is-a-suggestion |
-| legal-template-suggestion.create | legal-template-suggestion.l.field | touches | keep legal-template-suggestion.r.field-and-detail-changes-are-suggestions-too |
+| legal-template-suggestion.create | legal-template-suggestion.l.author | touches | keep legal-template-suggestion.create.r.a-tracked-change-is-a-suggestion |
+| legal-template-suggestion.create | legal-template-suggestion.l.field | touches | keep legal-template-suggestion.r.only-wording-is-suggested |
 | legal-template-suggestion.create | legal-template-suggestion.l.template | touches | keep legal-template-suggestion.create.r.a-suggestion-leaves-the-template-as-it-was |
 | legal-template-suggestion.reject | legal-template-suggestion.l.template | touches | keep legal-template-suggestion.reject.r.a-rejected-change-leaves-the-draft-as-it-was |
 | legal-template-version.publish | legal-request.l.templates | touches | old-for-started legal-template-version.publish.r.publish-makes-the-next-version-and-puts-it-in-use |

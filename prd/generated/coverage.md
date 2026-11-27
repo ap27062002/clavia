@@ -9,7 +9,7 @@ status: generated
 
 Made by `build.py`. Do not edit by hand.
 
-Things: 31. Actions: 223. Rules: 2307 (conflict 6, decided 1680, removed 220, today 219, unknown 182). Ripple rows: 196. Part-way rows: 45. Questions: 1318.
+Things: 31. Actions: 223. Rules: 2319 (conflict 6, decided 1690, removed 222, today 219, unknown 182). Ripple rows: 196. Part-way rows: 45. Questions: 1320.
 
 ## Per part
 
@@ -18,7 +18,7 @@ Things: 31. Actions: 223. Rules: 2307 (conflict 6, decided 1680, removed 220, to
 | part-0-front | 0 | 0 | 31 |
 | part-1-chat | 264 | 56 | 181 |
 | part-2-playbooks | 195 | 7 | 96 |
-| part-3-templates | 497 | 6 | 130 |
+| part-3-templates | 509 | 6 | 132 |
 | part-4-requests | 811 | 59 | 596 |
 | part-6-vault | 236 | 15 | 144 |
 | part-7-contracts | 57 | 15 | 45 |
@@ -122,7 +122,7 @@ Things: 31. Actions: 223. Rules: 2307 (conflict 6, decided 1680, removed 220, to
 | part-3-templates/feature-templates-list.md | 0 | 0 | 1 |
 | part-3-templates/feature-use-template.md | 0 | 0 | 1 |
 | part-3-templates/kinds-template-card.md | 0 | 0 | 1 |
-| part-3-templates/legal-template/00-about.md | 72 | 0 | 17 |
+| part-3-templates/legal-template/00-about.md | 73 | 0 | 19 |
 | part-3-templates/legal-template/archive.md | 7 | 0 | 1 |
 | part-3-templates/legal-template/clone.md | 8 | 0 | 1 |
 | part-3-templates/legal-template/create.md | 3 | 0 | 1 |
@@ -130,20 +130,20 @@ Things: 31. Actions: 223. Rules: 2307 (conflict 6, decided 1680, removed 220, to
 | part-3-templates/legal-template/describe.md | 57 | 0 | 7 |
 | part-3-templates/legal-template/download-filled.md | 3 | 0 | 1 |
 | part-3-templates/legal-template/download.md | 6 | 0 | 1 |
-| part-3-templates/legal-template/edit-with-chat.md | 33 | 0 | 6 |
+| part-3-templates/legal-template/edit-with-chat.md | 34 | 0 | 6 |
 | part-3-templates/legal-template/extract.md | 32 | 0 | 2 |
 | part-3-templates/legal-template/fill-with-clavia.md | 10 | 0 | 2 |
 | part-3-templates/legal-template/make-a-draft.md | 8 | 0 | 2 |
-| part-3-templates/legal-template/open-in-editor.md | 12 | 0 | 4 |
+| part-3-templates/legal-template/open-in-editor.md | 13 | 0 | 4 |
 | part-3-templates/legal-template/reclaim-into-the-draft.md | 6 | 0 | 2 |
 | part-3-templates/legal-template/restore-a-version.md | 5 | 0 | 1 |
 | part-3-templates/legal-template/restore.md | 3 | 0 | 0 |
-| part-3-templates/legal-template/rework-with-chat.md | 19 | 0 | 1 |
-| part-3-templates/legal-template/set-detail.md | 8 | 0 | 1 |
-| part-3-templates/legal-template/set-placeholder-style.md | 5 | 0 | 1 |
+| part-3-templates/legal-template/rework-with-chat.md | 20 | 0 | 1 |
+| part-3-templates/legal-template/set-detail.md | 9 | 0 | 1 |
+| part-3-templates/legal-template/set-placeholder-style.md | 6 | 0 | 1 |
 | part-3-templates/legal-template/share.md | 13 | 2 | 6 |
 | part-3-templates/legal-template/take-a-new-version-from-a-file.md | 10 | 0 | 3 |
-| part-3-templates/legal-template/update.md | 16 | 0 | 7 |
+| part-3-templates/legal-template/update.md | 18 | 0 | 7 |
 | part-3-templates/legal-template/upload.md | 34 | 2 | 2 |
 | part-3-templates/legal-template-comment/00-about.md | 7 | 0 | 3 |
 | part-3-templates/legal-template-comment/add.md | 10 | 0 | 6 |
@@ -152,10 +152,10 @@ Things: 31. Actions: 223. Rules: 2307 (conflict 6, decided 1680, removed 220, to
 | part-3-templates/legal-template-comment/reply.md | 4 | 0 | 3 |
 | part-3-templates/legal-template-comment/resolve.md | 2 | 0 | 1 |
 | part-3-templates/legal-template-field/00-about.md | 12 | 0 | 5 |
-| part-3-templates/legal-template-field/add.md | 7 | 0 | 1 |
-| part-3-templates/legal-template-field/delete-placeholder.md | 5 | 0 | 0 |
-| part-3-templates/legal-template-field/delete.md | 4 | 0 | 0 |
-| part-3-templates/legal-template-field/rename.md | 6 | 0 | 1 |
+| part-3-templates/legal-template-field/add.md | 8 | 0 | 1 |
+| part-3-templates/legal-template-field/delete-placeholder.md | 6 | 0 | 0 |
+| part-3-templates/legal-template-field/delete.md | 5 | 0 | 0 |
+| part-3-templates/legal-template-field/rename.md | 7 | 0 | 1 |
 | part-3-templates/legal-template-suggestion/00-about.md | 7 | 0 | 3 |
 | part-3-templates/legal-template-suggestion/accept.md | 9 | 0 | 5 |
 | part-3-templates/legal-template-suggestion/create.md | 10 | 0 | 2 |

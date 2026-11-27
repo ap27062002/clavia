@@ -50,16 +50,16 @@ sources:
 ```
 
 #### chat-turn.press-a-suggestion.r.in-a-templates-conversation-whoever-may-send-may-press · In a template's conversation, whoever may send there may press a suggestion
-**While** a reply sits in a template's conversation, **when** someone who may send there presses one of its suggestions (the template's owner, a Legal Admin, or a person shared on it as Editor, a Non-legal Editor included: legal-template.edit-with-chat.r.who-may-send), **the system shall** send it as that person's message, so it does what their typed ask would do: an Editor's lands as suggested changes (legal-template.edit-with-chat.r.an-editors-ask-lands-as-suggestions); a Commenter, who may not send, sends nothing by a press (legal-template.edit-with-chat.r.a-commenter-reads-and-cannot-send).
+**While** a reply sits in a template's conversation, **when** someone who may send there presses one of its suggestions (the template's owner, a Legal Admin, or a person shared on it as Editor, a Non-legal Editor included: legal-template.edit-with-chat.r.who-may-send), **the system shall** send it as that person's message, so it does what their typed ask would do: an Editor's, like the owner's, changes the draft and saves a version (legal-template.edit-with-chat.r.an-editors-ask-changes-the-draft); a Commenter, who may not send, sends nothing by a press (legal-template.edit-with-chat.r.a-commenter-reads-and-cannot-send).
 
 ```rule
 id: chat-turn.press-a-suggestion.r.in-a-templates-conversation-whoever-may-send-may-press
 ears: complex
-uses: [chat-turn.f.suggest, legal-template.c.may-suggest, legal-template.c.may-change]
+uses: [chat-turn.f.suggest, legal-template.c.may-change]
 cases: [who-may]
 states: []
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-11-27.editors-edit-the-draft-directly
 questions: []
 examples: [chat-turn.press-a-suggestion.x.matt-presses-a-suggestion-in-the-templates-conversation]
 proofs: []
@@ -67,7 +67,11 @@ sources:
   - pm:request-2026-11-26-templates.md "The template's owner, Legal Admins, and people shared as Editor (Admin or Contributor in chat share)."
   - pm:request-2026-11-26-templates.md "Clicking one sends it as the person's message."
   - pm:request-2026-11-26-templates.md "A Commenter reads the conversation but cannot send messages"
+  - pm:request-2026-11-26-templates.md "Editors edit the draft directly in both places, like the owner and Legal Admins"
 ```
+
+Until 27 Nov an Editor's press, like their typed ask, landed as suggested changes; that ended under
+dec.2026-11-27.editors-edit-the-draft-directly.
 
 #### chat-turn.press-a-suggestion.r.a-suggestion-carries-the-thing-it-is-about · A follow-up acts on the artifact it belongs to, not on whatever the panel happens to be showing
 **When** a person presses a suggestion, **the system shall** send it as their own message and act on the artifact that suggestion belongs to, whatever the panel is showing at the time, so a memo's "Make it shorter" shortens the memo and never the redline that was opened after it.
@@ -105,9 +109,8 @@ given:
   - "Customer MSA" is owned by Roger Bennett; Matt Rivera, Non-legal, is shared on it as Editor; Clavia's last reply in its conversation offers "Define Confidential Information"
 when: Matt presses "Define Confidential Information"
 then:
-  - the words are sent as Matt's message, and Clavia's change lands as a suggested change marked "Matt Rivera via Clavia"
-  - the draft itself is not changed
-  - read back: Roger, reopening Customer MSA after a reload, sees Matt's suggestion on the definitions
+  - the words are sent as Matt's message, and Clavia adds the definition to the draft and saves a version marked as made by Clavia; nothing waits as a suggestion
+  - read back: Roger, reopening Customer MSA after a reload, reads the new definition in the draft, with no suggestion on it
 proof: none
 ```
 

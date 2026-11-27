@@ -164,7 +164,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [The six steps a template flow runs](part-3-templates/kinds-template-step.md) | kind.template-step | kinds | draft | 0 | 0 | 0 |
 | [The eight kinds of suggestion under a template reply](part-3-templates/kinds-template-suggestion.md) | kind.template-suggestion | kinds | draft | 0 | 0 | 0 |
 | [The three groups a value falls in, for what becomes a field](part-3-templates/kinds-template-value-group.md) | kind.template-value-group | kinds | draft | 0 | 0 | 0 |
-| [Legal template](part-3-templates/legal-template/00-about.md) | legal-template | thing | draft | 72 | 0 | 17 |
+| [Legal template](part-3-templates/legal-template/00-about.md) | legal-template | thing | draft | 73 | 0 | 19 |
 | [Archive a template, with Undo](part-3-templates/legal-template/archive.md) | legal-template.archive | action | draft | 7 | 0 | 1 |
 | [Clone a template into a new draft](part-3-templates/legal-template/clone.md) | legal-template.clone | action | draft | 8 | 0 | 1 |
 | [Add a template to the library](part-3-templates/legal-template/create.md) | legal-template.create | action | removed | 3 | 0 | 1 |
@@ -172,20 +172,20 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Describe a template and let Clavia draft it](part-3-templates/legal-template/describe.md) | legal-template.describe | action | draft | 57 | 0 | 7 |
 | [Download the filled document from Use Template](part-3-templates/legal-template/download-filled.md) | legal-template.download-filled | action | removed | 3 | 0 | 1 |
 | [Download a template as a .docx](part-3-templates/legal-template/download.md) | legal-template.download | action | draft | 6 | 0 | 1 |
-| [Change a template by asking Clavia in its conversation](part-3-templates/legal-template/edit-with-chat.md) | legal-template.edit-with-chat | action | draft | 33 | 0 | 6 |
+| [Change a template by asking Clavia in its conversation](part-3-templates/legal-template/edit-with-chat.md) | legal-template.edit-with-chat | action | draft | 34 | 0 | 6 |
 | [Extract a template from signed contracts](part-3-templates/legal-template/extract.md) | legal-template.extract | action | draft | 32 | 0 | 2 |
 | [Fill a template's fields with Clavia on Use Template](part-3-templates/legal-template/fill-with-clavia.md) | legal-template.fill-with-clavia | action | removed | 10 | 0 | 2 |
 | [Create a draft document from a template](part-3-templates/legal-template/make-a-draft.md) | legal-template.make-a-draft | action | removed | 8 | 0 | 2 |
-| [Open a template in Word, in Editing or Reviewing](part-3-templates/legal-template/open-in-editor.md) | legal-template.open-in-editor | action | draft | 12 | 0 | 4 |
+| [Open a template in Word](part-3-templates/legal-template/open-in-editor.md) | legal-template.open-in-editor | action | draft | 13 | 0 | 4 |
 | [Bring a closed Word session's changes into the draft](part-3-templates/legal-template/reclaim-into-the-draft.md) | legal-template.reclaim-into-the-draft | action | draft | 6 | 0 | 2 |
 | [Restore an older version into the draft](part-3-templates/legal-template/restore-a-version.md) | legal-template.restore-a-version | action | draft | 5 | 0 | 1 |
 | [Restore an archived template as a draft](part-3-templates/legal-template/restore.md) | legal-template.restore | action | draft | 3 | 0 | 0 |
-| [Rework a template in its conversation when the change is one of scope](part-3-templates/legal-template/rework-with-chat.md) | legal-template.rework-with-chat | action | draft | 19 | 0 | 1 |
-| [Change a template's type, jurisdiction or language in Details](part-3-templates/legal-template/set-detail.md) | legal-template.set-detail | action | draft | 8 | 0 | 1 |
-| [Choose how a template's placeholders look](part-3-templates/legal-template/set-placeholder-style.md) | legal-template.set-placeholder-style | action | draft | 5 | 0 | 1 |
+| [Rework a template in its conversation when the change is one of scope](part-3-templates/legal-template/rework-with-chat.md) | legal-template.rework-with-chat | action | draft | 20 | 0 | 1 |
+| [Change a template's type, jurisdiction or language in Details](part-3-templates/legal-template/set-detail.md) | legal-template.set-detail | action | draft | 9 | 0 | 1 |
+| [Choose how a template's placeholders look](part-3-templates/legal-template/set-placeholder-style.md) | legal-template.set-placeholder-style | action | draft | 6 | 0 | 1 |
 | [Share a template as Editor or Commenter](part-3-templates/legal-template/share.md) | legal-template.share | action | draft | 13 | 2 | 6 |
 | [Take a new version of a kept template from an uploaded file or signed contracts](part-3-templates/legal-template/take-a-new-version-from-a-file.md) | legal-template.take-a-new-version-from-a-file | action | draft | 10 | 0 | 3 |
-| [Type into a template's wording, or rename it](part-3-templates/legal-template/update.md) | legal-template.update | action | draft | 16 | 0 | 7 |
+| [Type into a template's wording, or rename it](part-3-templates/legal-template/update.md) | legal-template.update | action | draft | 18 | 0 | 7 |
 | [Upload existing templates and keep them as they are](part-3-templates/legal-template/upload.md) | legal-template.upload | action | draft | 34 | 2 | 2 |
 | [Template comment thread](part-3-templates/legal-template-comment/00-about.md) | legal-template-comment | thing | draft | 7 | 0 | 3 |
 | [Start a comment thread on a template, on selected words or on the whole template](part-3-templates/legal-template-comment/add.md) | legal-template-comment.add | action | draft | 10 | 0 | 6 |
@@ -194,14 +194,14 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Reply in a template's comment thread](part-3-templates/legal-template-comment/reply.md) | legal-template-comment.reply | action | draft | 4 | 0 | 3 |
 | [Resolve a template's comment thread](part-3-templates/legal-template-comment/resolve.md) | legal-template-comment.resolve | action | draft | 2 | 0 | 1 |
 | [Template field](part-3-templates/legal-template-field/00-about.md) | legal-template-field | thing | draft | 12 | 0 | 5 |
-| [Add a field by typing a placeholder](part-3-templates/legal-template-field/add.md) | legal-template-field.add | action | draft | 7 | 0 | 1 |
-| [Delete one placeholder, and its field when it was the last](part-3-templates/legal-template-field/delete-placeholder.md) | legal-template-field.delete-placeholder | action | draft | 5 | 0 | 0 |
-| [Delete a field, turning its placeholders back into words](part-3-templates/legal-template-field/delete.md) | legal-template-field.delete | action | draft | 4 | 0 | 0 |
-| [Rename a field everywhere it is used](part-3-templates/legal-template-field/rename.md) | legal-template-field.rename | action | draft | 6 | 0 | 1 |
+| [Add a field by typing a placeholder](part-3-templates/legal-template-field/add.md) | legal-template-field.add | action | draft | 8 | 0 | 1 |
+| [Delete one placeholder, and its field when it was the last](part-3-templates/legal-template-field/delete-placeholder.md) | legal-template-field.delete-placeholder | action | draft | 6 | 0 | 0 |
+| [Delete a field, turning its placeholders back into words](part-3-templates/legal-template-field/delete.md) | legal-template-field.delete | action | draft | 5 | 0 | 0 |
+| [Rename a field everywhere it is used](part-3-templates/legal-template-field/rename.md) | legal-template-field.rename | action | draft | 7 | 0 | 1 |
 | [Suggested change](part-3-templates/legal-template-suggestion/00-about.md) | legal-template-suggestion | thing | draft | 7 | 0 | 3 |
-| [Accept an Editor's suggested change into the template's draft](part-3-templates/legal-template-suggestion/accept.md) | legal-template-suggestion.accept | action | draft | 9 | 0 | 5 |
-| [Keep an Editor's change to a template as a suggested change](part-3-templates/legal-template-suggestion/create.md) | legal-template-suggestion.create | action | draft | 10 | 0 | 2 |
-| [Reject an Editor's suggested change](part-3-templates/legal-template-suggestion/reject.md) | legal-template-suggestion.reject | action | draft | 2 | 0 | 0 |
+| [Accept a suggested change into the template's draft](part-3-templates/legal-template-suggestion/accept.md) | legal-template-suggestion.accept | action | draft | 9 | 0 | 5 |
+| [Keep a tracked change to a template as a suggested change](part-3-templates/legal-template-suggestion/create.md) | legal-template-suggestion.create | action | draft | 10 | 0 | 2 |
+| [Reject a suggested change](part-3-templates/legal-template-suggestion/reject.md) | legal-template-suggestion.reject | action | draft | 2 | 0 | 0 |
 | [Template version](part-3-templates/legal-template-version/00-about.md) | legal-template-version | thing | draft | 11 | 1 | 7 |
 | [Publish a template, putting its latest version in use](part-3-templates/legal-template-version/publish.md) | legal-template-version.publish | action | draft | 18 | 1 | 6 |
 
@@ -811,6 +811,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [The owner, a chat Admin or a Legal Admin shares a template's chat, and each change is written to its one share list](decisions/dec.2026-11-27.a-chat-admin-shares-a-templates-chat.md) | dec.2026-11-27.a-chat-admin-shares-a-templates-chat | decision | agreed | 0 | 0 | 0 |
 | [A Contributor on a template's chat shares only from list Share; in the chat only the owner, a chat Admin or a Legal Admin shares](decisions/dec.2026-11-27.a-chat-contributor-shares-only-from-the-list.md) | dec.2026-11-27.a-chat-contributor-shares-only-from-the-list | decision | agreed | 0 | 0 | 0 |
 | [A version Clavia saves while someone is in Word holds the Word edits synced so far](decisions/dec.2026-11-27.a-clavia-version-holds-the-word-edits-synced-so-far.md) | dec.2026-11-27.a-clavia-version-holds-the-word-edits-synced-so-far | decision | agreed | 0 | 0 | 0 |
+| [A Commenter sees a template in Clavia only, and Open in Word is hidden from them](decisions/dec.2026-11-27.a-commenter-sees-the-template-in-clavia-only.md) | dec.2026-11-27.a-commenter-sees-the-template-in-clavia-only | decision | agreed | 0 | 0 | 0 |
 | [A deleted template's conversation stays with the people who had it, who read and send as before](decisions/dec.2026-11-27.a-deleted-templates-chat-stays-with-its-people.md) | dec.2026-11-27.a-deleted-templates-chat-stays-with-its-people | decision | agreed | 0 | 0 | 0 |
 | [A deleted thread's commented line stays with a deleted mark, and the delete writes its own Activity line](decisions/dec.2026-11-27.a-deleted-threads-line-stays-marked-and-the-delete-is-logged.md) | dec.2026-11-27.a-deleted-threads-line-stays-marked-and-the-delete-is-logged | decision | agreed | 0 | 0 | 0 |
 | [A field's example is made up, never a value from a deal](decisions/dec.2026-11-27.a-field-example-is-made-up.md) | dec.2026-11-27.a-field-example-is-made-up | decision | agreed | 0 | 0 | 0 |
@@ -831,9 +832,11 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Anyone signed in, a Non-Legal person too, has the notification settings on Clavia's Settings](decisions/dec.2026-11-27.anyone-signed-in-has-notification-settings.md) | dec.2026-11-27.anyone-signed-in-has-notification-settings | decision | agreed | 0 | 0 | 0 |
 | [Each file source of the template flows is the company's one connection; a source not connected is not offered](decisions/dec.2026-11-27.each-file-source-is-one-company-connection.md) | dec.2026-11-27.each-file-source-is-one-company-connection | decision | agreed | 0 | 0 | 0 |
 | [Each person chooses in their notification settings whether they get the daily digest, and one with nothing assigned is told so](decisions/dec.2026-11-27.each-person-chooses-the-daily-digest-in-their-notification-settings.md) | dec.2026-11-27.each-person-chooses-the-daily-digest-in-their-notification-settings | decision | agreed | 0 | 0 | 0 |
+| [Editors edit a template's draft directly, in Word and in Clavia; suggested changes come only from Word's own tracked changes](decisions/dec.2026-11-27.editors-edit-the-draft-directly.md) | dec.2026-11-27.editors-edit-the-draft-directly | decision | agreed | 0 | 0 | 0 |
 | [Every suggested change is seen by everyone who can see the draft, as Word does](decisions/dec.2026-11-27.every-suggestion-is-seen-by-who-sees-the-draft.md) | dec.2026-11-27.every-suggestion-is-seen-by-who-sees-the-draft | decision | agreed | 0 | 0 | 0 |
 | [Where Google takes no suggestion is settled by one real call on a table cell, a header and a footer, and a clause across two cells or two tabs is refused with its reason](decisions/dec.2026-11-27.google-docs-places-without-suggestions-come-from-one-real-call.md) | dec.2026-11-27.google-docs-places-without-suggestions-come-from-one-real-call | decision | agreed | 0 | 0 | 0 |
 | [In Word mode only typing the wording moves to Word; Clavia's other controls still work and sync into Word live](decisions/dec.2026-11-27.in-word-mode-clavias-controls-still-work-and-sync-live.md) | dec.2026-11-27.in-word-mode-clavias-controls-still-work-and-sync-live | decision | agreed | 0 | 0 | 0 |
+| [In Word mode a template's content is read only in Clavia; content changes are made in Word or by asking Clavia in the chat](decisions/dec.2026-11-27.in-word-mode-the-content-is-read-only-in-clavia.md) | dec.2026-11-27.in-word-mode-the-content-is-read-only-in-clavia | decision | agreed | 0 | 0 | 0 |
 | [A mail ask is asked for what a contract request is missing before its confirm, as in Slack and Teams, and the request-created email no longer asks](decisions/dec.2026-11-27.mail-asks-for-what-is-missing-before-its-confirm.md) | dec.2026-11-27.mail-asks-for-what-is-missing-before-its-confirm | decision | agreed | 0 | 0 | 0 |
 | [Only the people who can see a template's draft see its Activity tab](decisions/dec.2026-11-27.only-who-sees-the-draft-sees-activity.md) | dec.2026-11-27.only-who-sees-the-draft-sees-activity | decision | agreed | 0 | 0 | 0 |
 | [Only the people who can see a template's draft see its comment threads](decisions/dec.2026-11-27.only-who-sees-the-draft-sees-its-threads.md) | dec.2026-11-27.only-who-sees-the-draft-sees-its-threads | decision | agreed | 0 | 0 | 0 |
@@ -849,6 +852,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [The Google Docs run erase runs once a day, and a removed reader's runs go on its next run, so within a day](decisions/dec.2026-11-27.the-google-docs-run-erase-runs-once-a-day.md) | dec.2026-11-27.the-google-docs-run-erase-runs-once-a-day | decision | agreed | 0 | 0 | 0 |
 | [When sources disagree, the person's own words win; any other disagreement is asked, and the law is never overruled without a question](decisions/dec.2026-11-27.the-persons-words-win-and-other-disagreements-are-asked.md) | dec.2026-11-27.the-persons-words-win-and-other-disagreements-are-asked | decision | agreed | 0 | 0 | 0 |
 | [The Word file shows every waiting suggestion as a tracked change, and the owner or a Legal Admin may settle them in Word](decisions/dec.2026-11-27.the-word-file-holds-every-waiting-suggestion.md) | dec.2026-11-27.the-word-file-holds-every-waiting-suggestion | decision | agreed | 0 | 0 | 0 |
+| [In Word, whatever Word lets a person do counts; Clavia enforces no Reviewing mode](decisions/dec.2026-11-27.word-is-trusted-as-it-is.md) | dec.2026-11-27.word-is-trusted-as-it-is | decision | agreed | 0 | 0 | 0 |
 | [Word mode needs the SharePoint connection; without it templates are edited in Clavia](decisions/dec.2026-11-27.word-mode-needs-sharepoint.md) | dec.2026-11-27.word-mode-needs-sharepoint | decision | agreed | 0 | 0 | 0 |
 
 ## conventions

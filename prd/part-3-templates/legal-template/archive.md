@@ -15,7 +15,7 @@ edits_kinds: []
 reads: []
 ours: no-code-yet
 status: draft
-old_ids: []
+old_ids: [legal-template.archive.x.matt-suggests-before-the-archive -> legal-template.archive.x.matt-types-before-the-archive]
 ---
 
 # Archive a template, with Undo
@@ -163,29 +163,34 @@ level: edge
 status: decided
 decision: dec.2026-10-27.pm-is-the-reference
 questions: []
-examples: [legal-template.archive.x.roger-types-in-an-archived-template, legal-template.archive.x.matt-suggests-before-the-archive]
+examples: [legal-template.archive.x.roger-types-in-an-archived-template, legal-template.archive.x.matt-types-before-the-archive]
 sources:
   - pm:request-2026-11-26-templates.md "2.4 Status: **Archived** · Kept for the record, offered to no one · No · No — read only"
 ```
 
 #### legal-template.archive.r.an-open-word-session-goes-into-the-draft-first · A Word session open at the archive comes into the draft first
-**While** someone has the template open in Word, **when** the owner or a Legal Admin archives it, **the system shall** bring the session's changes into the draft (as suggestions, for an Editor) and only then make it read only.
+**While** someone has the template open in Word, **when** the owner or a Legal Admin archives it, **the system shall** bring the session's changes into the draft, the owner's, a Legal Admin's and an Editor's alike, a change Word tracked coming in as a waiting suggestion (legal-template-suggestion.create.r.a-tracked-change-is-a-suggestion), and only then make it read only.
 
 ```rule
 id: legal-template.archive.r.an-open-word-session-goes-into-the-draft-first
 ears: complex
-uses: [legal-template.f.editor-file, legal-template.reclaim-into-the-draft]
+uses: [legal-template.f.editor-file, legal-template.reclaim-into-the-draft, legal-template.c.may-change, legal-template-suggestion.create.r.a-tracked-change-is-a-suggestion]
 cases: [in-progress]
 states: [legal-template.s.open-in-word]
 level: edge
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-11-27.editors-edit-the-draft-directly
 questions: []
 examples: [legal-template.archive.x.archive-while-grace-is-in-word]
 sources:
   - pm:request-2026-11-26-templates.md "when the Word session closes, its changes come back into the **draft** (no version)."
-  - pm:answers.md "the session's changes go into the draft first (as suggestions for an Editor), then it is read only"
+  - pm:request-2026-11-26-templates.md "Editors edit the draft directly in both places, like the owner and Legal Admins"
+  - pm:request-2026-11-26-templates.md "suggested changes then come only from Word's own tracked changes when someone turns them on"
 ```
+
+The answer of 27 Nov that an Editor's session comes in as suggestions (q.legal-template-archive-while-open-in-word)
+ended the same day, when Editors began to edit the draft directly (dec.2026-11-27.editors-edit-the-draft-directly):
+only a change Word tracked comes in as a suggestion, whoever made it.
 
 ## 3. Examples
 
@@ -261,15 +266,15 @@ proof: none
 ```
 
 ```example
-id: legal-template.archive.x.matt-suggests-before-the-archive
+id: legal-template.archive.x.matt-types-before-the-archive
 rules: [legal-template.archive.r.a-change-that-arrives-after-the-archive-is-refused]
 case: same-time
 states: [legal-template.s.archived]
 given:
-  - Matt Rivera, an Editor, is typing a suggestion in "SaaS MSA" when Roger archives it in another tab, and the message goes
+  - the company edits templates in Clavia; Matt Rivera, an Editor, is typing in clause 3 of "SaaS MSA" when Roger archives it in another tab, and the message goes
 when: Matt's typing is saved a moment later
 then:
-  - the save is refused and no suggestion is made
+  - the save is refused and nothing of it goes into the draft
   - Matt's page shows "SaaS MSA" Archived and read only
 proof: none
 ```
@@ -294,11 +299,12 @@ rules: [legal-template.archive.r.an-open-word-session-goes-into-the-draft-first]
 case: in-progress
 states: [legal-template.s.open-in-word]
 given:
-  - Grace owns "Mutual NDA" and has it open in Word in Editing, with a changed clause 5 not yet back
+  - the company edits templates in Word; Grace owns "Mutual NDA" and has it open in Word, with a changed clause 5 not yet back
+  - Matt Rivera, an Editor, has it open in Word too, with a changed clause 8 and, with Track changes on, a tracked change to clause 11
 when: Roger archives it
 then:
-  - Grace's clause 5 is brought into the draft, then the template is Archived and read only
-  - read back: Roger opens the Archived "Mutual NDA"; clause 5 reads as Grace left it in Word
+  - Grace's clause 5 and Matt's clause 8 are brought into the draft, Matt's tracked change to clause 11 comes in as a waiting suggestion, and then the template is Archived and read only
+  - read back: Roger opens the Archived "Mutual NDA"; clauses 5 and 8 read as Grace and Matt left them in Word, and Matt's suggestion on clause 11 is still marked
 proof: none
 ```
 
@@ -315,7 +321,7 @@ proof: none
 ## 5. People part way through
 | id | state or kind | answer | what happens to the person | rule | status | source |
 |---|---|---|---|---|---|---|
-| legal-template.archive~legal-template.s.open-in-word | legal-template.s.open-in-word | clear | the person's Word changes come into the draft (or into suggestions, for an Editor), and then the template is read only | legal-template.archive.r.an-open-word-session-goes-into-the-draft-first | decided | see legal-template.archive.r.an-open-word-session-goes-into-the-draft-first |
+| legal-template.archive~legal-template.s.open-in-word | legal-template.s.open-in-word | clear | the person's Word changes come into the draft, a change Word tracked as a waiting suggestion, and then the template is read only | legal-template.archive.r.an-open-word-session-goes-into-the-draft-first | decided | see legal-template.archive.r.an-open-word-session-goes-into-the-draft-first |
 
 **Word follows Intake.** For a person still in Word when the archive lands, this page copies Intake's Word handling ([legal-document.reclaim-as-version](../../part-4-requests/legal-document/reclaim-as-version.md)) and will track its coming revision.
 

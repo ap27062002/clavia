@@ -22,9 +22,15 @@ door: one-way
 decided_by: Hitansh Chandra
 date: 2026-11-27
 answers: []
-changes: [legal-intake-settings.f.template-edit-mode, legal-intake-settings.set-template-edit-mode.r.a-legal-admin-picks-the-mode, legal-intake-settings.set-template-edit-mode.r.only-a-legal-admin, legal-intake-settings.set-template-edit-mode.r.two-admins-and-a-failed-save, legal-template.r.wording-changes-in-clavia-and-in-word, legal-template.c.wording-is-edited-in-word, legal-template.update.r.the-wording-follows-the-edit-mode, legal-template.open-in-editor.r.open-in-word-follows-the-edit-mode, feat.templates-library.scope.edit-in-word-or-in-clavia, kind.template-edit-mode.word, kind.template-edit-mode.clavia, legal-intake-settings.set-template-edit-mode.t.the-two-modes]
+changes: [legal-intake-settings.f.template-edit-mode, legal-intake-settings.set-template-edit-mode.r.a-legal-admin-picks-the-mode, legal-intake-settings.set-template-edit-mode.r.only-a-legal-admin, legal-intake-settings.set-template-edit-mode.r.two-admins-and-a-failed-save, legal-template.c.wording-is-edited-in-word, legal-template.open-in-editor.r.open-in-word-follows-the-edit-mode, feat.templates-library.scope.edit-in-word-or-in-clavia, kind.template-edit-mode.word, kind.template-edit-mode.clavia, legal-intake-settings.set-template-edit-mode.t.the-two-modes]
 may_change_if: a company needs some templates edited in Word and others in Clavia
 ```
 
 ## 3. Why
+Since later on 2026-11-27 the one company setting stands, but "Editors in Reviewing" does not: Editors
+change the draft directly in both modes (dec.2026-11-27.editors-edit-the-draft-directly); Word mode
+makes the whole content read only in Clavia, not only the wording
+(dec.2026-11-27.in-word-mode-the-content-is-read-only-in-clavia); and in Clavia mode the template is
+edited in Clavia's native editor (legal-template.r.in-clavia-mode-a-docx-editor-with-words-main-features).
+
 One-way: it decides who may change the company's paper where, a permission, and a Legal Admin sets it for everyone. It replaces the request's "both are possible" (legal-template.r.wording-changes-in-clavia-and-in-word). Which mode holds before anyone sets it, and what happens to someone editing when it is switched, are two-way questions on legal-intake-settings.set-template-edit-mode.

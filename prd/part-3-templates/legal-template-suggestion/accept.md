@@ -3,121 +3,121 @@ id: legal-template-suggestion.accept
 kind: action
 thing: legal-template-suggestion
 verb: update
-title: Accept an Editor's suggested change into the template's draft
+title: Accept a suggested change into the template's draft
 feature: feat.template-review.scope.accept-and-reject
-who_may: [actor.lawyer, actor.legal-admin]
+who_may: [actor.lawyer, actor.legal-admin, actor.requester]
 started_from: [screen.template-page.suggestion-accept]
-started_by: []
+started_by: [legal-template.open-in-editor]
 touches: [legal-template-suggestion.l.template, legal-template-suggestion.l.field]
-writes_fields: [legal-template-suggestion.f.state, legal-template-suggestion.f.text-changed-since, legal-template.f.blocks, legal-template.f.title, legal-template.f.field-list, legal-template.f.type, legal-template.f.language, legal-template.f.jurisdiction, legal-template.f.last-updated]
-writes_history: [kind.legal-template-activity.change-accepted, kind.legal-template-activity.detail-changed]
+writes_fields: [legal-template-suggestion.f.state, legal-template-suggestion.f.text-changed-since, legal-template.f.blocks, legal-template.f.field-list, legal-template.f.last-updated]
+writes_history: [kind.legal-template-activity.change-accepted, kind.legal-template-activity.field-added]
 edits_kinds: []
 reads: [legal-template, legal-template-field]
 ours: no-code-yet
 status: draft
-old_ids: []
+old_ids: [legal-template-suggestion.accept.x.roger-accepts-the-rename -> legal-template-suggestion.accept.x.roger-accepts-a-tracked-placeholder, legal-template-suggestion.accept.x.roger-accepts-the-jurisdiction -> legal-template-suggestion.accept.x.roger-accepts-notice-address]
 ---
 
-# Accept an Editor's suggested change into the template's draft
+# Accept a suggested change into the template's draft
 
 <!-- made by build.py: start. Do not edit by hand. -->
 > **Full answer:** [answers/legal-template-suggestion-accept.md](../../answers/legal-template-suggestion-accept.md) joins this page with every linked thing, person part way through, kind, trigger and question it reaches.
 <!-- made by build.py: end -->
 
 ## 1. What it does
-The template's owner or a Legal Admin accepts a suggestion an Editor made. Its change goes into the
-template's draft as if they had made it themselves: words into the wording, a field added, renamed
-or deleted, a detail or the name set. The suggestion is Accepted, its mark goes, and the template's
-Activity says who accepted whose change, which is how the Editor learns of it. Nothing is published:
-the change waits in the draft for the next Publish (legal-template-version.publish).
+The template's owner or a Legal Admin accepts a suggestion: a change someone made with Track changes
+on, kept apart from the draft until now (legal-template-suggestion.create). Its words go into the template's draft as if they had
+typed them, with the field of a tracked placeholder added or taken away with them. The suggestion is
+Accepted, its mark goes, and the template's Activity says who accepted whose change, which is how its
+author learns of it. Nothing is published: the change waits in the draft for the next Publish
+(legal-template-version.publish).
 
-How accepting is done (one at a time, several at once, in Clavia or in Word) follows Intake's tracked
-changes, which the request says are being updated, so those rules wait on
-q.legal-template-suggestion-accept-and-reject-follow-intake. Intake today shows tracked changes in
-the app and settles them in Word only (legal-document.accept-reject-change.r.changes-are-settled-in-word).
-Rejecting is legal-template-suggestion.reject. Nothing of it is built (`ours: no-code-yet`).
+Where it is done follows the company's edit mode. In Clavia mode the owner or a Legal Admin accepts
+from the mark on the template page; accept and reject stay with them
+(dec.2026-11-27.editors-edit-the-draft-directly). In Word mode the suggestions are read only in Clavia
+(legal-template.r.in-word-mode-the-content-is-read-only-in-clavia), and a tracked change is accepted in
+Word, by whoever Word lets, which syncs back here as an accept
+(legal-template.open-in-editor.r.accept-or-reject-in-word, dec.2026-11-27.word-is-trusted-as-it-is).
+How accepting is done follows Intake's tracked changes, which the request says are being updated
+(q.legal-template-suggestion-accept-and-reject-follow-intake). Rejecting is
+legal-template-suggestion.reject. Nothing of it is built (`ours: no-code-yet`).
 
-
-**Word mode:** it works here too (legal-template.r.in-word-mode-only-typing-moves-to-word).
 ## 2. Rules
 
-#### legal-template-suggestion.accept.r.only-the-owner-and-legal-admins-settle · Only the owner and Legal Admins accept or reject
-**If** someone who is neither the template's owner nor a Legal Admin tries to accept or reject a suggestion, an Editor on their own suggestion included, **then the system shall** offer them no Accept and no Reject, refuse the call on the server, and leave the suggestion waiting with its author and its via-Clavia mark unchanged.
+#### legal-template-suggestion.accept.r.only-the-owner-and-legal-admins-settle · In Clavia only the owner and Legal Admins accept or reject
+**If** someone who is neither the template's owner nor a Legal Admin tries to accept or reject a suggestion in Clavia, an Editor on their own suggestion included, **then the system shall** offer them no Accept and no Reject, refuse the call on the server, and leave the suggestion waiting with its author unchanged; an accept or a reject made in Word comes back as legal-template.open-in-editor.r.accept-or-reject-in-word says, whoever made it.
 
 ```rule
 id: legal-template-suggestion.accept.r.only-the-owner-and-legal-admins-settle
 ears: unwanted
-uses: [legal-template.c.may-manage, legal-template.f.owner, legal-template-suggestion.f.author, legal-template-suggestion.f.via-clavia]
+uses: [legal-template.c.may-manage, legal-template.f.owner, legal-template-suggestion.f.author]
 cases: [who-may, server-check]
 states: [legal-template-suggestion.s.waiting]
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-11-27.editors-edit-the-draft-directly
 questions: []
-examples: [legal-template-suggestion.accept.x.matt-has-no-accept, legal-template-suggestion.accept.x.roger-accepts-thirty-days, legal-template-suggestion.reject.x.roger-rejects-the-jurisdiction, legal-template-suggestion.reject.x.sana-cannot-reject-matts]
+examples: [legal-template-suggestion.accept.x.matt-has-no-accept, legal-template-suggestion.accept.x.roger-accepts-thirty-days, legal-template-suggestion.reject.x.roger-rejects-the-liability-change, legal-template-suggestion.reject.x.sana-cannot-reject-matts]
 sources:
+  - pm:request-2026-11-26-templates.md "accept and reject stay with the owner and Legal Admins."
   - pm:request-2026-11-26-templates.md "Only the Owner and Legal Admins accept or reject."
-  - pm:request-2026-11-26-templates.md "**Accepting and rejecting** — by the owner or a Legal Admin — follows Intake's tracked changes"
   - pm:request-2026-11-26-templates.md "Every control is shown only to the people who may use it; the server checks every action."
 ```
 
-Accepting or rejecting never changes a suggestion's author, so Activity goes on naming that Editor
-(legal-template-suggestion.r.who-sees-the-marks). Whether an Editor may take back their own
+Accepting or rejecting never changes a suggestion's author, so Activity goes on naming them
+(legal-template-suggestion.r.who-sees-the-marks). Whether an author may take back their own
 waiting words is legal-template-suggestion.r.the-author-takes-it-back, not a reject.
 
-#### legal-template-suggestion.accept.r.how-a-suggestion-is-accepted · How the owner or a Legal Admin accepts
-**When** the owner or a Legal Admin accepts suggestions, **the system shall** let them accept one suggestion at a time from its mark on the template page, or every waiting suggestion of one Editor at once; a wording suggestion may also be accepted in Word in Editing mode (legal-template.open-in-editor.r.accept-or-reject-in-word), and a field, detail or name suggestion only in Clavia, until Intake's tracked changes are settled, when Templates takes the same behaviour.
+#### legal-template-suggestion.accept.r.how-a-suggestion-is-accepted · How a suggestion is accepted, in each mode
+**When** suggestions are accepted, **the system shall**, in Clavia mode, let the owner or a Legal Admin accept one suggestion at a time from its mark on the template page, or every waiting suggestion of one author at once; in Word mode, offer no Accept in Clavia and take an accept made in Word, by whoever Word lets, as legal-template.open-in-editor.r.accept-or-reject-in-word says; until Intake's tracked changes are settled, when Templates takes the same behaviour.
 
 ```rule
 id: legal-template-suggestion.accept.r.how-a-suggestion-is-accepted
 ears: event
-uses: [legal-template-suggestion.f.kind, legal-template-suggestion.f.author, legal-template.c.may-manage]
-cases: []
+uses: [legal-template-suggestion.f.author, legal-template.c.may-manage, legal-template.c.wording-is-edited-in-word]
+cases: [locked]
 states: [legal-template-suggestion.s.waiting]
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-11-27.in-word-mode-the-content-is-read-only-in-clavia
 questions: []
-examples: [legal-template-suggestion.accept.x.roger-accepts-all-of-matts]
+examples: [legal-template-suggestion.accept.x.roger-accepts-all-of-matts, legal-template-suggestion.accept.x.word-mode-has-no-accept]
 sources:
   - pm:request-2026-11-26-templates.md "**Accepting and rejecting** follows Intake's tracked changes, which are being updated; Templates takes the same behaviour once it is settled."
-  - pm:request-2026-11-26-templates.md "follows Intake's tracked changes, which are being updated; Templates takes the same behaviour once settled."
-  - pm:answers.md "one at a time from its mark on the template page, or every waiting suggestion of one Editor at once; a wording suggestion also in Word in Editing mode; a field, detail or name suggestion only in Clavia"
+  - pm:answers.md "one at a time from its mark on the template page, or every waiting suggestion of one Editor at once"
+  - pm:request-2026-11-26-templates.md "in Word mode the template's content in Clavia (wording, fields, placeholders, suggestions) is read only"
 ```
 
-The control's words and place on the template page (screen.template-page.suggestion-accept) wait on
-the same question.
+The answer of 27 Nov also let a field, detail or name suggestion be settled in Clavia; since the same
+day no such suggestion is made (legal-template-suggestion.r.only-wording-is-suggested). The control's
+words and place on the template page (screen.template-page.suggestion-accept) wait on the same question.
 
 #### legal-template-suggestion.accept.r.an-accepted-change-goes-into-the-draft · An accepted change goes into the draft
-**When** the owner or a Legal Admin accepts a suggestion, **the system shall** make its change in the template's draft as their own change would be made (words into the wording; a field added, renamed or deleted with its placeholders; the detail or the name set), set the suggestion to Accepted, take its mark away for everyone, and move Last updated, publishing nothing.
+**When** a suggestion is accepted, **the system shall** make its change in the template's draft as a typed change would be made (its words into the wording, and the field of a placeholder among them added, or taken away with its last placeholder), set the suggestion to Accepted, take its mark away for everyone, and move Last updated, publishing nothing.
 
 ```rule
 id: legal-template-suggestion.accept.r.an-accepted-change-goes-into-the-draft
 ears: event
-uses: [legal-template-suggestion.f.change, legal-template-suggestion.f.kind, legal-template-suggestion.f.state, legal-template.f.blocks, legal-template.f.last-updated]
+uses: [legal-template-suggestion.f.change, legal-template-suggestion.f.state, legal-template.f.blocks, legal-template.f.field-list, legal-template.f.last-updated]
 cases: []
 states: [legal-template-suggestion.s.waiting, legal-template-suggestion.s.accepted]
 status: decided
 decision: dec.2026-10-27.pm-is-the-reference
 questions: []
-examples: [legal-template-suggestion.accept.x.roger-accepts-thirty-days, legal-template-suggestion.accept.x.roger-accepts-the-rename]
+examples: [legal-template-suggestion.accept.x.roger-accepts-thirty-days, legal-template-suggestion.accept.x.roger-accepts-a-tracked-placeholder]
 sources:
   - pm:request-2026-11-26-templates.md "Everything — typing in Clavia, edits in Word, changes asked of Clavia, accepted suggestions — goes into the template's **draft**. Nothing of that makes a version."
   - pm:request-2026-11-26-templates.md "Only accepted wording is published."
   - pm:request-2026-11-26-templates.md "When its wording, fields or details last changed."
 ```
 
-A field change lands as legal-template-field.add, legal-template-field.rename,
-legal-template-field.delete or legal-template-field.delete-placeholder land it; a detail as
-legal-template.set-detail does; the name as legal-template.update does. Because it is a change to the
-draft, a Published template then has unpublished changes (legal-template.c.has-unpublished-changes),
+A field a tracked placeholder brings lands as legal-template-field.add lands it. Because it is a change
+to the draft, a Published template then has unpublished changes (legal-template.c.has-unpublished-changes),
 and Intake and Use Template keep using the last published version until the next Publish
 (legal-template.r.drafts-come-from-the-published-version). A suggestion whose text changed since it
 was made is still applied (legal-template-suggestion.r.a-suggestion-survives-a-change-to-its-text);
 one whose text or field is gone is legal-template-suggestion.r.a-suggestion-whose-text-or-field-is-gone.
-A suggested name is not checked against other names here; the check is made at Publish
-(legal-template.r.two-published-templates-never-share-a-name).
 
-#### legal-template-suggestion.accept.r.the-editor-sees-it-in-activity · The Editor learns of an accept or a reject in Activity only
-**When** a suggestion is accepted or rejected, **the system shall** write one line in the template's Activity that names who settled it and whose change it was, "Roger Bennett accepted Matt Rivera's change to Liability", and tell the Editor in no other way: no tag in the list, no email, no notification.
+#### legal-template-suggestion.accept.r.the-editor-sees-it-in-activity · The author learns of an accept or a reject in Activity only
+**When** a suggestion is accepted or rejected, in Clavia or in Word, **the system shall** write one line in the template's Activity that names who settled it and whose change it was, "Roger Bennett accepted Matt Rivera's change to Liability", and tell the author in no other way: no tag in the list, no email, no notification.
 
 ```rule
 id: legal-template-suggestion.accept.r.the-editor-sees-it-in-activity
@@ -128,7 +128,7 @@ states: [legal-template-suggestion.s.accepted, legal-template-suggestion.s.rejec
 status: decided
 decision: dec.2026-10-27.pm-is-the-reference
 questions: []
-examples: [legal-template-suggestion.accept.x.roger-accepts-thirty-days, legal-template-suggestion.reject.x.roger-rejects-the-jurisdiction]
+examples: [legal-template-suggestion.accept.x.roger-accepts-thirty-days, legal-template-suggestion.reject.x.roger-rejects-the-liability-change]
 sources:
   - pm:request-2026-11-26-templates.md "The Editor sees in the template's Activity when a suggestion was accepted or rejected"
   - pm:request-2026-11-26-templates.md "Roger Bennett accepted Matt Rivera's change to Liability"
@@ -141,25 +141,28 @@ legal-template.history.change-rejected (legal-template-suggestion.reject). Both 
 heading of the place changed ("to Liability"), and read the two names live. Notifications are planned
 for later (feat.template-review.scope.notifications, out).
 
-#### legal-template-suggestion.accept.r.which-activity-lines-an-accept-writes · An accepted detail or field change also writes its own line
-**When** a detail suggestion is accepted, **the system shall** write the accepted line and also the line a Details change writes, "changed Jurisdiction to Ireland"; an accepted field suggestion writes the accepted line and the field's own line (added, renamed or deleted a field).
+#### legal-template-suggestion.accept.r.which-activity-lines-an-accept-writes · An accept that adds a field also writes the field's line
+**When** an accepted suggestion adds a new field, through a placeholder among its words, **the system shall** write the accepted line and also the field's own line, "added a field".
 
 ```rule
 id: legal-template-suggestion.accept.r.which-activity-lines-an-accept-writes
 ears: event
-uses: [legal-template-suggestion.f.kind, legal-template.f.type, legal-template.f.language, legal-template.f.jurisdiction]
+uses: [legal-template-suggestion.f.change, legal-template.f.field-list]
 cases: []
 states: [legal-template-suggestion.s.accepted]
 level: edge
 status: decided
 decision: dec.2026-10-27.pm-is-the-reference
 questions: []
-examples: [legal-template-suggestion.accept.x.roger-accepts-the-jurisdiction]
+examples: [legal-template-suggestion.accept.x.roger-accepts-notice-address]
 sources:
   - pm:request-2026-11-26-templates.md "Each change saves at once and writes an Activity line."
   - pm:request-2026-11-26-templates.md "changed <detail> to <value>; added, renamed or deleted a field"
   - pm:answers.md "both: the accepted line, then the detail's or field's own line"
 ```
+
+The answer also covered detail suggestions, which are no longer made
+(legal-template-suggestion.r.only-wording-is-suggested).
 
 #### legal-template-suggestion.accept.r.nothing-is-settled-while-read-only · Nothing is accepted or rejected while the template is read only
 **If** the template is Archived, or an older version is on show, **then the system shall** offer no Accept and no Reject, refuse either call on the server, and leave every suggestion waiting until the template is a Draft or Published again.
@@ -203,7 +206,7 @@ sources:
   - pm:answers.md "it keeps waiting, marked The text changed since this was suggested, and can still be accepted"
 ```
 
-Two Editors who suggest on the same words each see the other's mark too
+Two people whose tracked changes are on the same words each see the other's mark too
 (legal-template-suggestion.r.who-sees-the-marks), and either may still suggest there.
 
 #### legal-template-suggestion.accept.r.a-suggestion-already-settled · A suggestion already settled is not settled again
@@ -279,6 +282,21 @@ proof: none
 ```
 
 ```example
+id: legal-template-suggestion.accept.x.word-mode-has-no-accept
+rules: [legal-template-suggestion.accept.r.how-a-suggestion-is-accepted]
+case: in-progress
+states: [legal-template.s.open-in-word]
+given:
+  - the company edits templates in Word; Matt's tracked "30 days" waits on clause 4 of "Mutual NDA (UK)"; Roger owns it
+when: Roger points at the mark in Clavia, then sends an accept call for it straight to the server, then opens the file in Word and accepts the tracked change there
+then:
+  - the mark in Clavia shows who and when, with no Accept and no Reject, and the call is refused
+  - Word's accept comes back: the suggestion is Accepted, clause 4 reads "30 days", and Activity reads "Roger Bennett accepted Matt Rivera's change to Liability"
+  - read back: Roger reloads the page in Clavia; no mark is left on clause 4
+proof: none
+```
+
+```example
 id: legal-template-suggestion.accept.x.roger-accepts-all-of-matts
 rules: [legal-template-suggestion.accept.r.how-a-suggestion-is-accepted]
 case: n/a: settling many at once
@@ -293,30 +311,29 @@ proof: none
 ```
 
 ```example
-id: legal-template-suggestion.accept.x.roger-accepts-the-rename
+id: legal-template-suggestion.accept.x.roger-accepts-a-tracked-placeholder
 rules: [legal-template-suggestion.accept.r.an-accepted-change-goes-into-the-draft]
-case: n/a: a field suggestion accepted
+case: n/a: a tracked placeholder accepted
 states: [legal-template-suggestion.s.accepted]
 given:
-  - Matt suggested "rename [Customer] to [Client]" on "Mutual NDA (UK)", where Customer is used in 4 places
-when: Roger accepts it
+  - the company edits templates in Clavia; a tracked change of Matt's, left from Word, replaces "the Customer" in clause 2 of "Mutual NDA (UK)" with [Client], a field the template does not have yet
+when: Roger accepts it from its mark
 then:
-  - the field is Client in the Fields list and in all 4 places, as Rename makes it
-  - read back: Roger reloads the page and the Fields list reads Client, Used in 4 places
+  - clause 2 reads [Client] with no mark, and the Fields list shows Client, Used once
+  - read back: Roger reloads the page and the Fields list still reads Client, Used once
 proof: none
 ```
 
 ```example
-id: legal-template-suggestion.accept.x.roger-accepts-the-jurisdiction
+id: legal-template-suggestion.accept.x.roger-accepts-notice-address
 rules: [legal-template-suggestion.accept.r.which-activity-lines-an-accept-writes]
-case: n/a: a detail suggestion accepted
+case: n/a: an accept that adds a field
 states: [legal-template-suggestion.s.accepted]
 given:
-  - Matt suggested Jurisdiction Ireland on "Mutual NDA (UK)", whose Jurisdiction is England and Wales
+  - Matt's tracked change adds "[Notice address]" to clause 12 of "Mutual NDA (UK)", which has no such field
 when: Roger accepts it
 then:
-  - Details reads Ireland
-  - Activity has two new lines: Roger Bennett accepted Matt Rivera's change to Jurisdiction, and Roger Bennett changed Jurisdiction to Ireland
+  - Activity has two new lines: Roger Bennett accepted Matt Rivera's change to Notices, and Roger Bennett added a field
   - read back: Matt reopens the template's Activity tab and reads both lines, newest first
 proof: none
 ```
@@ -383,18 +400,18 @@ proof: none
 | id | link | answer | what happens to the linked thing | rule | status | source |
 |---|---|---|---|---|---|---|
 | legal-template-suggestion.accept~legal-template-suggestion.l.template | legal-template-suggestion.l.template | cascade | the template's draft takes the change, and its Last updated moves; nothing is published | legal-template-suggestion.accept.r.an-accepted-change-goes-into-the-draft | decided | see legal-template-suggestion.accept.r.an-accepted-change-goes-into-the-draft |
-| legal-template-suggestion.accept~legal-template-suggestion.l.field | legal-template-suggestion.l.field | cascade | an accepted field suggestion renames or deletes the field it names, with every placeholder of it, as the field's own action does | legal-template-suggestion.accept.r.an-accepted-change-goes-into-the-draft | decided | see legal-template-suggestion.accept.r.an-accepted-change-goes-into-the-draft |
+| legal-template-suggestion.accept~legal-template-suggestion.l.field | legal-template-suggestion.l.field | cascade | an accepted suggestion whose words hold a new placeholder adds its field, as legal-template-field.add does; one whose words took a field's last placeholder takes the field away | legal-template-suggestion.accept.r.an-accepted-change-goes-into-the-draft | decided | see legal-template-suggestion.accept.r.an-accepted-change-goes-into-the-draft |
 
 ## 5. People part way through
 None: a suggestion has no part-way state, and no reach row names one (legal-template-suggestion,
-sections 4 and 5). An Editor whose suggestion is accepted is in the middle of nothing.
+sections 4 and 5). A person whose suggestion is accepted is in the middle of nothing.
 
 ## 6. Other cases
 | id | case | rule, example or reason |
 |---|---|---|
 | legal-template-suggestion.accept.k.same-time | same-time | legal-template-suggestion.accept.r.a-suggestion-already-settled |
 | legal-template-suggestion.accept.k.copy | copy | n/a: accepting copies nothing; a suggestion is never copied, and a clone carries none |
-| legal-template-suggestion.accept.k.outside | outside | n/a: an accept calls nothing outside the app; the Editor learns of it only in Activity, with no email and no notification (legal-template-suggestion.accept.r.the-editor-sees-it-in-activity) |
+| legal-template-suggestion.accept.k.outside | outside | n/a: an accept in Clavia calls nothing outside the app, and an accept in Word comes in from it (legal-template.open-in-editor.r.accept-or-reject-in-word); the author learns of it only in Activity, with no email and no notification (legal-template-suggestion.accept.r.the-editor-sees-it-in-activity) |
 | legal-template-suggestion.accept.k.who-may | who-may | legal-template-suggestion.accept.r.only-the-owner-and-legal-admins-settle |
 | legal-template-suggestion.accept.k.server-check | server-check | legal-template-suggestion.accept.r.only-the-owner-and-legal-admins-settle |
 | legal-template-suggestion.accept.k.time | time | n/a: an accept takes effect at once; a suggestion waits without end and nothing settles it on a timer |

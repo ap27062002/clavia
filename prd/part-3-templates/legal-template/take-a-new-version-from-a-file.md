@@ -15,7 +15,7 @@ edits_kinds: []
 reads: [legal-template-version]
 ours: no-code-yet
 status: draft
-old_ids: []
+old_ids: [legal-template.take-a-new-version-from-a-file.r.an-editors-new-version-lands-as-suggestions -> legal-template.take-a-new-version-from-a-file.r.an-editors-new-version-goes-into-the-draft, legal-template.take-a-new-version-from-a-file.x.an-editor-uploads-a-new-nda -> legal-template.take-a-new-version-from-a-file.x.ravi-uploads-a-new-nda]
 ---
 
 # Take a new version of a kept template from an uploaded file or signed contracts
@@ -29,8 +29,10 @@ While Upload or Extract runs, a file (or a group of signed contracts) may match 
 already keeps: the same contract type, and a close name or wording. Clavia then asks whether to make
 a new template or a new version of the kept one. A new version goes into the kept template's
 **draft**: its published version stays in use in Intake until the owner or a Legal Admin publishes.
-Only the template's owner, a Legal Admin or an Editor of it may pick a new version; an Editor's new
-wording lands as suggested changes. Anyone else is told they cannot edit it and offered a new template
+Only the template's owner, a Legal Admin or an Editor of it may pick a new version, and Upload and
+Extract are for Legal roles only, so an Editor who picks it is a Legal person shared on the template as
+Editor; their new wording goes into the draft and saves a version as anyone's does
+(dec.2026-11-27.editors-edit-the-draft-directly). Anyone else is told they cannot edit it and offered a new template
 instead, or to stop. Putting the file's wording into the draft is a change Clavia makes, so it also
 saves a new numbered version, marked as made by Clavia and not in use, until Publish puts the latest
 version in use (legal-template-version.r.each-clavia-change-saves-a-version). Nothing of this is built (`ours: no-code-yet`).
@@ -99,7 +101,7 @@ sources:
 ```rule
 id: legal-template.take-a-new-version-from-a-file.r.the-permission-check
 ears: unwanted
-uses: [legal-template.c.may-change, legal-template.c.may-suggest, legal-template.f.owner, legal-template.f.shared-with]
+uses: [legal-template.c.may-change, legal-template.f.owner, legal-template.f.shared-with]
 cases: [who-may, server-check]
 states: []
 status: decided
@@ -112,22 +114,30 @@ sources:
   - pm:request-2026-11-26-templates.md "**[Make a new template]** · **[Stop here]**"
 ```
 
-#### legal-template.take-a-new-version-from-a-file.r.an-editors-new-version-lands-as-suggestions · An Editor's new version lands as suggested changes
-**When** the person who picks "A new version of <name>" is an Editor of <name> (legal-template.c.may-suggest), **the system shall** leave <name>'s draft as it is and start legal-template-suggestion.create for every change the file's wording makes to it, each carrying the Editor's name and counted as the Editor's (legal-template-suggestion.create.r.a-change-asked-of-clavia-is-the-editors), for the owner or a Legal Admin to accept (conv.template-drafting.r.clavia-acts-with-the-askers-rights).
+#### legal-template.take-a-new-version-from-a-file.r.an-editors-new-version-goes-into-the-draft · An Editor's new version goes into the draft, as anyone's does
+**When** the person who picks "A new version of <name>" is an Editor of <name> (legal-template.c.may-change; Upload and Extract being for Legal roles, a Legal person shared on it as Editor), **the system shall** put the file's wording into <name>'s draft and save a new version marked as made by Clavia, as for the owner or a Legal Admin (legal-template.take-a-new-version-from-a-file.r.a-new-version-goes-into-the-draft, legal-template-version.r.each-clavia-change-saves-a-version); no difference the file makes waits as a suggested change (legal-template-suggestion.create.r.a-change-asked-of-clavia-is-no-suggestion), and the version in use stays in use until the owner or a Legal Admin publishes.
 
 ```rule
-id: legal-template.take-a-new-version-from-a-file.r.an-editors-new-version-lands-as-suggestions
+id: legal-template.take-a-new-version-from-a-file.r.an-editors-new-version-goes-into-the-draft
 ears: event
-uses: [legal-template.c.may-suggest, legal-template.f.blocks]
+uses: [legal-template.c.may-change, legal-template.f.blocks, legal-template-version.r.each-clavia-change-saves-a-version]
 cases: []
 states: []
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-11-27.editors-edit-the-draft-directly
 questions: []
-examples: [legal-template.take-a-new-version-from-a-file.x.an-editor-uploads-a-new-nda]
+examples: [legal-template.take-a-new-version-from-a-file.x.ravi-uploads-a-new-nda]
 sources:
-  - pm:request-2026-11-26-templates.md "For an Editor, the new wording lands as **suggested changes** for the owner or a Legal Admin to accept (§B1.7)."
+  - pm:request-2026-11-26-templates.md "Editors edit the draft directly in both places, like the owner and Legal Admins"
+  - pm:request-2026-11-26-templates.md "Direct edits, no suggestions"
+  - pm:request-2026-11-26-templates.md "is picked: the person must be <name>'s owner, a Legal Admin, or an Editor on it."
 ```
+
+The request had an Editor's new wording land as suggested changes for the owner or a Legal Admin to
+accept (this rule was legal-template.take-a-new-version-from-a-file.r.an-editors-new-version-goes-into-the-draft).
+That ended on 27 Nov under dec.2026-11-27.editors-edit-the-draft-directly. The Editor rule still applies:
+Upload and Extract are for Legal roles, but a Legal Junior or Legal Counsel may be shared on a template
+as its Editor without owning it or being a Legal Admin.
 
 #### legal-template.take-a-new-version-from-a-file.r.stop-here-makes-nothing-for-that-template · Stop here makes nothing for that template; the rest go on
 **When** the person picks **Stop here**, **the system shall** make nothing for that template, say "Nothing was made for <name>." (legal-template.take-a-new-version-from-a-file.t.nothing-was-made), and go on with the other templates of the chat.
@@ -148,7 +158,7 @@ sources:
 ```
 
 #### legal-template.take-a-new-version-from-a-file.r.the-owner-and-share-list-stay · The kept template keeps its owner and its share list
-**When** a new version goes into a kept template's draft, or lands as suggestions on it, **the system shall** leave that template's owner, its share list and its conversation as they are: the person who uploaded the file becomes neither owner nor shared, and the Upload or Extract chat does not become the kept template's conversation, which stays the chat it was made in: B1.5 makes a chat the conversation of the templates made in it, and a new version makes no template. A kept template that has no conversation gets a new one on Edit with Chat (chat-thread.template-thread.r.a-template-with-no-conversation-gets-one), and one whose chat was deleted is q.legal-template-the-conversation-is-deleted; the Upload or Extract chat stands in for neither.
+**When** a new version goes into a kept template's draft, **the system shall** leave that template's owner, its share list and its conversation as they are: the person who uploaded the file becomes neither owner nor shared, and the Upload or Extract chat does not become the kept template's conversation, which stays the chat it was made in: B1.5 makes a chat the conversation of the templates made in it, and a new version makes no template. A kept template that has no conversation gets a new one on Edit with Chat (chat-thread.template-thread.r.a-template-with-no-conversation-gets-one), and one whose chat was deleted is q.legal-template-the-conversation-is-deleted; the Upload or Extract chat stands in for neither.
 
 ```rule
 id: legal-template.take-a-new-version-from-a-file.r.the-owner-and-share-list-stay
@@ -275,16 +285,17 @@ proof: none
 ```
 
 ```example
-id: legal-template.take-a-new-version-from-a-file.x.an-editor-uploads-a-new-nda
-rules: [legal-template.take-a-new-version-from-a-file.r.an-editors-new-version-lands-as-suggestions]
+id: legal-template.take-a-new-version-from-a-file.x.ravi-uploads-a-new-nda
+rules: [legal-template.take-a-new-version-from-a-file.r.an-editors-new-version-goes-into-the-draft]
 case: happy
 states: [legal-template.s.published]
 given:
-  - "Mutual NDA" is owned by Grace; Ravi is shared on it as Editor
+  - "Mutual NDA" is owned by Grace and published at v4; Ravi, a Legal Junior, is shared on it as Editor
 when: Ravi uploads "Mutual NDA v5.docx" and picks "A new version of Mutual NDA"
 then:
-  - Mutual NDA's draft is not changed; each difference is a suggested change by Ravi for Grace or a Legal Admin to accept
-  - read back: when Grace reopens Mutual NDA, she sees Ravi's suggested changes as tracked changes, and its Details show no unpublished changes
+  - the file's wording goes into Mutual NDA's draft, and Clavia saves v5, marked as made by Clavia; nothing waits as a suggestion
+  - Intake still offers v4
+  - read back: when Grace reopens Mutual NDA, its draft holds the file's wording with no suggestions on it, and its Details read "v5 · v4 published"
 proof: none
 ```
 
@@ -323,7 +334,7 @@ rules: [legal-template.take-a-new-version-from-a-file.r.while-the-kept-template-
 case: in-progress
 states: [legal-template.s.open-in-word]
 given:
-  - Roger has Vendor MSA open in Word, in Editing
+  - Roger has Vendor MSA open in Word
 when: Grace's upload saves a new version into Vendor MSA's draft
 then:
   - the new wording goes into the draft at once and shows in Roger's open Word file; a paragraph Roger is changing at that moment keeps his words
@@ -337,8 +348,8 @@ proof: none
 | legal-template.take-a-new-version-from-a-file~legal-template-version.l.template | legal-template-version.l.template | keep | the kept template gains one version, the next number, holding the file's wording and marked as made by Clavia; its version in use stays in use | legal-template-version.r.each-clavia-change-saves-a-version | decided | see legal-template-version.r.each-clavia-change-saves-a-version |
 
 The action also changes the kept template's draft wording, fields and Last updated, and no other link
-it holds. An Editor's suggestions are made by legal-template-suggestion.create, which answers for
-legal-template-suggestion.l.template.
+it holds. It makes no suggestions, an Editor's new version included
+(legal-template.take-a-new-version-from-a-file.r.an-editors-new-version-goes-into-the-draft).
 
 ## 5. People part way through
 | id | state or kind | answer | what happens to the person | rule | status | source |

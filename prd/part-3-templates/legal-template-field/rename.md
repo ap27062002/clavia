@@ -15,7 +15,7 @@ edits_kinds: []
 reads: []
 ours: no-code-yet
 status: draft
-old_ids: []
+old_ids: [legal-template-field.rename.r.an-editors-rename-is-a-suggestion -> legal-template-field.rename.r.an-editors-rename-goes-into-the-draft, legal-template-field.rename.x.matt-suggests-client -> legal-template-field.rename.x.matt-renames-customer-to-client]
 ---
 
 # Rename a field everywhere it is used
@@ -28,37 +28,39 @@ old_ids: []
 A field is renamed in the Fields tab, from the pencil or ⋯ → Rename on its row, or from the small box
 that opens when a placeholder is clicked in the wording. The rename is inline: Enter keeps the new name,
 Escape puts the old one back. It renames every placeholder of the field at once; the field keeps its key
-and its example (legal-template-field.f.key). An Editor's rename is a suggestion. Clavia renames a field
-on an ask in the template's conversation too (legal-template.edit-with-chat). Nothing of it is built
-(`ours: no-code-yet`).
+and its example (legal-template-field.f.key). The owner, Legal Admins and Editors rename straight in
+the draft, an Editor as the owner does (dec.2026-11-27.editors-edit-the-draft-directly). Asked in the
+template's conversation, Clavia renames one as well (legal-template.edit-with-chat). Nothing of it is
+built (`ours: no-code-yet`).
 
+**Word mode:** the template page offers no rename; where a field is renamed then is
+legal-template-field.rename.r.in-word-mode-no-rename-in-clavia.
 
-**Word mode:** it works here too (legal-template.r.in-word-mode-only-typing-moves-to-word).
 ## 2. Rules
 
 #### legal-template-field.rename.r.who-may · Who renames a field
-**The system shall** offer the pencil and ⋯ → Rename on a field's row, and the name in a placeholder's box, to the owner, Legal Admins and Editors, take an Editor's rename as a suggestion, and show the name read only to everyone else.
+**The system shall** offer the pencil and ⋯ → Rename on a field's row, and the name in a placeholder's box, to the owner, Legal Admins and Editors, each of whose renames goes straight into the draft, and show the name read only to everyone else.
 
 ```rule
 id: legal-template-field.rename.r.who-may
 ears: ubiquitous
-uses: [legal-template.c.may-change, legal-template.c.may-suggest, legal-template.c.is-read-only-for-the-person]
+uses: [legal-template.c.may-change, legal-template.c.is-read-only-for-the-person]
 cases: [who-may]
 states: [legal-template.s.draft, legal-template.s.published]
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-11-27.editors-edit-the-draft-directly
 questions: []
 examples: [legal-template-field.rename.x.lena-has-no-pencil, legal-template-field.rename.x.roger-renames-customer]
 sources:
   - pm:request-2026-11-26-templates.md "3.2 Roles: Change the wording, fields and details directly · The owner and Legal Admins"
   - pm:request-2026-11-26-templates.md "Hovering a row shows **pencil** (Rename) and **⋯** (Rename · Delete)."
-  - pm:request-2026-11-26-templates.md "For Editors, renames and deletes are suggestions (9.9)."
+  - pm:request-2026-11-26-templates.md "Editors edit the draft directly in both places, like the owner and Legal Admins"
 ```
 
 The server refuses a rename from anyone else (legal-template.r.the-server-checks-every-action).
 
 #### legal-template-field.rename.r.renames-every-placeholder · A rename renames every placeholder of the field
-**When** the owner or a Legal Admin renames a field, **the system shall** change its name in the Fields list and in every placeholder of it in the wording, at once, keep its key and its example, write the Activity line "renamed a field", and move Last updated.
+**When** the owner, a Legal Admin or an Editor renames a field, **the system shall** change its name in the Fields list and in every placeholder of it in the wording, at once, keep its key and its example, write the Activity line "renamed a field", and move Last updated.
 
 ```rule
 id: legal-template-field.rename.r.renames-every-placeholder
@@ -93,23 +95,49 @@ sources:
   - pm:request-2026-11-26-templates.md "**Rename** — inline; Enter keeps, Escape puts the old name back. Renames every placeholder."
 ```
 
-#### legal-template-field.rename.r.an-editors-rename-is-a-suggestion · An Editor's rename is a suggestion
-**When** an Editor renames a field, **the system shall** make it a suggested change of theirs, shown as "<Editor> suggests: rename [<old>] to [<new>]", and keep the field's name until the owner or a Legal Admin accepts it.
+#### legal-template-field.rename.r.an-editors-rename-goes-into-the-draft · An Editor renames a field as the owner does
+**When** an Editor renames a field, **the system shall** rename it straight in the draft, every placeholder of it at once, as the owner's rename does (legal-template-field.rename.r.renames-every-placeholder), with the same name checks (legal-template-field.rename.r.a-taken-or-empty-name), and make no suggestion of it.
 
 ```rule
-id: legal-template-field.rename.r.an-editors-rename-is-a-suggestion
+id: legal-template-field.rename.r.an-editors-rename-goes-into-the-draft
 ears: event
-uses: [legal-template.c.may-suggest, legal-template-suggestion.create, legal-template-suggestion.r.field-and-detail-changes-are-suggestions-too, legal-template-suggestion.create.r.every-editor-change-is-a-suggestion]
+uses: [legal-template.c.may-change, legal-template-field.f.name, legal-template-field.rename.r.renames-every-placeholder, legal-template-suggestion.r.only-wording-is-suggested]
 cases: []
 states: [legal-template.s.draft, legal-template.s.published]
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-11-27.editors-edit-the-draft-directly
 questions: []
-examples: [legal-template-field.rename.x.matt-suggests-client]
+examples: [legal-template-field.rename.x.matt-renames-customer-to-client]
 sources:
-  - pm:request-2026-11-26-templates.md "For Editors, renames and deletes are suggestions (9.9)."
-  - pm:request-2026-11-26-templates.md "Matt Rivera suggests: rename [Customer] to [Client]"
+  - pm:request-2026-11-26-templates.md "Editors edit the draft directly in both places, like the owner and Legal Admins"
+  - pm:request-2026-11-26-templates.md "Direct edits, no suggestions"
 ```
+
+Under the request's section 9.9 an Editor's rename waited as a suggestion, shown as Matt Rivera
+suggests: rename [Customer] to [Client]. Hitansh Chandra ended that on 27 Nov
+(dec.2026-11-27.editors-edit-the-draft-directly), and the line is no longer shown.
+
+#### legal-template-field.rename.r.in-word-mode-no-rename-in-clavia · In Word mode a field is renamed in Word or by asking Clavia
+**While** Word is the company's edit mode (legal-template.c.wording-is-edited-in-word), **the system shall** offer no pencil and no ⋯ → Rename on a field's row and show the name in a placeholder's box read only, for everyone, the owner and Legal Admins too, and refuse on the server a rename sent from the page; a field is renamed by changing its placeholders in Word, which come into the draft when the change syncs (legal-template.reclaim-into-the-draft.r.placeholders-typed-in-word), or by asking Clavia in the chat, whose rename syncs into an open Word file live (legal-template.edit-with-chat.r.while-someone-has-it-open-in-word).
+
+```rule
+id: legal-template-field.rename.r.in-word-mode-no-rename-in-clavia
+ears: state
+uses: [legal-template.c.wording-is-edited-in-word, legal-template.r.in-word-mode-the-content-is-read-only-in-clavia, legal-template-field.f.name, legal-template.reclaim-into-the-draft.r.placeholders-typed-in-word, legal-template.edit-with-chat.r.while-someone-has-it-open-in-word]
+cases: [locked, server-check]
+states: [legal-template.s.draft, legal-template.s.published, legal-template.s.open-in-word]
+level: edge
+status: decided
+decision: dec.2026-11-27.in-word-mode-the-content-is-read-only-in-clavia
+questions: []
+examples: [legal-template-field.rename.x.roger-asks-clavia-to-rename-in-word-mode]
+sources:
+  - pm:request-2026-11-26-templates.md "in Word mode the template's content in Clavia (wording, fields, placeholders, suggestions) is read only"
+  - pm:request-2026-11-26-templates.md "content changes are made in Word or by asking Clavia in the chat."
+  - pm:request-2026-11-26-templates.md "If word - then adding tags / placeholder inside clavia wont be possible through artefacts, basically no changes in the clavia artefaxct. But we can still change using the chat via agent.. so thats fine"
+```
+
+This is the rename's part of legal-template.r.in-word-mode-the-content-is-read-only-in-clavia.
 
 #### legal-template-field.rename.r.a-taken-or-empty-name · A name another field has, or no name
 **If** a field is renamed to a name another field of the template already has, compared as legal-template-field.r.how-field-names-are-compared says, or to an empty name, **then the system shall** refuse the rename and put the old name back, so two fields never share a name.
@@ -194,16 +222,31 @@ proof: none
 ```
 
 ```example
-id: legal-template-field.rename.x.matt-suggests-client
-rules: [legal-template-field.rename.r.an-editors-rename-is-a-suggestion]
+id: legal-template-field.rename.x.matt-renames-customer-to-client
+rules: [legal-template-field.rename.r.an-editors-rename-goes-into-the-draft]
 case: happy path
 states: [legal-template.s.draft]
 given:
-  - Matt Rivera is an Editor of "Vendor MSA", which has [Customer]
-when: Matt renames Customer to Client in Fields
+  - the company edits templates in Clavia; Matt Rivera is an Editor of "Vendor MSA", which has [Customer] in 4 places
+when: Matt presses the pencil on Customer, types "Client" and presses Enter
 then:
-  - the field stays Customer; the suggestion reads "Matt Rivera suggests: rename [Customer] to [Client]"
-  - read back: Roger reopens Fields; Customer is listed, with Matt's suggestion beside it
+  - all 4 places read [Client] at once, with no suggestion mark; Matt's Activity's top line reads "You renamed a field" Customer to Client
+  - read back: Roger reopens Fields; Client is listed, "Used in 4 places", there is no Customer, and no suggestion waits
+proof: none
+```
+
+```example
+id: legal-template-field.rename.x.roger-asks-clavia-to-rename-in-word-mode
+rules: [legal-template-field.rename.r.in-word-mode-no-rename-in-clavia]
+case: locked
+states: [legal-template.s.draft]
+given:
+  - the company edits templates in Word; "Vendor MSA" has [Customer] in 4 places; Matt Rivera has it open in Word; Roger Bennett is a Legal Admin
+when: Roger hovers Customer in Fields and clicks [Customer] in clause 2, then asks Clavia in the chat "rename Customer to Client"
+then:
+  - no pencil or ⋯ shows, the placeholder's box shows Customer with no way to change it, and a rename Roger sends straight to the server is refused
+  - Clavia renames the field in the draft, and Matt's open Word file reads [Client] in all 4 places at once
+  - read back: Roger reloads the page; Fields lists Client, "Used in 4 places"
 proof: none
 ```
 
@@ -236,11 +279,11 @@ proof: none
 ## 4. Ripple
 | id | link | answer | what happens to the linked thing | rule | status | source |
 |---|---|---|---|---|---|---|
-| legal-template-field.rename~legal-template-suggestion.l.field | legal-template-suggestion.l.field | keep | a waiting suggestion on the field names it by its key, so it stays on the renamed field and still applies | legal-template-field.rename.r.renames-every-placeholder | decided | see legal-template-field.rename.r.renames-every-placeholder |
+| legal-template-field.rename~legal-template-suggestion.l.field | legal-template-suggestion.l.field | keep | a waiting wording suggestion, tracked in Word, whose words hold a placeholder of the field names the field by its key, so it stays on the renamed field and still applies | legal-template-field.rename.r.renames-every-placeholder | decided | see legal-template-field.rename.r.renames-every-placeholder |
 
 ## 5. People part way through
-None: a rename reaches no wait state; a person in Word sees the new name in the file the next time it
-is opened (legal-template.open-in-editor).
+None: a rename reaches no wait state. A rename asked of Clavia reaches a file open in Word at once
+(legal-template-field.rename.r.in-word-mode-no-rename-in-clavia).
 
 ## 6. Other cases
 | id | case | rule, example or reason |
@@ -259,9 +302,9 @@ is opened (legal-template.open-in-editor).
 | legal-template-field.rename.k.call-fails | call-fails | n/a: the field and its placeholders change in one save of the one row, so a failed save leaves no field renamed |
 
 ## 7. Screen text that must match
-| id | screen control | text shown | what really happens | rule | match |
-|---|---|---|---|---|---|
-| legal-template-field.rename.t.editor-suggests | screen.template-page.field-rename | Matt Rivera suggests: rename [Customer] to [Client] | the field keeps its name until the owner or a Legal Admin accepts the suggestion | legal-template-field.rename.r.an-editors-rename-is-a-suggestion | n/a: no code yet |
+None: a rename shows no message of its own. The request's line "Matt Rivera suggests: rename [Customer]
+to [Client]" is no longer shown, since an Editor's rename goes into the draft
+(legal-template-field.rename.r.an-editors-rename-goes-into-the-draft).
 
 ## 8. Open questions
 

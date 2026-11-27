@@ -31,9 +31,12 @@ bilingual, or any of the cases of changing a template the company keeps), legal-
 hands it here. Clavia then runs all six steps on the part the ask touches: it settles where to look and
 reads, writes the plan message, asks the decisions with question cards, drafts in the company's style,
 checks, and replies as after drafting (conv.template-drafting.r.the-reply-after-drafting). The change
-goes into the draft, directly for the owner or a Legal Admin and as suggested changes for an Editor,
-as on legal-template.edit-with-chat (legal-template.edit-with-chat.r.each-change-is-saved-in-the-draft,
-legal-template.edit-with-chat.r.an-editors-ask-lands-as-suggestions). Like any change Clavia makes, a rework
+goes into the draft directly, for the owner, a Legal Admin or an Editor alike, as on
+legal-template.edit-with-chat (legal-template.edit-with-chat.r.each-change-is-saved-in-the-draft,
+legal-template.rework-with-chat.r.an-editors-rework-changes-the-draft); none of it is a suggested change
+(dec.2026-11-27.editors-edit-the-draft-directly). A rework runs in either of the company's edit modes; in
+Word mode it changes content that is read only in Clavia, and syncs live into an open Word file
+(legal-template.edit-with-chat.r.works-in-both-edit-modes). Like any change Clavia makes, a rework
 that changes the draft is kept as a new version too (legal-template-version.r.each-clavia-change-saves-a-version). Nothing of this is built (`ours: no-code-yet`).
 
 Who may send is legal-template.edit-with-chat.r.who-may-send. The six steps, where to look, the plan
@@ -44,7 +47,7 @@ message, the sources and the check are on `conv.template-drafting`.
 ### How a change of scope runs
 
 #### legal-template.rework-with-chat.r.a-change-of-scope-runs-all-six · A change of scope runs all six steps, on the part it touches
-**When** an ask in a template's conversation is a change of scope, **the system shall** run all six steps of conv.template-drafting.r.every-flow-runs-its-steps on the part of the template the ask touches: ask **Where should I look?** when the sources are not clear (kind.template-card.where-to-look), read, post the plan message, ask the open decisions, draft (marking each waiting suggestion whose text it changes, legal-template-suggestion.r.a-suggestion-survives-a-change-to-its-text), and check; then reply as conv.template-drafting.r.the-reply-after-drafting says. An Editor's rework lands as suggested changes, each the Editor's (legal-template-suggestion.create.r.a-change-asked-of-clavia-is-the-editors).
+**When** an ask in a template's conversation is a change of scope, **the system shall** run all six steps of conv.template-drafting.r.every-flow-runs-its-steps on the part of the template the ask touches: ask **Where should I look?** when the sources are not clear (kind.template-card.where-to-look), read, post the plan message, ask the open decisions, draft (marking each waiting suggestion whose text it changes, legal-template-suggestion.r.a-suggestion-survives-a-change-to-its-text), and check; then reply as conv.template-drafting.r.the-reply-after-drafting says.
 
 ```rule
 id: legal-template.rework-with-chat.r.a-change-of-scope-runs-all-six
@@ -61,6 +64,29 @@ sources:
   - pm:request-2026-11-26-templates.md "Describe, Extract, Edit with Chat (change of scope)"
   - pm:request-2026-11-26-templates.md "Confirmed, write as decided"
 ```
+
+#### legal-template.rework-with-chat.r.an-editors-rework-changes-the-draft · An Editor's rework changes the draft and saves a version, as anyone's does
+**When** an Editor of the template asks for a change of scope (legal-template.c.may-change), **the system shall** make the rework's change in the draft directly and save it as a new version marked as made by Clavia, as for the owner or a Legal Admin (legal-template.edit-with-chat.r.an-editors-ask-changes-the-draft, legal-template-version.r.each-clavia-change-saves-a-version); no part of it waits as a suggested change (legal-template-suggestion.create.r.a-change-asked-of-clavia-is-no-suggestion), and the reply ends with B4.2's next step for someone who is not the owner, "…and the owner or a Legal Admin can publish it." (legal-template.edit-with-chat.r.the-ending-of-an-editors-reply).
+
+```rule
+id: legal-template.rework-with-chat.r.an-editors-rework-changes-the-draft
+ears: event
+uses: [legal-template.c.may-change, legal-template.f.blocks, legal-template-version.r.each-clavia-change-saves-a-version]
+cases: []
+states: []
+status: decided
+decision: dec.2026-11-27.editors-edit-the-draft-directly
+questions: []
+examples: [legal-template.rework-with-chat.x.matt-adds-a-non-solicitation-clause]
+sources:
+  - pm:request-2026-11-26-templates.md "Editors edit the draft directly in both places, like the owner and Legal Admins"
+  - pm:request-2026-11-26-templates.md "Direct edits, no suggestions"
+  - pm:request-2026-11-26-templates.md "…and the owner or a Legal Admin can publish it."
+```
+
+The request had an Editor's rework land as suggested changes, each the Editor's, in the rule above it;
+that sentence ended on 27 Nov under dec.2026-11-27.editors-edit-the-draft-directly, and this rule says
+what an Editor's rework does now.
 
 #### legal-template.rework-with-chat.r.the-owner-and-share-list-do-not-move · A rework moves neither the owner nor the share list
 **When** a rework changes a template's draft, **the system shall** keep the template's owner, its share list and its status exactly as they were before the ask.
@@ -432,6 +458,21 @@ proof: none
 ```
 
 ```example
+id: legal-template.rework-with-chat.x.matt-adds-a-non-solicitation-clause
+rules: [legal-template.rework-with-chat.r.an-editors-rework-changes-the-draft]
+case: happy
+states: [legal-template.s.published]
+given:
+  - "Mutual NDA (UK)" is published at v4, owned by Grace; Matt Rivera, Non-legal, is its Editor
+when: Matt types "add a non-solicitation clause" and, on "How long?", picks 12 months
+then:
+  - Clavia writes the clause into the draft just before Governing law and saves v5, marked as made by Clavia; nothing waits as a suggestion
+  - the reply ends with the next step "…and the owner or a Legal Admin can publish it."
+  - read back: Grace reopens the template; the clause is in the draft with no suggestion on it, and Details read "v5 · v4 published"
+proof: none
+```
+
+```example
 id: legal-template.rework-with-chat.x.add-a-non-solicitation-clause
 rules: [legal-template.rework-with-chat.r.ask-add-a-clause, legal-template.rework-with-chat.r.a-change-of-scope-runs-all-six, legal-template.rework-with-chat.r.the-owner-and-share-list-do-not-move, legal-template.edit-with-chat.r.a-small-change-runs-three-steps]
 case: happy
@@ -615,12 +656,12 @@ rules: [legal-template.rework-with-chat.r.while-someone-has-it-open-in-word]
 case: in-progress
 states: [legal-template.s.open-in-word]
 given:
-  - Ravi, an Editor, has "Consulting Agreement" open in Word, in Reviewing
+  - Ravi, an Editor, has "Consulting Agreement" open in Word, with Word's Track changes turned on
 when: Grace's health check changes its draft
 then:
   - the health check's changes go into the draft at once and show in Ravi's open Word file; a paragraph Ravi is changing at that moment keeps his words
-  - when Ravi closes Word his tracked changes come back as his suggestions
-  - read back: after a reload, the draft holds the health check's changes and Ravi's suggestions wait beside them
+  - when Ravi closes Word his tracked changes come back as suggestions, since Word tracked them (legal-template-suggestion.create.r.a-tracked-change-is-a-suggestion)
+  - read back: after a reload, the draft holds the health check's changes and Ravi's tracked changes wait beside them as suggestions
 proof: none
 ```
 
@@ -636,7 +677,7 @@ template made from the conversation is made by Describe in a new chat, with this
 ## 5. People part way through
 | id | state or kind | answer | what happens to the person | rule | status | source |
 |---|---|---|---|---|---|---|
-| legal-template.rework-with-chat~legal-template.s.open-in-word | legal-template.s.open-in-word | keep | someone has the template open in Word when a rework changes its draft: the change is made at once and syncs into their open Word file, a paragraph they are changing at that moment keeps their words, and their own changes come back into the draft when Word closes (as suggestions for an Editor) | legal-template.rework-with-chat.r.while-someone-has-it-open-in-word | decided | see legal-template.rework-with-chat.r.while-someone-has-it-open-in-word |
+| legal-template.rework-with-chat~legal-template.s.open-in-word | legal-template.s.open-in-word | keep | someone has the template open in Word when a rework changes its draft: the change is made at once and syncs into their open Word file, a paragraph they are changing at that moment keeps their words, and their own changes come back into the draft when Word closes (a change Word tracked, as a suggestion, whoever made it) | legal-template.rework-with-chat.r.while-someone-has-it-open-in-word | decided | see legal-template.rework-with-chat.r.while-someone-has-it-open-in-word |
 
 ## 6. Other cases
 | id | case | rule, example or reason |

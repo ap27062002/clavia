@@ -24,9 +24,13 @@ Each line names where its words come from. The action's own page is [part-9-sett
 A Legal Admin opens Settings › Templates and picks where the company's templates are edited: **Edit
 in Word** or **Edit in Clavia**. It is one setting for every template, kept on the company's one
 settings row (legal-intake-settings.f.template-edit-mode, kind.template-edit-mode), and both can
-never be on at once. In Word mode the wording is read only in Clavia and edited in Word, the owner and
-Legal Admins in Editing and Editors in Reviewing. In Clavia mode the wording is typed in Clavia, and
-Open in Word becomes Download. In both, the changes Clavia makes on an ask still land, with live sync
+never be on at once. In Word mode Clavia shows a template's wording, fields, placeholders and
+suggestions without any control that changes them; they change in Word, or when someone asks Clavia
+in the chat, and the rest of the template page works as ever
+(dec.2026-11-27.in-word-mode-the-content-is-read-only-in-clavia). In Clavia mode the template is edited
+in a .docx editor of Clavia's own with Word's main features, or through the chat, and Open in Word
+becomes Download. In both modes the owner, Legal Admins and Editors change the draft directly
+(dec.2026-11-27.editors-edit-the-draft-directly), and in both, the changes Clavia makes on an ask still land, with live sync
 into an open Word file. Hitansh Chandra decided it on 2026-11-27
 (dec.2026-11-27.templates-are-edited-in-word-or-in-clavia), and then that Clavia mode holds until a
 Legal Admin picks Word, that Word mode needs the company's SharePoint connection, and that a switch
@@ -36,7 +40,9 @@ lets open Word sessions finish into the draft while new edits follow the new mod
 What each Templates screen does in each mode is on the Templates pages: typing in the wording
 (legal-template.update.r.the-wording-follows-the-edit-mode), Open in Word
 (legal-template.open-in-editor.r.open-in-word-follows-the-edit-mode) and the rule of the library
-(legal-template.r.wording-changes-in-clavia-and-in-word).
+(legal-template.r.wording-changes-in-clavia-and-in-word), what is read only in Word mode
+(legal-template.r.in-word-mode-the-content-is-read-only-in-clavia) and Clavia's own editor
+(legal-template.r.in-clavia-mode-a-docx-editor-with-words-main-features).
 
 (from [part-9-settings/legal-intake-settings/set-template-edit-mode.md](../part-9-settings/legal-intake-settings/set-template-edit-mode.md))
 
@@ -66,7 +72,7 @@ What each Templates screen does in each mode is on the Templates pages: typing i
 #### legal-intake-settings.set-template-edit-mode.r.word-mode-needs-sharepoint · Word mode needs the SharePoint connection
 **While** the company has no SharePoint connection (legal-template.open-in-editor.r.as-in-intake-through-the-one-sharepoint-connection), **the system shall** show Edit in Word greyed and not pickable, with "Connect SharePoint first", and refuse on the server a pick of Word mode; **if** the connection drops while the mode is Edit in Word, **then the system shall** keep the setting as Edit in Word but treat every template as Clavia mode until the connection is back (legal-template.c.wording-is-edited-in-word), so the wording is typed in Clavia and the header offers Download, and turn Word mode on again when the connection is back.
 - Status: decided.
-- Uses the test [legal-template.c.wording-is-edited-in-word](../part-3-templates/legal-template/00-about.md) (the wording is edited in Word): the company's template edit mode (legal-intake-settings.f.template-edit-mode) is `word`. Then no one types in a template's wording in Clavia, and Open in Word opens Word; when it is `clavia`, the wording is typed in Clavia and Open in Word becomes Download (dec.2026-11-27.templates-are-edited-in-word-or-in-clavia). An empty setting counts as Clavia (legal-intake-settings.set-template-edit-mode.r.the-mode-before-anyone-sets-it). While the company's SharePoint connection is missing or has dropped, the mode counts as `clavia` until it is back (legal-intake-settings.set-template-edit-mode.r.word-mode-needs-sharepoint). Read when the template page is read; nothing on the template stores it
+- Uses the test [legal-template.c.wording-is-edited-in-word](../part-3-templates/legal-template/00-about.md) (the content is edited in Word): the company's template edit mode (legal-intake-settings.f.template-edit-mode) is `word`. Then the template's content in Clavia, its wording, fields, placeholders, placeholder style and suggestions, is read only, for the owner and Legal Admins too; content changes are made in Word or by asking Clavia in the chat, and Open in Word opens Word (legal-template.r.in-word-mode-the-content-is-read-only-in-clavia, dec.2026-11-27.in-word-mode-the-content-is-read-only-in-clavia). When it is `clavia`, the template is edited in Clavia's own .docx editor and through the chat, and Open in Word becomes Download (dec.2026-11-27.templates-are-edited-in-word-or-in-clavia). An empty setting counts as Clavia (legal-intake-settings.set-template-edit-mode.r.the-mode-before-anyone-sets-it). While the company's SharePoint connection is missing or has dropped, the mode counts as `clavia` until it is back (legal-intake-settings.set-template-edit-mode.r.word-mode-needs-sharepoint). Read when the template page is read; nothing on the template stores it
 - Example legal-intake-settings.set-template-edit-mode.x.no-sharepoint-no-word-mode: Given Ana is a Legal Admin; the company has no SharePoint connection, and the mode is Edit in Clavia. When Ana opens Settings › Templates, and then sends a pick of Edit in Word straight to the server. Then Edit in Word is greyed with "Connect SharePoint first", and Edit in Clavia stays picked; the pick is refused, and the mode is still Edit in Clavia; read back: after a Legal Admin connects SharePoint, Ana reloads Settings › Templates and Edit in Word can be picked.
 - Example legal-intake-settings.set-template-edit-mode.x.the-connection-drops: Given the mode is Edit in Word; Roger owns "Mutual NDA (UK)". When the company's SharePoint connection drops, and Roger opens the template. Then he types in the wording in Clavia, and the header offers Download in place of Open in Word; read back: once the connection is back, Roger reloads the page; the wording is read only again and Open in Word opens Word.
 
@@ -117,7 +123,7 @@ None: no history rule names this action.
 ## 8. Where the screen says something else
 
 - screen.settings.templates-edit-mode shows: Connect SharePoint first. What really happens: Edit in Word cannot be picked while the company has no SharePoint connection. Settings › Connectors shows the SharePoint row Not connected with Ask your admin to set this up. (screen.settings.connectors-not-connected); no control in Legal Brain connects it, since the organization's admin sets the connection up on the platform (rule [legal-intake-settings.set-template-edit-mode.r.word-mode-needs-sharepoint](../part-9-settings/legal-intake-settings/set-template-edit-mode.md)).
-- screen.settings.templates-edit-mode shows: Edit in Word · Edit in Clavia. What really happens: one value for every template: in Word mode the wording is read only in Clavia and edited in Word; in Clavia mode it is typed in Clavia and Open in Word becomes Download; Clavia's own changes land in both (rule [legal-intake-settings.set-template-edit-mode.r.a-legal-admin-picks-the-mode](../part-9-settings/legal-intake-settings/set-template-edit-mode.md)).
+- screen.settings.templates-edit-mode shows: Edit in Word · Edit in Clavia. What really happens: one value for every template: in Word mode the template's content is read only in Clavia and changed in Word or by asking Clavia in the chat; in Clavia mode it is edited in Clavia's own .docx editor or through the chat, and Open in Word becomes Download; Clavia's own changes land in both (rule [legal-intake-settings.set-template-edit-mode.r.a-legal-admin-picks-the-mode](../part-9-settings/legal-intake-settings/set-template-edit-mode.md)).
 
 ## 9. Rules on other pages that decide part of this
 

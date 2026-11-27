@@ -15,7 +15,7 @@ edits_kinds: []
 reads: []
 ours: no-code-yet
 status: draft
-old_ids: []
+old_ids: [legal-template-field.delete-placeholder.r.an-editors-is-a-suggestion -> legal-template-field.delete-placeholder.r.an-editors-goes-into-the-draft, legal-template-field.delete-placeholder.x.matt-suggests-removing-a-place -> legal-template-field.delete-placeholder.x.matt-removes-a-place]
 ---
 
 # Delete one placeholder, and its field when it was the last
@@ -29,36 +29,38 @@ Clicking a placeholder in the wording opens a small box with its name (renaming 
 everywhere, legal-template-field.rename) and **Delete Placeholder**. Delete Placeholder removes that one
 place from the wording; when it was the field's last place, the field goes too. The message says
 "Placeholder deleted", or "Placeholder and its field deleted" when the field went, with Undo for 10
-seconds (legal-template.r.undo-messages-stay-ten-seconds). An Editor's Delete Placeholder is a suggestion.
+seconds (legal-template.r.undo-messages-stay-ten-seconds). An Editor deletes a placeholder as the owner
+does (dec.2026-11-27.editors-edit-the-draft-directly).
 To keep a field's words and drop the field everywhere, Delete in the Fields tab turns every placeholder
 back into words (legal-template-field.delete). Nothing of it is built (`ours: no-code-yet`).
 
 
-**Word mode:** it works here too (legal-template.r.in-word-mode-only-typing-moves-to-word).
+**Word mode:** a clicked placeholder shows its name read only, with no Delete Placeholder
+(legal-template-field.delete-placeholder.r.in-word-mode-none-in-clavia).
 ## 2. Rules
 
 #### legal-template-field.delete-placeholder.r.who-may · Who deletes a placeholder
-**The system shall** offer Delete Placeholder in a placeholder's box to the owner, Legal Admins and Editors, take an Editor's as a suggestion, and offer it to no one else.
+**The system shall** offer Delete Placeholder in a placeholder's box to the owner, Legal Admins and Editors, each deleting straight in the draft, and offer it to no one else.
 
 ```rule
 id: legal-template-field.delete-placeholder.r.who-may
 ears: ubiquitous
-uses: [legal-template.c.may-change, legal-template.c.may-suggest, legal-template.c.is-read-only-for-the-person]
+uses: [legal-template.c.may-change, legal-template.c.is-read-only-for-the-person]
 cases: [who-may]
 states: [legal-template.s.draft, legal-template.s.published]
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-11-27.editors-edit-the-draft-directly
 questions: []
 examples: [legal-template-field.delete-placeholder.x.lena-sees-only-the-name, legal-template-field.delete-placeholder.x.roger-deletes-one-of-three]
 sources:
   - pm:request-2026-11-26-templates.md "3.2 Roles: Change the wording, fields and details directly · The owner and Legal Admins"
-  - pm:request-2026-11-26-templates.md "**Editors'** typing becomes **suggested changes** (9.9)."
+  - pm:request-2026-11-26-templates.md "Editors edit the draft directly in both places, like the owner and Legal Admins"
 ```
 
 The server refuses a delete from anyone else (legal-template.r.the-server-checks-every-action).
 
 #### legal-template-field.delete-placeholder.r.removes-that-one-place · Delete Placeholder removes that one place
-**When** the owner or a Legal Admin presses Delete Placeholder, **the system shall** remove that one placeholder from the wording, keep the field and its other places, show "Placeholder deleted" with Undo for 10 seconds, and move Last updated.
+**When** the owner, a Legal Admin or an Editor presses Delete Placeholder, **the system shall** remove that one placeholder from the wording, keep the field and its other places, show "Placeholder deleted" with Undo for 10 seconds, and move Last updated.
 
 ```rule
 id: legal-template-field.delete-placeholder.r.removes-that-one-place
@@ -97,22 +99,43 @@ sources:
 A field Clavia made that is used nowhere yet ("Not in the document yet") has no placeholder to click, so
 it goes only by Delete in the Fields tab.
 
-#### legal-template-field.delete-placeholder.r.an-editors-is-a-suggestion · An Editor's Delete Placeholder is a suggestion
-**When** an Editor presses Delete Placeholder, **the system shall** make the removal a suggested change of theirs and keep the placeholder, and its field, until the owner or a Legal Admin accepts it.
+#### legal-template-field.delete-placeholder.r.an-editors-goes-into-the-draft · An Editor's Delete Placeholder goes into the draft
+**When** an Editor presses Delete Placeholder, **the system shall** remove the place, and the field with its last place, in the draft as the owner's press does, with the same message and Undo, and make no suggestion of it.
 
 ```rule
-id: legal-template-field.delete-placeholder.r.an-editors-is-a-suggestion
+id: legal-template-field.delete-placeholder.r.an-editors-goes-into-the-draft
 ears: event
-uses: [legal-template.c.may-suggest, legal-template-suggestion.create, legal-template-suggestion.create.r.every-editor-change-is-a-suggestion]
+uses: [legal-template.c.may-change, legal-template.f.blocks, legal-template-suggestion.r.only-wording-is-suggested]
 cases: []
 states: [legal-template.s.draft, legal-template.s.published]
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-11-27.editors-edit-the-draft-directly
 questions: []
-examples: [legal-template-field.delete-placeholder.x.matt-suggests-removing-a-place]
+examples: [legal-template-field.delete-placeholder.x.matt-removes-a-place]
 sources:
-  - pm:request-2026-11-26-templates.md "**Editors'** typing becomes **suggested changes** (9.9)."
-  - pm:request-2026-11-26-templates.md "Suggestions to fields and details are suggestions too"
+  - pm:request-2026-11-26-templates.md "Editors edit the draft directly in both places, like the owner and Legal Admins"
+  - pm:request-2026-11-26-templates.md "Direct edits, no suggestions"
+```
+
+The request made an Editor's Delete Placeholder a suggestion (pm:request-2026-11-26-templates.md "Suggestions to fields and details are suggestions too"); that ended on 27 Nov.
+
+#### legal-template-field.delete-placeholder.r.in-word-mode-none-in-clavia · In Word mode a placeholder is taken out in Word or by asking Clavia
+**While** the company edits templates in Word (legal-template.c.wording-is-edited-in-word), **the system shall** show a clicked placeholder's name read only with no Delete Placeholder, for everyone, the owner and Legal Admins too, and refuse on the server a delete sent from the page; a place is taken out in Word, coming into the draft when the change syncs, or by asking Clavia in the chat, which syncs into an open Word file live (legal-template.edit-with-chat.r.while-someone-has-it-open-in-word).
+
+```rule
+id: legal-template-field.delete-placeholder.r.in-word-mode-none-in-clavia
+ears: state
+uses: [legal-template.c.wording-is-edited-in-word, legal-template.r.in-word-mode-the-content-is-read-only-in-clavia, legal-template.f.blocks, legal-template.edit-with-chat.r.while-someone-has-it-open-in-word]
+cases: [locked, server-check]
+states: [legal-template.s.draft, legal-template.s.published]
+level: edge
+status: decided
+decision: dec.2026-11-27.in-word-mode-the-content-is-read-only-in-clavia
+questions: []
+examples: [legal-template-field.delete-placeholder.x.word-mode-shows-the-name-only]
+sources:
+  - pm:request-2026-11-26-templates.md "If word - then adding tags / placeholder inside clavia wont be possible through artefacts, basically no changes in the clavia artefaxct. But we can still change using the chat via agent.. so thats fine"
+  - pm:request-2026-11-26-templates.md "in Word mode the template's content in Clavia (wording, fields, placeholders, suggestions) is read only"
 ```
 
 #### legal-template-field.delete-placeholder.r.read-only-placeholders-stay · A read-only template's placeholders stay
@@ -179,16 +202,30 @@ proof: none
 ```
 
 ```example
-id: legal-template-field.delete-placeholder.x.matt-suggests-removing-a-place
-rules: [legal-template-field.delete-placeholder.r.an-editors-is-a-suggestion]
+id: legal-template-field.delete-placeholder.x.matt-removes-a-place
+rules: [legal-template-field.delete-placeholder.r.an-editors-goes-into-the-draft]
 case: happy path
 states: [legal-template.s.draft]
 given:
-  - Matt Rivera is an Editor of "Vendor MSA", which has [Customer] in 3 places
+  - the company edits templates in Clavia; Matt Rivera is an Editor of "Vendor MSA", which has [Customer] in 3 places
 when: Matt clicks [Customer] in clause 9 and presses Delete Placeholder
 then:
-  - the place stays, marked struck through as Matt's suggestion
-  - read back: Roger reopens the page; Customer still reads "Used in 3 places", with Matt's suggested removal in clause 9
+  - the place is gone from clause 9 at once, "Placeholder deleted" shows with Undo, and no suggestion waits
+  - read back: Roger reopens the page; Customer reads "Used in 2 places"
+proof: none
+```
+
+```example
+id: legal-template-field.delete-placeholder.x.word-mode-shows-the-name-only
+rules: [legal-template-field.delete-placeholder.r.in-word-mode-none-in-clavia]
+case: locked
+states: [legal-template.s.draft]
+given:
+  - the company edits templates in Word; Roger Bennett owns "Vendor MSA", which has [Customer] in 3 places
+when: Roger clicks [Customer] in clause 9 in Clavia, then sends a Delete Placeholder for it straight to the server
+then:
+  - the box shows "Customer" read only, with no Delete Placeholder, and the call is refused
+  - read back: Roger reloads the page; Customer still reads "Used in 3 places"
 proof: none
 ```
 
@@ -208,7 +245,7 @@ proof: none
 ## 4. Ripple
 | id | link | answer | what happens to the linked thing | rule | status | source |
 |---|---|---|---|---|---|---|
-| legal-template-field.delete-placeholder~legal-template-suggestion.l.field | legal-template-suggestion.l.field | keep | when the last place takes the field with it, a waiting suggestion on that field keeps waiting, marked "This suggestion is no longer valid.", and can only be rejected | legal-template-suggestion.r.a-suggestion-whose-text-or-field-is-gone | decided | see legal-template-suggestion.r.a-suggestion-whose-text-or-field-is-gone |
+| legal-template-field.delete-placeholder~legal-template-suggestion.l.field | legal-template-suggestion.l.field | keep | when the last place takes the field with it, a waiting suggestion whose tracked words hold that field keeps waiting, marked "This suggestion is no longer valid.", and can only be rejected | legal-template-suggestion.r.a-suggestion-whose-text-or-field-is-gone | decided | see legal-template-suggestion.r.a-suggestion-whose-text-or-field-is-gone |
 
 ## 5. People part way through
 None: deleting a placeholder reaches no wait state; a person in Word sees it gone the next time the file

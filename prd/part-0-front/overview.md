@@ -53,13 +53,13 @@ flowchart LR
 | feat.templates-list | find a template among every one you may see by its status, type, owner, language or a word of its name | full | in |
 | feat.template-page | read a template as its Word file lays it out, and change its wording, fields, details and versions in place | full | in |
 | feat.templates-library | publish a template's next version, archive, restore, clone or delete one | full | in |
-| feat.template-review | share a draft as Editor or Commenter, comment, and accept or reject suggested changes | full | in |
+| feat.template-review | share a draft as Editor or Commenter, comment, and accept or reject the suggested changes Word tracked | full | in |
 | feat.template-word-and-download | change a template in Word and have it come back into the draft, or download it | full | in |
 | feat.use-template | Intake offers every published template, and Clavia the one that fits (the Use Template page is the Intake part's) | full | in |
 | feat.template-describe | have Clavia research, plan, ask and draft a new template from your words and files | full | in |
 | feat.template-upload | bring existing template files in as they are, with their blanks marked | full | in |
 | feat.template-extract | build a template from contracts the company signed, keeping what most of them agreed | full | in |
-| feat.template-edit-with-chat | tell Clavia what to change in a template and see it land in the draft or as your suggestion | full | in |
+| feat.template-edit-with-chat | tell Clavia what to change in a template and see it land in the draft, whoever asks | full | in |
 
 The full list, with the parts left out, is on [features.md](features.md).
 
