@@ -229,6 +229,7 @@ Thing page: [part-4-requests/legal-request/00-about.md](../part-4-requests/legal
 - [Answer a general ask in the thread, and ask whether it did](legal-request-answer-channel-ask.md) (`legal-request.answer-channel-ask`)
 - [Answer an ask for an update in the joined thread with who has the request and its status](legal-request-answer-update-ask.md) (`legal-request.answer-update-ask`)
 - [Ask for the details when a mail to legal does not say what is needed](legal-request-ask-for-mail-details.md) (`legal-request.ask-for-mail-details`)
+- [Ask in the thread for what a contract request is missing, before the confirm](legal-request-ask-for-missing-details.md) (`legal-request.ask-for-missing-details`)
 - [Delete a request for good](legal-request-delete.md) (`legal-request.delete`)
 - [Join a second ask from the same person about the same thing to the first request](legal-request-join-channel-ask.md) (`legal-request.join-channel-ask`)
 - [Make and fill the assistant's draft request in a chat](legal-request-legal-intake-update-draft.md) (`legal-request.legal-intake-update-draft`)

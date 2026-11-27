@@ -9,7 +9,7 @@ status: generated
 
 Made by `build.py`. Do not edit by hand.
 
-Things: 31. Actions: 218. Rules: 2232 (conflict 6, decided 1610, removed 218, today 219, unknown 179). Ripple rows: 191. Part-way rows: 43. Questions: 1271.
+Things: 31. Actions: 219. Rules: 2246 (conflict 6, decided 1622, removed 220, today 219, unknown 179). Ripple rows: 193. Part-way rows: 43. Questions: 1282.
 
 ## Per part
 
@@ -19,7 +19,7 @@ Things: 31. Actions: 218. Rules: 2232 (conflict 6, decided 1610, removed 218, to
 | part-1-chat | 265 | 56 | 181 |
 | part-2-playbooks | 195 | 7 | 96 |
 | part-3-templates | 481 | 5 | 123 |
-| part-4-requests | 766 | 57 | 566 |
+| part-4-requests | 780 | 57 | 577 |
 | part-6-vault | 236 | 15 | 144 |
 | part-7-contracts | 56 | 17 | 44 |
 | part-9-settings | 96 | 27 | 61 |
@@ -204,6 +204,7 @@ Things: 31. Actions: 218. Rules: 2232 (conflict 6, decided 1610, removed 218, to
 | part-4-requests/legal-request/answer-channel-ask.md | 9 | 0 | 4 |
 | part-4-requests/legal-request/answer-update-ask.md | 14 | 0 | 7 |
 | part-4-requests/legal-request/ask-for-mail-details.md | 6 | 3 | 3 |
+| part-4-requests/legal-request/ask-for-missing-details.md | 14 | 0 | 11 |
 | part-4-requests/legal-request/delete.md | 7 | 0 | 3 |
 | part-4-requests/legal-request/join-channel-ask.md | 6 | 1 | 5 |
 | part-4-requests/legal-request/legal-intake-update-draft.md | 19 | 0 | 8 |

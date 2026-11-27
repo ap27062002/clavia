@@ -140,7 +140,7 @@ rules: [legal-request.match-channel-sender.r.a-forward-is-the-original-senders-a
 case: who-may
 states: []
 given:
-  - Omar (omar@acme.example) mailed Lena "Can legal check the Globex NDA?"; both are in the company
+  - Omar (omar@acme.example) mailed Lena "Can legal check the Globex NDA? It is their paper, no due date."; both are in the company
 when: Lena forwards Omar's mail, with Globex-NDA.pdf, to legal@acme.example, and Omar replies "yes" to Clavia's reading
 then:
   - Omar is the requester, and Lena is copied on Clavia's reading and on every later mail in the thread

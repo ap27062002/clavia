@@ -35,8 +35,9 @@ names, given one standard shape by Nishtha Sharma's request of 2026-11-21, secti
 
 **By mail, the same message is a "request created" mail** (Aashima Chopra's request of 2026-11-24,
 section 3). Clavia sends it in the same mail thread, to everyone on the mail. It shows the number,
-the key details and the one link to the requester view, puts the number in the subject line, asks
-for anything the request is missing, and lists every request when one mail raised several. Every
+the key details and the one link to the requester view, puts the number in the subject line, and
+lists every request when one mail raised several. It asks for nothing (see
+legal-request.ask-for-missing-details.r.mail-asks-too). Every
 mail Clavia sends, this one and the others, is made from a template; the templates are listed on
 kinds-intake-mail-template.md. Their look and wording will come later from the prototype, with no
 prototype page to quote yet.
@@ -274,8 +275,8 @@ ears: event
 uses: [legal-request.f.counterparty-name, legal-request.f.thread]
 cases: [empty-input]
 states: []
-status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+status: removed
+decision: dec.2026-11-27.mail-asks-for-what-is-missing-before-its-confirm
 questions: []
 feature: feat.intake-channels.scope.mail-what-a-request-holds
 examples: [legal-request.post-request-created-message.x.rq-2203-is-missing-two-things]
@@ -285,7 +286,7 @@ sources:
   - pm:request-2026-11-24-intake-by-email.md "the requester's reply adds it to the request."
 ```
 
-The reply that adds the missing item comes in through legal-activity.take-channel-reply.
+**Removed on 2026-11-27** by dec.2026-11-27.mail-asks-for-what-is-missing-before-its-confirm. What holds now: legal-request.ask-for-missing-details.r.mail-asks-too and legal-request.raise-from-mail.r.what-is-missing-is-asked-before-the-confirm. The block stays so the old wording can be read.
 
 #### legal-request.post-request-created-message.r.one-mail-for-several-requests · One mail that raised several requests gets one "request created" mail listing them all
 **When** one mail raised two requests or more, **the system shall** send one "request created" mail that lists every one of them, each with its number, its key details and its link.

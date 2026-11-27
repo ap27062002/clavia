@@ -172,6 +172,10 @@ sources:
 How it looks: each missing field says Please complete this required field. under it, and a missing
 template says Choose the template to start from.
 
+The same list, minus the title, is what Clavia asks a typed agreement ask for before its confirm, in
+Slack and Teams, with whether there is a due date
+(legal-request.ask-for-missing-details.r.what-a-contract-request-needs).
+
 #### legal-request.open-slack-form.r.which-templates-are-offered · The templates offered are the ones the New Request form offers: every Published template
 **When** the form shows Start from our template, **the system shall** offer the same templates the New Request form in the app lists (legal-request.r.the-request-form-counts-the-templates-it-holds), so every template that is offered (legal-template.c.is-offered), all of them, one to be chosen, with a search box when there are more than Slack shows at once.
 

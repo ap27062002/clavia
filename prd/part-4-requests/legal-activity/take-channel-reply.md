@@ -451,8 +451,8 @@ ears: event
 uses: [legal-request.f.counterparty-name, legal-activity.f.attachments, legal-document.f.request-id, legal-request.f.thread]
 cases: [outside, empty-input]
 states: []
-status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+status: removed
+decision: dec.2026-11-27.mail-asks-for-what-is-missing-before-its-confirm
 questions: []
 feature: feat.intake-channels.scope.mail-what-a-request-holds
 examples: [legal-activity.take-channel-reply.x.kim-names-the-counterparty]
@@ -461,7 +461,7 @@ sources:
   - pm:request-2026-11-24-intake-by-email.md "the requester's reply adds it to the request."
 ```
 
-The reply also lands on Activity as a reply line (legal-activity.take-channel-reply.r.a-mail-reply-is-marked-outlook-or-gmail). A file in it is asked about first, from the file-ask template (dec.2026-11-24.clavia-asks-before-adding-a-mail-file).
+**Removed on 2026-11-27** by dec.2026-11-27.mail-asks-for-what-is-missing-before-its-confirm: with nothing asked after the raise, no reply fills anything in. A mail reply is still a reply line (legal-activity.take-channel-reply.r.a-mail-reply-is-marked-outlook-or-gmail), and its file is still asked about (legal-activity.take-channel-reply.r.a-file-in-a-mail-reply). Kept for its history.
 
 ### Added on 2026-11-25: the requester's answers in Teams
 

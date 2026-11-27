@@ -9,7 +9,7 @@ status: generated
 
 Made by `build.py`. Do not edit by hand.
 
-Required pairs: 234. Full grid (every action x every link of its thing, in or out): 1465 pairs, 1295 not answered anywhere. The full grid is only counted.
+Required pairs: 236. Full grid (every action x every link of its thing, in or out): 1482 pairs, 1310 not answered anywhere. The full grid is only counted.
 
 | action | link, state or kind | why required | answer |
 |---|---|---|---|
@@ -130,8 +130,10 @@ Required pairs: 234. Full grid (every action x every link of its thing, in or ou
 | legal-request.legal-intake-update-draft | legal-request.l.templates | touches | keep legal-request.legal-intake-update-draft.r.submit-with-ai-picks-the-template-that-fits |
 | legal-request.lift-out-joined-ask | legal-activity.l.request | touches | keep legal-request.lift-out-joined-ask.r.a-joined-line-becomes-its-own-request |
 | legal-request.raise-from-channel | legal-request.l.submitter | touches | keep legal-request.raise-from-channel.r.an-unmatched-sender-routes-like-any-other |
+| legal-request.raise-from-channel | legal-request.l.templates | touches | keep legal-request.raise-from-channel.r.what-the-request-holds |
 | legal-request.raise-from-mail | legal-document.l.request | touches | keep legal-request.raise-from-mail.r.only-the-mails-files-become-documents |
 | legal-request.raise-from-mail | legal-request.l.submitter | touches | keep legal-request.match-channel-sender.r.a-forward-is-the-original-senders-ask |
+| legal-request.raise-from-mail | legal-request.l.templates | touches | keep legal-request.raise-from-mail.r.only-the-mails-files-become-documents |
 | legal-request.submit-slack-form | legal-document.l.request | touches | keep legal-request.submit-slack-form.r.uploaded-files-become-documents |
 | legal-request.submit-slack-form | legal-request.l.submitter | touches | keep legal-request.open-slack-form.r.who-may-use-the-form |
 | legal-request.submit-slack-form | legal-request.l.templates | touches | keep legal-request.submit-slack-form.r.a-chosen-template-becomes-the-first-draft |

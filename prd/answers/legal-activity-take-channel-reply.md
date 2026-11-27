@@ -15,7 +15,7 @@ Each line names where its words come from. The action's own page is [part-4-requ
 - **Who may:** Channel (`actor.channel`).
 - **Started from:** the Add this file? kind on The mail templates Clavia sends from legal's shared address; the Your reply was passed on kind on The mail templates Clavia sends from legal's shared address; Channel (outside); the action Send a Teams Reply in a 1:1 chat with Clavia to the request of the message it replies to.
 - **Where the code starts it:** `actor.channel`.
-- **Its own rules:** 19 (17 decided, 2 unknown).
+- **Its own rules:** 19 (16 decided, 1 removed, 2 unknown).
 - **Linked things it reaches:** 2 rows. **People part way through:** 0 rows.
 - **At a glance:** legal-activity.l.request → keep; legal-document.l.request → keep. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
 
@@ -143,7 +143,7 @@ reply is asked about first, as in Slack, in an email of its own made from the fi
 
 #### legal-activity.take-channel-reply.r.a-reply-fills-in-what-was-missing · A mail reply to the request-created email fills in what the request was missing
 **When** the requester replies to the request-created email that asked for a missing item, **the system shall** add what the reply gives to the request: a counterparty name fills the request's counterparty name, and a file becomes one of the request's documents once Clavia has asked first and the requester says yes, as legal-activity.take-channel-reply.r.a-file-in-a-mail-reply says.
-- Status: decided.
+- Status: removed.
 - Example legal-activity.take-channel-reply.x.kim-names-the-counterparty: Given RQ-2195 was raised from Kim's mail to legal's Outlook mailbox with no counterparty named and no file, and its request-created email asked for both. When Kim replies to that email "It is Harbourline Logistics" with the Word file of their draft attached. Then RQ-2195's counterparty name becomes Harbourline Logistics, and Kim gets one email from the file-ask template; the draft is added as a document on her yes; read back: the reopened RQ-2195 shows Harbourline Logistics as its counterparty, and its Documents tab shows the draft once it is added.
 
 #### legal-activity.take-channel-reply.r.a-teams-reply-is-marked-teams · The requester's Teams reply lands on Activity marked as from Teams, and Clavia confirms it in the conversation

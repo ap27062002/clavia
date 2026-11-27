@@ -124,7 +124,7 @@ sources:
 ```
 
 #### legal-request.offer-two-ways-to-ask.r.what-counts-as-asking-to-create · What counts as asking to create a request with no subject
-**When** a message tags Clavia, **the system shall** treat it as an ask to create a request with no subject when it asks for a request and names no counterparty, document or question, so "create a request" or "I need legal" gets the two options, and **shall** read anything else as an ask in the usual way; a tag with no other words gets no options and is asked what the person needs (legal-request.offer-two-ways-to-ask.r.a-bare-tag).
+**When** a message tags Clavia, **the system shall** treat it as an ask to create a request with no subject when it asks for a request and names no counterparty, document, kind of agreement or question, so "create a request" or "I need legal" gets the two options, and **shall** read anything else as an ask in the usual way, so "I want to create an NDA", which names a kind of agreement, is read as an agreement and asked for what is missing (legal-request.ask-for-missing-details.r.asks-for-what-is-missing); a tag with no other words gets no options and is asked what the person needs (legal-request.offer-two-ways-to-ask.r.a-bare-tag).
 
 ```rule
 id: legal-request.offer-two-ways-to-ask.r.what-counts-as-asking-to-create
@@ -136,12 +136,20 @@ status: decided
 decision: dec.2026-10-27.pm-is-the-reference
 questions: [q.legal-request-channel-what-counts-as-asking-to-create]
 level: edge
-examples: [legal-request.offer-two-ways-to-ask.x.priya-asks-for-a-request, legal-request.offer-two-ways-to-ask.x.omar-says-what-he-needs]
+examples: [legal-request.offer-two-ways-to-ask.x.priya-asks-for-a-request, legal-request.offer-two-ways-to-ask.x.omar-says-what-he-needs, legal-request.offer-two-ways-to-ask.x.priya-wants-to-create-an-nda]
 proofs: []
 sources:
   - pm:request-2026-11-21-slack-form-and-updates.md "When someone asks Clavia to create a request without saying what it's for, Clavia replies with two options:"
   - pm:answers.md "it asks for a request and names no counterparty, document or question, so "
+  - pm:request-2026-11-25-ask-for-missing-details.md "is therefore read as an agreement ask, not as an ask with no subject:"
+  - pm:request-2026-11-25-ask-for-missing-details.md "the two options stay for asks that name nothing"
+  - pm:request-2026-11-25-ask-for-missing-details.md "What if someone just say that they want to create an NDA? What happens in that case?"
 ```
+
+Her choice of 2026-11-25 narrows "names no ... document" in her answer of 2026-11-21: a kind of
+agreement named on its own, such as an NDA, is a subject, so it is read and not offered the two
+options. She said it in the same thread as her question about "I want to create an NDA", so it is
+carried as decided.
 
 #### legal-request.offer-two-ways-to-ask.r.a-bare-tag · A tag of Clavia with no other words is asked what the person needs
 **When** a bare tag of Clavia arrives with no other words, **the system shall not** offer the two options, and **shall** leave it to the reading's question of what the person needs from legal (legal-request.read-channel-ask.r.an-ask-with-no-words-is-asked-what-it-needs).
@@ -284,8 +292,22 @@ given:
   - Slack is connected
 when: Omar writes "@Clavia create a request to review the Globex MSA"
 then:
-  - no options are offered; Clavia replies with what it read
-  - read back: the thread holds the reading and no two options
+  - no options are offered; Clavia replies with what it read, asking first for what a contract request still lacks (legal-request.ask-for-missing-details)
+  - read back: the thread holds Clavia's reply and no two options
+proof: none
+```
+
+```example
+id: legal-request.offer-two-ways-to-ask.x.priya-wants-to-create-an-nda
+rules: [legal-request.offer-two-ways-to-ask.r.what-counts-as-asking-to-create]
+case: empty-input
+states: []
+given:
+  - Slack is connected, and the app is in #deal-acme
+when: Priya writes "@Clavia I want to create an NDA"
+then:
+  - no options are offered; Clavia asks who the NDA is with, whose paper it is on and whether there is a due date
+  - read back: the thread holds that one ask and no Fill in the request form option from the two options, and the Intake list shows no new request
 proof: none
 ```
 
@@ -352,7 +374,7 @@ case: outside
 states: []
 given:
   - Teams is connected, and Omar is in the channel Partnerships
-when: Omar writes "@Clavia can you create a request for me?" in Partnerships, and then replies "Review the Halcyon NDA, it is theirs"
+when: Omar writes "@Clavia can you create a request for me?" in Partnerships, and then replies "Review the Halcyon NDA, it is theirs, no due date"
 then:
   - Clavia replies to his post with the two options and the Open the request form button
   - his reply is taken as the ask and goes to the reading, which shows its confirm card

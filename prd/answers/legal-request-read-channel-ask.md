@@ -24,6 +24,8 @@ that came through a doorway. It has the sender matched to a user (legal-request.
 whether the message was for legal. Then it reads which kind of ask it is: an agreement or a
 negotiation, or a general ask. It says in the thread what it read, and waits. Nothing is raised here.
 
+- An agreement or a negotiation that leaves out what a contract request needs is first asked for it
+  in the thread (legal-request.ask-for-missing-details).
 - An agreement or a negotiation that the person lets stand goes to legal-request.raise-from-channel.
 - A general ask goes to legal-request.answer-channel-ask.
 - A reading the words do not plainly pick asks the person which it is.
@@ -41,12 +43,12 @@ legal-request.read-channel-ask.r.what-a-reply-must-not-hold stands beside it unc
 **When** a message arrives in legal's own channel, in Slack or in legal's own Teams channel, named by a Legal Admin, **the system shall** reply in a thread under it asking only whether the message was for legal, and **shall** read which kind of ask it is once somebody in that thread says yes.
 - Status: decided.
 - Example legal-request.read-channel-ask.x.chatter-in-ask-legal: Given #ask-legal is legal's own channel. When Omar writes "thanks all" in #ask-legal. Then Clavia replies in a thread under it "Was this for legal?"; nobody answers, so nothing else happens; read back: the Intake list shows no new request, and the thread holds one reply.
-- Example legal-request.read-channel-ask.x.yes-it-was-for-legal: Given #ask-legal is legal's own channel; Clavia asked "Was this for legal?" under Omar's message "need the Globex MSA reviewed". When Omar replies "yes". Then Clavia reads the message and says "I read this as an agreement to review: the Globex MSA. Raise it as a request?"; read back: the thread now holds the question and the reading, and still no request.
+- Example legal-request.read-channel-ask.x.yes-it-was-for-legal: Given #ask-legal is legal's own channel; Clavia asked "Was this for legal?" under Omar's message "need the Globex MSA reviewed". When Omar replies "yes". Then Clavia reads it as an agreement to review, the Globex MSA, and before this goes to legal asks whether it is our paper or Globex's and whether there is a due date (legal-request.ask-for-missing-details); read back: the thread now holds the question and that ask, and still no request.
 
 #### legal-request.read-channel-ask.r.reads-which-kind-of-ask · The first step is to tell an agreement or a negotiation from a general ask
 **When** an ask is read, **the system shall** decide first whether it is an agreement or a negotiation, or a general ask, and **shall** let that one reading decide what happens next.
 - Status: decided.
-- Example legal-request.read-channel-ask.x.an-nda-is-read-as-an-agreement: Given Slack is connected. When Priya tags the app with "@Clavia we need an NDA with Acme". Then Clavia replies "I read this as an agreement: an NDA with Acme. Raise it as a request?"; nothing is raised, and nothing is answered; read back: the Intake list shows no request for Acme until Priya says yes.
+- Example legal-request.read-channel-ask.x.an-nda-is-read-as-an-agreement: Given Slack is connected. When Priya tags the app with "@Clavia we need an NDA with Acme". Then Clavia replies with what it read, an NDA with Acme, and before this goes to legal asks whether it is our paper or Acme's and whether there is a due date (legal-request.ask-for-missing-details); nothing is raised, and nothing is answered; read back: the Intake list shows no request for Acme until Priya says yes.
 - Example legal-request.read-channel-ask.x.a-question-is-read-as-general: Given Slack is connected. When Priya tags the app with "@Clavia what is our standard payment term?". Then Clavia says it read a general ask, and the answer follows (legal-request.answer-channel-ask); read back: the Intake list shows no new request.
 
 #### legal-request.read-channel-ask.r.an-unsure-reading-asks · When the words do not plainly pick one, Clavia asks which it is
@@ -57,7 +59,7 @@ legal-request.read-channel-ask.r.what-a-reply-must-not-hold stands beside it unc
 #### legal-request.read-channel-ask.r.says-what-it-read-and-waits · On every doorway, Clavia says what it read and waits
 **When** Clavia has read an ask, on any doorway, **the system shall** say in the thread what it read and wait, and **shall** make no request until the person has seen the reading and let it stand, or changed it.
 - Status: decided.
-- Example legal-request.read-channel-ask.x.an-nda-is-read-as-an-agreement: Given Slack is connected. When Priya tags the app with "@Clavia we need an NDA with Acme". Then Clavia replies "I read this as an agreement: an NDA with Acme. Raise it as a request?"; nothing is raised, and nothing is answered; read back: the Intake list shows no request for Acme until Priya says yes.
+- Example legal-request.read-channel-ask.x.an-nda-is-read-as-an-agreement: Given Slack is connected. When Priya tags the app with "@Clavia we need an NDA with Acme". Then Clavia replies with what it read, an NDA with Acme, and before this goes to legal asks whether it is our paper or Acme's and whether there is a due date (legal-request.ask-for-missing-details); nothing is raised, and nothing is answered; read back: the Intake list shows no request for Acme until Priya says yes.
 - Example legal-request.read-channel-ask.x.the-person-changes-the-reading: Given Clavia said "I read this as an agreement: an NDA with Acme. Raise it as a request?" in Lena's direct message. When Lena replies "no, it is just a question about NDAs". Then the reading changes to a general ask, and Clavia answers it; read back: the Intake list shows no request for Acme.
 
 #### legal-request.read-channel-ask.r.where-the-waiting-is-remembered · What the reading is waiting on is read back from the thread itself

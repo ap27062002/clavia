@@ -158,7 +158,7 @@ case: empty-input
 states: []
 given:
   - legal@acme.example is legal's shared address; Omar (omar@acme.example) is in the company
-when: Omar mails "Hi legal, can you help me with something?", gets Clavia's reply asking for the details, replies "Please review the attached Globex MSA" with Globex-MSA.docx, and replies "yes" to Clavia's reading
+when: Omar mails "Hi legal, can you help me with something?", gets Clavia's reply asking for the details, replies "Please review the attached Globex MSA, their paper, no due date" with Globex-MSA.docx, and replies "yes" to Clavia's reading
 then:
   - Clavia's first reply asks for the details, made from the ask-for-details template, and no request is raised
   - Omar's reply with the details gets the reading "I read this as an agreement to review: the Globex MSA. Reply yes to raise it as a request."
@@ -174,7 +174,7 @@ case: empty-input
 states: []
 given:
   - Lena is in the company
-when: Lena mails legal@acme.example with Northwind.pdf and no subject or words, then replies "Please review this, it's the Northwind supply deal", then "yes"
+when: Lena mails legal@acme.example with Northwind.pdf and no subject or words, then replies "Please review this, it's the Northwind supply deal, their paper, no due date", then "yes"
 then:
   - her first mail gets the ask for details, and nothing is raised
   - her reply gets Clavia's reading, and her "yes" raises RQ-2211, with Northwind.pdf from the first mail as its document

@@ -14,7 +14,7 @@ Each line names where its words come from. The action's own page is [part-4-requ
 
 - **Who may:** Channel (`actor.channel`).
 - **Started from:** the Request created kind on The mail templates Clavia sends from legal's shared address; the action Raise a request from a channel ask, and reply in the thread with its number and link; the action Submit the Slack or Teams request form and raise the request from it; the action Raise a request from a mail to legal's shared address once the sender confirms.
-- **Its own rules:** 18 (17 decided, 1 unknown).
+- **Its own rules:** 18 (16 decided, 1 removed, 1 unknown).
 - **Linked things it reaches:** 0 rows. **People part way through:** 0 rows.
 
 ## 1. What it does
@@ -29,8 +29,9 @@ names, given one standard shape by Nishtha Sharma's request of 2026-11-21, secti
 
 **By mail, the same message is a "request created" mail** (Aashima Chopra's request of 2026-11-24,
 section 3). Clavia sends it in the same mail thread, to everyone on the mail. It shows the number,
-the key details and the one link to the requester view, puts the number in the subject line, asks
-for anything the request is missing, and lists every request when one mail raised several. Every
+the key details and the one link to the requester view, puts the number in the subject line, and
+lists every request when one mail raised several. It asks for nothing (see
+legal-request.ask-for-missing-details.r.mail-asks-too). Every
 mail Clavia sends, this one and the others, is made from a template; the templates are listed on
 kinds-intake-mail-template.md. Their look and wording will come later from the prototype, with no
 prototype page to quote yet.
@@ -95,7 +96,7 @@ prototype page to quote yet.
 
 #### legal-request.post-request-created-message.r.the-mail-asks-for-what-is-missing · The "request created" mail asks for what the request is missing
 **When** a request raised from a mail is missing something its kind needs (a file, or the counterparty's name), **the system shall** list each missing item in the "request created" mail and ask the requester to reply with it.
-- Status: decided.
+- Status: removed.
 - Example legal-request.post-request-created-message.x.rq-2203-is-missing-two-things: Given Lena's mail "Can legal review the reseller agreement?" had no file and named no counterparty, and RQ-2203 was raised. When the "request created" mail is sent. Then it lists two missing items, the agreement's file and the counterparty's name, and asks Lena to reply with them; read back: after Lena replies with Reseller.docx and "Northwind Traders", RQ-2203's page shows the document and the counterparty Northwind Traders.
 
 #### legal-request.post-request-created-message.r.one-mail-for-several-requests · One mail that raised several requests gets one "request created" mail listing them all

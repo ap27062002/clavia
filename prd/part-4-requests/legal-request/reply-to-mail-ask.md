@@ -38,6 +38,10 @@ legal-activity.send-reply-to-channel, and it is reply-all, as this page's own re
 request holds in a mail reply as in Slack (legal-request.answer-update-ask.r.the-same-in-teams-and-mail),
 so a reply-all about a request holds only what its requester view shows.
 
+**Mail asks first too.** Nishtha Sharma's choice of 2026-11-25 named Slack and Teams; on 2026-11-27
+she added mail (dec.2026-11-27.mail-asks-for-what-is-missing-before-its-confirm). See
+legal-request.ask-for-missing-details.r.mail-asks-too.
+
 **Aashima Chopra's request of 2026-11-24 keeps this page's rules.** It said a mail raises at once,
 with no confirm, and that every mail asking for something raises a request. She answered in chat the
 same day to keep both as they are here (q.legal-request-mail-raises-with-no-confirm,
@@ -69,7 +73,7 @@ sources:
 ```
 
 #### legal-request.reply-to-mail-ask.r.what-each-reply-says · A general ask gets the answer; an agreement gets the reading and a question
-**When** Clavia replies to a mail ask, **the system shall** send a general ask the answer, with "Did this do? Reply no to raise it as a request.", and an agreement or a negotiation the reading, with "Reply yes to raise it as a request."
+**When** Clavia replies to a mail ask, **the system shall** send a general ask the answer, with "Did this do? Reply no to raise it as a request.", and an agreement or a negotiation the reading, with "Reply yes to raise it as a request.", once it holds what a contract request needs; until then the reply is the ask for what is missing (legal-request.ask-for-missing-details.r.mail-asks-too, dec.2026-11-27.mail-asks-for-what-is-missing-before-its-confirm).
 
 ```rule
 id: legal-request.reply-to-mail-ask.r.what-each-reply-says
@@ -78,7 +82,7 @@ uses: [legal-request.f.type]
 cases: [outside]
 states: []
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-11-27.mail-asks-for-what-is-missing-before-its-confirm
 questions: [q.legal-request-mail-a-question-is-raised-not-answered]
 examples: [legal-request.reply-to-mail-ask.x.a-question-by-mail, legal-request.reply-to-mail-ask.x.an-msa-by-mail]
 proofs: []
@@ -86,6 +90,7 @@ sources:
   - pm:answers.md "replying first basis the request type and confirmation"
   - pm:answers.md "the reply names which kind of ask it read, a general ask or an agreement negotiation, and then does what that kind calls for"
   - pm:answers.md "in general questions if clavia can answer no request will be raised"
+  - pm:answers.md "yes: mail asks for what is missing before its confirm, as in Slack and Teams, and the request-created email no longer asks"
 ```
 
 #### legal-request.reply-to-mail-ask.r.the-sender-confirms-by-reply · The request is raised when the sender confirms in a reply mail
@@ -149,7 +154,7 @@ case: outside
 states: []
 given:
   - legal@acme.example is legal's connected mailbox, on Outlook
-when: Omar mails "please review the attached Globex MSA", gets the reply "I read this as an agreement to review: the Globex MSA. Reply yes to raise it as a request.", and replies "yes"
+when: Omar mails "please review the attached Globex MSA, it is their paper, no due date", gets the reply "I read this as an agreement to review: the Globex MSA. Reply yes to raise it as a request.", and replies "yes"
 then:
   - a request is raised with source outlook, where legal@acme.example, and Omar as the submitter
   - Omar gets a reply with the request's number and a link

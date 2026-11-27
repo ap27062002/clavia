@@ -30,6 +30,8 @@ that came through a doorway. It has the sender matched to a user (legal-request.
 whether the message was for legal. Then it reads which kind of ask it is: an agreement or a
 negotiation, or a general ask. It says in the thread what it read, and waits. Nothing is raised here.
 
+- An agreement or a negotiation that leaves out what a contract request needs is first asked for it
+  in the thread (legal-request.ask-for-missing-details).
 - An agreement or a negotiation that the person lets stand goes to legal-request.raise-from-channel.
 - A general ask goes to legal-request.answer-channel-ask.
 - A reading the words do not plainly pick asks the person which it is.
@@ -124,7 +126,9 @@ sources:
 ```
 
 How it looks: for an agreement or a negotiation, the reading is the confirm, one message laid out as
-legal-request.raise-from-channel.r.the-confirm-shows-title-type-and-details describes. For a tag
+legal-request.raise-from-channel.r.the-confirm-shows-title-type-and-details describes; when the ask
+leaves out what a contract request needs, the reading is first Clavia's ask for it, whose lead line
+names what it read (legal-request.ask-for-missing-details.r.asks-for-what-is-missing). For a tag
 with no words the prototype has only a help line, which is not taken: her answer is the question
 what the person needs.
 
@@ -241,8 +245,8 @@ given:
   - #ask-legal is legal's own channel; Clavia asked "Was this for legal?" under Omar's message "need the Globex MSA reviewed"
 when: Omar replies "yes"
 then:
-  - Clavia reads the message and says "I read this as an agreement to review: the Globex MSA. Raise it as a request?"
-  - read back: the thread now holds the question and the reading, and still no request
+  - Clavia reads it as an agreement to review, the Globex MSA, and before this goes to legal asks whether it is our paper or Globex's and whether there is a due date (legal-request.ask-for-missing-details)
+  - read back: the thread now holds the question and that ask, and still no request
 proof: none
 ```
 
@@ -255,7 +259,7 @@ given:
   - Slack is connected
 when: Priya tags the app with "@Clavia we need an NDA with Acme"
 then:
-  - Clavia replies "I read this as an agreement: an NDA with Acme. Raise it as a request?"
+  - Clavia replies with what it read, an NDA with Acme, and before this goes to legal asks whether it is our paper or Acme's and whether there is a due date (legal-request.ask-for-missing-details)
   - nothing is raised, and nothing is answered
   - read back: the Intake list shows no request for Acme until Priya says yes
 proof: none
