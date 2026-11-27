@@ -103,12 +103,16 @@ sources:
   - pm:request-2026-11-21-slack-form-and-updates.md "It links to the request's requester view."
   - proto:slack-v2/slack.html "created*"
   - proto:slack-v2/slack.html "View in Clavia"
-  - proto:slack-v2/slack.html "Updates will follow in this thread. Reply here to add anything."
+  - pm:request-2026-11-28-slack-message-formats.md "5. The request-created card has no"
 ```
 
-How it looks: a bold title line, the number and the word created (RQ-2140 created); the key details
-as labelled fields in two columns; one button, View in Clavia, that opens the requester view; and a
-small line at the foot, Updates will follow in this thread. Reply here to add anything.
+How it looks in Slack: a box, as it has fields and a button
+(legal-request.read-channel-ask.r.which-replies-go-in-a-box), titled with the number and the word
+created (RQ-2140 created); the key details one per line as Field: value; and one button, View in
+Clavia, that opens the requester view. It has no small line at its foot, in a channel thread or in a
+direct message: since 2026-11-28 the earlier Updates will follow in this thread. Reply here to add
+anything. is gone (item 5 of Nishtha Sharma's list of that day). The Teams card keeps its own
+(legal-request.post-request-created-message.r.the-teams-card).
 
 #### legal-request.post-request-created-message.r.which-key-details · The key details are the title, the type, who has it, the status and the due date
 **When** the request-created message shows the key details, **the system shall** show the title, the type, who in legal has it (or Not assigned yet), the status, and the due date when there is one.
@@ -463,7 +467,7 @@ given:
   - Priya let the reading "an NDA with Acme" stand in #deal-acme, and RQ-2140 was made, routed to Sam, due 28 November
 when: the request-created message is posted
 then:
-  - Priya's thread shows "RQ-2140 created", with Request NDA with Acme, Type NDA, Status New, Assigned to Sam and Due date 28 November, and one View in Clavia button to RQ-2140's requester view
+  - Priya's thread shows a box titled RQ-2140 created, with one per line Request: NDA with Acme, Type: NDA, Status: New, Assigned to: Sam and Due date: 28 November, one View in Clavia button to RQ-2140's requester view, and no line under it
   - read back: the link opens RQ-2140's requester view, and no later message from Clavia in the thread carries an action
 proof: none
 ```

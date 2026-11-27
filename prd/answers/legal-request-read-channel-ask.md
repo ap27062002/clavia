@@ -14,7 +14,7 @@ Each line names where its words come from. The action's own page is [part-4-requ
 
 - **Who may:** Channel (`actor.channel`).
 - **Started from:** the action Notice a message in Slack, Teams or a mailbox that may be an ask for legal.
-- **Its own rules:** 8 (8 decided).
+- **Its own rules:** 9 (9 decided).
 - **Linked things it reaches:** 0 rows. **People part way through:** 0 rows.
 
 ## 1. What it does
@@ -81,6 +81,11 @@ legal-request.read-channel-ask.r.what-a-reply-must-not-hold stands beside it unc
 **When** Clavia posts a reply into a channel thread or a mail, **the system shall** put in it no internal link other than the request's own link, no other request's number or words, and no note written inside legal, and **shall** give a reading as no more than the reading, in one short message.
 - Status: decided; answered: q.legal-request-channel-what-a-reply-must-not-hold.
 - Example legal-request.read-channel-ask.x.a-reply-holds-only-the-reading: Given Priya already has RQ-2133 open with Acme, and Sam wrote an internal note on it. When Priya tags Clavia in #deal-acme with "Acme sent their NDA, can legal review it?". Then Clavia replies with its reading only, in one short message, naming no other request and quoting no note; read back: the thread's reply holds no RQ-2133 and no link but the one a raised request gets.
+
+#### legal-request.read-channel-ask.r.which-replies-go-in-a-box · In Slack, a reply goes in a box only when it has something to act on or scan
+**When** Clavia posts a message in Slack, **the system shall** put it in a box only when it has buttons, fields listed one per line as Field: value, a table, a header or an input, and **shall** post every other message, sentences only, as a plain message with no box, even with a bold first line or a source line.
+- Status: decided.
+- Example legal-request.read-channel-ask.x.a-box-and-a-plain-line: Given RQ-2140 was raised from Priya's thread in #deal-acme and is assigned to Sam. When Clavia posts RQ-2140's request-created message, and later Sam moves RQ-2140 to In progress. Then the request-created message is a box titled RQ-2140 created, with its fields one per line and View in Clavia; the status change is one plain line, "RQ-2140 is now in progress with Sam.", with no box and no bold; read back: Priya's thread shows the box once and the plain line once, and no box title ends in an ellipsis.
 
 ## 3. What happens to linked things
 

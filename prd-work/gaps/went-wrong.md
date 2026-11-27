@@ -126,3 +126,5 @@ slice: gaps
 | write-prd | K109 | todo.826770 |
 | write-prd | K65 | todo.509737 |
 | write-prd | K03 | todo.463643 |
+| write-prd | K42 | todo.931646 |
+| write-prd | K65 | todo.665283 |

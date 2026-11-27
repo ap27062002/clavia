@@ -219,6 +219,52 @@ sources:
 This is Clavia's own replies. A message legal writes to the person who asked, and an Activity
 comment that @-mentions them, go out as legal-activity.send-reply-to-channel says.
 
+### Added on 2026-11-28: which Slack replies go in a box
+
+On 2026-11-28 Nishtha Sharma named a Slack doc, "Clavia in Slack: which replies go in a box"
+(prototype/slack-v3), and said it is for format only, not for each message's words
+(pm:request-2026-11-28-slack-message-formats.md "so the doc which I uploded was only for format."). Her
+own list of the same day puts the format rules in her words (items 11 to 13). The rule below is that
+format; every message keeps the words its own page gives.
+
+#### legal-request.read-channel-ask.r.which-replies-go-in-a-box · In Slack, a reply goes in a box only when it has something to act on or scan
+**When** Clavia posts a message in Slack, **the system shall** put it in a box only when it has buttons, fields listed one per line as Field: value, a table, a header or an input, and **shall** post every other message, sentences only, as a plain message with no box, even with a bold first line or a source line.
+
+```rule
+id: legal-request.read-channel-ask.r.which-replies-go-in-a-box
+ears: event
+uses: [legal-request.f.thread]
+cases: [outside-value]
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+feature: feat.intake-channels.scope.slack-message-formats
+examples: [legal-request.read-channel-ask.x.a-box-and-a-plain-line]
+proofs: [proof.slack-replies-go-in-a-box-only-with-something-to-act-on]
+sources:
+  - pm:request-2026-11-28-slack-message-formats.md "11. A box only when the message has buttons, details, a table, a header or an input. Everything else is a plain message."
+  - pm:request-2026-11-28-slack-message-formats.md "12. Every box has a short title of 2–4 words. The body doesn't repeat the title or open with a greeting, and details go one per line."
+  - proto:slack-v3/message-formats.md "A Clavia reply goes in a box only when it has something to act on or scan."
+  - proto:slack-v3/message-formats.md "A message with only sentences, even with a bold first line or a source line, stays plain."
+  - proto:slack-v3/message-formats.md "Give every box a short title of 2–4 words."
+```
+
+How it looks: the box is a light grey border with rounded corners and no colour bar. Its title is a
+short bold line of 2 to 4 words that is never cut short with an ellipsis; the full message is the
+body, which never repeats the title, starts with no greeting, and lists details one per line as
+Field: value, never in two columns. Grey context lines sit at its foot. A plain message is sentences only, one idea per
+message, short, in sentence case, with no emoji and no leading icon; it may bold a request number.
+A status change is one plain line with no bold
+(proto:slack-v3/message-formats.md "Status changes are one plain line, with no bold.").
+In a box today: asking for missing details, the confirm, the two ways to ask, request created, the
+assignment message and the daily digest; each page's How it looks says which. Plain: everything else.
+Where a request stands takes four forms (pm:request-2026-11-28-slack-message-formats.md "13. Four cases:"):
+several requests in a box titled Your requests, one in a box titled Your request, the answer inside
+the request's own thread as one plain line, and none as a plain message. The book answers only
+inside the request's own thread today (legal-request.answer-update-ask), so that answer is the one
+plain line; the other three are the form any such answer takes, and add no behaviour.
+
 ## 3. Examples
 
 ```example
@@ -348,6 +394,21 @@ then:
   - Clavia replies with its reading only, in one short message, naming no other request and quoting no note
   - read back: the thread's reply holds no RQ-2133 and no link but the one a raised request gets
 proof: none
+```
+
+```example
+id: legal-request.read-channel-ask.x.a-box-and-a-plain-line
+rules: [legal-request.read-channel-ask.r.which-replies-go-in-a-box]
+case: outside-value
+states: []
+given:
+  - RQ-2140 was raised from Priya's thread in #deal-acme and is assigned to Sam
+when: Clavia posts RQ-2140's request-created message, and later Sam moves RQ-2140 to In progress
+then:
+  - the request-created message is a box titled RQ-2140 created, with its fields one per line and View in Clavia
+  - the status change is one plain line, "RQ-2140 is now in progress with Sam.", with no box and no bold
+  - read back: Priya's thread shows the box once and the plain line once, and no box title ends in an ellipsis
+proof: proof.slack-replies-go-in-a-box-only-with-something-to-act-on
 ```
 
 ## 4. Ripple

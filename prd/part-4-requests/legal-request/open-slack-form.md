@@ -57,6 +57,26 @@ pop-up titled the same, with Cancel and Submit at its foot (proto:slack-v2/slack
 Clavia's two options reads Fill in the request form, her words; the prototype's shorter label is
 not taken.
 
+#### legal-request.open-slack-form.r.a-loading-step-first · The form shows a loading step while it opens
+**When** a person opens the Slack request form, **the system shall** first show a loading step, "Opening the form · One moment, the form is on its way.", until the form itself is shown.
+
+```rule
+id: legal-request.open-slack-form.r.a-loading-step-first
+ears: event
+uses: [legal-request.f.where]
+cases: [outside-value]
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+feature: feat.intake-channels.scope.the-slack-form
+examples: [legal-request.open-slack-form.x.priya-waits-for-the-form]
+proofs: [proof.the-slack-form-shows-its-loading-step]
+sources:
+  - pm:request-2026-11-28-slack-message-formats.md "2. The form has a loading step:"
+  - pm:request-2026-11-28-slack-message-formats.md "Opening the form · One moment, the form is on its way."
+```
+
 #### legal-request.open-slack-form.r.it-first-asks-what-the-person-needs · The form first asks what the person needs, with two choices
 **When** the form opens, **the system shall** first ask what the person needs, with two choices: Ask legal a question, and Get a contract drafted or reviewed.
 
@@ -273,6 +293,20 @@ then:
   - the form stays open, with Counterparty name marked as required
   - read back: the Intake list shows no new request
 proof: none
+```
+
+```example
+id: legal-request.open-slack-form.x.priya-waits-for-the-form
+rules: [legal-request.open-slack-form.r.a-loading-step-first]
+case: outside-value
+states: []
+given:
+  - Slack is connected, and Priya is in the workspace
+when: Priya picks Clavia's request form from Slack's create shortcut
+then:
+  - Slack shows "Opening the form · One moment, the form is on its way." and then the form asking What do you need?
+  - read back: the form opens for Priya, and nothing is written
+proof: proof.the-slack-form-shows-its-loading-step
 ```
 
 ## 4. Ripple

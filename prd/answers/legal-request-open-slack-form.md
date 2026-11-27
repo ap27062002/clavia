@@ -15,7 +15,7 @@ Each line names where its words come from. The action's own page is [part-4-requ
 - **Who may:** Channel (`actor.channel`).
 - **Started from:** Channel (outside); the action Offer two ways in when somebody asks Clavia to create a request without saying what it is for.
 - **Where the code starts it:** `actor.channel`.
-- **Its own rules:** 7 (7 decided).
+- **Its own rules:** 8 (8 decided).
 - **Linked things it reaches:** 0 rows. **People part way through:** 0 rows.
 
 ## 1. What it does
@@ -34,6 +34,11 @@ that kind's fields. Opening it writes nothing. Submitting it is legal-request.su
 **When** a person picks Clavia's request form from Slack's create shortcut, or presses Fill in the request form under Clavia's two options, **the system shall** open the Slack request form for that person.
 - Status: decided.
 - Example legal-request.open-slack-form.x.priya-uses-the-shortcut: Given Slack is connected, and Priya (priya@acme.example) is in the workspace. When Priya opens Slack's create shortcut and picks Clavia's request form. Then the form opens and asks what she needs, with Ask legal a question and Get a contract drafted or reviewed; read back: the Intake list shows no new request, because opening writes nothing.
+
+#### legal-request.open-slack-form.r.a-loading-step-first · The form shows a loading step while it opens
+**When** a person opens the Slack request form, **the system shall** first show a loading step, "Opening the form · One moment, the form is on its way.", until the form itself is shown.
+- Status: decided.
+- Example legal-request.open-slack-form.x.priya-waits-for-the-form: Given Slack is connected, and Priya is in the workspace. When Priya picks Clavia's request form from Slack's create shortcut. Then Slack shows "Opening the form · One moment, the form is on its way." and then the form asking What do you need?; read back: the form opens for Priya, and nothing is written.
 
 #### legal-request.open-slack-form.r.it-first-asks-what-the-person-needs · The form first asks what the person needs, with two choices
 **When** the form opens, **the system shall** first ask what the person needs, with two choices: Ask legal a question, and Get a contract drafted or reviewed.

@@ -31,6 +31,12 @@ Slack's listener hands it the edit (legal-request.listen-to-slack.r.hands-on-an-
 goes in Slack is legal-request.answer-an-edited-post.r.where-the-slack-note-goes. Mail is not covered:
 a sent mail cannot be edited, and a corrected mail in the thread is a reply (pm:request-2026-11-27-slack-edited-message.md "a sent mail cannot be edited").
 
+The Slack doc named on 2026-11-28 (prototype/slack-v3) answers an edit with "Updated RQ-123 with your
+edit. Grace can see it."; that line is not taken. Asked on a card that day, Nishtha Sharma kept her
+choice of 2026-11-27 (pm:request-2026-11-28-slack-message-formats.md "Edit changes nothing (keep mine)").
+The doc's "Updated RQ-123: needed by." for a change made to the request itself is not taken either:
+the book has no action that posts a line for a change the requester makes to their own request.
+
 (from [part-4-requests/legal-request/answer-an-edited-post.md](../part-4-requests/legal-request/answer-an-edited-post.md))
 
 ## 2. Rules it follows

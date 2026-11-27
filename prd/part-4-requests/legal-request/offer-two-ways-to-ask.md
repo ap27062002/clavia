@@ -63,7 +63,8 @@ sources:
 How it looks: one reply in the thread, one sentence that names both ways (tell it here, with the
 counterparty and any document, or fill in the form), and one button under it. Typing needs no
 button: the person just replies. The button reads Fill in the request form, from her words, where
-the prototype says only Fill in the form.
+the prototype says only Fill in the form. In Slack the reply is a box, as it has a button, with a
+short title and no greeting before the sentence (legal-request.read-channel-ask.r.which-replies-go-in-a-box).
 
 #### legal-request.offer-two-ways-to-ask.r.typed-details-are-the-ask · Details typed after the options are taken as the ask
 **When** the person answers the two options by typing the details in the thread, **the system shall** take that message as the ask and hand it to legal-request.read-channel-ask.

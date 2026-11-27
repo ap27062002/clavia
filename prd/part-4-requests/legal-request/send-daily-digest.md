@@ -97,6 +97,8 @@ sources:
 
 Her request said every working morning, between 8:00 and 10:00. Her answer of 2026-11-27 lets a
 person pick any time of the day, so the digest goes every working day at that time, morning or not.
+The Slack doc she named on 2026-11-28 says every working morning; on a card that day she kept the
+person's own time (pm:request-2026-11-28-slack-message-formats.md "Person picks time (keep mine)").
 The id keeps its old words.
 
 #### legal-request.send-daily-digest.r.who-gets-a-digest · Who gets a daily digest: each person who has it on in their notification settings
@@ -187,7 +189,8 @@ waiting on names the person who asked, or, while the request is Waiting, the sid
 waits on. The open link takes the person to the request page in Clavia
 (proto:teams-v1/teams.html "Below is your daily digest of tasks for"). The greeting is the
 prototype's Good morning; a person who picks a later time still gets those words, as nothing in
-her answers changes them.
+her answers changes them. In Slack the digest is a box, as it has a header and a table
+(legal-request.read-channel-ask.r.which-replies-go-in-a-box).
 
 #### legal-request.send-daily-digest.r.which-requests-and-in-what-order · Which of their requests are listed, and in what order
 **When** a digest is built, **the system shall** list every open request assigned to the person, new, in progress or waiting, and leave out the ones Done, Signed or Cancelled, soonest due first, with those that have no due date last.

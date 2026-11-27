@@ -15,14 +15,15 @@ Each line names where its words come from. The action's own page is [part-4-requ
 - **Who may:** Channel (`actor.channel`).
 - **Started from:** the Update to the requester kind on The mail templates Clavia sends from legal's shared address; Channel (outside).
 - **Where the code starts it:** `actor.channel`.
-- **Its own rules:** 14 (10 decided, 1 removed, 3 unknown).
+- **Its own rules:** 15 (11 decided, 1 removed, 3 unknown).
 - **Linked things it reaches:** 0 rows. **People part way through:** 0 rows.
 
 ## 1. What it does
 
 Not built yet (`ours: no-code-yet`). As section 5 of the 2026-11-21 request puts it, every update
 that appears on a request's requester view is posted in the request's joined Slack thread, and
-nothing else is. Each update is one line saying what happened, plus at most one plain sentence. A
+nothing else is. Each update is one plain line, with no bold, since 2026-11-28 (item 6 of Nishtha
+Sharma's list); before, it was one line plus at most one plain sentence. A
 document or a new version legal shares posts no update at all, since 2026-11-23
 (dec.2026-11-23.a-shared-document-posts-no-update).
 
@@ -54,7 +55,7 @@ document; Slack and Teams keep that ruling either way
 **When** a line is written on a request joined to a Slack thread, and the requester view shows that line to the person who asked, **the system shall** post it in that thread, with no confirm: the request being picked up, moving forward, a message or question from legal, the request being completed or cancelled, and anything else the requester view shows now or later, except a document or version legal shares, which posts nothing (legal-activity.post-update-to-channel.r.no-file-in-a-direct-message-either).
 - Status: decided; answered: q.legal-activity-channel-every-requester-view-update-goes-out, q.legal-activity-channel-a-shared-file-in-a-direct-message-now.
 - Uses the test [legal-activity.c.requester-may-see](../part-4-requests/legal-activity/00-about.md) (the person who asked may see the line): the line's `internal` is exactly `false`. There is no second test: a line that leaves the field unset is not shown, and no code asks who is reading
-- Example legal-activity.post-update-to-channel.x.sam-picks-up-rq-2140: Given RQ-2140 came from Priya's thread in #deal-acme. When Sam assigns RQ-2140 to himself and moves it to Drafting. Then Priya's thread shows "Sam has picked this up" and then "Drafting", with one plain sentence under it; read back: Priya's requester view shows the same two steps.
+- Example legal-activity.post-update-to-channel.x.sam-picks-up-rq-2140: Given RQ-2140 came from Priya's thread in #deal-acme. When Sam assigns RQ-2140 to himself and moves it to Drafting. Then Priya's thread shows "RQ-2140 is now with Sam.", then "RQ-2140 is now in progress with Sam.", each one plain line with no bold; read back: Priya's requester view shows the same two steps.
 
 #### legal-activity.post-update-to-channel.r.nothing-off-the-requester-view-is-posted · Nothing the requester view does not show is posted
 **When** a line is written on a request joined to a Slack thread and the requester view does not show it to the person who asked, **the system shall** post nothing, so internal notes and internal steps stay in the app.
@@ -62,10 +63,15 @@ document; Slack and Teams keep that ruling either way
 - Uses the test [legal-activity.c.requester-may-see](../part-4-requests/legal-activity/00-about.md) (the person who asked may see the line): the line's `internal` is exactly `false`. There is no second test: a line that leaves the field unset is not shown, and no code asks who is reading
 - Example legal-activity.post-update-to-channel.x.a-routing-line-stays-in: Given RQ-2140 came from Priya's thread in #deal-acme. When Sam writes an internal note "their cap is too low" on RQ-2140, and the routing step writes its kept line. Then nothing is posted in Priya's thread; read back: Priya's thread and her requester view hold neither line.
 
-#### legal-activity.post-update-to-channel.r.one-line-and-one-sentence · Each update is one line, plus at most one plain sentence
-**When** an update is posted in the thread, **the system shall** write it as one line saying what happened, plus at most one plain sentence.
+#### legal-activity.post-update-to-channel.r.one-line-and-one-sentence · Each update is one plain line, with no bold
+**When** an update is posted in the Slack thread, **the system shall** write it as one plain line, with no bold and no second sentence: RQ-<n> is now with <the lawyer's first name>. when a lawyer takes it on; RQ-<n> is now in progress with <the lawyer's first name>. at any working stage; RQ-<n> is completed. when it is Signed, Answered, Sent or Notice Sent; and RQ-<n> was cancelled. when it is cancelled.
 - Status: decided; answered: q.legal-activity-channel-every-requester-view-update-goes-out.
-- Example legal-activity.post-update-to-channel.x.sam-picks-up-rq-2140: Given RQ-2140 came from Priya's thread in #deal-acme. When Sam assigns RQ-2140 to himself and moves it to Drafting. Then Priya's thread shows "Sam has picked this up" and then "Drafting", with one plain sentence under it; read back: Priya's requester view shows the same two steps.
+- Example legal-activity.post-update-to-channel.x.sam-picks-up-rq-2140: Given RQ-2140 came from Priya's thread in #deal-acme. When Sam assigns RQ-2140 to himself and moves it to Drafting. Then Priya's thread shows "RQ-2140 is now with Sam.", then "RQ-2140 is now in progress with Sam.", each one plain line with no bold; read back: Priya's requester view shows the same two steps.
+
+#### legal-activity.post-update-to-channel.r.back-in-the-queue-with-its-reason · A move back to New or Intake posts its line, and a reason given with any move goes on the same line
+**When** a request joined to a Slack thread is moved back to New or Intake, **the system shall** post RQ-<n> is back in the queue. in the thread; and **when** a reason is given with any move, **shall** put the reason on the same line, after the words of the move.
+- Status: decided.
+- Example legal-activity.post-update-to-channel.x.rq-2140-goes-back-to-the-queue: Given RQ-2140 came from Priya's thread in #deal-acme and is In progress with Sam. When Sam moves RQ-2140 back to New, giving the reason "needs a senior lawyer". Then Priya's thread gets one plain line, "RQ-2140 is back in the queue. needs a senior lawyer"; read back: the thread holds that line once, with no bold.
 
 #### legal-activity.post-update-to-channel.r.a-shared-document-goes-with-its-file · Removed: a document or version legal shared was posted with its file in a direct message, and as a line and a link in a channel
 **When** legal shares a document or a new version on a request joined to a Slack thread, **the system shall** post the update with the file attached only when the thread is the asker's direct message with Clavia, and **shall** post a line and a link to the requester view, with no file, when the thread is in a channel.
@@ -148,10 +154,10 @@ None: no history rule names this action.
 
 - **copy**: n/a, a line is never copied.
 - **deleted-link**: [legal-activity.post-update-to-channel.r.an-update-that-cannot-be-posted](../part-4-requests/legal-activity/post-update-to-channel.md) · An update the channel refuses stays on the request and is tried again (unknown; open: q.legal-activity-channel-an-update-posted-once).
-- **empty-input**: [legal-activity.post-update-to-channel.r.one-line-and-one-sentence](../part-4-requests/legal-activity/post-update-to-channel.md) · Each update is one line, plus at most one plain sentence (decided; answered: q.legal-activity-channel-every-requester-view-update-goes-out).
+- **empty-input**: [legal-activity.post-update-to-channel.r.one-line-and-one-sentence](../part-4-requests/legal-activity/post-update-to-channel.md) · Each update is one plain line, with no bold (decided; answered: q.legal-activity-channel-every-requester-view-update-goes-out).
 - **outside**: [legal-activity.post-update-to-channel.r.every-requester-view-update-is-posted](../part-4-requests/legal-activity/post-update-to-channel.md) · Every update the requester view shows is posted in the joined thread (decided; answered: q.legal-activity-channel-every-requester-view-update-goes-out, q.legal-activity-channel-a-shared-file-in-a-direct-message-now).
 - **outside-must-not-hold**: [legal-activity.post-update-to-channel.r.nothing-off-the-requester-view-is-posted](../part-4-requests/legal-activity/post-update-to-channel.md) · Nothing the requester view does not show is posted (decided).
-- **outside-value**: [legal-activity.post-update-to-channel.r.one-line-and-one-sentence](../part-4-requests/legal-activity/post-update-to-channel.md) · Each update is one line, plus at most one plain sentence (decided; answered: q.legal-activity-channel-every-requester-view-update-goes-out).
+- **outside-value**: [legal-activity.post-update-to-channel.r.one-line-and-one-sentence](../part-4-requests/legal-activity/post-update-to-channel.md) · Each update is one plain line, with no bold (decided; answered: q.legal-activity-channel-every-requester-view-update-goes-out).
 - **read-cap**: n/a, it reads the one line written and its request's thread map.
 - **same-time**: [legal-activity.post-update-to-channel.r.legals-own-message-goes-once](../part-4-requests/legal-activity/post-update-to-channel.md) · A message legal sends the asker goes out once, not again as an update (unknown; open: q.legal-activity-channel-an-update-posted-once).
 - **server-check**: n/a, started only inside the channel connection; nobody calls it from a browser.

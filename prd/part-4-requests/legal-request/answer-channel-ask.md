@@ -100,6 +100,7 @@ sources:
 How it looks: the reply reads I don’t have an answer to that in what I know. Want me to raise it with
 legal?, with the title made from the question as Request, and the Raise request and Not now
 buttons of the confirm (legal-request.raise-from-channel.r.an-unanswerable-question-waits-on-a-confirm).
+In Slack it is a box, as the confirm is (legal-request.read-channel-ask.r.which-replies-go-in-a-box).
 
 #### legal-request.answer-channel-ask.r.a-paper-that-is-gone-is-never-a-source · An archived playbook or a deleted contract is never a source
 **When** Clavia answers a general ask, **the system shall** never draw on a playbook that is archived or a document that was deleted from the repository.

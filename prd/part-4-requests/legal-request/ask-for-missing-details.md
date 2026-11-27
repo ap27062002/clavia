@@ -95,6 +95,8 @@ Where the counterparty is known, the prototype names it in the paper question
 words ask whether there is a due date at all, so the question leaves room for none
 (legal-request.ask-for-missing-details.r.no-due-date-given). The prototype's other items for some
 types, the deal's value and the personal data involved, are not taken: her list is the form's.
+In Slack the message is a box, as it has a button, and its lead line is the box's short title
+(legal-request.read-channel-ask.r.which-replies-go-in-a-box).
 
 #### legal-request.ask-for-missing-details.r.what-a-contract-request-needs · What a contract request needs is what the form requires for a contract, and whether there is a due date
 **When** Clavia checks an agreement ask for what is missing, **the system shall** look for what the form requires for Get a contract drafted or reviewed, the counterparty's name, and our template or their paper (legal-request.open-slack-form.r.what-the-contract-kind-requires), and for whether there is a due date; **shall** not ask for the title, which it writes from the ask as the confirm shows it; and **shall** not ask for the form's optional counterparty address or details.

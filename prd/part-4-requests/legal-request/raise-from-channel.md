@@ -270,8 +270,10 @@ How it looks: one message in the thread. Its lead line reads Here’s what I’l
 I send it?; under it, as labelled fields, Request (the title), Type, for an agreement Counterparty,
 the template or their paper and the due date when there is one (proto:slack-v2/slack.html "Counterparty"), and the details read; then two
 buttons, Raise request as the main one, and Not now. Only the person who asked may press them
-(legal-request.raise-from-channel.r.who-may-let-it-stand), though the prototype lets anybody; and
-the prototype's rewriting of the message once pressed is not taken.
+(legal-request.raise-from-channel.r.who-may-let-it-stand), though the prototype lets anybody. In
+Slack it is a box, as it has fields and buttons, with a short title of 2 to 4 words, and its fields
+go one per line (legal-request.read-channel-ask.r.which-replies-go-in-a-box). What the card shows
+once Raise request is pressed is legal-request.raise-from-channel.r.the-card-shows-what-was-done.
 
 #### legal-request.raise-from-channel.r.a-no-raises-nothing · A person who declines raises nothing
 **If** the person who asked declines the confirm, **then the system shall** raise nothing.
@@ -295,6 +297,30 @@ sources:
 
 How it looks: Clavia answers a no, or a press of Not now, with Okay, I haven’t raised it. Ask again
 here any time.
+
+#### legal-request.raise-from-channel.r.the-card-shows-what-was-done · Raise request answers at once: the confirm card itself becomes the raised line, and the request-created message follows
+**When** the person who asked presses Raise request on the confirm in Slack, **the system shall** at once replace that same card in place, with no second message, by "Raised with legal by <their full name>.", and **shall** post the request-created message within a few seconds after it.
+
+```rule
+id: legal-request.raise-from-channel.r.the-card-shows-what-was-done
+ears: event
+uses: [legal-request.f.thread, legal-request.f.submitter]
+cases: [outside]
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+feature: feat.intake-channels.scope.the-confirm-shows-what-will-be-raised
+examples: [legal-request.raise-from-channel.x.priya-presses-raise-request]
+proofs: [proof.raise-request-turns-the-card-into-the-raised-line]
+sources:
+  - pm:request-2026-11-28-slack-message-formats.md "1. Raise request responds at once. The confirm card is replaced in place by"
+  - pm:request-2026-11-28-slack-message-formats.md "follows within a few seconds. (LB-1089, live)"
+```
+
+Until 2026-11-28 the book did not take the prototype's rewriting of the card once pressed. Not now is unchanged: its line is a reply
+(legal-request.raise-from-channel.r.a-no-raises-nothing). The name is the person's name, never their
+Slack handle (legal-request.raise-from-channel.r.what-the-request-holds).
 
 #### legal-request.raise-from-channel.r.an-unanswerable-question-waits-on-a-confirm · A question Clavia cannot answer is raised only after the person confirms
 **When** Clavia cannot answer a general ask and offers to raise it as a request, **the system shall** raise it only after the person who asked confirms, showing the title, type and details as for any confirm.
@@ -382,6 +408,20 @@ then:
   - nothing is raised, and Clavia replies "Okay, I haven’t raised it. Ask again here any time."
   - read back: the Intake list shows no request for that thread
 proof: none
+```
+
+```example
+id: legal-request.raise-from-channel.x.priya-presses-raise-request
+rules: [legal-request.raise-from-channel.r.the-card-shows-what-was-done]
+case: outside
+states: []
+given:
+  - Clavia's confirm card for an NDA with Acme is in Priya's thread in #deal-acme
+when: Priya presses Raise request
+then:
+  - at once, the card itself now reads Raised with legal by Priya Shah., with no fields and no buttons, and within a few seconds RQ-2140's request-created message follows it
+  - read back: the thread holds one confirm message, changed, and no second copy of it
+proof: proof.raise-request-turns-the-card-into-the-raised-line
 ```
 
 ```example
@@ -630,4 +670,3 @@ status: answered
 seen: pm:request-2026-11-21-slack-form-and-updates.md "Before raising, Clavia shows what it will raise: the title, type and the details it read."
 answer: the first option, Nishtha Sharma on 2026-11-21 - pm:answers.md "the ask's words as the detail, the type the reading found as one of the request types (Other when none fits), and the message's files as documents"
 ```
-

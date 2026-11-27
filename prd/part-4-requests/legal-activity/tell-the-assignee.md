@@ -161,7 +161,8 @@ How it looks in the prototypes: the header New assignment, then the request's nu
 bold, then Assigned by and the person's name, then the key details as labelled fields, then the
 Open in Clavia button (proto:slack-v2/slack.html "New assignment", proto:teams-v1/teams.html "New assignment").
 The button opens the request page in Clavia, where the assignee reads it because it is assigned to
-them (legal-request.r.who-may-read-a-request).
+them (legal-request.r.who-may-read-a-request). The Slack message is boxed: it has a header, fields
+and a button, and its fields go one per line (legal-request.read-channel-ask.r.which-replies-go-in-a-box).
 
 #### legal-activity.tell-the-assignee.r.which-key-details · Which key details the message shows
 **When** the assignment message is sent, **the system shall** show as its key details the request's type, who asked (From), the counterparty and the due date, leaving out a detail the request does not have.

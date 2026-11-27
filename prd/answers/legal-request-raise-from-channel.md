@@ -15,7 +15,7 @@ Each line names where its words come from. The action's own page is [part-4-requ
 - **Who may:** Channel (`actor.channel`).
 - **Started from:** Channel (outside); the action Read a channel ask, say what it is, and wait for the person to let it stand; the action Answer a general ask in the thread, and ask whether it did; the action Ask in the thread for what a contract request is missing, before the confirm.
 - **Where the code starts it:** `actor.channel`.
-- **Its own rules:** 14 (10 decided, 4 unknown).
+- **Its own rules:** 15 (11 decided, 4 unknown).
 - **Linked things it reaches:** 2 rows. **People part way through:** 0 rows.
 - **At a glance:** legal-request.l.submitter → keep; legal-request.l.templates → keep. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
 
@@ -98,6 +98,11 @@ When the same person asked the same thing a short while ago, it joins that reque
 - Status: decided.
 - Example legal-request.raise-from-channel.x.priya-declines: Given Clavia showed Priya what it will raise in #deal-acme. When Priya replies "no". Then nothing is raised, and Clavia replies "Okay, I haven’t raised it. Ask again here any time."; read back: the Intake list shows no request for that thread.
 - Example legal-request.raise-from-channel.x.the-confirm-shows-what-will-be-raised: Given Priya tagged the app in #deal-acme with "we need a mutual NDA with Acme before Friday's call, on their paper". When Clavia asks her to confirm. Then the thread shows "Here’s what I’ll raise with legal. Shall I send it?" with Request NDA with Acme, Type NDA, Counterparty Acme, Their paper, Due Friday and the details a mutual NDA with Acme before Friday's call, and the buttons Raise request and Not now; Priya confirms, and RQ-2140 is made with that title, type and details; read back: RQ-2140's page shows the title NDA with Acme, the type NDA and those details.
+
+#### legal-request.raise-from-channel.r.the-card-shows-what-was-done · Raise request answers at once: the confirm card itself becomes the raised line, and the request-created message follows
+**When** the person who asked presses Raise request on the confirm in Slack, **the system shall** at once replace that same card in place, with no second message, by "Raised with legal by <their full name>.", and **shall** post the request-created message within a few seconds after it.
+- Status: decided.
+- Example legal-request.raise-from-channel.x.priya-presses-raise-request: Given Clavia's confirm card for an NDA with Acme is in Priya's thread in #deal-acme. When Priya presses Raise request. Then at once, the card itself now reads Raised with legal by Priya Shah., with no fields and no buttons, and within a few seconds RQ-2140's request-created message follows it; read back: the thread holds one confirm message, changed, and no second copy of it.
 
 #### legal-request.raise-from-channel.r.an-unanswerable-question-waits-on-a-confirm · A question Clavia cannot answer is raised only after the person confirms
 **When** Clavia cannot answer a general ask and offers to raise it as a request, **the system shall** raise it only after the person who asked confirms, showing the title, type and details as for any confirm.

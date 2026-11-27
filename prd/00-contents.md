@@ -238,9 +238,9 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Add a person to a request's deal team, or take them off](part-4-requests/legal-activity/legal-intake-change-deal-team.md) | legal-activity.legal-intake-change-deal-team | action | draft | 6 | 0 | 7 |
 | [Change one field of a request](part-4-requests/legal-activity/legal-intake-update-field.md) | legal-activity.legal-intake-update-field | action | draft | 26 | 0 | 7 |
 | [Show what Clavia sends a person directly, and an @-mention of them, in their Teams Activity feed with a badge](part-4-requests/legal-activity/notify-teams-activity-feed.md) | legal-activity.notify-teams-activity-feed | action | draft | 5 | 0 | 2 |
-| [Post each update the requester view shows into the request's joined Slack thread or Teams conversation, or email it in the request's mail thread](part-4-requests/legal-activity/post-update-to-channel.md) | legal-activity.post-update-to-channel | action | draft | 14 | 3 | 6 |
-| [Send legal's reply to the asker out to the joined channel thread or mail](part-4-requests/legal-activity/send-reply-to-channel.md) | legal-activity.send-reply-to-channel | action | draft | 23 | 3 | 12 |
-| [Bring the asker's answer in a joined thread back into the request](part-4-requests/legal-activity/take-channel-reply.md) | legal-activity.take-channel-reply | action | draft | 19 | 2 | 11 |
+| [Post each update the requester view shows into the request's joined Slack thread or Teams conversation, or email it in the request's mail thread](part-4-requests/legal-activity/post-update-to-channel.md) | legal-activity.post-update-to-channel | action | draft | 15 | 3 | 6 |
+| [Send legal's reply to the asker out to the joined channel thread or mail](part-4-requests/legal-activity/send-reply-to-channel.md) | legal-activity.send-reply-to-channel | action | draft | 24 | 3 | 15 |
+| [Bring the asker's answer in a joined thread back into the request](part-4-requests/legal-activity/take-channel-reply.md) | legal-activity.take-channel-reply | action | draft | 23 | 2 | 14 |
 | [Tell a person in Slack and Teams that a request has been assigned to them](part-4-requests/legal-activity/tell-the-assignee.md) | legal-activity.tell-the-assignee | action | draft | 13 | 0 | 8 |
 | [Legal comment](part-4-requests/legal-comment/00-about.md) | legal-comment | thing | draft | 26 | 0 | 31 |
 | [Sync a comment with Word or Google Docs](part-4-requests/legal-comment/sync-comment.md) | legal-comment.sync-comment | action | draft | 20 | 4 | 19 |
@@ -269,7 +269,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Legal request](part-4-requests/legal-request/00-about.md) | legal-request | thing | draft | 65 | 1 | 84 |
 | [Answer an edit of the Teams post or Slack message that raised a request with a private note, and change nothing](part-4-requests/legal-request/answer-an-edited-post.md) | legal-request.answer-an-edited-post | action | draft | 7 | 1 | 3 |
 | [Answer a general ask in the thread, and ask whether it did](part-4-requests/legal-request/answer-channel-ask.md) | legal-request.answer-channel-ask | action | draft | 9 | 0 | 4 |
-| [Answer an ask for an update in the joined thread with who has the request and its status](part-4-requests/legal-request/answer-update-ask.md) | legal-request.answer-update-ask | action | draft | 14 | 0 | 7 |
+| [Answer an ask for an update in the joined thread with who has the request and its status](part-4-requests/legal-request/answer-update-ask.md) | legal-request.answer-update-ask | action | draft | 14 | 0 | 8 |
 | [Ask for the details when a mail to legal does not say what is needed](part-4-requests/legal-request/ask-for-mail-details.md) | legal-request.ask-for-mail-details | action | draft | 6 | 3 | 3 |
 | [Ask in the thread for what a contract request is missing, before the confirm](part-4-requests/legal-request/ask-for-missing-details.md) | legal-request.ask-for-missing-details | action | draft | 14 | 0 | 11 |
 | [Delete a request for good](part-4-requests/legal-request/delete.md) | legal-request.delete | action | draft | 7 | 0 | 3 |
@@ -280,15 +280,15 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Hear each new message on Outlook](part-4-requests/legal-request/listen-to-outlook.md) | legal-request.listen-to-outlook | action | draft | 3 | 3 | 2 |
 | [Hear each new message on Slack](part-4-requests/legal-request/listen-to-slack.md) | legal-request.listen-to-slack | action | draft | 4 | 3 | 1 |
 | [Hear each new message on Teams](part-4-requests/legal-request/listen-to-teams.md) | legal-request.listen-to-teams | action | draft | 3 | 2 | 0 |
-| [Match the sender of a channel ask to an app user](part-4-requests/legal-request/match-channel-sender.md) | legal-request.match-channel-sender | action | draft | 5 | 2 | 4 |
+| [Match the sender of a channel ask to an app user](part-4-requests/legal-request/match-channel-sender.md) | legal-request.match-channel-sender | action | draft | 6 | 2 | 4 |
 | [Notice a message in Slack, Teams or a mailbox that may be an ask for legal](part-4-requests/legal-request/notice-channel-ask.md) | legal-request.notice-channel-ask | action | draft | 10 | 2 | 7 |
 | [Offer two ways in when somebody asks Clavia to create a request without saying what it is for](part-4-requests/legal-request/offer-two-ways-to-ask.md) | legal-request.offer-two-ways-to-ask | action | draft | 9 | 0 | 4 |
-| [Open the Slack request form, from Slack's create shortcut or from Clavia's option](part-4-requests/legal-request/open-slack-form.md) | legal-request.open-slack-form | action | draft | 7 | 0 | 3 |
+| [Open the Slack request form, from Slack's create shortcut or from Clavia's option](part-4-requests/legal-request/open-slack-form.md) | legal-request.open-slack-form | action | draft | 8 | 0 | 3 |
 | [Open the request form inside Teams, from Clavia's option](part-4-requests/legal-request/open-teams-form.md) | legal-request.open-teams-form | action | draft | 3 | 0 | 1 |
 | [Post the one standard "request created" message, in the thread or in the form's direct message](part-4-requests/legal-request/post-request-created-message.md) | legal-request.post-request-created-message | action | draft | 18 | 1 | 6 |
-| [Raise a request from a channel ask, and reply in the thread with its number and link](part-4-requests/legal-request/raise-from-channel.md) | legal-request.raise-from-channel | action | draft | 14 | 4 | 6 |
+| [Raise a request from a channel ask, and reply in the thread with its number and link](part-4-requests/legal-request/raise-from-channel.md) | legal-request.raise-from-channel | action | draft | 15 | 4 | 6 |
 | [Raise a request from a mail to legal's shared address once the sender confirms](part-4-requests/legal-request/raise-from-mail.md) | legal-request.raise-from-mail | action | draft | 15 | 4 | 5 |
-| [Read a channel ask, say what it is, and wait for the person to let it stand](part-4-requests/legal-request/read-channel-ask.md) | legal-request.read-channel-ask | action | draft | 8 | 0 | 5 |
+| [Read a channel ask, say what it is, and wait for the person to let it stand](part-4-requests/legal-request/read-channel-ask.md) | legal-request.read-channel-ask | action | draft | 9 | 0 | 5 |
 | [Reply to a mail ask first, by its kind, and raise it once the sender confirms](part-4-requests/legal-request/reply-to-mail-ask.md) | legal-request.reply-to-mail-ask | action | draft | 4 | 0 | 4 |
 | [Send a Teams Reply in a 1:1 chat with Clavia to the request of the message it replies to](part-4-requests/legal-request/route-teams-chat-reply.md) | legal-request.route-teams-chat-reply | action | draft | 5 | 0 | 2 |
 | [Keep the channel thread on the request, so replies reach the asker](part-4-requests/legal-request/save-channel-thread.md) | legal-request.save-channel-thread | action | draft | 8 | 3 | 5 |
@@ -854,6 +854,14 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [The Word file shows every waiting suggestion as a tracked change, and the owner or a Legal Admin may settle them in Word](decisions/dec.2026-11-27.the-word-file-holds-every-waiting-suggestion.md) | dec.2026-11-27.the-word-file-holds-every-waiting-suggestion | decision | agreed | 0 | 0 | 0 |
 | [In Word, whatever Word lets a person do counts; Clavia enforces no Reviewing mode](decisions/dec.2026-11-27.word-is-trusted-as-it-is.md) | dec.2026-11-27.word-is-trusted-as-it-is | decision | agreed | 0 | 0 | 0 |
 | [Word mode needs the SharePoint connection; without it templates are edited in Clavia](decisions/dec.2026-11-27.word-mode-needs-sharepoint.md) | dec.2026-11-27.word-mode-needs-sharepoint | decision | agreed | 0 | 0 | 0 |
+| [A move back to New or Intake is posted in the Slack thread, and a reason given with a move goes on the same line](decisions/dec.2026-11-28.a-move-back-to-the-queue-is-posted-with-its-reason.md) | dec.2026-11-28.a-move-back-to-the-queue-is-posted-with-its-reason | decision | agreed | 0 | 0 | 0 |
+| [Anybody who asks for an update in a request's thread gets the same one status line](decisions/dec.2026-11-28.anybody-in-the-thread-gets-the-status-line.md) | dec.2026-11-28.anybody-in-the-thread-gets-the-status-line | decision | agreed | 0 | 0 | 0 |
+| [A file on legal's message goes with it on every source, Slack, Teams and the Outlook or Gmail reply](decisions/dec.2026-11-28.legals-file-goes-on-every-source.md) | dec.2026-11-28.legals-file-goes-on-every-source | decision | agreed | 0 | 0 | 0 |
+| [A file legal attaches to its message stays on that Activity line, is shown on the requester view, and is not a document of the request](decisions/dec.2026-11-28.legals-file-stays-on-its-activity-line.md) | dec.2026-11-28.legals-file-stays-on-its-activity-line | decision | agreed | 0 | 0 | 0 |
+| [Legal's message to the requester carries a file again, posted with it under "Message from <name>"](decisions/dec.2026-11-28.legals-message-carries-its-file.md) | dec.2026-11-28.legals-message-carries-its-file | decision | agreed | 0 | 0 | 0 |
+| [Nothing Clavia answers by itself goes on a request's Activity](decisions/dec.2026-11-28.nothing-clavia-answers-goes-on-activity.md) | dec.2026-11-28.nothing-clavia-answers-goes-on-activity | decision | agreed | 0 | 0 | 0 |
+| [Somebody other than the requester who replies in the thread is always added to the request, and gets a note only they see](decisions/dec.2026-11-28.someone-else-in-the-thread-is-always-added.md) | dec.2026-11-28.someone-else-in-the-thread-is-always-added | decision | agreed | 0 | 0 | 0 |
+| [In Teams too, somebody other than the requester who replies is added to the request, with a note only they see](decisions/dec.2026-11-28.teams-adds-someone-else-as-slack-does.md) | dec.2026-11-28.teams-adds-someone-else-as-slack-does | decision | agreed | 0 | 0 | 0 |
 
 ## conventions
 

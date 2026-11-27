@@ -60,9 +60,11 @@ sources:
 How it looks: one plain line, the request's number, who has it and its status, split by dots:
 RQ-2140 · With Sam · Negotiation. With no lawyer on it, the middle reads Unassigned
 (legal-request.answer-update-ask.r.who-has-it-when-nobody-does), her word, and not the prototype's.
+In Slack it has no box, no title and no button, since the thread already is the request
+(pm:request-2026-11-28-slack-message-formats.md "Inside the request's own thread: one plain line.").
 
-#### legal-request.answer-update-ask.r.adds-nothing · An ask for an update adds nothing to the request
-**When** the person who asked asks for an update in a joined thread, **the system shall** write nothing on the request, and **shall not** bring the ask in as a reply line.
+#### legal-request.answer-update-ask.r.adds-nothing · Nothing Clavia answers by itself is written on the request's Activity
+**When** Clavia answers by itself in a joined thread, an ask for an update, an ask for what the requester view does not show, or any other ask about the request it answers without legal, **the system shall** write nothing on the request's Activity, neither the ask nor its answer, and **shall not** bring the ask in as a reply line.
 
 ```rule
 id: legal-request.answer-update-ask.r.adds-nothing
@@ -71,13 +73,18 @@ uses: [legal-activity.f.ev]
 cases: [outside]
 states: []
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-11-28.nothing-clavia-answers-goes-on-activity
 questions: []
-examples: [legal-request.answer-update-ask.x.priya-asks-for-news]
-proofs: []
+examples: [legal-request.answer-update-ask.x.priya-asks-for-news, legal-request.answer-update-ask.x.priya-asks-what-legal-noted]
+proofs: [proof.nothing-clavia-answers-goes-on-activity]
 sources:
   - pm:request-2026-11-21-slack-form-and-updates.md "If the requester asks for an update, Clavia replies with who has the request and its status. Nothing is added to the request."
+  - pm:request-2026-11-28-slack-message-formats.md "10. Nothing Clavia answers itself goes on Activity."
+  - pm:request-2026-11-28-slack-message-formats.md "and asks for internal information too, not only update asks."
 ```
+
+Widened on 2026-11-28 from an ask for an update to everything Clavia answers by itself
+(dec.2026-11-28.nothing-clavia-answers-goes-on-activity).
 
 #### legal-request.answer-update-ask.r.reads-only-the-joined-request · It reads only the request joined to that thread
 **When** an ask for an update is answered, **the system shall** read only the one request whose thread map names that thread, and **shall** say nothing of any other request.
@@ -136,8 +143,8 @@ sources:
   - pm:answers.md "the lawyer's name or Unassigned, and the status as legal's list names it"
 ```
 
-#### legal-request.answer-update-ask.r.the-asker-and-the-deal-team-are-answered · Only the person who asked and the deal team are answered with the status
-**When** somebody other than the person who asked asks for an update in a joined thread, **the system shall** answer with the request's status only when they are on the request's deal team; somebody off it is offered to the deal team as legal-activity.take-channel-reply.r.a-writer-off-the-deal-team-is-offered-to-it says, and is not answered unless they are added.
+#### legal-request.answer-update-ask.r.the-asker-and-the-deal-team-are-answered · Anybody who asks in the request's thread gets the same status line
+**When** an ask for an update in a joined thread comes from anybody but its requester, **the system shall** give them the same one status line as the requester gets, on the deal team or not; no pop-up offers them to the deal team any more (legal-activity.take-channel-reply.r.someone-else-is-always-added).
 
 ```rule
 id: legal-request.answer-update-ask.r.the-asker-and-the-deal-team-are-answered
@@ -146,15 +153,22 @@ uses: [legal-request.f.submitter]
 cases: [who-may]
 states: []
 status: decided
-decision: dec.2026-11-21.another-writer-is-offered-to-the-deal-team
-questions: [q.legal-request-channel-who-else-writes-in-the-thread]
+decision: dec.2026-11-28.anybody-in-the-thread-gets-the-status-line
+questions: [q.legal-request-channel-who-else-writes-in-the-thread, q.legal-request-channel-someone-else-asks-for-an-update]
 level: edge
 examples: [legal-request.answer-update-ask.x.ken-asks-for-news, legal-request.answer-update-ask.x.priya-asks-for-news]
-proofs: []
+proofs: [proof.anybody-in-the-thread-gets-the-status-line]
 sources:
   - pm:request-2026-11-21-slack-form-and-updates.md "If the requester asks for an update, Clavia replies with who has the request and its status."
-  - pm:answers.md "show a pop up to add them to the deal team; if they are not added, their words do not count"
+  - pm:answers.md "the reply is added to the request as coming from them, and they get the note only they see"
+  - pm:answers.md "yes: anybody who asks in the request's thread gets the same one status line, as the Slack doc shows"
 ```
+
+Until 2026-11-28 somebody off the deal team was offered to it and not answered. Nishtha Sharma
+settled it on 2026-11-28 (dec.2026-11-28.anybody-in-the-thread-gets-the-status-line): anybody who
+asks gets the line, and the ask adds nothing (legal-request.answer-update-ask.r.adds-nothing). What
+the line may say is still held to the requester view
+(legal-request.answer-update-ask.r.only-the-requester-view-is-said-about-a-request).
 
 ### Added on 2026-11-23: what Clavia says about a request in Slack
 
@@ -215,7 +229,7 @@ sources:
   - pm:request-2026-11-23-what-clavia-shares-in-slack.md "If someone asks for confidential info in intake then they will get a message to view in clavia"
 ```
 
-Nothing is added to the request (legal-request.answer-update-ask.r.adds-nothing). What the message
+Nothing is written on the request's Activity, neither the ask nor the reply (legal-request.answer-update-ask.r.adds-nothing, dec.2026-11-28.nothing-clavia-answers-goes-on-activity). What the message
 says, and its link, is legal-request.answer-update-ask.r.what-the-view-in-clavia-message-says.
 
 #### legal-request.answer-update-ask.r.what-the-view-in-clavia-message-says · What the message to view it in Clavia says, and where its link goes
@@ -433,16 +447,16 @@ case: who-may
 states: []
 given:
   - RQ-2140 came from Priya's thread in #deal-acme
-when: Ken, who did not ask and is not on RQ-2140's deal team, writes "status?" in the thread, and nobody adds him to it
+when: Ken, who did not ask and is not on RQ-2140's deal team, writes "status?" in the thread
 then:
-  - Clavia does not reply with RQ-2140's status
-  - read back: the thread holds no status reply after Ken's line
+  - Clavia replies with the one status line, RQ-2140 · With Sam · In progress
+  - read back: RQ-2140's Activity tab gains no line from Ken's ask
 proof: none
 ```
 
 ```example
 id: legal-request.answer-update-ask.x.priya-asks-what-legal-noted
-rules: [legal-request.answer-update-ask.r.only-the-requester-view-is-said-about-a-request, legal-request.answer-update-ask.r.a-confidential-ask-is-pointed-to-clavia, legal-request.answer-update-ask.r.what-the-view-in-clavia-message-says]
+rules: [legal-request.answer-update-ask.r.only-the-requester-view-is-said-about-a-request, legal-request.answer-update-ask.r.a-confidential-ask-is-pointed-to-clavia, legal-request.answer-update-ask.r.what-the-view-in-clavia-message-says, legal-request.answer-update-ask.r.adds-nothing]
 case: outside-must-not-hold
 states: []
 given:
@@ -663,4 +677,18 @@ level: main
 who: the PM, Aashima Chopra
 status: answered
 answer: the first option, the recommended one, Aashima Chopra on 2026-11-24 - pm:answers.md "Keep it, as a link to the request in Clavia". Carried by dec.2026-11-24.the-view-in-clavia-email-keeps-its-link
+```
+
+```question
+id: q.legal-request-channel-someone-else-asks-for-an-update
+blocks: [legal-request.answer-update-ask.r.the-asker-and-the-deal-team-are-answered]
+ask: Since 2026-11-28 a reply from somebody other than the requester is always added to the request, and the deal-team pop-up is gone. Before, somebody off the deal team who asked for an update in the thread was not answered unless legal added them. Now, when somebody other than the requester asks "any update?" in the request's thread, are they told who has it and its status? The thread is in a channel they can already read.
+options: [yes: anybody who asks in the request's thread gets the same one status line, as the Slack doc shows | only the requester and the deal team get it; anybody else gets nothing | anybody else is told to ask the requester]
+recommended: yes: anybody who asks in the request's thread gets the same one status line, as the Slack doc shows
+default_if_no_answer: wait
+door: one-way
+level: edge
+who: the PM, Nishtha Sharma
+status: answered
+answer: the first option, the recommended one, Nishtha Sharma on 2026-11-28 - pm:answers.md "yes: anybody who asks in the request's thread gets the same one status line, as the Slack doc shows". Carried by dec.2026-11-28.anybody-in-the-thread-gets-the-status-line
 ```
