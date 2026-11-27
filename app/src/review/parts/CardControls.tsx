@@ -10,6 +10,8 @@ import {
 
 import { ADD_MODE_LABEL, APPLY_MODE_LABEL, APPLY_MODE_NOTE, APPLY_MODES, DEFAULT_APPLY_MODE, POSITION_FIELD_LABEL, POSITION_INSERT_LABEL } from '../labels'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import { useHostKind } from '@/documentHost/context'
+import { inHost } from '../logic/hostWords'
 import { isInsertionOnly, redlineForDisplay } from '../logic/buildRedline'
 import type { ApplyMode, ClauseSuggestion, RedlineSpan } from '../types'
 import ClauseMark from './ClauseMark'
@@ -95,17 +97,19 @@ export function PositionChip({
  * (LB-636): whether it can be undone. Shared by the review card's menu and the chat card's.
  */
 export function ApplyModeItem({ mode, onSelect, verb = 'Apply' }: { mode: ApplyMode; onSelect: () => void; verb?: 'Apply' | 'Add' }) {
+  // Google Docs calls a tracked change a suggestion (LB-1077): "Apply as suggestion" there, Word unchanged
+  const kind = useHostKind()
   return (
     <Tooltip>
       <TooltipTrigger asChild>
         <DropdownMenuItem className="word-cp-menu-row" onSelect={onSelect}>
           <span className="word-cp-menu-label">
-            <span className="word-cp-menu-text">{(verb === 'Add' ? ADD_MODE_LABEL : APPLY_MODE_LABEL)[mode]}</span>
+            <span className="word-cp-menu-text">{inHost((verb === 'Add' ? ADD_MODE_LABEL : APPLY_MODE_LABEL)[mode], kind)}</span>
           </span>
         </DropdownMenuItem>
       </TooltipTrigger>
       <TooltipContent align="start" className="word-cp-apply-note" collisionPadding={8} side="left" sideOffset={10}>
-        {APPLY_MODE_NOTE[mode]}
+        {inHost(APPLY_MODE_NOTE[mode], kind)}
       </TooltipContent>
     </Tooltip>
   )

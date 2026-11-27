@@ -43,7 +43,7 @@ google-docs-add-on.erase-a-run says.
 ## 2. Fields
 | id | name | stored as | type | required | personal | holds ids of | meaning | source |
 |---|---|---|---|---|---|---|---|---|
-| google-docs-add-on.f.scopes | Google scopes | n/a: kept by Google with the add-on, not by the app | list | yes | no | n/a: Google scope names, not ids of this book | what the add-on may reach in the person's Google account: the scopes the PM settles in q.google-docs-add-on-which-google-scopes (finding F-2026-11-27-923492) | pm:request-2026-11-26-google-docs-add-in.md "Create google doc add - in" |
+| google-docs-add-on.f.scopes | Google scopes | n/a: kept by Google with the add-on, not by the app | list | yes | no | n/a: Google scope names, not ids of this book | what the add-on may reach in the person's Google account: the `documents` scope and `script.container.ui`, as the PM settled in q.google-docs-add-on-which-google-scopes (dec.2026-11-27.the-google-docs-add-on-asks-for-the-documents-scope) | pm:request-2026-11-26-google-docs-add-in.md "Create google doc add - in" |
 | google-docs-add-on.f.menu-entry | menu entry | n/a: kept by Google with the add-on, not by the app | text | yes | no | n/a: words on a menu, not an id | the entry in Google Docs' add-on menu that opens the sidebar, named Clavia as the Word add-in is (q.google-docs-add-on-run-playbook-same-as-word) | pm:request-2026-11-26-google-docs-add-in.md "Create google doc add - in" |
 
 ## 3. States
@@ -120,8 +120,8 @@ sources:
   - pm:answers.md "only people with the Legal access role, checked on the server for every call, as on a request's document"
 ```
 
-#### google-docs-add-on.r.how-it-is-installed · How a company gets the add-on waits on the PM
-**The system shall** reach a company's Google Docs the way the PM settles in q.google-docs-add-on-install-route: published once by UnifyApps as an Unlisted Google Workspace Marketplace app (recommended), or deployed by each customer from its own Google Cloud project. A Private Marketplace app reaches only the publisher's own domain, so it cannot reach a customer (finding F-2026-11-26-369824).
+#### google-docs-add-on.r.how-it-is-installed · The add-on is a Private install in UnifyApps' own domain, for testing
+**The system shall** reach people in the publisher's own Google Workspace domain (`unifyapps.com`) as a Private Google Workspace Marketplace app, with no Google review, so the team can test it. A Private app reaches only the publisher's own domain (finding F-2026-11-26-369824); how a customer's domain gets the add-on is google-docs-add-on.r.how-customers-domains-get-it, which waits on the PM.
 
 ```rule
 id: google-docs-add-on.r.how-it-is-installed
@@ -129,16 +129,36 @@ ears: ubiquitous
 uses: [google-docs-add-on.f.scopes]
 cases: [outside]
 states: []
-status: unknown
+status: decided
+decision: dec.2026-11-27.the-google-docs-add-on-is-private-to-unifyapps-for-testing
 questions: [q.google-docs-add-on-install-route]
 examples: [google-docs-add-on.x.ana-opens-the-sidebar]
 proofs: []
 sources:
   - pm:request-2026-11-26-google-docs-add-in.md "Create google doc add - in"
+  - pm:answers.md "for internal testing now: Private, in the publisher's own Google Workspace domain"
 ```
 
-#### google-docs-add-on.r.what-it-may-reach-in-google · What the add-on may reach in Google waits on the PM
-**The system shall** ask Google for the scopes the PM settles in q.google-docs-add-on-which-google-scopes: the `documents` scope with `script.container.ui` (recommended), or only the open document and the sidebar, with suggestions, comments and accept taken out. The first answer's `drive.file` is not enough for the Docs API on the open Doc (finding F-2026-11-27-923492), and nothing wider is asked for until the PM answers again.
+#### google-docs-add-on.r.how-customers-domains-get-it · How a customer's domain gets the add-on waits on the PM
+**The system shall** reach a customer's Google Workspace domain the way the PM settles in q.google-docs-add-on-install-for-customers: published once by UnifyApps as an Unlisted Google Workspace Marketplace app (recommended), or deployed by each customer from its own Google Cloud project. Until then the add-on reaches only `unifyapps.com` (google-docs-add-on.r.how-it-is-installed).
+
+```rule
+id: google-docs-add-on.r.how-customers-domains-get-it
+ears: ubiquitous
+uses: [google-docs-add-on.f.scopes]
+cases: [outside]
+states: []
+level: edge
+status: unknown
+questions: [q.google-docs-add-on-install-for-customers]
+examples: [google-docs-add-on.x.acme-waits-for-the-add-on]
+proofs: []
+sources:
+  - pm:answers.md "how customers' domains get it waits"
+```
+
+#### google-docs-add-on.r.what-it-may-reach-in-google · The add-on asks Google for the documents scope and the sidebar
+**The system shall** ask Google for the `documents` scope (every Google Doc the person can open) and `script.container.ui` (the sidebar), and for no wider scope, because Apply as a suggestion, Apply with comment, anchored comments and the other side's suggestions go through the Docs API. `drive.file` with `documents.currentonly` is not enough for the Docs API on the open Doc (finding F-2026-11-27-923492).
 
 ```rule
 id: google-docs-add-on.r.what-it-may-reach-in-google
@@ -146,12 +166,14 @@ ears: ubiquitous
 uses: [google-docs-add-on.f.scopes]
 cases: [outside]
 states: []
-status: unknown
+status: decided
+decision: dec.2026-11-27.the-google-docs-add-on-asks-for-the-documents-scope
 questions: [q.google-docs-add-on-which-google-scopes]
 examples: [google-docs-add-on.x.ana-opens-the-sidebar]
 proofs: []
 sources:
   - pm:request-2026-11-26-google-docs-add-in.md "Create google doc add - in"
+  - pm:answers.md "the `documents` scope (every Google Doc the person can open) with `script.container.ui`: the core features need it"
 ```
 
 #### google-docs-add-on.r.google-may-frame-the-app · Google's pages may frame the app, app-wide
@@ -203,6 +225,19 @@ when: Ana picks Clavia in the add-on menu
 then:
   - the Clavia sidebar opens beside the NDA and asks her to sign in
   - read back: closing and opening the document again shows Clavia still in the add-on menu
+proof: none
+```
+
+```example
+id: google-docs-add-on.x.acme-waits-for-the-add-on
+rules: [google-docs-add-on.r.how-customers-domains-get-it]
+case: outside
+states: []
+given:
+  - Acme is a customer, and its Google Workspace domain is not `unifyapps.com`
+when: Acme's Google Workspace admin looks for Clavia to install it for Acme's people
+then:
+  - the Private install does not reach Acme's domain, and how Acme gets the add-on waits on q.google-docs-add-on-install-for-customers
 proof: none
 ```
 
@@ -278,6 +313,20 @@ default_if_no_answer: wait
 door: one-way
 level: main
 who: [product]
+status: answered
+answer: in his own words, Vinay Khatri on 2026-11-27 - pm:answers.md "for internal testing now: Private, in the publisher's own Google Workspace domain" (dec.2026-11-27.the-google-docs-add-on-is-private-to-unifyapps-for-testing); customers' domains are q.google-docs-add-on-install-for-customers
+```
+
+```question
+id: q.google-docs-add-on-install-for-customers
+blocks: [google-docs-add-on.r.how-customers-domains-get-it]
+ask: The add-on is a Private install in `unifyapps.com` for testing (dec.2026-11-27.the-google-docs-add-on-is-private-to-unifyapps-for-testing). A Private Marketplace app reaches only the publisher's own domain (finding F-2026-11-26-369824). How does a customer's Google Workspace domain get it? Unlisted is published once by UnifyApps, is not found by searching the Marketplace, and is installed by link or by each customer's Google Workspace admin for their domain; it needs Google's OAuth verification of the `documents` scope and a Marketplace review. Customer-hosted means each customer deploys the add-on from its own Google Cloud project, Private to its own domain, with no Google review, but each customer runs and updates its own copy.
+options: [Unlisted: UnifyApps publishes it once as an Unlisted Marketplace app, after Google's OAuth verification and Marketplace review, and each customer's Google Workspace admin installs it for their domain; customer-hosted: each customer deploys it from its own Google Cloud project, Private to its own domain; a public Google Workspace Marketplace listing, after Google's verification]
+recommended: Unlisted: UnifyApps publishes it once as an Unlisted Marketplace app, after Google's OAuth verification and Marketplace review, and each customer's Google Workspace admin installs it for their domain
+default_if_no_answer: wait
+door: one-way
+level: edge
+who: [product]
 status: open
 ```
 
@@ -291,7 +340,8 @@ default_if_no_answer: wait
 door: one-way
 level: main
 who: [product]
-status: open
+status: answered
+answer: the recommended option, Vinay Khatri on 2026-11-27 ("okay go with it") - pm:answers.md "the `documents` scope (every Google Doc the person can open) with `script.container.ui`: the core features need it" (dec.2026-11-27.the-google-docs-add-on-asks-for-the-documents-scope)
 ```
 
 ```question

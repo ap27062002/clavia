@@ -10,6 +10,7 @@ import { platformReason } from "@/routes/platformReason";
 import { isWordPane, signInWithDialog } from "@/word/office";
 import { resolveReturnTo, wordLanding } from "@/routes/returnTo";
 import WordSignIn from "@/word/WordSignIn";
+import GoogleDocsSignIn, { isGoogleDocsPane } from "@/gdocs/signIn/GoogleDocsSignIn";
 
 // Login route — a template translation of the UnifyApps "login" interface page.
 //
@@ -209,6 +210,23 @@ export default function Login() {
     startedDialogLogin.current = true;
     submitLogin({ type: "sso", identityProviderId: idp, returnTo });
   }, [ssoIdps, submitLogin, returnTo]);
+
+  // The Google Docs sidebar's own sign-in screen (LB-1077): the Word pane's, with every sign-in in
+  // a pop-up, since the sidebar is a frame where the session cookie is a third-party one.
+  if (isGoogleDocsPane() && !wordDialogIdp()) {
+    return isLoading ? (
+      <main className="flex min-h-screen items-center justify-center">
+        <AuthLoading />
+      </main>
+    ) : (
+      <GoogleDocsSignIn
+        passwordProvider={passwordIdp}
+        otpProvider={otpIdp}
+        ssoProviders={ssoIdps}
+        error={isError ? errorMessage : undefined}
+      />
+    );
+  }
 
   if (wordScreen && !isLoading) {
     return (

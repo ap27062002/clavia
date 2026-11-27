@@ -1,0 +1,1202 @@
+{
+ "slice": "slice.google-docs-add-on-sidebar",
+ "book": "prd",
+ "inventory": "prd-work/inventory-2026-11-27/inventory.json",
+ "made_at": "2026-11-27T09:02:49Z",
+ "seeds": [
+  "google-docs-add-on",
+  "google-docs-add-on.sign-in",
+  "google-docs-add-on.run-playbook",
+  "google-docs-add-on.apply-suggestion",
+  "google-docs-add-on.undo-suggestion",
+  "google-docs-add-on.settle-their-suggestion",
+  "google-docs-add-on.refine-suggestion",
+  "google-docs-add-on.ask-clavia",
+  "google-docs-add-on.erase-a-run"
+ ],
+ "rows": [
+  {
+   "id": "google-docs-add-on",
+   "kind": "thing",
+   "page": "part-7-contracts/google-docs-add-on/00-about.md",
+   "why": [
+    "seed",
+    "thing of a seed"
+   ]
+  },
+  {
+   "id": "google-docs-add-on.apply-suggestion",
+   "kind": "action",
+   "page": "part-7-contracts/google-docs-add-on/apply-suggestion.md",
+   "why": [
+    "seed",
+    "seed action"
+   ]
+  },
+  {
+   "id": "google-docs-add-on.apply-suggestion.k.copy",
+   "kind": "case",
+   "page": "part-7-contracts/google-docs-add-on/apply-suggestion.md",
+   "why": [
+    "row of google-docs-add-on.apply-suggestion"
+   ]
+  },
+  {
+   "id": "google-docs-add-on.apply-suggestion.k.deleted-link",
+   "kind": "case",
+   "page": "part-7-contracts/google-docs-add-on/apply-suggestion.md",
+   "why": [
+    "row of google-docs-add-on.apply-suggestion"
+   ]
+  },
+  {
+   "id": "google-docs-add-on.apply-suggestion.k.empty-input",
+   "kind": "case",
+   "page": "part-7-contracts/google-docs-add-on/apply-suggestion.md",
+   "why": [
+    "row of google-docs-add-on.apply-suggestion"
+   ]
+  },
+  {
+   "id": "google-docs-add-on.apply-suggestion.k.input-while-busy",
+   "kind": "case",
+   "page": "part-7-contracts/google-docs-add-on/apply-suggestion.md",
+   "why": [
+    "row of google-docs-add-on.apply-suggestion"
+   ]
+  },
+  {
+   "id": "google-docs-add-on.apply-suggestion.k.outside",
+   "kind": "case",
+   "page": "part-7-contracts/google-docs-add-on/apply-suggestion.md",
+   "why": [
+    "row of google-docs-add-on.apply-suggestion"
+   ]
+  },
+  {
+   "id": "google-docs-add-on.apply-suggestion.k.outside-must-not-hold",
+   "kind": "case",
+   "page": "part-7-contracts/google-docs-add-on/apply-suggestion.md",
+   "why": [
+    "row of google-docs-add-on.apply-suggestion"
+   ]
+  },
+  {
+   "id": "google-docs-add-on.apply-suggestion.k.outside-value",
+   "kind": "case",
+   "page": "part-7-contracts/google-docs-add-on/apply-suggestion.md",
+   "why": [
+    "row of google-docs-add-on.apply-suggestion"
+   ]
+  },
+  {
+   "id": "google-docs-add-on.apply-suggestion.k.read-cap",
+   "kind": "case",
+   "page": "part-7-contracts/google-docs-add-on/apply-suggestion.md",
+   "why": [
+    "row of google-docs-add-on.apply-suggestion"
+   ]
+  },
+  {
+   "id": "google-docs-add-on.apply-suggestion.k.same-time",
+   "kind": "case",
+   "page": "part-7-contracts/google-docs-add-on/apply-suggestion.md",
+   "why": [
+    "row of google-docs-add-on.apply-suggestion"
+   ]
+  },
+  {
+   "id": "google-docs-add-on.apply-suggestion.k.server-check",
+   "kind": "case",
+   "page": "part-7-contracts/google-docs-add-on/apply-suggestion.md",
+   "why": [
+    "row of google-docs-add-on.apply-suggestion"
+   ]
+  },
+  {
+   "id": "google-docs-add-on.apply-suggestion.k.time",
+   "kind": "case",
+   "page": "part-7-contracts/google-docs-add-on/apply-suggestion.md",
+   "why": [
+    "row of google-docs-add-on.apply-suggestion"
+   ]
+  },
+  {
+   "id": "google-docs-add-on.apply-suggestion.k.who-may",
+   "kind": "case",
+   "page": "part-7-contracts/google-docs-add-on/apply-suggestion.md",
+   "why": [
+    "row of google-docs-add-on.apply-suggestion"
+   ]
+  },
+  {
+   "id": "google-docs-add-on.apply-suggestion.r.a-changed-clause-is-refused",
+   "kind": "rule",
+   "page": "part-7-contracts/google-docs-add-on/apply-suggestion.md",
+   "why": [
+    "row of google-docs-add-on.apply-suggestion"
+   ]
+  },
+  {
+   "id": "google-docs-add-on.apply-suggestion.r.add-a-missing-clause",
+   "kind": "rule",
+   "page": "part-7-contracts/google-docs-add-on/apply-suggestion.md",
+   "why": [
+    "row of google-docs-add-on.apply-suggestion"
+   ]
+  },
+  {
+   "id": "google-docs-add-on.apply-suggestion.r.add-comment-on-an-applied-clause",
+   "kind": "rule",
+   "page": "part-7-contracts/google-docs-add-on/apply-suggestion.md",
+   "why": [
+    "row of google-docs-add-on.apply-suggestion"
+   ]
+  },
+  {
+   "id": "google-docs-add-on.apply-suggestion.r.three-ways-to-apply",
+   "kind": "rule",
+   "page": "part-7-contracts/google-docs-add-on/apply-suggestion.md",
+   "why": [
+    "row of google-docs-add-on.apply-suggestion"
+   ]
+  },
+  {
+   "id": "google-docs-add-on.apply-suggestion.r.under-whose-name",
+   "kind": "rule",
+   "page": "part-7-contracts/google-docs-add-on/apply-suggestion.md",
+   "why": [
+    "row of google-docs-add-on.apply-suggestion"
+   ]
+  },
+  {
+   "id": "google-docs-add-on.apply-suggestion.r.where-a-suggestion-is-not-allowed",
+   "kind": "rule",
+   "page": "part-7-contracts/google-docs-add-on/apply-suggestion.md",
+   "why": [
+    "row of google-docs-add-on.apply-suggestion"
+   ]
+  },
+  {
+   "id": "google-docs-add-on.ask-clavia",
+   "kind": "action",
+   "page": "part-7-contracts/google-docs-add-on/ask-clavia.md",
+   "why": [
+    "seed",
+    "seed action"
+   ]
+  },
+  {
+   "id": "google-docs-add-on.ask-clavia.k.copy",
+   "kind": "case",
+   "page": "part-7-contracts/google-docs-add-on/ask-clavia.md",
+   "why": [
+    "row of google-docs-add-on.ask-clavia"
+   ]
+  },
+  {
+   "id": "google-docs-add-on.ask-clavia.k.deleted-link",
+   "kind": "case",
+   "page": "part-7-contracts/google-docs-add-on/ask-clavia.md",
+   "why": [
+    "row of google-docs-add-on.ask-clavia"
+   ]
+  },
+  {
+   "id": "google-docs-add-on.ask-clavia.k.empty-input",
+   "kind": "case",
+   "page": "part-7-contracts/google-docs-add-on/ask-clavia.md",
+   "why": [
+    "row of google-docs-add-on.ask-clavia"
+   ]
+  },
+  {
+   "id": "google-docs-add-on.ask-clavia.k.input-while-busy",
+   "kind": "case",
+   "page": "part-7-contracts/google-docs-add-on/ask-clavia.md",
+   "why": [
+    "row of google-docs-add-on.ask-clavia"
+   ]
+  },
+  {
+   "id": "google-docs-add-on.ask-clavia.k.outside",
+   "kind": "case",
+   "page": "part-7-contracts/google-docs-add-on/ask-clavia.md",
+   "why": [
+    "row of google-docs-add-on.ask-clavia"
+   ]
+  },
+  {
+   "id": "google-docs-add-on.ask-clavia.k.same-time",
+   "kind": "case",
+   "page": "part-7-contracts/google-docs-add-on/ask-clavia.md",
+   "why": [
+    "row of google-docs-add-on.ask-clavia"
+   ]
+  },
+  {
+   "id": "google-docs-add-on.ask-clavia.k.server-check",
+   "kind": "case",
+   "page": "part-7-contracts/google-docs-add-on/ask-clavia.md",
+   "why": [
+    "row of google-docs-add-on.ask-clavia"
+   ]
+  },
+  {
+   "id": "google-docs-add-on.ask-clavia.k.time",
+   "kind": "case",
+   "page": "part-7-contracts/google-docs-add-on/ask-clavia.md",
+   "why": [
+    "row of google-docs-add-on.ask-clavia"
+   ]
+  },
+  {
+   "id": "google-docs-add-on.ask-clavia.k.who-may",
+   "kind": "case",
+   "page": "part-7-contracts/google-docs-add-on/ask-clavia.md",
+   "why": [
+    "row of google-docs-add-on.ask-clavia"
+   ]
+  },
+  {
+   "id": "google-docs-add-on.ask-clavia.r.a-document-tool-that-fails-or-stalls",
+   "kind": "rule",
+   "page": "part-7-contracts/google-docs-add-on/ask-clavia.md",
+   "why": [
+    "row of google-docs-add-on.ask-clavia"
+   ]
+  },
+  {
+   "id": "google-docs-add-on.ask-clavia.r.clavia-answers-from-the-google-doc",
+   "kind": "rule",
+   "page": "part-7-contracts/google-docs-add-on/ask-clavia.md",
+   "why": [
+    "row of google-docs-add-on.ask-clavia"
+   ]
+  },
+  {
+   "id": "google-docs-add-on.ask-clavia.r.edits-come-as-clause-cards",
+   "kind": "rule",
+   "page": "part-7-contracts/google-docs-add-on/ask-clavia.md",
+   "why": [
+    "row of google-docs-add-on.ask-clavia"
+   ]
+  },
+  {
+   "id": "google-docs-add-on.ask-clavia.r.the-word-ask-tabs-way",
+   "kind": "rule",
+   "page": "part-7-contracts/google-docs-add-on/ask-clavia.md",
+   "why": [
+    "row of google-docs-add-on.ask-clavia"
+   ]
+  },
+  {
+   "id": "google-docs-add-on.ask-clavia.r.what-the-document-text-is-sent-to",
+   "kind": "rule",
+   "page": "part-7-contracts/google-docs-add-on/ask-clavia.md",
+   "why": [
+    "row of google-docs-add-on.ask-clavia"
+   ]
+  },
+  {
+   "id": "google-docs-add-on.ask-clavia.r.where-the-chat-is-kept",
+   "kind": "rule",
+   "page": "part-7-contracts/google-docs-add-on/ask-clavia.md",
+   "why": [
+    "row of google-docs-add-on.ask-clavia"
+   ]
+  },
+  {
+   "id": "google-docs-add-on.ask-clavia.r.who-may-ask",
+   "kind": "rule",
+   "page": "part-7-contracts/google-docs-add-on/ask-clavia.md",
+   "why": [
+    "row of google-docs-add-on.ask-clavia"
+   ]
+  },
+  {
+   "id": "google-docs-add-on.erase-a-run",
+   "kind": "action",
+   "page": "part-7-contracts/google-docs-add-on/erase-a-run.md",
+   "why": [
+    "seed",
+    "seed action"
+   ]
+  },
+  {
+   "id": "google-docs-add-on.erase-a-run.k.copy",
+   "kind": "case",
+   "page": "part-7-contracts/google-docs-add-on/erase-a-run.md",
+   "why": [
+    "row of google-docs-add-on.erase-a-run"
+   ]
+  },
+  {
+   "id": "google-docs-add-on.erase-a-run.k.deleted-link",
+   "kind": "case",
+   "page": "part-7-contracts/google-docs-add-on/erase-a-run.md",
+   "why": [
+    "row of google-docs-add-on.erase-a-run"
+   ]
+  },
+  {
+   "id": "google-docs-add-on.erase-a-run.k.empty-input",
+   "kind": "case",
+   "page": "part-7-contracts/google-docs-add-on/erase-a-run.md",
+   "why": [
+    "row of google-docs-add-on.erase-a-run"
+   ]
+  },
+  {
+   "id": "google-docs-add-on.erase-a-run.k.outside",
+   "kind": "case",
+   "page": "part-7-contracts/google-docs-add-on/erase-a-run.md",
+   "why": [
+    "row of google-docs-add-on.erase-a-run"
+   ]
+  },
+  {
+   "id": "google-docs-add-on.erase-a-run.k.read-cap",
+   "kind": "case",
+   "page": "part-7-contracts/google-docs-add-on/erase-a-run.md",
+   "why": [
+    "row of google-docs-add-on.erase-a-run"
+   ]
+  },
+  {
+   "id": "google-docs-add-on.erase-a-run.k.same-time",
+   "kind": "case",
+   "page": "part-7-contracts/google-docs-add-on/erase-a-run.md",
+   "why": [
+    "row of google-docs-add-on.erase-a-run"
+   ]
+  },
+  {
+   "id": "google-docs-add-on.erase-a-run.k.server-check",
+   "kind": "case",
+   "page": "part-7-contracts/google-docs-add-on/erase-a-run.md",
+   "why": [
+    "row of google-docs-add-on.erase-a-run"
+   ]
+  },
+  {
+   "id": "google-docs-add-on.erase-a-run.k.time",
+   "kind": "case",
+   "page": "part-7-contracts/google-docs-add-on/erase-a-run.md",
+   "why": [
+    "row of google-docs-add-on.erase-a-run"
+   ]
+  },
+  {
+   "id": "google-docs-add-on.erase-a-run.k.who-may",
+   "kind": "case",
+   "page": "part-7-contracts/google-docs-add-on/erase-a-run.md",
+   "why": [
+    "row of google-docs-add-on.erase-a-run"
+   ]
+  },
+  {
+   "id": "google-docs-add-on.erase-a-run.r.after-90-days-with-no-run",
+   "kind": "rule",
+   "page": "part-7-contracts/google-docs-add-on/erase-a-run.md",
+   "why": [
+    "row of google-docs-add-on.erase-a-run"
+   ]
+  },
+  {
+   "id": "google-docs-add-on.erase-a-run.r.when-the-readers-account-is-removed",
+   "kind": "rule",
+   "page": "part-7-contracts/google-docs-add-on/erase-a-run.md",
+   "why": [
+    "row of google-docs-add-on.erase-a-run"
+   ]
+  },
+  {
+   "id": "google-docs-add-on.history.run",
+   "kind": "history",
+   "page": "part-7-contracts/google-docs-add-on/00-about.md",
+   "why": [
+    "history rule of google-docs-add-on",
+    "history row written by google-docs-add-on.run-playbook",
+    "history row written by google-docs-add-on.apply-suggestion",
+    "history row written by google-docs-add-on.undo-suggestion",
+    "history row written by google-docs-add-on.settle-their-suggestion"
+   ]
+  },
+  {
+   "id": "google-docs-add-on.keep.a-run-and-the-document-text",
+   "kind": "keep",
+   "page": "part-7-contracts/google-docs-add-on/00-about.md",
+   "why": [
+    "keep rule of google-docs-add-on"
+   ]
+  },
+  {
+   "id": "google-docs-add-on.refine-suggestion",
+   "kind": "action",
+   "page": "part-7-contracts/google-docs-add-on/refine-suggestion.md",
+   "why": [
+    "seed",
+    "seed action"
+   ]
+  },
+  {
+   "id": "google-docs-add-on.refine-suggestion.k.copy",
+   "kind": "case",
+   "page": "part-7-contracts/google-docs-add-on/refine-suggestion.md",
+   "why": [
+    "row of google-docs-add-on.refine-suggestion"
+   ]
+  },
+  {
+   "id": "google-docs-add-on.refine-suggestion.k.deleted-link",
+   "kind": "case",
+   "page": "part-7-contracts/google-docs-add-on/refine-suggestion.md",
+   "why": [
+    "row of google-docs-add-on.refine-suggestion"
+   ]
+  },
+  {
+   "id": "google-docs-add-on.refine-suggestion.k.empty-input",
+   "kind": "case",
+   "page": "part-7-contracts/google-docs-add-on/refine-suggestion.md",
+   "why": [
+    "row of google-docs-add-on.refine-suggestion"
+   ]
+  },
+  {
+   "id": "google-docs-add-on.refine-suggestion.k.outside",
+   "kind": "case",
+   "page": "part-7-contracts/google-docs-add-on/refine-suggestion.md",
+   "why": [
+    "row of google-docs-add-on.refine-suggestion"
+   ]
+  },
+  {
+   "id": "google-docs-add-on.refine-suggestion.k.read-cap",
+   "kind": "case",
+   "page": "part-7-contracts/google-docs-add-on/refine-suggestion.md",
+   "why": [
+    "row of google-docs-add-on.refine-suggestion"
+   ]
+  },
+  {
+   "id": "google-docs-add-on.refine-suggestion.k.same-time",
+   "kind": "case",
+   "page": "part-7-contracts/google-docs-add-on/refine-suggestion.md",
+   "why": [
+    "row of google-docs-add-on.refine-suggestion"
+   ]
+  },
+  {
+   "id": "google-docs-add-on.refine-suggestion.k.server-check",
+   "kind": "case",
+   "page": "part-7-contracts/google-docs-add-on/refine-suggestion.md",
+   "why": [
+    "row of google-docs-add-on.refine-suggestion"
+   ]
+  },
+  {
+   "id": "google-docs-add-on.refine-suggestion.k.time",
+   "kind": "case",
+   "page": "part-7-contracts/google-docs-add-on/refine-suggestion.md",
+   "why": [
+    "row of google-docs-add-on.refine-suggestion"
+   ]
+  },
+  {
+   "id": "google-docs-add-on.refine-suggestion.k.who-may",
+   "kind": "case",
+   "page": "part-7-contracts/google-docs-add-on/refine-suggestion.md",
+   "why": [
+    "row of google-docs-add-on.refine-suggestion"
+   ]
+  },
+  {
+   "id": "google-docs-add-on.refine-suggestion.r.edit-with-ai-rewrites-the-card",
+   "kind": "rule",
+   "page": "part-7-contracts/google-docs-add-on/refine-suggestion.md",
+   "why": [
+    "row of google-docs-add-on.refine-suggestion"
+   ]
+  },
+  {
+   "id": "google-docs-add-on.run-playbook",
+   "kind": "action",
+   "page": "part-7-contracts/google-docs-add-on/run-playbook.md",
+   "why": [
+    "seed",
+    "seed action"
+   ]
+  },
+  {
+   "id": "google-docs-add-on.run-playbook.k.copy",
+   "kind": "case",
+   "page": "part-7-contracts/google-docs-add-on/run-playbook.md",
+   "why": [
+    "row of google-docs-add-on.run-playbook"
+   ]
+  },
+  {
+   "id": "google-docs-add-on.run-playbook.k.deleted-link",
+   "kind": "case",
+   "page": "part-7-contracts/google-docs-add-on/run-playbook.md",
+   "why": [
+    "row of google-docs-add-on.run-playbook"
+   ]
+  },
+  {
+   "id": "google-docs-add-on.run-playbook.k.empty-input",
+   "kind": "case",
+   "page": "part-7-contracts/google-docs-add-on/run-playbook.md",
+   "why": [
+    "row of google-docs-add-on.run-playbook"
+   ]
+  },
+  {
+   "id": "google-docs-add-on.run-playbook.k.input-while-busy",
+   "kind": "case",
+   "page": "part-7-contracts/google-docs-add-on/run-playbook.md",
+   "why": [
+    "row of google-docs-add-on.run-playbook"
+   ]
+  },
+  {
+   "id": "google-docs-add-on.run-playbook.k.outside",
+   "kind": "case",
+   "page": "part-7-contracts/google-docs-add-on/run-playbook.md",
+   "why": [
+    "row of google-docs-add-on.run-playbook"
+   ]
+  },
+  {
+   "id": "google-docs-add-on.run-playbook.k.outside-must-not-hold",
+   "kind": "case",
+   "page": "part-7-contracts/google-docs-add-on/run-playbook.md",
+   "why": [
+    "row of google-docs-add-on.run-playbook"
+   ]
+  },
+  {
+   "id": "google-docs-add-on.run-playbook.k.outside-value",
+   "kind": "case",
+   "page": "part-7-contracts/google-docs-add-on/run-playbook.md",
+   "why": [
+    "row of google-docs-add-on.run-playbook"
+   ]
+  },
+  {
+   "id": "google-docs-add-on.run-playbook.k.read-cap",
+   "kind": "case",
+   "page": "part-7-contracts/google-docs-add-on/run-playbook.md",
+   "why": [
+    "row of google-docs-add-on.run-playbook"
+   ]
+  },
+  {
+   "id": "google-docs-add-on.run-playbook.k.same-time",
+   "kind": "case",
+   "page": "part-7-contracts/google-docs-add-on/run-playbook.md",
+   "why": [
+    "row of google-docs-add-on.run-playbook"
+   ]
+  },
+  {
+   "id": "google-docs-add-on.run-playbook.k.server-check",
+   "kind": "case",
+   "page": "part-7-contracts/google-docs-add-on/run-playbook.md",
+   "why": [
+    "row of google-docs-add-on.run-playbook"
+   ]
+  },
+  {
+   "id": "google-docs-add-on.run-playbook.k.time",
+   "kind": "case",
+   "page": "part-7-contracts/google-docs-add-on/run-playbook.md",
+   "why": [
+    "row of google-docs-add-on.run-playbook"
+   ]
+  },
+  {
+   "id": "google-docs-add-on.run-playbook.k.who-may",
+   "kind": "case",
+   "page": "part-7-contracts/google-docs-add-on/run-playbook.md",
+   "why": [
+    "row of google-docs-add-on.run-playbook"
+   ]
+  },
+  {
+   "id": "google-docs-add-on.run-playbook.r.a-long-run-is-heard-clause-by-clause",
+   "kind": "rule",
+   "page": "part-7-contracts/google-docs-add-on/run-playbook.md",
+   "why": [
+    "row of google-docs-add-on.run-playbook"
+   ]
+  },
+  {
+   "id": "google-docs-add-on.run-playbook.r.a-run-checks-the-document-as-word-does",
+   "kind": "rule",
+   "page": "part-7-contracts/google-docs-add-on/run-playbook.md",
+   "why": [
+    "row of google-docs-add-on.run-playbook"
+   ]
+  },
+  {
+   "id": "google-docs-add-on.run-playbook.r.go-to-clause",
+   "kind": "rule",
+   "page": "part-7-contracts/google-docs-add-on/run-playbook.md",
+   "why": [
+    "row of google-docs-add-on.run-playbook"
+   ]
+  },
+  {
+   "id": "google-docs-add-on.run-playbook.r.no-playbook-to-run",
+   "kind": "rule",
+   "page": "part-7-contracts/google-docs-add-on/run-playbook.md",
+   "why": [
+    "row of google-docs-add-on.run-playbook"
+   ]
+  },
+  {
+   "id": "google-docs-add-on.run-playbook.r.one-run-at-a-time-in-a-sidebar",
+   "kind": "rule",
+   "page": "part-7-contracts/google-docs-add-on/run-playbook.md",
+   "why": [
+    "row of google-docs-add-on.run-playbook"
+   ]
+  },
+  {
+   "id": "google-docs-add-on.run-playbook.r.the-document-cannot-be-read",
+   "kind": "rule",
+   "page": "part-7-contracts/google-docs-add-on/run-playbook.md",
+   "why": [
+    "row of google-docs-add-on.run-playbook"
+   ]
+  },
+  {
+   "id": "google-docs-add-on.run-playbook.r.the-word-panes-list-extras",
+   "kind": "rule",
+   "page": "part-7-contracts/google-docs-add-on/run-playbook.md",
+   "why": [
+    "row of google-docs-add-on.run-playbook"
+   ]
+  },
+  {
+   "id": "google-docs-add-on.run-playbook.r.what-the-document-text-is-sent-to",
+   "kind": "rule",
+   "page": "part-7-contracts/google-docs-add-on/run-playbook.md",
+   "why": [
+    "row of google-docs-add-on.run-playbook"
+   ]
+  },
+  {
+   "id": "google-docs-add-on.run-playbook.r.where-a-run-is-kept",
+   "kind": "rule",
+   "page": "part-7-contracts/google-docs-add-on/run-playbook.md",
+   "why": [
+    "row of google-docs-add-on.run-playbook"
+   ]
+  },
+  {
+   "id": "google-docs-add-on.settle-their-suggestion",
+   "kind": "action",
+   "page": "part-7-contracts/google-docs-add-on/settle-their-suggestion.md",
+   "why": [
+    "seed",
+    "seed action"
+   ]
+  },
+  {
+   "id": "google-docs-add-on.settle-their-suggestion.k.copy",
+   "kind": "case",
+   "page": "part-7-contracts/google-docs-add-on/settle-their-suggestion.md",
+   "why": [
+    "row of google-docs-add-on.settle-their-suggestion"
+   ]
+  },
+  {
+   "id": "google-docs-add-on.settle-their-suggestion.k.deleted-link",
+   "kind": "case",
+   "page": "part-7-contracts/google-docs-add-on/settle-their-suggestion.md",
+   "why": [
+    "row of google-docs-add-on.settle-their-suggestion"
+   ]
+  },
+  {
+   "id": "google-docs-add-on.settle-their-suggestion.k.empty-input",
+   "kind": "case",
+   "page": "part-7-contracts/google-docs-add-on/settle-their-suggestion.md",
+   "why": [
+    "row of google-docs-add-on.settle-their-suggestion"
+   ]
+  },
+  {
+   "id": "google-docs-add-on.settle-their-suggestion.k.input-while-busy",
+   "kind": "case",
+   "page": "part-7-contracts/google-docs-add-on/settle-their-suggestion.md",
+   "why": [
+    "row of google-docs-add-on.settle-their-suggestion"
+   ]
+  },
+  {
+   "id": "google-docs-add-on.settle-their-suggestion.k.outside",
+   "kind": "case",
+   "page": "part-7-contracts/google-docs-add-on/settle-their-suggestion.md",
+   "why": [
+    "row of google-docs-add-on.settle-their-suggestion"
+   ]
+  },
+  {
+   "id": "google-docs-add-on.settle-their-suggestion.k.outside-must-not-hold",
+   "kind": "case",
+   "page": "part-7-contracts/google-docs-add-on/settle-their-suggestion.md",
+   "why": [
+    "row of google-docs-add-on.settle-their-suggestion"
+   ]
+  },
+  {
+   "id": "google-docs-add-on.settle-their-suggestion.k.outside-value",
+   "kind": "case",
+   "page": "part-7-contracts/google-docs-add-on/settle-their-suggestion.md",
+   "why": [
+    "row of google-docs-add-on.settle-their-suggestion"
+   ]
+  },
+  {
+   "id": "google-docs-add-on.settle-their-suggestion.k.read-only",
+   "kind": "case",
+   "page": "part-7-contracts/google-docs-add-on/settle-their-suggestion.md",
+   "why": [
+    "row of google-docs-add-on.settle-their-suggestion"
+   ]
+  },
+  {
+   "id": "google-docs-add-on.settle-their-suggestion.k.same-time",
+   "kind": "case",
+   "page": "part-7-contracts/google-docs-add-on/settle-their-suggestion.md",
+   "why": [
+    "row of google-docs-add-on.settle-their-suggestion"
+   ]
+  },
+  {
+   "id": "google-docs-add-on.settle-their-suggestion.k.server-check",
+   "kind": "case",
+   "page": "part-7-contracts/google-docs-add-on/settle-their-suggestion.md",
+   "why": [
+    "row of google-docs-add-on.settle-their-suggestion"
+   ]
+  },
+  {
+   "id": "google-docs-add-on.settle-their-suggestion.k.time",
+   "kind": "case",
+   "page": "part-7-contracts/google-docs-add-on/settle-their-suggestion.md",
+   "why": [
+    "row of google-docs-add-on.settle-their-suggestion"
+   ]
+  },
+  {
+   "id": "google-docs-add-on.settle-their-suggestion.k.who-may",
+   "kind": "case",
+   "page": "part-7-contracts/google-docs-add-on/settle-their-suggestion.md",
+   "why": [
+    "row of google-docs-add-on.settle-their-suggestion"
+   ]
+  },
+  {
+   "id": "google-docs-add-on.settle-their-suggestion.r.a-suggestion-already-gone",
+   "kind": "rule",
+   "page": "part-7-contracts/google-docs-add-on/settle-their-suggestion.md",
+   "why": [
+    "row of google-docs-add-on.settle-their-suggestion"
+   ]
+  },
+  {
+   "id": "google-docs-add-on.settle-their-suggestion.r.accept-changes-in-the-doc",
+   "kind": "rule",
+   "page": "part-7-contracts/google-docs-add-on/settle-their-suggestion.md",
+   "why": [
+    "row of google-docs-add-on.settle-their-suggestion"
+   ]
+  },
+  {
+   "id": "google-docs-add-on.settle-their-suggestion.r.undo-an-accept",
+   "kind": "rule",
+   "page": "part-7-contracts/google-docs-add-on/settle-their-suggestion.md",
+   "why": [
+    "row of google-docs-add-on.settle-their-suggestion"
+   ]
+  },
+  {
+   "id": "google-docs-add-on.sign-in",
+   "kind": "action",
+   "page": "part-7-contracts/google-docs-add-on/sign-in.md",
+   "why": [
+    "seed",
+    "seed action"
+   ]
+  },
+  {
+   "id": "google-docs-add-on.sign-in.k.copy",
+   "kind": "case",
+   "page": "part-7-contracts/google-docs-add-on/sign-in.md",
+   "why": [
+    "row of google-docs-add-on.sign-in"
+   ]
+  },
+  {
+   "id": "google-docs-add-on.sign-in.k.deleted-link",
+   "kind": "case",
+   "page": "part-7-contracts/google-docs-add-on/sign-in.md",
+   "why": [
+    "row of google-docs-add-on.sign-in"
+   ]
+  },
+  {
+   "id": "google-docs-add-on.sign-in.k.empty-input",
+   "kind": "case",
+   "page": "part-7-contracts/google-docs-add-on/sign-in.md",
+   "why": [
+    "row of google-docs-add-on.sign-in"
+   ]
+  },
+  {
+   "id": "google-docs-add-on.sign-in.k.input-while-busy",
+   "kind": "case",
+   "page": "part-7-contracts/google-docs-add-on/sign-in.md",
+   "why": [
+    "row of google-docs-add-on.sign-in"
+   ]
+  },
+  {
+   "id": "google-docs-add-on.sign-in.k.outside",
+   "kind": "case",
+   "page": "part-7-contracts/google-docs-add-on/sign-in.md",
+   "why": [
+    "row of google-docs-add-on.sign-in"
+   ]
+  },
+  {
+   "id": "google-docs-add-on.sign-in.k.outside-must-not-hold",
+   "kind": "case",
+   "page": "part-7-contracts/google-docs-add-on/sign-in.md",
+   "why": [
+    "row of google-docs-add-on.sign-in"
+   ]
+  },
+  {
+   "id": "google-docs-add-on.sign-in.k.outside-value",
+   "kind": "case",
+   "page": "part-7-contracts/google-docs-add-on/sign-in.md",
+   "why": [
+    "row of google-docs-add-on.sign-in"
+   ]
+  },
+  {
+   "id": "google-docs-add-on.sign-in.k.same-time",
+   "kind": "case",
+   "page": "part-7-contracts/google-docs-add-on/sign-in.md",
+   "why": [
+    "row of google-docs-add-on.sign-in"
+   ]
+  },
+  {
+   "id": "google-docs-add-on.sign-in.k.server-check",
+   "kind": "case",
+   "page": "part-7-contracts/google-docs-add-on/sign-in.md",
+   "why": [
+    "row of google-docs-add-on.sign-in"
+   ]
+  },
+  {
+   "id": "google-docs-add-on.sign-in.k.time",
+   "kind": "case",
+   "page": "part-7-contracts/google-docs-add-on/sign-in.md",
+   "why": [
+    "row of google-docs-add-on.sign-in"
+   ]
+  },
+  {
+   "id": "google-docs-add-on.sign-in.k.who-may",
+   "kind": "case",
+   "page": "part-7-contracts/google-docs-add-on/sign-in.md",
+   "why": [
+    "row of google-docs-add-on.sign-in"
+   ]
+  },
+  {
+   "id": "google-docs-add-on.sign-in.r.a-signed-out-sidebar",
+   "kind": "rule",
+   "page": "part-7-contracts/google-docs-add-on/sign-in.md",
+   "why": [
+    "row of google-docs-add-on.sign-in"
+   ]
+  },
+  {
+   "id": "google-docs-add-on.sign-in.r.signs-in-as-the-pm-settles",
+   "kind": "rule",
+   "page": "part-7-contracts/google-docs-add-on/sign-in.md",
+   "why": [
+    "row of google-docs-add-on.sign-in"
+   ]
+  },
+  {
+   "id": "google-docs-add-on.undo-suggestion",
+   "kind": "action",
+   "page": "part-7-contracts/google-docs-add-on/undo-suggestion.md",
+   "why": [
+    "seed",
+    "seed action"
+   ]
+  },
+  {
+   "id": "google-docs-add-on.undo-suggestion.k.copy",
+   "kind": "case",
+   "page": "part-7-contracts/google-docs-add-on/undo-suggestion.md",
+   "why": [
+    "row of google-docs-add-on.undo-suggestion"
+   ]
+  },
+  {
+   "id": "google-docs-add-on.undo-suggestion.k.deleted-link",
+   "kind": "case",
+   "page": "part-7-contracts/google-docs-add-on/undo-suggestion.md",
+   "why": [
+    "row of google-docs-add-on.undo-suggestion"
+   ]
+  },
+  {
+   "id": "google-docs-add-on.undo-suggestion.k.empty-input",
+   "kind": "case",
+   "page": "part-7-contracts/google-docs-add-on/undo-suggestion.md",
+   "why": [
+    "row of google-docs-add-on.undo-suggestion"
+   ]
+  },
+  {
+   "id": "google-docs-add-on.undo-suggestion.k.input-while-busy",
+   "kind": "case",
+   "page": "part-7-contracts/google-docs-add-on/undo-suggestion.md",
+   "why": [
+    "row of google-docs-add-on.undo-suggestion"
+   ]
+  },
+  {
+   "id": "google-docs-add-on.undo-suggestion.k.outside",
+   "kind": "case",
+   "page": "part-7-contracts/google-docs-add-on/undo-suggestion.md",
+   "why": [
+    "row of google-docs-add-on.undo-suggestion"
+   ]
+  },
+  {
+   "id": "google-docs-add-on.undo-suggestion.k.outside-must-not-hold",
+   "kind": "case",
+   "page": "part-7-contracts/google-docs-add-on/undo-suggestion.md",
+   "why": [
+    "row of google-docs-add-on.undo-suggestion"
+   ]
+  },
+  {
+   "id": "google-docs-add-on.undo-suggestion.k.outside-value",
+   "kind": "case",
+   "page": "part-7-contracts/google-docs-add-on/undo-suggestion.md",
+   "why": [
+    "row of google-docs-add-on.undo-suggestion"
+   ]
+  },
+  {
+   "id": "google-docs-add-on.undo-suggestion.k.same-time",
+   "kind": "case",
+   "page": "part-7-contracts/google-docs-add-on/undo-suggestion.md",
+   "why": [
+    "row of google-docs-add-on.undo-suggestion"
+   ]
+  },
+  {
+   "id": "google-docs-add-on.undo-suggestion.k.server-check",
+   "kind": "case",
+   "page": "part-7-contracts/google-docs-add-on/undo-suggestion.md",
+   "why": [
+    "row of google-docs-add-on.undo-suggestion"
+   ]
+  },
+  {
+   "id": "google-docs-add-on.undo-suggestion.k.time",
+   "kind": "case",
+   "page": "part-7-contracts/google-docs-add-on/undo-suggestion.md",
+   "why": [
+    "row of google-docs-add-on.undo-suggestion"
+   ]
+  },
+  {
+   "id": "google-docs-add-on.undo-suggestion.k.who-may",
+   "kind": "case",
+   "page": "part-7-contracts/google-docs-add-on/undo-suggestion.md",
+   "why": [
+    "row of google-docs-add-on.undo-suggestion"
+   ]
+  },
+  {
+   "id": "google-docs-add-on.undo-suggestion.r.after-an-accept",
+   "kind": "rule",
+   "page": "part-7-contracts/google-docs-add-on/undo-suggestion.md",
+   "why": [
+    "row of google-docs-add-on.undo-suggestion"
+   ]
+  },
+  {
+   "id": "google-docs-add-on.undo-suggestion.r.undo-takes-the-apply-back",
+   "kind": "rule",
+   "page": "part-7-contracts/google-docs-add-on/undo-suggestion.md",
+   "why": [
+    "row of google-docs-add-on.undo-suggestion"
+   ]
+  },
+  {
+   "id": "screen.google-docs-sidebar.add-comment",
+   "kind": "control",
+   "page": "screens/part-7-contracts.md",
+   "why": [
+    "control calls google-docs-add-on.apply-suggestion"
+   ]
+  },
+  {
+   "id": "screen.google-docs-sidebar.add-missing",
+   "kind": "control",
+   "page": "screens/part-7-contracts.md",
+   "why": [
+    "control calls google-docs-add-on.apply-suggestion"
+   ]
+  },
+  {
+   "id": "screen.google-docs-sidebar.apply-tracked",
+   "kind": "control",
+   "page": "screens/part-7-contracts.md",
+   "why": [
+    "control calls google-docs-add-on.apply-suggestion"
+   ]
+  },
+  {
+   "id": "screen.google-docs-sidebar.apply-untracked",
+   "kind": "control",
+   "page": "screens/part-7-contracts.md",
+   "why": [
+    "control calls google-docs-add-on.apply-suggestion"
+   ]
+  },
+  {
+   "id": "screen.google-docs-sidebar.apply-with-comment",
+   "kind": "control",
+   "page": "screens/part-7-contracts.md",
+   "why": [
+    "control calls google-docs-add-on.apply-suggestion"
+   ]
+  },
+  {
+   "id": "screen.google-docs-sidebar.ask-card-apply",
+   "kind": "control",
+   "page": "screens/part-7-contracts.md",
+   "why": [
+    "control calls google-docs-add-on.apply-suggestion"
+   ]
+  },
+  {
+   "id": "screen.google-docs-sidebar.ask-card-undo",
+   "kind": "control",
+   "page": "screens/part-7-contracts.md",
+   "why": [
+    "control calls google-docs-add-on.undo-suggestion"
+   ]
+  },
+  {
+   "id": "screen.google-docs-sidebar.ask-send",
+   "kind": "control",
+   "page": "screens/part-7-contracts.md",
+   "why": [
+    "control calls google-docs-add-on.ask-clavia"
+   ]
+  },
+  {
+   "id": "screen.google-docs-sidebar.dismiss",
+   "kind": "control",
+   "page": "screens/part-7-contracts.md",
+   "why": [
+    "control calls google-docs-add-on.run-playbook"
+   ]
+  },
+  {
+   "id": "screen.google-docs-sidebar.edit-with-ai",
+   "kind": "control",
+   "page": "screens/part-7-contracts.md",
+   "why": [
+    "control calls google-docs-add-on.refine-suggestion"
+   ]
+  },
+  {
+   "id": "screen.google-docs-sidebar.filter",
+   "kind": "control",
+   "page": "screens/part-7-contracts.md",
+   "why": [
+    "control calls google-docs-add-on.run-playbook"
+   ]
+  },
+  {
+   "id": "screen.google-docs-sidebar.go-to-clause",
+   "kind": "control",
+   "page": "screens/part-7-contracts.md",
+   "why": [
+    "control calls google-docs-add-on.run-playbook"
+   ]
+  },
+  {
+   "id": "screen.google-docs-sidebar.rerun",
+   "kind": "control",
+   "page": "screens/part-7-contracts.md",
+   "why": [
+    "control calls google-docs-add-on.run-playbook"
+   ]
+  },
+  {
+   "id": "screen.google-docs-sidebar.run",
+   "kind": "control",
+   "page": "screens/part-7-contracts.md",
+   "why": [
+    "control calls google-docs-add-on.run-playbook"
+   ]
+  },
+  {
+   "id": "screen.google-docs-sidebar.run-another",
+   "kind": "control",
+   "page": "screens/part-7-contracts.md",
+   "why": [
+    "control calls google-docs-add-on.run-playbook"
+   ]
+  },
+  {
+   "id": "screen.google-docs-sidebar.sign-in",
+   "kind": "control",
+   "page": "screens/part-7-contracts.md",
+   "why": [
+    "control calls google-docs-add-on.sign-in"
+   ]
+  },
+  {
+   "id": "screen.google-docs-sidebar.their-accept",
+   "kind": "control",
+   "page": "screens/part-7-contracts.md",
+   "why": [
+    "control calls google-docs-add-on.settle-their-suggestion"
+   ]
+  },
+  {
+   "id": "screen.google-docs-sidebar.undo",
+   "kind": "control",
+   "page": "screens/part-7-contracts.md",
+   "why": [
+    "control calls google-docs-add-on.undo-suggestion"
+   ]
+  }
+ ],
+ "code": [],
+ "json_paths": []
+}

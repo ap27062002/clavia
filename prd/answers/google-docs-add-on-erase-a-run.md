@@ -15,7 +15,7 @@ Each line names where its words come from. The action's own page is [part-7-cont
 - **Who may:** Google Docs run erase (`actor.google-docs-run-erase-timer`).
 - **Started from:** Google Docs run erase (timer).
 - **Where the code starts it:** `actor.google-docs-run-erase-timer`.
-- **Its own rules:** 2 (1 decided, 1 unknown).
+- **Its own rules:** 2 (2 decided).
 - **Linked things it reaches:** 0 rows. **People part way through:** 0 rows.
 
 ## 1. What it does
@@ -39,7 +39,7 @@ q.google-docs-add-on-erase-a-run-how-often.
 
 #### google-docs-add-on.erase-a-run.r.when-the-readers-account-is-removed · A removed reader's runs are erased
 **When** a reader's account is removed from the workspace, **the system shall** erase every Google Docs run of that reader, with its review clause rows, for good (dec.2026-11-26.a-google-docs-run-is-erased-after-90-days), as soon as q.google-docs-add-on-erase-a-run-how-often settles.
-- Status: unknown; open: q.google-docs-add-on-erase-a-run-how-often.
+- Status: decided.
 - Example google-docs-add-on.erase-a-run.x.a-removed-readers-run-is-erased: Given Ana ran the Mutual NDA playbook on the Northwind NDA in Google Docs yesterday. When Ana's account is removed from Acme's workspace. Then Ana's run and its review clause rows are gone; read back: no OBJ_lb_contract marked source google names Ana as its reader.
 
 ## 3. What happens to linked things
@@ -63,7 +63,7 @@ None: no history rule names this action.
 ## 7. Other cases
 
 - **copy**: n/a, a run is never copied.
-- **deleted-link**: [google-docs-add-on.erase-a-run.r.when-the-readers-account-is-removed](../part-7-contracts/google-docs-add-on/erase-a-run.md) · A removed reader's runs are erased (unknown; open: q.google-docs-add-on-erase-a-run-how-often).
+- **deleted-link**: [google-docs-add-on.erase-a-run.r.when-the-readers-account-is-removed](../part-7-contracts/google-docs-add-on/erase-a-run.md) · A removed reader's runs are erased (decided).
 - **empty-input**: n/a, a timer run with no run to erase erases nothing.
 - **outside**: n/a, the erase writes nothing to Google; the Google Doc is untouched.
 - **read-cap**: [google-docs-add-on.erase-a-run.r.after-90-days-with-no-run](../part-7-contracts/google-docs-add-on/erase-a-run.md) · A run with no new run for 90 days is erased (decided).
@@ -83,6 +83,6 @@ None.
 
 ## 10. Open questions on the way
 
-- [q.google-docs-add-on-erase-a-run-how-often](../part-7-contracts/google-docs-add-on/erase-a-run.md) (two-way door, open): Vinay Khatri settled that a Google Docs run is erased after 90 days with no run, or when the reader's account is removed (dec.2026-11-26.a-google-docs-run-is-erased-after-90-days). How often does the erase timer run, and does a removed reader's run go at once or on the timer's next run? The clause words are personal data held for the reader alone (GDPR Art. 17). If no answer: once a day, and a removed reader's runs go on its next run, so within a day.
+- [q.google-docs-add-on-erase-a-run-how-often](../part-7-contracts/google-docs-add-on/erase-a-run.md) (two-way door, answered): Vinay Khatri settled that a Google Docs run is erased after 90 days with no run, or when the reader's account is removed (dec.2026-11-26.a-google-docs-run-is-erased-after-90-days). How often does the erase timer run, and does a removed reader's run go at once or on the timer's next run? The clause words are personal data held for the reader alone (GDPR Art. 17). If no answer: once a day, and a removed reader's runs go on its next run, so within a day.
 
 See also: [the google-docs-add-on page](../part-7-contracts/google-docs-add-on/00-about.md), [points at me](../generated/points-at-me.md), [all answer pages](index.md).

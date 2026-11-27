@@ -7,14 +7,6 @@
     "q.canvas-which-card-kinds-open-beside-the-conversation": {
       "after_line": 559,
       "reason": "the question is still open in the book"
-    },
-    "q.google-docs-add-on-install-route": {
-      "after_line": 730,
-      "reason": "asked again: a Private Marketplace app reaches only the publisher's own domain, so the answer cannot be built (finding F-2026-11-26-369824); Unlisted is recommended"
-    },
-    "q.google-docs-add-on-which-google-scopes": {
-      "after_line": 731,
-      "reason": "asked again: a test in a real Google Doc on 2026-11-27 shows drive.file is not enough for the Docs API on the open Doc (finding F-2026-11-27-923492); the documents scope is recommended"
     }
   },
   "running": null

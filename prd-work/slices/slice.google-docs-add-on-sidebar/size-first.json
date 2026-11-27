@@ -1,0 +1,18 @@
+{
+ "build items": 7,
+ "data moves": 1,
+ "layers": 3,
+ "rows to cover": 63,
+ "rows that need no build": 33,
+ "rows to build": 30,
+ "proofs": 43,
+ "feature": "feat.contract-review-in-editor",
+ "depth": "small",
+ "depth how": "chosen",
+ "feature part": "part-7-contracts",
+ "rows per task at most": 8,
+ "range": [
+  51,
+  158
+ ]
+}

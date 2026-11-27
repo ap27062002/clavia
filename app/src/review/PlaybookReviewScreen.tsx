@@ -6,6 +6,7 @@ import './review.css'
 import { useDocumentHost } from '@/documentHost/context'
 
 import { withAppliedPositions } from './logic/appliedPositions'
+import { inHost } from './logic/hostWords'
 import { filterClauses } from './logic/filterClauses'
 import { getPositionCounts } from './logic/positionCounts'
 import { countFinished } from './logic/runProgress'
@@ -17,7 +18,7 @@ import Placeholder from './parts/Placeholder'
 import PlaybookClauseSheet from './parts/PlaybookClauseSheet'
 import ReviewHead from './parts/ReviewHead'
 import RunStatusBar from './parts/RunStatusBar'
-import { type SuggestionActions, UNDO_CHANGED_SINCE } from './parts/SuggestionCard'
+import { ACCEPTED_IN_DOCUMENT, type SuggestionActions, UNDO_CHANGED_SINCE } from './parts/SuggestionCard'
 import { useAppliedClauses, useDismissedClauses } from './session/useAppliedAndDismissed'
 import { useFinishedProgress } from './session/useFinishedProgress'
 import { type ReviewSessionView, useReviewSession } from './session/useReviewSession'
@@ -118,6 +119,7 @@ function ReviewBody({
 
   // each clause with the section number the document shows for it, before its title (LB-644)
   const host = useDocumentHost()
+  const hostKind = host.kind
   const numbered = useSectionNumbers(host, review.clauses, isRunning, word.addedTexts)
   const clauses = useMemo(
     () => withAppliedPositions(numbered, appliedClauseIds),
@@ -175,6 +177,7 @@ function ReviewBody({
       cannotApplyWhy: canWrite ? undefined : session.cannotWriteWhy,
       onRerun: session.onRerun,
       undoRefusedWhy: word.undoRefusedIds.has(id) ? UNDO_CHANGED_SINCE : undefined,
+      acceptedWhy: word.acceptedInDocument(id) ? ACCEPTED_IN_DOCUMENT : undefined,
     }
   }
 
@@ -225,7 +228,7 @@ function ReviewBody({
           <p style={{ flex: 1, minWidth: 0, margin: 0 }}>
             {session.onRerun
               ? 'These are the playbook’s clauses. Run it to check your document against them.'
-              : 'These are the playbook’s clauses. Open this pane in Word to check a document against them.'}
+              : inHost('These are the playbook’s clauses. Open this pane in Word to check a document against them.', hostKind)}
           </p>
           {session.onRerun ? (
             <button

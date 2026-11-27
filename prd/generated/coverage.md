@@ -9,7 +9,7 @@ status: generated
 
 Made by `build.py`. Do not edit by hand.
 
-Things: 31. Actions: 222. Rules: 2285 (conflict 6, decided 1657, removed 220, today 219, unknown 183). Ripple rows: 193. Part-way rows: 43. Questions: 1308.
+Things: 31. Actions: 222. Rules: 2286 (conflict 6, decided 1660, removed 220, today 219, unknown 181). Ripple rows: 193. Part-way rows: 43. Questions: 1309.
 
 ## Per part
 
@@ -21,7 +21,7 @@ Things: 31. Actions: 222. Rules: 2285 (conflict 6, decided 1657, removed 220, to
 | part-3-templates | 481 | 5 | 123 |
 | part-4-requests | 811 | 59 | 596 |
 | part-6-vault | 236 | 15 | 144 |
-| part-7-contracts | 56 | 17 | 44 |
+| part-7-contracts | 57 | 15 | 45 |
 | part-9-settings | 104 | 29 | 68 |
 | screens | 0 | 0 | 9 |
 | conventions | 137 | 2 | 16 |
@@ -268,10 +268,10 @@ Things: 31. Actions: 222. Rules: 2285 (conflict 6, decided 1657, removed 220, to
 | part-6-vault/legal-repository-import/add-signed-in-clavia.md | 6 | 4 | 5 |
 | part-6-vault/legal-repository-import/check.md | 10 | 1 | 8 |
 | part-6-vault/legal-repository-import/retry.md | 12 | 0 | 4 |
-| part-7-contracts/google-docs-add-on/00-about.md | 6 | 2 | 8 |
+| part-7-contracts/google-docs-add-on/00-about.md | 7 | 1 | 9 |
 | part-7-contracts/google-docs-add-on/apply-suggestion.md | 6 | 0 | 4 |
 | part-7-contracts/google-docs-add-on/ask-clavia.md | 7 | 0 | 7 |
-| part-7-contracts/google-docs-add-on/erase-a-run.md | 2 | 1 | 1 |
+| part-7-contracts/google-docs-add-on/erase-a-run.md | 2 | 0 | 1 |
 | part-7-contracts/google-docs-add-on/refine-suggestion.md | 1 | 0 | 1 |
 | part-7-contracts/google-docs-add-on/run-playbook.md | 9 | 0 | 9 |
 | part-7-contracts/google-docs-add-on/settle-their-suggestion.md | 3 | 0 | 3 |

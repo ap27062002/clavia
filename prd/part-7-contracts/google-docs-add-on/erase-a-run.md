@@ -62,9 +62,9 @@ ears: event
 uses: []
 cases: [deleted-link]
 states: []
-status: unknown
+status: decided
 decision: dec.2026-11-26.a-google-docs-run-is-erased-after-90-days
-questions: [q.google-docs-add-on-erase-a-run-how-often]
+questions: []
 examples: [google-docs-add-on.erase-a-run.x.a-removed-readers-run-is-erased]
 proofs: []
 sources:
@@ -128,7 +128,7 @@ None: the erase has no screen.
 
 ```question
 id: q.google-docs-add-on-erase-a-run-how-often
-blocks: [google-docs-add-on.erase-a-run.r.when-the-readers-account-is-removed]
+blocks: [google-docs-add-on.erase-a-run.r.after-90-days-with-no-run]
 ask: Vinay Khatri settled that a Google Docs run is erased after 90 days with no run, or when the reader's account is removed (dec.2026-11-26.a-google-docs-run-is-erased-after-90-days). How often does the erase timer run, and does a removed reader's run go at once or on the timer's next run? The clause words are personal data held for the reader alone (GDPR Art. 17).
 options: [once a day, and a removed reader's runs go on its next run, so within a day; at once when the account is removed, and the 90-day erase once a day; once a week for both]
 recommended: once a day, and a removed reader's runs go on its next run, so within a day
@@ -136,6 +136,6 @@ default_if_no_answer: once a day, and a removed reader's runs go on its next run
 door: two-way
 level: edge
 who: [product, engineering]
-status: open
-answer: none
+status: answered
+answer: once a day, and a removed reader's runs go on its next run, so within a day (dec.2026-11-27.the-google-docs-run-erase-runs-once-a-day)
 ```

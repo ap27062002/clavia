@@ -140,6 +140,9 @@ export default function WordSignIn({
   onPassword,
   onOtp,
   onSso,
+  hostName = 'Word',
+  onPopupSignIn,
+  popupLabel = 'Sign in',
 }: {
   passwordProvider?: WordSignInProvider
   otpProvider?: WordSignInProvider
@@ -152,6 +155,16 @@ export default function WordSignIn({
   onPassword: (username: string, password: string) => void
   onOtp: (username: string) => void
   onSso: (provider: WordSignInProvider) => void
+  /** The editor the pane lives in, for the lead line: Word, or Google Docs (LB-1077). */
+  hostName?: string
+  /**
+   * The Google Docs sidebar (LB-1077): every sign-in runs in a pop-up, where the login page and its
+   * cookie work as on the web (dec.2026-11-26.the-google-docs-sidebar-signs-in-by-pop-up-and-token).
+   * The form is then one Sign in button that opens the login page there; SSO buttons still call onSso.
+   */
+  onPopupSignIn?: () => void
+  /** The pop-up button's words: 'Try again' after a sign-in that did not reach the sidebar. */
+  popupLabel?: string
 }) {
   const ids = useId()
   const [username, setUsername] = useState('')
@@ -163,6 +176,7 @@ export default function WordSignIn({
 
   // the form's provider: a password one first, else OTP (username only)
   const formKind: 'password' | 'otp' | null = passwordProvider ? 'password' : otpProvider ? 'otp' : null
+  const byPopup = Boolean(onPopupSignIn)
   const asksPassword = formKind === 'password'
 
   const submit = (e: FormEvent) => {
@@ -214,7 +228,7 @@ export default function WordSignIn({
         ) : (
           <form className="wsi-form" noValidate onSubmit={submit}>
             <h1 className="wsi-h1">Sign in</h1>
-            <p className="wsi-lead">Use your work account to open Clavia in Word.</p>
+            <p className="wsi-lead">Use your work account to open Clavia in {hostName}.</p>
 
             {shown ? (
               <div className="wsi-alert" role="alert">
@@ -223,7 +237,27 @@ export default function WordSignIn({
               </div>
             ) : null}
 
-            {formKind ? (
+            {formKind && byPopup ? (
+              <button
+                className="wsi-continue"
+                type="button"
+                aria-busy={pending || undefined}
+                disabled={pending}
+                onClick={() => {
+                  setLastKind('sso')
+                  onPopupSignIn?.()
+                }}
+              >
+                {pending ? (
+                  <>
+                    {PEN}
+                    Signing in…
+                  </>
+                ) : (
+                  popupLabel
+                )}
+              </button>
+            ) : formKind ? (
               <>
                 <div className="wsi-fields">
                   <div>

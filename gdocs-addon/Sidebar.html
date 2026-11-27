@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <base target="_top" />
+    <meta charset="utf-8" />
+    <style>
+      html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; }
+      iframe { display: block; border: 0; width: 100%; height: 100%; }
+    </style>
+  </head>
+  <body>
+    <!--
+      Clavia for Google Docs (LB-1077): the sidebar frames the app's own /gdocs page and relays its
+      calls to Code.gs. It holds no logic of its own. The message shapes match
+      app/src/gdocs/bridge/protocol.ts; keep the two in step.
+    -->
+    <iframe id="clavia" title="Clavia" src="<?= appUrl ?>" allow="clipboard-write"></iframe>
+    <script>
+      var CHANNEL = 'clavia-gdocs';
+      var OPS = {
+        get: 'claviaGet',
+        batchUpdate: 'claviaBatchUpdate',
+        select: 'claviaSelect',
+        selectionText: 'claviaSelectionText',
+        saveToken: 'claviaSaveToken',
+        clearToken: 'claviaClearToken',
+      };
+      var frame = document.getElementById('clavia');
+      // only the app's own origin, and only this sidebar's own iframe, may drive the document
+      var APP_ORIGIN = new URL(frame.src).origin;
+
+      function send(message) {
+        frame.contentWindow.postMessage(message, APP_ORIGIN);
+      }
+
+      function hello() {
+        google.script.run
+          .withSuccessHandler(function (token) {
+            send({ channel: CHANNEL, kind: 'hello', token: token || null });
+          })
+          .withFailureHandler(function () {
+            send({ channel: CHANNEL, kind: 'hello', token: null });
+          })
+          .claviaToken();
+      }
+
+      // Code.gs refuses with a JSON message { status, message }; anything else is passed on as text
+      function refusal(id, error) {
+        var text = String((error && error.message) || error || 'Google Docs refused the call');
+        var reply = { channel: CHANNEL, kind: 'reply', id: id, ok: false, error: text };
+        var json = text.slice(text.indexOf('{'));
+        try {
+          var parsed = JSON.parse(json);
+          if (parsed && typeof parsed.status === 'number') {
+            reply.status = parsed.status;
+            reply.error = String(parsed.message || text);
+          }
+        } catch (ignored) {
+          // not JSON: keep the text
+        }
+        send(reply);
+      }
+
+      window.addEventListener('message', function (event) {
+        if (event.source !== frame.contentWindow || event.origin !== APP_ORIGIN) return;
+        var data = event.data;
+        if (!data || data.channel !== CHANNEL) return;
+        if (data.kind === 'hello?') return hello();
+        if (data.kind !== 'call' || !Object.prototype.hasOwnProperty.call(OPS, data.op)) return;
+        if (data.args !== undefined && !Array.isArray(data.args)) return;
+        var id = data.id;
+        var runner = google.script.run
+          .withSuccessHandler(function (result) {
+            send({ channel: CHANNEL, kind: 'reply', id: id, ok: true, data: result === undefined ? null : result });
+          })
+          .withFailureHandler(function (error) {
+            refusal(id, error);
+          });
+        runner[OPS[data.op]].apply(runner, data.args || []);
+      });
+
+      frame.addEventListener('load', hello);
+    </script>
+  </body>
+</html>

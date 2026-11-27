@@ -24,6 +24,7 @@ import {
 import { useDocumentHost } from '@/documentHost/context'
 import { clearsRecord } from '@/word/engine/undo/messages'
 import { APPLY_MODES } from '@/review/labels'
+import { inHost } from '@/review/logic/hostWords'
 import { appliedIn, appliedWithoutTracking } from '@/review/logic/wordRecords'
 import { ApplyModeItem } from '@/review/parts/CardControls'
 import type { ApplyMode, RedlineSpan } from '@/review/types'
@@ -70,7 +71,7 @@ export default function ClauseCard({
       ...(commentText === undefined ? {} : { commentText }),
     })
     // `applied` is set whatever the answer: a write that stopped part way is undone from it too
-    updateCard(card.messageId, () => ({ records: outcome.records, applied: option.strength, pending: false }))
+    updateCard(card.messageId, () => ({ records: outcome.records, applied: option.strength, pending: false, subject: card.subject }))
     return applyCardStateFor(outcome.code) === undefined
   }
 
@@ -83,12 +84,12 @@ export default function ClauseCard({
     updateCard(card.messageId, () => ({
       records: outcome.records,
       pending: false,
-      ...(isBack ? { applied: undefined } : { undoError: UNDO_FAILED }),
+      ...(isBack ? { applied: undefined } : { undoError: inHost(UNDO_FAILED, host.kind) }),
     }))
   }
 
   const dismiss = () => {
-    updateCard(card.messageId, () => ({ dismissed: true }))
+    updateCard(card.messageId, () => ({ dismissed: true, subject: card.subject }))
   }
   const restore = () => {
     updateCard(card.messageId, () => ({ dismissed: false }))
@@ -109,7 +110,7 @@ export default function ClauseCard({
     return (
       <UnappliedCard
         isBusy={state.pending}
-        message={applyOutcomeMessage(unapplied.code)}
+        message={applyOutcomeMessage(unapplied.code, host.kind)}
         onDismiss={dismiss}
         onRetry={canWrite && retryOption ? () => void apply(retryOption, lastMode.current) : undefined}
         onUndo={canUndo ? () => void undo() : undefined}
@@ -137,7 +138,7 @@ export default function ClauseCard({
   return (
     <ProposalBody
       canWrite={canWrite}
-      cannotWriteWhy={cannotWriteWhy}
+      cannotWriteWhy={cannotWriteWhy ?? inHost(NO_WORD_REASON, host.kind)}
       card={card}
       isPending={state.pending}
       onApply={(mode, commentText) => {

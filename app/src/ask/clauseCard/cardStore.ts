@@ -25,6 +25,8 @@ export interface CardState {
   dismissed: boolean
   /** An undo Word did not finish, in words for the reader. */
   undoError?: string
+  /** The card's title, kept with its state so a host can tell the agent which card the person reviewed. */
+  subject?: string
 }
 
 const EMPTY: CardState = { records: {}, pending: false, dismissed: false }
@@ -49,6 +51,11 @@ export function updateCard(messageId: string, change: (state: CardState) => Part
   listeners.forEach((listener) => {
     listener()
   })
+}
+
+/** Every card that has a state this pane session, by message id: what the person applied, dismissed or saw fail. */
+export function allCards(): [string, CardState][] {
+  return [...states.entries()]
 }
 
 export function useCardState(messageId: string): CardState {
