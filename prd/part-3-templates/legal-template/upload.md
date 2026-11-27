@@ -9,13 +9,13 @@ who_may: [actor.legal-admin, actor.lawyer]
 started_from: [screen.upload-templates-dialog.upload]
 started_by: []
 touches: [legal-template.l.owner, legal-template.l.conversation]
-writes_fields: [legal-template.f.key, legal-template.f.title, legal-template.f.status, legal-template.f.owner, legal-template.f.type, legal-template.f.language, legal-template.f.jurisdiction, legal-template.f.placeholder-style, legal-template.f.blocks, legal-template.f.field-list, legal-template.f.description, legal-template.f.conversation, legal-template.f.created-on, legal-template.f.last-updated, legal-template.f.drafts-made]
-writes_history: [kind.legal-template-activity.created]
+writes_fields: [legal-template.f.key, legal-template.f.title, legal-template.f.status, legal-template.f.owner, legal-template.f.type, legal-template.f.language, legal-template.f.jurisdiction, legal-template.f.placeholder-style, legal-template.f.blocks, legal-template.f.field-list, legal-template.f.description, legal-template.f.conversation, legal-template.f.created-on, legal-template.f.last-updated, legal-template.f.drafts-made, legal-template-version.f.template, legal-template-version.f.number, legal-template-version.f.made-by, legal-template-version.f.made-on, legal-template-version.f.wording, legal-template-version.f.fields, legal-template-version.f.details]
+writes_history: [kind.legal-template-activity.created, kind.legal-template-activity.clavia-saved-a-version]
 edits_kinds: []
 reads: [legal-template-version, chat-thread]
 ours: no-code-yet
 status: draft
-old_ids: []
+old_ids: [legal-template.upload.r.each-file-is-its-own-template-unless-copies -> legal-template.upload.r.files-are-grouped-as-extract-groups]
 ---
 
 # Upload existing templates and keep them as they are
@@ -28,10 +28,15 @@ old_ids: []
 A Legal user opens New Template → Upload templates, or drops files on the Templates list, adds one or
 more PDF, DOC or DOCX files (from the computer or a connected source), may rename them and add a
 note, and presses Upload. The dialog closes and a chat opens. Clavia reads each file, proposes how
-the files group into templates, and builds nothing until the person confirms. **Upload asks nothing
-about the content**: each file is kept as it is, its wording, language, jurisdiction, numbering and
-schedules. Its only cards are the grouping card, new template or new version (with the permission
-check), and the blanks card. Each template made is a Draft at v1 owned by the person; a file that
+the files group into templates, as Extract does: files of the same contract type, language,
+jurisdiction and side are offered as one template, which the person can split, and where their
+wording differs Clavia asks which to keep. It builds nothing until the person confirms. **Upload asks
+nothing about the content unless the note or the ask needs it**: each file is kept as it is, its
+wording, language, jurisdiction, numbering and schedules. Its cards are the grouping card, the wording
+question when grouped files differ, new template or new version (with the permission check), and the
+blanks card; and when the note or the ask needs research ("make sure the data clauses meet GDPR"),
+Clavia researches what was asked and asks with one card how to go on
+(legal-template.upload.r.a-note-that-needs-research-asks-how-to-go-on). Each template made is a Draft at v1 owned by the person; a file that
 matches a template the company keeps may instead go into that template's draft
 (legal-template.take-a-new-version-from-a-file). Clavia checks each one against market samples and the
 law of its jurisdiction and lists what it found as **Things to look at**, changing nothing. Nothing of
@@ -161,8 +166,8 @@ sources:
 
 ### How Upload thinks
 
-#### legal-template.upload.r.runs-four-steps-and-asks-nothing-about-content · Upload runs four of the six steps, and asks nothing about the content
-**When** Upload runs, **the system shall** run only Understand, Research (for the check only), Draft (the file kept as it is) and Check, of the steps of conv.template-drafting.r.every-flow-runs-its-steps; it writes no plan message, and asks no question about the content: the findings of the check go into the reply as **Things to look at** (legal-template.upload.r.things-to-look-at), and its only cards are the grouping card, new template or new version with the permission check, and the blanks card (conv.template-drafting.r.upload-asks-nothing-about-content).
+#### legal-template.upload.r.runs-four-steps-and-asks-nothing-about-content · Upload runs four of the six steps, and asks nothing about the content unless the note needs it
+**When** Upload runs, **the system shall** run only Understand, Research (for the check, and for what the note or the ask needs), Draft (the file kept as it is, except as legal-template.upload.r.the-file-is-kept-as-it-is says) and Check, of the steps of conv.template-drafting.r.every-flow-runs-its-steps; it writes no plan message, and asks no question about the content unless the note or the ask needs research (legal-template.upload.r.a-note-that-needs-research-asks-how-to-go-on): the findings of the check go into the reply as **Things to look at** (legal-template.upload.r.things-to-look-at), and its cards are the grouping card, the wording question when grouped files differ (legal-template.upload.r.files-are-grouped-as-extract-groups), new template or new version with the permission check, the blanks card, and the how-to-go-on card after research (conv.template-drafting.r.upload-asks-nothing-about-content).
 
 ```rule
 id: legal-template.upload.r.runs-four-steps-and-asks-nothing-about-content
@@ -178,10 +183,11 @@ sources:
   - pm:request-2026-11-26-templates.md "Understand, Research (for the check only), Draft (the file kept as it is), Check — findings go in the reply as **Things to look at**; Upload still asks nothing about the content"
   - pm:request-2026-11-26-templates.md "The only cards are the grouping card (several files), new template or new version (with the permission check), and the blanks card."
   - pm:request-2026-11-26-templates.md "Confirmed, write as decided"
+  - pm:request-2026-11-26-templates.md "Clavia researches what was asked, then asks with a card how to go on"
 ```
 
 #### legal-template.upload.r.the-file-is-kept-as-it-is · Each file is kept as it is
-**When** Upload makes a template from a file, **the system shall** keep the file as it is: its wording, its language, its jurisdiction, its numbering and its schedules; only the words ticked on the blanks card become placeholders.
+**When** Upload makes a template from a file, **the system shall** keep the file as it is: its wording, its language, its jurisdiction, its numbering and its schedules; only the words ticked on the blanks card become placeholders; **unless** the files are grouped into one template and their wording differs, when the wording the person picks on the wording question is kept (legal-template.upload.r.files-are-grouped-as-extract-groups), or the person picks Apply Clavia's suggested changes on the how-to-go-on card, when those changes are made to the file's wording (legal-template.upload.r.a-note-that-needs-research-asks-how-to-go-on).
 
 ```rule
 id: legal-template.upload.r.the-file-is-kept-as-it-is
@@ -195,10 +201,11 @@ questions: []
 examples: [legal-template.upload.x.three-files-one-match]
 sources:
   - pm:request-2026-11-26-templates.md "The file is kept as it is: its wording, language, jurisdiction, numbering and schedules."
+  - pm:request-2026-11-26-templates.md "where their wording differs, Clavia asks which to keep, as Extract does."
 ```
 
 #### legal-template.upload.r.case-existing-template-file · Case 4: an existing template in Word or PDF
-**When** the case is an existing template in Word or PDF ("Here is our standard MSA"), **the system shall** find out nothing about the content, settle which words become blanks on the blanks card only, read the file only, and show every blank it detected for confirmation.
+**When** the case is an existing template in Word or PDF ("Here is our standard MSA"), **the system shall** find out nothing about the content unless the note or the ask needs research (legal-template.upload.r.a-note-that-needs-research-asks-how-to-go-on), settle which words become blanks on the blanks card only, read the file only, and show every blank it detected for confirmation.
 
 ```rule
 id: legal-template.upload.r.case-existing-template-file
@@ -213,6 +220,7 @@ examples: [legal-template.upload.x.three-files-one-match]
 sources:
   - pm:request-2026-11-26-templates.md "Nothing about the content (Upload asks nothing): which words become blanks is settled on the blanks card"
   - pm:request-2026-11-26-templates.md "The file only; every detected blank shown for confirmation"
+  - pm:request-2026-11-26-templates.md "Clavia researches what was asked, then asks with a card how to go on"
 ```
 
 #### legal-template.upload.r.the-working-steps-of-upload · The working steps Upload shows while it reads
@@ -238,13 +246,13 @@ sources:
 
 ### Grouping and names
 
-#### legal-template.upload.r.each-file-is-its-own-template-unless-copies · In Upload, each file is its own template unless files are copies
-**When** Upload proposes the grouping (conv.template-drafting.x.the-grouping-card), **the system shall** make each file its own template, and group files together only when they are copies or versions of the same template: the same contract type, language, jurisdiction and side we are on, and close wording.
+#### legal-template.upload.r.files-are-grouped-as-extract-groups · Upload groups files as Extract does, and asks which wording to keep
+**When** Upload proposes the grouping (conv.template-drafting.x.the-grouping-card), **the system shall** group files as Extract groups contracts (legal-template.extract.r.same-four-make-one-template): files of the same contract type, language, jurisdiction and side we are on are offered as one template on the grouping card, where the person can split them; and where the grouped files' wording differs, Clavia asks which to keep, as Extract does (legal-template.extract.r.the-wording-question), with the options of legal-template.upload.r.the-wording-question-in-upload. This replaces the request's B8.3, where each file normally became its own template.
 
 ```rule
-id: legal-template.upload.r.each-file-is-its-own-template-unless-copies
+id: legal-template.upload.r.files-are-grouped-as-extract-groups
 ears: event
-uses: [legal-template.f.type, legal-template.f.language, legal-template.f.jurisdiction]
+uses: [legal-template.f.type, legal-template.f.language, legal-template.f.jurisdiction, legal-template.extract.r.same-four-make-one-template, legal-template.extract.r.the-wording-question, kind.template-card.which-wording]
 cases: []
 states: []
 status: decided
@@ -252,7 +260,69 @@ decision: dec.2026-10-27.pm-is-the-reference
 questions: []
 examples: [legal-template.upload.x.three-files-one-match, legal-template.upload.x.two-versions-of-one-msa]
 sources:
-  - pm:request-2026-11-26-templates.md "each file normally becomes its own template; files are grouped together only when they are copies or versions of the same template (same type, language, jurisdiction and side, and close wording)."
+  - pm:request-2026-11-26-templates.md "files of the same contract type, language, jurisdiction and side are offered as one template on the grouping card (the person can split them there); where their wording differs, Clavia asks which to keep, as Extract does."
+  - pm:request-2026-11-26-templates.md "Group as Extract does (Recommended)"
+```
+
+#### legal-template.upload.r.the-wording-question-in-upload · The options of the wording question in Upload
+**When** Upload asks which wording to keep where grouped files differ, **the system shall** offer the options q.legal-template-upload-which-wording-options decides (recommended: What most of them say (Recommended) · The newest file · Market standard, each with its wording and basis, as Extract's card shows them; skipped means what most of them say, a tie the newest file).
+
+```rule
+id: legal-template.upload.r.the-wording-question-in-upload
+ears: event
+uses: [kind.template-card.which-wording, legal-template.extract.r.the-wording-options-show-wording-and-basis]
+cases: []
+states: []
+level: edge
+status: unknown
+decision: none
+questions: [q.legal-template-upload-which-wording-options]
+examples: [legal-template.upload.x.two-versions-of-one-msa]
+sources:
+  - pm:request-2026-11-26-templates.md "files of the same contract type, language, jurisdiction and side are offered as one template on the grouping card (the person can split them there); where their wording differs, Clavia asks which to keep, as Extract does."
+```
+
+Extract's options name signed contracts ("The most recently signed"); uploaded files are often
+unsigned, so the words for Upload are asked.
+
+#### legal-template.upload.r.a-note-that-needs-research-asks-how-to-go-on · A note or ask that needs research: Clavia researches, then asks how to go on
+**When** the Context note or the ask needs research to be followed (for example "make sure the data clauses meet GDPR"), **the system shall** research what was asked, in the order of kind.template-source, then, before building, ask with one needed question card how to go on (kind.template-card.how-to-go-on-after-research), offering: keep the original template's structure and wording as uploaded, with Clavia's suggestions only listed; apply Clavia's suggested changes; the person makes the changes themselves, from the list Clavia gives; or only replace the placeholders; and every suggested change it lists shall be exhaustive, crisp and easy to understand, one change per line, saying what changes, where, and why. A note that needs no research asks nothing about the content.
+
+```rule
+id: legal-template.upload.r.a-note-that-needs-research-asks-how-to-go-on
+ears: event
+uses: [kind.template-card.how-to-go-on-after-research, kind.template-step.research, legal-template.f.blocks, legal-template.upload.r.the-note-is-followed-where-it-can-be]
+cases: []
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-template.upload.x.a-gdpr-note-asks-how-to-go-on]
+sources:
+  - pm:request-2026-11-26-templates.md "In case of upload they should ask if they want to upload the structure of original template because new suggestions look different or whther they would do themselves or they just need to replae placeholders."
+  - pm:request-2026-11-26-templates.md "Clavia researches what was asked, then asks with a card how to go on"
+  - pm:request-2026-11-26-templates.md "and its suggestions are exhaustive, crisp and easy to understand."
+```
+
+The card's exact words are legal-template.upload.r.the-how-to-go-on-card-words. That each suggestion
+says what changes, where and why is how this book reads "crisp and easy to understand".
+
+#### legal-template.upload.r.the-how-to-go-on-card-words · The words of the how-to-go-on card
+**When** Upload asks how to go on after research, **the system shall** show the card in the words q.legal-template-upload-how-to-go-on-card-words decides (recommended: "I checked <what was asked> and found N changes to suggest. How should I go on?" with Keep the file as it is, list my suggestions · Apply my suggestions (Recommended) · I'll make the changes myself · Only replace the placeholders).
+
+```rule
+id: legal-template.upload.r.the-how-to-go-on-card-words
+ears: event
+uses: [kind.template-card.how-to-go-on-after-research]
+cases: []
+states: []
+level: edge
+status: unknown
+decision: none
+questions: [q.legal-template-upload-how-to-go-on-card-words]
+examples: [legal-template.upload.x.a-gdpr-note-asks-how-to-go-on]
+sources:
+  - pm:request-2026-11-26-templates.md "Clavia researches what was asked, then asks with a card how to go on"
 ```
 
 #### legal-template.upload.r.how-upload-names-a-template · How Upload names a template
@@ -546,6 +616,7 @@ sources:
   - pm:answers.md "Try again goes on from the failed step and never makes a second template"
   - pm:request-2026-11-26-templates.md "Steps: one per template —"
   - pm:request-2026-11-26-templates.md "Saved a new version of <template> in its draft · N fields"
+  - pm:answers.md "on reconnecting, the chat reads the conversation again for up to one minute and shows the card of any template that was made; only if none was made does the step show as failed with Try again"
 ```
 
 #### legal-template.upload.r.makes-one-draft-per-template · Upload stores one Draft per new template
@@ -554,7 +625,7 @@ sources:
 ```rule
 id: legal-template.upload.r.makes-one-draft-per-template
 ears: event
-uses: [legal-template.f.key, legal-template.f.title, legal-template.f.status, legal-template.f.type, legal-template.f.language, legal-template.f.jurisdiction, legal-template.f.placeholder-style, legal-template.f.blocks, legal-template.f.field-list, legal-template.f.description, legal-template.f.conversation, legal-template.f.created-on, legal-template.f.last-updated, legal-template.f.drafts-made]
+uses: [legal-template.f.key, legal-template.f.title, legal-template.f.status, legal-template.f.type, legal-template.f.language, legal-template.f.jurisdiction, legal-template.f.placeholder-style, legal-template.f.blocks, legal-template.f.field-list, legal-template.f.description, legal-template.f.conversation, legal-template.f.created-on, legal-template.f.last-updated, legal-template.f.drafts-made, legal-template-version.f.template, legal-template-version.f.number, legal-template-version.f.made-by, legal-template-version.f.made-on, legal-template-version.f.wording, legal-template-version.f.fields, legal-template-version.f.details]
 cases: [lands-where, numeric-range]
 states: [legal-template.s.draft]
 status: decided
@@ -567,7 +638,7 @@ sources:
 ```
 
 #### legal-template.upload.r.things-to-look-at · Things to look at: what the check found, nothing changed
-**When** Upload replies, **the system shall** list under **Things to look at** what the check (conv.template-drafting.r.checks-the-draft-and-lists-please-check) found against market samples and the law of the template's jurisdiction ("No clause on sub-processors, which DPAs usually have (3 of 4 samples)." · "Clause 14 refers to the 2010 data transfer clauses, replaced in 2021 (European Commission)."), change nothing in the template, and offer each one also as a suggestion under the reply, so one click asks Clavia to fix it; the research of Upload is used only for this list, and Upload still asks nothing.
+**When** Upload replies, **the system shall** list under **Things to look at** what the check (conv.template-drafting.r.checks-the-draft-and-lists-please-check) found against market samples and the law of the template's jurisdiction ("No clause on sub-processors, which DPAs usually have (3 of 4 samples)." · "Clause 14 refers to the 2010 data transfer clauses, replaced in 2021 (European Commission)."), change nothing in the template, and offer each one also as a suggestion under the reply, so one click asks Clavia to fix it; the research of Upload is used for this list, and Upload asks nothing more, unless the note or the ask needed research, when it also asks how to go on (legal-template.upload.r.a-note-that-needs-research-asks-how-to-go-on). When the person picked Apply Clavia's suggested changes there, Things to look at lists only what the applied changes left open, never a finding they already fixed.
 
 ```rule
 id: legal-template.upload.r.things-to-look-at
@@ -584,6 +655,7 @@ sources:
   - pm:request-2026-11-26-templates.md "Each one is also offered as a suggestion, so one click asks Clavia to fix it."
   - pm:request-2026-11-26-templates.md "Upload still asks nothing: the research is used only for **Things to look at**."
   - pm:request-2026-11-26-templates.md "Confirmed, write as decided"
+  - pm:request-2026-11-26-templates.md "Clavia researches what was asked, then asks with a card how to go on"
 ```
 
 #### legal-template.upload.r.the-reply-of-upload · The reply of Upload
@@ -641,7 +713,7 @@ proof: none
 
 ```example
 id: legal-template.upload.x.three-files-one-match
-rules: [legal-template.upload.r.who-may, legal-template.upload.r.only-pdf-doc-docx, legal-template.upload.r.upload-opens-a-chat, legal-template.upload.r.the-person-owns-each-template-and-no-one-else-is-added, legal-template.upload.r.runs-four-steps-and-asks-nothing-about-content, legal-template.upload.r.the-file-is-kept-as-it-is, legal-template.upload.r.case-existing-template-file, legal-template.upload.r.the-working-steps-of-upload, legal-template.upload.r.each-file-is-its-own-template-unless-copies, legal-template.upload.r.the-order-after-build-these, legal-template.upload.r.file-blank-template-with-blanks, legal-template.upload.r.file-filled-in-or-signed, legal-template.upload.r.file-pdf, legal-template.upload.r.file-scan, legal-template.upload.r.file-not-a-contract, legal-template.upload.r.the-building-steps, legal-template.upload.r.makes-one-draft-per-template, legal-template.upload.r.the-reply-of-upload, legal-template.upload.r.nothing-usable-makes-nothing]
+rules: [legal-template.upload.r.who-may, legal-template.upload.r.only-pdf-doc-docx, legal-template.upload.r.upload-opens-a-chat, legal-template.upload.r.the-person-owns-each-template-and-no-one-else-is-added, legal-template.upload.r.runs-four-steps-and-asks-nothing-about-content, legal-template.upload.r.the-file-is-kept-as-it-is, legal-template.upload.r.case-existing-template-file, legal-template.upload.r.the-working-steps-of-upload, legal-template.upload.r.files-are-grouped-as-extract-groups, legal-template.upload.r.the-order-after-build-these, legal-template.upload.r.file-blank-template-with-blanks, legal-template.upload.r.file-filled-in-or-signed, legal-template.upload.r.file-pdf, legal-template.upload.r.file-scan, legal-template.upload.r.file-not-a-contract, legal-template.upload.r.the-building-steps, legal-template.upload.r.makes-one-draft-per-template, legal-template.upload.r.the-reply-of-upload, legal-template.upload.r.nothing-usable-makes-nothing]
 case: happy
 states: [legal-template.s.draft]
 given:
@@ -718,8 +790,24 @@ proof: none
 ```
 
 ```example
+id: legal-template.upload.x.a-gdpr-note-asks-how-to-go-on
+rules: [legal-template.upload.r.a-note-that-needs-research-asks-how-to-go-on, legal-template.upload.r.the-how-to-go-on-card-words]
+case: n/a: a plain behaviour, a note that needs research
+states: [legal-template.s.draft]
+given:
+  - Grace uploads "Vendor DPA.docx" with the note "make sure the data clauses meet GDPR"
+when: Clavia reads it
+then:
+  - the steps show what it read for GDPR, and a needed card asks how to go on, with keep it as uploaded and list the suggestions, apply the suggestions, make the changes herself, or only replace the placeholders
+  - each suggested change is one line saying what changes, where and why, for example "Clause 9: name the 2021 transfer clauses in place of the 2010 ones, since the 2010 ones were replaced"
+  - Grace picks keep it as uploaded; the template keeps the file's wording, and the suggestions are listed in the reply
+  - read back: after a reload, the template's wording is the file's, clause 9 unchanged
+proof: none
+```
+
+```example
 id: legal-template.upload.x.two-versions-of-one-msa
-rules: [legal-template.upload.r.each-file-is-its-own-template-unless-copies, legal-template.upload.r.file-the-same-document-twice]
+rules: [legal-template.upload.r.files-are-grouped-as-extract-groups, legal-template.upload.r.file-the-same-document-twice, legal-template.upload.r.the-wording-question-in-upload]
 case: happy
 states: [legal-template.s.draft]
 given:
@@ -727,7 +815,8 @@ given:
 when: Grace uploads the three
 then:
   - the grouping card proposes one template from the three, and says "MSA copy.docx is the same as MSA v3.docx"
-  - read back: after Build these and Apply, the Templates list after a reload shows one new template
+  - where v2 and v3 word the liability cap differently, Clavia asks which wording to keep, as Extract does
+  - read back: after Build these, the wording answer and Apply, the Templates list after a reload shows one new template
 proof: none
 ```
 
@@ -888,6 +977,39 @@ answers for people who have that template open in Word.
 | legal-template.upload.t.none-could-be-used | screen.bot-turn | None of the files could be used: | every file was left out, each listed with its reason; no template is made | legal-template.upload.r.nothing-usable-makes-nothing | yes |
 
 ## 8. Open questions
-None of its own. Shared with Describe and Extract: q.legal-template-flow-what-a-lost-connection-shows (what the
-chat shows when it comes back after a lost connection while building), on legal-template.describe. Add From's sources are settled:
+None of its own. What the chat shows when it comes back after a lost connection while building
+(q.legal-template-flow-what-a-lost-connection-shows, on legal-template.describe) was answered on 2026-11-27. Add From's sources are settled:
 legal-template.describe.r.each-file-source-is-one-company-connection.
+
+```question
+id: q.legal-template-upload-which-wording-options
+blocks: [legal-template.upload.r.the-wording-question-in-upload]
+ask: Upload now groups files as Extract does, and asks which wording to keep where grouped files differ. Extract's options name signed contracts (What most of them agreed · The most recently signed · Market standard). What does Upload's card offer?
+options: [What most of them say (Recommended) · The newest file · Market standard, each with its wording and basis; skipped means what most say, a tie the newest file (recommended) | Extract's own words unchanged | one option per file, by file name, newest Recommended]
+recommended: What most of them say (Recommended) · The newest file · Market standard, each with its wording and basis; skipped means what most say, a tie the newest file
+default_if_no_answer: What most of them say (Recommended) · The newest file · Market standard, each with its wording and basis; skipped means what most say, a tie the newest file
+door: two-way
+level: edge
+who: [product]
+status: open
+answer: none
+```
+
+Recommended because it keeps Extract's card and rule, with words that fit files that are not signed.
+
+```question
+id: q.legal-template-upload-how-to-go-on-card-words
+blocks: [legal-template.upload.r.the-how-to-go-on-card-words]
+ask: When an Upload note needs research, Clavia researches it and then asks how to go on (keep the file as uploaded with the suggestions listed, apply the suggestions, make the changes yourself, or only replace placeholders). What does the card say?
+options: [I checked <what was asked> and found N changes to suggest. How should I go on? · Keep the file as it is, list my suggestions · Apply my suggestions (Recommended) · I'll make the changes myself · Only replace the placeholders (recommended) | the same options with Keep the file as it is Recommended | the same question with the four options and no Recommended]
+recommended: I checked <what was asked> and found N changes to suggest. How should I go on? · Keep the file as it is, list my suggestions · Apply my suggestions (Recommended) · I'll make the changes myself · Only replace the placeholders
+default_if_no_answer: I checked <what was asked> and found N changes to suggest. How should I go on? · Keep the file as it is, list my suggestions · Apply my suggestions (Recommended) · I'll make the changes myself · Only replace the placeholders
+door: two-way
+level: edge
+who: [product]
+status: open
+answer: none
+```
+
+Recommended because the person asked for the research, so applying it is the likely wish, and the
+other three ways stay one click away.

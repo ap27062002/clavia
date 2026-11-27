@@ -33,6 +33,9 @@ q.legal-template-suggestion-accept-and-reject-follow-intake. Intake today shows 
 the app and settles them in Word only (legal-document.accept-reject-change.r.changes-are-settled-in-word).
 Rejecting is legal-template-suggestion.reject. Nothing of it is built (`ours: no-code-yet`).
 
+
+**Word mode:** it works here too (legal-template.r.in-word-mode-only-typing-moves-to-word).
+
 (from [part-3-templates/legal-template-suggestion/accept.md](../part-3-templates/legal-template-suggestion/accept.md))
 
 ## 2. Rules it follows
@@ -47,7 +50,7 @@ Rejecting is legal-template-suggestion.reject. Nothing of it is built (`ours: no
 - Example legal-template-suggestion.reject.x.sana-cannot-reject-matts: Given Sana and Matt are Editors of "DPA (EU)"; Matt has a suggestion waiting on clause 2. When a reject call for Matt's suggestion reaches the server in Sana's name. Then it is refused; Matt's suggestion still waits; read back: Roger reopens the template and sees Matt's mark on clause 2.
 
 #### legal-template-suggestion.accept.r.how-a-suggestion-is-accepted · How the owner or a Legal Admin accepts
-**When** the owner or a Legal Admin accepts suggestions, **the system shall** let them accept one suggestion at a time from its mark on the template page, or every waiting suggestion of one Editor at once; a wording suggestion may also be accepted in Word in Editing mode, and a field, detail or name suggestion only in Clavia, until Intake's tracked changes are settled, when Templates takes the same behaviour.
+**When** the owner or a Legal Admin accepts suggestions, **the system shall** let them accept one suggestion at a time from its mark on the template page, or every waiting suggestion of one Editor at once; a wording suggestion may also be accepted in Word in Editing mode (legal-template.open-in-editor.r.accept-or-reject-in-word), and a field, detail or name suggestion only in Clavia, until Intake's tracked changes are settled, when Templates takes the same behaviour.
 - Status: decided.
 - Uses the test [legal-template.c.may-manage](../part-3-templates/legal-template/00-about.md) (may manage this template): the person owns the template or is a Legal Admin. Then they may publish, archive, restore and delete it, restore an older version into the draft, change its status from the Status cell or Details, and accept or reject suggestions, in any status the action allows. Editors and Commenters never may. Who shares is not this test: the owner, a Legal Admin or an Editor shares from list Share (legal-template.share.r.who-may)
 - Example legal-template-suggestion.accept.x.roger-accepts-all-of-matts: Given Matt has three suggestions waiting on "DPA (EU)" and Sana has one. When Asha, a Legal Admin, accepts all of Matt's. Then Matt's three go into the draft and are Accepted; Sana's still waits; read back: Asha reopens "DPA (EU)" and sees only Sana's mark.

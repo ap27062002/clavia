@@ -6,7 +6,7 @@ verb: update
 title: Share a template as Editor or Commenter
 feature: feat.template-review.scope.share
 who_may: [actor.legal-admin, actor.lawyer, actor.requester]
-started_from: [screen.template-share-dialog.add-person, screen.template-share-dialog.role-option, screen.template-share-dialog.remove]
+started_from: [screen.template-share-dialog.add-person, screen.template-share-dialog.role-option, screen.template-share-dialog.remove, screen.thread-screen.share, screen.thread-screen.share-warning-share]
 started_by: []
 touches: [legal-template.l.shared-with]
 writes_fields: [legal-template.f.shared-with, legal-template.f.conversation]
@@ -242,28 +242,33 @@ sources:
 ```
 
 #### legal-template.share.r.the-shared-chat-warning · Sharing one template of a shared chat warns first, with Share and Cancel
-**While** one chat is the conversation of several templates (chat-thread.template-thread.r.one-chat-for-templates-shared-with-different-people), **when** a person who may share adds someone to one of them, in its Share dialog or on the chat's share, **the system shall** write nothing yet and show in the dialog "Sharing <name> also shares <other names>, made in the same chat." (legal-template.share.t.shared-chat-warning) with Share and Cancel; Share writes the person, with the role picked, to the one list of every one of those templates, and Cancel, Escape or closing the dialog writes nothing to any of them.
+**While** one chat is the conversation of several templates (chat-thread.template-thread.r.one-chat-for-templates-shared-with-different-people), **when** a person who may share adds someone to one of them, in its Share dialog or on the chat's share, **the system shall** write nothing yet and show in the dialog "Sharing <name> also shares <other names>, made in the same chat." (legal-template.share.t.shared-chat-warning) with Share and Cancel; Share writes the person, with the role picked, to the one list of every one of those templates, and Cancel, Escape or closing the dialog writes nothing to any of them. On the chat's own share, where no one template is being shared, the same warning shows, naming every template made in that chat (its words are legal-template.share.r.the-warning-words-on-the-chats-share-and-for-a-removal).
 
 ```rule
 id: legal-template.share.r.the-shared-chat-warning
 ears: complex
-uses: [legal-template.f.shared-with, legal-template.f.conversation, screen.template-share-dialog.warning-share, screen.template-share-dialog.warning-cancel, chat-thread.template-thread.r.one-chat-for-templates-shared-with-different-people]
+uses: [legal-template.f.shared-with, legal-template.f.conversation, screen.template-share-dialog.warning-share, screen.template-share-dialog.warning-cancel, screen.thread-screen.share-warning-share, screen.thread-screen.share-warning-cancel, chat-thread.template-thread.r.one-chat-for-templates-shared-with-different-people]
 cases: [who-may]
 states: []
-status: unknown
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
 questions: [q.legal-template-share-the-shared-chat-warning-words]
-examples: [legal-template.share.x.roger-shares-the-msa-of-an-upload-chat, legal-template.share.x.roger-cancels-the-shared-chat-warning]
+examples: [legal-template.share.x.roger-shares-the-msa-of-an-upload-chat, legal-template.share.x.roger-cancels-the-shared-chat-warning, legal-template.share.x.roger-shares-the-upload-chat-itself]
 sources:
   - pm:answers.md "While sharing template A, we should show a warning that other templates created together in same chat would also be shared. Please note this behaviour for now."
+  - pm:answers.md "Yes (the dialog reads Sharing <name> also shares <other names>, made in the same chat. with Share and Cancel; Cancel writes nothing) and even when sharing chat, we should tell that all templates within the chat would be shared as a warning"
 ```
 
 The warning itself is decided (dec.2026-11-27.sharing-one-template-of-a-chat-shares-them-all); its
-words, and that the person may stop there with Cancel, are ours, so the rule waits on
-q.legal-template-share-the-shared-chat-warning-words. A template whose chat made no other template
+words, and that the person may stop there with Cancel, are Hitansh Chandra's answer of 2026-11-27,
+which also asked for the warning when the chat itself is shared. A template whose chat made no other template
 gets no warning: the share is written at once, as legal-template.share.r.anyone-in-the-company-with-a-role says.
+That holds on the chat's own share too: a chat that made one template shows no warning when it is shared,
+since sharing it shares nothing but that one template, which the person sharing the chat already sees
+beside it.
 
 #### legal-template.share.r.a-removal-or-role-change-in-a-shared-chat · A removal or a role change on one template of a shared chat
-**While** one chat is the conversation of several templates, **when** a person who may share removes someone or changes their role on one of them, **the system shall** show the same warning, with Share and Cancel, and on Share make the same removal or role change on every template of that chat, so their lists never differ.
+**While** one chat is the conversation of several templates, **when** a person who may share removes someone or changes their role on one of them, **the system shall** show the same warning, with Share and Cancel (its words for a removal or a role change are legal-template.share.r.the-warning-words-on-the-chats-share-and-for-a-removal), and on Share make the same removal or role change on every template of that chat, so their lists never differ; Cancel writes nothing.
 
 ```rule
 id: legal-template.share.r.a-removal-or-role-change-in-a-shared-chat
@@ -271,12 +276,37 @@ ears: complex
 uses: [legal-template.f.shared-with, legal-template.f.conversation, legal-template.share.r.the-shared-chat-warning]
 cases: [who-may]
 states: []
-status: unknown
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
 questions: [q.legal-template-share-a-removal-or-role-change-in-a-shared-chat]
 examples: [legal-template.share.x.roger-removes-matt-from-an-upload-chat]
 sources:
   - pm:answers.md "While sharing template A, we should show a warning that other templates created together in same chat would also be shared. Please note this behaviour for now."
+  - pm:answers.md "the same warning, with Share and Cancel, and on Share the change applies to every template of that chat"
 ```
+
+#### legal-template.share.r.the-warning-words-on-the-chats-share-and-for-a-removal · The warning's words on the chat's own share, and for a removal or a role change
+**While** one chat is the conversation of several templates, **when** the chat itself is shared, or someone is removed or their role changed on one of its templates, **the system shall** show the warning in the words q.legal-template-share-the-chat-share-and-removal-warning-words decides (recommended: "Sharing this chat also shares <names>, made in it." on the chat's own share, and "This also changes access to <other names>, made in the same chat." for a removal or a role change), with Share and Cancel.
+
+```rule
+id: legal-template.share.r.the-warning-words-on-the-chats-share-and-for-a-removal
+ears: complex
+uses: [legal-template.f.shared-with, legal-template.f.conversation, legal-template.share.r.the-shared-chat-warning, legal-template.share.r.a-removal-or-role-change-in-a-shared-chat]
+cases: [who-may]
+states: []
+level: edge
+status: unknown
+decision: none
+questions: [q.legal-template-share-the-chat-share-and-removal-warning-words]
+examples: [legal-template.share.x.roger-shares-the-upload-chat-itself]
+sources:
+  - pm:answers.md "and even when sharing chat, we should tell that all templates within the chat would be shared as a warning"
+  - pm:answers.md "the same warning, with Share and Cancel, and on Share the change applies to every template of that chat"
+```
+
+Hitansh Chandra asked for the warning on the chat's own share too, and for the same warning on a
+removal or a role change; the words he gave start "Sharing <name>", which names one template being
+shared, so the words for those two cases are still ours.
 
 #### legal-template.share.r.two-changes-at-once-and-no-message · Two changes at once, and nobody is told
 **When** two people change the same template's list at the same moment, **the system shall** keep both changes when they are about different people and the later one when they are about the same person, and a person added, changed or removed is sent no message: they see the template in their list.
@@ -432,6 +462,21 @@ proof: none
 ```
 
 ```example
+id: legal-template.share.x.roger-shares-the-upload-chat-itself
+rules: [legal-template.share.r.the-warning-words-on-the-chats-share-and-for-a-removal, legal-template.share.r.the-shared-chat-warning]
+case: who-may
+states: [legal-template.s.draft]
+given:
+  - one Upload chat made Vendor MSA and DPA (EU), both owned by Roger and shared with no one
+when: Roger shares the chat itself with Matt as Contributor
+then:
+  - under the recommended answer, before anything is written the chat's share reads "Sharing this chat also shares Vendor MSA, DPA (EU), made in it." with Share and Cancel
+  - after Share, Matt is an Editor of both templates
+  - read back: Roger reloads Vendor MSA; its Share lists Matt as Editor
+proof: none
+```
+
+```example
 id: legal-template.share.x.roger-removes-matt
 rules: [legal-template.share.r.a-removal-takes-access-at-once, legal-template.share.r.the-owner-is-first-and-stays]
 case: changed-while-open
@@ -532,7 +577,7 @@ proof: none
 | id | screen control | text shown | what really happens | rule | match |
 |---|---|---|---|---|---|
 | legal-template.share.t.link-copied | screen.template-share-dialog.copy-link | Link copied. | the template page's address is copied; a person who may not see the draft gets the no-access page from it | legal-template.share.r.the-dialog-and-copy-link | n/a: no code yet |
-| legal-template.share.t.shared-chat-warning | screen.template-share-dialog.warning-share | Sharing <name> also shares <other names>, made in the same chat. · Share · Cancel | the share, removal or role change asked is held; Share writes it to every template the chat is the conversation of (screen.template-share-dialog.warning-share), and Cancel writes nothing (screen.template-share-dialog.warning-cancel); the words are ours and wait on q.legal-template-share-the-shared-chat-warning-words | legal-template.share.r.the-shared-chat-warning | no |
+| legal-template.share.t.shared-chat-warning | screen.template-share-dialog.warning-share | Sharing <name> also shares <other names>, made in the same chat. · Share · Cancel | the share, removal or role change asked is held; Share writes it to every template the chat is the conversation of (screen.template-share-dialog.warning-share), and Cancel writes nothing (screen.template-share-dialog.warning-cancel); the words are Hitansh Chandra's of 2026-11-27; the chat's own share and a removal or role change use the words of legal-template.share.r.the-warning-words-on-the-chats-share-and-for-a-removal | legal-template.share.r.the-shared-chat-warning | n/a: no code yet |
 | legal-template.share.t.roles | screen.template-share-dialog.role-option | Editor · Commenter | an Editor suggests changes in Clavia and in Word and comments; a Commenter reads the draft and comments in Clavia only; on the template's chat they show as Contributor and Commenter | legal-template.share.r.anyone-in-the-company-with-a-role | n/a: no code yet |
 
 ## 8. Open questions
@@ -547,8 +592,8 @@ default_if_no_answer: the dialog reads "Sharing <name> also shares <other names>
 door: two-way
 level: edge
 who: [product]
-status: open
-answer: none
+status: answered
+answer: the recommended option, with the warning shown on the chat's own share too, Hitansh Chandra on 2026-11-27 - pm:answers.md "Yes (the dialog reads Sharing <name> also shares <other names>, made in the same chat. with Share and Cancel; Cancel writes nothing) and even when sharing chat, we should tell that all templates within the chat would be shared as a warning"
 ```
 
 Recommended because a warning the person cannot act on shares the other templates anyway, and the
@@ -564,9 +609,26 @@ default_if_no_answer: the same warning, with Share and Cancel, and on Share the 
 door: two-way
 level: edge
 who: [product]
+status: answered
+answer: the recommended option, Hitansh Chandra on 2026-11-27 - pm:answers.md "the same warning, with Share and Cancel, and on Share the change applies to every template of that chat"
+```
+
+```question
+id: q.legal-template-share-the-chat-share-and-removal-warning-words
+blocks: [legal-template.share.r.the-warning-words-on-the-chats-share-and-for-a-removal]
+ask: You asked for the shared-chat warning on the chat's own share too, and for the same warning on a removal or a role change. The words "Sharing <name> also shares <other names>, made in the same chat." name one template being shared. What does the warning say when the chat itself is shared, and when someone is removed or their role changed?
+options: [on the chat's share "Sharing this chat also shares <names>, made in it."; for a removal or role change "This also changes access to <other names>, made in the same chat." (recommended) | the same "Sharing <name> also shares <other names>, made in the same chat." in every case, naming the template the person opened from | on the chat's share "This chat made <names>. Sharing it shares them too."; for a removal or role change the same words as a share]
+recommended: on the chat's share "Sharing this chat also shares <names>, made in it."; for a removal or role change "This also changes access to <other names>, made in the same chat."
+default_if_no_answer: on the chat's share "Sharing this chat also shares <names>, made in it."; for a removal or role change "This also changes access to <other names>, made in the same chat."
+door: two-way
+level: edge
+who: [product]
 status: open
 answer: none
 ```
+
+Recommended because each reads true for what the person did: the chat names no one template, and a
+removal shares nothing.
 
 Recommended because it keeps the lists the same, which is what keeps one chat the conversation of
 all of them (dec.2026-11-27.sharing-one-template-of-a-chat-shares-them-all).

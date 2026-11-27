@@ -29,6 +29,9 @@ seconds (legal-template.r.undo-messages-stay-ten-seconds). An Editor's Delete Pl
 To keep a field's words and drop the field everywhere, Delete in the Fields tab turns every placeholder
 back into words (legal-template-field.delete). Nothing of it is built (`ours: no-code-yet`).
 
+
+**Word mode:** it works here too (legal-template.r.in-word-mode-only-typing-moves-to-word).
+
 (from [part-3-templates/legal-template-field/delete-placeholder.md](../part-3-templates/legal-template-field/delete-placeholder.md))
 
 ## 2. Rules it follows

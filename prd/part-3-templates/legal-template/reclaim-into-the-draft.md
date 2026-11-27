@@ -25,8 +25,12 @@ old_ids: [legal-template.reclaim-as-version -> legal-template.reclaim-into-the-d
 <!-- made by build.py: end -->
 
 ## 1. What it does
+A Word session exists only while the company edits templates in Word
+(legal-template.open-in-editor.r.open-in-word-follows-the-edit-mode), or one that was open when the
+mode was switched (legal-intake-settings.set-template-edit-mode.r.someone-is-editing-when-it-is-switched).
 When a template's Word session closes, its changes come back into the template's **draft**, with no
-version: only Publish makes a version (legal-template.r.every-change-goes-into-the-draft). A session
+version: a Word edit makes no number, and only Clavia's changes and Publish make a version
+(legal-template.r.every-change-goes-into-the-draft). A session
 closes as Intake's do: once no change has reached Clavia from the file for the idle length Intake uses
 (legal-document.reclaim-as-version.r.a-session-close-makes-no-version), which the idle timer notices,
 or when the editor connector says the file changed. The owner's and Legal Admins' Editing sessions
@@ -37,7 +41,8 @@ changes (legal-template-suggestion.create). No person starts it. Nothing of it i
 Until 26 Nov this action saved a closed or idle session as a new version, under
 the 31 Oct decision on the template's Word file, and its id said so. The person
 answered Q4(a) of the plan check: Word changes go into the draft and only Publish makes a version,
-and the shared library folder stays. That is dec.2026-11-26.word-edits-go-into-the-draft, which replaces
+and the shared library folder stays; since 27 Nov a change Clavia makes saves a version too
+(dec.2026-11-27.an-agent-change-saves-a-version), and a Word session still saves none. That is dec.2026-11-26.word-edits-go-into-the-draft, which replaces
 that decision's version half; the page was renamed from legal-template.reclaim-as-version with
 rename_ids.py, and the old rules stay below as removed.
 

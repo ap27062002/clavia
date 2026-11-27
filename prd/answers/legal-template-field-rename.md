@@ -28,6 +28,9 @@ and its example (legal-template-field.f.key). An Editor's rename is a suggestion
 on an ask in the template's conversation too (legal-template.edit-with-chat). Nothing of it is built
 (`ours: no-code-yet`).
 
+
+**Word mode:** it works here too (legal-template.r.in-word-mode-only-typing-moves-to-word).
+
 (from [part-3-templates/legal-template-field/rename.md](../part-3-templates/legal-template-field/rename.md))
 
 ## 2. Rules it follows

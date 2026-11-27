@@ -31,6 +31,9 @@ Restore (legal-template.archive, legal-template.restore); Version, Created and L
 out (legal-template.r.the-version-detail, legal-template.r.dates-on-the-template-page). Nothing of it is
 built (`ours: no-code-yet`).
 
+
+**Word mode:** it works here too (legal-template.r.in-word-mode-only-typing-moves-to-word).
+
 (from [part-3-templates/legal-template/set-detail.md](../part-3-templates/legal-template/set-detail.md))
 
 ## 2. Rules it follows

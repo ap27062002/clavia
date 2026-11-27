@@ -9,20 +9,20 @@ status: generated
 
 Made by `build.py`. Do not edit by hand.
 
-Things: 31. Actions: 222. Rules: 2286 (conflict 6, decided 1660, removed 220, today 219, unknown 181). Ripple rows: 193. Part-way rows: 43. Questions: 1309.
+Things: 31. Actions: 223. Rules: 2307 (conflict 6, decided 1680, removed 220, today 219, unknown 182). Ripple rows: 196. Part-way rows: 45. Questions: 1318.
 
 ## Per part
 
 | part | rules | open | questions |
 |---|---|---|---|
 | part-0-front | 0 | 0 | 31 |
-| part-1-chat | 265 | 56 | 181 |
+| part-1-chat | 264 | 56 | 181 |
 | part-2-playbooks | 195 | 7 | 96 |
-| part-3-templates | 481 | 5 | 123 |
+| part-3-templates | 497 | 6 | 130 |
 | part-4-requests | 811 | 59 | 596 |
 | part-6-vault | 236 | 15 | 144 |
 | part-7-contracts | 57 | 15 | 45 |
-| part-9-settings | 104 | 29 | 68 |
+| part-9-settings | 110 | 29 | 70 |
 | screens | 0 | 0 | 9 |
 | conventions | 137 | 2 | 16 |
 
@@ -66,7 +66,7 @@ Things: 31. Actions: 222. Rules: 2286 (conflict 6, decided 1660, removed 220, to
 | part-1-chat/chat-thread/seed.md | 3 | 3 | 1 |
 | part-1-chat/chat-thread/start.md | 4 | 0 | 0 |
 | part-1-chat/chat-thread/summarise-a-contract.md | 3 | 0 | 5 |
-| part-1-chat/chat-thread/template-thread.md | 6 | 0 | 4 |
+| part-1-chat/chat-thread/template-thread.md | 5 | 0 | 4 |
 | part-1-chat/chat-thread/write-a-memo-on-a-document.md | 1 | 0 | 5 |
 | part-1-chat/chat-turn/00-about.md | 19 | 4 | 10 |
 | part-1-chat/chat-turn/build-a-calendar.md | 7 | 7 | 3 |
@@ -122,29 +122,29 @@ Things: 31. Actions: 222. Rules: 2286 (conflict 6, decided 1660, removed 220, to
 | part-3-templates/feature-templates-list.md | 0 | 0 | 1 |
 | part-3-templates/feature-use-template.md | 0 | 0 | 1 |
 | part-3-templates/kinds-template-card.md | 0 | 0 | 1 |
-| part-3-templates/legal-template/00-about.md | 71 | 1 | 17 |
+| part-3-templates/legal-template/00-about.md | 72 | 0 | 17 |
 | part-3-templates/legal-template/archive.md | 7 | 0 | 1 |
 | part-3-templates/legal-template/clone.md | 8 | 0 | 1 |
 | part-3-templates/legal-template/create.md | 3 | 0 | 1 |
 | part-3-templates/legal-template/delete.md | 8 | 0 | 4 |
 | part-3-templates/legal-template/describe.md | 57 | 0 | 7 |
 | part-3-templates/legal-template/download-filled.md | 3 | 0 | 1 |
-| part-3-templates/legal-template/download.md | 5 | 0 | 1 |
+| part-3-templates/legal-template/download.md | 6 | 0 | 1 |
 | part-3-templates/legal-template/edit-with-chat.md | 33 | 0 | 6 |
 | part-3-templates/legal-template/extract.md | 32 | 0 | 2 |
 | part-3-templates/legal-template/fill-with-clavia.md | 10 | 0 | 2 |
 | part-3-templates/legal-template/make-a-draft.md | 8 | 0 | 2 |
-| part-3-templates/legal-template/open-in-editor.md | 10 | 0 | 4 |
+| part-3-templates/legal-template/open-in-editor.md | 12 | 0 | 4 |
 | part-3-templates/legal-template/reclaim-into-the-draft.md | 6 | 0 | 2 |
 | part-3-templates/legal-template/restore-a-version.md | 5 | 0 | 1 |
 | part-3-templates/legal-template/restore.md | 3 | 0 | 0 |
 | part-3-templates/legal-template/rework-with-chat.md | 19 | 0 | 1 |
 | part-3-templates/legal-template/set-detail.md | 8 | 0 | 1 |
 | part-3-templates/legal-template/set-placeholder-style.md | 5 | 0 | 1 |
-| part-3-templates/legal-template/share.md | 12 | 3 | 5 |
+| part-3-templates/legal-template/share.md | 13 | 2 | 6 |
 | part-3-templates/legal-template/take-a-new-version-from-a-file.md | 10 | 0 | 3 |
-| part-3-templates/legal-template/update.md | 15 | 0 | 7 |
-| part-3-templates/legal-template/upload.md | 31 | 0 | 0 |
+| part-3-templates/legal-template/update.md | 16 | 0 | 7 |
+| part-3-templates/legal-template/upload.md | 34 | 2 | 2 |
 | part-3-templates/legal-template-comment/00-about.md | 7 | 0 | 3 |
 | part-3-templates/legal-template-comment/add.md | 10 | 0 | 6 |
 | part-3-templates/legal-template-comment/delete.md | 4 | 0 | 2 |
@@ -160,8 +160,8 @@ Things: 31. Actions: 222. Rules: 2286 (conflict 6, decided 1660, removed 220, to
 | part-3-templates/legal-template-suggestion/accept.md | 9 | 0 | 5 |
 | part-3-templates/legal-template-suggestion/create.md | 10 | 0 | 2 |
 | part-3-templates/legal-template-suggestion/reject.md | 2 | 0 | 0 |
-| part-3-templates/legal-template-version/00-about.md | 5 | 0 | 4 |
-| part-3-templates/legal-template-version/publish.md | 17 | 1 | 5 |
+| part-3-templates/legal-template-version/00-about.md | 11 | 1 | 7 |
+| part-3-templates/legal-template-version/publish.md | 18 | 1 | 6 |
 | part-4-requests/feature-intake-channels.md | 0 | 0 | 29 |
 | part-4-requests/feature-intake-list.md | 0 | 0 | 3 |
 | part-4-requests/feature-intake-requester-view.md | 0 | 0 | 1 |
@@ -299,6 +299,7 @@ Things: 31. Actions: 222. Rules: 2286 (conflict 6, decided 1660, removed 220, to
 | part-9-settings/legal-intake-settings/legal-intake-create-request.md | 22 | 1 | 8 |
 | part-9-settings/legal-intake-settings/let-a-channel-caller-create.md | 1 | 1 | 0 |
 | part-9-settings/legal-intake-settings/save-company.md | 6 | 1 | 0 |
+| part-9-settings/legal-intake-settings/set-template-edit-mode.md | 6 | 0 | 2 |
 | part-9-settings/office-add-in/00-about.md | 1 | 0 | 0 |
 | part-9-settings/office-add-in/download-file.md | 3 | 0 | 0 |
 | part-9-settings/skill/00-about.md | 5 | 0 | 4 |

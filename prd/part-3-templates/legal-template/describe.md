@@ -9,8 +9,8 @@ who_may: [actor.legal-admin, actor.lawyer]
 started_from: [screen.create-template-page.send, screen.composer.send, screen.bot-turn.follow-up]
 started_by: []
 touches: [legal-template.l.owner, legal-template.l.conversation]
-writes_fields: [legal-template.f.key, legal-template.f.title, legal-template.f.status, legal-template.f.owner, legal-template.f.type, legal-template.f.language, legal-template.f.jurisdiction, legal-template.f.placeholder-style, legal-template.f.blocks, legal-template.f.field-list, legal-template.f.description, legal-template.f.conversation, legal-template.f.created-on, legal-template.f.last-updated, legal-template.f.drafts-made]
-writes_history: [kind.legal-template-activity.created]
+writes_fields: [legal-template.f.key, legal-template.f.title, legal-template.f.status, legal-template.f.owner, legal-template.f.type, legal-template.f.language, legal-template.f.jurisdiction, legal-template.f.placeholder-style, legal-template.f.blocks, legal-template.f.field-list, legal-template.f.description, legal-template.f.conversation, legal-template.f.created-on, legal-template.f.last-updated, legal-template.f.drafts-made, legal-template-version.f.template, legal-template-version.f.number, legal-template-version.f.made-by, legal-template-version.f.made-on, legal-template-version.f.wording, legal-template-version.f.fields, legal-template-version.f.details]
+writes_history: [kind.legal-template-activity.created, kind.legal-template-activity.clavia-saved-a-version]
 edits_kinds: []
 reads: [legal-template-version, legal-repository-document, chat-thread]
 ours: no-code-yet
@@ -1078,12 +1078,12 @@ sources:
 ### What it writes
 
 #### legal-template.describe.r.makes-one-draft-template · Describe makes one Draft template from the run
-**When** the check (conv.template-drafting.r.checks-the-draft-and-lists-please-check) is done, **the system shall** store one template as legal-template.r.a-template-clavia-makes-starts-as-a-draft-v1 says (Draft, v1, Drafts made 0, Created and Last updated now), with its name, type, language, jurisdiction and placeholder style set by conv.template-drafting.r.how-the-name-is-set and the rules beside it, its wording and fields, a one-line description, and this chat as its conversation (legal-template.r.the-chat-a-template-was-made-in-is-its-conversation); and write one Activity line "created the template" of the kind described (legal-template.history.created). When the chat's answer is lost while it builds, Try again goes on from the failed step and never makes a second template.
+**When** the check (conv.template-drafting.r.checks-the-draft-and-lists-please-check) is done, **the system shall** store one template as legal-template.r.a-template-clavia-makes-starts-as-a-draft-v1 says (Draft, v1, Drafts made 0, Created and Last updated now), with its name, type, language, jurisdiction and placeholder style set by conv.template-drafting.r.how-the-name-is-set and the rules beside it, its wording and fields, a one-line description, and this chat as its conversation (legal-template.r.the-chat-a-template-was-made-in-is-its-conversation); and write one Activity line "created the template" of the kind described (legal-template.history.created). When the chat loses its connection while it builds, the chat, on reconnecting, reads the conversation again for up to one minute and shows the card of any template that was made; only if none was made does the step show as failed with Try again, and Try again goes on from the failed step and never makes a second template.
 
 ```rule
 id: legal-template.describe.r.makes-one-draft-template
 ears: event
-uses: [legal-template.f.key, legal-template.f.title, legal-template.f.status, legal-template.f.type, legal-template.f.language, legal-template.f.jurisdiction, legal-template.f.placeholder-style, legal-template.f.blocks, legal-template.f.field-list, legal-template.f.description, legal-template.f.conversation, legal-template.f.created-on, legal-template.f.last-updated, legal-template.f.drafts-made]
+uses: [legal-template.f.key, legal-template.f.title, legal-template.f.status, legal-template.f.type, legal-template.f.language, legal-template.f.jurisdiction, legal-template.f.placeholder-style, legal-template.f.blocks, legal-template.f.field-list, legal-template.f.description, legal-template.f.conversation, legal-template.f.created-on, legal-template.f.last-updated, legal-template.f.drafts-made, legal-template-version.f.template, legal-template-version.f.number, legal-template-version.f.made-by, legal-template-version.f.made-on, legal-template-version.f.wording, legal-template-version.f.fields, legal-template-version.f.details]
 cases: [lands-where, numeric-range]
 states: [legal-template.s.draft]
 status: decided
@@ -1094,6 +1094,7 @@ sources:
   - pm:answers.md "Try again goes on from the failed step and never makes a second template"
   - pm:request-2026-11-26-templates.md "Status **Draft**, shown as **v1**. Owner: the person who started the flow. Drafts made: 0."
   - pm:request-2026-11-26-templates.md "created the template (and how — described, uploaded <file>, built from N signed contracts)"
+  - pm:answers.md "on reconnecting, the chat reads the conversation again for up to one minute and shows the card of any template that was made; only if none was made does the step show as failed with Try again"
 ```
 
 ## 3. Examples
@@ -1773,10 +1774,10 @@ blocks: [legal-template.describe.r.makes-one-draft-template, legal-template.uplo
 ask: The PM settled that Try again goes on from the failed step and never makes a second template (q.legal-template-flow-answer-lost), and left out the first half of the recommended option. When the chat loses its connection while Clavia builds a template (Describe, Upload or Extract) and the template may still have been made, what does the chat show when it comes back?
 options: [on reconnecting, the chat reads the conversation again for up to one minute and shows the card of any template that was made; only if none was made does the step show as failed with Try again (recommended) | the step shows as failed at once with Try again, and Try again finds the template already made and shows its card | the chat shows nothing until the person reloads the page]
 recommended: on reconnecting, the chat reads the conversation again for up to one minute and shows the card of any template that was made; only if none was made does the step show as failed with Try again
-default_if_no_answer: on reconnecting, the chat reads the conversation again for up to one minute and shows the card of any template that was made; only if none was made does the step show as failed with Try again
+default_if_no_answer: the recommended option, Hitansh Chandra on 2026-11-27 - pm:answers.md "on reconnecting, the chat reads the conversation again for up to one minute and shows the card of any template that was made; only if none was made does the step show as failed with Try again"
 door: two-way
 level: edge
 who: [engineering, product]
-status: open
+status: answered
 answer: none
 ```

@@ -25,7 +25,9 @@ old_ids: []
 <!-- made by build.py: end -->
 
 ## 1. What it does
-**Open in Word** in the template page header works as in Intake: through the company's one SharePoint
+**Open in Word** is offered only while the company edits templates in Word
+(legal-template.open-in-editor.r.open-in-word-follows-the-edit-mode); in Clavia mode the header offers
+Download in its place. In Word mode it works as in Intake: through the company's one SharePoint
 connection, the template's Word file is made once, in the one shared library folder, and reused; it
 opens in Word in a new tab. The owner and Legal Admins open it in **Editing**; an Editor opens it in
 **Reviewing**, so every change they make is a tracked, suggested change; a Commenter is not offered it.
@@ -46,12 +48,12 @@ templates: the one connection is SharePoint's (kind.legal-template-editor). Noth
 ## 2. Rules
 
 #### legal-template.open-in-editor.r.who-may-and-in-which-mode · Who opens it in Word, and in which mode
-**The system shall** offer Open in Word to the template's owner and Legal Admins, who open it in Editing and change the draft directly, and to Editors, who open it in Reviewing so every change is a tracked, suggested change; it shall not offer it to a Commenter or to anyone else, and the server refuses an open from them.
+**While** the company edits templates in Word, **the system shall** offer Open in Word to the template's owner and Legal Admins, who open it in Editing and change the draft directly, and to Editors, who open it in Reviewing so every change is a tracked, suggested change; it shall not offer it to a Commenter or to anyone else, and the server refuses an open from them.
 
 ```rule
 id: legal-template.open-in-editor.r.who-may-and-in-which-mode
-ears: ubiquitous
-uses: [legal-template.c.may-change, legal-template.c.may-suggest, legal-template.c.is-read-only-for-the-person, legal-template.f.owner, legal-template.f.shared-with]
+ears: state
+uses: [legal-template.c.wording-is-edited-in-word, legal-template.c.may-change, legal-template.c.may-suggest, legal-template.c.is-read-only-for-the-person, legal-template.f.owner, legal-template.f.shared-with]
 cases: [who-may]
 states: [legal-template.s.draft, legal-template.s.published]
 status: decided
@@ -62,6 +64,38 @@ sources:
   - pm:request-2026-11-26-templates.md "**Owner and Legal Admins** open it in **Editing**; **Editors** in **Reviewing**, so every change is a tracked, suggested change; **Commenters** are not offered it."
   - pm:request-2026-11-26-templates.md "3.2 Roles: Open in Word · The owner and Legal Admins (Editing), Editors (Reviewing). Not Commenters"
   - pm:request-2026-11-26-templates.md "B1.7 Who changes the template directly, and who only suggests: **Commenter** · Reads; no changes · Cannot open it in Word · Yes, in Clavia only"
+```
+
+#### legal-template.open-in-editor.r.open-in-word-follows-the-edit-mode · Open in Word in Word mode, Download in Clavia mode
+**While** the company edits templates in Word (legal-template.c.wording-is-edited-in-word), **the system shall** offer Open in Word as legal-template.open-in-editor.r.who-may-and-in-which-mode says; **while** it edits them in Clavia, **the system shall** offer Download in its place, which runs the template's download (legal-template.download), open no Word session, and refuse on the server an open in Word that arrives anyway.
+
+```rule
+id: legal-template.open-in-editor.r.open-in-word-follows-the-edit-mode
+ears: state
+uses: [legal-template.c.wording-is-edited-in-word, legal-intake-settings.f.template-edit-mode, legal-template.download]
+cases: [locked, server-check]
+states: []
+status: decided
+decision: dec.2026-11-27.templates-are-edited-in-word-or-in-clavia
+questions: []
+examples: [legal-template.open-in-editor.x.clavia-mode-offers-download, legal-template.open-in-editor.x.three-people-press-open-in-word]
+sources:
+  - pm:request-2026-11-26-templates.md "Word mode: the wording is read only in Clavia and edited in Word (Editors in Reviewing)."
+  - pm:request-2026-11-26-templates.md "Clavia mode: typed in Clavia, and Open in Word becomes Download."
+```
+
+```example
+id: legal-template.open-in-editor.x.clavia-mode-offers-download
+rules: [legal-template.open-in-editor.r.open-in-word-follows-the-edit-mode]
+case: locked
+states: [legal-template.s.published]
+given:
+  - the company edits templates in Clavia; Roger owns "Mutual NDA (UK)"
+when: Roger opens its page and presses the header button where Open in Word stands in Word mode
+then:
+  - the button reads Download, and the template's .docx is downloaded; no Word session opens and Activity has no "opened in Word"
+  - read back: Roger reloads; the template is not open in Word for anyone
+proof: none
 ```
 
 #### legal-template.open-in-editor.r.as-in-intake-through-the-one-sharepoint-connection · Open in Word goes through the company's one SharePoint connection, as in Intake
@@ -139,8 +173,8 @@ sources:
   - pm:request-2026-11-26-templates.md "while it is open in Word the page in Clavia follows the changes"
 ```
 
-An Editor's changes in Reviewing show on the page as their suggestions, to those who may see them
-(legal-template-suggestion.r.who-sees-the-marks).
+An Editor's changes in Reviewing show on the page as their suggestions, to everyone who can see the
+draft (legal-template-suggestion.r.who-sees-the-marks).
 
 #### legal-template.open-in-editor.r.no-editor-connected-falls-back-to-download · With no editor connected, Open in Word falls back to a download
 **When** the company has no SharePoint connection, **the system shall** run the template's download in place of Open in Word (legal-template.download), and make no library folder and no Word file.
@@ -201,24 +235,47 @@ sources:
   - pm:answers.md "Open in Word opens the template's latest draft, never an archived template's read-only copy or an older version"
 ```
 
-#### legal-template.open-in-editor.r.whose-marks-the-word-file-holds · Whose suggestions the one Word file holds
-**When** an Editor opens the template in Reviewing, **the system shall** open the one Word file holding the draft without anyone's waiting suggestions, and bring each Editor's tracked changes back as that Editor's suggestions when the session closes, so each Editor sees only their own suggestions (legal-template-suggestion.r.who-sees-the-marks). How the one shared file keeps two Editors who are in it at once from seeing each other's tracked changes the request does not settle: q.legal-template-two-editors-in-the-one-word-file.
+#### legal-template.open-in-editor.r.whose-marks-the-word-file-holds · The one Word file shows every tracked change, as Word does
+**When** someone opens the template in Word, **the system shall** open the one Word file holding the draft with every waiting wording suggestion in it as a tracked change, made in Clavia, through Clavia or in Word, each named as its Editor's, so everyone in the file, two Editors in it at once among them, sees every tracked change, as Word does; **while** the file is open, **the system shall** sync into it at once, as a tracked change, a suggestion made in Clavia or through Clavia, and bring each Editor's tracked changes made in Word back as that Editor's suggestions, where everyone who can see the draft sees them in Clavia too (legal-template-suggestion.r.who-sees-the-marks). How a tracked change is settled in Word is legal-template.open-in-editor.r.accept-or-reject-in-word.
 
 ```rule
 id: legal-template.open-in-editor.r.whose-marks-the-word-file-holds
 ears: event
 uses: [legal-template.f.editor-file, legal-template-suggestion.f.author, legal-template-suggestion.r.who-sees-the-marks]
-cases: [same-time, outside-must-not-hold]
+cases: [same-time, outside-must-not-hold, in-progress]
 states: [legal-template.s.open-in-word]
 level: edge
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-11-27.the-word-file-holds-every-waiting-suggestion
 questions: [q.legal-template-two-editors-in-the-one-word-file]
-examples: [legal-template.open-in-editor.x.matt-and-ana-review-in-word]
+examples: [legal-template.open-in-editor.x.matt-and-ana-review-in-word, legal-template.open-in-editor.x.a-suggestion-made-in-clavia-reaches-the-open-file]
 sources:
-  - pm:request-2026-11-26-templates.md "**Who sees them:** the owner and Legal Admins see every suggested change; each Editor sees their own; other Editors and Commenters see the template without them."
   - pm:request-2026-11-26-templates.md "the template's Word file is made once and reused"
-  - pm:answers.md "the shared file holds the draft without suggestions, and Editors' tracked changes come back as their suggestions"
+  - pm:answers.md "Editors' tracked changes come back as their suggestions"
+  - pm:answers.md "In both places let it behave the way Word does (everyone in the Word file sees every tracked change, as Word does, and in Clavia too every suggested change is shown to everyone who can see the draft)"
+  - pm:request-2026-11-26-templates.md "the file shows every waiting suggestion as a tracked change; the owner or a Legal Admin may accept or reject in Word (Editors cannot), and it syncs back to Clavia."
+```
+
+Hitansh Chandra's earlier answer had the shared file hold the draft without anyone's waiting
+suggestions (q.legal-template-open-in-word-open-points); his later answer of 2026-11-27 replaces that
+part (dec.2026-11-27.the-word-file-holds-every-waiting-suggestion).
+
+#### legal-template.open-in-editor.r.accept-or-reject-in-word · The owner or a Legal Admin may accept or reject a tracked change in Word
+**While** the owner or a Legal Admin has the template open in Word in Editing, **when** they accept or reject a tracked change there, **the system shall** settle that suggestion in Clavia at once, as an accept or a reject from its mark would (legal-template-suggestion.accept, legal-template-suggestion.reject), writing the same Activity lines; an Editor in Reviewing cannot accept or reject in Word, as Word's Reviewing mode allows no accept, and settling a suggestion stays the owner's or a Legal Admin's (legal-template-suggestion.accept.r.only-the-owner-and-legal-admins-settle).
+
+```rule
+id: legal-template.open-in-editor.r.accept-or-reject-in-word
+ears: complex
+uses: [legal-template-suggestion.f.state, legal-template.c.may-manage]
+cases: [who-may, in-progress]
+states: [legal-template.s.open-in-word, legal-template-suggestion.s.waiting]
+level: edge
+status: decided
+decision: dec.2026-11-27.the-word-file-holds-every-waiting-suggestion
+questions: []
+examples: [legal-template.open-in-editor.x.roger-accepts-matts-change-in-word, legal-template.open-in-editor.x.matt-cannot-accept-in-word]
+sources:
+  - pm:request-2026-11-26-templates.md "the file shows every waiting suggestion as a tracked change; the owner or a Legal Admin may accept or reject in Word (Editors cannot), and it syncs back to Clavia."
 ```
 
 #### legal-template.open-in-editor.r.who-may · Only a legal admin may open a template in an editor
@@ -243,11 +300,11 @@ Removed on 2026-11-26: the owner, Legal Admins and Editors open it now, each in 
 
 ```example
 id: legal-template.open-in-editor.x.three-people-press-open-in-word
-rules: [legal-template.open-in-editor.r.who-may-and-in-which-mode]
+rules: [legal-template.open-in-editor.r.who-may-and-in-which-mode, legal-template.open-in-editor.r.open-in-word-follows-the-edit-mode]
 case: who-may
 states: [legal-template.s.draft]
 given:
-  - Grace owns the Draft "Mutual NDA"; Matt Rivera is its Editor; Lena is its Commenter
+  - the company edits templates in Word; Grace owns the Draft "Mutual NDA"; Matt Rivera is its Editor; Lena is its Commenter
 when: each opens the template page
 then:
   - Grace's Open in Word opens the file in Editing; Matt's opens it in Reviewing
@@ -332,10 +389,53 @@ case: same-time
 states: [legal-template.s.open-in-word]
 given:
   - Matt Rivera and Ana are both Editors of "DPA (EU)"; Matt has 2 waiting suggestions from Clavia
-when: Ana opens it in Word in Reviewing while Matt is not in Word
+when: Ana opens it in Word in Reviewing while Matt is in it too, and adds one change
 then:
-  - Ana's Word file shows the draft without Matt's 2 suggestions
-  - read back: when Ana's session closes, her tracked changes show on the page as Ana's suggestions, and Matt still sees only his own
+  - Ana's Word file shows Matt's 2 suggestions as tracked changes, and Matt sees Ana's change in it, as Word shows them
+  - read back: when Ana's session closes, her change shows on the page as Ana's suggestion, and Matt, Ana and the owner each see all 3
+proof: none
+```
+
+```example
+id: legal-template.open-in-editor.x.a-suggestion-made-in-clavia-reaches-the-open-file
+rules: [legal-template.open-in-editor.r.whose-marks-the-word-file-holds]
+case: in-progress
+states: [legal-template.s.open-in-word]
+given:
+  - the company edits templates in Word; Roger Bennett owns "DPA (EU)" and has it open in Word in Editing; Matt Rivera is its Editor
+when: Matt asks Clavia in its conversation to add a sub-processor clause
+then:
+  - the clause waits as Matt's suggestion, marked "Matt Rivera via Clavia", and shows at once in Roger's open Word file as Matt's tracked change
+  - read back: Roger reloads the template page; the suggestion's mark is there, and Roger's Word file still shows it
+proof: none
+```
+
+```example
+id: legal-template.open-in-editor.x.roger-accepts-matts-change-in-word
+rules: [legal-template.open-in-editor.r.accept-or-reject-in-word]
+case: in-progress
+states: [legal-template.s.open-in-word, legal-template-suggestion.s.waiting]
+given:
+  - Roger Bennett owns "DPA (EU)"; Matt Rivera's "sub-processors are listed in Annex 3" waits as his suggestion
+when: Roger opens it in Word in Editing and accepts that tracked change there
+then:
+  - the suggestion is Accepted in Clavia at once, its words are in the draft, and its mark is gone for everyone
+  - the Activity reads "Roger Bennett accepted Matt Rivera's change to Annex 3", as an accept from the mark writes
+  - read back: Roger closes Word and reloads the page; the draft holds the Annex 3 words and no suggestion waits on them
+proof: none
+```
+
+```example
+id: legal-template.open-in-editor.x.matt-cannot-accept-in-word
+rules: [legal-template.open-in-editor.r.accept-or-reject-in-word]
+case: who-may
+states: [legal-template.s.open-in-word, legal-template-suggestion.s.waiting]
+given:
+  - Matt Rivera, an Editor of "DPA (EU)", has it open in Word in Reviewing, where his own and Ana's waiting suggestions show as tracked changes
+when: Matt tries to accept Ana's tracked change in Word
+then:
+  - Word in Reviewing offers no accept, and the suggestion still waits in Clavia
+  - read back: Roger opens the page; Ana's suggestion is still Waiting
 proof: none
 ```
 
@@ -383,11 +483,11 @@ blocks: [legal-template.open-in-editor.r.whose-marks-the-word-file-holds]
 ask: The template has one Word file, made once and reused, holding the draft without suggestions, and each Editor sees only their own suggestions. Word shows every tracked change in a file to everyone in it. When a second Editor opens the template in Word while the first is still in it, how is each kept from seeing the other's tracked changes?
 options: [one Editor in Word at a time: while one Editor has it open, a second Editor's Open in Word says <name> is reviewing it in Word, and the second may suggest in Clavia meanwhile (recommended) | the second Editor gets a Word file of their own for that session, made from the draft, and both come back as each one's suggestions | both work in the one file and see each other's tracked changes while both are in it, an exception to who sees the suggestions]
 recommended: one Editor in Word at a time: while one Editor has it open, a second Editor's Open in Word says <name> is reviewing it in Word, and the second may suggest in Clavia meanwhile
-default_if_no_answer: one Editor in Word at a time: while one Editor has it open, a second Editor's Open in Word says <name> is reviewing it in Word, and the second may suggest in Clavia meanwhile
+default_if_no_answer: not the recommended option: as Word does, in both places, Hitansh Chandra on 2026-11-27 - pm:answers.md "In both places let it behave the way Word does (everyone in the Word file sees every tracked change, as Word does, and in Clavia too every suggested change is shown to everyone who can see the draft)"
 door: two-way
 level: edge
 who: [product, engineering]
-status: open
+status: answered
 answer: none
 ```
 

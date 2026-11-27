@@ -23,8 +23,8 @@ It waits until the owner or a Legal Admin accepts it into the draft or rejects i
 (legal-template-suggestion.accept, legal-template-suggestion.reject); how they do that follows Intake's
 tracked changes once those are settled (q.legal-template-suggestion-accept-and-reject-follow-intake).
 
-Suggestions are shown the way Word shows tracked changes, as in Intake, but, unlike Intake, an Editor
-sees only their own (legal-template-suggestion.r.who-sees-the-marks). Nothing of it is built. How a
+Suggestions are shown the way Word shows tracked changes, as in Intake; whoever may open the draft
+sees all of them, whoever made them (legal-template-suggestion.r.who-sees-the-marks). Nothing of it is built. How a
 suggestion is kept is q.legal-template-suggestion-store: the recommended answer is one row per
 suggestion, and a wording suggestion is also a tracked change in the template's Word file.
 
@@ -33,7 +33,7 @@ suggestion, and a wording suggestion is also a tracked change in the template's 
 |---|---|---|---|---|---|---|---|---|
 | legal-template-suggestion.f.template | template | planned `templateId` (q.legal-template-suggestion-store) | id | yes | no | legal-template-suggestion.l.template | the template the change is suggested on. Written once by legal-template-suggestion.create | pm:request-2026-11-26-templates.md "is a **suggested change**, not a change to the draft." |
 | legal-template-suggestion.f.kind | kind | planned `kind` (q.legal-template-suggestion-store) | choice: wording, field, detail | yes | no | n/a: a choice, not an id | what the suggestion changes: words of the wording; a field (add, rename or delete one, or delete a placeholder); or a detail (the template's name, typed in the title or through Rename (legal-template-suggestion.create.r.an-editors-rename-is-a-suggestion), or its type, language or jurisdiction). Written once by legal-template-suggestion.create. The shape of legal-template-suggestion.f.change follows it | pm:request-2026-11-26-templates.md "Suggestions to fields and details are suggestions too" |
-| legal-template-suggestion.f.author | author | planned `authorId` (q.legal-template-suggestion-store) | id | yes | yes | legal-template-suggestion.l.author | the Editor whose change it is, also when they asked Clavia to make it. Pointing at a mark shows this person. Written once by legal-template-suggestion.create; only this Editor, the owner and Legal Admins see the suggestion (legal-template-suggestion.r.who-sees-the-marks). Marked personal: it names a person | pm:request-2026-11-26-templates.md "pointing at one shows who made it and when." |
+| legal-template-suggestion.f.author | author | planned `authorId` (q.legal-template-suggestion-store) | id | yes | yes | legal-template-suggestion.l.author | the Editor whose change it is, also when they asked Clavia to make it. Pointing at a mark shows this person. Written once by legal-template-suggestion.create; everyone who can see the draft sees the suggestion and who made it (legal-template-suggestion.r.who-sees-the-marks). Marked personal: it names a person | pm:request-2026-11-26-templates.md "pointing at one shows who made it and when." |
 | legal-template-suggestion.f.via-clavia | via Clavia | planned `viaClavia` (q.legal-template-suggestion-store) | bool | yes | no | n/a: a yes or no, not an id | yes when the Editor asked Clavia to make the change (legal-template.edit-with-chat, legal-template.rework-with-chat, legal-template.take-a-new-version-from-a-file); then the mark carries both names (legal-template-suggestion.r.a-change-asked-of-clavia-carries-both-names). No for a change the Editor typed or made in Word. Written once | pm:request-2026-11-26-templates.md "A change asked of Clavia by an Editor carries **both names**:" |
 | legal-template-suggestion.f.made-on | made on | planned `madeOn` (q.legal-template-suggestion-store) | date | yes | no | n/a: a timestamp, not an id | when the change was made. Pointing at a mark shows it. Written once | pm:request-2026-11-26-templates.md "pointing at one shows who made it and when." |
 | legal-template-suggestion.f.change | change | planned `change` (q.legal-template-suggestion-store) | json | yes | no | legal-template-suggestion.l.field | what the suggestion would do. When legal-template-suggestion.f.kind = wording: the words it inserts and the words it deletes, and where in the wording, by paragraph handle and place, plus the tracked change's id in the Word file. When it is field: what happens to which field (add with a name, rename from one name to another, delete, or delete one placeholder), naming the field by its key. When it is detail: which detail (the name, type, language or jurisdiction) and the new value. The paragraph handles and the Word id name nothing of this book; a field's key is the link legal-template-suggestion.l.field. Written once | pm:request-2026-11-26-templates.md "inserted words marked, deleted words struck through" · pm:request-2026-11-26-templates.md "suggests: rename [Customer] to [Client]" |
@@ -77,7 +77,7 @@ Made by the script into [generated/points-at-me.md](../../generated/points-at-me
 | legal-template-field.delete-placeholder (Delete one placeholder, and its field when it was the last) | legal-template-suggestion.l.field | keep | when the last place takes the field with it, a waiting suggestion on that field keeps waiting, marked "This suggestion is no longer valid.", and can only be rejected | legal-template-suggestion.r.a-suggestion-whose-text-or-field-is-gone | [open](../../answers/legal-template-field-delete-placeholder.md) |
 | legal-template-field.delete (Delete a field, turning its placeholders back into words) | legal-template-suggestion.l.field | keep | a waiting suggestion on the deleted field, such as a rename of it, keeps waiting, marked "This suggestion is no longer valid.", and can only be rejected | legal-template-suggestion.r.a-suggestion-whose-text-or-field-is-gone | [open](../../answers/legal-template-field-delete.md) |
 | legal-template-field.rename (Rename a field everywhere it is used) | legal-template-suggestion.l.field | keep | a waiting suggestion on the field names it by its key, so it stays on the renamed field and still applies | legal-template-field.rename.r.renames-every-placeholder | [open](../../answers/legal-template-field-rename.md) |
-| legal-template-version.publish (Publish a template, making its next version) | legal-template-suggestion.l.template | keep | a suggestion still waiting stays waiting, marked as before, and is not in the version | legal-template-version.publish.r.only-accepted-wording-is-published | [open](../../answers/legal-template-version-publish.md) |
+| legal-template-version.publish (Publish a template, putting its latest version in use) | legal-template-suggestion.l.template | keep | a suggestion still waiting stays waiting, marked as before, and is not in the version | legal-template-version.publish.r.only-accepted-wording-is-published | [open](../../answers/legal-template-version-publish.md) |
 | legal-template.archive (Archive a template, with Undo) | legal-template-suggestion.l.template | keep | a waiting suggestion stays waiting and marked, and cannot be accepted or rejected until a Restore | legal-template.archive.r.archive-keeps-versions-comments-and-activity | [open](../../answers/legal-template-archive.md) |
 | legal-template.clone (Clone a template into a new draft) | legal-template-suggestion.l.template | keep | the original's suggestions stay on it, waiting or settled; the copy has none | legal-template.clone.r.the-copy-carries-no-comments-activity-versions-or-sharing | [open](../../answers/legal-template-clone.md) |
 | legal-template.delete (Delete a template, after a dialog, with Undo) | legal-template-suggestion.l.template | cascade | every suggestion, waiting or settled, goes with the template | legal-template.delete.r.what-a-delete-takes | [open](../../answers/legal-template-delete.md) |
@@ -146,23 +146,27 @@ then:
 proof: none
 ```
 
-#### legal-template-suggestion.r.who-sees-the-marks · The owner and Legal Admins see every suggestion; an Editor sees their own
-**The system shall** show every suggestion of a template to its owner and to Legal Admins, show each Editor only the suggestions they made, and show other Editors, Commenters and everyone else the template without them; this differs from Intake, where everyone sees every mark.
+#### legal-template-suggestion.r.who-sees-the-marks · Everyone who can see the draft sees every suggestion, as Word does
+**The system shall** show every waiting suggestion of a template, whoever made it, to everyone who can see its draft (its owner, Legal Admins, and every Editor and Commenter on its share list: legal-template.r.a-non-legal-person-sees-published-and-shared-drafts), in Clavia and in its Word file, the way Word shows every tracked change in a file to everyone in it; anyone who sees only the published version sees no suggestion. This replaces the request's "each Editor sees their own".
 
 ```rule
 id: legal-template-suggestion.r.who-sees-the-marks
 ears: ubiquitous
-uses: [legal-template-suggestion.f.author, legal-template.c.may-manage]
+uses: [legal-template-suggestion.f.author, legal-template.f.shared-with, legal-template.f.owner]
 cases: [who-may]
 states: [legal-template-suggestion.s.waiting]
 level: edge
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
-questions: []
+decision: dec.2026-11-27.every-suggestion-is-seen-by-who-sees-the-draft
+questions: [q.legal-template-two-editors-in-the-one-word-file]
 examples: [legal-template-suggestion.x.two-editors]
 sources:
-  - pm:request-2026-11-26-templates.md "**Who sees the marks:** the Owner and Legal Admins see every suggested change; each Editor sees **their own**; other Editors and Commenters see the template without the marks. (This differs from Intake, where everyone sees every mark.)"
+  - pm:answers.md "In both places let it behave the way Word does (everyone in the Word file sees every tracked change, as Word does, and in Clavia too every suggested change is shown to everyone who can see the draft)"
+  - pm:request-2026-11-26-templates.md "every tracked change is seen by everyone who can see the draft, in Word and in Clavia (this replaces"
 ```
+
+On 27 Nov, asked about two Editors in the one Word file, the PM chose Word's way for Clavia as well. So the request's line that the owner and Legal Admins see every suggested
+change, each Editor their own, and other Editors and Commenters none, no longer holds.
 
 ```example
 id: legal-template-suggestion.x.two-editors
@@ -170,11 +174,13 @@ rules: [legal-template-suggestion.r.who-sees-the-marks]
 case: who-may
 states: [legal-template-suggestion.s.waiting]
 given:
-  - Matt and Sana are Editors of "DPA (EU)", and Lena is its Commenter
+  - "DPA (EU)" is Published; Matt and Sana are Editors of it, and Lena is its Commenter; Priya is on no list
   - Matt and Sana each have one suggestion waiting
-when: each of them, and Roger the owner, opens it
+when: each of them, Roger the owner, and Priya opens it
 then:
-  - Roger sees both marks; Matt sees only his; Sana sees only hers; Lena sees none
+  - Roger, Matt, Sana and Lena each see both marks, Matt's and Sana's
+  - Priya sees the published version, with no mark
+  - read back: Lena reloads the page; both marks are still shown to her
 proof: none
 ```
 
@@ -364,9 +370,10 @@ proof: none
 | legal-template-suggestion.keep.with-its-template | A suggestion is kept as long as its template, waiting, accepted or rejected; nothing removes one on a timer. Its one personal field is its author; a delete of the template erases it with the suggestion, and what that delete takes and when is legal-template.delete.r.what-a-delete-takes. How long an accepted or rejected suggestion is kept is part of q.legal-template-suggestion-store | n/a: no duty on the goals page names a template | pm:request-2026-11-26-templates.md "The Editor sees in Activity when a suggestion was accepted or rejected." |
 
 ## 13. Conflicts
-None: no two sources disagree. Who sees the marks differs from Intake on purpose
-(legal-document.edit-in-place.r.tracked-changes-shown-to-everyone); the request says so, and the
-template rule follows the request.
+None: no two sources disagree. The request had each Editor see only their own marks; by Hitansh
+Chandra's answer of 2026-11-27 (dec.2026-11-27.every-suggestion-is-seen-by-who-sees-the-draft) a
+template now shows its marks as Intake does (legal-document.edit-in-place.r.tracked-changes-shown-to-everyone):
+every suggestion is seen by everyone who can see the draft, in Clavia and in the Word file.
 
 ## 14. Open questions
 

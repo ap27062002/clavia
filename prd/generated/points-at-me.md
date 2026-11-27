@@ -227,16 +227,17 @@ Actions that reach people in this thing's part-way states:
 
 | part-way row | answer | rule |
 |---|---|---|
+| legal-intake-settings.set-template-edit-mode~legal-template.s.open-in-word | keep | legal-intake-settings.set-template-edit-mode.r.someone-is-editing-when-it-is-switched |
 | legal-template-version.publish~legal-template.s.open-in-word | block | legal-template-version.publish.r.word-changes-not-yet-back-stay-in-the-draft |
 | legal-template.archive~legal-template.s.open-in-word | clear | legal-template.archive.r.an-open-word-session-goes-into-the-draft-first |
 | legal-template.delete~legal-template.s.open-in-word | clear | legal-template.delete.r.what-a-delete-takes |
-| legal-template.edit-with-chat~legal-template.s.open-in-word | block | legal-template.edit-with-chat.r.while-someone-has-it-open-in-word |
+| legal-template.edit-with-chat~legal-template.s.open-in-word | keep | legal-template.edit-with-chat.r.while-someone-has-it-open-in-word |
 | legal-template.reclaim-into-the-draft~legal-template.s.open-in-word | clear | legal-template.reclaim-into-the-draft.r.a-closed-session-goes-into-the-draft |
-| legal-template.restore-a-version~legal-template.s.open-in-word | block | legal-template.restore-a-version.r.others-at-work-on-the-draft |
-| legal-template.rework-with-chat~legal-template.s.open-in-word | block | legal-template.rework-with-chat.r.while-someone-has-it-open-in-word |
+| legal-template.restore-a-version~legal-template.s.open-in-word | keep | legal-template.restore-a-version.r.others-at-work-on-the-draft |
+| legal-template.rework-with-chat~legal-template.s.open-in-word | keep | legal-template.rework-with-chat.r.while-someone-has-it-open-in-word |
 | legal-template.set-placeholder-style~legal-template.s.open-in-word | keep | legal-template.set-placeholder-style.r.an-open-word-file-and-two-picks |
 | legal-template.share~legal-template.s.open-in-word | keep | legal-template.share.r.a-removed-editors-work-in-progress |
-| legal-template.take-a-new-version-from-a-file~legal-template.s.open-in-word | block | legal-template.take-a-new-version-from-a-file.r.while-the-kept-template-is-open-in-word |
+| legal-template.take-a-new-version-from-a-file~legal-template.s.open-in-word | keep | legal-template.take-a-new-version-from-a-file.r.while-the-kept-template-is-open-in-word |
 | legal-template.update~legal-template.s.open-in-word | keep | legal-template.update.r.two-people-in-one-paragraph |
 
 ## legal-template-comment
@@ -296,7 +297,10 @@ Actions of other things that change links this thing holds:
 | legal-template.archive~legal-template-version.l.template | keep | legal-template.archive.r.archive-keeps-versions-comments-and-activity |
 | legal-template.clone~legal-template-version.l.template | keep | legal-template.clone.r.the-copy-carries-no-comments-activity-versions-or-sharing |
 | legal-template.delete~legal-template-version.l.template | cascade | legal-template.delete.r.what-a-delete-takes |
+| legal-template.edit-with-chat~legal-template-version.l.template | keep | legal-template-version.r.each-clavia-change-saves-a-version |
 | legal-template.restore-a-version~legal-template-version.l.template | keep | legal-template-version.r.a-version-never-changes |
+| legal-template.rework-with-chat~legal-template-version.l.template | keep | legal-template-version.r.each-clavia-change-saves-a-version |
+| legal-template.take-a-new-version-from-a-file~legal-template-version.l.template | keep | legal-template-version.r.each-clavia-change-saves-a-version |
 
 ## obj-lb-contract-review-clause
 None.

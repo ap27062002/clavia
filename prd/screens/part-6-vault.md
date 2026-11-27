@@ -237,6 +237,7 @@ own rule is legal-repository-document.r.the-list-loads-as-the-intake-list-does.
 | screen.settings.skills-create-submit | Create a skill, Give your skill a name and help agents understand when to use it.; Skill name (with the hint `e.g. Lead Qualifier`) and Description, each label followed by a red required mark *, Cancel and Create skill, off until both boxes hold text; Creating… while it saves; a refusal in red under the boxes | [answers/skill-create-skill.md](../answers/skill-create-skill.md) |
 | screen.settings.skills-delete-confirm | Delete Skill, Are you sure you want to delete this skill?, Cancel and Delete in red; Deleting… while it runs; a refusal in red | [answers/skill-delete-skill.md](../answers/skill-delete-skill.md) |
 | screen.settings.skills-editor-save | Cancel, and Save, off until the SKILL.md changed; Saving… while it saves; a refusal in red under SKILL.md. Save is not shown for someone else's skill | [answers/skill-edit-skill.md](../answers/skill-edit-skill.md) |
+| screen.settings.templates-edit-mode | Where templates are edited: Edit in Word · Edit in Clavia, one picked; greyed and disabled for anyone who is not a Legal Admin | [answers/legal-intake-settings-set-template-edit-mode.md](../answers/legal-intake-settings-set-template-edit-mode.md) |
 | screen.share-playbook-dialog.general-access | Restricted, or Everyone at the workspace | [answers/obj-lb-playbook-set-audience.md](../answers/obj-lb-playbook-set-audience.md) |
 | screen.share-playbook-dialog.invite | Invite, after Invite people | [answers/obj-lb-playbook-set-audience.md](../answers/obj-lb-playbook-set-audience.md) |
 | screen.share-playbook-dialog.remove-access | Remove access, under a person's Viewer | [answers/obj-lb-playbook-set-audience.md](../answers/obj-lb-playbook-set-audience.md) |
@@ -257,7 +258,7 @@ own rule is legal-repository-document.r.the-list-loads-as-the-intake-list-does.
 | screen.template-page.field-menu-delete | Delete | [answers/legal-template-field-delete.md](../answers/legal-template-field-delete.md) |
 | screen.template-page.field-menu-rename | Rename | [answers/legal-template-field-rename.md](../answers/legal-template-field-rename.md) |
 | screen.template-page.field-rename | a pencil (Rename) | [answers/legal-template-field-rename.md](../answers/legal-template-field-rename.md) |
-| screen.template-page.open-in-word | Open in Word | [answers/legal-template-open-in-editor.md](../answers/legal-template-open-in-editor.md) |
+| screen.template-page.open-in-word | Open in Word, or Download while the company edits templates in Clavia (legal-template.open-in-editor.r.open-in-word-follows-the-edit-mode) | [answers/legal-template-open-in-editor.md](../answers/legal-template-open-in-editor.md) or [answers/legal-template-download.md](../answers/legal-template-download.md) |
 | screen.template-page.placeholder-delete | Delete Placeholder | [answers/legal-template-field-delete-placeholder.md](../answers/legal-template-field-delete-placeholder.md) |
 | screen.template-page.placeholder-rename | the field's name, in a box | [answers/legal-template-field-rename.md](../answers/legal-template-field-rename.md) |
 | screen.template-page.placeholder-style-option | Square brackets (default), Parentheses, Curly braces, Double braces or Merge fields, each with how it looks | [answers/legal-template-set-placeholder-style.md](../answers/legal-template-set-placeholder-style.md) |
@@ -267,8 +268,8 @@ own rule is legal-repository-document.r.the-list-loads-as-the-intake-list-does.
 | screen.template-page.suggestion-reject | Reject, on a suggestion's mark, or for all of one Editor's | [answers/legal-template-suggestion-reject.md](../answers/legal-template-suggestion-reject.md) |
 | screen.template-page.title | the template's name, as the title of the document | [answers/legal-template-update.md](../answers/legal-template-update.md) |
 | screen.template-page.version-band-restore | Restore this version | [answers/legal-template-restore-a-version.md](../answers/legal-template-restore-a-version.md) |
-| screen.template-page.wording | the wording, laid out as its Word file | [answers/legal-template-update.md](../answers/legal-template-update.md) |
-| screen.template-publish-box.publish | Publish v1, or Publish v5 (the next number) | [answers/legal-template-version-publish.md](../answers/legal-template-version-publish.md) |
+| screen.template-page.wording | the wording, laid out as its Word file; read only for everyone while the company edits templates in Word (legal-template.update.r.the-wording-follows-the-edit-mode) | [answers/legal-template-update.md](../answers/legal-template-update.md) |
+| screen.template-publish-box.publish | Publish v1, or Publish v5 (the version Publish puts in use: the newest Clavia saved, or the next number) | [answers/legal-template-version-publish.md](../answers/legal-template-version-publish.md) |
 | screen.template-share-dialog.add-person | a box to add people by name | [answers/legal-template-share.md](../answers/legal-template-share.md) |
 | screen.template-share-dialog.remove | remove | [answers/legal-template-share.md](../answers/legal-template-share.md) |
 | screen.template-share-dialog.role-option | Editor or Commenter | [answers/legal-template-share.md](../answers/legal-template-share.md) |
@@ -280,6 +281,8 @@ own rule is legal-repository-document.r.the-list-loads-as-the-intake-list-does.
 | screen.templates-list.status-cell-option | Draft, Published or Archived, as the status changes the cell offers | [answers/legal-template-archive.md](../answers/legal-template-archive.md) or [answers/legal-template-restore.md](../answers/legal-template-restore.md) |
 | screen.thread-screen.artifact-shortcut | Open <the thing's name> (the aria-label) | [answers/canvas-open-playbook.md](../answers/canvas-open-playbook.md) or [answers/canvas-open-request.md](../answers/canvas-open-request.md) |
 | screen.thread-screen.request-canvas | no words: nobody presses it | [answers/canvas-open-request.md](../answers/canvas-open-request.md) |
+| screen.thread-screen.share | Share, with Restricted · only the people with access can open this chat, Shared with people, or Shared via link as the tooltip | [answers/legal-template-share.md](../answers/legal-template-share.md) |
+| screen.thread-screen.share-warning-share | Share, under Sharing this chat also shares <names>, made in it. | [answers/legal-template-share.md](../answers/legal-template-share.md) |
 | screen.title.delete | Delete, with D as its key hint, drawn as a danger item | [answers/chat-thread-remove.md](../answers/chat-thread-remove.md) |
 | screen.trace.try-again | Try again | [answers/legal-template-describe.md](../answers/legal-template-describe.md) or [answers/legal-template-upload.md](../answers/legal-template-upload.md) or [answers/legal-template-extract.md](../answers/legal-template-extract.md) or [answers/legal-template-edit-with-chat.md](../answers/legal-template-edit-with-chat.md) or [answers/legal-template-rework-with-chat.md](../answers/legal-template-rework-with-chat.md) |
 | screen.upload-templates-dialog.upload | Upload, or Upload N Files; off with no files | [answers/legal-template-upload.md](../answers/legal-template-upload.md) |

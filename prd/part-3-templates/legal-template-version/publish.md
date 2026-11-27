@@ -3,13 +3,13 @@ id: legal-template-version.publish
 kind: action
 thing: legal-template-version
 verb: create
-title: Publish a template, making its next version
+title: Publish a template, putting its latest version in use
 feature: feat.templates-library.scope.publish
 who_may: [actor.legal-admin, actor.lawyer]
 started_from: [screen.template-publish-box.publish]
 started_by: []
 touches: [legal-template-version.l.template, legal-template-suggestion.l.template, legal-request.l.templates]
-writes_fields: [legal-template-version.f.template, legal-template-version.f.number, legal-template-version.f.wording, legal-template-version.f.fields, legal-template-version.f.details, legal-template-version.f.published-by, legal-template-version.f.published-on, legal-template.f.status, legal-template.f.last-updated]
+writes_fields: [legal-template-version.f.template, legal-template-version.f.number, legal-template-version.f.made-by, legal-template-version.f.made-on, legal-template-version.f.wording, legal-template-version.f.fields, legal-template-version.f.details, legal-template-version.f.published-by, legal-template-version.f.published-on, legal-template.f.status, legal-template.f.last-updated]
 writes_history: [kind.legal-template-activity.published]
 edits_kinds: []
 reads: [legal-template, legal-template-suggestion]
@@ -18,7 +18,7 @@ status: draft
 old_ids: []
 ---
 
-# Publish a template, making its next version
+# Publish a template, putting its latest version in use
 
 <!-- made by build.py: start. Do not edit by hand. -->
 > **Full answer:** [answers/legal-template-version-publish.md](../../answers/legal-template-version-publish.md) joins this page with every linked thing, person part way through, kind, trigger and question it reaches.
@@ -26,9 +26,12 @@ old_ids: []
 
 ## 1. What it does
 The owner of a template, or a Legal Admin, presses **Publish** above the template; a small box says
-what publishing will do, and **Publish vN** in it makes the next version (v1, v2…) from the draft as
-it stands, sets the template Published and puts that version in use: from then on Intake and Use
-Template draft from it (legal-template.r.drafts-come-from-the-published-version). Earlier versions
+what publishing will do, and **Publish vN** in it puts the template's latest version in use and sets
+the template Published: from then on Intake and Use Template draft from it
+(legal-template.r.drafts-come-from-the-published-version). The latest version may be one Clavia saved
+when it changed the draft (legal-template-version.r.each-clavia-change-saves-a-version); when the draft
+holds no change since it, Publish makes no new number. When the draft holds changes no version has,
+typed by hand or made in Word, Publish makes the next number from it. Earlier versions
 stay in the history, read only (legal-template-version.r.every-published-version-is-kept-and-opens-read-only).
 Only accepted wording goes in; suggestions still waiting stay waiting and are named in the box. A
 name another Published template already has is refused. An Archived template is never published.
@@ -66,7 +69,7 @@ sources:
 The server refuses a publish from anyone else (legal-template.r.the-server-checks-every-action).
 
 #### legal-template-version.publish.r.the-button-follows-the-state · The Publish button reads the template's state
-**The system shall** show the button above the template as Publish when the template was never published, as Published when it is Published with nothing changed since, and as Publish when it is Published with changes since, each with its own hover words, and a press shall open the Publish box, never publish at once. A Draft brought back from the archive reads Publish too, by legal-template-version.publish.r.a-restored-draft-is-published-with-publish.
+**The system shall** show the button above the template as Publish when the template was never published, as Published when it is Published with nothing changed since, and as Publish when it is Published with changes since, a newer version Clavia saved counting as a change (legal-template.c.has-unpublished-changes), each with its own hover words, and a press shall open the Publish box, never publish at once. A Draft brought back from the archive reads Publish too, by legal-template-version.publish.r.a-restored-draft-is-published-with-publish.
 
 ```rule
 id: legal-template-version.publish.r.the-button-follows-the-state
@@ -83,10 +86,11 @@ sources:
   - pm:request-2026-11-26-templates.md "10.1 Publish: Published, nothing changed since · Published · "
   - pm:request-2026-11-26-templates.md "10.1 Publish: Published, with changes since · Publish · "
   - pm:request-2026-11-26-templates.md "Clicking opens a small box:"
+  - pm:request-2026-11-26-templates.md "Intake keeps using the published version until Publish, which puts the latest version in use"
 ```
 
 #### legal-template-version.publish.r.the-box-says-what-publishing-does · The Publish box says what the next version does
-**When** the owner or a Legal Admin presses Publish, **the system shall** open a small box under it: "Publish v1" for a template never published, "Publish vN" naming the version it replaces when one is published, each with Cancel and a Publish vN button; and, while the template is Published with nothing changed since the last Publish, "vN is published" with no button; Cancel closes the box and changes nothing.
+**When** the owner or a Legal Admin presses Publish, **the system shall** open a small box under it: for a template never published, "Publish vN" in the first-time words, N the newest version Clavia saved ("Publish v1" for a template Clavia made and nobody has changed, "Publish v3" after two of Clavia's changes: legal-template-version.r.a-new-template-is-v1-and-the-first-change-after-starts-the-next), or the next number when changes by hand follow it, and "Publish v1" for a draft that holds no version (a clone); "Publish vN" naming the version it replaces when one is published, N being the version Publish will put in use (legal-template-version.publish.r.publish-makes-the-next-version-and-puts-it-in-use), each with Cancel and a Publish vN button; and, while the template is Published with nothing changed since the last Publish, "vN is published" with no button; Cancel closes the box and changes nothing.
 
 ```rule
 id: legal-template-version.publish.r.the-box-says-what-publishing-does
@@ -103,10 +107,12 @@ sources:
   - pm:request-2026-11-26-templates.md "Replacing: **"
   - pm:request-2026-11-26-templates.md "Already published, no changes: **"
   - pm:request-2026-11-26-templates.md "(no button)."
+  - pm:request-2026-11-26-templates.md "Intake keeps using the published version until Publish, which puts the latest version in use"
+  - pm:request-2026-11-26-templates.md "the template Clavia made is v1, each Clavia change saves the next (v2, v3), and the first Publish puts the latest in use"
 ```
 
-#### legal-template-version.publish.r.publish-makes-the-next-version-and-puts-it-in-use · Publish makes the next version and puts it in use
-**When** the owner or a Legal Admin presses Publish vN in the box, **the system shall** write version N, one more than the template's newest, from the draft's accepted wording and its fields as they stand at the press, naming who published it and when, set the template Published, write the Activity line "published vN", say "vN is published.", and from then on draft every new document in Intake and Use Template from version N.
+#### legal-template-version.publish.r.publish-makes-the-next-version-and-puts-it-in-use · Publish puts the latest version in use, making the next number only for changes no version has
+**When** the owner or a Legal Admin presses Publish vN in the box, **the system shall** put version N in use: when the draft is exactly as the newest version Clavia saved (no change since it), version N is that version, and Publish writes only who published it and when on it, with no new number; when no version newer than the one in use exists and the draft has changes, Publish writes version N, one more than the template's newest, from the draft's accepted wording and its fields as they stand at the press, made by Publish, naming who published it and when. Either way it sets the template Published, writes the Activity line "published vN", says "vN is published.", and from then on drafts every new document in Intake and Use Template from version N. A draft with changes typed by hand or made in Word after the newest version Clavia saved is legal-template-version.publish.r.changes-by-hand-after-a-clavia-version.
 
 ```rule
 id: legal-template-version.publish.r.publish-makes-the-next-version-and-puts-it-in-use
@@ -117,12 +123,13 @@ states: [legal-template.s.draft, legal-template.s.published]
 status: decided
 decision: dec.2026-11-26.owner-or-legal-admin-publishes
 questions: []
-examples: [legal-template-version.publish.x.grace-publishes-v1, legal-template-version.publish.x.roger-publishes-v5, legal-template-version.publish.x.the-renamed-copy-publishes]
+examples: [legal-template-version.publish.x.roger-publishes-v6-saved-by-clavia, legal-template-version.publish.x.grace-publishes-v1, legal-template-version.publish.x.roger-publishes-v5, legal-template-version.publish.x.the-renamed-copy-publishes]
 sources:
   - pm:request-2026-11-26-templates.md "makes the next version (v1, v2…) from the draft and puts it in use."
   - pm:request-2026-11-26-templates.md "Publishing makes the next version, sets Published, writes Activity, and says"
   - pm:request-2026-11-26-templates.md "v5 is published."
   - pm:request-2026-11-26-templates.md "Intake and Use Template always use the **last published version**, never unpublished changes."
+  - pm:request-2026-11-26-templates.md "Intake keeps using the published version until Publish, which puts the latest version in use"
 ```
 
 Publish changes nothing of who sees or works on the draft: the owner, the share list and the
@@ -131,6 +138,25 @@ conversation stay as they were, and everyone may now see and use the published v
 never one reused (legal-template-version.r.version-numbers-are-never-reused). The name, type,
 language, jurisdiction and placeholder style go into the version too
 (legal-template-version.f.details, dec.2026-11-27.a-version-holds-the-details-too).
+
+#### legal-template-version.publish.r.changes-by-hand-after-a-clavia-version · Changes by hand after the newest version Clavia saved
+**While** the draft holds changes typed by hand, made in Word, accepted from a suggestion or written by Restore this version after the newest version Clavia saved, **when** the owner or a Legal Admin publishes, **the system shall** make the next number from the draft as it stands at the press, made by Publish, and put it in use, so the version Clavia saved stays in Versions ▸ and is never in use; the box reads "Publish v7" over Clavia's v6.
+
+```rule
+id: legal-template-version.publish.r.changes-by-hand-after-a-clavia-version
+ears: complex
+uses: [legal-template-version.f.number, legal-template-version.f.made-by, legal-template-version.f.wording, legal-template.c.has-unpublished-changes, legal-template-version.r.each-clavia-change-saves-a-version]
+cases: [changed-while-open]
+states: [legal-template.s.draft, legal-template.s.published]
+level: edge
+status: decided
+decision: dec.2026-11-27.publish-after-hand-changes-makes-the-next-number
+questions: [q.legal-template-version-publish-after-changes-by-hand]
+examples: [legal-template-version.publish.x.roger-types-after-clavia-saved-v6]
+sources:
+  - pm:answers.md "make the next number, v7, from the draft as it stands, and put v7 in use; v6 stays in Versions ▸, never in use"
+  - pm:request-2026-11-26-templates.md "each change Clavia makes saves a new numbered version (v5, v6…) in Versions, marked as made by Clavia; Intake keeps using the published version until Publish, which puts the latest version in use; typing by hand and Word edits stay in the draft with no new number."
+```
 
 #### legal-template-version.publish.r.only-accepted-wording-is-published · Only accepted wording is published
 **When** a template is published, **the system shall** put into the version only the draft's own wording, accepted suggestions included, and leave every suggestion still waiting out of it, waiting as before.
@@ -169,8 +195,8 @@ sources:
   - pm:request-2026-11-26-templates.md "Publish with suggestions waiting: allowed, with a warning (10.1)."
 ```
 
-The count is of suggestions in Waiting on this template, of every Editor, and the owner or Legal
-Admin publishing sees all of them (legal-template-suggestion.r.who-sees-the-marks). For exactly one waiting
+The count is of suggestions in Waiting on this template, of every Editor, and everyone who can see
+the draft sees all of them (legal-template-suggestion.r.who-sees-the-marks). For exactly one waiting
 suggestion this line does not show: the singular line of legal-template-version.publish.r.one-suggestion-waiting-words shows instead.
 
 #### legal-template-version.publish.r.a-taken-name-is-refused · A name another published template has is refused
@@ -496,6 +522,36 @@ proof: none
 ```
 
 ```example
+id: legal-template-version.publish.x.roger-publishes-v6-saved-by-clavia
+rules: [legal-template-version.publish.r.publish-makes-the-next-version-and-puts-it-in-use]
+case: n/a: a plain behaviour, the latest version saved by Clavia
+states: [legal-template.s.published]
+given:
+  - "Mutual NDA (UK)" is Published at v4; on Roger's asks Clavia saved v5 and then v6, and nothing changed after v6
+when: Roger opens the box and presses Publish v6
+then:
+  - the box read "Publish v6" and "New documents are created from v4 today. v6 replaces it; v4 stays in the history."
+  - no new number is made: v6 is put in use, naming Roger and the time, and v5 stays in Versions ▸, never in use
+  - read back: Priya makes a draft from "Mutual NDA (UK)" with Use Template; it has v6's wording, and Versions ▸ still ends at v6
+proof: none
+```
+
+```example
+id: legal-template-version.publish.x.roger-types-after-clavia-saved-v6
+rules: [legal-template-version.publish.r.changes-by-hand-after-a-clavia-version]
+case: changed-while-open
+states: [legal-template.s.published]
+given:
+  - "Mutual NDA (UK)" is Published at v4, and Clavia saved v6 on Roger's ask; then Roger typed a sentence into clause 2
+when: Roger publishes
+then:
+  - the box reads "Publish v7", and v7 is made from the draft with Roger's sentence and put in use
+  - v6 stays in Versions ▸, marked as made by Clavia, never in use
+  - read back: Roger reloads; Details reads "v7", and Intake offers it from v7
+proof: none
+```
+
+```example
 id: legal-template-version.publish.x.a-second-mutual-nda-is-refused
 rules: [legal-template-version.publish.r.a-taken-name-is-refused]
 case: bad-input
@@ -655,7 +711,7 @@ proof: none
 ## 4. Ripple
 | id | link | answer | what happens to the linked thing | rule | status | source |
 |---|---|---|---|---|---|---|
-| legal-template-version.publish~legal-template-version.l.template | legal-template-version.l.template | keep | the template gains version N; every earlier version is kept unchanged and still opens read only | legal-template-version.publish.r.publish-makes-the-next-version-and-puts-it-in-use | decided | see legal-template-version.publish.r.publish-makes-the-next-version-and-puts-it-in-use |
+| legal-template-version.publish~legal-template-version.l.template | legal-template-version.l.template | keep | version N is put in use, made now or saved by Clavia before; every earlier version is kept unchanged and still opens read only | legal-template-version.publish.r.publish-makes-the-next-version-and-puts-it-in-use | decided | see legal-template-version.publish.r.publish-makes-the-next-version-and-puts-it-in-use |
 | legal-template-version.publish~legal-template-suggestion.l.template | legal-template-suggestion.l.template | keep | a suggestion still waiting stays waiting, marked as before, and is not in the version | legal-template-version.publish.r.only-accepted-wording-is-published | decided | see legal-template-version.publish.r.only-accepted-wording-is-published |
 | legal-template-version.publish~legal-request.l.templates | legal-request.l.templates | old-for-started | a request whose document was already drafted from the earlier version keeps that document; a draft made after the publish comes from version N | legal-template-version.publish.r.publish-makes-the-next-version-and-puts-it-in-use | decided | see legal-template-version.publish.r.publish-makes-the-next-version-and-puts-it-in-use |
 
@@ -693,12 +749,12 @@ proof: none
 |---|---|---|---|---|---|
 | legal-template-version.publish.t.never-published-hover | screen.template-page.publish | Publish, hover: Publish this template so people can create documents from it | the button opens the box; a template never published is offered nowhere until v1 is published | legal-template-version.publish.r.the-button-follows-the-state | n/a: no code yet |
 | legal-template-version.publish.t.published-hover | screen.template-page.publish | Published, hover: New documents are created from vN | Intake and Use Template draft from vN, the last published version; the button opens the box with no Publish button in it | legal-template-version.publish.r.the-button-follows-the-state | n/a: no code yet |
-| legal-template-version.publish.t.changes-since-hover | screen.template-page.publish | Publish, hover: vN has changes. New documents are still created from vM | the draft holds changes saved since vM was published; documents are still drafted from vM until the next Publish | legal-template-version.publish.r.the-button-follows-the-state | n/a: no code yet |
-| legal-template-version.publish.t.publish-v1-box | screen.template-publish-box.publish | Publish v1 · Once v1 is published, everyone can use it in Intake and Use Template. · Cancel · Publish v1 | Publish v1 writes version 1 and sets the template Published; everyone signed in may then see and use it | legal-template-version.publish.r.publish-makes-the-next-version-and-puts-it-in-use | n/a: no code yet |
-| legal-template-version.publish.t.replace-box | screen.template-publish-box.publish | Publish v5 · New documents are created from v4 today. v5 replaces it; v4 stays in the history. · Cancel · Publish v5 | v5 becomes the version documents are drafted from; v4 is kept and opens read only from Versions ▸ | legal-template-version.publish.r.publish-makes-the-next-version-and-puts-it-in-use | n/a: no code yet |
+| legal-template-version.publish.t.changes-since-hover | screen.template-page.publish | Publish, hover: vN has changes. New documents are still created from vM | the draft holds changes saved since vM was published, or Clavia saved vN since; documents are still drafted from vM until the next Publish | legal-template-version.publish.r.the-button-follows-the-state | n/a: no code yet |
+| legal-template-version.publish.t.publish-v1-box | screen.template-publish-box.publish | Publish v1 · Once v1 is published, everyone can use it in Intake and Use Template. · Cancel · Publish v1 (vN in place of v1 when Clavia saved later versions first, as Publish v3) | the first Publish puts the newest version in use, v1 or the one Clavia saved last, making no new number unless changes by hand follow it, and sets the template Published; everyone signed in may then see and use it | legal-template-version.publish.r.publish-makes-the-next-version-and-puts-it-in-use | n/a: no code yet |
+| legal-template-version.publish.t.replace-box | screen.template-publish-box.publish | Publish v5 · New documents are created from v4 today. v5 replaces it; v4 stays in the history. · Cancel · Publish v5 | v5 becomes the version documents are drafted from, made now or saved by Clavia before; v4 is kept and opens read only from Versions ▸ | legal-template-version.publish.r.publish-makes-the-next-version-and-puts-it-in-use | n/a: no code yet |
 | legal-template-version.publish.t.suggestions-waiting | screen.template-publish-box.publish | 3 suggested changes are still waiting. They won't be in the published version. | the waiting suggestions of every Editor are counted; they stay waiting and are left out of the version | legal-template-version.publish.r.publish-with-suggestions-waiting-warns | n/a: no code yet |
 | legal-template-version.publish.t.already-published-box | screen.template-page.publish | v4 is published · New documents are created from this version. Change it here and publish again when it is ready. | nothing has changed since v4, so there is no button; a change to the draft starts v5 (legal-template.update is the way to change it) | legal-template-version.publish.r.the-box-says-what-publishing-does | n/a: no code yet |
-| legal-template-version.publish.t.published | screen.template-publish-box.publish | v5 is published. | version 5 is written and in use for every new draft; the message shows in the one message area (conv.messages.r.every-message-uses-the-one-message-area) | legal-template-version.publish.r.publish-makes-the-next-version-and-puts-it-in-use | n/a: no code yet |
+| legal-template-version.publish.t.published | screen.template-publish-box.publish | v5 is published. | version 5 is in use for every new draft, written at this press or saved by Clavia before it; the message shows in the one message area (conv.messages.r.every-message-uses-the-one-message-area) | legal-template-version.publish.r.publish-makes-the-next-version-and-puts-it-in-use | n/a: no code yet |
 | legal-template-version.publish.t.name-taken | screen.template-publish-box.publish | Another published template is called <name>. Rename this one before publishing. | nothing is published; the rename the message asks for is Name ▾ → Rename or typing in the title (screen.template-page.rename, legal-template.update) | legal-template-version.publish.r.a-taken-name-is-refused | n/a: no code yet |
 | legal-template-version.publish.t.use-publish | screen.templates-list.status-cell-option | Use Publish to publish this template. | picking Published for a Draft in the Status cell, or in the Status row of Details (screen.template-page.detail-status-option), changes nothing; the Publish button on the template page (screen.template-page.publish) is the way to publish | legal-template.r.only-the-allowed-status-changes-are-offered | n/a: no code yet |
 
@@ -785,3 +841,21 @@ answer: the recommended option, Hitansh Chandra on 2026-11-27 - pm:answers.md "1
 ```
 
 Recommended because it is the request's sentence in the singular, and changes nothing else.
+
+```question
+id: q.legal-template-version-publish-after-changes-by-hand
+blocks: [legal-template-version.publish.r.changes-by-hand-after-a-clavia-version]
+ask: Clavia saved v6 on a change it made, and then someone typed in the draft by hand or edited it in Word. What does Publish do?
+options: [make the next number, v7, from the draft as it stands, and put v7 in use; v6 stays in Versions ▸, never in use (recommended) | put v6, the latest version, in use and keep the hand changes waiting in the draft | ask in the box: Publish v6 as Clavia saved it, or Publish v7 with the changes since]
+recommended: make the next number, v7, from the draft as it stands, and put v7 in use; v6 stays in Versions ▸, never in use
+default_if_no_answer: make the next number, v7, from the draft as it stands, and put v7 in use; v6 stays in Versions ▸, never in use
+door: one-way
+level: edge
+who: [product]
+status: answered
+answer: the recommended option, Hitansh Chandra on 2026-11-27 - pm:answers.md "make the next number, v7, from the draft as it stands, and put v7 in use; v6 stays in Versions ▸, never in use". Carried by dec.2026-11-27.publish-after-hand-changes-makes-the-next-number
+```
+
+Recommended because Publish has always published the draft as it stands at the press
+(legal-template-version.publish.r.the-draft-as-it-stands-at-the-press), and the hand changes are the
+newest work; v6 is kept as the record of what Clavia made.

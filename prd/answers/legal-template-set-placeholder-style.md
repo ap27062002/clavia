@@ -31,6 +31,9 @@ A field is a name in the template, not its brackets, so a style change changes n
 (legal-template-field.r.a-field-shows-as-a-placeholder-in-the-style). Nothing of it is built
 (`ours: no-code-yet`).
 
+
+**Word mode:** it works here too (legal-template.r.in-word-mode-only-typing-moves-to-word).
+
 (from [part-3-templates/legal-template/set-placeholder-style.md](../part-3-templates/legal-template/set-placeholder-style.md))
 
 ## 2. Rules it follows
@@ -62,9 +65,9 @@ A field is a name in the template, not its brackets, so a style change changes n
 - Example legal-template.set-placeholder-style.x.roger-picks-curly-braces: Given "Vendor MSA" uses Square brackets and has [Customer] in 4 places and [Fee] in 2. When Roger Bennett, a Legal Admin, picks Curly braces under the Fields list. Then every place reads {Customer} and {Fee}; Activity's top line reads "You changed placeholders to Curly braces"; Fields still lists Customer and Fee, used in 4 places and 2; read back: Roger downloads "Vendor MSA" as a .docx; its blanks read {Customer} and {Fee}.
 
 #### legal-template.set-placeholder-style.r.an-open-word-file-and-two-picks · An open Word file, and two picks at once
-**When** the style changes while someone has the template open in Word, or two people pick a style at once, **the system shall** keep the later pick, and the open Word file shall show the new style once its session closes and the file is next opened.
+**When** the style changes while someone has the template open in Word, whether a person picks it or Clavia sets it on an ask, **the system shall** sync the new style into the open Word file at once (legal-template.r.in-word-mode-only-typing-moves-to-word, legal-template.edit-with-chat.r.while-someone-has-it-open-in-word); **when** two people pick a style at once, **the system shall** keep the later pick.
 - Status: decided.
-- Example legal-template.set-placeholder-style.x.style-changes-while-grace-is-in-word: Given Grace has "Mutual NDA" open in Word, its blanks reading [Counterparty]. When Roger picks Double braces, and Grace closes Word and opens it again later. Then Grace's open file still reads [Counterparty] until her session closes; read back: Grace's next Open in Word shows {{Counterparty}}.
+- Example legal-template.set-placeholder-style.x.style-changes-while-grace-is-in-word: Given Grace has "Mutual NDA" open in Word, its blanks reading [Counterparty]. When Roger picks Double braces. Then Grace's open file reads {{Counterparty}} at once, without her closing it; read back: Grace closes Word and opens it again; it still reads {{Counterparty}}, and so does the template page after a reload.
 
 ## 3. What happens to linked things
 
@@ -72,7 +75,7 @@ None: it changes no link, and no end-of-life or copy answer applies.
 
 ## 4. People part way through
 
-- **Has the template open in Word on legal-template** (`legal-template.s.open-in-word`): **keep**. The person's open Word file keeps the old look until their session closes; the next open shows the new style.
+- **Has the template open in Word on legal-template** (`legal-template.s.open-in-word`): **keep**. The person in Word keeps working; their open file shows the new style at once.
   - Rule [legal-template.set-placeholder-style.r.an-open-word-file-and-two-picks](../part-3-templates/legal-template/set-placeholder-style.md) · An open Word file, and two picks at once (its words are above).
 
 ## 5. Step kinds and triggers it reaches
@@ -102,7 +105,7 @@ History types it writes, and the triggers that listen to them:
 - **deleted-link**: [legal-template.delete.r.a-gone-template-refuses-what-an-open-page-sends](../part-3-templates/legal-template/delete.md) · A gone template refuses what a page still showing it sends (decided).
 - **empty-input**: n/a, the style is one of five choices, one always picked (Square brackets by default); there is no empty choice.
 - **locked**: [legal-template.set-placeholder-style.r.a-read-only-template-keeps-its-style](../part-3-templates/legal-template/set-placeholder-style.md) · A read-only template keeps its style (decided).
-- **outside**: n/a, the style is saved on the template; its own Word file takes it when it is next made or opened, and nothing else outside the app changes.
+- **outside**: n/a, the style is saved on the template; its own Word file takes it at once while open (legal-template.set-placeholder-style.r.an-open-word-file-and-two-picks), or when it is next made or opened, and nothing else outside the app changes.
 - **same-time**: [legal-template.set-placeholder-style.r.an-open-word-file-and-two-picks](../part-3-templates/legal-template/set-placeholder-style.md) · An open Word file, and two picks at once (decided).
 - **server-check**: [legal-template.r.the-server-checks-every-action](../part-3-templates/legal-template/00-about.md) · The server checks every action (decided).
 - **time**: n/a, the style saves at once.

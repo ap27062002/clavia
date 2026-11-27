@@ -33,6 +33,8 @@ Editor's delete is a suggestion. Deleting one place only is Delete Placeholder
 first what should stand instead (legal-template.edit-with-chat). A published version keeps its own copy
 of the field (legal-template-version.f.fields). Nothing of it is built (`ours: no-code-yet`).
 
+
+**Word mode:** it works here too (legal-template.r.in-word-mode-only-typing-moves-to-word).
 ## 2. Rules
 
 #### legal-template-field.delete.r.who-may · Who deletes a field

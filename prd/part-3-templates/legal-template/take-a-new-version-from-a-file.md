@@ -8,9 +8,9 @@ feature: feat.template-upload.scope.new-version
 who_may: [actor.legal-admin, actor.lawyer]
 started_from: []
 started_by: [legal-template.upload, legal-template.extract]
-touches: []
-writes_fields: [legal-template.f.blocks, legal-template.f.field-list, legal-template.f.last-updated]
-writes_history: []
+touches: [legal-template-version.l.template]
+writes_fields: [legal-template.f.blocks, legal-template.f.field-list, legal-template.f.last-updated, legal-template-version.f.template, legal-template-version.f.number, legal-template-version.f.made-by, legal-template-version.f.made-on, legal-template-version.f.wording, legal-template-version.f.fields, legal-template-version.f.details]
+writes_history: [kind.legal-template-activity.clavia-saved-a-version]
 edits_kinds: []
 reads: [legal-template-version]
 ours: no-code-yet
@@ -31,8 +31,9 @@ a new template or a new version of the kept one. A new version goes into the kep
 **draft**: its published version stays in use in Intake until the owner or a Legal Admin publishes.
 Only the template's owner, a Legal Admin or an Editor of it may pick a new version; an Editor's new
 wording lands as suggested changes. Anyone else is told they cannot edit it and offered a new template
-instead, or to stop. No version is written here: only Publish makes one
-(legal-template.r.every-change-goes-into-the-draft). Nothing of this is built (`ours: no-code-yet`).
+instead, or to stop. Putting the file's wording into the draft is a change Clavia makes, so it also
+saves a new numbered version, marked as made by Clavia and not in use, until Publish puts the latest
+version in use (legal-template-version.r.each-clavia-change-saves-a-version). Nothing of this is built (`ours: no-code-yet`).
 
 ## 2. Rules
 
@@ -75,20 +76,21 @@ sources:
 ```
 
 #### legal-template.take-a-new-version-from-a-file.r.a-new-version-goes-into-the-draft · A new version goes into the kept template's draft
-**When** the person picks "A new version of <name>" and may change <name> directly (legal-template.c.may-change), **the system shall** put the file's wording and fields, after its blanks card, into <name>'s draft, move its Last updated, and write no version: the published version stays the one Intake and Use Template use until the owner or a Legal Admin publishes, and Publish makes the new version (legal-template-version.publish); Upload's building step names it (legal-template.upload.r.the-building-steps).
+**When** the person picks "A new version of <name>" and may change <name> directly (legal-template.c.may-change), **the system shall** put the file's wording and fields, after its blanks card, into <name>'s draft, move its Last updated, and save the draft as a new numbered version marked as made by Clavia (legal-template-version.r.each-clavia-change-saves-a-version): the published version stays the one Intake and Use Template use until the owner or a Legal Admin publishes, and Publish puts the latest version in use (legal-template-version.publish); Upload's building step names it (legal-template.upload.r.the-building-steps).
 
 ```rule
 id: legal-template.take-a-new-version-from-a-file.r.a-new-version-goes-into-the-draft
 ears: event
-uses: [legal-template.f.blocks, legal-template.f.field-list, legal-template.f.last-updated, legal-template.c.may-change, legal-template.c.has-unpublished-changes]
+uses: [legal-template-version.f.wording, legal-template-version.f.fields, legal-template-version.f.made-by, legal-template-version.f.number, legal-template.f.blocks, legal-template.f.field-list, legal-template.f.last-updated, legal-template.c.may-change, legal-template.c.has-unpublished-changes]
 cases: []
 states: [legal-template.s.published, legal-template.s.draft]
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-11-27.an-agent-change-saves-a-version
 questions: []
 examples: [legal-template.take-a-new-version-from-a-file.x.a-blank-vendor-msa]
 sources:
   - pm:request-2026-11-26-templates.md "The published version stays in use in Intake until the owner or a Legal Admin publishes; publishing makes the new version."
+  - pm:request-2026-11-26-templates.md "each change Clavia makes saves a new numbered version (v5, v6…) in Versions, marked as made by Clavia; Intake keeps using the published version until Publish, which puts the latest version in use; typing by hand and Word edits stay in the draft with no new number."
 ```
 
 #### legal-template.take-a-new-version-from-a-file.r.the-permission-check · The permission check: owner, Legal Admin or Editor only
@@ -165,7 +167,7 @@ sources:
 ```
 
 #### legal-template.take-a-new-version-from-a-file.r.a-draft-with-unpublished-changes · The kept template's draft already holds unpublished changes
-**If** the kept template's draft already holds changes not yet published when a new version goes into it, **then the system shall** ask first, on the card, whether the file's wording replaces the draft's unpublished changes, naming who made them, and on yes replace them with the file's wording.
+**If** the kept template's draft already holds changes not yet published when a new version goes into it, **then the system shall** ask first, on the card, whether the file's wording replaces the draft's unpublished changes, naming who made them, and on yes replace them with the file's wording; on no, put nothing into the draft, keep the unpublished changes, and ask again with Make a new template · Stop here.
 
 ```rule
 id: legal-template.take-a-new-version-from-a-file.r.a-draft-with-unpublished-changes
@@ -181,6 +183,7 @@ examples: [legal-template.take-a-new-version-from-a-file.x.unpublished-changes-i
 sources:
   - pm:request-2026-11-26-templates.md "goes into <name>'s **draft**."
   - pm:answers.md "on yes it replaces them"
+  - pm:answers.md "nothing goes into the draft, the unpublished changes stay, and Clavia asks again with Make a new template · Stop here"
 ```
 
 #### legal-template.take-a-new-version-from-a-file.r.a-kept-template-gone-before-it-is-saved · The kept template is archived or deleted before the new version is saved
@@ -203,7 +206,7 @@ sources:
 ```
 
 #### legal-template.take-a-new-version-from-a-file.r.while-the-kept-template-is-open-in-word · Someone has the kept template open in Word
-**While** someone has the kept template open in Word (legal-template.s.open-in-word), **when** a new version goes into its draft, **the system shall** wait, as Clavia does in Edit with Chat (legal-template.edit-with-chat.r.while-someone-has-it-open-in-word), and put the new version into the draft once that Word session has closed.
+**While** someone has the kept template open in Word (legal-template.s.open-in-word), **when** a new version goes into its draft, **the system shall** put it into the draft at once and sync it into the open Word file, as Clavia does in Edit with Chat (legal-template.edit-with-chat.r.while-someone-has-it-open-in-word), and keeps the Word user's own words where they are changing the same paragraph, as that rule says.
 
 ```rule
 id: legal-template.take-a-new-version-from-a-file.r.while-the-kept-template-is-open-in-word
@@ -218,7 +221,7 @@ questions: [q.legal-template-clavia-changes-the-draft-while-open-in-word, q.lega
 examples: [legal-template.take-a-new-version-from-a-file.x.roger-has-vendor-msa-open-in-word]
 sources:
   - pm:request-2026-11-26-templates.md "while it is open in Word the page in Clavia follows the changes; when the Word session closes, its changes come back into the"
-  - pm:answers.md "for now Clavia waits until the person closes Word, then makes its change"
+  - pm:answers.md "There would be live sync. Yes, live sync: Clavia makes the change at once, it syncs into the open Word file, and the chat says it is done; a paragraph the person is changing in Word at that moment keeps their words (B1.6)"
 ```
 
 ## 3. Examples
@@ -236,7 +239,7 @@ then:
   - the card read "You already keep Vendor MSA. Make a new template, or a new version of Vendor MSA?"
   - after the blanks card, the step reads "Saved a new version of Vendor MSA in its draft · 8 fields"
   - Intake still offers Vendor MSA v3; the owner stays Roger, and Matt stays an Editor
-  - read back: Vendor MSA's Details after a reload read "v4 · v3 published", its draft holds the file's wording, and its Versions list still ends at v3
+  - read back: Vendor MSA's Details after a reload read "v4 · v3 published", its draft holds the file's wording, and its Versions list shows v4 marked as made by Clavia above v3
 proof: none
 ```
 
@@ -323,21 +326,24 @@ given:
   - Roger has Vendor MSA open in Word, in Editing
 when: Grace's upload saves a new version into Vendor MSA's draft
 then:
-  - Clavia waits: nothing goes into the draft while Roger's Word session is open, and his changes come back into the draft when he closes Word
-  - then the new version goes into the draft
-  - read back: Vendor MSA's draft after Roger's session closes holds the new version, read after a reload
+  - the new wording goes into the draft at once and shows in Roger's open Word file; a paragraph Roger is changing at that moment keeps his words
+  - read back: Grace reloads Vendor MSA's page; its draft holds the new wording, and Roger's Word file shows it too
 proof: none
 ```
 
 ## 4. Ripple
-None: the action changes only the kept template's draft wording, fields and Last updated, and no link
+| id | link | answer | what happens to the linked thing | rule | status | source |
+|---|---|---|---|---|---|---|
+| legal-template.take-a-new-version-from-a-file~legal-template-version.l.template | legal-template-version.l.template | keep | the kept template gains one version, the next number, holding the file's wording and marked as made by Clavia; its version in use stays in use | legal-template-version.r.each-clavia-change-saves-a-version | decided | see legal-template-version.r.each-clavia-change-saves-a-version |
+
+The action also changes the kept template's draft wording, fields and Last updated, and no other link
 it holds. An Editor's suggestions are made by legal-template-suggestion.create, which answers for
 legal-template-suggestion.l.template.
 
 ## 5. People part way through
 | id | state or kind | answer | what happens to the person | rule | status | source |
 |---|---|---|---|---|---|---|
-| legal-template.take-a-new-version-from-a-file~legal-template.s.open-in-word | legal-template.s.open-in-word | block | someone has the kept template open in Word when the new version is to go into its draft: Clavia waits until they close Word, their changes come back into the draft, and then the new version goes in | legal-template.take-a-new-version-from-a-file.r.while-the-kept-template-is-open-in-word | decided | see legal-template.take-a-new-version-from-a-file.r.while-the-kept-template-is-open-in-word |
+| legal-template.take-a-new-version-from-a-file~legal-template.s.open-in-word | legal-template.s.open-in-word | keep | someone has the kept template open in Word when the new version goes into its draft: it goes in at once and syncs into their open Word file, and a paragraph they are changing at that moment keeps their words | legal-template.take-a-new-version-from-a-file.r.while-the-kept-template-is-open-in-word | decided | see legal-template.take-a-new-version-from-a-file.r.while-the-kept-template-is-open-in-word |
 
 ## 6. Other cases
 | id | case | rule, example or reason |
@@ -353,6 +359,7 @@ legal-template-suggestion.l.template.
 | legal-template.take-a-new-version-from-a-file.k.empty-input | empty-input | n/a: the action starts only from a file that matched a kept template; it never starts with no file |
 | legal-template.take-a-new-version-from-a-file.k.deleted-link | deleted-link | legal-template.take-a-new-version-from-a-file.r.a-kept-template-gone-before-it-is-saved |
 | legal-template.take-a-new-version-from-a-file.k.read-cap | read-cap | n/a: it reads one kept template's last published version, whole |
+| legal-template.take-a-new-version-from-a-file.k.numeric-range | numeric-range | legal-template-version.r.version-numbers-are-never-reused |
 
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |
@@ -395,10 +402,10 @@ blocks: [legal-template.take-a-new-version-from-a-file.r.a-draft-with-unpublishe
 ask: A file is taken as a new version of a kept template whose draft holds unpublished changes. Clavia asks first whether the file's wording replaces them, and on yes it replaces them (q.legal-template-new-version-over-unpublished-changes). What happens when the person says no?
 options: [nothing goes into the draft, the unpublished changes stay, and Clavia asks again with Make a new template · Stop here (recommended) | the file's differences go in as suggested changes against the draft, for the owner to settle | nothing goes into the draft and the flow ends]
 recommended: nothing goes into the draft, the unpublished changes stay, and Clavia asks again with Make a new template · Stop here
-default_if_no_answer: nothing goes into the draft, the unpublished changes stay, and Clavia asks again with Make a new template · Stop here
+default_if_no_answer: the recommended option, Hitansh Chandra on 2026-11-27 - pm:answers.md "nothing goes into the draft, the unpublished changes stay, and Clavia asks again with Make a new template · Stop here"
 door: two-way
 level: edge
 who: [product]
-status: open
+status: answered
 answer: none
 ```

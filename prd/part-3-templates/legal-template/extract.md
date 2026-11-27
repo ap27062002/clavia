@@ -9,8 +9,8 @@ who_may: [actor.legal-admin, actor.lawyer]
 started_from: [screen.extract-contracts-dialog.continue-in-chat]
 started_by: []
 touches: [legal-template.l.owner, legal-template.l.conversation]
-writes_fields: [legal-template.f.key, legal-template.f.title, legal-template.f.status, legal-template.f.owner, legal-template.f.type, legal-template.f.language, legal-template.f.jurisdiction, legal-template.f.placeholder-style, legal-template.f.blocks, legal-template.f.field-list, legal-template.f.description, legal-template.f.conversation, legal-template.f.created-on, legal-template.f.last-updated, legal-template.f.drafts-made]
-writes_history: [kind.legal-template-activity.created]
+writes_fields: [legal-template.f.key, legal-template.f.title, legal-template.f.status, legal-template.f.owner, legal-template.f.type, legal-template.f.language, legal-template.f.jurisdiction, legal-template.f.placeholder-style, legal-template.f.blocks, legal-template.f.field-list, legal-template.f.description, legal-template.f.conversation, legal-template.f.created-on, legal-template.f.last-updated, legal-template.f.drafts-made, legal-template-version.f.template, legal-template-version.f.number, legal-template-version.f.made-by, legal-template-version.f.made-on, legal-template-version.f.wording, legal-template-version.f.fields, legal-template-version.f.details]
+writes_history: [kind.legal-template-activity.created, kind.legal-template-activity.clavia-saved-a-version]
 edits_kinds: []
 reads: [legal-repository-document, legal-template-version, chat-thread]
 ours: no-code-yet
@@ -545,6 +545,7 @@ examples: [legal-template.extract.x.four-msas]
 sources:
   - pm:request-2026-11-26-templates.md "Built <name> from N contracts · M fields"
   - pm:answers.md "Try again goes on from the failed step and never makes a second template"
+  - pm:answers.md "on reconnecting, the chat reads the conversation again for up to one minute and shows the card of any template that was made; only if none was made does the step show as failed with Try again"
 ```
 
 #### legal-template.extract.r.how-extract-names-a-template · How Extract names a template
@@ -589,7 +590,7 @@ sources:
 ```rule
 id: legal-template.extract.r.makes-one-draft-per-group
 ears: event
-uses: [legal-template.f.key, legal-template.f.title, legal-template.f.status, legal-template.f.type, legal-template.f.language, legal-template.f.jurisdiction, legal-template.f.placeholder-style, legal-template.f.blocks, legal-template.f.field-list, legal-template.f.description, legal-template.f.conversation, legal-template.f.created-on, legal-template.f.last-updated, legal-template.f.drafts-made]
+uses: [legal-template.f.key, legal-template.f.title, legal-template.f.status, legal-template.f.type, legal-template.f.language, legal-template.f.jurisdiction, legal-template.f.placeholder-style, legal-template.f.blocks, legal-template.f.field-list, legal-template.f.description, legal-template.f.conversation, legal-template.f.created-on, legal-template.f.last-updated, legal-template.f.drafts-made, legal-template-version.f.template, legal-template-version.f.number, legal-template-version.f.made-by, legal-template-version.f.made-on, legal-template-version.f.wording, legal-template-version.f.fields, legal-template-version.f.details]
 cases: [lands-where, numeric-range]
 states: [legal-template.s.draft]
 status: decided

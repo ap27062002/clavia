@@ -35,6 +35,8 @@ is done follows Intake's tracked changes once they are settled
 (q.legal-template-suggestion-accept-and-reject-follow-intake). Nothing of it is built
 (`ours: no-code-yet`).
 
+
+**Word mode:** it works here too (legal-template.r.in-word-mode-only-typing-moves-to-word).
 ## 2. Rules
 
 #### legal-template-suggestion.reject.r.how-a-suggestion-is-rejected · How the owner or a Legal Admin rejects

@@ -31,9 +31,10 @@ Edit with Chat, on a template's page or on the template beside a chat, opens the
 conversation with the template beside it: the Playbook way (chat-thread.playbook-thread). The
 template keeps its conversation's id (legal-template.f.conversation), so whoever presses it, on
 whichever device, lands in the same chat, shared with the template's chat-share people. A template
-with no conversation yet, a clone or one made before conversations were kept, gets a new one, which
-opens on two turns: the person's "Let's work on the <name> template." and Clavia's reply saying what
-the template holds and where its draft stands. An archived template offers no Edit with Chat.
+with no conversation yet, a clone, one made before conversations were kept, or one whose chat was
+deleted from History, gets a new one the way a playbook does: "Opening this chat…" until it is ready,
+then an empty "Ask Clavia" chat with the template beside it, with no opening line; the first message
+sent in it links it to the template. An archived template offers no Edit with Chat.
 
 What Clavia does with a message there is legal-template.edit-with-chat, and with a change of scope
 legal-template.rework-with-chat. Which chat a template made in a chat keeps is
@@ -90,56 +91,37 @@ sources:
   - pm:answers.md "While sharing template A, we should show a warning that other templates created together in same chat would also be shared. Please note this behaviour for now."
 ```
 
-#### chat-thread.template-thread.r.a-template-with-no-conversation-gets-one · A template with no conversation gets a new one, which opens on two turns
-**If** the template keeps no conversation (it was cloned, or made before conversations were kept), **then the system shall** start a new chat named after the template, store its id on the template as its conversation, share it with the template's share list as it stands, and open it with the template beside it on two turns: the person's message "Let's work on the <name> template." and Clavia's reply under the step "Read <name> · N fields" (chat-thread.template-thread.r.the-opening-reply-says-where-the-draft-stands), with suggestions under it. If storing its id fails, the chat opens anyway, and its id is stored with the first message sent in it. When two people press Edit with Chat on it at the same moment, the first chat whose id is stored wins: the second press opens that chat instead of keeping its own, and nothing is left behind of the second.
+#### chat-thread.template-thread.r.a-template-with-no-conversation-gets-one · A template with no conversation opens an empty Ask Clavia chat, as a playbook does
+**If** the template keeps no conversation (it was cloned, made before conversations were kept, or its chat was deleted from History, which clears the link: legal-template.r.a-deleted-conversation-clears-the-link), **then the system shall** do as Playbooks does: show "Opening this chat…" until the new chat is ready, then open an empty chat on the Clavia quill and "Ask Clavia" (chat-thread.playbook-thread.r.a-new-chat-greets) with the template beside it, named after the template and shared with the template's share list as it stands, with no opening line from the person or from Clavia; the first message sent in it stores its id on the template as its conversation. **If** the template keeps a conversation whose read fails, **then the system shall** open that stored chat anyway and never swap it for a new one. When two people send the first message of a new chat for one template at the same moment, the first chat whose id is stored wins: the second person's chat opens that chat instead of keeping its own, and nothing is left behind of the second.
 
 ```rule
 id: chat-thread.template-thread.r.a-template-with-no-conversation-gets-one
 ears: unwanted
-uses: [legal-template.f.conversation, legal-template.f.shared-with, legal-template.f.owner, legal-template.f.status, legal-template.f.editor-file, chat-thread.f.messages, chat-thread.f.title, conv.template-drafting.r.up-to-three-suggestions]
-cases: [empty-input]
+uses: [legal-template.f.conversation, legal-template.f.shared-with, legal-template.f.owner, legal-template.f.status, legal-template.f.editor-file, chat-thread.f.messages, chat-thread.f.title, chat-thread.playbook-thread.r.a-new-chat-greets, legal-template.r.a-deleted-conversation-clears-the-link]
+cases: [empty-input, call-fails]
 states: []
 remembers: legal-template.f.conversation, until that chat is deleted (legal-template.r.a-deleted-conversation-clears-the-link)
 status: decided
 decision: dec.2026-10-27.pm-is-the-reference
 questions: [q.chat-thread-template-thread-two-first-opens-at-once, q.chat-thread-template-thread-the-new-chat-is-not-kept, q.chat-thread-template-thread-the-new-chat-cannot-start]
-examples: [chat-thread.template-thread.x.a-clone-gets-a-new-conversation, chat-thread.template-thread.x.the-kept-chat-opens-for-an-editor-too, chat-thread.template-thread.x.two-press-edit-with-chat-at-once]
+examples: [chat-thread.template-thread.x.a-clone-gets-a-new-conversation, chat-thread.template-thread.x.the-kept-chat-opens-for-an-editor-too, chat-thread.template-thread.x.two-press-edit-with-chat-at-once, chat-thread.template-thread.x.a-stored-chat-that-cannot-be-read-opens-anyway]
 proofs: []
 sources:
+  - pm:answers.md "Same as Playbooks (Opening this chat... until ready, then an empty Ask Clavia chat with the template beside it; the first message links it; a deleted chat's link is cleared; a stored chat whose read fails is opened anyway, never swapped for a new chat; no opening line)"
+  - pm:request-2026-11-26-templates.md "no opening line (this replaces B10.1's opening turn)."
   - pm:answers.md "the first chat whose id is stored wins; the second press opens that chat instead of keeping its own, and nothing is left behind of the second"
   - pm:answers.md "Open anyway and link it on the first message - yes, start new thread"
   - pm:request-2026-11-26-templates.md "- A template with no conversation yet (cloned, or made before conversations were kept) gets a new one that starts:"
-  - pm:request-2026-11-26-templates.md "Let's work on the <name> template."
-  - pm:request-2026-11-26-templates.md "Read <name> · N fields"
 ```
 
-The id is stored the first time only: from then on the template keeps it, and the next Edit with
-Chat opens that chat under the rule above. The new chat changes nobody's access: the template's
-owner stays its owner (legal-template.r.the-owner-never-changes), and its share list is used as it
-is, neither added to nor cut. Nothing else of the template is written either: its status, its
-versions and its Word file are left as they are. The two opening turns are written by Clavia's agent as the chat's
-first exchange, so the person's bubble holds words the person did not type; that is the request's
-own opener, and the same is done by a playbook's Edit with chat today.
-
-#### chat-thread.template-thread.r.the-opening-reply-says-where-the-draft-stands · The opening reply counts the template and says where its draft stands
-**When** a new conversation for a template opens, **the system shall** have Clavia's first reply say "The template is open beside this chat: N sections and M fields.", then one of three sentences — "It is published as vN, and the draft has no changes yet" when it has a published version and no change since, "The draft has changes not yet published" when it has (legal-template.c.has-unpublished-changes), "It is not published yet" when it has no published version — then "Tell me what to change; it goes into the draft, and Intake keeps using the published version until it is published again."
-
-```rule
-id: chat-thread.template-thread.r.the-opening-reply-says-where-the-draft-stands
-ears: event
-uses: [legal-template.c.has-unpublished-changes, legal-template.f.versions, legal-template.f.field-list, legal-template.f.blocks]
-cases: []
-states: []
-status: decided
-decision: dec.2026-10-27.pm-is-the-reference
-questions: []
-examples: [chat-thread.template-thread.x.a-clone-gets-a-new-conversation, chat-thread.template-thread.x.an-older-template-with-changes]
-proofs: []
-sources:
-  - pm:request-2026-11-26-templates.md "The template is open beside this chat: N sections and M fields."
-  - pm:request-2026-11-26-templates.md "<It is published as vN, and the draft has no changes yet | The draft has changes not yet published | It is not published yet>"
-  - pm:request-2026-11-26-templates.md "Tell me what to change; it goes into the draft, and Intake keeps using the published version until it is published again."
-```
+The id is stored with the first message: from then on the template keeps it, and the next Edit with
+Chat opens that chat under the rule above. An empty chat nobody wrote in links nothing, so the next
+press opens a new empty chat again. The new chat changes nobody's access: the template's owner stays
+its owner (legal-template.r.the-owner-never-changes), and its share list is used as it is, neither
+added to nor cut. Nothing else of the template is written either: its status, its versions and its
+Word file are left as they are. Hitansh Chandra chose the Playbooks way on 2026-11-27, and it
+replaces the request's two opening turns (B10.1): no "Let's work on the <name> template." and no
+opening reply are written.
 
 #### chat-thread.template-thread.r.an-archived-template-offers-no-edit-with-chat · An archived template offers no Edit with Chat
 **While** a template is archived, **the system shall** not offer Edit with Chat on it, on its page or beside a chat, and so open no conversation for it from there; its conversation, if it has one, is still reached from History and takes no change (legal-template.edit-with-chat.r.an-archived-template-takes-no-change).
@@ -248,41 +230,41 @@ case: same-time
 states: []
 given:
   - Mutual NDA (copy) keeps no conversation; Ben owns it and Nora is shared on it as Editor
-when: Ben and Nora press Edit with Chat on it at the same moment
+when: Ben and Nora press Edit with Chat on it at the same moment, and each sends a first message
 then:
   - Ben's chat is stored first, so it is the template's conversation
-  - Nora's press opens Ben's chat instead of a chat of her own, and nothing of a second chat is left
+  - Nora's chat opens Ben's chat instead of keeping her own, and nothing of a second chat is left
   - read back: History holds one chat about Mutual NDA (copy), and pressing Edit with Chat again opens it for both
 proof: none
 ```
 
 ```example
 id: chat-thread.template-thread.x.a-clone-gets-a-new-conversation
-rules: [chat-thread.template-thread.r.a-template-with-no-conversation-gets-one, chat-thread.template-thread.r.the-opening-reply-says-where-the-draft-stands]
+rules: [chat-thread.template-thread.r.a-template-with-no-conversation-gets-one]
 case: empty-input
 states: []
 given:
-  - Ben cloned the Mutual NDA into Mutual NDA (copy), a Draft at v1 that keeps no conversation; it has 9 sections and 7 fields
-when: Ben presses Edit with Chat on Mutual NDA (copy)
+  - Ben cloned the Mutual NDA into Mutual NDA (copy), a Draft at v1 that keeps no conversation
+when: Ben presses Edit with Chat on Mutual NDA (copy), then types "make it one-way" and sends it
 then:
-  - a new chat opens with Mutual NDA (copy) beside it, its first message Ben's Let's work on the Mutual NDA (copy) template.
-  - Clavia's reply, under the step Read Mutual NDA (copy) · 7 fields, says The template is open beside this chat: 9 sections and 7 fields. It is not published yet. Tell me what to change; it goes into the draft, and Intake keeps using the published version until it is published again.
-  - up to three suggestions sit under the reply
-  - read back: Ben presses Edit with Chat again the next day, and the same chat opens, with the two turns and nothing written again
+  - Opening this chat… shows until the chat is ready, then an empty chat on the quill and Ask Clavia, with Mutual NDA (copy) beside it
+  - no message from Ben and no reply from Clavia is in it before he types
+  - his first message links the chat to Mutual NDA (copy)
+  - read back: Ben presses Edit with Chat again the next day, and the same chat opens, with his message in it
 proof: none
 ```
 
 ```example
-id: chat-thread.template-thread.x.an-older-template-with-changes
-rules: [chat-thread.template-thread.r.the-opening-reply-says-where-the-draft-stands]
-case: n/a: a plain behaviour, not a case
-states: [legal-template.s.published]
+id: chat-thread.template-thread.x.a-stored-chat-that-cannot-be-read-opens-anyway
+rules: [chat-thread.template-thread.r.a-template-with-no-conversation-gets-one]
+case: call-fails
+states: []
 given:
-  - the Supplier NDA template was made before conversations were kept; it is published as v3, and its draft has changes made since
-when: its owner presses Edit with Chat
+  - Supplier NDA keeps the id of the chat it was made in
+when: its owner presses Edit with Chat and the read of that chat fails
 then:
-  - the new chat's opening reply says The draft has changes not yet published in its middle sentence
-  - read back: had the draft had no change since v3, the same sentence would read It is published as v3, and the draft has no changes yet
+  - that stored chat is opened anyway, and no new chat is started in its place
+  - read back: after a reload the same chat opens with its messages, and History holds one chat about Supplier NDA
 proof: none
 ```
 
@@ -331,7 +313,7 @@ proof: none
 ## 4. Ripple
 | id | link | answer | what happens to the linked thing | rule | status | source |
 |---|---|---|---|---|---|---|
-| chat-thread.template-thread~legal-template.l.conversation | legal-template.l.conversation | keep | the chat id the template keeps is read and left as it is; a template with none gets the new chat's id, once | chat-thread.template-thread.r.a-template-with-no-conversation-gets-one | decided | see chat-thread.template-thread.r.a-template-with-no-conversation-gets-one |
+| chat-thread.template-thread~legal-template.l.conversation | legal-template.l.conversation | keep | the chat id the template keeps is read and left as it is; a template with none gets the new chat's id with the first message sent in it, once | chat-thread.template-thread.r.a-template-with-no-conversation-gets-one | decided | see chat-thread.template-thread.r.a-template-with-no-conversation-gets-one |
 
 ## 5. People part way through
 | id | state or kind | answer | what happens to the person | rule | status | source |
@@ -351,15 +333,14 @@ proof: none
 | chat-thread.template-thread.k.empty-input | empty-input | n/a: Edit with Chat takes no typed input; the first message is typed in the chat's own box, which is chat-thread.ask |
 | chat-thread.template-thread.k.read-cap | read-cap | n/a: it reads one template by its key and one chat by its id, never a list |
 | chat-thread.template-thread.k.part-done | part-done | chat-thread.template-thread.r.a-template-with-no-conversation-gets-one |
-| chat-thread.template-thread.k.call-fails | call-fails | q.chat-thread-template-thread-the-new-chat-cannot-start |
+| chat-thread.template-thread.k.call-fails | call-fails | chat-thread.template-thread.x.a-stored-chat-that-cannot-be-read-opens-anyway |
 | chat-thread.template-thread.k.changed-while-open | changed-while-open | n/a: it writes the template's conversation only once, when it has none, and never a field another action writes while the page is open; a template archived while its page is open loses Edit with Chat when the page reads it again (chat-thread.template-thread.r.an-archived-template-offers-no-edit-with-chat) |
 
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |
 |---|---|---|---|---|---|
 | chat-thread.template-thread.t.edit-with-chat | screen.template-page.edit-with-chat | Edit with Chat | opens the template's conversation with the template beside it; for a template with none, a new conversation | chat-thread.template-thread.r.opens-the-templates-conversation-with-it-beside | yes |
-| chat-thread.template-thread.t.lets-work-on | screen.template-page.edit-with-chat | Let's work on the <name> template. | the first message of a new conversation, put in the person's bubble though they did not type it; it is written once, when the template had no conversation | chat-thread.template-thread.r.a-template-with-no-conversation-gets-one | yes |
-| chat-thread.template-thread.t.the-template-is-open-beside | screen.template-page.edit-with-chat | The template is open beside this chat: N sections and M fields. <It is published as vN, and the draft has no changes yet \| The draft has changes not yet published \| It is not published yet>. Tell me what to change; it goes into the draft, and Intake keeps using the published version until it is published again. | Clavia's first reply in that new conversation, under the step Read <name> · N fields, with suggestions under it. N and M are the draft's sections and fields; the middle sentence is picked from the template's versions and whether its draft changed since the last Publish; and the promise about Intake is legal-template.r.drafts-come-from-the-published-version | chat-thread.template-thread.r.the-opening-reply-says-where-the-draft-stands | yes |
+| chat-thread.template-thread.t.opening-this-chat | screen.template-page.edit-with-chat | Opening this chat… · Ask Clavia | Opening this chat… shows until a template's new chat is ready; then the chat is empty, on the Clavia quill and Ask Clavia, with the template beside it and no opening line; the chat is linked to the template only by the first message sent in it | chat-thread.template-thread.r.a-template-with-no-conversation-gets-one | n/a: no code yet |
 
 ## 8. Open questions
 
@@ -411,10 +392,10 @@ blocks: [chat-thread.template-thread.r.a-template-with-no-conversation-gets-one]
 ask: For a template with no conversation, the PM settled that a chat whose id could not be stored opens anyway and is linked with its first message (q.chat-thread-template-thread-the-new-chat-is-not-kept). What does the person see when the chat cannot be started at all?
 options: [nothing opens; a message says the conversation could not be opened and to try again, and the template keeps no conversation until the next press (recommended) | an empty chat opens with the template beside it, and its first message starts the chat | the template page shows Couldn't load in the chat's place with Try again]
 recommended: nothing opens; a message says the conversation could not be opened and to try again, and the template keeps no conversation until the next press
-default_if_no_answer: nothing opens; a message says the conversation could not be opened and to try again, and the template keeps no conversation until the next press
+default_if_no_answer: not the recommended option: Same as Playbooks, Hitansh Chandra on 2026-11-27 - pm:answers.md "Same as Playbooks (Opening this chat... until ready, then an empty Ask Clavia chat with the template beside it; the first message links it; a deleted chat's link is cleared; a stored chat whose read fails is opened anyway, never swapped for a new chat; no opening line)"
 door: two-way
 level: edge
 who: [product]
-status: open
+status: answered
 answer: none
 ```

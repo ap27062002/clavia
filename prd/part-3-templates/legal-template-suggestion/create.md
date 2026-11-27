@@ -62,8 +62,8 @@ sources:
   - pm:request-2026-11-26-templates.md "Suggest changes (they wait for the owner or a Legal Admin)"
 ```
 
-The suggestion's author is written once and never changes; it is the field that decides who sees
-the mark (legal-template-suggestion.r.who-sees-the-marks). Being an Editor is read from the one
+The suggestion's author is written once and never changes; it is the name the mark shows to everyone
+who can see the draft (legal-template-suggestion.r.who-sees-the-marks). Being an Editor is read from the one
 share list (legal-template.f.shared-with) at the moment the change is saved.
 
 #### legal-template-suggestion.create.r.a-change-asked-of-clavia-is-the-editors · A change Clavia makes on an Editor's ask is the Editor's suggestion

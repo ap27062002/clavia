@@ -62,7 +62,7 @@ sources:
 The server refuses an archive from anyone else (legal-template.r.the-server-checks-every-action).
 
 #### legal-template.archive.r.archive-with-no-dialog-and-undo · Archive asks nothing, and offers Undo
-**When** the owner or a Legal Admin archives a Draft or a Published template, **the system shall** set it Archived at once, with no dialog, write the Activity line "archived", and show "<name> is archived." with Undo for 10 seconds; Undo puts back the status it had.
+**When** the owner or a Legal Admin archives a Draft or a Published template, **the system shall** set it Archived at once, with no dialog, show "<name> is archived." with Undo for 10 seconds, and write the Activity line "archived" once the message goes without Undo (legal-template.r.what-an-undo-writes); Undo puts back the status it had.
 
 ```rule
 id: legal-template.archive.r.archive-with-no-dialog-and-undo

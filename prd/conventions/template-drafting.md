@@ -397,6 +397,7 @@ examples: [conv.template-drafting.x.the-acme-deal-contract]
 sources:
   - pm:request-2026-11-26-templates.md "It isn't a template ("
   - pm:request-2026-11-26-templates.md "Asks: a reusable template, or one document from a template (Use Template)?"
+  - pm:answers.md "keep the request's words; Use Template is the Intake part's screen, as it already stands"
 ```
 
 An ask that is not about templates at all ("review this contract") is Describe's
@@ -1118,7 +1119,7 @@ sources:
 ```
 
 #### conv.template-drafting.r.revert-suggestions-and-the-cap-of-three · Revert suggestions against the cap of three
-**While** more sections were left out or changed than three, **the system shall** have them share the three suggestions, ranked as every suggestion is (conv.template-drafting.r.up-to-three-suggestions), and name every section left out or changed in the reply's lists; one suggestion may also cover several sections, or offer choices such as add the 3 best sections, add all relevant, or skip.
+**While** more sections were left out or changed than three, **the system shall** have them share the three suggestions, ranked as every suggestion is (conv.template-drafting.r.up-to-three-suggestions), and name every section left out or changed in the reply's lists; one suggestion may also cover several sections, or offer choices such as add the 3 best sections, add all relevant, or skip; when and how a suggestion covers several sections is Clavia's own choice, within the suggestion rules.
 
 ```rule
 id: conv.template-drafting.r.revert-suggestions-and-the-cap-of-three
@@ -1136,6 +1137,7 @@ sources:
   - pm:answers.md "within a suggestion there can be multiple sections as well or option like, add 3 best sections, add all relevant, skip metc"
   - pm:request-2026-11-26-templates.md "every section left out or changed is offered as a **suggestion** under the reply"
   - pm:request-2026-11-26-templates.md "Up to three, under Clavia's reply, after a template is made and after each Edit with Chat change."
+  - pm:answers.md "Let the agent (or the relevant skill) decide (Clavia chooses how to offer putting back several sections, within the suggestion rules)"
 ```
 
 #### conv.template-drafting.r.origins-show-only-in-the-chat · Where a section came from shows only in the chat
@@ -1414,13 +1416,13 @@ sources:
   - pm:request-2026-11-26-templates.md "Questions Clavia can't draft without come first, then Basis, then the rest by how much they change the wording. Anything already clear from the ask or the company's templates is not asked."
 ```
 
-#### conv.template-drafting.r.upload-asks-nothing-about-content · Upload asks nothing about the content
-**While** the flow is Upload, **the system shall** ask nothing about the content: its only cards are the grouping card, New or version with its permission check, and the blanks card, and the file is kept as it is.
+#### conv.template-drafting.r.upload-asks-nothing-about-content · Upload asks nothing about the content unless the note or the ask needs it
+**While** the flow is Upload, **the system shall** ask nothing about the content unless the note or the ask needs research: its cards are the grouping card, the wording question when grouped files differ (kind.template-card.which-wording), New or version with its permission check, the blanks card, and, after research the note or ask needed, the how-to-go-on card (kind.template-card.how-to-go-on-after-research, legal-template.upload.r.a-note-that-needs-research-asks-how-to-go-on); the file is kept as it is unless that card says otherwise.
 
 ```rule
 id: conv.template-drafting.r.upload-asks-nothing-about-content
 ears: state
-uses: [kind.template-card.grouping, kind.template-card.new-or-version, kind.template-card.permission, kind.template-card.blanks, legal-template.upload.r.the-file-is-kept-as-it-is]
+uses: [kind.template-card.how-to-go-on-after-research, kind.template-card.which-wording, kind.template-card.grouping, kind.template-card.new-or-version, kind.template-card.permission, kind.template-card.blanks, legal-template.upload.r.the-file-is-kept-as-it-is]
 cases: []
 states: []
 status: decided
@@ -1430,6 +1432,8 @@ examples: [conv.template-drafting.x.upload-keeps-a-five-year-term]
 sources:
   - pm:request-2026-11-26-templates.md "**Upload asks nothing about the content.** Its only cards: grouping, new or version (with permission), the blanks card."
   - pm:request-2026-11-26-templates.md "**Upload asks nothing about the content.** The file is kept as it is: its wording, language, jurisdiction, numbering and schedules."
+  - pm:request-2026-11-26-templates.md "Clavia researches what was asked, then asks with a card how to go on"
+  - pm:request-2026-11-26-templates.md "where their wording differs, Clavia asks which to keep, as Extract does."
 ```
 
 ### Drafting, the check and the reply
@@ -2233,7 +2237,7 @@ sources:
 ### Grouping files into templates (Upload and Extract)
 
 #### conv.template-drafting.r.what-makes-separate-templates · What makes separate templates
-**When** Clavia groups files in Upload or Extract, **the system shall** never put in one template files that differ in contract type, language, jurisdiction or the side we are on (customer or supplier); files that share all four may make one template, by each flow's own rule (legal-template.upload.r.each-file-is-its-own-template-unless-copies, legal-template.extract.r.same-four-make-one-template).
+**When** Clavia groups files in Upload or Extract, **the system shall** never put in one template files that differ in contract type, language, jurisdiction or the side we are on (customer or supplier); files that share all four may make one template, by each flow's own rule (legal-template.upload.r.files-are-grouped-as-extract-groups, legal-template.extract.r.same-four-make-one-template).
 
 ```rule
 id: conv.template-drafting.r.what-makes-separate-templates
@@ -3133,7 +3137,7 @@ given:
   - Clavia's draft left out five sections and found one broken clause reference
 when: the reply is posted
 then:
-  - three suggestions show, chosen by the ranking (the broken reference first), and the reply's Left out line names all five sections; how a suggestion that covers several of them reads waits on q.legal-template-a-revert-suggestion-for-several-sections
+  - three suggestions show, chosen by the ranking (the broken reference first), and the reply's Left out line names all five sections; whether one of the three covers several of them, and how it reads, is Clavia's choice within the suggestion rules
 proof: none
 ```
 
@@ -3936,11 +3940,11 @@ blocks: [conv.template-drafting.r.revert-suggestions-and-the-cap-of-three]
 ask: More than three sections were left out or changed after drafting. The PM said they share the three suggestions, and also that one suggestion may cover several sections, or offer choices like add the 3 best sections, add all relevant, skip. When does a suggestion cover several sections, and what does it say and do?
 options: [when more sections were left out or changed than the suggestions left for them, the last of the three is one suggestion, "Put back left-out sections", whose press asks one card: Add the 3 best (Recommended) · Add all relevant · Skip; the others name one section each (recommended) | one suggestion per kind, "Put back the N left-out sections", which puts back every one at once | each suggestion names one section, as now, and the reply's lists name the rest]
 recommended: when more sections were left out or changed than the suggestions left for them, the last of the three is one suggestion, "Put back left-out sections", whose press asks one card: Add the 3 best (Recommended) · Add all relevant · Skip; the others name one section each
-default_if_no_answer: when more sections were left out or changed than the suggestions left for them, the last of the three is one suggestion, "Put back left-out sections", whose press asks one card: Add the 3 best (Recommended) · Add all relevant · Skip; the others name one section each
+default_if_no_answer: not the recommended option: Clavia decides, Hitansh Chandra on 2026-11-27 - pm:answers.md "Let the agent (or the relevant skill) decide (Clavia chooses how to offer putting back several sections, within the suggestion rules)"
 door: two-way
 level: edge
 who: [product]
-status: open
+status: answered
 answer: none
 ```
 

@@ -144,7 +144,7 @@ Thing page: [part-3-templates/legal-template-suggestion/00-about.md](../part-3-t
 
 Thing page: [part-3-templates/legal-template-version/00-about.md](../part-3-templates/legal-template-version/00-about.md)
 
-- [Publish a template, making its next version](legal-template-version-publish.md) (`legal-template-version.publish`)
+- [Publish a template, putting its latest version in use](legal-template-version-publish.md) (`legal-template-version.publish`)
 
 ## legal-template
 
@@ -363,6 +363,7 @@ Thing page: [part-9-settings/legal-intake-settings/00-about.md](../part-9-settin
 - [Submit a request](legal-intake-settings-legal-intake-create-request.md) (`legal-intake-settings.legal-intake-create-request`)
 - [Let a channel make a request though it is not a signed-in person](legal-intake-settings-let-a-channel-caller-create.md) (`legal-intake-settings.let-a-channel-caller-create`)
 - [Change the company name in Settings › General](legal-intake-settings-save-company.md) (`legal-intake-settings.save-company`)
+- [Choose in Settings › Templates whether templates are edited in Word or in Clavia](legal-intake-settings-set-template-edit-mode.md) (`legal-intake-settings.set-template-edit-mode`)
 
 ## office-add-in
 

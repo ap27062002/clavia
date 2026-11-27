@@ -19,12 +19,13 @@ One piece of the company's own standard paper: the approved wording of one kind 
 the details that change from deal to deal left as named blanks, its fields
 (legal-template.r.a-template-is-our-own-paper-with-named-blanks). A template is a Draft, Published or
 Archived (legal-template.r.three-statuses). Everything people and Clavia change goes into its draft;
-only Publish makes a version, and Intake and Use Template always draft from the last published
+each change Clavia makes also saves a numbered version, not yet in use, and Publish puts the latest
+version in use, so Intake and Use Template always draft from the last published
 version (legal-template.r.every-change-goes-into-the-draft, legal-template.r.drafts-come-from-the-published-version).
 It has an owner who never changes, a contract type from the Repository's list, a language, a
 jurisdiction, a placeholder style, and the people it is shared with as Editors or Commenters.
 
-Four things hang off it, each with its own page: its published versions (legal-template-version),
+Four things hang off it, each with its own page: its versions, published or saved by Clavia (legal-template-version),
 its fields (legal-template-field, kept inside this row), the changes Editors suggest
 (legal-template-suggestion) and its comment threads (legal-template-comment). The chat it was made in
 is its conversation (legal-template.l.conversation). People see it on two screens: the Templates list
@@ -62,7 +63,7 @@ holds the record, its statuses, who may do what, and the list and page behaviour
 | legal-template.f.created-on | Created | `createdOn` | date | yes | no | n/a: a timestamp, not an id | when the template was made. Written once by the create flows and legal-template.clone; shown in Details as "D Mon YYYY" (legal-template.r.dates-on-the-template-page) | pm:request-2026-11-26-templates.md "On the template page:" |
 | legal-template.f.last-updated | Last updated | `lastUpdated` | date | yes | no | n/a: a timestamp, not an id | when the wording, fields or details last changed, or the template was last published, archived or restored; using the template never moves it (legal-template.r.last-updated-moves-on-every-change-and-never-on-use). Set when the template is made; moved by every action that changes the draft, and by Publish, Archive and Restore, though they change no draft (legal-template.r.a-status-change-and-last-updated). A list column (legal-template.r.dates-in-the-list) and a Details row | pm:request-2026-11-26-templates.md "Every save moves Last updated." · pm:answers.md "Publish, Archive and Restore move Last updated, and each is logged in Activity" |
 | legal-template.f.drafts-made | Drafts made | `draftsMade` | number | yes | no | n/a: a count, not an id | how many documents were drafted from the template: 0 when it is made (legal-template.r.a-template-clavia-makes-starts-as-a-draft-v1) and when it is cloned, and one more on each document drafted from it. Its writer is Intake's drafting from a template (legal-document.add), as the Intake part stands, since Use Template and legal-template.make-a-draft left this part on 2026-11-27; whether Intake's draft adds one is q.legal-template-drafts-made-and-its-line-from-intake. A column the person may add; never moves Last updated | pm:request-2026-11-26-templates.md "The template's **Drafts made** goes up by one" · pm:request-2026-11-26-templates.md "Drafts made: 0." |
-| legal-template.f.versions | Versions | not stored on the template: its published versions | list | no | no | n/a: each version stores this template's id (legal-template-version.l.template); this row stores none of theirs | the template's published versions, each a legal-template-version, newest first: v1, v2 and on. Only legal-template-version.publish adds one; nothing changes or removes one while the template lives (legal-template-version.r.every-published-version-is-kept-and-opens-read-only). Whether each is a row of its own is q.legal-template-version-is-its-own-row. The version the list and Details show is worked out from these and the draft (legal-template.r.the-version-cell, legal-template.r.the-version-detail). Under dec.2026-11-26.word-edits-go-into-the-draft a Word session no longer adds a version | pm:request-2026-11-26-templates.md "Every published version is kept and can be opened read only (9.10)." · pm:request-2026-11-26-templates.md "Into the draft; Publish makes versions (Recommended)" |
+| legal-template.f.versions | Versions | not stored on the template: its versions | list | no | no | n/a: each version stores this template's id (legal-template-version.l.template); this row stores none of theirs | the template's versions, each a legal-template-version, newest first: v1, v2 and on, published or saved by Clavia. Each change Clavia makes to the draft adds one (legal-template-version.r.each-clavia-change-saves-a-version), and legal-template-version.publish adds one when the draft holds changes no version has; nothing changes or removes one while the template lives (legal-template-version.r.every-published-version-is-kept-and-opens-read-only). Whether each is a row of its own is q.legal-template-version-is-its-own-row. The version the list and Details show is worked out from these and the draft (legal-template.r.the-version-cell, legal-template.r.the-version-detail). Under dec.2026-11-26.word-edits-go-into-the-draft a Word session no longer adds a version | pm:request-2026-11-26-templates.md "Every published version is kept and can be opened read only (9.10)." · pm:request-2026-11-26-templates.md "Into the draft; Publish makes versions (Recommended)" · pm:request-2026-11-26-templates.md "each change Clavia makes saves a new numbered version (v5, v6…) in Versions, marked as made by Clavia; Intake keeps using the published version until Publish, which puts the latest version in use; typing by hand and Word edits stay in the draft with no new number." |
 | legal-template.f.editor-file | Word file | `editorFile` | json | no | yes | legal-template.l.editor-session-users | the template's Word file and its open session: the provider (`editorFile.provider`, SharePoint only, kind.legal-template-editor), the file's id in the one shared library folder (legal-intake-settings.f.template-library-folder), who has it open now under `openedBy`, when it was opened and last synced, and whether the connection is live. The file is made once and reused (legal-template.open-in-editor). Personal, because it names the people who have the file open. A closed session's changes go into the draft, never into a version (legal-template.reclaim-into-the-draft, under dec.2026-11-26.word-edits-go-into-the-draft) | pm:request-2026-11-26-templates.md "through the company's one SharePoint connection, the template's Word file is made once and reused" · pm:request-2026-10-31-sharepoint.md "templates need to be stored in SharePoint, and objects, and then used to open them in Word and draft" |
 | legal-template.f.live | live (removed) | `live` | bool | no | no | n/a: not an id | removed under dec.2026-11-26.owner-or-legal-admin-publishes: whether a template may be offered is now its status, Published (legal-template.c.is-offered). Today the two automations that pick and list templates read only rows where it is true, and nothing in the app writes it; the column goes when the status is built (finding `f.legal-template-object-shape`) | be:entities/ENTITY_TYPE/legal_template_12.json "live" · pm:request-2026-11-26-templates.md "Replace both (Recommended)" |
 | legal-template.f.kind | kind (removed) | `kind` | choice | no | no | n/a: not an id | removed under dec.2026-11-26.templates-use-the-contract-types: the four kinds (agreement, addendum, order form, letter, on the removed list kinds-legal-template-kind.md) are replaced by the contract type, legal-template.f.type. Today the lister hands it to its caller and nothing else reads it | be:entities/ENTITY_TYPE/legal_template_12.json "kind" · pm:request-2026-11-26-templates.md "contract types (the seven plus Other) replace the four kinds." |
@@ -129,7 +130,7 @@ Made by the script into [generated/points-at-me.md](../../generated/points-at-me
 | chat-thread.remove (Delete a conversation) | legal-template.l.conversation | clear | A deleted conversation clears the template's link to it | legal-template.r.a-deleted-conversation-clears-the-link | [open](../../answers/chat-thread-remove.md) |
 | canvas.open-template (Open a template beside the conversation) | canvas.l.template | keep | nothing happens to the template: opening it in the canvas writes a handle into the browser's memory and changes no record. The template page inside the frame then reads it, and what it writes there is part-3's | canvas.open-template.r.a-template-opens-beside-the-conversation | [open](../../answers/canvas-open-template.md) |
 | chat-thread.remove (Delete a conversation) | legal-template.l.conversation | clear | when the deleted chat is a template's conversation (or the conversation of several templates made in it), each template's link clears, the next Edit with Chat on it starts a new conversation as for a template with none (chat-thread.template-thread.r.a-template-with-no-conversation-gets-one), and its share list is kept on that new conversation. The chat's Delete in its title menu and in a History row's menu are the same delete | legal-template.r.a-deleted-conversation-clears-the-link | [open](../../answers/chat-thread-remove.md) |
-| chat-thread.template-thread (Open the conversation a template is changed in) | legal-template.l.conversation | keep | the chat id the template keeps is read and left as it is; a template with none gets the new chat's id, once | chat-thread.template-thread.r.a-template-with-no-conversation-gets-one | [open](../../answers/chat-thread-template-thread.md) |
+| chat-thread.template-thread (Open the conversation a template is changed in) | legal-template.l.conversation | keep | the chat id the template keeps is read and left as it is; a template with none gets the new chat's id with the first message sent in it, once | chat-thread.template-thread.r.a-template-with-no-conversation-gets-one | [open](../../answers/chat-thread-template-thread.md) |
 | legal-intake-settings.legal-intake-create-request (Submit a request) | legal-request.l.templates | keep | a template row is read for its key and whether it is offered, its live flag today and its Published status once Templates is built (legal-template.c.is-offered), and is never written; ticking it on a request changes nothing about the template itself, and the first draft made from it, from its last published version, is a document of its own | n/a: the template row itself is not touched | [open](../../answers/legal-intake-settings-legal-intake-create-request.md) |
 | legal-request.legal-intake-update-draft (Make and fill the assistant's draft request in a chat) | legal-request.l.templates | keep | no template row is written. Only Published templates are read, every one of them, each from its last published version: Clavia's pick is made only from them, and their blanks are listed for the person to fill. A template the draft names that is Archived or deleted before the submit is no longer available on the card (legal-request.r.a-picked-template-that-is-gone). Today the run reads the templates marked live, up to fifty, and a key the turn sends is stored as it comes, even one that names no template | legal-request.legal-intake-update-draft.r.submit-with-ai-picks-the-template-that-fits | [open](../../answers/legal-request-legal-intake-update-draft.md) |
 | legal-request.raise-from-channel (Raise a request from a channel ask, and reply in the thread with its number and link) | legal-request.l.templates | keep | a template named in the thread, or the Published template that fits the ask by type, side, jurisdiction and language (legal-request.ask-for-missing-details.r.which-template), or the one the person named when several fit or none did (legal-request.ask-for-missing-details.r.no-template-or-several-match), is pointed at and never written, and its last published version becomes the first draft (dec.2026-11-27.a-typed-thread-picks-its-template-the-templates-books-way) | legal-request.raise-from-channel.r.what-the-request-holds | [open](../../answers/legal-request-raise-from-channel.md) |
@@ -140,13 +141,14 @@ Made by the script into [generated/points-at-me.md](../../generated/points-at-me
 | legal-template-suggestion.accept (Accept an Editor's suggested change into the template's draft) | legal-template-suggestion.l.template | cascade | the template's draft takes the change, and its Last updated moves; nothing is published | legal-template-suggestion.accept.r.an-accepted-change-goes-into-the-draft | [open](../../answers/legal-template-suggestion-accept.md) |
 | legal-template-suggestion.create (Keep an Editor's change to a template as a suggested change) | legal-template-suggestion.l.template | keep | the template's draft, name, fields, details and Last updated stay as they were; the suggestion only points at it | legal-template-suggestion.create.r.a-suggestion-leaves-the-template-as-it-was | [open](../../answers/legal-template-suggestion-create.md) |
 | legal-template-suggestion.reject (Reject an Editor's suggested change) | legal-template-suggestion.l.template | keep | the template's draft, name, fields, details and Last updated stay as they were; only its Activity gains a line | legal-template-suggestion.reject.r.a-rejected-change-leaves-the-draft-as-it-was | [open](../../answers/legal-template-suggestion-reject.md) |
-| legal-template-version.publish (Publish a template, making its next version) | legal-request.l.templates | old-for-started | a request whose document was already drafted from the earlier version keeps that document; a draft made after the publish comes from version N | legal-template-version.publish.r.publish-makes-the-next-version-and-puts-it-in-use | [open](../../answers/legal-template-version-publish.md) |
-| legal-template-version.publish (Publish a template, making its next version) | legal-template-suggestion.l.template | keep | a suggestion still waiting stays waiting, marked as before, and is not in the version | legal-template-version.publish.r.only-accepted-wording-is-published | [open](../../answers/legal-template-version-publish.md) |
-| legal-template-version.publish (Publish a template, making its next version) | legal-template-version.l.template | keep | the template gains version N; every earlier version is kept unchanged and still opens read only | legal-template-version.publish.r.publish-makes-the-next-version-and-puts-it-in-use | [open](../../answers/legal-template-version-publish.md) |
+| legal-template-version.publish (Publish a template, putting its latest version in use) | legal-request.l.templates | old-for-started | a request whose document was already drafted from the earlier version keeps that document; a draft made after the publish comes from version N | legal-template-version.publish.r.publish-makes-the-next-version-and-puts-it-in-use | [open](../../answers/legal-template-version-publish.md) |
+| legal-template-version.publish (Publish a template, putting its latest version in use) | legal-template-suggestion.l.template | keep | a suggestion still waiting stays waiting, marked as before, and is not in the version | legal-template-version.publish.r.only-accepted-wording-is-published | [open](../../answers/legal-template-version-publish.md) |
+| legal-template-version.publish (Publish a template, putting its latest version in use) | legal-template-version.l.template | keep | version N is put in use, made now or saved by Clavia before; every earlier version is kept unchanged and still opens read only | legal-template-version.publish.r.publish-makes-the-next-version-and-puts-it-in-use | [open](../../answers/legal-template-version-publish.md) |
 | legal-activity.legal-intake-update-field (Change one field of a request) | legal-request.s.waiting-on-counterparty | clear | a wait on the other side is cleared when the status leaves Waiting, and a second line says the other side is no longer being waited on | legal-activity.legal-intake-update-field.r.leaving-waiting-writes-two-entries | [open](../../answers/legal-activity-legal-intake-update-field.md) |
 | legal-activity.legal-intake-update-field (Change one field of a request) | legal-request.s.waiting-on-legal | clear | a wait on legal is cleared when the status leaves Waiting, and a second line says legal is no longer being waited on | legal-activity.legal-intake-update-field.r.leaving-waiting-writes-two-entries | [open](../../answers/legal-activity-legal-intake-update-field.md) |
 | legal-activity.legal-intake-update-field (Change one field of a request) | legal-request.s.waiting-on-requester | clear | the person who asked is put into the wait when the status becomes Waiting from another status, and taken out of it when the status leaves Waiting, with a second line saying so | legal-activity.legal-intake-update-field.r.leaving-waiting-writes-two-entries | [open](../../answers/legal-activity-legal-intake-update-field.md) |
-| legal-template-version.publish (Publish a template, making its next version) | legal-template.s.open-in-word | block | the person in Word keeps working; the publish is stopped with the warning that Word editing is still going on, until their session closes | legal-template-version.publish.r.word-changes-not-yet-back-stay-in-the-draft | [open](../../answers/legal-template-version-publish.md) |
+| legal-intake-settings.set-template-edit-mode (Choose in Settings › Templates whether templates are edited in Word or in Clavia) | legal-template.s.open-in-word | keep | someone in Word when the mode switches to Clavia keeps working until Word closes, and their changes come back into the draft | legal-intake-settings.set-template-edit-mode.r.someone-is-editing-when-it-is-switched | [open](../../answers/legal-intake-settings-set-template-edit-mode.md) |
+| legal-template-version.publish (Publish a template, putting its latest version in use) | legal-template.s.open-in-word | block | the person in Word keeps working; the publish is stopped with the warning that Word editing is still going on, until their session closes | legal-template-version.publish.r.word-changes-not-yet-back-stay-in-the-draft | [open](../../answers/legal-template-version-publish.md) |
 
 **Its own actions that other things start:**
 
@@ -162,6 +164,7 @@ Made by the script into [generated/points-at-me.md](../../generated/points-at-me
 | the SoW kind on Repository document types (`kind.legal-repository-type.sow`) | legal-template.clone | [open](../../answers/legal-template-clone.md) |
 | the cloned this from <name> (on the copy, naming the original) kind on Template activity events (`kind.legal-template-activity.cloned`) | legal-template.clone | [open](../../answers/legal-template-clone.md) |
 | the build a template from precedents, or from a redline, replacing deal detail with placeholders — the document editor kind on The jobs Chat does, and the surface each one ends in (`kind.chat-job.template-from-precedents`) | legal-template.describe | [open](../../answers/legal-template-describe.md) |
+| the Clavia saved vN, naming the person whose ask it was (with the version as a small vN tag) kind on Template activity events (`kind.legal-template-activity.clavia-saved-a-version`) | legal-template.describe | [open](../../answers/legal-template-describe.md) |
 | the created the template (described, uploaded <file>, or built from N signed contracts) kind on Template activity events (`kind.legal-template-activity.created`) | legal-template.describe | [open](../../answers/legal-template-describe.md) |
 | the Basis — "You already have Mutual NDA v4. What should I base the new one on?" kind on Every card a template flow asks with (`kind.template-card.basis`) | legal-template.describe | [open](../../answers/legal-template-describe.md) |
 | the Blanks card — which words become blanks kind on Every card a template flow asks with (`kind.template-card.blanks`) | legal-template.describe | [open](../../answers/legal-template-describe.md) |
@@ -237,7 +240,9 @@ Made by the script into [generated/points-at-me.md](../../generated/points-at-me
 | the A. The deal's own values — ticked kind on The three groups a value falls in, for what becomes a field (`kind.template-value-group.deal-values`) | legal-template.describe | [open](../../answers/legal-template-describe.md) |
 | the C. Standard legal wording — never offered kind on The three groups a value falls in, for what becomes a field (`kind.template-value-group.legal-wording`) | legal-template.describe | [open](../../answers/legal-template-describe.md) |
 | the B. Positions that usually stay the same but sometimes change — unticked kind on The three groups a value falls in, for what becomes a field (`kind.template-value-group.positions`) | legal-template.describe | [open](../../answers/legal-template-describe.md) |
+| the Edit in Clavia kind on Where templates are edited (`kind.template-edit-mode.clavia`) | legal-template.download | [open](../../answers/legal-template-download.md) |
 | the action Open a template in Word, in Editing or Reviewing (`legal-template.open-in-editor`) | legal-template.download | [open](../../answers/legal-template-download.md) |
+| the Clavia saved vN, naming the person whose ask it was (with the version as a small vN tag) kind on Template activity events (`kind.legal-template-activity.clavia-saved-a-version`) | legal-template.edit-with-chat | [open](../../answers/legal-template-edit-with-chat.md) |
 | the Is that what you mean? — "<one or two sentences on what Clavia thinks it is>. Is that what you mean?" kind on Every card a template flow asks with (`kind.template-card.is-that-what-you-mean`) | legal-template.edit-with-chat | [open](../../answers/legal-template-edit-with-chat.md) |
 | the Replace a field — "What should stand where [<field>] was?" kind on Every card a template flow asks with (`kind.template-card.replace-a-field`) | legal-template.edit-with-chat | [open](../../answers/legal-template-edit-with-chat.md) |
 | the Translate, or only the label — "The wording is in English. Translate it into German, make it bilingual, or only change the label?" kind on Every card a template flow asks with (`kind.template-card.translate-or-only-the-label`) | legal-template.edit-with-chat | [open](../../answers/legal-template-edit-with-chat.md) |
@@ -277,6 +282,7 @@ Made by the script into [generated/points-at-me.md](../../generated/points-at-me
 | the C. Standard legal wording — never offered kind on The three groups a value falls in, for what becomes a field (`kind.template-value-group.legal-wording`) | legal-template.edit-with-chat | [open](../../answers/legal-template-edit-with-chat.md) |
 | the B. Positions that usually stay the same but sometimes change — unticked kind on The three groups a value falls in, for what becomes a field (`kind.template-value-group.positions`) | legal-template.edit-with-chat | [open](../../answers/legal-template-edit-with-chat.md) |
 | the build a template from precedents, or from a redline, replacing deal detail with placeholders — the document editor kind on The jobs Chat does, and the surface each one ends in (`kind.chat-job.template-from-precedents`) | legal-template.extract | [open](../../answers/legal-template-extract.md) |
+| the Clavia saved vN, naming the person whose ask it was (with the version as a small vN tag) kind on Template activity events (`kind.legal-template-activity.clavia-saved-a-version`) | legal-template.extract | [open](../../answers/legal-template-extract.md) |
 | the created the template (described, uploaded <file>, or built from N signed contracts) kind on Template activity events (`kind.legal-template-activity.created`) | legal-template.extract | [open](../../answers/legal-template-extract.md) |
 | the Blanks card — which words become blanks kind on Every card a template flow asks with (`kind.template-card.blanks`) | legal-template.extract | [open](../../answers/legal-template-extract.md) |
 | the Clause numbering — "How should clauses be numbered?" kind on Every card a template flow asks with (`kind.template-card.clause-numbering`) | legal-template.extract | [open](../../answers/legal-template-extract.md) |
@@ -288,7 +294,7 @@ Made by the script into [generated/points-at-me.md](../../generated/points-at-me
 | the Schedules — "<file> has schedules (Pricing, Service levels). Keep them in the template?" kind on Every card a template flow asks with (`kind.template-card.schedules`) | legal-template.extract | [open](../../answers/legal-template-extract.md) |
 | the Where should I look? — "Where should I look before drafting?" kind on Every card a template flow asks with (`kind.template-card.where-to-look`) | legal-template.extract | [open](../../answers/legal-template-extract.md) |
 | the Which language wins — "Which language wins if the two differ?" kind on Every card a template flow asks with (`kind.template-card.which-language-wins`) | legal-template.extract | [open](../../answers/legal-template-extract.md) |
-| the Which wording wins — "Where the signed versions differ, which wording should <template> keep?" kind on Every card a template flow asks with (`kind.template-card.which-wording`) | legal-template.extract | [open](../../answers/legal-template-extract.md) |
+| the Which wording wins — "Where the signed versions differ, which wording should <template> keep?"; in Upload, where grouped files differ (legal-template.upload.r.the-wording-question-in-upload) kind on Every card a template flow asks with (`kind.template-card.which-wording`) | legal-template.extract | [open](../../answers/legal-template-extract.md) |
 | the Edge: Something Clavia can't hold (a format, a language, a structure) kind on The cases Clavia works out before it drafts a template (`kind.template-case.cannot-hold`) | legal-template.extract | [open](../../answers/legal-template-extract.md) |
 | the Edge: Confidential details in signed contracts kind on The cases Clavia works out before it drafts a template (`kind.template-case.confidential-details`) | legal-template.extract | [open](../../answers/legal-template-extract.md) |
 | the Edge: A clause likely to be unenforceable or unlawful in that jurisdiction kind on The cases Clavia works out before it drafts a template (`kind.template-case.likely-unenforceable`) | legal-template.extract | [open](../../answers/legal-template-extract.md) |
@@ -338,10 +344,12 @@ Made by the script into [generated/points-at-me.md](../../generated/points-at-me
 | the made a draft for <counterparty> kind on Template activity events (`kind.legal-template-activity.draft-made`) | legal-template.make-a-draft | [open](../../answers/legal-template-make-a-draft.md) |
 | the opened in Word kind on Template activity events (`kind.legal-template-activity.opened-in-word`) | legal-template.open-in-editor | [open](../../answers/legal-template-open-in-editor.md) |
 | the SharePoint Word kind on Legal template editor kinds (`kind.legal-template-editor.sharepoint`) | legal-template.open-in-editor | [open](../../answers/legal-template-open-in-editor.md) |
+| the Edit in Word kind on Where templates are edited (`kind.template-edit-mode.word`) | legal-template.open-in-editor | [open](../../answers/legal-template-open-in-editor.md) |
 | the SharePoint Word kind on Legal template editor kinds (`kind.legal-template-editor.sharepoint`) | legal-template.reclaim-into-the-draft | [open](../../answers/legal-template-reclaim-into-the-draft.md) |
 | Editor connector (outside) (`actor.editor-connector`) | legal-template.reclaim-into-the-draft | [open](../../answers/legal-template-reclaim-into-the-draft.md) |
 | the restored (back as a Draft) kind on Template activity events (`kind.legal-template-activity.restored`) | legal-template.restore | [open](../../answers/legal-template-restore.md) |
 | the restored vN into the draft kind on Template activity events (`kind.legal-template-activity.version-restored`) | legal-template.restore-a-version | [open](../../answers/legal-template-restore-a-version.md) |
+| the Clavia saved vN, naming the person whose ask it was (with the version as a small vN tag) kind on Template activity events (`kind.legal-template-activity.clavia-saved-a-version`) | legal-template.rework-with-chat | [open](../../answers/legal-template-rework-with-chat.md) |
 | the Is that what you mean? — "<one or two sentences on what Clavia thinks it is>. Is that what you mean?" kind on Every card a template flow asks with (`kind.template-card.is-that-what-you-mean`) | legal-template.rework-with-chat | [open](../../answers/legal-template-rework-with-chat.md) |
 | the New or change, for another country — "Make a new template for Germany, or change this one?" kind on Every card a template flow asks with (`kind.template-card.new-or-change-for-a-country`) | legal-template.rework-with-chat | [open](../../answers/legal-template-rework-with-chat.md) |
 | the New or change, for another language — "A new template in German, or change this one?" kind on Every card a template flow asks with (`kind.template-card.new-or-change-for-a-language`) | legal-template.rework-with-chat | [open](../../answers/legal-template-rework-with-chat.md) |
@@ -417,14 +425,19 @@ Made by the script into [generated/points-at-me.md](../../generated/points-at-me
 | the Parentheses: (Counterparty) kind on Template placeholder styles (`kind.legal-template-placeholder-style.parentheses`) | legal-template.set-placeholder-style | [open](../../answers/legal-template-set-placeholder-style.md) |
 | the Square brackets (default): [Counterparty] kind on Template placeholder styles (`kind.legal-template-placeholder-style.square`) | legal-template.set-placeholder-style | [open](../../answers/legal-template-set-placeholder-style.md) |
 | the action Change a template by asking Clavia in its conversation (`legal-template.edit-with-chat`) | legal-template.set-placeholder-style | [open](../../answers/legal-template-set-placeholder-style.md) |
+| the Clavia saved vN, naming the person whose ask it was (with the version as a small vN tag) kind on Template activity events (`kind.legal-template-activity.clavia-saved-a-version`) | legal-template.take-a-new-version-from-a-file | [open](../../answers/legal-template-take-a-new-version-from-a-file.md) |
 | Clavia (agent) (`actor.clavia`) | legal-template.take-a-new-version-from-a-file | [open](../../answers/legal-template-take-a-new-version-from-a-file.md) |
 | the action Upload existing templates and keep them as they are (`legal-template.upload`) | legal-template.take-a-new-version-from-a-file | [open](../../answers/legal-template-take-a-new-version-from-a-file.md) |
 | the action Extract a template from signed contracts (`legal-template.extract`) | legal-template.take-a-new-version-from-a-file | [open](../../answers/legal-template-take-a-new-version-from-a-file.md) |
+| the Edit in Clavia kind on Where templates are edited (`kind.template-edit-mode.clavia`) | legal-template.update | [open](../../answers/legal-template-update.md) |
+| the Clavia saved vN, naming the person whose ask it was (with the version as a small vN tag) kind on Template activity events (`kind.legal-template-activity.clavia-saved-a-version`) | legal-template.upload | [open](../../answers/legal-template-upload.md) |
 | the created the template (described, uploaded <file>, or built from N signed contracts) kind on Template activity events (`kind.legal-template-activity.created`) | legal-template.upload | [open](../../answers/legal-template-upload.md) |
 | the Blanks card — which words become blanks kind on Every card a template flow asks with (`kind.template-card.blanks`) | legal-template.upload | [open](../../answers/legal-template-upload.md) |
 | the Grouping — which files make which templates, and the files left out with the reason kind on Every card a template flow asks with (`kind.template-card.grouping`) | legal-template.upload | [open](../../answers/legal-template-upload.md) |
+| the How to go on after research — keep the file as uploaded with the suggestions listed, apply the suggestions, make the changes yourself, or only replace placeholders; its words are legal-template.upload.r.the-how-to-go-on-card-words kind on Every card a template flow asks with (`kind.template-card.how-to-go-on-after-research`) | legal-template.upload | [open](../../answers/legal-template-upload.md) |
 | the New or version — "You already keep <name>. Make a new template, or a new version of <name>?" kind on Every card a template flow asks with (`kind.template-card.new-or-version`) | legal-template.upload | [open](../../answers/legal-template-upload.md) |
 | the Permission — "You can't edit <name>. Ask <owner> to add you as an Editor, or make this a new template instead." kind on Every card a template flow asks with (`kind.template-card.permission`) | legal-template.upload | [open](../../answers/legal-template-upload.md) |
+| the Which wording wins — "Where the signed versions differ, which wording should <template> keep?"; in Upload, where grouped files differ (legal-template.upload.r.the-wording-question-in-upload) kind on Every card a template flow asks with (`kind.template-card.which-wording`) | legal-template.upload | [open](../../answers/legal-template-upload.md) |
 | the Edge: Something Clavia can't hold (a format, a language, a structure) kind on The cases Clavia works out before it drafts a template (`kind.template-case.cannot-hold`) | legal-template.upload | [open](../../answers/legal-template-upload.md) |
 | the Edge: Confidential details in signed contracts kind on The cases Clavia works out before it drafts a template (`kind.template-case.confidential-details`) | legal-template.upload | [open](../../answers/legal-template-upload.md) |
 | the 4. An existing template in Word or PDF (Upload) kind on The cases Clavia works out before it drafts a template (`kind.template-case.existing-template-file`) | legal-template.upload | [open](../../answers/legal-template-upload.md) |
@@ -481,7 +494,8 @@ Made by the script into [generated/points-at-me.md](../../generated/points-at-me
 | legal-template.c.is-offered | is offered | the template is Published, so it has a last published version. Then it is offered in Intake (the New Request form's "Our templates", the Slack and Teams forms, Submit with AI) and in Use Template. A Draft, an Archived and a deleted template are offered nowhere | pm:request-2026-11-26-templates.md "A published template is what new documents are drafted from" · pm:request-2026-11-26-templates.md "Archived and deleted templates are no longer offered" |
 | legal-template.c.is-read-only | is read only | the template is Archived, or the template page shows an older version (legal-template-version.r.every-published-version-is-kept-and-opens-read-only). Then no one changes its wording, fields or details, nor suggests a change; with an older version on show, Fields, Details and Activity are read only too | pm:request-2026-11-26-templates.md "An archived template is read only, offered nowhere (Intake, Use Template), and keeps its versions, comments and activity." · pm:request-2026-11-26-templates.md "Fields, Details and Activity are read only while an older version is on show." |
 | legal-template.c.is-read-only-for-the-person | is read only for this person | neither legal-template.c.may-change nor legal-template.c.may-suggest holds for the person: a Commenter, and everyone else who may see the template. They read the wording and change nothing | pm:request-2026-11-26-templates.md "and everyone else read only." |
-| legal-template.c.has-unpublished-changes | has unpublished changes | the template has a published version, and a change has been saved to its draft since the last Publish, to its wording, fields, name, type, language, jurisdiction or placeholder style, since a version holds all of them (dec.2026-11-27.a-version-holds-the-details-too): its Last updated is later than that version's published on. Then Details reads "v5 · v4 published", the Publish button reads Publish with "vN has changes. New documents are still created from vM", and the next Publish makes the next number. Worked out when read; nothing stores it | pm:request-2026-11-26-templates.md "After v1 is published, the first change starts **v2** as unpublished changes." · pm:request-2026-11-26-templates.md "After v1 is published, the first change starts **v2** as unpublished changes." · pm:answers.md "yes: a version holds the name, type, language, jurisdiction and placeholder style too; Intake and Use Template read them from the last version, and Restore this version still writes back only the wording and fields" |
+| legal-template.c.has-unpublished-changes | has unpublished changes | the template has a published version, and either Clavia has saved a newer version since (legal-template-version.r.each-clavia-change-saves-a-version) or a change has been saved to its draft since the last Publish, to its wording, fields, name, type, language, jurisdiction or placeholder style, since a version holds all of them (dec.2026-11-27.a-version-holds-the-details-too): its Last updated is later than that version's published on. Then Details reads "v5 · v4 published", the Publish button reads Publish with "vN has changes. New documents are still created from vM", and the next Publish puts the latest version in use (legal-template-version.publish). Worked out when read; nothing stores it | pm:request-2026-11-26-templates.md "After v1 is published, the first change starts **v2** as unpublished changes." · pm:request-2026-11-26-templates.md "After v1 is published, the first change starts **v2** as unpublished changes." · pm:answers.md "yes: a version holds the name, type, language, jurisdiction and placeholder style too; Intake and Use Template read them from the last version, and Restore this version still writes back only the wording and fields" · pm:request-2026-11-26-templates.md "Intake keeps using the published version until Publish, which puts the latest version in use" |
+| legal-template.c.wording-is-edited-in-word | the wording is edited in Word | the company's template edit mode (legal-intake-settings.f.template-edit-mode) is `word`. Then no one types in a template's wording in Clavia, and Open in Word opens Word; when it is `clavia`, the wording is typed in Clavia and Open in Word becomes Download (dec.2026-11-27.templates-are-edited-in-word-or-in-clavia). An empty setting counts as Clavia (legal-intake-settings.set-template-edit-mode.r.the-mode-before-anyone-sets-it). While the company's SharePoint connection is missing or has dropped, the mode counts as `clavia` until it is back (legal-intake-settings.set-template-edit-mode.r.word-mode-needs-sharepoint). Read when the template page is read; nothing on the template stores it | pm:request-2026-11-26-templates.md "Word mode: the wording is read only in Clavia and edited in Word (Editors in Reviewing)." · pm:request-2026-11-26-templates.md "Clavia mode: typed in Clavia, and Open in Word becomes Download." · pm:request-2026-11-26-templates.md "if the connection drops later, editing falls back to Clavia until it is back." |
 | legal-template.c.name-is-free | the name is free | no other Published template has the same name, compared ignoring upper and lower case and spaces at the ends. A Draft or Archived template's name never counts. Tested at Publish for a template that is not Published, whether renamed on its page or by asking Clavia in Edit with Chat, so a draft may hold any name until then (legal-template.update.r.when-a-new-name-is-checked); tested at once when a Published template is renamed (legal-template.update.r.renaming-a-published-template) | pm:request-2026-11-26-templates.md "compared ignoring case and spaces at the ends" · pm:request-2026-11-26-templates.md "A draft may hold any name; the check is made at Publish." · pm:answers.md "renaming a Published template to another Published template's name is refused at once" |
 
 ## 9. Always-true rules
@@ -632,8 +646,8 @@ proof: none
 
 ### The draft and the published version
 
-#### legal-template.r.every-change-goes-into-the-draft · Every change goes into the draft; only Publish makes a version
-**The system shall** put every change to a template, typing in Clavia, edits in Word, changes asked of Clavia, accepted suggestions and Restore this version, into its draft, shall have Clavia always work on the draft as it stands when the message is sent, and shall write a version only on Publish.
+#### legal-template.r.every-change-goes-into-the-draft · Every change goes into the draft; Clavia's changes also save a version
+**The system shall** put every change to a template, typing in Clavia, edits in Word, changes asked of Clavia, accepted suggestions and Restore this version, into its draft, shall have Clavia always work on the draft as it stands when the message is sent, and shall write a version when Clavia makes the template or changes it on an ask (legal-template-version.r.each-clavia-change-saves-a-version) and on Publish, never for typing by hand, a Word edit, an accepted suggestion or a Restore this version.
 
 ```rule
 id: legal-template.r.every-change-goes-into-the-draft
@@ -642,14 +656,15 @@ uses: [legal-template.f.blocks, legal-template.f.field-list, legal-template.f.ve
 cases: []
 states: []
 status: decided
-decision: dec.2026-11-26.word-edits-go-into-the-draft
+decision: dec.2026-11-27.an-agent-change-saves-a-version
 questions: []
 examples: [legal-template.x.word-edits-wait-in-the-draft]
 sources:
   - pm:request-2026-11-26-templates.md "Everything — typing in Clavia, edits in Word, changes asked of Clavia, accepted suggestions — goes into the template's"
   - pm:request-2026-11-26-templates.md "Nothing of that makes a version."
-  - pm:request-2026-11-26-templates.md "No version is written by Clavia; a version is written only by Publish."
   - pm:request-2026-11-26-templates.md "Into the draft; Publish makes versions (Recommended)"
+  - pm:request-2026-11-26-templates.md "apart from publish, every change by an agent would also be considered as a new version."
+  - pm:request-2026-11-26-templates.md "each change Clavia makes saves a new numbered version (v5, v6…) in Versions, marked as made by Clavia; Intake keeps using the published version until Publish, which puts the latest version in use; typing by hand and Word edits stay in the draft with no new number."
 ```
 
 ```example
@@ -658,12 +673,12 @@ rules: [legal-template.r.every-change-goes-into-the-draft]
 case: n/a: an always-true rule, not a case
 states: [legal-template.s.published]
 given:
-  - "Mutual NDA (UK)" is Published at v4
-  - Roger Bennett edits its liability clause in Word, then asks Clavia to shorten the notice clause
-when: the Word session closes and Clavia's reply ends
+  - "Mutual NDA (UK)" is Published at v4; the company edits templates in Word
+  - Roger Bennett edits its liability clause in Word, and the edit syncs into the draft (legal-template.open-in-editor.r.the-page-follows-word); with Word still open, he asks Clavia to shorten the notice clause
+when: Clavia's reply ends, and then Roger closes Word with no further edit
 then:
-  - both changes are in the draft, and Details reads "v5 · v4 published"
-  - the Versions list still holds v1 to v4 and nothing more
+  - both changes are in the draft; Clavia's change saved v5, marked as made by Clavia, holding the draft with Roger's synced Word edit in it (legal-template-version.r.a-clavia-version-while-someone-is-in-word), and the Word session saved no version
+  - read back: Roger reloads the page; Details reads "v5 · v4 published", Versions ▸ lists v5 then v4 to v1, and Intake still drafts from v4
 proof: none
 ```
 
@@ -766,24 +781,26 @@ then:
 proof: none
 ```
 
-#### legal-template.r.wording-changes-in-clavia-and-in-word · Wording changes in Clavia and in Word, by role
-**The system shall** let a template's wording be changed both in Clavia and in Word: the owner and Legal Admins change it directly (in Word, in Editing mode), every change an Editor makes is a suggestion (in Word, in Reviewing mode), and Commenters and everyone else read only and are not offered Open in Word for editing.
+#### legal-template.r.wording-changes-in-clavia-and-in-word · Wording changes in Word or in Clavia, as the company setting says, by role
+**The system shall** let a template's wording be changed by hand in one place only, the one the company's edit mode sets (legal-template.c.wording-is-edited-in-word): in Word mode, in Word, with the wording read only in Clavia; in Clavia mode, in Clavia, with Open in Word become Download. Whichever place it is, owners and Legal Admins edit directly (Editing mode in Word), each Editor change becomes a suggestion (Reviewing mode in Word), Commenters and others only read and get no Open in Word, and Clavia's changes on an ask land all the same, with live sync into an open Word file (legal-template.edit-with-chat.r.while-someone-has-it-open-in-word).
 
 ```rule
 id: legal-template.r.wording-changes-in-clavia-and-in-word
 ears: ubiquitous
-uses: [legal-template.c.may-change, legal-template.c.may-suggest, legal-template.c.is-read-only-for-the-person, legal-template.f.shared-with, legal-template.f.owner]
+uses: [legal-template.c.wording-is-edited-in-word, legal-intake-settings.f.template-edit-mode, legal-template.c.may-change, legal-template.c.may-suggest, legal-template.c.is-read-only-for-the-person, legal-template.f.shared-with, legal-template.f.owner]
 cases: [who-may]
 states: [legal-template.s.draft, legal-template.s.published]
 level: edge
 status: decided
-decision: dec.2026-11-26.word-edits-go-into-the-draft
+decision: dec.2026-11-27.templates-are-edited-in-word-or-in-clavia
 questions: []
 examples: [legal-template.x.three-people-three-ways]
 sources:
-  - pm:request-2026-11-26-templates.md "**Wording can be changed in Clavia and in Word**, both:"
-  - pm:request-2026-11-26-templates.md "Wording can be changed in Clavia and in Word (Open in Word); both are possible."
   - pm:request-2026-11-26-templates.md "**Owner and Legal Admins** open it in **Editing**; **Editors** in **Reviewing**, so every change is a tracked, suggested change; **Commenters** are not offered it."
+  - pm:request-2026-11-26-templates.md "in settings we would have the option to either edit in word or in Clavia. Both can never be done, so that solves a few problem."
+  - pm:request-2026-11-26-templates.md "Word mode: the wording is read only in Clavia and edited in Word (Editors in Reviewing)."
+  - pm:request-2026-11-26-templates.md "Clavia mode: typed in Clavia, and Open in Word becomes Download."
+  - pm:request-2026-11-26-templates.md "In both, Edit with Chat changes still land, with live sync to Word."
 ```
 
 ```example
@@ -792,12 +809,48 @@ rules: [legal-template.r.wording-changes-in-clavia-and-in-word]
 case: who-may
 states: [legal-template.s.published]
 given:
-  - Roger Bennett owns "Mutual NDA (UK)"; Matt Rivera is its Editor; Lena is its Commenter
+  - Roger Bennett owns "Mutual NDA (UK)"; Matt Rivera is its Editor; Lena is its Commenter; the company edits templates in Clavia
 when: each types "thirty" over "30" in clause 4 in Clavia
 then:
   - Roger's change is in the draft at once
   - Matt's change shows as his suggested change and the draft is unchanged
   - Lena's typing changes nothing; Open in Word is not offered to her
+  - read back: had the company edited templates in Word, none of the three could type in Clavia, and Roger's Open in Word would open Word in Editing
+proof: none
+```
+
+#### legal-template.r.in-word-mode-only-typing-moves-to-word · In Word mode only typing the wording moves to Word; Clavia's other controls still work and sync live
+**While** the company edits templates in Word (legal-template.c.wording-is-edited-in-word), **the system shall** keep working in Clavia, for the people each page names, every control that changes a template other than typing its wording: accepting or rejecting a suggestion (legal-template-suggestion.accept, legal-template-suggestion.reject), Restore this version (legal-template.restore-a-version), renaming or deleting a field (legal-template-field.rename, legal-template-field.delete), Delete Placeholder (legal-template-field.delete-placeholder), the placeholder style (legal-template.set-placeholder-style), the title and Details; and **when** one of them changes the wording while someone has the template open in Word, **the system shall** sync the change into the open Word file at once, as a change Clavia makes on an ask is synced (legal-template.edit-with-chat.r.while-someone-has-it-open-in-word). Only typing the wording, a placeholder typed in brackets among it, is done in Word.
+
+```rule
+id: legal-template.r.in-word-mode-only-typing-moves-to-word
+ears: complex
+uses: [legal-template.c.wording-is-edited-in-word, legal-template.f.editor-file, legal-template.f.blocks, legal-template.f.field-list, legal-template.f.placeholder-style]
+cases: [locked, in-progress]
+states: [legal-template.s.open-in-word]
+level: edge
+status: decided
+decision: dec.2026-11-27.in-word-mode-clavias-controls-still-work-and-sync-live
+questions: []
+examples: [legal-template.x.roger-accepts-in-clavia-while-matt-is-in-word]
+sources:
+  - pm:request-2026-11-26-templates.md "they still work in Clavia and sync into the Word file live; only typing the wording happens in Word."
+  - pm:request-2026-11-26-templates.md "Word mode: the wording is read only in Clavia and edited in Word (Editors in Reviewing)."
+```
+
+```example
+id: legal-template.x.roger-accepts-in-clavia-while-matt-is-in-word
+rules: [legal-template.r.in-word-mode-only-typing-moves-to-word]
+case: in-progress
+states: [legal-template.s.open-in-word]
+given:
+  - the company edits templates in Word; Roger Bennett owns "SaaS MSA", whose wording is read only for him in Clavia
+  - Matt Rivera, its Editor, has it open in Word in Reviewing; Matt's earlier "60 days" in Termination waits as his suggestion
+when: Roger accepts that suggestion from its mark in Clavia, then renames the field Customer to Client in the Fields tab
+then:
+  - both land in the draft at once, and Matt's open Word file shows "60 days" accepted and every [Customer] as [Client] without a reload
+  - Roger still cannot type in the wording in Clavia
+  - read back: Matt closes Word; Roger reloads the page and the draft holds "60 days" and [Client], with no suggestion left on Termination
 proof: none
 ```
 
@@ -1081,12 +1134,12 @@ proof: none
 ```
 
 #### legal-template.r.a-commenter-reads-the-draft-and-comments-in-clavia-only · A Commenter reads the draft and comments, in Clavia only
-**The system shall** let a person shared as Commenter read the template's draft and comment on it, in Clavia only: they change nothing, are not offered Open in Word, and see the template without anyone's suggested changes.
+**The system shall** let a person shared as Commenter read the template's draft and comment on it, in Clavia only: they change nothing, are not offered Open in Word, and see every waiting suggested change, as everyone who can see the draft does (legal-template-suggestion.r.who-sees-the-marks).
 
 ```rule
 id: legal-template.r.a-commenter-reads-the-draft-and-comments-in-clavia-only
 ears: ubiquitous
-uses: [legal-template.c.may-comment, legal-template.c.is-read-only-for-the-person, legal-template.f.shared-with]
+uses: [legal-template.c.may-comment, legal-template.c.is-read-only-for-the-person, legal-template.f.shared-with, legal-template-suggestion.r.who-sees-the-marks]
 cases: [who-may]
 states: []
 level: edge
@@ -1097,6 +1150,7 @@ examples: [legal-template.x.lena-comments-on-clause-4]
 sources:
   - pm:request-2026-11-26-templates.md "**Commenter** — reads the draft and comments, in Clavia only."
   - pm:request-2026-11-26-templates.md "Commenters comment in Clavia only."
+  - pm:answers.md "in Clavia too every suggested change is shown to everyone who can see the draft"
 ```
 
 ```example
@@ -1108,7 +1162,7 @@ given:
   - Lena is a Commenter on the Draft "DPA (EU)", and Matt Rivera has a suggestion waiting on it
 when: Lena opens it
 then:
-  - she reads the draft without Matt's marks, can select words and comment
+  - she reads the draft with Matt's mark shown, can select words and comment, and cannot accept or reject it
   - the header offers her no Open in Word, Publish or Share
 proof: none
 ```
@@ -1278,20 +1332,21 @@ proof: none
 ```
 
 #### legal-template.r.a-template-clavia-makes-starts-as-a-draft-v1 · A template Clavia makes starts as a Draft at v1
-**When** Clavia makes a template, by Describe, Upload or Extract, **the system shall** make it a Draft, shown as v1, owned by the person who started the flow, with Drafts made 0, add it to the top of the Templates list, and open it beside the chat.
+**When** Clavia makes a template, by Describe, Upload or Extract, **the system shall** make it a Draft, shown as v1 and saved as version v1, made by Clavia and not in use until a Publish puts it or a later version in use (legal-template-version.r.each-clavia-change-saves-a-version), owned by the person who started the flow, with Drafts made 0, add it to the top of the Templates list, and open it beside the chat.
 
 ```rule
 id: legal-template.r.a-template-clavia-makes-starts-as-a-draft-v1
 ears: event
-uses: [legal-template.f.status, legal-template.f.owner, legal-template.f.drafts-made, legal-template.f.created-on]
+uses: [legal-template.f.status, legal-template.f.owner, legal-template.f.drafts-made, legal-template.f.created-on, legal-template-version.f.number, legal-template-version.f.made-by]
 cases: []
 states: [legal-template.s.draft]
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-11-27.a-template-clavia-makes-is-v1
 questions: []
 examples: [legal-template.x.graces-nda-starts-at-v1]
 sources:
   - pm:request-2026-11-26-templates.md "Status **Draft**, shown as **v1**. Owner: the person who started the flow. Drafts made: 0."
+  - pm:request-2026-11-26-templates.md "the template Clavia made is v1, each Clavia change saves the next (v2, v3), and the first Publish puts the latest in use"
   - pm:request-2026-11-26-templates.md "It is added to the top of the Templates list (highlighted once), its card is posted in the chat, and the template opens **beside the chat**."
 ```
 
@@ -1304,8 +1359,9 @@ given:
   - Grace, a Legal Senior, describes a mutual NDA and Clavia drafts it
 when: Clavia's reply ends
 then:
-  - "Mutual NDA" is a Draft, v1, owned by Grace, Drafts made 0
+  - "Mutual NDA" is a Draft, v1, owned by Grace, Drafts made 0, and Versions ▸ lists the draft and v1, marked as made by Clavia
   - it opens beside the chat and is at the top of the list, highlighted
+  - read back: Grace reloads the Templates list; Mutual NDA's Version cell reads v1, and Intake offers it nowhere until it is published
 proof: none
 ```
 
@@ -1945,7 +2001,7 @@ proof: none
 ```
 
 #### legal-template.r.the-version-cell · The Version cell
-**The system shall** show in a row's Version cell the last published version's number, "v4", or "v1" for a template never published.
+**The system shall** show in a row's Version cell the number of the version in use, the last published one, "v4", even when Clavia has saved a newer one; for a template never published, the newest version's number Clavia saved, or "v1" when it saved none.
 
 ```rule
 id: legal-template.r.the-version-cell
@@ -1959,6 +2015,7 @@ questions: []
 examples: [legal-template.x.v4-and-v1]
 sources:
   - pm:request-2026-11-26-templates.md "A new template's draft is **v1**."
+  - pm:request-2026-11-26-templates.md "each change Clavia makes saves a new numbered version (v5, v6…) in Versions, marked as made by Clavia; Intake keeps using the published version until Publish, which puts the latest version in use; typing by hand and Word edits stay in the draft with no new number."
 ```
 
 ```example
@@ -1967,7 +2024,7 @@ rules: [legal-template.r.the-version-cell]
 case: figures
 states: [legal-template.s.published, legal-template.s.draft]
 given:
-  - "Mutual NDA (UK)" is Published at v4 with changes waiting; "DPA (EU)" was never published
+  - "Mutual NDA (UK)" is Published at v4, and Clavia has since saved v5 on Roger's ask; "DPA (EU)" was never published and Clavia saved no version of it
 when: Roger opens the list
 then:
   - the Version cells read v4 and v1
@@ -1975,21 +2032,22 @@ proof: none
 ```
 
 #### legal-template.r.the-version-detail · The Version row in Details
-**The system shall** show in Details' Version row the last published version, "v4", or "v5 · v4 published" when the template has unpublished changes, and "v1" for a template never published.
+**The system shall** show in Details' Version row the last published version, "v4", or "vN · v4 published" when the template has unpublished changes, N being the newest version Clavia saved while the draft is as that version stands ("v6 · v4 published" after Clavia saved v5 and v6), and otherwise the next number (legal-template-version.publish.r.changes-by-hand-after-a-clavia-version); for a template never published, "v1", or the newest version Clavia saved. Someone who sees only the published version, not the draft (legal-template.c.may-see-the-draft), reads only that version, "v4", and never a number Clavia saved after it (legal-template-version.r.who-sees-a-clavia-version).
 
 ```rule
 id: legal-template.r.the-version-detail
 ears: ubiquitous
-uses: [legal-template.f.versions, legal-template.c.has-unpublished-changes]
+uses: [legal-template.f.versions, legal-template.c.has-unpublished-changes, legal-template.c.may-see-the-draft]
 cases: [figures]
 states: []
 status: decided
 decision: dec.2026-10-27.pm-is-the-reference
 questions: []
-examples: [legal-template.x.v5-v4-published]
+examples: [legal-template.x.v5-v4-published, legal-template.x.priya-reads-v4-in-details]
 sources:
   - pm:request-2026-11-26-templates.md "After v1 is published, the first change starts **v2** as unpublished changes."
   - pm:request-2026-11-26-templates.md "A new template's draft is **v1**."
+  - pm:request-2026-11-26-templates.md "each change Clavia makes saves a new numbered version (v5, v6…) in Versions, marked as made by Clavia; Intake keeps using the published version until Publish, which puts the latest version in use; typing by hand and Word edits stay in the draft with no new number."
 ```
 
 ```example
@@ -1999,9 +2057,23 @@ case: figures
 states: [legal-template.s.published]
 given:
   - "Mutual NDA (UK)" is Published at v4
-when: Roger changes clause 4, then opens Details
+when: Roger changes clause 4 by hand, then opens Details
 then:
   - Version reads "v5 · v4 published"
+proof: none
+```
+
+```example
+id: legal-template.x.priya-reads-v4-in-details
+rules: [legal-template.r.the-version-detail]
+case: figures
+states: [legal-template.s.published]
+given:
+  - "Mutual NDA (UK)" is Published at v4, and Clavia has saved v5 and v6 on Roger's asks; Priya, Non-legal, is on no share list of it
+when: Priya opens the template and its Details tab
+then:
+  - Version reads "v4", with no "v6 · v4 published", and Versions ▸ lists v4 to v1 only
+  - read back: Roger opens the same Details tab; it reads "v6 · v4 published"
 proof: none
 ```
 
@@ -2650,7 +2722,7 @@ sources:
 
 The request lists every Activity event and says a Published template is seen by everyone, but not who
 reads its Activity. Its lines name counterparties a draft was made for ("made a draft for
-<counterparty>") and suggestions whose marks only the owner, Legal Admins and their author see
+<counterparty>") and suggestions, which only those who see the draft see
 (legal-template-suggestion.r.who-sees-the-marks), so who reads it was a privacy door. Hitansh Chandra
 decided it on 2026-11-27 (dec.2026-11-27.only-who-sees-the-draft-sees-activity): only those who see the draft.
 
@@ -2765,27 +2837,32 @@ then:
 proof: none
 ```
 
-#### legal-template.r.what-an-undo-writes · What an Undo does to Activity and Last updated
-**When** Undo puts back a change that wrote an Activity line and moved Last updated (an archive, a field or placeholder deleted, a thread resolved, reopened or deleted), **the system shall** do what q.legal-template-what-an-undo-writes decides with that line and that date (recommended: take the change's line away with it and put Last updated back, so the template reads as before the change).
+#### legal-template.r.what-an-undo-writes · An Undo logs nothing, and Last updated moves both times
+**When** a person makes a change whose message offers Undo (an archive, a field or placeholder deleted, a thread resolved, reopened or deleted), **the system shall** write its Activity line only once the message has gone without Undo, so a change taken back by Undo never writes a line and its Undo writes none, as Playbooks logs nothing for an undone change; the line is never written first and removed after. A change that moves Last updated (an archive, a field or placeholder deleted: legal-template.f.last-updated) moves it again on its Undo, so it moves both times; a thread resolved, reopened or deleted moves no Last updated, and neither does its Undo (legal-template-comment.delete~legal-template-comment.l.template). A change whose message goes without Undo keeps its line, as its own rule says (legal-template.archive.r.archive-with-no-dialog-and-undo, legal-template.r.a-status-change-and-last-updated).
 
 ```rule
 id: legal-template.r.what-an-undo-writes
 ears: event
+remembers: the change's Activity line, held unwritten on the server with the change, until its Undo message goes (then it is written) or Undo is pressed (then it is dropped)
 uses: [legal-template.r.what-undo-takes-back, legal-template.f.last-updated, legal-template.r.activity-lines-newest-first]
 cases: [time]
 states: []
 level: edge
-status: unknown
-decision: none
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
 questions: [q.legal-template-what-an-undo-writes]
 examples: [legal-template.x.undo-an-archive-and-its-line]
 sources:
-  - pm:answers.md "made at once, and Undo is a second call that puts back what it took"
-  - pm:answers.md "Publish, Archive and Restore move Last updated, and each is logged in Activity"
+  - pm:answers.md "As Playbooks: nothing logged (an Undo-able change and its Undo write no Activity line; Last updated moves both times, as a playbook's rename and clause delete do)"
+  - pm:answers.md "yes, also logged in activity (Publish, Archive and Restore move Last updated, and each is logged in Activity)"
 ```
 
-Since 2026-11-27 an Undo-able change is made at once, and an archive moves Last updated and writes
-"archived"; what the second call of Undo does with that line and that date neither answer says.
+Hitansh Chandra answered on 2026-11-27 that an Undo-able change and its Undo write no Activity
+line. His earlier answer that Publish, Archive and Restore are each logged stands: an archive that
+is not undone gets its "archived" line once its Undo is gone. So only a change taken back by Undo
+leaves no line, and it never had one; Publish and Restore show no Undo, so their lines are written at
+once. Writing the line only once the Undo is gone is how a deleted thread's line is written too
+(legal-template-comment.delete.r.the-commented-line-stays).
 
 ```example
 id: legal-template.x.undo-an-archive-and-its-line
@@ -2794,9 +2871,11 @@ case: time
 states: [legal-template.s.published]
 given:
   - "SaaS MSA" is Published, last updated on 2 Mar
-when: Roger archives it on 5 Nov and presses Undo 4 seconds later
+when: Roger archives it on 5 Nov at 10:00 and presses Undo 4 seconds later
 then:
-  - under the recommended answer, Activity has no "archived" line for it and Last updated reads 2 Mar again
+  - no "archived" line was ever written, since the Undo came before the message went, and the Undo writes no line
+  - Last updated reads 5 Nov, moved by the archive and again by the Undo
+  - read back: the template page's Activity tab and Details after a reload
 proof: none
 ```
 
@@ -2844,6 +2923,7 @@ are read from the platform when the line is shown, so a person who is gone shows
 |---|---|---|---|---|---|---|
 | legal-template.history.created | legal-template.describe, legal-template.upload, legal-template.extract | one template history row of kind kind.legal-template-activity.created: who, when, and how it was made (described, uploaded with the file's name, or built from N signed contracts) | n/a: ids, the way it was made and a count only; no field of the template is copied | no: the person's name is read live, and a person who is gone shows the deleted state | unknown q.legal-template-activity-store-and-keep | pm:request-2026-11-26-templates.md "created the template (and how — described, uploaded <file>, built from N signed contracts)" |
 | legal-template.history.published | legal-template-version.publish | one row of kind kind.legal-template-activity.published: who, when, and the version number | legal-template-version.f.number | no: the person's name is read live | unknown q.legal-template-activity-store-and-keep | pm:request-2026-11-26-templates.md "Publishing makes the next version, sets Published, writes Activity" |
+| legal-template.history.clavia-saved-a-version | legal-template.describe, legal-template.upload, legal-template.extract, legal-template.edit-with-chat, legal-template.rework-with-chat, legal-template.take-a-new-version-from-a-file | one row of kind kind.legal-template-activity.clavia-saved-a-version for each version Clavia saves: when, the version number, and the id of the person whose ask it was (legal-template-version.r.a-clavia-version-in-activity) | legal-template-version.f.number | no: the person's name is read live | unknown q.legal-template-activity-store-and-keep | pm:answers.md "naming the person whose ask it was, with a small v6 tag" |
 | legal-template.history.archived | legal-template.archive | one row of kind kind.legal-template-activity.archived: who and when | n/a: ids only | no: the person's name is read live | unknown q.legal-template-activity-store-and-keep | pm:request-2026-11-26-templates.md "published vN; archived; restored;" |
 | legal-template.history.restored | legal-template.restore | one row of kind kind.legal-template-activity.restored: who and when | n/a: ids only | no: the person's name is read live | unknown q.legal-template-activity-store-and-keep | pm:request-2026-11-26-templates.md "published vN; archived; restored;" |
 | legal-template.history.version-restored | legal-template.restore-a-version | one row of kind kind.legal-template-activity.version-restored: who, when, and the version restored into the draft | legal-template-version.f.number | no: the person's name is read live | unknown q.legal-template-activity-store-and-keep | pm:request-2026-11-26-templates.md "restored vN into the draft" |
@@ -2932,8 +3012,8 @@ default_if_no_answer: the change's line is taken away with it and Last updated g
 door: two-way
 level: edge
 who: [product]
-status: open
-answer: none
+status: answered
+answer: not the recommended option: As Playbooks, nothing logged, Hitansh Chandra on 2026-11-27 - pm:answers.md "As Playbooks: nothing logged (an Undo-able change and its Undo write no Activity line; Last updated moves both times, as a playbook's rename and clause delete do)"
 ```
 
 Recommended because Undo is offered for a slip of the hand within 10 seconds; a line for a change

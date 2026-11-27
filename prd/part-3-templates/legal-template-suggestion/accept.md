@@ -37,6 +37,8 @@ q.legal-template-suggestion-accept-and-reject-follow-intake. Intake today shows 
 the app and settles them in Word only (legal-document.accept-reject-change.r.changes-are-settled-in-word).
 Rejecting is legal-template-suggestion.reject. Nothing of it is built (`ours: no-code-yet`).
 
+
+**Word mode:** it works here too (legal-template.r.in-word-mode-only-typing-moves-to-word).
 ## 2. Rules
 
 #### legal-template-suggestion.accept.r.only-the-owner-and-legal-admins-settle · Only the owner and Legal Admins accept or reject
@@ -58,12 +60,12 @@ sources:
   - pm:request-2026-11-26-templates.md "Every control is shown only to the people who may use it; the server checks every action."
 ```
 
-Accepting or rejecting never changes a suggestion's author, so the Editor goes on seeing it in
-Activity (legal-template-suggestion.r.who-sees-the-marks). Whether an Editor may take back their own
+Accepting or rejecting never changes a suggestion's author, so Activity goes on naming that Editor
+(legal-template-suggestion.r.who-sees-the-marks). Whether an Editor may take back their own
 waiting words is legal-template-suggestion.r.the-author-takes-it-back, not a reject.
 
 #### legal-template-suggestion.accept.r.how-a-suggestion-is-accepted · How the owner or a Legal Admin accepts
-**When** the owner or a Legal Admin accepts suggestions, **the system shall** let them accept one suggestion at a time from its mark on the template page, or every waiting suggestion of one Editor at once; a wording suggestion may also be accepted in Word in Editing mode, and a field, detail or name suggestion only in Clavia, until Intake's tracked changes are settled, when Templates takes the same behaviour.
+**When** the owner or a Legal Admin accepts suggestions, **the system shall** let them accept one suggestion at a time from its mark on the template page, or every waiting suggestion of one Editor at once; a wording suggestion may also be accepted in Word in Editing mode (legal-template.open-in-editor.r.accept-or-reject-in-word), and a field, detail or name suggestion only in Clavia, until Intake's tracked changes are settled, when Templates takes the same behaviour.
 
 ```rule
 id: legal-template-suggestion.accept.r.how-a-suggestion-is-accepted
@@ -201,8 +203,8 @@ sources:
   - pm:answers.md "it keeps waiting, marked The text changed since this was suggested, and can still be accepted"
 ```
 
-Each Editor sees only their own mark (legal-template-suggestion.r.who-sees-the-marks), so two
-Editors can suggest on the same words without seeing each other's.
+Two Editors who suggest on the same words each see the other's mark too
+(legal-template-suggestion.r.who-sees-the-marks), and either may still suggest there.
 
 #### legal-template-suggestion.accept.r.a-suggestion-already-settled · A suggestion already settled is not settled again
 **If** an Accept or a Reject arrives for a suggestion that is no longer waiting, because another owner or Legal Admin settled it a moment before, **then the system shall** change nothing, keep the first answer, and take the mark off the screen of the person who pressed.

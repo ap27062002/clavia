@@ -8,9 +8,9 @@ feature: feat.template-edit-with-chat.scope.asks
 who_may: [actor.legal-admin, actor.lawyer, actor.requester]
 started_from: [screen.composer.send]
 started_by: []
-touches: []
-writes_fields: [legal-template.f.blocks, legal-template.f.title, legal-template.f.last-updated, legal-template-suggestion.f.text-changed-since]
-writes_history: []
+touches: [legal-template-version.l.template]
+writes_fields: [legal-template.f.blocks, legal-template.f.title, legal-template.f.last-updated, legal-template-suggestion.f.text-changed-since, legal-template-version.f.template, legal-template-version.f.number, legal-template-version.f.made-by, legal-template-version.f.made-on, legal-template-version.f.wording, legal-template-version.f.fields, legal-template-version.f.details]
+writes_history: [kind.legal-template-activity.clavia-saved-a-version]
 edits_kinds: []
 reads: [chat-thread, legal-template-field]
 ours: no-code-yet
@@ -29,9 +29,10 @@ Edit with Chat on the template page opens the template's conversation with the t
 (chat-thread.template-thread, the Playbook way). There the template's owner, a Legal Admin, or a
 person shared on it as Editor types what to change, in plain words. Clavia works on the draft as it
 stands when the message is sent, makes the change in the template beside the chat, and replies with
-what it changed. Nothing Clavia does writes a version; every change goes into the draft
-(legal-template.r.every-change-goes-into-the-draft), and Intake keeps using the published version
-until someone publishes. The owner's and a Legal Admin's asks change the draft directly; an Editor's
+what it changed. Every change goes into the draft (legal-template.r.every-change-goes-into-the-draft),
+and each reply that changes the draft also saves a new numbered version, marked as made by Clavia
+(legal-template-version.r.each-clavia-change-saves-a-version); Intake keeps using the published
+version until someone publishes. The owner's and a Legal Admin's asks change the draft directly; an Editor's
 land as suggested changes. A small change runs three steps; a change of scope (a new clause, another
 jurisdiction, a translation) runs all six, as legal-template.rework-with-chat. Commenters read the
 conversation and cannot send. Nothing of this is built (`ours: no-code-yet`).
@@ -158,21 +159,22 @@ sources:
   - pm:request-2026-11-26-templates.md "When that chat made several templates, it opens with this template beside it, and changes go to it."
 ```
 
-#### legal-template.edit-with-chat.r.the-template-beside-shows-the-change · The template beside the chat shows the change, and no version is written
-**When** Clavia has made a change, **the system shall** write no version, bring the template beside the chat back to its latest draft (if an older version was on show), highlight the place that changed and scroll it into view.
+#### legal-template.edit-with-chat.r.the-template-beside-shows-the-change · The template beside the chat shows the change, saved as a new version
+**When** Clavia has made a change, **the system shall** save it as a new version marked as made by Clavia, not in use (legal-template-version.r.each-clavia-change-saves-a-version), bring the template beside the chat back to its latest draft (if an older version was on show), highlight the place that changed and scroll it into view.
 
 ```rule
 id: legal-template.edit-with-chat.r.the-template-beside-shows-the-change
 ears: event
-uses: [legal-template.f.blocks]
+uses: [legal-template.f.blocks, legal-template-version.f.wording, legal-template-version.f.fields, legal-template-version.f.made-by, legal-template-version.f.number, legal-template-version.r.each-clavia-change-saves-a-version]
 cases: []
 states: []
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-11-27.an-agent-change-saves-a-version
 questions: []
 examples: [legal-template.edit-with-chat.x.make-confidentiality-mutual]
 sources:
-  - pm:request-2026-11-26-templates.md "No version is written. The template beside the chat returns to the latest draft; the changed place is highlighted and scrolled into view."
+  - pm:request-2026-11-26-templates.md "The template beside the chat returns to the latest draft; the changed place is highlighted and scrolled into view."
+  - pm:request-2026-11-26-templates.md "each change Clavia makes saves a new numbered version (v5, v6…) in Versions, marked as made by Clavia; Intake keeps using the published version until Publish, which puts the latest version in use; typing by hand and Word edits stay in the draft with no new number."
 ```
 
 #### legal-template.edit-with-chat.r.each-change-is-saved-in-the-draft · An owner's or Legal Admin's ask changes the draft directly
@@ -581,6 +583,7 @@ examples: [legal-template.edit-with-chat.x.draft-one-for-brightwell, legal-templ
 sources:
   - pm:request-2026-11-26-templates.md "Does nothing to the template"
   - pm:request-2026-11-26-templates.md "This chat changes the template. To make a document from it, use Use Template once it's published."
+  - pm:answers.md "keep the request's words; Use Template is the Intake part's screen, as it already stands"
 ```
 
 #### legal-template.edit-with-chat.r.ask-something-unrelated · Something unrelated: nothing is done
@@ -637,8 +640,8 @@ sources:
 
 ### People changing the template while Clavia works
 
-#### legal-template.edit-with-chat.r.while-someone-has-it-open-in-word · Clavia changes the draft while someone has it open in Word
-**While** someone has the template open in Word (legal-template.s.open-in-word), **when** Clavia is to change its draft, **the system shall** wait until that person closes Word, so their changes come back into the draft first, and then make its change; where they changed a paragraph Clavia means to change, the person's words win (conv.template-drafting.r.a-persons-words-win-in-the-same-paragraph). This holds for now: every Word case of templates follows Intake's Word behaviour once Intake's update lands.
+#### legal-template.edit-with-chat.r.while-someone-has-it-open-in-word · Clavia changes the draft at once, with live sync into an open Word file
+**While** someone has the template open in Word (legal-template.s.open-in-word), **when** Clavia is to change its draft, **the system shall** make the change at once, sync it into the open Word file, and have the chat say it is done; a paragraph the person is changing in Word at that moment keeps their words (conv.template-drafting.r.a-persons-words-win-in-the-same-paragraph, B1.6). This replaces the earlier answer that Clavia waits until Word is closed.
 
 ```rule
 id: legal-template.edit-with-chat.r.while-someone-has-it-open-in-word
@@ -654,9 +657,10 @@ examples: [legal-template.edit-with-chat.x.roger-is-in-word-while-grace-asks]
 sources:
   - pm:request-2026-11-26-templates.md "while it is open in Word the page in Clavia follows the changes; when the Word session closes, its changes come back into the"
   - pm:request-2026-11-26-templates.md "the person's words win in the paragraph both touched, and the reply says"
-  - pm:answers.md "for now Clavia waits until the person closes Word, then makes its change"
   - pm:answers.md "every Word case follows Intake's Word behaviour once Intake's update lands"
   - pm:request-2026-11-26-templates.md "Every Word behaviour of templates follows Intake's Word behaviour"
+  - pm:answers.md "There would be live sync. Yes, live sync: Clavia makes the change at once, it syncs into the open Word file, and the chat says it is done; a paragraph the person is changing in Word at that moment keeps their words (B1.6)"
+  - pm:request-2026-11-26-templates.md "the change is made at once and syncs into the open Word file; this replaces the earlier"
 ```
 
 ## 3. Examples
@@ -759,9 +763,9 @@ given:
   - "Customer MSA" is owned by Roger Bennett; Matt Rivera, Non-legal, is its Editor
 when: Matt types "shorten the indemnity"
 then:
-  - the draft is not changed; the shorter indemnity is a suggested change marked "Matt Rivera via Clavia"
+  - the draft is not changed; the shorter indemnity is a suggested change marked "Matt Rivera via Clavia", and Clavia saves a version holding it, marked as made by Clavia (legal-template-version.r.an-editors-ask-of-clavia-saves-a-version)
   - the reply ends "Suggested for Roger Bennett to review.", since a reword is a B10.3 shape
-  - read back: Roger, reopening Customer MSA, sees the suggestion on the indemnity; Matt sees only his own marks
+  - read back: Roger, reopening Customer MSA, sees the suggestion on the indemnity; so does everyone else who can see the draft, Matt and its other Editors included (legal-template-suggestion.r.who-sees-the-marks)
 proof: none
 ```
 
@@ -946,20 +950,25 @@ given:
   - Roger Bennett has "Customer MSA" open in Word, in Editing
 when: Grace asks Clavia "make the cap 24 months"
 then:
-  - Clavia does not change the draft while Roger's Word session is open; when Roger closes Word his changes come back into the draft, and then Clavia makes the cap 24 months
-  - read back: the draft after Roger's session closes, read after a reload, holds Roger's changes and the 24-month cap
+  - Clavia makes the cap 24 months in the draft at once, the change shows in Roger's open Word file, and the reply says it is done
+  - Roger's own words stay in the paragraph he was changing at that moment
+  - read back: Grace reloads the template page; the draft holds the 24-month cap, and Roger's Word file shows it too
 proof: none
 ```
 
 ## 4. Ripple
-None: an edit changes the template's draft wording, its name and its Last updated, and no link it
+| id | link | answer | what happens to the linked thing | rule | status | source |
+|---|---|---|---|---|---|---|
+| legal-template.edit-with-chat~legal-template-version.l.template | legal-template-version.l.template | keep | each reply that changes the draft adds one version, the next number, marked as made by Clavia; every earlier version stays as it was, and the one in use stays in use | legal-template-version.r.each-clavia-change-saves-a-version | decided | see legal-template-version.r.each-clavia-change-saves-a-version |
+
+An edit also changes the template's draft wording, its name and its Last updated, and no other link it
 holds; its owner and share list stay as they are (legal-template.edit-with-chat.r.the-owner-and-share-list-are-left-alone).
 Field, detail and suggestion changes are their own actions, each with its own ripple table.
 
 ## 5. People part way through
 | id | state or kind | answer | what happens to the person | rule | status | source |
 |---|---|---|---|---|---|---|
-| legal-template.edit-with-chat~legal-template.s.open-in-word | legal-template.s.open-in-word | block | someone has the template open in Word when Clavia is to change its draft: Clavia waits until they close Word, their changes come back into the draft, and then Clavia makes its change | legal-template.edit-with-chat.r.while-someone-has-it-open-in-word | decided | see legal-template.edit-with-chat.r.while-someone-has-it-open-in-word |
+| legal-template.edit-with-chat~legal-template.s.open-in-word | legal-template.s.open-in-word | keep | someone has the template open in Word when Clavia changes its draft: the change is made at once and syncs into their open Word file, and a paragraph they are changing at that moment keeps their words | legal-template.edit-with-chat.r.while-someone-has-it-open-in-word | decided | see legal-template.edit-with-chat.r.while-someone-has-it-open-in-word |
 
 ## 6. Other cases
 | id | case | rule, example or reason |
@@ -979,14 +988,15 @@ Field, detail and suggestion changes are their own actions, each with its own ri
 | legal-template.edit-with-chat.k.read-cap | read-cap | n/a: an edit reads the one template it changes, whole, and the one file attached to the message |
 | legal-template.edit-with-chat.k.outside-value | outside-value | q.legal-template-the-model-sees-what |
 | legal-template.edit-with-chat.k.outside-must-not-hold | outside-must-not-hold | conv.template-drafting.r.search-words-hold-no-client-data |
+| legal-template.edit-with-chat.k.numeric-range | numeric-range | legal-template-version.r.version-numbers-are-never-reused |
 
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |
 |---|---|---|---|---|---|
 | legal-template.edit-with-chat.t.commenter-box | screen.composer.box | You can comment on this template but not change it. | the box of a Commenter takes no typing; comments are made on the template page (screen.template-page.comment-on-selection) | legal-template.edit-with-chat.r.a-commenter-reads-and-cannot-send | yes |
 | legal-template.edit-with-chat.t.archived-box | screen.composer.box | This template is archived. Restore it to a draft to change it. | nothing can be sent; Restore in the template's menu (screen.template-page.restore) brings it back as a draft, for its owner or a Legal Admin | legal-template.edit-with-chat.r.an-archived-template-takes-no-change | yes |
-| legal-template.edit-with-chat.t.saved-in-the-draft | screen.bot-turn | Saved in the draft, not yet published. | the change is in the draft; no version is written, and Intake keeps using the published version | legal-template.edit-with-chat.r.each-change-is-saved-in-the-draft | yes |
-| legal-template.edit-with-chat.t.suggested-for-the-owner | screen.bot-turn | Suggested for <owner> to review. | the draft is not changed; each change is a suggestion marked "<Editor> via Clavia", seen by the owner, Legal Admins and that Editor only; it ends a reply in a B10.3 shape; a reply shaped as after drafting ends with B4.2's "…and the owner or a Legal Admin can publish it." instead | legal-template.edit-with-chat.r.the-ending-of-an-editors-reply | yes |
+| legal-template.edit-with-chat.t.saved-in-the-draft | screen.bot-turn | Saved in the draft, not yet published. | the change is in the draft and saved as a new version marked as made by Clavia, not in use; Intake keeps using the published version until Publish | legal-template.edit-with-chat.r.each-change-is-saved-in-the-draft | yes |
+| legal-template.edit-with-chat.t.suggested-for-the-owner | screen.bot-turn | Suggested for <owner> to review. | the draft is not changed; each change is a suggestion marked "<Editor> via Clavia", seen by everyone who can see the draft (legal-template-suggestion.r.who-sees-the-marks); it ends a reply in a B10.3 shape; a reply shaped as after drafting ends with B4.2's "…and the owner or a Legal Admin can publish it." instead | legal-template.edit-with-chat.r.the-ending-of-an-editors-reply | yes |
 | legal-template.edit-with-chat.t.changed-a-section | screen.bot-turn | Changed <section>: <one-line summary of what changed>. | that clause only was rewritten, in the template's language and jurisdiction | legal-template.edit-with-chat.r.ask-reword-a-clause | yes |
 | legal-template.edit-with-chat.t.removed-a-section | screen.bot-turn | Removed <heading> and its N paragraphs. <Fields> were only used there and are removed too. | the heading, its paragraphs and the fields used only there are gone from the draft | legal-template.edit-with-chat.r.ask-remove-a-section | yes |
 | legal-template.edit-with-chat.t.moved-a-section | screen.bot-turn | Moved <heading> after <heading>. | the section now sits after the named one | legal-template.edit-with-chat.r.ask-move-a-section | yes |
@@ -1004,7 +1014,7 @@ Field, detail and suggestion changes are their own actions, each with its own ri
 | legal-template.edit-with-chat.t.put-back | screen.bot-turn | Put back <section> as it was. | the section reads as before Clavia's last change | legal-template.edit-with-chat.r.ask-undo | yes |
 | legal-template.edit-with-chat.t.whose-words | screen.question-card | <Name> changed <section> since. Which should stay? Their words (Recommended) · The version before my change | asked when someone changed the paragraphs since Clavia's change (legal-template.edit-with-chat.r.ask-undo); B10.4's words are used, not B3.4's "As it was before my change" | kind.template-card.whose-words | yes |
 | legal-template.edit-with-chat.t.left-as-the-person-wrote-it | screen.bot-turn | <Section> was left as <person> wrote it. | a person changed the same paragraph while Clavia worked; their words stay, and Clavia's changes elsewhere are kept | conv.template-drafting.r.a-persons-words-win-in-the-same-paragraph | yes |
-| legal-template.edit-with-chat.t.make-a-document | screen.bot-turn | This chat changes the template. To make a document from it, use Use Template once it's published. | nothing is done to the template; Use Template itself is the Intake part's (section 12 of the request, 2026-11-27), as it already stands; whether to keep these words is q.legal-template-words-that-name-use-template | legal-template.edit-with-chat.r.ask-make-a-document | yes |
+| legal-template.edit-with-chat.t.make-a-document | screen.bot-turn | This chat changes the template. To make a document from it, use Use Template once it's published. | nothing is done to the template; Use Template itself is the Intake part's (section 12 of the request, 2026-11-27), as it already stands; the words are kept, Hitansh Chandra's answer of 2026-11-27 (q.legal-template-words-that-name-use-template) | legal-template.edit-with-chat.r.ask-make-a-document | yes |
 | legal-template.edit-with-chat.t.something-unrelated | screen.bot-turn | This chat changes the <name> template. For that, start a new chat. | nothing is done; New Chat in the rail starts another chat | legal-template.edit-with-chat.r.ask-something-unrelated | yes |
 | legal-template.edit-with-chat.t.not-understood | screen.bot-turn | I couldn't tell what to change. Say which clause or field, and what it should say. | nothing changes; suggestions show under the reply | legal-template.edit-with-chat.r.ask-not-understood | yes |
 | legal-template.edit-with-chat.t.publish-owner | screen.bot-turn | Use Publish above the template when it reads right. | said to the owner or a Legal Admin who asks Clavia to publish; Clavia publishes nothing, and the Publish button is on the template (screen.template-page.publish) | conv.template-drafting.r.never-publishes-or-manages-a-template | yes |
@@ -1040,11 +1050,11 @@ blocks: [legal-template.edit-with-chat.r.ask-make-a-document, legal-template.edi
 ask: Two of the request's lines send the person to Use Template: Edit with Chat's reply "This chat changes the template. To make a document from it, use Use Template once it's published.", and the It isn't a template question, "a reusable template, or one document from a template (Use Template)?". On 2026-11-27 Use Template (section 12) went to the Intake part, as it already stands, so no page of Templates draws it. Keep the words?
 options: [keep the request's words; Use Template is the Intake part's screen, as it already stands (recommended) | name Intake instead, for example "To make a document from it, start a request in Intake once it's published." | leave the second sentence out of the reply, and ask only "a reusable template, or one document?"]
 recommended: keep the request's words; Use Template is the Intake part's screen, as it already stands
-default_if_no_answer: keep the request's words; Use Template is the Intake part's screen, as it already stands
+default_if_no_answer: the recommended option, Hitansh Chandra on 2026-11-27 - pm:answers.md "keep the request's words; Use Template is the Intake part's screen, as it already stands"
 door: two-way
 level: edge
 who: [product]
-status: open
+status: answered
 answer: none
 ```
 
@@ -1058,11 +1068,11 @@ blocks: [legal-template.edit-with-chat.r.while-someone-has-it-open-in-word, lega
 ask: For now Clavia waits until the person who has the template open in Word closes it, then makes its change (q.legal-template-clavia-changes-the-draft-while-open-in-word). What does the chat show while Clavia waits, and can the person still send?
 options: [the reply says <name> has the template open in Word and Clavia will make the change when Word is closed; the step stays working until then, and the box keeps a new message until the change is made (recommended) | the reply says the template is open in Word and to ask again once it is closed; nothing is kept waiting | the step only shows as working, with no words, until Word is closed]
 recommended: the reply says <name> has the template open in Word and Clavia will make the change when Word is closed; the step stays working until then, and the box keeps a new message until the change is made
-default_if_no_answer: the reply says <name> has the template open in Word and Clavia will make the change when Word is closed; the step stays working until then, and the box keeps a new message until the change is made
+default_if_no_answer: not the recommended option: Clavia does not wait, there is live sync, Hitansh Chandra on 2026-11-27 - pm:answers.md "There would be live sync. Yes, live sync: Clavia makes the change at once, it syncs into the open Word file, and the chat says it is done; a paragraph the person is changing in Word at that moment keeps their words (B1.6)"
 door: two-way
 level: edge
 who: [product]
-status: open
+status: answered
 answer: none
 ```
 
@@ -1078,6 +1088,8 @@ who: [product, engineering]
 status: answered
 answer: for now, Clavia waits until the person closes Word, then makes its change; every Word case follows Intake's Word behaviour once Intake's update lands — pm:answers.md "for now Clavia waits until the person closes Word, then makes its change". The PM typed "for now a" and the saved row reads it as the waiting option; what the chat shows meanwhile is asked in q.legal-template-what-the-chat-shows-while-clavia-waits-for-word. Decided by Hitansh Chandra, 2026-11-27
 ```
+
+On 2026-11-27 Hitansh Chandra replaced this "for now" answer with live sync (q.legal-template-what-the-chat-shows-while-clavia-waits-for-word): Clavia changes the draft at once and the change syncs into the open Word file.
 
 ```question
 id: q.legal-template-the-ending-of-an-editors-reply

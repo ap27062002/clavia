@@ -13,15 +13,17 @@ Each line names where its words come from. The action's own page is [part-3-temp
 ## In short
 
 - **Who may:** Legal admin (`actor.legal-admin`), Lawyer (`actor.lawyer`), Requester (`actor.requester`).
-- **Started from:** "Download" on Templates list (ours: the row menu, fifth, before the divider); the action Open a template in Word, in Editing or Reviewing.
-- **Where the code starts it:** `screen.templates-list.row-download`.
-- **Its own rules:** 5 (5 decided).
+- **Started from:** "Open in Word, or Download while the company edits templates in Clavia (legal-template.open-in-editor.r.open-in-word-follows-the-edit-mode)" on One template's page (the header, on the right, after Comments; today a button on the template's own screen that only downloads the file in the browser (legal-template.conflict.open-in-word-is-a-download)); "Download" on Templates list (ours: the row menu, fifth, before the divider); the Edit in Clavia kind on Where templates are edited; the action Open a template in Word, in Editing or Reviewing.
+- **Where the code starts it:** `screen.templates-list.row-download`, `screen.template-page.open-in-word`.
+- **Its own rules:** 6 (6 decided).
 - **Linked things it reaches:** 0 rows. **People part way through:** 0 rows.
 
 ## 1. What it does
 
 Everyone who can see a template may pick **Download** in its row ⋯; Open in Word runs it too when no
-editor is connected (legal-template.open-in-editor.r.no-editor-connected-falls-back-to-download). It
+editor is connected (legal-template.open-in-editor.r.no-editor-connected-falls-back-to-download), and in
+Clavia mode the header's Download, where Open in Word stands in Word mode, runs it for everyone who can
+see the template (legal-template.download.r.the-header-download-in-clavia-mode). It
 gives a **.docx** of the template, its placeholders in the template's style, with the message
 "Downloading <name>.docx". The owner, Legal Admins and Editors get the draft; everyone else gets the
 published version. Nothing is stored and nothing is written in Activity. This is the template itself,
@@ -44,9 +46,16 @@ built (`ours: no-code-yet`).
 - Status: decided.
 - Uses the test [legal-template.c.may-manage](../part-3-templates/legal-template/00-about.md) (may manage this template): the person owns the template or is a Legal Admin. Then they may publish, archive, restore and delete it, restore an older version into the draft, change its status from the Status cell or Details, and accept or reject suggestions, in any status the action allows. Editors and Commenters never may. Who shares is not this test: the owner, a Legal Admin or an Editor shares from list Share (legal-template.share.r.who-may)
 - Uses the test [legal-template.c.may-suggest](../part-3-templates/legal-template/00-about.md) (may suggest changes): the person is on the share list as Editor (in chat share, Admin or Contributor), is neither the owner nor a Legal Admin, and the template is not read only. Then every change they make, typed in Clavia, made in Word in Reviewing mode or asked of Clavia, is a suggestion (legal-template-suggestion) and not a change to the draft
-- Uses the test [legal-template-version.c.is-the-last-published](../part-3-templates/legal-template-version/00-about.md) (is the last published version): it has the highest number of its template's versions, and the template is Published. Intake and Use Template draft from this version, and only this one; an Archived template's newest version is offered nowhere
+- Uses the test [legal-template-version.c.is-the-last-published](../part-3-templates/legal-template-version/00-about.md) (is the last published version): it has the highest number among its template's versions that a Publish put in use (they have a published on), and the template is Published. A newer version saved by Clavia and not yet put in use does not count. Intake and Use Template draft from this version, and only this one; an Archived template's newest version is offered nowhere
 - Example legal-template.download.x.priya-downloads-the-published-nda: Given "Mutual NDA (UK)" is Published at v4 with Curly braces; its draft has a new clause 9 and one waiting suggestion; Priya is Non-legal. When Priya picks Download in its row ⋯. Then the message says "Downloading Mutual NDA (UK).docx", and the file holds v4, with {Counterparty} where the blanks are and no clause 9; read back: Priya opens the downloaded file in Word; it has v4's wording, no tracked changes and no comments; the template's Activity has no new line.
 - Example legal-template.download.x.matt-downloads-the-draft: Given Matt Rivera is an Editor of "Mutual NDA (UK)", whose draft has a new clause 9. When Matt downloads it. Then his file holds the draft, with clause 9; read back: Matt opens the file; clause 9 is there.
+
+#### legal-template.download.r.the-header-download-in-clavia-mode · In Clavia mode the header's Download is offered to everyone who may download
+**While** the company edits templates in Clavia (legal-template.c.wording-is-edited-in-word is false), **the system shall** show the header button where Open in Word stands in Word mode as Download to everyone who may see the template, as the row's Download is (legal-template.download.r.who-may), a Commenter and a person who sees only the published version included, and give each the version legal-template.download.r.who-gets-which-version gives: the draft to the owner, a Legal Admin or an Editor, and the last published version to everyone else.
+- Status: decided.
+- Uses the test [legal-template.c.wording-is-edited-in-word](../part-3-templates/legal-template/00-about.md) (the wording is edited in Word): the company's template edit mode (legal-intake-settings.f.template-edit-mode) is `word`. Then no one types in a template's wording in Clavia, and Open in Word opens Word; when it is `clavia`, the wording is typed in Clavia and Open in Word becomes Download (dec.2026-11-27.templates-are-edited-in-word-or-in-clavia). An empty setting counts as Clavia (legal-intake-settings.set-template-edit-mode.r.the-mode-before-anyone-sets-it). While the company's SharePoint connection is missing or has dropped, the mode counts as `clavia` until it is back (legal-intake-settings.set-template-edit-mode.r.word-mode-needs-sharepoint). Read when the template page is read; nothing on the template stores it
+- Uses the test [legal-template.c.may-see](../part-3-templates/legal-template/00-about.md) (may see this template): the person is signed in and one of these holds: the template is Published (everyone sees a published template, whatever the sharing: legal-template.r.a-published-template-is-seen-by-everyone); or legal-template.c.may-see-the-draft holds. An Archived template is seen by the same people as a draft, the owner, Legal Admins and the people it is shared with, in All Status and Archived (dec.2026-11-27.an-archived-template-is-seen-as-a-draft). A Legal role sees every template it may see; a Non-legal person sees every published template and the drafts shared with them (legal-template.r.a-non-legal-person-sees-published-and-shared-drafts)
+- Example legal-template.download.x.ben-downloads-from-the-header: Given the company edits templates in Clavia; "Mutual NDA" is Published at v2 with a changed Notices clause in its draft; Ben is its Commenter and Nora its Editor. When Ben, then Nora, press Download in the template page's header. Then Ben's file holds v2, without the changed Notices clause; Nora's holds the draft, with it; read back: Ben opens his file in Word; it has v2's wording, no tracked changes and no comments, and the template's Activity has no new line.
 
 #### legal-template.download.r.a-docx-with-placeholders-in-the-style · A .docx with the placeholders in the template's style
 **When** a download is given, **the system shall** hand the person's browser a .docx named "<name>.docx", laid out as the template's Word file, with each placeholder in the template's placeholder style, show "Downloading <name>.docx", store nothing and write no Activity line.
@@ -61,7 +70,7 @@ built (`ours: no-code-yet`).
 #### legal-template.download.r.when-there-is-no-version-for-them · A template never published is downloaded as its draft
 **When** a person who gets the published version (a Commenter, or anyone who is not the owner, a Legal Admin or an Editor) downloads a template they may see that was never published, **the system shall** give them the draft's accepted wording, since there is no published version to give.
 - Status: decided.
-- Uses the test [legal-template-version.c.is-the-last-published](../part-3-templates/legal-template-version/00-about.md) (is the last published version): it has the highest number of its template's versions, and the template is Published. Intake and Use Template draft from this version, and only this one; an Archived template's newest version is offered nowhere
+- Uses the test [legal-template-version.c.is-the-last-published](../part-3-templates/legal-template-version/00-about.md) (is the last published version): it has the highest number among its template's versions that a Publish put in use (they have a published on), and the template is Published. A newer version saved by Clavia and not yet put in use does not count. Intake and Use Template draft from this version, and only this one; an Archived template's newest version is offered nowhere
 - Example legal-template.download.x.lena-and-a-new-draft: Given Lena is a Commenter on the Draft "DPA (EU)", never published. When Lena picks Download in its row ⋯. Then she gets "DPA (EU).docx", the draft's accepted wording with no suggestion and no comment.
 - Example legal-template.download.x.matt-downloads-the-draft: Given Matt Rivera is an Editor of "Mutual NDA (UK)", whose draft has a new clause 9. When Matt downloads it. Then his file holds the draft, with clause 9; read back: Matt opens the file; clause 9 is there.
 
@@ -76,7 +85,9 @@ None: no part-way state reaches this action.
 
 ## 5. Step kinds and triggers it reaches
 
-None: no kind runs it, it edits no kind list, it writes no history type, and no kind stores a link it reaches.
+Kinds that run this action:
+
+- Edit in Clavia (kind.template-edit-mode.clavia): the Edit in Clavia kind on Where templates are edited. Home: [kind.template-edit-mode.clavia](../part-9-settings/kinds-template-edit-mode.md).
 
 ## 6. History rows it writes
 

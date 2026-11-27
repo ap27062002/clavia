@@ -8,9 +8,9 @@ feature: feat.template-edit-with-chat.scope.change-of-scope
 who_may: [actor.legal-admin, actor.lawyer, actor.requester]
 started_from: []
 started_by: [legal-template.edit-with-chat]
-touches: []
-writes_fields: [legal-template.f.blocks, legal-template.f.last-updated, legal-template-suggestion.f.text-changed-since]
-writes_history: []
+touches: [legal-template-version.l.template]
+writes_fields: [legal-template.f.blocks, legal-template.f.last-updated, legal-template-suggestion.f.text-changed-since, legal-template-version.f.template, legal-template-version.f.number, legal-template-version.f.made-by, legal-template-version.f.made-on, legal-template-version.f.wording, legal-template-version.f.fields, legal-template-version.f.details]
+writes_history: [kind.legal-template-activity.clavia-saved-a-version]
 edits_kinds: []
 reads: [legal-template-version, legal-repository-document, chat-thread]
 ours: no-code-yet
@@ -33,8 +33,8 @@ reads, writes the plan message, asks the decisions with question cards, drafts i
 checks, and replies as after drafting (conv.template-drafting.r.the-reply-after-drafting). The change
 goes into the draft, directly for the owner or a Legal Admin and as suggested changes for an Editor,
 as on legal-template.edit-with-chat (legal-template.edit-with-chat.r.each-change-is-saved-in-the-draft,
-legal-template.edit-with-chat.r.an-editors-ask-lands-as-suggestions). No version is written. Nothing of
-this is built (`ours: no-code-yet`).
+legal-template.edit-with-chat.r.an-editors-ask-lands-as-suggestions). Like any change Clavia makes, a rework
+that changes the draft is kept as a new version too (legal-template-version.r.each-clavia-change-saves-a-version). Nothing of this is built (`ours: no-code-yet`).
 
 Who may send is legal-template.edit-with-chat.r.who-may-send. The six steps, where to look, the plan
 message, the sources and the check are on `conv.template-drafting`.
@@ -49,7 +49,7 @@ message, the sources and the check are on `conv.template-drafting`.
 ```rule
 id: legal-template.rework-with-chat.r.a-change-of-scope-runs-all-six
 ears: event
-uses: [legal-template.f.blocks, legal-template-suggestion.f.text-changed-since]
+uses: [legal-template-version.f.wording, legal-template-version.f.fields, legal-template-version.f.made-by, legal-template-version.f.number, legal-template-version.r.each-clavia-change-saves-a-version, legal-template.f.blocks, legal-template-suggestion.f.text-changed-since]
 cases: []
 states: []
 status: decided
@@ -100,7 +100,7 @@ sources:
 ```
 
 #### legal-template.rework-with-chat.r.while-someone-has-it-open-in-word · A rework while someone has the template open in Word
-**When** a rework changes the draft of a template that a person has open in Word right now (legal-template.s.open-in-word), **the system shall** wait for that Word session to close, as Clavia does in Edit with Chat (legal-template.edit-with-chat.r.while-someone-has-it-open-in-word), and then make the rework's change.
+**When** a rework changes the draft of a template that a person has open in Word right now (legal-template.s.open-in-word), **the system shall** make the rework's change at once and sync it into the open Word file, as Clavia does in Edit with Chat (legal-template.edit-with-chat.r.while-someone-has-it-open-in-word), and keeps the Word user's own words where they are changing the same paragraph, as that rule says.
 
 ```rule
 id: legal-template.rework-with-chat.r.while-someone-has-it-open-in-word
@@ -115,7 +115,7 @@ questions: [q.legal-template-clavia-changes-the-draft-while-open-in-word, q.lega
 examples: [legal-template.rework-with-chat.x.ravi-is-in-word-during-a-health-check]
 sources:
   - pm:request-2026-11-26-templates.md "while it is open in Word the page in Clavia follows the changes; when the Word session closes, its changes come back into the"
-  - pm:answers.md "for now Clavia waits until the person closes Word, then makes its change"
+  - pm:answers.md "There would be live sync. Yes, live sync: Clavia makes the change at once, it syncs into the open Word file, and the chat says it is done; a paragraph the person is changing in Word at that moment keeps their words (B1.6)"
 ```
 
 ### The asks that change scope
@@ -618,20 +618,25 @@ given:
   - Ravi, an Editor, has "Consulting Agreement" open in Word, in Reviewing
 when: Grace's health check changes its draft
 then:
-  - Clavia makes no change while Ravi's Word session is open; when Ravi closes Word his tracked changes come back as his suggestions, and then the health check's changes go into the draft
+  - the health check's changes go into the draft at once and show in Ravi's open Word file; a paragraph Ravi is changing at that moment keeps his words
+  - when Ravi closes Word his tracked changes come back as his suggestions
   - read back: after a reload, the draft holds the health check's changes and Ravi's suggestions wait beside them
 proof: none
 ```
 
 ## 4. Ripple
-None: a rework changes the template's draft wording and its Last updated, and no link it holds. A new
+| id | link | answer | what happens to the linked thing | rule | status | source |
+|---|---|---|---|---|---|---|
+| legal-template.rework-with-chat~legal-template-version.l.template | legal-template-version.l.template | keep | a rework that changes the draft adds one version, the next number, marked as made by Clavia; every earlier version stays as it was, and the one in use stays in use | legal-template-version.r.each-clavia-change-saves-a-version | decided | see legal-template-version.r.each-clavia-change-saves-a-version |
+
+A rework also changes the template's draft wording and its Last updated, and no other link it holds. A new
 template made from the conversation is made by Describe in a new chat, with this template as its basis
 (legal-template.rework-with-chat.r.a-new-template-from-the-conversation), and changes nothing here.
 
 ## 5. People part way through
 | id | state or kind | answer | what happens to the person | rule | status | source |
 |---|---|---|---|---|---|---|
-| legal-template.rework-with-chat~legal-template.s.open-in-word | legal-template.s.open-in-word | block | someone has the template open in Word when a rework is to change its draft: Clavia waits until they close Word, their changes come back into the draft (as suggestions for an Editor), and then the rework's change is made | legal-template.rework-with-chat.r.while-someone-has-it-open-in-word | decided | see legal-template.rework-with-chat.r.while-someone-has-it-open-in-word |
+| legal-template.rework-with-chat~legal-template.s.open-in-word | legal-template.s.open-in-word | keep | someone has the template open in Word when a rework changes its draft: the change is made at once and syncs into their open Word file, a paragraph they are changing at that moment keeps their words, and their own changes come back into the draft when Word closes (as suggestions for an Editor) | legal-template.rework-with-chat.r.while-someone-has-it-open-in-word | decided | see legal-template.rework-with-chat.r.while-someone-has-it-open-in-word |
 
 ## 6. Other cases
 | id | case | rule, example or reason |
@@ -649,6 +654,7 @@ template made from the conversation is made by Describe in a new chat, with this
 | legal-template.rework-with-chat.k.read-cap | read-cap | legal-template.describe.r.case-known-type-we-dont-have |
 | legal-template.rework-with-chat.k.outside-value | outside-value | q.legal-template-which-research-service |
 | legal-template.rework-with-chat.k.outside-must-not-hold | outside-must-not-hold | conv.template-drafting.r.search-words-hold-no-client-data |
+| legal-template.rework-with-chat.k.numeric-range | numeric-range | legal-template-version.r.version-numbers-are-never-reused |
 
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |

@@ -29,6 +29,9 @@ Editor's delete is a suggestion. Deleting one place only is Delete Placeholder
 first what should stand instead (legal-template.edit-with-chat). A published version keeps its own copy
 of the field (legal-template-version.f.fields). Nothing of it is built (`ours: no-code-yet`).
 
+
+**Word mode:** it works here too (legal-template.r.in-word-mode-only-typing-moves-to-word).
+
 (from [part-3-templates/legal-template-field/delete.md](../part-3-templates/legal-template-field/delete.md))
 
 ## 2. Rules it follows

@@ -6,7 +6,7 @@ verb: domain
 title: Download a template as a .docx
 feature: feat.template-word-and-download.scope.download
 who_may: [actor.legal-admin, actor.lawyer, actor.requester]
-started_from: [screen.templates-list.row-download]
+started_from: [screen.templates-list.row-download, screen.template-page.open-in-word]
 started_by: [legal-template.open-in-editor]
 touches: []
 writes_fields: []
@@ -26,7 +26,9 @@ old_ids: []
 
 ## 1. What it does
 Everyone who can see a template may pick **Download** in its row ⋯; Open in Word runs it too when no
-editor is connected (legal-template.open-in-editor.r.no-editor-connected-falls-back-to-download). It
+editor is connected (legal-template.open-in-editor.r.no-editor-connected-falls-back-to-download), and in
+Clavia mode the header's Download, where Open in Word stands in Word mode, runs it for everyone who can
+see the template (legal-template.download.r.the-header-download-in-clavia-mode). It
 gives a **.docx** of the template, its placeholders in the template's style, with the message
 "Downloading <name>.docx". The owner, Legal Admins and Editors get the draft; everyone else gets the
 published version. Nothing is stored and nothing is written in Activity. This is the template itself,
@@ -74,6 +76,43 @@ A Commenter reads the draft on the page (legal-template.r.a-commenter-reads-the-
 and still downloads the published version: the request gives the draft's file to those who may change
 it or suggest. What a person gets when there is no published version for them is
 legal-template.download.r.when-there-is-no-version-for-them.
+
+#### legal-template.download.r.the-header-download-in-clavia-mode · In Clavia mode the header's Download is offered to everyone who may download
+**While** the company edits templates in Clavia (legal-template.c.wording-is-edited-in-word is false), **the system shall** show the header button where Open in Word stands in Word mode as Download to everyone who may see the template, as the row's Download is (legal-template.download.r.who-may), a Commenter and a person who sees only the published version included, and give each the version legal-template.download.r.who-gets-which-version gives: the draft to the owner, a Legal Admin or an Editor, and the last published version to everyone else.
+
+```rule
+id: legal-template.download.r.the-header-download-in-clavia-mode
+ears: state
+uses: [legal-template.c.wording-is-edited-in-word, legal-template.c.may-see, legal-template.download.r.who-gets-which-version]
+cases: [who-may]
+states: []
+level: edge
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-template.download.x.ben-downloads-from-the-header]
+sources:
+  - pm:request-2026-11-26-templates.md "Clavia mode: typed in Clavia, and Open in Word becomes Download."
+  - pm:request-2026-11-26-templates.md "3.2 Roles: Download · Everyone who can see it: the owner, Legal Admins and Editors get the draft; everyone else the published version"
+```
+
+That the header's Download shows to the same people as the row's, a Commenter included, is how this
+book reads "Open in Word becomes Download": the button becomes the template's Download, whose roles the
+request gives.
+
+```example
+id: legal-template.download.x.ben-downloads-from-the-header
+rules: [legal-template.download.r.the-header-download-in-clavia-mode]
+case: who-may
+states: [legal-template.s.published]
+given:
+  - the company edits templates in Clavia; "Mutual NDA" is Published at v2 with a changed Notices clause in its draft; Ben is its Commenter and Nora its Editor
+when: Ben, then Nora, press Download in the template page's header
+then:
+  - Ben's file holds v2, without the changed Notices clause; Nora's holds the draft, with it
+  - read back: Ben opens his file in Word; it has v2's wording, no tracked changes and no comments, and the template's Activity has no new line
+proof: none
+```
 
 #### legal-template.download.r.a-docx-with-placeholders-in-the-style · A .docx with the placeholders in the template's style
 **When** a download is given, **the system shall** hand the person's browser a .docx named "<name>.docx", laid out as the template's Word file, with each placeholder in the template's placeholder style, show "Downloading <name>.docx", store nothing and write no Activity line.

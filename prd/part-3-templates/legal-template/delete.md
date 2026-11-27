@@ -181,7 +181,7 @@ sources:
 ```
 
 #### legal-template.delete.r.a-delete-that-stops-part-way · A delete that stops part way finishes on retry
-**If** a delete stops part way (the template is gone but a version, a suggestion, a thread or its Word file is not), **then the system shall** retry the rest by itself, keep the template off every list and read it as deleted meanwhile, and, when it still cannot finish, bring it back with a message that it could not be fully deleted, so Delete can be pressed again. How many retries, over how long, and who is sent the message when the person who deleted it has left the page are q.legal-template-delete-retries-and-who-is-told.
+**If** a delete stops part way (the template is gone but a version, a suggestion, a thread or its Word file is not), **then the system shall** retry the rest by itself, keep the template off every list and read it as deleted meanwhile, and, when it still cannot finish, bring it back with a message that it could not be fully deleted, so Delete can be pressed again. It retries up to 3 times over 10 minutes; then the template comes back, and the person who deleted it is told by a message on the Templates list the next time they open it (a notice wherever they are waits for notifications, later).
 
 ```rule
 id: legal-template.delete.r.a-delete-that-stops-part-way
@@ -197,6 +197,7 @@ examples: [legal-template.delete.x.sharepoint-does-not-answer]
 sources:
   - pm:request-2026-11-26-templates.md "It is removed from Templates for everyone. Documents already drafted from it are not changed."
   - pm:answers.md "retry the rest by itself, keep it off every list meanwhile, and bring it back with a message when it still cannot finish, so Delete can be pressed again"
+  - pm:answers.md "up to 3 retries over 10 minutes; then the template comes back and the person who deleted it is told by a message on the Templates list the next time they open it"
 ```
 
 ## 3. Examples
@@ -373,11 +374,11 @@ blocks: [legal-template.delete.r.a-delete-that-stops-part-way]
 ask: A delete that stops part way is retried by itself and, when it still cannot finish, the template comes back with a message (your answer of 2026-11-27). How many retries, over how long, before it comes back? And who is sent the message when the person who deleted it has left the page?
 options: [up to 3 retries over 10 minutes; then the template comes back and the person who deleted it is told by a message on the Templates list the next time they open it (a notice wherever they are waits for notifications, later) (recommended) | up to 3 retries over 10 minutes; then it comes back, and the message shows only on the template's page, to whoever opens it next | retries for up to 24 hours; then it comes back and the owner and the person who deleted it are told]
 recommended: up to 3 retries over 10 minutes; then the template comes back and the person who deleted it is told by a message on the Templates list the next time they open it (a notice wherever they are waits for notifications, later)
-default_if_no_answer: up to 3 retries over 10 minutes; then the template comes back and the person who deleted it is told by a message on the Templates list the next time they open it (a notice wherever they are waits for notifications, later)
+default_if_no_answer: the recommended option, Hitansh Chandra on 2026-11-27 - pm:answers.md "up to 3 retries over 10 minutes; then the template comes back and the person who deleted it is told by a message on the Templates list the next time they open it"
 door: two-way
 level: edge
 who: [product, engineering]
-status: open
+status: answered
 answer: none
 ```
 

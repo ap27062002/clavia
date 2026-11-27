@@ -51,7 +51,7 @@ Which flows run which steps:
 | flow | the steps it runs | its rule |
 |---|---|---|
 | Describe (legal-template.describe) | All six | legal-template.describe.r.runs-all-six-steps |
-| Upload (legal-template.upload) | Understand, Research (for the check only), Draft (the file kept as it is), Check; the findings go in the reply as Things to look at, and Upload still asks nothing about the content | legal-template.upload.r.runs-four-steps-and-asks-nothing-about-content |
+| Upload (legal-template.upload) | Understand, Research (for the check, and for what the note or ask needs), Draft (the file kept as it is unless the how-to-go-on card says otherwise), Check; the findings go in the reply as Things to look at; Upload asks nothing about the content unless the note or ask needs research, when it asks how to go on (legal-template.upload.r.a-note-that-needs-research-asks-how-to-go-on) | legal-template.upload.r.runs-four-steps-and-asks-nothing-about-content |
 | Extract (legal-template.extract) | All six; the plan also shows how many contracts have each section | legal-template.extract.r.runs-all-six-steps-with-contract-counts |
 | Edit with Chat, a small change such as a rename or a reworded clause (legal-template.edit-with-chat) | Understand, Draft, Check | legal-template.edit-with-chat.r.a-small-change-runs-three-steps |
 | Edit with Chat, a change of scope such as adding a clause, changing the jurisdiction or making a version for another country (legal-template.rework-with-chat) | All six, on the part it touches | legal-template.rework-with-chat.r.a-change-of-scope-runs-all-six |
