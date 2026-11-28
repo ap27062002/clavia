@@ -73,6 +73,88 @@ function rdLooksLikePlaybook(name) {
   return null;
 }
 
+/* ── what is actually in the file ────────────────────────────────
+   A spreadsheet is not a ladder. It is columns, with headings
+   somebody chose for themselves, and the work is deciding which
+   column is which rung. "Preferred position" needs no help.
+   "Tier 2" could be a fallback, a second fallback, or a pricing
+   band, and guessing it wrong rewrites the ladder silently.
+
+   So: read the columns, infer what can be inferred, and ask only
+   about the rest. Asking about "Clause" would teach the person that
+   the questions are not worth reading.
+------------------------------------------------------------------ */
+const RD_COL_ROLES = {
+  topic:      { label: 'The clause', note: 'What the row is about.' },
+  preferred:  { label: 'Starting Position', note: 'Where we open.' },
+  fallback:   { label: 'Fallback', note: 'The most we concede.' },
+  walkaway:   { label: 'Not acceptable', note: 'What we do not sign.' },
+  covers:     { label: 'What it covers', note: 'How to tell this clause when you see it.' },
+  skip:       { label: 'Not part of the ladder', note: 'Read past it.' },
+};
+
+/* what the headings tend to say, and what they mean when they do */
+const RD_COL_HINTS = [
+  [/^(clause|topic|issue|provision|section|term)s?$/i, 'topic', 1],
+  [/^(covers|scope|applies to|description|definition)/i, 'covers', .9],
+  [/(preferred|starting|position|ideal|our ask|we ask|opening|target)/i, 'preferred', .9],
+  [/(walk ?away|not acceptable|unacceptable|red ?line|never|hard ?stop|deal ?breaker)/i, 'walkaway', .95],
+  [/(fall ?back|concession|acceptable|compromise|we can accept|max)/i, 'fallback', .9],
+  [/^(owner|approver|notes?|comments?|last reviewed|updated|status|ref|id)$/i, 'skip', .95],
+];
+
+/* Columns a real sheet would have, including the ones nobody would
+   agree about. Sample values matter: a column of long sentences is
+   not the same as a column of names, and the heading is not always
+   the best evidence. */
+const RD_SHEETS = {
+  'Our DPA positions.xlsx': [
+    { head: 'Clause', eg: ['Security measures', 'Sub-processors'] },
+    { head: 'What we ask for', eg: ['Annex II measures, audited annually'] },
+    { head: 'Tier 2', eg: ['SOC 2 report in place of an audit right'] },
+    { head: 'Red line', eg: ['No security commitments at all'] },
+    { head: 'Owner', eg: ['Meera Nair', 'Roger Bennett'] },
+    { head: 'Last reviewed', eg: ['2026-07-14'] },
+  ],
+};
+const rdSheetCols = (name) => RD_SHEETS[name] || RD_SHEETS['Our DPA positions.xlsx'];
+
+/* a column of dates or short names is not a position, whatever its
+   heading says — the values are better evidence than the word above
+   them, and they are what settles the unclear ones */
+function rdColShape(col) {
+  const eg = col.eg || [];
+  const avg = eg.length ? eg.reduce((n, t) => n + String(t).length, 0) / eg.length : 0;
+  if (eg.some(t => /^\d{4}-\d{2}-\d{2}$/.test(String(t)))) return 'date';
+  if (avg > 28) return 'prose';
+  return 'short';
+}
+
+function rdInferColumns(name) {
+  const used = new Set();
+  return rdSheetCols(name).map((col) => {
+    let role = null, why = '', sure = 0;
+    for (const [re, r, c] of RD_COL_HINTS) {
+      if (!re.test(col.head)) continue;
+      role = r; sure = c; why = `\u201c${col.head}\u201d reads as ${RD_COL_ROLES[r].label.toLowerCase()}.`;
+      break;
+    }
+    const shape = rdColShape(col);
+    if (!role && shape === 'date') { role = 'skip'; sure = .9; why = 'Dates, not positions.'; }
+    if (!role && shape === 'short') { role = 'skip'; sure = .5; why = 'Short values, not clause wording.'; }
+    if (!role && shape === 'prose') {
+      /* a column of clause wording with a heading nobody could read is
+         the interesting case: it is certainly a rung, and which one is
+         exactly what has to be asked */
+      role = 'fallback'; sure = .35;
+      why = 'Clause wording, so it is one of the positions \u2014 but the heading does not say which.';
+    }
+    if (role !== 'skip' && used.has(role)) { sure = Math.min(sure, .4); }
+    if (sure >= .8) used.add(role);
+    return { ...col, role, sure, why, shape };
+  });
+}
+
 /* Read a ladder out of it. A prototype, so the rungs come from the
    seeded playbook the file is named after — what matters here is the
    shape of the journey, not a spreadsheet parser. Which one it stood
@@ -792,24 +874,60 @@ function rdMappingArtifact(doc, pb, F, onSettle) {
 ------------------------------------------------------------------ */
 function rdShowLadder(ask, then) {
   const pb = ask.pb;
-  const rows = (pb.clauses || []).slice(0, 7);
-  rdPick({
-    title: `I read ${pb.clauses.length} positions out of \u201c${pb.file}\u201d`,
-    body: rows.map(c => c.topic).join(' \u00b7 ')
-      + (pb.clauses.length > rows.length ? ` and ${pb.clauses.length - rows.length} more` : '')
-      + '. Each one has a starting position, a fallback and a line we do not cross.',
-    options: [
-      { label: 'That is the ladder', note: 'I read the document against these.' },
-      { label: 'Use one of ours instead', note: 'The playbooks in the app, rather than this file.' },
-    ],
-    note: (i) => i === 0
-      ? `Reading against the ladder in \u201c${pb.file}\u201d.`
-      : 'Using a playbook from the app instead.',
-    onPick: (i) => {
-      if (i === 1) { ask.pb = null; return rdGather('', ask); }
-      then();
-    },
-  });
+  pb.cols = pb.cols || rdInferColumns(pb.file);
+
+  /* Only the ones it could not place. A question about "Clause" is a
+     question that teaches people the questions are not worth
+     reading, and the next one — the one that mattered — gets the
+     same treatment. */
+  const unsure = pb.cols.filter(c => c.sure < .7);
+
+  const askCol = (n) => {
+    const c = unsure[n];
+    if (!c) return show();
+    const eg = (c.eg || [])[0];
+    rdPick({
+      title: `What is the \u201c${c.head}\u201d column?`,
+      body: c.why + (eg ? ` One of its values: \u201c${eg}\u201d.` : ''),
+      options: ['preferred', 'fallback', 'walkaway', 'covers', 'skip']
+        .map(k => ({ label: RD_COL_ROLES[k].label, note: RD_COL_ROLES[k].note, k })),
+      note: (i) => {
+        const k = ['preferred', 'fallback', 'walkaway', 'covers', 'skip'][i];
+        return `\u201c${c.head}\u201d is ${RD_COL_ROLES[k].label.toLowerCase()}.`;
+      },
+      onPick: (i) => {
+        c.role = ['preferred', 'fallback', 'walkaway', 'covers', 'skip'][i];
+        c.sure = 1;
+        askCol(n + 1);
+      },
+    });
+  };
+
+  /* then what it has, in the file's own words, before it is used */
+  function show() {
+    const kept = pb.cols.filter(c => c.role !== 'skip');
+    const read = kept.map(c => `${c.head} \u2192 ${RD_COL_ROLES[c.role].label}`).join(' \u00b7 ');
+    const skipped = pb.cols.filter(c => c.role === 'skip').map(c => c.head);
+    rdPick({
+      title: `${pb.clauses.length} positions out of \u201c${pb.file}\u201d`,
+      body: `Read as: ${read}.`
+        + (skipped.length ? ` Ignoring ${skipped.join(' and ')}.` : '')
+        + ' Everything after this is read against those.',
+      options: [
+        { label: 'That is the ladder', note: 'I read the document against these positions.' },
+        { label: 'Use one of ours instead', note: 'A playbook from the app, rather than this file.' },
+      ],
+      note: (i) => i === 0
+        ? `Reading against the ladder in \u201c${pb.file}\u201d.`
+        : 'Using a playbook from the app instead.',
+      onPick: (i) => {
+        if (i === 1) { ask.pb = null; return rdGather('', ask); }
+        then();
+      },
+    });
+  }
+
+  askCol(0);
 }
 
 /* ── the two halves, asked for ───────────────────────────────────
