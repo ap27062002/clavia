@@ -1,0 +1,20 @@
+[
+ {
+  "id": "rule-differs:screen.request-doc-ask.send.box-hint",
+  "kind": "rule-differs",
+  "book_id": "screen.request-doc-ask.send",
+  "part": "part-4-requests",
+  "target_says": "the Ask Clavia box reads Ask, or type / for skills",
+  "code_does": "the Ask Clavia box on a request's document reads Ask, or tell Clavia what to do (the Word pane's hint, shared through AskScreen) (Atlas LB-1285, QA run 2026-11-28)",
+  "source": "fe:ask/AskScreen.tsx \"placeholder={WORD_ASK_TEXT.placeholder}\"",
+  "severity": "normal",
+  "slice": "slice.request-doc-ask-hint",
+  "feature": "feat.request-doc-playbook-ask.scope.ask-tab",
+  "level": "",
+  "status": "confirmed",
+  "reason": "read on origin/main: AskScreen.tsx passes WORD_ASK_TEXT.placeholder for every place, the request document's included",
+  "found_by": "lb-qa-run 2026-11-28 (qa.ui.request-doc-playbook-ask.ask-composer-words)",
+  "hint": "",
+  "keep_near": ""
+ }
+]

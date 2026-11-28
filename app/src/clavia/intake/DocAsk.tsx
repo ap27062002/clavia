@@ -47,6 +47,9 @@ export function requestDocContext(doc: { id: string; title: string; requestKey: 
     .replace('{{today}}', today())
 }
 
+/** The Ask Clavia box's hint on a request's document (screen.request-doc-ask.send): "/" opens the skill library. */
+export const DOC_ASK_PLACEHOLDER = 'Ask, or type / for skills'
+
 /**
  * Where this document's chats live: one tag per document, so the history drawer lists only this
  * document's, and the app's History (which reads its own tags only) lists none of them
@@ -57,6 +60,7 @@ export function askPlaceFor(doc: { id: string; title: string; requestKey: string
     chatSource: `request-doc:${doc.id}`,
     chatIdKey: `request-doc-chat:${doc.id}`,
     context: () => requestDocContext(doc),
+    placeholder: DOC_ASK_PLACEHOLDER,
   }
 }
 

@@ -7,7 +7,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 - Inventory: `prd-work/inventory.json`
 - Made: 2026-11-02T21:26:38Z
 
-**536 confirmed, 0 still to check, 489 dropped.**
+**537 confirmed, 0 still to check, 489 dropped.**
 
 ## Counts
 
@@ -15,14 +15,14 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 |---|---|
 | privacy | 10 |
 | part-way | 1 |
-| normal | 525 |
+| normal | 526 |
 
 | kind | rows |
 |---|---|
 | missing-action | 93 |
 | marked-not-built | 14 |
 | missing-screen-control | 63 |
-| rule-differs | 323 |
+| rule-differs | 324 |
 | privacy | 1 |
 | access | 24 |
 | stale-code | 9 |
@@ -355,6 +355,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | slice.repository-share-binding | 1 |
 | slice.repository-source-device-mark | 1 |
 | slice.repository-upload-progress-close | 1 |
+| slice.request-doc-ask-hint | 1 |
 | slice.request-doc-playbook-ask-apply-control-places | 1 |
 | slice.request-doc-playbook-ask-ask-tab-control-places | 2 |
 | slice.request-doc-playbook-ask-playbook-tab-control-places | 4 |
@@ -385,7 +386,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 |---|---|
 | part-1-chat | 77 |
 | part-2-playbooks | 81 |
-| part-4-requests | 206 |
+| part-4-requests | 207 |
 | part-6-vault | 97 |
 | part-9-settings | 20 |
 | screens | 54 |
@@ -412,7 +413,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 |---|---|---|---|---|---|---|
 | rule-differs:legal-request.r.a-fully-signed-request-moves-itself | rule-differs | legal-request.r.a-fully-signed-request-moves-itself | [decided] When every document is signed, the request moves itself to Signed and leaves the dashboard: When the last document on a request that needs signing is signed, the system shall move the request to Signed itself, with nobody pressing anything. | The highest saved signing run (Signing v18) never moves the status to done: on the last signature it keeps the S-30 branch (status picks only signature, waiting or negotiation) and writes the Activity line 'everything on this request is signed: mark it completed when you are ready'. LB-838 says the live tenant already moves it; if so, the repo export of that version is missing and is owed in the slice's PR. | be:entities/WORKFLOW_DEFINITION/6addd56ffabd1f57db884308_18.json "String k = outN == n ? 'signature'" | slice.legal-request-signed-moves-itself |
 
-## Confirmed: normal (525)
+## Confirmed: normal (526)
 
 | id | kind | book id | target says | code does | source | slice |
 |---|---|---|---|---|---|---|
@@ -728,6 +729,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | rule-differs:legal-request.r.the-send-hands-the-documents-to-docusign.send-shows-late | rule-differs | legal-request.r.the-send-hands-the-documents-to-docusign | the app keeps the envelope's id so it can follow what happens to it afterwards; nothing is out until the person presses send in DocuSign, and the status moves when DocuSign reports it sent | the page read DocuSign the first time its tab was visible again, often before Send, which held the real read for DocuSign's 15 minutes; the tab DocuSign's send page returns to with event=Send read nothing; the toast reused DocuSign's one-time link for ever; an open page showed signatures only after a reload | fe:clavia/intake/RequestPage.tsx "syncEnvelope(handedOff.requestId, handedOff.envelopeId)" | slice.legal-request-docusign-send-page-returns |
 | rule-differs:legal-request.r.the-send-hands-the-documents-to-docusign.sends-itself | rule-differs | legal-request.r.the-send-hands-the-documents-to-docusign | the send hands the picked documents to DocuSign as a draft envelope and takes the person to DocuSign's prepare page to name the signers and send | the dialog called Legal Intake \| DocuSign with op send and the signers, and DocuSign emailed them at once; nobody was taken to DocuSign | fe:clavia/intake/RequestPage.tsx "order: signing?.order === 'parallel' ? 'parallel' : 'sequential'," | slice.legal-request-send-hands-off-to-docusign |
 | rule-differs:obj-lb-request.lb-intake-create-request.r.submit-with-ai-shows-the-working-card | rule-differs | obj-lb-request.lb-intake-create-request.r.submit-with-ai-shows-the-working-card | Submit on the card beside a Submit with AI chat shows the working card in the card's place, red with Try again on a failure | Submit went disabled with no word of what was happening, and a failure was the toast The request was not submitted. Try again. | fe:clavia/artifact/viewers/ChatRequestArtifact.tsx "onRetry={() => void submit(submitting)}" | slice.legal-request-working-card-every-wait |
+| rule-differs:screen.request-doc-ask.send.box-hint | rule-differs | screen.request-doc-ask.send | the Ask Clavia box reads Ask, or type / for skills | the Ask Clavia box on a request's document reads Ask, or tell Clavia what to do (the Word pane's hint, shared through AskScreen) (Atlas LB-1285, QA run 2026-11-28) | fe:ask/AskScreen.tsx "placeholder={WORD_ASK_TEXT.placeholder}" | slice.request-doc-ask-hint |
 | rule-differs:screen.request-form.add-more.once-a-document-is-listed | rule-differs | screen.request-form.add-more | once a template or a file is listed, a small Add under the list stands in place of the two tiles, and the Documents label has no line beside it | the two tiles stay under the list however many documents are listed, and a line beside Documents says whose paper it starts from | fe:clavia/intake/RequestForm.tsx "{tpls.length ? 'Add a template' : 'Our templates'}" | slice.request-form-documents-row |
 | rule-differs:screen.request-form.pick-templates.stays-on-screen | rule-differs | screen.request-form.pick-templates | the template picker opens under its control, above it when there is no room below, and stays where it opened while the list under it grows | the picker is placed under its control on every render with no flip, so it moves down with each tick and can run off the bottom of the window | fe:clavia/intake/RequestForm.tsx "left: box.left, top: r.bottom + 6, zIndex: 300" | slice.request-form-documents-row |
 | rule-differs:screen.request-form.upload-their-paper.picked-again | rule-differs | screen.request-form.upload-their-paper | a file picked on a form that has since closed can be picked again on the next one | the form leaves its files in the app-wide uploader when it closes, so the same file on a later form resolves as nothing new: no row and no message | fe:clavia/intake/RequestForm.tsx "x: () => (upload.removeFile(f.id), setFiles((x)" | slice.request-form-documents-row |

@@ -68,6 +68,8 @@ export interface AskPlace {
   chatFor?: string
   /** the context a NEW chat starts with */
   context: () => string
+  /** the message box's hint; the Word pane's own when absent */
+  placeholder?: string
 }
 
 /** The Word pane's place, for the document at `url`. */
@@ -146,7 +148,7 @@ function AskChat({ place }: { place: AskPlace }) {
       chatSource={place.chatSource}
       size="sm"
       colorScheme="light"
-      placeholder={WORD_ASK_TEXT.placeholder}
+      placeholder={place.placeholder ?? WORD_ASK_TEXT.placeholder}
       runtimeContext={runtimeContext}
       allowAttachments
       showFollowUpPrompts
