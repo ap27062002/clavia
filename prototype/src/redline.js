@@ -166,6 +166,7 @@ function rdUnsure(A) {
           + `${used.map(x => '\u201c' + x + '\u201d').join(', ')}. If any of those is narrower than it looks, `
           + `${leaning.length === 1 ? 'that clause sits' : 'those clauses sit'} lower than I have said.`,
         settle: 'Read the definitions, or give the playbook a rung for them.',
+        action: 'Read them first',
       });
     }
   }
@@ -179,6 +180,7 @@ function rdUnsure(A) {
       n: c.n, heading: c.heading,
       why: `This defers to the ${ref[1]}, which is not in front of me, and ${/order form/i.test(ref[1]) ? 'an Order Form usually takes precedence over the agreement it hangs off' : 'what it says may move this clause'}.`,
       settle: `Add the ${ref[1]} and run this again.`,
+      action: `Wait for the ${ref[1]}`,
     });
   }
 
@@ -203,132 +205,208 @@ function rdFindings(review) {
   return out;
 }
 
+/* ── a question, asked in the thread ─────────────────────────────
+   The doubts used to arrive as notes in the finished document, which
+   is the wrong end: by then the work has been done on an assumption
+   nobody agreed to. They are questions, so they are asked — before
+   the work they would change, with the answers as buttons, in the
+   conversation where the person already is.
+
+   Three gates, in the order the skill works:
+
+     1 · is this the right playbook   before anything is read
+     2 · here is the mapping I found  before anything is drafted
+     3 · the questions the skill says to ask
+
+   Each is one card. Answering it moves to the next; the card stays in
+   the thread with the answer on it, so the conversation records what
+   was decided and by whom.
+------------------------------------------------------------------ */
+function rdCard(card) {
+  const el = h('div', { class: 'agb-q rd-card', role: 'group', 'aria-label': card.title });
+  el.append(h('div', { class: 'agb-q-top' }, h('b', {}, card.title)));
+  if (card.body) el.append(h('p', { class: 'rd-card-b' }, card.body));
+  if (card.rows) el.append(h('div', { class: 'rd-map' }, ...card.rows));
+
+  if (card.answered != null) {
+    /* answered, it stops being a question and becomes the record of
+       one: the choice, and who made it */
+    el.classList.add('is-done');
+    el.append(h('div', { class: 'rd-card-ans' },
+      h('span', { class: 'rd-tick', 'aria-hidden': 'true',
+        html: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" '
+            + 'stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>' }),
+      card.options[card.answered].label));
+    return el;
+  }
+
+  el.append(h('div', { class: 'agb-q-foot rd-card-foot' },
+    ...card.options.map((o, i) => h('button', {
+      class: 'btn ' + (o.primary ? 'btn--primary' : 'btn--ghost'), type: 'button',
+      onclick: (e) => {
+        e.stopPropagation();
+        card.answered = i;
+        paintThread();
+        card.onPick(i);
+      },
+    }, o.label))));
+  return el;
+}
+
 /* ── the turn ─────────────────────────────────────────────────── */
 function rdTurn(prompt, ask) {
   let pb = ask.pb;
   const doc = ask.doc;
 
-  /* 1 · the job, read back. A line, not a dialog: being wrong here is
+  /* the job, read back. A line, not a dialog: being wrong here is
      cheap to fix and expensive to discover four steps later. */
   const back = say('readback', '', { doc, pbId: pb.id, more: ask.docs.length - 1 });
   paintThread();
+  back.rerun = (next) => { pb = next; back.pbId = next.id; paintThread(); };
 
-  const run = () => {
-    const review = rdReviewFor(doc, pb);
-    const n = rdFindings(review);
-    const req = rdRequestFor(review);
+  const card = (c) => { const m = say('rdcard', '', { card: c }); paintThread(); return m; };
+  const steps = (list, done) => {
     const m = { role: 'bot', steps: [], text: '', thinking: true };
-    thread.messages.push(m);
-    paintThread();
-
-    /* Its own pace, not the house one. PACE puts twenty seconds between
-       the ask and the answer, which reads as considered when you are
-       watching one turn and as a hang when you are walking somebody
-       through six. Each step still lands on its own, long enough to
-       read; the whole thing is about seven seconds. */
-    const P = { lead: 460, working: 1150, settle: 330, answer: 620 };
-    const steps = [
-      { source: 'internal', query: `Read ${doc}`, count: n ? `${n.clauses} clauses` : 'read' },
-      { source: 'think', query: `Matched its clauses to the ${pb.name} playbook`,
-        count: n ? `${n.rules} positions` : '' },
-      { source: 'think', query: 'Compared each one with our position',
-        count: n ? `${n.walkaway + n.fallback} depart` : '' },
-      { source: 'skill', query: 'Drafted the changes from the playbook’s own wording',
-        count: n ? `${n.walkaway + n.fallback} clauses` : 'applied' },
-    ];
+    thread.messages.push(m); paintThread();
+    const P = { lead: 380, working: 900, settle: 260 };
     let t = P.lead;
-    steps.forEach((step, i) => {
+    list.forEach((step, i) => {
       setTimeout(() => { m.steps.push({ ...step, rows: [], running: true }); renderBot(m); }, t);
       t += P.working;
       setTimeout(() => { Object.assign(m.steps[i], step, { running: false }); renderBot(m); }, t);
       t += P.settle;
     });
-    t += P.answer;
+    setTimeout(() => { m.thinking = false; renderBot(m); done(m); }, t + 260);
+  };
 
-    setTimeout(() => {
-      m.thinking = false;
-      m.text = rdSay(doc, pb, n);
-      /* The redline is the thing it made, so it arrives as the thing it
-         made: a document in the editor, here, where the conversation
-         is. Not a link somewhere else — being sent to another page to
-         see what you just asked for is the conversation ending rather
-         than continuing (D1). */
+  /* ── gate 1 · is this the right playbook ── */
+  setTimeout(() => {
+    const review = rdReviewFor(doc, pb);
+    const A = (typeof JV_REVIEWS !== 'undefined' && JV_REVIEWS[review.id]) || null;
+    const reads = A?.classification;
+    const all = typeof rdPlaybooks === 'function' ? rdPlaybooks() : [];
+    const looksLike = reads && all.find(b => b.id === reads.id);
+
+    steps([{ source: 'internal', query: `Read ${doc}`,
+             count: A ? `${(A.clauses || []).length} clauses` : 'read' }], () => {
+      /* the playbook is checked against what the document actually is,
+         before a single clause is placed — the wrong ladder makes every
+         answer after it confidently wrong */
+      if (looksLike && looksLike.id !== pb.id) {
+        card({
+          title: 'This may not be the right playbook',
+          body: `It reads like ${/^[aeiou]/i.test(looksLike.name) ? 'an' : 'a'} `
+            + `\u201c${looksLike.name}\u201d, and you asked for \u201c${pb.name}\u201d. `
+            + 'I can run either, but only one of them will be about this document.',
+          options: [
+            { label: `Use ${looksLike.name}`, primary: true },
+            { label: `Carry on with ${pb.name}` },
+          ],
+          onPick: (i) => {
+            if (i === 0) { pb = looksLike; back.pbId = pb.id; paintThread(); }
+            gate2();
+          },
+        });
+        return;
+      }
+      gate2();
+    });
+  }, 700);
+
+  /* ── gate 2 · the mapping, before anything is drafted ── */
+  function gate2() {
+    const review = rdReviewFor(doc, pb);
+    const F = rdFindings(review);
+    steps([
+      { source: 'think', query: `Matched its clauses to the ${pb.name} playbook`,
+        count: F ? `${F.rules} positions` : '' },
+    ], () => {
+      const rows = rdMapRows(F, pb);
+      card({
+        title: 'This is how I have read it',
+        body: 'Each position in the playbook, and what in the document answers it. '
+          + 'Everything after this is built on these pairings.',
+        rows,
+        options: [
+          { label: 'That looks right', primary: true },
+          { label: 'Leave it for now' },
+        ],
+        onPick: (i) => { if (i === 0) gate3(F, review); },
+      });
+    });
+  }
+
+  /* ── gate 3 · the questions the skill says to ask ── */
+  function gate3(F, review) {
+    const qs = [...(F?.unsure || [])];
+    const next = () => {
+      const u = qs.shift();
+      if (!u) return draft(F, review);
+      card({
+        title: u.heading ? `About ${u.heading}` : 'One thing I could not place',
+        /* the long sentence belongs in the question; a button is two
+           or three words or it stops reading as a choice */
+        body: u.why + ' ' + u.settle,
+        options: [
+          { label: u.action || 'Settle it first', primary: true },
+          { label: 'Carry on without it' },
+        ],
+        /* either answer is an answer: what matters is that it was put
+           to a person rather than decided quietly */
+        onPick: () => next(),
+      });
+    };
+    next();
+  }
+
+  /* ── and then the document ── */
+  function draft(F, review) {
+    steps([
+      { source: 'think', query: 'Placed each one on the ladder',
+        count: F ? `${F.must.length} below the line` : '' },
+      { source: 'skill', query: 'Drafted changes for the ones that cannot be signed',
+        count: F ? `${F.must.length + F.missing.length} clauses` : 'applied' },
+    ], (m) => {
+      m.text = rdSay(doc, pb, F);
       m.artifact = rdDoc(doc, pb, review);
       m.standIn = review.pb !== pb.id;
       renderBot(m);
       paintThread();
-    }, t);
-  };
-
-  /* changing the playbook before it starts costs nothing; changing it
-     after is the second pass, which is a different thing (D5) */
-  back.rerun = (next) => { pb = next; back.pbId = next.id; paintThread(); };
-  back.go = run;
-  setTimeout(run, 900);
+    });
+  }
 }
 
-/* ── the marked-up document ───────────────────────────────────
-   One editable document, built from the review's own clauses, with
-   the playbook's wording struck in and theirs struck out. The blocks
-   carry markup, so <del> and <ins> survive editing — which is what
-   makes this a redline you can work on rather than a picture of one.
-
-   Accepting and rejecting change by change is the build this stands
-   in front of; for now the marks are there and the text is yours. */
-function rdDoc(doc, pb, review) {
-  const A = (typeof JV_REVIEWS !== 'undefined' && JV_REVIEWS[review.id]) || null;
-  const id = 'rd-' + review.id + '-' + pb.id;
-  if (typeof ARTIFACTS === 'undefined') return null;
-  if (ARTIFACTS[id]) return id;
-
-  const esc = (t) => String(t == null ? '' : t)
-    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-  /* the review holds each clause as segments: kept text, struck text,
-     and what we put in its place */
-  const line = (c) => {
-    const segs = (c.segments || []).length ? c.segments : [['t', c.text || '']];
-    return segs.map(([k, t]) => k === 'del' ? `<del>${esc(t)}</del>`
-      : k === 'ins' ? `<ins>${esc(t)}</ins>` : esc(t)).join('');
-  };
-
-  const F = rdFindings(review);
-  const must = new Set((F?.must || []).map(c => c.n));
-  const could = new Map((F?.could || []).map(c => [c.n, c]));
-  const held = new Map((F?.held || []).map(x => [x.c.n, x.why]));
-  const unsure = new Map((F?.unsure || []).map(u => [u.n, u]));
-
-  const blocks = [{ t: 'meta', v: `Marked up against the ${esc(pb.name)} playbook` }];
-  for (const c of (A?.clauses || [])) {
-    if (c.heading) blocks.push({ t: 'h2', v: esc(c.heading) });
-    /* marked up only where it cannot be signed; everywhere else their
-       words stand and the note says why */
-    blocks.push({ t: 'p', v: must.has(c.n) ? line(c) : esc(c.text || '') });
-    if (could.has(c.n)) {
-      blocks.push({ t: 'meta', v: 'Within fallback — left as it is. We would rather have: '
-        + esc((c.need || '').slice(0, 160)) });
-    } else if (held.has(c.n)) {
-      blocks.push({ t: 'meta', v: 'Left alone — ' + esc(held.get(c.n)) + '.' });
-    }
-    /* the doubt sits with the clause it is about, not in a preamble
-       nobody reads */
-    if (unsure.has(c.n)) {
-      const u = unsure.get(c.n);
-      blocks.push({ t: 'meta', v: 'Not sure \u2014 ' + esc(u.why) + ' ' + esc(u.settle) });
-    }
+/* ── every rung, and what in the document answers it ─────────────
+   Keyed by topic, the last clause with a given topic silently replaced
+   the first, so "Fees and payment" pointed at §13 Most Favored
+   Customer and §3 Fees disappeared. One rung can be answered by more
+   than one clause — that is the normal case in a real agreement, not
+   an error — so all of them are shown, and a rung answered twice is
+   marked, because two clauses bearing on one position is exactly where
+   a confident wrong reading comes from.
+------------------------------------------------------------------ */
+function rdMapRows(F, pb) {
+  if (!F) return [];
+  const A = F.A;
+  const byTopic = new Map();
+  for (const c of A.clauses || []) {
+    if (!c.topic || c.status === 'none') continue;
+    const k = c.topic.trim().toLowerCase();
+    if (!byTopic.has(k)) byTopic.set(k, []);
+    byTopic.get(k).push(c);
   }
-  for (const m of (A?.missing || [])) {
-    blocks.push({ t: 'h2', v: esc(m.heading) + ' \u2014 not in this document' });
-    blocks.push({ t: 'p', v: `<ins>${esc(m.need || '')}</ins>` });
-  }
-  if (blocks.length === 1) blocks.push({ t: 'p', v: esc(doc) });
-
-  ARTIFACTS[id] = {
-    id, kind: 'doc', ext: 'docx',
-    name: String(doc).replace(/\.\w+$/, '') + ' — redlined',
-    sub: `Against ${pb.name}`,
-    versions: [{ name: 'Marked up', when: 'Just now', by: 'Clavia', blocks }],
-  };
-  return id;
+  const rungs = (typeof rdPlaybooks === 'function' ? rdPlaybooks() : [])
+    .find(b => b.id === (A.playbook?.id || pb.id))?.clauses || [];
+  return rungs.map(r => {
+    const cs = byTopic.get(r.topic.trim().toLowerCase()) || [];
+    const names = cs.map(c => c.heading || 'clause ' + c.n);
+    return h('div', { class: 'rd-map-row' + (cs.length ? (cs.length > 1 ? ' is-many' : '') : ' is-none') },
+      h('span', { class: 'rd-map-rung' }, r.topic),
+      h('span', { class: 'rd-map-arrow', 'aria-hidden': 'true' }, '\u2192'),
+      h('span', { class: 'rd-map-cl' },
+        cs.length ? names.join(' \u00b7 ') : 'nothing found',
+        cs.length > 1 ? h('span', { class: 'rd-map-two' }, 'two clauses') : null));
+  });
 }
 
 function rdSay(doc, pb, n) {

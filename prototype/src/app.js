@@ -4092,6 +4092,12 @@ function messageEl(m) {
           ' playbook.')));
   }
 
+  /* a question the assistant stopped to ask, and its answer once given */
+  if (m.role === 'rdcard') {
+    return h('div', { class: 'msg msg-rdcard' },
+      typeof rdCard === 'function' ? rdCard(m.card) : h('div', {}, m.card?.title || ''));
+  }
+
   /* someone arriving is not a turn — it is a note in the margin of one */
   if (m.role === 'system') {
     return h('div', { class: 'msg msg-system' },
