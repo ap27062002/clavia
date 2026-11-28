@@ -222,35 +222,37 @@ function rdFindings(review) {
    the thread with the answer on it, so the conversation records what
    was decided and by whom.
 ------------------------------------------------------------------ */
-function rdCard(card) {
+let RD_TRAY = null;
+function rdTray() {
+  RD_TRAY = h('div', { class: 'rd-tray' });
+  return RD_TRAY;
+}
+
+/* Ask it above the box. A question that has to be answered before the
+   work goes on belongs where the answer gets typed — in the thread it
+   scrolls away, and a question you have scrolled past is a question
+   nobody answers. Answered, the card leaves and a line goes into the
+   conversation, so what was decided is still on the record without a
+   spent card sitting in the middle of it. */
+function rdAsk(card) {
+  if (!RD_TRAY) return card.onPick(1);
   const el = h('div', { class: 'agb-q rd-card', role: 'group', 'aria-label': card.title });
   el.append(h('div', { class: 'agb-q-top' }, h('b', {}, card.title)));
   if (card.body) el.append(h('p', { class: 'rd-card-b' }, card.body));
   if (card.rows) el.append(h('div', { class: 'rd-map' }, ...card.rows));
-
-  if (card.answered != null) {
-    /* answered, it stops being a question and becomes the record of
-       one: the choice, and who made it */
-    el.classList.add('is-done');
-    el.append(h('div', { class: 'rd-card-ans' },
-      h('span', { class: 'rd-tick', 'aria-hidden': 'true',
-        html: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" '
-            + 'stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>' }),
-      card.options[card.answered].label));
-    return el;
-  }
-
   el.append(h('div', { class: 'agb-q-foot rd-card-foot' },
     ...card.options.map((o, i) => h('button', {
       class: 'btn ' + (o.primary ? 'btn--primary' : 'btn--ghost'), type: 'button',
       onclick: (e) => {
         e.stopPropagation();
-        card.answered = i;
+        RD_TRAY.replaceChildren();
+        say('rdnote', card.note ? card.note(i) : o.label);
         paintThread();
         card.onPick(i);
       },
     }, o.label))));
-  return el;
+  RD_TRAY.replaceChildren(el);
+  threadScroll?.scrollTo({ top: threadScroll.scrollHeight, behavior: 'smooth' });
 }
 
 /* ── the turn ─────────────────────────────────────────────────── */
@@ -264,7 +266,7 @@ function rdTurn(prompt, ask) {
   paintThread();
   back.rerun = (next) => { pb = next; back.pbId = next.id; paintThread(); };
 
-  const card = (c) => { const m = say('rdcard', '', { card: c }); paintThread(); return m; };
+  const card = (c) => rdAsk(c);
   const steps = (list, done) => {
     const m = { role: 'bot', steps: [], text: '', thinking: true };
     thread.messages.push(m); paintThread();
@@ -302,6 +304,9 @@ function rdTurn(prompt, ask) {
             { label: `Use ${looksLike.name}`, primary: true },
             { label: `Carry on with ${pb.name}` },
           ],
+          note: (i) => i === 0
+            ? `Switched to the ${looksLike.name} playbook.`
+            : `Carried on with the ${pb.name} playbook.`,
           onPick: (i) => {
             if (i === 0) { pb = looksLike; back.pbId = pb.id; paintThread(); }
             gate2();
@@ -331,6 +336,7 @@ function rdTurn(prompt, ask) {
           { label: 'That looks right', primary: true },
           { label: 'Leave it for now' },
         ],
+        note: (i) => i === 0 ? 'Mapping approved.' : 'Mapping left for now.',
         onPick: (i) => { if (i === 0) gate3(F, review); },
       });
     });
@@ -351,6 +357,9 @@ function rdTurn(prompt, ask) {
           { label: u.action || 'Settle it first', primary: true },
           { label: 'Carry on without it' },
         ],
+        note: (i) => i === 0
+          ? `${u.heading || 'That'} \u2014 settling it first.`
+          : `${u.heading || 'That'} \u2014 carried on without it.`,
         /* either answer is an answer: what matters is that it was put
            to a person rather than decided quietly */
         onPick: () => next(),

@@ -4092,10 +4092,15 @@ function messageEl(m) {
           ' playbook.')));
   }
 
-  /* a question the assistant stopped to ask, and its answer once given */
-  if (m.role === 'rdcard') {
-    return h('div', { class: 'msg msg-rdcard' },
-      typeof rdCard === 'function' ? rdCard(m.card) : h('div', {}, m.card?.title || ''));
+  /* what was decided at one of those questions, kept in the thread as
+     one line so the conversation still records it */
+  if (m.role === 'rdnote') {
+    return h('div', { class: 'msg msg-rdnote' },
+      h('div', { class: 'rd-note-l' },
+        h('span', { class: 'rd-tick', 'aria-hidden': 'true',
+          html: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" '
+              + 'stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>' }),
+        h('span', {}, m.text)));
   }
 
   /* someone arriving is not a turn — it is a note in the margin of one */
@@ -4704,6 +4709,11 @@ register('thread', () => {
     ),
     threadScroll,
     h('div', { class: 'thread-dock' },
+      /* where the assistant stops to ask: above the box, not in the
+         thread. A question that needs answering before the work goes on
+         belongs where the answer gets typed, and it stays put while the
+         conversation scrolls behind it (redline.js) */
+      rdTray(),
       h('div', { class: 'askwrap' },
         /* the notice sits above the queue and the typing line, because it
            is about the chat rather than about this moment in it */

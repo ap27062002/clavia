@@ -688,16 +688,21 @@
    record of the decision rather than disappearing — a conversation
    that shows what was agreed is worth more than one that tidies it
    away. */
-.msg-rdcard { justify-content: flex-start; }
-.rd-card { max-width: 560px; animation: rbIn 260ms var(--ease-out) backwards; }
+/* the tray: pinned above the box, so the question stays in front of
+   you while the conversation scrolls behind it */
+.rd-tray { width: 100%; max-width: 660px; margin: 0 auto 10px; }
+.rd-tray:empty { display: none; }
+.rd-card { animation: rbIn 220ms var(--ease-out) backwards; }
+
+/* what was decided, kept in the thread as one quiet line */
+.msg-rdnote { justify-content: flex-start; }
+.rd-note-l {
+  display: flex; align-items: center; gap: 7px;
+  font-size: 12.5px; color: var(--text-faint);
+}
+.msg-rdnote .rd-tick { color: var(--accent); }
 .rd-card-b { margin: 2px 0 10px; font-size: 13.4px; line-height: 1.55; color: var(--text-soft); }
 .rd-card-foot { display: flex; gap: 8px; justify-content: flex-end; }
-.rd-card.is-done { opacity: .88; }
-.rd-card.is-done .rd-card-b { margin-bottom: 8px; }
-.rd-card-ans {
-  display: flex; align-items: center; gap: 7px;
-  font-size: 12.8px; font-weight: 500; color: var(--accent);
-}
 .rd-tick { width: 15px; height: 15px; flex: none; }
 
 /* the mapping, rung by rung */
