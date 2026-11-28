@@ -783,14 +783,13 @@ function rdConceptCard(role, col) {
     covers: 'How the agent tells this clause apart in a document it has never seen.',
     skip: 'Read past it. Nothing in this column reaches the ladder.',
   }[role];
-  const eg = (col?.eg || [])[0];
+  /* no example from the column here: the row already shows what the
+     column holds, and repeating one of its values under the concept
+     only competes with the explanation it came for */
   return h('div', {},
     h('p', { class: 'rd-hov-t' }, r.label),
     h('p', { class: 'rd-hov-c' },
-      h('span', { class: 'rd-hov-k' }, 'What we mean by it'), does),
-    eg ? h('div', { class: 'rd-hov-p' },
-      h('span', { class: 'rd-hov-h' }, `From \u201c${col.head}\u201d`),
-      h('span', { class: 'rd-hov-v' }, eg)) : null);
+      h('span', { class: 'rd-hov-k' }, 'What we mean by it'), does));
 }
 
 function rdConceptsArtifact(file, cols, onSettle) {
