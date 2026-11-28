@@ -8,8 +8,7 @@
 // when it was taken, "Latest" on the newest. On the full page the owner reaches them from
 // the name menu; the header switcher is beside the chat, and for anyone who is not the owner,
 // and only once there are two versions to switch between. An older version is read-only; the
-// enterprise chat's says nothing more, as there. Here the owner is also told which version is on
-// screen, with Back to latest (PB-16).
+// enterprise chat's says nothing more, as there; the latest is picked from the same list.
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
@@ -541,8 +540,10 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
   const switcher = versions.length >= 2 && !open.published && (!full || !owner)
 
   const lead = leadButton(open)
-  // the line or lines under the header: a failed save, the version on screen, an archive
-  const banner = !!saveError || viewingOld || archived
+  // the line or lines under the header: a failed save, an archive. An older version shows no
+  // banner, no way back and no restore beside it (canvas.set-version.r.an-older-version-is-read-only),
+  // so an archived playbook's band shows on its latest only, as before
+  const banner = !!saveError || (archived && !viewingOld)
 
   return (
     <div className="deck-view" data-kind="playbook" data-banner={String(banner)} data-in={afterOpening ? 'none' : undefined}>
@@ -682,19 +683,6 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
           {saveError && (
             <div className="ver-banner" role="alert">
               <span className="ver-banner-t">{saveError} Your changes are still on screen — edit again to retry.</span>
-            </div>
-          )}
-          {/* an older version says which one it is, with the way back to the playbook (PB-16) */}
-          {viewingOld && (
-            <div className="ver-banner" role="status">
-              <span className="ver-banner-t">
-                <b>Viewing v{versions[current ?? last]?.number ?? (current ?? last) + 1}</b> · read-only
-              </span>
-              <span className="ver-banner-a">
-                <button className="btn" type="button" onClick={() => setVersion(null)}>
-                  Back to latest
-                </button>
-              </span>
             </div>
           )}
           {/* an archived playbook says so; Restore is the way back to working on it (PB-10),

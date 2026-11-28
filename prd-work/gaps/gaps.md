@@ -7,7 +7,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 - Inventory: `prd-work/inventory.json`
 - Made: 2026-11-02T21:26:38Z
 
-**534 confirmed, 0 still to check, 489 dropped.**
+**535 confirmed, 0 still to check, 489 dropped.**
 
 ## Counts
 
@@ -15,14 +15,14 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 |---|---|
 | privacy | 10 |
 | part-way | 1 |
-| normal | 523 |
+| normal | 524 |
 
 | kind | rows |
 |---|---|
 | missing-action | 93 |
 | marked-not-built | 14 |
 | missing-screen-control | 63 |
-| rule-differs | 321 |
+| rule-differs | 322 |
 | privacy | 1 |
 | access | 24 |
 | stale-code | 9 |
@@ -49,6 +49,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | slice.canvas-copy-or-show-a-clean-copy | 1 |
 | slice.canvas-export-a-document | 1 |
 | slice.canvas-lay-out-the-chat-and-the-panel | 1 |
+| slice.canvas-older-version-no-banner | 1 |
 | slice.canvas-open-an-output-from-its-card | 1 |
 | slice.canvas-open-request-card | 1 |
 | slice.canvas-open-the-clause-a-chip-cites | 1 |
@@ -381,7 +382,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 
 | part | rows |
 |---|---|
-| part-1-chat | 75 |
+| part-1-chat | 76 |
 | part-2-playbooks | 81 |
 | part-4-requests | 206 |
 | part-6-vault | 97 |
@@ -410,7 +411,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 |---|---|---|---|---|---|---|
 | rule-differs:legal-request.r.a-fully-signed-request-moves-itself | rule-differs | legal-request.r.a-fully-signed-request-moves-itself | [decided] When every document is signed, the request moves itself to Signed and leaves the dashboard: When the last document on a request that needs signing is signed, the system shall move the request to Signed itself, with nobody pressing anything. | The highest saved signing run (Signing v18) never moves the status to done: on the last signature it keeps the S-30 branch (status picks only signature, waiting or negotiation) and writes the Activity line 'everything on this request is signed: mark it completed when you are ready'. LB-838 says the live tenant already moves it; if so, the repo export of that version is missing and is owed in the slice's PR. | be:entities/WORKFLOW_DEFINITION/6addd56ffabd1f57db884308_18.json "String k = outN == n ? 'signature'" | slice.legal-request-signed-moves-itself |
 
-## Confirmed: normal (523)
+## Confirmed: normal (524)
 
 | id | kind | book id | target says | code does | source | slice |
 |---|---|---|---|---|---|---|
@@ -457,6 +458,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | rule-differs:canvas.open-request.r.building-the-request-shows-the-working-card | rule-differs | canvas.open-request.r.building-the-request-shows-the-working-card | while Clavia reads the first message and the draft has no type, the canvas shows Building your request | the canvas showed Your request takes shape here throughout the first answer | fe:clavia/artifact/viewers/ChatRequestArtifact.tsx "if ((!view \|\| view.state === 'empty') && building) return <BuildCard />" | slice.legal-request-working-card-every-wait |
 | rule-differs:canvas.open-request.t.card | rule-differs | canvas.open-request.t.card | the card under a Submit with AI reply shows the request's name, under Request (screen.bot-turn.artifact-card), drawn as the screens source draws a request artifact card: proto:src/artifacts.css .artifact and proto:src/intake-ai.js KIND_ICON.request | RequestChatCard drew the generic chat artifact card: 60px tall, 11px padding, a 1px #F2F0EE border, a 13px 500 title, a 12px #6A6662 Request label and a 24px document glyph in a grey box, not the prototype's 70px card with 13px 14px padding, a --line border, a 14px 550 --text title, a 12.4px --text-faint label and a 30px request tray with no box (LB-497) | fe:clavia/clavia.css ".lb-rq-chat { margin-top: 12px; }" | slice.canvas-open-request-card |
 | rule-differs:canvas.r.on-a-narrow-window-it-covers-the-conversation.two-tracks-for-three-columns | rule-differs | canvas.r.on-a-narrow-window-it-covers-the-conversation | give the canvas the whole main area and the conversation no width at all | at 768 the grid gets two tracks while the panel sits in column 3, so an empty 227px implicit column shows and the panel is 485px (Atlas LB-1170, QA run 2026-11-28) | fe:clavia/clavia.css ".main > .artifact-panel { grid-column: 3; }" | slice.chat-canvas-narrow-widths |
+| rule-differs:canvas.set-version.r.an-older-version-is-read-only.no-banner-no-way-back | rule-differs | canvas.set-version.r.an-older-version-is-read-only | an older version is read-only and shows no banner, no way back and no restore beside it | an older version shows a 'Viewing vN · read-only' band with a Back to latest button under the canvas header (Atlas LB-1223, QA run 2026-11-28) | fe:clavia/artifact/viewers/PlaybookArtifact.tsx "Back to latest" | slice.canvas-older-version-no-banner |
 | rule-differs:canvas.set-width.r.neither-side-may-be-squeezed-away.beside-chat-comments | rule-differs | canvas.set-width.r.neither-side-may-be-squeezed-away | the canvas is never narrower than 380 pixels and the conversation keeps 360 | with the chat's Comments open the docked canvas took 75% of its width with no floor, so a canvas dragged to 380 pixels was drawn at 285 and the request card's values broke letter by letter | fe:clavia/clavia.css "minmax(0, min(max(380px, calc(var(--artifact-w) * 0.75))" | slice.canvas-request-card-fits-narrow |
 | rule-differs:canvas.set-width.r.neither-side-may-be-squeezed-away.request-page-doc-pane | rule-differs | canvas.set-width.r.neither-side-may-be-squeezed-away | the line between the conversation and the canvas drags, held at 380 pixels for the canvas and 360 for the conversation; the book has no rule or screen row for the line between a request and its open document on the request page (Atlas LB-584 asks for it to drag as the canvas's does) | the request page drew no line between the request and its document: the sheet styled a .rqp-split but the page never drew one, so the document pane could not be resized | fe:clavia/intake/RequestPage.tsx "onPointerDown={dragDoc}" | slice.canvas-set-width-request-doc-pane |
 | rule-differs:canvas.set-width.r.neither-side-may-be-squeezed-away.split-line-not-counted | rule-differs | canvas.set-width.r.neither-side-may-be-squeezed-away | keeping the canvas at least 380 pixels wide and leaving the conversation at least 360 pixels | the limit leaves 360 for the conversation and the 7px split line together, so a drag far left (and the default width at 1024) leaves the conversation 353px (Atlas LB-1410, QA run 2026-11-28) | fe:clavia/shared/splitDrag.ts "Math.max(PANE_MIN, Math.min(right - x, hostWidth - PAGE_MIN))" | slice.chat-canvas-narrow-widths |

@@ -3010,6 +3010,24 @@
    "keep_near": ""
   },
   {
+   "id": "rule-differs:canvas.set-version.r.an-older-version-is-read-only.no-banner-no-way-back",
+   "kind": "rule-differs",
+   "book_id": "canvas.set-version.r.an-older-version-is-read-only",
+   "part": "part-1-chat",
+   "target_says": "an older version is read-only and shows no banner, no way back and no restore beside it",
+   "code_does": "an older version shows a 'Viewing vN · read-only' band with a Back to latest button under the canvas header (Atlas LB-1223, QA run 2026-11-28)",
+   "source": "fe:clavia/artifact/viewers/PlaybookArtifact.tsx \"Back to latest\"",
+   "severity": "normal",
+   "slice": "slice.canvas-older-version-no-banner",
+   "feature": "feat.chat-canvas.scope.version",
+   "level": "",
+   "status": "confirmed",
+   "reason": "read on origin/main: PlaybookArtifact.tsx draws the viewingOld ver-banner with Back to latest (PB-16)",
+   "found_by": "lb-qa-run 2026-11-28 (qa.ui.chat-canvas.canvas-older-version-shows-no-banner)",
+   "hint": "",
+   "keep_near": ""
+  },
+  {
    "id": "rule-differs:canvas.set-width.r.neither-side-may-be-squeezed-away.beside-chat-comments",
    "kind": "rule-differs",
    "book_id": "canvas.set-width.r.neither-side-may-be-squeezed-away",
