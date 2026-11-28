@@ -1721,3 +1721,30 @@
 }
 .mp-pick:hover .mp-con { text-decoration-color: var(--accent); }
 .mp-pick { cursor: help; }
+
+/* ── a rule read out of prose ────────────────────────────────────
+   The left half is a sentence rather than a column heading, so the
+   row stops aligning on a baseline and starts at the top, and the
+   sentence gets the width a sentence needs. */
+.mp-list .rd-map-row.mp-wide {
+  grid-template-columns: 1fr 14px minmax(140px, 230px);
+  align-items: start; padding: 9px 10px;
+}
+.mp-sent {
+  display: block; font-size: 13.1px; line-height: 1.52; color: var(--text);
+}
+/* why I am unsure, under the sentence it is about, where it can be
+   read without opening anything */
+.mp-why {
+  display: block; margin-top: 3px;
+  font-size: 11.6px; line-height: 1.45; color: var(--gold-tint);
+}
+/* An absence is a finding. It is quieter than a row, because it is
+   not a thing the guide said \u2014 but it is here, at the section it is
+   missing from, rather than in a list nobody reaches. */
+.mp-gap {
+  margin: 5px 0 0; padding: 7px 11px; border-radius: 8px;
+  border: 1px dashed var(--line-strong); background: transparent;
+  font-size: 12.3px; line-height: 1.5; color: var(--text-faint);
+}
+.mp-gap-k { display: block; font-weight: 550; color: var(--text-soft); }

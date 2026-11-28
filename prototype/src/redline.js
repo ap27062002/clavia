@@ -60,7 +60,7 @@ const rdPlaybookFor = (label) => rdPlaybooks()
    read is shown and agreed before it is used — the same rule as the
    clause mapping, for the same reason.
 ------------------------------------------------------------------ */
-const RD_PB_WORDS = /playbook|position|fallback|our terms|standard|redline guide|clause (bank|library)/i;
+const RD_PB_WORDS = /playbook|position|fallback|our terms|standard|redline guide|clause (bank|library)|guidelines?|rulebook|negotiation guide|house (rules|style)/i;
 const RD_SHEET = /\.(xlsx?|csv|numbers)$/i;
 
 /* Does this file look like a ladder rather than an agreement? A
@@ -91,6 +91,11 @@ const RD_COL_ROLES = {
   walkaway:   { label: 'Not acceptable', note: 'What we do not sign.' },
   covers:     { label: 'What it covers', note: 'How to tell this clause when you see it.' },
   skip:       { label: 'Not part of the ladder', note: 'Read past it.' },
+  /* a rulebook written in prose carries two kinds of sentence, and
+     only one of them is a rung. "Escalate to the GC" is a rule for
+     us; it belongs in what we tell the lawyer, never in the markup. */
+  process:    { label: 'A rule for us, not a position',
+                note: 'Something we must do \u2014 not something the contract says.' },
 };
 
 /* what the headings tend to say, and what they mean when they do */
@@ -177,6 +182,151 @@ function rdInferColumns(name) {
   });
 }
 
+/* ── a rulebook written as a document ────────────────────────────
+   A spreadsheet hands you the ladder already in columns; all that is
+   missing is which column is which rung. A guide written in prose
+   hands you nothing. The rungs are in the sentences, unlabelled, and
+   three kinds of sentence look alike on the page:
+
+     · a position      "We require the measures in Annex II."
+     · a concession    "If they refuse an audit, SOC 2 is acceptable."
+     · a rule for us   "Escalate to the GC where they insist."
+
+   Reading the third as a rung puts "escalate to the GC" into a
+   contract. Reading a concession as a position opens the negotiation
+   where it should have ended.
+
+   Three things make this harder than the sheet, and each is handled
+   rather than hidden:
+
+     · A hedge. "Normally we ask for thirty days" — is thirty days
+       where we open, or the most we will take? The word normally is
+       doing work the sentence does not finish, and the only honest
+       move is to ask.
+     · A condition. "For EU counterparties, X; elsewhere Y" is two
+       ladders, and which one applies is a fact about this deal that
+       the guide cannot know.
+     · A rung that is simply absent. A section that states what we
+       want and nothing else has one rung, not three — and silence
+       about a fallback is not permission to concede.
+------------------------------------------------------------------ */
+const RD_RULEBOOKS = {
+  'Negotiation guidelines — data processing.docx': [
+    { head: 'Purpose and how to use this guide', front: true, lines: [
+      'This guide sets out the positions Legal takes on data processing terms, and is reviewed each July.',
+    ] },
+    { head: 'Security measures', lines: [
+      'We require the measures set out in Annex II, audited annually by an independent auditor.',
+      'If the counterparty refuses an audit right, a current SOC 2 Type II report is acceptable in its place.',
+      'We will not sign an agreement with no security commitments at all.',
+    ] },
+    { head: 'Sub-processors', lines: [
+      'Normally we ask for thirty days’ notice of a new sub-processor and a right to object.',
+      'Escalate to the General Counsel where the counterparty insists on general authorisation with no notice.',
+    ] },
+    { head: 'International transfers', lines: [
+      'For EU counterparties the Standard Contractual Clauses must be attached and a transfer impact assessment provided; elsewhere our own transfer terms are enough.',
+    ] },
+    { head: 'Breach notification', lines: [
+      'We ask to be told without undue delay and in any event within 24 hours.',
+      'Under no circumstances agree to a notification period longer than 72 hours.',
+    ] },
+    { head: 'Liability for data claims', lines: [
+      'Data protection claims should sit outside the general cap.',
+    ] },
+    { head: 'Approvals', front: true, lines: [
+      'Any departure from this guide needs the sign-off of the General Counsel.',
+    ] },
+  ],
+};
+const rdRulebook = (name) => RD_RULEBOOKS[name]
+  || RD_RULEBOOKS['Negotiation guidelines — data processing.docx'];
+
+/* What a sentence says about itself. Order matters: a line can carry
+   more than one of these signals, and the strongest claim wins —
+   "under no circumstances" beats "we ask", because a sentence that
+   says both is a red line with a preamble. */
+const RD_LINE_HINTS = [
+  [/(never|under no circumstances|do not agree|we will not|unacceptable|walk away|refuse to)/i,
+    'walkaway', .95],
+  [/(escalate|sign-?off|approval of|refer to legal|consult|notify the|must be reviewed by)/i,
+    'process', .9],
+  [/(if (they|the counterparty|pressed|pushed)|where (they|the counterparty) (refuse|insist)|in its place|is acceptable|we can (live with|accept)|as a fallback|at (most|a push))/i,
+    'fallback', .9],
+  [/(we require|we ask|must (be|include|contain|attach)|shall (include|contain)|our position is|we open|should)/i,
+    'preferred', .85],
+];
+/* the word that turns a position into an opinion */
+const RD_HEDGE = /\b(normally|generally|typically|usually|preferably|ideally|as a rule|should)\b/i;
+/* a sentence that is true only sometimes */
+const RD_COND = /\b(for (EU|US|UK|public sector|regulated)|where the (deal|contract|counterparty)|if the (deal|contract) value|only (when|where)|elsewhere)\b/i;
+
+function rdRuleMemory() {
+  try { return (typeof state !== 'undefined' && state.rdRules) || {}; } catch { return {}; }
+}
+function rdRememberRules(file, secs) {
+  try {
+    if (typeof state === 'undefined' || !state) return;
+    const m = {};
+    secs.forEach(sec => sec.rows.forEach((r, i) => { m[sec.head + '|' + i] = r.role; }));
+    state.rdRules = { ...rdRuleMemory(), [file]: m };
+    if (typeof save === 'function') save();
+  } catch {}
+}
+
+/* Read the guide. Each section becomes a rung-set; each sentence in
+   it becomes a row with what it was read as and how sure that is.
+   A section that states no fallback says so — the gap is a finding,
+   not an omission to paper over. */
+function rdInferRules(name) {
+  const known = rdRuleMemory()[name] || null;
+  return rdRulebook(name).map((sec) => {
+    const rows = sec.lines.map((text, i) => {
+      if (known && known[sec.head + '|' + i]) {
+        return { text, role: known[sec.head + '|' + i], sure: 1, known: true,
+          why: 'Settled last time for this file.' };
+      }
+      if (sec.front) {
+        return { text, role: 'skip', sure: .9,
+          why: 'Front matter — it tells the reader how to use the guide, not what to ask for.' };
+      }
+      let role = 'preferred', sure = .4, why = 'No signal either way, so read as where we open.';
+      for (const [re, r, c] of RD_LINE_HINTS) {
+        if (!re.test(text)) continue;
+        role = r; sure = c;
+        why = `“${(text.match(re) || [''])[0]}” reads as ${RD_COL_ROLES[r].label.toLowerCase()}.`;
+        break;
+      }
+      const hedged = role !== 'process' && RD_HEDGE.test(text);
+      /* a rule for us can carry the same words as a condition
+         ("where the counterparty insists") without being one: it is
+         not a rung either way, so there is nothing to ask about */
+      const cond = role !== 'process' && RD_COND.test(text);
+      if (hedged) {
+        sure = Math.min(sure, .45);
+        why = `“${(text.match(RD_HEDGE) || [''])[0]}” is a hedge — it could be where we open or the most we will take.`;
+      }
+      if (cond) {
+        sure = Math.min(sure, .5);
+        why = 'True only in some deals, and the guide does not say which this is.';
+      }
+      return { text, role, sure, why, hedged, cond };
+    });
+    /* what the section never says. Silence about a fallback is not a
+       licence to concede, and silence about a red line is not a
+       licence to sign anything — both are worth saying out loud. */
+    const held = new Set(rows.filter(r => r.sure >= .5).map(r => r.role));
+    const gaps = sec.front ? [] : ['preferred', 'fallback', 'walkaway'].filter(k => !held.has(k));
+    return { head: sec.head, front: !!sec.front, rows, gaps };
+  });
+}
+
+const RD_GAP_SAYS = {
+  preferred: 'No opening position stated. I will not invent one — the clause is read, not pushed.',
+  fallback: 'No fallback stated. I will open at our position and mark anything short of it; nothing is conceded here unless you say so.',
+  walkaway: 'No red line stated. Nothing in this section is refused outright.',
+};
+
 /* Read a ladder out of it. A prototype, so the rungs come from the
    seeded playbook the file is named after — what matters here is the
    shape of the journey, not a spreadsheet parser. Which one it stood
@@ -195,6 +345,8 @@ function rdReadLadder(name) {
     clauses: seed.clauses,
     adhoc: true,
     file: name,
+    /* columns or sentences: the same ladder, read two different ways */
+    kind: RD_SHEET.test(String(name)) ? 'sheet' : 'prose',
     standInFor: seed,
   };
 }
@@ -781,7 +933,8 @@ function rdConceptCard(role, col) {
     fallback: 'The most we concede. A clause here is acceptable \u2014 it is noted, not changed, unless you push to our position.',
     walkaway: 'A clause at or past this is marked up every time, whatever the posture.',
     covers: 'How the agent tells this clause apart in a document it has never seen.',
-    skip: 'Read past it. Nothing in this column reaches the ladder.',
+    skip: 'Read past it. Nothing here reaches the ladder.',
+    process: 'Not a rung. It is carried into what I tell you at the end \u2014 never into the markup.',
   }[role];
   /* no example from the column here: the row already shows what the
      column holds, and repeating one of its values under the concept
@@ -799,6 +952,111 @@ function rdConceptsArtifact(file, cols, onSettle) {
     name: 'What each column is \u2014 ' + String(file).replace(/\.\w+$/, ''),
     sub: `${cols.length} columns`,
     file, cols, onSettle,
+  };
+  return id;
+}
+
+/* ── what the guide was read as, as a surface ────────────────────
+   The same contract as the column artifact, for the same reason:
+   everything after this inherits the reading, so the reading is
+   shown whole and agreed before it is used.
+
+   It differs in one way. A column either is or is not a rung. A
+   sentence can be a rung, a rule for us, or nothing — and a section
+   can be missing a rung entirely. So this surface says what it did
+   not find as loudly as what it did, because a lawyer scanning for
+   mistakes will not notice an absence unless it is written down.
+------------------------------------------------------------------ */
+function renderRules(a) {
+  const el = h('div', { class: 'mp' });
+  const KEYS = ['preferred', 'fallback', 'walkaway', 'process', 'skip'];
+
+  const paint = () => {
+    const secs = a.secs;
+    el.replaceChildren();
+    const rows = secs.flatMap(s => s.rows);
+    const open = rows.filter(r => r.sure < .7 && r.role !== 'skip').length;
+    const gaps = secs.reduce((n, s) => n + s.gaps.length, 0);
+
+    el.append(h('div', { class: 'mp-head' },
+      h('h2', { class: 'mp-t' }, 'What this guide says'),
+      h('p', { class: 'mp-s' }, `${a.file} is written in prose, so the rungs are in the `
+        + 'sentences rather than in columns. Here is where I have put each one. The '
+        + 'underlined words are ours — hover one to see what we mean by it.')));
+
+    if (open || gaps) {
+      el.append(h('p', { class: 'mp-flag' },
+        [open ? `${open} ${open === 1 ? 'sentence I am' : 'sentences I am'} not sure about` : null,
+         gaps ? `${gaps} ${gaps === 1 ? 'rung' : 'rungs'} the guide never states` : null]
+          .filter(Boolean).join(' · ')
+        + '. Both are below, at the section they belong to.'));
+    }
+
+    for (const sec of secs) {
+      el.append(h('p', { class: 'mp-sec' }, sec.head
+        + (sec.front ? ' — read past' : '')));
+      el.append(h('div', { class: 'mp-list' }, ...sec.rows.map((r) => {
+        const pick = h('button', {
+          class: 'mp-pick' + (r.role === 'skip' ? ' is-none' : ''), type: 'button',
+          'aria-haspopup': 'menu',
+          onclick: (e) => {
+            e.stopPropagation();
+            menu(e.currentTarget, KEYS.map(k => ({
+              label: RD_COL_ROLES[k].label,
+              hover: () => rdConceptCard(k, null),
+              run: () => { r.role = k; r.sure = 1; r.fixed = true; paint(); },
+            })));
+          },
+        }, h('span', { class: 'mp-con' }, RD_COL_ROLES[r.role].label),
+          r.sure < .7 && r.role !== 'skip' ? h('span', { class: 'rd-map-two' }, 'unsure') : null,
+          h('span', { class: 'caret', 'aria-hidden': 'true' }));
+        rdHover(pick, () => rdConceptCard(r.role, null));
+        return h('div', { class: 'rd-map-row mp-wide' + (r.role === 'skip' ? ' is-none' : '')
+            + (r.fixed ? ' is-fixed' : '') },
+          h('span', { class: 'rd-map-rung mp-sent' }, '“' + r.text + '”',
+            r.sure < .7 && r.role !== 'skip' ? h('span', { class: 'mp-why' }, r.why) : null),
+          h('span', { class: 'rd-map-arrow', 'aria-hidden': 'true' }, '→'),
+          pick);
+      })));
+      /* the absences, in the place they are missing from */
+      for (const g of sec.gaps) {
+        el.append(h('p', { class: 'mp-gap' },
+          h('span', { class: 'mp-gap-k' }, 'Nothing here about ' + RD_COL_ROLES[g].label.toLowerCase()),
+          RD_GAP_SAYS[g]));
+      }
+    }
+
+    const foot = h('div', { class: 'mp-foot' });
+    const settle = (ok) => {
+      foot.replaceChildren(h('span', { class: 'mp-done' },
+        h('span', { class: 'rd-tick', 'aria-hidden': 'true',
+          html: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" '
+              + 'stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>' }),
+        ok ? 'Agreed' : 'Left for now'));
+      a.settled = ok;
+      a.onSettle?.(ok, secs);
+    };
+    if (a.settled != null) settle(a.settled);
+    else {
+      foot.append(
+        h('span', { class: 'mp-note' }, 'Nothing is read against this ladder until it is agreed.'),
+        h('button', { class: 'btn btn--ghost', type: 'button', onclick: () => settle(false) }, 'Leave it for now'),
+        h('button', { class: 'btn btn--primary', type: 'button', onclick: () => settle(true) }, 'That is right'));
+    }
+    el.append(foot);
+  };
+
+  paint();
+  return el;
+}
+
+function rdRulesArtifact(file, secs, onSettle) {
+  const id = 'rd-rules-' + file;
+  ARTIFACTS[id] = {
+    id, kind: 'rules', ext: '',
+    name: 'What this guide says — ' + String(file).replace(/\.\w+$/, ''),
+    sub: `${secs.filter(s => !s.front).length} sections`,
+    file, secs, onSettle,
   };
   return id;
 }
@@ -1031,8 +1289,109 @@ function rdMappingArtifact(doc, pb, F, onSettle) {
    the mapping use, so "nine positions" can be read rather than
    counted.
 ------------------------------------------------------------------ */
+/* ── the guide, read and asked about ─────────────────────────────
+   Two questions earn their place before the surface opens, and only
+   two: a hedge, where the sentence genuinely does not say which rung
+   it is, and a condition, where the answer is a fact about this deal
+   rather than about the guide. Everything else is shown in the
+   surface, where it can be changed in one tap.
+
+   Asking about the clear sentences would teach the lawyer that the
+   questions are not worth reading — and then the hedge, the one that
+   mattered, gets the same glance as the rest.
+------------------------------------------------------------------ */
+function rdShowRules(ask, then) {
+  const pb = ask.pb;
+  pb.secs = pb.secs || rdInferRules(pb.file);
+
+  const all = pb.secs.flatMap(sec => sec.rows.map(r => ({ r, sec })));
+  const doubts = all.filter(({ r }) => !r.known && (r.hedged || r.cond)).slice(0, 2);
+
+  const askOne = (n) => {
+    const d = doubts[n];
+    if (!d) return show();
+    const { r, sec } = d;
+    const short = r.text.length > 150 ? r.text.slice(0, 150) + '…' : r.text;
+
+    if (r.cond) {
+      /* not a question about the guide — a question about this deal */
+      rdPick({
+        title: `Which half of “${sec.head}” applies here?`,
+        body: `The guide says: “${short}” It is two ladders, and which one `
+          + 'you are on is a fact about this counterparty, not about the guide.',
+        options: [
+          { label: 'The stricter half', note: 'Read the condition as met — the fuller requirement is our position.' },
+          { label: 'The other half', note: 'Read the condition as not met — the lighter terms are enough.' },
+          { label: 'I do not know yet', note: 'Mark the clause and say why, rather than pushing either way.' },
+        ],
+        note: (i) => ['Reading the stricter half.', 'Reading the lighter half.',
+          'Left open — the clause will be flagged, not redlined.'][i],
+        onPick: (i) => {
+          r.role = i === 2 ? 'skip' : 'preferred';
+          r.sure = 1; r.cond = false;
+          r.why = ['Condition read as met.', 'Condition read as not met.',
+            'Left open at your direction.'][i];
+          askOne(n + 1);
+        },
+      });
+      return;
+    }
+
+    rdPick({
+      title: `“${sec.head}” — is that where we open, or the most we will take?`,
+      body: `The guide says: “${short}” The hedge leaves it open, and the two `
+        + 'readings produce different redlines: one pushes for it, the other accepts it.',
+      options: [
+        { label: RD_COL_ROLES.preferred.label, note: 'We push for it, and mark anything short of it.' },
+        { label: RD_COL_ROLES.fallback.label, note: 'We take it if offered, and only push when you ask for our position.' },
+      ],
+      note: (i) => i === 0 ? 'Read as where we open.' : 'Read as the most we concede.',
+      onPick: (i) => {
+        r.role = i === 0 ? 'preferred' : 'fallback';
+        r.sure = 1; r.hedged = false;
+        r.why = 'You settled the hedge.';
+        askOne(n + 1);
+      },
+    });
+  };
+
+  function show() {
+    /* the gaps are recomputed: a question just answered may have
+       filled one, and a gap that is no longer there should not be
+       announced */
+    for (const sec of pb.secs) {
+      if (sec.front) continue;
+      const held = new Set(sec.rows.filter(r => r.sure >= .5).map(r => r.role));
+      sec.gaps = ['preferred', 'fallback', 'walkaway'].filter(k => !held.has(k));
+    }
+    rdRememberRules(pb.file, pb.secs);
+    const m = { role: 'bot', steps: [], text: '', thinking: false };
+    thread.messages.push(m);
+    const settled = pb.secs.flatMap(s => s.rows).every(r => r.known);
+    m.text = settled
+      ? `I have read “${pb.file}” the way you set it up last time. `
+        + 'Here is where each rule sits in the ladder.'
+      : `“${pb.file}” is a guide rather than a table, so I have read the rungs `
+        + 'out of its sentences. Here is where each one landed — and what the guide '
+        + 'never says, which matters just as much.';
+    m.artifact = rdRulesArtifact(pb.file, pb.secs, (ok, secs) => {
+      if (!ok) return;
+      rdRememberRules(pb.file, secs);
+      then();
+    });
+    paintThread();
+    const art = ARTIFACTS[m.artifact];
+    if (art && typeof openArtifact === 'function') setTimeout(() => openArtifact(art), 320);
+  }
+
+  askOne(0);
+}
+
 function rdShowLadder(ask, then) {
   const pb = ask.pb;
+  /* a guide in prose is a different reading problem, so it has its
+     own one */
+  if (pb.kind === 'prose') return rdShowRules(ask, then);
   pb.cols = pb.cols || rdInferColumns(pb.file);
 
   /* Only the ones it could not place. A question about "Clause" is a

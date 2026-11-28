@@ -2983,7 +2983,9 @@ const RENDER = { deck: renderDeck, sheet: renderSheet, doc: renderDoc, app: rend
   get mapping() { return typeof renderMapping === 'function' ? renderMapping : renderDoc; },
   /* their headings against our concepts, read before the pairing
      (redline.js) */
-  get concepts() { return typeof renderConcepts === 'function' ? renderConcepts : renderDoc; } };
+  get concepts() { return typeof renderConcepts === 'function' ? renderConcepts : renderDoc; },
+  /* the same promise for a guide written in prose */
+  get rules() { return typeof renderRules === 'function' ? renderRules : renderDoc; } };
 
 let openKeyHandler = null;
 /* Closing empties the panel on a delay so the slide-out has something to
@@ -3448,10 +3450,10 @@ const KIND_ICON = {
 };
 
 const KIND_LABEL = { deck: 'Presentation', sheet: 'Spreadsheet', doc: 'Document', app: 'Interactive HTML', mail: 'Email',
-  mapping: 'Clause mapping', concepts: 'How I read it' };
+  mapping: 'Clause mapping', concepts: 'How I read it', rules: 'How I read it' };
 
 /* the short form the library uses — a card has no room for a sentence */
-const KIND_SHORT = { deck: 'PPT', sheet: 'XLS', doc: 'DOC', app: 'HTML', mail: 'MAIL', mapping: 'MAP', concepts: 'READ' };
+const KIND_SHORT = { deck: 'PPT', sheet: 'XLS', doc: 'DOC', app: 'HTML', mail: 'MAIL', mapping: 'MAP', concepts: 'READ', rules: 'READ' };
 
 /* The Office kinds carry the real product artwork. These render through
    <img>, which keeps each file its own document — the gradient ids in the

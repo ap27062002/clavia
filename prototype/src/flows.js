@@ -34,9 +34,16 @@ const RD_FLOWS = [
     doc: 'Vantage — Reseller Agreement.docx', from: 'sharepoint', pb: 'supplier' },
   { n: '4 · Playbook + a document already in the chat',
     doc: 'Kestrel Renewal — Position Brief', from: 'artifact', pb: 'supplier' },
-  { n: '5 · A playbook that is itself a file',
+  { n: '5 · A playbook that is itself a spreadsheet',
     doc: 'Harbor Retail — DPA.docx', from: 'device',
-    pbFile: 'Our DPA positions.xlsx', todo: 'Reading a playbook out of a spreadsheet' },
+    pbFile: 'Our DPA positions.xlsx',
+    note: 'Columns read, then agreed, before anything is paired' },
+  { n: '5b · A playbook written as a document',
+    /* the same job with none of the structure: the rungs are in the
+       sentences, and some of them are not rungs at all */
+    doc: 'Harbor Retail — DPA.docx', from: 'device',
+    pbFile: 'Negotiation guidelines — data processing.docx', pbIcon: 'doc',
+    note: 'Rules read out of prose, hedges and gaps named' },
   { n: '6 · Several documents, several playbooks',
     docs: ['Orion Logistics Master Services Agreement', 'Apex Analytics Mutual NDA',
            'Harbor Retail — DPA.docx'],
@@ -118,7 +125,7 @@ function flowRedline(f) {
     ...docs.map(n => ({ kind: 'file', icon: 'doc', label: n })),
     /* a playbook that arrived as a spreadsheet is a file like any
        other until something reads it (case 5) */
-    ...(f.pbFile ? [{ kind: 'file', icon: 'sheet', label: f.pbFile }] : []),
+    ...(f.pbFile ? [{ kind: 'file', icon: f.pbIcon || 'sheet', label: f.pbFile }] : []),
     ...pbs.map(b => ({ kind: 'source', icon: 'playbooks', label: b.name })),
   ];
 
