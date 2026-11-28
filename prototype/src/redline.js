@@ -113,6 +113,79 @@ const RD_HELD = {
   none: 'the playbook does not cover it',
 };
 
+/* ── where it cannot be sure ──────────────────────────────────────
+   "Say so when unsure" is decoration unless unsure is defined. Two
+   kinds are visible in the document itself, and both are failure modes
+   that produce confident, wrong markup when nobody looks for them:
+
+     · **It rests on a definition nobody checked.** A confidentiality
+       clause at preferred is not at preferred if §1 narrowed the term
+       it turns on. Where a clause leans on a word the definitions
+       clause defines, and that definitions clause is itself off the
+       ladder, the position underneath it is a guess.
+
+     · **It points at a document we do not have.** "as described in the
+       Order Form" means the real position may be somewhere else, and
+       an Order Form routinely overrides the agreement above it. Read
+       in isolation, the clause reads fine and is wrong.
+
+   Neither stops the work. Both are said at the clause, with what would
+   settle it, because an honest "I could not place this" is worth more
+   than a tidy markup of the wrong paragraph.
+------------------------------------------------------------------ */
+const RD_ELSEWHERE = /\b(Order Form|Schedule|Annex(?:ure)?|Exhibit|Appendix|SOW|Statement of Work)\b/;
+
+function rdUnsure(A) {
+  const out = [];
+  const clauses = A.clauses || [];
+  const placed = new Set(clauses.filter(c => c.status === 'unacceptable' || c.status === 'fallback')
+    .map(c => c.n));
+
+  /* the terms this document defines, and whether anybody read them */
+  const defs = clauses.find(c => /definition/i.test(c.heading || ''));
+  const terms = defs
+    ? [...String(defs.text || '').matchAll(/[\u201c"]([A-Z][\w ]{2,28})[\u201d"]\s+means/g)].map(m => m[1])
+    : [];
+  const defsUnread = defs && (defs.status === 'none' || defs.status === 'missing');
+
+  /* One doubt, not seven. "Services" runs through the whole agreement,
+     so flagging every clause that uses it flags half the document — and
+     a document half-covered in warnings is a document with none. The
+     doubt is about the definitions clause itself, so it is raised
+     there, once, and names what is standing on it. */
+  if (defsUnread && terms.length) {
+    const leaning = clauses.filter(c => c.n !== defs.n && placed.has(c.n)
+      && terms.some(t => String(c.text || '').includes(t)));
+    if (leaning.length) {
+      const used = [...new Set(terms.filter(t =>
+        leaning.some(c => String(c.text || '').includes(t))))].slice(0, 3);
+      out.push({
+        n: defs.n, heading: defs.heading,
+        why: `The playbook has no rung for the definitions, and ${leaning.length} `
+          + `${leaning.length === 1 ? 'clause I placed turns' : 'clauses I placed turn'} on `
+          + `${used.map(x => '\u201c' + x + '\u201d').join(', ')}. If any of those is narrower than it looks, `
+          + `${leaning.length === 1 ? 'that clause sits' : 'those clauses sit'} lower than I have said.`,
+        settle: 'Read the definitions, or give the playbook a rung for them.',
+      });
+    }
+  }
+
+  /* this one is genuinely about the clause, and only matters where a
+     position was taken — a clause nobody placed cannot be misplaced */
+  for (const c of clauses) {
+    if (!placed.has(c.n)) continue;
+    const ref = RD_ELSEWHERE.exec(String(c.text || ''));
+    if (ref) out.push({
+      n: c.n, heading: c.heading,
+      why: `This defers to the ${ref[1]}, which is not in front of me, and ${/order form/i.test(ref[1]) ? 'an Order Form usually takes precedence over the agreement it hangs off' : 'what it says may move this clause'}.`,
+      settle: `Add the ${ref[1]} and run this again.`,
+    });
+  }
+
+  const seen = new Set();
+  return out.filter(u => !seen.has(u.n) && seen.add(u.n));
+}
+
 function rdFindings(review) {
   const A = (typeof JV_REVIEWS !== 'undefined' && JV_REVIEWS[review.id]) || null;
   if (!A) return null;
@@ -123,6 +196,7 @@ function rdFindings(review) {
     else out.held.push({ c, why: RD_HELD[c.status] || 'it was left as it is' });
   }
   out.missing = A.missing || [];
+  out.unsure = rdUnsure(A);
   out.rules = A.playbook_rules
     || ((typeof rdPlaybooks === 'function' ? rdPlaybooks() : [])
         .find(b => b.id === A.playbook?.id)?.clauses || []).length;
@@ -221,6 +295,7 @@ function rdDoc(doc, pb, review) {
   const must = new Set((F?.must || []).map(c => c.n));
   const could = new Map((F?.could || []).map(c => [c.n, c]));
   const held = new Map((F?.held || []).map(x => [x.c.n, x.why]));
+  const unsure = new Map((F?.unsure || []).map(u => [u.n, u]));
 
   const blocks = [{ t: 'meta', v: `Marked up against the ${esc(pb.name)} playbook` }];
   for (const c of (A?.clauses || [])) {
@@ -233,6 +308,12 @@ function rdDoc(doc, pb, review) {
         + esc((c.need || '').slice(0, 160)) });
     } else if (held.has(c.n)) {
       blocks.push({ t: 'meta', v: 'Left alone — ' + esc(held.get(c.n)) + '.' });
+    }
+    /* the doubt sits with the clause it is about, not in a preamble
+       nobody reads */
+    if (unsure.has(c.n)) {
+      const u = unsure.get(c.n);
+      blocks.push({ t: 'meta', v: 'Not sure \u2014 ' + esc(u.why) + ' ' + esc(u.settle) });
     }
   }
   for (const m of (A?.missing || [])) {
@@ -277,5 +358,13 @@ function rdSay(doc, pb, n) {
   const s2 = bits.length
     ? ` I have left ${list} \u2014 each noted in the margin rather than changed.`
     : '';
-  return s1 + s2;
+  /* what it could not place comes last and is never folded into the
+     counts above: a doubt added to a total stops being a doubt */
+  const u = n.unsure || [];
+  const one = u.length === 1;
+  const s3 = u.length
+    ? ` ${one ? 'One clause I could not place with confidence' : u.length + ' clauses I could not place with confidence'}`
+      + ` \u2014 flagged where ${one ? 'it sits' : 'they sit'}, with what would settle ${one ? 'it' : 'them'}.`
+    : '';
+  return s1 + s2 + s3;
 }
