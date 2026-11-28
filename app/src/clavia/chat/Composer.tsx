@@ -657,11 +657,24 @@ export default function Composer({
     <div className={`ask${mini ? ' ask-mini' : ''}${sorted.length ? ' hasmode' : ''}${cp && files.files.length > 0 && !warned ? ' has-warn' : ''}${className ? ` ${className}` : ''}`}>
       <div className="modebar" hidden={!sorted.length}>
         {sorted.map((p) => (
+          // the chip keeps a skill's description on hover (chat-thread.ask.r.slash-opens-the-skill-library);
+          // its icon is its own Remove button, named for the chip's label alone and reached by Tab
+          // (screen.composer.pill-remove). The box keeps the focus once the chip is gone.
           <span key={`${p.kind}:${p.label}`} className="modechip" title={p.description || `Remove ${p.label}`} onClick={() => removePill(p)}>
-            <span className="sw">
+            <button
+              type="button"
+              className="sw"
+              aria-label={`Remove ${p.label}`}
+              title={`Remove ${p.label}`}
+              onClick={(e) => {
+                e.stopPropagation()
+                removePill(p)
+                box.current?.focus()
+              }}
+            >
               {p.kind === 'who' ? <AgentMark tint={p.tint ?? 'purple'} /> : <Ic k={p.icon ?? 'skills'} on />}
               <Off />
-            </span>
+            </button>
             {p.label}
           </span>
         ))}

@@ -1150,7 +1150,8 @@
   animation: pillIn .2s var(--ease) backwards;
 }
 .modechip svg { flex: none; color: var(--text-soft); }
-.modechip .sw { position: relative; width: 14px; height: 14px; flex: none; }
+.modechip .sw { position: relative; width: 14px; height: 14px; flex: none; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; border-radius: 50%; }
+.modechip .sw:focus-visible { outline: 2px solid var(--focus, #3B6FD8); outline-offset: 2px; }
 .modechip .sw svg {
   position: absolute; inset: 0; width: 14px; height: 14px; display: block;
   transition: opacity .16s var(--ease), transform .18s var(--ease);
@@ -1159,6 +1160,8 @@
 .modechip .sw .off { opacity: 0; transform: scale(.72) rotate(-45deg); }
 .modechip:hover .sw .on  { opacity: 0; transform: scale(.72) rotate(45deg); }
 .modechip:hover .sw .off { opacity: 1; transform: scale(1) rotate(0); }
+.modechip .sw:focus-visible .on  { opacity: 0; transform: scale(.72) rotate(45deg); }
+.modechip .sw:focus-visible .off { opacity: 1; transform: scale(1) rotate(0); }
 .plusmenu {
   position: absolute; top: calc(100% + 8px); left: 0; z-index: 40;
   width: 246px; padding: 5px;

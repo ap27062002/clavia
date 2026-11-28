@@ -3262,6 +3262,24 @@
    "keep_near": ""
   },
   {
+   "id": "rule-differs:screen.composer.pill-remove.its-own-remove-button",
+   "kind": "rule-differs",
+   "book_id": "screen.composer.pill-remove",
+   "part": "part-1-chat",
+   "target_says": "each chip has a control named Remove <the chip's own label> that drops it from the row; a skill chip keeps its description on hover",
+   "code_does": "the skill chip is a span with onClick whose title is the skill's description; there is no control named Remove <label>, and Tab cannot reach it (Atlas LB-1219, QA run 2026-11-28)",
+   "source": "fe:clavia/chat/Composer.tsx \"title={p.description || `Remove ${p.label}`}\"",
+   "severity": "normal",
+   "slice": "slice.composer-skill-chip-remove",
+   "feature": "feat.chat-ask.scope.composer",
+   "level": "",
+   "status": "confirmed",
+   "reason": "read on origin/main: Composer.tsx draws the chip as <span title={p.description || `Remove ${p.label}`} onClick=...>; checked on the local dev server against QA",
+   "found_by": "lb-qa-run 2026-11-28 (qa.ui.chat-ask.composer-normal-skill-chip-remove)",
+   "hint": "",
+   "keep_near": ""
+  },
+  {
    "id": "rule-differs:screen.document-editor.how-records-open",
    "kind": "rule-differs",
    "book_id": "screen.document-editor",
