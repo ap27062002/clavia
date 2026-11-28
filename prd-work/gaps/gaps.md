@@ -7,7 +7,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 - Inventory: `prd-work/inventory.json`
 - Made: 2026-11-02T21:26:38Z
 
-**535 confirmed, 0 still to check, 489 dropped.**
+**536 confirmed, 0 still to check, 489 dropped.**
 
 ## Counts
 
@@ -15,14 +15,14 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 |---|---|
 | privacy | 10 |
 | part-way | 1 |
-| normal | 524 |
+| normal | 525 |
 
 | kind | rows |
 |---|---|
 | missing-action | 93 |
 | marked-not-built | 14 |
 | missing-screen-control | 63 |
-| rule-differs | 322 |
+| rule-differs | 323 |
 | privacy | 1 |
 | access | 24 |
 | stale-code | 9 |
@@ -100,6 +100,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | slice.composer-skill-chip-remove | 1 |
 | slice.conv-deleted-link-gone-person | 1 |
 | slice.duplicate-section-number-insert-anchor | 1 |
+| slice.edit-with-chat-hint | 1 |
 | slice.g6-an-added-clause-takes-its-number | 1 |
 | slice.home-screen-ask-box | 1 |
 | slice.intake-documents-edit-in-place-control-places | 1 |
@@ -382,7 +383,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 
 | part | rows |
 |---|---|
-| part-1-chat | 76 |
+| part-1-chat | 77 |
 | part-2-playbooks | 81 |
 | part-4-requests | 206 |
 | part-6-vault | 97 |
@@ -411,7 +412,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 |---|---|---|---|---|---|---|
 | rule-differs:legal-request.r.a-fully-signed-request-moves-itself | rule-differs | legal-request.r.a-fully-signed-request-moves-itself | [decided] When every document is signed, the request moves itself to Signed and leaves the dashboard: When the last document on a request that needs signing is signed, the system shall move the request to Signed itself, with nobody pressing anything. | The highest saved signing run (Signing v18) never moves the status to done: on the last signature it keeps the S-30 branch (status picks only signature, waiting or negotiation) and writes the Activity line 'everything on this request is signed: mark it completed when you are ready'. LB-838 says the live tenant already moves it; if so, the repo export of that version is missing and is owed in the slice's PR. | be:entities/WORKFLOW_DEFINITION/6addd56ffabd1f57db884308_18.json "String k = outN == n ? 'signature'" | slice.legal-request-signed-moves-itself |
 
-## Confirmed: normal (524)
+## Confirmed: normal (525)
 
 | id | kind | book id | target says | code does | source | slice |
 |---|---|---|---|---|---|---|
@@ -462,6 +463,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | rule-differs:canvas.set-width.r.neither-side-may-be-squeezed-away.beside-chat-comments | rule-differs | canvas.set-width.r.neither-side-may-be-squeezed-away | the canvas is never narrower than 380 pixels and the conversation keeps 360 | with the chat's Comments open the docked canvas took 75% of its width with no floor, so a canvas dragged to 380 pixels was drawn at 285 and the request card's values broke letter by letter | fe:clavia/clavia.css "minmax(0, min(max(380px, calc(var(--artifact-w) * 0.75))" | slice.canvas-request-card-fits-narrow |
 | rule-differs:canvas.set-width.r.neither-side-may-be-squeezed-away.request-page-doc-pane | rule-differs | canvas.set-width.r.neither-side-may-be-squeezed-away | the line between the conversation and the canvas drags, held at 380 pixels for the canvas and 360 for the conversation; the book has no rule or screen row for the line between a request and its open document on the request page (Atlas LB-584 asks for it to drag as the canvas's does) | the request page drew no line between the request and its document: the sheet styled a .rqp-split but the page never drew one, so the document pane could not be resized | fe:clavia/intake/RequestPage.tsx "onPointerDown={dragDoc}" | slice.canvas-set-width-request-doc-pane |
 | rule-differs:canvas.set-width.r.neither-side-may-be-squeezed-away.split-line-not-counted | rule-differs | canvas.set-width.r.neither-side-may-be-squeezed-away | keeping the canvas at least 380 pixels wide and leaving the conversation at least 360 pixels | the limit leaves 360 for the conversation and the 7px split line together, so a drag far left (and the default width at 1024) leaves the conversation 353px (Atlas LB-1410, QA run 2026-11-28) | fe:clavia/shared/splitDrag.ts "Math.max(PANE_MIN, Math.min(right - x, hostWidth - PAGE_MIN))" | slice.chat-canvas-narrow-widths |
+| rule-differs:chat-thread.playbook-thread.t.edit-with-chat.hint-text | rule-differs | chat-thread.playbook-thread.t.edit-with-chat | Edit with chat shows the text Open the conversation and change this | the Edit with chat button has no title and no hint (Atlas LB-1224, QA run 2026-11-28) | fe:clavia/artifact/viewers/PlaybookArtifact.tsx "onClick={editWithChat}>" | slice.edit-with-chat-hint |
 | rule-differs:chat-thread.r.a-history-row-opens-where-its-conversation-lives.same-playbook-switch | rule-differs | chat-thread.r.a-history-row-opens-where-its-conversation-lives | a click on a rail History or Pinned row opens that conversation where it lives; a playbook's conversation beside its playbook, on that conversation (/chat/pb-ses-<playbook>?case=<case>) | a click from one playbook conversation to another on the same playbook address (two Build with AI chats, both pb-ses-new) never settled: the copilot still mounted said its own chat again because its report re-ran when onChat changed with the address, sending ?case= back to it; the next copilot sent it forward again, so the screen flipped between the two chats every 1 to 2 seconds with the turns never drawn (Atlas LB-624) | fe:clavia/playbooks/PlaybookAgentThread.tsx "if (params.get('case') !== id) navigate(`${pathname}?case=${id}`, { replace: true, state: null })" | slice.playbook-chat-switch-settles |
 | rule-differs:chat-thread.r.history-shows-no-sample-conversations.lists-sample-chats | rule-differs | chat-thread.r.history-shows-no-sample-conversations | History, in the rail and on the History page, lists only the person's own conversations; the chat store starts empty and no sample conversation is listed | the chat store starts with five written sample conversations from the prototype, and the rail's History lists them under the person's own | fe:clavia/chat/chatStore.ts "threads: SEED_THREADS," | slice.lb-625-no-sample-chats |
 | rule-differs:chat-thread.r.newest-first.word-ask-pane-history | rule-differs | chat-thread.r.newest-first | a conversation just written to is the first row of the History list; the rule names the web rail's History and the History page only, and the book has no page for the Word add-in's Ask pane or its Chat History drawer | the Word Ask pane mounted the SDK's CopilotHistory once, when the pane opened, and only slid the drawer in and out; the list was never read again, so a chat just had in Word was missing from Chat History until the pane was opened again (QA TC23) | fe:word/ask/AskScreen.tsx "const [historyOpen, setHistoryOpen] = useState(false)" | slice.chat-thread-word-pane-history-refetch |

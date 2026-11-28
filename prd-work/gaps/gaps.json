@@ -3100,6 +3100,24 @@
    "keep_near": ""
   },
   {
+   "id": "rule-differs:chat-thread.playbook-thread.t.edit-with-chat.hint-text",
+   "kind": "rule-differs",
+   "book_id": "chat-thread.playbook-thread.t.edit-with-chat",
+   "part": "part-1-chat",
+   "target_says": "Edit with chat shows the text Open the conversation and change this",
+   "code_does": "the Edit with chat button has no title and no hint (Atlas LB-1224, QA run 2026-11-28)",
+   "source": "fe:clavia/artifact/viewers/PlaybookArtifact.tsx \"onClick={editWithChat}>\"",
+   "severity": "normal",
+   "slice": "slice.edit-with-chat-hint",
+   "feature": "feat.chat-flows.scope.three-flows",
+   "level": "",
+   "status": "confirmed",
+   "reason": "read on origin/main: PlaybookArtifact.tsx's xp-edit button has no title; app/src has no such string",
+   "found_by": "lb-qa-run 2026-11-28 (qa.ui.chat-flows.edit-with-chat-button-words)",
+   "hint": "",
+   "keep_near": ""
+  },
+  {
    "id": "rule-differs:chat-thread.r.a-history-row-opens-where-its-conversation-lives.same-playbook-switch",
    "kind": "rule-differs",
    "book_id": "chat-thread.r.a-history-row-opens-where-its-conversation-lives",

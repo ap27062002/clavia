@@ -599,7 +599,8 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
           {full && canOpenChat && !renaming && (
             // an archived playbook is restored before it is worked on (PB-10)
             !archived && (
-            <button className="xp-btn xp-edit" type="button" onClick={editWithChat}>
+            // its hint, as the book has it (chat-thread.playbook-thread.t.edit-with-chat)
+            <button className="xp-btn xp-edit" type="button" title="Open the conversation and change this" onClick={editWithChat}>
               <span className="xp-lock" aria-hidden="true">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" dangerouslySetInnerHTML={{ __html: BUBBLE }} />
               </span>
