@@ -7,7 +7,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 - Inventory: `prd-work/inventory.json`
 - Made: 2026-11-02T21:26:38Z
 
-**546 confirmed, 0 still to check, 489 dropped.**
+**548 confirmed, 0 still to check, 489 dropped.**
 
 ## Counts
 
@@ -15,14 +15,14 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 |---|---|
 | privacy | 10 |
 | part-way | 1 |
-| normal | 535 |
+| normal | 537 |
 
 | kind | rows |
 |---|---|
 | missing-action | 93 |
 | marked-not-built | 14 |
 | missing-screen-control | 63 |
-| rule-differs | 333 |
+| rule-differs | 335 |
 | privacy | 1 |
 | access | 24 |
 | stale-code | 9 |
@@ -115,6 +115,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | slice.lb-1151-a-gone-playbook-keeps-its-way-back | 1 |
 | slice.lb-1205-clear-filters-goes-to-the-top | 1 |
 | slice.lb-1237-a-carried-clause-lands-before | 1 |
+| slice.lb-1241-skill-call-fails-says-our-words | 2 |
 | slice.lb-1278-sort-by-the-shown-name | 1 |
 | slice.lb-1279-a-refused-publish-says-why | 3 |
 | slice.lb-1354-back-lists-the-new-draft | 1 |
@@ -395,7 +396,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | part-2-playbooks | 84 |
 | part-4-requests | 209 |
 | part-6-vault | 99 |
-| part-9-settings | 21 |
+| part-9-settings | 23 |
 | screens | 54 |
 | unplaced | 1 |
 
@@ -420,7 +421,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 |---|---|---|---|---|---|---|
 | rule-differs:legal-request.r.a-fully-signed-request-moves-itself | rule-differs | legal-request.r.a-fully-signed-request-moves-itself | [decided] When every document is signed, the request moves itself to Signed and leaves the dashboard: When the last document on a request that needs signing is signed, the system shall move the request to Signed itself, with nobody pressing anything. | The highest saved signing run (Signing v18) never moves the status to done: on the last signature it keeps the S-30 branch (status picks only signature, waiting or negotiation) and writes the Activity line 'everything on this request is signed: mark it completed when you are ready'. LB-838 says the live tenant already moves it; if so, the repo export of that version is missing and is owed in the slice's PR. | be:entities/WORKFLOW_DEFINITION/6addd56ffabd1f57db884308_18.json "String k = outN == n ? 'signature'" | slice.legal-request-signed-moves-itself |
 
-## Confirmed: normal (535)
+## Confirmed: normal (537)
 
 | id | kind | book id | target says | code does | source | slice |
 |---|---|---|---|---|---|---|
@@ -902,6 +903,8 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | rule-differs:screen.settings.connectors-connect.does-nothing | rule-differs | screen.settings.connectors-connect | Connect shows only on SharePoint, when the person has no active SharePoint connection of their own, and opens the platform's connect page (as on the + menu, Atlas LB-478); Outlook and DocuSign have no button | Connect shows on Outlook, SharePoint and DocuSign and does nothing | fe:clavia/settings/SettingsTabs.tsx "{ name: 'DocuSign', icon: 'docusign' }," | slice.settings-connectors-real-state |
 | rule-differs:screen.settings.connectors-connected.always-on | rule-differs | screen.settings.connectors-connected | Connectors has three rows, Outlook, SharePoint and DocuSign; a row shows Connected only when its connection is really there: the organization's Outlook or DocuSign connection the settings row names, active, or the person's own active SharePoint connection. Outlook and DocuSign not connected read Not connected with Ask your admin to set this up. | the first row, Microsoft SharePoint Graph, is drawn as connected whatever the workspace holds, and no other row reads any connection | fe:clavia/settings/SettingsTabs.tsx "Access SharePoint data via Microsoft Graph." | slice.settings-connectors-real-state |
 | rule-differs:screen.settings.skills-search.escape-empties-the-box | rule-differs | screen.settings.skills-search | the search box filters the list as the person types; Escape empties the box | the Settings modal takes Escape on the window before the box sees it, so Escape with words in the box closes all of Settings instead of emptying the box (Atlas LB-1407, QA run 2026-11-28) | fe:clavia/settings/SkillsTab.tsx "if (e.key === 'Escape' && query) {" | slice.settings-skills-search-escape |
+| rule-differs:skill.delete-skill.r.a-skill-already-gone.call-drops-browser-words | rule-differs | skill.delete-skill.r.a-skill-already-gone | say ... in red in the question | a delete whose call never lands shows the browser's 'Failed to fetch' in the question, in grey rgb(106,102,98), not the fallback 'The skill was not deleted. Try again.' in red (Atlas LB-1241, QA run 2026-11-28) | fe:clavia/settings/SkillsTab.tsx "setFailed(failureMessage(e, 'The skill was not deleted. Try again.'))" | slice.lb-1241-skill-call-fails-says-our-words |
+| rule-differs:skill.edit-skill.r.a-skill-that-is-gone.call-drops-browser-words | rule-differs | skill.edit-skill.r.a-skill-that-is-gone | refuse the save with ... under the editor, keep what was typed | a save whose call never lands shows the browser's 'Failed to fetch' under SKILL.md, not the fallback 'The skill was not saved. Try again.' (Atlas LB-1242, QA run 2026-11-28) | fe:clavia/settings/SkillsTab.tsx "setFailed(failureMessage(e, 'The skill was not saved. Try again.'))" | slice.lb-1241-skill-call-fails-says-our-words |
 | seed:legal-intake-settings-a-routing-rule | rule-differs | legal-intake-settings.legal-intake-create-request.r.an-unreadable-threshold-is-reported | When the run meets a routing rule whose deal-value threshold is not a number, it names that rule and its value in its answer, rather than treating the condition as not fitting. | Create Request v7 compares against a not-a-number, so the condition is false and the request falls to a later rule or the fallback with no warning. Route Request v4 does warn, but the agent submit path calls Create Request directly. | be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_7.json "if (op == 'is more than') return n(x) > n(v)" | slice.legal-intake-settings-legal-intake-create-request |
 | seed:legal-intake-settings-the-create-automation | rule-differs | legal-intake-settings.legal-intake-create-request.r.routes-by-the-first-rule-that-fits | dec.2026-10-30.the-routing-rule-record-is-the-rules (legal-intake-settings.conflict.routing-rules-live-in-two-places): the routing rule record is the rules, the create run reads it in rule order, and the copy inside the settings window goes. | Create Request v7 still routes from the rules, fallback and members inside legal_intake_settings.design.settings, with built-in default rules when that is empty. The gated create re-routes from the record after, but the agent submit tool calls this run directly, so its requests are routed only from the settings copy. | be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_7.json "Map w = asMap(asMap(st.design).settings)" | slice.legal-intake-settings-legal-intake-create-request |
 | missing-screen-control:screen.repository-delete-dialog.cancel | missing-screen-control | screen.repository-delete-dialog.cancel | control "Cancel" on ours: the dialog's buttons, first calls no action: closes the dialog and changes nothing | the app has no Repository screen at all: the rail and routes still hold only the old Vault (browser sample data), and no file in app/src draws this control | fe:clavia/railNav.ts "to: '/vault', label: 'Vault', icon: 'vault'" | slice.legal-repository-document-delete |

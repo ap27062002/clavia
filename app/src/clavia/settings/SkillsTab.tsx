@@ -19,6 +19,10 @@ import {
 } from '@/data/skills'
 import './skills.css'
 
+// A save or delete whose call never landed rejects with the browser's own words ("Failed to fetch"):
+// the dialog shows its own sentence instead (skill.edit-skill / skill.delete-skill, LB-1241, LB-1242)
+const skillFailure = (e: unknown, fallback: string) => (e instanceof TypeError ? fallback : failureMessage(e, fallback))
+
 const Svg = ({ d, box = 24, width = 1.5 }: { d: string; box?: number; width?: number }) => (
   <svg viewBox={`0 0 ${box} ${box}`} fill="none" stroke="currentColor" strokeWidth={width} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     <path d={d} />
@@ -130,7 +134,7 @@ function CreateSkillDialog({
     } catch (e) {
       sending.current = false
       setBusy(false)
-      setFailed(failureMessage(e, 'The skill was not saved. Try again.'))
+      setFailed(skillFailure(e, 'The skill was not saved. Try again.'))
     }
   }
   return (
@@ -215,7 +219,7 @@ function SkillEditor({ skill, onClose }: { skill: Skill; onClose: () => void }) 
       close()
     } catch (e) {
       setBusy(false)
-      setFailed(failureMessage(e, 'The skill was not saved. Try again.'))
+      setFailed(skillFailure(e, 'The skill was not saved. Try again.'))
     }
   }
 
@@ -355,7 +359,7 @@ function DeleteSkillDialog({ skill, onClose }: { skill: Skill; onClose: () => vo
       close()
     } catch (e) {
       setBusy(false)
-      setFailed(failureMessage(e, 'The skill was not deleted. Try again.'))
+      setFailed(skillFailure(e, 'The skill was not deleted. Try again.'))
     }
   }
   return (
