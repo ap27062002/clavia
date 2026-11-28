@@ -636,9 +636,6 @@
 .rb-pb:hover { background: var(--line); }
 @keyframes rbIn { from { opacity: 0; transform: translateY(3px); } }
 
-/* the way through to the work itself */
-.rd-open { display: flex; align-items: center; gap: 11px; margin-top: 13px; flex-wrap: wrap; }
-.rd-note { font-size: 12px; color: var(--text-faint); }
 @media (prefers-reduced-motion: reduce) { .rb { animation: none; } }
 
 /* ── every flow, in one list ─────────────────────────────────────

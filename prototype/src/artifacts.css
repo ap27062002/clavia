@@ -1595,3 +1595,18 @@
 .doc-ask-go svg { width: 13px; height: 13px; display: block; }
 .doc-ask-go:hover { background: #0F2416; }
 .doc-ask-go:disabled { background: var(--tint); color: var(--text-faint); cursor: default; }
+
+/* ── a redline, in the document editor ───────────────────────────
+   Their words struck through, ours in their place. Word's own
+   convention, which is what anyone reading a marked-up contract is
+   expecting: the deletion stays legible rather than vanishing, so
+   you can see what was given up. */
+.doc-p del, .doc-ul del {
+  color: var(--danger); text-decoration: line-through;
+  text-decoration-thickness: 1px; opacity: .85;
+}
+.doc-p ins, .doc-ul ins {
+  color: var(--accent); text-decoration: none;
+  background: rgba(14, 91, 69, .07); border-radius: 3px;
+  padding: 0 1px; box-shadow: inset 0 -1px 0 rgba(14, 91, 69, .35);
+}

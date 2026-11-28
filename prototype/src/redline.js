@@ -153,9 +153,12 @@ function rdTurn(prompt, ask) {
     setTimeout(() => {
       m.thinking = false;
       m.text = rdSay(doc, pb, n);
-      /* the way through to the work itself. Nothing is written anywhere
-         and no request is tagged: both are a person's press (D4). */
-      if (req) m.open = { label: 'Open the redline', id: req.id, review: review.id };
+      /* The redline is the thing it made, so it arrives as the thing it
+         made: a document in the editor, here, where the conversation
+         is. Not a link somewhere else — being sent to another page to
+         see what you just asked for is the conversation ending rather
+         than continuing (D1). */
+      m.artifact = rdDoc(doc, pb, review);
       m.standIn = review.pb !== pb.id;
       renderBot(m);
       paintThread();
@@ -167,6 +170,50 @@ function rdTurn(prompt, ask) {
   back.rerun = (next) => { pb = next; back.pbId = next.id; paintThread(); };
   back.go = run;
   setTimeout(run, 900);
+}
+
+/* ── the marked-up document ───────────────────────────────────
+   One editable document, built from the review's own clauses, with
+   the playbook's wording struck in and theirs struck out. The blocks
+   carry markup, so <del> and <ins> survive editing — which is what
+   makes this a redline you can work on rather than a picture of one.
+
+   Accepting and rejecting change by change is the build this stands
+   in front of; for now the marks are there and the text is yours. */
+function rdDoc(doc, pb, review) {
+  const A = (typeof JV_REVIEWS !== 'undefined' && JV_REVIEWS[review.id]) || null;
+  const id = 'rd-' + review.id + '-' + pb.id;
+  if (typeof ARTIFACTS === 'undefined') return null;
+  if (ARTIFACTS[id]) return id;
+
+  const esc = (t) => String(t == null ? '' : t)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  /* the review holds each clause as segments: kept text, struck text,
+     and what we put in its place */
+  const line = (c) => {
+    const segs = (c.segments || []).length ? c.segments : [['t', c.text || '']];
+    return segs.map(([k, t]) => k === 'del' ? `<del>${esc(t)}</del>`
+      : k === 'ins' ? `<ins>${esc(t)}</ins>` : esc(t)).join('');
+  };
+
+  const blocks = [{ t: 'meta', v: `Marked up against the ${esc(pb.name)} playbook` }];
+  for (const c of (A?.clauses || [])) {
+    if (c.heading) blocks.push({ t: 'h2', v: esc(c.heading) });
+    blocks.push({ t: 'p', v: line(c) });
+  }
+  for (const m of (A?.missing || [])) {
+    blocks.push({ t: 'h2', v: esc(m.heading) + ' — missing' });
+    blocks.push({ t: 'p', v: `<ins>${esc(m.need || '')}</ins>` });
+  }
+  if (blocks.length === 1) blocks.push({ t: 'p', v: esc(doc) });
+
+  ARTIFACTS[id] = {
+    id, kind: 'doc', ext: 'docx',
+    name: String(doc).replace(/\.\w+$/, '') + ' — redlined',
+    sub: `Against ${pb.name}`,
+    versions: [{ name: 'Marked up', when: 'Just now', by: 'Clavia', blocks }],
+  };
+  return id;
 }
 
 function rdSay(doc, pb, n) {

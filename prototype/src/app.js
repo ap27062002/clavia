@@ -3725,24 +3725,6 @@ function renderBot(m) {
       const a = ARTIFACTS[m.inline];
       el.append(h('div', { class: 'msg-inline' }, RENDER[a.kind](a, { inline: true })));
     } else if (m.artifact) el.append(artifactCard(m.artifact));
-    /* the way through to the redline. Nothing has been written anywhere
-       and no request has been tagged — both are a person's press (D4,
-       REDLINE-JOURNEY.md). */
-    if (m.open) {
-      el.append(h('div', { class: 'rd-open' },
-        h('button', {
-          class: 'btn btn--primary', type: 'button',
-          /* the review hangs off a request (REQ-…), which is a different
-             collection from the intake rows (RQ-…) — opening the wrong
-             one lands on a list rather than on the document */
-          onclick: () => mxOpen('requests', m.open.id),
-        }, m.open.label),
-        /* which of the shipped reviews this stands in for, said rather
-           than hidden — the prototype has five and the document was
-           matched to one of them */
-        m.standIn ? h('span', { class: 'rd-note' },
-          'Standing in for a review the app already holds.') : null));
-    }
     el.append(msgActions(m));
     if (m.suggest?.length) el.append(suggestList(m));
     /* the header total is the sum of these, so it moves when one lands,

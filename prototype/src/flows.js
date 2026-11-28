@@ -18,11 +18,51 @@
 
 const FLOWS_ON = true;
 
+/* The ten redline cases, as they were put to us, in their order.
+   Each one attaches what it is about and asks — the journey begins
+   with things in the box, so an address cannot reach it. Cases the
+   spine does not cover yet still run: they get as far as they get,
+   which is the point of being able to walk through them. */
+const RD_FLOWS = [
+  { n: '1 · Playbook + a file from this laptop',
+    doc: 'Northwind Master Services Agreement.docx', from: 'device', pb: 'saas' },
+  { n: '2 · Playbook + a file from the repository',
+    doc: 'Orion Logistics Master Services Agreement', from: 'repository', pb: 'saas' },
+  { n: '3 · Playbook + a file from SharePoint',
+    doc: 'Vantage — Reseller Agreement.docx', from: 'sharepoint', pb: 'supplier' },
+  { n: '4 · Playbook + a document already in the chat',
+    doc: 'Kestrel Renewal — Position Brief', from: 'artifact', pb: 'supplier' },
+  { n: '5 · A playbook that is itself a file',
+    doc: 'Harbor Retail — DPA.docx', from: 'device',
+    pbFile: 'Our DPA positions.xlsx', todo: 'Reading a playbook out of a spreadsheet' },
+  { n: '6 · Several documents, several playbooks',
+    docs: ['Orion Logistics Master Services Agreement', 'Apex Analytics Mutual NDA',
+           'Harbor Retail — DPA.docx'],
+    pbs: ['saas', 'nda', 'dpa'], todo: 'The pairing table' },
+  { n: '7 · A folder, an archive, a locked file',
+    docs: ['Q4 counterparty pack.zip', 'Birch Labs — NDA (scan).pdf',
+           'Alpen Bank — MSA (locked).pdf'],
+    pbs: ['nda'], todo: 'Expanding, OCR, and the locked path' },
+  { n: '8 · One document, then another playbook, then another',
+    doc: 'Orion Logistics Master Services Agreement', from: 'repository', pb: 'saas',
+    then: ['dpa', 'nda'], note: 'Cumulative — each pass builds on the accepted one' },
+  { n: '9 · One document against several playbooks at once',
+    doc: 'Orion Logistics Master Services Agreement', from: 'repository',
+    pbs: ['saas', 'dpa'], note: 'One redline per playbook' },
+  { n: '10 · A document out of an email',
+    doc: 'Re: Birch Labs pilot — NDA attached', from: 'email', pb: 'nda',
+    todo: 'Email as the eighth source' },
+];
+
 const FLOWS = [
+  { group: 'Redline journeys', items: RD_FLOWS.map(f => ({
+      n: f.n,
+      note: f.todo ? 'Not built yet · ' + f.todo : f.note,
+      run: () => flowRedline(f),
+    })) },
+
   { group: 'The chat', items: [
     { n: 'New chat', go: () => go('home') },
-    { n: 'Redline a document against a playbook', run: () => flowRedline(),
-      note: 'Attaches a contract and a playbook, then asks' },
     { n: 'A finished conversation', go: () => (location.hash = '#chat/ses-red') },
     { n: 'A conversation with colleagues in it', go: () => (location.hash = '#chat/ses-team') },
     { n: 'One that wrote a document', go: () => (location.hash = '#chat/ses-mail-inline') },
@@ -52,35 +92,49 @@ const FLOWS = [
     { n: 'Projects', go: () => go('projects') },
   ] },
 
-  { group: 'Agents', items: [
+  { group: 'Agents and elsewhere', items: [
     { n: 'Agents', go: () => go('agents') },
     { n: 'Build an agent', go: () => (location.hash = '#agents/new') },
-  ] },
-
-  { group: 'Elsewhere', items: [
     { n: 'Horizon — the standing watch', note: 'Hidden from the rail',
       go: () => (location.hash = '#horizon') },
     { n: 'Settings', go: () => (location.hash = '#settings/general') },
-    { n: 'Connectors', go: () => (location.hash = '#settings/connectors') },
   ] },
 ];
 
 /* ── the one journey an address cannot reach ──────────────────────
    It begins with two things attached, so the line attaches them and
    asks, exactly as a person would. */
-function flowRedline() {
-  const doc = (typeof RP_ROWS !== 'undefined' && RP_ROWS[0] && RP_ROWS[0][1])
-    || 'Alpen Bank Master Services Agreement';
-  const pb = (typeof rdPlaybooks === 'function' ? rdPlaybooks() : [])
-    .find(b => /saas/i.test(b.id)) || { name: 'SaaS subscription agreement' };
+function flowRedline(f) {
+  f = f || RD_FLOWS[1];
+  const all = typeof rdPlaybooks === 'function' ? rdPlaybooks() : [];
+  const pbOf = (id) => all.find(b => b.id === id) || { name: id };
+  const docs = f.docs || [f.doc];
+  const pbs = (f.pbs || [f.pb]).filter(Boolean).map(pbOf);
+
   if (typeof PK_SRC_ON !== 'undefined') PK_SRC_ON = [];
+  const pills = [
+    ...docs.map(n => ({ kind: 'file', icon: 'doc', label: n })),
+    /* a playbook that arrived as a spreadsheet is a file like any
+       other until something reads it (case 5) */
+    ...(f.pbFile ? [{ kind: 'file', icon: 'sheet', label: f.pbFile }] : []),
+    ...pbs.map(b => ({ kind: 'source', icon: 'playbooks', label: b.name })),
+  ];
+
   go('home');
-  setTimeout(() => startThread('Redline this against our playbook', {
-    pills: [
-      { kind: 'file', icon: 'doc', label: doc },
-      { kind: 'source', icon: 'playbooks', label: pb.name },
-    ],
-  }), 60);
+  setTimeout(() => {
+    startThread('Redline this against our playbook', { pills });
+    /* case 8 is the same document again, later, against the next one —
+       the second ask is a follow-up, not a new conversation */
+    (f.then || []).forEach((id, i) => setTimeout(() => {
+      const b = pbOf(id);
+      say('user', `Now check it against the ${b.name} playbook`,
+        { pills: [{ kind: 'source', icon: 'playbooks', label: b.name }] });
+      paintThread();
+      answer(`Now check it against the ${b.name} playbook`,
+        [{ kind: 'file', icon: 'doc', label: docs[0] },
+         { kind: 'source', icon: 'playbooks', label: b.name }]);
+    }, 9000 + i * 9000));
+  }, 60);
 }
 
 /* ── the control ─────────────────────────────────────────────── */
