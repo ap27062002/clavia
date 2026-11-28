@@ -7,7 +7,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 - Inventory: `prd-work/inventory.json`
 - Made: 2026-11-02T21:26:38Z
 
-**527 confirmed, 0 still to check, 489 dropped.**
+**528 confirmed, 0 still to check, 489 dropped.**
 
 ## Counts
 
@@ -15,14 +15,14 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 |---|---|
 | privacy | 10 |
 | part-way | 1 |
-| normal | 516 |
+| normal | 517 |
 
 | kind | rows |
 |---|---|
 | missing-action | 93 |
 | marked-not-built | 14 |
 | missing-screen-control | 63 |
-| rule-differs | 314 |
+| rule-differs | 315 |
 | privacy | 1 |
 | access | 24 |
 | stale-code | 9 |
@@ -352,6 +352,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | slice.request-doc-playbook-ask-ask-tab-control-places | 2 |
 | slice.request-doc-playbook-ask-playbook-tab-control-places | 4 |
 | slice.request-docs-long-title-ellipsis | 1 |
+| slice.request-document-title-narrow | 1 |
 | slice.request-form-documents-row | 3 |
 | slice.request-page-ask-clavia-stale-chunk-reload | 1 |
 | slice.request-page-compare-version-pending | 1 |
@@ -376,7 +377,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 |---|---|
 | part-1-chat | 74 |
 | part-2-playbooks | 78 |
-| part-4-requests | 204 |
+| part-4-requests | 205 |
 | part-6-vault | 96 |
 | part-9-settings | 20 |
 | screens | 54 |
@@ -403,7 +404,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 |---|---|---|---|---|---|---|
 | rule-differs:legal-request.r.a-fully-signed-request-moves-itself | rule-differs | legal-request.r.a-fully-signed-request-moves-itself | [decided] When every document is signed, the request moves itself to Signed and leaves the dashboard: When the last document on a request that needs signing is signed, the system shall move the request to Signed itself, with nobody pressing anything. | The highest saved signing run (Signing v18) never moves the status to done: on the last signature it keeps the S-30 branch (status picks only signature, waiting or negotiation) and writes the Activity line 'everything on this request is signed: mark it completed when you are ready'. LB-838 says the live tenant already moves it; if so, the repo export of that version is missing and is owed in the slice's PR. | be:entities/WORKFLOW_DEFINITION/6addd56ffabd1f57db884308_18.json "String k = outN == n ? 'signature'" | slice.legal-request-signed-moves-itself |
 
-## Confirmed: normal (516)
+## Confirmed: normal (517)
 
 | id | kind | book id | target says | code does | source | slice |
 |---|---|---|---|---|---|---|
@@ -604,6 +605,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | legal-document.edit-in-place.r.every-version-is-shown-as-its-word-file.rows-break-across-pages | rule-differs | legal-document.edit-in-place.r.every-version-is-shown-as-its-word-file | every version is shown as its Word file, read only, drawn as Word draws it (pm:request-2026-11-14-word-view-fidelity.md: "the uploaded doc should look exactly same to same in the preview") | a page was cut only between top-level blocks and table rows, so a row taller than a page (nested tables, a tall cell, a content box made of one outer table) drew as one page up to 6,117px tall, and a row that Word breaks across pages moved whole and left the page before part empty (World Bank templates 18 to 44 over-tall pages; ca-ipp 51 pages for Word's 46) | fe:clavia/shared/docxView/paginate.ts "export function splitRow(tr: HTMLElement, y: number, boxes: Map<Element, Box>): HTMLElement {" | slice.legal-document-word-view-loop3-page-cut |
 | legal-document.edit-in-place.r.every-version-is-shown-as-its-word-file.tab-words-wrap | rule-differs | legal-document.edit-in-place.r.every-version-is-shown-as-its-word-file | every version is shown as its Word file, read only, drawn as Word draws it (pm:request-2026-11-14-word-view-fidelity.md: "the uploaded doc should look exactly same to same in the preview") | words after the last tab of a short line are held to one line and run off the page (NIH CRADA "IC estimates that … person-years of effort …"), and underlined tabs draw no line | fe:clavia/shared/docxView/tabStops.ts "function flowTail(" | slice.legal-document-word-view-loop2-lists-tabs |
 | legal-document.edit-in-place.r.every-version-is-shown-as-its-word-file.text-check-text-boxes | rule-differs | legal-document.edit-in-place.r.every-version-is-shown-as-its-word-file | every version is shown as its Word file, read only, drawn as Word draws it (pm:request-2026-11-14-word-view-fidelity.md: "the uploaded doc should look exactly same to same in the preview") | the may-not-match check counts each text box twice (mc:Choice and mc:Fallback) while docx-preview draws only the Fallback: a false "may not match" on every World Bank template | fe:clavia/shared/docxText.ts "function withFallbacksOnly(body: string): string {" | slice.legal-document-word-view-loop2-lists-tabs |
+| rule-differs:canvas.r.on-a-narrow-window-it-covers-the-conversation.request-document-title-under-buttons | rule-differs | canvas.r.on-a-narrow-window-it-covers-the-conversation | give the canvas the whole main area and the conversation no width at all | a request document's side view at 1024 and 768 draws a long name at its full width, running under the header's Download, Email and Word buttons (1024: title x425-779, Download from x609; 768: title x65-419, Download from x353) (Atlas LB-1416, QA run 2026-11-28) | fe:clavia/clavia.css "flex-direction: column; align-items: flex-start; gap: 0;" | slice.request-document-title-narrow |
 | rule-differs:feat.intake-list.scope.filters.due-no-due-date | rule-differs | feat.intake-list.scope.filters | [decided] Due offers Overdue, Today, This week, Next week, Later and No due date, in that order, one at a time; No due date lists the requests with no due date, so the Due counts add up to the view's count (dec.2026-11-16.intake-due-filter-has-no-due-date-last) | the Due filter offered the five windows only, so a request with no due date fitted no option and the Due counts fell short of the Open view's count (Atlas LB-900) | fe:data/intakeRecords.ts "export const DUE_OPTIONS = [...DUE_WINDOWS, NO_DUE_DATE] as const" | slice.lb-900-intake-due-no-due-date |
 | rule-differs:feat.intake-list.scope.filters.other-people | rule-differs | feat.intake-list.scope.filters | the filters Status, Assigned to, Submitted by, Source and Due, each a closed list. The row was silent on requests held or submitted by someone who is not one of the app's users. | Assigned to and Submitted by offered only the app's users (and Unassigned in Assigned to), so a request held or submitted by a builder account, a sample person or a name with no user id fitted no choice; on UAT the Open view's Assigned to choices counted 147 and its Submitted by choices 84, against 157 (Atlas LB-900, QA follow-up) | fe:data/intakeRecords.ts "export const OTHER_PEOPLE = 'others'" | slice.lb-900-intake-other-people |
 | rule-differs:feat.intake-list.scope.status-filter | rule-differs | feat.intake-list.scope.status-filter | a Status filter offering Signed among the seven; a signed request leaves the dashboard's default view and stays in the list under the Signed filter (q.legal-request-where-a-signed-request-can-still-be-found: only from the default view: the Status filter still finds it) | In the default view Open, and in Unassigned and Assigned to Me, requestWhere pushes status IN OPEN_STATUSES and then ANDs the picked statuses on top, so picking Signed (done) or Cancelled lists nothing and its count is 0. Only Following and All can find a signed request. | fe:data/intakeRecords.ts "where.push(open)" | slice.legal-request-signed-moves-itself |

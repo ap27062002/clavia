@@ -6962,6 +6962,10 @@ p[data-lb-skipped] { display: none; }
 .deck-view[data-kind="request-document"] .rqp-right { min-height: 0; }
 .deck-view[data-kind="request-document"] .deck-title { flex-direction: column; align-items: flex-start; gap: 0; }
 .deck-title-sub { padding: 0 6px; font-size: 12px; color: var(--text-faint); white-space: nowrap; }
+/* the column's flex-start lets a long name run at its full width, under the header's buttons; held
+   to the title's width, it ends with … before the first button (LB-1416) */
+.deck-view[data-kind="request-document"] .deck-title > * { max-width: 100%; }
+.deck-view[data-kind="request-document"] .deck-title-sub { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .deck-view[data-kind="request-document"] .deck-top-actions .rqp-tool { text-decoration: none; }
 
 /* LB-547: a review card's clause, marked on the request page when its row is opened, in the
