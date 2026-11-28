@@ -669,15 +669,17 @@ function openConfirm({ title, body, confirm, onYes }) {
    added is yours alone, which is one answer fewer to read.
 ────────────────────────────────────────────────────── */
 const PE_SHARE = [
-  { id: 'restricted', label: 'Restricted', sub: 'Only you and the people you choose', ic: 'me' },
+  { id: 'me', label: 'Only me', sub: 'Nobody else can see it', ic: 'me' },
+  { id: 'restricted', label: 'Restricted', sub: 'Only the people you choose', ic: 'people' },
   { id: 'org', label: 'Everyone at UnifyApps', sub: 'Anyone signed in to your workspace', ic: 'org' },
 ];
 
 /* what the chosen answer amounts to, in a phrase */
 function peShareLine(share) {
+  if (share.scope === 'me') return 'Nobody else can see it';
   if (share.scope === 'org') return 'Anyone signed in to your workspace';
   const n = share.people || [];
-  if (!n.length) return 'Only you';
+  if (!n.length) return 'Nobody yet \u2014 choose who';
   const first = n.map(x => x.split(' ')[0]);
   if (first.length === 1) return 'You and ' + first[0];
   if (first.length === 2) return 'You, ' + first.join(' and ');
@@ -744,8 +746,11 @@ function peShare(card, share) {
     stage.querySelectorAll('[data-sc]').forEach(b => b.addEventListener('click', (e) => {
       e.stopPropagation();
       share.scope = b.dataset.sc;
-      /* Restricted is the door, not a radio: it has to know who */
+      /* Restricted is the door, not a radio: it has to know who.
+         The other two are answers in themselves. */
       if (share.scope === 'restricted') { q = ''; go('who'); return; }
+      /* whoever was named stays named — Only me is a state, not a
+         deletion, so coming back to Restricted costs nothing */
       paintScope();
     }));
     note.textContent = '';
@@ -888,7 +893,7 @@ function openPromptEditor(p, onSave, opts) {
 
   /* who else gets it — one quiet line until it is pressed */
   const share = {
-    scope: (p.share && p.share.scope) || 'restricted',
+    scope: (p.share && p.share.scope) || 'me',
     people: [...((p.share && p.share.people) || [])],
   };
   const sharing = peShare(dim.querySelector('.pe-card'), share);
