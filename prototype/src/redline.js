@@ -188,15 +188,22 @@ function rdUnsure(A) {
   return out.filter(u => !seen.has(u.n) && seen.add(u.n));
 }
 
-function rdFindings(review) {
+function rdFindings(review, push) {
   const A = (typeof JV_REVIEWS !== 'undefined' && JV_REVIEWS[review.id]) || null;
   if (!A) return null;
   const out = { must: [], could: [], held: [], missing: [], clauses: (A.clauses || []).length, A };
+  /* How hard we are pushing decides what counts as "must change".
+     Opening at our position makes a fallback clause something to move;
+     settling at the landing zone makes the same clause fine. Same
+     document, same ladder, two different redlines — which is why it
+     is asked rather than assumed. */
+  const open = push === 'preferred';
   for (const c of A.clauses || []) {
     if (c.status === 'unacceptable') out.must.push(c);
-    else if (c.status === 'fallback') out.could.push(c);
+    else if (c.status === 'fallback') (open ? out.must : out.could).push(c);
     else out.held.push({ c, why: RD_HELD[c.status] || 'it was left as it is' });
   }
+  out.push = push || 'fallback';
   out.missing = A.missing || [];
   out.unsure = rdUnsure(A);
   out.rules = A.playbook_rules
@@ -240,19 +247,110 @@ function rdAsk(card) {
   el.append(h('div', { class: 'agb-q-top' }, h('b', {}, card.title)));
   if (card.body) el.append(h('p', { class: 'rd-card-b' }, card.body));
   if (card.rows) el.append(h('div', { class: 'rd-map' }, ...card.rows));
+
+  /* some cards settle more than one thing. Two one-tap choices in one
+     card beat two cards: a gate per question turns a conversation into
+     a wizard, and the person is answering about the same moment. */
+  const picks = (card.groups || []).map(g => g.pick || 0);
+  (card.groups || []).forEach((g, gi) => {
+    const row = h('div', { class: 'rd-pick' });
+    row.append(h('span', { class: 'rd-pick-l' }, g.label));
+    const opts = h('span', { class: 'rd-pick-o' });
+    g.options.forEach((o, oi) => {
+      const b = h('button', {
+        class: 'rd-opt' + (picks[gi] === oi ? ' is-on' : ''), type: 'button',
+        title: o.note || '',
+        onclick: (e) => {
+          e.stopPropagation();
+          picks[gi] = oi;
+          [...opts.children].forEach((c, k) => c.classList.toggle('is-on', k === oi));
+          const n = el.querySelector(`[data-note="${gi}"]`);
+          if (n) n.textContent = g.options[oi].note || '';
+        },
+      }, o.label);
+      opts.append(b);
+    });
+    row.append(opts);
+    el.append(row);
+    if (g.options.some(o => o.note)) {
+      el.append(h('p', { class: 'rd-pick-n', 'data-note': String(gi) },
+        g.options[picks[gi]].note || ''));
+    }
+  });
+
   el.append(h('div', { class: 'agb-q-foot rd-card-foot' },
     ...card.options.map((o, i) => h('button', {
       class: 'btn ' + (o.primary ? 'btn--primary' : 'btn--ghost'), type: 'button',
       onclick: (e) => {
         e.stopPropagation();
         RD_TRAY.replaceChildren();
-        say('rdnote', card.note ? card.note(i) : o.label);
+        say('rdnote', card.note ? card.note(i, picks) : o.label);
         paintThread();
-        card.onPick(i);
+        card.onPick(i, picks);
       },
     }, o.label))));
   RD_TRAY.replaceChildren(el);
   threadScroll?.scrollTo({ top: threadScroll.scrollHeight, behavior: 'smooth' });
+}
+
+/* ── what it has to know before it can propose anything ─────────
+   Five things change what a redline says, and a redline written
+   without them is a guess wearing a suit:
+
+     1 whose paper   on theirs a missing clause may never have been
+                     there; on ours it was taken out, and that is a
+                     different conversation
+     2 which side    the ladder is written from one end. Read it from
+                     the wrong end and every rung inverts
+     3 how hard      open at our position, settle at the landing zone,
+                     or touch only what cannot be signed. Same document,
+                     three different redlines
+     4 which round   on the third pass you do not reopen what was
+                     settled on the first. Nobody asks this and it is
+                     the fastest way to lose goodwill
+     5 who reads it  a comment going back to them is drafted for them.
+                     One that stays inside can say what we actually think
+
+   They are asked as one card, already answered with what the agent
+   worked out, so the common case is a glance and a press. A card you
+   correct is not a form you fill in — and the inference is shown, so
+   a wrong one is caught here rather than inherited.
+------------------------------------------------------------------ */
+const RD_SETUP = {
+  paper: { label: 'Whose paper', options: [
+    { label: 'Theirs', word: 'Their', note: 'Their draft. A clause the playbook wants and this does not have was never offered.' },
+    { label: 'Ours', word: 'Our', note: 'Our template, come back marked up. What is missing was taken out.' },
+  ] },
+  side: { label: 'We act for', options: [] },
+  push: { label: 'How hard', options: [
+    { label: 'Our position', k: 'preferred',
+      note: 'Every clause that is not at our starting position is marked up to it. The longest redline, and the strongest opening.' },
+    { label: 'The landing zone', k: 'fallback',
+      note: 'Only what we cannot sign is marked up, drafted to the most we concede. The fastest route to signature.' },
+    { label: 'Only the red lines', k: 'walkaway',
+      note: 'Only what we cannot sign, drafted to the least that clears it. For when the relationship matters more than the terms.' },
+  ] },
+  round: { label: 'Which round', options: [
+    { label: 'First', note: 'Everything is open.' },
+    { label: 'A later one', note: 'What was settled earlier is left alone; only what moved is read again.' },
+  ] },
+  seen: { label: 'Comments', options: [
+    { label: 'For us', note: 'Written plainly, for the file. Not for the other side to read.' },
+    { label: 'Going back to them', note: 'Drafted as we would say it to them — reasons, not positions.' },
+  ] },
+};
+
+/* Everything it can work out, it works out. The question is a
+   confirmation, not an interrogation. */
+function rdSetupGuess(review, pb) {
+  const A = (typeof JV_REVIEWS !== 'undefined' && JV_REVIEWS[review.id]) || null;
+  const name = ((A?.name || '') + ' ' + (review.id || '')).toLowerCase();
+  /* their paper says so in its own name: "on their paper", "(customer
+     redline)" — and most first drafts that reach legal are theirs */
+  const theirs = /their paper|their own|customer redline|\(their/.test(name) ? 0
+    : /our|template/.test(name) ? 1 : 0;
+  const party = A?.playbook?.party;
+  return { theirs, party, cp: A?.playbook?.counterparty };
 }
 
 /* ── the turn ─────────────────────────────────────────────────── */
@@ -294,6 +392,7 @@ function rdTurn(prompt, ask) {
       /* the playbook is checked against what the document actually is,
          before a single clause is placed — the wrong ladder makes every
          answer after it confidently wrong */
+      const go2 = () => setup(review);
       if (looksLike && looksLike.id !== pb.id) {
         card({
           title: 'This may not be the right playbook',
@@ -309,19 +408,53 @@ function rdTurn(prompt, ask) {
             : `Carried on with the ${pb.name} playbook.`,
           onPick: (i) => {
             if (i === 0) { pb = looksLike; back.pbId = pb.id; paintThread(); }
-            gate2();
+            setup(rdReviewFor(doc, pb));
           },
         });
         return;
       }
-      gate2();
+      go2();
     });
   }, 700);
 
-  /* ── gate 2 · the mapping, before anything is drafted ── */
+  /* ── gate 2 · the five things that change what a redline says ── */
+  let SET = { paper: 0, side: 0, push: 1, round: 0, seen: 0 };
+  function setup(review) {
+    const g = rdSetupGuess(review, pb);
+    const side = g.party
+      ? { label: 'We act for', options: [{ label: g.party, note: `The playbook is written from the ${g.party}\u2019s end.` },
+                                         { label: g.cp || 'the other side', note: 'Then every rung reads the other way round, and I would be reading the ladder backwards.' }] }
+      : null;
+    SET.paper = g.theirs;
+    rdAsk({
+      title: 'Before I mark anything up',
+      body: 'What I have worked out. Correct anything that is wrong — each of these changes what the redline says.',
+      groups: [
+        { ...RD_SETUP.paper, pick: g.theirs },
+        ...(side ? [side] : []),
+        { ...RD_SETUP.push, pick: 1 },
+        { ...RD_SETUP.round, pick: 0 },
+        { ...RD_SETUP.seen, pick: 0 },
+      ],
+      options: [{ label: 'Go ahead', primary: true }],
+      note: (i, picks) => {
+        const p = side ? picks : [picks[0], null, ...picks.slice(1)];
+        return `${RD_SETUP.paper.options[p[0]].word} paper, `
+          + `pushing to ${RD_SETUP.push.options[p[2]].label.toLowerCase()}, `
+          + `${RD_SETUP.round.options[p[3]].label.toLowerCase()} round.`;
+      },
+      onPick: (i, picks) => {
+        const p = side ? picks : [picks[0], null, ...picks.slice(1)];
+        SET = { paper: p[0], side: p[1] || 0, push: p[2], round: p[3], seen: p[4] };
+        gate2();
+      },
+    });
+  }
+
+  /* ── gate 3 · the mapping, before anything is drafted ── */
   function gate2() {
     const review = rdReviewFor(doc, pb);
-    const F = rdFindings(review);
+    const F = rdFindings(review, RD_SETUP.push.options[SET.push].k);
     steps([
       { source: 'think', query: `Matched its clauses to the ${pb.name} playbook`,
         count: F ? `${F.rules} positions` : '' },
@@ -330,7 +463,7 @@ function rdTurn(prompt, ask) {
       card({
         title: 'This is how I have read it',
         body: 'Each position in the playbook, and what in the document answers it. '
-          + 'Everything after this is built on these pairings.',
+          + rdMapLine(F, pb) + ' Everything after this is built on these pairings.',
         rows,
         options: [
           { label: 'That looks right', primary: true },
@@ -377,7 +510,7 @@ function rdTurn(prompt, ask) {
         count: F ? `${F.must.length + F.missing.length} clauses` : 'applied' },
     ], (m) => {
       m.text = rdSay(doc, pb, F);
-      m.artifact = rdDoc(doc, pb, review);
+      m.artifact = rdDoc(doc, pb, review, F?.push);
       m.standIn = review.pb !== pb.id;
       renderBot(m);
       paintThread();
@@ -385,48 +518,88 @@ function rdTurn(prompt, ask) {
   }
 }
 
-/* ── every rung, and what in the document answers it ─────────────
-   Keyed by topic, the last clause with a given topic silently replaced
-   the first, so "Fees and payment" pointed at §13 Most Favored
-   Customer and §3 Fees disappeared. One rung can be answered by more
-   than one clause — that is the normal case in a real agreement, not
-   an error — so all of them are shown, and a rung answered twice is
-   marked, because two clauses bearing on one position is exactly where
-   a confident wrong reading comes from.
+/* ── the mapping, read both ways ─────────────────────────────────
+   A rung with nothing against it and a clause with no rung are
+   different problems and both matter. Reading it only from the
+   playbook's end hides the second one entirely: three clauses nobody
+   has a view on sit in the document looking reviewed.
+
+   So the card shows the rungs, then what the document holds that the
+   playbook has no view on, then the two kinds of trouble: a rung
+   answered by nothing, and a rung answered twice.
 ------------------------------------------------------------------ */
-function rdMapRows(F, pb) {
-  if (!F) return [];
+function rdMapping(F, pb) {
+  if (!F) return { rows: [], spare: [], none: 0, many: 0 };
   const A = F.A;
   const byTopic = new Map();
+  const spare = [];
   for (const c of A.clauses || []) {
-    if (!c.topic || c.status === 'none') continue;
+    if (!c.topic || c.status === 'none') { spare.push(c); continue; }
     const k = c.topic.trim().toLowerCase();
     if (!byTopic.has(k)) byTopic.set(k, []);
     byTopic.get(k).push(c);
   }
   const rungs = (typeof rdPlaybooks === 'function' ? rdPlaybooks() : [])
     .find(b => b.id === (A.playbook?.id || pb.id))?.clauses || [];
-  return rungs.map(r => {
+  let none = 0, many = 0;
+  const rows = rungs.map(r => {
     const cs = byTopic.get(r.topic.trim().toLowerCase()) || [];
-    const names = cs.map(c => c.heading || 'clause ' + c.n);
+    if (!cs.length) none += 1;
+    if (cs.length > 1) many += 1;
     return h('div', { class: 'rd-map-row' + (cs.length ? (cs.length > 1 ? ' is-many' : '') : ' is-none') },
       h('span', { class: 'rd-map-rung' }, r.topic),
       h('span', { class: 'rd-map-arrow', 'aria-hidden': 'true' }, '\u2192'),
       h('span', { class: 'rd-map-cl' },
-        cs.length ? names.join(' \u00b7 ') : 'nothing found',
+        cs.length ? cs.map(c => c.heading || 'clause ' + c.n).join(' \u00b7 ') : 'nothing in the document',
         cs.length > 1 ? h('span', { class: 'rd-map-two' }, 'two clauses') : null));
   });
+  return { rows, spare, none, many };
+}
+
+/* the card's own rows: the ladder, then what is standing off it */
+function rdMapRows(F, pb) {
+  const M = rdMapping(F, pb);
+  const out = [...M.rows];
+  if (M.spare.length) {
+    out.push(h('p', { class: 'rd-map-sec' },
+      `In the document, with no rung against ${M.spare.length === 1 ? 'it' : 'them'}`));
+    for (const c of M.spare) {
+      out.push(h('div', { class: 'rd-map-row is-spare' },
+        h('span', { class: 'rd-map-rung' }, c.heading || 'clause ' + c.n),
+        h('span', { class: 'rd-map-arrow', 'aria-hidden': 'true' }, '\u2192'),
+        h('span', { class: 'rd-map-cl' }, 'the playbook has no view')));
+    }
+  }
+  return out;
+}
+
+/* what the mapping amounts to, in a line, so the card says what it
+   wants looked at rather than leaving it to be counted */
+function rdMapLine(F, pb) {
+  const M = rdMapping(F, pb);
+  const bits = [];
+  if (M.none) bits.push(`${M.none} ${M.none === 1 ? 'position has' : 'positions have'} nothing against ${M.none === 1 ? 'it' : 'them'}`);
+  if (M.many) bits.push(`${M.many} ${M.many === 1 ? 'is' : 'are'} answered by more than one clause`);
+  if (M.spare.length) bits.push(`${M.spare.length} ${M.spare.length === 1 ? 'clause has' : 'clauses have'} no rung at all`);
+  return bits.length
+    ? 'Worth a look before I go on: ' + bits.join(', ') + '.'
+    : 'Every position has exactly one clause against it.';
 }
 
 function rdSay(doc, pb, n) {
   if (!n) return `Marked up ${doc} against the ${pb.name} playbook.`;
+  /* at the landing zone a marked-up clause is one we cannot sign; at
+     our starting position it is merely one we would rather improve.
+     Saying the first about the second overstates the position, which
+     is exactly the kind of thing a lawyer catches and stops trusting */
+  const hard = n.push !== 'preferred';
   const s1 = n.must.length
-    ? `${n.must.length} ${n.must.length === 1 ? 'clause is' : 'clauses are'} past what we accept`
+    ? `${n.must.length} ${n.must.length === 1 ? 'clause sits' : 'clauses sit'} ${hard ? 'past what we accept' : 'below our starting position'}`
       + `${n.missing.length ? `, and ${n.missing.length} the playbook expects ${n.missing.length === 1 ? 'is' : 'are'} not there` : ''}`
       + '. Those are marked up, in their drafting.'
     : n.missing.length
-      ? `Nothing is past what we accept. ${n.missing.length} the playbook expects ${n.missing.length === 1 ? 'is' : 'are'} not there, and ${n.missing.length === 1 ? 'is' : 'are'} drafted in.`
-      : 'Nothing here is past what we accept, so nothing is marked up.';
+      ? `Nothing sits ${hard ? 'past what we accept' : 'below our starting position'}. ${n.missing.length} the playbook expects ${n.missing.length === 1 ? 'is' : 'are'} not there, and ${n.missing.length === 1 ? 'is' : 'are'} drafted in.`
+      : `Nothing here sits ${hard ? 'past what we accept' : 'below our starting position'}, so nothing is marked up.`;
 
   /* the sentence that says what it chose not to do. A clause already at
      our position, or one the playbook has no view on, is left alone —
@@ -453,5 +626,8 @@ function rdSay(doc, pb, n) {
     ? ` ${one ? 'One clause I could not place with confidence' : u.length + ' clauses I could not place with confidence'}`
       + ` \u2014 flagged where ${one ? 'it sits' : 'they sit'}, with what would settle ${one ? 'it' : 'them'}.`
     : '';
-  return s1 + s2 + s3;
+  const how = n.push === 'preferred'
+    ? ' Drafted to our starting position, as asked.'
+    : n.push === 'walkaway' ? ' Marked up only as far as clears our red lines, as asked.' : '';
+  return s1 + how + s2 + s3;
 }

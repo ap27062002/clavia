@@ -726,3 +726,29 @@
   margin-left: 7px; font-size: 10.5px; color: var(--gold-tint);
   border: 1px solid currentColor; border-radius: 999px; padding: 0 5px; white-space: nowrap;
 }
+
+/* the setup card: a row per thing it worked out, each one a tap to
+   correct rather than a field to fill */
+.rd-pick { display: flex; align-items: center; gap: 10px; margin: 0 0 7px; }
+.rd-pick-l { flex: none; width: 92px; font-size: 12.5px; color: var(--text-faint); }
+.rd-pick-o { display: flex; gap: 4px; flex-wrap: wrap; }
+.rd-opt {
+  appearance: none; cursor: pointer; font: inherit; font-size: 12.6px;
+  padding: 4px 10px; border-radius: 999px;
+  border: 1px solid var(--line); background: var(--surface); color: var(--text-soft);
+  transition: background .14s var(--ease), border-color .14s var(--ease), color .14s var(--ease);
+}
+.rd-opt:hover { border-color: var(--line-strong); color: var(--text); }
+.rd-opt.is-on {
+  background: var(--primary); border-color: var(--primary); color: var(--on-primary); font-weight: 500;
+}
+.rd-pick-n {
+  margin: -2px 0 12px 102px; font-size: 11.8px; line-height: 1.45; color: var(--text-faint);
+}
+/* what the playbook has no view on */
+.rd-map-sec {
+  margin: 9px 0 3px; padding: 0 7px;
+  font-family: var(--mono); font-size: 9.5px; font-weight: 500;
+  letter-spacing: .085em; text-transform: uppercase; color: var(--text-faint);
+}
+.rd-map-row.is-spare .rd-map-cl { color: var(--text-faint); font-style: italic; }
