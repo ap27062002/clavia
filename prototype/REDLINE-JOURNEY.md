@@ -237,7 +237,7 @@ piece of work with progress and a notification. Question 9.
 | 2 | Playbook + repository file | — | — |
 | 3 | Playbook + cloud file | — | — |
 | 4 | Playbook + an artifact in the thread | — | Treat an artifact as a source |
-| 5 | Playbook **as a file** + any document | A | Read a playbook out of a spreadsheet |
+| 5 | Playbook **as a file** + any document | A | **Built.** A spreadsheet is read as a ladder; what it read is shown and agreed before use; a name that could mean either half is asked about |
 | 6 | Several documents × several playbooks | C | The pairing table |
 | 7 | Folders, archives, locked files | B, D | Expansion, OCR, the locked path |
 | 8 | One document, then another playbook, then another | — | `rerun()` reached from the chat |
