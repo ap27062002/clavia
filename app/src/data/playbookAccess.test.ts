@@ -11,7 +11,6 @@ import {
   defaultLinkName,
   detailsPath,
   detailsUrl,
-  listDetailsUrl,
   linkHost,
   linkPageState,
   mayArchiveOrDeletePlaybook,
@@ -311,11 +310,6 @@ describe('the link keeps the path the app is mounted under', () => {
   it('puts it between the origin and /playbooks/<name>/details', () => {
     vi.stubGlobal('location', { origin: 'https://clavia.example' })
     expect(detailsUrl('nda-x1y2z3')).toBe(`https://clavia.example${appBase()}/playbooks/nda-x1y2z3/details`)
-    vi.unstubAllGlobals()
-  })
-  it("adds ?isArtifactPreview=true on a list row's link, as the Playbooks page copies it", () => {
-    vi.stubGlobal('location', { origin: 'https://clavia.example' })
-    expect(listDetailsUrl('nda-x1y2z3')).toBe(`https://clavia.example${appBase()}/playbooks/nda-x1y2z3/details?isArtifactPreview=true`)
     vi.unstubAllGlobals()
   })
 })

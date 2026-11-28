@@ -375,14 +375,5 @@ async function copyUrl(url: string, say: (words: string) => void): Promise<boole
 /** Copy Link, everywhere it is offered: the link on the clipboard, and what happened. */
 export const copyPlaybookLink = (uniqueName: string, say: (words: string) => void) => copyUrl(detailsUrl(uniqueName), say)
 
-/**
- * The link a row of the Playbooks list copies: the enterprise chat's Playbooks page adds
- * `?isArtifactPreview=true` to it. The link page reads only the name, so it opens the same.
- */
-export const listDetailsUrl = (uniqueName: string) => `${detailsUrl(uniqueName)}?isArtifactPreview=true`
-
-/** Copy Link on a row of the Playbooks list. */
-export const copyPlaybookListLink = (uniqueName: string, say: (words: string) => void) => copyUrl(listDetailsUrl(uniqueName), say)
-
 /** Copy link before the first publish: the playbook's own page (the enterprise chat copies its preview). */
 export const copyPlaybookPageLink = (playbookKey: string, say: (words: string) => void) => copyUrl(playbookPageUrl(playbookKey), say)

@@ -700,7 +700,7 @@ examples: [obj-lb-playbook.x.a-draft-row-copies-its-own-page]
 proofs: []
 sources:
   - pm:request-2026-11-03-playbooks-list-honest-and-row-menu.md "Copy Link: the link page once published, else the playbook's own page"
-  - fe:clavia/playbooks/playbookListRules.ts "return row.status === 'live' && row.unique_name ? copyPlaybookListLink(row.unique_name, say) : copyPlaybookPageLink(row.playbook_key, say)"
+  - fe:clavia/playbooks/playbookListRules.ts "return row.status === 'live' && row.unique_name ? copyPlaybookLink(row.unique_name, say) : copyPlaybookPageLink(row.playbook_key, say)"
 ```
 
 A draft and an archived playbook have no working link page (obj-lb-playbook.r.a-link-opens-one-playbook),

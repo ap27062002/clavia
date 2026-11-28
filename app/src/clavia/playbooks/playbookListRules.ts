@@ -3,7 +3,7 @@
 import type { ListMenuItem } from '@/clavia/shared/ListPage'
 import { failureMessage } from '@/data/callable'
 import {
-  copyPlaybookListLink,
+  copyPlaybookLink,
   copyPlaybookPageLink,
   isOwner,
   mayArchiveOrDeletePlaybook,
@@ -160,7 +160,7 @@ export function rowFailureWords(failure: unknown, fallback: string): string {
  * no working link page, so it copies the playbook's own page. Says what happened through `say`.
  */
 export function copyRowLink(row: Pick<PlaybookRow, 'playbook_key' | 'status' | 'unique_name'>, say: (words: string) => void): Promise<boolean> {
-  return row.status === 'live' && row.unique_name ? copyPlaybookListLink(row.unique_name, say) : copyPlaybookPageLink(row.playbook_key, say)
+  return row.status === 'live' && row.unique_name ? copyPlaybookLink(row.unique_name, say) : copyPlaybookPageLink(row.playbook_key, say)
 }
 
 /**

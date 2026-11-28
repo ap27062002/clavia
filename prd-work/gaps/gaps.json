@@ -5975,6 +5975,24 @@
    "keep_near": ""
   },
   {
+   "id": "rule-differs:obj-lb-playbook.r.a-row-copy-link-copies-the-link-page-once-published.extra-query",
+   "kind": "rule-differs",
+   "book_id": "obj-lb-playbook.r.a-row-copy-link-copies-the-link-page-once-published",
+   "part": "part-2-playbooks",
+   "target_says": "the playbook's link page (`/playbooks/<link name>/details`) when it is published and has a link name",
+   "code_does": "Copy Link on a live row copies /playbooks/<link name>/details?isArtifactPreview=true, copying the enterprise chat's Playbooks page; the title menu and Share copy the link page with nothing after it (Atlas LB-1275, QA run 2026-11-28)",
+   "source": "fe:data/playbookAccess.ts \"export const listDetailsUrl = (uniqueName: string) => `${detailsUrl(uniqueName)}?isArtifactPreview=true`\"",
+   "severity": "normal",
+   "slice": "slice.lb-1275-row-copy-link-plain",
+   "feature": "feat.playbooks-list.scope.row-menu",
+   "level": "",
+   "status": "confirmed",
+   "reason": "read on origin/main 2026-11-28: copyRowLink calls copyPlaybookListLink, which adds ?isArtifactPreview=true; no PM answer asks for it and the link page reads only the name",
+   "found_by": "lb-qa-run 2026-11-28 (qa.flow.playbooks-list.copy-link-published-row)",
+   "hint": "",
+   "keep_near": ""
+  },
+  {
    "id": "rule-differs:obj-lb-playbook.r.a-row-download-gives-a-non-owner-the-published-version",
    "kind": "rule-differs",
    "book_id": "obj-lb-playbook.r.a-row-download-gives-a-non-owner-the-published-version",

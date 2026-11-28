@@ -199,7 +199,7 @@ describe("a row's Copy Link (obj-lb-playbook.r.a-row-copy-link-copies-the-link-p
   }
   it("copies a published playbook's link page", async () => {
     const r = await copied({ playbook_key: 'nda', status: 'live', unique_name: 'nda-x1y2z3' })
-    expect(r.url).toBe(`https://clavia.example${appBase()}/playbooks/nda-x1y2z3/details?isArtifactPreview=true`)
+    expect(r.url).toBe(`https://clavia.example${appBase()}/playbooks/nda-x1y2z3/details`)
     expect(r.ok).toBe(true)
     expect(r.said).toEqual(['Link copied.'])
   })
