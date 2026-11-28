@@ -1536,8 +1536,9 @@
  ================================================================ */
 .main {
   /* the docked artifact takes 70% by default (LB-525, Apoorva's width), the chat keeping at
-     least the 360px the split's drag keeps; a dragged width (Shell, ArtifactPanel) wins */
-  --artifact-w: min(70%, calc(100% - 360px));
+     least the 360px the split's drag keeps, beside the 7px split (LB-1410); a dragged width
+     (Shell, ArtifactPanel) wins */
+  --artifact-w: min(70%, calc(100% - 367px));
   display: grid;
   grid-template-columns: minmax(0, 1fr) 0 0;
   transition: grid-template-columns 260ms var(--ease);
@@ -1638,7 +1639,8 @@
 }
 .deck-view[data-kind="deck"] .deck-body[data-strip="closed"] { grid-template-columns: 0 minmax(0, 1fr); }
 @media (max-width: 1000px) {
-  .main[data-artifact="open"] { grid-template-columns: 0 minmax(0, 1fr); }
+  /* three tracks, as above: the split and the panel keep their columns 2 and 3 (LB-1170) */
+  .main[data-artifact="open"] { grid-template-columns: 0 0 minmax(0, 1fr); }
 }
 .deck-top-actions .icon-btn { position: relative; }
 .artifact-shell { display: grid; grid-template-columns: minmax(0, 1fr); min-height: 0; }

@@ -4,7 +4,7 @@ import { useEffect } from 'react'
 import { useLocation } from 'react-router-dom'
 import { useArtifactStore } from '@/clavia/artifact/artifactStore'
 import ArtifactViewer from '@/clavia/artifact/ArtifactViewer'
-import { dragSplit } from '@/clavia/shared/splitDrag'
+import { SPLIT_W, dragSplit } from '@/clavia/shared/splitDrag'
 
 /** The panel in the main grid, and the split before it that resizes it. */
 export default function ArtifactPanel() {
@@ -26,6 +26,8 @@ export default function ArtifactPanel() {
     dragSplit(e, main, {
       move: (w) => main.style.setProperty('--artifact-w', `${w}px`),
       end: (w) => setWidth(w),
+      // the split is a 7px column of its own, so the conversation keeps 360 beside it (LB-1410)
+      gutter: SPLIT_W,
     })
   }
 
