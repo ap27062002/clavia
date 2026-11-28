@@ -62,14 +62,28 @@ function rdParts(pills) {
    that mean compare. One of the two may be missing from the pills and
    named in the sentence instead, which is the usual way people write
    it: "redline this against the SaaS playbook". */
+/* The words are enough. "Redline this against our playbook" says
+   exactly what is wanted, and an agent that answers something else
+   because nothing was attached has decided the sentence was not
+   serious. What is missing is not a reason to give up — it is the
+   first question.
+
+   So the intent is read from the sentence, and whatever it does not
+   carry is asked for: which document, which playbook. Both still
+   come free when they were attached, which is the common case. */
 function rdIsAsk(prompt, pills) {
   const { docs, pbs } = rdParts(pills);
-  if (!docs.length) return null;
   const named = pbs[0] || rdPlaybooks().find(b =>
     new RegExp('\\b' + b.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').split(/\s+/)[0] + '\\b', 'i').test(prompt));
-  if (!named) return null;
-  if (!RD_WORDS.test(prompt) && !pbs.length) return null;
-  return { doc: docs[0], docs, pb: named };
+
+  /* attached and named: nothing to ask, go */
+  if (docs.length && named) return { doc: docs[0], docs, pb: named };
+
+  /* otherwise the words have to mean it, and mean it about a playbook
+     — "redline this" alone could be a hundred things */
+  const says = RD_WORDS.test(prompt) && /playbook|position|our paper|our terms/i.test(prompt);
+  if (!says) return null;
+  return { doc: docs[0] || null, docs, pb: named || null, needs: true };
 }
 
 /* ── which of the five this stands in for ────────────────────────
@@ -709,7 +723,62 @@ function rdMappingArtifact(doc, pb, F, onSettle) {
 }
 
 /* ── the turn ─────────────────────────────────────────────────── */
+/* ── the two halves, asked for ───────────────────────────────────
+   "Redline this against our playbook" with nothing attached is a
+   complete instruction with two blanks in it. Filling them is two
+   questions, not a shrug. */
+function rdGather(prompt, ask) {
+  const rows = (typeof RP_ROWS !== 'undefined' ? RP_ROWS : []);
+
+  const askDoc = (then) => {
+    if (ask.doc) return then();
+    /* the repository, newest first, and the way to anything else */
+    const recent = rows.slice(0, 5);
+    rdPick({
+      title: 'Which document should I mark up?',
+      body: 'From the repository, most recently filed first — or add one with + and ask again.',
+      options: recent.map(r => ({ label: r[1], note: `${r[4]} · ${r[3]}` })),
+      note: (i) => `Marking up ${recent[i][1]}.`,
+      onPick: (i) => { ask.doc = recent[i][1]; ask.docs = [ask.doc]; then(); },
+    });
+  };
+
+  const askPb = (then) => {
+    if (ask.pb) return then();
+    const all = rdPlaybooks();
+    /* once the document is known it can suggest, rather than listing
+       four playbooks and leaving the reading to the person */
+    const guess = (() => {
+      const rev = rdReviewFor(ask.doc, { id: '' });
+      const A = (typeof JV_REVIEWS !== 'undefined' && JV_REVIEWS[rev.id]) || null;
+      return all.find(b => b.id === A?.classification?.id);
+    })();
+    const order = guess ? [guess, ...all.filter(b => b.id !== guess.id)] : all;
+    rdPick({
+      title: 'Which playbook should I read it against?',
+      body: guess
+        ? `It reads like ${/^[aeiou]/i.test(guess.name) ? 'an' : 'a'} “${guess.name}”, so that is first.`
+        : 'One of yours.',
+      options: order.map((b, i) => ({
+        label: b.name,
+        note: i === 0 && guess ? 'What the document looks like' : (b.description || '').slice(0, 90),
+      })),
+      note: (i) => `Against the ${order[i].name} playbook.`,
+      onPick: (i) => { ask.pb = order[i]; then(); },
+    });
+  };
+
+  askDoc(() => askPb(() => rdTurn(prompt, { ...ask, needs: false })));
+}
+
 function rdTurn(prompt, ask) {
+  /* ── what it was not given ──────────────────────────────────
+     Asked before anything else, because there is nothing to read
+     back until both halves exist. The document first: a playbook
+     chosen for an unknown document is a guess, and the document is
+     what tells it which playbook to suggest. */
+  if (ask.needs && (!ask.doc || !ask.pb)) return rdGather(prompt, ask);
+
   let pb = ask.pb;
   const doc = ask.doc;
 
