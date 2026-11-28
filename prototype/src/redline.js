@@ -124,6 +124,51 @@ const RD_HELD = {
   none: 'the playbook does not cover it',
 };
 
+/* ── what a change here does over there ──────────────────────────
+   Clauses are not independent, and a redline that fixes one and
+   leaves its twin inconsistent is worse than no redline. The
+   dependency is written down in the document itself: §10
+   Indemnification says it is "subject to Section 9 (Limitation of
+   Liability)", so moving the cap in §9 moves what the indemnity is
+   worth, whether or not anybody meant it to.
+
+   A lawyer carries these in their head and conforms them without
+   being asked. An agent has to find them, and the finding is cheap:
+   the cross-references are in the text. What it must not do is
+   change the other clause quietly — a conforming change nobody
+   asked for is still a change nobody asked for. So it is named,
+   beside the change that causes it.
+------------------------------------------------------------------ */
+function rdRipples(F) {
+  if (!F) return [];
+  const clauses = F.A?.clauses || [];
+  const changing = new Set(F.must.map(c => c.n));
+  const byN = new Map(clauses.map(c => [c.n, c]));
+  const out = [];
+  for (const c of clauses) {
+    const refs = [...new Set([...String(c.text || '').matchAll(/Section (\d+)/g)].map(m => +m[1]))];
+    for (const n of refs) {
+      /* only where the thing referred to is actually moving */
+      if (!changing.has(n) || n === c.n) continue;
+      const on = byN.get(n);
+      if (!on) continue;
+      const had = out.find(x => x.n === c.n);
+      /* one clause can hang off two others — it is still one clause
+         that moves, so they are gathered rather than counted twice */
+      if (had) { had.on.push(on); continue; }
+      out.push({ n: c.n, heading: c.heading, on: [on] });
+    }
+  }
+  for (const r of out) {
+    const names = r.on.map(o => o.heading || 'Section ' + o.n);
+    r.onHeading = names.join(' and ');
+    r.why = `${r.heading || 'Clause ' + r.n} is written subject to ${r.onHeading}, `
+      + `which I am changing. Whatever ${r.on.length > 1 ? 'those become' : 'that becomes'} `
+      + 'is what this is worth.';
+  }
+  return out;
+}
+
 /* ── where it cannot be sure ──────────────────────────────────────
    "Say so when unsure" is decoration unless unsure is defined. Two
    kinds are visible in the document itself, and both are failure modes
@@ -245,6 +290,7 @@ function rdFindings(review, push) {
   out.push = push || 'fallback';
   out.missing = A.missing || [];
   out.unsure = rdUnsure(A);
+  out.ripples = rdRipples(out);
   out.rules = A.playbook_rules
     || ((typeof rdPlaybooks === 'function' ? rdPlaybooks() : [])
         .find(b => b.id === A.playbook?.id)?.clauses || []).length;
@@ -882,6 +928,10 @@ function rdTurn(prompt, ask) {
         count: F ? `${F.must.length} below the line` : '' },
       { source: 'skill', query: 'Drafted changes for the ones that cannot be signed',
         count: F ? `${F.must.length + F.missing.length} clauses` : 'applied' },
+      /* the clauses that move because something else moved */
+      { source: 'think', query: 'Checked what those changes touch elsewhere',
+        count: F ? (F.ripples.length
+          ? `${F.ripples.length} knock-on${F.ripples.length === 1 ? '' : 's'}` : 'nothing else') : '' },
     ], (m) => {
       m.text = rdSay(doc, pb, F);
       m.artifact = rdDoc(doc, pb, review, F?.push);
@@ -946,6 +996,88 @@ function rdMapping(F, pb, fix) {
   return { pairs, rows, spare, none, many };
 }
 
+/* ── the marked-up document ───────────────────────────────────
+   One editable document, built from the review's own clauses, with
+   the playbook's wording struck in and theirs struck out. The blocks
+   carry markup, so <del> and <ins> survive editing — which is what
+   makes this a redline you can work on rather than a picture of one.
+
+   Only what the posture says must change is marked up. Everything
+   else keeps their words and carries the reason it was left: within
+   fallback, already at our position, better than our position, off
+   the ladder, moving with another change, or not placed at all.
+
+   (Lost for six commits in the gated-turn rewrite, when a slice that
+   replaced the turn took this with it. The answer still read
+   correctly, which is why nobody noticed.)
+------------------------------------------------------------------ */
+function rdDoc(doc, pb, review, push) {
+  const A = (typeof JV_REVIEWS !== 'undefined' && JV_REVIEWS[review.id]) || null;
+  const id = 'rd-' + review.id + '-' + pb.id + '-' + (push || 'fallback');
+  if (typeof ARTIFACTS === 'undefined') return null;
+  if (ARTIFACTS[id]) return id;
+
+  const esc = (t) => String(t == null ? '' : t)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  /* the review holds each clause as segments: kept text, struck text,
+     and what we put in its place */
+  const line = (c) => {
+    const segs = (c.segments || []).length ? c.segments : [['t', c.text || '']];
+    return segs.map(([k, t]) => k === 'del' ? `<del>${esc(t)}</del>`
+      : k === 'ins' ? `<ins>${esc(t)}</ins>` : esc(t)).join('');
+  };
+
+  const F = rdFindings(review, push);
+  const must = new Set((F?.must || []).map(c => c.n));
+  const could = new Map((F?.could || []).map(c => [c.n, c]));
+  const held = new Map((F?.held || []).map(x => [x.c.n, x.why]));
+  const unsure = new Map((F?.unsure || []).map(u => [u.n, u]));
+  const ripple = new Map((F?.ripples || []).map(r => [r.n, r]));
+
+  const blocks = [{ t: 'meta', v: `Marked up against the ${esc(pb.name)} playbook` }];
+  for (const c of (A?.clauses || [])) {
+    if (c.heading) blocks.push({ t: 'h2', v: esc(c.heading) });
+    blocks.push({ t: 'p', v: must.has(c.n) ? line(c) : esc(c.text || '') });
+
+    if (could.has(c.n)) {
+      blocks.push({ t: 'meta', v: 'Within fallback \u2014 left as it is. We would rather have: '
+        + esc((could.get(c.n).need || '').slice(0, 160)) });
+    } else if (held.has(c.n)) {
+      const why = held.get(c.n);
+      blocks.push({ t: 'meta', v: why === RD_HELD.better
+        ? 'Better than our starting position \u2014 left exactly as it is. '
+          + 'Changing it would hand something back.'
+        : 'Left alone \u2014 ' + esc(why) + '.' });
+    }
+    /* the knock-on sits with the clause it lands on, and that clause
+       is not quietly conformed: a change nobody asked for is still a
+       change nobody asked for */
+    if (ripple.has(c.n)) {
+      blocks.push({ t: 'meta', v: 'Moves with another change \u2014 '
+        + esc(ripple.get(c.n).why) + ' Not changed here; read the two together.' });
+    }
+    /* the doubt sits with the clause it is about, not in a preamble
+       nobody reads */
+    if (unsure.has(c.n)) {
+      const u = unsure.get(c.n);
+      blocks.push({ t: 'meta', v: 'Not sure \u2014 ' + esc(u.why) + ' ' + esc(u.settle) });
+    }
+  }
+  for (const m of (A?.missing || [])) {
+    blocks.push({ t: 'h2', v: esc(m.heading) + ' \u2014 not in this document' });
+    blocks.push({ t: 'p', v: `<ins>${esc(m.need || '')}</ins>` });
+  }
+  if (blocks.length === 1) blocks.push({ t: 'p', v: esc(doc) });
+
+  ARTIFACTS[id] = {
+    id, kind: 'doc', ext: 'docx',
+    name: String(doc).replace(/\.\w+$/, '') + ' \u2014 redlined',
+    sub: `Against ${pb.name}`,
+    versions: [{ name: 'Marked up', when: 'Just now', by: 'Clavia', blocks }],
+  };
+  return id;
+}
+
 function rdSay(doc, pb, n) {
   if (!n) return `Marked up ${doc} against the ${pb.name} playbook.`;
   /* at the landing zone a marked-up clause is one we cannot sign; at
@@ -998,5 +1130,14 @@ function rdSay(doc, pb, n) {
     ? ' Drafted to our starting position, as asked.'
     : n.push === 'walkaway' ? ' Drafted only as far as clears our red line, as asked.'
     : ' Drafted to our fallback, as asked.';
-  return s1 + how + s2a + s2 + s3;
+  /* what a lawyer would say last and mean most: what else moved */
+  const rp = n.ripples || [];
+  const s4 = rp.length
+    ? ` ${rp.length === 1 ? 'One clause moves' : rp.length + ' clauses move'} with `
+      + `${rp.length === 1 ? 'that change' : 'those changes'} \u2014 `
+      + `${rp.map(r => r.heading || 'clause ' + r.n).join(', ')}, written subject to `
+      + `${[...new Set(rp.map(r => r.onHeading))].join('; ')}. `
+      + 'I have not touched them; they are flagged where they sit.'
+    : '';
+  return s1 + how + s2a + s2 + s3 + s4;
 }
