@@ -2,7 +2,7 @@
 # Run a set of checks in an AI Factory sandbox and write .loop/<out>.json.
 #
 #   bash .claude/lb-loops/scripts/sandbox-checks.sh <out> <check>...
-#   checks: book (build.py + check.py on prd/), types (tsc -b), lint (oxlint), tests (vitest run), build (vite build)
+#   checks: book (build.py + check.py on prd/), types (tsc -b), lint (oxlint on the app files this run changed), tests (vitest run), build (vite build)
 #   -> {"green": bool, "<check>": bool, ..., "failed": "<the first failed check and its log tail>", "flaky": "<test files that failed once and passed alone>"}
 #
 # Runs sandbox-setup.sh first when the sandbox was replaced (no .loop/setup.json). Each check runs in
@@ -20,7 +20,9 @@ cmd_for() {
   case "$1" in
     book)  echo "python3 .claude/skills/write-prd/book/scripts/build.py prd && python3 .claude/skills/write-prd/book/scripts/check.py prd" ;;
     types) echo "cd app && tsc -b" ;;
-    lint)  echo "cd app && oxlint" ;;
+    # only the app files this run changed: main carries lint errors of its own, and a run must not
+    # go red on them or "fix" files it never touched
+    lint)  echo 'git fetch -q origin main 2>/dev/null; f=$(git diff --name-only --diff-filter=ACMR origin/main...HEAD -- "app/src/*.ts" "app/src/*.tsx" | sed "s#^app/##"); if [ -z "$f" ]; then echo "no changed app files to lint"; else cd app && oxlint $f; fi' ;;
     tests) echo "cd app && vitest run" ;;
     build) echo "cd app && vite build" ;;
     *) return 1 ;;
