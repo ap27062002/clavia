@@ -26,7 +26,7 @@ old_ids: []
 
 ## 1. What it does
 Not built yet (`ours: no-code-yet`). A person in Slack opens Clavia's request form, from Slack's
-create shortcut or from the Fill in the request form option Clavia offers
+create shortcut or from the form link Clavia gives in its sentence
 (legal-request.offer-two-ways-to-ask). The form is drawn by Slack. It first asks what the person
 needs, with two choices, Ask legal a question and Get a contract drafted or reviewed, and then shows
 that kind's fields. Opening it writes nothing. Submitting it is legal-request.submit-slack-form.
@@ -34,7 +34,7 @@ that kind's fields. Opening it writes nothing. Submitting it is legal-request.su
 ## 2. Rules
 
 #### legal-request.open-slack-form.r.opens-from-the-shortcut-or-the-option · The form opens from Slack's create shortcut or from Clavia's option
-**When** a person picks Clavia's request form from Slack's create shortcut, or presses Fill in the request form under Clavia's two options, **the system shall** open the Slack request form for that person.
+**When** a person picks Clavia's request form from Slack's create shortcut, or follows the form link in Clavia's two options or in its ask for what is missing, **the system shall** open the Slack request form for that person.
 
 ```rule
 id: legal-request.open-slack-form.r.opens-from-the-shortcut-or-the-option
@@ -53,29 +53,33 @@ sources:
 ```
 
 How it looks: Slack's shortcut menu lists the form as Create request, and the form opens as a Slack
-pop-up titled the same, with Cancel and Submit at its foot (proto:slack-v2/slack.html "Create request"). The button under
-Clavia's two options reads Fill in the request form, her words; the prototype's shorter label is
-not taken.
+pop-up titled the same, with Cancel and Submit at its foot (proto:slack-v2/slack.html "Create request"). Since
+2026-11-28 Clavia offers the form as a link in its sentence, not a button
+(dec.2026-11-28.four-slack-messages-are-plain); how a link opens a Slack pop-up is
+legal-request.open-slack-form.r.how-a-form-link-opens-the-form.
 
-#### legal-request.open-slack-form.r.a-loading-step-first · The form shows a loading step while it opens
-**When** a person opens the Slack request form, **the system shall** first show a loading step, "Opening the form · One moment, the form is on its way.", until the form itself is shown.
+#### legal-request.open-slack-form.r.how-a-form-link-opens-the-form · How the form link in Clavia's sentence opens the Slack form
+**When** a person follows the form link in one of Clavia's plain Slack messages, **the system shall** open the Slack request form for them, carrying the thread the message is in, as the open question decides.
 
 ```rule
-id: legal-request.open-slack-form.r.a-loading-step-first
+id: legal-request.open-slack-form.r.how-a-form-link-opens-the-form
 ears: event
-uses: [legal-request.f.where]
-cases: [outside-value]
+uses: [legal-request.f.source]
+cases: [outside]
 states: []
-status: decided
-decision: dec.2026-10-27.pm-is-the-reference
-questions: []
+status: unknown
+decision: none
+questions: [q.legal-request-slack-how-a-form-link-opens-the-form]
+level: edge
 feature: feat.intake-channels.scope.the-slack-form
-examples: [legal-request.open-slack-form.x.priya-waits-for-the-form]
-proofs: [proof.the-slack-form-shows-its-loading-step]
+examples: [legal-request.open-slack-form.x.priya-follows-the-form-link]
+proofs: []
 sources:
-  - pm:request-2026-11-28-slack-message-formats.md "2. The form has a loading step:"
-  - pm:request-2026-11-28-slack-message-formats.md "Opening the form · One moment, the form is on its way."
+  - pm:request-2026-11-28-slack-message-formats.md "just give the hyperlink in the text for the from."
 ```
+
+Slack opens a pop-up form from a button or a shortcut, not from a link in a message's text, so the
+link needs a way in that engineering names.
 
 #### legal-request.open-slack-form.r.it-first-asks-what-the-person-needs · The form first asks what the person needs, with two choices
 **When** the form opens, **the system shall** first ask what the person needs, with two choices: Ask legal a question, and Get a contract drafted or reviewed.
@@ -296,17 +300,17 @@ proof: none
 ```
 
 ```example
-id: legal-request.open-slack-form.x.priya-waits-for-the-form
-rules: [legal-request.open-slack-form.r.a-loading-step-first]
-case: outside-value
+id: legal-request.open-slack-form.x.priya-follows-the-form-link
+rules: [legal-request.open-slack-form.r.how-a-form-link-opens-the-form]
+case: outside
 states: []
 given:
-  - Slack is connected, and Priya is in the workspace
-when: Priya picks Clavia's request form from Slack's create shortcut
+  - Clavia asked Priya in #deal-acme for what her NDA request is missing, with the form as a link in its sentence
+when: Priya follows the link
 then:
-  - Slack shows "Opening the form · One moment, the form is on its way." and then the form asking What do you need?
-  - read back: the form opens for Priya, and nothing is written
-proof: proof.the-slack-form-shows-its-loading-step
+  - the Slack request form opens for Priya, and the request it makes answers in the #deal-acme thread
+  - read back: the request-created message is in the #deal-acme thread
+proof: none
 ```
 
 ## 4. Ripple
@@ -377,4 +381,18 @@ level: main
 who: the PM, Nishtha Sharma
 status: answered
 answer: the first option, Nishtha Sharma on 2026-11-21 - pm:answers.md "anybody in the connected workspace, matched to a user by address as on every doorway, and kept as a name and an address when no user has it". Carried by dec.2026-11-21.anybody-in-the-workspace-may-use-the-form
+```
+
+```question
+id: q.legal-request-slack-how-a-form-link-opens-the-form
+blocks: [legal-request.open-slack-form.r.how-a-form-link-opens-the-form]
+ask: Since 2026-11-28 Clavia offers the Slack form as a link in its sentence. Slack opens its pop-up forms from a button or a shortcut, not from a link in text. How does the link open the form?
+options: [a Slack link that starts Clavia's Create request shortcut in that conversation, carrying the thread | a link to Clavia's New Request page in the browser, for a person who can sign in | a link that makes Clavia post a one-off message with an Open form button]
+recommended: a Slack link that starts Clavia's Create request shortcut in that conversation, carrying the thread
+default_if_no_answer: a Slack link that starts Clavia's Create request shortcut in that conversation, carrying the thread
+door: two-way
+level: edge
+who: engineering
+status: open
+answer: none
 ```

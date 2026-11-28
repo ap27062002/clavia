@@ -14,7 +14,7 @@ Each line names where its words come from. The action's own page is [part-4-requ
 
 - **Who may:** Channel (`actor.channel`).
 - **Started from:** the action Read a channel ask, say what it is, and wait for the person to let it stand.
-- **Its own rules:** 6 (4 decided, 2 unknown).
+- **Its own rules:** 5 (3 decided, 2 unknown).
 - **Linked things it reaches:** 0 rows. **People part way through:** 0 rows.
 
 ## 1. What it does
@@ -34,11 +34,6 @@ taken, as in Slack, with the sender kept as a name and an address only (dec.2026
 **When** an ask is read, **the system shall** take the sender's email address from the channel and match it to a platform user with that address, and **shall**, when no user has it, still take the ask with the sender kept as a name and an address only.
 - Status: decided.
 - Example legal-request.match-channel-sender.x.a-sender-with-no-user: Given the Slack guest Dan gives dan@partner.example, and no platform user has that address. When Dan tags the app with "please review this NDA" and lets the reading stand. Then the ask is taken, and the sender is kept as Dan, dan@partner.example, with no user key; read back: the new request's Submitted by shows Dan and dan@partner.example.
-
-#### legal-request.match-channel-sender.r.the-requester-is-shown-by-name · The requester is shown by their name everywhere, never their Slack handle
-**When** a request is raised from Slack, by a message or by the Slack form, **the system shall** show the requester by their name, the matched user's name or else the name Slack gives for them, wherever the request names its requester, and **shall never** show their Slack handle in its place.
-- Status: decided.
-- Example legal-request.match-channel-sender.x.priya-is-named-not-handled: Given Priya Shah's Slack handle is priyas, and she uses the app as Priya Shah. When Priya raises RQ-2160 from the Slack form. Then RQ-2160 names its requester Priya Shah on the Intake list, on its page and in Clavia's Slack messages; read back: nowhere does RQ-2160 show priyas.
 
 #### legal-request.match-channel-sender.r.how-the-address-is-found · The address is asked of the channel for the sender
 **When** the sender is a Slack or Teams handle, **the system shall** ask that channel for the handle's email address, and **shall** keep the sender as a name only when the channel gives no address.

@@ -141,7 +141,7 @@ fields (counterparty, address, paper, template, the ask's words) are not shown, 
 label is not used.
 
 #### legal-request.post-request-created-message.r.the-only-message-with-an-action · It is the only message in the thread with an action on it
-**When** the request-created message is posted, **the system shall** put the one action of the thread on it, the link to the requester view, and **shall** put no action on any message Clavia posts in that thread after it; the two options and the confirm before it keep their own buttons.
+**When** the request-created message is posted, **the system shall** put the one action of the thread on it, the link to the requester view, and **shall** put no action on any message Clavia posts in that thread after it; the two options and the confirm before it keep their own buttons in Teams, and in Slack have none since 2026-11-28, offering the form as a link and asking for a typed yes or no (dec.2026-11-28.four-slack-messages-are-plain).
 
 ```rule
 id: legal-request.post-request-created-message.r.the-only-message-with-an-action

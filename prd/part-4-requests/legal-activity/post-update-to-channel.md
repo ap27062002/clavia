@@ -100,7 +100,7 @@ sources:
 ```
 
 #### legal-activity.post-update-to-channel.r.one-line-and-one-sentence · Each update is one plain line, with no bold
-**When** an update is posted in the Slack thread, **the system shall** write it as one plain line, with no bold and no second sentence: RQ-<n> is now with <the lawyer's first name>. when a lawyer takes it on; RQ-<n> is now in progress with <the lawyer's first name>. at any working stage; RQ-<n> is completed. when it is Signed, Answered, Sent or Notice Sent; and RQ-<n> was cancelled. when it is cancelled.
+**When** a step of the request is to reach the requester's Slack thread, **the system shall** post one plain line for it, bold-free, one sentence long and naming no request number in that thread, whose words Clavia picks: a lawyer taking it on reads as that lawyer, by first name, having picked it up; any working stage as them working on it; Signed, Answered, Sent or Notice Sent as the request being done; and a cancel as it being cancelled. For example: Grace has picked this up.; Grace is working on it now.; Good news, this is done.; This has been cancelled.
 
 ```rule
 id: legal-activity.post-update-to-channel.r.one-line-and-one-sentence
@@ -109,30 +109,33 @@ uses: [legal-activity.f.what, legal-request.f.status, legal-request.f.assignee-n
 cases: [outside-value]
 states: []
 status: decided
-decision: dec.2026-11-21.every-requester-view-update-goes-to-the-thread
+decision: dec.2026-11-28.plain-chat-messages-read-like-a-person
 questions: [q.legal-activity-channel-every-requester-view-update-goes-out]
 examples: [legal-activity.post-update-to-channel.x.sam-picks-up-rq-2140]
 proofs: [proof.a-slack-update-is-one-plain-line]
 sources:
   - pm:request-2026-11-28-slack-message-formats.md "6. Status updates are one plain line with no bold (LB-1096, reported live):"
-  - pm:request-2026-11-28-slack-message-formats.md "RQ-123 is now with Grace."
-  - pm:request-2026-11-28-slack-message-formats.md "RQ-123 is now in progress with Grace."
   - pm:request-2026-11-28-slack-message-formats.md "Signed, Answered, Sent or Notice Sent:"
-  - pm:request-2026-11-28-slack-message-formats.md "RQ-123 was cancelled."
+  - pm:request-2026-11-28-slack-message-formats.md "Grace has picked this up."
+  - pm:request-2026-11-28-slack-message-formats.md "Grace is working on it now."
+  - pm:request-2026-11-28-slack-message-formats.md "Good news, this is done."
+  - pm:request-2026-11-28-slack-message-formats.md "This has been cancelled."
+  - pm:answers.md "All 13, in a natural, human tone, and the request number is dropped inside the request's own thread"
   - pm:answers.md "every update the requester view shows is posted in the thread, as one line and at most one sentence, with no confirm"
   - proto:slack-v3/message-formats.md "Status changes are one plain line, with no bold."
+  - pm:request-2026-11-28-slack-message-formats.md "also the messages I am saying are just exmaples not to be taken ltierally."
 ```
 
-How it looks in Slack: a plain message, with no box and no button. Her list of 2026-11-28 replaces
-the earlier words, a bold line and a sentence under it (Sam has picked this up; In progress, then
-Sam is working on it.), from her 2026-11-21 words "one line saying what happened, plus at most one
-plain sentence". A move back to New or Intake is
-legal-activity.post-update-to-channel.r.back-in-the-queue-with-its-reason. Teams and mail keep their
-own words (legal-activity.post-update-to-channel.r.every-requester-view-update-goes-to-teams,
-legal-activity.post-update-to-channel.r.an-update-email-is-one-line-and-one-sentence).
+How it looks in Slack: a plain message, with no box and no button. Her list and her rewrite of
+2026-11-28 (dec.2026-11-28.plain-chat-messages-read-like-a-person) replace, in turn, the bold line
+and sentence of her 2026-11-21 words and then lines naming the request number, such as RQ-2140 is now
+with Sam. A move back to New or Intake is
+legal-activity.post-update-to-channel.r.back-in-the-queue-with-its-reason. Teams takes the same
+words (legal-activity.post-update-to-channel.r.every-requester-view-update-goes-to-teams); mail keeps
+its own (legal-activity.post-update-to-channel.r.an-update-email-is-one-line-and-one-sentence).
 
 #### legal-activity.post-update-to-channel.r.back-in-the-queue-with-its-reason · A move back to New or Intake posts its line, and a reason given with any move goes on the same line
-**When** a request joined to a Slack thread is moved back to New or Intake, **the system shall** post RQ-<n> is back in the queue. in the thread; and **when** a reason is given with any move, **shall** put the reason on the same line, after the words of the move.
+**When** a request joined to a Slack thread is moved back to New or Intake, **the system shall** post one short line in the thread saying it has gone back to the legal queue, with the reason on the same line when one is given; and **when** a reason is given with any other move, **shall** put the reason on the same line. For example: This has gone back to the legal queue, as it needs a senior lawyer.
 
 ```rule
 id: legal-activity.post-update-to-channel.r.back-in-the-queue-with-its-reason
@@ -148,7 +151,9 @@ examples: [legal-activity.post-update-to-channel.x.rq-2140-goes-back-to-the-queu
 proofs: [proof.a-move-back-to-the-queue-is-posted-with-its-reason]
 sources:
   - pm:request-2026-11-28-slack-message-formats.md "RQ-123 is back in the queue."
+  - pm:request-2026-11-28-slack-message-formats.md "This has gone back to the legal queue, as <reason>."
   - pm:request-2026-11-28-slack-message-formats.md "A reason given with the move goes on the same line. This is new."
+  - pm:request-2026-11-28-slack-message-formats.md "also the messages I am saying are just exmaples not to be taken ltierally."
 ```
 
 Both are new on 2026-11-28 (dec.2026-11-28.a-move-back-to-the-queue-is-posted-with-its-reason). The
@@ -428,12 +433,11 @@ sources:
   - proto:teams-v1/teams.html "is working on it."
 ```
 
-How it looks: a short message from Clavia whose first words are in bold: "Sam has picked this up";
-"In progress" with "Sam is working on it."; "Completed" with "Sam has closed this in Clavia."; and
-"Cancelled" with "This request was cancelled in Clavia."
-(proto:teams-v1/teams.html "has picked this up*"; proto:teams-v1/teams.html "has closed this in Clavia.";
-proto:teams-v1/teams.html "This request was cancelled in Clavia."). In a 1:1 chat the line also names
-the request's number. Her Teams request also listed documents and new versions legal shares, with
+Since 2026-11-28 Teams posts the Slack lines, in a person's words
+(dec.2026-11-28.plain-chat-messages-read-like-a-person, legal-activity.post-update-to-channel.r.one-line-and-one-sentence).
+In a 1:1 chat the line also names the request's number, such as RQ-2302: Sam is working on it now.
+Until then it was a short message whose first words were in bold, from the Teams prototype
+(proto:teams-v1/teams.html "has picked this up*"; proto:teams-v1/teams.html "has closed this in Clavia."). Her Teams request also listed documents and new versions legal shares, with
 the file attached; that line is not taken, as she ruled on 2026-11-25, and a shared document posts no
 update and no file (dec.2026-11-23.a-shared-document-posts-no-update). An update sent in a 1:1 chat
 also shows in the requester's Activity feed (legal-activity.notify-teams-activity-feed).
@@ -449,7 +453,7 @@ given:
   - RQ-2140 came from Priya's thread in #deal-acme and is In progress with Sam
 when: Sam moves RQ-2140 back to New, giving the reason "needs a senior lawyer"
 then:
-  - Priya's thread gets one plain line, "RQ-2140 is back in the queue. needs a senior lawyer"
+  - Priya's thread gets one plain line saying the request has gone back to the legal queue, with the reason, needs a senior lawyer, on the same line; for example: This has gone back to the legal queue, as it needs a senior lawyer.
   - read back: the thread holds that line once, with no bold
 proof: proof.a-move-back-to-the-queue-is-posted-with-its-reason
 ```
@@ -463,7 +467,7 @@ given:
   - RQ-2140 came from Priya's thread in #deal-acme
 when: Sam assigns RQ-2140 to himself and moves it to Drafting
 then:
-  - Priya's thread shows "RQ-2140 is now with Sam.", then "RQ-2140 is now in progress with Sam.", each one plain line with no bold
+  - Priya's thread shows one plain line saying Sam has picked it up, then one saying Sam is working on it, each with no bold and no request number; for example: Sam has picked this up., then Sam is working on it now.
   - read back: Priya's requester view shows the same two steps
 proof: none
 ```
@@ -520,7 +524,7 @@ given:
 when: Sam marks RQ-2140 completed
 then:
   - the status line stays on RQ-2140, and the update is posted once Slack takes posts again
-  - read back: Priya's thread shows "RQ-2140 is completed." once
+  - read back: Priya's thread shows one short line saying the request is done, once
 proof: none
 ```
 
@@ -605,8 +609,8 @@ given:
   - RQ-2302 came from Priya's post in the Teams channel Sales deals; RQ-2301 came from her Teams form
 when: Sam assigns both to himself, writes an internal note on RQ-2302, and shares a draft on RQ-2301
 then:
-  - a reply to Priya's post in Sales deals says "Sam has picked this up"
-  - Priya's 1:1 chat with Clavia gets "Sam has picked up RQ-2301", naming the request
+  - a reply to Priya's post in Sales deals says, in one plain line, that Sam has picked it up
+  - Priya's 1:1 chat with Clavia gets one plain line naming RQ-2301 and saying Sam has picked it up
   - neither Sam's note nor the draft is sent, and no file leaves the app
   - read back: RQ-2301's requester view lists the draft; Priya's chat holds no file
 proof: none

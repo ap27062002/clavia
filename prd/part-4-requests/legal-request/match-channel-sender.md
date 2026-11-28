@@ -54,28 +54,6 @@ sources:
 
 How the address is got from Slack and Teams is q.legal-request-channel-how-the-sender-is-matched.
 
-#### legal-request.match-channel-sender.r.the-requester-is-shown-by-name · The requester is shown by their name everywhere, never their Slack handle
-**When** a request is raised from Slack, by a message or by the Slack form, **the system shall** show the requester by their name, the matched user's name or else the name Slack gives for them, wherever the request names its requester, and **shall never** show their Slack handle in its place.
-
-```rule
-id: legal-request.match-channel-sender.r.the-requester-is-shown-by-name
-ears: event
-uses: [legal-request.f.submitter]
-cases: [outside-value]
-states: []
-status: decided
-decision: dec.2026-10-27.pm-is-the-reference
-questions: []
-feature: feat.intake-channels.scope.who-the-asker-is
-examples: [legal-request.match-channel-sender.x.priya-is-named-not-handled]
-proofs: [proof.a-slack-requester-is-shown-by-name]
-sources:
-  - pm:request-2026-11-28-slack-message-formats.md "3. The requester is shown by their name everywhere, not their Slack handle"
-  - pm:request-2026-11-28-slack-message-formats.md "including on form-raised requests. (LB-1095, not built)"
-```
-
-The book kept the sender as a name and an address and did not say which name; her list says it.
-
 #### legal-request.match-channel-sender.r.how-the-address-is-found · The address is asked of the channel for the sender
 **When** the sender is a Slack or Teams handle, **the system shall** ask that channel for the handle's email address, and **shall** keep the sender as a name only when the channel gives no address.
 
@@ -224,20 +202,6 @@ then:
   - it is not matched to Sam
   - read back: a request raised from it shows the address only, with no user key
 proof: none
-```
-
-```example
-id: legal-request.match-channel-sender.x.priya-is-named-not-handled
-rules: [legal-request.match-channel-sender.r.the-requester-is-shown-by-name]
-case: outside-value
-states: []
-given:
-  - Priya Shah's Slack handle is priyas, and she uses the app as Priya Shah
-when: Priya raises RQ-2160 from the Slack form
-then:
-  - RQ-2160 names its requester Priya Shah on the Intake list, on its page and in Clavia's Slack messages
-  - read back: nowhere does RQ-2160 show priyas
-proof: proof.a-slack-requester-is-shown-by-name
 ```
 
 ## 4. Ripple

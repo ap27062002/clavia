@@ -39,12 +39,41 @@ legal-request.answer-update-ask.r.the-view-in-clavia-email-and-its-link).
 ## 2. Rules
 
 #### legal-request.answer-update-ask.r.replies-with-who-has-it-and-its-status · An ask for an update is answered with who has the request and its status
-**When** the person who asked asks for an update in a thread joined to their request, **the system shall** reply in that thread with who has the request and its status.
+**When** the person who asked wants to know how their request stands, in its joined thread, **the system shall** answer there with who has the request and its status.
 
 ```rule
 id: legal-request.answer-update-ask.r.replies-with-who-has-it-and-its-status
 ears: event
 uses: [legal-request.f.assignee-name, legal-request.f.status, legal-request.f.thread]
+cases: [outside]
+states: []
+status: decided
+decision: dec.2026-11-28.plain-chat-messages-read-like-a-person
+questions: []
+examples: [legal-request.answer-update-ask.x.priya-asks-for-news]
+proofs: []
+sources:
+  - pm:request-2026-11-21-slack-form-and-updates.md "If the requester asks for an update, Clavia replies with who has the request and its status. Nothing is added to the request."
+  - pm:request-2026-11-28-slack-message-formats.md "Sam has it, and it's in progress."
+  - pm:request-2026-11-28-slack-message-formats.md "also the messages I am saying are just exmaples not to be taken ltierally."
+```
+
+How it looks, since 2026-11-28: one plain sentence, as a person would say it, such as Sam has it, and
+it's in progress., with no request number inside the request's own thread; with no lawyer on it,
+It's with legal, but nobody has picked it up yet.
+(legal-request.answer-update-ask.r.who-has-it-when-nobody-does,
+dec.2026-11-28.plain-chat-messages-read-like-a-person). In a direct message or chat with several
+requests, the sentence starts with the request number. Until then it was the line RQ-2140 · With
+Sam · Negotiation, or Unassigned in the middle. In Slack it has no box, no title and no button, since the thread already is the request
+(pm:request-2026-11-28-slack-message-formats.md "Inside the request's own thread: one plain line.").
+
+#### legal-request.answer-update-ask.r.adds-nothing · An ask for an update adds nothing to the request
+**When** the person who asked asks for an update in a joined thread, **the system shall** write nothing on the request, and **shall not** bring the ask in as a reply line.
+
+```rule
+id: legal-request.answer-update-ask.r.adds-nothing
+ears: event
+uses: [legal-activity.f.ev]
 cases: [outside]
 states: []
 status: decided
@@ -54,37 +83,7 @@ examples: [legal-request.answer-update-ask.x.priya-asks-for-news]
 proofs: []
 sources:
   - pm:request-2026-11-21-slack-form-and-updates.md "If the requester asks for an update, Clavia replies with who has the request and its status. Nothing is added to the request."
-  - proto:slack-v2/slack.html "· With"
 ```
-
-How it looks: one plain line, the request's number, who has it and its status, split by dots:
-RQ-2140 · With Sam · Negotiation. With no lawyer on it, the middle reads Unassigned
-(legal-request.answer-update-ask.r.who-has-it-when-nobody-does), her word, and not the prototype's.
-In Slack it has no box, no title and no button, since the thread already is the request
-(pm:request-2026-11-28-slack-message-formats.md "Inside the request's own thread: one plain line.").
-
-#### legal-request.answer-update-ask.r.adds-nothing · Nothing Clavia answers by itself is written on the request's Activity
-**When** Clavia answers by itself in a joined thread, an ask for an update, an ask for what the requester view does not show, or any other ask about the request it answers without legal, **the system shall** write nothing on the request's Activity, neither the ask nor its answer, and **shall not** bring the ask in as a reply line.
-
-```rule
-id: legal-request.answer-update-ask.r.adds-nothing
-ears: event
-uses: [legal-activity.f.ev]
-cases: [outside]
-states: []
-status: decided
-decision: dec.2026-11-28.nothing-clavia-answers-goes-on-activity
-questions: []
-examples: [legal-request.answer-update-ask.x.priya-asks-for-news, legal-request.answer-update-ask.x.priya-asks-what-legal-noted]
-proofs: [proof.nothing-clavia-answers-goes-on-activity]
-sources:
-  - pm:request-2026-11-21-slack-form-and-updates.md "If the requester asks for an update, Clavia replies with who has the request and its status. Nothing is added to the request."
-  - pm:request-2026-11-28-slack-message-formats.md "10. Nothing Clavia answers itself goes on Activity."
-  - pm:request-2026-11-28-slack-message-formats.md "and asks for internal information too, not only update asks."
-```
-
-Widened on 2026-11-28 from an ask for an update to everything Clavia answers by itself
-(dec.2026-11-28.nothing-clavia-answers-goes-on-activity).
 
 #### legal-request.answer-update-ask.r.reads-only-the-joined-request · It reads only the request joined to that thread
 **When** an ask for an update is answered, **the system shall** read only the one request whose thread map names that thread, and **shall** say nothing of any other request.
@@ -124,8 +123,8 @@ sources:
   - pm:answers.md "Clavia's reading decides"
 ```
 
-#### legal-request.answer-update-ask.r.who-has-it-when-nobody-does · "Who has it" is the lawyer's name or Unassigned, and the status is as legal's list names it
-**When** Clavia answers an ask for an update, **the system shall** say who has the request as the lawyer's name, or Unassigned when no lawyer has it, and give its status as legal's list names it.
+#### legal-request.answer-update-ask.r.who-has-it-when-nobody-does · Who has it is the lawyer's first name, or that nobody has picked it up yet, with the status in plain words
+**When** Clavia answers an ask for an update, **the system shall** say, in Clavia's own words, who has the request by the lawyer's first name, or, when no lawyer has it, that it is with legal but nobody has picked it up yet, and give its status in plain words from the word legal's list uses. For example: Sam has it, and it's in progress.; It's with legal, but nobody has picked it up yet.
 
 ```rule
 id: legal-request.answer-update-ask.r.who-has-it-when-nobody-does
@@ -134,13 +133,16 @@ uses: [legal-request.f.assignee, legal-request.f.delegated-to, legal-request.f.s
 cases: [empty-input]
 states: []
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-11-28.plain-chat-messages-read-like-a-person
 questions: [q.legal-request-channel-who-has-it-when-nobody-does]
 examples: [legal-request.answer-update-ask.x.nobody-has-it-yet]
 proofs: []
 sources:
   - pm:request-2026-11-21-slack-form-and-updates.md "If the requester asks for an update, Clavia replies with who has the request and its status."
   - pm:answers.md "the lawyer's name or Unassigned, and the status as legal's list names it"
+  - pm:request-2026-11-28-slack-message-formats.md "It's with legal, but nobody has picked it up yet."
+  - pm:answers.md "All 13, in a natural, human tone, and the request number is dropped inside the request's own thread"
+  - pm:request-2026-11-28-slack-message-formats.md "also the messages I am saying are just exmaples not to be taken ltierally."
 ```
 
 #### legal-request.answer-update-ask.r.the-asker-and-the-deal-team-are-answered · Anybody who asks in the request's thread gets the same status line
@@ -229,11 +231,11 @@ sources:
   - pm:request-2026-11-23-what-clavia-shares-in-slack.md "If someone asks for confidential info in intake then they will get a message to view in clavia"
 ```
 
-Nothing is written on the request's Activity, neither the ask nor the reply (legal-request.answer-update-ask.r.adds-nothing, dec.2026-11-28.nothing-clavia-answers-goes-on-activity). What the message
+Nothing is added to the request (legal-request.answer-update-ask.r.adds-nothing). What the message
 says, and its link, is legal-request.answer-update-ask.r.what-the-view-in-clavia-message-says.
 
 #### legal-request.answer-update-ask.r.what-the-view-in-clavia-message-says · What the message to view it in Clavia says, and where its link goes
-**When** Clavia replies with the message to view it in Clavia, **the system shall** reply "This includes information that not everyone has permission to see. Open it in Clavia." with a link to the request in Clavia, where the person sees only what their permissions allow, and **shall** give the same link to an asker with no account, who signs in to see whatever they are permitted.
+**When** Clavia replies with the message to view it in Clavia, in Slack or Teams, **the system shall** say, in Clavia's own words, that it cannot share that there, giving as the reason, in a channel or a chat with others, that not everyone in it may see it, and that it can be viewed in Clavia, with the words for viewing it in Clavia as the link; for example: I can't share that here, as not everyone in this chat can see it. You can view it in Clavia., or in a direct message or 1:1 chat with Clavia, I can't share that here. You can view it in Clavia.; to the request in Clavia, where the person sees only what their permissions allow, and **shall** give the same link to an asker with no account, who signs in to see whatever they are permitted.
 
 ```rule
 id: legal-request.answer-update-ask.r.what-the-view-in-clavia-message-says
@@ -242,7 +244,7 @@ uses: [legal-request.f.submitter]
 cases: [outside-value]
 states: []
 status: decided
-decision: dec.2026-11-23.the-view-in-clavia-message-links-every-asker
+decision: dec.2026-11-28.plain-chat-messages-read-like-a-person
 questions: [q.legal-request-channel-what-the-view-in-clavia-message-says, q.legal-request-channel-the-view-in-clavia-link-for-a-sender-with-no-account]
 feature: feat.intake-channels.scope.what-clavia-shares-in-slack
 examples: [legal-request.answer-update-ask.x.priya-asks-what-legal-noted, legal-request.answer-update-ask.x.omar-with-no-account-asks-what-legal-noted]
@@ -251,7 +253,16 @@ sources:
   - pm:request-2026-11-23-what-clavia-shares-in-slack.md "If someone asks for confidential info in intake then they will get a message to view in clavia"
   - pm:answers.md "This includes information that not everyone has permission to see. Open it in Clavia. - with a link to the request in Clavia, where the person sees only what their permissions allow"
   - pm:answers.md "View in Clavia. Now if they need to create an account they will sign in and see the whatever they are permitted."
+  - pm:request-2026-11-28-slack-message-formats.md "I can't share that here, as not everyone in this chat can see it. You can view it in Clavia."
+  - pm:answers.md "Teams too, not email"
+  - pm:request-2026-11-28-slack-message-formats.md "also the messages I am saying are just exmaples not to be taken ltierally."
 ```
+
+Until 2026-11-28 it read This includes information that not everyone has permission to see. Open it
+in Clavia. (dec.2026-11-23.the-view-in-clavia-message-links-every-asker, worded anew by
+dec.2026-11-28.plain-chat-messages-read-like-a-person). A direct message with Clavia has nobody else
+in it, so there the words drop "as not everyone in this chat can see it". The email keeps the old
+words (legal-request.answer-update-ask.r.the-view-in-clavia-email-and-its-link).
 
 The link is the same for everybody. This differs from the request-created message, which leaves the
 link out for a sender with no user (dec.2026-11-21.a-link-the-asker-cannot-open-is-left-out); her
@@ -389,9 +400,10 @@ sources:
   - proto:teams-v1/teams.html "Not assigned yet"
 ```
 
-How it looks: one line, the request's number in bold, then who has it, With Sam or Not assigned yet,
-and its status, such as "RQ-2302 · With Sam · In progress"
-(proto:teams-v1/teams.html "Not assigned yet"). An ask for what the requester view does not show
+How it looks, since 2026-11-28: the same plain sentence as in Slack
+(dec.2026-11-28.plain-chat-messages-read-like-a-person); in a 1:1 chat, where the line names the
+request, it starts with the request number, such as RQ-2302: Sam has it, and it's in progress. Until
+then it was "RQ-2302 · With Sam · In progress" (proto:teams-v1/teams.html "Not assigned yet"). An ask for what the requester view does not show
 gets the message to view it in Clavia, as in Slack
 (legal-request.answer-update-ask.r.the-same-in-teams-and-mail).
 
@@ -406,7 +418,7 @@ given:
   - RQ-2140 came from Priya's thread in #deal-acme, is assigned to Sam and is in Negotiation; Priya also has RQ-2133
 when: Priya writes "any update?" in the thread
 then:
-  - Clavia replies "RQ-2140 · With Sam · Negotiation"
+  - Clavia replies in one plain sentence that Sam has it and it is in negotiation, with no request number; for example: Sam has it, and it's in negotiation.
   - nothing is said of RQ-2133
   - read back: RQ-2140's Activity tab holds no new line
 proof: none
@@ -435,7 +447,7 @@ given:
   - RQ-2160 has no assignee and is New
 when: Priya asks "any news?" in her direct message with Clavia
 then:
-  - Clavia replies "RQ-2160 · Unassigned · New"
+  - Clavia replies, naming RQ-2160, that it is with legal but nobody has picked it up yet
   - read back: RQ-2160's Activity tab holds no new line
 proof: none
 ```
@@ -449,21 +461,21 @@ given:
   - RQ-2140 came from Priya's thread in #deal-acme
 when: Ken, who did not ask and is not on RQ-2140's deal team, writes "status?" in the thread
 then:
-  - Clavia replies with the one status line, RQ-2140 · With Sam · In progress
+  - Clavia replies with the same kind of sentence, that Sam has it and it is in progress
   - read back: RQ-2140's Activity tab gains no line from Ken's ask
 proof: none
 ```
 
 ```example
 id: legal-request.answer-update-ask.x.priya-asks-what-legal-noted
-rules: [legal-request.answer-update-ask.r.only-the-requester-view-is-said-about-a-request, legal-request.answer-update-ask.r.a-confidential-ask-is-pointed-to-clavia, legal-request.answer-update-ask.r.what-the-view-in-clavia-message-says, legal-request.answer-update-ask.r.adds-nothing]
+rules: [legal-request.answer-update-ask.r.only-the-requester-view-is-said-about-a-request, legal-request.answer-update-ask.r.a-confidential-ask-is-pointed-to-clavia, legal-request.answer-update-ask.r.what-the-view-in-clavia-message-says]
 case: outside-must-not-hold
 states: []
 given:
   - RQ-2140 came from Priya's thread in #deal-acme; Sam wrote an internal note "their cap is too low, push back"
 when: Priya writes "what does legal think of Acme's cap?" in the thread
 then:
-  - Clavia replies "This includes information that not everyone has permission to see. Open it in Clavia." with a link to RQ-2140 in Clavia, and no word of Sam's note
+  - Clavia replies that it cannot share that in the channel, as not everyone there may see it, with a link to view RQ-2140 in Clavia, and no word of Sam's note
   - read back: #deal-acme holds nothing of the note, and RQ-2140's Activity holds no new line
 proof: none
 ```
@@ -548,7 +560,7 @@ given:
   - RQ-2302 came from Priya's 1:1 chat with Clavia; Sam has it, In progress
 when: Priya uses Teams' Reply on RQ-2302's card and writes "any update?"
 then:
-  - Clavia replies in the chat "RQ-2302 · With Sam · In progress"
+  - Clavia replies in the chat, naming RQ-2302, that Sam has it and it is in progress
   - read back: RQ-2302's Activity holds no new line
 proof: none
 ```

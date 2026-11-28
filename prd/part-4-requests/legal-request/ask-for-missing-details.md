@@ -33,7 +33,10 @@ chose on 2026-11-27 that mail asks as Slack and Teams do
 it in the thread before it shows the confirm: the counterparty's name, our template or their paper,
 and whether there is a due date. Once it has them, it shows the confirm with what it was told filled
 in (legal-request.raise-from-channel.r.the-confirm-shows-title-type-and-details), and the request is
-raised only on Raise request, as before. Nothing is raised or written in the app here.
+raised only on the person's yes, as before: in Slack a typed yes since 2026-11-28
+(dec.2026-11-28.the-slack-confirm-is-a-typed-yes-or-no), in Teams Raise request. Nothing is raised or
+written in the app here. In Slack and Teams the ask is one plain message, with the form as a link in
+its sentence (dec.2026-11-28.four-slack-messages-are-plain).
 
 Nishtha Sharma chose this on a card on 2026-11-25, after asking what Clavia does with "I want to
 create an NDA". So naming a kind of agreement is a subject: "I want to create an NDA" is read as an
@@ -85,18 +88,20 @@ sources:
   - proto:teams-v1/teams.html "Before this goes to legal:"
 ```
 
-How it looks, in both Slack and Teams: one message in the thread, a reply to the post in a Teams
-channel, or in the chat itself in a direct message or 1:1 chat. A bold lead line names what Clavia
-read, the title of the confirm to come; under it the line Before this goes to legal: and the
-missing items as plain questions, who is it with, is it our paper or theirs, and the due date
-(proto:slack-v2/slack.html "who is it with"; proto:slack-v2/slack.html "is it our paper or theirs").
+How it looks, in both Slack and Teams, since 2026-11-28: one plain message in the thread, a reply to
+the post in a Teams channel, or in the chat itself in a direct message or 1:1 chat, with no box, no
+title, no bold lead line and no button, in the words a colleague would use
+(dec.2026-11-28.four-slack-messages-are-plain). It says what Clavia read and asks, in its sentences,
+for the missing items, who is it with, is it our paper or theirs, and the due date
+(proto:slack-v2/slack.html "who is it with"; proto:slack-v2/slack.html "is it our paper or theirs"),
+with the form as a link in the sentence (legal-request.ask-for-missing-details.r.the-form-instead).
+An example only: Happy to raise an NDA for you. Who is it with, is it on our paper or theirs, and is
+there a due date? You can also fill in the form, with only the word "form" as the link.
 Where the counterparty is known, the prototype names it in the paper question
 (proto:teams-v1/teams.html "is it our paper or"). The prototype asks "when do you need it"; her
 words ask whether there is a due date at all, so the question leaves room for none
 (legal-request.ask-for-missing-details.r.no-due-date-given). The prototype's other items for some
 types, the deal's value and the personal data involved, are not taken: her list is the form's.
-In Slack the message is a box, as it has a button, and its lead line is the box's short title
-(legal-request.read-channel-ask.r.which-replies-go-in-a-box).
 
 #### legal-request.ask-for-missing-details.r.what-a-contract-request-needs · What a contract request needs is what the form requires for a contract, and whether there is a due date
 **When** Clavia checks an agreement ask for what is missing, **the system shall** look for what the form requires for Get a contract drafted or reviewed, the counterparty's name, and our template or their paper (legal-request.open-slack-form.r.what-the-contract-kind-requires), and for whether there is a due date; **shall** not ask for the title, which it writes from the ask as the confirm shows it; and **shall** not ask for the form's optional counterparty address or details.
@@ -122,7 +127,7 @@ wrote from what it read (legal-request.raise-from-channel.r.the-confirm-shows-ti
 so the title is never asked.
 
 #### legal-request.ask-for-missing-details.r.the-confirm-follows-with-what-it-was-told · Once it has what is needed, Clavia shows the confirm with what it was told
-**When** the thread holds every item of legal-request.ask-for-missing-details.r.what-a-contract-request-needs, in the first ask or in the replies to Clavia's ask, **the system shall** show the confirm with what it was told filled in, as legal-request.raise-from-channel.r.the-confirm-shows-title-type-and-details describes, and **shall** raise the request only when the person who asked presses Raise request or says yes; an ask that holds every item from the start goes straight to the confirm with no ask.
+**When** the thread holds every item of legal-request.ask-for-missing-details.r.what-a-contract-request-needs, in the first ask or in the replies to Clavia's ask, **the system shall** show the confirm with what it was told filled in, as legal-request.raise-from-channel.r.the-confirm-shows-title-type-and-details describes, and **shall** raise the request only when the person who asked says yes, by typing it in Slack or by Raise request on the Teams card; an ask that holds every item from the start goes straight to the confirm with no ask.
 
 ```rule
 id: legal-request.ask-for-missing-details.r.the-confirm-follows-with-what-it-was-told
@@ -182,9 +187,11 @@ sources:
   - proto:teams-v1/teams.html "Thanks, nearly there"
 ```
 
-How it looks in the prototype: the second message's lead line reads Thanks, nearly there, then One
-more detail before it goes to legal: and the questions still open
-(proto:slack-v2/slack.html "One more detail").
+How it looks since 2026-11-28: the second message is plain too, with no box, no title and no button
+(pm:request-2026-11-28-slack-message-formats.md "Thanks, nearly there"); it thanks the person in
+its first words and asks only what is still open, with the form as a link. The prototype's bold lead
+line, Thanks, nearly there, then One more detail before it goes to legal:
+(proto:slack-v2/slack.html "One more detail"), is not taken.
 
 #### legal-request.ask-for-missing-details.r.which-template · Our template: Clavia picks the Published template that fits the ask, and names it on the confirm
 **When** the person says it is to be on our template and names none, **the system shall** work out from the ask and the replies its contract type, which side we are, its jurisdiction and its language, as Submit with AI does (legal-request.legal-intake-update-draft.r.submit-with-ai-picks-the-template-that-fits); **shall** pick, among the Published templates only, the one that fits on all four, with no map of request types to template keys; **shall** name it on the confirm; and **shall** take it as the template the first draft comes from, from its last published version, as the form does; it asks no question for it.
@@ -324,8 +331,8 @@ sources:
   - pm:answers.md "a yes from somebody other than the person who asked does not raise the request. Only the asker may let a reading stand"
 ```
 
-#### legal-request.ask-for-missing-details.r.the-form-instead · The ask carries a button to fill in the form instead
-**When** Clavia asks for what is missing in Slack or Teams, **the system shall** put one button under the ask, Fill in the form instead, which opens the request form in that thread, as the form option of the two options does (legal-request.offer-two-ways-to-ask.r.the-form-option-opens-the-form).
+#### legal-request.ask-for-missing-details.r.the-form-instead · The ask offers the form as a link in its sentence
+**When** Clavia asks for what is missing in Slack or Teams, **the system shall** offer the request form as a link in the ask's sentence, with no button, which opens the request form in that thread, as the form option of the two options does (legal-request.offer-two-ways-to-ask.r.the-form-option-opens-the-form).
 
 ```rule
 id: legal-request.ask-for-missing-details.r.the-form-instead
@@ -334,16 +341,19 @@ uses: [legal-request.f.thread]
 cases: [outside]
 states: []
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-11-28.four-slack-messages-are-plain
 questions: [q.legal-request-channel-missing-details-the-form-instead]
 level: edge
 examples: [legal-request.ask-for-missing-details.x.priya-wants-to-create-an-nda]
-proofs: []
+proofs: [proof.the-missing-details-ask-is-plain-with-a-form-link]
 sources:
   - pm:answers.md "yes: it opens the request form in that thread, as the form option of the two options does"
-  - proto:slack-v2/slack.html "Fill in the form instead"
-  - proto:teams-v1/teams.html "Fill in the form instead"
+  - pm:request-2026-11-28-slack-message-formats.md "just give the hyperlink in the text for the from."
 ```
+
+Until 2026-11-28 the form was a button under the ask, Fill in the form instead, from the prototype.
+Teams follows Slack here, as this rule holds both; the link opens the Teams form there
+(legal-request.open-teams-form).
 
 #### legal-request.ask-for-missing-details.r.mail-asks-too · A mail ask is asked for what is missing before its confirm, and the request-created email no longer asks
 **When** a mail ask is read as an agreement or a negotiation and leaves out what a contract request needs, **the system shall** ask for it before the confirm, as in Slack and Teams: as a reply-all (legal-request.reply-to-mail-ask.r.the-reply-goes-to-everyone-on-the-mail), with every missing item in one message, and with no form button, since mail has no request form; **shall** send the reading with "Reply yes to raise it as a request." only once it has them; and **shall** not ask for anything in the "request created" email (dec.2026-11-27.mail-asks-for-what-is-missing-before-its-confirm).
@@ -402,13 +412,13 @@ case: empty-input
 states: []
 given:
   - Slack is connected, the app is in #deal-acme, and Mutual NDA is the one Published template that fits an NDA on our side, under English law, in English
-when: Priya writes "@Clavia I want to create an NDA", then replies "Acme, ours", then "by Friday", then presses Raise request
+when: Priya writes "@Clavia I want to create an NDA", then replies "Acme, ours", then "by Friday", then replies yes
 then:
-  - Clavia offers no two options; it asks in one message who it is with, whether it is our paper or theirs, and whether there is a due date, with the button Fill in the form instead
-  - after "Acme, ours" it thanks her first and asks in one more message only whether there is a due date
-  - after "by Friday" it shows the confirm with Request NDA with Acme, Type NDA, Counterparty Acme, Our template Mutual NDA and Due Friday, and Raise request and Not now; it asks no question for the template
-  - nothing is raised until she presses Raise request; then RQ-2170 is raised with those values
-  - read back: the Intake list shows no Acme request before the press, and after it RQ-2170's page shows the counterparty Acme, a first draft from Mutual NDA and Friday's due date
+  - Clavia offers no two options; it asks in one plain message who it is with, whether it is our paper or theirs, and whether there is a due date, with the form as a link in the sentence and no button
+  - after "Acme, ours" it thanks her first and asks in one more plain message only whether there is a due date
+  - after "by Friday" it says in one plain message that it will raise an NDA with Acme, type NDA, on our template Mutual NDA, due Friday, and asks her to reply yes or no; it asks no question for the template
+  - nothing is raised until she replies yes; then RQ-2170 is raised with those values
+  - read back: the Intake list shows no Acme request before her yes, and after it RQ-2170's page shows the counterparty Acme, a first draft from Mutual NDA and Friday's due date
 proof: none
 ```
 
@@ -438,7 +448,7 @@ when: Lena writes "@Clavia we need an SOW with Initech on our template, no due d
 then:
   - Clavia names every Published template, since none fits, and asks which one; it asks nothing about the counterparty or the due date, as her words say them
   - Lena replies "Services Agreement", and the confirm shows Our template Services Agreement
-  - read back: the Intake list shows no Initech request until Lena presses Raise request, and then her request's page shows a first draft from Services Agreement
+  - read back: the Intake list shows no Initech request until Lena replies yes, and then her request's page shows a first draft from Services Agreement
 proof: none
 ```
 
@@ -477,10 +487,10 @@ case: who-may
 states: []
 given:
   - Clavia asked Priya in #deal-acme who her NDA is with, whose paper and the due date
-when: Ken replies "Acme, their paper, no due date", and then presses Raise request on the confirm
+when: Ken replies "Acme, their paper, no due date", and then replies yes to the confirm
 then:
-  - the confirm shows Counterparty Acme, Their paper and no due date; Ken's press raises nothing, and Clavia says only Priya can raise it
-  - read back: the Intake list shows no Acme request until Priya presses Raise request
+  - the confirm says Acme, their paper and no due date; Ken's yes raises nothing, and Clavia says only Priya can raise it
+  - read back: the Intake list shows no Acme request until Priya replies yes
 proof: none
 ```
 

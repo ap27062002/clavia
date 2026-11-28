@@ -45,10 +45,10 @@ with it. On 2026-11-24 she kept the email at words only; on 2026-11-28 Nishtha S
 file goes with legal's message on every source, so the email carries it attached
 (dec.2026-11-28.legals-file-goes-on-every-source).
 
-**Since 2026-11-28 the Slack message looks as the Slack doc shows** (prototype/slack-v3): a plain
-message headed Message from and the lawyer's name, then legal's words, with any file legal attached
-under it as a Slack file (legal-activity.send-reply-to-channel.r.whose-name-it-goes-out-under,
-legal-activity.send-reply-to-channel.r.its-files-go-with-it).
+**Since 2026-11-28 the Slack and Teams message reads like a person passing it on**: one plain
+message that says who in legal it is from and then gives legal's words, with any file legal attached under it
+(dec.2026-11-28.plain-chat-messages-read-like-a-person legal-activity.send-reply-to-channel.r.whose-name-it-goes-out-under,
+legal-activity.send-reply-to-channel.r.its-files-go-with-it). The email keeps Sam (legal):.
 
 legal-activity.legal-intake-add-note.r.a-reply-is-delivered-where-the-person-asked already says a
 reply is delivered and a note that does not @-mention the person who asked never is. This page is
@@ -106,22 +106,26 @@ uses: [legal-activity.f.who]
 cases: [outside-value]
 states: []
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-11-28.plain-chat-messages-read-like-a-person
 questions: [q.legal-request-channel-whose-name-a-reply-goes-out-under]
 examples: [legal-activity.send-reply-to-channel.x.sam-asks-for-the-draft]
 proofs: []
 sources:
   - pm:answers.md "a reply into the channel goes out as Clavia and never as the person who wrote it, with the sender's name carried in the text"
   - pm:answers.md "as the app, starting with the lawyer's name, such as"
+  - pm:request-2026-11-28-slack-message-formats.md "<first name> from legal says: <text>"
+  - pm:answers.md "Teams too, not email"
 ```
 
-How it looks in Slack, since 2026-11-28: one plain message, sent as Clavia, with no box and no
-button. Its first line is Message from and the lawyer's full name, such as Message from Sam Lee,
-then legal's words; a file legal attached shows under it as a Slack file
-(proto:slack-v3/message-formats.md "Message from Grace Coleman"; proto:slack-v3/message-formats.md "any file legal attached shows under it as a Slack file").
-The name still starts the message, as her answer asks; the heading is Nishtha Sharma's card answer
-of 2026-11-28 (pm:request-2026-11-28-slack-message-formats.md "it is posted under"). Teams and the
-email keep the name at the start of the text, such as Sam (legal):, as before.
+How it looks in Slack and Teams, since 2026-11-28: one plain message, sent as Clavia, with no box and
+no button, that starts by saying who in legal it is from, by first name, and then gives legal's
+words as written; for example: Sam from legal says: which entity signs for Acme?. Clavia chooses the
+lead-in words (dec.2026-11-28.plain-chat-messages-read-like-a-person); a file legal attached shows under it
+(pm:request-2026-11-28-slack-message-formats.md "<first name> from legal says: <text>",
+dec.2026-11-28.plain-chat-messages-read-like-a-person). The name still starts the message, as her
+answer asks. Before, Slack had a heading, Message from and the lawyer's name (her card answer of
+2026-11-28, pm:request-2026-11-28-slack-message-formats.md "it is posted under"), and Teams started
+with Sam (legal):. The email keeps Sam (legal):, from its template.
 
 This is feat.intake-channels.scope.a-channel-reply-comes-from-clavia, Apoorva Ankit's answer on LB-953.
 
@@ -678,9 +682,9 @@ sources:
   - pm:request-2026-11-25-form-from-a-channel.md "Channel thread too"
 ```
 
-How it looks: one message, sent as Clavia, its text starting with the lawyer's name, such as Sam
-(legal):, then legal's words, as legal-activity.send-reply-to-channel.r.whose-name-it-goes-out-under
-says for every channel. The Teams prototype's bold title line naming the lawyer above the words is not
+How it looks: one message, sent as Clavia, saying it is from Sam of legal and then giving legal's words, as
+legal-activity.send-reply-to-channel.r.whose-name-it-goes-out-under says for Slack and Teams since
+2026-11-28. The Teams prototype's bold title line naming the lawyer above the words is not
 taken: it contradicts that earlier decision, and by her ruling of 2026-11-25 the earlier decision
 wins. The prototype also attaches the comment's files; since
 2026-11-28 a file legal attaches goes with the message in Teams too, as a Teams file
@@ -700,7 +704,7 @@ given:
   - RQ-2140 came from Priya's thread in #deal-acme
 when: Sam posts an Activity comment "@Priya Shah which entity signs for Acme?" on RQ-2140
 then:
-  - Clavia posts in Priya's thread one plain message, Message from Sam Lee, then "which entity signs for Acme?"
+  - Clavia posts in Priya's thread one plain message, "Sam from legal says: which entity signs for Acme?"
   - read back: Priya's requester view shows the comment under Messages, and her thread shows the same words
 proof: none
 ```
@@ -728,7 +732,7 @@ given:
   - RQ-2140 came from Priya's thread in #deal-acme and is assigned to Sam
 when: Sam posts "Message Priya: can you send Acme's draft?" on RQ-2140
 then:
-  - the line is written on RQ-2140, and Clavia posts in Priya's thread, as Clavia, Message from Sam Lee, then "can you send Acme's draft?"
+  - the line is written on RQ-2140, and Clavia posts in Priya's thread, as Clavia, "Sam from legal says: can you send Acme's draft?"
   - read back: Priya's thread in #deal-acme shows Sam's words
 proof: none
 ```
@@ -771,7 +775,7 @@ given:
   - RQ-2171, in Drafting, came from Omar's message in the Teams channel Partnerships; Omar has no account in the app
 when: Sam posts an Activity comment "@Requester is the start date still 1 March?" on RQ-2171
 then:
-  - Clavia posts in the request's Teams conversation "Sam (legal): is the start date still 1 March?"
+  - Clavia posts in the request's Teams conversation "Sam from legal says: is the start date still 1 March?"
   - read back: RQ-2171's requester view shows the comment under Messages, and the Teams conversation shows the same words once
 proof: none
 ```
@@ -800,7 +804,7 @@ given:
 when: Sam posts "@Priya Shah @Lee Wong @Jo Diaz please check clause 7" on RQ-2140
 then:
   - one message goes into Priya's thread, tagging Priya and Lee, with Jo written as plain text
-  - read back: the thread holds one message, Message from Sam Lee, then "@Priya Shah @Lee Wong Jo Diaz please check clause 7", where only the first two are tags
+  - read back: the thread holds one message, from Sam of legal, with "@Priya Shah @Lee Wong Jo Diaz please check clause 7" as written, where only the first two are tags
 proof: none
 ```
 
@@ -883,7 +887,7 @@ given:
   - RQ-2140 came from Priya's thread in #deal-acme; version 2 of the Acme NDA is on the request's Documents tab
 when: Sam posts "@Requester version 2 is ready for you" on RQ-2140 and attaches nothing
 then:
-  - Priya's thread gets Message from Sam Lee and his words, with no file; version 2 reaches her as a document listed on her requester view, and no update is posted for it
+  - Priya's thread gets Sam from legal says: and his words, with no file; version 2 reaches her as a document listed on her requester view, and no update is posted for it
   - read back: the thread holds no file from Sam's comment
 proof: none
 ```
@@ -897,7 +901,7 @@ given:
   - RQ-2140 came from Priya's thread in #deal-acme and is assigned to Sam
 when: Sam writes "@Requester please check the price schedule" in the comment box on RQ-2140, presses Attach, picks Price-schedule.pdf and posts it
 then:
-  - Priya's thread gets one plain message from Clavia, Message from Sam Lee, then "please check the price schedule", with Price-schedule.pdf under it as a Slack file
+  - Priya's thread gets one plain message from Clavia, "Sam from legal says: please check the price schedule", with Price-schedule.pdf under it as a Slack file
   - read back: the thread holds Price-schedule.pdf once, under Sam's words
 proof: proof.legals-file-goes-with-the-message-to-the-slack-thread
 ```
@@ -940,7 +944,7 @@ given:
   - RQ-2301 came from Priya's Teams form; Lee Wong is in Teams with lee@ourco.com
 when: Sam posts an Activity comment on RQ-2301, "@Requester @Lee Wong can we use the 2024 template?"
 then:
-  - Priya's 1:1 chat with Clavia gets one message from Clavia, "Sam (legal): @Priya Shah @Lee Wong can we use the 2024 template?", with Priya and Lee tagged in it
+  - Priya's 1:1 chat with Clavia gets one message from Clavia, "Sam from legal says: @Priya Shah @Lee Wong can we use the 2024 template?", with Priya and Lee tagged in it
   - read back: Priya's requester view shows the message under Messages, and no channel holds it
 proof: none
 ```

@@ -15,13 +15,13 @@ Each line names where its words come from. The action's own page is [part-4-requ
 - **Who may:** Channel (`actor.channel`).
 - **Started from:** Channel (outside); the action Offer two ways in when somebody asks Clavia to create a request without saying what it is for.
 - **Where the code starts it:** `actor.channel`.
-- **Its own rules:** 8 (8 decided).
+- **Its own rules:** 8 (7 decided, 1 unknown).
 - **Linked things it reaches:** 0 rows. **People part way through:** 0 rows.
 
 ## 1. What it does
 
 Not built yet (`ours: no-code-yet`). A person in Slack opens Clavia's request form, from Slack's
-create shortcut or from the Fill in the request form option Clavia offers
+create shortcut or from the form link Clavia gives in its sentence
 (legal-request.offer-two-ways-to-ask). The form is drawn by Slack. It first asks what the person
 needs, with two choices, Ask legal a question and Get a contract drafted or reviewed, and then shows
 that kind's fields. Opening it writes nothing. Submitting it is legal-request.submit-slack-form.
@@ -31,14 +31,14 @@ that kind's fields. Opening it writes nothing. Submitting it is legal-request.su
 ## 2. Rules it follows
 
 #### legal-request.open-slack-form.r.opens-from-the-shortcut-or-the-option · The form opens from Slack's create shortcut or from Clavia's option
-**When** a person picks Clavia's request form from Slack's create shortcut, or presses Fill in the request form under Clavia's two options, **the system shall** open the Slack request form for that person.
+**When** a person picks Clavia's request form from Slack's create shortcut, or follows the form link in Clavia's two options or in its ask for what is missing, **the system shall** open the Slack request form for that person.
 - Status: decided.
 - Example legal-request.open-slack-form.x.priya-uses-the-shortcut: Given Slack is connected, and Priya (priya@acme.example) is in the workspace. When Priya opens Slack's create shortcut and picks Clavia's request form. Then the form opens and asks what she needs, with Ask legal a question and Get a contract drafted or reviewed; read back: the Intake list shows no new request, because opening writes nothing.
 
-#### legal-request.open-slack-form.r.a-loading-step-first · The form shows a loading step while it opens
-**When** a person opens the Slack request form, **the system shall** first show a loading step, "Opening the form · One moment, the form is on its way.", until the form itself is shown.
-- Status: decided.
-- Example legal-request.open-slack-form.x.priya-waits-for-the-form: Given Slack is connected, and Priya is in the workspace. When Priya picks Clavia's request form from Slack's create shortcut. Then Slack shows "Opening the form · One moment, the form is on its way." and then the form asking What do you need?; read back: the form opens for Priya, and nothing is written.
+#### legal-request.open-slack-form.r.how-a-form-link-opens-the-form · How the form link in Clavia's sentence opens the Slack form
+**When** a person follows the form link in one of Clavia's plain Slack messages, **the system shall** open the Slack request form for them, carrying the thread the message is in, as the open question decides.
+- Status: unknown; open: q.legal-request-slack-how-a-form-link-opens-the-form.
+- Example legal-request.open-slack-form.x.priya-follows-the-form-link: Given Clavia asked Priya in #deal-acme for what her NDA request is missing, with the form as a link in its sentence. When Priya follows the link. Then the Slack request form opens for Priya, and the request it makes answers in the #deal-acme thread; read back: the request-created message is in the #deal-acme thread.
 
 #### legal-request.open-slack-form.r.it-first-asks-what-the-person-needs · The form first asks what the person needs, with two choices
 **When** the form opens, **the system shall** first ask what the person needs, with two choices: Ask legal a question, and Get a contract drafted or reviewed.
@@ -125,5 +125,6 @@ None: no row on its page says the screen and the system disagree.
 - [q.legal-request-channel-a-form-submitted-twice](../part-4-requests/legal-request/submit-slack-form.md) (two-way door, open): Slack can deliver one form submission twice, and a person can press twice. How is the second known? If no answer: by Slack's own id for the form view, kept with the request's thread map and checked before the create run is called.
 - [q.legal-request-channel-what-the-contract-form-requires](../part-4-requests/legal-request/open-slack-form.md) (two-way door, answered): On Get a contract drafted or reviewed, the due date, the counterparty's address and the details are optional. Are the title, the template or paper, and the counterparty's name required? If no answer: yes, all three are required, and the form will not submit without them.
 - [q.legal-request-channel-which-templates-the-form-offers](../part-4-requests/legal-request/open-slack-form.md) (two-way door, answered): Start from our template lets the person choose one. Which templates does the Slack form list, and how many? If no answer: the same templates the New Request form in the app lists, all of them, with a search box when there are more than Slack shows at once.
+- [q.legal-request-slack-how-a-form-link-opens-the-form](../part-4-requests/legal-request/open-slack-form.md) (two-way door, open): Since 2026-11-28 Clavia offers the Slack form as a link in its sentence. Slack opens its pop-up forms from a button or a shortcut, not from a link in text. How does the link open the form? If no answer: a Slack link that starts Clavia's Create request shortcut in that conversation, carrying the thread.
 
 See also: [the legal-request page](../part-4-requests/legal-request/00-about.md), [points at me](../generated/points-at-me.md), [all answer pages](index.md).

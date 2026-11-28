@@ -76,7 +76,7 @@ uses: [legal-request.f.thread]
 cases: [outside]
 states: []
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-11-28.plain-chat-messages-read-like-a-person
 questions: []
 examples: [legal-request.answer-an-edited-post.x.priya-edits-her-post, legal-request.answer-an-edited-post.x.dev-edits-his-slack-message]
 proofs: []
@@ -85,16 +85,18 @@ sources:
   - proto:teams-v1/teams.html "is already with legal, so editing this message doesn’t change it. If something has changed, reply here and I’ll add it."
   - pm:request-2026-11-27-slack-edited-message.md "Clavia sends them a private note"
   - pm:request-2026-11-27-slack-edited-message.md "RQ-n is already with legal, so editing this message doesn't change it. If something has changed, reply here and I'll add it."
+  - pm:request-2026-11-28-slack-message-formats.md "Just so you know, editing this won't change the request, as it's already with legal. If anything's changed, reply here and I'll pass it on."
+  - pm:answers.md "Teams too, not email"
 ```
 
-How it looks: one short message from Clavia, marked Only you can see this message, reading "RQ-2301
-is already with legal, so editing this message doesn't change it. If something has changed, reply
-here and I'll add it.", with the number in bold (proto:teams-v1/teams.html "Only you can see this message").
-Its words are the prototype's, under her words.
-
-In Slack the note has the same words, which are hers (pm:request-2026-11-27-slack-edited-message.md "reply here and I'll add it"),
-with the number in bold, from Clavia, marked Only visible to you (proto:slack-v2/slack.html "Only visible to you").
-The Slack prototype says reply in this thread; her words win.
+How it looks, since 2026-11-28, in Slack and Teams: one short plain message from Clavia, marked as
+only for them (proto:teams-v1/teams.html "Only you can see this message"; proto:slack-v2/slack.html "Only visible to you"),
+reading "Just so you know, editing this won't change the request, as it's already with legal. If anything's changed, reply here and I'll pass it on."
+(dec.2026-11-28.plain-chat-messages-read-like-a-person). In the thread of the edited message it
+names no request number; where Teams sends it to the 1:1 chat it starts with the request's number.
+Until then it read "RQ-2301 is already with legal, so editing this message doesn't change it. If
+something has changed, reply here and I'll add it.", her words of 2026-11-27
+(pm:request-2026-11-27-slack-edited-message.md "reply here and I'll add it").
 
 #### legal-request.answer-an-edited-post.r.where-the-note-goes · Where the private note is sent in Teams
 **When** the edit is of a Teams post in a channel, **the system shall** send the private note where the open question decides; in a 1:1 chat, it is sent in that chat.
@@ -158,6 +160,10 @@ sources:
   - pm:answers.md "the card stays as Clavia read the first words, and the person can press Not now and ask again"
   - pm:request-2026-11-27-slack-edited-message.md "Same as Teams (Recommended)"
 ```
+
+In Slack, since 2026-11-28, the confirm is a plain message answered by a typed yes or no
+(dec.2026-11-28.the-slack-confirm-is-a-typed-yes-or-no): the confirm stays as Clavia read the first
+words, and the person may reply no and ask again; nothing is raised until they reply yes.
 
 #### legal-request.answer-an-edited-post.r.a-gone-request-gets-no-note · An edit of a post whose request is gone gets nothing
 **If** the request the post raised has been deleted, **then the system shall** send no note and do nothing.
@@ -226,7 +232,7 @@ given:
 when: Dev edits the message to say "due Thursday", then edits it again to add "and the DPA"
 then:
   - RQ-2310 still says due Friday, and its details are the words he first wrote
-  - after each edit, Dev, and nobody else, gets Clavia's note "RQ-2310 is already with legal, so editing this message doesn't change it. If something has changed, reply here and I'll add it.", marked Only visible to you (in the thread of his message)
+  - after each edit, Dev, and nobody else, gets Clavia's note "Just so you know, editing this won't change the request, as it's already with legal. If anything's changed, reply here and I'll pass it on.", marked Only visible to you (in the thread of his message)
   - read back: RQ-2310's Activity holds no new line, and the channel's other members see no note
 proof: none
 ```

@@ -228,7 +228,7 @@ own list of the same day puts the format rules in her words (items 11 to 13). Th
 format; every message keeps the words its own page gives.
 
 #### legal-request.read-channel-ask.r.which-replies-go-in-a-box · In Slack, a reply goes in a box only when it has something to act on or scan
-**When** Clavia posts a message in Slack, **the system shall** put it in a box only when it has buttons, fields listed one per line as Field: value, a table, a header or an input, and **shall** post every other message, sentences only, as a plain message with no box, even with a bold first line or a source line.
+**When** Clavia posts a message in Slack, **the system shall** put it in a box only when it has buttons, fields listed one per line as Field: value, a table, a header or an input, and **shall** post every other message, sentences only, as a plain message with no box, even with a bold first line or a source line; and **shall** post as plain messages, with no box, title, fields or buttons, the ask for missing details and its follow-up, the confirm before raising, for a request and for a question it cannot answer, the reply offering the two ways to ask, and the pinned Need legal? message, each with the request form, where it offers one, as a link in its sentence.
 
 ```rule
 id: legal-request.read-channel-ask.r.which-replies-go-in-a-box
@@ -237,10 +237,10 @@ uses: [legal-request.f.thread]
 cases: [outside-value]
 states: []
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-11-28.four-slack-messages-are-plain
 questions: []
 feature: feat.intake-channels.scope.slack-message-formats
-examples: [legal-request.read-channel-ask.x.a-box-and-a-plain-line]
+examples: [legal-request.read-channel-ask.x.a-box-and-a-plain-line, legal-request.read-channel-ask.x.the-confirm-is-a-plain-message]
 proofs: [proof.slack-replies-go-in-a-box-only-with-something-to-act-on]
 sources:
   - pm:request-2026-11-28-slack-message-formats.md "11. A box only when the message has buttons, details, a table, a header or an input. Everything else is a plain message."
@@ -248,6 +248,8 @@ sources:
   - proto:slack-v3/message-formats.md "A Clavia reply goes in a box only when it has something to act on or scan."
   - proto:slack-v3/message-formats.md "A message with only sentences, even with a bold first line or a source line, stays plain."
   - proto:slack-v3/message-formats.md "Give every box a short title of 2–4 words."
+  - pm:request-2026-11-28-slack-message-formats.md "I want to remove boxes for following messages,"
+  - pm:request-2026-11-28-slack-message-formats.md "just keep in mind that this mind that form hyperlink thing is for the boxes lsited."
 ```
 
 How it looks: the box is a light grey border with rounded corners and no colour bar. Its title is a
@@ -257,15 +259,174 @@ Field: value, never in two columns. Grey context lines sit at its foot. A plain 
 message, short, in sentence case, with no emoji and no leading icon; it may bold a request number.
 A status change is one plain line with no bold
 (proto:slack-v3/message-formats.md "Status changes are one plain line, with no bold.").
-In a box today: asking for missing details, the confirm, the two ways to ask, request created, the
-assignment message and the daily digest; each page's How it looks says which. Plain: everything else.
+In a box today: request created, the assignment message, the daily digest and the status forms
+below; each page's How it looks says which. Plain since 2026-11-28, though they ask something or
+offer the form: the ask for missing details and its follow-up, the confirm before raising, the two
+ways to ask, and the pinned Need legal? message (dec.2026-11-28.four-slack-messages-are-plain). They
+read like a person replying, with the form as a link in the sentence and a typed yes or no for the
+confirm (dec.2026-11-28.the-slack-confirm-is-a-typed-yes-or-no). The link in the sentence is only
+for these five; every other message with a button keeps it and its box. In each of the five the
+link sits on the word "form" alone, wherever Clavia's sentence uses it
+(pm:request-2026-11-28-slack-message-formats.md "for link I want hyperlink on the text form").
+Plain: everything else.
 Where a request stands takes four forms (pm:request-2026-11-28-slack-message-formats.md "13. Four cases:"):
 several requests in a box titled Your requests, one in a box titled Your request, the answer inside
 the request's own thread as one plain line, and none as a plain message. The book answers only
 inside the request's own thread today (legal-request.answer-update-ask), so that answer is the one
 plain line; the other three are the form any such answer takes, and add no behaviour.
 
+#### legal-request.read-channel-ask.r.plain-messages-read-like-a-person · Clavia's plain chat messages read like a person talking, with no request number inside the request's own thread
+**When** Clavia posts a plain message in Slack or Teams, **the system shall** word it as a person talking would, short and natural, choosing the words itself to fit the situation and getting across what that message's rule says, with any link it must carry, the wordings in the book being examples only; **shall** leave the request number out of a message inside the request's own thread, and keep it in a direct message or chat that holds several requests; and **shall** leave email, and boxed cards, with their own wording.
+
+```rule
+id: legal-request.read-channel-ask.r.plain-messages-read-like-a-person
+ears: event
+uses: [legal-request.f.thread]
+cases: [outside-value]
+states: []
+status: decided
+decision: dec.2026-11-28.plain-chat-messages-read-like-a-person
+questions: [q.legal-request-channel-which-plain-messages-are-reworded, q.legal-request-channel-the-human-wording-in-teams-and-email]
+feature: feat.intake-channels.scope.slack-message-formats
+examples: [legal-request.read-channel-ask.x.a-box-and-a-plain-line]
+proofs: [proof.slack-replies-go-in-a-box-only-with-something-to-act-on]
+sources:
+  - pm:request-2026-11-28-slack-message-formats.md "any other message where you see that the response does not feel human like except for the cards which will have boxes let me know will change that behaviour too"
+  - pm:answers.md "All 13, in a natural, human tone, and the request number is dropped inside the request's own thread"
+  - pm:answers.md "Teams too, not email"
+  - pm:request-2026-11-28-slack-message-formats.md "also the messages I am saying are just exmaples not to be taken ltierally."
+```
+
+The thirteen messages, with an example wording each, are on their own pages: the status in the thread
+(legal-request.answer-update-ask.r.replies-with-who-has-it-and-its-status), the status updates
+(legal-activity.post-update-to-channel.r.one-line-and-one-sentence), the confirmations, the file
+question and its answers (legal-activity.take-channel-reply), the confidential ask
+(legal-request.answer-update-ask.r.what-the-view-in-clavia-message-says), legal's message
+(legal-activity.send-reply-to-channel.r.whose-name-it-goes-out-under), the note to somebody else
+(legal-activity.take-channel-reply.r.someone-else-is-always-added), a failed raise, a decline
+(legal-request.raise-from-channel) and the edit note (legal-request.answer-an-edited-post).
+
+#### legal-request.read-channel-ask.r.legals-own-channel-has-a-pinned-need-legal · Legal's own Slack channel has a pinned Need legal? message, plain, with the form as a link
+**When** legal's own Slack channel is in use, **the system shall** have one pinned message from Clavia in it that says how to reach legal (fill in the form, mention Clavia in any channel, or message it directly), in Clavia's own words, as a plain message with no box, no title and no button, with the request form as a link in its sentence.
+
+```rule
+id: legal-request.read-channel-ask.r.legals-own-channel-has-a-pinned-need-legal
+ears: event
+uses: [legal-request.f.where]
+cases: [outside-value]
+states: []
+status: decided
+decision: dec.2026-11-28.a-pinned-need-legal-message-in-legals-own-channel
+questions: []
+feature: feat.intake-channels.scope.slack-message-formats
+examples: [legal-request.read-channel-ask.x.the-pinned-need-legal]
+proofs: [proof.legals-own-channel-has-a-plain-pinned-need-legal]
+sources:
+  - pm:request-2026-11-28-slack-message-formats.md "Also add the pinned 'need legal' for that"
+  - proto:slack-v3/message-formats.md "Pinned in #legal-requests"
+```
+
+How it looks, as an example only: Need legal? Fill in the form, mention @Clavia in any channel, or
+message Clavia directly., with only the word "form" as the link
+(proto:slack-v3/message-formats.md "Need legal? Fill in the form, mention @Clavia in any channel, or message Clavia directly.").
+The doc's Open the request form button is not taken. Who pins it and when, Teams, and an unpin, each settled on 2026-11-28, are
+the three rules after this one.
+
+#### legal-request.read-channel-ask.r.who-pins-need-legal-and-when · Who pins the Need legal? message, and when
+**When** Clavia is added to legal's own Slack channel, **the system shall** post the Need legal? message there and pin it, once; connecting Slack asks Slack for the pin permission (legal-intake-settings.connect-slack).
+
+```rule
+id: legal-request.read-channel-ask.r.who-pins-need-legal-and-when
+ears: event
+uses: [legal-request.f.where]
+cases: [outside]
+states: []
+status: decided
+decision: dec.2026-11-28.clavia-pins-need-legal-when-it-joins-legals-channel
+questions: [q.legal-request-channel-who-pins-need-legal-and-when]
+level: edge
+feature: feat.intake-channels.scope.slack-message-formats
+examples: [legal-request.read-channel-ask.x.the-pinned-need-legal]
+proofs: [proof.legals-own-channel-has-a-plain-pinned-need-legal]
+sources:
+  - pm:request-2026-11-28-slack-message-formats.md "Also add the pinned 'need legal' for that"
+  - pm:answers.md "Clavia posts and pins it once, when it is added to legal's own channel, and Slack is asked for the pin permission"
+```
+
+#### legal-request.read-channel-ask.r.need-legal-in-teams · Teams' legal channel has no pinned Need legal? message
+**When** legal's own Teams channel is in use, **the system shall** post and pin no Need legal? message there, as Teams keeps no pinned post.
+
+```rule
+id: legal-request.read-channel-ask.r.need-legal-in-teams
+ears: event
+uses: [legal-request.f.where]
+cases: [outside]
+states: []
+status: decided
+decision: dec.2026-11-28.teams-keeps-no-pinned-need-legal
+questions: [q.legal-request-channel-need-legal-in-teams]
+level: edge
+feature: feat.intake-channels.scope.slack-message-formats
+examples: [legal-request.read-channel-ask.x.the-pinned-need-legal]
+proofs: [proof.teams-legal-channel-has-no-pinned-need-legal]
+sources:
+  - pm:request-2026-11-28-slack-message-formats.md "Also add the pinned 'need legal' for that"
+  - pm:answers.md "no: Teams keeps no pinned post, as you ruled on 2026-11-25"
+```
+
+On 2026-11-25 she took the Teams pinned post out (feat.intake-channels.scope.teams-request-legal-tab),
+and on 2026-11-28 she kept it out (dec.2026-11-28.teams-keeps-no-pinned-need-legal).
+
+#### legal-request.read-channel-ask.r.need-legal-unpinned · What happens when somebody unpins the Need legal? message
+**When** somebody unpins the Need legal? message, **the system shall** do nothing, and **shall not** pin it again.
+
+```rule
+id: legal-request.read-channel-ask.r.need-legal-unpinned
+ears: event
+uses: [legal-request.f.where]
+cases: [outside]
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: [q.legal-request-channel-need-legal-unpinned]
+level: edge
+feature: feat.intake-channels.scope.slack-message-formats
+examples: [legal-request.read-channel-ask.x.the-pinned-need-legal]
+proofs: [proof.legals-own-channel-has-a-plain-pinned-need-legal]
+sources:
+  - pm:request-2026-11-28-slack-message-formats.md "Also add the pinned 'need legal' for that"
+  - pm:answers.md "nothing: it is not pinned again"
+```
+
 ## 3. Examples
+
+```example
+id: legal-request.read-channel-ask.x.the-confirm-is-a-plain-message
+rules: [legal-request.read-channel-ask.r.which-replies-go-in-a-box]
+case: outside-value
+states: []
+given:
+  - Priya tagged Clavia in #deal-acme with "we need a mutual NDA with Acme before Friday's call, on their paper"
+when: Clavia asks her to confirm
+then:
+  - the thread gets one plain message with no box, no title, no fields and no button, saying in words what Clavia will raise and asking her to reply yes or no
+  - read back: the thread holds no Raise request or Not now button
+proof: proof.the-slack-confirm-is-a-plain-typed-yes-or-no
+```
+
+```example
+id: legal-request.read-channel-ask.x.the-pinned-need-legal
+rules: [legal-request.read-channel-ask.r.legals-own-channel-has-a-pinned-need-legal, legal-request.read-channel-ask.r.who-pins-need-legal-and-when, legal-request.read-channel-ask.r.need-legal-in-teams, legal-request.read-channel-ask.r.need-legal-unpinned]
+case: outside-value
+states: []
+given:
+  - Mia, a Legal Admin, names #legal-requests as legal's own Slack channel, and Clavia is added to it
+when: Omar opens #legal-requests and follows the form link in the pinned message
+then:
+  - the channel shows one pinned plain message from Clavia, with no box and no button, and its form link opens the Slack request form for Omar
+  - read back: #legal-requests holds one pinned message from Clavia; if somebody unpins it, it is not pinned again
+proof: proof.legals-own-channel-has-a-plain-pinned-need-legal
+```
 
 ```example
 id: legal-request.read-channel-ask.x.chatter-in-ask-legal
@@ -398,7 +559,7 @@ proof: none
 
 ```example
 id: legal-request.read-channel-ask.x.a-box-and-a-plain-line
-rules: [legal-request.read-channel-ask.r.which-replies-go-in-a-box]
+rules: [legal-request.read-channel-ask.r.which-replies-go-in-a-box, legal-request.read-channel-ask.r.plain-messages-read-like-a-person]
 case: outside-value
 states: []
 given:
@@ -406,7 +567,7 @@ given:
 when: Clavia posts RQ-2140's request-created message, and later Sam moves RQ-2140 to In progress
 then:
   - the request-created message is a box titled RQ-2140 created, with its fields one per line and View in Clavia
-  - the status change is one plain line, "RQ-2140 is now in progress with Sam.", with no box and no bold
+  - the status change is one plain line saying Sam is working on it, with no box, no bold and no request number
   - read back: Priya's thread shows the box once and the plain line once, and no box title ends in an ellipsis
 proof: proof.slack-replies-go-in-a-box-only-with-something-to-act-on
 ```
@@ -511,3 +672,72 @@ status: answered
 answer: the first option, Nishtha Sharma on 2026-11-21 - pm:answers.md "they say the other kind in words, and Clavia goes on as that kind"
 ```
 
+```question
+id: q.legal-request-channel-who-pins-need-legal-and-when
+blocks: [legal-request.read-channel-ask.r.who-pins-need-legal-and-when]
+ask: You added a pinned "Need legal?" message in legal's own Slack channel on 2026-11-28. Who posts and pins it, and when? Pinning needs Slack's pin permission when Slack is connected.
+options: [Clavia posts and pins it once, when it is added to legal's own channel, and Slack is asked for the pin permission | a Legal Admin pins it by hand from Clavia's settings | Clavia posts it, and a person pins it]
+recommended: Clavia posts and pins it once, when it is added to legal's own channel, and Slack is asked for the pin permission
+default_if_no_answer: wait
+door: one-way
+level: edge
+who: the PM, Nishtha Sharma
+status: answered
+answer: the first option, the recommended one, Nishtha Sharma on 2026-11-28 - pm:answers.md "Clavia posts and pins it once, when it is added to legal's own channel, and Slack is asked for the pin permission". Carried by dec.2026-11-28.clavia-pins-need-legal-when-it-joins-legals-channel
+```
+
+```question
+id: q.legal-request-channel-need-legal-in-teams
+blocks: [legal-request.read-channel-ask.r.need-legal-in-teams]
+ask: Legal's own Teams channel follows Slack's rules (dec.2026-11-25.legals-own-teams-channel-on-slacks-rules-and-no-tab), but on 2026-11-25 you took its pinned post out. Does Teams' legal channel get the pinned "Need legal?" message too?
+options: [yes, as in Slack: the same plain pinned message, with the form as a link | no: Teams keeps no pinned post, as you ruled on 2026-11-25]
+recommended: yes, as in Slack: the same plain pinned message, with the form as a link
+default_if_no_answer: wait
+door: one-way
+level: edge
+who: the PM, Nishtha Sharma
+status: answered
+answer: the second option, not the recommendation, Nishtha Sharma on 2026-11-28 - pm:answers.md "no: Teams keeps no pinned post, as you ruled on 2026-11-25". Carried by dec.2026-11-28.teams-keeps-no-pinned-need-legal
+```
+
+```question
+id: q.legal-request-channel-need-legal-unpinned
+blocks: [legal-request.read-channel-ask.r.need-legal-unpinned]
+ask: Somebody in legal's own channel unpins Clavia's "Need legal?" message. What happens?
+options: [nothing: it is not pinned again | Clavia pins it again | Clavia posts and pins a new one]
+recommended: nothing: it is not pinned again
+default_if_no_answer: nothing: it is not pinned again
+door: two-way
+level: edge
+who: the PM, Nishtha Sharma
+status: answered
+answer: the first option, the recommended one, Nishtha Sharma on 2026-11-28 - pm:answers.md "nothing: it is not pinned again". Carried by dec.2026-10-27.pm-is-the-reference
+```
+
+```question
+id: q.legal-request-channel-which-plain-messages-are-reworded
+blocks: [legal-request.read-channel-ask.r.plain-messages-read-like-a-person]
+ask: Thirteen of Clavia's plain messages read like a system, not a person (the status in the thread, status updates, the confirmations, the file questions, the confidential ask, legal's message, the note to somebody else, a failed raise, the edit note and a decline). Which get the human rewrite shown, with the request number left out inside the request's own thread?
+options: [All 13, in a natural, human tone, and the request number is dropped inside the request's own thread | only the status lines and confirmations | none]
+recommended: All 13, in a natural, human tone, and the request number is dropped inside the request's own thread
+default_if_no_answer: All 13, in a natural, human tone, and the request number is dropped inside the request's own thread
+door: two-way
+level: main
+who: the PM, Nishtha Sharma
+status: answered
+answer: the first option, the recommended one, Nishtha Sharma on 2026-11-28 - pm:answers.md "All 13, in a natural, human tone, and the request number is dropped inside the request's own thread". Carried by dec.2026-11-28.plain-chat-messages-read-like-a-person
+```
+
+```question
+id: q.legal-request-channel-the-human-wording-in-teams-and-email
+blocks: [legal-request.read-channel-ask.r.plain-messages-read-like-a-person]
+ask: Do the rewritten messages apply in Teams and in email too?
+options: [Teams too, not email | Slack only | Teams and email]
+recommended: Teams too, not email
+default_if_no_answer: Teams too, not email
+door: two-way
+level: main
+who: the PM, Nishtha Sharma
+status: answered
+answer: the first option, the recommended one, Nishtha Sharma on 2026-11-28 - pm:answers.md "Teams too, not email". Carried by dec.2026-11-28.plain-chat-messages-read-like-a-person
+```

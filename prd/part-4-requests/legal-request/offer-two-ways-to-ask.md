@@ -57,14 +57,18 @@ sources:
   - pm:request-2026-11-21-slack-form-and-updates.md "When someone asks Clavia to create a request without saying what it's for, Clavia replies with two options:"
   - pm:request-2026-11-21-slack-form-and-updates.md "type the details in the conversation;"
   - pm:request-2026-11-21-slack-form-and-updates.md "fill in the request form."
+  - pm:request-2026-11-28-slack-message-formats.md "just give the hyperlink in the text for the from."
   - proto:slack-v2/slack.html "What do you need? Tell me about it here, with the counterparty and any document, or fill in the form if that’s easier."
 ```
 
-How it looks: one reply in the thread, one sentence that names both ways (tell it here, with the
-counterparty and any document, or fill in the form), and one button under it. Typing needs no
-button: the person just replies. The button reads Fill in the request form, from her words, where
-the prototype says only Fill in the form. In Slack the reply is a box, as it has a button, with a
-short title and no greeting before the sentence (legal-request.read-channel-ask.r.which-replies-go-in-a-box).
+Since 2026-11-28, in Slack, the two ways come as one plain reply, with no box, no title and no
+button, in a colleague's words. It names both ways in its sentence, tell it here, with the
+counterparty and any document, or fill in the form, and the words for the form are a link to it
+(dec.2026-11-28.four-slack-messages-are-plain). Typing needs nothing: the person just replies. An
+example only: What do you need? Tell me here, with the counterparty and any document, or fill in
+the request form if that's easier, with only the word "form" as the link. Until then the form
+was a button under the sentence, Fill in the request form. Teams keeps its own options
+(legal-request.offer-two-ways-to-ask.r.the-same-two-ways-in-teams).
 
 #### legal-request.offer-two-ways-to-ask.r.typed-details-are-the-ask · Details typed after the options are taken as the ask
 **When** the person answers the two options by typing the details in the thread, **the system shall** take that message as the ask and hand it to legal-request.read-channel-ask.
@@ -105,7 +109,7 @@ sources:
 ```
 
 #### legal-request.offer-two-ways-to-ask.r.the-form-option-opens-the-form · The form option opens the Slack request form
-**When** the person picks the form option, **the system shall** open the Slack request form through legal-request.open-slack-form, carrying the thread the two options were offered in, so the request it makes answers in that thread and stays joined to it.
+**When** the person picks the form option, in Slack by following the form link in Clavia's sentence, **the system shall** open the Slack request form through legal-request.open-slack-form, carrying the thread the two options were offered in, so the request it makes answers in that thread and stays joined to it.
 
 ```rule
 id: legal-request.offer-two-ways-to-ask.r.the-form-option-opens-the-form
@@ -263,7 +267,7 @@ given:
   - Slack is connected, and the app is in #deal-acme
 when: Priya writes "@Clavia create a request" in #deal-acme
 then:
-  - Clavia replies in the thread with one message naming both ways, telling it here or filling in the form, and one button, Fill in the request form
+  - Clavia replies in the thread with one plain message naming both ways, telling it here or filling in the form, with the form as a link in the sentence and no button
   - nothing is raised
   - read back: the Intake list shows no new request, and the thread holds one reply from Clavia
 proof: none
@@ -308,7 +312,7 @@ given:
 when: Priya writes "@Clavia I want to create an NDA"
 then:
   - no options are offered; Clavia asks who the NDA is with, whose paper it is on and whether there is a due date
-  - read back: the thread holds that one ask and no Fill in the request form option from the two options, and the Intake list shows no new request
+  - read back: the thread holds that one ask and not the two options, and the Intake list shows no new request
 proof: none
 ```
 
@@ -319,7 +323,7 @@ case: outside
 states: []
 given:
   - Clavia offered Priya the two options in #deal-acme
-when: Priya presses Fill in the request form
+when: Priya follows the form link in Clavia's sentence
 then:
   - the Slack request form opens for Priya, asking what she needs
   - read back: the form shows the two choices, Ask legal a question and Get a contract drafted or reviewed; once she submits it, the request-created message is in the #deal-acme thread, not in her direct message with Clavia
