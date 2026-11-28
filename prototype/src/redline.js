@@ -171,6 +171,30 @@ function rdUnsure(A) {
     }
   }
 
+  /* Two clauses on one rung is the skill's own check, and it is a
+     question rather than a badge: if §3 says fees are payable in 45
+     days and §13 promises the best price any customer gets, both bear
+     on what we pay and they may not agree. Which governs is not
+     something to work out from the text — it is something the lawyer
+     knows. */
+  const topics = new Map();
+  for (const c of clauses) {
+    if (!c.topic || c.status === 'none') continue;
+    const k = c.topic.trim();
+    if (!topics.has(k)) topics.set(k, []);
+    topics.get(k).push(c);
+  }
+  for (const [topic, cs] of topics) {
+    if (cs.length < 2) continue;
+    out.push({
+      n: cs[0].n, heading: topic, kind: 'many', clauses: cs,
+      why: `Two clauses answer ${topic.toLowerCase()}: `
+        + cs.map(c => c.heading || 'clause ' + c.n).join(' and ')
+        + '. They may not say the same thing, and I do not know which governs.',
+      settle: 'Tell me which, or read them together.',
+    });
+  }
+
   /* this one is genuinely about the clause, and only matters where a
      position was taken — a clause nobody placed cannot be misplaced */
   for (const c of clauses) {
@@ -420,53 +444,93 @@ function rdSetupGuess(review, pb) {
    in front of the person approving it.
 ------------------------------------------------------------------ */
 function renderMapping(a) {
-  const M = a.mapping;
   const el = h('div', { class: 'mp' });
+  const A = a.F?.A;
+  /* every clause in the document, as the list a correction picks from */
+  const all = (A?.clauses || []).map(c => ({ n: c.n, label: c.heading || 'Clause ' + c.n }));
 
-  el.append(h('div', { class: 'mp-head' },
-    h('h2', { class: 'mp-t' }, 'How I have read it'),
-    h('p', { class: 'mp-s' }, `${a.doc} against the ${a.pbName} playbook. `
-      + 'Everything after this is built on these pairings.')));
+  const paint = () => {
+    const M = rdMapping(a.F, { id: a.pbId, name: a.pbName }, a.fix);
+    el.replaceChildren();
 
-  if (M.none || M.many || M.spare.length) {
-    const bits = [];
-    if (M.none) bits.push(`${M.none} with nothing against ${M.none === 1 ? 'it' : 'them'}`);
-    if (M.many) bits.push(`${M.many} answered by more than one clause`);
-    if (M.spare.length) bits.push(`${M.spare.length} ${M.spare.length === 1 ? 'clause' : 'clauses'} with no rung`);
-    el.append(h('p', { class: 'mp-flag' }, 'Worth a look: ' + bits.join(' \u00b7 ')));
-  }
+    el.append(h('div', { class: 'mp-head' },
+      h('h2', { class: 'mp-t' }, 'How I have read it'),
+      h('p', { class: 'mp-s' }, `${a.doc} against the ${a.pbName} playbook. `
+        + 'Everything after this is built on these pairings, and any of them can be changed.')));
 
-  el.append(h('p', { class: 'mp-sec' }, 'The playbook\u2019s positions'));
-  el.append(h('div', { class: 'mp-list' }, ...M.rows));
+    if (M.none || M.many || M.spare.length) {
+      const bits = [];
+      if (M.none) bits.push(`${M.none} with nothing against ${M.none === 1 ? 'it' : 'them'}`);
+      if (M.many) bits.push(`${M.many} answered by more than one clause`);
+      if (M.spare.length) bits.push(`${M.spare.length} ${M.spare.length === 1 ? 'clause' : 'clauses'} with no rung`);
+      el.append(h('p', { class: 'mp-flag' }, 'Worth a look: ' + bits.join(' \u00b7 ')));
+    }
 
-  if (M.spare.length) {
-    el.append(h('p', { class: 'mp-sec' }, 'In the document, with no position against it'));
-    el.append(h('div', { class: 'mp-list' }, ...M.spare.map(c =>
-      h('div', { class: 'rd-map-row is-spare' },
-        h('span', { class: 'rd-map-rung' }, c.heading || 'clause ' + c.n),
+    el.append(h('p', { class: 'mp-sec' }, 'The playbook\u2019s positions'));
+    el.append(h('div', { class: 'mp-list' }, ...M.pairs.map(pr => {
+      /* the clause is a control, not a label: the agent's reading is a
+         proposal, and the person who knows the document should be able
+         to say otherwise without going anywhere */
+      const pick = h('button', {
+        class: 'mp-pick' + (pr.clauses.length ? '' : ' is-none'), type: 'button',
+        'aria-haspopup': 'menu',
+        onclick: (e) => {
+          e.stopPropagation();
+          menu(e.currentTarget, [
+            { label: 'Nothing in the document', run: () => { a.fix[pr.topic] = []; paint(); } },
+            { rule: true },
+            ...all.map(c => ({
+              label: c.label,
+              run: () => { a.fix[pr.topic] = [c.n]; paint(); },
+            })),
+          ]);
+        },
+      },
+        pr.clauses.length
+          ? pr.clauses.map(c => c.heading || 'clause ' + c.n).join(' \u00b7 ')
+          : 'nothing in the document',
+        pr.clauses.length > 1 ? h('span', { class: 'rd-map-two' }, 'two clauses') : null,
+        h('span', { class: 'caret', 'aria-hidden': 'true' }));
+      return h('div', { class: 'rd-map-row' + (pr.clauses.length ? '' : ' is-none')
+          + (a.fix[pr.topic] ? ' is-fixed' : '') },
+        h('span', { class: 'rd-map-rung' }, pr.topic),
         h('span', { class: 'rd-map-arrow', 'aria-hidden': 'true' }, '\u2192'),
-        h('span', { class: 'rd-map-cl' }, 'the playbook has no view')))));
-  }
+        pick);
+    })));
 
-  /* the approval lives with the thing being approved */
-  const foot = h('div', { class: 'mp-foot' });
-  const settle = (ok) => {
-    foot.replaceChildren(h('span', { class: 'mp-done' },
-      h('span', { class: 'rd-tick', 'aria-hidden': 'true',
-        html: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" '
-            + 'stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>' }),
-      ok ? 'Approved' : 'Left for now'));
-    a.settled = ok;
-    a.onSettle?.(ok);
+    if (M.spare.length) {
+      el.append(h('p', { class: 'mp-sec' }, 'In the document, with no position against it'));
+      el.append(h('div', { class: 'mp-list' }, ...M.spare.map(c =>
+        h('div', { class: 'rd-map-row is-spare' },
+          h('span', { class: 'rd-map-rung' }, c.heading || 'clause ' + c.n),
+          h('span', { class: 'rd-map-arrow', 'aria-hidden': 'true' }, '\u2192'),
+          h('span', { class: 'rd-map-cl' }, 'the playbook has no view')))));
+    }
+
+    const foot = h('div', { class: 'mp-foot' });
+    const settle = (ok) => {
+      foot.replaceChildren(h('span', { class: 'mp-done' },
+        h('span', { class: 'rd-tick', 'aria-hidden': 'true',
+          html: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" '
+              + 'stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>' }),
+        ok ? 'Approved' : 'Left for now'));
+      a.settled = ok;
+      a.onSettle?.(ok, a.fix);
+    };
+    if (a.settled != null) settle(a.settled);
+    else {
+      const fixed = Object.keys(a.fix).length;
+      foot.append(
+        h('span', { class: 'mp-note' }, fixed
+          ? `${fixed} pairing${fixed === 1 ? '' : 's'} changed. Nothing is drafted until this is agreed.`
+          : 'Nothing is drafted until this is agreed.'),
+        h('button', { class: 'btn btn--ghost', type: 'button', onclick: () => settle(false) }, 'Leave it for now'),
+        h('button', { class: 'btn btn--primary', type: 'button', onclick: () => settle(true) }, 'That looks right'));
+    }
+    el.append(foot);
   };
-  if (a.settled != null) settle(a.settled);
-  else {
-    foot.append(
-      h('span', { class: 'mp-note' }, 'Nothing is drafted until this is agreed.'),
-      h('button', { class: 'btn btn--ghost', type: 'button', onclick: () => settle(false) }, 'Leave it for now'),
-      h('button', { class: 'btn btn--primary', type: 'button', onclick: () => settle(true) }, 'That looks right'));
-  }
-  el.append(foot);
+
+  paint();
   return el;
 }
 
@@ -476,8 +540,9 @@ function rdMappingArtifact(doc, pb, F, onSettle) {
     id, kind: 'mapping', ext: '',
     name: 'How I have read ' + String(doc).replace(/\.\w+$/, ''),
     sub: `${pb.name} \u00b7 ${(F?.A?.clauses || []).length} clauses`,
-    doc, pbName: pb.name,
-    mapping: rdMapping(F, pb),
+    doc, pbName: pb.name, pbId: pb.id,
+    F,
+    fix: {},            // topic -> [clause n], whatever the person corrected
     onSettle,
   };
   return id;
@@ -687,20 +752,31 @@ function rdTurn(prompt, ask) {
     const next = () => {
       const u = qs.shift();
       if (!u) return draft(F, review);
-      card({
+      /* the same clarifying card as the rest: one question, the
+         answers as rows */
+      rdPick({
         title: u.heading ? `About ${u.heading}` : 'One thing I could not place',
-        /* the long sentence belongs in the question; a button is two
-           or three words or it stops reading as a choice */
         body: u.why + ' ' + u.settle,
-        options: [
-          { label: u.action || 'Settle it first', primary: true },
-          { label: 'Carry on without it' },
-        ],
-        note: (i) => i === 0
-          ? `${u.heading || 'That'} \u2014 settling it first.`
-          : `${u.heading || 'That'} \u2014 carried on without it.`,
-        /* either answer is an answer: what matters is that it was put
-           to a person rather than decided quietly */
+        options: u.kind === 'many'
+          /* the answers are the clauses themselves: asking "which
+             governs" and offering yes or no is a question nobody can
+             answer */
+          ? [...u.clauses.map(c => ({
+              label: (c.heading || 'clause ' + c.n) + ' governs',
+              note: 'I read the other as not bearing on this position.',
+            })),
+            { label: 'Read them together',
+              note: 'Both stand, and I flag it if they disagree.' }]
+          : [
+            { label: u.action || 'Settle it first', note: u.settle },
+            { label: 'Carry on without it', note: 'I go on, and the doubt stays noted at the clause.' },
+          ],
+        note: (i) => u.kind === 'many'
+          ? (i < u.clauses.length
+              ? `${u.clauses[i].heading || 'Clause ' + u.clauses[i].n} governs ${u.heading.toLowerCase()}.`
+              : `${u.heading} \u2014 both clauses read together.`)
+          : (i === 0 ? `${u.heading || 'That'} \u2014 settling it first.`
+                     : `${u.heading || 'That'} \u2014 carried on without it.`),
         onPick: () => next(),
       });
     };
@@ -734,62 +810,48 @@ function rdTurn(prompt, ask) {
    playbook has no view on, then the two kinds of trouble: a rung
    answered by nothing, and a rung answered twice.
 ------------------------------------------------------------------ */
-function rdMapping(F, pb) {
-  if (!F) return { rows: [], spare: [], none: 0, many: 0 };
+function rdMapping(F, pb, fix) {
+  if (!F) return { pairs: [], rows: [], spare: [], none: 0, many: 0 };
   const A = F.A;
+  const byN = new Map((A.clauses || []).map(c => [c.n, c]));
   const byTopic = new Map();
-  const spare = [];
   for (const c of A.clauses || []) {
-    if (!c.topic || c.status === 'none') { spare.push(c); continue; }
+    if (!c.topic || c.status === 'none') continue;
     const k = c.topic.trim().toLowerCase();
     if (!byTopic.has(k)) byTopic.set(k, []);
     byTopic.get(k).push(c);
   }
   const rungs = (typeof rdPlaybooks === 'function' ? rdPlaybooks() : [])
     .find(b => b.id === (A.playbook?.id || pb.id))?.clauses || [];
+
   let none = 0, many = 0;
-  const rows = rungs.map(r => {
-    const cs = byTopic.get(r.topic.trim().toLowerCase()) || [];
+  const claimed = new Set();
+  const pairs = rungs.map(r => {
+    /* a correction wins over the reading: the person looking at the
+       document knows it better than the match did */
+    const over = fix && fix[r.topic];
+    const cs = over ? over.map(n => byN.get(n)).filter(Boolean)
+      : (byTopic.get(r.topic.trim().toLowerCase()) || []);
+    for (const c of cs) claimed.add(c.n);
     if (!cs.length) none += 1;
     if (cs.length > 1) many += 1;
-    return h('div', { class: 'rd-map-row' + (cs.length ? (cs.length > 1 ? ' is-many' : '') : ' is-none') },
-      h('span', { class: 'rd-map-rung' }, r.topic),
-      h('span', { class: 'rd-map-arrow', 'aria-hidden': 'true' }, '\u2192'),
-      h('span', { class: 'rd-map-cl' },
-        cs.length ? cs.map(c => c.heading || 'clause ' + c.n).join(' \u00b7 ') : 'nothing in the document',
-        cs.length > 1 ? h('span', { class: 'rd-map-two' }, 'two clauses') : null));
+    return { topic: r.topic, clauses: cs };
   });
-  return { rows, spare, none, many };
-}
 
-/* the card's own rows: the ladder, then what is standing off it */
-function rdMapRows(F, pb) {
-  const M = rdMapping(F, pb);
-  const out = [...M.rows];
-  if (M.spare.length) {
-    out.push(h('p', { class: 'rd-map-sec' },
-      `In the document, with no rung against ${M.spare.length === 1 ? 'it' : 'them'}`));
-    for (const c of M.spare) {
-      out.push(h('div', { class: 'rd-map-row is-spare' },
-        h('span', { class: 'rd-map-rung' }, c.heading || 'clause ' + c.n),
-        h('span', { class: 'rd-map-arrow', 'aria-hidden': 'true' }, '\u2192'),
-        h('span', { class: 'rd-map-cl' }, 'the playbook has no view')));
-    }
-  }
-  return out;
-}
+  /* what the document holds that no rung now claims — recomputed, so
+     moving a clause onto a rung takes it off this list */
+  const spare = (A.clauses || []).filter(c => !claimed.has(c.n));
 
-/* what the mapping amounts to, in a line, so the card says what it
-   wants looked at rather than leaving it to be counted */
-function rdMapLine(F, pb) {
-  const M = rdMapping(F, pb);
-  const bits = [];
-  if (M.none) bits.push(`${M.none} ${M.none === 1 ? 'position has' : 'positions have'} nothing against ${M.none === 1 ? 'it' : 'them'}`);
-  if (M.many) bits.push(`${M.many} ${M.many === 1 ? 'is' : 'are'} answered by more than one clause`);
-  if (M.spare.length) bits.push(`${M.spare.length} ${M.spare.length === 1 ? 'clause has' : 'clauses have'} no rung at all`);
-  return bits.length
-    ? 'Worth a look before I go on: ' + bits.join(', ') + '.'
-    : 'Every position has exactly one clause against it.';
+  const rows = pairs.map(pr => h('div', {
+    class: 'rd-map-row' + (pr.clauses.length ? (pr.clauses.length > 1 ? ' is-many' : '') : ' is-none') },
+    h('span', { class: 'rd-map-rung' }, pr.topic),
+    h('span', { class: 'rd-map-arrow', 'aria-hidden': 'true' }, '\u2192'),
+    h('span', { class: 'rd-map-cl' },
+      pr.clauses.length ? pr.clauses.map(c => c.heading || 'clause ' + c.n).join(' \u00b7 ')
+        : 'nothing in the document',
+      pr.clauses.length > 1 ? h('span', { class: 'rd-map-two' }, 'two clauses') : null)));
+
+  return { pairs, rows, spare, none, many };
 }
 
 function rdSay(doc, pb, n) {

@@ -1646,3 +1646,20 @@
   display: flex; align-items: center; gap: 7px;
   font-size: 13px; font-weight: 500; color: var(--accent);
 }
+
+/* a pairing is a control: the agent's reading is a proposal, and the
+   person reading the document can say otherwise without leaving */
+.mp-pick {
+  appearance: none; cursor: pointer; text-align: left; font: inherit;
+  display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap;
+  padding: 3px 8px; margin: -3px -8px; border-radius: 7px;
+  border: 1px solid transparent; background: 0;
+  font-size: 13.2px; color: var(--text-soft);
+}
+.mp-pick:hover { border-color: var(--line-strong); background: var(--surface); color: var(--text); }
+.mp-pick.is-none { color: var(--danger); }
+.mp-pick .caret { opacity: 0; transition: opacity .14s var(--ease); }
+.rd-map-row:hover .mp-pick .caret { opacity: .55; }
+/* one the person changed, so the difference from the reading is visible */
+.rd-map-row.is-fixed { box-shadow: inset 2px 0 0 var(--accent); }
+.rd-map-row.is-fixed .mp-pick { color: var(--text); font-weight: 500; }
