@@ -57,6 +57,31 @@ Pick the wrong playbook and everything after it is confidently wrong.
 
 **Goes wrong:** silently choosing. The read-back line exists for this.
 
+### The rule underneath all of this
+
+Before the five decisions, one rule that most of the failures below are
+special cases of:
+
+> **Read the whole document for every rung. Never read a clause for a
+> rung.**
+
+The clause that bears a rung's name is where the answer starts, not
+where it is. Liability is in §9 and its carve-out is in §9.3 and a
+super-cap is in an annex. Confidentiality is in §6 and the word it
+turns on was narrowed in §1. The cap is in §9 and the Order Form
+overrides it. Every one of those is the same mistake: reading the
+clause with the matching heading and stopping.
+
+So the unit of analysis is **the rung against the whole text**, not the
+rung against the clause. Fourteen rungs means reading the document
+fourteen times, each time asking a different question of all of it.
+
+That is also why a change cannot be decided alone. If §10 is written
+subject to §9, then the position of §10 is partly a function of what
+§9 becomes — and moving §9 without saying so moves §10 silently. **A
+change is not finished until what it touches has been named**, and
+named to the person, not to the file.
+
 ### 2 · Which part of the document is this rung about?
 
 The hard one.

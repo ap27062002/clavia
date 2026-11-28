@@ -165,6 +165,7 @@ function rdRipples(F) {
     r.why = `${r.heading || 'Clause ' + r.n} is written subject to ${r.onHeading}, `
       + `which I am changing. Whatever ${r.on.length > 1 ? 'those become' : 'that becomes'} `
       + 'is what this is worth.';
+    r.settle = 'Do you want it brought into line, or left as their wording?';
   }
   return out;
 }
@@ -901,16 +902,26 @@ function rdTurn(prompt, ask) {
 
   /* ── gate 3 · the questions the skill says to ask ── */
   function gate3(F, review) {
-    const qs = [...(F?.unsure || [])];
+    /* the knock-ons are questions too, and they come last because
+       they only exist once it is settled what is changing: a clause
+       that moves with another change is a decision about both */
+    const qs = [...(F?.unsure || []), ...(F?.ripples || []).map(r => ({ ...r, kind: 'ripple' }))];
     const next = () => {
       const u = qs.shift();
       if (!u) return draft(F, review);
       /* the same clarifying card as the rest: one question, the
          answers as rows */
       rdPick({
-        title: u.heading ? `About ${u.heading}` : 'One thing I could not place',
+        title: u.kind === 'ripple'
+          ? `${u.heading} moves with this`
+          : u.heading ? `About ${u.heading}` : 'One thing I could not place',
         body: u.why + ' ' + u.settle,
-        options: u.kind === 'many'
+        options: u.kind === 'ripple'
+          ? [{ label: 'Conform it to the change',
+               note: `I bring ${u.heading || 'it'} into line with what the cap becomes, and mark that too.` },
+             { label: 'Leave it and flag it', primary: true,
+               note: 'Their wording stands and the two are noted as reading together.' }]
+          : u.kind === 'many'
           /* the answers are the clauses themselves: asking "which
              governs" and offering yes or no is a question nobody can
              answer */
@@ -924,7 +935,10 @@ function rdTurn(prompt, ask) {
             { label: u.action || 'Settle it first', note: u.settle },
             { label: 'Carry on without it', note: 'I go on, and the doubt stays noted at the clause.' },
           ],
-        note: (i) => u.kind === 'many'
+        note: (i) => u.kind === 'ripple'
+          ? (i === 0 ? `${u.heading} conformed to the change.`
+                     : `${u.heading} left as it is, flagged with the change.`)
+          : u.kind === 'many'
           ? (i < u.clauses.length
               ? `${u.clauses[i].heading || 'Clause ' + u.clauses[i].n} governs ${u.heading.toLowerCase()}.`
               : `${u.heading} \u2014 both clauses read together.`)
