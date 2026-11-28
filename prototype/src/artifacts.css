@@ -1714,3 +1714,10 @@
   display: block; margin-top: 2px; font-size: 11.5px;
   color: var(--text-faint); font-style: italic;
 }
+/* one of our own concepts: underlined like the playbook's rungs,
+   because it carries the same promise — there is more here */
+.mp-con {
+  text-decoration: underline dotted var(--line-strong); text-underline-offset: 3px;
+}
+.mp-pick:hover .mp-con { text-decoration-color: var(--accent); }
+.mp-pick { cursor: help; }

@@ -703,8 +703,8 @@ function renderConcepts(a) {
     el.append(h('div', { class: 'mp-head' },
       h('h2', { class: 'mp-t' }, 'What each column is'),
       h('p', { class: 'mp-s' }, `The columns in ${a.file}, and the position in our ladder `
-        + 'I have read each one as. Hover a position to see what we mean by it \u2014 '
-        + 'the pairing after this only means anything if these are right.')));
+        + 'I have read each one as. The underlined words are ours \u2014 hover one to see '
+        + 'what we mean by it. The pairing after this only means anything if these are right.')));
 
     if (open) {
       el.append(h('p', { class: 'mp-flag' },
@@ -724,7 +724,10 @@ function renderConcepts(a) {
             run: () => { c.role = k; c.sure = 1; c.fixed = true; paint(); },
           })));
         },
-      }, RD_COL_ROLES[c.role].label,
+      /* the concept wears the same dotted underline the playbook's
+         rungs wear, because it is the same promise: there is more
+         here if you look */
+      }, h('span', { class: 'mp-con' }, RD_COL_ROLES[c.role].label),
         c.sure < .7 ? h('span', { class: 'rd-map-two' }, 'unsure') : null,
         h('span', { class: 'caret', 'aria-hidden': 'true' }));
       /* our concept is the unfamiliar half, so it explains itself */
