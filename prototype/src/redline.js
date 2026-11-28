@@ -550,22 +550,37 @@ function rdHover(el, build) {
   return el;
 }
 
-/* what the playbook actually says at this rung */
+/* What the playbook actually says at this rung — as the playbook
+   itself says it. The first version invented its own labels ("We open
+   at", "We can accept") and its own order, which made the hover a
+   paraphrase of a page that already exists. A rung has one
+   presentation in this product: Starting Position, Not acceptable,
+   Fallback, with the playbook's own marks, in the playbook's own
+   order. Anything else is a second vocabulary for one idea. */
 function rdRungCard(pbId, topic) {
   const pb = (typeof rdPlaybooks === 'function' ? rdPlaybooks() : []).find(b => b.id === pbId);
   const r = pb?.clauses.find(c => c.topic === topic);
   if (!r) return null;
-  const rung = (k, label, cls) => r[k]
-    ? h('div', { class: 'rd-hov-r ' + cls },
-        h('span', { class: 'rd-hov-k' }, label),
-        h('span', { class: 'rd-hov-v' }, r[k]))
+  const POS = typeof PBV_POS !== 'undefined' ? PBV_POS : {
+    preferred: { label: 'Starting Position' },
+    walkaway: { label: 'Not acceptable' },
+    fallback: { label: 'Fallback' },
+  };
+  const mark = (k) => (typeof PBV_MARK !== 'undefined' && PBV_MARK[k])
+    ? h('span', { class: 'pbv-mark', 'data-k': k, html: PBV_MARK[k] }) : null;
+  const card = (k, text) => text
+    ? h('div', { class: 'rd-hov-p' },
+        h('span', { class: 'rd-hov-h' }, mark(k), POS[k].label),
+        h('span', { class: 'rd-hov-v' }, text))
     : null;
+  /* the playbook's order, not the ladder's: Position, Not acceptable,
+     then the fallbacks */
   return h('div', {},
     h('p', { class: 'rd-hov-t' }, r.topic),
     r.covers ? h('p', { class: 'rd-hov-c' }, r.covers) : null,
-    rung('preferred', 'We open at', 'is-pref'),
-    rung('fallback', 'We can accept', 'is-fall'),
-    rung('walkaway', 'We do not sign', 'is-walk'));
+    card('preferred', r.preferred),
+    card('walkaway', r.walkaway),
+    card('fallback', r.fallback));
 }
 
 /* what the document actually says at this clause */
