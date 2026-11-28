@@ -2263,6 +2263,7 @@ function askPlus(btn, field) {
 
 function menu(anchor, items) {
   closeMenu();
+  if (typeof rdHoverShut === 'function') rdHoverShut();
   /* a list of fifty times scrolls; a list of five does not need to, and
      a card that scrolls inside another card that scrolls is two bars */
   const long = items.filter(Boolean).length > 12;
@@ -2286,6 +2287,16 @@ function menu(anchor, items) {
           it.more ? h('span', { class: 'menu-more', 'aria-hidden': 'true' }) : null,
         )),
   );
+  /* a row can carry a preview of what choosing it means, shown on
+     hover beside the menu — used by the clause picker in the mapping
+     (redline.js), where the labels are headings and the thing you
+     actually need is the words under them */
+  if (typeof rdHover === 'function') {
+    const rows = [...el.querySelectorAll('.menu-item')];
+    items.filter(Boolean).filter(x => !x.rule).forEach((it, i) => {
+      if (it.hover && rows[i]) rdHover(rows[i], it.hover);
+    });
+  }
   document.body.append(el);
   openMenu = el;
 

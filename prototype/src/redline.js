@@ -458,6 +458,79 @@ function rdSetupGuess(review, pb) {
    the approval inside it, where the thing being approved is actually
    in front of the person approving it.
 ------------------------------------------------------------------ */
+/* ── the ladder, on hover ────────────────────────────────────────
+   A rung's name is a label until you can see what it means. Reading
+   "Limitation of liability → 9. Limitation of Liability" tells you
+   the pairing and nothing about whether the pairing is any good —
+   for that you need the three positions, and going to fetch them
+   means leaving the screen you are checking.
+
+   So they come to the pointer: the rung's ladder over a rung, and
+   the clause's own opening words over a clause in the list, which is
+   the same question asked the other way round.
+------------------------------------------------------------------ */
+let RD_HOVER = null;
+let RD_HOVER_T = null;
+
+function rdHoverShut() {
+  clearTimeout(RD_HOVER_T);
+  RD_HOVER?.remove();
+  RD_HOVER = null;
+}
+
+function rdHover(el, build) {
+  el.addEventListener('mouseenter', () => {
+    clearTimeout(RD_HOVER_T);
+    /* a beat before it appears, so running the pointer down a list
+       does not strobe a card at every row */
+    RD_HOVER_T = setTimeout(() => {
+      rdHoverShut();
+      const card = build();
+      if (!card) return;
+      RD_HOVER = h('div', { class: 'rd-hov' }, card);
+      document.body.append(RD_HOVER);
+      const r = el.getBoundingClientRect();
+      const w = RD_HOVER.offsetWidth, hh = RD_HOVER.offsetHeight;
+      /* beside the row where there is room, and above or below it
+         when there is not */
+      let left = r.right + 10;
+      if (left + w > innerWidth - 12) left = Math.max(12, r.left - w - 10);
+      const top = Math.min(Math.max(12, r.top - 6), innerHeight - hh - 12);
+      RD_HOVER.style.left = Math.round(left) + 'px';
+      RD_HOVER.style.top = Math.round(top) + 'px';
+    }, 260);
+  });
+  el.addEventListener('mouseleave', rdHoverShut);
+  return el;
+}
+
+/* what the playbook actually says at this rung */
+function rdRungCard(pbId, topic) {
+  const pb = (typeof rdPlaybooks === 'function' ? rdPlaybooks() : []).find(b => b.id === pbId);
+  const r = pb?.clauses.find(c => c.topic === topic);
+  if (!r) return null;
+  const rung = (k, label, cls) => r[k]
+    ? h('div', { class: 'rd-hov-r ' + cls },
+        h('span', { class: 'rd-hov-k' }, label),
+        h('span', { class: 'rd-hov-v' }, r[k]))
+    : null;
+  return h('div', {},
+    h('p', { class: 'rd-hov-t' }, r.topic),
+    r.covers ? h('p', { class: 'rd-hov-c' }, r.covers) : null,
+    rung('preferred', 'We open at', 'is-pref'),
+    rung('fallback', 'We can accept', 'is-fall'),
+    rung('walkaway', 'We do not sign', 'is-walk'));
+}
+
+/* what the document actually says at this clause */
+function rdClauseCard(c) {
+  if (!c) return null;
+  const t = String(c.text || '').trim();
+  return h('div', {},
+    h('p', { class: 'rd-hov-t' }, c.heading || 'Clause ' + c.n),
+    h('p', { class: 'rd-hov-x' }, t.length > 420 ? t.slice(0, 420) + '\u2026' : (t || 'No text.')));
+}
+
 function renderMapping(a) {
   const el = h('div', { class: 'mp' });
   const A = a.F?.A;
@@ -496,6 +569,9 @@ function renderMapping(a) {
             { rule: true },
             ...all.map(c => ({
               label: c.label,
+              /* the heading is rarely enough to pick by: two clauses
+                 can both be called General */
+              hover: () => rdClauseCard((A?.clauses || []).find(x => x.n === c.n)),
               run: () => { a.fix[pr.topic] = [c.n]; paint(); },
             })),
           ]);
@@ -508,7 +584,8 @@ function renderMapping(a) {
         h('span', { class: 'caret', 'aria-hidden': 'true' }));
       return h('div', { class: 'rd-map-row' + (pr.clauses.length ? '' : ' is-none')
           + (a.fix[pr.topic] ? ' is-fixed' : '') },
-        h('span', { class: 'rd-map-rung' }, pr.topic),
+        rdHover(h('span', { class: 'rd-map-rung has-hov' }, pr.topic),
+          () => rdRungCard(a.pbId, pr.topic)),
         h('span', { class: 'rd-map-arrow', 'aria-hidden': 'true' }, '\u2192'),
         pick);
     })));
