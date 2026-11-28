@@ -51,12 +51,11 @@ vi.mock('@/clavia/chat/chatStart', () => ({ CONVERSATION_PLACEHOLDER: 'Write a m
 // the header's access check answers "allowed" at once, as the real one does for the chat's owner
 vi.mock('@/clavia/chat/CaseChatHeader', async () => {
   const { useEffect } = await import('react')
-  return {
-    default: ({ onHide }: { onHide?: (hide: boolean) => void }) => {
-      useEffect(() => onHide?.(false), [onHide])
-      return null
-    },
+  function CaseChatHeader({ onHide }: { onHide?: (hide: boolean) => void }) {
+    useEffect(() => onHide?.(false), [onHide])
+    return null
   }
+  return { default: CaseChatHeader }
 })
 vi.mock('@/clavia/chat/ClaviaAvatars', () => ({ default: () => null }))
 vi.mock('@/clavia/chat/SkippedAnswers', () => ({ default: () => null }))
