@@ -533,7 +533,10 @@ export function ListTable<T>({
           ))
         )}
         {revealBy !== undefined && !status && !bodyTab && !errorLabel && rows.length > 0 && (
+          // the reveal is local (no read to wait for), so the next 25 are drawn only when the
+          // end of the list shows, not 800px ahead (obj-lb-playbook.r.the-list-reads-200-and-shows-25-at-a-time)
           <ScrollMore
+            reach="0px"
             hasMore={shown.length < rows.length}
             loadingMore={false}
             failed={false}

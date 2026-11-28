@@ -5923,6 +5923,24 @@
    "keep_near": ""
   },
   {
+   "id": "rule-differs:obj-lb-playbook.r.the-list-reads-200-and-shows-25-at-a-time.first-draw-50",
+   "kind": "rule-differs",
+   "book_id": "obj-lb-playbook.r.the-list-reads-200-and-shows-25-at-a-time",
+   "part": "part-2-playbooks",
+   "target_says": "draw 25 rows at a time as the person scrolls, with no line under the table that says how many, as Intake has none",
+   "code_does": "the Playbooks list drew 50 rows before any scroll on a 900px window: ListTable's reveal foot is a ScrollMore with no reach, so it asks 800px ahead of the end and the second 25 is drawn at once (Atlas LB-1419, QA run 2026-11-28)",
+   "source": "fe:clavia/shared/ScrollMore.tsx \"...(reach === undefined ? { rootMargin: '800px' } : { rootMargin: reach }),\"",
+   "severity": "normal",
+   "slice": "slice.playbooks-list-reveal-25",
+   "feature": "feat.playbooks-list.scope.paging",
+   "level": "",
+   "status": "confirmed",
+   "reason": "read on origin/main 2026-11-28: ListTable (revealBy, used only by PlaybooksListScreen revealBy={25}) renders ScrollMore without reach, so the 800px rootMargin reveals the next 25 while the first 25's end is still a screen below",
+   "found_by": "lb-qa-run 2026-11-28 (qa.ui.playbooks-list.long-content-scroll-in-by-25)",
+   "hint": "Atlas LB-1419",
+   "keep_near": ""
+  },
+  {
    "id": "rule-differs:obj-lb-playbook.r.the-list-row-menu-holds-copy-link-and-download",
    "kind": "rule-differs",
    "book_id": "obj-lb-playbook.r.the-list-row-menu-holds-copy-link-and-download",

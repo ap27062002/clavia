@@ -7,7 +7,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 - Inventory: `prd-work/inventory.json`
 - Made: 2026-11-02T21:26:38Z
 
-**520 confirmed, 0 still to check, 489 dropped.**
+**521 confirmed, 0 still to check, 489 dropped.**
 
 ## Counts
 
@@ -15,14 +15,14 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 |---|---|
 | privacy | 10 |
 | part-way | 1 |
-| normal | 509 |
+| normal | 510 |
 
 | kind | rows |
 |---|---|
 | missing-action | 93 |
 | marked-not-built | 14 |
 | missing-screen-control | 63 |
-| rule-differs | 307 |
+| rule-differs | 308 |
 | privacy | 1 |
 | access | 24 |
 | stale-code | 9 |
@@ -312,6 +312,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | slice.playbook-details-page-read-failure | 3 |
 | slice.playbook-view-fallback-numbers | 1 |
 | slice.playbook-visibility-every-surface | 1 |
+| slice.playbooks-list-reveal-25 | 1 |
 | slice.rail-opens-folded | 1 |
 | slice.rail-sign-out-and-phase-menu | 2 |
 | slice.repeated-wording-picks-first-match | 1 |
@@ -369,7 +370,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | part | rows |
 |---|---|
 | part-1-chat | 71 |
-| part-2-playbooks | 76 |
+| part-2-playbooks | 77 |
 | part-4-requests | 202 |
 | part-6-vault | 96 |
 | part-9-settings | 20 |
@@ -397,7 +398,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 |---|---|---|---|---|---|---|
 | rule-differs:legal-request.r.a-fully-signed-request-moves-itself | rule-differs | legal-request.r.a-fully-signed-request-moves-itself | [decided] When every document is signed, the request moves itself to Signed and leaves the dashboard: When the last document on a request that needs signing is signed, the system shall move the request to Signed itself, with nobody pressing anything. | The highest saved signing run (Signing v18) never moves the status to done: on the last signature it keeps the S-30 branch (status picks only signature, waiting or negotiation) and writes the Activity line 'everything on this request is signed: mark it completed when you are ready'. LB-838 says the live tenant already moves it; if so, the repo export of that version is missing and is owed in the slice's PR. | be:entities/WORKFLOW_DEFINITION/6addd56ffabd1f57db884308_18.json "String k = outN == n ? 'signature'" | slice.legal-request-signed-moves-itself |
 
-## Confirmed: normal (509)
+## Confirmed: normal (510)
 
 | id | kind | book id | target says | code does | source | slice |
 |---|---|---|---|---|---|---|
@@ -515,6 +516,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | rule-differs:obj-lb-playbook.r.old-member-fields-go-after-the-move | rule-differs | obj-lb-playbook.r.old-member-fields-go-after-the-move | [decided] The old member fields are dropped once any needed value is moved: The system shall copy any value still needed from the old member fields onto the platform user id, and then remove `owner` from the playbook and `by` and `by_label` from the version. | The old fields are still there: the playbook object keeps owner, the version object keeps by and by_label, publish and duplicate still write by_label, and the Versions list still reads it. | fe:clavia/playbooks/playbookModel.ts "const by = person(row.ownerUserId, row.by_label)" | slice.obj-lb-playbook-old-member-fields |
 | rule-differs:obj-lb-playbook.r.publish-from-archived | rule-differs | obj-lb-playbook.r.publish-from-archived | [decided] Publish refuses an archived playbook: If the owner publishes a playbook that is archived, then the system shall refuse, write nothing, and say to restore it to a draft first, so a playbook comes back from the archive only as a draft. | The screen hides Publish on an archived playbook, but LB \| playbook.publish (v8) never reads the status: a direct call on an archived playbook puts it live again, and reviews use it at once. | be:entities/WORKFLOW_DEFINITION/6ae185a10b29da15b96fce87_8.json "// Only the playbook's owner may publish it, as the enterprise chat allows only the owner." | slice.obj-lb-playbook-publish-rules |
 | rule-differs:obj-lb-playbook.r.the-comments-panel-shows-the-version-on-view.other-versions-shown | rule-differs | obj-lb-playbook.r.the-comments-panel-shows-the-version-on-view | the comments panel holds only the threads of the version on view, and the Comment button counts that version's only | the panel split threads by the playbook's newest version, not the version on view, listed every other version's threads under On other versions, and the count took every version's (LB-602) | fe:clavia/playbooks/PlaybookComments.tsx "version == null ? true : t.version == null ? newest : t.version === version" | slice.obj-lb-playbook-comments-version-on-view |
+| rule-differs:obj-lb-playbook.r.the-list-reads-200-and-shows-25-at-a-time.first-draw-50 | rule-differs | obj-lb-playbook.r.the-list-reads-200-and-shows-25-at-a-time | draw 25 rows at a time as the person scrolls, with no line under the table that says how many, as Intake has none | the Playbooks list drew 50 rows before any scroll on a 900px window: ListTable's reveal foot is a ScrollMore with no reach, so it asks 800px ahead of the end and the second 25 is drawn at once (Atlas LB-1419, QA run 2026-11-28) | fe:clavia/shared/ScrollMore.tsx "...(reach === undefined ? { rootMargin: '800px' } : { rootMargin: reach })," | slice.playbooks-list-reveal-25 |
 | rule-differs:obj-lb-playbook.r.the-list-says-what-went-wrong.clause-count-cut-at-300 | rule-differs | obj-lb-playbook.r.the-list-says-what-went-wrong | the Clauses column shows each playbook's count for every user: the clause rows are read page by page, 300 at a time, to the total the first page states, and the count is cut only past 6000 rows (q.playbooks-list-clause-count-cut; Atlas LB-568, under LB-200 Playbooks QA: "Please remove this filter") | the count read was one read of 300 clause rows across every listed playbook; past that every Clauses cell showed a dash and the note said there were more than 300 clauses to count | fe:data/playbooks.ts "const cut = first.hasMore === true && (first.total === undefined \|\| first.total > CLAUSE_COUNT_LIMIT)" | slice.obj-lb-playbook-list-clause-counts-page |
 | rule-differs:obj-lb-playbook.r.the-old-chargepoint-store-goes-after-the-move | rule-differs | obj-lb-playbook.r.the-old-chargepoint-store-goes-after-the-move | [decided] The old ChargePoint playbook store is removed once the Word add-in reads ours: The system shall first point the Word add-in's agent at this app's playbooks, and then delete the old `chargepoint_legal_playbook_final` object and its rows. | The old chargepoint_legal_playbook_final object is still saved, and the saved Word add-in agent (Ask Clavia v70) still tells the model to call Get ChargePoint playbook filtered by playbookName, the old store's shape. Neither step of the move is done in the saved code. | be:entities/ENTITY_TYPE/chargepoint_legal_playbook_final_4.json "chargepoint_legal_playbook_final" | slice.obj-lb-playbook-agent-tools |
 | rule-differs:obj-lb-playbook.save-chat-id.r.a-playbook-made-by-a-create-chat-keeps-that-chat.left-early | rule-differs | obj-lb-playbook.save-chat-id.r.a-playbook-made-by-a-create-chat-keeps-that-chat | a playbook made by Build with AI keeps the chat that made it, so Edit with chat opens that chat | the create chat was linked only while it was still on screen when the reply ended; a person who left before then left the playbook with no chat, and Edit with chat opened a new one (reproduced on NDA Negotiation Playbook - Disclosing Party, LB-527) | fe:clavia/playbooks/playbookChat.ts "if (sourceId && agentPlaybookOf(got.messages)?.entityId === sourceId) return ids[i]!" | slice.obj-lb-playbook-create-chat-kept |
