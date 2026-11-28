@@ -207,7 +207,12 @@ export default function PopMenu({
             onClick={(e) => {
               if (it.disabled) return
               if (it.sub) return setSub({ label: it.label, row: e.currentTarget.getBoundingClientRect() })
-              if (!it.stay) onClose()
+              if (!it.stay) {
+                // a pick made from the keys gives the focus back to the opener, not the page body
+                // (legal-repository-document.r.the-keys-the-request-does-not-give, LB-1403)
+                if (el.current?.contains(document.activeElement)) anchor.focus()
+                onClose()
+              }
               it.run()
             }}
           >

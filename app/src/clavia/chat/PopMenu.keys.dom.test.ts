@@ -82,6 +82,12 @@ describe('PopMenu keys', () => {
     expect(document.querySelector('[role="menu"]')).toBeNull()
   })
 
+  it('a pick from the keys gives the focus back to the opener (LB-1403)', () => {
+    press('ArrowDown')
+    act(() => (document.activeElement as HTMLButtonElement).click())
+    expect(document.activeElement).toBe(anchor)
+  })
+
   it('arrows with the focus elsewhere on the page do nothing', () => {
     const other = document.createElement('input')
     document.body.appendChild(other)

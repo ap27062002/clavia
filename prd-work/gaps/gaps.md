@@ -7,7 +7,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 - Inventory: `prd-work/inventory.json`
 - Made: 2026-11-02T21:26:38Z
 
-**550 confirmed, 0 still to check, 489 dropped.**
+**551 confirmed, 0 still to check, 489 dropped.**
 
 ## Counts
 
@@ -15,14 +15,14 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 |---|---|
 | privacy | 10 |
 | part-way | 1 |
-| normal | 539 |
+| normal | 540 |
 
 | kind | rows |
 |---|---|
 | missing-action | 93 |
 | marked-not-built | 14 |
 | missing-screen-control | 63 |
-| rule-differs | 335 |
+| rule-differs | 336 |
 | privacy | 1 |
 | access | 26 |
 | stale-code | 9 |
@@ -123,6 +123,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | slice.lb-1367-view-count-keeps-its-room | 1 |
 | slice.lb-1368-submit-stays-off-until-closed | 1 |
 | slice.lb-1398-the-zip-says-how-many | 1 |
+| slice.lb-1403-group-menu-keys | 1 |
 | slice.lb-608-card-opens-on-starting-position | 1 |
 | slice.lb-618-word-writes-fail-honestly | 3 |
 | slice.lb-621-commenter-chat | 2 |
@@ -397,7 +398,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | part-1-chat | 79 |
 | part-2-playbooks | 85 |
 | part-4-requests | 209 |
-| part-6-vault | 99 |
+| part-6-vault | 100 |
 | part-9-settings | 23 |
 | screens | 54 |
 | unplaced | 1 |
@@ -423,7 +424,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 |---|---|---|---|---|---|---|
 | rule-differs:legal-request.r.a-fully-signed-request-moves-itself | rule-differs | legal-request.r.a-fully-signed-request-moves-itself | [decided] When every document is signed, the request moves itself to Signed and leaves the dashboard: When the last document on a request that needs signing is signed, the system shall move the request to Signed itself, with nobody pressing anything. | The highest saved signing run (Signing v18) never moves the status to done: on the last signature it keeps the S-30 branch (status picks only signature, waiting or negotiation) and writes the Activity line 'everything on this request is signed: mark it completed when you are ready'. LB-838 says the live tenant already moves it; if so, the repo export of that version is missing and is owed in the slice's PR. | be:entities/WORKFLOW_DEFINITION/6addd56ffabd1f57db884308_18.json "String k = outN == n ? 'signature'" | slice.legal-request-signed-moves-itself |
 
-## Confirmed: normal (539)
+## Confirmed: normal (540)
 
 | id | kind | book id | target says | code does | source | slice |
 |---|---|---|---|---|---|---|
@@ -867,6 +868,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | rule-differs:legal-repository-document.r.the-group-button-shows-it-is-on.group-stroke-bold | rule-differs | legal-repository-document.r.the-group-button-shows-it-is-on | the Group button's stack picture is the prototype's own two rounded boxes, drawn with the prototype's own numbers (pm:answers.md "two rounded boxes of one size, one over the other, before the word Group"; Atlas LB-851, Hitansh Chandra 16 Nov: "Not resolved, check the icons") | GROUP_BUTTON_BOXES rescaled the prototype's 24-grid numbers (repository.js RP_ROWS) onto a 16-grid with a stroke-width chosen to look similar, which rounded about 15% bolder than the design's 1.7-of-24 stroke; GroupButtonIcon now draws the prototype's own 24-grid numbers verbatim | fe:clavia/repository/marks.tsx "export const GroupButtonIcon = () => (" | slice.repository-list-group-look-3 |
 | rule-differs:legal-repository-document.r.the-group-button-shows-it-is-on.stays-highlighted | rule-differs | legal-repository-document.r.the-group-button-shows-it-is-on | once a grouping is chosen the Group button behaves like a filter chip with a value: bold text, no filled background once its menu closes (Atlas LB-851, Hitansh Chandra 16 Nov: "after selecting group by option the Group Feature remains highlighted, it should not be. It should behave like the filter options.") | `.rp-group.is-on` in repository.css kept a sunk fill (`background: var(--bg-sunk)`) the earlier book text asked for ("a filled light button while grouped"); every filter chip's own `.mx-dd.is-on` (clavia.css) carries no background, only bold text — the Group button is now brought in line with that, dropping its own fill | fe:clavia/repository/repository.css ".rp-group.is-on" | slice.repository-list-group-look-3 |
 | rule-differs:legal-repository-document.r.the-keys-the-request-does-not-give.end-date-menu-arrows | rule-differs | legal-repository-document.r.the-keys-the-request-does-not-give | the arrow keys move between items (days, in a calendar), Enter picks the focused one, Escape closes without a change, and focus goes back to the control that opened it | the End date chip's menu (and every card drawn by the shared Popover, and the filter chips' FilterPop) takes no arrow key while the focus is on the chip, so Custom range... cannot be reached by keys; Escape from inside drops the focus on the page body (Atlas LB-1404, QA run 2026-11-28) | fe:clavia/shared/Menus.tsx "onKeyDown={(e) => arrowKeys(e, '.mx-fpop-opt')}" | slice.repository-end-date-menu-keys |
+| rule-differs:legal-repository-document.r.the-keys-the-request-does-not-give.group-menu-keys | rule-differs | legal-repository-document.r.the-keys-the-request-does-not-give | the arrow keys move between items ..., Enter picks the focused one, ... and focus goes back to the control that opened it | the span around a group's ⋯ button stops every key from going further, so the shared menu's ↓ and ↑ (a document listener) never run; Enter on the button closes the menu again; after a pick the focus is on the page body (Atlas LB-1403, QA run 2026-11-28) | fe:clavia/repository/RepositoryListScreen.tsx "onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>" | slice.lb-1403-group-menu-keys |
 | rule-differs:legal-repository-document.r.the-keys-the-request-does-not-give.row-menu-arrows | rule-differs | legal-repository-document.r.the-keys-the-request-does-not-give | the arrow keys move between items (days, in a calendar), Enter picks the focused one, Escape closes without a change, and focus goes back to the control that opened it | a Repository row's ⋯ menu (and every menu drawn by the shared PopMenu) takes no arrow keys: focus stays on the ⋯ button, so View details cannot be reached from the keyboard (Atlas LB-1405, QA run 2026-11-28) | fe:clavia/chat/PopMenu.tsx "const esc = (e: KeyboardEvent) => e.key === 'Escape' && onClose()" | slice.repository-row-menu-keys |
 | rule-differs:legal-repository-document.r.the-keys-the-request-does-not-give.show-progress-ring | rule-differs | legal-repository-document.r.the-keys-the-request-does-not-give | let a person use the Upload menu ... from the keyboard | on the running upload card, Show progress (screen.repository-upload-progress.show-progress) shows no focus ring when reached by Tab: outline 0 and no box-shadow, only a darker text colour; the card's × and Cancel show a ring (Atlas LB-1400, QA run 2026-11-28) | fe:clavia/repository/repository.css ".rp-up-link:hover, .rp-up-link:focus-visible { color: var(--text); text-decoration-color: var(--text); outline: 0; }" | slice.upload-card-show-progress-ring |
 | rule-differs:legal-repository-document.r.the-list-loads-as-the-intake-list-does.chip-loading | rule-differs | legal-repository-document.r.the-list-loads-as-the-intake-list-does | the Repository list shows its loading and error states the way the Intake list does (legal-repository-document.r.the-list-loads-as-the-intake-list-does; feat.repository-list.scope.same-as-intake) | opened in the first second after the page loads, the Counterparty, Type, Status and Source chip menus showed "Loading…" and the shared empty-menu "Nothing matches" text at the same time, because the loading note was not wrapped in `.mx-fpop-sec` the way `.mx-fpop-secs:not(:has(.mx-fpop-sec))::after` checks for; the End date menu showed every window with a real 0 count instead of a loading state; and the "All" chip's count read 0 before its first answer had ever come back, not a faint, numberless loading state | fe:clavia/shared/Menus.tsx "{note}</div>" | slice.repository-list-loading-is-loading-only |

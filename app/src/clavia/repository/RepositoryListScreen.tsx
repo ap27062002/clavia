@@ -1220,7 +1220,9 @@ function GroupSection({
           <span className="rp-grp-n" aria-hidden="true">
             {g.count}
           </span>
-          <span className="rp-grp-act" onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
+          {/* keys are not stopped here: the header's own Enter and Space skip a key from inside it, and the ⋯ menu
+              hears ↓ and ↑ on the page (legal-repository-document.r.the-keys-the-request-does-not-give, LB-1403) */}
+          <span className="rp-grp-act" onClick={(e) => e.stopPropagation()}>
             <RowMore
               label={`Actions for ${name}`}
               // legal-repository-document.download-group, screen.repository-list.group-download-zip

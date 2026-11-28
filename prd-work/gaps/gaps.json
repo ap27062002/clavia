@@ -15697,6 +15697,24 @@
    "keep_near": ""
   },
   {
+   "id": "rule-differs:legal-repository-document.r.the-keys-the-request-does-not-give.group-menu-keys",
+   "kind": "rule-differs",
+   "book_id": "legal-repository-document.r.the-keys-the-request-does-not-give",
+   "part": "part-6-vault",
+   "target_says": "the arrow keys move between items ..., Enter picks the focused one, ... and focus goes back to the control that opened it",
+   "code_does": "the span around a group's ⋯ button stops every key from going further, so the shared menu's ↓ and ↑ (a document listener) never run; Enter on the button closes the menu again; after a pick the focus is on the page body (Atlas LB-1403, QA run 2026-11-28)",
+   "source": "fe:clavia/repository/RepositoryListScreen.tsx \"onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>\"",
+   "severity": "normal",
+   "slice": "slice.lb-1403-group-menu-keys",
+   "feature": "feat.repository-download-and-delete.scope.download-zip",
+   "level": "",
+   "status": "confirmed",
+   "reason": "read on origin/main 2026-11-28: PopMenu listens for keys on the document (LB-1405, #894); the group header already skips keys whose target is not itself, so the span's key stop only blocks the menu",
+   "found_by": "lb-qa-run 2026-11-28 (qa.ui.repository-download-and-delete.group-menu-from-the-keyboard-does-not-toggle-the-group)",
+   "hint": "",
+   "keep_near": ""
+  },
+  {
    "id": "rule-differs:legal-repository-document.r.the-keys-the-request-does-not-give.row-menu-arrows",
    "kind": "rule-differs",
    "book_id": "legal-repository-document.r.the-keys-the-request-does-not-give",
