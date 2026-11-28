@@ -9,12 +9,12 @@
 // the name menu; the header switcher is beside the chat, and for anyone who is not the owner,
 // and only once there are two versions to switch between. An older version is read-only; the
 // enterprise chat's says nothing more, as there; the latest is picked from the same list.
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
 import { usePlaybookChatAccess } from '@/clavia/playbooks/usePlaybookChatAccess'
 import { canEdit, canSee, ENTITY, failureMessage, isLegalAdmin, isOwner, mayArchiveOrDeletePlaybook, mayPublishPlaybook, mayRestorePlaybook, sharingOn, useArchivePlaybook, useRefresh, useRestorePlaybookVersion, useSharingConfig, useSignedInUser } from '@/data'
-import { useArtifactStore } from '@/clavia/artifact/artifactStore'
+import { useArtifactStore, type OpenArtifact } from '@/clavia/artifact/artifactStore'
 import { leadButton } from '@/clavia/artifact/viewers/leadButton'
 import { playbookArtifact } from '@/clavia/artifact/getArtifactState'
 import { BUBBLE, CLOSE_D, CONTRACT_D, EXPAND_D, Ic, PLAY, PlaybookMark } from '@/clavia/artifact/components/icons'
@@ -344,10 +344,7 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
   }
 
   const doClose = () => {
-    close()
-    // the link page's Back returns to the list that opened it; its Home to the start
-    if (open.page) navigate(open.fromList ? '/playbooks' : '/')
-    else if (open.fromList) navigate('/playbooks')
+    closeTo(open, close, navigate)
   }
   // the conversation it is edited in, with the playbook docked beside it — the
   // editor goes along, because the turn writes through this panel's save path. Opening the
@@ -552,15 +549,7 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
           {/* Home or Back on the link page, Back to Playbooks over the list (`leadButton`) */}
           {lead && (
             <button className="pbv-back" type="button" aria-label={lead.label} title={lead.label} onClick={doClose}>
-              {lead.icon === 'home' ? (
-                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M2.5 7.2 8 2.8l5.5 4.4V13a.8.8 0 0 1-.8.8H9.6V10H6.4v3.8H3.3a.8.8 0 0 1-.8-.8z" />
-                </svg>
-              ) : (
-                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M10 3.5 5.5 8l4.5 4.5" />
-                </svg>
-              )}
+              <LeadIcon icon={lead.icon} />
             </button>
           )}
           {/* the artifact's mark beside its name, on the link page and beside a chat */}
@@ -770,7 +759,7 @@ export default function PlaybookArtifactLive({ entityId: playbookKey }: { entity
   const chat = usePlaybookChatAccess(row, playbookKey, me.userId)
 
   if (error) {
-    return <div className="pbv-gone">This playbook could not be loaded. Check your connection and try again.</div>
+    return <PlaybookGone>This playbook could not be loaded. Check your connection and try again.</PlaybookGone>
   }
   // a playbook this person may not see is not shown, however they got here (the app's
   // rule: see `@/data/playbookAccess`); a Legal Admin sees every playbook
@@ -792,5 +781,61 @@ export default function PlaybookArtifactLive({ entityId: playbookKey }: { entity
   if (!playbookIsGone({ loading, row })) {
     return <PlaybookOpening closable>Opening the playbook…</PlaybookOpening>
   }
-  return <div className="pbv-gone">This playbook no longer exists.</div>
+  return <PlaybookGone>This playbook no longer exists.</PlaybookGone>
+}
+
+/** Close the canvas, and leave the page it was opened on: the link page's Back returns to the
+ *  list that opened it, its Home to the start; the canvas over the list returns to the list. */
+function closeTo(open: Pick<OpenArtifact, 'page' | 'fromList'>, close: () => void, navigate: (to: string) => void) {
+  close()
+  if (open.page) navigate(open.fromList ? '/playbooks' : '/')
+  else if (open.fromList) navigate('/playbooks')
+}
+
+function LeadIcon({ icon }: { icon: 'home' | 'back' }) {
+  return icon === 'home' ? (
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M2.5 7.2 8 2.8l5.5 4.4V13a.8.8 0 0 1-.8.8H9.6V10H6.4v3.8H3.3a.8.8 0 0 1-.8-.8z" />
+    </svg>
+  ) : (
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M10 3.5 5.5 8l4.5 4.5" />
+    </svg>
+  )
+}
+
+/**
+ * The words for a playbook that is gone or could not be read, inside the canvas's own header, so
+ * the page always has its way out: Back to Playbooks (Back or Home on the link page) and Close,
+ * as on any open playbook (canvas.close, LB-1151). The canvas still stays open on its handle until
+ * the person leaves (canvas.r.the-frame-never-checks-what-it-points-at).
+ */
+function PlaybookGone({ children }: { children: ReactNode }) {
+  const open = useArtifactStore((s) => s.open)
+  const navigate = useNavigate()
+  if (!open) return <div className="pbv-gone">{children}</div>
+  const lead = leadButton(open)
+  const doClose = () => closeTo(open, useArtifactStore.getState().close, navigate)
+  return (
+    <div className="deck-view" data-kind="playbook">
+      <header className="deck-top">
+        <div className="deck-top-lead">
+          {lead && (
+            <button className="pbv-back" type="button" aria-label={lead.label} title={lead.label} onClick={doClose}>
+              <LeadIcon icon={lead.icon} />
+            </button>
+          )}
+        </div>
+        <div className="deck-top-l" />
+        <div className="deck-top-actions">
+          {!open.page && (
+            <button className="icon-btn icon-btn-canvas" type="button" aria-label="Close" title="Close" onClick={doClose}>
+              <Ic d={CLOSE_D} />
+            </button>
+          )}
+        </div>
+      </header>
+      <div className="pbv-gone">{children}</div>
+    </div>
+  )
 }

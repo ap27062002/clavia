@@ -1,0 +1,127 @@
+{
+ "slice": "slice.lb-1151-a-gone-playbook-keeps-its-way-back",
+ "book": "prd",
+ "inventory": "prd-work/inventory.json",
+ "made_at": "2026-11-28T14:08:41Z",
+ "seeds": [
+  "canvas.r.the-frame-never-checks-what-it-points-at",
+  "canvas.open-playbook.t.gone",
+  "canvas.close.t.back",
+  "screen.canvas.back",
+  "canvas.close.r.a-canvas-opened-from-a-list-closes-back-to-the-list",
+  "canvas.close.r.a-canvas-opened-from-a-list-closes-back-to-the-list"
+ ],
+ "rows": [
+  {
+   "id": "canvas",
+   "kind": "thing",
+   "page": "part-1-chat/canvas/00-about.md",
+   "why": [
+    "thing of canvas.r.the-frame-never-checks-what-it-points-at",
+    "thing of canvas.open-playbook.t.gone",
+    "thing of canvas.close.t.back",
+    "thing of canvas.close.r.a-canvas-opened-from-a-list-closes-back-to-the-list"
+   ]
+  },
+  {
+   "id": "canvas.close",
+   "kind": "action",
+   "page": "part-1-chat/canvas/close.md",
+   "why": [
+    "action of canvas.close.t.back",
+    "action of canvas.close.r.a-canvas-opened-from-a-list-closes-back-to-the-list"
+   ]
+  },
+  {
+   "id": "canvas.close.r.a-canvas-opened-from-a-list-closes-back-to-the-list",
+   "kind": "rule",
+   "page": "part-1-chat/canvas/close.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "canvas.close.t.back",
+   "kind": "screen-text",
+   "page": "part-1-chat/canvas/close.md",
+   "why": [
+    "seed",
+    "names canvas.close.r.a-canvas-opened-from-a-list-closes-back-to-the-list"
+   ]
+  },
+  {
+   "id": "canvas.close.t.close",
+   "kind": "screen-text",
+   "page": "part-1-chat/canvas/close.md",
+   "why": [
+    "names canvas.close.r.a-canvas-opened-from-a-list-closes-back-to-the-list"
+   ]
+  },
+  {
+   "id": "canvas.close.x.a-canvas-opened-from-a-list-closes-back-to-the-list",
+   "kind": "example",
+   "page": "part-1-chat/canvas/close.md",
+   "why": [
+    "named by canvas.close.r.a-canvas-opened-from-a-list-closes-back-to-the-list"
+   ]
+  },
+  {
+   "id": "canvas.f.from-list",
+   "kind": "field",
+   "page": "part-1-chat/canvas/00-about.md",
+   "why": [
+    "named by canvas.close.r.a-canvas-opened-from-a-list-closes-back-to-the-list"
+   ]
+  },
+  {
+   "id": "canvas.open-playbook",
+   "kind": "action",
+   "page": "part-1-chat/canvas/open-playbook.md",
+   "why": [
+    "action of canvas.open-playbook.t.gone"
+   ]
+  },
+  {
+   "id": "canvas.open-playbook.t.gone",
+   "kind": "screen-text",
+   "page": "part-1-chat/canvas/open-playbook.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "canvas.r.the-frame-never-checks-what-it-points-at",
+   "kind": "rule",
+   "page": "part-1-chat/canvas/00-about.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "canvas.s.closed",
+   "kind": "state",
+   "page": "part-1-chat/canvas/00-about.md",
+   "why": [
+    "named by canvas.close.r.a-canvas-opened-from-a-list-closes-back-to-the-list"
+   ]
+  },
+  {
+   "id": "canvas.s.full-screen",
+   "kind": "state",
+   "page": "part-1-chat/canvas/00-about.md",
+   "why": [
+    "named by canvas.close.r.a-canvas-opened-from-a-list-closes-back-to-the-list"
+   ]
+  },
+  {
+   "id": "screen.canvas.back",
+   "kind": "control",
+   "page": "screens/part-1-chat.md",
+   "why": [
+    "seed"
+   ]
+  }
+ ],
+ "code": [],
+ "json_paths": []
+}

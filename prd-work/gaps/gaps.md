@@ -7,7 +7,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 - Inventory: `prd-work/inventory.json`
 - Made: 2026-11-02T21:26:38Z
 
-**541 confirmed, 0 still to check, 489 dropped.**
+**542 confirmed, 0 still to check, 489 dropped.**
 
 ## Counts
 
@@ -15,14 +15,14 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 |---|---|
 | privacy | 10 |
 | part-way | 1 |
-| normal | 530 |
+| normal | 531 |
 
 | kind | rows |
 |---|---|
 | missing-action | 93 |
 | marked-not-built | 14 |
 | missing-screen-control | 63 |
-| rule-differs | 328 |
+| rule-differs | 329 |
 | privacy | 1 |
 | access | 24 |
 | stale-code | 9 |
@@ -112,6 +112,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | slice.late-comment-undo | 2 |
 | slice.lb-1045-signed-card-middle | 1 |
 | slice.lb-1047-signed-card-filing-line | 1 |
+| slice.lb-1151-a-gone-playbook-keeps-its-way-back | 1 |
 | slice.lb-1205-clear-filters-goes-to-the-top | 1 |
 | slice.lb-1237-a-carried-clause-lands-before | 1 |
 | slice.lb-1278-sort-by-the-shown-name | 1 |
@@ -386,7 +387,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 
 | part | rows |
 |---|---|
-| part-1-chat | 77 |
+| part-1-chat | 78 |
 | part-2-playbooks | 84 |
 | part-4-requests | 207 |
 | part-6-vault | 98 |
@@ -415,7 +416,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 |---|---|---|---|---|---|---|
 | rule-differs:legal-request.r.a-fully-signed-request-moves-itself | rule-differs | legal-request.r.a-fully-signed-request-moves-itself | [decided] When every document is signed, the request moves itself to Signed and leaves the dashboard: When the last document on a request that needs signing is signed, the system shall move the request to Signed itself, with nobody pressing anything. | The highest saved signing run (Signing v18) never moves the status to done: on the last signature it keeps the S-30 branch (status picks only signature, waiting or negotiation) and writes the Activity line 'everything on this request is signed: mark it completed when you are ready'. LB-838 says the live tenant already moves it; if so, the repo export of that version is missing and is owed in the slice's PR. | be:entities/WORKFLOW_DEFINITION/6addd56ffabd1f57db884308_18.json "String k = outN == n ? 'signature'" | slice.legal-request-signed-moves-itself |
 
-## Confirmed: normal (530)
+## Confirmed: normal (531)
 
 | id | kind | book id | target says | code does | source | slice |
 |---|---|---|---|---|---|---|
@@ -456,6 +457,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | missing-action:chat-turn.draw-a-reply | rule-differs | chat-turn.draw-a-reply.r.every-reply-has-the-same-five-parts | Every reply is built the same way: what it is doing, what it did, the result with citations, a card per output, and what to do next. The system shall build every reply of the assistant from the same five parts, in order: one line saying what Clavia is doing; a collapsible step list; the result with a clause chip on every claim; one card per artifact the turn produced; and a Suggestions list of between two and six follow-ups. | The live agent chat draws the platform copilot's own reply, with no follow-ups (ClaviaCopilot does not turn on showFollowUpPrompts) and its citations action off. An app-answered chat draws steps, the answer with numbered cites that only toast a title, at most one card, and suggestions. Neither draws one card per output or a clause chip. | fe:clavia/chat/ThreadScreen.tsx "m.artifact && <ArtifactCard a={m.artifact} />" | slice.chat-turn-draw-a-reply |
 | missing-action:chat-turn.press-a-suggestion | rule-differs | chat-turn.press-a-suggestion.r.a-suggestion-carries-the-thing-it-is-about | A follow-up acts on the artifact it belongs to, not on whatever the panel happens to be showing. When a person presses a suggestion, the system shall send it as their own message and act on the artifact that suggestion belongs to, whatever the panel is showing at the time. | In an app-answered chat a pressed suggestion is sent as the person's own text only, with nothing saying which output it belongs to. The live agent chat draws no follow-ups at all. | fe:clavia/chat/ThreadScreen.tsx "if (thread) ask(thread.id, t)" | slice.chat-turn-press-a-suggestion |
 | rule-differs:canvas.close.k.input-while-busy.opening-frame-close | rule-differs | canvas.close.k.input-while-busy | nothing blocks the close while one runs and nothing needs to | while a playbook opened from the Playbooks list still reads, the canvas draws only its opening frame, whose header holds two grey bars and no button, so it cannot be closed until the read ends (over 15 s on a slow line) (Atlas LB-1167, QA run 2026-11-28) | fe:clavia/playbooks/PlaybookOpening.tsx "export default function PlaybookOpening({ children" | slice.playbook-opening-close |
+| rule-differs:canvas.close.r.a-canvas-opened-from-a-list-closes-back-to-the-list.gone-playbook-has-no-way-out | rule-differs | canvas.close.r.a-canvas-opened-from-a-list-closes-back-to-the-list | a playbook opened full screen from a list or from its link is closed by Close or by Back to Playbooks (canvas.close.t.back), back to the Playbooks list; a playbook that is not there still opens the canvas on its handle and says "This playbook no longer exists." (canvas.open-playbook.t.gone, canvas.r.the-frame-never-checks-what-it-points-at) | for a playbook that is not there, and for a failed read, PlaybookArtifactLive returns a bare pbv-gone div with no canvas header, so the full-screen page has no Back to Playbooks and no Close: a dead end (Atlas LB-1151, QA run 2026-11-28) | fe:clavia/artifact/viewers/PlaybookArtifact.tsx "This playbook no longer exists." | slice.lb-1151-a-gone-playbook-keeps-its-way-back |
 | rule-differs:canvas.f.width.default-width | rule-differs | canvas.f.width | the canvas beside a conversation opens at 70% of the main area, never leaving the conversation under 360 pixels; a dragged width still wins (Atlas LB-525, Apoorva Ankit's desired width) | the layout's own width was 54% of the main area (--artifact-w: 54%), so the canvas opened narrower and the chat wider than the PM asked for | fe:clavia/clavia.css "--artifact-w: min(70%, calc(100% - 360px));" | slice.canvas-width-default |
 | rule-differs:canvas.open-playbook.r.the-copilot-canvas-wears-the-ruled-sheet.blue-playbook-image | rule-differs | canvas.open-playbook.r.the-copilot-canvas-wears-the-ruled-sheet | a playbook in the copilot's own canvas, and anywhere the copilot shows a playbook's image, wears the Playbooks list's ruled-sheet mark | the ruled sheet replaces the blue glyph only on the playbook cards in a reply; the copilot's own canvas header still shows the platform's blue playbook image | fe:clavia/clavia.css "platform's blue glyph (LB-233): PlaybookCards adds a slot" | slice.lb-627-playbook-mark-in-canvas |
 | rule-differs:canvas.open-request.building-card-centred-no-read | rule-differs | canvas.open-request.r.building-the-request-shows-the-working-card | Building your request sits in the centre of the request panel, and Working out the request type shows no word before a type is known (Atlas LB-610, Hitansh Chandra) | the card sat 10vh from the top of the panel, and the type step showed read until a type was known, as the prototype and the book said | fe:clavia/shared/waitCards.ts "{ label: 'Working out the request type', meta: type \|\| undefined }," | slice.canvas-building-card-layout |
