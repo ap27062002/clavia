@@ -241,6 +241,34 @@ function rdTray() {
    nobody answers. Answered, the card leaves and a line goes into the
    conversation, so what was decided is still on the record without a
    spent card sitting in the middle of it. */
+/* A clarifying card: one question, and the answers as rows you pick.
+   Not a form with a Go ahead at the end — picking the answer is the
+   whole interaction, so there is nothing to confirm afterwards. Each
+   row carries the one line that says what choosing it means, because
+   the difference between "our position" and "the landing zone" is the
+   difference between ten changes and four, and nobody should have to
+   know that already. */
+function rdPick(q) {
+  if (!RD_TRAY) return q.onPick(0);
+  const el = h('div', { class: 'agb-q rd-card rd-ask', role: 'group', 'aria-label': q.title });
+  el.append(h('div', { class: 'agb-q-top' }, h('b', {}, q.title)));
+  if (q.body) el.append(h('p', { class: 'rd-card-b' }, q.body));
+  el.append(h('div', { class: 'rd-rows' }, ...q.options.map((o, i) => h('button', {
+    class: 'rd-row', type: 'button',
+    onclick: (e) => {
+      e.stopPropagation();
+      RD_TRAY.replaceChildren();
+      say('rdnote', q.note ? q.note(i) : o.label);
+      paintThread();
+      q.onPick(i);
+    },
+  },
+    h('span', { class: 'rd-row-l' }, o.label),
+    o.note ? h('span', { class: 'rd-row-n' }, o.note) : null))));
+  RD_TRAY.replaceChildren(el);
+  threadScroll?.scrollTo({ top: threadScroll.scrollHeight, behavior: 'smooth' });
+}
+
 function rdAsk(card) {
   if (!RD_TRAY) return card.onPick(1);
   const el = h('div', { class: 'agb-q rd-card', role: 'group', 'aria-label': card.title });
@@ -322,21 +350,17 @@ const RD_SETUP = {
     { label: 'Ours', word: 'Our', note: 'Our template, come back marked up. What is missing was taken out.' },
   ] },
   side: { label: 'We act for', options: [] },
-  push: { label: 'How hard', options: [
-    { label: 'Our position', k: 'preferred',
-      note: 'Every clause that is not at our starting position is marked up to it. The longest redline, and the strongest opening.' },
-    { label: 'The landing zone', k: 'fallback',
-      note: 'Only what we cannot sign is marked up, drafted to the most we concede. The fastest route to signature.' },
-    { label: 'Only the red lines', k: 'walkaway',
-      note: 'Only what we cannot sign, drafted to the least that clears it. For when the relationship matters more than the terms.' },
-  ] },
-  round: { label: 'Which round', options: [
-    { label: 'First', note: 'Everything is open.' },
-    { label: 'A later one', note: 'What was settled earlier is left alone; only what moved is read again.' },
-  ] },
-  seen: { label: 'Comments', options: [
-    { label: 'For us', note: 'Written plainly, for the file. Not for the other side to read.' },
-    { label: 'Going back to them', note: 'Drafted as we would say it to them — reasons, not positions.' },
+  /* Named by the rung, not by the effort. "How hard do you want to
+     push" asks a lawyer to translate a feeling into a position; the
+     ladder already has the three positions written down, so the
+     question is simply which one to draft to. */
+  push: { label: 'Draft to', options: [
+    { label: 'Our starting position', k: 'preferred',
+      note: 'Every clause that is not already there is drafted up to it. The longest redline, and the strongest opening.' },
+    { label: 'Our fallback', k: 'fallback',
+      note: 'Only what sits below the fallback is drafted, and to the fallback wording. The most we concede, asked for once.' },
+    { label: 'Our red line', k: 'walkaway',
+      note: 'Only what we cannot sign at all is touched, drafted to the least that clears it.' },
   ] },
 };
 
@@ -492,38 +516,59 @@ function rdTurn(prompt, ask) {
     });
   }, 700);
 
-  /* ── gate 2 · the five things that change what a redline says ── */
-  let SET = { paper: 0, side: 0, push: 1, round: 0, seen: 0 };
+  /* ── gate 2 · the things that change what a redline says ──
+     Three questions, one card each, asked in the order they matter.
+     The side is skipped where the playbook is written for either end:
+     an NDA that binds both ways reads the same from both, and asking
+     makes the agent look like it is reciting a checklist. */
+  let SET = { paper: 0, side: 0, push: 1 };
   function setup(review) {
     const g = rdSetupGuess(review, pb);
-    const side = g.party
-      ? { label: 'We act for', options: [{ label: g.party, note: `The playbook is written from the ${g.party}\u2019s end.` },
-                                         { label: g.cp || 'the other side', note: 'Then every rung reads the other way round, and I would be reading the ladder backwards.' }] }
-      : null;
-    SET.paper = g.theirs;
-    rdAsk({
-      title: 'Before I mark anything up',
-      body: 'What I have worked out. Correct anything that is wrong — each of these changes what the redline says.',
-      groups: [
-        { ...RD_SETUP.paper, pick: g.theirs },
-        ...(side ? [side] : []),
-        { ...RD_SETUP.push, pick: 1 },
-        { ...RD_SETUP.round, pick: 0 },
-        { ...RD_SETUP.seen, pick: 0 },
-      ],
-      options: [{ label: 'Go ahead', primary: true }],
-      note: (i, picks) => {
-        const p = side ? picks : [picks[0], null, ...picks.slice(1)];
-        return `${RD_SETUP.paper.options[p[0]].word} paper, `
-          + `pushing to ${RD_SETUP.push.options[p[2]].label.toLowerCase()}, `
-          + `${RD_SETUP.round.options[p[3]].label.toLowerCase()} round.`;
-      },
-      onPick: (i, picks) => {
-        const p = side ? picks : [picks[0], null, ...picks.slice(1)];
-        SET = { paper: p[0], side: p[1] || 0, push: p[2], round: p[3], seen: p[4] };
-        gate2();
-      },
+    const twoWay = !g.party || /either/i.test(g.party);
+    const qs = [];
+
+    qs.push({
+      key: 'paper',
+      title: 'Whose paper is this?',
+      body: 'It changes what a gap means: on their draft a missing clause was never '
+        + 'offered; on ours it was taken out.',
+      options: RD_SETUP.paper.options,
+      note: (i) => `${RD_SETUP.paper.options[i].word} paper.`,
     });
+
+    if (!twoWay) qs.push({
+      key: 'side',
+      title: `Are we the ${g.party}?`,
+      body: 'The playbook is written from one end. Read from the other, every '
+        + 'position in it inverts.',
+      options: [
+        { label: `Yes, the ${g.party}`, note: 'The ladder reads the way it is written.' },
+        { label: `No, the ${g.cp || 'other side'}`, note: 'Then I would be reading the ladder backwards, and I should stop.' },
+      ],
+      note: (i) => i === 0 ? `Acting for the ${g.party}.` : `Acting for the ${g.cp || 'other side'}.`,
+    });
+
+    qs.push({
+      key: 'push',
+      title: 'Which position should I draft to?',
+      body: 'The playbook holds three for every clause. Same document, same '
+        + 'playbook \u2014 this is what decides how much gets marked up.',
+      options: RD_SETUP.push.options,
+      note: (i) => `Drafting to ${RD_SETUP.push.options[i].label.toLowerCase()}.`,
+    });
+
+    const ask = (n) => {
+      const q = qs[n];
+      if (!q) return gate2();
+      rdPick({ ...q, onPick: (i) => {
+        if (q.key === 'push') SET.push = i;
+        else if (q.key === 'paper') SET.paper = i;
+        else SET.side = i;
+        ask(n + 1);
+      } });
+    };
+    SET = { paper: g.theirs, side: 0, push: 1 };
+    ask(0);
   }
 
   /* ── gate 3 · the mapping, published, before anything is drafted ── */
@@ -699,6 +744,7 @@ function rdSay(doc, pb, n) {
     : '';
   const how = n.push === 'preferred'
     ? ' Drafted to our starting position, as asked.'
-    : n.push === 'walkaway' ? ' Marked up only as far as clears our red lines, as asked.' : '';
+    : n.push === 'walkaway' ? ' Drafted only as far as clears our red line, as asked.'
+    : ' Drafted to our fallback, as asked.';
   return s1 + how + s2 + s3;
 }

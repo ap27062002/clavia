@@ -752,3 +752,18 @@
   letter-spacing: .085em; text-transform: uppercase; color: var(--text-faint);
 }
 .rd-map-row.is-spare .rd-map-cl { color: var(--text-faint); font-style: italic; }
+
+/* a clarifying card's answers: rows you pick, each saying what
+   picking it means */
+.rd-rows { display: flex; flex-direction: column; gap: 4px; }
+.rd-row {
+  width: 100%; appearance: none; cursor: pointer; text-align: left;
+  display: flex; flex-direction: column; gap: 2px;
+  padding: 9px 11px; border-radius: 10px;
+  border: 1px solid var(--line); background: var(--surface); font: inherit;
+  transition: border-color .14s var(--ease), background .14s var(--ease);
+}
+.rd-row:hover { border-color: var(--accent); background: var(--hover); }
+.rd-row-l { font-size: 13.4px; font-weight: 500; color: var(--text); }
+.rd-row-n { font-size: 12.1px; line-height: 1.45; color: var(--text-faint); }
+.rd-ask .rd-card-b { margin-bottom: 11px; }
