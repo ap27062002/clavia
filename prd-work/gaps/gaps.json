@@ -15211,6 +15211,24 @@
    "keep_near": ""
   },
   {
+   "id": "rule-differs:legal-repository-document.r.the-keys-the-request-does-not-give.end-date-menu-arrows",
+   "kind": "rule-differs",
+   "book_id": "legal-repository-document.r.the-keys-the-request-does-not-give",
+   "part": "part-6-vault",
+   "target_says": "the arrow keys move between items (days, in a calendar), Enter picks the focused one, Escape closes without a change, and focus goes back to the control that opened it",
+   "code_does": "the End date chip's menu (and every card drawn by the shared Popover, and the filter chips' FilterPop) takes no arrow key while the focus is on the chip, so Custom range... cannot be reached by keys; Escape from inside drops the focus on the page body (Atlas LB-1404, QA run 2026-11-28)",
+   "source": "fe:clavia/shared/Menus.tsx \"onKeyDown={(e) => arrowKeys(e, '.mx-fpop-opt')}\"",
+   "severity": "normal",
+   "slice": "slice.repository-end-date-menu-keys",
+   "feature": "feat.repository-list.scope.end-date-range",
+   "level": "",
+   "status": "confirmed",
+   "reason": "read on origin/main 2026-11-28 and seen on the local dev server against QA: Enter on End date opened the menu, six Down keys left the focus on the chip",
+   "found_by": "lb-qa-run 2026-11-28 (qa.ui.repository-list.calendar-arrow-keys-move-days-enter-picks)",
+   "hint": "",
+   "keep_near": ""
+  },
+  {
    "id": "rule-differs:legal-repository-document.r.the-keys-the-request-does-not-give.row-menu-arrows",
    "kind": "rule-differs",
    "book_id": "legal-repository-document.r.the-keys-the-request-does-not-give",

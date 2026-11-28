@@ -1435,6 +1435,14 @@ function EndDateMenu({
   onChange: (v: RepositoryFilters['endDate']) => void
 }) {
   const [view, setView] = useState<'list' | 'calendar'>('list')
+  // Back from the days puts the focus on Custom range… again, not on the page body (the row it was
+  // on is drawn again; legal-repository-document.r.the-keys-the-request-does-not-give, LB-1404)
+  const wasCalendar = useRef(false)
+  const listRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (view === 'calendar') wasCalendar.current = true
+    else if (wasCalendar.current) listRef.current?.querySelector<HTMLButtonElement>('.rp-cal-go')?.focus()
+  }, [view])
   const hasRange = !!value.from && !!value.to
   const countOf = (w: EndWindow) => facets.find((f) => f.value === w)?.count ?? 0
   const toggle = (w: EndWindow) =>
@@ -1449,7 +1457,7 @@ function EndDateMenu({
             </div>
           </div>
         ) : (
-          <div className="mx-fpop-secs">
+          <div className="mx-fpop-secs" ref={listRef}>
             <div className="mx-fpop-sec">
               {END_WINDOWS.map((w) => {
                 const on = value.windows.includes(w)
@@ -1528,6 +1536,15 @@ function RangeCalendar({
     e.preventDefault()
     days[Math.max(0, Math.min(days.length - 1, i + by))]?.focus()
   }
+  // opened from Custom range… by keys, the focus goes onto a day, not the page body: the first day
+  // picked, else today, else the 1st of the month shown (LB-1404)
+  useEffect(() => {
+    const days = [...(gridRef.current?.querySelectorAll<HTMLButtonElement>('[data-calendar-day]') ?? [])]
+    const at = (d: string) => (d ? days.find((b) => b.getAttribute('aria-label') === formatDay(d)) : undefined)
+    ;(at(start.start) ?? at(today) ?? days.find((b) => !b.hasAttribute('data-outside')))?.focus()
+    // once, as the days are first drawn
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
   return (
     <div className="rp-cal">
       <CalendarHead nav={nav} />

@@ -90,21 +90,44 @@ function usePopover(anchor: HTMLElement, onClose: (how: PopoverClose) => void, a
     const esc = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         e.stopPropagation()
+        // a close from inside the card gives the focus back to the control that opened it, not
+        // the page body (legal-repository-document.r.the-keys-the-request-does-not-give)
+        const inside = !!el.current?.contains(document.activeElement)
         onClose('escape')
+        if (inside) anchor.focus()
       }
+    }
+    // ↓ / ↑ on the button that opened the card go into it: to its first row, or its last
+    // (legal-repository-document.r.the-keys-the-request-does-not-give, LB-1404). Only from a button,
+    // so a caret in a text box that opened a list keeps its own arrows.
+    const into = (e: KeyboardEvent) => {
+      if ((e.key !== 'ArrowDown' && e.key !== 'ArrowUp') || e.defaultPrevented || document.activeElement !== anchor || anchor.tagName !== 'BUTTON') return
+      const rows = pickable(el.current)
+      if (!rows.length) return
+      e.preventDefault()
+      rows[e.key === 'ArrowDown' ? 0 : rows.length - 1]!.focus()
     }
     addEventListener('mousedown', out, true)
     addEventListener('keydown', esc, true)
+    addEventListener('keydown', into)
     // a press in the Word preview's frame never reaches `out` (LB-901)
     const offFrame = onPressInFrame(() => onClose('outside'), (n) => !!el.current?.contains(n))
     return () => {
       removeEventListener('mousedown', out, true)
       removeEventListener('keydown', esc, true)
+      removeEventListener('keydown', into)
       offFrame()
     }
   }, [anchor, onClose])
 
   return el
+}
+
+/** The rows of any of these cards that can be picked, in order: what ↑ and ↓ move between. */
+const ROWS = '.mx-fpop-opt, .menu-item, .pb-way, .mx-ap-row, .mx-tpk-row, [role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"], [role="option"]'
+function pickable(card: HTMLElement | null): HTMLElement[] {
+  if (!card) return []
+  return [...card.querySelectorAll<HTMLElement>(ROWS)].filter((r) => !(r as HTMLButtonElement).disabled && r.getAttribute('aria-disabled') !== 'true')
 }
 
 /* ↑ and ↓ move between the rows that can be picked */
@@ -690,8 +713,18 @@ export function Popover({
   children: ReactNode
 }) {
   const el = usePopover(anchor, onClose, alignRight)
+  // ↑ and ↓ move between its rows while one has the focus (the End date and Group menus); a
+  // calendar's days or a text box inside keep their own arrows
+  const rowKeys = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return
+    const rows = pickable(e.currentTarget)
+    const i = rows.indexOf(document.activeElement as HTMLElement)
+    if (i < 0) return
+    e.preventDefault()
+    rows[e.key === 'ArrowDown' ? (i + 1) % rows.length : (i - 1 + rows.length) % rows.length]!.focus()
+  }
   return createPortal(
-    <div ref={el} className={`cv-app ${className}`} role="dialog" aria-label={label} onClick={(e) => e.stopPropagation()}>
+    <div ref={el} className={`cv-app ${className}`} role="dialog" aria-label={label} onClick={(e) => e.stopPropagation()} onKeyDown={rowKeys}>
       {children}
     </div>,
     document.body,
