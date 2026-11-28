@@ -1044,42 +1044,23 @@ function rdDoc(doc, pb, review, push) {
 
   const F = rdFindings(review, push);
   const must = new Set((F?.must || []).map(c => c.n));
-  const could = new Map((F?.could || []).map(c => [c.n, c]));
-  const held = new Map((F?.held || []).map(x => [x.c.n, x.why]));
-  const unsure = new Map((F?.unsure || []).map(u => [u.n, u]));
-  const ripple = new Map((F?.ripples || []).map(r => [r.n, r]));
 
+  /* The document is the document. It had a note under every clause —
+     left alone, within fallback, not sure, moves with another change —
+     and the result was a page of commentary with a contract somewhere
+     inside it. On the screen where you read the marked-up agreement,
+     the marks are the content and everything else is in the way.
+
+     None of that reasoning is lost: it is in the answer in the thread
+     and in the mapping, which is where it was read before anyone
+     opened this. A redline you would send is a redline you can read. */
   const blocks = [{ t: 'meta', v: `Marked up against the ${esc(pb.name)} playbook` }];
   for (const c of (A?.clauses || [])) {
     if (c.heading) blocks.push({ t: 'h2', v: esc(c.heading) });
     blocks.push({ t: 'p', v: must.has(c.n) ? line(c) : esc(c.text || '') });
-
-    if (could.has(c.n)) {
-      blocks.push({ t: 'meta', v: 'Within fallback \u2014 left as it is. We would rather have: '
-        + esc((could.get(c.n).need || '').slice(0, 160)) });
-    } else if (held.has(c.n)) {
-      const why = held.get(c.n);
-      blocks.push({ t: 'meta', v: why === RD_HELD.better
-        ? 'Better than our starting position \u2014 left exactly as it is. '
-          + 'Changing it would hand something back.'
-        : 'Left alone \u2014 ' + esc(why) + '.' });
-    }
-    /* the knock-on sits with the clause it lands on, and that clause
-       is not quietly conformed: a change nobody asked for is still a
-       change nobody asked for */
-    if (ripple.has(c.n)) {
-      blocks.push({ t: 'meta', v: 'Moves with another change \u2014 '
-        + esc(ripple.get(c.n).why) + ' Not changed here; read the two together.' });
-    }
-    /* the doubt sits with the clause it is about, not in a preamble
-       nobody reads */
-    if (unsure.has(c.n)) {
-      const u = unsure.get(c.n);
-      blocks.push({ t: 'meta', v: 'Not sure \u2014 ' + esc(u.why) + ' ' + esc(u.settle) });
-    }
   }
   for (const m of (A?.missing || [])) {
-    blocks.push({ t: 'h2', v: esc(m.heading) + ' \u2014 not in this document' });
+    blocks.push({ t: 'h2', v: esc(m.heading) });
     blocks.push({ t: 'p', v: `<ins>${esc(m.need || '')}</ins>` });
   }
   if (blocks.length === 1) blocks.push({ t: 'p', v: esc(doc) });
