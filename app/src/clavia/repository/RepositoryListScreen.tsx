@@ -586,12 +586,18 @@ function ConnectedList() {
     // A group's .zip is built on the server and can take real time; say so at once, the same
     // way a single document's download does, instead of showing nothing until it is ready
     // (legal-repository-document.download-group, LB-883).
-    toast(`Downloading ${groupName(group, g)}.zip`)
+    const said = toast(`Downloading ${groupName(group, g)}.zip`)
     const res = await runDownload({ op: 'group', groupBy: group, group: g.value, filters, search: query, today })
     if (!res.ok) {
+      toast.dismiss(said)
       toast.error(res.error)
       return
     }
+    // the same message, now with how many documents the .zip holds: "Downloading N documents from
+    // <group> as one .zip file" (legal-repository-document.download-group.r.the-zip-holds-the-group-as-filtered, LB-1398)
+    toast(res.message || `Downloading ${res.count} ${res.count === 1 ? 'document' : 'documents'} from ${groupName(group, g)} as one .zip file`, {
+      id: said,
+    })
     await saveFromUrl(res.url, res.fileName)
   }
 

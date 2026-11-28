@@ -1,0 +1,259 @@
+{
+ "slice": "slice.lb-1398-the-zip-says-how-many",
+ "book": "prd",
+ "inventory": "prd-work/inventory.json",
+ "made_at": "2026-11-28T14:07:04Z",
+ "seeds": [
+  "legal-repository-document.download-group.r.the-zip-holds-the-group-as-filtered",
+  "legal-repository-document.download-group.t.downloading-n",
+  "legal-repository-document.download-group.r.the-zip-holds-the-group-as-filtered"
+ ],
+ "rows": [
+  {
+   "id": "dec.2026-11-17.upload-adds-files-one-by-one",
+   "kind": "decision",
+   "page": "decisions/dec.2026-11-17.upload-adds-files-one-by-one.md",
+   "why": [
+    "named by legal-repository-document.download-group.r.the-zip-holds-the-group-as-filtered"
+   ]
+  },
+  {
+   "id": "legal-repository-document",
+   "kind": "thing",
+   "page": "part-6-vault/legal-repository-document/00-about.md",
+   "why": [
+    "thing of legal-repository-document.download-group.r.the-zip-holds-the-group-as-filtered",
+    "thing of legal-repository-document.download-group.t.downloading-n"
+   ]
+  },
+  {
+   "id": "legal-repository-document.download-group",
+   "kind": "action",
+   "page": "part-6-vault/legal-repository-document/download-group.md",
+   "why": [
+    "action of legal-repository-document.download-group.r.the-zip-holds-the-group-as-filtered",
+    "action of legal-repository-document.download-group.t.downloading-n"
+   ]
+  },
+  {
+   "id": "legal-repository-document.download-group.k.scope",
+   "kind": "case",
+   "page": "part-6-vault/legal-repository-document/download-group.md",
+   "why": [
+    "names legal-repository-document.download-group.r.the-zip-holds-the-group-as-filtered"
+   ]
+  },
+  {
+   "id": "legal-repository-document.download-group.r.the-zip-holds-the-group-as-filtered",
+   "kind": "rule",
+   "page": "part-6-vault/legal-repository-document/download-group.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-repository-document.download-group.t.downloading-n",
+   "kind": "screen-text",
+   "page": "part-6-vault/legal-repository-document/download-group.md",
+   "why": [
+    "names legal-repository-document.download-group.r.the-zip-holds-the-group-as-filtered",
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-repository-document.download-group.x.alpen-bank-with-a-status-filter",
+   "kind": "example",
+   "page": "part-6-vault/legal-repository-document/download-group.md",
+   "why": [
+    "named by legal-repository-document.download-group.r.the-zip-holds-the-group-as-filtered"
+   ]
+  },
+  {
+   "id": "legal-repository-document.f.counterparty",
+   "kind": "field",
+   "page": "part-6-vault/legal-repository-document/00-about.md",
+   "why": [
+    "named by legal-repository-document.download-group.r.the-zip-holds-the-group-as-filtered"
+   ]
+  },
+  {
+   "id": "legal-repository-document.f.file",
+   "kind": "field",
+   "page": "part-6-vault/legal-repository-document/00-about.md",
+   "why": [
+    "named by legal-repository-document.download-group.r.the-zip-holds-the-group-as-filtered"
+   ]
+  },
+  {
+   "id": "legal-repository-document.f.type",
+   "kind": "field",
+   "page": "part-6-vault/legal-repository-document/00-about.md",
+   "why": [
+    "named by legal-repository-document.download-group.r.the-zip-holds-the-group-as-filtered"
+   ]
+  }
+ ],
+ "code": [
+  {
+   "file": "be:entities/ENTITY_TYPE/legal_repository_document_18.json",
+   "why": [
+    "names table legal_repository_document, legal_repository_import"
+   ],
+   "version": 18,
+   "highest": 18
+  },
+  {
+   "file": "be:entities/ENTITY_TYPE/legal_repository_import_14.json",
+   "why": [
+    "names table legal_repository_document, legal_repository_import"
+   ],
+   "version": 14,
+   "highest": 14
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af6f0d52b51f02afcc9084b_53.json",
+   "why": [
+    "names table legal_repository_document, legal_repository_import"
+   ],
+   "version": 53,
+   "highest": 53
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af6f0d72b51f02afcc908f1_43.json",
+   "why": [
+    "names table legal_repository_document"
+   ],
+   "version": 43,
+   "highest": 43
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af6f0d8f3a78544d06d12fe_45.json",
+   "why": [
+    "names table legal_repository_document"
+   ],
+   "version": 45,
+   "highest": 45
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af6f0ddf3a78544d06d13b3_41.json",
+   "why": [
+    "names table legal_repository_document, legal_repository_import"
+   ],
+   "version": 41,
+   "highest": 41
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af6f0e72b51f02afcc90e53_39.json",
+   "why": [
+    "names table legal_repository_document, legal_repository_import"
+   ],
+   "version": 39,
+   "highest": 39
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af6f0e9f3a78544d06d173a_58.json",
+   "why": [
+    "names table legal_repository_document, legal_repository_import"
+   ],
+   "version": 58,
+   "highest": 58
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af6f0ea2b51f02afcc91098_72.json",
+   "why": [
+    "names table legal_repository_document, legal_repository_import"
+   ],
+   "version": 72,
+   "highest": 72
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af6f0ec2b51f02afcc911ad_39.json",
+   "why": [
+    "names table legal_repository_document, legal_repository_import"
+   ],
+   "version": 39,
+   "highest": 39
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af9b6f1a8d78841dab06c2b_26.json",
+   "why": [
+    "names table legal_repository_document"
+   ],
+   "version": 26,
+   "highest": 26
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6afb32195d7fcf7766854d96_0.json",
+   "why": [
+    "names table legal_repository_import"
+   ],
+   "version": 0,
+   "highest": 0
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6afb456e3f798f3a6f5f5042_8.json",
+   "why": [
+    "names table legal_repository_import"
+   ],
+   "version": 8,
+   "highest": 8
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6afb81e4ae623e4378f9264b_1.json",
+   "why": [
+    "names table legal_repository_import"
+   ],
+   "version": 1,
+   "highest": 1
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6afbed43b9be8c4f63c68b2a_3.json",
+   "why": [
+    "names table legal_repository_document"
+   ],
+   "version": 3,
+   "highest": 3
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6afbed6ea59b9024aecbd079_3.json",
+   "why": [
+    "names table legal_repository_document, legal_repository_import"
+   ],
+   "version": 3,
+   "highest": 3
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6afbf8fa5c264a184168cca7_2.json",
+   "why": [
+    "names table legal_repository_document"
+   ],
+   "version": 2,
+   "highest": 2
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6afbf9235c264a184168d8be_0.json",
+   "why": [
+    "names table legal_repository_document"
+   ],
+   "version": 0,
+   "highest": 0
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6afc1d82344ac14b392ab115_1.json",
+   "why": [
+    "names table legal_repository_document, legal_repository_import"
+   ],
+   "version": 1,
+   "highest": 1
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6afc1d88eae5b311f2f5d334_5.json",
+   "why": [
+    "names table legal_repository_document, legal_repository_import"
+   ],
+   "version": 5,
+   "highest": 5
+  }
+ ],
+ "json_paths": []
+}

@@ -57,9 +57,10 @@ vi.mock('@/data/repository', async (importOriginal) => {
   }
 })
 vi.mock('@/lib/saveFile', () => ({ saveFromUrl: vi.fn(async () => 'saved') }))
-const toastFn = vi.fn()
+const toastFn = vi.fn((..._args: unknown[]) => 'zip-toast')
+const toastDismiss = vi.fn()
 const toastError = vi.fn()
-vi.mock('sonner', () => ({ toast: Object.assign(toastFn, { error: toastError, success: vi.fn(), info: vi.fn() }) }))
+vi.mock('sonner', () => ({ toast: Object.assign(toastFn, { error: toastError, success: vi.fn(), info: vi.fn(), dismiss: toastDismiss }) }))
 
 // LB-731: Head now reads the person's own SharePoint connection the way the chat composer does
 // (useSharePoint.ts, which calls useSignedInUser -> a live query client this narrow screen test
@@ -77,6 +78,7 @@ beforeEach(async () => {
   ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
   runDownload.mockClear()
   toastFn.mockClear()
+  toastDismiss.mockClear()
   toastError.mockClear()
   resolveDownload = null
   host = document.createElement('div')
@@ -121,10 +123,23 @@ describe('Download ZIP on a group shows feedback while the .zip is prepared (LB-
     expect(toastError).not.toHaveBeenCalled()
   })
 
+  it('says how many documents the .zip holds once the server answers, in the same message (LB-1398)', async () => {
+    await clickDownloadZip()
+    await act(async () => resolveDownload!({ ok: true, url: 'https://example/x.zip', fileName: 'Acme Corp.zip', count: 2, message: 'Downloading 2 documents from Acme Corp as one .zip file' }))
+    expect(toastFn).toHaveBeenLastCalledWith('Downloading 2 documents from Acme Corp as one .zip file', { id: 'zip-toast' })
+  })
+
+  it('counts the documents itself when the answer carries no message', async () => {
+    await clickDownloadZip()
+    await act(async () => resolveDownload!({ ok: true, url: 'https://example/x.zip', fileName: 'Acme Corp.zip', count: 1, message: '' }))
+    expect(toastFn).toHaveBeenLastCalledWith('Downloading 1 document from Acme Corp as one .zip file', { id: 'zip-toast' })
+  })
+
   it('a refusal shows its own error, not the preparing message twice', async () => {
     await clickDownloadZip()
     await act(async () => resolveDownload!({ ok: false, forbidden: false, deleted: false, error: 'Nothing to download yet.' }))
     expect(toastError).toHaveBeenCalledWith('Nothing to download yet.')
     expect(toastFn).toHaveBeenCalledTimes(1)
+    expect(toastDismiss).toHaveBeenCalledWith('zip-toast')
   })
 })

@@ -7,7 +7,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 - Inventory: `prd-work/inventory.json`
 - Made: 2026-11-02T21:26:38Z
 
-**542 confirmed, 0 still to check, 489 dropped.**
+**543 confirmed, 0 still to check, 489 dropped.**
 
 ## Counts
 
@@ -15,14 +15,14 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 |---|---|
 | privacy | 10 |
 | part-way | 1 |
-| normal | 531 |
+| normal | 532 |
 
 | kind | rows |
 |---|---|
 | missing-action | 93 |
 | marked-not-built | 14 |
 | missing-screen-control | 63 |
-| rule-differs | 329 |
+| rule-differs | 330 |
 | privacy | 1 |
 | access | 24 |
 | stale-code | 9 |
@@ -118,6 +118,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | slice.lb-1278-sort-by-the-shown-name | 1 |
 | slice.lb-1279-a-refused-publish-says-why | 3 |
 | slice.lb-1354-back-lists-the-new-draft | 1 |
+| slice.lb-1398-the-zip-says-how-many | 1 |
 | slice.lb-608-card-opens-on-starting-position | 1 |
 | slice.lb-618-word-writes-fail-honestly | 3 |
 | slice.lb-621-commenter-chat | 2 |
@@ -390,7 +391,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | part-1-chat | 78 |
 | part-2-playbooks | 84 |
 | part-4-requests | 207 |
-| part-6-vault | 98 |
+| part-6-vault | 99 |
 | part-9-settings | 20 |
 | screens | 54 |
 | unplaced | 1 |
@@ -416,7 +417,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 |---|---|---|---|---|---|---|
 | rule-differs:legal-request.r.a-fully-signed-request-moves-itself | rule-differs | legal-request.r.a-fully-signed-request-moves-itself | [decided] When every document is signed, the request moves itself to Signed and leaves the dashboard: When the last document on a request that needs signing is signed, the system shall move the request to Signed itself, with nobody pressing anything. | The highest saved signing run (Signing v18) never moves the status to done: on the last signature it keeps the S-30 branch (status picks only signature, waiting or negotiation) and writes the Activity line 'everything on this request is signed: mark it completed when you are ready'. LB-838 says the live tenant already moves it; if so, the repo export of that version is missing and is owed in the slice's PR. | be:entities/WORKFLOW_DEFINITION/6addd56ffabd1f57db884308_18.json "String k = outN == n ? 'signature'" | slice.legal-request-signed-moves-itself |
 
-## Confirmed: normal (531)
+## Confirmed: normal (532)
 
 | id | kind | book id | target says | code does | source | slice |
 |---|---|---|---|---|---|---|
@@ -829,6 +830,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | missing-screen-control:screen.repository-toast.undo | missing-screen-control | screen.repository-toast.undo | control "Undo" on ours: on the message "<name> deleted.", only while it shows calls no action: keeps the document; the delete is never sent (legal-repository-document.delete.r.the-row-goes-and-undo-shows) | the app has no Repository, so no delete message with Undo shows; no code in app/src names the Repository | fe:clavia/railNav.ts "{ to: '/vault', label: 'Vault', icon: 'vault' }," | slice.legal-repository-document-delete |
 | rule-differs:legal-repository-document.delete.r.the-row-goes-and-undo-shows.all-n-after-a-delete | rule-differs | legal-repository-document.delete.r.the-row-goes-and-undo-shows | The row leaves the list at once; the chip that counts every document the person can see should not lag that | the "All N" chip read the newest server answer's own count with no adjustment for rows this view had since deleted, so after deleting 4 of 14 it kept reading 14 until the next server read brought it to 10 (Atlas LB-875, Hitansh Chandra) | fe:clavia/repository/RepositoryListScreen.tsx "{allN}" | slice.lb-875-repository-delete-empty-count |
 | rule-differs:legal-repository-document.download-group.r.the-zip-holds-the-group-as-filtered.group-zip-feedback-while-preparing | rule-differs | legal-repository-document.download-group.r.the-zip-holds-the-group-as-filtered | the system shall ... show Downloading N documents from <group> as one .zip file, N being the documents in it (legal-repository-document.download-group.r.the-zip-holds-the-group-as-filtered); a single document's own Download shows Downloading <name>.pdf the same way (legal-repository-document.download.r.the-stored-file-under-the-documents-name) | a group's .zip is built on the server and can take real time, but the message only showed once the server answered with the finished .zip -- the toast fired after the await, not before it -- so nothing showed on screen while it was prepared, unlike a single document's download; the book names the message's final text but is silent on when it must first appear | fe:clavia/repository/RepositoryListScreen.tsx "toast(res.message \|\| `Downloading ${res.fileName}`)" | slice.repository-download-group-zip-feedback |
+| rule-differs:legal-repository-document.download-group.r.the-zip-holds-the-group-as-filtered.message-has-no-count | rule-differs | legal-repository-document.download-group.r.the-zip-holds-the-group-as-filtered | show "Downloading N documents from <group> as one .zip file", N being the documents in it (legal-repository-document.download-group.t.downloading-n) | Download ZIP on a group shows only "Downloading <group>.zip" (LB-883 moved it before the server's answer) and never shows the answer's own message, which the automation words "Downloading N documents from <group> as one .zip file", so the person never sees how many documents the .zip holds (Atlas LB-1398, QA run 2026-11-28) | fe:clavia/repository/RepositoryListScreen.tsx "const res = await runDownload({ op: 'group', groupBy: group, group: g.value, filters, search: query, today })" | slice.lb-1398-the-zip-says-how-many |
 | rule-differs:legal-repository-document.r.a-chip-offers-only-values-in-use.source-order | rule-differs | legal-repository-document.r.a-chip-offers-only-values-in-use | the Source chip lists its sources A to Z by name: Clavia, Device upload, Google Drive, SharePoint (pm:request-2026-11-12-repository.md "The sources that appear on at least one document (Clavia, Device upload, Google Drive, SharePoint)"; Atlas LB-856) | the Source chip listed the sources in the order the List automation sent them, Device upload before Clavia | fe:data/repository.ts "the Source chip lists its sources A to Z by name" | slice.repository-list-source-order |
 | rule-differs:legal-repository-document.r.a-custom-range-includes-both-ends.long-range-full-text | rule-differs | legal-repository-document.r.a-custom-range-includes-both-ends | the Custom range… row shows the range | a long range is cut with … on the End date menu's last row and pointing at it shows nothing more (Atlas LB-1431, QA run 2026-11-28) | fe:clavia/repository/RepositoryListScreen.tsx "rangeLabel(value.from, value.to) : 'Custom range…'" | slice.repository-range-row-full-text |
 | rule-differs:legal-repository-document.r.a-custom-range-includes-both-ends.menu-look | rule-differs | legal-repository-document.r.a-custom-range-includes-both-ends | the Custom range… row and its calendar as the design draws them: a calendar icon, the words and a › on the row (proto:src/modules.js "mx-fpop-cal-go"); the month title in full (proto:src/modules.js "month: 'long', year: 'numeric'"); one-letter weekdays from Monday (proto:src/modules.js "['M', 'T', 'W', 'T', 'F', 'S', 'S']"); Back a text link, as Intake's picker's Today and Clear are | the Custom range… row showed a checkbox, the title read "Nov 2026", the weekdays "Mo Tu We", Back was a bordered button, and Apply left the menu open (Atlas LB-855) | fe:clavia/repository/RepositoryListScreen.tsx "const [view, setView] = useState<'list' \| 'calendar'>('list')" | slice.repository-end-date-list-and-menu |
