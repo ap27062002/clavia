@@ -1,0 +1,20 @@
+[
+ {
+  "id": "rule-differs:obj-lb-playbook-clause.reorder.r.a-carried-clause-lands-where-it-is-put-down.lands-after-on-lower-half",
+  "kind": "rule-differs",
+  "book_id": "obj-lb-playbook-clause.reorder.r.a-carried-clause-lands-where-it-is-put-down",
+  "part": "part-2-playbooks",
+  "target_says": "a carried clause put down lands just before the clause under the pointer, in that clause's section",
+  "code_does": "the sheet picks the slot by each row's middle (the first row whose middle is below the pointer), so a clause put down on the lower half of a clause, or after the sheet moved under the hand, lands after that clause (Atlas LB-1237, QA run 2026-11-28)",
+  "source": "fe:clavia/playbooks/PlaybookView.tsx \"return d.y < r.top + r.height / 2\"",
+  "severity": "normal",
+  "slice": "slice.lb-1237-a-carried-clause-lands-before",
+  "feature": "feat.playbooks-build.scope.reorder",
+  "level": "",
+  "status": "confirmed",
+  "reason": "reproduced on the local dev server against QA, 2026-11-28, as hk on playbook-5ctf7e with clauses collapsed: Indemnity carried onto Liability landed after Liability, and Late fees carried onto Invoices landed after Invoices",
+  "found_by": "lb-qa-run 2026-11-28 (qa.flow.playbooks-build.carry-clause-to-other-section)",
+  "hint": "",
+  "keep_near": ""
+ }
+]

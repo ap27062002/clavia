@@ -1,0 +1,419 @@
+{
+ "slice": "slice.lb-1237-a-carried-clause-lands-before",
+ "book": "prd",
+ "inventory": "prd-work/inventory.json",
+ "made_at": "2026-11-28T14:06:50Z",
+ "seeds": [
+  "obj-lb-playbook-clause.reorder.x.late-fees-moves-to-risk",
+  "obj-lb-playbook-clause.reorder.r.a-carried-clause-lands-where-it-is-put-down"
+ ],
+ "rows": [
+  {
+   "id": "dec.2026-11-02.who-may-see-and-change-a-playbook",
+   "kind": "decision",
+   "page": "decisions/dec.2026-11-02.who-may-see-and-change-a-playbook.md",
+   "why": [
+    "named by obj-lb-playbook-clause.reorder.r.a-carried-clause-lands-where-it-is-put-down"
+   ]
+  },
+  {
+   "id": "obj-lb-playbook-clause",
+   "kind": "thing",
+   "page": "part-2-playbooks/obj-lb-playbook-clause/00-about.md",
+   "why": [
+    "thing of obj-lb-playbook-clause.reorder.x.late-fees-moves-to-risk",
+    "thing of obj-lb-playbook-clause.reorder.r.a-carried-clause-lands-where-it-is-put-down"
+   ]
+  },
+  {
+   "id": "obj-lb-playbook-clause.f.clause-order",
+   "kind": "field",
+   "page": "part-2-playbooks/obj-lb-playbook-clause/00-about.md",
+   "why": [
+    "named by obj-lb-playbook-clause.reorder.r.a-carried-clause-lands-where-it-is-put-down"
+   ]
+  },
+  {
+   "id": "obj-lb-playbook-clause.f.section",
+   "kind": "field",
+   "page": "part-2-playbooks/obj-lb-playbook-clause/00-about.md",
+   "why": [
+    "named by obj-lb-playbook-clause.reorder.r.a-carried-clause-lands-where-it-is-put-down"
+   ]
+  },
+  {
+   "id": "obj-lb-playbook-clause.reorder",
+   "kind": "action",
+   "page": "part-2-playbooks/obj-lb-playbook-clause/reorder.md",
+   "why": [
+    "action of obj-lb-playbook-clause.reorder.x.late-fees-moves-to-risk",
+    "action of obj-lb-playbook-clause.reorder.r.a-carried-clause-lands-where-it-is-put-down"
+   ]
+  },
+  {
+   "id": "obj-lb-playbook-clause.reorder.r.a-carried-clause-lands-where-it-is-put-down",
+   "kind": "rule",
+   "page": "part-2-playbooks/obj-lb-playbook-clause/reorder.md",
+   "why": [
+    "named by obj-lb-playbook-clause.reorder.x.late-fees-moves-to-risk",
+    "seed"
+   ]
+  },
+  {
+   "id": "obj-lb-playbook-clause.reorder.t.grip",
+   "kind": "screen-text",
+   "page": "part-2-playbooks/obj-lb-playbook-clause/reorder.md",
+   "why": [
+    "names obj-lb-playbook-clause.reorder.r.a-carried-clause-lands-where-it-is-put-down"
+   ]
+  },
+  {
+   "id": "obj-lb-playbook-clause.reorder.x.late-fees-moves-to-risk",
+   "kind": "example",
+   "page": "part-2-playbooks/obj-lb-playbook-clause/reorder.md",
+   "why": [
+    "seed",
+    "named by obj-lb-playbook-clause.reorder.r.a-carried-clause-lands-where-it-is-put-down"
+   ]
+  },
+  {
+   "id": "q.obj-lb-playbook-server-keeps-todays-details",
+   "kind": "question",
+   "page": "part-2-playbooks/obj-lb-playbook/00-about.md",
+   "why": [
+    "named by obj-lb-playbook-clause.reorder.r.a-carried-clause-lands-where-it-is-put-down"
+   ]
+  }
+ ],
+ "code": [
+  {
+   "file": "be:entities/ENTITY_TYPE/OBJ_lb_contract_review_clause_4.json",
+   "why": [
+    "names table OBJ_lb_contract_review_clause, OBJ_lb_playbook_clause"
+   ],
+   "version": 4,
+   "highest": 4
+  },
+  {
+   "file": "be:entities/ENTITY_TYPE/OBJ_lb_playbook_clause_13.json",
+   "why": [
+    "names table OBJ_lb_playbook_clause"
+   ],
+   "version": 13,
+   "highest": 13
+  },
+  {
+   "file": "be:entities/ENTITY_TYPE/OBJ_lb_playbook_version_10.json",
+   "why": [
+    "names table OBJ_lb_playbook_version"
+   ],
+   "version": 10,
+   "highest": 10
+  },
+  {
+   "file": "be:entities/ENTITY_TYPE/legal_comment_11.json",
+   "why": [
+    "names table OBJ_lb_playbook_clause"
+   ],
+   "version": 11,
+   "highest": 11
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ab4da6257877b064e8fe265_79.json",
+   "why": [
+    "names table OBJ_lb_playbook_version"
+   ],
+   "version": 79,
+   "highest": 79
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_21.json",
+   "why": [
+    "names table OBJ_lb_playbook_clause, OBJ_lb_playbook_version"
+   ],
+   "version": 21,
+   "highest": 21
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae185a10b29da15b96fce87_24.json",
+   "why": [
+    "names table OBJ_lb_playbook_clause, OBJ_lb_playbook_version"
+   ],
+   "version": 24,
+   "highest": 24
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae185a8dd4a2e2af451e16b_23.json",
+   "why": [
+    "names table OBJ_lb_contract_review_clause, OBJ_lb_playbook_clause, OBJ_lb_playbook_version"
+   ],
+   "version": 23,
+   "highest": 23
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae185aef0959a6e5a716110_17.json",
+   "why": [
+    "names table OBJ_lb_playbook_clause, OBJ_lb_playbook_version"
+   ],
+   "version": 17,
+   "highest": 17
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae1882cc683b83e439326f7_14.json",
+   "why": [
+    "names table OBJ_lb_playbook_clause"
+   ],
+   "version": 14,
+   "highest": 14
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae1a21ce88be842a131aa2f_25.json",
+   "why": [
+    "names table OBJ_lb_contract_review_clause, OBJ_lb_playbook_clause, OBJ_lb_playbook_version"
+   ],
+   "version": 25,
+   "highest": 25
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae1a26a0b29da15b9799184_19.json",
+   "why": [
+    "names table OBJ_lb_contract_review_clause"
+   ],
+   "version": 19,
+   "highest": 19
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae1a2b0ee6a624e0e15f782_20.json",
+   "why": [
+    "names table OBJ_lb_contract_review_clause"
+   ],
+   "version": 20,
+   "highest": 20
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae1a3d90b29da15b98ab40e_25.json",
+   "why": [
+    "names table OBJ_lb_playbook_clause, OBJ_lb_playbook_version"
+   ],
+   "version": 25,
+   "highest": 25
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae661adbd879d1920bebfd9_8.json",
+   "why": [
+    "names table OBJ_lb_playbook_version"
+   ],
+   "version": 8,
+   "highest": 8
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae66c7b659a54485dfe7843_29.json",
+   "why": [
+    "names table OBJ_lb_playbook_version"
+   ],
+   "version": 29,
+   "highest": 29
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae6c2536c50a7193c1c20dc_45.json",
+   "why": [
+    "names table OBJ_lb_contract_review_clause, OBJ_lb_playbook_clause, OBJ_lb_playbook_version"
+   ],
+   "version": 45,
+   "highest": 45
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae85901f6f76639f80ab5ec_19.json",
+   "why": [
+    "names table OBJ_lb_playbook_clause"
+   ],
+   "version": 19,
+   "highest": 19
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae9156156566c7449e7fec5_19.json",
+   "why": [
+    "names table OBJ_lb_playbook_clause"
+   ],
+   "version": 19,
+   "highest": 19
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae9162c9be7ac5b0797fb4b_29.json",
+   "why": [
+    "names table OBJ_lb_playbook_clause"
+   ],
+   "version": 29,
+   "highest": 29
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af83d5f20fee3154360e6a4_0.json",
+   "why": [
+    "names table OBJ_lb_contract_review_clause"
+   ],
+   "version": 0,
+   "highest": 0
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af83fd420fee3154361e22d_0.json",
+   "why": [
+    "names table OBJ_lb_playbook_clause, OBJ_lb_playbook_version"
+   ],
+   "version": 0,
+   "highest": 0
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af8406120fee31543620db7_0.json",
+   "why": [
+    "names table OBJ_lb_playbook_clause, OBJ_lb_playbook_version"
+   ],
+   "version": 0,
+   "highest": 0
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af84244e9bfd92d845eafe0_8.json",
+   "why": [
+    "names table OBJ_lb_playbook_clause"
+   ],
+   "version": 8,
+   "highest": 8
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af846b57286f67d88fa4015_0.json",
+   "why": [
+    "names table OBJ_lb_playbook_clause"
+   ],
+   "version": 0,
+   "highest": 0
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6afd501e239ff519d561b4da_10.json",
+   "why": [
+    "names table OBJ_lb_contract_review_clause, OBJ_lb_playbook_clause, OBJ_lb_playbook_version"
+   ],
+   "version": 10,
+   "highest": 10
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6afd5f87cdb59a6d520e61ec_0.json",
+   "why": [
+    "names table OBJ_lb_contract_review_clause"
+   ],
+   "version": 0,
+   "highest": 0
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6afd7d22e948d40e60b3b80c_3.json",
+   "why": [
+    "names table OBJ_lb_contract_review_clause"
+   ],
+   "version": 3,
+   "highest": 3
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6afdb5d1fd1dfc0c94cba663_0.json",
+   "why": [
+    "names table OBJ_lb_contract_review_clause"
+   ],
+   "version": 0,
+   "highest": 0
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6afdb5d4fd1dfc0c94cbb273_0.json",
+   "why": [
+    "names table OBJ_lb_contract_review_clause"
+   ],
+   "version": 0,
+   "highest": 0
+  },
+  {
+   "file": "fe:clavia/data/playbooks.ts",
+   "why": [
+    "names table OBJ_lb_playbook_clause, OBJ_lb_playbook_version"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:clavia/playbooks/PlaybookView.tsx",
+   "why": [
+    "names table OBJ_lb_playbook_clause"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:clavia/playbooks/playbookModel.ts",
+   "why": [
+    "names table OBJ_lb_playbook_clause, OBJ_lb_playbook_version"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:clavia/screens/ReviewScreen.tsx",
+   "why": [
+    "names table OBJ_lb_contract_review_clause"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:data/bindings.ts",
+   "why": [
+    "names table OBJ_lb_contract_review_clause, OBJ_lb_playbook_clause, OBJ_lb_playbook_version"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:data/contracts.ts",
+   "why": [
+    "names table OBJ_lb_contract_review_clause, OBJ_lb_playbook_clause"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:data/playbookComments.ts",
+   "why": [
+    "names table OBJ_lb_playbook_clause"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:data/playbooks.ts",
+   "why": [
+    "names table OBJ_lb_playbook_clause, OBJ_lb_playbook_version"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:data/wordPlaybooks.ts",
+   "why": [
+    "names table OBJ_lb_contract_review_clause"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:review/logic/reviewClauseRows.ts",
+   "why": [
+    "names table OBJ_lb_contract_review_clause"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:review/logic/reviewClauses.ts",
+   "why": [
+    "names table OBJ_lb_playbook_clause"
+   ],
+   "version": null,
+   "highest": null
+  }
+ ],
+ "json_paths": []
+}

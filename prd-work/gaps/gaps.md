@@ -7,7 +7,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 - Inventory: `prd-work/inventory.json`
 - Made: 2026-11-02T21:26:38Z
 
-**530 confirmed, 0 still to check, 489 dropped.**
+**531 confirmed, 0 still to check, 489 dropped.**
 
 ## Counts
 
@@ -15,14 +15,14 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 |---|---|
 | privacy | 10 |
 | part-way | 1 |
-| normal | 519 |
+| normal | 520 |
 
 | kind | rows |
 |---|---|
 | missing-action | 93 |
 | marked-not-built | 14 |
 | missing-screen-control | 63 |
-| rule-differs | 317 |
+| rule-differs | 318 |
 | privacy | 1 |
 | access | 24 |
 | stale-code | 9 |
@@ -109,6 +109,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | slice.late-comment-undo | 2 |
 | slice.lb-1045-signed-card-middle | 1 |
 | slice.lb-1047-signed-card-filing-line | 1 |
+| slice.lb-1237-a-carried-clause-lands-before | 1 |
 | slice.lb-1354-back-lists-the-new-draft | 1 |
 | slice.lb-608-card-opens-on-starting-position | 1 |
 | slice.lb-618-word-writes-fail-honestly | 3 |
@@ -378,7 +379,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | part | rows |
 |---|---|
 | part-1-chat | 74 |
-| part-2-playbooks | 79 |
+| part-2-playbooks | 80 |
 | part-4-requests | 205 |
 | part-6-vault | 97 |
 | part-9-settings | 20 |
@@ -406,7 +407,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 |---|---|---|---|---|---|---|
 | rule-differs:legal-request.r.a-fully-signed-request-moves-itself | rule-differs | legal-request.r.a-fully-signed-request-moves-itself | [decided] When every document is signed, the request moves itself to Signed and leaves the dashboard: When the last document on a request that needs signing is signed, the system shall move the request to Signed itself, with nobody pressing anything. | The highest saved signing run (Signing v18) never moves the status to done: on the last signature it keeps the S-30 branch (status picks only signature, waiting or negotiation) and writes the Activity line 'everything on this request is signed: mark it completed when you are ready'. LB-838 says the live tenant already moves it; if so, the repo export of that version is missing and is owed in the slice's PR. | be:entities/WORKFLOW_DEFINITION/6addd56ffabd1f57db884308_18.json "String k = outN == n ? 'signature'" | slice.legal-request-signed-moves-itself |
 
-## Confirmed: normal (519)
+## Confirmed: normal (520)
 
 | id | kind | book id | target says | code does | source | slice |
 |---|---|---|---|---|---|---|
@@ -500,6 +501,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | missing-action:obj-lb-playbook.lb-playbook-archive-archive | missing-action | obj-lb-playbook.lb-playbook-archive-archive | Archive a playbook on purpose, so reviews stop using it. The owner chooses Archive in the playbook's title menu. The playbook's status becomes archived, and nothing else on it changes. Reviews stop using it, and it can be restored to a draft (obj-lb-playbook.lb-playbook-archive-unarchive). The book marks it ours: no-code-yet. | The archive automation takes action archive, but no screen sends it: the app sends only delete and unarchive. The title menu has no Archive item. | fe:clavia/playbooks/deleteWithUndo.ts "const result = await archive({ playbookKey: key, action: 'delete' })" | slice.obj-lb-playbook-lb-playbook-archive-archive |
 | rule-differs:obj-lb-playbook-clause.r.any-number-of-fallbacks | rule-differs | obj-lb-playbook-clause.r.any-number-of-fallbacks | [decided] A clause carries any number of fallbacks, in order: The system shall let a clause carry any number of fallbacks, ordered Fallback 1, 2, 3 and on, with no product ceiling: the sheet offers Add Fallback however many fallbacks a clause holds, and an import writes every fallback the agent's copy holds as its own fallback, in order, folding nothing. | A clause still stops at four fallbacks. The sheet hides Add Fallback at four, LB \| playbook.edit refuses fallback_5 and up, and the import joins every fallback past the third into fallback_4. | fe:clavia/playbooks/PlaybookView.tsx "{c.fallbacks.length < MAX_FALLBACKS && (" | slice.obj-lb-playbook-clause-fallbacks |
 | rule-differs:obj-lb-playbook-clause.remove.r.a-clause-delete-asks-first | rule-differs | obj-lb-playbook-clause.remove.r.a-clause-delete-asks-first | Deleting a clause asks first, as a section delete does (decided). | The bin on a clause deletes it at once and offers Undo; only a section delete asks first. | fe:clavia/playbooks/PlaybookView.tsx "const deleteClause = (c: Clause) => {" | slice.obj-lb-playbook-clause-remove |
+| rule-differs:obj-lb-playbook-clause.reorder.r.a-carried-clause-lands-where-it-is-put-down.lands-after-on-lower-half | rule-differs | obj-lb-playbook-clause.reorder.r.a-carried-clause-lands-where-it-is-put-down | a carried clause put down lands just before the clause under the pointer, in that clause's section | the sheet picks the slot by each row's middle (the first row whose middle is below the pointer), so a clause put down on the lower half of a clause, or after the sheet moved under the hand, lands after that clause (Atlas LB-1237, QA run 2026-11-28) | fe:clavia/playbooks/PlaybookView.tsx "return d.y < r.top + r.height / 2" | slice.lb-1237-a-carried-clause-lands-before |
 | rule-differs:obj-lb-playbook-version.lb-playbook-publish.r.each-publish-writes-one-history-row | rule-differs | obj-lb-playbook-version.lb-playbook-publish.r.each-publish-writes-one-history-row | Each publish writes one playbook history row with the publisher's user id, the playbook, the version number and the time, and no name or email (decided). | After the version row is written the run only sets the playbook live and answers; no step writes a history row, so the version row is the only trace of a publish. | live:playbook.publish.v3.ts "// Set the playbook live at the new version" | slice.obj-lb-playbook-version-lb-playbook-publish |
 | rule-differs:obj-lb-playbook-version.lb-playbook-publish.r.publish-writes-a-version-and-sets-it-live.publish-follow-up-fails-after-live | rule-differs | obj-lb-playbook-version.lb-playbook-publish.r.publish-writes-a-version-and-sets-it-live | the book has no rule for a publish that set the playbook live when the link-name or audience write after it fails | Publish shows "Something went wrong" and no success banner for a playbook that is already live (found by the LB-844 hunt; one-way door, a PM question) | fe:clavia/playbooks/PublishPlaybookDialog.tsx "await publish({ playbookKey: pb.id })" | slice.lb-844-publish-after-live |
 | rule-differs:obj-lb-playbook-version.lb-playbook-publish.t.archived | rule-differs | obj-lb-playbook-version.lb-playbook-publish.t.archived | screen text: "Publish (on an archived playbook)". Real effect: today it puts the archived playbook live again; the PM decided it is refused (obj-lb-playbook.r.publish-from-archived) | The playbook page no longer draws Publish on an archived playbook, but the publish automation never reads the status. Its only refusals are no playbook, not the owner, and more than 500 clauses, so a dialog left open in another tab, or a direct call, puts an archived playbook live again. | live:playbook.publish.v3.ts "} else if (truncated) {" | slice.obj-lb-playbook-version-lb-playbook-publish |
