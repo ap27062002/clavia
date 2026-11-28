@@ -40,6 +40,7 @@ Thing page: [part-1-chat/chat-thread/00-about.md](../part-1-chat/chat-thread/00-
 - [Build a deal review pack from a redline: issues table, deck, memo and email](chat-thread-build-a-deal-review-pack.md) (`chat-thread.build-a-deal-review-pack`)
 - [Build a renewal calendar from the term, renewal, notice and option clauses](chat-thread-build-a-renewal-calendar.md) (`chat-thread.build-a-renewal-calendar`)
 - [Compare two versions, and show their edits as tracked changes on ours](chat-thread-compare-two-versions.md) (`chat-thread.compare-two-versions`)
+- [Write an ask with its context, improve it, and keep it as a prompt](chat-thread-compose-an-ask.md) (`chat-thread.compose-an-ask`)
 - [Edit a document: open it as uploaded, and turn an instruction into proposals](chat-thread-edit-a-document.md) (`chat-thread.edit-a-document`)
 - [Gather the asks that mention me, wherever they came from](chat-thread-gather-my-actionables.md) (`chat-thread.gather-my-actionables`)
 - [Open the conversation a playbook is changed in](chat-thread-playbook-thread.md) (`chat-thread.playbook-thread`)

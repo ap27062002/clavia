@@ -9,14 +9,14 @@ status: generated
 
 Made by `build.py`. Do not edit by hand.
 
-Things: 31. Actions: 223. Rules: 2334 (conflict 6, decided 1705, removed 225, today 219, unknown 179). Ripple rows: 196. Part-way rows: 45. Questions: 1342.
+Things: 31. Actions: 224. Rules: 2348 (conflict 6, decided 1719, removed 227, today 217, unknown 179). Ripple rows: 196. Part-way rows: 46. Questions: 1353.
 
 ## Per part
 
 | part | rules | open | questions |
 |---|---|---|---|
 | part-0-front | 0 | 0 | 31 |
-| part-1-chat | 264 | 56 | 181 |
+| part-1-chat | 278 | 56 | 192 |
 | part-2-playbooks | 195 | 7 | 96 |
 | part-3-templates | 510 | 2 | 132 |
 | part-4-requests | 825 | 60 | 618 |
@@ -32,6 +32,7 @@ Things: 31. Actions: 223. Rules: 2334 (conflict 6, decided 1705, removed 225, to
 |---|---|---|---|
 | part-0-front/features.md | 0 | 0 | 29 |
 | part-0-front/goals-duties-cost.md | 0 | 0 | 2 |
+| part-1-chat/feature-chat-composer.md | 0 | 0 | 11 |
 | part-1-chat/kinds-panel-surface.md | 0 | 0 | 1 |
 | part-1-chat/canvas/00-about.md | 22 | 1 | 44 |
 | part-1-chat/canvas/close.md | 5 | 0 | 0 |
@@ -55,6 +56,7 @@ Things: 31. Actions: 223. Rules: 2334 (conflict 6, decided 1705, removed 225, to
 | part-1-chat/chat-thread/build-a-deal-review-pack.md | 3 | 0 | 4 |
 | part-1-chat/chat-thread/build-a-renewal-calendar.md | 2 | 0 | 16 |
 | part-1-chat/chat-thread/compare-two-versions.md | 3 | 0 | 4 |
+| part-1-chat/chat-thread/compose-an-ask.md | 14 | 0 | 0 |
 | part-1-chat/chat-thread/edit-a-document.md | 1 | 0 | 6 |
 | part-1-chat/chat-thread/gather-my-actionables.md | 3 | 1 | 17 |
 | part-1-chat/chat-thread/playbook-thread.md | 7 | 0 | 0 |

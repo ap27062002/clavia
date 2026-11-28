@@ -51,8 +51,12 @@ repeated under each one (LB-291).
 | screen.canvas.resize | Resize artifact panel (the aria-label); it shows no words | [answers/canvas-set-width.md](../answers/canvas-set-width.md) |
 | screen.canvas.route-change | no words: nobody presses it | [answers/canvas-close.md](../answers/canvas-close.md) |
 | screen.canvas.version-pick | one version: v<n>, its own title, and the day and time it was taken, or Latest on the newest | [answers/canvas-set-version.md](../answers/canvas-set-version.md) |
+| screen.composer.add | Add (the tooltip; the control is a + with no label) | [answers/chat-thread-compose-an-ask.md](../answers/chat-thread-compose-an-ask.md) |
 | screen.composer.enter | Enter, without Shift | [answers/chat-thread-ask.md](../answers/chat-thread-ask.md) |
+| screen.composer.improve | Improve Prompt (the tooltip; the control is a pencil with no label), never disabled, and Cmd+J does the same | [answers/chat-thread-compose-an-ask.md](../answers/chat-thread-compose-an-ask.md) |
+| screen.composer.prompts | Prompts | [answers/chat-thread-compose-an-ask.md](../answers/chat-thread-compose-an-ask.md) |
 | screen.composer.send | Send (the aria-label), and it is off until there is something to send, and, in a template's chat, while Clavia is still working (chat-thread.ask.r.a-template-chat-keeps-a-typed-message-in-the-box) | [answers/chat-thread-ask.md](../answers/chat-thread-ask.md) or [answers/legal-template-describe.md](../answers/legal-template-describe.md) or [answers/legal-template-edit-with-chat.md](../answers/legal-template-edit-with-chat.md) |
+| screen.composer.tag | Tag (the tooltip; the control is an @ with no label) | [answers/chat-thread-compose-an-ask.md](../answers/chat-thread-compose-an-ask.md) |
 | screen.confirm-delete-clause.delete | Delete | [answers/obj-lb-playbook-clause-remove.md](../answers/obj-lb-playbook-clause-remove.md) |
 | screen.confirm-delete-playbook.delete | Delete, under This will permanently delete “<name>” with its clauses and versions, even if it was published or a contract uses it. | [answers/obj-lb-playbook-lb-playbook-archive-delete.md](../answers/obj-lb-playbook-lb-playbook-archive-delete.md) |
 | screen.confirm-delete-section.delete | Delete, under This will delete “<section>” and the <n> clauses in it. | [answers/obj-lb-playbook-clause-remove.md](../answers/obj-lb-playbook-clause-remove.md) |

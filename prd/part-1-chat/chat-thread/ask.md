@@ -443,7 +443,8 @@ So a person who picks an agent from the plus menu and presses send without typin
 `NDA Reviewer — `, and the written planner matches that against its eight patterns like any other
 message. The box's send is enabled in exactly this state, so nothing on screen discourages it.
 
-#### chat-thread.ask.r.the-model-choice-never-reaches-the-turn · Picking a model changes the button and nothing else
+#### chat-thread.ask.r.the-model-choice-never-reaches-the-turn · Removed 2026-11-28: the model picker comes out with the old composer
+**Removed.** The PM replaced the ask box with the new composer on 2026-11-28 and took the model picker out with it (dec.2026-11-28.the-new-composer-replaces-the-old-one), so there is no choice left to reach a turn. What the picker did while it was there is kept below as the record, and it answers q.chat-model-picker-does-nothing: the control goes rather than being made to work.
 **When** somebody picks one of the six models offered beside the box, **the system shall** change the words on the button and **shall** carry the choice no further, because the code that sends a message does not read it and no turn records which model answered.
 
 ```rule
@@ -452,8 +453,8 @@ ears: event
 uses: [chat-turn.f.text]
 cases: []
 states: []
-status: today
-decision: none
+status: removed
+decision: dec.2026-11-28.the-new-composer-replaces-the-old-one
 questions: [q.chat-model-picker-does-nothing]
 examples: [chat-thread.ask.x.the-model-choice-never-reaches-the-turn]
 proofs: []
@@ -477,7 +478,8 @@ tiers (chat-turn.r.the-cost-is-worked-out-from-the-length-of-the-answer), and on
 the name of a model this picker offers — which turns an inert control into a misleading one, for the
 reason set out on conv.money.r.nothing-meters-a-money-figure-in-the-chat.
 
-#### chat-thread.ask.r.the-apps-menu-connects-nothing · Ticking an app in the box connects nothing and scopes nothing
+#### chat-thread.ask.r.the-apps-menu-connects-nothing · Removed 2026-11-28: the Apps menu comes out with the old composer
+**Removed.** The same ruling of 2026-11-28 took the Apps menu out (dec.2026-11-28.the-new-composer-replaces-the-old-one), so no tick claims anything about the workspace any more. What it did while it was there is kept below as the record.
 **When** somebody ticks or unticks one of the five apps in the box's Apps menu, **the system shall** change the tick and the count of connected apps beside it and nothing else — the tick is read by nothing outside that menu, it reaches no message, and it is forgotten when the box is thrown away.
 
 ```rule
@@ -486,8 +488,8 @@ ears: event
 uses: [chat-turn.f.text]
 cases: []
 states: []
-status: today
-decision: none
+status: removed
+decision: dec.2026-11-28.the-new-composer-replaces-the-old-one
 questions: [q.chat-apps-toggles-connect-nothing]
 examples: [chat-thread.ask.x.the-apps-menu-connects-nothing]
 proofs: []
@@ -944,9 +946,9 @@ of them had already fired — with the one certainty that the reply they were dr
 | id | screen control | text shown | what really happens | rule | match |
 |---|---|---|---|---|---|
 | chat-thread.ask.t.still-answering | screen.composer.send | Clavia is still answering — send that once it lands. | shown in a chat of the store only (chat-thread.ask.r.one-typed-message-at-a-time). True of the box, and not of the conversation: a suggestion under an older reply is taken at that same moment and starts a second reply (chat-thread.ask.r.a-suggestion-is-not-refused-while-a-reply-runs). A template's chat shows no message at all: send is off (chat-thread.ask.r.a-template-chat-keeps-a-typed-message-in-the-box). | chat-thread.ask.r.a-suggestion-is-not-refused-while-a-reply-runs | no |
-| chat-thread.ask.t.apps-connected | screen.composer.apps | {n} connected | a count of ticks in one menu in one box, which is forgotten when the box is thrown away. Nothing is connected, and four of the five arrive ticked | chat-thread.ask.r.the-apps-menu-connects-nothing | no |
+| chat-thread.ask.t.apps-connected | screen.composer.apps | {n} connected | a count of ticks in one menu in one box, which is forgotten when the box is thrown away. Nothing is connected, and four of the five arrive ticked Both the menu and this count go with the old composer under dec.2026-11-28.the-new-composer-replaces-the-old-one, so nothing will claim a connection at all. | chat-thread.ask.r.the-apps-menu-connects-nothing | no |
 | chat-thread.ask.t.submitted-is-with-legal | screen.composer.send | Submitted. {id} is with legal now | the request is added to a store in the page. No record is written anywhere, nothing reaches legal, and after a reload neither the request nor the conversation that claimed it exists. It is filed for the developers as the finding that Submit with AI reports a success it did not have. No person reaches this text this phase | q.chat-ask-no-screen-reaches-the-chat-store-flows | no |
-| chat-thread.ask.t.model-name | screen.composer.model | Claude Sonnet 5 | the name of whichever of the six models was last picked, which nothing reads. The description beside each one — hardest thinking, stays inside your own network, fastest at high volume — describes a choice that reaches nothing | chat-thread.ask.r.the-model-choice-never-reaches-the-turn | no |
+| chat-thread.ask.t.model-name | screen.composer.model | Claude Sonnet 5 | the name of whichever of the six models was last picked, which nothing reads. The description beside each one — hardest thinking, stays inside your own network, fastest at high volume — describes a choice that reaches nothing The picker goes with the old composer under dec.2026-11-28.the-new-composer-replaces-the-old-one, so no name will be shown and no choice offered. | chat-thread.ask.r.the-model-choice-never-reaches-the-turn | no |
 
 ## 8. Open questions
 
@@ -960,7 +962,7 @@ default_if_no_answer: take the picker out until a model really answers
 door: two-way
 who: the PM, Apoorva Ankit
 status: answered
-answer: none of the three options was taken. The choice is delegated to whoever builds it (pm:answers.md "the developers' call: whether the picker stays, carries the choice onto the record, or comes out is theirs to settle"), so this book fixes no behaviour for the picker and chat-thread.ask.r.the-model-choice-never-reaches-the-turn stands as the record of what runs
+answer: none of the three options was taken. The choice is delegated to whoever builds it (pm:answers.md "the developers' call: whether the picker stays, carries the choice onto the record, or comes out is theirs to settle"), so this book fixes no behaviour for the picker and chat-thread.ask.r.the-model-choice-never-reaches-the-turn stands as the record of what runs **Overtaken on 2026-11-28:** the PM took the delegation back and chose the third option after all — pm:answers.md "the new composer replaces the old one and the model picker and the Apps menu both come out with it, which closes q.chat-model-picker-does-nothing". The picker comes out with the old composer under dec.2026-11-28.the-new-composer-replaces-the-old-one, so this is no longer the developers' call and chat-thread.ask.r.the-model-choice-never-reaches-the-turn is removed.
 ```
 
 **The answer is a delegation, and it must not be read as a choice.** The PM declined to pick between

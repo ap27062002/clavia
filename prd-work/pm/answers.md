@@ -937,3 +937,12 @@ Copy a question's answer line from questions.md into the table, then fill in who
 | q.legal-request-channel-who-pins-need-legal-and-when | Nishtha Sharma | 2026-11-28 | Clavia posts and pins it once, when it is added to legal's own channel, and Slack is asked for the pin permission |
 | q.legal-request-channel-need-legal-in-teams | Nishtha Sharma | 2026-11-28 | no: Teams keeps no pinned post, as you ruled on 2026-11-25 |
 | q.legal-request-channel-need-legal-unpinned | Nishtha Sharma | 2026-11-28 | nothing: it is not pinned again |
+| q.chat-composer-what-a-saved-prompt-is-stored-as | Apoorva Ankit | 2026-11-28 | a prompt is its own stored thing, one record with an audience: an owner, a scope and a people list for restricted, so the owner's later edits reach everyone it is shared with |
+| q.chat-composer-replaces-the-model-picker-and-apps | Apoorva Ankit | 2026-11-28 | the new composer replaces the old one and the model picker and the Apps menu both come out with it, which closes q.chat-model-picker-does-nothing |
+| q.chat-composer-which-file-types-upload-accepts | Apoorva Ankit | 2026-11-28 | anything, as today, with a size ceiling only; she named no figure for the ceiling, so the number goes to engineering with the load question |
+| q.chat-composer-skills-left-out-against-the-skill-chip | Apoorva Ankit | 2026-11-28 | keep as it is: the skill library keeps its own entry point and stays out of the @ menu, and the skill chip keeps working from where it is |
+| q.chat-composer-what-a-shared-prompt-says-about-what-it-links-to | Apoorva Ankit | 2026-11-28 | say it when they run it: the reply names what was skipped and why, so a reader of a shared prompt can tell a thin answer from a blocked one |
+| q.chat-composer-save-offer-comes-back | Apoorva Ankit | 2026-11-28 | it comes back after a few weeks, as the PRD suggests; she named no exact interval, so the book carries three weeks as a default and the figure stays hers to set |
+| q.chat-composer-a-shared-name-clashes-with-the-house-prompt | Apoorva Ankit | 2026-11-28 | a shared copy replaces the house prompt in the library of anyone it reaches, so there are never two rows with one name |
+| q.chat-composer-who-may-replace-a-house-prompt-for-everyone | Apoorva Ankit | 2026-11-28 | any role can create and edit prompts: no gate on replacing, so any legal person's shared copy replaces the house prompt for everyone it reaches and the last share wins |
+| q.chat-composer-depth | Apoorva Ankit | 2026-11-28 | full: every case answered for every action |

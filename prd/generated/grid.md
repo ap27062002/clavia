@@ -9,7 +9,7 @@ status: generated
 
 Made by `build.py`. Do not edit by hand.
 
-Required pairs: 241. Full grid (every action x every link of its thing, in or out): 1503 pairs, 1328 not answered anywhere. The full grid is only counted.
+Required pairs: 242. Full grid (every action x every link of its thing, in or out): 1507 pairs, 1332 not answered anywhere. The full grid is only counted.
 
 | action | link, state or kind | why required | answer |
 |---|---|---|---|
@@ -213,6 +213,7 @@ Required pairs: 241. Full grid (every action x every link of its thing, in or ou
 | chat-thread.build-a-deal-review-pack | chat-turn.s.running | part-way | block chat-thread.ask.r.one-typed-message-at-a-time |
 | chat-thread.build-a-renewal-calendar | chat-turn.s.running | part-way | block chat-thread.ask.r.one-typed-message-at-a-time |
 | chat-thread.compare-two-versions | chat-turn.s.running | part-way | block chat-thread.ask.r.one-typed-message-at-a-time |
+| chat-thread.compose-an-ask | chat-turn.s.running | part-way | keep chat-thread.compose-an-ask.r.the-save-offer-comes-after-sending-and-once |
 | chat-thread.edit-a-document | chat-turn.s.running | part-way | block chat-thread.ask.r.one-typed-message-at-a-time |
 | chat-thread.gather-my-actionables | chat-turn.s.running | part-way | block chat-thread.ask.r.one-typed-message-at-a-time |
 | chat-thread.playbook-thread | chat-turn.s.running | part-way | keep n/a: opening the chat writes nothing to it, and the agent's chat draws its own turns |

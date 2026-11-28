@@ -1,0 +1,228 @@
+---
+id: feat.chat-composer
+kind: feature
+title: Bring context into an ask, improve it, and reuse it as a prompt
+part: part-1-chat
+depth: full
+status: draft
+actors: [actor.lawyer, actor.legal-admin, actor.clavia]
+load: q.chat-composer-load-in-numbers
+cost: q.chat-composer-cost-in-numbers
+---
+
+# Bring context into an ask, improve it, and reuse it as a prompt
+
+## 1. Job
+When I am about to ask Clavia something that needs our own papers behind it, I want to pull those papers in from wherever they live, tag the people and resources I mean as I type, have my half-written question tidied into something clear, and keep the question itself so I never write it twice — so the ask carries its context and a prompt that worked is reusable by me and by the firm.
+
+## 2. In and out
+| id | in or out | what | reason | source |
+|---|---|---|---|---|
+| feat.chat-composer.scope.one-bar | in | the composer bar: Add, Tag, Improve Prompt, a gap, Dictate, Send, in that order, with no labels and a tooltip each; Send fixed at the right and nothing moving as the person types | the bar is the surface the whole feature hangs off, and a control that moves while you type is a control you mis-press | pm:request-2026-11-28-chat-composer-and-prompts.md "Send stays at the far right, and controls don't move while the user types." |
+| feat.chat-composer.scope.one-chip | in | that a file or source lands in the box as the same chip whatever it came from — a disk, the Repository, SharePoint, Google Drive, OneDrive or Dropbox | the whole point of the Add menu is that the origin stops mattering once the thing is attached; a per-origin chip would put the plumbing back on the person | pm:request-2026-11-28-chat-composer-and-prompts.md "Every selection lands in the box as the same chip, whatever its source." |
+| feat.chat-composer.scope.repository-picker | in | the Repository picker: a search that matches name, counterparty and type; All, Counterparty and Type tabs with counts; group headings that select a whole group and show a dash when part-selected; a confirm that stays dead until something is picked and counts what is | it is the one picker that reads our own papers, and the group-level select is what makes a counterparty's whole file one action instead of nine | pm:request-2026-11-28-chat-composer-and-prompts.md "Clicking a group heading selects or deselects the whole group." |
+| feat.chat-composer.scope.source-picker | in | the source picker behind View all: All, Web, Playbooks, Templates, Review tables and Artifacts, with documents, presentations, sheets and apps gathered under Artifacts | four kinds of output under one tab is a decision about how a person thinks about their own work, not a layout detail | pm:request-2026-11-28-chat-composer-and-prompts.md "Documents, presentations, sheets and apps are combined under Artifacts." |
+| feat.chat-composer.scope.inline-tagging | in | typing @ to tag people and resources at the cursor, people in the thread first, two per kind under headings, the typed text mirrored as a search line, and a sticky View all | tagging as you write is the difference between an ask that names what it means and one that describes it | pm:request-2026-11-28-chat-composer-and-prompts.md "Typing @ opens a menu at the cursor, opening downward and kept on screen." |
+| feat.chat-composer.scope.agents-and-skills-are-not-listed | in | that Agents, Skills and Projects are left out of the @ menu and the source window on purpose, because each has its own way in | this is a deliberate exclusion, not an omission, and a reader who adds them back would be undoing a decision; note it collides with the skill chip the ask already carries, which is q.chat-composer-skills-left-out-against-the-skill-chip | pm:request-2026-11-28-chat-composer-and-prompts.md "Agents and Skills are left out." |
+| feat.chat-composer.scope.improve-prompt | in | Improve Prompt: never disabled, a shake and a line when there is nothing or nothing to gain, a working state with the box read-only while it runs, the result landing as a crossfade with the cursor back at the start, and Cmd+J to run with Cmd+Z straight after to undo | it is the one action that rewrites what the person wrote, so what it does when it can do nothing matters as much as what it does when it can | pm:request-2026-11-28-chat-composer-and-prompts.md "Never disabled." |
+| feat.chat-composer.scope.five-part-rewrite | in | that the rewrite is five parts as prose with no headers — context, legal task, audience, instructions, output format — and that writing from empty builds the same five parts out of a description | the shape is the product, and a reader who takes it for a free rewrite will not be able to tell a good result from a bad one | pm:request-2026-11-28-chat-composer-and-prompts.md "The rewrite follows a five-part structure, written as prose with no visible headers: context, legal task, audience, instructions, output format." |
+| feat.chat-composer.scope.prompt-library | in | the library under the box: a focused search, pinned above a divider and the rest below, edit, delete and pin on hover, the row itself using the prompt, and a plain New prompt link in the footer | a library people do not reach for is a library that was not worth building, so where the actions sit and what a plain click does is the feature | pm:request-2026-11-28-chat-composer-and-prompts.md "Pinned prompts sit above a divider and the rest below it." |
+| feat.chat-composer.scope.placeholders | in | that using a prompt fills the box, closes the library and selects the first placeholder | the selected placeholder is what turns a saved prompt into a question about this matter rather than a paragraph to re-read | pm:request-2026-11-28-chat-composer-and-prompts.md "Using a prompt fills the box, closes the library and selects the first [placeholder]." |
+| feat.chat-composer.scope.house-prompts | in | that the firm's own prompts ship as house prompts, that editing one saves the person's own copy in its place, and that deleting one removes it for that person only | the firm's prompts and a person's own are two different things wearing one row, and what an edit or a delete means differs between them | pm:request-2026-11-28-chat-composer-and-prompts.md "Editing a built-in (house) prompt saves the user's own copy in its place." |
+| feat.chat-composer.scope.sharing | in | the three scopes — Only me as the default, Restricted to named people, Everyone at the workspace — set from a row inside the same window, with a Who has access list naming the Owner and Can use, and the Restricted list kept when the scope goes back to Only me | sharing is the one part of this feature that lets one person's work reach another's screen, so the scope and what Can use means are product decisions, not UI | pm:request-2026-11-28-chat-composer-and-prompts.md "Options: Only me (the default), Restricted (named people), Everyone at the workspace." |
+| feat.chat-composer.scope.shared-means-shared-to-use | in | that nobody a prompt is shared with may edit it, and that there is no link to anybody outside the firm | both are named as non-goals and both are the kind of thing that gets added back by accident; chat-thread.compose-an-ask.r.a-shared-prompt-is-shared-to-use-and-never-to-edit carries it | pm:request-2026-11-28-chat-composer-and-prompts.md "No link sharing, and no edit rights for others." |
+| feat.chat-composer.scope.delete-takes-no-key | in | that the delete card names the prompt, puts focus on Cancel, and has no key that confirms — Escape cancels, Return does nothing, the backdrop cancels | a permanent delete that a stray Return can take is the one keyboard decision in the feature that cannot be undone | pm:request-2026-11-28-chat-composer-and-prompts.md "Cancel has focus by default. No key confirms the delete: Escape cancels and Return does nothing." |
+| feat.chat-composer.scope.save-offer | in | that nothing offers to save a prompt until a message is sent, and then a dismissable grey offer appears under it once per session, on the first message of at least 22 characters and 4 words that is not already in the library | the offer is the whole of how a person finds out the library exists, and the thresholds are the PM's numbers rather than a guess | pm:request-2026-11-28-chat-composer-and-prompts.md "It appears once per session, on the first message of at least 22 characters and 4 words that isn't already in the library." |
+| feat.chat-composer.scope.the-offer-is-retired-for-good | in | that accepting or dismissing the offer retires it permanently, and that the PM has already named this as something to revisit | an offer that fires once ever is a one-shot chance to teach the feature, and the PM wrote down her own doubt about it; q.chat-composer-save-offer-comes-back carries it | pm:request-2026-11-28-chat-composer-and-prompts.md "Accepting or dismissing it retires the offer permanently." |
+| feat.chat-composer.scope.menus-and-keys | in | that every menu opens downward and pins and scrolls when space is short, that tabs narrow a list rather than filters, that All comes first and shows a sample, that Escape steps back before it closes, and that arrow keys, Enter and Escape work in every list with no on-screen hints | these are written as cross-cutting requirements, which means a page that breaks one of them is wrong rather than different | pm:request-2026-11-28-chat-composer-and-prompts.md "Menus always open downward, pinning and scrolling when space is short." |
+| feat.chat-composer.scope.reduced-motion | in | that prefers-reduced-motion turns off every animation in the feature, the crossfade and the gold flash included | it is the one accessibility requirement stated as an absolute, and the feature leans on motion to say that something worked | pm:request-2026-11-28-chat-composer-and-prompts.md "prefers-reduced-motion turns off all animations." |
+| feat.chat-composer.scope.a-prompt-is-a-stored-thing | in | that a saved prompt is its own stored thing — one record with an owner, a scope, a people list for Restricted, a pinned mark per person and a mark telling a house prompt from a person's own — so an owner's later edits reach the people it is shared with, and a removal really takes access away | the PM settled this on 2026-11-28 and it is what makes the library buildable at all; it also decides what a reader gets after a share, which a copy-per-person shape would have frozen | pm:answers.md "a prompt is its own stored thing, one record with an audience: an owner, a scope and a people list for restricted, so the owner's later edits reach everyone it is shared with" |
+| feat.chat-composer.scope.a-shared-copy-replaces-the-house-prompt | in | that a person's edited copy of a house prompt, once shared, replaces the firm's prompt in the library of everybody it reaches, and that nothing gates who may do it | the PM chose both halves on 2026-11-28 knowing what they mean together: any legal person can overwrite the firm's standard prompt for the whole workspace, and the firm cannot take it back except by sharing over it. A reader of this book must not take it for an oversight | pm:answers.md "a shared copy replaces the house prompt in the library of anyone it reaches, so there are never two rows with one name" |
+| feat.chat-composer.scope.a-reader-is-told-what-was-skipped | in | that a reply to a shared prompt names what the reader could not reach and why, rather than running thin in silence | a reader who cannot tell a thin answer from a blocked one will act on half a prompt; the permissions do not change, only whether they are told | pm:answers.md "say it when they run it: the reply names what was skipped and why, so a reader of a shared prompt can tell a thin answer from a blocked one" |
+| feat.chat-composer.scope.nothing-is-stored-yet | in | that the prototype this came from has no store and no model: its rewrites are rule-based, every list is mock, and no prompt, pin or share outlives the tab. The PM settled on 2026-11-28 that a real prompt is a stored record (feat.chat-composer.scope.a-prompt-is-a-stored-thing), so the gap is now between what is written and what is built, not a hole in the book | it is still the first thing a reader needs, because every page here describes behaviour no store backs yet; the thing page a prompt now needs is owed, f.2026-11-28-the-prompt-thing-page-is-owed | pm:request-2026-11-28-chat-composer-and-prompts.md "Calling a model in the prototype. Rewrites are rule-based and all data is mock." |
+| feat.chat-composer.scope.the-decisions-are-not-made | in | that the PM handed this over on 2026-11-28 saying the product decisions were still the PM team's, and answered nine of this page's questions the same day, so what is left open is the load and the cost, which are engineering's | a reader needs to know which parts she has since settled and which she has not; the questions below say so one by one | pm:request-2026-11-28-chat-composer-and-prompts.md "The final product decisions are still the PM team's to make." |
+| feat.chat-composer.scope.dictation | out | the mic: what it listens to, what it writes into the box, and where the audio goes | out of scope: the PRD gives the toggle, its green state, its two tooltips and its two toasts, and says nothing about what dictation actually does with speech, which is the part that needs a decision | pm:request-2026-11-28-chat-composer-and-prompts.md "Dictation is a toggle with an active (green) state. The tooltip switches between Dictate and Stop." |
+| feat.chat-composer.scope.cloud-pickers-in-detail | out | what each cloud picker reads, which account it reads it through, and what it does when that account is not connected | out of scope: the PRD styles four pickers and names a brand, an account line, a left rail and a count for each, and settles none of the connection behaviour behind them | pm:request-2026-11-28-chat-composer-and-prompts.md "Each cloud service opens a picker styled as that service, with its brand, account line, left rail and file count." |
+| feat.chat-composer.scope.create-targets | out | the Create section's Document, Presentation, Sheet and App | out of scope: these are four surfaces this book does not contain, and feat.chat-ask.scope.create-targets already puts the same four out for the same reason | pm:request-2026-11-28-chat-composer-and-prompts.md "then a Create section with Document, Presentation, Sheet and App." |
+| feat.chat-composer.scope.upload-filter | out | which file types an upload accepts | out of scope: the PRD names it as a known gap in its own words, so there is nothing to carry yet; q.chat-composer-which-file-types-upload-accepts holds it | pm:request-2026-11-28-chat-composer-and-prompts.md "Uploads accept any file type, with no filter." |
+
+## 3. How a user does it
+| id | step | screen control | action |
+|---|---|---|---|
+| feat.chat-composer.step.attach | press Add and pick an origin | n/a: no screen id yet; the prototype's composer bar is not in the screens inventory | chat-thread.compose-an-ask |
+| feat.chat-composer.step.pick-from-repository | search, tick a group or a row, and confirm | n/a: no screen id yet; the Repository picker is not in the screens inventory | chat-thread.compose-an-ask |
+| feat.chat-composer.step.tag | type @ and choose a person or a resource | n/a: no screen id yet; the @ menu is not in the screens inventory | chat-thread.compose-an-ask |
+| feat.chat-composer.step.improve | press Improve Prompt, or Cmd+J | n/a: no screen id yet; the composer bar is not in the screens inventory | chat-thread.compose-an-ask |
+| feat.chat-composer.step.use-a-prompt | open Prompts and click a row | n/a: no screen id yet; the prompt library is not in the screens inventory | chat-thread.compose-an-ask |
+| feat.chat-composer.step.keep-a-prompt | accept the offer under a sent message | n/a: no screen id yet; the save-prompt offer is not in the screens inventory | chat-thread.compose-an-ask |
+
+## 4. Work with no screen
+| id | what | actor | action |
+|---|---|---|---|
+| feat.chat-composer.work.none | n/a: nothing in this feature runs without a person pressing something; the rewrite, the pickers and the library are all driven from the box | n/a: no actor | n/a: no action |
+
+## 5. Targets
+None: no target on [goals-duties-cost.md](../part-0-front/goals-duties-cost.md) names the ask box
+carrying its own context, and this feature opens none of its own until what it costs to run is
+known, which waits on q.chat-composer-load-in-numbers and q.chat-composer-cost-in-numbers below.
+Nothing can be read off the prototype either: its lists are mock and its rewrites are rule-based,
+so they cost nothing.
+
+## 6. Slices
+None: the one action page exists since 2026-11-28, and the slices come from scan-gaps once
+q.chat-composer-what-a-saved-prompt-is-stored-as is answered — until there is a store, no slice of
+the library, the pinning or the sharing can be built past its screens.
+
+## 7. Questions about scope
+
+```question
+id: q.chat-composer-depth
+blocks: [feat.chat-composer]
+ask: How deep should this feature be written? Depth is small (the happy path only), medium (plus refusals and links) or full (every case answered for every action). Worth knowing before answering: the PRD it comes from is detailed about what the prototype does and says in its own words that the product decisions are not made, so full depth would mean answering a dozen questions the PM team has not reached. It is written at medium today.
+options: [medium, as written: the happy path, the refusals and the links; full: every case for every action, which needs the open questions below answered first; small: the happy path only]
+recommended: medium, as written: the happy path, the refusals and the links
+default_if_no_answer: medium, as written: the happy path, the refusals and the links
+door: two-way
+level: main
+who: the PM team
+status: answered
+answer: full — pm:answers.md "full: every case answered for every action". Apoorva Ankit on 2026-11-28, after answering eight of this feature's ten questions, which made full depth reachable. **The page is written at medium and owes that depth**, the same debt Ask, Threads and Canvas carry: what each picker does when a read fails or returns nothing, two people sharing one prompt at the same moment, and a prompt that names a document which has since gone. prd-work/findings/part-1-chat.md carries it as f.2026-11-28-the-composer-owes-full-depth
+```
+
+```question
+id: q.chat-composer-what-a-saved-prompt-is-stored-as
+blocks: [feat.chat-composer.scope.nothing-is-stored-yet, feat.chat-composer.scope.prompt-library, feat.chat-composer.scope.sharing]
+ask: Is a saved prompt a stored thing of its own, and what does it hold? The prototype keeps nothing: the library, the pins, the sharing scopes and the Who has access list are all mock, so this book has no thing page for a prompt and no rule here names a stored field. A real library needs at least a name, a body, an owner, a scope, a people list for Restricted, a pinned mark per person, and a way to tell the firm's house prompts from a person's own. Until that is settled no slice can be built past the screens.
+options: [a prompt is its own stored thing, with its own page in this book; a prompt is a row on the person, so a shared prompt is a copy rather than one record with an audience; something else]
+recommended: a prompt is its own stored thing, with its own page in this book
+default_if_no_answer: wait
+door: one-way
+level: main
+who: the PM team
+status: answered
+answer: the recommended option, a prompt is its own stored thing — pm:answers.md "a prompt is its own stored thing, one record with an audience: an owner, a scope and a people list for restricted, so the owner's later edits reach everyone it is shared with". Apoorva Ankit on 2026-11-28, under dec.2026-11-28.a-prompt-is-one-record-with-an-audience. One record, not a copy per person, so an owner's later edits reach the people it is shared with and a removal really takes access away. **The thing page is owed and is not written here:** the shape she named is an owner, a scope, a people list for Restricted, a pinned mark per person and a mark telling the firm's house prompts from a person's own, and none of it has a store yet, so writing stored names for those fields would have been invention. prd-work/findings/part-1-chat.md carries it as f.2026-11-28-the-prompt-thing-page-is-owed
+```
+
+```question
+id: q.chat-composer-skills-left-out-against-the-skill-chip
+blocks: [feat.chat-composer.scope.agents-and-skills-are-not-listed]
+ask: The PRD leaves Agents and Skills out of the @ menu and the source window, because each has its own way in. But the ask already carries a picked skill as its own chip whose id is sent with the message, and the agent really reads it (chat-thread.ask.r.a-picked-skill-is-loaded, feat.chat-ask.scope.pills-are-only-words). So one page says a skill is not offered here and another says a skill is the one chip that is not decoration. Which stands?
+options: [the skill library keeps its own entry point and stays out of the @ menu, as this PRD has it, and the skill chip keeps working from where it is; skills come into the @ menu too, since the chip is the one that is really read; the skill chip comes out and skills are reached only from their own place]
+recommended: the skill library keeps its own entry point and stays out of the @ menu, as this PRD has it, and the skill chip keeps working from where it is
+default_if_no_answer: the skill library keeps its own entry point and stays out of the @ menu, as this PRD has it, and the skill chip keeps working from where it is
+door: two-way
+level: main
+who: the PM team
+status: answered
+answer: the recommended option, keep them out — pm:answers.md "keep as it is: the skill library keeps its own entry point and stays out of the @ menu, and the skill chip keeps working from where it is". Apoorva Ankit on 2026-11-28. Nothing is built or unbuilt: the two doors are deliberate, so chat-thread.compose-an-ask.r.a-tag-is-made-at-the-cursor-and-leaves-agents-out and chat-thread.ask.r.a-picked-skill-is-loaded both stand, and the collision is settled as two entry points rather than one
+```
+
+```question
+id: q.chat-composer-replaces-the-model-picker-and-apps
+blocks: [feat.chat-composer.scope.one-bar]
+ask: Does this composer replace the one the book already describes? feat.chat-ask.scope.composer covers today's box, whose pills are flattened into the text, and beside it sit a model picker that is never read when a message is sent (q.chat-model-picker-does-nothing) and an Apps menu whose ticks no record backs. This PRD names none of the three: its bar is Add, Tag, Improve Prompt, Dictate and Send. Either the new bar is what the old one becomes, and those two controls go, or both bars exist and the book must say which screen has which.
+options: [it replaces the old one: the model picker and the Apps menu come out with it, and the two open questions on them close; it replaces the old one but keeps the model picker and the Apps menu, which this PRD then has to describe; both exist, on different screens, and the book says which is where]
+recommended: it replaces the old one: the model picker and the Apps menu come out with it, and the two open questions on them close
+default_if_no_answer: wait
+door: one-way
+level: main
+who: the PM team
+status: answered
+answer: the recommended option, it replaces the old one — pm:answers.md "the new composer replaces the old one and the model picker and the Apps menu both come out with it, which closes q.chat-model-picker-does-nothing". Apoorva Ankit on 2026-11-28, under dec.2026-11-28.the-new-composer-replaces-the-old-one. So chat-thread.ask.r.the-model-choice-never-reaches-the-turn and chat-thread.ask.r.the-apps-menu-connects-nothing are both removed, kept for their history, and q.chat-model-picker-does-nothing is answered by the same ruling
+```
+
+```question
+id: q.chat-composer-a-shared-name-clashes-with-the-house-prompt
+blocks: [feat.chat-composer.scope.house-prompts, feat.chat-composer.scope.sharing]
+ask: A person edits a house prompt, which saves their own copy in its place, and then shares that copy with everyone at the workspace. It can carry the same name as the house prompt it came from, so two rows in one library read alike and one of them is somebody else's edit. The PRD names this as a known gap in its own words. What should happen?
+options: [the copy must be renamed before it can be shared beyond Only me; the library shows whose a shared prompt is on the row, and a clash is allowed; a shared copy replaces the house prompt in the library of anyone it reaches; the house prompt wins and the copy stays private]
+recommended: the library shows whose a shared prompt is on the row, and a clash is allowed
+default_if_no_answer: the library shows whose a shared prompt is on the row, and a clash is allowed
+door: two-way
+level: main
+who: the PM team
+status: answered
+answer: the third option, the copy replaces it for readers — pm:answers.md "a shared copy replaces the house prompt in the library of anyone it reaches, so there are never two rows with one name". Apoorva Ankit on 2026-11-28, under dec.2026-11-28.a-shared-copy-replaces-the-house-prompt-for-everyone-it-reaches. Not the recommended option: the recommendation was to show whose a shared prompt is and allow the clash. She was shown that this option lets one person's edit of a firm prompt become what others see, and chose it; q.chat-composer-who-may-replace-a-house-prompt-for-everyone is where she then declined to gate it
+```
+
+```question
+id: q.chat-composer-what-a-shared-prompt-says-about-what-it-links-to
+blocks: [feat.chat-composer.scope.sharing, feat.chat-composer.scope.shared-means-shared-to-use]
+ask: Sharing a prompt does not share the playbooks, matters or documents it names. A reader who runs it gets their own permissions applied, so parts of it quietly do nothing for them, and the PRD says the UI does not tell them so. Should it?
+options: [say it on the prompt when it is shared: name what the reader may not reach, before they run it; say it when they run it: the reply names what was skipped and why; say nothing, and let their own permissions apply silently, as today]
+recommended: say it when they run it: the reply names what was skipped and why
+default_if_no_answer: say it when they run it: the reply names what was skipped and why
+door: two-way
+level: main
+who: the PM team
+status: answered
+answer: the recommended option, say it when they run it — pm:answers.md "say it when they run it: the reply names what was skipped and why, so a reader of a shared prompt can tell a thin answer from a blocked one". Apoorva Ankit on 2026-11-28. Carried by chat-thread.compose-an-ask.r.a-shared-prompt-says-what-the-reader-could-not-reach. It sits with her ruling of 2026-11-18 that reads use the signed-in person's own permissions everywhere: the permissions do not change, only whether the reader is told they bit
+```
+
+```question
+id: q.chat-composer-save-offer-comes-back
+blocks: [feat.chat-composer.scope.the-offer-is-retired-for-good]
+ask: The save-prompt offer fires once ever, and accepting or dismissing it retires it for good. The PRD raises the worry itself: a person who waves it away by reflex never sees the library exists. Should it come back?
+options: [once ever, as built; it comes back after a few weeks, as the PRD suggests; it comes back once per session until it is accepted; it comes back only after the person has sent some number of messages that would have qualified]
+recommended: it comes back after a few weeks, as the PRD suggests
+default_if_no_answer: once ever, as built
+door: two-way
+level: main
+who: the PM team
+status: answered
+answer: the recommended option, it comes back after a few weeks — pm:answers.md "it comes back after a few weeks, as the PRD suggests; she named no exact interval, so the book carries three weeks as a default and the figure stays hers to set". Apoorva Ankit on 2026-11-28, taking the worry she had written into the PRD herself. The book writes three weeks so the rule has a number to be built to, and says in the rule that the figure is a default and not her word
+```
+
+```question
+id: q.chat-composer-which-file-types-upload-accepts
+blocks: [feat.chat-composer.scope.upload-filter]
+ask: Which file types may be attached? Uploads accept anything today, with no filter, which the PRD names as a known gap. A legal ask that carries a .exe or a 2 GB video is a cost and a safety question as much as a product one.
+options: [the document types legal works in, named in a list the book carries; anything the Repository itself accepts, so the two agree; anything, as today, with a size ceiling only; anything, with no limit]
+recommended: the document types legal works in, named in a list the book carries
+default_if_no_answer: wait
+door: one-way
+level: main
+who: the PM team
+status: answered
+answer: the third option, anything with a size ceiling — pm:answers.md "anything, as today, with a size ceiling only; she named no figure for the ceiling, so the number goes to engineering with the load question". Apoorva Ankit on 2026-11-28, under dec.2026-11-28.an-upload-takes-any-type-under-a-size-ceiling. Not the recommended option: the recommendation was a named list, and she kept today's behaviour. No figure was given for the ceiling, so q.chat-composer-load-in-numbers now asks engineering for that too, and until there is one the book names no limit
+```
+
+```question
+id: q.chat-composer-load-in-numbers
+blocks: [feat.chat-composer]
+ask: How many people compose an ask at once, how many prompts does one person's library hold, how many does the firm's shared set hold, and how big may one attachment set be? Nothing can be read off the prototype, whose lists are all mock. The PM named prompts saved per active user as a metric she wants, which needs a number to size against.
+options: [engineering gives the numbers; the PM names a ceiling first and engineering builds to it]
+recommended: engineering gives the numbers
+default_if_no_answer: wait
+door: one-way
+level: main
+who: engineering
+status: open
+```
+
+```question
+id: q.chat-composer-cost-in-numbers
+blocks: [feat.chat-composer]
+ask: What may one Improve Prompt rewrite cost, what may one Write with AI cost, and is there a ceiling per person or per workspace a day? The prototype's rewrites are rule-based and cost nothing, so there is no figure to carry, and the real ones call a model on text the person can make arbitrarily long.
+options: [engineering gives the numbers; the PM names a ceiling first and engineering builds to it]
+recommended: engineering gives the numbers
+default_if_no_answer: wait
+door: one-way
+level: main
+who: engineering
+status: open
+```
+
+```question
+id: q.chat-composer-who-may-replace-a-house-prompt-for-everyone
+blocks: [feat.chat-composer.scope.house-prompts, feat.chat-composer.scope.sharing]
+ask: Who may replace a house prompt for everybody? Taken with what is already settled — any Legal role may create and edit a prompt (obj-lb-playbook.c.may-create is the same ruling for playbooks), Everyone at the workspace is a scope, and a shared copy now replaces the house prompt in the library of anyone it reaches — a Legal Junior can tweak the firm's NDA prompt, share it to Everyone, and the firm's standard becomes theirs for everybody, with nobody's approval and no way for the firm to take it back except by sharing over it.
+options: [only a Legal Admin's copy replaces the firm's prompt for readers, and anybody else's shows as their own alongside it; anyone on the legal side, so the last share wins; only whoever the firm records as owning the house prompt, which puts two rows back in the library]
+recommended: only a Legal Admin's copy replaces the firm's prompt for readers, and anybody else's shows as their own alongside it
+default_if_no_answer: only a Legal Admin's copy replaces the firm's prompt for readers, and anybody else's shows as their own alongside it
+door: one-way
+level: main
+who: the PM, Apoorva Ankit
+status: answered
+answer: the second option, anyone on the legal side — pm:answers.md "any role can create and edit prompts: no gate on replacing, so any legal person's shared copy replaces the house prompt for everyone it reaches and the last share wins". Apoorva Ankit on 2026-11-28. Not the recommended option, and she chose it after being shown in those words that it lets a Junior overwrite the firm's standard prompt for the whole workspace with nobody's approval, and that the firm cannot take it back. Carried by chat-thread.compose-an-ask.r.a-shared-copy-replaces-the-house-prompt-for-its-readers under dec.2026-11-28.a-shared-copy-replaces-the-house-prompt-for-everyone-it-reaches
+```

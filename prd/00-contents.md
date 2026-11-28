@@ -40,6 +40,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 |---|---|---|---|---|---|---|
 | [Ask Clavia](part-1-chat/feature-chat-ask.md) | feat.chat-ask | feature | draft | 0 | 0 | 0 |
 | [The canvas beside the conversation](part-1-chat/feature-chat-canvas.md) | feat.chat-canvas | feature | draft | 0 | 0 | 0 |
+| [Bring context into an ask, improve it, and reuse it as a prompt](part-1-chat/feature-chat-composer.md) | feat.chat-composer | feature | draft | 0 | 0 | 11 |
 | [Every AI flow starts here](part-1-chat/feature-chat-flows.md) | feat.chat-flows | feature | draft | 0 | 0 | 0 |
 | [Your conversations](part-1-chat/feature-chat-threads.md) | feat.chat-threads | feature | draft | 0 | 0 | 0 |
 | [Canvas kinds](part-1-chat/kinds-canvas.md) | kind.canvas | kinds | draft | 0 | 0 | 0 |
@@ -69,6 +70,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Build a deal review pack from a redline: issues table, deck, memo and email](part-1-chat/chat-thread/build-a-deal-review-pack.md) | chat-thread.build-a-deal-review-pack | action | draft | 3 | 0 | 4 |
 | [Build a renewal calendar from the term, renewal, notice and option clauses](part-1-chat/chat-thread/build-a-renewal-calendar.md) | chat-thread.build-a-renewal-calendar | action | draft | 2 | 0 | 16 |
 | [Compare two versions, and show their edits as tracked changes on ours](part-1-chat/chat-thread/compare-two-versions.md) | chat-thread.compare-two-versions | action | draft | 3 | 0 | 4 |
+| [Write an ask with its context, improve it, and keep it as a prompt](part-1-chat/chat-thread/compose-an-ask.md) | chat-thread.compose-an-ask | action | draft | 14 | 0 | 0 |
 | [Edit a document: open it as uploaded, and turn an instruction into proposals](part-1-chat/chat-thread/edit-a-document.md) | chat-thread.edit-a-document | action | draft | 1 | 0 | 6 |
 | [Gather the asks that mention me, wherever they came from](part-1-chat/chat-thread/gather-my-actionables.md) | chat-thread.gather-my-actionables | action | draft | 3 | 1 | 17 |
 | [Open the conversation a playbook is changed in](part-1-chat/chat-thread/playbook-thread.md) | chat-thread.playbook-thread | action | draft | 7 | 0 | 0 |
@@ -856,7 +858,10 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Word mode needs the SharePoint connection; without it templates are edited in Clavia](decisions/dec.2026-11-27.word-mode-needs-sharepoint.md) | dec.2026-11-27.word-mode-needs-sharepoint | decision | agreed | 0 | 0 | 0 |
 | [A move back to New or Intake is posted in the Slack thread, and a reason given with a move goes on the same line](decisions/dec.2026-11-28.a-move-back-to-the-queue-is-posted-with-its-reason.md) | dec.2026-11-28.a-move-back-to-the-queue-is-posted-with-its-reason | decision | agreed | 0 | 0 | 0 |
 | [Legal's own Slack channel has a pinned Need legal? message, plain, with the form as a link](decisions/dec.2026-11-28.a-pinned-need-legal-message-in-legals-own-channel.md) | dec.2026-11-28.a-pinned-need-legal-message-in-legals-own-channel | decision | agreed | 0 | 0 | 0 |
+| [A saved prompt is its own stored thing: one record with an owner and an audience, not a copy per person](decisions/dec.2026-11-28.a-prompt-is-one-record-with-an-audience.md) | dec.2026-11-28.a-prompt-is-one-record-with-an-audience | decision | agreed | 0 | 0 | 0 |
 | [A reply to the Slack confirm that is neither yes nor no is taken in if it changes the details, and asked again; nothing is raised until a yes](decisions/dec.2026-11-28.a-reply-that-is-neither-yes-nor-no-is-asked-again.md) | dec.2026-11-28.a-reply-that-is-neither-yes-nor-no-is-asked-again | decision | agreed | 0 | 0 | 0 |
+| [A shared copy of a house prompt replaces the firm's prompt for everybody it reaches, and any legal person may do it](decisions/dec.2026-11-28.a-shared-copy-replaces-the-house-prompt-for-everyone-it-reaches.md) | dec.2026-11-28.a-shared-copy-replaces-the-house-prompt-for-everyone-it-reaches | decision | agreed | 0 | 0 | 0 |
+| [An upload into an ask takes any file type, with only a size ceiling, and the ceiling has no figure yet](decisions/dec.2026-11-28.an-upload-takes-any-type-under-a-size-ceiling.md) | dec.2026-11-28.an-upload-takes-any-type-under-a-size-ceiling | decision | agreed | 0 | 0 | 0 |
 | [Anybody who asks for an update in a request's thread gets the same one status line](decisions/dec.2026-11-28.anybody-in-the-thread-gets-the-status-line.md) | dec.2026-11-28.anybody-in-the-thread-gets-the-status-line | decision | agreed | 0 | 0 | 0 |
 | [Clavia posts and pins the Need legal? message once, when it is added to legal's own Slack channel, with Slack's pin permission](decisions/dec.2026-11-28.clavia-pins-need-legal-when-it-joins-legals-channel.md) | dec.2026-11-28.clavia-pins-need-legal-when-it-joins-legals-channel | decision | agreed | 0 | 0 | 0 |
 | [Drafts made and the "made a draft for <counterparty>" Activity line are taken out of Templates](decisions/dec.2026-11-28.drafts-made-and-its-activity-line-are-taken-out.md) | dec.2026-11-28.drafts-made-and-its-activity-line-are-taken-out | decision | agreed | 0 | 0 | 0 |
@@ -868,6 +873,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Somebody other than the requester who replies in the thread is always added to the request, and gets a note only they see](decisions/dec.2026-11-28.someone-else-in-the-thread-is-always-added.md) | dec.2026-11-28.someone-else-in-the-thread-is-always-added | decision | agreed | 0 | 0 | 0 |
 | [In Teams too, somebody other than the requester who replies is added to the request, with a note only they see](decisions/dec.2026-11-28.teams-adds-someone-else-as-slack-does.md) | dec.2026-11-28.teams-adds-someone-else-as-slack-does | decision | agreed | 0 | 0 | 0 |
 | [Teams' legal channel gets no pinned Need legal? message](decisions/dec.2026-11-28.teams-keeps-no-pinned-need-legal.md) | dec.2026-11-28.teams-keeps-no-pinned-need-legal | decision | agreed | 0 | 0 | 0 |
+| [The new composer replaces the old ask box, and the model picker and the Apps menu come out with it](decisions/dec.2026-11-28.the-new-composer-replaces-the-old-one.md) | dec.2026-11-28.the-new-composer-replaces-the-old-one | decision | agreed | 0 | 0 | 0 |
 | [In Slack, the person confirms by typing yes or no in the thread, with no Raise request or Not now button](decisions/dec.2026-11-28.the-slack-confirm-is-a-typed-yes-or-no.md) | dec.2026-11-28.the-slack-confirm-is-a-typed-yes-or-no | decision | agreed | 0 | 0 | 0 |
 
 ## conventions

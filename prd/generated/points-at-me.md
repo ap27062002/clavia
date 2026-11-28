@@ -56,6 +56,7 @@ Actions that reach people in this thing's part-way states:
 | chat-thread.build-a-deal-review-pack~chat-turn.s.running | block | chat-thread.ask.r.one-typed-message-at-a-time |
 | chat-thread.build-a-renewal-calendar~chat-turn.s.running | block | chat-thread.ask.r.one-typed-message-at-a-time |
 | chat-thread.compare-two-versions~chat-turn.s.running | block | chat-thread.ask.r.one-typed-message-at-a-time |
+| chat-thread.compose-an-ask~chat-turn.s.running | keep | chat-thread.compose-an-ask.r.the-save-offer-comes-after-sending-and-once |
 | chat-thread.edit-a-document~chat-turn.s.running | block | chat-thread.ask.r.one-typed-message-at-a-time |
 | chat-thread.gather-my-actionables~chat-turn.s.running | block | chat-thread.ask.r.one-typed-message-at-a-time |
 | chat-thread.playbook-thread~chat-turn.s.running | keep | n/a: opening the chat writes nothing to it, and the agent's chat draws its own turns |
