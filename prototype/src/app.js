@@ -3736,6 +3736,22 @@ function renderBot(m) {
       const a = ARTIFACTS[m.inline];
       el.append(h('div', { class: 'msg-inline' }, RENDER[a.kind](a, { inline: true })));
     } else if (m.artifact) el.append(artifactCard(m.artifact));
+    /* a ladder read out of a file is not a playbook until somebody
+       says so (D4, REDLINE-JOURNEY.md) */
+    if (m.keepPb) {
+      const row = h('div', { class: 'rd-keep' },
+        h('button', {
+          class: 'btn btn--ghost', type: 'button',
+          onclick: (e) => {
+            const pb = m.keepPb;
+            m.keepPb = null;
+            e.currentTarget.closest('.rd-keep').replaceChildren(
+              h('span', { class: 'rd-keep-done' }, `Kept as a playbook: \u201c${pb.name}\u201d.`));
+            toast(`\u201c${pb.name}\u201d is on your Playbooks shelf.`);
+          },
+        }, 'Keep this as a playbook'));
+      el.append(row);
+    }
     el.append(msgActions(m));
     if (m.suggest?.length) el.append(suggestList(m));
     /* the header total is the sum of these, so it moves when one lands,
@@ -4075,7 +4091,10 @@ function messageEl(m) {
      changeable in place. A wrong pairing caught here costs nothing; the
      same pairing caught after the work costs the work. */
   if (m.role === 'readback') {
-    const pb = (typeof rdPlaybooks === 'function' ? rdPlaybooks() : []).find(b => b.id === m.pbId);
+    /* a ladder read out of a file is not in the library, so the line
+       carries its name rather than looking it up and finding nothing */
+    const pb = (typeof rdPlaybooks === 'function' ? rdPlaybooks() : []).find(b => b.id === m.pbId)
+      || (m.pbName ? { name: m.pbName } : null);
     return h('div', { class: 'msg msg-readback' },
       h('div', { class: 'rb' },
         h('span', { class: 'rb-ic', 'aria-hidden': 'true',
@@ -4086,7 +4105,9 @@ function messageEl(m) {
         h('span', { class: 'rb-t' },
           h('b', {}, m.doc),
           m.more > 0 ? h('span', { class: 'rb-more' }, ` and ${m.more} more`) : null,
-          ' against the ',
+          /* "against the Our DPA positions playbook" — a ladder named
+             after a file brings its own article with it */
+          /^(our|my|the)\b/i.test(pb?.name || '') ? ' against ' : ' against the ',
           /* the one thing on this line that can be wrong, and the one
              thing that can be pressed */
           h('button', {
@@ -4100,7 +4121,7 @@ function messageEl(m) {
               })));
             },
           }, pb ? pb.name : 'playbook', h('span', { class: 'caret', 'aria-hidden': 'true' })),
-          ' playbook.')));
+          /^(our|my|the)\b/i.test(pb?.name || '') ? '.' : ' playbook.')));
   }
 
   /* what was decided at one of those questions, kept in the thread as

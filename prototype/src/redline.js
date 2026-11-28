@@ -47,15 +47,70 @@ const rdPlaybookFor = (label) => rdPlaybooks()
    Files are documents. Source tags are playbooks when the library
    knows the name and documents otherwise, because a template or a
    matter is a thing to read, not a thing to read against. */
+/* ── a playbook that arrived as a file ───────────────────────────
+   A playbook is not always a thing we own in the app. Plenty of them
+   are a spreadsheet somebody keeps: a row per clause, a column for
+   where we start, one for what we will take, one for what we will
+   not sign. That is a ladder, and it can be read as one.
+
+   The risk is the mirror of the usual one. Normally the danger is
+   reading a contract as if the playbook were certain; here the
+   playbook itself is being read, and reading it wrong is worse,
+   because every clause after it inherits the mistake. So what it
+   read is shown and agreed before it is used — the same rule as the
+   clause mapping, for the same reason.
+------------------------------------------------------------------ */
+const RD_PB_WORDS = /playbook|position|fallback|our terms|standard|redline guide|clause (bank|library)/i;
+const RD_SHEET = /\.(xlsx?|csv|numbers)$/i;
+
+/* Does this file look like a ladder rather than an agreement? A
+   spreadsheet usually is one — nobody sends a contract as .xlsx —
+   and a name that talks about positions usually is too. */
+function rdLooksLikePlaybook(name) {
+  const n = String(name || '');
+  if (RD_SHEET.test(n)) return 'sheet';
+  if (RD_PB_WORDS.test(n)) return 'name';
+  return null;
+}
+
+/* Read a ladder out of it. A prototype, so the rungs come from the
+   seeded playbook the file is named after — what matters here is the
+   shape of the journey, not a spreadsheet parser. Which one it stood
+   in for is always said. */
+function rdReadLadder(name) {
+  const all = rdPlaybooks();
+  const n = String(name || '').toLowerCase();
+  const seed = all.find(b => n.includes(b.id))
+    || all.find(b => b.name.toLowerCase().split(/[\s/]+/).some(w => w.length > 3 && n.includes(w)))
+    || all[0];
+  if (!seed) return null;
+  return {
+    id: 'file:' + name,
+    name: String(name).replace(/\.\w+$/, ''),
+    description: seed.description,
+    clauses: seed.clauses,
+    adhoc: true,
+    file: name,
+    standInFor: seed,
+  };
+}
+
 function rdParts(pills) {
-  const docs = [], pbs = [];
+  const docs = [], pbs = [], maybe = [];
   for (const p of pills || []) {
-    if (p.kind === 'file') { docs.push(p.label); continue; }
+    if (p.kind === 'file') {
+      /* a file can be either half of this job */
+      const look = rdLooksLikePlaybook(p.label);
+      if (look === 'sheet') pbs.push(rdReadLadder(p.label));
+      else if (look === 'name') maybe.push(p.label);
+      else docs.push(p.label);
+      continue;
+    }
     if (p.kind !== 'source') continue;
     const pb = rdPlaybookFor(p.label);
     if (pb) pbs.push(pb); else docs.push(p.label);
   }
-  return { docs, pbs };
+  return { docs, pbs: pbs.filter(Boolean), maybe };
 }
 
 /* Is this a redline ask? It needs a document and a playbook, and words
@@ -72,18 +127,21 @@ function rdParts(pills) {
    carry is asked for: which document, which playbook. Both still
    come free when they were attached, which is the common case. */
 function rdIsAsk(prompt, pills) {
-  const { docs, pbs } = rdParts(pills);
+  const { docs, pbs, maybe } = rdParts(pills);
   const named = pbs[0] || rdPlaybooks().find(b =>
     new RegExp('\\b' + b.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').split(/\s+/)[0] + '\\b', 'i').test(prompt));
 
   /* attached and named: nothing to ask, go */
-  if (docs.length && named) return { doc: docs[0], docs, pb: named };
+  if (docs.length && named && !maybe?.length) return { doc: docs[0], docs, pb: named };
+  /* a file whose name could mean either: that is a question, not a
+     coin toss, and it comes before anything is read */
+  if (maybe?.length) return { doc: docs[0] || null, docs, pb: named || null, maybe, needs: true };
 
   /* otherwise the words have to mean it, and mean it about a playbook
      — "redline this" alone could be a hundred things */
   const says = RD_WORDS.test(prompt) && /playbook|position|our paper|our terms/i.test(prompt);
   if (!says) return null;
-  return { doc: docs[0] || null, docs, pb: named || null, needs: true };
+  return { doc: docs[0] || null, docs, pb: named || null, maybe, needs: true };
 }
 
 /* ── which of the five this stands in for ────────────────────────
@@ -723,12 +781,66 @@ function rdMappingArtifact(doc, pb, F, onSettle) {
 }
 
 /* ── the turn ─────────────────────────────────────────────────── */
+/* ── what it read out of the file ────────────────────────────────
+   Shown before it is used, and agreed, for the same reason the clause
+   mapping is: a ladder read wrong is inherited by every clause after
+   it, and it is cheap to check now and expensive to discover later.
+
+   Each rung carries its own hover, the same one the playbook page and
+   the mapping use, so "nine positions" can be read rather than
+   counted.
+------------------------------------------------------------------ */
+function rdShowLadder(ask, then) {
+  const pb = ask.pb;
+  const rows = (pb.clauses || []).slice(0, 7);
+  rdPick({
+    title: `I read ${pb.clauses.length} positions out of \u201c${pb.file}\u201d`,
+    body: rows.map(c => c.topic).join(' \u00b7 ')
+      + (pb.clauses.length > rows.length ? ` and ${pb.clauses.length - rows.length} more` : '')
+      + '. Each one has a starting position, a fallback and a line we do not cross.',
+    options: [
+      { label: 'That is the ladder', note: 'I read the document against these.' },
+      { label: 'Use one of ours instead', note: 'The playbooks in the app, rather than this file.' },
+    ],
+    note: (i) => i === 0
+      ? `Reading against the ladder in \u201c${pb.file}\u201d.`
+      : 'Using a playbook from the app instead.',
+    onPick: (i) => {
+      if (i === 1) { ask.pb = null; return rdGather('', ask); }
+      then();
+    },
+  });
+}
+
 /* ── the two halves, asked for ───────────────────────────────────
    "Redline this against our playbook" with nothing attached is a
    complete instruction with two blanks in it. Filling them is two
    questions, not a shrug. */
 function rdGather(prompt, ask) {
   const rows = (typeof RP_ROWS !== 'undefined' ? RP_ROWS : []);
+
+  /* a file that could be either: asked first, because the answer
+     decides what everything after it is about */
+  const askWhich = (then) => {
+    const name = (ask.maybe || [])[0];
+    if (!name) return then();
+    rdPick({
+      title: `Is \u201c${name}\u201d the playbook or the document?`,
+      body: 'The name could mean either, and reading a playbook as a contract '
+        + '\u2014 or the other way round \u2014 spoils everything after it.',
+      options: [
+        { label: 'The playbook', note: 'A ladder: where we start, what we will take, what we will not sign.' },
+        { label: 'The document', note: 'An agreement to be marked up.' },
+      ],
+      note: (i) => i === 0 ? `\u201c${name}\u201d read as the playbook.` : `\u201c${name}\u201d read as the document.`,
+      onPick: (i) => {
+        if (i === 0) ask.pb = rdReadLadder(name);
+        else { ask.doc = ask.doc || name; ask.docs = [name, ...(ask.docs || [])]; }
+        ask.maybe = [];
+        then();
+      },
+    });
+  };
 
   const askDoc = (then) => {
     if (ask.doc) return then();
@@ -768,7 +880,11 @@ function rdGather(prompt, ask) {
     });
   };
 
-  askDoc(() => askPb(() => rdTurn(prompt, { ...ask, needs: false })));
+  /* and when the ladder came out of a file, what was read out of it
+     is shown before it is used on anything */
+  askWhich(() => askDoc(() => askPb(() => {
+    rdTurn(prompt, { ...ask, needs: false });
+  })));
 }
 
 function rdTurn(prompt, ask) {
@@ -778,15 +894,20 @@ function rdTurn(prompt, ask) {
      chosen for an unknown document is a guess, and the document is
      what tells it which playbook to suggest. */
   if (ask.needs && (!ask.doc || !ask.pb)) return rdGather(prompt, ask);
+  /* however it arrived, a ladder read out of a file is agreed before
+     anything is read against it */
+  if (ask.pb?.adhoc && !ask.pbSeen) {
+    return rdShowLadder(ask, () => rdTurn(prompt, { ...ask, pbSeen: true }));
+  }
 
   let pb = ask.pb;
   const doc = ask.doc;
 
   /* the job, read back. A line, not a dialog: being wrong here is
      cheap to fix and expensive to discover four steps later. */
-  const back = say('readback', '', { doc, pbId: pb.id, more: ask.docs.length - 1 });
+  const back = say('readback', '', { doc, pbId: pb.id, pbName: pb.name, more: ask.docs.length - 1 });
   paintThread();
-  back.rerun = (next) => { pb = next; back.pbId = next.id; paintThread(); };
+  back.rerun = (next) => { pb = next; back.pbId = next.id; back.pbName = next.name; paintThread(); };
 
   const card = (c) => rdAsk(c);
   const steps = (list, done) => {
@@ -830,7 +951,11 @@ function rdTurn(prompt, ask) {
          before a single clause is placed — the wrong ladder makes every
          answer after it confidently wrong */
       const go2 = () => setup(review, file);
-      if (looksLike && looksLike.id !== pb.id) {
+      /* a ladder read out of a file has a file's id, so compare what
+         it stands for — otherwise every spreadsheet playbook looks
+         like the wrong one */
+      const mine = pb.adhoc ? pb.standInFor?.id : pb.id;
+      if (looksLike && looksLike.id !== mine) {
         card({
           title: 'This may not be the right playbook',
           body: `It reads like ${/^[aeiou]/i.test(looksLike.name) ? 'an' : 'a'} `
@@ -844,7 +969,7 @@ function rdTurn(prompt, ask) {
             ? `Switched to the ${looksLike.name} playbook.`
             : `Carried on with the ${pb.name} playbook.`,
           onPick: (i) => {
-            if (i === 0) { pb = looksLike; back.pbId = pb.id; paintThread(); }
+            if (i === 0) { pb = looksLike; back.pbId = pb.id; back.pbName = pb.name; paintThread(); }
             setup(rdReviewFor(doc, pb), file);
           },
         });
@@ -1037,7 +1162,12 @@ function rdTurn(prompt, ask) {
         count: F ? (F.ripples.length
           ? `${F.ripples.length} knock-on${F.ripples.length === 1 ? '' : 's'}` : 'nothing else') : '' },
     ], (m) => {
-      m.text = rdSay(doc, pb, F);
+      m.text = rdSay(doc, pb, F)
+        /* D4: nothing is saved without a person doing it, so this is
+           an offer in words and a button, not a quiet write */
+        + (pb.adhoc ? ` The ladder came out of \u201c${pb.file}\u201d \u2014 it is not one of your `
+            + 'playbooks yet.' : '');
+      if (pb.adhoc) m.keepPb = pb;
       m.artifact = rdDoc(doc, pb, review, F?.push);
       m.standIn = review.pb !== pb.id;
       renderBot(m);
