@@ -52,6 +52,9 @@ run() {
   echo "--- tail of .loop/$name.log"; tail -20 "$log"; return 1
 }
 
+# 0. start the Chromium download now (resumable curl, in the background) so it runs while bun installs
+bash "$R/.claude/lb-loops/scripts/chrome-ensure.sh" --start || true
+
 # 1. bun
 if ! command -v bun >/dev/null 2>&1; then
   run bun-get 300 npm install -g --prefix "$HOME/.node" "bun@$BUN_VERSION" --no-audit --no-fund \
@@ -74,21 +77,12 @@ if [ $BUN = true ]; then
 fi
 [ $INSTALLED = true ] || fail "bun install --frozen-lockfile in app/ (see .loop/install.log)"
 
-# 3. headless Chromium (only needed when a step drives Playwright itself)
-find_shell() { ls -d "$HOME"/.cache/ms-playwright/chromium_headless_shell-*/chrome-linux/headless_shell 2>/dev/null | tail -1; }
+# 3. headless Chromium (only needed when a step drives Playwright itself). The download began at step 0;
+# wait for what is left, capped at 6 minutes so setup stays short. When it is not done, chrome is false
+# and the first browser step runs chrome-ensure.sh again, which resumes the same part-file.
 [ -d "$L/pw/node_modules/playwright-core" ] || run pw-core 300 npm install --prefix "$L/pw" "playwright-core@$PW_VERSION" --no-audit --no-fund || true
-SHELL_BIN=$(find_shell)
-if [ -z "$SHELL_BIN" ] && [ -f "$L/pw/node_modules/playwright-core/cli.js" ]; then
-  run chromium 900 node "$L/pw/node_modules/playwright-core/cli.js" install --only-shell chromium \
-    || run chromium2 900 node "$L/pw/node_modules/playwright-core/cli.js" install chromium || true
-  SHELL_BIN=$(find_shell)
-fi
 CHROME=false
-if [ -n "$SHELL_BIN" ]; then
-  printf '#!/bin/sh\nexec "%s" --no-zygote "$@"\n' "$SHELL_BIN" > "$L/chrome"; chmod +x "$L/chrome"
-  "$L/chrome" --headless --no-sandbox --disable-gpu --dump-dom about:blank >/dev/null 2>"$L/chrome-smoke.log" && CHROME=true
-  [ $CHROME = true ] || { echo "--- chrome smoke"; tail -5 "$L/chrome-smoke.log"; }
-fi
+bash "$R/.claude/lb-loops/scripts/chrome-ensure.sh" 360 && CHROME=true
 echo "chrome: $CHROME"
 
 # 4. env.sh, for every later step
@@ -96,7 +90,7 @@ cat > "$L/env.sh" <<ENV
 export HUSKY=0 UNIFY_SKIP_GIT_HOOKS=1 CI=1
 export PATH="$R/app/node_modules/.bin:\$HOME/.bun/bin:\$HOME/.node/bin:\$PATH"
 export NO_PROXY="$NO_PROXY" no_proxy="$no_proxy"
-export CHROME_PATH="$L/chrome" NODE_PATH="$L/pw/node_modules"
+export CHROME_PATH="$L/chrome" NODE_PATH="$L/pw/node_modules" PLAYWRIGHT_BROWSERS_PATH="$L/ms-playwright"
 export LB_DEV_URL="http://127.0.0.1:5173"
 ENV
 
@@ -145,6 +139,18 @@ fi
 
 GREEN=false; [ $INSTALLED = true ] && [ $DEVSERVER = true ] && GREEN=true
 F=$(printf '%s' "$failed" | tr '"\\' "' ")
+# 8. context for steps whose agent has no shell (explorer, reviewer, writer): open PRs and branches, best effort
+mkdir -p "$L/context"
+if command -v gh >/dev/null 2>&1 && gh pr list --state open --limit 200 --json number,title,headRefName,updatedAt \
+     --jq '.[] | "#\(.number)\t\(.headRefName)\t\(.updatedAt[:10])\t\(.title)"' > "$L/context/open-prs.tsv" 2>"$L/context/gh.log"; then
+  echo "context: $(wc -l < "$L/context/open-prs.tsv" | tr -d ' ') open PRs"
+else
+  echo "gh not available or not signed in; open PRs not listed" > "$L/context/open-prs.tsv"
+fi
+git ls-remote --heads origin 2>/dev/null | sed 's#.*refs/heads/##' | sort > "$L/context/branches.txt" \
+  && echo "context: $(wc -l < "$L/context/branches.txt" | tr -d ' ') remote branches"
+git log --oneline -60 origin/main > "$L/context/main-log.txt" 2>/dev/null || true
+
 printf '{"green": %s, "installed": %s, "bun": %s, "chrome": %s, "devserver": %s, "baselineTypes": %s, "failed": "%s"}\n' \
   $GREEN $INSTALLED $BUN $CHROME $DEVSERVER "$BASE" "$F" > "$L/setup.json"
 cat "$L/setup.json"

@@ -51,7 +51,8 @@ try {
   }
   await userBox.fill(process.env[userVar], { timeout: 30000 })
   await page.locator('input[autocomplete="current-password"]').first().fill(process.env[passVar])
-  await page.locator('form button[type="submit"], form button:not([type])').last().click()
+  // Enter submits the form; the last button in the form can be a show-password toggle
+  await page.locator('input[autocomplete="current-password"]').first().press('Enter')
   await page.waitForURL((u) => !/\/login\b/.test(u.pathname), { timeout: 90000 })
   const ctxCheck = await page.request.get(`${base}/api/user-context`)
   if (ctxCheck.status() !== 200) throw new Error(`signed in but /api/user-context answered ${ctxCheck.status()}`)

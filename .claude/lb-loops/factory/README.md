@@ -23,7 +23,8 @@ runs `.claude/lb-loops/scripts/sandbox-setup.sh`, which writes everything under 
 | `setup.json` | `{green, installed, bun, chrome, devserver, baselineTypes, failed}`; the run stops when green is not true |
 | `env.sh` | PATH (bun, node, `app/node_modules/.bin`), `CHROME_PATH`, `NO_PROXY`; every step sources it first |
 | `dev.sh` | `bash .loop/dev.sh <route>` starts Vite on 127.0.0.1:5173 when it is down and warms the route |
-| `chrome`, `pw/` | Playwright's headless shell with `--no-zygote`, and `playwright-core` for the scripts below |
+| `chrome`, `pw/`, `ms-playwright/` | Playwright's headless shell with `--no-zygote`, and `playwright-core` for the scripts below. `scripts/chrome-ensure.sh` makes it: a shell already on the machine first, else a download into this run's own `ms-playwright/` (never the shared `~/.cache`), clearing a lock a killed download left. Setup gives it 10 minutes; a browser step runs it again when `chrome` is false |
+| `context/` | `open-prs.tsv`, `branches.txt`, `main-log.txt`: what steps without a shell (investigator, reviewer) read instead of `gh` and `git` |
 
 The app installs with bun from `app/bun.lock`, never pnpm or npm. A dev server does not survive from one step to the
 next, so each browser step runs `dev.sh` itself, and a step that finds `.loop/` gone runs the setup script again.
@@ -44,3 +45,8 @@ node .claude/lb-loops/factory/factory.mjs push            # validate, then save 
 ```
 
 `push` keeps each loop's live status (on hold stays on hold) and refuses a definition AI Factory calls invalid.
+
+**Who runs a step.** Only the `coder` agent has a shell in the sandbox, so every step that runs `dev.sh`,
+`chrome-ensure.sh` or the Playwright scripts (triage `reproduce`; build `build`, `verify`, `verify_again`,
+`regression_browser`, the fix steps, `final_verify`) runs as `coder`, as figma-build-ui-loop does. The
+investigator and reviewer steps read files only.
