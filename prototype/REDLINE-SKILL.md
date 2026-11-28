@@ -1,0 +1,248 @@
+# Reading a document against a ladder
+
+What the agent is actually doing, where it goes wrong, and how the skill
+should be written.
+
+A **playbook** is a ladder, not a checklist: per clause topic, a starting
+position, one or more fallbacks, and a line we do not cross. A **document
+is just a document** — no structure we control, written by someone else,
+to suit them.
+
+So the whole job is: *take an unstructured thing, find the parts that
+correspond to rungs on our ladder, work out which rung each one is
+standing on, and move the ones standing too low.*
+
+Nearly everything that goes wrong is in the middle step, and nearly every
+tool gets the first and last steps right and the middle one wrong.
+
+---
+
+## What the ladder already holds
+
+Per clause, in `playbooks-data.js`:
+
+| Field | What it is |
+|---|---|
+| `topic` | What the rung is about — "Limitation of liability" |
+| `covers` | **What counts as this clause**, in words: "caps on each party's total liability, exclusions of indirect or consequential damages, and any carve-outs from the cap" |
+| `preferred` | Where we start |
+| `fallback` | The most we concede |
+| `walkaway` | What we do not sign |
+| `preferred_language` / `fallback_language` | The exact sentences to put in |
+| `section` | Where it usually sits |
+
+Two things are worth noticing.
+
+**`covers` is the matching instruction**, and it is the most valuable
+field in the file. It is the only one that tells the agent what to look
+for rather than what to want. Matching on `topic` alone is matching on
+headings, and headings lie.
+
+**The ladder is only three rungs and the world has more.** That gap is
+where most of the failure modes below live.
+
+---
+
+## The five decisions, and what goes wrong at each
+
+### 1 · What kind of paper is this?
+
+Pick the wrong playbook and everything after it is confidently wrong.
+
+- A document can be two things at once: an MSA with a DPA annexed, an
+  Order Form that amends the MSA above it.
+- Their paper and our paper need different readings of the same ladder —
+  on our paper a missing clause is an omission; on theirs it may be a
+  deliberate strike.
+
+**Goes wrong:** silently choosing. The read-back line exists for this.
+
+### 2 · Which part of the document is this rung about?
+
+The hard one.
+
+- **One rung, many clauses.** The liability position lives in §9, its
+  carve-outs in §9.3, and a super-cap in the DPA annex. Reading §9 alone
+  and declaring it fallback is wrong.
+- **Many rungs, one clause.** A "Miscellaneous" clause holding
+  assignment, notices and governing law is three rungs.
+- **Headings lie,** and some documents have none.
+- **Defined terms move the meaning.** A confidentiality clause at
+  preferred is not at preferred if §1 narrowed "Confidential Information"
+  to things marked confidential in writing. The clause the agent must
+  read is often not the clause it is looking at.
+- **Order of precedence.** A cap in the Order Form overrides the MSA. An
+  agent that reads documents in isolation gets this backwards every time.
+
+**Goes wrong:** matching 1:1 on headings and never looking at the
+definitions. This is where a plausible, confident, wrong answer comes
+from.
+
+### 3 · Which rung is it standing on?
+
+- **It can be better than preferred.** The ladder has no rung for that,
+  so tools force it onto one and then "correct" it back down. *An agent
+  that makes a favourable term worse has done harm, not work.* This is
+  the single most damaging failure, because it is invisible — the output
+  looks like diligence.
+- **It can be off the ladder entirely** — not preferred, not fallback,
+  not walkaway, just different. Forcing it onto a rung loses the fact
+  that nobody has thought about this.
+- **Silence is a position.** A missing indemnity is a result, not an
+  absence, and the ladder needs to say whether missing is acceptable,
+  fallback, or walkaway. Today `missing` is computed but the ladder does
+  not grade it.
+- **Rungs interact.** The fallback on liability may only be acceptable
+  while the indemnity sits at preferred. Nothing in the data expresses a
+  conditional rung.
+- **Which side are we?** The same ladder reads inside out if we are the
+  customer rather than the provider. The review carries
+  `playbook.party` / `counterparty`; the playbook itself does not.
+
+**Goes wrong:** a confident rung for a clause that is off the ladder, and
+silent downgrades of terms that were already good.
+
+### 4 · What change do we propose?
+
+- **`fallback_language` cannot be pasted in.** It says "Section 7 (Data
+  Protection)" and in their paper data protection is Section 11. It says
+  "Provider" and their paper says "Supplier". The replacement has to
+  inherit *their* defined terms, *their* numbering and *their* drafting
+  conventions, or the redline reads as a different contract.
+- **Some fixes are deletions**, not substitutions — the right change to
+  an unlimited-liability carve-out is to strike it.
+- **Some fixes are conforming changes elsewhere.** Change the cap and the
+  carve-out list has to follow. A redline that fixes one clause and
+  leaves its twin inconsistent is worse than no redline.
+- **Scope discipline.** Commercial terms — price, dates, volumes — are
+  not legal's to move, and an agent that redlines the fee is out of its
+  lane.
+
+**Goes wrong:** verbatim paste; and tidying clauses nobody asked about.
+
+### 5 · What do we say about it?
+
+- Every proposed change needs the rung it came from and the reason, in
+  the lawyer's own vocabulary, short enough to read at the clause.
+- Where it is unsure it has to say so **at the clause**, not in a
+  preamble nobody reads.
+- The issues list is read worst-first; "6 departures" is only useful if
+  the worst one is at the top.
+
+---
+
+## The three failures that matter most
+
+Ranked by how much damage they do before anybody notices.
+
+1. **Silently making a good term worse.** Invisible, confident, and it
+   costs money. Guard: never propose a change that moves a clause *down*
+   the ladder; if it is better than preferred, say so and leave it.
+2. **Missing a rung because the words were somewhere else.** The cap
+   looked fine; the carve-out in the annex made it unlimited. Guard:
+   match on `covers`, read the definitions, and treat annexes and order
+   forms as one document with precedence.
+3. **A redline that does not fit the paper.** Wrong defined terms, wrong
+   cross-references. It makes the whole output look automated, which
+   costs trust in the parts that were right.
+
+---
+
+## What the agent must never do
+
+- Never **accept** anything. It proposes; a person applies. (D4.)
+- Never move a clause down the ladder.
+- Never invent a position the playbook does not hold. No playbook rung,
+  no redline — say it is not covered.
+- Never touch commercial terms.
+- Never produce a confident markup where it could not find the clause.
+  An honest "I could not find a liability clause" beats a redline of the
+  wrong paragraph.
+- Never read a scan as if it were text without saying so.
+
+---
+
+## How the skill should be written
+
+A skill here is *how we do a piece of work, written down once*. The
+temptation is to write the steps. The steps are obvious and are not where
+the value is — **write the decisions and the refusals.**
+
+A shape that works:
+
+```
+Name          Redline against a playbook
+For           A document someone outside wrote, and a ladder we own
+Needs         The document · the playbook · which side we are on
+Not for       Drafting from scratch; reviewing our own template
+
+Order of work
+  1 Classify   what kind of paper, and whose. Say it back. Stop if unsure.
+  2 Map        every rung → the clauses that bear on it, using `covers`,
+               not headings. Read the definitions first. Read annexes and
+               order forms as one document, with precedence.
+  3 Position   each mapped set against the rung: at/above preferred ·
+               fallback · below walkaway · off-ladder · missing.
+  4 Draft      only for below-fallback and missing. Rewrite the playbook's
+               language into their defined terms and numbering. Carry
+               conforming changes.
+  5 Account    rung, reason, and confidence at every clause. Worst first.
+
+Never
+  · accept, apply, or send
+  · move a clause down the ladder
+  · redline a commercial term
+  · propose where the playbook is silent
+
+When unsure
+  say so at the clause, with what would settle it
+```
+
+Two notes on writing it:
+
+**Write the refusals as prominently as the steps.** An agent that knows
+what it must not do fails safely; one that only knows what to do fails
+confidently.
+
+**"When unsure, say so" needs a definition of unsure**, or it is
+decoration. Unsure means: no clause matched a rung; two clauses matched
+one rung and disagree; the clause depends on a defined term that was
+changed; the text came from a scan.
+
+---
+
+## Questions
+
+**1 · Does the ladder need a rung above preferred?** Today a clause
+better than our starting position has nowhere to sit. Adding "better than
+preferred" is the cheapest guard against the most expensive failure.
+
+**2 · Should `missing` be graded per clause?** Is a missing indemnity a
+walkaway or a shrug? Only the playbook can say, and today it does not.
+
+**3 · Conditional fallbacks — in or out?** "Fallback on liability only
+while indemnity is at preferred" is how lawyers actually think. It is
+also a much bigger data model. Worth it now, or a known gap?
+
+**4 · Which side are we on, and where is it written?** The review carries
+`party`/`counterparty`; the playbook does not. Should a playbook state
+the side it is written from?
+
+**5 · The ladder has two shapes in the data today.** Four playbooks
+carry `fallback` as one string; the DPA playbook carries **both**
+`fallback` and `fallbacks`, and `rerun()` reads `fallbacks` while the
+review page reads `fallback`. So a DPA clause can have two different
+"most we concede" answers depending on which code path asked. Which
+shape is right? More than one fallback is a real ladder; one is a step
+— but it has to be one or the other.
+
+**6 · Does the agent read annexes and order forms as one document?** If
+yes, precedence has to be in the playbook or inferred. If no, say so, and
+every super-cap in an annex will be missed.
+
+**7 · How is confidence shown?** Per clause, or only where it is low?
+Showing it everywhere trains people to ignore it.
+
+**8 · Who owns a change the agent proposes that nobody applies?** It
+stays in the document as a suggestion forever, or it expires. This
+decides what the editor looks like on the second visit.
