@@ -53,6 +53,8 @@ pages it touches, the PM answers, and the prototype screen. Then give exactly on
 | `someone-else` | assigned to or worked by another person | leave it alone; only list it |
 
 A one-way door inside an otherwise solvable ticket makes it `needs-pm`, never a guess.
+So does a ticket whose expected result no prd/ row or PM answer states: an "Ask PM" title, a judgement oracle,
+or a Book id that is only a QA case id (`qa.*`). The build step stops on these, so decide stops first.
 
 ## Gates before merge (all must hold)
 
