@@ -30,7 +30,7 @@ import ClaviaDialog from '@/clavia/shared/ClaviaDialog'
 import { Tile, extOf } from '@/clavia/shared/cells'
 import { AddMenu } from '@/clavia/shared/Menus'
 import { useOneAtATime } from '@/clavia/shared/oneAtATime'
-import { uploadWhy } from '@/clavia/shared/waitCards'
+import { namedAsPicked, uploadWhy } from '@/clavia/shared/waitCards'
 import { paperOf, papersNotAdded } from './requestPaper'
 import { pickerTop } from './requestFormPicker'
 import { submittedTo } from './submittedTo'
@@ -332,9 +332,12 @@ export default function RequestForm({ onClose }: { onClose: () => void }) {
                     void upload
                       .addFiles(picked)
                       .then((results) => {
-                        const ok = results.filter((f) => f.status === 'success' && f.url)
+                        // each row named as the person named its file: the uploader's name has "_" for
+                        // each space, and the list and Legal Document | Add both read it (LB-1305)
+                        const named = namedAsPicked(results, picked)
+                        const ok = named.filter((f) => f.status === 'success' && f.url)
                         // one that failed leaves the uploader too, or trying the same file again resolves as nothing new
-                        results
+                        named
                           .filter((f) => f.status !== 'success' || !f.url)
                           .forEach((f) => {
                             toast.error(`${f.name} could not be uploaded`, { description: uploadWhy(f.error) })

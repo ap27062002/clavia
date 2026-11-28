@@ -7,7 +7,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 - Inventory: `prd-work/inventory.json`
 - Made: 2026-11-02T21:26:38Z
 
-**524 confirmed, 0 still to check, 489 dropped.**
+**525 confirmed, 0 still to check, 489 dropped.**
 
 ## Counts
 
@@ -15,14 +15,14 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 |---|---|
 | privacy | 10 |
 | part-way | 1 |
-| normal | 513 |
+| normal | 514 |
 
 | kind | rows |
 |---|---|
 | missing-action | 93 |
 | marked-not-built | 14 |
 | missing-screen-control | 63 |
-| rule-differs | 311 |
+| rule-differs | 312 |
 | privacy | 1 |
 | access | 24 |
 | stale-code | 9 |
@@ -103,6 +103,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | slice.intake-documents-edit-in-place-control-places | 1 |
 | slice.intake-documents-send-by-outlook-control-places | 2 |
 | slice.intake-documents-show-changes-control-places | 1 |
+| slice.intake-upload-keeps-file-name | 1 |
 | slice.intake-work-status-control-places | 1 |
 | slice.intake-work-tabs-control-places | 1 |
 | slice.late-comment-undo | 2 |
@@ -373,7 +374,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 |---|---|
 | part-1-chat | 73 |
 | part-2-playbooks | 78 |
-| part-4-requests | 202 |
+| part-4-requests | 203 |
 | part-6-vault | 96 |
 | part-9-settings | 20 |
 | screens | 54 |
@@ -400,7 +401,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 |---|---|---|---|---|---|---|
 | rule-differs:legal-request.r.a-fully-signed-request-moves-itself | rule-differs | legal-request.r.a-fully-signed-request-moves-itself | [decided] When every document is signed, the request moves itself to Signed and leaves the dashboard: When the last document on a request that needs signing is signed, the system shall move the request to Signed itself, with nobody pressing anything. | The highest saved signing run (Signing v18) never moves the status to done: on the last signature it keeps the S-30 branch (status picks only signature, waiting or negotiation) and writes the Activity line 'everything on this request is signed: mark it completed when you are ready'. LB-838 says the live tenant already moves it; if so, the repo export of that version is missing and is owed in the slice's PR. | be:entities/WORKFLOW_DEFINITION/6addd56ffabd1f57db884308_18.json "String k = outN == n ? 'signature'" | slice.legal-request-signed-moves-itself |
 
-## Confirmed: normal (513)
+## Confirmed: normal (514)
 
 | id | kind | book id | target says | code does | source | slice |
 |---|---|---|---|---|---|---|
@@ -722,6 +723,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | rule-differs:screen.request-page.not-ok-answer | rule-differs | screen.request-page | for every call this screen makes (6ae6e719bb03e47586493e1c, 6ae7293a2d67f044dba61625, none: browser only), the screen tells the truth when the answer is not a plain success. refused: what the screen shows when a call is refused (the reason, never an empty list, a 0 or a blank). failed: what it shows when a call fails or times out (an error, never old or zero values as if true). no status: what it does with an answer that has no status (not taken as success). new scope: for a screen that reads in a scope (a workspace, a project, a filter): what shows while a new scope loads (never the old scope's values with live controls). dialog input: for a dialog with typed input: it stays open with the input after a failed or unclear answer. | refused: the request read shows This request could not be loaded, not the reason; a refused documents read shows No documents yet, because the screen never reads that read's error. failed: the same, a failed documents read draws No documents yet as if true; the activity read shows an error box or a line over the kept rows. no status: an answer with no success field is taken as success, so a post with no status says Posted. This stays inside legal. new scope: n/a, the page reads one request, and a new address loads it from the start behind a loader. dialog input: the Upload a new version dialog closes before the upload answers (setVersionUp(null) then void uploadVersion), so a failed upload loses the typed version name and comment; the Message composer keeps its words. | fe:clavia/intake/RequestPage.tsx "const { data: docRows, loading: docsLoading } = useRequestDocuments(r?.id)" | slice.request-page-not-ok-answer |
 | rule-differs:screen.request-page.show-document.place | rule-differs | screen.request-page.show-document | Show document sits in the header while the document pane is hidden | it sits in the pane strip at the top right of the left column (br-panes), outside the header row | fe:clavia/intake/RequestPage.tsx "br-pane rqp-doc-open" | slice.intake-work-tabs-control-places |
 | rule-differs:screen.request-page.status-button.place | rule-differs | screen.request-page.status-button | the status button sits in the header, beside the title | it sits in the top row's right group, above the title, and again in the details table | fe:clavia/intake/RequestPage.tsx "<StatusButton r={r} cell />)}" | slice.intake-work-status-control-places |
+| rule-differs:screen.request-page.upload-document.picked-file-name | rule-differs | screen.request-page.upload-document | Upload a document puts the file on the request, and Legal Document \| Add titles the document with the file's name less its extension (legal-document.add.r.a-file-becomes-a-document-or-the-next-version) | an intake upload is titled from the uploader's cleaned name, which has _ for each space: "My NDA.docx" becomes the document My_NDA (Atlas LB-1305, LB-1307, QA run 2026-11-28) | fe:clavia/intake/RequestPage.tsx "const added = await addDocument({ requestId: r.id, file: toLegalFile(f), whose: 'theirs' })" | slice.intake-upload-keeps-file-name |
 | rule-differs:screen.request-page.version-docx.plain-words-before-the-page | rule-differs | screen.request-page.version-docx | the version's Word file, drawn as Word draws it; a version with no Word file yet shows its stored text (written before LB-506 made that file on its own after opening, so nothing said what shows while the file is on its way) | a version with no Word file of its own (an uploaded PDF, an older version kept as words) showed its plain stored text for the 4 s settle and the make, then swapped to the Word page; inside the Word view the frame showed before its stand-in fonts loaded and before its fit-to-width scale was set (a reader: "sometimes the text is shown first and then the styles gets applied") | fe:clavia/intake/versionDocx.ts "return slow ? 'text-while-made' : 'wait'" | slice.request-page-preview-opens-styled |
 | rule-differs:screen.requester-portal.not-ok-answer | rule-differs | screen.requester-portal | for every call this screen makes (6ae7293a2d67f044dba61625), the screen tells the truth when the answer is not a plain success. refused: what the screen shows when a call is refused (the reason, never an empty list, a 0 or a blank). failed: what it shows when a call fails or times out (an error, never old or zero values as if true). no status: what it does with an answer that has no status (not taken as success). new scope: for a screen that reads in a scope (a workspace, a project, a filter): what shows while a new scope loads (never the old scope's values with live controls). dialog input: for a dialog with typed input: it stays open with the input after a failed or unclear answer. | refused: a refused request read shows Not yours to view; but a refused documents read is never read (only data is taken), so it shows No documents yet, Nothing shared yet. failed: messages and comments show an error box; a failed documents read also shows No documents yet, as if true. no status: Send Answer throws only on ok false, so an answer with no status reads as success and shows Sent to <name>. new scope: n/a, one request per address and the message pages reset when the request changes. dialog input: the answer box keeps the text after a failed send. | fe:clavia/intake/RequesterPortal.tsx "const { data: allDocRows } = useRequestDocuments(r?.id)" | slice.requester-portal-try-again |
 | seed:legal-activity-a-deal-team-entry-dec-2026-10 | rule-differs | legal-activity.legal-intake-change-deal-team.r.records-the-person-their-title-and-side | A deal-team entry carries the part the person plays and their side (decided). | The Add a stakeholder picker sends only the user id. No title or side is sent, so every person is added with an empty title on the business side. | fe:clavia/intake/RequestPage.tsx "onPick={(id) => void changeTeam('add', id)}" | slice.legal-activity-legal-intake-change-deal-team |

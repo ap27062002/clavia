@@ -41,6 +41,14 @@ export function pickedFor<F extends { size: number }>(files: readonly F[], rows:
   })
 }
 
+/** The uploaded rows, each named as the person named its picked file: the uploader's name has
+ *  "_" for each space, and Legal Document | Add titles a document from the name it is sent
+ *  (LB-1305). Only the name changes; the id, url and stored key stay the uploader's. */
+export function namedAsPicked<R extends { size: number; name: string }>(rows: readonly R[], files: readonly { size: number; name: string }[]): R[] {
+  const picks = pickedFor(files, rows)
+  return rows.map((row, i) => (picks[i] ? { ...row, name: picks[i].name } : row))
+}
+
 /** Why an upload failed, for the card's red step: the uploader's reason when it is a sentence;
  *  a bare error name ("SaveError") says nothing to a person. */
 export const uploadWhy = (error: string | undefined) => (error && /\s/.test(error.trim()) ? error : 'The upload did not finish. Try again.')

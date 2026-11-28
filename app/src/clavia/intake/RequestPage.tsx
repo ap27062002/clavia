@@ -23,7 +23,7 @@ import CompareDialog, { comparableVersions, isComparisonDoc, isRedlineVersion, t
 import { compareBusyLine, compareInput, compareWork, showsPendingRow, type CompareWork } from '@/clavia/intake/compareRun'
 import { ComparePendingRow, CompareWorkCard, PaneWorkCard } from '@/clavia/intake/CompareWork'
 import { ReadingCard } from '@/clavia/intake/ReadingCard'
-import { WAIT, pickedFor, readWork, uploadDocWork, uploadWhy, type Work } from '@/clavia/shared/waitCards'
+import { WAIT, namedAsPicked, pickedFor, readWork, uploadDocWork, uploadWhy, type Work } from '@/clavia/shared/waitCards'
 import type { UploadedFile } from '@unifyapps/app-builder-sdk/hooks/upload'
 import { FINISH_GONE_MS, failRun, finishRun, retryRun, startRun, type WorkRun } from '@/clavia/shared/workingSteps'
 import { useMqttSubscribe } from '@unifyapps/app-builder-sdk'
@@ -1275,8 +1275,9 @@ export default function RequestPage() {
         if (up) upload.removeFile(up.id)
         throw new Error(uploadWhy(up?.error))
       }
-      f = up
-      versionUploaded.current = { file, up }
+      // named as the person named the file, not with the uploader's "_" for each space (LB-1305)
+      f = { ...up, name: file.name }
+      versionUploaded.current = { file, up: f }
     }
     reached(1)
     let added
@@ -2604,7 +2605,7 @@ export default function RequestPage() {
         toast.error('That file is already being added.')
         return
       }
-      await addEach(results, pickedFor(files, results))
+      await addEach(namedAsPicked(results, files), pickedFor(files, results))
     }
     // with the document pane shut (or a compare's card in it) the card has no place to stand:
     // a toast says the reading began, as the prototype's takeFile does

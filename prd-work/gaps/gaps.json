@@ -11713,6 +11713,24 @@
    "keep_near": ""
   },
   {
+   "id": "rule-differs:screen.request-page.upload-document.picked-file-name",
+   "kind": "rule-differs",
+   "book_id": "screen.request-page.upload-document",
+   "part": "part-4-requests",
+   "target_says": "Upload a document puts the file on the request, and Legal Document | Add titles the document with the file's name less its extension (legal-document.add.r.a-file-becomes-a-document-or-the-next-version)",
+   "code_does": "an intake upload is titled from the uploader's cleaned name, which has _ for each space: \"My NDA.docx\" becomes the document My_NDA (Atlas LB-1305, LB-1307, QA run 2026-11-28)",
+   "source": "fe:clavia/intake/RequestPage.tsx \"const added = await addDocument({ requestId: r.id, file: toLegalFile(f), whose: 'theirs' })\"",
+   "severity": "normal",
+   "slice": "slice.intake-upload-keeps-file-name",
+   "feature": "feat.intake-documents.scope.first-draft",
+   "level": "",
+   "status": "confirmed",
+   "reason": "read on origin/main 2026-11-28: toLegalFile sends name: file.name, the uploader's cleaned name, from Upload a document, Upload a New Version and the New Request form's their paper; the Repository already sends the picked File's own name (toImportFile)",
+   "found_by": "lb-qa-run 2026-11-28 (qa.access.intake-documents.deep-link-doc-in-the-address)",
+   "hint": "",
+   "keep_near": ""
+  },
+  {
    "id": "rule-differs:screen.request-page.version-docx.plain-words-before-the-page",
    "kind": "rule-differs",
    "book_id": "screen.request-page.version-docx",

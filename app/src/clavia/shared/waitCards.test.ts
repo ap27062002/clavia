@@ -1,6 +1,6 @@
 // The working card's words on each wait (LB-559), in the prototype's order.
 import { describe, expect, it } from 'vitest'
-import { WAIT, buildWork, readWork, signWork, submitSub, submitWork, templateOf, uploadDocWork, uploadVersionWork, samePicks, pickedFor, uploadWhy } from './waitCards'
+import { WAIT, buildWork, readWork, signWork, submitSub, submitWork, templateOf, uploadDocWork, uploadVersionWork, samePicks, pickedFor, namedAsPicked, uploadWhy } from './waitCards'
 
 const labels = (w: { steps: { label: string }[] }) => w.steps.map((s) => s.label)
 
@@ -128,6 +128,24 @@ describe('an uploaded row and its picked file (LB-559)', () => {
   })
   it('leaves a row with no file of its size unpaired', () => {
     expect(pickedFor([{ size: 10 }], [{ size: 99 }])).toEqual([undefined])
+  })
+})
+
+// LB-1305 (legal-document.add.r.a-file-becomes-a-document-or-the-next-version): the document is
+// titled from the name it is sent, and the uploader's name has "_" for each space
+describe('namedAsPicked', () => {
+  it('names each uploaded row as the person named its picked file, keeping its id and url', () => {
+    const rows = [
+      { id: 'u1', name: 'My_NDA.docx', size: 10, url: '/api/file/My_NDA.docx' },
+      { id: 'u2', name: 'Their_paper.docx', size: 20, url: '/api/file/Their_paper.docx' },
+    ]
+    expect(namedAsPicked(rows, [{ name: 'Their paper.docx', size: 20 }, { name: 'My NDA.docx', size: 10 }])).toEqual([
+      { id: 'u1', name: 'My NDA.docx', size: 10, url: '/api/file/My_NDA.docx' },
+      { id: 'u2', name: 'Their paper.docx', size: 20, url: '/api/file/Their_paper.docx' },
+    ])
+  })
+  it('keeps the uploader name on a row with no picked file of its size', () => {
+    expect(namedAsPicked([{ name: 'A_b.docx', size: 99 }], [{ name: 'A b.docx', size: 10 }])).toEqual([{ name: 'A_b.docx', size: 99 }])
   })
 })
 
