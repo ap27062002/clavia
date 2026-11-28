@@ -1,0 +1,15 @@
+{
+  "slice": "slice.lb-1354-back-lists-the-new-draft",
+  "decision": "short",
+  "reasons": [
+    "1 confirmed gap row(s), within 1 to 3",
+    "severity is normal",
+    "no changed automation has more than 1 caller",
+    "chg.md hits no door word",
+    "chg.md's change block names no field or thing"
+  ],
+  "gap_row_ids": [
+    "rule-differs:obj-lb-playbook.create.r.build-manually-makes-a-blank-draft.list-not-read-again"
+  ],
+  "gap_row_count": 1
+}
