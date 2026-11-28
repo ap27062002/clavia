@@ -1474,7 +1474,10 @@ function EndDateMenu({
               <div className="rp-gopt">
                 <button className={`mx-fpop-opt rp-cal-go${hasRange ? ' is-on' : ''}`} type="button" aria-haspopup="dialog" onClick={() => setView('calendar')}>
                   <span className="rp-cal-ic">{CALENDAR}</span>
-                  <span className="mx-fpop-t">{hasRange ? rangeLabel(value.from, value.to) : 'Custom range…'}</span>
+                  {/* a long range is cut with …; the whole range shows on pointing at it */}
+                  <span className="mx-fpop-t" title={hasRange ? rangeLabel(value.from, value.to) : undefined}>
+                    {hasRange ? rangeLabel(value.from, value.to) : 'Custom range…'}
+                  </span>
                   <span className="mx-fpop-n rp-cal-chev">{CHEVRON_RIGHT}</span>
                 </button>
                 {hasRange && (
