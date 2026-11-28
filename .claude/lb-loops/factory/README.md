@@ -20,10 +20,10 @@ runs `.claude/lb-loops/scripts/sandbox-setup.sh`, which writes everything under 
 
 | file | what it is |
 |---|---|
-| `setup.json` | `{green, installed, bun, chrome, devserver, baselineTypes, failed}`; the run stops when green is not true |
+| `setup.json` | `{green, installed, bun, chrome, chromeVersion, devserver, baselineTypes, failed}`; the run stops when green is not true |
 | `env.sh` | PATH (bun, node, `app/node_modules/.bin`), `CHROME_PATH`, `NO_PROXY`; every step sources it first |
 | `dev.sh` | `bash .loop/dev.sh <route>` starts Vite on 127.0.0.1:5173 when it is down and warms the route |
-| `chrome`, `pw/`, `ms-playwright/` | Playwright's headless shell with `--no-zygote`, and `playwright-core` for the scripts below. `scripts/chrome-ensure.sh` makes it: a shell already on the machine first, else a download into this run's own `ms-playwright/` (never the shared `~/.cache`), clearing a lock a killed download left. Setup gives it 10 minutes; a browser step runs it again when `chrome` is false |
+| `chrome`, `pw/`, `ms-playwright/` | Headless Chromium wrapped with `--no-zygote --no-sandbox --disable-gpu --disable-dev-shm-usage` (user namespaces are off), and `playwright-core` for the scripts. `scripts/chrome-ensure.sh` makes it: the image's own `/opt/ua-browser` Chromium first, then any Playwright shell on the machine, else a resumable `curl` of Playwright's build into this run's `ms-playwright/`. It proves a real Playwright launch. Setup starts it first and waits up to 6 minutes |
 | `context/` | `open-prs.tsv`, `branches.txt`, `main-log.txt`: what steps without a shell (investigator, reviewer) read instead of `gh` and `git` |
 
 The app installs with bun from `app/bun.lock`, never pnpm or npm. A dev server does not survive from one step to the
@@ -50,3 +50,13 @@ node .claude/lb-loops/factory/factory.mjs push            # validate, then save 
 `chrome-ensure.sh` or the Playwright scripts (triage `reproduce`; build `build`, `verify`, `verify_again`,
 `regression_browser`, the fix steps, `final_verify`) runs as `coder`, as figma-build-ui-loop does. The
 investigator and reviewer steps read files only.
+
+**Step text.** Every agent step has one shape a small model can follow: GOAL, READ, DO (numbered, exact
+commands), ANSWER (one filled-in example of the JSON to return), STOP. The rules every step shares are in
+`.claude/lb-loops/references/sandbox.md`; each step points to it by rule number.
+
+**Browser steps sign in first.** The platform gives a step's secret only to commands before the first one
+that runs past 120 s or in the background. So `pw-login.mjs` is the first command of a browser step: it gets
+Chromium and starts the dev server itself, reads the secret once and removes every `SECRET_*` from its env,
+and saves `.loop/auth/<secret>.json` for `pw-check.mjs`, which needs no secret. The platform Browser tools
+cannot open 127.0.0.1 (`ERR_BLOCKED_BY_CLIENT`); they are only for read-only looks at hosted QA.

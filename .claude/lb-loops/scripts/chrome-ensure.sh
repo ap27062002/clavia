@@ -26,14 +26,25 @@ case "$(uname -m)" in aarch64|arm64) FILE=chromium-headless-shell-linux-arm64.zi
 MIRRORS="https://cdn.playwright.dev/dbazure/download/playwright https://playwright.download.prss.microsoft.com/dbazure/download/playwright https://cdn.playwright.dev"
 
 find_shell() {
-  for d in "$PLAYWRIGHT_BROWSERS_PATH" "$HOME/.cache/ms-playwright" /ms-playwright /root/.cache/ms-playwright; do
+  # 1. the sandbox image's own Chromium (arm64 runners ship it; ai-factory loops use it every run),
+  # 2. any Playwright headless shell already on the machine, any revision, 3. our own download
+  for d in /opt/ua-browser "$PLAYWRIGHT_BROWSERS_PATH" "$HOME/.cache/ms-playwright" /ms-playwright /root/.cache/ms-playwright; do
     [ -d "$d" ] || continue
-    find "$d" -maxdepth 3 -type f \( -name headless_shell -o -name chrome-headless-shell \) -perm -u+x 2>/dev/null | sort | tail -1
+    find -L "$d" -maxdepth 3 -type f \( -name headless_shell -o -name chrome-headless-shell \) -perm -u+x 2>/dev/null | sort | tail -1
   done | head -1
 }
 smoke() {
-  printf '#!/bin/sh\nexec "%s" --no-zygote "$@"\n' "$1" > "$L/chrome"; chmod +x "$L/chrome"
-  "$L/chrome" --headless --no-sandbox --disable-gpu --dump-dom about:blank >/dev/null 2>"$L/chrome-smoke.log"
+  # --no-zygote and --no-sandbox: user namespaces are off in the sandbox (else credentials.cc / zygote crash)
+  printf '#!/bin/sh\nexec "%s" --no-zygote --no-sandbox --disable-gpu --disable-dev-shm-usage "$@"\n' "$1" > "$L/chrome"; chmod +x "$L/chrome"
+  "$L/chrome" --headless --dump-dom about:blank >/dev/null 2>"$L/chrome-smoke.log" || return 1
+  "$L/chrome" --version 2>/dev/null | head -1 > "$L/chrome-version.txt"
+  # the way the loop really drives it: playwright-core launch + a page, when playwright-core is installed
+  local pw="$L/pw/node_modules/playwright-core/index.mjs"
+  [ -f "$pw" ] || return 0
+  node --input-type=module -e "
+    const { chromium } = await import('$pw');
+    const b = await chromium.launch({ executablePath: '$L/chrome', args: ['--no-zygote'] });
+    const p = await b.newPage(); await p.goto('about:blank'); await b.close();" >>"$L/chrome-smoke.log" 2>&1
 }
 done_ok() { BIN=$(find_shell); [ -n "$BIN" ] && smoke "$BIN" && { echo "chrome: true ($BIN)"; exit 0; }; }
 

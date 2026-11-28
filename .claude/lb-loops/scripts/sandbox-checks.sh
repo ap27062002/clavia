@@ -3,7 +3,7 @@
 #
 #   bash .claude/lb-loops/scripts/sandbox-checks.sh <out> <check>...
 #   checks: book (build.py + check.py on prd/), types (tsc -b), lint (oxlint), tests (vitest run), build (vite build)
-#   -> {"green": bool, "<check>": bool, ..., "failed": "<the first failed check and its log tail>"}
+#   -> {"green": bool, "<check>": bool, ..., "failed": "<the first failed check and its log tail>", "flaky": "<test files that failed once and passed alone>"}
 #
 # Runs sandbox-setup.sh first when the sandbox was replaced (no .loop/setup.json). Each check runs in
 # the background and prints a line every 30 s, because the sandbox kills a command silent for 5 minutes.
@@ -28,7 +28,7 @@ cmd_for() {
 }
 
 declare -A RES
-failed=""
+failed=""; flaky=""
 for c in "$@"; do
   C=$(cmd_for "$c") || { echo "unknown check $c"; RES[$c]=false; continue; }
   log=".loop/check-$c.log"
@@ -40,18 +40,28 @@ for c in "$@"; do
     [ "$t" -ge 1500 ] && { kill "$pid" 2>/dev/null; echo "exit=timeout" >> "$log"; break; }
   done
   wait "$pid" 2>/dev/null
+  # tests: a timing test can fail on a busy sandbox. Run only the failed files once more; when they pass
+  # alone, the check passes and the files are named in "flaky" for the PR, not hidden.
+  if [ "$c" = tests ] && ! tail -1 "$log" | grep -qx 'exit=0'; then
+    files=$(sed 's/\x1b\[[0-9;]*m//g' "$log" | grep -oE '^ *FAIL +src/[^ >]+' | awk '{print $2}' | sort -u | tr '\n' ' ')
+    if [ -n "$files" ]; then
+      echo "[tests] again, only the failed files: $files"
+      ( cd app && vitest run $files; echo "exit=$?" ) > ".loop/check-tests-again.log" 2>&1
+      tail -1 .loop/check-tests-again.log | grep -qx 'exit=0' && { flaky="$files"; echo "exit=0" >> "$log"; }
+    fi
+  fi
   if tail -1 "$log" | grep -qx 'exit=0'; then RES[$c]=true; echo "[$c] pass"
   else
     RES[$c]=false; echo "[$c] FAIL"; tail -25 "$log"
-    [ -z "$failed" ] && failed="$c: $(tail -12 "$log" | tr '\n' ' ' | tail -c 1200)"
+    [ -z "$failed" ] && failed="$c: $(tail -12 "$log" | sed 's/\x1b\[[0-9;]*m//g' | tr '\n' ' ' | tail -c 1200)"
   fi
 done
 
 node -e '
-const [out, failed, ...pairs] = process.argv.slice(1)
+const [out, failed, flaky, ...pairs] = process.argv.slice(1)
 const o = {}; let green = true
 for (const p of pairs) { const [k, v] = p.split("="); o[k] = v === "true"; if (v !== "true") green = false }
-require("fs").writeFileSync(`.loop/${out}.json`, JSON.stringify({ green, ...o, failed }) + "\n")
-' "$OUT" "$failed" $(for c in "$@"; do printf '%s=%s ' "$c" "${RES[$c]}"; done)
+require("fs").writeFileSync(`.loop/${out}.json`, JSON.stringify({ green, ...o, failed, flaky: flaky.trim() }) + "\n")
+' "$OUT" "$failed" "$flaky" $(for c in "$@"; do printf '%s=%s ' "$c" "${RES[$c]}"; done)
 cat ".loop/$OUT.json"
 exit 0

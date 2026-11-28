@@ -151,7 +151,8 @@ git ls-remote --heads origin 2>/dev/null | sed 's#.*refs/heads/##' | sort > "$L/
   && echo "context: $(wc -l < "$L/context/branches.txt" | tr -d ' ') remote branches"
 git log --oneline -60 origin/main > "$L/context/main-log.txt" 2>/dev/null || true
 
-printf '{"green": %s, "installed": %s, "bun": %s, "chrome": %s, "devserver": %s, "baselineTypes": %s, "failed": "%s"}\n' \
-  $GREEN $INSTALLED $BUN $CHROME $DEVSERVER "$BASE" "$F" > "$L/setup.json"
+CV=$(tr -d '"\\' < "$L/chrome-version.txt" 2>/dev/null | head -1)
+printf '{"green": %s, "installed": %s, "bun": %s, "chrome": %s, "chromeVersion": "%s", "devserver": %s, "baselineTypes": %s, "failed": "%s"}\n' \
+  $GREEN $INSTALLED $BUN $CHROME "$CV" $DEVSERVER "$BASE" "$F" > "$L/setup.json"
 cat "$L/setup.json"
 exit 0

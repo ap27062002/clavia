@@ -4,8 +4,10 @@
 //   node .claude/lb-loops/scripts/pw-login.mjs <secret> [base]
 //   e.g. node .claude/lb-loops/scripts/pw-login.mjs lb-qa-legal-admin
 //
-// Run it as ONE Bash command "with secrets [\"<secret>\"]", after `. .loop/env.sh` (CHROME_PATH,
-// NODE_PATH=.loop/pw/node_modules) and `bash .loop/dev.sh /login`. AI Factory then puts the secret's
+// Run it as the FIRST Bash command of the step, ONE command "with secrets [\"<secret>\"]", after
+// `. .loop/env.sh;` (CHROME_PATH, NODE_PATH=.loop/pw/node_modules). The platform gives a step's secret
+// only to commands before the first one that runs past 120 s or in the background, so this starts the
+// dev server itself (bash .loop/dev.sh /login), printing a line every 30 s. AI Factory puts the secret's
 // fields in env as SECRET_<SECRET NAME, upper case, - as _>_<FIELD>. The field names are not known in
 // advance, so this picks them by NAME only: one ending in USERNAME, USER, EMAIL or LOGIN, and one
 // ending in PASSWORD or PASS. It never prints a value, only names.
@@ -14,7 +16,7 @@
 // Prints one JSON line: {"ok":bool,"secret":"...","state":"...","reason":"..."}; exit 0 on ok, 2 blocked.
 import { mkdirSync, chmodSync, existsSync } from 'node:fs'
 import { join } from 'node:path'
-import { execSync } from 'node:child_process'
+import { execSync, spawn } from 'node:child_process'
 
 const secret = process.argv[2]
 const base = (process.argv[3] ?? process.env.LB_DEV_URL ?? 'http://127.0.0.1:5173').replace(/\/$/, '')
@@ -30,12 +32,30 @@ const passVar = pick(['PASSWORD', 'PASS'])
 if (!userVar || !passVar) {
   say({ ok: false, reason: `BLOCKED: secret fields unknown; env names seen: ${names.join(', ') || 'none (run with secrets [\"' + secret + '\"])'}` })
 }
+// read the secret once, then drop every SECRET_* from env so no child process or page code sees it
+const login = { user: process.env[userVar], pass: process.env[passVar] }
+for (const k of Object.keys(process.env)) if (k.startsWith('SECRET_')) delete process.env[k]
+
+// the dev server, started here so this can be the step's first command
+{
+  const started = Date.now()
+  const beat = setInterval(() => console.log(`[pw-login] waiting for the dev server, ${Math.round((Date.now() - started) / 1000)}s`), 30000)
+  const code = await new Promise((done) => {
+    spawn('bash', [join(root, '.loop/dev.sh'), '/login'], { stdio: ['ignore', 'ignore', 'inherit'] }).on('exit', done)
+  })
+  clearInterval(beat)
+  if (code !== 0) say({ ok: false, reason: 'the dev server did not start: see .loop/dev.log' })
+}
 
 let chromium
 try { ({ chromium } = await import(join(process.env.NODE_PATH ?? join(root, '.loop/pw/node_modules'), 'playwright-core/index.mjs'))) }
 catch { say({ ok: false, reason: 'playwright-core missing: run bash .claude/lb-loops/scripts/sandbox-setup.sh' }) }
 const exe = process.env.CHROME_PATH ?? join(root, '.loop/chrome')
-if (!existsSync(exe)) say({ ok: false, reason: 'no .loop/chrome: setup.json chrome is false' })
+// no Chromium yet: get it here, in this same first command (chrome-ensure prints a line every 30 s)
+if (!existsSync(exe)) {
+  await new Promise((done) => spawn('bash', [join(root, '.claude/lb-loops/scripts/chrome-ensure.sh'), '1200'], { stdio: ['ignore', 'inherit', 'inherit'] }).on('exit', done))
+  if (!existsSync(exe)) say({ ok: false, reason: 'no Chromium: chrome-ensure.sh ended chrome: false (see .loop/chrome-smoke.log)' })
+}
 
 const browser = await chromium.launch({ executablePath: exe, args: ['--no-zygote'] })
 let result
@@ -49,8 +69,8 @@ try {
   if (!(await userBox.isVisible({ timeout: 30000 }).catch(() => false))) {
     await page.getByRole('button', { name: /login via username/i }).click({ timeout: 30000 })
   }
-  await userBox.fill(process.env[userVar], { timeout: 30000 })
-  await page.locator('input[autocomplete="current-password"]').first().fill(process.env[passVar])
+  await userBox.fill(login.user, { timeout: 30000 })
+  await page.locator('input[autocomplete="current-password"]').first().fill(login.pass)
   // Enter submits the form; the last button in the form can be a show-password toggle
   await page.locator('input[autocomplete="current-password"]').first().press('Enter')
   await page.waitForURL((u) => !/\/login\b/.test(u.pathname), { timeout: 90000 })
