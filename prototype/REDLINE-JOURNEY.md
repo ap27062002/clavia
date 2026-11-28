@@ -36,7 +36,12 @@ it.** No redline saved back to SharePoint or the repository, no request
 tagged, no record updated, unless a person presses something. This is a
 rule for the whole journey, not only for write-back.
 
-### Where D2 and D3 pull against each other, and how to settle it
+**D5 · Cumulative follows acceptance.** Confirmed 28 Nov. Playbooks that
+arrive before any change has been agreed to do not stack; once changes
+have been accepted in the editor, the next playbook reads the document as
+it now stands. See below for why this settles D2 against D3.
+
+### Where D2 and D3 pull against each other, and how D5 settles it
 
 Three playbooks given **at once** produce three separate redlines (D2).
 A playbook given **later** builds on what is already marked up (D3). Read
@@ -52,8 +57,13 @@ The line that makes them one rule: **cumulative follows acceptance.**
   going to send.
 
 So D2 describes playbooks arriving together before any judgement has been
-made, and D3 describes a document that has been worked on since. If that
-is not what was meant, this is the sentence to correct.
+made, and D3 describes a document that has been worked on since.
+
+This has a consequence worth naming: **accepting a change is what makes a
+document the new baseline.** It is no longer only an editing action — it
+is the thing that decides what the next playbook reads. The editor should
+say so quietly, because a person who accepts six changes has, without
+being told, chosen the document the next analysis will run against.
 
 ---
 
