@@ -285,9 +285,15 @@ changed; the text came from a scan.
 
 ## Questions
 
-**1 · Does the ladder need a rung above preferred?** Today a clause
-better than our starting position has nowhere to sit. Adding "better than
-preferred" is the cheapest guard against the most expensive failure.
+**1 · Does the ladder need a rung above preferred?** — **answered: yes,
+and built.** A clause better than our starting position now has its own
+rung, and one rule above every other: it is never touched, at any
+posture. The worked example is a Provider's service level — their draft
+offers 99.0% uptime and 5% credits where our own playbook opens at 99.5%
+and 10%. An agent that "corrected" that to the playbook would be
+volunteering a worse deal for us, in a change that looks like diligence.
+Open question remaining: nothing *detects* this rung yet. It is a status
+in the data, not a reading.
 
 **2 · Should `missing` be graded per clause?** Is a missing indemnity a
 walkaway or a shrug? Only the playbook can say, and today it does not.

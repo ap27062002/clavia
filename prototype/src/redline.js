@@ -108,7 +108,18 @@ function rdRequestFor(review) {
    output looks like diligence. So it is not just skipped — it is
    reported, which is the only way anyone can tell it was considered.
 ------------------------------------------------------------------ */
+/* The rung the ladder did not have. A playbook holds three positions
+   and the world has four: a clause can be better than the one we
+   would have opened with, and until there was somewhere to put it,
+   such a clause was filed as "at our position" and quietly drafted
+   back down to it when the posture said to push.
+
+   That is the most expensive failure in the whole skill, because it
+   is invisible: the output looks like diligence and the change hands
+   something back. So it has its own rung, its own words, and one
+   rule above every other — it is never touched, at any posture. */
 const RD_HELD = {
+  better: 'better than our starting position',
   preferred: 'already at our position',
   none: 'the playbook does not cover it',
 };
@@ -223,6 +234,10 @@ function rdFindings(review, push) {
      is asked rather than assumed. */
   const open = push === 'preferred';
   for (const c of A.clauses || []) {
+    /* above our position is never a candidate for change, whatever we
+       are pushing to. Moving it would be conceding something nobody
+       asked us to concede. */
+    if (c.status === 'better') { out.held.push({ c, why: RD_HELD.better, won: true }); continue; }
     if (c.status === 'unacceptable') out.must.push(c);
     else if (c.status === 'fallback') (open ? out.must : out.could).push(c);
     else out.held.push({ c, why: RD_HELD[c.status] || 'it was left as it is' });
@@ -877,6 +892,7 @@ function rdSay(doc, pb, n) {
   if (n.could.length) bits.push(`${n.could.length} within fallback`);
   const atPos = n.held.filter(x => x.why === RD_HELD.preferred).length;
   const off = n.held.filter(x => x.why === RD_HELD.none).length;
+  const won = n.held.filter(x => x.won).length;
   if (atPos) bits.push(`${atPos} already at our position`);
   if (off) bits.push(`${off} the playbook does not cover`);
   /* noun phrases, so the list reads after "left" rather than turning
@@ -885,6 +901,13 @@ function rdSay(doc, pb, n) {
     : bits.slice(0, -1).join(', ') + ' and ' + bits[bits.length - 1];
   const s2 = bits.length
     ? ` I have left ${list} \u2014 each noted in the margin rather than changed.`
+    : '';
+  /* said first among the holds, and never folded into them: a clause
+     that came back better than we would have asked for is the one
+     thing in a review worth knowing before anything else */
+  const s2a = won
+    ? ` ${won === 1 ? 'One clause is' : won + ' clauses are'} better than our starting position`
+      + ` \u2014 left exactly as ${won === 1 ? 'it is' : 'they are'}.`
     : '';
   /* what it could not place comes last and is never folded into the
      counts above: a doubt added to a total stops being a doubt */
@@ -898,5 +921,5 @@ function rdSay(doc, pb, n) {
     ? ' Drafted to our starting position, as asked.'
     : n.push === 'walkaway' ? ' Drafted only as far as clears our red line, as asked.'
     : ' Drafted to our fallback, as asked.';
-  return s1 + how + s2 + s3;
+  return s1 + how + s2a + s2 + s3;
 }
