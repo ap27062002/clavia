@@ -15391,6 +15391,24 @@
    "keep_near": ""
   },
   {
+   "id": "rule-differs:legal-repository-document.r.the-keys-the-request-does-not-give.show-progress-ring",
+   "kind": "rule-differs",
+   "book_id": "legal-repository-document.r.the-keys-the-request-does-not-give",
+   "part": "part-6-vault",
+   "target_says": "let a person use the Upload menu ... from the keyboard",
+   "code_does": "on the running upload card, Show progress (screen.repository-upload-progress.show-progress) shows no focus ring when reached by Tab: outline 0 and no box-shadow, only a darker text colour; the card's × and Cancel show a ring (Atlas LB-1400, QA run 2026-11-28)",
+   "source": "fe:clavia/repository/repository.css \".rp-up-link:hover, .rp-up-link:focus-visible { color: var(--text); text-decoration-color: var(--text); outline: 0; }\"",
+   "severity": "normal",
+   "slice": "slice.upload-card-show-progress-ring",
+   "feature": "feat.repository-add.scope.upload-files",
+   "level": "",
+   "status": "confirmed",
+   "reason": "read on origin/main 2026-11-28: .rp-up-link:focus-visible sets outline 0 and no ring, while .rp-up-x:focus-visible draws box-shadow 0 0 0 2px var(--focus, #3B6FD8)",
+   "found_by": "lb-qa-run 2026-11-28 (qa.ui.repository-add.card-keys-and-focus-after-hide)",
+   "hint": "",
+   "keep_near": ""
+  },
+  {
    "id": "rule-differs:legal-repository-document.r.the-list-loads-as-the-intake-list-does.chip-loading",
    "kind": "rule-differs",
    "book_id": "legal-repository-document.r.the-list-loads-as-the-intake-list-does",
