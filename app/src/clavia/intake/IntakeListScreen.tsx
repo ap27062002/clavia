@@ -195,6 +195,14 @@ export default function IntakeListScreen() {
   const setView = (v: RequestView) => setList({ view: v })
   const setPicked = (next: Record<FilterKey, string[]> | ((p: Record<FilterKey, string[]>) => Record<FilterKey, string[]>)) =>
     setList((now) => ({ picked: typeof next === 'function' ? next(now.picked) : next }))
+  // Clear filters starts again at the top of the view, every request in it, in the sort it had
+  // (legal-request.r.the-intake-list-loads-in-three-reads, LB-1205): the page's scroller goes back
+  // to its first row, so the list does not stay wherever the filtered list was scrolled to
+  const rootRef = useRef<HTMLDivElement>(null)
+  const clearFilters = () => {
+    setPicked(NO_FILTERS)
+    rootRef.current?.closest('.view')?.scrollTo({ top: 0 })
+  }
   // What is typed, and what has been SENT. The search box reads the server, so the two
   // are kept apart and the read waits for a pause in typing — otherwise every keystroke
   // is its own request. Typing replaces the address rather than adding a history entry.
@@ -372,7 +380,7 @@ export default function IntakeListScreen() {
         )
       })}
       {activeFilters > 0 && (
-        <button className="mx-dd" type="button" onClick={() => setPicked(NO_FILTERS)}>
+        <button className="mx-dd" type="button" onClick={clearFilters}>
           Clear filters
         </button>
       )}
@@ -478,7 +486,7 @@ export default function IntakeListScreen() {
   )
 
   return (
-    <div className="pb mx is-list">
+    <div className="pb mx is-list" ref={rootRef}>
       <header className="lib-head pb-head">
         <h1 className="view-title">Intake</h1>
         <div className="mx-head-ctas">

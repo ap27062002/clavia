@@ -7,7 +7,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 - Inventory: `prd-work/inventory.json`
 - Made: 2026-11-02T21:26:38Z
 
-**533 confirmed, 0 still to check, 489 dropped.**
+**534 confirmed, 0 still to check, 489 dropped.**
 
 ## Counts
 
@@ -15,14 +15,14 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 |---|---|
 | privacy | 10 |
 | part-way | 1 |
-| normal | 522 |
+| normal | 523 |
 
 | kind | rows |
 |---|---|
 | missing-action | 93 |
 | marked-not-built | 14 |
 | missing-screen-control | 63 |
-| rule-differs | 320 |
+| rule-differs | 321 |
 | privacy | 1 |
 | access | 24 |
 | stale-code | 9 |
@@ -110,6 +110,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | slice.late-comment-undo | 2 |
 | slice.lb-1045-signed-card-middle | 1 |
 | slice.lb-1047-signed-card-filing-line | 1 |
+| slice.lb-1205-clear-filters-goes-to-the-top | 1 |
 | slice.lb-1237-a-carried-clause-lands-before | 1 |
 | slice.lb-1278-sort-by-the-shown-name | 1 |
 | slice.lb-1354-back-lists-the-new-draft | 1 |
@@ -382,7 +383,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 |---|---|
 | part-1-chat | 75 |
 | part-2-playbooks | 81 |
-| part-4-requests | 205 |
+| part-4-requests | 206 |
 | part-6-vault | 97 |
 | part-9-settings | 20 |
 | screens | 54 |
@@ -409,7 +410,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 |---|---|---|---|---|---|---|
 | rule-differs:legal-request.r.a-fully-signed-request-moves-itself | rule-differs | legal-request.r.a-fully-signed-request-moves-itself | [decided] When every document is signed, the request moves itself to Signed and leaves the dashboard: When the last document on a request that needs signing is signed, the system shall move the request to Signed itself, with nobody pressing anything. | The highest saved signing run (Signing v18) never moves the status to done: on the last signature it keeps the S-30 branch (status picks only signature, waiting or negotiation) and writes the Activity line 'everything on this request is signed: mark it completed when you are ready'. LB-838 says the live tenant already moves it; if so, the repo export of that version is missing and is owed in the slice's PR. | be:entities/WORKFLOW_DEFINITION/6addd56ffabd1f57db884308_18.json "String k = outN == n ? 'signature'" | slice.legal-request-signed-moves-itself |
 
-## Confirmed: normal (522)
+## Confirmed: normal (523)
 
 | id | kind | book id | target says | code does | source | slice |
 |---|---|---|---|---|---|---|
@@ -716,6 +717,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | rule-differs:legal-request.r.signing-writes-every-activity-line.send-line-drops-signers | rule-differs | legal-request.r.signing-writes-every-activity-line | every envelope event writes an activity line, the send first; the signing surface the book points at reads "sent v<n> of <document> for signature to <signers>" | the signing run stores "sent v2 of Northwind NDA for signature to Asha and Bo" with a version ref; the Activity tab's tidier reads everything after " of " as the document title, so the line reads only "sent" beside the chip (similar miss of LB-630, sm.10) | fe:clavia/intake/activityLine.ts "(?: of (?:(?!: ).)+)?" | slice.activity-signing-sent-line-names-signers |
 | rule-differs:legal-request.r.the-first-read-shows-the-working-card | rule-differs | legal-request.r.the-first-read-shows-the-working-card | the AI summary's first read, an email into a request included, shows the working card in the AI Summary block, red with Try again on a failure | the AI Summary block was simply missing until the first read answered, and a failed read showed nothing | fe:clavia/intake/ReadingCard.tsx "export function ReadingCard({" | slice.legal-request-working-card-every-wait |
 | rule-differs:legal-request.r.the-intake-list-loads-in-three-reads.back-drops-the-address | rule-differs | legal-request.r.the-intake-list-loads-in-three-reads | the Intake list keeps the view, the filters and the search in the address, so a link opens the same list | a row opens the request with no state and every way back (← Intake, Back to Intake, after a delete) goes to plain /intake, so the view, filters and search are lost | fe:clavia/intake/RequestPage.tsx "onClick={() => navigate('/intake')}" | slice.lb-898-intake-back-keeps-filters |
+| rule-differs:legal-request.r.the-intake-list-loads-in-three-reads.clear-filters-keeps-the-scroll | rule-differs | legal-request.r.the-intake-list-loads-in-three-reads | It shall start again at the top of the view, with every request in it, when the filters are cleared, still in the sort it had | Clear filters (the toolbar button and the empty state's action) only takes the filters out of the address; the page's scroller keeps where the filtered list was scrolled, so the list does not start again at the top (Atlas LB-1205, QA run 2026-11-28) | fe:clavia/intake/IntakeListScreen.tsx "label: 'Clear filters'" | slice.lb-1205-clear-filters-goes-to-the-top |
 | rule-differs:legal-request.r.the-send-dialog-picks-documents-alone.collects-signers | rule-differs | legal-request.r.the-send-dialog-picks-documents-alone | the Send for signature dialog offers the documents and their versions and asks for no signer of any kind | the dialog drew a signer block, the other side editable and our side from Settings › Signing, and refused the send until every signer had a name and an email | fe:clavia/intake/SendForSignatureDialog.tsx "Nobody is set to sign for {company} yet." | slice.legal-request-send-hands-off-to-docusign |
 | rule-differs:legal-request.r.the-send-hands-the-documents-to-docusign.failure-buttons-left | rule-differs | legal-request.r.the-send-hands-the-documents-to-docusign | the system shall hand those documents to DocuSign, which makes a draft envelope for them, and shall take the person to DocuSign's own prepare-and-send page | when the handoff is refused (a picked version still has tracked changes), the dialog's working card shows the reason with Try again and Close at its bottom left, under the steps, not at the bottom right where the dialog's own Cancel and Open in DocuSign sit (Atlas LB-631); DocuSign is not opened before the check: since LB-616 the tab opens only once the draft exists | fe:clavia/clavia.css ".wc-actions { display: flex; gap: 8px; padding-left: 34px; }" | slice.send-signature-failure-buttons |
 | rule-differs:legal-request.r.the-send-hands-the-documents-to-docusign.opens-a-tab-before-the-draft | rule-differs | legal-request.r.the-send-hands-the-documents-to-docusign | the send hands the picked documents to DocuSign, which makes a draft envelope, and then takes the person to DocuSign's prepare page for that envelope | the press opened a blank tab at once, before any draft existed, and closed it again when the handoff failed, so the person was moved to an empty page and back to the request page before the error showed | fe:clavia/intake/SendForSignatureDialog.tsx "const tab = tabForDocuSign()" | slice.legal-request-docusign-opens-after-the-draft |

@@ -1,0 +1,20 @@
+[
+ {
+  "id": "rule-differs:legal-request.r.the-intake-list-loads-in-three-reads.clear-filters-keeps-the-scroll",
+  "kind": "rule-differs",
+  "book_id": "legal-request.r.the-intake-list-loads-in-three-reads",
+  "part": "part-4-requests",
+  "target_says": "It shall start again at the top of the view, with every request in it, when the filters are cleared, still in the sort it had",
+  "code_does": "Clear filters (the toolbar button and the empty state's action) only takes the filters out of the address; the page's scroller keeps where the filtered list was scrolled, so the list does not start again at the top (Atlas LB-1205, QA run 2026-11-28)",
+  "source": "fe:clavia/intake/IntakeListScreen.tsx \"label: 'Clear filters'\"",
+  "severity": "normal",
+  "slice": "slice.lb-1205-clear-filters-goes-to-the-top",
+  "feature": "feat.intake-work.scope.prototype-controls",
+  "level": "",
+  "status": "confirmed",
+  "reason": "reproduced by the QA run of 2026-11-28 on QA: /intake filtered, the view scrolled to 1200, Clear filters, the view stayed at 1260 instead of 0; on the local dev server against QA the fix brings /intake?sort=title&status=new from scrollTop 1200 to 0 with the address ?sort=title and the Request column still sorted ascending",
+  "found_by": "lb-qa-run 2026-11-28 (qa.flow.intake-list.empty-input-clear-filters)",
+  "hint": "",
+  "keep_near": ""
+ }
+]

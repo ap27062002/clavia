@@ -1,0 +1,30 @@
+{
+ "slice": "slice.lb-1205-clear-filters-goes-to-the-top",
+ "book": "prd",
+ "inventory": "prd-work/inventory.json",
+ "made_at": "2026-11-28T14:07:28Z",
+ "seeds": [
+  "legal-request.r.the-intake-list-loads-in-three-reads",
+  "legal-request.r.the-intake-list-loads-in-three-reads"
+ ],
+ "rows": [
+  {
+   "id": "legal-request",
+   "kind": "thing",
+   "page": "part-4-requests/legal-request/00-about.md",
+   "why": [
+    "thing of legal-request.r.the-intake-list-loads-in-three-reads"
+   ]
+  },
+  {
+   "id": "legal-request.r.the-intake-list-loads-in-three-reads",
+   "kind": "rule",
+   "page": "part-4-requests/legal-request/00-about.md",
+   "why": [
+    "seed"
+   ]
+  }
+ ],
+ "code": [],
+ "json_paths": []
+}
