@@ -338,7 +338,7 @@ function rdReadLadder(name) {
     || all.find(b => b.name.toLowerCase().split(/[\s/]+/).some(w => w.length > 3 && n.includes(w)))
     || all[0];
   if (!seed) return null;
-  return {
+  return rdKeepAdhoc({
     id: 'file:' + name,
     name: String(name).replace(/\.\w+$/, ''),
     description: seed.description,
@@ -348,7 +348,72 @@ function rdReadLadder(name) {
     /* columns or sentences: the same ladder, read two different ways */
     kind: RD_SHEET.test(String(name)) ? 'sheet' : 'prose',
     standInFor: seed,
-  };
+  });
+}
+const rdKeepAdhoc = (pb) => { if (pb?.id) RD_ADHOC[pb.id] = pb; return pb; };
+
+/* Ladders read out of a file live here, so everything downstream can
+   find one by id. Without it the reading a person just agreed to is
+   dropped on the floor: the mapping goes looking in rdPlaybooks(),
+   finds nothing under "file:…", and quietly falls back to the seeded
+   playbook — approving a reading that is then not used. */
+const RD_ADHOC = {};
+function rdLadderById(id) {
+  if (!id) return null;
+  if (RD_ADHOC[id]) return RD_ADHOC[id];
+  return (typeof rdPlaybooks === 'function' ? rdPlaybooks() : []).find(b => b.id === id) || null;
+}
+
+/* ── the guide's own words as the ladder ─────────────────────────
+   Once the reading is agreed, it becomes the ladder. The rungs are
+   the guide's sections and the positions are its sentences, so the
+   pairing a lawyer sees next is against what they just approved
+   rather than against a playbook they never opened. */
+function rdClausesFromRules(secs) {
+  const join = (rows, k) => rows.filter(r => r.role === k).map(r => r.text).join(' ');
+  return (secs || []).filter(s => !s.front).map(s => ({
+    topic: s.head,
+    preferred: join(s.rows, 'preferred'),
+    fallback: join(s.rows, 'fallback'),
+    walkaway: join(s.rows, 'walkaway'),
+    /* kept on the rung, not thrown away: a rule for us has to reach
+       the end of the journey, where it is said out loud */
+    process: s.rows.filter(r => r.role === 'process').map(r => r.text),
+    fromGuide: true,
+  }));
+}
+
+/* ── two names for the same clause ───────────────────────────────
+   A guide writes "Sub-processors" and the agreement says
+   "Subprocessors"; the guide says "Breach notification" and the
+   agreement says "Personal data breach". Matching on the string
+   leaves both unpaired and tells the lawyer their guide covers
+   nothing, which is worse than a wrong pairing because it looks
+   like an answer.
+
+   So: the string, then the string with its punctuation and its
+   filler gone, then the words it is made of, then its head noun.
+   Anything short of an exact hit is shown as a near match, because
+   the one thing that must not happen is a guess wearing the face of
+   a certainty. */
+const RD_STOP = /\b(the|a|an|of|for|and|our|their|personal|data|under|dpa|this|to|on|in|with)\b/g;
+const rdNorm = (t) => String(t || '').toLowerCase().replace(/[^a-z ]/g, ' ')
+  .replace(RD_STOP, ' ').replace(/\s+/g, ' ').trim();
+const rdSquash = (t) => rdNorm(t).replace(/ /g, '');
+function rdTopicScore(a, b) {
+  if (!a || !b) return 0;
+  if (String(a).trim().toLowerCase() === String(b).trim().toLowerCase()) return 1;
+  if (rdSquash(a) && rdSquash(a) === rdSquash(b)) return .9;
+  const ta = rdNorm(a).split(' ').filter(Boolean);
+  const tb = rdNorm(b).split(' ').filter(Boolean);
+  if (!ta.length || !tb.length) return 0;
+  const hit = ta.filter(w => tb.includes(w)).length;
+  const share = hit / Math.min(ta.length, tb.length);
+  if (share >= .6) return .6 + share * .2;
+  /* the head noun carries most of a clause name: "Liability for data
+     claims" and "Liability under the DPA" are the same rung */
+  if (ta[0] === tb[0]) return .65;
+  return 0;
 }
 
 function rdParts(pills) {
@@ -624,6 +689,33 @@ function rdFindings(review, push) {
     || ((typeof rdPlaybooks === 'function' ? rdPlaybooks() : [])
         .find(b => b.id === A.playbook?.id)?.clauses || []).length;
   return out;
+}
+
+/* ── the pairing is not decoration ───────────────────────────────
+   A ladder read out of a guide covers what the guide covers and no
+   more. The seeded analysis knows the whole playbook, so without
+   this the mapping says "the guide has no view on Audits" and the
+   redline then marks Audits up anyway — the lawyer approves one
+   reading and gets another.
+
+   So after the pairing is agreed, the findings are cut to the
+   clauses the pairing actually claims, and the rungs the agreement
+   never answers are kept to be said at the end.
+------------------------------------------------------------------ */
+function rdNarrow(F, pb, fix) {
+  if (!F || pb.builtFrom !== 'prose') return F;
+  const M = rdMapping(F, pb, fix || {});
+  const keep = new Set(M.pairs.flatMap(p => p.clauses.map(c => c.n)));
+  F.must = F.must.filter(c => keep.has(c.n));
+  F.could = F.could.filter(c => keep.has(c.n));
+  F.held = F.held.filter(x => keep.has(x.c?.n));
+  F.unsure = (F.unsure || []).filter(u => !u.c || keep.has(u.c.n));
+  /* what the guide asks for and the agreement never mentions \u2014 a
+     finding in its own right, and the one thing a redline cannot
+     show, because there is no text to mark */
+  F.noRung = M.pairs.filter(p => !p.clauses.length).map(p => p.topic);
+  F.ripples = rdRipples(F);
+  return F;
 }
 
 /* ── a question, asked in the thread ─────────────────────────────
@@ -1133,7 +1225,7 @@ function rdHover(el, build) {
    Fallback, with the playbook's own marks, in the playbook's own
    order. Anything else is a second vocabulary for one idea. */
 function rdRungCard(pbId, topic) {
-  const pb = (typeof rdPlaybooks === 'function' ? rdPlaybooks() : []).find(b => b.id === pbId);
+  const pb = rdLadderById(pbId);
   const r = pb?.clauses.find(c => c.topic === topic);
   if (!r) return null;
   const POS = typeof PBV_POS !== 'undefined' ? PBV_POS : {
@@ -1158,7 +1250,20 @@ function rdRungCard(pbId, topic) {
       h('span', { class: 'rd-hov-k' }, 'What we mean by it'), r.covers) : null,
     card('preferred', r.preferred),
     card('walkaway', r.walkaway),
-    card('fallback', r.fallback));
+    card('fallback', r.fallback),
+    /* a rung the guide never writes is a fact about the guide, and
+       the hover is where somebody looking at that rung will be */
+    r.fromGuide && !(r.preferred && r.fallback && r.walkaway)
+      ? h('p', { class: 'rd-hov-c rd-hov-gap' },
+          'The guide says nothing about '
+          + ['preferred', 'fallback', 'walkaway'].filter(k => !r[k])
+              .map(k => RD_COL_ROLES[k].label.toLowerCase()).join(' or ')
+          + ' here.')
+      : null,
+    (r.process || []).length
+      ? h('p', { class: 'rd-hov-c rd-hov-gap' },
+          h('span', { class: 'rd-hov-k' }, 'A rule for us'), r.process.join(' '))
+      : null);
 }
 
 /* what the document actually says at this clause */
@@ -1182,18 +1287,25 @@ function renderMapping(a) {
 
     el.append(h('div', { class: 'mp-head' },
       h('h2', { class: 'mp-t' }, 'How I have read it'),
-      h('p', { class: 'mp-s' }, `${a.doc} against the ${a.pbName} playbook. `
-        + 'Everything after this is built on these pairings, and any of them can be changed.')));
+      h('p', { class: 'mp-s' }, a.fromGuide
+        ? `${a.doc} against the positions I read out of \u201c${a.fromGuide}\u201d. `
+          + 'Where the guide and the agreement use different names for the same clause I '
+          + 'have paired them on meaning and said so. Any of these can be changed.'
+        : `${a.doc} against the ${a.pbName} playbook. `
+          + 'Everything after this is built on these pairings, and any of them can be changed.')));
 
-    if (M.none || M.many || M.spare.length) {
+    if (M.none || M.many || M.spare.length || M.pairs.some(p => p.near)) {
       const bits = [];
       if (M.none) bits.push(`${M.none} with nothing against ${M.none === 1 ? 'it' : 'them'}`);
       if (M.many) bits.push(`${M.many} answered by more than one clause`);
       if (M.spare.length) bits.push(`${M.spare.length} ${M.spare.length === 1 ? 'clause' : 'clauses'} with no rung`);
+      const nr = M.pairs.filter(p => p.near).length;
+      if (nr) bits.push(`${nr} paired on meaning, not on ${nr === 1 ? 'its' : 'their'} name`);
       el.append(h('p', { class: 'mp-flag' }, 'Worth a look: ' + bits.join(' \u00b7 ')));
     }
 
-    el.append(h('p', { class: 'mp-sec' }, 'The playbook\u2019s positions'));
+    el.append(h('p', { class: 'mp-sec' }, a.fromGuide
+      ? 'What the guide asks for' : 'The playbook\u2019s positions'));
     el.append(h('div', { class: 'mp-list' }, ...M.pairs.map(pr => {
       /* the clause is a control, not a label: the agent's reading is a
          proposal, and the person who knows the document should be able
@@ -1220,6 +1332,8 @@ function renderMapping(a) {
           ? pr.clauses.map(c => c.heading || 'clause ' + c.n).join(' \u00b7 ')
           : 'nothing in the document',
         pr.clauses.length > 1 ? h('span', { class: 'rd-map-two' }, 'two clauses') : null,
+        pr.near && !a.fix[pr.topic]
+          ? h('span', { class: 'rd-map-near' }, 'different name') : null,
         h('span', { class: 'caret', 'aria-hidden': 'true' }));
       return h('div', { class: 'rd-map-row' + (pr.clauses.length ? '' : ' is-none')
           + (a.fix[pr.topic] ? ' is-fixed' : '') },
@@ -1235,7 +1349,8 @@ function renderMapping(a) {
         h('div', { class: 'rd-map-row is-spare' },
           h('span', { class: 'rd-map-rung' }, c.heading || 'clause ' + c.n),
           h('span', { class: 'rd-map-arrow', 'aria-hidden': 'true' }, '\u2192'),
-          h('span', { class: 'rd-map-cl' }, 'the playbook has no view')))));
+          h('span', { class: 'rd-map-cl' },
+            a.fromGuide ? 'the guide has no view' : 'the playbook has no view')))));
     }
 
     const foot = h('div', { class: 'mp-foot' });
@@ -1272,6 +1387,10 @@ function rdMappingArtifact(doc, pb, F, onSettle) {
     name: 'How I have read ' + String(doc).replace(/\.\w+$/, ''),
     sub: `${pb.name} \u00b7 ${(F?.A?.clauses || []).length} clauses`,
     doc, pbName: pb.name, pbId: pb.id,
+    /* a ladder read out of a guide is described as that, because
+       "against the Negotiation guidelines playbook" is a sentence
+       about something that does not exist */
+    fromGuide: pb.builtFrom === 'prose' ? pb.file : null,
     F,
     fix: {},            // topic -> [clause n], whatever the person corrected
     onSettle,
@@ -1377,6 +1496,10 @@ function rdShowRules(ask, then) {
     m.artifact = rdRulesArtifact(pb.file, pb.secs, (ok, secs) => {
       if (!ok) return;
       rdRememberRules(pb.file, secs);
+      /* what was agreed is what is used, from here on */
+      pb.clauses = rdClausesFromRules(secs);
+      pb.builtFrom = 'prose';
+      rdKeepAdhoc(pb);
       then();
     });
     paintThread();
@@ -1718,15 +1841,24 @@ function rdTurn(prompt, ask) {
   function gate2() {
     const review = rdReviewFor(doc, pb);
     const F = rdFindings(review, RD_SETUP.push.options[SET.push].k);
+    /* a ladder read out of a guide has as many rungs as the guide
+       has sections, not as many as the playbook it stood in for */
+    if (F && pb.builtFrom === 'prose') F.rules = (pb.clauses || []).length;
     steps([
-      { source: 'think', query: `Matched its clauses to the ${pb.name} playbook`,
+      { source: 'think', query: pb.builtFrom === 'prose'
+          ? `Matched its clauses to the positions in \u201c${pb.file}\u201d`
+          : `Matched its clauses to the ${pb.name} playbook`,
         count: F ? `${F.rules} positions` : '' },
     ], (m) => {
       /* it opens beside the chat, because approving a reading you have
          not read is not approving anything */
       m.text = 'Here is how I have read it \u2014 every position in the playbook, and '
         + 'what in the document answers it. Nothing is drafted until you have looked.';
-      m.artifact = rdMappingArtifact(doc, pb, F, (ok) => { if (ok) gate3(F, review); });
+      m.artifact = rdMappingArtifact(doc, pb, F, (ok, fix) => {
+        if (!ok) return;
+        rdNarrow(F, pb, fix);
+        gate3(F, review);
+      });
       renderBot(m);
       paintThread();
       const a = ARTIFACTS[m.artifact];
@@ -1796,10 +1928,27 @@ function rdTurn(prompt, ask) {
         count: F ? (F.ripples.length
           ? `${F.ripples.length} knock-on${F.ripples.length === 1 ? '' : 's'}` : 'nothing else') : '' },
     ], (m) => {
-      m.text = rdSay(doc, pb, F)
+      /* the sentences in the guide that were never positions. They
+         have been carried this whole way to be said once, here: they
+         are things the lawyer must do, and a redline cannot do them. */
+      const rules = (pb.clauses || []).flatMap(c => (c.process || [])
+        .map(t => ({ topic: c.topic, text: t })));
+      /* the file is named once, at the end. Three sentences that each
+         open with the same forty-character filename read like a form
+         letter, and the reader stops at the second one. */
+      const gapSay = (F?.noRung || []).length
+        ? ` The guide also asks for ${F.noRung.map(t => t.toLowerCase()).join(' and ')}`
+          + `, and the agreement says nothing about ${F.noRung.length === 1 ? 'it' : 'them'}. `
+          + 'There is no text to mark up there \u2014 it is a clause to add, if you want it.'
+        : '';
+      m.text = rdSay(doc, pb, F) + gapSay
+        + (rules.length ? ` It sets ${rules.length === 1
+            ? 'one rule that is for you rather than for the contract'
+            : rules.length + ' rules that are for you rather than for the contract'}: `
+            + rules.map(r => r.text.replace(/\.$/, '')).join('; ') + '.' : '')
         /* D4: nothing is saved without a person doing it, so this is
            an offer in words and a button, not a quiet write */
-        + (pb.adhoc ? ` The ladder came out of \u201c${pb.file}\u201d \u2014 it is not one of your `
+        + (pb.adhoc ? ` This ladder came out of \u201c${pb.file}\u201d \u2014 it is not one of your `
             + 'playbooks yet.' : '');
       if (pb.adhoc) m.keepPb = pb;
       m.artifact = rdDoc(doc, pb, review, F?.push);
@@ -1831,8 +1980,12 @@ function rdMapping(F, pb, fix) {
     if (!byTopic.has(k)) byTopic.set(k, []);
     byTopic.get(k).push(c);
   }
-  const rungs = (typeof rdPlaybooks === 'function' ? rdPlaybooks() : [])
-    .find(b => b.id === (A.playbook?.id || pb.id))?.clauses || [];
+  /* the ladder this pairing is against: the one read out of the file
+     when there is one, and the seeded playbook otherwise */
+  const lad = rdLadderById(pb.id) || rdLadderById(A.playbook?.id);
+  const rungs = lad?.clauses || [];
+  const loose = !!lad?.fromGuide || lad?.builtFrom === 'prose';
+  const docs = (A.clauses || []).filter(c => c.topic && c.status !== 'none');
 
   let none = 0, many = 0;
   const claimed = new Set();
@@ -1840,12 +1993,24 @@ function rdMapping(F, pb, fix) {
     /* a correction wins over the reading: the person looking at the
        document knows it better than the match did */
     const over = fix && fix[r.topic];
-    const cs = over ? over.map(n => byN.get(n)).filter(Boolean)
+    let cs = over ? over.map(n => byN.get(n)).filter(Boolean)
       : (byTopic.get(r.topic.trim().toLowerCase()) || []);
+    let near = 0;
+    /* the guide's words are not the agreement's words, so where the
+       string misses, the meaning is tried — and the result says it
+       was a near match rather than passing it off as a hit */
+    if (!over && !cs.length && loose) {
+      let best = 0, pick = null;
+      for (const c of docs) {
+        const sc = rdTopicScore(r.topic, c.topic) || rdTopicScore(r.topic, c.heading);
+        if (sc > best) { best = sc; pick = c; }
+      }
+      if (pick && best >= .6) { cs = [pick]; near = best; }
+    }
     for (const c of cs) claimed.add(c.n);
     if (!cs.length) none += 1;
     if (cs.length > 1) many += 1;
-    return { topic: r.topic, clauses: cs };
+    return { topic: r.topic, clauses: cs, near };
   });
 
   /* what the document holds that no rung now claims — recomputed, so
