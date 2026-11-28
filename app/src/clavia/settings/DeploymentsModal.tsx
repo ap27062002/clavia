@@ -823,9 +823,11 @@ function TokenForm({ held, onSave }: { held: boolean; onSave: (botToken: string,
   const [sending, setSending] = useState(false)
   const b = bot.trim()
   const u = user.trim()
-  const wrong = b && !b.startsWith('xoxb-') ? DEPLOY_TEXT.step3.botWrong : u && !u.startsWith('xoxp-') ? DEPLOY_TEXT.step3.userWrong : ''
+  // each box is checked on its own: two wrong tokens show two messages, each under its own box
+  const botWrong = !!b && !b.startsWith('xoxb-')
+  const userWrong = !!u && !u.startsWith('xoxp-')
+  const wrong = botWrong || userWrong
   const filled = !!b && !!u
-  const showWrong = tried && !!wrong
   const save = async () => {
     if (wrong) {
       setTried(true)
@@ -841,33 +843,41 @@ function TokenForm({ held, onSave }: { held: boolean; onSave: (botToken: string,
       setSending(false)
     }
   }
-  const field = (id: string, label: string, value: string, set: (v: string) => void, placeholder: string, hint: string, bad: boolean) => (
-    <div className="dp-field">
-      <label className="dp-label" htmlFor={id}>
-        {label}
-      </label>
-      <input
-        id={id}
-        className="dp-input dp-input--plain"
-        type="password"
-        autoComplete="off"
-        spellCheck={false}
-        autoCapitalize="off"
-        autoCorrect="off"
-        placeholder={placeholder}
-        value={value}
-        aria-invalid={bad || undefined}
-        aria-describedby={`${id}-hint`}
-        onChange={(e) => {
-          set(e.target.value)
-          setTried(false)
-        }}
-      />
-      <span className="dp-hint" id={`${id}-hint`}>
-        {hint}
-      </span>
-    </div>
-  )
+  const field = (id: string, label: string, value: string, set: (v: string) => void, placeholder: string, hint: string, error: string) => {
+    const bad = tried && !!error
+    return (
+      <div className="dp-field">
+        <label className="dp-label" htmlFor={id}>
+          {label}
+        </label>
+        <input
+          id={id}
+          className="dp-input dp-input--plain"
+          type="password"
+          autoComplete="off"
+          spellCheck={false}
+          autoCapitalize="off"
+          autoCorrect="off"
+          placeholder={placeholder}
+          value={value}
+          aria-invalid={bad || undefined}
+          aria-describedby={bad ? `${id}-hint ${id}-error` : `${id}-hint`}
+          onChange={(e) => {
+            set(e.target.value)
+            setTried(false)
+          }}
+        />
+        <span className="dp-hint" id={`${id}-hint`}>
+          {hint}
+        </span>
+        {bad && (
+          <p className="dp-error" role="alert" id={`${id}-error`}>
+            {error}
+          </p>
+        )}
+      </div>
+    )
+  }
   return (
     <form
       className="dp-tokens"
@@ -877,13 +887,8 @@ function TokenForm({ held, onSave }: { held: boolean; onSave: (botToken: string,
         if (filled && !held && !sending) void save()
       }}
     >
-      {field('dp-bot-token', DEPLOY_TEXT.step3.bot, bot, setBot, 'xoxb-…', DEPLOY_TEXT.step3.botHint, showWrong && wrong === DEPLOY_TEXT.step3.botWrong)}
-      {field('dp-user-token', DEPLOY_TEXT.step3.user, user, setUser, 'xoxp-…', DEPLOY_TEXT.step3.userHint, showWrong && wrong === DEPLOY_TEXT.step3.userWrong)}
-      {showWrong && (
-        <p className="dp-error" role="alert">
-          {wrong}
-        </p>
-      )}
+      {field('dp-bot-token', DEPLOY_TEXT.step3.bot, bot, setBot, 'xoxb-…', DEPLOY_TEXT.step3.botHint, botWrong ? DEPLOY_TEXT.step3.botWrong : '')}
+      {field('dp-user-token', DEPLOY_TEXT.step3.user, user, setUser, 'xoxp-…', DEPLOY_TEXT.step3.userHint, userWrong ? DEPLOY_TEXT.step3.userWrong : '')}
       <div className="dp-acts dp-acts--tight">
         <button className="dp-primary" type="submit" disabled={!filled || held || sending}>
           {DEPLOY_TEXT.step3.save}

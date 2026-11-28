@@ -7,7 +7,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 - Inventory: `prd-work/inventory.json`
 - Made: 2026-11-02T21:26:38Z
 
-**545 confirmed, 0 still to check, 489 dropped.**
+**546 confirmed, 0 still to check, 489 dropped.**
 
 ## Counts
 
@@ -15,14 +15,14 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 |---|---|
 | privacy | 10 |
 | part-way | 1 |
-| normal | 534 |
+| normal | 535 |
 
 | kind | rows |
 |---|---|
 | missing-action | 93 |
 | marked-not-built | 14 |
 | missing-screen-control | 63 |
-| rule-differs | 332 |
+| rule-differs | 333 |
 | privacy | 1 |
 | access | 24 |
 | stale-code | 9 |
@@ -384,6 +384,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | slice.settings-connectors-real-state | 2 |
 | slice.settings-skills-search-escape | 1 |
 | slice.share-playbook-dialog-copy-link | 1 |
+| slice.slack-token-messages-under-own-box | 1 |
 | slice.split-clause-section-numbers | 1 |
 | slice.upload-card-show-progress-ring | 1 |
 | slice.word-ask-chat-per-document | 1 |
@@ -394,7 +395,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | part-2-playbooks | 84 |
 | part-4-requests | 209 |
 | part-6-vault | 99 |
-| part-9-settings | 20 |
+| part-9-settings | 21 |
 | screens | 54 |
 | unplaced | 1 |
 
@@ -419,7 +420,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 |---|---|---|---|---|---|---|
 | rule-differs:legal-request.r.a-fully-signed-request-moves-itself | rule-differs | legal-request.r.a-fully-signed-request-moves-itself | [decided] When every document is signed, the request moves itself to Signed and leaves the dashboard: When the last document on a request that needs signing is signed, the system shall move the request to Signed itself, with nobody pressing anything. | The highest saved signing run (Signing v18) never moves the status to done: on the last signature it keeps the S-30 branch (status picks only signature, waiting or negotiation) and writes the Activity line 'everything on this request is signed: mark it completed when you are ready'. LB-838 says the live tenant already moves it; if so, the repo export of that version is missing and is owed in the slice's PR. | be:entities/WORKFLOW_DEFINITION/6addd56ffabd1f57db884308_18.json "String k = outN == n ? 'signature'" | slice.legal-request-signed-moves-itself |
 
-## Confirmed: normal (534)
+## Confirmed: normal (535)
 
 | id | kind | book id | target says | code does | source | slice |
 |---|---|---|---|---|---|---|
@@ -896,6 +897,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | rule-differs:legal-intake-settings.connect-slack.r.one-deployment-per-channel | rule-differs | legal-intake-settings.connect-slack.r.one-deployment-per-channel | One deployment of Clavia per channel: if Slack already has a deployment of Clavia (made from the app, made on the platform as QA's Clavia Slack was, or made by another legal admin or a retry at the same moment), never leave two listeners on one workspace, which would answer every ask twice. The same holds for one mailbox (legal-intake-settings.connect-gmail-mailbox.r.one-deployment-per-mailbox). | The only guard is in the browser: connectChannel reads the deployment records with a search (findLiveDeployment) and then deploys if none is live. Nothing on the platform holds the second deploy back, so two legal admins, or two tabs, that press connect at the same moment both read no live record and both deploy, leaving two listeners on one workspace or mailbox. The read is a search as the signed-in admin, so it also finds only records that admin's search returns. | fe:data/channelDeploy.ts "const existing = await findLiveDeployment(channel)" | slice.legal-intake-settings-channel-deploy |
 | rule-differs:legal-intake-settings.legal-intake-create-request.r.a-request-legal-raises-is-theirs-at-once | rule-differs | legal-intake-settings.legal-intake-create-request.r.a-request-legal-raises-is-theirs-at-once | [decided] a request somebody on the Legal team raises is stored with them as its owner, whoever the submitter is, and no routing rule picks an owner for it (pm:answers.md, Atlas LB-867) | every request was routed: the gated Create Request always called Route Request, and the owner came only from a rule's assign_to, so a lawyer's own request could wait in Unassigned | be:6ae307518ca2527ac1dab5bb "Stored cleanly, so route it?" | slice.lb-867-legal-raises-its-own |
 | rule-differs:legal-intake-settings.legal-intake-create-request.r.what-else-a-legal-raised-request-gets-from-routing | rule-differs | legal-intake-settings.legal-intake-create-request.r.what-else-a-legal-raised-request-gets-from-routing | [decided] no routing rule runs over a request legal raised: no due date, handling or rule name from a rule, no routing line, no triaged mark (pm:answers.md, Atlas LB-867) | Route Request wrote the matched rule's handling, due date, rule name and triaged on every request | be:6ae3110f56c6807dc1e6dbdf "triaged && !onPurpose" | slice.lb-867-legal-raises-its-own |
+| rule-differs:screen.deployments.slack-tokens.each-message-under-its-box | rule-differs | screen.deployments.slack-tokens | Bot token and User token, each with its hint; The bot token should start with xoxb- and The user token should start with xoxp- | Save tokens with both tokens wrong shows only the bot message, as one line under the User token box; the User token box is not marked wrong (Atlas LB-1200, QA run 2026-11-28) | fe:clavia/settings/DeploymentsModal.tsx "const wrong = b && !b.startsWith('xoxb-') ? DEPLOY_TEXT.step3.botWrong : u && !u.startsWith('xoxp-') ? DEPLOY_TEXT.step3.userWrong : ''" | slice.slack-token-messages-under-own-box |
 | rule-differs:screen.settings.a-page-not-a-modal | rule-differs | screen.settings | Settings is a modal over the page the person was on, with six tabs, General, Usage, Memory, Connectors, Skills and Get App & Extension, laid out as the enterprise chat app lays out its Settings; every control is drawn, none does anything yet, and nothing is saved (Atlas LB-780) | Settings is its own page at /settings, with a side list of General and Members, Channels, Request details and Routing rules, and Connectors with a page per connector | fe:App.tsx "/settings/*" | slice.lb-780-settings-modal |
 | rule-differs:screen.settings.connectors-connect.does-nothing | rule-differs | screen.settings.connectors-connect | Connect shows only on SharePoint, when the person has no active SharePoint connection of their own, and opens the platform's connect page (as on the + menu, Atlas LB-478); Outlook and DocuSign have no button | Connect shows on Outlook, SharePoint and DocuSign and does nothing | fe:clavia/settings/SettingsTabs.tsx "{ name: 'DocuSign', icon: 'docusign' }," | slice.settings-connectors-real-state |
 | rule-differs:screen.settings.connectors-connected.always-on | rule-differs | screen.settings.connectors-connected | Connectors has three rows, Outlook, SharePoint and DocuSign; a row shows Connected only when its connection is really there: the organization's Outlook or DocuSign connection the settings row names, active, or the person's own active SharePoint connection. Outlook and DocuSign not connected read Not connected with Ask your admin to set this up. | the first row, Microsoft SharePoint Graph, is drawn as connected whatever the workspace holds, and no other row reads any connection | fe:clavia/settings/SettingsTabs.tsx "Access SharePoint data via Microsoft Graph." | slice.settings-connectors-real-state |

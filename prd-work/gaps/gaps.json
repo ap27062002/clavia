@@ -16590,6 +16590,24 @@
    "keep_near": ""
   },
   {
+   "id": "rule-differs:screen.deployments.slack-tokens.each-message-under-its-box",
+   "kind": "rule-differs",
+   "book_id": "screen.deployments.slack-tokens",
+   "part": "part-9-settings",
+   "target_says": "Bot token and User token, each with its hint; The bot token should start with xoxb- and The user token should start with xoxp-",
+   "code_does": "Save tokens with both tokens wrong shows only the bot message, as one line under the User token box; the User token box is not marked wrong (Atlas LB-1200, QA run 2026-11-28)",
+   "source": "fe:clavia/settings/DeploymentsModal.tsx \"const wrong = b && !b.startsWith('xoxb-') ? DEPLOY_TEXT.step3.botWrong : u && !u.startsWith('xoxp-') ? DEPLOY_TEXT.step3.userWrong : ''\"",
+   "severity": "normal",
+   "slice": "slice.slack-token-messages-under-own-box",
+   "feature": "feat.intake-channels.scope.four-channels",
+   "level": "",
+   "status": "confirmed",
+   "reason": "read on origin/main: TokenForm picks one message for both boxes and draws it after the second box; the QA run saw the same on QA",
+   "found_by": "lb-qa-run 2026-11-28 (qa.flow.intake-channels.token-prefix-is-checked)",
+   "hint": "",
+   "keep_near": ""
+  },
+  {
    "id": "rule-differs:screen.settings.a-page-not-a-modal",
    "kind": "rule-differs",
    "book_id": "screen.settings",
