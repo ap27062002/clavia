@@ -2128,6 +2128,24 @@
    "keep_near": ""
   },
   {
+   "id": "access:screen.rail.row-rename.commenter-offered-rename",
+   "kind": "access",
+   "book_id": "screen.rail.row-rename",
+   "part": "part-1-chat",
+   "target_says": "each control follows the right it needs: Rename EDIT, Delete DELETE, so a Commenter reads and comments and does nothing else (chat-thread.r.only-the-starter-may-read-it)",
+   "code_does": "the rail and History row menus offer Rename when the list's userPermissions holds EDIT, and the app-wide role gives every user EDIT on every chat, so a Commenter was offered Rename and the rename saved (Atlas LB-1260, QA run 2026-11-28)",
+   "source": "fe:clavia/history/chatRowActions.tsx \"...(mayDo(row, 'EDIT') ? [{ label: 'Rename', icon: 'rename' as const, run: () => setRenaming(row) }] : []),\"",
+   "severity": "normal",
+   "slice": "slice.chat-row-menu-follows-the-grant",
+   "feature": "feat.chat-threads.scope.rename",
+   "level": "",
+   "status": "confirmed",
+   "reason": "read on origin/main 2026-11-28: the chat header follows the person's own grant (caseAccessOf), the row menu followed only the merged list rights (mayDo)",
+   "found_by": "lb-qa-run 2026-11-28 (qa.access.chat-threads.who-may-commenter-cannot-rename-or-delete)",
+   "hint": "",
+   "keep_near": ""
+  },
+  {
    "id": "missing-action:canvas.copy-or-show-a-clean-copy",
    "kind": "missing-action",
    "book_id": "canvas.copy-or-show-a-clean-copy",

@@ -7,7 +7,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 - Inventory: `prd-work/inventory.json`
 - Made: 2026-11-02T21:26:38Z
 
-**548 confirmed, 0 still to check, 489 dropped.**
+**549 confirmed, 0 still to check, 489 dropped.**
 
 ## Counts
 
@@ -15,7 +15,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 |---|---|
 | privacy | 10 |
 | part-way | 1 |
-| normal | 537 |
+| normal | 538 |
 
 | kind | rows |
 |---|---|
@@ -24,7 +24,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | missing-screen-control | 63 |
 | rule-differs | 335 |
 | privacy | 1 |
-| access | 24 |
+| access | 25 |
 | stale-code | 9 |
 | missing-automation-file | 1 |
 | sibling-differs | 8 |
@@ -63,6 +63,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | slice.chat-canvas-narrow-widths | 2 |
 | slice.chat-flows-two-prefixes-are-not-flows-control-places | 1 |
 | slice.chat-link-needs-a-grant | 1 |
+| slice.chat-row-menu-follows-the-grant | 1 |
 | slice.chat-sent-files-viewer | 1 |
 | slice.chat-thread-build-a-deal-review-pack | 1 |
 | slice.chat-thread-build-a-renewal-calendar | 1 |
@@ -392,7 +393,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 
 | part | rows |
 |---|---|
-| part-1-chat | 78 |
+| part-1-chat | 79 |
 | part-2-playbooks | 84 |
 | part-4-requests | 209 |
 | part-6-vault | 99 |
@@ -421,10 +422,11 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 |---|---|---|---|---|---|---|
 | rule-differs:legal-request.r.a-fully-signed-request-moves-itself | rule-differs | legal-request.r.a-fully-signed-request-moves-itself | [decided] When every document is signed, the request moves itself to Signed and leaves the dashboard: When the last document on a request that needs signing is signed, the system shall move the request to Signed itself, with nobody pressing anything. | The highest saved signing run (Signing v18) never moves the status to done: on the last signature it keeps the S-30 branch (status picks only signature, waiting or negotiation) and writes the Activity line 'everything on this request is signed: mark it completed when you are ready'. LB-838 says the live tenant already moves it; if so, the repo export of that version is missing and is owed in the slice's PR. | be:entities/WORKFLOW_DEFINITION/6addd56ffabd1f57db884308_18.json "String k = outN == n ? 'signature'" | slice.legal-request-signed-moves-itself |
 
-## Confirmed: normal (537)
+## Confirmed: normal (538)
 
 | id | kind | book id | target says | code does | source | slice |
 |---|---|---|---|---|---|---|
+| access:screen.rail.row-rename.commenter-offered-rename | access | screen.rail.row-rename | each control follows the right it needs: Rename EDIT, Delete DELETE, so a Commenter reads and comments and does nothing else (chat-thread.r.only-the-starter-may-read-it) | the rail and History row menus offer Rename when the list's userPermissions holds EDIT, and the app-wide role gives every user EDIT on every chat, so a Commenter was offered Rename and the rename saved (Atlas LB-1260, QA run 2026-11-28) | fe:clavia/history/chatRowActions.tsx "...(mayDo(row, 'EDIT') ? [{ label: 'Rename', icon: 'rename' as const, run: () => setRenaming(row) }] : [])," | slice.chat-row-menu-follows-the-grant |
 | missing-action:canvas.copy-or-show-a-clean-copy | missing-action | canvas.copy-or-show-a-clean-copy | Copy the clean draft or the issues summary, or show the clean copy, from the editor's More menu. Not built yet (`ours: no-code-yet`). Started from: screen.document-editor.more-copy-clean-draft, screen.document-editor.more-copy-issues-summary, screen.document-editor.more-show-clean-copy. | No panel beside the chat shows a document a chat job made, so there is no editor More menu with Copy clean draft, Copy issues summary or Show clean copy. The only document beside a chat is a request's own document, shown view-only by default. | fe:clavia/artifact/viewers/RequestDocumentArtifact.tsx "VIEW ONLY FOR NOW" | slice.canvas-copy-or-show-a-clean-copy |
 | missing-action:canvas.export-a-document | missing-action | canvas.export-a-document | Export a document from the editor, as Word with or without its tracked changes, or as PDF. Not built yet (`ours: no-code-yet`). Started from: screen.document-editor.export-word-tracked, screen.document-editor.export-word-clean, screen.document-editor.export-pdf. | The only way a document leaves the panel beside a chat is Download of a request document's newest Word file, or its signed PDF. No Export menu offers Word with tracked changes, clean Word or PDF for a document a chat job made. | fe:clavia/artifact/viewers/RequestDocumentArtifact.tsx "'Download signed PDF' : 'Download'" | slice.canvas-export-a-document |
 | missing-action:canvas.lay-out-the-chat-and-the-panel | missing-action | canvas.lay-out-the-chat-and-the-panel | Lay out the chat and the panel: the chat narrows, the panel expands to the full width or closes. Not built yet (`ours: no-code-yet`). Started from: screen.output-panel.expand, screen.output-panel.close. | The one panel beside a chat today is the playbook and request canvas: it takes 70% and leaves the chat at least 360 px, with no 520 px ceiling. No output panel opens with the chat at 38%, and nothing makes the panel a full-screen sheet below 960 px. | fe:clavia/clavia.css "--artifact-w: min(70%, calc(100% - 360px));" | slice.canvas-lay-out-the-chat-and-the-panel |
