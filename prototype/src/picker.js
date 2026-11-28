@@ -284,94 +284,6 @@ function pkServiceWindow(source, onAdd) {
   qEl.focus({ preventScroll: true });
 }
 
-/* ── filters, in their own context ────────────────────────────────
-   One pattern, used wherever a list is long enough to need narrowing:
-   All with the total, then a named dropdown per facet. Each dropdown
-   holds the values that facet actually has, with how many of each, so
-   the person reads "Counterparty" and gets counterparties rather than
-   reading a row of forty chips to find out what the row is.
-
-   Ticking narrows. Within a facet the ticks are "or" — two
-   counterparties means either of them. Across facets they are "and",
-   which is what people expect from a filter bar and what makes All
-   the way back out.
-
-   pkFacets(host, defs, onChange) returns { sel, paint }. `defs` is
-   [{ key, label, items: [{ v, n }] }].
------------------------------------------------------------------- */
-function pkFacets(host, defs, onChange) {
-  const sel = {};                      // key → Set of chosen values
-  for (const d of defs) {
-    sel[d.key] = new Set(d.on || []);  // what is ticked when it opens
-  }
-
-  const total = () => defs.reduce((n, d) => n, 0);
-  const anyOn = () => defs.some(d => sel[d.key].size);
-
-  const CHEV = '<svg class="pk-fchev" width="12" height="12" viewBox="0 0 24 24" fill="none" '
-    + 'stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">'
-    + '<path d="M6 9l6 6 6-6"/></svg>';
-
-  function paint(count) {
-    /* No tabs. Ticking a kind used to put a chip in the bar, which
-       made choosing a filter feel like collecting one — the ticks in
-       the dropdown already say what is on, and the button says that
-       something is. */
-    host.innerHTML = `<button type="button" class="pk-all${anyOn() ? '' : ' on'}" data-all="1">`
-      + `All<span class="pk-alln">${count}</span></button>`
-      + defs.map(d =>
-        `<span class="pk-fac" data-fac="${d.key}">`
-        + `<button type="button" class="pk-facbtn${sel[d.key].size ? ' on' : ''}" `
-        + 'aria-haspopup="menu" aria-expanded="false">'
-        + d.label + CHEV + '</button>'
-        + '<div class="pk-facmenu" role="menu" hidden></div></span>').join('');
-
-    host.querySelector('[data-all]').addEventListener('click', (e) => {
-      e.stopPropagation();
-      for (const d of defs) sel[d.key].clear();
-      onChange();
-    });
-
-    host.querySelectorAll('.pk-fac').forEach((wrap) => {
-      const d = defs.find(x => x.key === wrap.dataset.fac);
-      const btn = wrap.querySelector('.pk-facbtn');
-      const menu = wrap.querySelector('.pk-facmenu');
-      const rows = () => menu.innerHTML = d.items.map(it =>
-        `<button type="button" class="pk-frow${sel[d.key].has(it.v) ? ' on' : ''}" data-v="${it.v}">`
-        + `<span class="pk-box${sel[d.key].has(it.v) ? ' tick' : ''}" aria-hidden="true"></span>`
-        + `<span class="pk-fn">${it.v}</span><span class="pk-fc">${it.n}</span></button>`).join('');
-      const open = (on) => {
-        /* only one facet open at a time — two panels over a list is a
-           list you cannot see */
-        host.querySelectorAll('.pk-facmenu').forEach(m => { if (m !== menu) m.hidden = true; });
-        host.querySelectorAll('.pk-facbtn').forEach(b => { if (b !== btn) b.classList.remove('lit'); });
-        menu.hidden = !on;
-        btn.classList.toggle('lit', on);
-        btn.setAttribute('aria-expanded', String(on));
-        if (!on) return;
-        rows();
-        menu.querySelectorAll('[data-v]').forEach(b => b.addEventListener('click', (e) => {
-          e.stopPropagation();
-          const v = b.dataset.v;
-          if (sel[d.key].has(v)) sel[d.key].delete(v); else sel[d.key].add(v);
-          onChange();                    // repaints the bar and the list
-        }));
-      };
-      btn.addEventListener('click', (e) => { e.stopPropagation(); open(menu.hidden); });
-      menu.addEventListener('click', (e) => e.stopPropagation());
-    });
-  }
-
-  /* a click anywhere else closes whichever facet is open */
-  host.addEventListener('click', (e) => e.stopPropagation());
-  const shut = () => {
-    host.querySelectorAll('.pk-facmenu').forEach(m => m.hidden = true);
-    host.querySelectorAll('.pk-facbtn').forEach(b => b.classList.remove('lit'));
-  };
-
-  return { sel, paint, shut, on: (key, v) => sel[key].has(v), any: anyOn };
-}
-
 /* ── the repository ───────────────────────────────────────────────
    Ours, so it is not anybody's product: it is the assistant's own way
    of finding a document. Search at the top where the hand lands, the
@@ -380,20 +292,6 @@ function pkFacets(host, defs, onChange) {
    of key caps along the bottom is read once and then becomes
    furniture.
 ------------------------------------------------------------------ */
-
-/* every kind of paper and every counterparty the vault actually holds,
-   each with how many — the count is what tells you whether a value is
-   worth ticking before you tick it */
-function pkRepoFacets() {
-  const rows = pkRepoRows();
-  const tally = (get) => {
-    const m = new Map();
-    for (const r of rows) { const v = get(r); if (v) m.set(v, (m.get(v) || 0) + 1); }
-    return [...m.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
-      .map(([v, n]) => ({ v, n }));
-  };
-  return { type: tally(r => r.w), party: tally(r => r.d) };
-}
 
 function pkRepoWindow(onAdd) {
   let q = '';
@@ -420,58 +318,136 @@ function pkRepoWindow(onAdd) {
   const qEl = dim.querySelector('.pk-q');
   const barEl = dim.querySelector('.pk-bar');
 
-  const facetDefs = () => {
-    const f = pkRepoFacets();
-    return [
-      { key: 'party', label: 'Counterparty', items: f.party },
-      { key: 'type', label: 'Type', items: f.type },
-    ];
-  };
-  const bar = pkFacets(barEl, facetDefs(), () => { cur = 0; redraw(); });
+  /* ── the tabs ─────────────────────────────────────────────
+     All is a sample: a few of the counterparties you have been in
+     lately, then a few of the kinds of paper, each under its own
+     name. The two tabs beside it open the whole of one or the other,
+     every counterparty or every type, still grouped. The same
+     document can stand under both a counterparty and a type, which
+     is what those two words are — two ways of asking for the same
+     shelf, not two halves of it. */
+  const ALL_GROUPS = 3;          // how many names All shows per tab
+  const ALL_PER_GROUP = 3;       // and how many documents under each
+  let TAB = null;                // null = All, else 'party' | 'type'
 
-  function rows() {
-    let all = pkRepoRows();
-    if (bar.sel.party.size) all = all.filter(r => bar.sel.party.has(r.d));
-    if (bar.sel.type.size) all = all.filter(r => bar.sel.type.has(r.w));
-    if (!q) return all;
-    const needle = q.toLowerCase();
-    return all.filter(r => (r.n + ' ' + r.d + ' ' + r.w).toLowerCase().includes(needle));
+  const FACETS = [
+    { key: 'party', label: 'Counterparty', of: (r) => r.d },
+    { key: 'type', label: 'Type', of: (r) => r.w },
+  ];
+
+  /* the values of one facet, most-seen first, each with its rows */
+  function shelves(key) {
+    const f = FACETS.find(x => x.key === key);
+    const m = new Map();
+    for (const r of pkRepoRows()) {
+      const v = f.of(r);
+      if (!v) continue;
+      if (!m.has(v)) m.set(v, []);
+      m.get(v).push(r);
+    }
+    return [...m.entries()].map(([v, rs]) => ({ v, rs }))
+      .sort((a, b) => b.rs.length - a.rs.length || a.v.localeCompare(b.v));
   }
 
-  function redraw() { bar.paint(pkRepoRows().length); paint(); }
+  const bar = {
+    paint() {
+      const total = pkRepoRows().length;
+      barEl.setAttribute('role', 'tablist');
+      barEl.innerHTML = [{ key: null, label: 'All', n: total },
+        ...FACETS.map(f => ({ key: f.key, label: f.label, n: shelves(f.key).length }))]
+        .map(t => {
+          const on = t.key === TAB;
+          return `<button type="button" role="tab" aria-selected="${on}" `
+            + `class="pk-tabb${on ? ' on' : ''}" data-t="${t.key || ''}">`
+            + `${t.label}<span class="pk-alln">${t.n}</span></button>`;
+        }).join('');
+      barEl.querySelectorAll('[data-t]').forEach(b => b.addEventListener('click', (e) => {
+        e.stopPropagation(); TAB = b.dataset.t || null; cur = 0; redraw();
+      }));
+    },
+    shut() {},
+  };
+
+  /* what the list shows, as [{ head, rows }] */
+  function groups() {
+    if (q) {
+      const needle = q.toLowerCase();
+      const hit = pkRepoRows()
+        .filter(r => (r.n + ' ' + r.d + ' ' + r.w).toLowerCase().includes(needle));
+      return hit.length ? [{ head: null, rows: hit }] : [];
+    }
+    if (TAB) return shelves(TAB).map(g => ({ head: g.v, rows: g.rs }));
+    return FACETS.flatMap(f => shelves(f.key).slice(0, ALL_GROUPS)
+      .map(g => ({ head: g.v, rows: g.rs.slice(0, ALL_PER_GROUP) })));
+  }
+  /* the flat run of them, which is what the arrow keys walk */
+  function rows() { return groups().flatMap(g => g.rows); }
+
+  function redraw() { bar.paint(); paint(); }
 
   function paint() {
+    const gs = groups();
     const rs = rows();
     cur = Math.max(0, Math.min(cur, rs.length - 1));
     if (!rs.length) {
       list.innerHTML = `<p class="pk-empty">${q
         ? 'Nothing in the repository matches “' + q + '”.'
-        : 'Nothing matches those filters.'}</p>`;
+        : 'Nothing in the repository yet.'}</p>`;
       return;
     }
-    list.innerHTML = `<p class="pk-sec">${q ? 'Results' : bar.any() ? 'Filtered' : 'All documents'}`
-      + `<span class="pk-secn">${rs.length}</span></p>`
-      + rs.map((r, i) =>
-        `<button type="button" role="option" data-i="${i}"
+    let i = -1;
+    /* the whole shelf in one press. The box is on the left, in the
+       same column as the documents' own, and it carries a dash
+       rather than a tick: a dash says "these, as a group", where a
+       tick would read as one more document. */
+    const headBox = (g, gi) => {
+      const on = g.rows.filter(r => chosen.has(r.n)).length;
+      return `<button type="button" class="pk-ghead" data-g="${gi}" `
+        + `aria-pressed="${on === g.rows.length}" `
+        + `aria-label="Select everything under ${g.head || 'Results'}">`
+        + `<span class="pk-box${on ? ' dash' : ''}" aria-hidden="true"></span>`
+        + `<span class="pk-grp">${g.head || 'Results'}`
+        + `<span class="pk-grpn">${g.rows.length}</span></span></button>`;
+    };
+    list.innerHTML = gs.map((g, gi) => headBox(g, gi)
+      + g.rows.map((r) => {
+        i += 1;
+        return `<button type="button" role="option" data-i="${i}"
                  aria-selected="${chosen.has(r.n) ? 'true' : 'false'}"
                  class="pk-row${chosen.has(r.n) ? ' on' : ''}${i === cur ? ' at' : ''}">
            <span class="pk-box${chosen.has(r.n) ? ' tick' : ''}" aria-hidden="true"></span>
            <span class="pk-n">${r.n}</span>
            ${pkFileMark(r.t)}
-         </button>`).join('');
+         </button>`;
+      }).join('')).join('');
     list.querySelectorAll('[data-i]').forEach(b => b.addEventListener('click', () => {
       cur = +b.dataset.i; pick(rows()[cur]); paint();
+    }));
+    /* press it once and the shelf is in; press it again and it is
+       out, which is the only behaviour that makes a press undoable */
+    list.querySelectorAll('[data-g]').forEach(b => b.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const g = gs[+b.dataset.g];
+      const all = g.rows.every(r => chosen.has(r.n));
+      for (const r of g.rows) { if (all) chosen.delete(r.n); else take(r); }
+      tally(); paint();
     }));
     list.querySelector('.at')?.scrollIntoView({ block: 'nearest' });
   }
 
-  function pick(r) {
-    if (!r) return;
-    if (chosen.has(r.n)) chosen.delete(r.n);
-    else chosen.set(r.n, { name: r.n, meta: [r.d, r.w].filter(Boolean).join(' · '), source: 'repository' });
+  const take = (r) => chosen.set(r.n,
+    { name: r.n, meta: [r.d, r.w].filter(Boolean).join(' · '), source: 'repository' });
+
+  function tally() {
     const n = chosen.size;
     addBt.disabled = !n;
     addBt.textContent = n > 1 ? 'Add ' + n + ' to chat' : 'Add to chat';
+  }
+
+  function pick(r) {
+    if (!r) return;
+    if (chosen.has(r.n)) chosen.delete(r.n); else take(r);
+    tally();
   }
 
   ui.key = (e) => {
@@ -608,8 +584,7 @@ function pkSourceRows() {
 let PK_SRC_ON = [];
 
 function openSourcePicker(onDone, startKinds) {
-  const all = pkSourceRows();
-  const kinds = PK_SRC_KINDS.filter(k => all.some(r => r.k === k.k));
+  let all = pkSourceRows();
   let q = '';
   let cur = 0;
   const chosen = new Map(PK_SRC_ON.map(s => [s.n, s]));
@@ -634,65 +609,110 @@ function openSourcePicker(onDone, startKinds) {
   const qEl = dim.querySelector('.pk-q');
   const barEl = dim.querySelector('.pk-bar');
 
-  /* the same filter bar the repository has: All, then one named
-     dropdown. There is a single facet here — what kind of thing it
-     is — and it is better as a dropdown of eleven words than as
-     eleven chips across the top. */
-  /* It opens on the two kinds this team reaches for most, rather than
-     on everything: a window that starts filtered shows what the
-     filters are for, and All is one press away. */
-  /* opened from a heading in the @ menu, it opens on that heading */
-  const START = (Array.isArray(startKinds) && startKinds.length ? startKinds : ['Playbooks', 'Templates'])
-    .filter(l => kinds.some(k => k.label === l));
-  const bar = pkFacets(barEl, [{
-    key: 'kind', label: 'Kind',
-    items: kinds.map(k => ({ v: k.label, n: all.filter(r => r.k === k.k).length })),
-    marks: Object.fromEntries(kinds.map(k => [k.label, k.i])),
-    on: START,
-  }], () => { cur = 0; redraw(); });
-  const kindOf = (label) => (kinds.find(k => k.label === label) || {}).k;
+  /* ── the shelves ───────────────────────────────────────────
+     Named the way people name them, and shown as themselves rather
+     than hidden behind the word "Kind": a row that reads Playbooks,
+     Templates, Artifacts tells you what is in the window before you
+     press anything. The four artifact kinds are one shelf, because
+     nobody asks for a presentation or a sheet — they ask what
+     artifacts there are. */
+  const GROUPS = [
+    { label: 'Web', ks: ['web'] },
+    { label: 'Playbooks', ks: ['playbook'] },
+    { label: 'Templates', ks: ['template'] },
+    { label: 'Review tables', ks: ['review'] },
+    { label: 'Artifacts', ks: ['doc', 'deck', 'sheet', 'app'] },
+  ].map(g => ({ ...g, n: all.filter(r => g.ks.includes(r.k)).length }))
+    .filter(g => g.n);
+  /* skills, agents and projects are reached by their own doors, not
+     by this one: what the window offers is what it can read */
+  const KS = new Set(GROUPS.flatMap(g => g.ks));
+  all = all.filter(r => KS.has(r.k));
+  for (const g of GROUPS) g.n = all.filter(r => g.ks.includes(r.k)).length;
+  const groupOf = (r) => GROUPS.find(g => g.ks.includes(r.k)) || GROUPS[0];
 
-  /* All is a sample, not an inventory: a few of each kind, so the
-     window opens on something a person can read rather than on sixty
-     rows they have to scroll past. Tick a kind and you get all of it,
-     and the search looks through everything either way. */
+  /* Tabs, not filters: one shelf at a time, and All is the first of
+     them. Nobody wants Playbooks and Review tables at once — they
+     want to be looking at one shelf, or at everything — and a tab
+     says which one you are on without a count of how many ticks
+     are up. */
+  let TAB = (Array.isArray(startKinds) ? startKinds : [])
+    .find(l => GROUPS.some(g => g.label === l)) || null;
+
+  const bar = {
+    any: () => !!TAB,
+    shut: () => {},
+    paint() {
+      const tabs = [{ label: null, name: 'All', n: all.length },
+        ...GROUPS.map(g => ({ label: g.label, name: g.label, n: g.n }))];
+      barEl.setAttribute('role', 'tablist');
+      barEl.innerHTML = tabs.map(t => {
+        const on = t.label === TAB;
+        return `<button type="button" role="tab" aria-selected="${on}" `
+          + `class="pk-tabb${on ? ' on' : ''}" data-t="${t.label === null ? '' : t.label}">`
+          + `${t.name}<span class="pk-alln">${t.n}</span></button>`;
+      }).join('');
+      barEl.querySelectorAll('[data-t]').forEach(b => b.addEventListener('click', (e) => {
+        e.stopPropagation();
+        TAB = b.dataset.t || null;
+        cur = 0; redraw();
+      }));
+    },
+  };
+
+  /* All is a sample, not an inventory, and it is laid out the way the
+     @ menu lays out the same things: each shelf under its own name, a
+     few of each, every row wearing its kind's mark. Press a shelf and
+     you get all of it; the search looks through everything either way. */
   const ALL_PER_KIND = 3;
+  const grouped = () => !q;
+
   function rows() {
     const needle = q.toLowerCase();
     const match = (r) => !q || (r.n + ' ' + r.m).toLowerCase().includes(needle);
-    const on = [...bar.sel.kind].map(kindOf).filter(Boolean);
-    if (on.length) return all.filter(r => on.includes(r.k) && match(r));
     if (q) return all.filter(match);
-    const seen = new Map();
-    return all.filter((r) => {
-      const n = (seen.get(r.k) || 0);
-      if (r.k !== 'web' && n >= ALL_PER_KIND) return false;
-      seen.set(r.k, n + 1);
-      return true;
-    });
+    const show = GROUPS.filter(g => !TAB || g.label === TAB);
+    const out = [];
+    for (const g of show) {
+      const of = all.filter(r => g.ks.includes(r.k));
+      out.push(...(TAB || g.label === 'Web' ? of : of.slice(0, ALL_PER_KIND)));
+    }
+    return out;
   }
-  function redraw() { bar.paint(all.length); paint(); }
+  function redraw() { bar.paint(); paint(); }
 
   function paint() {
     const rs = rows();
     cur = Math.max(0, Math.min(cur, rs.length - 1));
     if (!rs.length) {
-      list.innerHTML = `<p class="pk-empty">Nothing here matches “${q}”.</p>`;
+      list.innerHTML = `<p class="pk-empty">Nothing here matches \u201c${q}\u201d.</p>`;
       return;
     }
-    const where = q ? 'Results' : bar.any() ? 'Filtered' : 'A few of each';
-    const n = q || bar.any() ? rs.length : all.length;
-    list.innerHTML = `<p class="pk-sec">${where}<span class="pk-secn">${n}</span></p>`
-      + rs.map((r, i) => {
-        const K = pkSrcKind(r.k);
-        return `<button type="button" role="option" data-i="${i}"
+    const byKind = grouped();
+    /* with a heading over every shelf, a count line on top of them
+       would be a second heading saying less */
+    let out = byKind ? ''
+      : `<p class="pk-sec">Results<span class="pk-secn">${rs.length}</span></p>`;
+    let last = null;
+    out += rs.map((r, i) => {
+      const K = pkSrcKind(r.k);
+      const g = groupOf(r).label;
+      /* on a tab, the tab is the heading */
+      const hd = byKind && !TAB && g !== last ? `<p class="pk-grp">${g}</p>` : '';
+      if (byKind) last = g;
+      const mark = byKind
+        ? `<svg class="pk-km" viewBox="0 0 24 24" fill="none" stroke="currentColor" `
+          + `stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${K.i || ''}</svg>`
+        : '';
+      return hd + `<button type="button" role="option" data-i="${i}"
                  aria-selected="${chosen.has(r.n) ? 'true' : 'false'}"
                  class="pk-row${chosen.has(r.n) ? ' on' : ''}${i === cur ? ' at' : ''}">
            <span class="pk-box${chosen.has(r.n) ? ' tick' : ''}" aria-hidden="true"></span>
-           <span class="pk-n">${r.n}</span>
-           <span class="pk-ft">${K.one}</span>
+           ${mark}<span class="pk-n">${r.n}</span>
+           ${byKind ? '' : `<span class="pk-ft">${K.one}</span>`}
          </button>`;
-      }).join('');
+    }).join('');
+    list.innerHTML = out;
     list.querySelectorAll('[data-i]').forEach(b => b.addEventListener('click', () => {
       cur = +b.dataset.i; pick(rows()[cur]); paint();
     }));

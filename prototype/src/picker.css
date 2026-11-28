@@ -94,20 +94,39 @@
    All with the total, then a named dropdown per facet. The same bar
    wherever a list is long enough to need narrowing. */
 .pk-bar {
-  flex: none; display: flex; align-items: center; gap: 2px;
-  padding: 2px 12px 10px; overflow: visible;
+  /* nine shelves do not fit on one line of this window, and a bar
+     that scrolls sideways hides the shelf you were looking for, so
+     it wraps */
+  flex: none; display: flex; align-items: flex-end; gap: 2px 1px; flex-wrap: wrap;
+  padding: 2px 10px 0; overflow: visible;
   border-bottom: 1px solid var(--line-soft);
 }
-.pk-all, .pk-facbtn {
+.pk-all, .pk-facbtn, .pk-tabb {
   appearance: none; background: 0; border: 0; cursor: pointer; flex: none;
   display: inline-flex; align-items: center; gap: 5px;
-  height: 30px; padding: 0 10px; border-radius: 8px;
+  height: 29px; padding: 0 9px; border-radius: 8px;
   font: inherit; font-size: 14px; color: var(--text-soft); white-space: nowrap;
   transition: background var(--fast) var(--ease), color var(--fast) var(--ease);
 }
 .pk-all:hover, .pk-facbtn:hover { background: var(--hover); color: var(--text); }
 .pk-all.on { color: var(--text); font-weight: 500; }
-.pk-facbtn.lit { color: var(--text); background: var(--tint); }
+
+/* ── the shelves, as tabs ────────────────────────────────────────
+   One at a time, and the one you are on is underlined on the rule
+   that runs under all of them — the shape every tab row has, so
+   nobody has to work out whether these add up or replace each
+   other. */
+.pk-tabb {
+  height: 34px; border-radius: 0; padding: 0 9px;
+  border-bottom: 2px solid transparent; margin-bottom: -1px;
+}
+.pk-tabb:hover { color: var(--text); }
+.pk-tabb.on { color: var(--text); font-weight: 500; border-bottom-color: var(--primary); }
+.pk-tabb.on .pk-alln { color: var(--text-soft); }
+/* while its menu is open, the tab is lit without being chosen */
+.pk-facbtn.lit { color: var(--text); }
+.pk-tabb .pk-fchev { opacity: .55; margin-left: 1px; }
+.pk-tabb.on .pk-fchev { opacity: .8; }
 .pk-alln { font-size: 12px; color: var(--text-faint); font-variant-numeric: tabular-nums; }
 
 /* What is ticked, with nothing drawn around it. A fill made the
@@ -151,8 +170,11 @@
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .pk-fc { flex: none; font-size: 11.5px; color: var(--text-faint); font-variant-numeric: tabular-nums; }
-.pk-frow .pk-box { width: 17px; height: 17px; border-radius: 4px; }
-.pk-frow .pk-box.tick::after { left: 5px; top: 1.8px; width: 4px; height: 8px; }
+/* one at a time, so the one you are on is simply the dark one — a
+   row of boxes would say you could have several */
+.pk-frow.on .pk-fn { font-weight: 500; }
+.pk-frow.on { background: var(--tint); }
+.pk-frow.on .pk-fc { color: var(--text-soft); }
 
 /* how many are on this shelf, beside its name */
 .pk-secn {
@@ -197,6 +219,14 @@
   content: ''; position: absolute; left: 5.2px; top: 2px;
   width: 4.2px; height: 8.6px; border: solid var(--on-primary);
   border-width: 0 1.8px 1.8px 0; transform: rotate(42deg);
+}
+/* a shelf that is partly or wholly in: a dash, not a tick — the
+   dash is the group's own mark, and leaves the tick to mean one
+   document */
+.pk-box.dash { background: var(--primary); border-color: var(--primary); }
+.pk-box.dash::after {
+  content: ''; position: absolute; left: 3.2px; top: 7px;
+  width: 8.6px; height: 0; border-top: 1.9px solid var(--on-primary); border-radius: 2px;
 }
 .pk-empty { margin: 20px 12px; font-size: 13.5px; color: var(--text-faint); }
 
@@ -257,7 +287,7 @@
 
 /* ── editing a prompt ────────────────────────────────────────────
    The same window the pickers use, with fields instead of a list. */
-.pe-card { max-width: 520px; height: auto; max-height: min(72vh, 520px); border-radius: 16px; }
+.pe-card { max-width: 560px; height: auto; max-height: min(78vh, 560px); border-radius: 16px; }
 .pe-head { flex: none; display: flex; align-items: center; gap: 10px; padding: 15px 15px 12px; }
 .pe-title { flex: 1; font-size: 15px; font-weight: 550; color: var(--text); }
 .pe-body {
@@ -283,7 +313,10 @@
 .pe-grow { flex: 1; min-height: 0; margin-top: 2px; }
 .pe-t { flex: 1; min-height: 140px; max-height: 240px; resize: none; line-height: 1.55; font-size: 14px; }
 .pe-note { margin: 0; font-size: 12.5px; color: var(--text-faint); }
-.pe-card .pk-foot { padding: 11px 15px; }
+.pe-card .pk-foot { padding: 12px 16px 14px; justify-content: flex-end; }
+.pe-card .pk-cancel, .pe-card .pk-add {
+  height: 31px; padding: 0 14px; font-size: 13px; border-radius: 9px;
+}
 
 /* ── Edit with AI, in the prompt editor ──────────────────────────
    The contract page's own control, inside the box it edits: a quiet
@@ -340,3 +373,146 @@
 @media (prefers-reduced-motion: reduce) {
   .pe-aipill, .pe-aipill.miss, .pe-t.fresh { animation: none; }
 }
+
+/* ── the All shelf, grouped ──────────────────────────────────────
+   The same shape the @ menu uses for the same things: each kind
+   under its own name, every row wearing its kind's mark. The
+   heading says what the rows are, so the row does not repeat it on
+   its right-hand edge. */
+.pk-grp {
+  font-family: var(--mono); font-weight: 500; font-size: 10px;
+  letter-spacing: .085em; text-transform: uppercase;
+  color: var(--text-faint); margin: 0; padding: 10px 10px 4px;
+}
+.pk-grp:first-child { padding-top: 6px; }
+
+/* the heading, now that it is a press: the box sits in the same
+   column as the documents' own, and the name reads as the heading
+   it always was */
+.pk-ghead {
+  width: 100%; appearance: none; background: 0; border: 0; cursor: pointer;
+  display: flex; align-items: center; text-align: left; font: inherit;
+  border-radius: 8px;
+}
+.pk-ghead:hover { background: var(--hover); }
+/* the name at the left, the count at the far right — against the
+   edge the documents' own right-hand column sits on, so the heading
+   spans its group rather than huddling at the start of it */
+.pk-ghead .pk-grp {
+  flex: 1; min-width: 0; display: flex; align-items: center;
+  /* the heading keeps the row's own padding, not a second lot of its
+     own, so its count lands on the column the file kinds sit in */
+  padding: 0;
+}
+.pk-ghead .pk-grpn { margin-left: auto; padding-left: 10px; }
+/* the group's box is smaller than a document's and filled rather
+   than hollow, so a heading never reads as one more row */
+.pk-ghead .pk-box {
+  width: 15px; height: 15px; border-radius: 4px;
+  border-color: transparent; background: var(--tint);
+}
+.pk-ghead:hover .pk-box { background: var(--line); }
+.pk-ghead .pk-box.dash { background: var(--primary); border-color: var(--primary); }
+.pk-ghead .pk-box.dash::after { left: 2.8px; top: 5.8px; width: 7.2px; }
+.pk-repo .pk-ghead { gap: 12px; padding: 9px 10px 5px; }
+.pk-grpn { margin-left: 7px; letter-spacing: 0; color: var(--text-faint); }
+.pk-grp + .pk-row { margin-top: 0; }
+.pk-km { width: 19px; height: 19px; flex: none; color: var(--text-faint); }
+.pk-row.on .pk-km { color: var(--primary); }
+
+/* ── are you sure ────────────────────────────────────────────────
+   A small card with one question in it. No header bar and no close
+   cross: two answers at the foot are the whole of what it offers,
+   and a third way out would only make the question look optional. */
+.cfm-card { max-width: 360px; }
+.cfm-body { padding: 16px 16px 0; }
+.cfm-title { margin: 0; font-size: 14.5px; font-weight: 550; color: var(--text); }
+.cfm-note {
+  margin: 5px 0 0; font-size: 12.8px; line-height: 1.45; color: var(--text-soft);
+}
+/* both answers at the right-hand end, where the eye finishes reading
+   the question */
+.cfm-card .pk-foot { padding: 13px 16px 15px; border-top: 0; justify-content: flex-end; }
+.cfm-card .pk-acts { gap: 4px; }
+/* a question this small does not need full-sized answers */
+.cfm-card .pk-cancel, .cfm-card .pk-add {
+  height: 29px; padding: 0 12px; font-size: 12.8px; font-weight: 500;
+  border-radius: 8px; line-height: 1;
+}
+/* the dangerous answer wears the danger, and only it is filled —
+   Cancel is a word you press, not a second button competing with it */
+.pk-add.cfm-go {
+  background: var(--danger); border-color: var(--danger); color: #fff;
+  box-shadow: 0 1px 2px rgba(20,20,19,.12);
+}
+.pk-add.cfm-go:hover { filter: brightness(.93); }
+.pk-add.cfm-go:active { filter: brightness(.88); }
+
+/* ── the prompt's name ───────────────────────────────────────────
+   The window held three bordered boxes stacked on one another, which
+   is three frames around one short form. Only the words get a box;
+   the name is a title line and sharing is a plain row, so the eye
+   has one edge to follow instead of three. */
+.pe-n {
+  appearance: none; border: 0; background: 0; padding: 2px 2px 7px;
+  font: inherit; font-size: 15.5px; font-weight: 550; color: var(--text);
+  border-bottom: 1px solid var(--line-soft);
+}
+.pe-n:focus { outline: 0; border-bottom-color: var(--accent); }
+.pe-n::placeholder { font-weight: 400; color: var(--text-faint); }
+
+/* ── who else gets it ────────────────────────────────────────────
+   One line, and a way in. Everything behind it is the publish
+   dialog's own window. */
+.pe-share { flex: none; }
+.pe-shbtn {
+  width: calc(100% + 16px); margin-left: -8px;
+  appearance: none; background: 0; border: 0; cursor: pointer;
+  display: flex; align-items: center; gap: 10px; text-align: left;
+  padding: 7px 8px; border-radius: 9px; font: inherit;
+}
+.pe-shbtn:hover { background: var(--hover); }
+.pe-shic {
+  flex: none; width: 26px; height: 26px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: var(--tint); color: var(--text-soft);
+}
+.pe-shic svg { width: 15px; height: 15px; }
+.pe-shmain { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.pe-shn { font-size: 13.4px; font-weight: 500; color: var(--text); }
+.pe-shs {
+  font-size: 12px; color: var(--text-faint);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.pe-shchev { width: 14px; height: 14px; flex: none; color: var(--text-faint); }
+
+/* the sharing screens, inside the prompt's own card ─────────────
+   Back sits where the title starts, and the footer keeps one button
+   instead of two: there is nothing to cancel on a screen that only
+   records a choice. */
+.pe-back {
+  flex: none; appearance: none; background: 0; border: 0; cursor: pointer;
+  width: 26px; height: 26px; margin-left: -4px; padding: 0;
+  display: grid; place-items: center; border-radius: 7px; color: var(--text-soft);
+}
+.pe-back[hidden] { display: none; }
+.pe-back:hover { background: var(--hover); color: var(--text); }
+/* display:flex on .pe-body beats the hidden attribute, so both
+   screens drew at once until this said otherwise */
+.pe-body[hidden], .pe-sh-screen[hidden] { display: none; }
+.pe-sh-screen { gap: 0; padding: 12px 14px 14px; }
+.pe-foot-note {
+  flex: 1; min-width: 0; font-size: 12.3px; color: var(--text-faint);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.pe-card .pk-foot { justify-content: space-between; }
+.pe-card .pk-add[hidden], .pe-card .pk-cancel[hidden] { display: none; }
+
+/* ── the card, while it is asking who ────────────────────────────
+   A list of people needs room that two fields and a box do not, so
+   the card grows into the sharing screens rather than making a
+   five-row list scroll inside a window sized for a paragraph. */
+/* the card keeps its width across the three screens — a window that
+   widens as you walk into it reads as a different window */
+.pe-card.is-sharing { max-height: min(84vh, 620px); }
+.pe-card.is-sharing .pe-sh-screen { min-height: 352px; }

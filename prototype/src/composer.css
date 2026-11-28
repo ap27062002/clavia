@@ -359,13 +359,16 @@
    state, and a line of ink runs under the box. Both are there to
    say the same thing: your words are being rewritten, now, and you
    can watch it happen. */
-/* The pencil stands at the right-hand end with Send. Whichever of
-   the two is first holds the gap, so the left-hand marks stay put
-   whether or not Save prompt is up. */
-.askbar .improve { margin-left: auto; }
-.askbar .askkeep:not([hidden]) ~ .improve { margin-left: 6px; }
-.askbar .send { margin-left: 6px; }
-.ask-mini .improve { order: 3; margin-left: auto; }
+/* The pencil stands with + and @ at the left-hand end: all three act
+   on the question before it goes. The mic takes the gap, so Send and
+   the mic keep to the right-hand end together. */
+.askbar .improve { margin-left: 2px; }
+.askbar .mic { margin-left: auto; }
+.askbar .send { margin-left: 4px; }
+/* while it is listening the mark is the app's own green, so the one
+   control that is doing something looks like it */
+.askbar .mic.on { color: var(--accent); background: var(--tint); }
+.ask-mini .improve { order: 1; }
 
 @keyframes impIn { from { opacity: 0; transform: scale(.8); } to { opacity: 1; transform: none; } }
 
@@ -468,12 +471,8 @@
    Who is answering. It sits at the right-hand end with Send,
    because it is about the answer and not about the question. */
 .mdl { position: relative; display: flex; align-items: center; }
-/* The gap belongs to whatever stands first at the right-hand end —
-   the pencil, or Save prompt when it is up. Send only ever keeps a
-   small step away from its neighbour; two auto margins in one row
-   split the space between them and left the pencil stranded in the
-   middle. */
-.askbar .send { margin-left: 6px; }
+/* The gap belongs to the mic, which is the first of the two at the
+   right-hand end. The rule that does that is up with the pencil's. */
 .mdlbtn {
   appearance: none; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
   font-family: var(--font); font-size: 13.5px; font-weight: 500; color: var(--text);
@@ -554,109 +553,61 @@
 .askfoot-mini .asklib { margin-left: 2px; }
 .ask-mini .askbar { gap: 0; }
 
-/* ── "Save prompt", beside Send ──────────────────────────────────
-   It turns up only when what is in the box is long enough to have
-   been thought about and is not already on the shelf. */
-.askkeep {
-  appearance: none; cursor: pointer; flex: none;
-  display: inline-flex; align-items: center; gap: 6px;
-  height: 30px; padding: 0 11px 0 9px; margin-left: auto;
-  border: 1px solid var(--line-strong); border-radius: var(--radius-full);
-  background: var(--surface); font: inherit; font-size: 12.8px; color: var(--text-soft);
-  animation: impIn .18s var(--ease) backwards;
-  transition: background var(--fast) var(--ease), color var(--fast) var(--ease),
-    border-color var(--fast) var(--ease);
-}
-.askkeep[hidden] { display: none; }
-.askkeep:hover { background: var(--hover); color: var(--text); border-color: var(--accent); }
-.askkeep svg { color: var(--text-faint); }
-.askkeep:hover svg { color: var(--accent); }
-/* With the offer up, it holds the gap and Send sits beside it; the
-   adjacent selector keeps matching while it is hidden, so hidden
-   hands the gap back explicitly. */
-.askbar .askkeep { margin-left: auto; }
-.askbar .askkeep[hidden] { margin-left: 0; }
-.ask-mini .askkeep { order: 3; height: 28px; font-size: 12.2px; }
-.ask-mini .askkeep + .send { order: 4; }
 
-/* ── what @ shows ────────────────────────────────────────────────
-   The search it already is, and one way through to everything, with
-   both ends staying put while the list scrolls between them. */
-.tokmenu { padding: 0; display: flex; flex-direction: column; }
-.tok-find {
-  position: sticky; top: 0; z-index: 2;
-  flex: none; display: flex; align-items: center; gap: 8px;
-  padding: 9px 11px; color: var(--text-faint); background: var(--surface);
-  border-bottom: 1px solid var(--line-soft); cursor: text;
-}
-.tok-find span { font-size: 13px; color: var(--text); }
-.tok-find span.ph { color: var(--text-faint); }
-.tokmenu .hd { padding-left: 11px; padding-right: 11px; }
-.tokmenu .none { padding-left: 11px; }
-.tokmenu .tok-all {
+
+/* ── the foot of the library ─────────────────────────────────────
+   One line of small grey words. It had icons and a row each, which
+   made a slab under the shelf as heavy as the shelf itself — and a
+   mark the size of a prompt's own made them read as two more
+   prompts. Words, in the quietest grey the menu uses. */
+.pl-foot {
   position: sticky; bottom: 0; z-index: 2;
-  flex: none; width: 100%; margin: 0; appearance: none; cursor: pointer; text-align: left;
-  background: var(--surface); border: 0; border-top: 1px solid var(--line-soft);
-  padding: 9px 11px; font: inherit; font-size: 12.5px; color: var(--text-soft);
-  border-radius: 0;
+  display: flex; align-items: center; gap: 14px;
+  padding: 7px 12px 8px; margin-top: 2px;
+  background: var(--surface); border-top: 1px solid var(--line-soft);
 }
-.tokmenu .tok-all:hover { background: var(--hover); color: var(--text); }
+.pl-fa {
+  appearance: none; background: 0; border: 0; cursor: pointer; padding: 0;
+  font: inherit; font-size: 12.3px; color: var(--text-faint); white-space: nowrap;
+  transition: color .14s var(--ease);
+}
+.pl-fa:hover { color: var(--text-soft); }
 
-@media (prefers-reduced-motion: reduce) { .askkeep { animation: none; } }
+/* ── keep this as a prompt, after it is sent ─────────────────────
+   Under your own message, aligned with it. Small grey words and a
+   cross: the same weight as everything else that is not the
+   conversation, so it reads as an aside rather than as a card the
+   thread has to make room for. */
+.keepoffer {
+  display: flex; align-items: center; gap: 2px;
+  margin-top: 7px; padding-right: 2px;
+  animation: koIn 260ms var(--ease-out) backwards;
+}
+.keepoffer-go, .keepoffer-x {
+  appearance: none; background: 0; border: 0; cursor: pointer;
+  font: inherit; font-size: 12.3px; color: var(--text-faint);
+  border-radius: 7px; transition: color .14s var(--ease), background .14s var(--ease);
+}
+.keepoffer-go { padding: 3px 7px; }
+.keepoffer-go:hover { color: var(--text-soft); background: var(--hover); }
+.keepoffer-x {
+  width: 20px; height: 20px; padding: 0; display: grid; place-items: center;
+}
+.keepoffer-x svg { width: 11px; height: 11px; }
+.keepoffer-x:hover { color: var(--text-soft); background: var(--hover); }
+@keyframes koIn { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .keepoffer { animation: none; } }
 
-/* ── the widget row ──────────────────────────────────────────────
-   Under the line: the three or four things this person reaches for
-   every day, one press each. Quiet paper chips, so a row of them
-   under the box does not compete with the box. */
-/* Two lines, whatever is on the row: 32 high, 7 between. Centred,
-   so a short second line sits under the middle of the first rather
-   than hanging off its left edge. */
-.askwid {
-  display: flex; align-items: center; justify-content: center;
-  gap: 7px; flex-wrap: wrap;
-  /* a clear step down from the line above: the widgets are a shelf
-     beside the box, not a third row of its controls */
-  margin: 20px 4px 0; max-height: 71px; overflow: hidden;
+/* ── the rewrite landing ─────────────────────────────────────────
+   The contract page's own move: the old words go, the new ones
+   arrive under a soft wash. See write() in improve.js. */
+.ask textarea.imp-out { opacity: 0; transition: opacity .16s var(--ease); }
+.ask textarea.imp-in { animation: impFade .43s var(--ease-out); }
+@keyframes impFade {
+  from { opacity: 0; background: rgba(161, 145, 100, .16); }
+  to   { opacity: 1; background: transparent; }
 }
-.askwid[hidden] { display: none; }
-.wid { position: relative; display: inline-flex; align-items: center; }
-.wid-b {
-  appearance: none; cursor: pointer;
-  display: inline-flex; align-items: center; gap: 7px;
-  height: 32px; padding: 0 10px 0 11px; border-radius: 10px;
-  border: 1px solid var(--line); background: var(--surface);
-  font: inherit; font-size: 13px; color: var(--text-soft); white-space: nowrap;
-  transition: border-color var(--fast) var(--ease), color var(--fast) var(--ease),
-    background var(--fast) var(--ease);
+@media (prefers-reduced-motion: reduce) {
+  .ask textarea.imp-out { opacity: 1; transition: none; }
+  .ask textarea.imp-in { animation: none; }
 }
-.wid-b:hover { border-color: var(--line-strong); color: var(--text); }
-.wid-m { width: 16px; height: 16px; flex: none; color: var(--text-faint); }
-.wid-b:hover .wid-m { color: var(--text-soft); }
-.wid-n { max-width: 180px; overflow: hidden; text-overflow: ellipsis; }
-.wid-go { width: 15px; height: 15px; flex: none; color: var(--text-faint); margin-left: 2px; }
-/* on: it is in the message, and the + has become a tick */
-.wid.on .wid-b { border-color: var(--accent); color: var(--text); background: var(--hover); }
-.wid.on .wid-go, .wid.on .wid-m { color: var(--accent); }
-
-/* taking one off the row, only under the pointer */
-.wid-x {
-  position: absolute; top: -5px; right: -5px;
-  appearance: none; cursor: pointer; width: 17px; height: 17px; padding: 0;
-  border: 1px solid var(--line); border-radius: 50%;
-  background: var(--surface); color: var(--text-faint);
-  display: grid; place-items: center; opacity: 0;
-  transition: opacity var(--fast) var(--ease), color var(--fast) var(--ease);
-}
-.wid-x svg { width: 9px; height: 9px; }
-.wid:hover .wid-x, .wid:focus-within .wid-x { opacity: 1; }
-.wid-x:hover { color: var(--danger); border-color: var(--danger); }
-
-.wid-add {
-  appearance: none; cursor: pointer; flex: none;
-  display: inline-grid; place-items: center;
-  width: 32px; height: 32px; padding: 0; border-radius: 10px;
-  border: 1px dashed var(--line-strong); background: 0; color: var(--text-faint);
-  transition: color var(--fast) var(--ease), border-color var(--fast) var(--ease);
-}
-.wid-add:hover { color: var(--text); border-color: var(--accent); }
-.wid-add .wid-go { margin: 0; width: 16px; height: 16px; }

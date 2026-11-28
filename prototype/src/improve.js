@@ -248,11 +248,17 @@ function improvedPrompt(src) {
 /* The button is a pencil: the plain mark for "change what is written
    here". It sits with + and @ because all three act on the question
    rather than ending it, and it leans into its work while it writes. */
+/* A pencil, and nothing else. The mark is the one control on the bar
+   that says "your words, tidied", and a sparkle on it only said
+   "AI", which everything here already is. */
+/* drawn to the same cap as + and @ beside it — about 15 of the 24
+   units. A diagonal mark of the same bounding box reads smaller than
+   an upright one, so this one runs corner to corner of that cap
+   rather than sitting inside it. */
 const IMP_PENCIL = '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
   + 'stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'
-  + '<path d="M4.5 19.5l3.2-.8 9.9-9.9a1.9 1.9 0 0 0-2.7-2.7l-9.9 9.9z"/>'
-  + '<path d="M13.6 7.4l3 3"/>'
-  + '<path d="M18.4 3l.65 1.75L20.8 5.4l-1.75.65L18.4 7.8l-.65-1.75L16 5.4l1.75-.65z"/></svg>';
+  + '<path d="M4.3 19.7l3.6-.9 11-11a2.2 2.2 0 0 0-3.1-3.1l-11 11z"/>'
+  + '<path d="M14.9 5.9l3.2 3.2"/></svg>';
 
 const IMP_REDUCED = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -316,28 +322,25 @@ function initImprove(askEl, box, bar, before) {
     box.scrollTop = box.scrollHeight;        // follow the nib
   };
 
+  /* The rewrite lands the way it lands on the contract page: the old
+     words fade out, the new ones fade in under a soft wash, and that
+     is the whole of it. It used to backspace and retype, character by
+     character, which is a performance — charming the first time and a
+     second and a half of waiting every time after. A fade says the
+     same thing ("these are not the words you wrote") in a third of
+     the time, and it reads as a replacement rather than as a machine
+     pretending to be a typist. */
   function write(from, to, done) {
     if (IMP_REDUCED()) { put(to); return done(); }
-    /* long rewrites are written faster, not for longer — past about a
-       second and a half, watching stops being charming */
-    const back = Math.min(380, 90 + from.length * 2.4);
-    const fwd  = Math.min(1500, 420 + to.length * 6.5);
-    const t0 = performance.now();
-    const step = (now) => {
-      const t = now - t0;
-      if (t < back) {
-        const p = t / back;
-        put(from.slice(0, Math.round(from.length * (1 - p * p))));
-        return requestAnimationFrame(step);
-      }
-      const p = Math.min(1, (t - back) / fwd);
-      /* eases out at the end, the way a hand slows into a full stop */
-      const e = 1 - Math.pow(1 - p, 1.6);
-      put(to.slice(0, Math.round(to.length * e)));
-      if (p < 1) return requestAnimationFrame(step);
-      done();
-    };
-    requestAnimationFrame(step);
+    box.classList.add('imp-out');
+    setTimeout(() => {
+      put(to);
+      box.scrollTop = 0;
+      box.classList.remove('imp-out', 'imp-in');
+      void box.offsetWidth;
+      box.classList.add('imp-in');
+      setTimeout(() => { box.classList.remove('imp-in'); done(); }, 430);
+    }, 170);
   }
 
   /* one press, one rewrite */
@@ -539,7 +542,7 @@ function promptDelete(name) {
 function promptUpdate(was, p) {
   promptWrite(() => {
     const mine = promptSaved();
-    const next = { n: p.n, d: p.d || 'Yours', t: p.t, mine: true };
+    const next = { n: p.n, d: p.d || 'Yours', t: p.t, mine: true, share: p.share || null };
     if (mine.some(x => x.n === was)) {
       state.savedPrompts = mine.map(x => (x.n === was ? next : x));
     } else {
@@ -584,7 +587,7 @@ function promptName(text) {
 function promptSave(text) {
   const t = String(text || '').trim().replace(/\s+/g, ' ');
   if (!t) return null;
-  const p = { n: promptName(t), d: 'Yours', t, mine: true };
+  const p = { n: promptName(t), d: 'Yours', t, mine: true, share: null };
   try {
     if (typeof state === 'undefined' || !state) return p;
     state.savedPrompts = [...promptSaved(), p];
@@ -605,48 +608,307 @@ function promptSave(text) {
    made a form out of a piece of writing, and left two of its three
    fields saying what the third already said.
 ------------------------------------------------------------------ */
-function openPromptEditor(p, onSave) {
+/* ── are you sure ────────────────────────────────────────────────
+   Deleting a prompt takes away something somebody wrote, and the
+   press that does it sits on a hover row next to the one that opens
+   it. So it asks first. One question, the thing's own name in it, and
+   the dangerous answer named for what it does rather than "OK". */
+function openConfirm({ title, body, confirm, onYes }) {
   const dim = document.createElement('div');
   dim.className = 'pk-dim';
   dim.innerHTML = `
-    <div class="pk-card pe-card" role="dialog" aria-modal="true" aria-label="Edit prompt">
-      <header class="pe-head">
-        <span class="pe-title">Edit prompt</span>
-        <button type="button" class="pk-x" aria-label="Close">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-               stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
-        </button>
-      </header>
-      <div class="pe-body">
-        <div class="pe-box">
-          <textarea class="pe-t" spellcheck="false">${p.t || ''}</textarea>
-          <div class="pe-ai"></div>
-        </div>
-        ${p.mine ? '' : '<p class="pe-note">This one ships with Clavia. Saving keeps your version '
-          + 'on your shelf in place of it.</p>'}
+    <div class="pk-card pe-card cfm-card" role="alertdialog" aria-modal="true"
+         aria-label="${title}">
+      <div class="cfm-body">
+        <p class="cfm-title">${title}</p>
+        ${body ? `<p class="cfm-note">${body}</p>` : ''}
       </div>
       <footer class="pk-foot">
         <span class="pk-acts">
           <button type="button" class="pk-cancel">Cancel</button>
-          <button type="button" class="pk-add">Save</button>
+          <button type="button" class="pk-add cfm-go">${confirm || 'Delete'}</button>
         </span>
       </footer>
     </div>`;
   document.body.append(dim);
 
   const close = () => { dim.remove(); document.removeEventListener('keydown', key, true); };
+  /* Escape backs out; nothing on the keyboard deletes. A return key
+     pressed out of habit should never be what removes something. */
   const key = (e) => {
     if (e.key === 'Escape') { e.stopPropagation(); close(); }
+  };
+  function go() { close(); if (typeof onYes === 'function') onYes(); }
+  document.addEventListener('keydown', key, true);
+  dim.addEventListener('click', (e) => { if (e.target === dim) close(); });
+  dim.querySelector('.pk-cancel').addEventListener('click', close);
+  dim.querySelector('.cfm-go').addEventListener('click', go);
+  /* Cancel holds the focus: the safe answer is the one a stray
+     return key should land on */
+  dim.querySelector('.pk-cancel').focus({ preventScroll: true });
+}
+
+/* One window for both jobs. Writing a new one and changing an old
+   one are the same two fields and the same help — what differs is
+   what it is called, what the button says, and whether the AI row
+   starts from nothing or from something. A second window would have
+   been the same window with a different title. */
+/* ── who else gets it ──────────────────────────────────
+   The publish dialog's flow, inside the window that asked for it: one
+   line summarising where it stands, and pressing it turns this window
+   into the question. Not a second window over the first — two cards
+   stacked is two things to close, and the one underneath is the thing
+   you were writing.
+
+   Three screens in one card: the prompt, the two answers, and the
+   people behind the first answer. Back walks them in order and the
+   draft is never touched, because the prompt's own screen is hidden
+   rather than rebuilt.
+
+   Restricted covers "only me" on its own: restricted with nobody
+   added is yours alone, which is one answer fewer to read.
+────────────────────────────────────────────────────── */
+const PE_SHARE = [
+  { id: 'restricted', label: 'Restricted', sub: 'Only you and the people you choose', ic: 'me' },
+  { id: 'org', label: 'Everyone at UnifyApps', sub: 'Anyone signed in to your workspace', ic: 'org' },
+];
+
+/* what the chosen answer amounts to, in a phrase */
+function peShareLine(share) {
+  if (share.scope === 'org') return 'Anyone signed in to your workspace';
+  const n = share.people || [];
+  if (!n.length) return 'Only you';
+  const first = n.map(x => x.split(' ')[0]);
+  if (first.length === 1) return 'You and ' + first[0];
+  if (first.length === 2) return 'You, ' + first.join(' and ');
+  return 'You, ' + first.slice(0, 2).join(', ') + ' and ' + (first.length - 2) + ' more';
+}
+
+const peIcon = (k) => (typeof pubIcon === 'function' ? pubIcon(k)
+  : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"></svg>');
+const peMail = (n) => (typeof mailOf === 'function' ? mailOf(n)
+  : n.toLowerCase().replace(/ /g, '.') + '@unifyapps.com');
+const peInits = (n) => n.split(' ').map(w => w[0]).join('').slice(0, 2);
+
+/* host is the card; it owns which of its screens is showing */
+function peShare(card, share) {
+  const line = card.querySelector('.pe-share');
+  const stage = card.querySelector('.pe-sh-screen');
+  const main = card.querySelector('.pe-body:not(.pe-sh-screen)');
+  const head = card.querySelector('.pe-title');
+  const back = card.querySelector('.pe-back');
+  const acts = card.querySelector('.pk-acts');
+  const done = card.querySelector('.pe-done');
+  const note = card.querySelector('.pe-foot-note');
+  const title = head.textContent;
+  let screen = null;              // null | 'scope' | 'who'
+  let q = '';
+
+  const CHEV = '<svg class="pe-shchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
+    + 'stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">'
+    + '<path d="M9 6l6 6-6 6"/></svg>';
+  const XIC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" '
+    + 'stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+  const SC = () => PE_SHARE.find(x => x.id === share.scope) || PE_SHARE[0];
+
+  /* the one line the prompt's own screen shows */
+  function paintLine() {
+    const S = SC();
+    line.innerHTML = '<button type="button" class="pe-shbtn">'
+      + '<span class="pe-shic" aria-hidden="true">' + peIcon(S.ic) + '</span>'
+      + '<span class="pe-shmain"><span class="pe-shn">' + S.label + '</span>'
+      + '<span class="pe-shs">' + peShareLine(share) + '</span></span>' + CHEV + '</button>';
+    line.querySelector('.pe-shbtn').addEventListener('click', (e) => {
+      e.stopPropagation(); go('scope');
+    });
+  }
+
+  function paintScope() {
+    stage.innerHTML = '<div class="site-scopes" role="radiogroup">'
+      + PE_SHARE.map(x => {
+        const on = share.scope === x.id;
+        const isR = x.id === 'restricted';
+        return '<button type="button" role="radio" aria-checked="' + on + '" data-sc="' + x.id + '" '
+          + 'class="site-scope' + (on ? ' is-on' : '') + '">'
+          + '<span class="site-ic" data-scope="' + x.id + '" aria-hidden="true">'
+          + peIcon(x.ic) + '</span>'
+          + '<span class="site-main"><span class="sh-name">' + x.label + '</span>'
+          + '<span class="sh-sub">' + (isR && on ? peShareLine(share) : x.sub) + '</span></span>'
+          + (isR
+            ? '<span class="site-more">'
+              + (on && share.people.length ? '<span class="site-n">' + share.people.length + '</span>' : '')
+              + CHEV + '</span>'
+            : '<span class="site-radio" aria-hidden="true"></span>')
+          + '</button>';
+      }).join('') + '</div>';
+    stage.querySelectorAll('[data-sc]').forEach(b => b.addEventListener('click', (e) => {
+      e.stopPropagation();
+      share.scope = b.dataset.sc;
+      /* Restricted is the door, not a radio: it has to know who */
+      if (share.scope === 'restricted') { q = ''; go('who'); return; }
+      paintScope();
+    }));
+    note.textContent = '';
+  }
+
+  function paintWho() {
+    const taken = new Set(share.people);
+    const all = (typeof PEOPLE !== 'undefined' ? PEOPLE : []);
+    const needle = q.trim().toLowerCase();
+    const hits = all.filter(x => !taken.has(x.name)
+      && (!needle || x.name.toLowerCase().includes(needle)
+        || (x.role || '').toLowerCase().includes(needle))).slice(0, 6);
+    const me = (typeof USER !== 'undefined' && USER.name) || 'You';
+    const av = (n) => '<span class="sh-av">' + peInits(n) + '</span>';
+
+    stage.innerHTML = '<div class="sh-add">'
+      + '<div class="sh-add-field"><input type="search" class="sh-search" '
+      + 'placeholder="Add people" aria-label="Add people" value="' + q.replace(/"/g, '&quot;') + '"></div>'
+      + (hits.length ? '<div class="sh-suggest">' + hits.map(x =>
+        '<button type="button" class="sh-sugg" data-add="' + x.name + '">' + av(x.name)
+        + '<span class="sh-sugg-main"><span class="sh-name">' + x.name + '</span>'
+        + '<span class="sh-sub">' + peMail(x.name) + '</span></span>'
+        + '<span class="sh-plus" aria-hidden="true">+</span></button>').join('') + '</div>' : '')
+      + (needle && !hits.length ? '<p class="sh-empty">Nothing matches.</p>' : '')
+      + '</div>'
+      + '<p class="sh-sec">Who has access</p><div class="sh-list">'
+      + '<div class="sh-row">' + av(me)
+      + '<span class="sh-row-main"><span class="sh-name">' + me
+      + '<span class="sh-you">you</span></span>'
+      + '<span class="sh-sub">' + peMail(me) + '</span></span>'
+      + '<span class="site-fixed">Owner</span></div>'
+      + share.people.map(n => '<div class="sh-row">' + av(n)
+        + '<span class="sh-row-main"><span class="sh-name">' + n + '</span>'
+        + '<span class="sh-sub">' + peMail(n) + '</span></span>'
+        /* everyone but the owner gets the words as they stand: a prompt
+           somebody else can rewrite changes under the person using it */
+        + '<span class="site-fixed">Can use</span>'
+        + '<button type="button" class="sh-person-x" data-off="' + n + '" '
+        + 'aria-label="Remove ' + n + '">' + XIC + '</button></div>').join('')
+      + '</div>';
+
+    const qEl = stage.querySelector('.sh-search');
+    qEl.addEventListener('input', () => { q = qEl.value; paintWho(); });
+    qEl.addEventListener('keydown', (e) => e.stopPropagation());
+    stage.querySelectorAll('[data-add]').forEach(b => b.addEventListener('click', (e) => {
+      e.stopPropagation();
+      share.people = [...share.people, b.dataset.add];
+      q = ''; paintWho();
+    }));
+    stage.querySelectorAll('[data-off]').forEach(b => b.addEventListener('click', (e) => {
+      e.stopPropagation();
+      share.people = share.people.filter(n => n !== b.dataset.off);
+      paintWho();
+    }));
+    note.textContent = peShareLine(share);
+    requestAnimationFrame(() => {
+      qEl.focus({ preventScroll: true });
+      qEl.setSelectionRange(qEl.value.length, qEl.value.length);
+    });
+  }
+
+  /* the card changes what it is showing; nothing is rebuilt but the
+     screen being entered, so the draft behind it is untouched */
+  function go(next) {
+    screen = next;
+    const sharing = !!next;
+    main.hidden = sharing;
+    stage.hidden = !sharing;
+    /* the sharing screens hold a list of people, so the card stands
+       taller for them than it does for two fields and a box */
+    card.classList.toggle('is-sharing', sharing);
+    back.hidden = !sharing;
+    acts.querySelector('.pk-cancel').hidden = sharing;
+    acts.querySelector('.pk-add:not(.pe-done)').hidden = sharing;
+    done.hidden = !sharing;
+    head.textContent = sharing ? 'Who can use this prompt?' : title;
+    if (next === 'scope') paintScope();
+    else if (next === 'who') paintWho();
+    else { note.textContent = ''; paintLine(); }
+  }
+
+  back.addEventListener('click', (e) => {
+    e.stopPropagation();
+    go(screen === 'who' ? 'scope' : null);
+  });
+  done.addEventListener('click', (e) => {
+    e.stopPropagation();
+    go(screen === 'who' ? 'scope' : null);
+  });
+
+  paintLine();
+  /* Escape steps back a screen before it closes the window */
+  return { back: () => { if (!screen) return false; go(screen === 'who' ? 'scope' : null); return true; } };
+}
+
+function openPromptEditor(p, onSave, opts) {
+  const mk = !!(opts && opts.create);
+  const dim = document.createElement('div');
+  dim.className = 'pk-dim';
+  dim.innerHTML = `
+    <div class="pk-card pe-card" role="dialog" aria-modal="true"
+         aria-label="${mk ? 'New prompt' : 'Edit prompt'}">
+      <header class="pe-head">
+        <button type="button" class="pe-back" aria-label="Back" hidden>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+               stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M15 5l-7 7 7 7"/></svg>
+        </button>
+        <span class="pe-title">${mk ? 'New prompt' : 'Edit prompt'}</span>
+        <button type="button" class="pk-x" aria-label="Close">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+               stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </header>
+      <div class="pe-body">
+        <input type="text" class="pe-n" spellcheck="false" autocomplete="off"
+               aria-label="Name"
+               placeholder="Name it, or leave it to the first line"
+               value="${(p.n || '').replace(/"/g, '&quot;')}">
+        <div class="pe-box">
+          <textarea class="pe-t" spellcheck="false"
+                    placeholder="${mk ? 'Write it, paste one in, or ask below.' : ''}">${p.t || ''}</textarea>
+          <div class="pe-ai"></div>
+        </div>
+        ${!mk && !p.mine ? '<p class="pe-note">This one ships with Clavia. Saving keeps your version '
+          + 'on your shelf in place of it.</p>' : ''}
+        <div class="pe-share"></div>
+      </div>
+      <div class="pe-body pe-sh-screen" hidden></div>
+      <footer class="pk-foot">
+        <span class="pe-foot-note"></span>
+        <span class="pk-acts">
+          <button type="button" class="pk-cancel">Cancel</button>
+          <button type="button" class="pk-add">${mk ? 'Create' : 'Save'}</button>
+          <button type="button" class="pk-add pe-done" hidden>Done</button>
+        </span>
+      </footer>
+    </div>`;
+  document.body.append(dim);
+
+  /* who else gets it — one quiet line until it is pressed */
+  const share = {
+    scope: (p.share && p.share.scope) || 'restricted',
+    people: [...((p.share && p.share.people) || [])],
+  };
+  const sharing = peShare(dim.querySelector('.pe-card'), share);
+
+  const close = () => { dim.remove(); document.removeEventListener('keydown', key, true); };
+  const key = (e) => {
+    /* Escape walks back out of the sharing screens before it leaves the
+       window — they are places you are in, not layers over it */
+    if (e.key === 'Escape') { e.stopPropagation(); if (!sharing.back()) close(); }
     /* ⌘↵ saves, the way it does in every box that holds a paragraph */
     if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); done(); }
   };
   function done() {
     const t = dim.querySelector('.pe-t').value.trim();
     if (!t) return;
+    /* a name left blank follows the words, the way it does for one
+       saved straight out of the box */
+    const n = dim.querySelector('.pe-n').value.trim() || promptName(t);
     close();
-    /* the name follows the words, the way it does for one saved
-       straight out of the box */
-    onSave({ n: promptName(t), d: p.mine ? (p.d || 'Yours') : 'Yours', t });
+    onSave({ n, d: (!mk && p.mine) ? (p.d || 'Yours') : 'Yours', t, share });
   }
   document.addEventListener('keydown', key, true);
   dim.addEventListener('click', (e) => { if (e.target === dim) close(); });
@@ -676,7 +938,10 @@ function openPromptEditor(p, onSave) {
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'pe-aibtn';
-    b.append(qmark('static'), Object.assign(document.createElement('span'), { textContent: 'Edit with AI' }));
+    /* with nothing in the box there is nothing to edit, so it offers
+       to write one instead — same control, honest label */
+    b.append(qmark('static'), Object.assign(document.createElement('span'),
+      { textContent: body.value.trim() ? 'Edit with AI' : 'Write with AI' }));
     b.addEventListener('click', (e) => { e.stopPropagation(); open(); });
     row.append(b);
   }
@@ -687,9 +952,10 @@ function openPromptEditor(p, onSave) {
     const pill = document.createElement('div');
     pill.className = 'pe-aipill' + (miss ? ' miss' : '');
     const inp = Object.assign(document.createElement('input'), {
-      type: 'text', value: draft, placeholder: 'What should change?',
+      type: 'text', value: draft,
+      placeholder: body.value.trim() ? 'What should change?' : 'What should this prompt do?',
     });
-    inp.setAttribute('aria-label', 'What should change?');
+    inp.setAttribute('aria-label', inp.placeholder);
     const send = document.createElement('button');
     send.type = 'button';
     send.className = 'pe-aisend';
@@ -723,7 +989,13 @@ function openPromptEditor(p, onSave) {
 
   function go(ask) {
     if (!ask) return;
-    const next = promptAsk(body.value, ask);
+    /* an empty box is a brief, not an edit: what they typed is what
+       the prompt is for, and improvedPrompt turns that into the
+       five parts every prompt here is written in */
+    const had = !!body.value.trim();
+    const next = had
+      ? promptAsk(body.value, ask)
+      : (typeof improvedPrompt === 'function' ? improvedPrompt(ask) : '');
     working();
     setTimeout(() => {
       if (!next || next === body.value.trim()) {
@@ -736,7 +1008,7 @@ function openPromptEditor(p, onSave) {
       body.classList.remove('fresh'); void body.offsetWidth; body.classList.add('fresh');
       draft = '';
       shut();
-      if (typeof toast === 'function') toast('Prompt updated');
+      if (typeof toast === 'function') toast(had ? 'Prompt updated' : 'Prompt written');
     }, 1100);
   }
 

@@ -89,16 +89,6 @@ function initComposer(askEl, opts = {}) {
   footBar.className = 'askfoot';
   askEl.parentNode?.insertBefore(footBar, askEl.nextSibling);
 
-  /* ── the widgets ─────────────────────────────────────────────
-     A row of the three or four things this person reaches for every
-     day, under the line: one press puts one into the message, where
-     the same thing through @ is a menu, a search and a choice. The
-     row is theirs to set — Add widget opens the same window, and
-     whatever is taken there stays on the row. */
-  const wrapWidgets = document.createElement('div');
-  wrapWidgets.className = 'askwid';
-  footBar.after(wrapWidgets);
-
   /* ── the bar's own controls ── */
   const modeBar = document.createElement('div');
   modeBar.className = 'modebar'; modeBar.hidden = true;
@@ -123,10 +113,22 @@ function initComposer(askEl, opts = {}) {
      words were, and the words were taking the room the question
      should have. Each still names itself to a screen reader and in
      the tooltip. */
+  /* ── the marks, measured against each other ─────────────
+     Every one of them is drawn to the same cap of about 15 of the
+     24 units, so none looks bigger than its neighbour. The ring is
+     the exception on weight rather than size: a closed round shape
+     reads heavier than a cross at the same width, so it is drawn a
+     hair thinner.
+
+     The @ is a true circle — r 7.7 about the centre, with the tail
+     leaving it at 25° and the ring closing again at 65°. It used to
+     be an arc of r 9 whose ends did not sit on any one circle, which
+     is why it read as a slightly dented oval sitting high. */
   const PMARKS = {
-    files: '<path d="M12 5v14M5 12h14"/>',
-    sources: '<circle cx="12" cy="12" r="4"/>'
-      + '<path d="M16 8v5.2a3 3 0 0 0 5.2 2A9 9 0 1 0 17 19.4"/>',
+    files: '<path d="M12 4.5v15M4.5 12h15"/>',
+    sources: '<circle cx="11.7" cy="12" r="3.3"/>'
+      + '<path d="M15 8.7v4.3a2.9 2.9 0 0 0 4 2.3"/>'
+      + '<path d="M19 15.3A7.7 7.7 0 1 0 15.3 19"/>',
     /* a shelf: three books standing and one leaning on them, which is
        what a library looks like from across a room */
     prompts: '<rect x="4.4" y="5.2" width="4" height="13.6" rx="1.2"/>'
@@ -134,6 +136,7 @@ function initComposer(askEl, opts = {}) {
       + '<rect x="15.6" y="6.9" width="3.9" height="11.9" rx="1.2" transform="rotate(16 17.5 12.8)"/>'
       + '<path d="M3.4 20.3h17.2"/>',
   };
+  const PWEIGHT = { sources: 1.6 };
   const plusBtn = (kind, label, bare) => {
     const b = document.createElement('button');
     b.className = 'plusbtn' + (bare ? ' bare' : '');
@@ -145,9 +148,10 @@ function initComposer(askEl, opts = {}) {
     if (bare) b.setAttribute('data-tip', label);
     /* a kind with no mark is a word on its own — under the box, where
        there is room for the word, that reads better than a glyph */
+    const w = PWEIGHT[kind] || 1.7;
     b.innerHTML = (PMARKS[kind]
       ? '<svg width="' + (bare ? 19 : 17) + '" height="' + (bare ? 19 : 17) + '" viewBox="0 0 24 24" '
-        + 'fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'
+        + 'fill="none" stroke="currentColor" stroke-width="' + w + '" stroke-linecap="round" stroke-linejoin="round">'
         + PMARKS[kind] + '</svg>'
       : '')
       + (bare && PMARKS[kind] ? '' : '<span class="plbl">' + label + '</span>');
@@ -251,7 +255,17 @@ function initComposer(askEl, opts = {}) {
         + 'stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/>'
         + '<path d="M16 16l4.5 4.5"/></svg>'
         + '<input type="search" class="pl-q" placeholder="Search prompts" aria-label="Search prompts">'
-        + '</div><div class="pl-list"></div>';
+        + '</div><div class="pl-list"></div>'
+        /* ── the foot ────────────────────────────────
+           One line of small grey words under the shelf. Not a row
+           and not a mark: a mark the size of a prompt's own would
+           make it read as one more prompt, and this is the
+           once-in-a-while press. Saving what is in the box is not
+           here — that is offered after it is sent, under the message
+           itself, where the question answers itself. */
+        + '<div class="pl-foot">'
+        + '<button type="button" class="pl-fa pl-new">New prompt</button>'
+        + '</div>';
       const listEl = libMenu.querySelector('.pl-list');
       const qEl = libMenu.querySelector('.pl-q');
       const RIC = (d) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" '
@@ -316,9 +330,21 @@ function initComposer(askEl, opts = {}) {
           const del = e.target.closest('[data-del]');
           if (del) {
             const p = LIB[+del.dataset.del];
-            promptDelete(p.n);
-            paintLib(qEl.value.trim());
-            if (typeof toast === 'function') toast('“' + p.n + '” removed from your prompts.');
+            /* the menu gets out of the way, and the question stands
+               on its own rather than over the row it is about */
+            openLib(false);
+            openConfirm({
+              title: 'Delete “' + p.n + '”?',
+              body: p.mine
+                ? 'It goes off your shelf for good. This cannot be undone.'
+                : 'This one ships with Clavia. Deleting it takes it off your shelf; '
+                  + 'it stays with everyone else.',
+              confirm: 'Delete prompt',
+              onYes: () => {
+                promptDelete(p.n);
+                if (typeof toast === 'function') toast('“' + p.n + '” removed from your prompts.');
+              },
+            });
             return;
           }
           const ed = e.target.closest('[data-edit]');
@@ -345,6 +371,17 @@ function initComposer(askEl, opts = {}) {
         }));
       };
       paintLib('');
+
+      /* ── the one at the foot ── */
+      libMenu.querySelector('.pl-new').addEventListener('click', (e) => {
+        e.stopPropagation();
+        openLib(false);
+        openPromptEditor({ n: '', t: '', mine: true }, (p) => {
+          promptUpdate(p.n, p);
+          if (typeof toast === 'function') toast('“' + p.n + '” is on your shelf.');
+        }, { create: true });
+      });
+
       qEl.addEventListener('input', () => paintLib(qEl.value.trim()));
       qEl.addEventListener('keydown', (e) => {
         e.stopPropagation();
@@ -399,7 +436,6 @@ function initComposer(askEl, opts = {}) {
       /* taking the tag off stops the conversation reading it */
       if (p.kind === 'source' && typeof PK_SRC_ON !== 'undefined') {
         PK_SRC_ON = PK_SRC_ON.filter(x => x.n !== p.label);
-        if (typeof paintWidgets === 'function') setTimeout(paintWidgets, 0);
       }
       PILLS.splice(+c.dataset.pill, 1); paintMode(); box.focus();
     }));
@@ -664,8 +700,6 @@ function initComposer(askEl, opts = {}) {
     PILLS = PILLS.filter(p => p.kind !== 'source')
       .concat(on.map(s => ({ kind: 'source', icon: SRC_ICON[s.k] || 'skills', label: s.n })));
     paintMode();
-    /* the row says which of its widgets are in the message */
-    if (typeof paintWidgets === 'function') paintWidgets();
   }
 
   function openPlus(on, which) {
@@ -995,44 +1029,42 @@ function initComposer(askEl, opts = {}) {
     mpaint();
   }
 
-  /* ── keep this one ───────────────────────────────────────────
-     A question somebody wrote from scratch, long enough to have been
-     thought about and not already on the shelf, is a question they
-     will write again in a month. The offer to keep it appears beside
-     Send at the moment that becomes true, and goes away the moment
-     it stops being — including right after it is kept, because by
-     then the shelf has it. */
-  const keepBtn = document.createElement('button');
-  keepBtn.type = 'button';
-  keepBtn.className = 'askkeep';
-  keepBtn.hidden = true;
-  /* the shelf it would be saved to, not a pin — the mark says where
-     it goes, and the same mark opens the library under the box */
-  keepBtn.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
-    + 'stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + PMARKS.prompts + '</svg>'
-    + '<span>Save prompt</span>';
-  if (send && typeof promptIsNew === 'function') {
-    bar.insertBefore(keepBtn, send);
-    keepBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      const p = promptSave(box.value);
-      keepBtn.hidden = true;
-      if (p && typeof toast === 'function') toast('Kept as “' + p.n + '” in your prompts.');
-    });
-  }
-  const syncKeep = () => {
-    if (!keepBtn.isConnected) return;
-    keepBtn.hidden = !promptIsNew(box.value);
-  };
-  box.addEventListener('input', syncKeep);
-  syncKeep();
-
   /* ── improve prompt ──────────────────────────────────────────
-     At the right-hand end, beside Send: + and @ put something into
-     the question, while the pencil and Send both act on the finished
-     thing — one tidies it, the other sends it. */
+     With the marks at the left-hand end: + and @ and the pencil are
+     the three things you do to the question before it goes, and they
+     read as one group. Send stays alone at the other end, where the
+     one irreversible press should be. */
   if (typeof initImprove === 'function' && send) {
-    improver = initImprove(askEl, box, bar, send);
+    improver = initImprove(askEl, box, bar, chips);
+  }
+
+  /* ── dictation ───────────────────────────────────────────────
+     Beside Send, because it is the other way of putting words in the
+     box. It only listens while it is on, and the mark says which it
+     is doing — a prototype, so what it hears is a line of sample
+     words rather than anything from the room. */
+  const MIC_IC = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
+    + 'stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'
+    + '<rect x="9.3" y="4.4" width="5.4" height="9.8" rx="2.7"/>'
+    + '<path d="M6.3 11.7a5.7 5.7 0 0 0 11.4 0"/><path d="M12 17.4v2.2"/></svg>';
+  const micBtn = document.createElement('button');
+  micBtn.type = 'button';
+  micBtn.className = 'iconbtn mic';
+  micBtn.innerHTML = MIC_IC;
+  micBtn.setAttribute('aria-label', 'Dictate');
+  micBtn.dataset.tip = 'Dictate';
+  if (send) {
+    bar.insertBefore(micBtn, send);
+    let hear = false;
+    micBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      hear = !hear;
+      micBtn.classList.toggle('on', hear);
+      micBtn.setAttribute('aria-pressed', String(hear));
+      micBtn.dataset.tip = hear ? 'Stop' : 'Dictate';
+      if (typeof toast === 'function') toast(hear ? 'Listening…' : 'Stopped listening.');
+      box.focus();
+    });
   }
 
   /* ── send ── */
@@ -1058,100 +1090,15 @@ function initComposer(askEl, opts = {}) {
   if (askEl.classList.contains('ask-mini')) {
     const improveBtn = bar.querySelector('.improve');
     const below = [plusWrap, improveBtn].filter(Boolean);
+    /* the mic stays in the box with Send: both are about the message
+       you are writing now, not about what it may draw on */
     const first = footBar.firstElementChild;
     for (const el of below) footBar.insertBefore(el, first);
     footBar.classList.add('askfoot-mini');
   }
 
-  /* ── the widget row ──────────────────────────────────────────
-     Each one is something the vault or the library already holds, so
-     a widget is a shortcut rather than a second kind of thing. */
-  /* Two lines of them and no more: enough to read as a shelf, few
-     enough that the row stays a row. They span the kinds someone
-     actually reaches for — the web, a playbook, a template, a review
-     table and a matter — and the row is theirs to change. */
-  const WID_DEFAULT = [
-    'Web search', 'Deep research', 'Mutual NDA',
-    'SaaS subscription agreement', 'Acme — enterprise MSA',
-  ];
-  const widNames = () => {
-    try {
-      const w = typeof state !== 'undefined' && state.widgets;
-      return Array.isArray(w) ? w : WID_DEFAULT;
-    } catch { return WID_DEFAULT; }
-  };
-  const widSet = (list) => {
-    try {
-      if (typeof state === 'undefined' || !state) return;
-      state.widgets = list;
-      if (typeof save === 'function') save();
-    } catch {}
-  };
-
-  const WID_PLUS = '<svg class="wid-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
-    + 'stroke-width="1.9" stroke-linecap="round"><path d="M12 5.5v13M5.5 12h13"/></svg>';
-  const WID_TICK = '<svg class="wid-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
-    + 'stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>';
-  const WID_X = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" '
-    + 'stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
-
-  function paintWidgets() {
-    if (opts.attach) { wrapWidgets.hidden = true; return; }
-    const rows = typeof pkSourceRows === 'function' ? pkSourceRows() : [];
-    const kinds = typeof PK_SRC_KINDS !== 'undefined' ? PK_SRC_KINDS : [];
-    const isOn = (n) => (typeof PK_SRC_ON !== 'undefined' ? PK_SRC_ON : []).some(x => x.n === n);
-    const mine = widNames();
-
-    wrapWidgets.innerHTML = mine.map((n) => {
-      const r = rows.find(x => x.n === n);
-      const k = r && kinds.find(x => x.k === r.k);
-      const mark = k ? '<svg class="wid-m" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
-        + 'stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' + k.i + '</svg>' : '';
-      return '<span class="wid' + (isOn(n) ? ' on' : '') + '">'
-        + '<button type="button" class="wid-b" data-w="' + encodeURIComponent(n) + '">'
-        + mark + '<span class="wid-n">' + n + '</span>'
-        + (isOn(n) ? WID_TICK : WID_PLUS) + '</button>'
-        + '<button type="button" class="wid-x" data-wx="' + encodeURIComponent(n) + '" '
-        + 'aria-label="Take ' + n + ' off the row">' + WID_X + '</button></span>';
-    }).join('')
-      /* a mark, not a sentence: the row is two lines, and the way to
-         add one should not be the thing that spills onto a third */
-      + '<button type="button" class="wid-add" aria-label="Add widget" data-tip="Add widget">'
-      + WID_PLUS + '</button>';
-
-    $$('[data-w]', wrapWidgets).forEach(b => b.addEventListener('click', (e) => {
-      e.stopPropagation();
-      const n = decodeURIComponent(b.dataset.w);
-      const r = rows.find(x => x.n === n) || { n, k: 'doc', m: '' };
-      if (typeof PK_SRC_ON === 'undefined') return;
-      PK_SRC_ON = isOn(n) ? PK_SRC_ON.filter(x => x.n !== n) : [...PK_SRC_ON, r];
-      paintSrcCount();
-    }));
-    $$('[data-wx]', wrapWidgets).forEach(b => b.addEventListener('click', (e) => {
-      e.stopPropagation();
-      const n = decodeURIComponent(b.dataset.wx);
-      widSet(mine.filter(x => x !== n));
-      paintWidgets();
-    }));
-    wrapWidgets.querySelector('.wid-add').addEventListener('click', (e) => {
-      e.stopPropagation();
-      if (typeof openSourcePicker !== 'function') return;
-      /* the window is how you choose; what you choose there stays on
-         the row rather than only on this one message */
-      const before = (typeof PK_SRC_ON !== 'undefined' ? [...PK_SRC_ON] : []);
-      openSourcePicker((picked) => {
-        const names = picked.map(x => x.n).filter(n => !mine.includes(n));
-        if (names.length) widSet([...mine, ...names]);
-        if (typeof PK_SRC_ON !== 'undefined') PK_SRC_ON = before;
-        paintSrcCount();
-        paintWidgets();
-      });
-    });
-  }
-
   paintChips();
   paintSrcCount();
-  paintWidgets();
   sync();
   return { get model() { return sel; }, get pills() { return [...PILLS]; }, addPill, make };
 }
