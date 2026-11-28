@@ -162,6 +162,78 @@ Ranked by how much damage they do before anybody notices.
 
 ---
 
+## Reading like a lawyer
+
+The brief was that the skill should read and act like a lawyer, taking
+its context from the lawyer. The second half of that sentence is the
+trap, and worth stating plainly:
+
+> **A lawyer does not ask you what they could look up. They read the
+> file first.**
+
+Everything else follows from it. A clause matcher asks five blank
+questions because it knows nothing. A lawyer arrives having read the
+file and asks one question that could not be answered from it — and
+that single informed question is what makes them sound like a lawyer
+rather than a form.
+
+So the order is: **record, then question.** Not question, then work.
+
+### What a lawyer knows before they open the document
+
+| They know | Because they | And it changes |
+|---|---|---|
+| Who this counterparty is | read the file | how hard the line is worth holding |
+| What we have already signed with them | read the file | whether consistency beats the playbook |
+| Whether we have ever walked away from them | read the file | everything |
+| What this deal is worth | read the file | how much of the document is worth fighting over |
+| Which two clauses are the deal | know the deal type | where to spend the attention |
+| What was settled last round | read the thread | what not to reopen |
+
+Six things, and five of them are lookups. Only the last column of
+judgement is the lawyer's own.
+
+### What that looks like in the flow
+
+Before any question, the agent reads the record and says what it found:
+
+> Read Alpen Bank Master Services Agreement · 14 clauses
+> Looked up what we have with Alpen Bank AG · 1 agreement
+>   Notice of non-renewal · Alpen Bank MSA · signed 2025
+
+And then the question it asks is not "whose paper is this" but:
+
+> **We served notice of non-renewal on Alpen Bank AG in 2025.**
+> They are back with new paper. Whatever made us walk away is probably
+> still in it, and it is the first thing I should look for.
+> · Hold our full position
+> · Tell me what changed first
+
+That is the question a senior lawyer asks first, and it is only
+available because the file was read. The generic version of the same
+question — *"we have signed with them before, keep it consistent?"* —
+is actively wrong here: a notice of non-renewal is not a precedent to
+be consistent with.
+
+**The rule that falls out of it:** read what kind of history it is, not
+how much of it there is. A count is a lookup; a reading is a lawyer.
+
+### What still has to come from the lawyer
+
+Having read everything it can, three things remain, and they are the
+three that are actually judgement:
+
+1. **Whose paper** — the record rarely says
+2. **Which side we act for** — unless the playbook settles it
+3. **Which position to draft to** — starting position, fallback, or
+   red line. This is the negotiating posture and nothing in a file can
+   tell you it
+
+Those are the questions worth a person's attention, which is precisely
+why nothing else should be competing for it.
+
+---
+
 ## How the skill should be written
 
 A skill here is *how we do a piece of work, written down once*. The

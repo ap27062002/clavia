@@ -27,7 +27,9 @@ const RD_FLOWS = [
   { n: '1 · Playbook + a file from this laptop',
     doc: 'Northwind Master Services Agreement.docx', from: 'device', pb: 'saas' },
   { n: '2 · Playbook + a file from the repository',
-    doc: 'Orion Logistics Master Services Agreement', from: 'repository', pb: 'saas' },
+    /* a counterparty with something on the file, so the agent has a
+       record to read before it asks anything */
+    doc: 'Alpen Bank Master Services Agreement', from: 'repository', pb: 'saas' },
   { n: '3 · Playbook + a file from SharePoint',
     doc: 'Vantage — Reseller Agreement.docx', from: 'sharepoint', pb: 'supplier' },
   { n: '4 · Playbook + a document already in the chat',
@@ -44,10 +46,10 @@ const RD_FLOWS = [
            'Alpen Bank — MSA (locked).pdf'],
     pbs: ['nda'], todo: 'Expanding, OCR, and the locked path' },
   { n: '8 · One document, then another playbook, then another',
-    doc: 'Orion Logistics Master Services Agreement', from: 'repository', pb: 'saas',
+    doc: 'Alpen Bank Master Services Agreement', from: 'repository', pb: 'saas',
     then: ['dpa', 'nda'], note: 'Cumulative — each pass builds on the accepted one' },
   { n: '9 · One document against several playbooks at once',
-    doc: 'Orion Logistics Master Services Agreement', from: 'repository',
+    doc: 'Alpen Bank Master Services Agreement', from: 'repository',
     pbs: ['saas', 'dpa'], note: 'One redline per playbook' },
   { n: '10 · A document out of an email',
     doc: 'Re: Birch Labs pilot — NDA attached', from: 'email', pb: 'nda',

@@ -364,6 +364,37 @@ const RD_SETUP = {
   ] },
 };
 
+/* ── read the file first ─────────────────────────────────────────
+   The difference between a lawyer and a clause matcher is not how
+   carefully they read the clause. It is that a lawyer reads the file
+   before they ask you anything — who this counterparty is, what we
+   have already signed with them, what we gave away last time — and
+   then asks one informed question instead of five blank ones.
+
+   A question you could have looked up is a question that tells the
+   person you did not look. So: the record first, out loud, and the
+   questions that follow are the ones the record could not settle.
+------------------------------------------------------------------ */
+function rdFile(doc) {
+  const rows = (typeof RP_ROWS !== 'undefined' ? RP_ROWS : []);
+  const name = String(doc || '');
+  /* the counterparty is whoever the document is named after */
+  const hit = rows.find(r => r[1] === name);
+  const party = hit ? hit[3] : (rows.find(r => name.toLowerCase().includes(String(r[3]).split(' ')[0].toLowerCase())) || [])[3];
+  if (!party) return null;
+  const theirs = rows.filter(r => r[3] === party && r[1] !== name);
+  const today = '2026-11-28';
+  const live = theirs.filter(r => (r[6] || '') > today);
+  return {
+    party,
+    prior: theirs.map(r => ({ name: r[1], kind: r[4], signed: r[5], ends: r[6] })),
+    live: live.length,
+    oldest: theirs.map(r => r[5]).sort()[0],
+  };
+}
+
+const rdYear = (d) => String(d || '').slice(0, 4);
+
 /* Everything it can work out, it works out. The question is a
    confirmation, not an interrogation. */
 function rdSetupGuess(review, pb) {
@@ -486,12 +517,25 @@ function rdTurn(prompt, ask) {
     const all = typeof rdPlaybooks === 'function' ? rdPlaybooks() : [];
     const looksLike = reads && all.find(b => b.id === reads.id);
 
-    steps([{ source: 'internal', query: `Read ${doc}`,
-             count: A ? `${(A.clauses || []).length} clauses` : 'read' }], () => {
+    const file = rdFile(doc);
+    const first = [{ source: 'internal', query: `Read ${doc}`,
+                     count: A ? `${(A.clauses || []).length} clauses` : 'read' }];
+    /* before asking anything: what we already know about them */
+    if (file) first.push({
+      source: 'internal',
+      query: `Looked up what we have with ${file.party}`,
+      count: file.prior.length
+        ? `${file.prior.length} agreement${file.prior.length === 1 ? '' : 's'}`
+        : 'nothing on file',
+      rows: file.prior.slice(0, 4).map(x => ({
+        source: 'sharepoint', title: x.name, meta: `${x.kind} \u00b7 signed ${rdYear(x.signed)}`,
+      })),
+    });
+    steps(first, () => {
       /* the playbook is checked against what the document actually is,
          before a single clause is placed — the wrong ladder makes every
          answer after it confidently wrong */
-      const go2 = () => setup(review);
+      const go2 = () => setup(review, file);
       if (looksLike && looksLike.id !== pb.id) {
         card({
           title: 'This may not be the right playbook',
@@ -507,7 +551,7 @@ function rdTurn(prompt, ask) {
             : `Carried on with the ${pb.name} playbook.`,
           onPick: (i) => {
             if (i === 0) { pb = looksLike; back.pbId = pb.id; paintThread(); }
-            setup(rdReviewFor(doc, pb));
+            setup(rdReviewFor(doc, pb), file);
           },
         });
         return;
@@ -521,11 +565,56 @@ function rdTurn(prompt, ask) {
      The side is skipped where the playbook is written for either end:
      an NDA that binds both ways reads the same from both, and asking
      makes the agent look like it is reciting a checklist. */
-  let SET = { paper: 0, side: 0, push: 1 };
-  function setup(review) {
+  let SET = { paper: 0, side: 0, push: 1, history: 0 };
+  function setup(review, file) {
     const g = rdSetupGuess(review, pb);
     const twoWay = !g.party || /either/i.test(g.party);
     const qs = [];
+
+    /* The question a senior lawyer asks first, and only because they
+       read the file: we have signed with these people before, so the
+       line we hold here is partly a question about them rather than
+       about the playbook. Asked only when there is something on file
+       \u2014 with a new counterparty it would be noise. */
+    if (file && file.prior.length) {
+      const n = file.prior.length;
+      /* What is on the file matters more than how much of it there is.
+         A notice of non-renewal is not a precedent to be consistent
+         with — it is the fact that we walked away from these people
+         and they are back. A lawyer would lead with that, and would
+         not ask whether to "keep it consistent". */
+      const walked = file.prior.find(x => /non-?renewal|terminat/i.test(x.kind + ' ' + x.name));
+      qs.push(walked ? {
+        key: 'history',
+        title: `We served notice of non-renewal on ${file.party} in ${rdYear(walked.signed)}`,
+        body: 'They are back with new paper. Whatever made us walk away is '
+          + 'probably still in it, and it is the first thing I should look for.',
+        options: [
+          { label: 'Hold our full position',
+            note: 'Read it as a new counterparty on their paper, and concede nothing on reputation.' },
+          { label: 'Tell me what changed first',
+            note: 'I stop here and show what this draft does differently from the one we did not renew.' },
+        ],
+        note: (i) => i === 0
+          ? `Holding the full position with ${file.party}, who we did not renew.`
+          : 'Looking at what changed since the one we did not renew.',
+      } : {
+        key: 'history',
+        title: `We have signed with ${file.party} before`,
+        body: `${n} agreement${n === 1 ? '' : 's'} on file, the earliest from `
+          + `${rdYear(file.oldest)}${file.live ? `, ${file.live} still live` : ''}. `
+          + 'That changes what line is worth holding here.',
+        options: [
+          { label: 'Hold the playbook line anyway',
+            note: 'Read it as if they were new. The playbook is the playbook.' },
+          { label: 'Keep it consistent with what they already have',
+            note: 'Where this matches something we have already signed with them, leave it \u2014 and say so.' },
+        ],
+        note: (i) => i === 0
+          ? `Holding the playbook line with ${file.party}.`
+          : `Keeping consistent with what ${file.party} already has.`,
+      });
+    }
 
     qs.push({
       key: 'paper',
@@ -563,11 +652,12 @@ function rdTurn(prompt, ask) {
       rdPick({ ...q, onPick: (i) => {
         if (q.key === 'push') SET.push = i;
         else if (q.key === 'paper') SET.paper = i;
+        else if (q.key === 'history') SET.history = i;
         else SET.side = i;
         ask(n + 1);
       } });
     };
-    SET = { paper: g.theirs, side: 0, push: 1 };
+    SET = { paper: g.theirs, side: 0, push: 1, history: 0 };
     ask(0);
   }
 
