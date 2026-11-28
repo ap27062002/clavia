@@ -611,3 +611,72 @@
   .ask textarea.imp-out { opacity: 1; transition: none; }
   .ask textarea.imp-in { animation: none; }
 }
+
+/* ── the job, read back ──────────────────────────────────────────
+   One quiet line before the work starts. Not a card and not a
+   question: it states what is about to happen, and the only thing on
+   it that can be wrong is the only thing that can be pressed. */
+.msg-readback { justify-content: flex-start; }
+.rb {
+  display: flex; align-items: center; gap: 9px;
+  padding: 7px 11px 7px 9px; border-radius: 10px;
+  background: var(--bg-sunk); border: 1px solid var(--line-soft);
+  font-size: 13.4px; color: var(--text-soft); line-height: 1.5;
+  animation: rbIn 260ms var(--ease-out) backwards;
+}
+.rb-ic { width: 17px; height: 17px; flex: none; color: var(--text-faint); }
+.rb-t b { font-weight: 550; color: var(--text); }
+.rb-more { color: var(--text-faint); }
+.rb-pb {
+  appearance: none; cursor: pointer; border: 0; padding: 1px 5px 2px;
+  border-radius: 6px; background: var(--tint);
+  font: inherit; font-weight: 550; color: var(--text);
+  display: inline-flex; align-items: center; gap: 4px;
+}
+.rb-pb:hover { background: var(--line); }
+@keyframes rbIn { from { opacity: 0; transform: translateY(3px); } }
+
+/* the way through to the work itself */
+.rd-open { display: flex; align-items: center; gap: 11px; margin-top: 13px; flex-wrap: wrap; }
+.rd-note { font-size: 12px; color: var(--text-faint); }
+@media (prefers-reduced-motion: reduce) { .rb { animation: none; } }
+
+/* ── every flow, in one list ─────────────────────────────────────
+   A demo aid above your own name in the rail. It is the one thing in
+   the rail that is not the product, so it is drawn quieter than
+   anything that is: no fill, the rail's own faint text, and a mark
+   that reads as a map rather than as a feature. */
+.flows-btn {
+  width: 100%; appearance: none; background: 0; border: 0; cursor: pointer;
+  display: flex; align-items: center; gap: 9px;
+  padding: 7px 10px; margin: 0 0 2px; border-radius: 9px;
+  font: inherit; font-size: 12.6px; color: var(--rail-text-faint, rgba(255,255,255,.44));
+  transition: background .14s var(--ease), color .14s var(--ease);
+}
+.flows-btn:hover { background: rgba(255,255,255,.06); color: rgba(255,255,255,.78); }
+.flows-ic { width: 16px; height: 16px; flex: none; }
+.flows-t { flex: 1; text-align: left; }
+.flows-btn .caret { opacity: .55; }
+
+.flows-menu {
+  position: fixed; z-index: 90; width: 310px; padding: 6px;
+  overflow-y: auto; scrollbar-width: thin;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 13px;
+  box-shadow: 0 2px 6px rgba(70,66,58,.07), 0 26px 52px -24px rgba(70,66,58,.4);
+  animation: menuIn .16s var(--ease) backwards;
+}
+.flows-sec {
+  margin: 7px 0 3px; padding: 0 9px;
+  font-family: var(--mono); font-size: 10px; font-weight: 500;
+  letter-spacing: .085em; text-transform: uppercase; color: var(--text-faint);
+}
+.flows-sec:first-child { margin-top: 2px; }
+.flows-row {
+  width: 100%; appearance: none; background: 0; border: 0; cursor: pointer;
+  display: flex; flex-direction: column; gap: 1px; text-align: left;
+  padding: 6px 9px; border-radius: 8px; font: inherit;
+}
+.flows-row:hover { background: var(--hover); }
+.flows-n { font-size: 13.2px; color: var(--text); }
+.flows-note { font-size: 11.5px; color: var(--text-faint); }
+@media (prefers-reduced-motion: reduce) { .flows-menu { animation: none; } }

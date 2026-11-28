@@ -1197,6 +1197,13 @@ function mountNav() {
      opened nothing */
   you.setAttribute('aria-haspopup', 'dialog');
   you.onclick = (e) => { e.stopPropagation(); accountCard(e.currentTarget); };
+
+  /* every flow in the prototype, above your own name — a demo aid, and
+     the only thing in the rail that is not the product (flows.js) */
+  const host = document.getElementById('railFlows');
+  if (host && typeof FLOWS_ON !== 'undefined' && FLOWS_ON && typeof flowsButton === 'function') {
+    host.replaceChildren(flowsButton());
+  }
 }
 
 /* ── the systems the assistant reads ────────────────────────────
@@ -2702,16 +2709,18 @@ function chatPanel(q, pre, about, existing) {
   requestAnimationFrame(() => field.focus());
 }
 
-function startThread(text) {
+function startThread(text, opts) {
   const id = 'live-' + (++liveN);
   thread = { id, title: titleFor(text), messages: [], live: true };
   LIVE[id] = thread;
   HISTORY.unshift({ id, label: thread.title, meta: 'now' });
-  say('user', text);
+  /* what was attached rides with the message: a journey that is about
+     a document and a playbook has to be able to see both */
+  say('user', text, opts?.pills?.length ? { pills: [...opts.pills] } : undefined);
   mountNav();
   mountFolds();
   go('thread');
-  answer(text);
+  answer(text, opts?.pills || []);
 }
 
 function say(role, text, extra) {
@@ -3716,6 +3725,24 @@ function renderBot(m) {
       const a = ARTIFACTS[m.inline];
       el.append(h('div', { class: 'msg-inline' }, RENDER[a.kind](a, { inline: true })));
     } else if (m.artifact) el.append(artifactCard(m.artifact));
+    /* the way through to the redline. Nothing has been written anywhere
+       and no request has been tagged — both are a person's press (D4,
+       REDLINE-JOURNEY.md). */
+    if (m.open) {
+      el.append(h('div', { class: 'rd-open' },
+        h('button', {
+          class: 'btn btn--primary', type: 'button',
+          /* the review hangs off a request (REQ-…), which is a different
+             collection from the intake rows (RQ-…) — opening the wrong
+             one lands on a list rather than on the document */
+          onclick: () => mxOpen('requests', m.open.id),
+        }, m.open.label),
+        /* which of the shipped reviews this stands in for, said rather
+           than hidden — the prototype has five and the document was
+           matched to one of them */
+        m.standIn ? h('span', { class: 'rd-note' },
+          'Standing in for a review the app already holds.') : null));
+    }
     el.append(msgActions(m));
     if (m.suggest?.length) el.append(suggestList(m));
     /* the header total is the sum of these, so it moves when one lands,
@@ -3858,7 +3885,13 @@ function taggedPerson(text) {
    moment the artifact gets made. */
 let peerRunning = false;
 
-function answer(prompt) {
+function answer(prompt, pills) {
+  /* a document and a playbook together is a redline, whatever else the
+     sentence says — see redline.js */
+  if (typeof rdIsAsk === 'function') {
+    const ask = rdIsAsk(prompt, pills || []);
+    if (ask) return rdTurn(prompt, ask);
+  }
   /* a conversation building a skill answers as the skill; a prompt that
      carries a skill runs it (skills.js) */
   if (thread?.id?.startsWith('sk-ses-') && typeof skBuildTurn === 'function') return skBuildTurn(ARTIFACTS[thread.id.slice(7)], prompt);
@@ -4044,6 +4077,39 @@ function bubbleText(text) {
 }
 
 function messageEl(m) {
+  /* ── the job, read back ──
+     One line before any work: what it is about to do, with the playbook
+     changeable in place. A wrong pairing caught here costs nothing; the
+     same pairing caught after the work costs the work. */
+  if (m.role === 'readback') {
+    const pb = (typeof rdPlaybooks === 'function' ? rdPlaybooks() : []).find(b => b.id === m.pbId);
+    return h('div', { class: 'msg msg-readback' },
+      h('div', { class: 'rb' },
+        h('span', { class: 'rb-ic', 'aria-hidden': 'true',
+          html: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" '
+              + 'stroke-linecap="round" stroke-linejoin="round">'
+              + '<path d="M6.5 3.6h7.3l4.2 4.2v12.6H6.5z"/><path d="M13.6 3.6v4.4h4.4"/>'
+              + '<path d="M9.2 12.4h5.6M9.2 16h3.4"/></svg>' }),
+        h('span', { class: 'rb-t' },
+          h('b', {}, m.doc),
+          m.more > 0 ? h('span', { class: 'rb-more' }, ` and ${m.more} more`) : null,
+          ' against the ',
+          /* the one thing on this line that can be wrong, and the one
+             thing that can be pressed */
+          h('button', {
+            class: 'rb-pb', type: 'button',
+            onclick: (e) => {
+              e.stopPropagation();
+              if (typeof menu !== 'function') return;
+              menu(e.currentTarget, (typeof rdPlaybooks === 'function' ? rdPlaybooks() : []).map(b => ({
+                label: b.name,
+                run: () => m.rerun && m.rerun(b),
+              })));
+            },
+          }, pb ? pb.name : 'playbook', h('span', { class: 'caret', 'aria-hidden': 'true' })),
+          ' playbook.')));
+  }
+
   /* someone arriving is not a turn — it is a note in the margin of one */
   if (m.role === 'system') {
     return h('div', { class: 'msg msg-system' },
@@ -4681,11 +4747,12 @@ register('thread', () => {
       people: () => (thread?.people || [])
         .filter(p => p.name !== USER.name)
         .map(p => ({ label: p.name, mark: faceEl(p.name, 'tokface').outerHTML })),
-      onSend: (text) => {
-        say('user', text); paintThread();
+      onSend: (text, opts) => {
+        say('user', text, opts?.pills?.length ? { pills: [...opts.pills] } : undefined);
+        paintThread();
         /* switched off, it is a chat between people — unless somebody
            calls it in by name */
-        if (repOn() || /@?assistant\b/i.test(text)) answer(text);
+        if (repOn() || /@?assistant\b/i.test(text)) answer(text, opts?.pills || []);
       },
     });
   });
