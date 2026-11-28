@@ -130,9 +130,31 @@ function rdColShape(col) {
   return 'short';
 }
 
+/* What this file's columns were agreed to mean, last time. A person
+   who has told us once what "Tier 2" is should never be asked again
+   for the same file — asking twice says we were not listening, and
+   it is the fastest way to make the questions feel like a form. */
+function rdLadderMemory() {
+  try { return (typeof state !== 'undefined' && state.rdLadders) || {}; } catch { return {}; }
+}
+function rdRememberLadder(file, cols) {
+  try {
+    if (typeof state === 'undefined' || !state) return;
+    state.rdLadders = { ...rdLadderMemory(),
+      [file]: Object.fromEntries(cols.map(c => [c.head, c.role])) };
+    if (typeof save === 'function') save();
+  } catch {}
+}
+
 function rdInferColumns(name) {
   const used = new Set();
+  const known = rdLadderMemory()[name] || null;
   return rdSheetCols(name).map((col) => {
+    /* settled before: taken as settled now */
+    if (known && known[col.head]) {
+      return { ...col, role: known[col.head], sure: 1, known: true,
+        why: 'Agreed last time for this file.', shape: rdColShape(col) };
+    }
     let role = null, why = '', sure = 0;
     for (const [re, r, c] of RD_COL_HINTS) {
       if (!re.test(col.head)) continue;
@@ -1020,24 +1042,38 @@ function rdShowLadder(ask, then) {
 
   /* then what it has, in the file's own words, before it is used */
   function show() {
+    /* whatever was asked is now known, so it is not asked again */
+    rdRememberLadder(pb.file, pb.cols);
     const kept = pb.cols.filter(c => c.role !== 'skip');
     const read = kept.map(c => `${c.head} \u2192 ${RD_COL_ROLES[c.role].label}`).join(' \u00b7 ');
     const skipped = pb.cols.filter(c => c.role === 'skip').map(c => c.head);
+    const before = pb.cols.every(c => c.known);
     rdPick({
       title: `${pb.clauses.length} positions out of \u201c${pb.file}\u201d`,
-      body: `Read as: ${read}.`
+      body: (before ? 'Read the way you set it up last time. ' : '')
+        + `Read as: ${read}.`
         + (skipped.length ? ` Ignoring ${skipped.join(' and ')}.` : '')
         + ' Everything after this is read against those.',
       options: [
         { label: 'That is the ladder', note: 'I read the document against these positions.' },
+        ...(before ? [{ label: 'Read the columns again',
+          note: 'Forget what was agreed for this file and ask from scratch.' }] : []),
         { label: 'Use one of ours instead', note: 'A playbook from the app, rather than this file.' },
       ],
       note: (i) => i === 0
         ? `Reading against the ladder in \u201c${pb.file}\u201d.`
+        : (before && i === 1) ? `Reading \u201c${pb.file}\u201d again from scratch.`
         : 'Using a playbook from the app instead.',
       onPick: (i) => {
-        if (i === 1) { ask.pb = null; return rdGather('', ask); }
-        then();
+        if (i === 0) return then();
+        if (before && i === 1) {
+          /* remembering must not become a trap: there is always a way
+             to say it was read wrong */
+          try { const m = { ...rdLadderMemory() }; delete m[pb.file]; state.rdLadders = m; save(); } catch {}
+          pb.cols = rdInferColumns(pb.file);
+          return rdShowLadder(ask, then);
+        }
+        ask.pb = null; return rdGather('', ask);
       },
     });
   }
