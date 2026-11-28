@@ -1694,6 +1694,11 @@
 .rd-hov-h .pbv-mark svg { width: 13px; height: 13px; display: block; }
 .rd-hov-v { font-size: 12.3px; line-height: 1.5; color: var(--text-soft); }
 /* a rung you can look into */
-.rd-map-rung.has-hov { cursor: help; text-decoration: underline dotted var(--line-strong); text-underline-offset: 3px; }
+/* the underline should sit under the words, not run the width of the
+   column they happen to live in */
+.rd-map-rung.has-hov {
+  justify-self: start; cursor: help;
+  text-decoration: underline dotted var(--line-strong); text-underline-offset: 3px;
+}
 .rd-map-rung.has-hov:hover { text-decoration-color: var(--accent); }
 @media (prefers-reduced-motion: reduce) { .rd-hov { animation: none; } }

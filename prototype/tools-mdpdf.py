@@ -175,15 +175,38 @@ def render(md, out_path):
                 rows.append([c.strip() for c in lines[i].strip('|').split('|')])
                 i += 1
             idw = 46
+            wide_head = max((len(r[0]) for r in rows), default=0) > 14
             d.gap(4)
             # the header, small and grey
             d.room(16)
-            d.text([runs(head[0])], ML, 7.6, 12, .45)
-            d.y += 12
-            d.text([runs(head[-1])], ML + idw, 7.6, 12, .45)
+            if wide_head:
+                d.text([runs(head[0] + '  ·  ' + head[-1])], ML, 7.6, 12, .45)
+            else:
+                d.text([runs(head[0])], ML, 7.6, 12, .45)
+                d.y += 12
+                d.text([runs(head[-1])], ML + idw, 7.6, 12, .45)
             d.gap(2); d.rule(.9, 2)
+            # A table whose first column is a short id gets two columns; one
+            # whose first column is a sentence does not fit that shape, so it
+            # is laid out as a labelled paragraph instead. Forcing the second
+            # kind into the first drew the two cells on top of each other.
+            wide = max((len(r[0]) for r in rows), default=0) > 14
             for r in rows:
                 idtxt, body = r[0], r[-1]
+                if wide:
+                    # every cell, not just the ends: a three-column table
+                    # was losing its middle one entirely
+                    cells = [c for c in r if c.strip()]
+                    joined = (cells[0].rstrip('.') + ' — ' + ' · '.join(cells[1:])
+                              if len(cells) > 1 else (cells[0] if cells else ''))
+                    para = runs(joined)
+                    wrapped = wrap(para, 9.3, COL - 10)
+                    need = len(wrapped) * 12.6 + 4
+                    if d.y - need < MB:
+                        d.newpage()
+                    d.text(wrapped, ML + 10, 9.3, 12.6, .12)
+                    d.gap(3.4)
+                    continue
                 wrapped = wrap(runs(body), 9.3, COL - idw)
                 need = len(wrapped) * 12.6 + 4
                 if d.y - need < MB:

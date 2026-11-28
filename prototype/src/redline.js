@@ -538,10 +538,16 @@ function rdHover(el, build) {
       document.body.append(RD_HOVER);
       const r = el.getBoundingClientRect();
       const w = RD_HOVER.offsetWidth, hh = RD_HOVER.offsetHeight;
-      /* beside the row where there is room, and above or below it
-         when there is not */
-      let left = r.right + 10;
-      if (left + w > innerWidth - 12) left = Math.max(12, r.left - w - 10);
+      /* Beside the panel, not inside it. Anchoring to the element put
+         the card over the column the person is reading — the whole
+         point of the mapping is the pairing, and covering the right
+         half of it to explain the left half is no help. The chat is
+         to the left of the panel and has room. */
+      const panel = el.closest('.mp, .pk-card, #artifactPanel, .menu') || el;
+      const pr = panel.getBoundingClientRect();
+      let left = pr.left - w - 12;
+      if (left < 12) left = Math.min(pr.right + 12, innerWidth - w - 12);
+      if (left < 12) left = Math.max(12, r.left);
       const top = Math.min(Math.max(12, r.top - 6), innerHeight - hh - 12);
       RD_HOVER.style.left = Math.round(left) + 'px';
       RD_HOVER.style.top = Math.round(top) + 'px';
