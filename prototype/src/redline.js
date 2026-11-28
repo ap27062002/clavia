@@ -692,52 +692,48 @@ function rdSetupGuess(review, pb) {
    way that looks right.
 ------------------------------------------------------------------ */
 function renderConcepts(a) {
-  const A = a.F?.A;
   const el = h('div', { class: 'mp' });
+  const KEYS = ['topic', 'preferred', 'fallback', 'walkaway', 'covers', 'skip'];
 
   const paint = () => {
-    const rows = (A?.clauses || []).map(c => ({
-      c,
-      concept: c.status === 'none' ? null : (a.fix[c.n] ?? c.topic),
-    }));
-    const none = rows.filter(r => !r.concept).length;
+    const cols = a.cols;
+    const open = cols.filter(c => c.sure < .7).length;
     el.replaceChildren();
 
     el.append(h('div', { class: 'mp-head' },
-      h('h2', { class: 'mp-t' }, 'What I made of each section'),
-      h('p', { class: 'mp-s' }, `Every section of ${a.doc}, and the position in the `
-        + `${a.pbName} playbook I have read it as. Hover a concept to see what we mean by it.`)));
+      h('h2', { class: 'mp-t' }, 'What each column is'),
+      h('p', { class: 'mp-s' }, `The columns in ${a.file}, and the position in our ladder `
+        + 'I have read each one as. Hover a position to see what we mean by it \u2014 '
+        + 'the pairing after this only means anything if these are right.')));
 
-    if (none) {
+    if (open) {
       el.append(h('p', { class: 'mp-flag' },
-        `${none} ${none === 1 ? 'section has' : 'sections have'} no concept against `
-        + `${none === 1 ? 'it' : 'them'} \u2014 the playbook has no view on ${none === 1 ? 'that one' : 'those'}.`));
+        `${open} ${open === 1 ? 'column' : 'columns'} I could not place from the heading.`));
     }
 
-    el.append(h('p', { class: 'mp-sec' }, 'In the document'));
-    el.append(h('div', { class: 'mp-list' }, ...rows.map(r => {
+    el.append(h('p', { class: 'mp-sec' }, 'In the file'));
+    el.append(h('div', { class: 'mp-list' }, ...cols.map((c) => {
       const pick = h('button', {
-        class: 'mp-pick' + (r.concept ? '' : ' is-none'), type: 'button', 'aria-haspopup': 'menu',
+        class: 'mp-pick' + (c.role === 'skip' ? ' is-none' : ''), type: 'button',
+        'aria-haspopup': 'menu',
         onclick: (e) => {
           e.stopPropagation();
-          menu(e.currentTarget, [
-            { label: 'No concept \u2014 the playbook has no view',
-              run: () => { a.fix[r.c.n] = null; paint(); } },
-            { rule: true },
-            ...(a.topics || []).map(t => ({
-              label: t,
-              hover: () => rdRungCard(a.pbId, t),
-              run: () => { a.fix[r.c.n] = t; paint(); },
-            })),
-          ]);
+          menu(e.currentTarget, KEYS.map(k => ({
+            label: RD_COL_ROLES[k].label,
+            hover: () => rdConceptCard(k, c),
+            run: () => { c.role = k; c.sure = 1; c.fixed = true; paint(); },
+          })));
         },
-      }, r.concept || 'no concept', h('span', { class: 'caret', 'aria-hidden': 'true' }));
-      /* the concept is the unfamiliar half, so it is the half that
-         explains itself */
-      if (r.concept) rdHover(pick, () => rdRungCard(a.pbId, r.concept));
-      return h('div', { class: 'rd-map-row' + (r.concept ? '' : ' is-none')
-          + (r.c.n in a.fix ? ' is-fixed' : '') },
-        h('span', { class: 'rd-map-rung' }, r.c.heading || 'Clause ' + r.c.n),
+      }, RD_COL_ROLES[c.role].label,
+        c.sure < .7 ? h('span', { class: 'rd-map-two' }, 'unsure') : null,
+        h('span', { class: 'caret', 'aria-hidden': 'true' }));
+      /* our concept is the unfamiliar half, so it explains itself */
+      rdHover(pick, () => rdConceptCard(c.role, c));
+      return h('div', { class: 'rd-map-row' + (c.role === 'skip' ? ' is-none' : '')
+          + (c.fixed ? ' is-fixed' : '') },
+        h('span', { class: 'rd-map-rung' }, c.head,
+          (c.eg || [])[0] ? h('span', { class: 'mp-eg' }, '\u201c' + String(c.eg[0]).slice(0, 42)
+            + (String(c.eg[0]).length > 42 ? '\u2026' : '') + '\u201d') : null),
         h('span', { class: 'rd-map-arrow', 'aria-hidden': 'true' }, '\u2192'),
         pick);
     })));
@@ -750,15 +746,12 @@ function renderConcepts(a) {
               + 'stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>' }),
         ok ? 'Agreed' : 'Left for now'));
       a.settled = ok;
-      a.onSettle?.(ok, a.fix);
+      a.onSettle?.(ok, cols);
     };
     if (a.settled != null) settle(a.settled);
     else {
-      const fixed = Object.keys(a.fix).length;
       foot.append(
-        h('span', { class: 'mp-note' }, fixed
-          ? `${fixed} changed. Nothing is paired until this is agreed.`
-          : 'Nothing is paired until this is agreed.'),
+        h('span', { class: 'mp-note' }, 'Nothing is read against this ladder until it is agreed.'),
         h('button', { class: 'btn btn--ghost', type: 'button', onclick: () => settle(false) }, 'Leave it for now'),
         h('button', { class: 'btn btn--primary', type: 'button', onclick: () => settle(true) }, 'That is right'));
     }
@@ -769,15 +762,41 @@ function renderConcepts(a) {
   return el;
 }
 
-function rdConceptsArtifact(doc, pb, F, onSettle) {
-  const id = 'rd-con-' + (F?.A?.id || 'x') + '-' + pb.id;
-  const topics = [...new Set((pb.clauses || []).map(c => c.topic))];
+/* ── what we mean by one of our own positions ────────────────────
+   A lawyer knows what a fallback is in the abstract. What they do
+   not know is what this product means by it, how it differs from
+   the starting position, and what happens to a clause we put there.
+   So the card says the concept, then what it does to a clause, then
+   the column's own value as the example — the words in front of
+   them rather than ours. */
+function rdConceptCard(role, col) {
+  const r = RD_COL_ROLES[role];
+  if (!r) return null;
+  const does = {
+    topic: 'Each row of this column becomes one position in the ladder.',
+    preferred: 'Where a redline opens when you ask it to push to our position. A clause already here is left alone.',
+    fallback: 'The most we concede. A clause here is acceptable \u2014 it is noted, not changed, unless you push to our position.',
+    walkaway: 'A clause at or past this is marked up every time, whatever the posture.',
+    covers: 'How the agent tells this clause apart in a document it has never seen.',
+    skip: 'Read past it. Nothing in this column reaches the ladder.',
+  }[role];
+  const eg = (col?.eg || [])[0];
+  return h('div', {},
+    h('p', { class: 'rd-hov-t' }, r.label),
+    h('p', { class: 'rd-hov-c' },
+      h('span', { class: 'rd-hov-k' }, 'What we mean by it'), does),
+    eg ? h('div', { class: 'rd-hov-p' },
+      h('span', { class: 'rd-hov-h' }, `From \u201c${col.head}\u201d`),
+      h('span', { class: 'rd-hov-v' }, eg)) : null);
+}
+
+function rdConceptsArtifact(file, cols, onSettle) {
+  const id = 'rd-cols-' + file;
   ARTIFACTS[id] = {
     id, kind: 'concepts', ext: '',
-    name: 'What I made of ' + String(doc).replace(/\.\w+$/, ''),
-    sub: `${(F?.A?.clauses || []).length} sections`,
-    doc, pbName: pb.name, pbId: pb.adhoc ? pb.standInFor?.id : pb.id,
-    F, topics, fix: {}, onSettle,
+    name: 'What each column is \u2014 ' + String(file).replace(/\.\w+$/, ''),
+    sub: `${cols.length} columns`,
+    file, cols, onSettle,
   };
   return id;
 }
@@ -1040,42 +1059,26 @@ function rdShowLadder(ask, then) {
     });
   };
 
-  /* then what it has, in the file's own words, before it is used */
+  /* then the whole reading, published — the column mapping is the
+     thing the pairing rests on, and a sentence in a card is not
+     something you can check row by row */
   function show() {
-    /* whatever was asked is now known, so it is not asked again */
     rdRememberLadder(pb.file, pb.cols);
-    const kept = pb.cols.filter(c => c.role !== 'skip');
-    const read = kept.map(c => `${c.head} \u2192 ${RD_COL_ROLES[c.role].label}`).join(' \u00b7 ');
-    const skipped = pb.cols.filter(c => c.role === 'skip').map(c => c.head);
-    const before = pb.cols.every(c => c.known);
-    rdPick({
-      title: `${pb.clauses.length} positions out of \u201c${pb.file}\u201d`,
-      body: (before ? 'Read the way you set it up last time. ' : '')
-        + `Read as: ${read}.`
-        + (skipped.length ? ` Ignoring ${skipped.join(' and ')}.` : '')
-        + ' Everything after this is read against those.',
-      options: [
-        { label: 'That is the ladder', note: 'I read the document against these positions.' },
-        ...(before ? [{ label: 'Read the columns again',
-          note: 'Forget what was agreed for this file and ask from scratch.' }] : []),
-        { label: 'Use one of ours instead', note: 'A playbook from the app, rather than this file.' },
-      ],
-      note: (i) => i === 0
-        ? `Reading against the ladder in \u201c${pb.file}\u201d.`
-        : (before && i === 1) ? `Reading \u201c${pb.file}\u201d again from scratch.`
-        : 'Using a playbook from the app instead.',
-      onPick: (i) => {
-        if (i === 0) return then();
-        if (before && i === 1) {
-          /* remembering must not become a trap: there is always a way
-             to say it was read wrong */
-          try { const m = { ...rdLadderMemory() }; delete m[pb.file]; state.rdLadders = m; save(); } catch {}
-          pb.cols = rdInferColumns(pb.file);
-          return rdShowLadder(ask, then);
-        }
-        ask.pb = null; return rdGather('', ask);
-      },
+    const m = { role: 'bot', steps: [], text: '', thinking: false };
+    thread.messages.push(m);
+    m.text = pb.cols.every(c => c.known)
+      ? `I have read \u201c${pb.file}\u201d the way you set it up last time. `
+        + 'Here is what each column is \u2014 hover a position to see what we mean by it.'
+      : `Here is what each column in \u201c${pb.file}\u201d is. Hover a position to see what we `
+        + 'mean by it; the pairing after this only means anything if these are right.';
+    m.artifact = rdConceptsArtifact(pb.file, pb.cols, (ok, cols) => {
+      if (!ok) return;
+      rdRememberLadder(pb.file, cols);
+      then();
     });
+    paintThread();
+    const art = ARTIFACTS[m.artifact];
+    if (art && typeof openArtifact === 'function') setTimeout(() => openArtifact(art), 320);
   }
 
   askCol(0);
@@ -1349,29 +1352,10 @@ function rdTurn(prompt, ask) {
     ask(0);
   }
 
-  /* ── gate 3 · what we made of their document ──
-     Before the pairing, the reading: every section of theirs and the
-     concept we have read it as. Their direction first, because the
-     concepts are ours and they have no reason to know them. */
+  /* ── gate 3 · the pairing ── */
   function gate2() {
     const review = rdReviewFor(doc, pb);
     const F = rdFindings(review, RD_SETUP.push.options[SET.push].k);
-    steps([
-      { source: 'think', query: `Read each section against the ${pb.name} playbook`,
-        count: F ? `${(F.A?.clauses || []).length} sections` : '' },
-    ], (m) => {
-      m.text = 'Here is what I made of each section of your document. '
-        + 'Hover a concept to see what we mean by it \u2014 they are ours, not yours.';
-      m.artifact = rdConceptsArtifact(doc, pb, F, (ok, fix) => { if (ok) gate3map(F, review, fix); });
-      renderBot(m);
-      paintThread();
-      const a = ARTIFACTS[m.artifact];
-      if (a && typeof openArtifact === 'function') setTimeout(() => openArtifact(a), 320);
-    });
-  }
-
-  /* ── gate 4 · the pairing, our direction ── */
-  function gate3map(F, review, conFix) {
     steps([
       { source: 'think', query: `Matched its clauses to the ${pb.name} playbook`,
         count: F ? `${F.rules} positions` : '' },
