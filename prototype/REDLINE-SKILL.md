@@ -283,6 +283,34 @@ changed; the text came from a scan.
 
 ---
 
+## What is actually built
+
+Writing a check down is not building it. This is the honest state, and
+the gap between the two columns is the real backlog.
+
+| The check | State |
+|---|---|
+| **One rung, many clauses** | **Asked.** Shown in the mapping, and a question naming the clauses: which governs. Within one document only — it does not reach into an annex |
+| **Many rungs, one clause** | **Not built.** A "Miscellaneous" clause holding assignment, notices and governing law is still one clause with one topic |
+| **Headings lie** | **Not built.** Matching is still by topic, which is the thing this says not to trust. `covers` is in the data and unused |
+| **Defined terms move the meaning** | **Flagged, not read.** It raises the doubt once, at the definitions clause, naming what leans on it. It does not read the definition |
+| **Order of precedence** | **Flagged, not read.** It spots a clause deferring to an Order Form and says so. It does not fetch it |
+| **Better than preferred** | **Built, not detected.** Its own rung, never touched at any posture — but a status in the data, not a reading |
+| **Off the ladder** | **Built.** Listed as what the playbook has no view on, and never changed |
+| **Silence is a position** | **Half.** Missing clauses are listed and drafted in, but the ladder does not grade whether missing is acceptable, fallback or walkaway |
+| **Rungs interact** | **Built.** Cross-references are read out of the text: §10 Indemnification is "subject to Section 9", so changing the cap is named as moving the indemnity. Flagged, never silently conformed |
+| **Which side are we** | **Built.** Asked, and skipped where the playbook is written for either end |
+
+Five of ten built, three flagged without being read, two not started.
+
+The two not started are the two that need something other than matching:
+splitting one clause across rungs, and matching on `covers` rather than
+on the heading. Both are the same underlying problem — **the agent is
+pairing labels, not reading text.**
+
+---
+
+
 ## Questions
 
 **1 · Does the ladder need a rung above preferred?** — **answered: yes,
