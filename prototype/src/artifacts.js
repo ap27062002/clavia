@@ -2977,7 +2977,10 @@ MAIL.versions = [
     to: MAIL.to, cc: MAIL.cc, subject: MAIL.subject, blocks: MAIL.blocks },
 ];
 
-const RENDER = { deck: renderDeck, sheet: renderSheet, doc: renderDoc, app: renderApp, mail: renderMail };
+const RENDER = { deck: renderDeck, sheet: renderSheet, doc: renderDoc, app: renderApp, mail: renderMail,
+  /* the clause mapping is a surface you read and approve, not a card
+     you tick (redline.js) */
+  get mapping() { return typeof renderMapping === 'function' ? renderMapping : renderDoc; } };
 
 let openKeyHandler = null;
 /* Closing empties the panel on a delay so the slide-out has something to
@@ -3441,10 +3444,11 @@ const KIND_ICON = {
     + '<path d="M19.5 17v-5" stroke="#5CE0A5" stroke-width="2" stroke-linecap="round" fill="none"/>',
 };
 
-const KIND_LABEL = { deck: 'Presentation', sheet: 'Spreadsheet', doc: 'Document', app: 'Interactive HTML', mail: 'Email' };
+const KIND_LABEL = { deck: 'Presentation', sheet: 'Spreadsheet', doc: 'Document', app: 'Interactive HTML', mail: 'Email',
+  mapping: 'Clause mapping' };
 
 /* the short form the library uses — a card has no room for a sentence */
-const KIND_SHORT = { deck: 'PPT', sheet: 'XLS', doc: 'DOC', app: 'HTML', mail: 'MAIL' };
+const KIND_SHORT = { deck: 'PPT', sheet: 'XLS', doc: 'DOC', app: 'HTML', mail: 'MAIL', mapping: 'MAP' };
 
 /* The Office kinds carry the real product artwork. These render through
    <img>, which keeps each file its own document — the gradient ids in the

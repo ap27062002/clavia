@@ -353,6 +353,81 @@ function rdSetupGuess(review, pb) {
   return { theirs, party, cp: A?.playbook?.counterparty };
 }
 
+/* ── the mapping, as something you open ──────────────────────────
+   The setup questions are questions: one line, two answers, settled
+   above the box. The mapping is not a question — it is fourteen
+   pairings to read, and the one place a wrong reading is cheap to
+   catch. Asking somebody to approve that in a tray card is asking
+   them to approve it without looking.
+
+   So it is published: an interface that opens beside the chat, with
+   the approval inside it, where the thing being approved is actually
+   in front of the person approving it.
+------------------------------------------------------------------ */
+function renderMapping(a) {
+  const M = a.mapping;
+  const el = h('div', { class: 'mp' });
+
+  el.append(h('div', { class: 'mp-head' },
+    h('h2', { class: 'mp-t' }, 'How I have read it'),
+    h('p', { class: 'mp-s' }, `${a.doc} against the ${a.pbName} playbook. `
+      + 'Everything after this is built on these pairings.')));
+
+  if (M.none || M.many || M.spare.length) {
+    const bits = [];
+    if (M.none) bits.push(`${M.none} with nothing against ${M.none === 1 ? 'it' : 'them'}`);
+    if (M.many) bits.push(`${M.many} answered by more than one clause`);
+    if (M.spare.length) bits.push(`${M.spare.length} ${M.spare.length === 1 ? 'clause' : 'clauses'} with no rung`);
+    el.append(h('p', { class: 'mp-flag' }, 'Worth a look: ' + bits.join(' \u00b7 ')));
+  }
+
+  el.append(h('p', { class: 'mp-sec' }, 'The playbook\u2019s positions'));
+  el.append(h('div', { class: 'mp-list' }, ...M.rows));
+
+  if (M.spare.length) {
+    el.append(h('p', { class: 'mp-sec' }, 'In the document, with no position against it'));
+    el.append(h('div', { class: 'mp-list' }, ...M.spare.map(c =>
+      h('div', { class: 'rd-map-row is-spare' },
+        h('span', { class: 'rd-map-rung' }, c.heading || 'clause ' + c.n),
+        h('span', { class: 'rd-map-arrow', 'aria-hidden': 'true' }, '\u2192'),
+        h('span', { class: 'rd-map-cl' }, 'the playbook has no view')))));
+  }
+
+  /* the approval lives with the thing being approved */
+  const foot = h('div', { class: 'mp-foot' });
+  const settle = (ok) => {
+    foot.replaceChildren(h('span', { class: 'mp-done' },
+      h('span', { class: 'rd-tick', 'aria-hidden': 'true',
+        html: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" '
+            + 'stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>' }),
+      ok ? 'Approved' : 'Left for now'));
+    a.settled = ok;
+    a.onSettle?.(ok);
+  };
+  if (a.settled != null) settle(a.settled);
+  else {
+    foot.append(
+      h('span', { class: 'mp-note' }, 'Nothing is drafted until this is agreed.'),
+      h('button', { class: 'btn btn--ghost', type: 'button', onclick: () => settle(false) }, 'Leave it for now'),
+      h('button', { class: 'btn btn--primary', type: 'button', onclick: () => settle(true) }, 'That looks right'));
+  }
+  el.append(foot);
+  return el;
+}
+
+function rdMappingArtifact(doc, pb, F, onSettle) {
+  const id = 'rd-map-' + (F?.A?.id || 'x') + '-' + pb.id;
+  ARTIFACTS[id] = {
+    id, kind: 'mapping', ext: '',
+    name: 'How I have read ' + String(doc).replace(/\.\w+$/, ''),
+    sub: `${pb.name} \u00b7 ${(F?.A?.clauses || []).length} clauses`,
+    doc, pbName: pb.name,
+    mapping: rdMapping(F, pb),
+    onSettle,
+  };
+  return id;
+}
+
 /* ── the turn ─────────────────────────────────────────────────── */
 function rdTurn(prompt, ask) {
   let pb = ask.pb;
@@ -451,27 +526,23 @@ function rdTurn(prompt, ask) {
     });
   }
 
-  /* ── gate 3 · the mapping, before anything is drafted ── */
+  /* ── gate 3 · the mapping, published, before anything is drafted ── */
   function gate2() {
     const review = rdReviewFor(doc, pb);
     const F = rdFindings(review, RD_SETUP.push.options[SET.push].k);
     steps([
       { source: 'think', query: `Matched its clauses to the ${pb.name} playbook`,
         count: F ? `${F.rules} positions` : '' },
-    ], () => {
-      const rows = rdMapRows(F, pb);
-      card({
-        title: 'This is how I have read it',
-        body: 'Each position in the playbook, and what in the document answers it. '
-          + rdMapLine(F, pb) + ' Everything after this is built on these pairings.',
-        rows,
-        options: [
-          { label: 'That looks right', primary: true },
-          { label: 'Leave it for now' },
-        ],
-        note: (i) => i === 0 ? 'Mapping approved.' : 'Mapping left for now.',
-        onPick: (i) => { if (i === 0) gate3(F, review); },
-      });
+    ], (m) => {
+      /* it opens beside the chat, because approving a reading you have
+         not read is not approving anything */
+      m.text = 'Here is how I have read it \u2014 every position in the playbook, and '
+        + 'what in the document answers it. Nothing is drafted until you have looked.';
+      m.artifact = rdMappingArtifact(doc, pb, F, (ok) => { if (ok) gate3(F, review); });
+      renderBot(m);
+      paintThread();
+      const a = ARTIFACTS[m.artifact];
+      if (a && typeof openArtifact === 'function') setTimeout(() => openArtifact(a), 320);
     });
   }
 
