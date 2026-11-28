@@ -1,0 +1,17 @@
+{
+  "slice": "slice.lb-1279-a-refused-publish-says-why",
+  "decision": "short",
+  "reasons": [
+    "3 confirmed gap row(s), within 1 to 3",
+    "severity is normal",
+    "no changed automation has more than 1 caller",
+    "chg.md hits no door word",
+    "chg.md's change block names no field or thing"
+  ],
+  "gap_row_ids": [
+    "rule-differs:obj-lb-playbook-version.lb-playbook-publish.r.a-playbook-with-no-clauses-is-refused.no-message-in-dialog",
+    "rule-differs:obj-lb-playbook-version.lb-playbook-publish.r.an-unknown-playbook-is-refused.dialog-closes",
+    "rule-differs:obj-lb-playbook-version.lb-playbook-publish.r.more-than-500-clauses-is-refused.no-message-in-dialog"
+  ],
+  "gap_row_count": 3
+}

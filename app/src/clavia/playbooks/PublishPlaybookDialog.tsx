@@ -65,7 +65,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { Tip } from '@/clavia/shared/Tip'
 import ClaviaDialog, { DialogEscapeOwner } from '@/clavia/shared/ClaviaDialog'
 import { Face } from '@/clavia/shared/Face'
-import { hasUnpublishedChanges, refusedClauseNames } from '@/clavia/playbooks/playbookModel'
+import { hasUnpublishedChanges, refusedClauseNames, refusalWords } from '@/clavia/playbooks/playbookModel'
 
 const TITLE = 'Publish Playbook'
 const WHO_CAN_VIEW = 'Who can view this?'
@@ -210,6 +210,9 @@ export default function PublishPlaybookDialog({
   const [busy, setBusy] = useState(false)
   // the clauses a refused publish named, which the enterprise chat has no check for
   const [problem, setProblem] = useState<string[] | null>(null)
+  // a refusal that names no clause (no clauses at all, over 500, the playbook gone): its own words,
+  // kept in the dialog (obj-lb-playbook-version.lb-playbook-publish.r.the-dialog-waits-while-it-publishes)
+  const [refusal, setRefusal] = useState<string | null>(null)
 
   // the link name, checked once typing stops
   const [settled, setSettled] = useState(name)
@@ -255,12 +258,18 @@ export default function PublishPlaybookDialog({
     if (!canPublish) return
     setBusy(true)
     setProblem(null)
+    setRefusal(null)
     const name_ = link ?? commitName(name)
+    // whether the publish itself went through: until it does nothing was written, so a refusal
+    // reads nothing again — a re-read of a playbook deleted elsewhere unmounts this dialog and
+    // takes its message with it (LB-1279)
+    let landed = false
     try {
       // the automation snapshots the stored clause rows, so the draft is written first
       const unsaved = await saveNow()
       if (unsaved) throw new Error(unsaved)
       if (contentChanged) await publish({ playbookKey: pb.id })
+      landed = true
       // The link name and the audience are set through `LB | playbook.edit`
       // (obj-lb-playbook.r.every-write-checks-the-editor, LB-765), each its own op, only
       // once the publish itself has landed: a playbook that never goes live never claims a
@@ -282,10 +291,12 @@ export default function PublishPlaybookDialog({
       // the dialog kept open on the playbook, and its input (the name typed, the audience
       // picked) untouched, as other `LB | playbook.edit` refusals leave their dialog
       toast.error(failureMessage(failure, 'Something went wrong. Please try again'))
-      // a refusal carries the clauses it refused, not just a sentence: they stay listed here
+      // a refusal carries the clauses it refused, not just a sentence: they stay listed here;
+      // one that names none keeps its own sentence here instead (LB-1297, LB-1298, LB-1279)
       const problems = failureResult<PublishResult>(failure)?.problems ?? []
       setProblem(problems.length > 0 ? refusedClauseNames(problems) : null)
-      onPublished()
+      setRefusal(problems.length > 0 ? null : refusalWords(failureMessage(failure, 'Something went wrong. Please try again')))
+      if (landed) onPublished()
     } finally {
       setBusy(false)
     }
@@ -372,6 +383,11 @@ export default function PublishPlaybookDialog({
               {problem && (
                 <p className="pbp-notice" role="alert">
                   Finish {problem.length === 1 ? 'this clause' : `these ${problem.length} clauses`}: {problem.join(', ')}.
+                </p>
+              )}
+              {refusal && (
+                <p className="pbp-notice" role="alert">
+                  {refusal}
                 </p>
               )}
               {justPublished && <PublishedBanner words={publishedWords(audience, people.length)} />}

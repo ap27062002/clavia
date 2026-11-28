@@ -1,0 +1,472 @@
+{
+ "slice": "slice.lb-1279-a-refused-publish-says-why",
+ "book": "prd",
+ "inventory": "prd-work/inventory.json",
+ "made_at": "2026-11-28T14:06:59Z",
+ "seeds": [
+  "obj-lb-playbook-version.lb-playbook-publish.r.the-dialog-waits-while-it-publishes",
+  "obj-lb-playbook-version.lb-playbook-publish.r.an-unknown-playbook-is-refused",
+  "obj-lb-playbook-version.lb-playbook-publish.x.deleted-while-the-dialog-was-open",
+  "obj-lb-playbook-version.lb-playbook-publish.r.a-playbook-with-no-clauses-is-refused",
+  "obj-lb-playbook-version.lb-playbook-publish.r.more-than-500-clauses-is-refused",
+  "obj-lb-playbook-version.lb-playbook-publish.r.a-playbook-with-no-clauses-is-refused",
+  "obj-lb-playbook-version.lb-playbook-publish.r.an-unknown-playbook-is-refused",
+  "obj-lb-playbook-version.lb-playbook-publish.r.more-than-500-clauses-is-refused"
+ ],
+ "rows": [
+  {
+   "id": "dec.2026-11-02.playbook-versions-and-history",
+   "kind": "decision",
+   "page": "decisions/dec.2026-11-02.playbook-versions-and-history.md",
+   "why": [
+    "named by obj-lb-playbook-version.lb-playbook-publish.r.a-playbook-with-no-clauses-is-refused"
+   ]
+  },
+  {
+   "id": "obj-lb-playbook-version",
+   "kind": "thing",
+   "page": "part-2-playbooks/obj-lb-playbook-version/00-about.md",
+   "why": [
+    "thing of obj-lb-playbook-version.lb-playbook-publish.r.the-dialog-waits-while-it-publishes",
+    "thing of obj-lb-playbook-version.lb-playbook-publish.r.an-unknown-playbook-is-refused",
+    "thing of obj-lb-playbook-version.lb-playbook-publish.x.deleted-while-the-dialog-was-open",
+    "thing of obj-lb-playbook-version.lb-playbook-publish.r.a-playbook-with-no-clauses-is-refused",
+    "thing of obj-lb-playbook-version.lb-playbook-publish.r.more-than-500-clauses-is-refused"
+   ]
+  },
+  {
+   "id": "obj-lb-playbook-version.lb-playbook-publish",
+   "kind": "action",
+   "page": "part-2-playbooks/obj-lb-playbook-version/lb-playbook-publish.md",
+   "why": [
+    "action of obj-lb-playbook-version.lb-playbook-publish.r.the-dialog-waits-while-it-publishes",
+    "action of obj-lb-playbook-version.lb-playbook-publish.r.an-unknown-playbook-is-refused",
+    "action of obj-lb-playbook-version.lb-playbook-publish.x.deleted-while-the-dialog-was-open",
+    "action of obj-lb-playbook-version.lb-playbook-publish.r.a-playbook-with-no-clauses-is-refused",
+    "action of obj-lb-playbook-version.lb-playbook-publish.r.more-than-500-clauses-is-refused"
+   ]
+  },
+  {
+   "id": "obj-lb-playbook-version.lb-playbook-publish.k.call-fails",
+   "kind": "case",
+   "page": "part-2-playbooks/obj-lb-playbook-version/lb-playbook-publish.md",
+   "why": [
+    "names obj-lb-playbook-version.lb-playbook-publish.r.the-dialog-waits-while-it-publishes"
+   ]
+  },
+  {
+   "id": "obj-lb-playbook-version.lb-playbook-publish.k.deleted-link",
+   "kind": "case",
+   "page": "part-2-playbooks/obj-lb-playbook-version/lb-playbook-publish.md",
+   "why": [
+    "names obj-lb-playbook-version.lb-playbook-publish.x.deleted-while-the-dialog-was-open"
+   ]
+  },
+  {
+   "id": "obj-lb-playbook-version.lb-playbook-publish.k.empty-input",
+   "kind": "case",
+   "page": "part-2-playbooks/obj-lb-playbook-version/lb-playbook-publish.md",
+   "why": [
+    "names obj-lb-playbook-version.lb-playbook-publish.r.a-playbook-with-no-clauses-is-refused"
+   ]
+  },
+  {
+   "id": "obj-lb-playbook-version.lb-playbook-publish.k.input-while-busy",
+   "kind": "case",
+   "page": "part-2-playbooks/obj-lb-playbook-version/lb-playbook-publish.md",
+   "why": [
+    "names obj-lb-playbook-version.lb-playbook-publish.r.the-dialog-waits-while-it-publishes"
+   ]
+  },
+  {
+   "id": "obj-lb-playbook-version.lb-playbook-publish.r.a-playbook-with-no-clauses-is-refused",
+   "kind": "rule",
+   "page": "part-2-playbooks/obj-lb-playbook-version/lb-playbook-publish.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "obj-lb-playbook-version.lb-playbook-publish.r.an-unknown-playbook-is-refused",
+   "kind": "rule",
+   "page": "part-2-playbooks/obj-lb-playbook-version/lb-playbook-publish.md",
+   "why": [
+    "seed",
+    "named by obj-lb-playbook-version.lb-playbook-publish.x.deleted-while-the-dialog-was-open"
+   ]
+  },
+  {
+   "id": "obj-lb-playbook-version.lb-playbook-publish.r.more-than-500-clauses-is-refused",
+   "kind": "rule",
+   "page": "part-2-playbooks/obj-lb-playbook-version/lb-playbook-publish.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "obj-lb-playbook-version.lb-playbook-publish.r.the-dialog-waits-while-it-publishes",
+   "kind": "rule",
+   "page": "part-2-playbooks/obj-lb-playbook-version/lb-playbook-publish.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "obj-lb-playbook-version.lb-playbook-publish.x.ana-presses-twice",
+   "kind": "example",
+   "page": "part-2-playbooks/obj-lb-playbook-version/lb-playbook-publish.md",
+   "why": [
+    "named by obj-lb-playbook-version.lb-playbook-publish.r.the-dialog-waits-while-it-publishes"
+   ]
+  },
+  {
+   "id": "obj-lb-playbook-version.lb-playbook-publish.x.deleted-while-the-dialog-was-open",
+   "kind": "example",
+   "page": "part-2-playbooks/obj-lb-playbook-version/lb-playbook-publish.md",
+   "why": [
+    "named by obj-lb-playbook-version.lb-playbook-publish.r.an-unknown-playbook-is-refused",
+    "seed"
+   ]
+  },
+  {
+   "id": "obj-lb-playbook-version.lb-playbook-publish.x.five-hundred-and-one-clauses",
+   "kind": "example",
+   "page": "part-2-playbooks/obj-lb-playbook-version/lb-playbook-publish.md",
+   "why": [
+    "named by obj-lb-playbook-version.lb-playbook-publish.r.more-than-500-clauses-is-refused"
+   ]
+  },
+  {
+   "id": "obj-lb-playbook-version.lb-playbook-publish.x.nda-has-no-clauses",
+   "kind": "example",
+   "page": "part-2-playbooks/obj-lb-playbook-version/lb-playbook-publish.md",
+   "why": [
+    "named by obj-lb-playbook-version.lb-playbook-publish.r.a-playbook-with-no-clauses-is-refused"
+   ]
+  },
+  {
+   "id": "q.obj-lb-playbook-version-publish-no-clauses",
+   "kind": "question",
+   "page": "part-2-playbooks/obj-lb-playbook-version/lb-playbook-publish.md",
+   "why": [
+    "named by obj-lb-playbook-version.lb-playbook-publish.r.a-playbook-with-no-clauses-is-refused"
+   ]
+  }
+ ],
+ "code": [
+  {
+   "file": "be:entities/ENTITY_TYPE/OBJ_lb_playbook_version_10.json",
+   "why": [
+    "names table OBJ_lb_playbook_version"
+   ],
+   "version": 10,
+   "highest": 10
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ab4da6257877b064e8fe265_79.json",
+   "why": [
+    "names table OBJ_lb_playbook_version"
+   ],
+   "version": 79,
+   "highest": 79
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_49.json",
+   "why": [
+    "writes legal_intake_settings, which a seed or called automation reads (inventory version 49)"
+   ],
+   "version": 49,
+   "highest": 49
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6adde3a9fabd1f57db8a6177_14.json",
+   "why": [
+    "writes legal_intake_settings, which a seed or called automation reads (inventory version 14)"
+   ],
+   "version": 14,
+   "highest": 14
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_21.json",
+   "why": [
+    "writes OBJ_lb_playbook, OBJ_lb_playbook_clause, OBJ_lb_playbook_version, which a seed or called automation reads (inventory version 21)",
+    "names table OBJ_lb_playbook_version"
+   ],
+   "version": 21,
+   "highest": 21
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae185a10b29da15b96fce87_24.json",
+   "why": [
+    "holds obj-lb-playbook-version.lb-playbook-publish",
+    "runs obj-lb-playbook-version.lb-playbook-publish (inventory version 24)",
+    "names table OBJ_lb_playbook_version",
+    "names automation 6ae185a10b29da15b96fce87"
+   ],
+   "version": 24,
+   "highest": 24
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae185a8dd4a2e2af451e16b_23.json",
+   "why": [
+    "writes OBJ_lb_playbook, OBJ_lb_playbook_clause, which a seed or called automation reads (inventory version 23)",
+    "names table OBJ_lb_playbook_version"
+   ],
+   "version": 23,
+   "highest": 23
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae185aef0959a6e5a716110_17.json",
+   "why": [
+    "writes OBJ_lb_playbook, OBJ_lb_playbook_clause, OBJ_lb_playbook_version, which a seed or called automation reads (inventory version 17)",
+    "names table OBJ_lb_playbook_version"
+   ],
+   "version": 17,
+   "highest": 17
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae1882cc683b83e439326f7_14.json",
+   "why": [
+    "writes OBJ_lb_playbook, which a seed or called automation reads (inventory version 14)"
+   ],
+   "version": 14,
+   "highest": 14
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae1a21ce88be842a131aa2f_25.json",
+   "why": [
+    "names table OBJ_lb_playbook_version"
+   ],
+   "version": 25,
+   "highest": 25
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae1a3d90b29da15b98ab40e_25.json",
+   "why": [
+    "writes OBJ_lb_playbook, OBJ_lb_playbook_clause, OBJ_lb_playbook_version, which a seed or called automation reads (inventory version 25)",
+    "names table OBJ_lb_playbook_version"
+   ],
+   "version": 25,
+   "highest": 25
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae307518ca2527ac1dab5bb_46.json",
+   "why": [
+    "writes legal_intake_settings, which a seed or called automation reads (inventory version 46)"
+   ],
+   "version": 46,
+   "highest": 46
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae661adbd879d1920bebfd9_8.json",
+   "why": [
+    "names table OBJ_lb_playbook_version"
+   ],
+   "version": 8,
+   "highest": 8
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae66c7b659a54485dfe7843_29.json",
+   "why": [
+    "names table OBJ_lb_playbook_version"
+   ],
+   "version": 29,
+   "highest": 29
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae6c2536c50a7193c1c20dc_45.json",
+   "why": [
+    "names table OBJ_lb_playbook_version"
+   ],
+   "version": 45,
+   "highest": 45
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae914b59be7ac5b0797cd3c_17.json",
+   "why": [
+    "writes OBJ_lb_playbook, which a seed or called automation reads (inventory version 17)"
+   ],
+   "version": 17,
+   "highest": 17
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae9156156566c7449e7fec5_19.json",
+   "why": [
+    "writes OBJ_lb_playbook, OBJ_lb_playbook_clause, which a seed or called automation reads (inventory version 19)"
+   ],
+   "version": 19,
+   "highest": 19
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae9162c9be7ac5b0797fb4b_29.json",
+   "why": [
+    "writes OBJ_lb_playbook, OBJ_lb_playbook_clause, which a seed or called automation reads (inventory version 29)"
+   ],
+   "version": 29,
+   "highest": 29
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af4cb85b9a14c13dd4ff411_1.json",
+   "why": [
+    "writes legal_intake_settings, which a seed or called automation reads (inventory version 1)"
+   ],
+   "version": 1,
+   "highest": 1
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af83fd420fee3154361e22d_0.json",
+   "why": [
+    "writes OBJ_lb_playbook, OBJ_lb_playbook_version, which a seed or called automation reads (inventory version 0)",
+    "names table OBJ_lb_playbook_version"
+   ],
+   "version": 0,
+   "highest": 0
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af8406120fee31543620db7_0.json",
+   "why": [
+    "writes OBJ_lb_playbook, OBJ_lb_playbook_clause, OBJ_lb_playbook_version, which a seed or called automation reads (inventory version 0)",
+    "names table OBJ_lb_playbook_version"
+   ],
+   "version": 0,
+   "highest": 0
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af84244e9bfd92d845eafe0_8.json",
+   "why": [
+    "writes OBJ_lb_playbook, OBJ_lb_playbook_clause, which a seed or called automation reads (inventory version 8)"
+   ],
+   "version": 8,
+   "highest": 8
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af846b57286f67d88fa4015_0.json",
+   "why": [
+    "writes OBJ_lb_playbook, OBJ_lb_playbook_clause, which a seed or called automation reads (inventory version 0)"
+   ],
+   "version": 0,
+   "highest": 0
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af873796201ab116dd82039_6.json",
+   "why": [
+    "names automation 6ae185a10b29da15b96fce87"
+   ],
+   "version": 6,
+   "highest": 6
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6afa18a6e8190f4d6232ac95_3.json",
+   "why": [
+    "writes legal_intake_settings, which a seed or called automation reads (inventory version 3)"
+   ],
+   "version": 3,
+   "highest": 3
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6afb30065d7fcf776683ccb1_3.json",
+   "why": [
+    "names automation 6ae185a10b29da15b96fce87"
+   ],
+   "version": 3,
+   "highest": 3
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6afb41035d7fcf7766b33e57_1.json",
+   "why": [
+    "writes legal_intake_settings, which a seed or called automation reads (inventory version 1)"
+   ],
+   "version": 1,
+   "highest": 1
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6afb410b5d7fcf7766b33ff9_0.json",
+   "why": [
+    "writes legal_intake_settings, which a seed or called automation reads (inventory version 0)"
+   ],
+   "version": 0,
+   "highest": 0
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6afb41105d7fcf7766b34258_1.json",
+   "why": [
+    "writes legal_intake_settings, which a seed or called automation reads (inventory version 1)"
+   ],
+   "version": 1,
+   "highest": 1
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6afc40367be01c18daea091a_0.json",
+   "why": [
+    "writes legal_intake_settings, which a seed or called automation reads (inventory version 0)"
+   ],
+   "version": 0,
+   "highest": 0
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6afd501e239ff519d561b4da_10.json",
+   "why": [
+    "names table OBJ_lb_playbook_version"
+   ],
+   "version": 10,
+   "highest": 10
+  },
+  {
+   "file": "fe:clavia/data/playbooks.ts",
+   "why": [
+    "names table OBJ_lb_playbook_version"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:clavia/playbooks/PublishPlaybookDialog.tsx",
+   "why": [
+    "starts obj-lb-playbook-version.lb-playbook-publish"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:clavia/playbooks/playbookModel.ts",
+   "why": [
+    "names table OBJ_lb_playbook_version"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:data/bindings.ts",
+   "why": [
+    "names table OBJ_lb_playbook_version"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:data/callables.ts",
+   "why": [
+    "names automation 6ae185a10b29da15b96fce87"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:data/playbooks.ts",
+   "why": [
+    "names table OBJ_lb_playbook_version"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "live:playbook.publish.v3.ts",
+   "why": [
+    "source of obj-lb-playbook-version.lb-playbook-publish.r.an-unknown-playbook-is-refused"
+   ],
+   "version": null,
+   "highest": null
+  }
+ ],
+ "json_paths": []
+}

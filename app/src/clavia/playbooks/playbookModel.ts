@@ -494,6 +494,12 @@ export function refusedClauseNames(problems: readonly { clause_title?: string }[
   return problems.map((p) => (p.clause_title ?? '').trim() || 'Untitled clause')
 }
 
+/** A refused publish's own sentence, as the dialog shows it: the automation's "Refused:" tag off
+ *  (obj-lb-playbook-version.lb-playbook-publish.r.the-dialog-waits-while-it-publishes). */
+export function refusalWords(message: string): string {
+  return message.replace(/^\s*Refused:\s*/i, '').trim()
+}
+
 /**
  * Whether a playbook with no draft yet is really gone. Its row can be read and the draft still
  * unset for a render (the editor seeds it in an effect), and that moment is still opening: with

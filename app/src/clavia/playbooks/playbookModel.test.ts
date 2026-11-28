@@ -12,6 +12,7 @@ import {
   parseSnapshot,
   positionCards,
   refusedClauseNames,
+  refusalWords,
   snapshotClauseKeys,
   toClause,
   toPlaybook,
@@ -333,5 +334,14 @@ describe('isReadOnlyDraftView (LB-913 round 3): whose empty state a draft with n
   it('a real, numbered version (published, or an older one) is never a read-only DRAFT view, whatever readOnly is', () => {
     expect(isReadOnlyDraftView(0, true)).toBe(false)
     expect(isReadOnlyDraftView(2, false)).toBe(false)
+  })
+})
+
+describe('refusalWords', () => {
+  it('shows a refused publish in its own words, without the automation tag', () => {
+    expect(refusalWords('Refused: No playbook found with key playbook-st3d88.')).toBe('No playbook found with key playbook-st3d88.')
+    expect(refusalWords('Add at least one clause before you publish. This playbook has no clauses, so nothing was written.')).toBe(
+      'Add at least one clause before you publish. This playbook has no clauses, so nothing was written.',
+    )
   })
 })
