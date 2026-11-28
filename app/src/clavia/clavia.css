@@ -636,7 +636,9 @@
 .pb-tab[aria-selected="true"] { background: var(--bg-sunk); color: var(--text); font-weight: 500; }
 .pb-card .pb-bar-list .pb-find.pb-list-find, .pb-card .pb-bar-list .pb-find.pb-list-find.is-open { order: 2; margin: 0 0 0 auto; width: 280px; height: 36px; border-color: var(--line); background: var(--surface); }
 .pb-bar-list .pb-list-find input { opacity: 1; font-size: 13.5px; }
-.pb-bar-list .pb-list-find:focus-within { border-color: var(--line-strong); }
+/* the box draws the bar's focus ring while its search box has the focus; the rule above set the border back to
+   --line, so this one is as specific (legal-repository-document.r.the-keyboard-way, LB-1406) */
+.pb-card .pb-bar-list .pb-find.pb-list-find:focus-within { border-color: var(--line-strong); outline-style: auto; outline-width: 1px; }
 .pb-bar-list .pb-list-find .pb-find-btn { width: 34px; height: 34px; color: var(--text-faint); }
 .pb-bar-list .pb-list-find .pb-find-btn:hover { background: none; }
 .pb-row + .pb-row { box-shadow: none; }

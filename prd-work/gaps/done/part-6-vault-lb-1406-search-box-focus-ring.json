@@ -1,0 +1,20 @@
+[
+ {
+  "id": "rule-differs:legal-repository-document.r.the-keyboard-way.search-box-focus-ring",
+  "kind": "rule-differs",
+  "book_id": "legal-repository-document.r.the-keyboard-way",
+  "part": "part-6-vault",
+  "target_says": "The list and the details page work from the keyboard",
+  "code_does": "with Search documents in focus the box shows no outline, no shadow and the same border rgb(232,228,223); the bar's chips show the focus ring (Atlas LB-1406, QA run 2026-11-28)",
+  "source": "fe:clavia/clavia.css \".pb-bar-list .pb-list-find:focus-within { border-color: var(--line-strong); }\"",
+  "severity": "normal",
+  "slice": "slice.lb-1406-search-box-focus-ring",
+  "feature": "feat.repository-list.scope.same-as-intake",
+  "level": "",
+  "status": "confirmed",
+  "reason": "read on origin/main 2026-11-28: the focus-within rule (0,3,0) loses to '.pb-card .pb-bar-list .pb-find.pb-list-find' (0,4,0), which sets the border back to --line; the input itself has outline 0",
+  "found_by": "lb-qa-run 2026-11-28 (qa.ui.repository-list.keyboard-tab-order-through-the-toolbar)",
+  "hint": "",
+  "keep_near": ""
+ }
+]
