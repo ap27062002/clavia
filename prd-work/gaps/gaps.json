@@ -11243,6 +11243,24 @@
    "keep_near": ""
   },
   {
+   "id": "rule-differs:legal-request.r.the-intake-list-counts-what-the-server-counts.count-moves-the-bar",
+   "kind": "rule-differs",
+   "book_id": "legal-request.r.the-intake-list-counts-what-the-server-counts",
+   "part": "part-4-requests",
+   "target_says": "while a view's first count read is still out its place beside the view's name says 0, and the number answers in that place",
+   "code_does": "the count beside the view's name took only the width of its digits, so when 452 replaced the faint 0 the Status, Assigned to, Submitted by, Source and Due buttons moved right by about 17 px (Atlas LB-1367, QA run 2026-11-28)",
+   "source": "fe:clavia/intake/IntakeListScreen.tsx \"{n ?? last.current ?? 0}\"",
+   "severity": "normal",
+   "slice": "slice.lb-1367-view-count-keeps-its-room",
+   "feature": "feat.intake-work.scope.prototype-controls",
+   "level": "",
+   "status": "confirmed",
+   "reason": "reproduced on the local dev server against QA, 2026-11-28",
+   "found_by": "lb-qa-run 2026-11-28 (layout shift on the Intake list)",
+   "hint": "",
+   "keep_near": ""
+  },
+  {
    "id": "rule-differs:legal-request.r.the-intake-list-loads-in-three-reads.back-drops-the-address",
    "kind": "rule-differs",
    "book_id": "legal-request.r.the-intake-list-loads-in-three-reads",
@@ -11672,6 +11690,24 @@
    "reason": "LB-566, Hitansh Chandra (prd-work/pm/request-2026-11-11-lb-566-manual-intake-form.md); likely cause by reading the code, browser check pending",
    "found_by": "check-today-lb566",
    "hint": "QA ticket LB-566",
+   "keep_near": ""
+  },
+  {
+   "id": "rule-differs:screen.request-form.submit.turns-back-on-before-close",
+   "kind": "rule-differs",
+   "book_id": "screen.request-form.submit",
+   "part": "part-4-requests",
+   "target_says": "Submit Request, with Uploading… while the chosen files go up and Submitting… while it runs",
+   "code_does": "the one-at-a-time gate opened again as the run ended, so for a moment before the dialog closed the button read Submit Request and could be pressed again (Atlas LB-1368, QA run 2026-11-28)",
+   "source": "fe:clavia/intake/RequestForm.tsx \"{isPending ? 'Submitting…' : upload.isUploading ? 'Uploading…' : 'Submit Request'}\"",
+   "severity": "normal",
+   "slice": "slice.lb-1368-submit-stays-off-until-closed",
+   "feature": "feat.intake-submit.scope.form-fields",
+   "level": "",
+   "status": "confirmed",
+   "reason": "found by the QA run's frame poll, 2026-11-28; the code path is read in RequestForm.tsx",
+   "found_by": "lb-qa-run 2026-11-28 (submit button state while the form closes)",
+   "hint": "",
    "keep_near": ""
   },
   {

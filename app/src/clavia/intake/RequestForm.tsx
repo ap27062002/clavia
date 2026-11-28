@@ -139,7 +139,10 @@ export default function RequestForm({ onClose }: { onClose: () => void }) {
   // one submission at a time (dec.2026-10-29.one-call-at-a-time-per-control): the gate is set
   // before the call, so a double click inside one frame cannot submit twice
   const gate = useOneAtATime()
-  const isPending = creating || adding || gate.busy
+  // a submit that landed stays Submitting… until the form has gone: the gate opens again as the
+  // run ends, a moment before the dialog unmounts, and a second press there would send it twice
+  const [sent, setSent] = useState(false)
+  const isPending = creating || adding || gate.busy || sent
   const [cp, setCp] = useState('')
   const [address, setAddress] = useState('')
   const [picker, setPicker] = useState<HTMLElement | null>(null)
@@ -232,6 +235,7 @@ export default function RequestForm({ onClose }: { onClose: () => void }) {
       }
     }
     refresh(ENTITY.legalRequest, ENTITY.legalDocument, ENTITY.legalActivity)
+    setSent(true)
     close()
     navigate(`/intake/${number}`)
     // a request legal raised comes back with its raiser on the row, not from routing (LB-867)

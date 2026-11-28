@@ -7,7 +7,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 - Inventory: `prd-work/inventory.json`
 - Made: 2026-11-02T21:26:38Z
 
-**543 confirmed, 0 still to check, 489 dropped.**
+**545 confirmed, 0 still to check, 489 dropped.**
 
 ## Counts
 
@@ -15,14 +15,14 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 |---|---|
 | privacy | 10 |
 | part-way | 1 |
-| normal | 532 |
+| normal | 534 |
 
 | kind | rows |
 |---|---|
 | missing-action | 93 |
 | marked-not-built | 14 |
 | missing-screen-control | 63 |
-| rule-differs | 330 |
+| rule-differs | 332 |
 | privacy | 1 |
 | access | 24 |
 | stale-code | 9 |
@@ -118,6 +118,8 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | slice.lb-1278-sort-by-the-shown-name | 1 |
 | slice.lb-1279-a-refused-publish-says-why | 3 |
 | slice.lb-1354-back-lists-the-new-draft | 1 |
+| slice.lb-1367-view-count-keeps-its-room | 1 |
+| slice.lb-1368-submit-stays-off-until-closed | 1 |
 | slice.lb-1398-the-zip-says-how-many | 1 |
 | slice.lb-608-card-opens-on-starting-position | 1 |
 | slice.lb-618-word-writes-fail-honestly | 3 |
@@ -390,7 +392,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 |---|---|
 | part-1-chat | 78 |
 | part-2-playbooks | 84 |
-| part-4-requests | 207 |
+| part-4-requests | 209 |
 | part-6-vault | 99 |
 | part-9-settings | 20 |
 | screens | 54 |
@@ -417,7 +419,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 |---|---|---|---|---|---|---|
 | rule-differs:legal-request.r.a-fully-signed-request-moves-itself | rule-differs | legal-request.r.a-fully-signed-request-moves-itself | [decided] When every document is signed, the request moves itself to Signed and leaves the dashboard: When the last document on a request that needs signing is signed, the system shall move the request to Signed itself, with nobody pressing anything. | The highest saved signing run (Signing v18) never moves the status to done: on the last signature it keeps the S-30 branch (status picks only signature, waiting or negotiation) and writes the Activity line 'everything on this request is signed: mark it completed when you are ready'. LB-838 says the live tenant already moves it; if so, the repo export of that version is missing and is owed in the slice's PR. | be:entities/WORKFLOW_DEFINITION/6addd56ffabd1f57db884308_18.json "String k = outN == n ? 'signature'" | slice.legal-request-signed-moves-itself |
 
-## Confirmed: normal (532)
+## Confirmed: normal (534)
 
 | id | kind | book id | target says | code does | source | slice |
 |---|---|---|---|---|---|---|
@@ -729,6 +731,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | rule-differs:legal-request.r.every-wait-shows-the-working-card | rule-differs | legal-request.r.every-wait-shows-the-working-card | every wait shows one working card, Still working after 8 s, a red step with Try again on a failure, and goes once the answer comes | only Compare used the working card, with no Still working line and no Try again | fe:clavia/shared/WorkingCard.tsx "export function RunCard({" | slice.legal-request-working-card-every-wait |
 | rule-differs:legal-request.r.signing-writes-every-activity-line.send-line-drops-signers | rule-differs | legal-request.r.signing-writes-every-activity-line | every envelope event writes an activity line, the send first; the signing surface the book points at reads "sent v<n> of <document> for signature to <signers>" | the signing run stores "sent v2 of Northwind NDA for signature to Asha and Bo" with a version ref; the Activity tab's tidier reads everything after " of " as the document title, so the line reads only "sent" beside the chip (similar miss of LB-630, sm.10) | fe:clavia/intake/activityLine.ts "(?: of (?:(?!: ).)+)?" | slice.activity-signing-sent-line-names-signers |
 | rule-differs:legal-request.r.the-first-read-shows-the-working-card | rule-differs | legal-request.r.the-first-read-shows-the-working-card | the AI summary's first read, an email into a request included, shows the working card in the AI Summary block, red with Try again on a failure | the AI Summary block was simply missing until the first read answered, and a failed read showed nothing | fe:clavia/intake/ReadingCard.tsx "export function ReadingCard({" | slice.legal-request-working-card-every-wait |
+| rule-differs:legal-request.r.the-intake-list-counts-what-the-server-counts.count-moves-the-bar | rule-differs | legal-request.r.the-intake-list-counts-what-the-server-counts | while a view's first count read is still out its place beside the view's name says 0, and the number answers in that place | the count beside the view's name took only the width of its digits, so when 452 replaced the faint 0 the Status, Assigned to, Submitted by, Source and Due buttons moved right by about 17 px (Atlas LB-1367, QA run 2026-11-28) | fe:clavia/intake/IntakeListScreen.tsx "{n ?? last.current ?? 0}" | slice.lb-1367-view-count-keeps-its-room |
 | rule-differs:legal-request.r.the-intake-list-loads-in-three-reads.back-drops-the-address | rule-differs | legal-request.r.the-intake-list-loads-in-three-reads | the Intake list keeps the view, the filters and the search in the address, so a link opens the same list | a row opens the request with no state and every way back (← Intake, Back to Intake, after a delete) goes to plain /intake, so the view, filters and search are lost | fe:clavia/intake/RequestPage.tsx "onClick={() => navigate('/intake')}" | slice.lb-898-intake-back-keeps-filters |
 | rule-differs:legal-request.r.the-intake-list-loads-in-three-reads.clear-filters-keeps-the-scroll | rule-differs | legal-request.r.the-intake-list-loads-in-three-reads | It shall start again at the top of the view, with every request in it, when the filters are cleared, still in the sort it had | Clear filters (the toolbar button and the empty state's action) only takes the filters out of the address; the page's scroller keeps where the filtered list was scrolled, so the list does not start again at the top (Atlas LB-1205, QA run 2026-11-28) | fe:clavia/intake/IntakeListScreen.tsx "label: 'Clear filters'" | slice.lb-1205-clear-filters-goes-to-the-top |
 | rule-differs:legal-request.r.the-send-dialog-picks-documents-alone.collects-signers | rule-differs | legal-request.r.the-send-dialog-picks-documents-alone | the Send for signature dialog offers the documents and their versions and asks for no signer of any kind | the dialog drew a signer block, the other side editable and our side from Settings › Signing, and refused the send until every signer had a name and an email | fe:clavia/intake/SendForSignatureDialog.tsx "Nobody is set to sign for {company} yet." | slice.legal-request-send-hands-off-to-docusign |
@@ -740,6 +743,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | rule-differs:screen.request-doc-ask.send.box-hint | rule-differs | screen.request-doc-ask.send | the Ask Clavia box reads Ask, or type / for skills | the Ask Clavia box on a request's document reads Ask, or tell Clavia what to do (the Word pane's hint, shared through AskScreen) (Atlas LB-1285, QA run 2026-11-28) | fe:ask/AskScreen.tsx "placeholder={WORD_ASK_TEXT.placeholder}" | slice.request-doc-ask-hint |
 | rule-differs:screen.request-form.add-more.once-a-document-is-listed | rule-differs | screen.request-form.add-more | once a template or a file is listed, a small Add under the list stands in place of the two tiles, and the Documents label has no line beside it | the two tiles stay under the list however many documents are listed, and a line beside Documents says whose paper it starts from | fe:clavia/intake/RequestForm.tsx "{tpls.length ? 'Add a template' : 'Our templates'}" | slice.request-form-documents-row |
 | rule-differs:screen.request-form.pick-templates.stays-on-screen | rule-differs | screen.request-form.pick-templates | the template picker opens under its control, above it when there is no room below, and stays where it opened while the list under it grows | the picker is placed under its control on every render with no flip, so it moves down with each tick and can run off the bottom of the window | fe:clavia/intake/RequestForm.tsx "left: box.left, top: r.bottom + 6, zIndex: 300" | slice.request-form-documents-row |
+| rule-differs:screen.request-form.submit.turns-back-on-before-close | rule-differs | screen.request-form.submit | Submit Request, with Uploading… while the chosen files go up and Submitting… while it runs | the one-at-a-time gate opened again as the run ended, so for a moment before the dialog closed the button read Submit Request and could be pressed again (Atlas LB-1368, QA run 2026-11-28) | fe:clavia/intake/RequestForm.tsx "{isPending ? 'Submitting…' : upload.isUploading ? 'Uploading…' : 'Submit Request'}" | slice.lb-1368-submit-stays-off-until-closed |
 | rule-differs:screen.request-form.upload-their-paper.picked-again | rule-differs | screen.request-form.upload-their-paper | a file picked on a form that has since closed can be picked again on the next one | the form leaves its files in the app-wide uploader when it closes, so the same file on a later form resolves as nothing new: no row and no message | fe:clavia/intake/RequestForm.tsx "x: () => (upload.removeFile(f.id), setFiles((x)" | slice.request-form-documents-row |
 | rule-differs:screen.request-page.ask-clavia.ask-screen-circular-loader | rule-differs | screen.request-page.ask-clavia | the ask screen shows one circular loader while its code and the request are read | a blank page while the code loads, then only the way back while the request is read | fe:clavia/assistant/AskAboutRequest.tsx "return <Frame>{header}</Frame>" | slice.playbook-details-page-loading |
 | rule-differs:screen.request-page.ask-clavia.stale-chunk-after-publish | rule-differs | screen.request-page.ask-clavia | Ask about <request key> navigates, on Enter, to this request's own ask screen, carrying the typed words in the address (screen.request-page.ask-clavia, feat.intake-work.step.ask-clavia) | a request page left open across a publish still names the old build's hashed chunk of the ask screen; that file is gone, so the import behind lazy() fails ('Failed to fetch dynamically imported module .../AskAboutRequest-H5ObT85f.js') and the page shows the app's error screen instead of the ask screen until the person presses Reload (Atlas LB-462) | fe:App.tsx "const AskAboutRequest = lazyWithReload(() =>" | slice.request-page-ask-clavia-stale-chunk-reload |

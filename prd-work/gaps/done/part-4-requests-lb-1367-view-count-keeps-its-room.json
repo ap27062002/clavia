@@ -1,0 +1,20 @@
+[
+ {
+  "id": "rule-differs:legal-request.r.the-intake-list-counts-what-the-server-counts.count-moves-the-bar",
+  "kind": "rule-differs",
+  "book_id": "legal-request.r.the-intake-list-counts-what-the-server-counts",
+  "part": "part-4-requests",
+  "target_says": "while a view's first count read is still out its place beside the view's name says 0, and the number answers in that place",
+  "code_does": "the count beside the view's name took only the width of its digits, so when 452 replaced the faint 0 the Status, Assigned to, Submitted by, Source and Due buttons moved right by about 17 px (Atlas LB-1367, QA run 2026-11-28)",
+  "source": "fe:clavia/intake/IntakeListScreen.tsx \"{n ?? last.current ?? 0}\"",
+  "severity": "normal",
+  "slice": "slice.lb-1367-view-count-keeps-its-room",
+  "feature": "feat.intake-work.scope.prototype-controls",
+  "level": "",
+  "status": "confirmed",
+  "reason": "reproduced on the local dev server against QA, 2026-11-28",
+  "found_by": "lb-qa-run 2026-11-28 (layout shift on the Intake list)",
+  "hint": "",
+  "keep_near": ""
+ }
+]

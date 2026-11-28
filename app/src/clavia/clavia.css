@@ -2595,6 +2595,8 @@ span.mx-f-l { display: block; font-size: 12px; color: var(--text-soft); padding:
 .mx-dd.is-view { background: none; padding-left: 10px; }
 .mx-dd.is-view:hover, .mx-dd.is-view[aria-expanded="true"] { background: #F7F5F2; }
 .mx-drops .mx-dd.is-view { margin-left: -10px; }
+/* the count keeps its room while it loads (a faint 0) and once it answers, so the buttons beside it never move (LB-1367) */
+.mx-dd.is-view:not(.rp-all) .mx-dd-n { display: inline-block; min-width: 3ch; }
 .mx-cal-ok.pb-btn { height: 28px; padding: 0 12px; font-size: 13px; }
 .mx-cmp-sv-lead .mx-tile { transform: scale(.82); }
 .rqp-cp-doc .mx-tile { transform: scale(.8); }
