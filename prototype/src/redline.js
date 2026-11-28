@@ -648,6 +648,118 @@ function rdSetupGuess(review, pb) {
   return { theirs, party, cp: A?.playbook?.counterparty };
 }
 
+/* ── their headings, our concepts ────────────────────────────────
+   Two readings exist and they answer different questions.
+
+     this one   every section of the document, and what we made of
+                it — "did you understand my paper?"
+     the next   every position in the playbook, and what answers it
+                — "did you cover ours?"
+
+   This one comes first because it is the lawyer's own direction.
+   They know their document: fourteen sections, in an order they
+   chose. The playbook's concepts are ours, and there is no reason
+   a lawyer who has never opened our Playbooks page would know what
+   we mean by "Fees and payment" — whether it reaches a most-favoured
+   -customer clause, whether it includes interest on late payment.
+
+   So each concept carries its own explanation on hover: what we mean
+   by it, then the three positions. The second reading is only
+   trustworthy once this one is agreed, because a concept the lawyer
+   reads differently from us makes every pairing after it wrong in a
+   way that looks right.
+------------------------------------------------------------------ */
+function renderConcepts(a) {
+  const A = a.F?.A;
+  const el = h('div', { class: 'mp' });
+
+  const paint = () => {
+    const rows = (A?.clauses || []).map(c => ({
+      c,
+      concept: c.status === 'none' ? null : (a.fix[c.n] ?? c.topic),
+    }));
+    const none = rows.filter(r => !r.concept).length;
+    el.replaceChildren();
+
+    el.append(h('div', { class: 'mp-head' },
+      h('h2', { class: 'mp-t' }, 'What I made of each section'),
+      h('p', { class: 'mp-s' }, `Every section of ${a.doc}, and the position in the `
+        + `${a.pbName} playbook I have read it as. Hover a concept to see what we mean by it.`)));
+
+    if (none) {
+      el.append(h('p', { class: 'mp-flag' },
+        `${none} ${none === 1 ? 'section has' : 'sections have'} no concept against `
+        + `${none === 1 ? 'it' : 'them'} \u2014 the playbook has no view on ${none === 1 ? 'that one' : 'those'}.`));
+    }
+
+    el.append(h('p', { class: 'mp-sec' }, 'In the document'));
+    el.append(h('div', { class: 'mp-list' }, ...rows.map(r => {
+      const pick = h('button', {
+        class: 'mp-pick' + (r.concept ? '' : ' is-none'), type: 'button', 'aria-haspopup': 'menu',
+        onclick: (e) => {
+          e.stopPropagation();
+          menu(e.currentTarget, [
+            { label: 'No concept \u2014 the playbook has no view',
+              run: () => { a.fix[r.c.n] = null; paint(); } },
+            { rule: true },
+            ...(a.topics || []).map(t => ({
+              label: t,
+              hover: () => rdRungCard(a.pbId, t),
+              run: () => { a.fix[r.c.n] = t; paint(); },
+            })),
+          ]);
+        },
+      }, r.concept || 'no concept', h('span', { class: 'caret', 'aria-hidden': 'true' }));
+      /* the concept is the unfamiliar half, so it is the half that
+         explains itself */
+      if (r.concept) rdHover(pick, () => rdRungCard(a.pbId, r.concept));
+      return h('div', { class: 'rd-map-row' + (r.concept ? '' : ' is-none')
+          + (r.c.n in a.fix ? ' is-fixed' : '') },
+        h('span', { class: 'rd-map-rung' }, r.c.heading || 'Clause ' + r.c.n),
+        h('span', { class: 'rd-map-arrow', 'aria-hidden': 'true' }, '\u2192'),
+        pick);
+    })));
+
+    const foot = h('div', { class: 'mp-foot' });
+    const settle = (ok) => {
+      foot.replaceChildren(h('span', { class: 'mp-done' },
+        h('span', { class: 'rd-tick', 'aria-hidden': 'true',
+          html: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" '
+              + 'stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>' }),
+        ok ? 'Agreed' : 'Left for now'));
+      a.settled = ok;
+      a.onSettle?.(ok, a.fix);
+    };
+    if (a.settled != null) settle(a.settled);
+    else {
+      const fixed = Object.keys(a.fix).length;
+      foot.append(
+        h('span', { class: 'mp-note' }, fixed
+          ? `${fixed} changed. Nothing is paired until this is agreed.`
+          : 'Nothing is paired until this is agreed.'),
+        h('button', { class: 'btn btn--ghost', type: 'button', onclick: () => settle(false) }, 'Leave it for now'),
+        h('button', { class: 'btn btn--primary', type: 'button', onclick: () => settle(true) }, 'That is right'));
+    }
+    el.append(foot);
+  };
+
+  paint();
+  return el;
+}
+
+function rdConceptsArtifact(doc, pb, F, onSettle) {
+  const id = 'rd-con-' + (F?.A?.id || 'x') + '-' + pb.id;
+  const topics = [...new Set((pb.clauses || []).map(c => c.topic))];
+  ARTIFACTS[id] = {
+    id, kind: 'concepts', ext: '',
+    name: 'What I made of ' + String(doc).replace(/\.\w+$/, ''),
+    sub: `${(F?.A?.clauses || []).length} sections`,
+    doc, pbName: pb.name, pbId: pb.adhoc ? pb.standInFor?.id : pb.id,
+    F, topics, fix: {}, onSettle,
+  };
+  return id;
+}
+
 /* ── the mapping, as something you open ──────────────────────────
    The setup questions are questions: one line, two answers, settled
    above the box. The mapping is not a question — it is fourteen
@@ -736,9 +848,12 @@ function rdRungCard(pbId, topic) {
     : null;
   /* the playbook's order, not the ladder's: Position, Not acceptable,
      then the fallbacks */
+  /* "what we mean by this" first and labelled, because that is the
+     half a lawyer has never seen; the positions follow */
   return h('div', {},
     h('p', { class: 'rd-hov-t' }, r.topic),
-    r.covers ? h('p', { class: 'rd-hov-c' }, r.covers) : null,
+    r.covers ? h('p', { class: 'rd-hov-c' },
+      h('span', { class: 'rd-hov-k' }, 'What we mean by it'), r.covers) : null,
     card('preferred', r.preferred),
     card('walkaway', r.walkaway),
     card('fallback', r.fallback));
@@ -1198,10 +1313,29 @@ function rdTurn(prompt, ask) {
     ask(0);
   }
 
-  /* ── gate 3 · the mapping, published, before anything is drafted ── */
+  /* ── gate 3 · what we made of their document ──
+     Before the pairing, the reading: every section of theirs and the
+     concept we have read it as. Their direction first, because the
+     concepts are ours and they have no reason to know them. */
   function gate2() {
     const review = rdReviewFor(doc, pb);
     const F = rdFindings(review, RD_SETUP.push.options[SET.push].k);
+    steps([
+      { source: 'think', query: `Read each section against the ${pb.name} playbook`,
+        count: F ? `${(F.A?.clauses || []).length} sections` : '' },
+    ], (m) => {
+      m.text = 'Here is what I made of each section of your document. '
+        + 'Hover a concept to see what we mean by it \u2014 they are ours, not yours.';
+      m.artifact = rdConceptsArtifact(doc, pb, F, (ok, fix) => { if (ok) gate3map(F, review, fix); });
+      renderBot(m);
+      paintThread();
+      const a = ARTIFACTS[m.artifact];
+      if (a && typeof openArtifact === 'function') setTimeout(() => openArtifact(a), 320);
+    });
+  }
+
+  /* ── gate 4 · the pairing, our direction ── */
+  function gate3map(F, review, conFix) {
     steps([
       { source: 'think', query: `Matched its clauses to the ${pb.name} playbook`,
         count: F ? `${F.rules} positions` : '' },

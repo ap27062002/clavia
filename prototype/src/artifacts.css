@@ -1702,3 +1702,10 @@
 }
 .rd-map-rung.has-hov:hover { text-decoration-color: var(--accent); }
 @media (prefers-reduced-motion: reduce) { .rd-hov { animation: none; } }
+/* the concept's own definition, labelled: it is the half a lawyer
+   has not seen before */
+.rd-hov-k {
+  display: block; margin-bottom: 2px;
+  font-family: var(--mono); font-size: 9.5px; font-weight: 500;
+  letter-spacing: .08em; text-transform: uppercase; color: var(--text-faint);
+}
