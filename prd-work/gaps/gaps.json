@@ -3784,6 +3784,24 @@
    "keep_near": ""
   },
   {
+   "id": "access:screen.playbook-artifact.versions.chat-editor-has-no-versions",
+   "kind": "access",
+   "book_id": "screen.playbook-artifact.versions",
+   "part": "part-2-playbooks",
+   "target_says": "anyone who may see the playbook may open each older version, and Restore on it is for the owner and every editor (screen.playbook-artifact.versions, screen.playbook-artifact.restore-version)",
+   "code_does": "the title menu offers Versions only to the owner or a Legal Admin, and the full page draws no header switcher for an editor, so a chat editor can never open an older version and Restore version never shows (Atlas LB-1375, QA run 2026-11-28)",
+   "source": "fe:clavia/playbooks/playbookTitleMenu.ts \"...(s.ownerOrAdmin && s.hasVersions ? (['versions'] as const) : []),\"",
+   "severity": "normal",
+   "slice": "slice.playbook-versions-for-every-editor",
+   "feature": "feat.playbooks-publish.scope.restore-version",
+   "level": "",
+   "status": "confirmed",
+   "reason": "read on origin/main 2026-11-28: restoreVersion needs editor and viewingOld, but viewingOld is reached only from Versions, which needs ownerOrAdmin; the header switcher shows on the full page only for a non-editor",
+   "found_by": "lb-qa-run 2026-11-28 (qa.access.playbooks-publish.editor-may-restore)",
+   "hint": "",
+   "keep_near": ""
+  },
+  {
    "id": "rule-differs:obj-lb-playbook.lb-playbook-archive-archive.r.the-owner-or-a-legal-admin-archives",
    "kind": "access",
    "book_id": "obj-lb-playbook.lb-playbook-archive-archive.r.the-owner-or-a-legal-admin-archives",

@@ -7,7 +7,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 - Inventory: `prd-work/inventory.json`
 - Made: 2026-11-02T21:26:38Z
 
-**549 confirmed, 0 still to check, 489 dropped.**
+**550 confirmed, 0 still to check, 489 dropped.**
 
 ## Counts
 
@@ -15,7 +15,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 |---|---|
 | privacy | 10 |
 | part-way | 1 |
-| normal | 538 |
+| normal | 539 |
 
 | kind | rows |
 |---|---|
@@ -24,7 +24,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | missing-screen-control | 63 |
 | rule-differs | 335 |
 | privacy | 1 |
-| access | 25 |
+| access | 26 |
 | stale-code | 9 |
 | missing-automation-file | 1 |
 | sibling-differs | 8 |
@@ -328,6 +328,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | slice.playbook-details-page-loading | 6 |
 | slice.playbook-details-page-read-failure | 3 |
 | slice.playbook-opening-close | 1 |
+| slice.playbook-versions-for-every-editor | 1 |
 | slice.playbook-view-fallback-numbers | 1 |
 | slice.playbook-visibility-every-surface | 1 |
 | slice.playbooks-list-reveal-25 | 1 |
@@ -394,7 +395,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | part | rows |
 |---|---|
 | part-1-chat | 79 |
-| part-2-playbooks | 84 |
+| part-2-playbooks | 85 |
 | part-4-requests | 209 |
 | part-6-vault | 99 |
 | part-9-settings | 23 |
@@ -422,7 +423,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 |---|---|---|---|---|---|---|
 | rule-differs:legal-request.r.a-fully-signed-request-moves-itself | rule-differs | legal-request.r.a-fully-signed-request-moves-itself | [decided] When every document is signed, the request moves itself to Signed and leaves the dashboard: When the last document on a request that needs signing is signed, the system shall move the request to Signed itself, with nobody pressing anything. | The highest saved signing run (Signing v18) never moves the status to done: on the last signature it keeps the S-30 branch (status picks only signature, waiting or negotiation) and writes the Activity line 'everything on this request is signed: mark it completed when you are ready'. LB-838 says the live tenant already moves it; if so, the repo export of that version is missing and is owed in the slice's PR. | be:entities/WORKFLOW_DEFINITION/6addd56ffabd1f57db884308_18.json "String k = outN == n ? 'signature'" | slice.legal-request-signed-moves-itself |
 
-## Confirmed: normal (538)
+## Confirmed: normal (539)
 
 | id | kind | book id | target says | code does | source | slice |
 |---|---|---|---|---|---|---|
@@ -506,6 +507,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | rule-differs:screen.update-password.new-password.rule-list | rule-differs | screen.update-password.new-password | nothing is listed under the boxes of Update password, not the rules and not Both passwords match; Submit with a rule not met says Your password needs, then each rule not met (q.update-password-rule-lines, dec.2026-11-16.update-password-names-unmet-rules; Atlas LB-868) | the list ticks each rule of the app's password policy, At least 8 characters, One uppercase letter (A-Z), One special character (!@#$%^), then Both passwords match; Submit with a rule not met says Your password does not meet the requirements below. | fe:App.tsx "element={<UpdatePassword />}" | slice.lb-868-sign-in-fixes |
 | access:obj-lb-playbook.lb-playbook-duplicate.r.only-legal-may-copy | access | obj-lb-playbook.lb-playbook-duplicate.r.only-legal-may-copy | Only someone on the Legal team may copy a playbook; anyone else is refused and nothing is written. | Duplicate v2 checks no Legal role. Anyone may copy a published playbook, and its owner any version. | live:playbook.duplicate.v2.ts "Duplicates a playbook (anyone may;" | slice.obj-lb-playbook-lb-playbook-duplicate |
 | access:obj-lb-playbook.lb-playbook-restore-version.r.owners-and-editors-restore | access | obj-lb-playbook.lb-playbook-restore-version.r.owners-and-editors-restore | The owner or an editor may restore a version; anyone else is refused. | Restore v2 refuses anyone but the owner, so an editor who is not the owner cannot restore. Such an editor can exist today: a playbook's chat has a Share button (fe:clavia/chat/CaseChatHeader.tsx ShareButton, used by PlaybookAgentThread.tsx). | live:playbook.restore_version.v2.ts "can restore one of its versions" | slice.obj-lb-playbook-lb-playbook-restore-version |
+| access:screen.playbook-artifact.versions.chat-editor-has-no-versions | access | screen.playbook-artifact.versions | anyone who may see the playbook may open each older version, and Restore on it is for the owner and every editor (screen.playbook-artifact.versions, screen.playbook-artifact.restore-version) | the title menu offers Versions only to the owner or a Legal Admin, and the full page draws no header switcher for an editor, so a chat editor can never open an older version and Restore version never shows (Atlas LB-1375, QA run 2026-11-28) | fe:clavia/playbooks/playbookTitleMenu.ts "...(s.ownerOrAdmin && s.hasVersions ? (['versions'] as const) : [])," | slice.playbook-versions-for-every-editor |
 | rule-differs:obj-lb-playbook.lb-playbook-archive-archive.r.the-owner-or-a-legal-admin-archives | access | obj-lb-playbook.lb-playbook-archive-archive.r.the-owner-or-a-legal-admin-archives | [decided] The owner, or an Admin on the Legal team, archives a playbook: When the asker is the playbook's owner, or an Admin on the Legal team, the system shall archive it; if the asker is neither, then it shall refuse it, with nothing written. | The automation refuses an archive from anyone but the owner: its legal-admin test lets an admin past only for a delete. The title menu offers Archive to the owner alone (mine). | be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_5.json "Not the playbook's owner, and not a legal admin asking for a delete?" | slice.obj-lb-playbook-lb-playbook-archive-archive |
 | rule-differs:obj-lb-playbook.lb-playbook-archive-unarchive.r.the-owner-or-a-legal-admin-restores | access | obj-lb-playbook.lb-playbook-archive-unarchive.r.the-owner-or-a-legal-admin-restores | [decided] The owner, or an Admin on the Legal team, restores an archived playbook: When the restore comes from the playbook's owner, or from an Admin on the Legal team, the system shall restore it to drafts; if it comes from anyone else, then it shall turn it down with no write. | The automation refuses a restore from anyone but the owner: its legal-admin test lets an admin past only for a delete. The title menu and the Archived band offer Restore to the owner alone. | be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_5.json "Not the playbook's owner, and not a legal admin asking for a delete?" | slice.obj-lb-playbook-lb-playbook-archive-unarchive |
 | rule-differs:obj-lb-playbook.lb-playbook-duplicate.r.only-legal-may-copy | access | obj-lb-playbook.lb-playbook-duplicate.r.only-legal-may-copy | [decided] Only someone on the Legal team may copy a playbook: If a person who holds no Legal role asks to copy a playbook, then the system shall refuse and write nothing, because a copy is a new playbook; they may still view and download the playbooks shared with them. | The duplicate automation has no Legal role test: anyone who calls it gets a copy, as its own comment says. Only the screens hide Clone and Duplicate from a Non-Legal person. | be:entities/WORKFLOW_DEFINITION/6ae185aef0959a6e5a716110_1.json "// Anyone may copy a playbook, but someone who does not own it may copy only its published version." | slice.obj-lb-playbook-lb-playbook-duplicate |

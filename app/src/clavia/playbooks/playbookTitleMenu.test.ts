@@ -23,10 +23,12 @@ describe('titleMenuItems', () => {
   })
 
   // screen.playbook-artifact.rename: "Decided: for every editor" — a chat Contributor or Admin
-  // who is not the owner renames too; Versions and Restore stay the owner's and an Admin's
-  it('a chat editor who is not the owner gets Rename, and nothing else', () => {
+  // who is not the owner renames too. Restore version is for every editor
+  // (screen.playbook-artifact.restore-version), so Versions, the way to an older one, is too (LB-1375)
+  it('a chat editor who is not the owner gets Rename and Versions, but no Archive or Delete', () => {
     const chatEditor: TitleMenuState = { ...owner, ownerOrAdmin: false }
-    expect(titleMenuItems(chatEditor)).toEqual(['rename'])
+    expect(titleMenuItems(chatEditor)).toEqual(['rename', 'versions'])
+    expect(titleMenuItems({ ...chatEditor, viewingOld: true, editable: false })).toEqual(['versions', 'restore-version'])
     expect(titleMenuItems(reader)).toEqual([])
   })
 
@@ -52,7 +54,7 @@ describe('titleMenuItems', () => {
   })
 
   it('keeps Restore version for an editor who is not the owner (a chat editor)', () => {
-    expect(titleMenuItems({ ...reader, editor: true, viewingOld: true })).toEqual(['restore-version'])
+    expect(titleMenuItems({ ...reader, editor: true, viewingOld: true })).toEqual(['versions', 'restore-version'])
   })
 
   // obj-lb-playbook.lb-playbook-archive-archive.r.only-a-legal-admin-archives,
