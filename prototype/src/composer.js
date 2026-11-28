@@ -37,6 +37,8 @@ function initComposer(askEl, opts = {}) {
   const I = (d) => `<svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
   const PI = {
     upload:  '<path d="M12 15.5V3.5M8 7.5l4-4 4 4"/><path d="M4 14v5a1.5 1.5 0 0 0 1.5 1.5h13A1.5 1.5 0 0 0 20 19v-5"/>',
+    folder:  '<path d="M3.5 7.5A2.5 2.5 0 0 1 6 5h3.4a2 2 0 0 1 1.6.8l1 1.35a2 2 0 0 0 1.6.8H18a2.5 2.5 0 0 1 2.5 2.5V18a2.5 2.5 0 0 1-2.5 2.5H6A2.5 2.5 0 0 1 3.5 18z"/><path d="M12 11.3v5.2M9.6 13.4L12 11l2.4 2.4"/>',
+    vault:   '<path d="M3.8 9.7L12 5.1l8.2 4.6"/><path d="M6.5 11.4v5.9M10.2 11.4v5.9M13.8 11.4v5.9M17.5 11.4v5.9"/><path d="M4.2 19.4h15.6"/>',
     skills:  '<rect x="4" y="4" width="16" height="16" rx="2.5"/><path d="M8 9.5h8M8 13.5h5"/>',
     web:     '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17"/><path d="M12 3.5c2.4 2.7 2.4 14.3 0 17M12 3.5c-2.4 2.7-2.4 14.3 0 17"/>',
     deep:    '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/><path d="M8.5 11.5l1.8 1.8 3.2-3.6"/>',
@@ -50,26 +52,311 @@ function initComposer(askEl, opts = {}) {
     apps:    '<rect x="3.5" y="3.5" width="7.5" height="7.5" rx="2"/><rect x="13" y="3.5" width="7.5" height="7.5" rx="2"/>'
            + '<rect x="3.5" y="13" width="7.5" height="7.5" rx="2"/><path d="M16.75 13.75v6M13.75 16.75h6"/>',
   };
+  /* ── the ways a file gets in ──────────────────────────────────
+     The first three are ours or the machine's: the two uploads open
+     the operating system's own picker, the one window we must not
+     draw ourselves because every person on this laptop already knows
+     it, and the repository is the vault we keep. Below the line are
+     the four services, where a document is still somewhere else and
+     each answers with its own window — see picker.js. */
+  const FSRC = [
+    { k: 'device',     label: 'Upload files',        ic: 'upload' },
+    { k: 'folder',     label: 'Upload folder',       ic: 'folder' },
+    { k: 'repository', label: 'Add from Repository', ic: 'vault' },
+    { k: 'sharepoint', label: 'Add from SharePoint', ic: 'sharepoint' },
+    { k: 'gdrive',     label: 'Add from Google Drive', ic: 'gdrive' },
+    { k: 'onedrive',   label: 'Add from OneDrive',   ic: 'onedrive' },
+    { k: 'dropbox',    label: 'Add from Dropbox',    ic: 'dropbox' },
+  ];
+  /* a service is recognised by its own mark, so the four below the
+     line carry theirs rather than a grey outline of a cloud */
+  const FMARK = (f) => (typeof PK_MARKS !== 'undefined' && PK_MARKS[f.k])
+    ? '<span class="pmk">' + PK_MARKS[f.k] + '</span>' : I(PI[f.ic]);
+  const FILE_ROWS = FSRC.map((f, i) =>
+    (i === 3 ? '<div class="sep" role="separator"></div>' : '')
+    + '<button type="button" data-f="' + f.k + '">' + FMARK(f)
+    + '<span class="lbl"><span class="nmm">' + f.label + '</span></span></button>').join('');
+
   const ARW2 = '<svg class="arw" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>';
   const TICK = '<svg class="tick" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>';
   const FIND = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>';
   const XSVG = '<svg class="off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>';
+
+  /* Under the box, outside it: the two choices that are not about
+     the words. What you start from and who answers belong to the
+     question's edges, not to its paper. */
+  const footBar = document.createElement('div');
+  footBar.className = 'askfoot';
+  askEl.parentNode?.insertBefore(footBar, askEl.nextSibling);
+
+  /* ── the widgets ─────────────────────────────────────────────
+     A row of the three or four things this person reaches for every
+     day, under the line: one press puts one into the message, where
+     the same thing through @ is a menu, a search and a choice. The
+     row is theirs to set — Add widget opens the same window, and
+     whatever is taken there stays on the row. */
+  const wrapWidgets = document.createElement('div');
+  wrapWidgets.className = 'askwid';
+  footBar.after(wrapWidgets);
 
   /* ── the bar's own controls ── */
   const modeBar = document.createElement('div');
   modeBar.className = 'modebar'; modeBar.hidden = true;
   askEl.insertBefore(modeBar, askEl.firstElementChild);
 
+
+  /* ── Files and Sources ───────────────────────────────────────
+     A + is what every box on every machine uses for "put something
+     in", and an @ is what every box uses for "bring something else
+     into this" — read faster than the words were, and leaving the
+     room to the question. Each still names itself to a screen reader
+     and in the tooltip.
+
+     Files opens a menu; Sources opens a window of its own, because
+     what it is choosing from is everything the person has rather
+     than seven ways in. Making something lives at the top of the
+     chat now — see createButton below. */
   const plusWrap = document.createElement('span'); plusWrap.className = 'plus';
-  const plus = document.createElement('button');
-  plus.className = 'iconbtn'; plus.type = 'button'; plus.setAttribute('aria-label', 'Add');
-  plus.innerHTML = '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';
+  /* Two marks and no words. A + is what every box on every machine
+     uses for "put something in", and an @ is what every box uses for
+     "bring something else into this" — they are read faster than the
+     words were, and the words were taking the room the question
+     should have. Each still names itself to a screen reader and in
+     the tooltip. */
+  const PMARKS = {
+    files: '<path d="M12 5v14M5 12h14"/>',
+    sources: '<circle cx="12" cy="12" r="4"/>'
+      + '<path d="M16 8v5.2a3 3 0 0 0 5.2 2A9 9 0 1 0 17 19.4"/>',
+    /* a shelf: three books standing and one leaning on them, which is
+       what a library looks like from across a room */
+    prompts: '<rect x="4.4" y="5.2" width="4" height="13.6" rx="1.2"/>'
+      + '<rect x="10" y="5.2" width="4" height="13.6" rx="1.2"/>'
+      + '<rect x="15.6" y="6.9" width="3.9" height="11.9" rx="1.2" transform="rotate(16 17.5 12.8)"/>'
+      + '<path d="M3.4 20.3h17.2"/>',
+  };
+  const plusBtn = (kind, label, bare) => {
+    const b = document.createElement('button');
+    b.className = 'plusbtn' + (bare ? ' bare' : '');
+    b.type = 'button';
+    b.dataset.plus = kind;
+    b.setAttribute('aria-haspopup', 'menu');
+    b.setAttribute('aria-expanded', 'false');
+    b.setAttribute('aria-label', label);
+    if (bare) b.setAttribute('data-tip', label);
+    /* a kind with no mark is a word on its own — under the box, where
+       there is room for the word, that reads better than a glyph */
+    b.innerHTML = (PMARKS[kind]
+      ? '<svg width="' + (bare ? 19 : 17) + '" height="' + (bare ? 19 : 17) + '" viewBox="0 0 24 24" '
+        + 'fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'
+        + PMARKS[kind] + '</svg>'
+      : '')
+      + (bare && PMARKS[kind] ? '' : '<span class="plbl">' + label + '</span>');
+    return b;
+  };
+  const plus = plusBtn('files', 'Files', true);
+  /* a composer given its own attach list is attaching, not sourcing —
+     it gets the one button and keeps the caller's items under it */
+  const plusSrc = opts.attach ? null : plusBtn('sources', 'Sources', true);
   const menu = document.createElement('div'); menu.className = 'plusmenu'; menu.hidden = true;
-  plusWrap.append(plus, menu);
+  plusWrap.append(plus);
+  if (plusSrc) plusWrap.append(plusSrc);
+  plusWrap.append(menu);
   bar.insertBefore(plusWrap, bar.firstElementChild);
+
+  let plusKind = 'files';     // which button the open menu belongs to
+  let plusAt = plus;
 
   const chips = document.createElement('span'); chips.className = 'srcchips';
   plusWrap.after(chips);
+
+  /* ── the prompt library, beside Send ──────────────────────────
+     The pencil rewrites what you typed; this is the shelf of things
+     already written, in the same five-part structure the pencil is
+     aiming at. It stands at the far end of the bar with Send because
+     both of them are about the whole question rather than a piece of
+     it — one finishes it, the other starts it for you. A shelf of
+     books with one leaning on the rest, and no word: the mark says
+     library on its own, and the tooltip says the rest. */
+  const libWrap = document.createElement('span');
+  libWrap.className = 'plus asklib';
+  /* On the empty page the line under the box holds two things and has
+     room for the word; in a conversation it holds five and the mark
+     is what keeps that line a row of controls rather than a sentence. */
+  const DOCKED = askEl.classList.contains('ask-mini');
+  const libBtn = (typeof PROMPT_LIB !== 'undefined' && !opts.attach)
+    ? plusBtn('prompts', 'Prompts', DOCKED) : null;
+  if (libBtn && !DOCKED) {
+    libBtn.querySelector('svg')?.remove();
+    /* the word says what it is, the chevron says it opens — the same
+       pair the model makes on the other end of this line */
+    libBtn.insertAdjacentHTML('beforeend',
+      '<svg class="pl-chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
+      + 'stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>');
+  }
+
+  const libMenu = document.createElement('div');
+  libMenu.className = 'plusmenu promptmenu'; libMenu.hidden = true;
+  /* which prompts this person keeps at the top, kept with the rest of
+     their state so the shelf is the same tomorrow */
+  const libPinned = (n) => {
+    try { return (typeof state !== 'undefined' && state.pinnedPrompts || []).includes(n); }
+    catch { return false; }
+  };
+  const libPin = (n) => {
+    try {
+      if (typeof state === 'undefined' || !state) return;
+      const on = state.pinnedPrompts || [];
+      state.pinnedPrompts = on.includes(n) ? on.filter(x => x !== n) : [...on, n];
+      if (typeof save === 'function') save();
+      if (typeof toast === 'function') toast(on.includes(n) ? 'Unpinned.' : 'Pinned to the top.');
+    } catch {}
+  };
+  if (libBtn) {
+    libWrap.append(libBtn, libMenu);
+    footBar.append(libWrap);
+    const openLib = (on) => {
+      libMenu.hidden = !on;
+      libBtn.classList.toggle('on', on);
+      libBtn.setAttribute('aria-expanded', String(on));
+      if (!on) return;
+      /* It hangs from the mark, downward, the way the + menu does —
+         and like that one it is pinned to a place that fits when the
+         window runs out underneath, rather than flipping over the box
+         or opening into a 20-pixel slot at the bottom of the screen.
+         Measured after it is laid out, since its height is its rows. */
+      libMenu.style.top = ''; libMenu.style.maxHeight = '';
+      requestAnimationFrame(() => {
+        const r = libBtn.getBoundingClientRect();
+        const wrap = libWrap.getBoundingClientRect();
+        const room = innerHeight - r.bottom - 20;
+        if (room >= 220) {
+          /* the usual case: straight down from the mark, scrolling
+             inside whatever room is there */
+          libMenu.style.maxHeight = room + 'px';
+          libMenu.style.top = Math.round(r.bottom + 8 - wrap.top) + 'px';
+          return;
+        }
+        /* docked at the foot of the window there is no room below, so
+           it is pinned to a place that fits rather than opening into
+           a slot too small to read */
+        const h = Math.min(libMenu.offsetHeight, Math.round(innerHeight * 0.6));
+        libMenu.style.maxHeight = h + 'px';
+        libMenu.style.top = Math.round(Math.max(12, innerHeight - 12 - h) - wrap.top) + 'px';
+      });
+      /* a search over the shelf, the way every list of this length in
+         the app is searched — eight today, and a library people add
+         to is a library that outgrows a glance */
+      libMenu.innerHTML = '<div class="pl-find">'
+        + '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
+        + 'stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/>'
+        + '<path d="M16 16l4.5 4.5"/></svg>'
+        + '<input type="search" class="pl-q" placeholder="Search prompts" aria-label="Search prompts">'
+        + '</div><div class="pl-list"></div>';
+      const listEl = libMenu.querySelector('.pl-list');
+      const qEl = libMenu.querySelector('.pl-q');
+      const RIC = (d) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" '
+        + 'stroke-linecap="round" stroke-linejoin="round">' + d + '</svg>';
+      const PIN_IC = RIC('<path d="M9.2 3.8h5.6l-.7 5.1 3.1 3.1H6.8l3.1-3.1z"/><path d="M12 12v7.5"/>');
+      /* a page with lines on it: what a written prompt looks like */
+      const PROMPT_IC = '<svg class="pl-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
+        + 'stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'
+        + '<path d="M6.5 3.6h7.3l4.2 4.2v12.6H6.5z"/><path d="M13.6 3.6v4.4h4.4"/>'
+        + '<path d="M9.2 12.4h5.6M9.2 16h3.4"/></svg>';
+      const EDIT_IC = RIC('<path d="M4.6 19.4l3.1-.8 9.6-9.6a1.9 1.9 0 0 0-2.7-2.7l-9.6 9.6z"/>'
+        + '<path d="M13.4 7.4l3.2 3.2"/>');
+      const DEL_IC = RIC('<path d="M4.8 6.6h14.4"/><path d="M9.4 6.6V4.9h5.2v1.7"/>'
+        + '<path d="M6.6 6.6l.9 12.1a1.4 1.4 0 0 0 1.4 1.3h6.2a1.4 1.4 0 0 0 1.4-1.3l.9-12.1"/>');
+
+      const paintLib = (q) => {
+        /* Pinned first, under their own heading. Everyone works on two
+           or three kinds of paper in a given month, and a library you
+           have to read past to reach the one you always use is a
+           library you stop opening. */
+        const LIB = typeof promptLib === 'function' ? promptLib() : PROMPT_LIB;
+        const hits = LIB.map((p, i) => [p, i]).filter(([p]) =>
+          !q || (p.n + ' ' + p.d).toLowerCase().includes(q.toLowerCase()));
+        const on = hits.filter(([p]) => libPinned(p.n));
+        const off = hits.filter(([p]) => !libPinned(p.n));
+        const rows = (list) => list.map(([p, i]) =>
+          '<span class="pl-row' + (libPinned(p.n) ? ' pinned' : '') + '">'
+          + '<button type="button" class="pl-pick" data-lib="' + i + '">'
+          + PROMPT_IC
+          + '<span class="lbl"><span class="nmm">' + p.n + '</span></span></button>'
+          + '<span class="pl-acts">'
+          + '<button type="button" class="pl-act" data-edit="' + i + '" '
+          + 'aria-label="Edit ' + p.n + '" data-tip="Edit">' + EDIT_IC + '</button>'
+          + '<button type="button" class="pl-act" data-del="' + i + '" '
+          + 'aria-label="Delete ' + p.n + '" data-tip="Delete">' + DEL_IC + '</button>'
+          + '<button type="button" class="pl-act pl-pin" data-pin="' + i + '" '
+          + 'aria-label="' + (libPinned(p.n) ? 'Unpin' : 'Pin') + ' ' + p.n + '" '
+          + 'data-tip="' + (libPinned(p.n) ? 'Unpin' : 'Pin') + '">' + PIN_IC + '</button>'
+          + '</span></span>').join('');
+        /* Pinned above a rule, the rest under it. A heading over the
+           second group would be naming the obvious; the rule is
+           enough to say the ones above it were put there. */
+        listEl.innerHTML = hits.length
+          ? (on.length
+              ? '<p class="pl-sec">Pinned</p>' + rows(on) + (off.length ? '<hr class="pl-rule">' : '')
+              : '') + rows(off)
+          : '<p class="pl-empty">Nothing in the library matches that.</p>';
+
+        /* The whole row picks. Binding this to the label alone left a
+           strip down the right-hand side — the pin's column, and the
+           pin is invisible until the pointer is over it — where a
+           click did nothing at all and read as a prompt that would
+           not open. The pin takes its own press out of the row's. */
+        $$('.pl-row', listEl).forEach(r => r.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const pin = e.target.closest('[data-pin]');
+          if (pin) {
+            libPin(LIB[+pin.dataset.pin].n);
+            paintLib(qEl.value.trim());
+            return;
+          }
+          const del = e.target.closest('[data-del]');
+          if (del) {
+            const p = LIB[+del.dataset.del];
+            promptDelete(p.n);
+            paintLib(qEl.value.trim());
+            if (typeof toast === 'function') toast('“' + p.n + '” removed from your prompts.');
+            return;
+          }
+          const ed = e.target.closest('[data-edit]');
+          if (ed) {
+            const p = LIB[+ed.dataset.edit];
+            openLib(false);
+            openPromptEditor(p, (next) => {
+              promptUpdate(p.n, next);
+              if (typeof toast === 'function') toast('Saved to your prompts.');
+            });
+            return;
+          }
+          const hit = r.querySelector('[data-lib]');
+          if (!hit) return;
+          openLib(false);
+          const p = LIB[+hit.dataset.lib];
+          box.value = p.t;
+          box.dispatchEvent(new Event('input', { bubbles: true }));
+          box.focus();
+          /* the caret lands on the first thing only they can fill in */
+          const at = p.t.indexOf('[');
+          if (at >= 0) box.setSelectionRange(at, p.t.indexOf(']', at) + 1);
+          box.scrollTop = 0;
+        }));
+      };
+      paintLib('');
+      qEl.addEventListener('input', () => paintLib(qEl.value.trim()));
+      qEl.addEventListener('keydown', (e) => {
+        e.stopPropagation();
+        if (e.key === 'Escape') openLib(false);
+      });
+      qEl.focus({ preventScroll: true });
+    };
+    libBtn.addEventListener('click', (e) => { e.stopPropagation(); openLib(libMenu.hidden); });
+    libMenu.addEventListener('click', (e) => e.stopPropagation());
+    document.addEventListener('click', () => { if (!libMenu.hidden) openLib(false); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !libMenu.hidden) openLib(false); });
+  }
 
   /* ── what sits in the box: pills ── */
   let PILLS = [];
@@ -84,9 +371,15 @@ function initComposer(askEl, opts = {}) {
     return `<span class="sw">${m}${XSVG}</span>`;
   };
   /* a fixed reading order, so the row does not reshuffle as you pick things */
-  const ORDER = { what: 0, who: 1, skill: 2, where: 3, src: 4, file: 5 };
+  const ORDER = { what: 0, who: 1, skill: 2, where: 3, src: 4, source: 4, file: 5 };
 
-  const sync = () => { if (send) send.disabled = !box.value.trim() && !PILLS.length; };
+  /* set once the bar is built; the improve button hides itself whenever
+     the box is empty, so it has to hear about every change too */
+  let improver = null;
+  const sync = () => {
+    if (send) send.disabled = !box.value.trim() && !PILLS.length;
+    improver?.sync();
+  };
 
   function paintMode() {
     PILLS.sort((a, b) => (ORDER[a.kind] ?? 9) - (ORDER[b.kind] ?? 9));
@@ -102,6 +395,11 @@ function initComposer(askEl, opts = {}) {
       if (p.kind === 'src') {                 // a source is a toggle, so untick it too
         SRCS[p.key] = false;
         menu.querySelector(`button[data-t="${p.key}"]`)?.classList.remove('on');
+      }
+      /* taking the tag off stops the conversation reading it */
+      if (p.kind === 'source' && typeof PK_SRC_ON !== 'undefined') {
+        PK_SRC_ON = PK_SRC_ON.filter(x => x.n !== p.label);
+        if (typeof paintWidgets === 'function') setTimeout(paintWidgets, 0);
       }
       PILLS.splice(+c.dataset.pill, 1); paintMode(); box.focus();
     }));
@@ -161,25 +459,15 @@ function initComposer(askEl, opts = {}) {
       wire();
       return;
     }
-    menu.innerHTML =
-      row('upload', 'Upload file', '', 'data-a="upload"') +
-      row('web', 'Web search', TICK, `data-t="web" class="${SRCS.web ? 'on' : ''}"`) +
-      row('deep', 'Deep research', TICK, `data-t="deep" class="${SRCS.deep ? 'on' : ''}"`) +
-      `<span class="cascwrap">${row('apps', 'Apps', `<span class="cnt">${appCount()}</span>${ARW2}`, 'data-casc="apps"')}${appCascade()}</span>` +
-      sec('Use') +
-      `<span class="cascwrap">${row('skills', 'Skills', ARW2, 'data-casc="skills"')}${cascade('skills')}</span>` +
-      `<span class="cascwrap">${row('agents', 'Agents', ARW2, 'data-casc="agents"')}${cascade('agents')}</span>` +
-      `<span class="cascwrap">${row('project', 'Projects', ARW2, 'data-casc="projects"')}${cascade('projects')}</span>` +
-      /* Some boxes are asking about something that already exists — a
-         meeting, a day — and a routine or a presentation is not an
-         answer to that. `noCreate` leaves the section out. */
-      (opts.noCreate ? '' :
-        sec('Create') +
-        row('doc', 'Document', '', 'data-c="Document" data-i="doc"') +
-        row('deck', 'Presentation', '', 'data-c="Presentation" data-i="deck"') +
-        row('sheet', 'Sheet', '', 'data-c="Sheet" data-i="sheet"') +
-        row('artifact', 'App', '', 'data-c="App" data-i="artifact"') +
-        row('routine', 'Routine', '', 'data-c="Routine" data-i="routine"'));
+    /* the seven ways a file gets in, and under them the four things
+       the box can make — both end up as something in the conversation,
+       which is the only test that matters for whether they belong in
+       one menu */
+    menu.innerHTML = FILE_ROWS + (opts.noCreate ? '' : sec('Create')
+      + row('doc', 'Document', '', 'data-c="Document"')
+      + row('deck', 'Presentation', '', 'data-c="Presentation"')
+      + row('sheet', 'Sheet', '', 'data-c="Sheet"')
+      + row('artifact', 'App', '', 'data-c="App"'));
     wire(); wireCascades();
   }
 
@@ -322,44 +610,105 @@ function initComposer(askEl, opts = {}) {
       e.stopPropagation();                     // toggles keep the menu open
       const k = b.dataset.t; SRCS[k] = !SRCS[k]; b.classList.toggle('on', SRCS[k]); paintChips();
     }));
-    $$('button[data-a]', menu).forEach(b => b.addEventListener('click', e => {
+    /* every one of the seven opens a window and comes back with files;
+       what lands in the box is the same chip either way, so where it
+       came from stops mattering the moment it is in */
+    $$('button[data-f]', menu).forEach(b => b.addEventListener('click', e => {
       e.stopPropagation(); openPlus(false);
-      toast('File upload comes in the next pass.');
+      const k = b.dataset.f;
+      const land = (files) => {
+        files.forEach(f => addPill({ kind: 'file', icon: 'doc', label: f.name }));
+        if (files.length > 1 && typeof toast === 'function') toast(files.length + ' files attached.');
+      };
+      if (k === 'device' || k === 'folder') {
+        if (typeof pickLocalFiles === 'function') pickLocalFiles(k === 'folder', land);
+        return;
+      }
+      if (typeof openFilePicker === 'function') openFilePicker(k, land);
     }));
-    /* the chip names the verb, so the placeholder asks the rest of the question */
-    const HINT = {
-      Document:     'A document about what? Say the subject and who reads it.',
-      Presentation: 'A deck about what? Say the subject and who is in the room.',
-      Sheet:        'A sheet of what? Say the numbers and the period they cover.',
-      App:          'An app that does what? Say who uses it and what they need from it.',
-      Routine:      'What should it watch or write, and when should it run?',
-    };
-    $$('button[data-c]', menu).forEach(b => b.addEventListener('click', () => {
-      openPlus(false);
-      setMode(b.dataset.i, 'Create ' + b.dataset.c.toLowerCase(), HINT[b.dataset.c]);
+    $$('button[data-c]', menu).forEach(b => b.addEventListener('click', (e) => {
+      e.stopPropagation(); openPlus(false); make(b.dataset.c);
     }));
   }
 
-  function openPlus(on) {
+  /* ── what the box can be asked to make ────────────────────────
+     The chip names the verb, so the placeholder can ask the rest of
+     the question. Create itself sits at the top of the chat now, and
+     reaches back in here through the composer's own api. */
+  const MAKE_HINT = {
+    Document:     'A document about what? Say the subject and who reads it.',
+    Presentation: 'A deck about what? Say the subject and who is in the room.',
+    Sheet:        'A sheet of what? Say the numbers and the period they cover.',
+    App:          'An app that does what? Say who uses it and what they need from it.',
+  };
+  const MAKE_ICON = { Document: 'doc', Presentation: 'deck', Sheet: 'sheet', App: 'artifact' };
+  const make = (what) => {
+    if (!MAKE_HINT[what]) return;
+    setMode(MAKE_ICON[what], 'Create ' + what.toLowerCase(), MAKE_HINT[what]);
+  };
+
+
+  /* What this conversation is reading, said in the box rather than
+     counted on the mark that chose it. A number told you three things
+     were on and made you open the window to find out which three;
+     the tags say so where everything else attached to the message is
+     already said, and come off the same way. */
+  const SRC_ICON = {
+    web: 'web', playbook: 'doc', template: 'doc', review: 'sheet', doc: 'doc',
+    deck: 'deck', sheet: 'sheet', app: 'artifact', skill: 'skills',
+    agent: 'agents', project: 'project',
+  };
+  function paintSrcCount() {
+    if (!plusSrc) return;
+    const on = (typeof PK_SRC_ON !== 'undefined' && PK_SRC_ON) ? PK_SRC_ON : [];
+    PILLS = PILLS.filter(p => p.kind !== 'source')
+      .concat(on.map(s => ({ kind: 'source', icon: SRC_ICON[s.k] || 'skills', label: s.n })));
+    paintMode();
+    /* the row says which of its widgets are in the message */
+    if (typeof paintWidgets === 'function') paintWidgets();
+  }
+
+  function openPlus(on, which) {
+    if (on && which) { plusKind = which.dataset.plus; plusAt = which; }
     menu.hidden = !on;
-    plus.classList.toggle('on', on);
+    for (const b of [plus, plusSrc]) {
+      if (!b) continue;
+      const lit = on && b === plusAt;
+      b.classList.toggle('on', lit);
+      b.setAttribute('aria-expanded', String(lit));
+    }
     if (!on) return;
     plusRoot();
     menu.classList.remove('opening', 'up');
-    menu.style.top = menu.style.bottom = ''; void menu.offsetWidth;
-    const r = plus.getBoundingClientRect(), h = menu.offsetHeight;
-    /* on Home it only flips up when the room runs out below */
-    if (innerHeight - r.bottom < h + 20) menu.classList.add('up');
-    /* flipping up is not enough on a short window — the menu can be taller than
-       the room above. Pin it to a position that fits, measured from the +. */
-    const want = menu.classList.contains('up') ? r.top - 8 - h : r.bottom + 8;
-    const fit = Math.max(12, Math.min(want, innerHeight - 12 - h));
+    menu.style.top = menu.style.bottom = menu.style.maxHeight = ''; void menu.offsetWidth;
+    const r = plusAt.getBoundingClientRect();
+    const wrap = plusWrap.getBoundingClientRect();
+    /* it hangs under the button that was pressed, not under the pair */
+    menu.style.left = Math.round(r.left - wrap.left) + 'px';
+    /* Always downward, from the button. A menu that flips over the top
+       of the composer when the room runs out is a menu that opens in a
+       different place depending on where the window happens to end,
+       and the hand learns the place before it learns the list. When
+       the room is short the menu scrolls instead of moving. */
     menu.style.bottom = 'auto';
-    menu.style.top = Math.round(fit - plusWrap.getBoundingClientRect().top) + 'px';
+    menu.style.top = Math.round(r.bottom + 8 - wrap.top) + 'px';
+    menu.style.maxHeight = Math.max(140, innerHeight - r.bottom - 20) + 'px';
     menu.classList.add('opening');
   }
 
-  plus.addEventListener('click', e => { e.stopPropagation(); openPlus(menu.hidden); });
+  for (const b of [plus, plusSrc]) {
+    if (!b) continue;
+    b.addEventListener('click', e => {
+      e.stopPropagation();
+      if (b === plusSrc) {
+        /* not a menu: everything the person has is a window's worth */
+        openPlus(false);
+        if (typeof openSourcePicker === 'function') openSourcePicker(() => paintSrcCount());
+        return;
+      }
+      openPlus(menu.hidden || plusAt !== b, b);
+    });
+  }
   menu.addEventListener('click', e => e.stopPropagation());
   document.addEventListener('click', () => { if (!menu.hidden) openPlus(false); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !menu.hidden) openPlus(false); });
@@ -379,46 +728,164 @@ function initComposer(askEl, opts = {}) {
     + '<path d="M12 4.5c.57 4.2 3.28 6.93 7.5 7.5-4.22.57-6.93 3.28-7.5 7.5'
     + '-.57-4.2-3.28-6.93-7.5-7.5 4.22-.57 6.93-3.28 7.5-7.5z"/></svg></span>';
 
+  /* @ reaches whoever can answer and whatever can be read: the
+     assistant, the people in the conversation, the agents — and the
+     company's own playbooks, templates, documents and the rest. One
+     key for "bring something into this message", because from where
+     the person sits that is one thing, not two. / stays a verb list
+     and reads better bare. */
+  const TOK_PER_KIND = 2;                  // of each kind, before you type
   const tokItems = (kind, q) => {
-    /* @ reaches anyone who can answer: the assistant, the people in the
-       conversation, and the agents. / is a verb list and reads better bare. */
-    const all = kind === 'who'
-      /* In a conversation @ is for the assistant and the people in it, and
-         nothing else — agents belong to the home page, where there is
-         nobody to address yet. */
-      ? (IN_THREAD
-          ? [{ n: 'Assistant', mark: SPARK, g: 'Assistant' },
-             ...PEOPLE().map(p => ({ n: p.label, mark: p.mark || '', g: 'People' }))]
-          : [{ n: 'Assistant', mark: SPARK, g: 'Assistant' },
-             ...AGENTS.map(a => ({ n: a.label, mark: a.mark || '', g: 'Agents' }))])
-      : SKILLS.map(n => ({ n, mark: '', g: 'Skills' }));
     const s = q.trim().toLowerCase();
-    return all.filter(x => !s || x.n.toLowerCase().includes(s));
+    if (kind !== 'who') {
+      return SKILLS.map(n => ({ n, mark: '', g: 'Skills' }))
+        .filter(x => !s || x.n.toLowerCase().includes(s));
+    }
+    /* The assistant is who you are already talking to, and an agent
+       is picked from Agents when you want one to run — neither is
+       something you bring into a sentence. So @ is the people in the
+       conversation, and the things the company holds. */
+    const who = (IN_THREAD
+      ? PEOPLE().map(p => ({ n: p.label, mark: p.mark || '', g: 'People' }))
+      : [])
+      .filter(x => !s || x.n.toLowerCase().includes(s));
+
+    const rows = typeof pkSourceRows === 'function' ? pkSourceRows() : [];
+    /* agents are already up there under their own heading, and skills
+       are what / is for — listing either again would be the same name
+       twice in one menu */
+    const SKIP = new Set(['agent', 'skill']);
+    const kinds = (typeof PK_SRC_KINDS !== 'undefined' ? PK_SRC_KINDS : [])
+      .filter(k => !SKIP.has(k.k));
+    const src = [];
+    for (const k of kinds) {
+      let of = rows.filter(r => r.k === k.k && (!s || (r.n + ' ' + r.m).toLowerCase().includes(s)));
+      if (!s) of = of.slice(0, TOK_PER_KIND);   // the most recent few of each
+      /* each row wears its kind's mark, so a list that mixes a
+         playbook, a template and a project can be read down the left
+         edge rather than by its headings alone */
+      const ic = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
+        + 'stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' + (k.i || '') + '</svg>';
+      for (const r of of) src.push({ n: r.n, mark: ic, g: k.label, src: r });
+    }
+    return [...who, ...src];
   };
 
+  /* where a character sits inside the box, measured on a copy of the
+     box that is laid out the same way and never shown */
+  function caretAt(i) {
+    const cs = getComputedStyle(box);
+    const mir = document.createElement('div');
+    mir.style.cssText = 'position:absolute;visibility:hidden;white-space:pre-wrap;word-wrap:break-word;top:0;left:-9999px';
+    for (const k of ['fontFamily', 'fontSize', 'fontWeight', 'letterSpacing', 'lineHeight',
+      'paddingTop', 'paddingRight', 'paddingBottom', 'paddingLeft',
+      'borderTopWidth', 'borderLeftWidth', 'width', 'boxSizing']) mir.style[k] = cs[k];
+    mir.textContent = box.value.slice(0, i);
+    const mark = document.createElement('span');
+    mark.textContent = '@';
+    mir.append(mark);
+    document.body.append(mir);
+    const m = mir.getBoundingClientRect(), p = mark.getBoundingClientRect();
+    const out = { x: p.left - m.left, y: p.top - m.top + p.height - box.scrollTop };
+    mir.remove();
+    return out;
+  }
+
+  let TOK_NOW = [];                        // what the list is showing
   function tokPaint(kind, q) {
     const items = tokItems(kind, q);
+    TOK_NOW = items;
     tokAct = 0;
-    /* One list, in the order you would reach for them: the assistant, then
-       everyone, then each person. Headings over four rows are labels on
-       things that already look like what they are. */
-    const rows = items.map((x, i) =>
-      `<button type="button" data-tp="${x.n}" class="${i ? '' : 'act'}">${x.mark}` +
-      `<span class="lbl"><span class="nmm">${x.n}</span></span></button>`).join('');
-    tok.innerHTML = (kind === 'who' ? '' : '<div class="hd">Skills</div>')
-      + (items.length ? rows : '<div class="none">Nothing matches.</div>');
+    /* One list, in the order you would reach for them: the assistant,
+       then the people, then each kind of thing under its own name —
+       a heading only where the rows below it stop being obvious. */
+    let last = null;
+    const rows = items.map((x, i) => {
+      const head = x.g && x.g !== last ? `<div class="hd">${x.g}</div>` : '';
+      last = x.g;
+      return head + `<button type="button" data-tp="${i}" class="${i ? '' : 'act'}">${x.mark}`
+        + `<span class="lbl"><span class="nmm">${x.n}</span></span></button>`;
+    }).join('');
+    /* What is being typed after the @, shown as the search it is.
+       The caret is already in the box, so this is a mirror and a
+       reminder rather than a second place to type — pressing it puts
+       you back where you were. And one way through to everything, at
+       the foot, rather than the same link over every heading. */
+    tok.innerHTML = '<div class="tok-find">'
+      + '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
+      + 'stroke-width="1.9" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/>'
+      + '<path d="M16 16l4.5 4.5"/></svg>'
+      + `<span class="${q ? '' : 'ph'}">${q || 'Search'}</span></div>`
+      + (items.length ? rows : '<div class="none">Nothing matches.</div>')
+      + '<button type="button" class="tok-all" data-kind="">View all</button>';
     tok.querySelectorAll('[data-tp]').forEach(b => b.addEventListener('mousedown', e => {
       e.preventDefault(); tokChoose(b.dataset.tp);
     }));
+    tok.querySelectorAll('[data-kind]').forEach(b => b.addEventListener('mousedown', e => {
+      e.preventDefault(); e.stopPropagation();
+      /* the @ and whatever was typed after it come back out — the
+         window is the other way of doing the same thing */
+      const before = box.value.slice(0, tokFrom), after = box.value.slice(box.selectionStart);
+      box.value = before + after;
+      box.setSelectionRange(before.length, before.length);
+      tokClose(); sync();
+      if (typeof openSourcePicker === 'function') openSourcePicker(() => paintSrcCount());
+    }));
+    tok.querySelector('.tok-find')?.addEventListener('mousedown', (e) => {
+      e.preventDefault(); box.focus();
+    });
   }
   function tokOpen(kind, from, q) {
     tokKind = kind; tokFrom = from;
     tokPaint(kind, q);
     tok.hidden = false; tok.classList.remove('opening'); void tok.offsetWidth; tok.classList.add('opening');
+    /* It opens at the @ itself rather than at the corner of the box:
+       the list is about the word being typed, so it belongs under the
+       word. Where the window runs out underneath — the docked
+       composer at the foot of a thread — it is pinned to a place that
+       fits rather than flipping over the conversation. */
+    tok.style.top = tok.style.left = tok.style.maxHeight = '';
+    requestAnimationFrame(() => {
+      const at = caretAt(tokFrom);
+      const r = askEl.getBoundingClientRect();
+      const bx = box.getBoundingClientRect();
+      const w = tok.offsetWidth;
+      /* it never hangs off either edge of the box */
+      const left = Math.max(10, Math.min(at.x - 10, r.width - w - 10));
+      tok.style.left = Math.round(left) + 'px';
+
+      const under = bx.top - r.top + at.y + 6;      // just under that line
+      const room = innerHeight - (r.top + under) - 16;
+      if (room >= 200) {
+        tok.style.top = Math.round(under) + 'px';
+        tok.style.maxHeight = Math.min(room, 380) + 'px';
+        return;
+      }
+      const h = Math.min(tok.offsetHeight, Math.round(innerHeight * 0.52));
+      tok.style.maxHeight = h + 'px';
+      tok.style.top = Math.round(Math.max(12, innerHeight - 12 - h) - r.top) + 'px';
+    });
   }
   function tokClose() { tok.hidden = true; tokKind = null; }
-  function tokChoose(name) {
+  function tokChoose(at) {
+    const item = TOK_NOW[+at];
+    if (!item) return tokClose();
+    const name = item.n;
     const before = box.value.slice(0, tokFrom), after = box.value.slice(box.selectionStart);
+
+    /* a thing rather than a person: it comes in as a source the
+       message reads, which is what the tags in the box already say */
+    if (item.src) {
+      box.value = before + after;
+      box.setSelectionRange(before.length, before.length);
+      if (typeof PK_SRC_ON !== 'undefined' && !PK_SRC_ON.some(x => x.n === item.src.n)) {
+        PK_SRC_ON = [...PK_SRC_ON, item.src];
+        paintSrcCount();
+      }
+      box.focus();
+      tokClose(); sync();
+      return;
+    }
 
     /* In a conversation an @ is part of the sentence — "@Matt what do you
        make of this" — so it goes in as text and you keep typing. A pill
@@ -466,8 +933,9 @@ function initComposer(askEl, opts = {}) {
 
   /* ── model switcher ──────────────────────────────────────────
      The platform is model-agnostic, so the composer says who is
-     answering. Auto is the default and picks per request. */
-  /* the description answers "when would I pick this?", never "who made it?" */
+     answering. Auto is the default and picks per request. It sits at
+     the right-hand end with Send, because it is about the answer
+     rather than about the question. */
   const MODELS = [
     { id: 'auto',   n: 'Auto',            d: 'Picks the right one for each request' },
     { id: 'fable',  n: 'Claude Fable 5',  d: 'For your hardest thinking' },
@@ -478,46 +946,94 @@ function initComposer(askEl, opts = {}) {
   ];
   let sel = 'auto';
   const MTICK = '<svg class="tick" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>';
-  const CHEV  = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
+  const MCHEV = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
 
-  /* Some composers are not choosing a model — the meetings box asks about
-     a day, and there is one thing answering. `noModel` leaves the picker
-     out rather than hiding it, so the bar has nothing in it but Send. */
-  const NO_MODEL = !!opts.noModel;
-
+  /* Some composers are not choosing a model — the meetings box asks
+     about a day, and there is one thing answering. */
   const mwrap = document.createElement('div'); mwrap.className = 'mdl';
-  mwrap.innerHTML = `
-    <button class="mdlbtn" type="button" aria-haspopup="menu" aria-expanded="false">
-      <span class="mdlname">Auto</span>${CHEV}
-    </button>
-    <div class="mdlmenu" role="menu" hidden>
-      ${MODELS.map(m => `<button type="button" data-m="${m.id}" role="menuitemradio">
-        <span><span class="nmm">${m.n}</span><span class="dsc">${m.d}</span></span>${MTICK}</button>`).join('')}
-    </div>`;
-  if (!NO_MODEL) bar.insertBefore(mwrap, send);
+  if (!opts.noModel && send) {
+    mwrap.innerHTML = `
+      <button class="mdlbtn" type="button" aria-haspopup="menu" aria-expanded="false">
+        <span class="mdlname">Auto</span>${MCHEV}
+      </button>
+      <div class="mdlmenu" role="menu" hidden>
+        ${MODELS.map(m => `<button type="button" data-m="${m.id}" role="menuitemradio">
+          <span><span class="nmm">${m.n}</span><span class="dsc">${m.d}</span></span>${MTICK}</button>`).join('')}
+      </div>`;
+    footBar.append(mwrap);
+    const mbtn = $('.mdlbtn', mwrap), mmenu = $('.mdlmenu', mwrap);
+    const mpaint = () => {
+      $('.mdlname', mwrap).textContent = MODELS.find(m => m.id === sel).n;
+      $$('button[data-m]', mmenu).forEach(b => b.classList.toggle('on', b.dataset.m === sel));
+    };
+    const mopen = (on) => {
+      mbtn.setAttribute('aria-expanded', String(on));
+      mbtn.classList.toggle('on', on);
+      mmenu.hidden = !on;
+      if (!on) return;
+      /* downward, like everything else in this bar, pinned to a place
+         that fits when the window runs out underneath */
+      mmenu.classList.remove('opening'); void mmenu.offsetWidth;
+      mmenu.style.top = mmenu.style.maxHeight = '';
+      requestAnimationFrame(() => {
+        const r = mbtn.getBoundingClientRect(), w = mwrap.getBoundingClientRect();
+        const room = innerHeight - r.bottom - 20;
+        const h = Math.min(mmenu.offsetHeight, Math.round(innerHeight * 0.6));
+        mmenu.style.maxHeight = (room >= 200 ? room : h) + 'px';
+        const fit = room >= 200 ? r.bottom + 8 : Math.max(12, innerHeight - 12 - h);
+        mmenu.style.top = Math.round(fit - w.top) + 'px';
+      });
+      mmenu.classList.add('opening');
+    };
+    mbtn.addEventListener('click', e => { e.stopPropagation(); mopen(mmenu.hidden); });
+    mmenu.addEventListener('click', e => e.stopPropagation());
+    document.addEventListener('click', () => { if (!mmenu.hidden) mopen(false); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && !mmenu.hidden) mopen(false); });
+    $$('button[data-m]', mmenu).forEach(b => b.addEventListener('click', () => {
+      sel = b.dataset.m; mpaint(); mopen(false);
+    }));
+    mpaint();
+  }
 
-  const mbtn = $('.mdlbtn', mwrap), mmenu = $('.mdlmenu', mwrap);
-  const mpaint = () => {
-    $('.mdlname', mwrap).textContent = MODELS.find(m => m.id === sel).n;
-    $$('button[data-m]', mmenu).forEach(b => b.classList.toggle('on', b.dataset.m === sel));
+  /* ── keep this one ───────────────────────────────────────────
+     A question somebody wrote from scratch, long enough to have been
+     thought about and not already on the shelf, is a question they
+     will write again in a month. The offer to keep it appears beside
+     Send at the moment that becomes true, and goes away the moment
+     it stops being — including right after it is kept, because by
+     then the shelf has it. */
+  const keepBtn = document.createElement('button');
+  keepBtn.type = 'button';
+  keepBtn.className = 'askkeep';
+  keepBtn.hidden = true;
+  /* the shelf it would be saved to, not a pin — the mark says where
+     it goes, and the same mark opens the library under the box */
+  keepBtn.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
+    + 'stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + PMARKS.prompts + '</svg>'
+    + '<span>Save prompt</span>';
+  if (send && typeof promptIsNew === 'function') {
+    bar.insertBefore(keepBtn, send);
+    keepBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const p = promptSave(box.value);
+      keepBtn.hidden = true;
+      if (p && typeof toast === 'function') toast('Kept as “' + p.n + '” in your prompts.');
+    });
+  }
+  const syncKeep = () => {
+    if (!keepBtn.isConnected) return;
+    keepBtn.hidden = !promptIsNew(box.value);
   };
-  const mopen = (on) => {
-    mbtn.setAttribute('aria-expanded', String(on));
-    mbtn.classList.toggle('on', on);
-    mmenu.hidden = !on;
-    if (!on) return;
-    mmenu.classList.remove('opening', 'up'); void mmenu.offsetWidth;
-    // it hangs below the pill; only when the window runs out underneath does it flip up
-    const r = mbtn.getBoundingClientRect();
-    if (innerHeight - r.bottom < mmenu.offsetHeight + 20) mmenu.classList.add('up');
-    mmenu.classList.add('opening');
-  };
-  mbtn.addEventListener('click', e => { e.stopPropagation(); mopen(mmenu.hidden); });
-  mmenu.addEventListener('click', e => e.stopPropagation());
-  document.addEventListener('click', () => { if (!mmenu.hidden) mopen(false); });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !mmenu.hidden) mopen(false); });
-  $$('button[data-m]', mmenu).forEach(b => b.addEventListener('click', () => { sel = b.dataset.m; mpaint(); mopen(false); }));
-  mpaint();
+  box.addEventListener('input', syncKeep);
+  syncKeep();
+
+  /* ── improve prompt ──────────────────────────────────────────
+     At the right-hand end, beside Send: + and @ put something into
+     the question, while the pencil and Send both act on the finished
+     thing — one tidies it, the other sends it. */
+  if (typeof initImprove === 'function' && send) {
+    improver = initImprove(askEl, box, bar, send);
+  }
 
   /* ── send ── */
   function submit() {
@@ -533,9 +1049,111 @@ function initComposer(askEl, opts = {}) {
     e.preventDefault(); submit();
   });
 
+  /* ── once the conversation has started ───────────────────────
+     The docked box is one line in a page of answers, and a line of
+     controls inside it crowds the one thing it is for — writing the
+     next message. So everything that is not the words moves to the
+     line underneath, where the library and the model already sit,
+     and the box keeps the question and Send. */
+  if (askEl.classList.contains('ask-mini')) {
+    const improveBtn = bar.querySelector('.improve');
+    const below = [plusWrap, improveBtn].filter(Boolean);
+    const first = footBar.firstElementChild;
+    for (const el of below) footBar.insertBefore(el, first);
+    footBar.classList.add('askfoot-mini');
+  }
+
+  /* ── the widget row ──────────────────────────────────────────
+     Each one is something the vault or the library already holds, so
+     a widget is a shortcut rather than a second kind of thing. */
+  /* Two lines of them and no more: enough to read as a shelf, few
+     enough that the row stays a row. They span the kinds someone
+     actually reaches for — the web, a playbook, a template, a review
+     table and a matter — and the row is theirs to change. */
+  const WID_DEFAULT = [
+    'Web search', 'Deep research', 'Mutual NDA',
+    'SaaS subscription agreement', 'Acme — enterprise MSA',
+  ];
+  const widNames = () => {
+    try {
+      const w = typeof state !== 'undefined' && state.widgets;
+      return Array.isArray(w) ? w : WID_DEFAULT;
+    } catch { return WID_DEFAULT; }
+  };
+  const widSet = (list) => {
+    try {
+      if (typeof state === 'undefined' || !state) return;
+      state.widgets = list;
+      if (typeof save === 'function') save();
+    } catch {}
+  };
+
+  const WID_PLUS = '<svg class="wid-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
+    + 'stroke-width="1.9" stroke-linecap="round"><path d="M12 5.5v13M5.5 12h13"/></svg>';
+  const WID_TICK = '<svg class="wid-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
+    + 'stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>';
+  const WID_X = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" '
+    + 'stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+
+  function paintWidgets() {
+    if (opts.attach) { wrapWidgets.hidden = true; return; }
+    const rows = typeof pkSourceRows === 'function' ? pkSourceRows() : [];
+    const kinds = typeof PK_SRC_KINDS !== 'undefined' ? PK_SRC_KINDS : [];
+    const isOn = (n) => (typeof PK_SRC_ON !== 'undefined' ? PK_SRC_ON : []).some(x => x.n === n);
+    const mine = widNames();
+
+    wrapWidgets.innerHTML = mine.map((n) => {
+      const r = rows.find(x => x.n === n);
+      const k = r && kinds.find(x => x.k === r.k);
+      const mark = k ? '<svg class="wid-m" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
+        + 'stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' + k.i + '</svg>' : '';
+      return '<span class="wid' + (isOn(n) ? ' on' : '') + '">'
+        + '<button type="button" class="wid-b" data-w="' + encodeURIComponent(n) + '">'
+        + mark + '<span class="wid-n">' + n + '</span>'
+        + (isOn(n) ? WID_TICK : WID_PLUS) + '</button>'
+        + '<button type="button" class="wid-x" data-wx="' + encodeURIComponent(n) + '" '
+        + 'aria-label="Take ' + n + ' off the row">' + WID_X + '</button></span>';
+    }).join('')
+      /* a mark, not a sentence: the row is two lines, and the way to
+         add one should not be the thing that spills onto a third */
+      + '<button type="button" class="wid-add" aria-label="Add widget" data-tip="Add widget">'
+      + WID_PLUS + '</button>';
+
+    $$('[data-w]', wrapWidgets).forEach(b => b.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const n = decodeURIComponent(b.dataset.w);
+      const r = rows.find(x => x.n === n) || { n, k: 'doc', m: '' };
+      if (typeof PK_SRC_ON === 'undefined') return;
+      PK_SRC_ON = isOn(n) ? PK_SRC_ON.filter(x => x.n !== n) : [...PK_SRC_ON, r];
+      paintSrcCount();
+    }));
+    $$('[data-wx]', wrapWidgets).forEach(b => b.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const n = decodeURIComponent(b.dataset.wx);
+      widSet(mine.filter(x => x !== n));
+      paintWidgets();
+    }));
+    wrapWidgets.querySelector('.wid-add').addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (typeof openSourcePicker !== 'function') return;
+      /* the window is how you choose; what you choose there stays on
+         the row rather than only on this one message */
+      const before = (typeof PK_SRC_ON !== 'undefined' ? [...PK_SRC_ON] : []);
+      openSourcePicker((picked) => {
+        const names = picked.map(x => x.n).filter(n => !mine.includes(n));
+        if (names.length) widSet([...mine, ...names]);
+        if (typeof PK_SRC_ON !== 'undefined') PK_SRC_ON = before;
+        paintSrcCount();
+        paintWidgets();
+      });
+    });
+  }
+
   paintChips();
+  paintSrcCount();
+  paintWidgets();
   sync();
-  return { get model() { return sel; }, get pills() { return [...PILLS]; }, addPill };
+  return { get model() { return sel; }, get pills() { return [...PILLS]; }, addPill, make };
 }
 
 /* ── a tooltip ──

@@ -1,0 +1,342 @@
+/* ================================================================
+   Where a file comes from — see picker.js.
+
+   Two windows, not one. A service answers in its own window, drawn
+   the way that service draws it, because someone hunting for a file
+   is navigating from memory and the memory is of SharePoint or of
+   Drive. The repository is ours and is nobody's product, so it is
+   the assistant's own way of finding a document: search, kinds, and
+   the keys named along the bottom.
+
+   What they share is the scrim, the card, the rows and the footer.
+   `.pk-svc` and `.pk-repo` carry the rest.
+================================================================ */
+.pk-dim {
+  position: fixed; inset: 0; z-index: 320;
+  background: rgba(20, 20, 19, .32);
+  display: grid; place-items: center;
+  padding: 24px;
+  animation: fadeIn 160ms var(--ease-out) backwards;
+}
+.pk-card {
+  width: 100%;
+  display: flex; flex-direction: column;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: 0 2px 6px rgba(20,20,19,.06), 0 30px 60px -24px rgba(20,20,19,.45);
+  animation: pkIn 220ms var(--ease-out) backwards;
+  overflow: hidden;
+}
+.pk-svc  { max-width: 620px; height: min(78vh, 600px); border-radius: 16px; }
+.pk-repo { max-width: 640px; height: min(74vh, 560px); border-radius: 18px; }
+@keyframes pkIn { from { opacity: 0; transform: translateY(10px) scale(.985); } to { opacity: 1; transform: none; } }
+
+.pk-x {
+  appearance: none; background: 0; border: 0; cursor: pointer; flex: none;
+  width: 28px; height: 28px; border-radius: 50%; color: var(--text-soft);
+  display: grid; place-items: center;
+}
+.pk-x:hover { background: var(--hover); color: var(--text); }
+.pk-q {
+  flex: 1; min-width: 0; border: 0; outline: 0; background: 0;
+  font: inherit; color: var(--text);
+}
+.pk-q::placeholder { color: var(--text-faint); }
+.pk-q::-webkit-search-cancel-button { display: none; }
+
+/* ── a service's window ──────────────────────────────────────── */
+.pk-svc .pk-head { display: flex; align-items: center; gap: 11px; padding: 15px 15px 13px; flex: none; }
+.pk-mark { width: 26px; height: 26px; flex: none; }
+.pk-mark svg { width: 100%; height: 100%; display: block; }
+.pk-titles { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.pk-title { font-size: 15px; font-weight: 550; color: var(--text); }
+.pk-sub { font-size: 12px; color: var(--text-faint); }
+
+.pk-svc .pk-find {
+  flex: none; display: flex; align-items: center; gap: 8px;
+  margin: 0 15px 11px; padding: 0 11px;
+  height: 36px; border: 1px solid var(--line-strong); border-radius: 10px;
+  color: var(--text-faint);
+  transition: border-color var(--fast) var(--ease);
+}
+.pk-svc .pk-find:focus-within { border-color: var(--text-faint); }
+.pk-svc .pk-q { font-size: 13.5px; }
+
+.pk-svc .pk-body { flex: 1; min-height: 0; display: flex; border-top: 1px solid var(--line-soft); }
+.pk-rail {
+  flex: none; width: 152px; padding: 9px 8px;
+  border-right: 1px solid var(--line-soft);
+  display: flex; flex-direction: column; gap: 1px;
+  overflow-y: auto; scrollbar-width: none;
+}
+.pk-rail button {
+  appearance: none; background: 0; border: 0; cursor: pointer; text-align: left;
+  font: inherit; font-size: 13px; color: var(--text-soft);
+  padding: 7px 10px; border-radius: 8px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.pk-rail button:hover { background: var(--hover); color: var(--text); }
+.pk-rail button.on { background: var(--tint); color: var(--text); font-weight: 500; }
+.pk-svc .pk-list { flex: 1; min-width: 0; padding: 7px 8px 10px; }
+.pk-svc .pk-row { gap: 10px; padding: 8px 10px; border-radius: 9px; }
+.pk-svc .pk-n { font-size: 13.4px; }
+.pk-m { flex: none; font-size: 11.6px; color: var(--text-faint); }
+.pk-count { font-size: 12.5px; color: var(--text-soft); }
+
+/* ── the repository's window ─────────────────────────────────── */
+.pk-repo .pk-find {
+  flex: none; display: flex; align-items: center; gap: 11px;
+  padding: 16px 16px 14px; color: var(--text-faint);
+}
+.pk-repo .pk-q { font-size: 16px; }
+
+/* ── the filter bar ──────────────────────────────────────────────
+   All with the total, then a named dropdown per facet. The same bar
+   wherever a list is long enough to need narrowing. */
+.pk-bar {
+  flex: none; display: flex; align-items: center; gap: 2px;
+  padding: 2px 12px 10px; overflow: visible;
+  border-bottom: 1px solid var(--line-soft);
+}
+.pk-all, .pk-facbtn {
+  appearance: none; background: 0; border: 0; cursor: pointer; flex: none;
+  display: inline-flex; align-items: center; gap: 5px;
+  height: 30px; padding: 0 10px; border-radius: 8px;
+  font: inherit; font-size: 14px; color: var(--text-soft); white-space: nowrap;
+  transition: background var(--fast) var(--ease), color var(--fast) var(--ease);
+}
+.pk-all:hover, .pk-facbtn:hover { background: var(--hover); color: var(--text); }
+.pk-all.on { color: var(--text); font-weight: 500; }
+.pk-facbtn.lit { color: var(--text); background: var(--tint); }
+.pk-alln { font-size: 12px; color: var(--text-faint); font-variant-numeric: tabular-nums; }
+
+/* What is ticked, with nothing drawn around it. A fill made the
+   filters the loudest thing in a window whose point is the list
+   underneath, and an outline only made them quieter boxes — the mark
+   and its × are the whole of what needs saying. */
+.pk-tab {
+  appearance: none; cursor: pointer; flex: none;
+  display: inline-flex; align-items: center; gap: 5px;
+  height: 30px; padding: 0 7px; border: 0; border-radius: 8px;
+  background: 0; color: var(--text);
+  font: inherit; font-size: 13.5px; white-space: nowrap;
+  max-width: 190px; overflow: hidden;
+}
+.pk-tab:hover { background: var(--hover); }
+/* a tab wearing a mark instead of a word is square and small */
+.pk-tabi { padding: 0 8px; gap: 5px; }
+.pk-tabi svg:first-child { width: 17px; height: 17px; flex: none; }
+.pk-tabx { color: var(--text-faint); flex: none; }
+.pk-tab:hover .pk-tabx { color: var(--text); }
+.pk-fchev { color: var(--text-faint); flex: none; }
+
+.pk-fac { position: relative; flex: none; }
+.pk-facmenu {
+  position: absolute; top: calc(100% + 6px); left: 0; z-index: 20;
+  width: 264px; max-height: 320px; overflow-y: auto; scrollbar-width: thin;
+  padding: 5px; background: var(--surface);
+  border: 1px solid var(--line); border-radius: 12px;
+  box-shadow: 0 2px 6px rgba(70,66,58,.07), 0 22px 44px -24px rgba(70,66,58,.32);
+  animation: menuIn .16s var(--ease) backwards;
+}
+.pk-facmenu[hidden] { display: none; }
+.pk-frow {
+  width: 100%; appearance: none; background: 0; border: 0; cursor: pointer;
+  display: flex; align-items: center; gap: 10px; text-align: left;
+  padding: 7px 9px; border-radius: 8px; font: inherit;
+}
+.pk-frow:hover { background: var(--hover); }
+.pk-fn {
+  flex: 1; min-width: 0; font-size: 13.4px; color: var(--text);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.pk-fc { flex: none; font-size: 11.5px; color: var(--text-faint); font-variant-numeric: tabular-nums; }
+.pk-frow .pk-box { width: 17px; height: 17px; border-radius: 4px; }
+.pk-frow .pk-box.tick::after { left: 5px; top: 1.8px; width: 4px; height: 8px; }
+
+/* how many are on this shelf, beside its name */
+.pk-secn {
+  margin-left: 7px; font-variant-numeric: tabular-nums; color: var(--text-faint);
+}
+
+.pk-repo .pk-list { padding: 0 10px 10px; }
+.pk-sec { margin: 8px 0 4px; padding: 0 8px; font-size: 12.5px; color: var(--text-faint); }
+.pk-repo .pk-foot { justify-content: flex-end; }
+.pk-repo .pk-row { gap: 12px; padding: 9px 10px; border-radius: 10px; }
+.pk-repo .pk-n { font-size: 14.5px; }
+.pk-kind { flex: none; font-size: 13px; color: var(--text-faint); }
+
+/* ── the rows, which both of them draw the same ──────────────── */
+.pk-list { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: thin; }
+.pk-row {
+  width: 100%; appearance: none; background: 0; border: 0; cursor: pointer;
+  display: flex; align-items: center; text-align: left; font: inherit;
+}
+.pk-row:hover, .pk-row.at { background: var(--hover); }
+.pk-row.on { background: var(--tint); }
+.pk-n {
+  flex: 1; min-width: 0; color: var(--text);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.pk-fic { width: 19px; height: 19px; flex: none; color: var(--text-faint); }
+
+/* the kind of thing, as plain text in the same grey as the rest of
+   what is not the name */
+.pk-ft {
+  flex: none; font-size: 12px; color: var(--text-faint);
+  letter-spacing: .01em; white-space: nowrap;
+}
+
+.pk-box {
+  flex: none; width: 18px; height: 18px; border-radius: 5px;
+  border: 1.5px solid var(--line-strong); position: relative;
+}
+.pk-row:hover .pk-box { border-color: var(--text-faint); }
+.pk-box.tick { background: var(--primary); border-color: var(--primary); }
+.pk-box.tick::after {
+  content: ''; position: absolute; left: 5.2px; top: 2px;
+  width: 4.2px; height: 8.6px; border: solid var(--on-primary);
+  border-width: 0 1.8px 1.8px 0; transform: rotate(42deg);
+}
+.pk-empty { margin: 20px 12px; font-size: 13.5px; color: var(--text-faint); }
+
+.pk-foot {
+  flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 11px 14px; border-top: 1px solid var(--line-soft);
+}
+.pk-acts { display: flex; align-items: center; gap: 8px; flex: none; }
+.pk-cancel, .pk-add {
+  appearance: none; cursor: pointer; font: inherit; font-size: 13.5px;
+  height: 34px; padding: 0 15px; border-radius: var(--radius-full);
+}
+.pk-cancel { background: 0; border: 0; color: var(--text-soft); }
+.pk-cancel:hover { background: var(--hover); color: var(--text); }
+.pk-add { background: var(--primary); border: 1px solid var(--primary); color: var(--on-primary); }
+.pk-add:hover { background: var(--rail-bg-active-solid); }
+.pk-add[disabled] { background: var(--tint); border-color: transparent; color: var(--text-faint); cursor: not-allowed; }
+
+@media (max-width: 680px) {
+  .pk-rail { width: 116px; }
+  .pk-kind, .pk-m { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pk-dim, .pk-card { animation: none; }
+}
+
+/* ── Sources, at the top of the chat ─────────────────────────────
+   Standing permission for the conversation, so it sits with the
+   thread's own name rather than in the composer where a message is
+   written. Quiet until something is on. */
+.thread-head .src-btn {
+  appearance: none; background: 0; border: 0; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 6px; flex: none;
+  height: 30px; padding: 0 10px; margin-left: 2px; margin-right: auto;
+  border-radius: 8px; font: inherit; font-size: 13px; color: var(--text-soft);
+  transition: background var(--fast) var(--ease), color var(--fast) var(--ease);
+}
+.thread-head .src-btn:hover { background: var(--hover); color: var(--text); }
+.thread-head .src-btn.on { color: var(--text); }
+.src-n {
+  min-width: 17px; height: 17px; padding: 0 4px; border-radius: var(--radius-full);
+  background: var(--primary); color: var(--on-primary);
+  font-size: 10.5px; font-variant-numeric: tabular-nums;
+  display: inline-grid; place-items: center;
+}
+/* the title gave up the gap it was holding, since the sources sit
+   between it and the rest of the bar */
+.thread-head:has(.src-btn) > .thread-title { margin-right: 0; }
+
+/* the sources window is the repository's, with a wider shelf */
+.pk-src .pk-shelf { flex-wrap: nowrap; }
+
+/* how many are behind a kind, on its own chip */
+.pk-hn {
+  margin-left: 6px; font-size: 11px; opacity: .6;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── editing a prompt ────────────────────────────────────────────
+   The same window the pickers use, with fields instead of a list. */
+.pe-card { max-width: 520px; height: auto; max-height: min(72vh, 520px); border-radius: 16px; }
+.pe-head { flex: none; display: flex; align-items: center; gap: 10px; padding: 15px 15px 12px; }
+.pe-title { flex: 1; font-size: 15px; font-weight: 550; color: var(--text); }
+.pe-body {
+  flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 11px;
+  padding: 12px 16px 14px; overflow-y: auto; scrollbar-width: thin;
+  border-top: 1px solid var(--line-soft);
+}
+.pe-f { display: flex; flex-direction: column; gap: 5px; }
+.pe-f > span { font-size: 11.5px; letter-spacing: .04em; text-transform: uppercase; color: var(--text-faint); }
+/* the prompt and the way to change it are one box, the way the
+   composer's own bar sits inside the box you type into */
+.pe-box {
+  flex: 1; min-height: 0; display: flex; flex-direction: column;
+  border: 1px solid var(--line-strong); border-radius: 12px;
+  background: var(--surface); overflow: hidden;
+  transition: border-color var(--fast) var(--ease);
+}
+.pe-box:focus-within { border-color: var(--text-faint); }
+.pe-t {
+  font: inherit; color: var(--text);
+  border: 0; outline: 0; background: 0; padding: 12px 13px 6px;
+}
+.pe-grow { flex: 1; min-height: 0; margin-top: 2px; }
+.pe-t { flex: 1; min-height: 140px; max-height: 240px; resize: none; line-height: 1.55; font-size: 14px; }
+.pe-note { margin: 0; font-size: 12.5px; color: var(--text-faint); }
+.pe-card .pk-foot { padding: 11px 15px; }
+
+/* ── Edit with AI, in the prompt editor ──────────────────────────
+   The contract page's own control, inside the box it edits: a quiet
+   button that opens into a pill to write in. */
+.pe-ai {
+  flex: none; display: flex; align-items: center;
+  padding: 6px 7px 7px; border-top: 1px solid var(--line-soft);
+}
+.pe-aibtn {
+  display: inline-flex; align-items: center; gap: 6px;
+  height: 28px; padding: 0 9px 0 7px; border: 0; border-radius: 8px;
+  background: 0; color: var(--text-soft); font: inherit; font-size: 13px;
+  white-space: nowrap; cursor: pointer;
+  transition: background var(--fast) var(--ease), color var(--fast) var(--ease);
+}
+.pe-aibtn:hover { background: var(--hover); color: var(--text); }
+.pe-ai-mark { flex: none; width: 16px; height: 16px; }
+.pe-ai-mark svg { display: block; width: 16px; height: 16px; }
+
+.pe-aipill {
+  flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px;
+  height: 36px; padding: 0 4px 0 11px; border-radius: var(--radius-full);
+  background: var(--surface); box-shadow: inset 0 0 0 1px var(--line-strong);
+  transition: box-shadow var(--fast) var(--ease);
+  animation: peIn .26s var(--ease-out); transform-origin: left center;
+}
+@keyframes peIn { from { opacity: 0; transform: scaleX(.92); } }
+.pe-aipill:focus-within { box-shadow: inset 0 0 0 1px var(--text-soft); }
+.pe-aipill input {
+  flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; background: 0;
+  font: inherit; font-size: 13px; color: var(--text); padding: 0;
+}
+.pe-aipill input::placeholder { color: var(--text-faint); }
+.pe-aisend {
+  flex: none; display: grid; place-items: center; width: 28px; height: 28px;
+  padding: 0; border: 0; border-radius: 50%; cursor: pointer;
+  background: var(--primary); color: var(--on-primary);
+  transition: background var(--fast) var(--ease), transform var(--fast) var(--ease);
+}
+.pe-aisend:disabled { background: var(--tint); color: var(--text-faint); cursor: default; }
+.pe-aisend:not(:disabled):active { transform: scale(.94); }
+/* while it thinks */
+.pe-aipill.busy { color: var(--text-soft); font-size: 13px; animation: none; }
+.pe-aiw { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* it would be guessing, so it says nothing and shakes */
+.pe-aipill.miss { animation: peShake .36s var(--ease); }
+@keyframes peShake {
+  20% { transform: translateX(-5px); } 45% { transform: translateX(4px); }
+  70% { transform: translateX(-2px); } 100% { transform: none; }
+}
+/* the new wording lands softly */
+.pe-t.fresh { animation: peFresh .5s var(--ease-out); }
+@keyframes peFresh { from { background: var(--gold-tint); } to { background: transparent; } }
+@media (prefers-reduced-motion: reduce) {
+  .pe-aipill, .pe-aipill.miss, .pe-t.fresh { animation: none; }
+}
