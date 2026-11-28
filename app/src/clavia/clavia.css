@@ -2271,7 +2271,9 @@ p.pbv-pos-t.is-empty { color: var(--text-faint); font-style: italic; }
 .pb-dlg-t { margin: 0; font-family: var(--serif); font-weight: 400; font-size: 22px; letter-spacing: -0.01em; }
 .pb-confirm { width: min(440px, calc(100vw - 32px)); padding: 22px 22px 18px; }
 .pb-confirm .pb-dlg-t { font-size: 21px; line-height: 1.25; overflow-wrap: anywhere; }
-.pb-confirm-lead { margin: 8px 0 0; font-size: 13.5px; line-height: 1.55; color: var(--text-soft); }
+/* a name with no spaces (a 64-letter playbook or document name) wraps inside the box instead of
+   running past it: the whole name shows, wrapped (proof.playbook-delete-confirm-dialog-words) */
+.pb-confirm-lead { margin: 8px 0 0; font-size: 13.5px; line-height: 1.55; color: var(--text-soft); overflow-wrap: anywhere; }
 .pb-confirm-list {
   list-style: none; margin: 14px 0 0; padding: 4px 0;
   border: 1px solid var(--line); border-radius: 10px;

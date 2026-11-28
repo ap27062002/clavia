@@ -1,0 +1,20 @@
+[
+ {
+  "id": "rule-differs:obj-lb-playbook.lb-playbook-archive-delete.r.delete-asks-first.long-name-wraps",
+  "kind": "rule-differs",
+  "book_id": "obj-lb-playbook.lb-playbook-archive-delete.r.delete-asks-first",
+  "part": "part-2-playbooks",
+  "target_says": "the Delete Playbook question shows the whole name, wrapped, nothing cut off, at 1280 px and at 390 px wide (proof.playbook-delete-confirm-dialog-words)",
+  "code_does": "a 64-letter name with no spaces runs out of the question's sentence: at 1280x900 its scrollWidth is 460 against a clientWidth of 396, about 40px past the dialog's right edge, because .pb-confirm-lead has no overflow-wrap (Atlas LB-1417, QA run 2026-11-28)",
+  "source": "fe:clavia/clavia.css \".pb-confirm-lead { margin: 8px 0 0; font-size: 13.5px; line-height: 1.55; color: var(--text-soft); }\"",
+  "severity": "normal",
+  "slice": "slice.playbook-delete-long-name-wraps",
+  "feature": "feat.playbooks-archive-and-delete.scope.archive-delete",
+  "level": "",
+  "status": "confirmed",
+  "reason": "read on origin/main 2026-11-28: ClaviaConfirm draws the lead in <p className=\"pb-confirm-lead\">, and that class sets no overflow-wrap, so an unbroken word wider than the 440px box overflows it; the title (.pb-confirm .pb-dlg-t) already has overflow-wrap: anywhere",
+  "found_by": "lb-qa-run 2026-11-28 (qa.ui.playbooks-archive-and-delete.confirm-long-unbroken-name)",
+  "hint": "Atlas LB-1417",
+  "keep_near": ""
+ }
+]

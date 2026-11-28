@@ -7,7 +7,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 - Inventory: `prd-work/inventory.json`
 - Made: 2026-11-02T21:26:38Z
 
-**521 confirmed, 0 still to check, 489 dropped.**
+**522 confirmed, 0 still to check, 489 dropped.**
 
 ## Counts
 
@@ -15,14 +15,14 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 |---|---|
 | privacy | 10 |
 | part-way | 1 |
-| normal | 510 |
+| normal | 511 |
 
 | kind | rows |
 |---|---|
 | missing-action | 93 |
 | marked-not-built | 14 |
 | missing-screen-control | 63 |
-| rule-differs | 308 |
+| rule-differs | 309 |
 | privacy | 1 |
 | access | 24 |
 | stale-code | 9 |
@@ -308,6 +308,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | slice.playbook-chat-switch-settles | 1 |
 | slice.playbook-comments-pane-not-ok-answer | 1 |
 | slice.playbook-create-screen-sharepoint-own-connection | 1 |
+| slice.playbook-delete-long-name-wraps | 1 |
 | slice.playbook-details-page-loading | 6 |
 | slice.playbook-details-page-read-failure | 3 |
 | slice.playbook-view-fallback-numbers | 1 |
@@ -370,7 +371,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | part | rows |
 |---|---|
 | part-1-chat | 71 |
-| part-2-playbooks | 77 |
+| part-2-playbooks | 78 |
 | part-4-requests | 202 |
 | part-6-vault | 96 |
 | part-9-settings | 20 |
@@ -398,7 +399,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 |---|---|---|---|---|---|---|
 | rule-differs:legal-request.r.a-fully-signed-request-moves-itself | rule-differs | legal-request.r.a-fully-signed-request-moves-itself | [decided] When every document is signed, the request moves itself to Signed and leaves the dashboard: When the last document on a request that needs signing is signed, the system shall move the request to Signed itself, with nobody pressing anything. | The highest saved signing run (Signing v18) never moves the status to done: on the last signature it keeps the S-30 branch (status picks only signature, waiting or negotiation) and writes the Activity line 'everything on this request is signed: mark it completed when you are ready'. LB-838 says the live tenant already moves it; if so, the repo export of that version is missing and is owed in the slice's PR. | be:entities/WORKFLOW_DEFINITION/6addd56ffabd1f57db884308_18.json "String k = outN == n ? 'signature'" | slice.legal-request-signed-moves-itself |
 
-## Confirmed: normal (510)
+## Confirmed: normal (511)
 
 | id | kind | book id | target says | code does | source | slice |
 |---|---|---|---|---|---|---|
@@ -496,6 +497,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | rule-differs:obj-lb-playbook.c.sharing-is-on.screens-read-only-code | rule-differs | obj-lb-playbook.c.sharing-is-on | the sharing setting is read live from Settings (legal_intake_settings.playbookSharing), by the screens and by the agent's own tools alike, so one switch governs both; a missing key counts as on | the screens read only the fixed copy in app/src/data/sharingConfig.ts; the agent's own tools already moved to the Settings row on QA (Atlas LB-768, Pranshu Lakhotia, 15 Nov) | fe:data/sharingConfig.ts "export const SHARING: SharingConfig = {" | slice.lb-768-sharing-from-settings |
 | rule-differs:obj-lb-playbook.create.r.build-manually-makes-a-blank-draft.list-not-read-again | rule-differs | obj-lb-playbook.create.r.build-manually-makes-a-blank-draft | after Build manually, the Playbooks list, read again, shows "Untitled playbook" under Yours as a Draft with 1 clause | Build manually creates the draft and opens it but never refreshes the cached playbook and clause reads, so going back shows the old list until a reload (Atlas LB-1354, QA run 2026-11-28) | fe:clavia/playbooks/NewPlaybookDialog.tsx "const created = await create({ playbookKey: newPlaybookKey() })" | slice.lb-1354-back-lists-the-new-draft |
 | rule-differs:obj-lb-playbook.lb-playbook-archive-delete.r.a-real-delete-writes-one-history-row | rule-differs | obj-lb-playbook.lb-playbook-archive-delete.r.a-real-delete-writes-one-history-row | [decided] A real delete writes one history row of ids: When a playbook is really deleted, the system shall write one history row of kind kind.playbook-history.deleted that holds who deleted it, as a platform user id, which playbook, by its key, and when, and copies no name or email. | A delete writes no history row. After the playbook row is removed the run only sets its answer, so nothing records who deleted which playbook or when. | be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_5.json "Record the delete outcome" | slice.obj-lb-playbook-lb-playbook-archive-delete |
+| rule-differs:obj-lb-playbook.lb-playbook-archive-delete.r.delete-asks-first.long-name-wraps | rule-differs | obj-lb-playbook.lb-playbook-archive-delete.r.delete-asks-first | the Delete Playbook question shows the whole name, wrapped, nothing cut off, at 1280 px and at 390 px wide (proof.playbook-delete-confirm-dialog-words) | a 64-letter name with no spaces runs out of the question's sentence: at 1280x900 its scrollWidth is 460 against a clientWidth of 396, about 40px past the dialog's right edge, because .pb-confirm-lead has no overflow-wrap (Atlas LB-1417, QA run 2026-11-28) | fe:clavia/clavia.css ".pb-confirm-lead { margin: 8px 0 0; font-size: 13.5px; line-height: 1.55; color: var(--text-soft); }" | slice.playbook-delete-long-name-wraps |
 | rule-differs:obj-lb-playbook.lb-playbook-archive-unarchive.t.toast | rule-differs | obj-lb-playbook.lb-playbook-archive-unarchive.t.toast | screen text: "Restored. It is published again. (or Restored to drafts. for one never published)". Real effect: the words say what today's automation does, but the decided rule sends every restored playbook to drafts | Restore says it is published again when the playbook had a published version, because the archive automation puts it back to live. The decided rule sends every restored playbook to drafts. | fe:clavia/artifact/viewers/PlaybookArtifact.tsx "publishedVersion != null ? 'Restored. It is published again.'" | slice.obj-lb-playbook-lb-playbook-archive-unarchive |
 | rule-differs:obj-lb-playbook.lb-playbook-duplicate.r.two-copies-at-once | rule-differs | obj-lb-playbook.lb-playbook-duplicate.r.two-copies-at-once | [decided] Two copies with one name at once each get a key of their own: If two copies with the same name are made at the same moment, then the system shall give the second one the next free key, with -2, so both copies exist. | Each run picks a free key from the keys it read before writing, and nothing checks again after. Two copies with one name made at once both pick the same key, and the second create's fate is not handled. | be:entities/WORKFLOW_DEFINITION/6ae185aef0959a6e5a716110_1.json "while (usedKeys.contains(newKey) && suffix < 200) {" | slice.obj-lb-playbook-lb-playbook-duplicate |
 | rule-differs:obj-lb-playbook.lb-playbook-import-from-eb.r.a-failed-step-leaves-a-part-import.import-landed-then-reread-fails | rule-differs | obj-lb-playbook.lb-playbook-import-from-eb.r.a-failed-step-leaves-a-part-import | the book covers the import automation failing part way, not the pane step after a whole import | a re-read or description save that fails after a whole import says the playbook could not be brought in (found by the LB-844 hunt) | fe:clavia/playbooks/ImportAgentPlaybook.tsx "importFromEb(" | slice.lb-844-import-after-landed |
