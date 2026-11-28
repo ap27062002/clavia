@@ -847,17 +847,18 @@ function rdHover(el, build) {
       document.body.append(RD_HOVER);
       const r = el.getBoundingClientRect();
       const w = RD_HOVER.offsetWidth, hh = RD_HOVER.offsetHeight;
-      /* Beside the panel, not inside it. Anchoring to the element put
-         the card over the column the person is reading — the whole
-         point of the mapping is the pairing, and covering the right
-         half of it to explain the left half is no help. The chat is
-         to the left of the panel and has room. */
-      const panel = el.closest('.mp, .pk-card, #artifactPanel, .menu') || el;
-      const pr = panel.getBoundingClientRect();
-      let left = pr.left - w - 12;
-      if (left < 12) left = Math.min(pr.right + 12, innerWidth - w - 12);
-      if (left < 12) left = Math.max(12, r.left);
-      const top = Math.min(Math.max(12, r.top - 6), innerHeight - hh - 12);
+      /* Under the thing you are pointing at. An earlier version put it
+         beside the panel so it would not cover the other column, and
+         what that bought in coverage it lost in sense: a card eight
+         inches from the pointer reads as a different card. A tooltip
+         belongs to its word. */
+      let left = r.left;
+      if (left + w > innerWidth - 12) left = innerWidth - w - 12;
+      if (left < 12) left = 12;
+      /* below, unless there is no room below and there is above */
+      let top = r.bottom + 8;
+      if (top + hh > innerHeight - 12 && r.top - 8 - hh > 12) top = r.top - 8 - hh;
+      if (top + hh > innerHeight - 12) top = Math.max(12, innerHeight - hh - 12);
       RD_HOVER.style.left = Math.round(left) + 'px';
       RD_HOVER.style.top = Math.round(top) + 'px';
     }, 260);
