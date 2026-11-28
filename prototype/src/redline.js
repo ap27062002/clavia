@@ -91,21 +91,42 @@ function rdRequestFor(review) {
   return list.find(r => r.review === review.id) || null;
 }
 
-/* ── what it found, counted off the review itself ────────────────
-   The answer is true to the data behind the page it opens: if it says
-   six departures, the page has six. */
-function rdCount(review) {
+/* ── what it found, and what it is allowed to do about it ───────
+   The ladder has three rungs and a document has more positions than
+   that, so a clause lands in one of five places and only two of them
+   are the agent's to change:
+
+     must    below the line — marked up, because it cannot be signed
+     could   at fallback — acceptable, so left as it is with a note
+             saying where we would rather be
+     held    already at our position, or off the ladder entirely
+     missing the playbook expects it and the document has none
+
+   The rule that matters is in `held`. A clause at or above our position
+   is never touched: an agent that moves a good term down the ladder has
+   done harm, and it is the one failure nobody notices because the
+   output looks like diligence. So it is not just skipped — it is
+   reported, which is the only way anyone can tell it was considered.
+------------------------------------------------------------------ */
+const RD_HELD = {
+  preferred: 'already at our position',
+  none: 'the playbook does not cover it',
+};
+
+function rdFindings(review) {
   const A = (typeof JV_REVIEWS !== 'undefined' && JV_REVIEWS[review.id]) || null;
   if (!A) return null;
-  const c = A.counts || {};
-  return {
-    clauses: (A.clauses || []).length,
-    walkaway: c.unacceptable || 0,
-    fallback: c.fallback || 0,
-    preferred: c.preferred || 0,
-    missing: (A.missing || []).length,
-    rules: A.playbook_rules || (rdPlaybooks().find(b => b.id === A.playbook?.id)?.clauses || []).length,
-  };
+  const out = { must: [], could: [], held: [], missing: [], clauses: (A.clauses || []).length, A };
+  for (const c of A.clauses || []) {
+    if (c.status === 'unacceptable') out.must.push(c);
+    else if (c.status === 'fallback') out.could.push(c);
+    else out.held.push({ c, why: RD_HELD[c.status] || 'it was left as it is' });
+  }
+  out.missing = A.missing || [];
+  out.rules = A.playbook_rules
+    || ((typeof rdPlaybooks === 'function' ? rdPlaybooks() : [])
+        .find(b => b.id === A.playbook?.id)?.clauses || []).length;
+  return out;
 }
 
 /* ── the turn ─────────────────────────────────────────────────── */
@@ -120,7 +141,7 @@ function rdTurn(prompt, ask) {
 
   const run = () => {
     const review = rdReviewFor(doc, pb);
-    const n = rdCount(review);
+    const n = rdFindings(review);
     const req = rdRequestFor(review);
     const m = { role: 'bot', steps: [], text: '', thinking: true };
     thread.messages.push(m);
@@ -196,13 +217,26 @@ function rdDoc(doc, pb, review) {
       : k === 'ins' ? `<ins>${esc(t)}</ins>` : esc(t)).join('');
   };
 
+  const F = rdFindings(review);
+  const must = new Set((F?.must || []).map(c => c.n));
+  const could = new Map((F?.could || []).map(c => [c.n, c]));
+  const held = new Map((F?.held || []).map(x => [x.c.n, x.why]));
+
   const blocks = [{ t: 'meta', v: `Marked up against the ${esc(pb.name)} playbook` }];
   for (const c of (A?.clauses || [])) {
     if (c.heading) blocks.push({ t: 'h2', v: esc(c.heading) });
-    blocks.push({ t: 'p', v: line(c) });
+    /* marked up only where it cannot be signed; everywhere else their
+       words stand and the note says why */
+    blocks.push({ t: 'p', v: must.has(c.n) ? line(c) : esc(c.text || '') });
+    if (could.has(c.n)) {
+      blocks.push({ t: 'meta', v: 'Within fallback — left as it is. We would rather have: '
+        + esc((c.need || '').slice(0, 160)) });
+    } else if (held.has(c.n)) {
+      blocks.push({ t: 'meta', v: 'Left alone — ' + esc(held.get(c.n)) + '.' });
+    }
   }
   for (const m of (A?.missing || [])) {
-    blocks.push({ t: 'h2', v: esc(m.heading) + ' — missing' });
+    blocks.push({ t: 'h2', v: esc(m.heading) + ' \u2014 not in this document' });
     blocks.push({ t: 'p', v: `<ins>${esc(m.need || '')}</ins>` });
   }
   if (blocks.length === 1) blocks.push({ t: 'p', v: esc(doc) });
@@ -218,12 +252,30 @@ function rdDoc(doc, pb, review) {
 
 function rdSay(doc, pb, n) {
   if (!n) return `Marked up ${doc} against the ${pb.name} playbook.`;
-  const off = n.walkaway + n.fallback;
+  const s1 = n.must.length
+    ? `${n.must.length} ${n.must.length === 1 ? 'clause is' : 'clauses are'} past what we accept`
+      + `${n.missing.length ? `, and ${n.missing.length} the playbook expects ${n.missing.length === 1 ? 'is' : 'are'} not there` : ''}`
+      + '. Those are marked up, in their drafting.'
+    : n.missing.length
+      ? `Nothing is past what we accept. ${n.missing.length} the playbook expects ${n.missing.length === 1 ? 'is' : 'are'} not there, and ${n.missing.length === 1 ? 'is' : 'are'} drafted in.`
+      : 'Nothing here is past what we accept, so nothing is marked up.';
+
+  /* the sentence that says what it chose not to do. A clause already at
+     our position, or one the playbook has no view on, is left alone —
+     and saying so is the only way anyone can tell it was read rather
+     than missed. */
   const bits = [];
-  if (n.walkaway) bits.push(`${n.walkaway} ${n.walkaway === 1 ? 'is' : 'are'} past what we accept`);
-  if (n.fallback) bits.push(`${n.fallback} within fallback`);
-  if (n.missing) bits.push(`${n.missing} the playbook expects and this does not have`);
-  return `${off ? `${off} of ${n.clauses} clauses depart from our position` : `All ${n.clauses} clauses sit at our position`}`
-    + (bits.length ? ` — ${bits.join(', ')}` : '')
-    + `. The changes are drafted from the playbook’s own wording, clause by clause, for you to apply or leave.`;
+  if (n.could.length) bits.push(`${n.could.length} within fallback`);
+  const atPos = n.held.filter(x => x.why === RD_HELD.preferred).length;
+  const off = n.held.filter(x => x.why === RD_HELD.none).length;
+  if (atPos) bits.push(`${atPos} already at our position`);
+  if (off) bits.push(`${off} the playbook does not cover`);
+  /* noun phrases, so the list reads after "left" rather than turning
+     into "left 6 sit within fallback" */
+  const list = bits.length < 2 ? (bits[0] || '')
+    : bits.slice(0, -1).join(', ') + ' and ' + bits[bits.length - 1];
+  const s2 = bits.length
+    ? ` I have left ${list} \u2014 each noted in the margin rather than changed.`
+    : '';
+  return s1 + s2;
 }
