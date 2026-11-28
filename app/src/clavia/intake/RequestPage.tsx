@@ -4189,6 +4189,8 @@ export default function RequestPage() {
             on: d.id === doc?.id,
             lead: <Tile kind="file" ext={extOf(d.title)} />,
             name: shortTitle(d, cpName),
+            // a long name ends in … in the list; its whole title on hover (proof.a-long-nda-in-the-view-and-the-panel)
+            title: titleOf(d),
             sub: d.versions.length ? `v${d.versions.length} · ${pbWhen(d.versions[d.versions.length - 1]!.when)}` : undefined,
             run: () => openDoc(d.id),
           }))}

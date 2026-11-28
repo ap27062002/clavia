@@ -590,6 +590,8 @@ export interface ListRow {
   /** A tile, a version badge: what stands before the name. */
   lead: ReactNode
   name: string
+  /** the whole name on hover, where `name` may end in an ellipsis */
+  title?: string
   sub?: string
   /** a second, quieter line under `sub` (a version edited in place, LB-459) */
   note?: string
@@ -648,6 +650,7 @@ export function ListFrom({
           type="button"
           role="option"
           aria-selected={r.on}
+          title={r.title}
           onClick={() => {
             onClose()
             r.run()

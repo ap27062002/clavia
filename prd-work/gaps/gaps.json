@@ -10161,6 +10161,24 @@
    "keep_near": ""
   },
   {
+   "id": "rule-differs:legal-document.edit-in-place.r.every-version-is-shown-as-its-word-file.long-title-ellipsis",
+   "kind": "rule-differs",
+   "book_id": "legal-document.edit-in-place.r.every-version-is-shown-as-its-word-file",
+   "part": "part-4-requests",
+   "target_says": "on the request page a long document title ends in an ellipsis with the full 200 characters on hover, and the controls beside it stay whole (proof.a-long-nda-in-the-view-and-the-panel, screen.request-page long-content)",
+   "code_does": "on a request page's Documents tab a long title with no spaces is drawn with white-space normal and text-overflow clip, and runs past its row (x 74..610) over the v1 tag and the ⋯ button; the document switcher's entries end in … but carry no title, so the whole name cannot be read on hover (Atlas LB-1412, QA run 2026-11-28)",
+   "source": "fe:clavia/clavia.css \".rqp-dc .rqp-pc-n { font-size: 13.5px; }\"",
+   "severity": "normal",
+   "slice": "slice.request-docs-long-title-ellipsis",
+   "feature": "feat.intake-documents.scope.edit-in-place",
+   "level": "",
+   "status": "confirmed",
+   "reason": "read on origin/main 2026-11-28: the Documents tab row draws its title in .rqp-pc-n, which sets no nowrap, overflow or ellipsis, so an unbroken word overflows the row; ListFrom's rows (the document switcher) render no title attribute, and ListRow has no field for one",
+   "found_by": "lb-qa-run 2026-11-28 (qa.ui.intake-documents.long-content-long-title-in-rows-and-switcher)",
+   "hint": "Atlas LB-1412",
+   "keep_near": ""
+  },
+  {
    "id": "rule-differs:legal-document.edit-in-place.r.every-version-is-shown-as-its-word-file.moves-lost",
    "kind": "rule-differs",
    "book_id": "legal-document.edit-in-place.r.every-version-is-shown-as-its-word-file",

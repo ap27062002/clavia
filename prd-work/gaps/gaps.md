@@ -7,7 +7,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 - Inventory: `prd-work/inventory.json`
 - Made: 2026-11-02T21:26:38Z
 
-**526 confirmed, 0 still to check, 489 dropped.**
+**527 confirmed, 0 still to check, 489 dropped.**
 
 ## Counts
 
@@ -15,14 +15,14 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 |---|---|
 | privacy | 10 |
 | part-way | 1 |
-| normal | 515 |
+| normal | 516 |
 
 | kind | rows |
 |---|---|
 | missing-action | 93 |
 | marked-not-built | 14 |
 | missing-screen-control | 63 |
-| rule-differs | 313 |
+| rule-differs | 314 |
 | privacy | 1 |
 | access | 24 |
 | stale-code | 9 |
@@ -351,6 +351,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | slice.request-doc-playbook-ask-apply-control-places | 1 |
 | slice.request-doc-playbook-ask-ask-tab-control-places | 2 |
 | slice.request-doc-playbook-ask-playbook-tab-control-places | 4 |
+| slice.request-docs-long-title-ellipsis | 1 |
 | slice.request-form-documents-row | 3 |
 | slice.request-page-ask-clavia-stale-chunk-reload | 1 |
 | slice.request-page-compare-version-pending | 1 |
@@ -375,7 +376,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 |---|---|
 | part-1-chat | 74 |
 | part-2-playbooks | 78 |
-| part-4-requests | 203 |
+| part-4-requests | 204 |
 | part-6-vault | 96 |
 | part-9-settings | 20 |
 | screens | 54 |
@@ -402,7 +403,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 |---|---|---|---|---|---|---|
 | rule-differs:legal-request.r.a-fully-signed-request-moves-itself | rule-differs | legal-request.r.a-fully-signed-request-moves-itself | [decided] When every document is signed, the request moves itself to Signed and leaves the dashboard: When the last document on a request that needs signing is signed, the system shall move the request to Signed itself, with nobody pressing anything. | The highest saved signing run (Signing v18) never moves the status to done: on the last signature it keeps the S-30 branch (status picks only signature, waiting or negotiation) and writes the Activity line 'everything on this request is signed: mark it completed when you are ready'. LB-838 says the live tenant already moves it; if so, the repo export of that version is missing and is owed in the slice's PR. | be:entities/WORKFLOW_DEFINITION/6addd56ffabd1f57db884308_18.json "String k = outN == n ? 'signature'" | slice.legal-request-signed-moves-itself |
 
-## Confirmed: normal (515)
+## Confirmed: normal (516)
 
 | id | kind | book id | target says | code does | source | slice |
 |---|---|---|---|---|---|---|
@@ -654,6 +655,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | rule-differs:legal-document.edit-in-place.r.every-version-is-shown-as-its-word-file.header-pictures-and-watermarks | rule-differs | legal-document.edit-in-place.r.every-version-is-shown-as-its-word-file | every version is shown as its Word file, read only, drawn as Word draws it | a header's floating logo is floated left inside the header's flow whatever its place (the DCMS logo of the Template Funding Agreement); a WordArt watermark ("DRAFT") is drawn as an empty shape | fe:clavia/shared/docxView/headerImages.ts "export function watermarksInPart(xml: string): Map<string, Watermark> {" | slice.legal-document-word-view-page-breaks |
 | rule-differs:legal-document.edit-in-place.r.every-version-is-shown-as-its-word-file.lines-and-tabs | rule-differs | legal-document.edit-in-place.r.every-version-is-shown-as-its-word-file | every version is shown as its Word file, read only, drawn as Word draws it (pm:request-2026-11-14-word-view-fidelity.md: "the uploaded doc should look exactly same to same in the preview") | "at least" line spacing drawn as font size plus height (pages 1.4 to 1.8 times too tall); every tab drawn as one em space, positional tabs dropped: contents page numbers beside their titles, headers' centred words on the left, words after "(a)" or a list number not at the indent | fe:clavia/shared/docxView/tabStops.ts "export function planTabs(doc: ParsedDocument): TabPlans {" | slice.legal-document-word-view-fidelity-round2 |
 | rule-differs:legal-document.edit-in-place.r.every-version-is-shown-as-its-word-file.lists-and-notes | rule-differs | legal-document.edit-in-place.r.every-version-is-shown-as-its-word-file | every version is shown as its Word file, read only, drawn as Word draws it (pm:request-2026-11-14-word-view-fidelity.md: "the uploaded doc should look exactly same to same in the preview") | contents entries blue and underlined; a footnote's own mark dropped ("[]"); list numbers in the frame's serif; a level shown before use shows start - 1 ("1.15" for "2.15"), start overrides ignored, deeper levels not restarted | fe:clavia/shared/docxView/numberCounters.ts "export function orphanLevels(" | slice.legal-document-word-view-fidelity-round2 |
+| rule-differs:legal-document.edit-in-place.r.every-version-is-shown-as-its-word-file.long-title-ellipsis | rule-differs | legal-document.edit-in-place.r.every-version-is-shown-as-its-word-file | on the request page a long document title ends in an ellipsis with the full 200 characters on hover, and the controls beside it stay whole (proof.a-long-nda-in-the-view-and-the-panel, screen.request-page long-content) | on a request page's Documents tab a long title with no spaces is drawn with white-space normal and text-overflow clip, and runs past its row (x 74..610) over the v1 tag and the ⋯ button; the document switcher's entries end in … but carry no title, so the whole name cannot be read on hover (Atlas LB-1412, QA run 2026-11-28) | fe:clavia/clavia.css ".rqp-dc .rqp-pc-n { font-size: 13.5px; }" | slice.request-docs-long-title-ellipsis |
 | rule-differs:legal-document.edit-in-place.r.every-version-is-shown-as-its-word-file.moves-lost | rule-differs | legal-document.edit-in-place.r.every-version-is-shown-as-its-word-file | every version is shown as its Word file, read only, drawn as Word draws it (pm:request-2026-11-14-word-view-fidelity.md: "the tracked changes if any in the uploaded doc should be as tracked change in the doc") | docx-preview skips w:moveFrom and w:moveTo: moved words vanish where they left (an empty bullet stays) and show unmarked, or not at all, where they went; a tracked formatting change (w:rPrChange, w:pPrChange) and a row inserted or deleted whole are applied with no mark; a header or footer change has no author on hover | fe:clavia/shared/docxView/wordMarkup.ts "export function convertMoves(xml: string): string {" | slice.legal-document-word-view-fidelity |
 | rule-differs:legal-document.edit-in-place.r.every-version-is-shown-as-its-word-file.notes-and-run-in-headings | rule-differs | legal-document.edit-in-place.r.every-version-is-shown-as-its-word-file | every version is shown as its Word file, read only, drawn as Word draws it (pm:request-2026-11-14-word-view-fidelity.md: "the uploaded doc should look exactly same to same in the preview") | a note reference with its own superscript is counted twice (notes 2, 4, 6, each drawn twice at the foot); a heading joined to its text by a style separator is drawn as two numbered paragraphs ("5.4", "5.5 ." for Word's "5.3") | fe:clavia/shared/docxView/wordMarkup.ts "export function joinStyleSeparators(xml: string): string {" | slice.legal-document-word-view-loop1-content |
 | rule-differs:legal-document.edit-in-place.r.every-version-is-shown-as-its-word-file.page-numbers-repeat | rule-differs | legal-document.edit-in-place.r.every-version-is-shown-as-its-word-file | every version is shown as its Word file, read only, drawn as Word draws it (pm:request-2026-11-14-word-view-fidelity.md: "the tracked changes if any in the uploaded doc should be as tracked change in the doc") | a header or footer's PAGE field shows the number Word last saved in it on every page ("-2-" on every YC SAFE page, "Page 1" on every Bonterms page); footnote numbers restart on each page | fe:clavia/shared/docxView/pageNumbers.ts "export function pageNumbers(" | slice.legal-document-word-view-fidelity |
