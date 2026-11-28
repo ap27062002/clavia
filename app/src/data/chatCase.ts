@@ -32,6 +32,7 @@ import {
 } from '@unifyapps/app-builder-sdk/hooks/workflow'
 import { CLAVIA_AGENT_ID, NEW_CHAT_SOURCE } from '@/clavia/assistant/agent'
 import { CALLABLES_CONTEXT } from '@/data/copilotCase'
+import { forgetChatEverywhere } from '@/clavia/playbooks/playbookCaseMemory'
 
 /** The platform automations a conversation's menu calls, by their `platform_automation` id. */
 export const CASE_AUTOMATION = {
@@ -280,10 +281,10 @@ export function useChatCase(caseId: string | undefined) {
   const { byType } = useCaseAutomations()
   const automationId = byType[CASE_AUTOMATION.lookup] ?? ''
   const request = useMemo(() => callAutomation(automationId, caseLookupParameters(caseId ?? '')), [automationId, caseId])
-  const { data, isSuccess, refetch } = useExecuteWorkflowNode(request, { query: { enabled: !!caseId && !!automationId, retry: false } })
+  const { data, isSuccess, isError, refetch } = useExecuteWorkflowNode(request, { query: { enabled: !!caseId && !!automationId, retry: false } })
   const record = useMemo(() => caseRecordOf(data), [data])
-  // read, and the platform has no such case the person may see
-  return { record, missing: isSuccess && !record, refetch }
+  // read, and the platform has no such case the person may see; `reading` until that is known
+  return { record, missing: isSuccess && !record, reading: !!caseId && !isSuccess && !isError, refetch }
 }
 
 /** One read of a rail list, for one tag. Left disabled, it reads nothing and is not loading. */
@@ -388,10 +389,12 @@ export function useChatCaseActions() {
   const queryClient = useQueryClient()
 
   const run = useCallback(
-    async (type: CaseAutomation, parameters: Record<string, unknown>) => {
+    async (type: CaseAutomation, parameters: Record<string, unknown>, done?: () => void) => {
       const automationId = byType[type]
       if (!automationId) throw new Error('This workspace does not offer that for conversations yet.')
       throwIfAutomationFailed(await mutateAsync({ data: callAutomation(automationId, parameters) }))
+      // what follows a write that went through, at once: the list reads below can take seconds
+      done?.()
       // read the case lists again, and only those, so the sidebar and the menu's Pin / Unpin
       // agree with what was just written
       const list = byType[CASE_AUTOMATION.list]
@@ -410,7 +413,9 @@ export function useChatCaseActions() {
       unpin: (caseId: string) => run(CASE_AUTOMATION.unpin, pinParameters(caseId)),
       rename: (caseId: string, name: string) => run(CASE_AUTOMATION.update, renameParameters(caseId, name)),
       archive: (caseId: string) => run(CASE_AUTOMATION.update, archiveParameters(caseId)),
-      remove: (caseId: string) => run(CASE_AUTOMATION.remove, deleteParameters(caseId)),
+      // a deleted chat is no playbook's remembered chat any more: Edit with chat starts a new one
+      // (obj-lb-playbook.save-chat-id.r.a-deleted-chat-clears-the-id, LB-1171)
+      remove: (caseId: string) => run(CASE_AUTOMATION.remove, deleteParameters(caseId), () => forgetChatEverywhere(caseId)),
     }),
     [byType, run],
   )

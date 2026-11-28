@@ -57,6 +57,7 @@ import { GUARD_TIMEOUT_MS, useAccessCheckTimedOut, useGiveUpAfter } from '@/clav
 /** The conversation a playbook was last worked in, kept per browser and per person so a reopen reads none. Per person
  * because two people on one browser each have their own chat, and one person's would refuse the other (LB-997 rv3.01). */
 const caseMemory = (playbookKey: string, userId: unknown) => (userId != null ? `${playbookKey}.${String(userId)}` : playbookKey)
+// keep in step with playbookCaseMemory.ts, which forgets a deleted chat here (LB-1171)
 const CASE_KEY = (memory: string) => `lb.playbookCase.${memory}`
 function knownCase(memory: string) {
   try {

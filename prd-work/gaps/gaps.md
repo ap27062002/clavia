@@ -7,7 +7,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 - Inventory: `prd-work/inventory.json`
 - Made: 2026-11-02T21:26:38Z
 
-**529 confirmed, 0 still to check, 489 dropped.**
+**530 confirmed, 0 still to check, 489 dropped.**
 
 ## Counts
 
@@ -15,14 +15,14 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 |---|---|
 | privacy | 10 |
 | part-way | 1 |
-| normal | 518 |
+| normal | 519 |
 
 | kind | rows |
 |---|---|
 | missing-action | 93 |
 | marked-not-built | 14 |
 | missing-screen-control | 63 |
-| rule-differs | 316 |
+| rule-differs | 317 |
 | privacy | 1 |
 | access | 24 |
 | stale-code | 9 |
@@ -307,6 +307,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | slice.obj-lb-request-lb-intake-route-request | 1 |
 | slice.phase-1-side-pane-off-comments-read-only | 2 |
 | slice.playbook-chat-composer-placeholder | 1 |
+| slice.playbook-chat-deleted-forgotten | 1 |
 | slice.playbook-chat-switch-settles | 1 |
 | slice.playbook-comments-pane-not-ok-answer | 1 |
 | slice.playbook-create-screen-sharepoint-own-connection | 1 |
@@ -377,7 +378,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | part | rows |
 |---|---|
 | part-1-chat | 74 |
-| part-2-playbooks | 78 |
+| part-2-playbooks | 79 |
 | part-4-requests | 205 |
 | part-6-vault | 97 |
 | part-9-settings | 20 |
@@ -405,7 +406,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 |---|---|---|---|---|---|---|
 | rule-differs:legal-request.r.a-fully-signed-request-moves-itself | rule-differs | legal-request.r.a-fully-signed-request-moves-itself | [decided] When every document is signed, the request moves itself to Signed and leaves the dashboard: When the last document on a request that needs signing is signed, the system shall move the request to Signed itself, with nobody pressing anything. | The highest saved signing run (Signing v18) never moves the status to done: on the last signature it keeps the S-30 branch (status picks only signature, waiting or negotiation) and writes the Activity line 'everything on this request is signed: mark it completed when you are ready'. LB-838 says the live tenant already moves it; if so, the repo export of that version is missing and is owed in the slice's PR. | be:entities/WORKFLOW_DEFINITION/6addd56ffabd1f57db884308_18.json "String k = outN == n ? 'signature'" | slice.legal-request-signed-moves-itself |
 
-## Confirmed: normal (518)
+## Confirmed: normal (519)
 
 | id | kind | book id | target says | code does | source | slice |
 |---|---|---|---|---|---|---|
@@ -536,6 +537,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | rule-differs:screen.playbook-chat-gate.k.before-first-answer.circular-loader | rule-differs | screen.playbook-chat-gate.k.before-first-answer | one circular loader until the playbook and the person are read | an empty frame | fe:clavia/playbooks/PlaybookChatGate.tsx "me.loading) return <div className=" | slice.playbook-details-page-loading |
 | rule-differs:screen.playbook-chat-gate.not-ok-answer | rule-differs | screen.playbook-chat-gate | for every call this screen makes (6ae185aef0959a6e5a716110), the screen tells the truth when the answer is not a plain success. refused: what the screen shows when a call is refused (the reason, never an empty list, a 0 or a blank). failed: what it shows when a call fails or times out (an error, never old or zero values as if true). no status: what it does with an answer that has no status (not taken as success). new scope: for a screen that reads in a scope (a workspace, a project, a filter): what shows while a new scope loads (never the old scope's values with live controls). dialog input: for a dialog with typed input: it stays open with the input after a failed or unclear answer. | refused: a playbook read the server refuses comes back empty, and the gate then opens the chat as if Build with AI were still making it; a refused Clone drops the reason. failed: the read's error is never looked at, so a failed read also opens the chat with no error. no status: an answer with no success field is taken as success. new scope: n/a, one playbook. dialog input: n/a, no typed input. | fe:clavia/playbooks/PlaybookChatGate.tsx "if (!row \|\| canEdit(row, me.userId)) return <>{children}</>" | slice.obj-lb-playbook-lb-playbook-duplicate |
 | rule-differs:screen.playbook-chat.composer.write-a-message | rule-differs | screen.playbook-chat.composer | a playbook's existing chat (Edit with chat) has the box every conversation has, Write a message… (proto:src/app.js "Write a message…"; Atlas LB-563, Nishtha Sharma) | Edit with chat's box asked Ask Clavia to change this playbook…, and the book row only copied those words from the code | fe:clavia/playbooks/PlaybookAgentThread.tsx "placeholder={isNew ? 'Describe the playbook you need…' : CONVERSATION_PLACEHOLDER}" | slice.playbook-chat-composer-placeholder |
+| rule-differs:screen.playbook-chat.deleted-chat-remembered | rule-differs | screen.playbook-chat | When the chat whose id a playbook keeps is deleted, the system shall clear the id on the playbook, so the next Edit with chat starts a new chat (obj-lb-playbook.save-chat-id.r.a-deleted-chat-clears-the-id) | after the playbook's chat is deleted from History, this browser still remembers it (lb.playbookCase.<key>.<userId>); Edit with chat opens the deleted chat at once and the page jumps to New Chat (/) within half a second (Atlas LB-1171, QA run 2026-11-28) | fe:clavia/playbooks/PlaybookAgentThread.tsx "isNew \|\| asked \|\| brief ? undefined : knownCase(memory)," | slice.playbook-chat-deleted-forgotten |
 | rule-differs:screen.playbook-comments-pane.comment.not-ok-answer | rule-differs | screen.playbook-comments-pane.comment | for every call this screen makes (6ae85901f6f76639f80ab5ec), the screen tells the truth when the answer is not a plain success. refused: what the screen shows when a call is refused (the reason, never an empty list, a 0 or a blank). failed: what it shows when a call fails or times out (an error, never old or zero values as if true). no status: what it does with an answer that has no status (not taken as success). new scope: for a screen that reads in a scope (a workspace, a project, a filter): what shows while a new scope loads (never the old scope's values with live controls). dialog input: for a dialog with typed input: it stays open with the input after a failed or unclear answer. | refused: a refused write shows the automation's own words in a toast; a refused list read shows its reason in the pane. failed: a list read that fails after threads were shown is not told: the error is drawn only while there are no threads, so the old threads stay on screen as if current, with Reply, Resolve, Edit and Delete still live. no status: an answer with no success field is taken as success (fe:data/callable.ts tests only success === false), so the draft closes and Delete says Thread deleted. new scope: n/a, the pane reads one playbook, and another playbook is a new read with nothing kept. dialog input: the new-comment box keeps its words after a failure (onSend returns false), and the Delete question stays open. | fe:clavia/playbooks/PlaybookComments.tsx "available && !!error && total === 0" | slice.playbook-comments-pane-not-ok-answer |
 | rule-differs:screen.playbook-create-screen.add-from-sharepoint.own-connection | rule-differs | screen.playbook-create-screen.add-from-sharepoint | the ask box's + menu looks up only the person's own active SharePoint connections, however many the tenant holds; Connect SharePoint shows only when they have none; a connection of their own that gives no token, or a lookup that fails, greys the row as SharePoint isn’t available, so a click never makes another connection | the CONNECTION lookup was read as if each row's fields sat under properties, where a CONNECTION lookup has none, and only its first 50 rows were read with no owner filter, so the person's own connection was never found; with no token the row read Connect SharePoint, and each click made another connection on the platform (LB-478: Nishtha had 10, Apoorva 2) | fe:data/composerPlatform.ts "return (answer.response?.objects ?? []).map((o) => o.properties ?? {})" | slice.playbook-create-screen-sharepoint-own-connection |
 | rule-differs:screen.playbook-details-page.k.before-first-answer.says-it-is-opening | rule-differs | screen.playbook-details-page.k.before-first-answer | while a link page is read it says Opening the playbook… in the middle of the page | nothing is drawn until the link name and the person are read | fe:clavia/playbooks/PlaybookDetailsPage.tsx "{state === 'loading' ? null" | slice.playbook-details-page-loading |

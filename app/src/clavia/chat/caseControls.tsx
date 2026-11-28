@@ -34,6 +34,10 @@ export interface CaseControls {
   can: ChatCapabilities
   /** the platform will not show this chat to the person looking */
   denied: boolean
+  /** the chat reads back as nothing: it was deleted (part of `denied`) */
+  gone: boolean
+  /** the chat's own record is still being read, so `gone` is not the final word yet */
+  reading: boolean
   /** whether it is still being decided — the record read, or the grant lookup behind it, is
    *  still in flight, so `denied` is not the final word yet */
   loading: boolean
@@ -49,7 +53,7 @@ export function useCaseControls(
   caseId: string | undefined,
   { busy, onGone, grant }: { busy: boolean; onGone: () => void; grant?: ChatCapabilities },
 ): CaseControls | undefined {
-  const { record, missing, refetch } = useChatCase(caseId)
+  const { record, missing, reading, refetch } = useChatCase(caseId)
   const access = useCaseAccess(caseId)
   const { cases: pinnedCases } = usePinnedCases()
   const actions = useChatCaseActions()
@@ -115,6 +119,8 @@ export function useCaseControls(
     can: grant ? widen(access, grant) : access,
     // not while the first reply runs: the case may not be written yet
     denied: (access.denied && !grant) || (missing && !busy),
+    gone: missing && !busy,
+    reading,
     loading: access.loading,
     dialog: (
       confirming ? (

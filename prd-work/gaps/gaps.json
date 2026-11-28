@@ -6397,6 +6397,24 @@
    "keep_near": ""
   },
   {
+   "id": "rule-differs:screen.playbook-chat.deleted-chat-remembered",
+   "kind": "rule-differs",
+   "book_id": "screen.playbook-chat",
+   "part": "part-2-playbooks",
+   "target_says": "When the chat whose id a playbook keeps is deleted, the system shall clear the id on the playbook, so the next Edit with chat starts a new chat (obj-lb-playbook.save-chat-id.r.a-deleted-chat-clears-the-id)",
+   "code_does": "after the playbook's chat is deleted from History, this browser still remembers it (lb.playbookCase.<key>.<userId>); Edit with chat opens the deleted chat at once and the page jumps to New Chat (/) within half a second (Atlas LB-1171, QA run 2026-11-28)",
+   "source": "fe:clavia/playbooks/PlaybookAgentThread.tsx \"isNew || asked || brief ? undefined : knownCase(memory),\"",
+   "severity": "normal",
+   "slice": "slice.playbook-chat-deleted-forgotten",
+   "feature": "feat.playbooks-build.scope.save-chat-id",
+   "level": "",
+   "status": "confirmed",
+   "reason": "read on origin/main 2026-11-28: Delete (History row, rail row or the chat header) calls Copilot delete only and never touches lb.playbookCase; PlaybookAgentThread mounts the remembered id before its lookup, and CaseChatHeader sends a chat that reads back as nothing to / (its denied redirect), not to onGone",
+   "found_by": "lb-qa-run 2026-11-28 (qa.access.chat-flows.edit-with-chat-after-the-chat-is-deleted)",
+   "hint": "",
+   "keep_near": ""
+  },
+  {
    "id": "rule-differs:screen.playbook-comments-pane.comment.not-ok-answer",
    "kind": "rule-differs",
    "book_id": "screen.playbook-comments-pane.comment",
