@@ -62,6 +62,7 @@ passing the request through:
 | `.claude/lb-loops/scripts/sync_main.sh` | `sync_main.sh <worktree>`: merge `origin/main`, settle the book's generated files, check changed pages |
 | `.claude/lb-loops/scripts/pick_rows.py` | `pick_rows.py --ticket LB-n \| --feature \| --ids \| --proof \| --slice`: the proof rows one test run checks, as the nightly plan's files |
 | `.claude/lb-loops/scripts/find_runs.py` | `find_runs.py LB-n \| --session <id> \| --since <days>`: evidence digests of past runs |
+| `.claude/lb-loops/factory/` | the AI Factory copies: `legal-brain-triage-loop`, `legal-brain-build-loop`, `legal-brain-sweep-loop` (`loop.json` + `SKILL.md` each); `factory.mjs pull \| push` keeps them and AI Factory the same |
 
 The loops are commands, not skills: `.claude/skills/` is the product-book copy and its push check refuses
 anything added by hand. Per-person state stays out of the repo: `~/.lb-sweep/` (sweep state and reports) and

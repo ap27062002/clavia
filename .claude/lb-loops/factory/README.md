@@ -1,0 +1,46 @@
+# Legal Brain loops on AI Factory
+
+The AI Factory copies of the Legal Brain loops. Each folder holds the loop's definition (`loop.json`, as
+`GET /api/loops/<id>` returns it, without run counters) and a `SKILL.md` that the AI Frontend Engineer's route
+check reads (`routes.json` in `unify-apps/ai-frontend-engineer` lists this folder as the repo's skill folder).
+
+| loop | id | started by |
+|---|---|---|
+| `legal-brain-triage-loop` | `e_6b0b0a6ad8aa736e989a349b` | the router (`LB-`), the sweep, by hand with a ticket, Slack link or text |
+| `legal-brain-build-loop` | `e_6b0b103709ddfd3dc5532c86` | the Frontend Router (`LB-` UI), triage after a confirmed cause, the sweep, by hand |
+| `legal-brain-sweep-loop` | `e_6b0b10da09ddfd3dc553363a` | by hand only, to clear one person's board now |
+
+All three run on `unify-apps/legal-brain` in workspace `e_6afc21a42f94fa6a745d5434` and follow the repo's own
+`.claude/commands/lb-*-loop.md`. They default to `dryRun` true.
+
+## In the sandbox
+
+AI Factory runs each loop in a Linux sandbox with a fresh checkout. The `setup` stage of the build and triage loops
+runs `.claude/lb-loops/scripts/sandbox-setup.sh`, which writes everything under `.loop/` (kept out of git):
+
+| file | what it is |
+|---|---|
+| `setup.json` | `{green, installed, bun, chrome, devserver, baselineTypes, failed}`; the run stops when green is not true |
+| `env.sh` | PATH (bun, node, `app/node_modules/.bin`), `CHROME_PATH`, `NO_PROXY`; every step sources it first |
+| `dev.sh` | `bash .loop/dev.sh <route>` starts Vite on 127.0.0.1:5173 when it is down and warms the route |
+| `chrome`, `pw/` | Playwright's headless shell with `--no-zygote`, and `playwright-core` for the scripts below |
+
+The app installs with bun from `app/bun.lock`, never pnpm or npm. A dev server does not survive from one step to the
+next, so each browser step runs `dev.sh` itself, and a step that finds `.loop/` gone runs the setup script again.
+`sandbox-checks.sh <out> book types lint tests build` runs the check stages. `pw-login.mjs <secret>` (one Bash
+command run with that secret) signs a QA test user in on the dev server and saves the session; `pw-check.mjs` opens a
+route with it, saves `.loop/proof/<name>.png` and lists console errors and failed requests. Long commands run in the
+background and are polled, since the sandbox kills a command silent for 5 minutes. The first dry run proves the
+browser path and the secret's field names.
+
+## Pull and push
+
+`factory.mjs` keeps these files and AI Factory the same. It needs `UA_AT`, your AI Factory session cookie.
+
+```bash
+node .claude/lb-loops/factory/factory.mjs pull            # AI Factory -> loop.json
+node .claude/lb-loops/factory/factory.mjs push --check    # validate loop.json, change nothing
+node .claude/lb-loops/factory/factory.mjs push            # validate, then save loop.json to AI Factory
+```
+
+`push` keeps each loop's live status (on hold stays on hold) and refuses a definition AI Factory calls invalid.
