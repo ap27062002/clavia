@@ -7,7 +7,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 - Inventory: `prd-work/inventory.json`
 - Made: 2026-11-02T21:26:38Z
 
-**531 confirmed, 0 still to check, 489 dropped.**
+**532 confirmed, 0 still to check, 489 dropped.**
 
 ## Counts
 
@@ -15,14 +15,14 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 |---|---|
 | privacy | 10 |
 | part-way | 1 |
-| normal | 520 |
+| normal | 521 |
 
 | kind | rows |
 |---|---|
 | missing-action | 93 |
 | marked-not-built | 14 |
 | missing-screen-control | 63 |
-| rule-differs | 318 |
+| rule-differs | 319 |
 | privacy | 1 |
 | access | 24 |
 | stale-code | 9 |
@@ -110,6 +110,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | slice.lb-1045-signed-card-middle | 1 |
 | slice.lb-1047-signed-card-filing-line | 1 |
 | slice.lb-1237-a-carried-clause-lands-before | 1 |
+| slice.lb-1278-sort-by-the-shown-name | 1 |
 | slice.lb-1354-back-lists-the-new-draft | 1 |
 | slice.lb-608-card-opens-on-starting-position | 1 |
 | slice.lb-618-word-writes-fail-honestly | 3 |
@@ -379,7 +380,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | part | rows |
 |---|---|
 | part-1-chat | 74 |
-| part-2-playbooks | 80 |
+| part-2-playbooks | 81 |
 | part-4-requests | 205 |
 | part-6-vault | 97 |
 | part-9-settings | 20 |
@@ -407,7 +408,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 |---|---|---|---|---|---|---|
 | rule-differs:legal-request.r.a-fully-signed-request-moves-itself | rule-differs | legal-request.r.a-fully-signed-request-moves-itself | [decided] When every document is signed, the request moves itself to Signed and leaves the dashboard: When the last document on a request that needs signing is signed, the system shall move the request to Signed itself, with nobody pressing anything. | The highest saved signing run (Signing v18) never moves the status to done: on the last signature it keeps the S-30 branch (status picks only signature, waiting or negotiation) and writes the Activity line 'everything on this request is signed: mark it completed when you are ready'. LB-838 says the live tenant already moves it; if so, the repo export of that version is missing and is owed in the slice's PR. | be:entities/WORKFLOW_DEFINITION/6addd56ffabd1f57db884308_18.json "String k = outN == n ? 'signature'" | slice.legal-request-signed-moves-itself |
 
-## Confirmed: normal (520)
+## Confirmed: normal (521)
 
 | id | kind | book id | target says | code does | source | slice |
 |---|---|---|---|---|---|---|
@@ -546,6 +547,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | rule-differs:screen.playbook-view.fallback.numbered-from-one | rule-differs | screen.playbook-view.fallback | a lone fallback card reads Fallback; with two or more they read Fallback 1, Fallback 2 and on, after Starting Position and Not acceptable; the delete tooltip follows the card's name | the first fallback card always reads Fallback and the next ones Fallback 2, Fallback 3, so a clause with two fallbacks reads Fallback, Fallback 2 (LB-494, reopened by QA after #376) | fe:clavia/playbooks/playbookModel.ts "(index === 0 ? 'Fallback' : `Fallback ${index + 1}`)" | slice.playbook-view-fallback-numbers |
 | rule-differs:screen.playbook-view.where-actions-sit | rule-differs | screen.playbook-view | Where each thing sits, as a person sees it: This screen: the clause list on the left and the sheet of clauses, under the header; Add Clause: under a clause's cards; Add Fallback; today gone at four, though the product has no ceiling (obj-lb-playbook-clause.r.any-number-of-fallbacks), a gap: under a clause's cards; Add New Section: the small menu under the + (Add Clause or Section) in the sheet's bar; the clause's title; Untitled clause when empty: each clause's heading; Delete Clause (the tooltip), a bin: each clause's heading; Delete Section (the tooltip), a bin: each section's heading; When should this playbook be used? Clavia reads this to pick it for a contract. (the placeholder): under the title, on the newest version; read only while the playbook is archived (obj-lb-playbook.edit-description.r.an-archived-description-is-read-only); Drag to Reorder (the grip's tooltip); a row or heading of the clause list carries too: each clause and section heading on the sheet, and each row and heading of the clause list; Add a clause: the empty sheet; Add a section: the empty sheet; Fallback when the clause has one; Fallback 1, Fallback 2 and on when it has two or more: What we can concede to.: each fallback card, after Starting Position and Not acceptable, as the reference app has them (LB-494); Delete Fallback, or Delete Fallback 1, Delete Fallback 2 and on (the tooltip, with the card's own name), a bin: each fallback card's corner; Collapse Clause, Collapse Section, Collapse All Clauses, and their Expand: each clause and section heading, and the sheet's bar; a clause's number and title, or a section's name: each row of the clause list; Hide Clause List, and Show Clause List: the clause list's head, and the sheet's edge; Not acceptable: What we will not accept.: each clause's second card, after Starting Position and before the fallbacks (LB-494); Search clauses, or the / key: the sheet's bar; Add Clause (the tooltip), a +: each section's heading; the section's name, typed over; Rename Section (the pencil's tooltip) in the clause list: each section's heading on the sheet, and in the clause list by the pencil or a double click; Starting Position: Our ideal position, in plain words.: each clause's first card; the title, typed into; Untitled playbook when empty: the top of the sheet, on the newest version; read only while the playbook is archived (obj-lb-playbook.rename.r.an-archived-playbook-is-not-renamed); Undo: the message after a clause or section is deleted. | Add Fallback under a clause's cards is drawn only while the clause has fewer than four fallbacks, so it is gone at four. The book says a clause may carry any number of fallbacks and Add Fallback is offered however many it holds. The other controls sit where the book says. | fe:clavia/playbooks/PlaybookView.tsx "{c.fallbacks.length < MAX_FALLBACKS && (" | slice.obj-lb-playbook-clause-fallbacks |
 | rule-differs:screen.playbooks-list-screen.not-ok-answer | rule-differs | screen.playbooks-list-screen | for every call this screen makes (6ae182ccf0959a6e5a711f6f, 6ae185aef0959a6e5a716110), the screen tells the truth when the answer is not a plain success. refused: what the screen shows when a call is refused (the reason, never an empty list, a 0 or a blank). failed: what it shows when a call fails or times out (an error, never old or zero values as if true). no status: what it does with an answer that has no status (not taken as success). new scope: for a screen that reads in a scope (a workspace, a project, a filter): what shows while a new scope loads (never the old scope's values with live controls). dialog input: for a dialog with typed input: it stays open with the input after a failed or unclear answer. | refused: the list read shows These playbooks could not be loaded, not the reason; Duplicate shows the refusal words. failed: a failed clause-count read leaves a dash in every Clauses cell with no error, and past 300 clause rows the counts are short but shown as true, because the screen never reads the hook's complete flag. no status: an answer with no success field is taken as success. new scope: n/a, tabs and status filter work on one read. dialog input: Rename stays open with the name after a failure. | fe:clavia/playbooks/PlaybooksListScreen.tsx "render: (p) => p.clauseCount ?? '—'," | slice.obj-lb-playbook-list-paging |
+| rule-differs:screen.playbooks-list-screen.sort.name-sorts-the-stored-name | rule-differs | screen.playbooks-list-screen.sort | the Name heading sorts the Playbooks list by its Name column, and a playbook with no name shows as "Untitled playbook" (obj-lb-playbook.f.name) | the Name column shows "Untitled playbook" for a playbook with no name but sorts by the stored name, '' for such a playbook, so Name ascending puts every untitled row first (Atlas LB-1278, QA run 2026-11-28) | fe:clavia/playbooks/PlaybooksListScreen.tsx "label: 'Name'," | slice.lb-1278-sort-by-the-shown-name |
 | rule-differs:screen.publish-playbook-dialog.not-ok-answer | rule-differs | screen.publish-playbook-dialog | for every call this screen makes (6ae185a10b29da15b96fce87), the screen tells the truth when the answer is not a plain success. refused: what the screen shows when a call is refused (the reason, never an empty list, a 0 or a blank). failed: what it shows when a call fails or times out (an error, never old or zero values as if true). no status: what it does with an answer that has no status (not taken as success). new scope: for a screen that reads in a scope (a workspace, a project, a filter): what shows while a new scope loads (never the old scope's values with live controls). dialog input: for a dialog with typed input: it stays open with the input after a failed or unclear answer. | refused: a refused publish shows its own words and lists the clauses it named, and the dialog stays open. failed: the link-name check ignores the read's error, so a failed lookup shows the name as free until Publish reads again. no status: an answer with no success field is taken as success, and the Published banner shows. new scope: n/a, one playbook. dialog input: the dialog stays open with the name and audience after a failure. | fe:clavia/playbooks/PublishPlaybookDialog.tsx "const { playbook: holder, loading: lookingUp, reread: rereadHolders }" | slice.obj-lb-playbook-set-link-name |
 | seed:obj-lb-playbook-a-later-import | rule-differs | obj-lb-playbook.lb-playbook-import-from-eb.r.a-taken-live-name-is-not-brought-in | A name another published playbook holds is not brought in. | Import v3 writes the agent name on a later import with no check against the names of other published playbooks. | live:playbook.import_from_eb.v3.ts "Reuse the key of an earlier import" | slice.obj-lb-playbook-lb-playbook-import-from-eb |
 | seed:obj-lb-playbook-a-person-the | rule-differs | conv.deleted-link.r.a-person-with-no-name-reads-unknown-user | A person who is gone reads as a plain deleted state, "Deleted user", on every part-2 screen. | userLabel answers "Unknown user" for any id the platform does not name, and the owner cell in the dialogs does the same, so a gone person reads "Unknown user". | fe:data/users.ts "export const UNKNOWN_USER = 'Unknown user'" | slice.conv-deleted-link-gone-person |

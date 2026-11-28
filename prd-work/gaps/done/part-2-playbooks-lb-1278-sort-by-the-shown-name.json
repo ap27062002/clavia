@@ -1,0 +1,20 @@
+[
+ {
+  "id": "rule-differs:screen.playbooks-list-screen.sort.name-sorts-the-stored-name",
+  "kind": "rule-differs",
+  "book_id": "screen.playbooks-list-screen.sort",
+  "part": "part-2-playbooks",
+  "target_says": "the Name heading sorts the Playbooks list by its Name column, and a playbook with no name shows as \"Untitled playbook\" (obj-lb-playbook.f.name)",
+  "code_does": "the Name column shows \"Untitled playbook\" for a playbook with no name but sorts by the stored name, '' for such a playbook, so Name ascending puts every untitled row first (Atlas LB-1278, QA run 2026-11-28)",
+  "source": "fe:clavia/playbooks/PlaybooksListScreen.tsx \"label: 'Name',\"",
+  "severity": "normal",
+  "slice": "slice.lb-1278-sort-by-the-shown-name",
+  "feature": "feat.playbooks-list.scope.search-and-sort",
+  "level": "",
+  "status": "confirmed",
+  "reason": "reproduced on the local dev server against QA, 2026-11-28: Name ascending put every Untitled playbook row first; after the fix the first rows read admin testing, ALoop Pb Plain..., Brambleworth..., and descending puts Untitled playbook copy and Untitled playbook under U, after WSP Global... and Vendor MSA...",
+  "found_by": "lb-qa-run 2026-11-28 (qa.flow.playbooks-list.sort-by-name)",
+  "hint": "",
+  "keep_near": ""
+ }
+]

@@ -230,3 +230,7 @@ export function listNotes(args: { playbooksCut: boolean; playbooksLimit: number;
   }
   return notes
 }
+
+/** A playbook's name as the list shows it: Untitled playbook when it has none. The Name sort
+ *  orders by these words, so a playbook with no name sorts under U, not first (LB-1278). */
+export const shownName = (name: string | null | undefined) => (name ?? '').trim() || 'Untitled playbook'

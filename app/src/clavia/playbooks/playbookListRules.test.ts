@@ -13,6 +13,7 @@ import {
   rowFailureWords,
   rowMenuItems,
   runOnce,
+  shownName,
   type RowMenuState,
 } from './playbookListRules'
 import type { PlaybookChatRights, Viewer } from '@/data/playbookAccess'
@@ -319,5 +320,16 @@ describe("a row's Duplicate while its copy is being made", () => {
     expect(view.disabled).toBeUndefined()
     expect(playbookRowMenu(['duplicate'], actions)[0]).toMatchObject({ label: 'Duplicate' })
     expect(playbookRowMenu(['duplicate'], actions)[0].disabled).toBeUndefined()
+  })
+})
+
+describe('shownName', () => {
+  it('shows and sorts a playbook with no name as Untitled playbook', () => {
+    expect(shownName('')).toBe('Untitled playbook')
+    expect(shownName('   ')).toBe('Untitled playbook')
+    expect(shownName(undefined)).toBe('Untitled playbook')
+    expect(shownName('NDA')).toBe('NDA')
+    const sorted = ['', 'admin testing', 'Zeta', 'untouched'].map((n) => shownName(n).toLowerCase()).sort()
+    expect(sorted).toEqual(['admin testing', 'untitled playbook', 'untouched', 'zeta'])
   })
 })

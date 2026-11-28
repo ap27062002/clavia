@@ -76,6 +76,7 @@ import {
   rowMenuItems,
   rowFailureWords,
   runOnce,
+  shownName,
   DUPLICATING,
 } from '@/clavia/playbooks/playbookListRules'
 import { PlaybookDownload } from '@/clavia/playbooks/downloadPlaybook'
@@ -198,11 +199,12 @@ export default function PlaybooksListScreen() {
         // the marker is how Delete finds the row to slide out; ListPage's rows carry no id
         render: (p) => (
           <>
-            <NameCell name={p.name || 'Untitled playbook'} />
+            <NameCell name={shownName(p.name)} />
             <i hidden data-pb-key={p.playbook_key} />
           </>
         ),
-        sortValue: (p) => (p.name || '').toLowerCase(),
+        // by the name on screen: a playbook with none sorts as Untitled playbook, under U (LB-1278)
+        sortValue: (p) => shownName(p.name).toLowerCase(),
       },
       {
         key: 'status',
