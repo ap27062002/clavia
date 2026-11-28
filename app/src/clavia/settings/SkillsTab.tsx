@@ -398,6 +398,9 @@ export function SkillsTab() {
   const act = useSkillAction()
   const [query, setQuery] = useState('')
   const [searching, setSearching] = useState(false)
+  // while the search box holds words and has the focus, Escape is the box's (it empties it), not the Settings modal's
+  const [searchFocused, setSearchFocused] = useState(false)
+  const escapeOwner = useContext(DialogEscapeOwner)
   const [addMenu, setAddMenu] = useState(false)
   const [rowMenu, setRowMenu] = useState<string | null>(null)
   const [dialog, setDialog] = useState<Open>(null)
@@ -440,7 +443,7 @@ export function SkillsTab() {
         </div>
         <div className="sm-skills-acts">
           {searching ? (
-            <div className="sm-in sk-search">
+            <div className="sm-in sk-search" data-own-escape={query && searchFocused ? (escapeOwner ?? undefined) : undefined}>
               <Svg box={20} d={I.search} />
               {/* the box opens because the person asked to search, so it takes the focus */}
               {/* eslint-disable-next-line jsx-a11y/no-autofocus */}
@@ -451,7 +454,8 @@ export function SkillsTab() {
                 placeholder="Search skills"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                onBlur={() => !query && setSearching(false)}
+                onFocus={() => setSearchFocused(true)}
+                onBlur={() => (setSearchFocused(false), !query && setSearching(false))}
                 onKeyDown={(e) => {
                   if (e.key === 'Escape' && query) {
                     e.stopPropagation()
