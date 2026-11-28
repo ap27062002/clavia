@@ -149,7 +149,7 @@ sources:
 ```rule
 id: legal-template.delete.r.drafted-documents-are-not-changed
 ears: event
-uses: [legal-template.f.drafts-made]
+uses: []
 cases: [link]
 states: []
 status: decided

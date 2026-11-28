@@ -62,7 +62,7 @@ holds the record, its statuses, who may do what, and the list and page behaviour
 | legal-template.f.conversation | Conversation | `chatId` | id | no | no | legal-template.l.conversation | the chat that is this template's conversation: the chat it was made in (legal-template.r.the-chat-a-template-was-made-in-is-its-conversation), or, for a template with none (an older template, a clone), the chat chat-thread.template-thread starts the first time Edit with Chat is used. One chat may be the conversation of several templates made in it | pm:request-2026-11-26-templates.md "The chat a template was made in" · pm:request-2026-11-26-templates.md "Opens the template's conversation with the template beside it." |
 | legal-template.f.created-on | Created | `createdOn` | date | yes | no | n/a: a timestamp, not an id | when the template was made. Written once by the create flows and legal-template.clone; shown in Details as "D Mon YYYY" (legal-template.r.dates-on-the-template-page) | pm:request-2026-11-26-templates.md "On the template page:" |
 | legal-template.f.last-updated | Last updated | `lastUpdated` | date | yes | no | n/a: a timestamp, not an id | when the wording, fields or details last changed, or the template was last published, archived or restored; using the template never moves it (legal-template.r.last-updated-moves-on-every-change-and-never-on-use). Set when the template is made; moved by every action that changes the draft, and by Publish, Archive and Restore, though they change no draft (legal-template.r.a-status-change-and-last-updated). A list column (legal-template.r.dates-in-the-list) and a Details row | pm:request-2026-11-26-templates.md "Every save moves Last updated." · pm:answers.md "Publish, Archive and Restore move Last updated, and each is logged in Activity" |
-| legal-template.f.drafts-made | Drafts made | `draftsMade` | number | yes | no | n/a: a count, not an id | how many documents were drafted from the template: 0 when it is made (legal-template.r.a-template-clavia-makes-starts-as-a-draft-v1) and when it is cloned, and one more on each document drafted from it. Its writer is Intake's drafting from a template (legal-document.add), as the Intake part stands, since Use Template and legal-template.make-a-draft left this part on 2026-11-27; whether Intake's draft adds one is q.legal-template-drafts-made-and-its-line-from-intake. A column the person may add; never moves Last updated | pm:request-2026-11-26-templates.md "The template's **Drafts made** goes up by one" · pm:request-2026-11-26-templates.md "Drafts made: 0." |
+| legal-template.f.drafts-made | Drafts made | `draftsMade` | number | no | no | n/a: a count, not an id | **removed on 2026-11-28** (dec.2026-11-28.drafts-made-and-its-activity-line-are-taken-out): Templates no longer counts the documents drafted from a template, and nothing writes, stores or shows it; the id is kept for the record. As it stood before: how many documents were drafted from the template, 0 when it was made or cloned and one more on each document drafted from it | pm:answers.md "C: remove both" · pm:request-2026-11-26-templates.md "The template's **Drafts made** goes up by one" |
 | legal-template.f.versions | Versions | not stored on the template: its versions | list | no | no | n/a: each version stores this template's id (legal-template-version.l.template); this row stores none of theirs | the template's versions, each a legal-template-version, newest first: v1, v2 and on, published or saved by Clavia. Each change Clavia makes to the draft adds one (legal-template-version.r.each-clavia-change-saves-a-version), and legal-template-version.publish adds one when the draft holds changes no version has; nothing changes or removes one while the template lives (legal-template-version.r.every-published-version-is-kept-and-opens-read-only). Whether each is a row of its own is q.legal-template-version-is-its-own-row. The version the list and Details show is worked out from these and the draft (legal-template.r.the-version-cell, legal-template.r.the-version-detail). Under dec.2026-11-26.word-edits-go-into-the-draft a Word session no longer adds a version | pm:request-2026-11-26-templates.md "Every published version is kept and can be opened read only (9.10)." · pm:request-2026-11-26-templates.md "Into the draft; Publish makes versions (Recommended)" · pm:request-2026-11-26-templates.md "each change Clavia makes saves a new numbered version (v5, v6…) in Versions, marked as made by Clavia; Intake keeps using the published version until Publish, which puts the latest version in use; typing by hand and Word edits stay in the draft with no new number." |
 | legal-template.f.editor-file | Word file | `editorFile` | json | no | yes | legal-template.l.editor-session-users | the template's Word file and its open session: the provider (`editorFile.provider`, SharePoint only, kind.legal-template-editor), the file's id in the one shared library folder (legal-intake-settings.f.template-library-folder), who has it open now under `openedBy`, when it was opened and last synced, and whether the connection is live. The file is made once and reused (legal-template.open-in-editor). Personal, because it names the people who have the file open. A closed session's changes go into the draft, never into a version (legal-template.reclaim-into-the-draft, under dec.2026-11-26.word-edits-go-into-the-draft) | pm:request-2026-11-26-templates.md "through the company's one SharePoint connection, the template's Word file is made once and reused" · pm:request-2026-10-31-sharepoint.md "templates need to be stored in SharePoint, and objects, and then used to open them in Word and draft" |
 | legal-template.f.live | live (removed) | `live` | bool | no | no | n/a: not an id | removed under dec.2026-11-26.owner-or-legal-admin-publishes: whether a template may be offered is now its status, Published (legal-template.c.is-offered). Today the two automations that pick and list templates read only rows where it is true, and nothing in the app writes it; the column goes when the status is built (finding `f.legal-template-object-shape`) | be:entities/ENTITY_TYPE/legal_template_12.json "live" · pm:request-2026-11-26-templates.md "Replace both (Recommended)" |
@@ -341,7 +341,7 @@ Made by the script into [generated/points-at-me.md](../../generated/points-at-me
 | the B. Positions that usually stay the same but sometimes change — unticked kind on The three groups a value falls in, for what becomes a field (`kind.template-value-group.positions`) | legal-template.extract | [open](../../answers/legal-template-extract.md) |
 | Text recognition (program) (`actor.ocr`) | legal-template.extract | [open](../../answers/legal-template-extract.md) |
 | Signature check (program) (`actor.signature-check`) | legal-template.extract | [open](../../answers/legal-template-extract.md) |
-| the made a draft for <counterparty> kind on Template activity events (`kind.legal-template-activity.draft-made`) | legal-template.make-a-draft | [open](../../answers/legal-template-make-a-draft.md) |
+| the made a draft for <counterparty> (removed on 2026-11-28, dec.2026-11-28.drafts-made-and-its-activity-line-are-taken-out) kind on Template activity events (`kind.legal-template-activity.draft-made`) | legal-template.make-a-draft | [open](../../answers/legal-template-make-a-draft.md) |
 | the opened in Word kind on Template activity events (`kind.legal-template-activity.opened-in-word`) | legal-template.open-in-editor | [open](../../answers/legal-template-open-in-editor.md) |
 | the SharePoint Word kind on Legal template editor kinds (`kind.legal-template-editor.sharepoint`) | legal-template.open-in-editor | [open](../../answers/legal-template-open-in-editor.md) |
 | the Edit in Word kind on Where templates are edited (`kind.template-edit-mode.word`) | legal-template.open-in-editor | [open](../../answers/legal-template-open-in-editor.md) |
@@ -937,7 +937,7 @@ proof: none
 ```rule
 id: legal-template.r.last-updated-moves-on-every-change-and-never-on-use
 ears: event
-uses: [legal-template.f.last-updated, legal-template.f.drafts-made]
+uses: [legal-template.f.last-updated]
 cases: []
 states: []
 status: decided
@@ -960,7 +960,7 @@ given:
   - "Mutual NDA (UK)" was last updated on 24 Sep at 10:00
 when: Priya makes a draft from it on 3 Nov, then Roger changes its Jurisdiction on 4 Nov at 14:05
 then:
-  - after Priya's draft it still reads 24 Sep; Drafts made goes up by one
+  - after Priya's draft it still reads 24 Sep
   - after Roger's change it reads 4 Nov, 14:05
 proof: none
 ```
@@ -1383,12 +1383,12 @@ proof: none
 ```
 
 #### legal-template.r.a-template-clavia-makes-starts-as-a-draft-v1 · A template Clavia makes starts as a Draft at v1
-**When** Clavia makes a template, by Describe, Upload or Extract, **the system shall** make it a Draft, shown as v1 and saved as version v1, made by Clavia and not in use until a Publish puts it or a later version in use (legal-template-version.r.each-clavia-change-saves-a-version), owned by the person who started the flow, with Drafts made 0, add it to the top of the Templates list, and open it beside the chat.
+**When** Clavia makes a template, by Describe, Upload or Extract, **the system shall** make it a Draft, shown as v1 and saved as version v1, made by Clavia and not in use until a Publish puts it or a later version in use (legal-template-version.r.each-clavia-change-saves-a-version), owned by the person who started the flow, add it to the top of the Templates list, and open it beside the chat.
 
 ```rule
 id: legal-template.r.a-template-clavia-makes-starts-as-a-draft-v1
 ears: event
-uses: [legal-template.f.status, legal-template.f.owner, legal-template.f.drafts-made, legal-template.f.created-on, legal-template-version.f.number, legal-template-version.f.made-by]
+uses: [legal-template.f.status, legal-template.f.owner, legal-template.f.created-on, legal-template-version.f.number, legal-template-version.f.made-by]
 cases: []
 states: [legal-template.s.draft]
 status: decided
@@ -1410,7 +1410,7 @@ given:
   - Grace, a Legal Senior, describes a mutual NDA and Clavia drafts it
 when: Clavia's reply ends
 then:
-  - "Mutual NDA" is a Draft, v1, owned by Grace, Drafts made 0, and Versions ▸ lists the draft and v1, marked as made by Clavia
+  - "Mutual NDA" is a Draft, v1, owned by Grace, and Versions ▸ lists the draft and v1, marked as made by Clavia
   - it opens beside the chat and is at the top of the list, highlighted
   - read back: Grace reloads the Templates list; Mutual NDA's Version cell reads v1, and Intake offers it nowhere until it is published
 proof: none
@@ -1865,19 +1865,20 @@ proof: none
 ```
 
 #### legal-template.r.the-default-columns · The default and added columns
-**The system shall** show the columns Name (always first, never hidden), Status, Version, Owner and Last updated by default, and let a person add Type, Jurisdiction, Language, Fields (a count) and Drafts made, reorder the shown ones by dragging, hide one with ×, and go back with Reset to default once changed.
+**The system shall** show the columns Name (always first, never hidden), Status, Version, Owner and Last updated by default, and let a person add Type, Jurisdiction, Language and Fields (a count), reorder the shown ones by dragging, hide one with ×, and go back with Reset to default once changed.
 
 ```rule
 id: legal-template.r.the-default-columns
 ears: ubiquitous
-uses: [legal-template.f.title, legal-template.f.status, legal-template.f.owner, legal-template.f.last-updated, legal-template.f.drafts-made, legal-template.f.field-list]
+uses: [legal-template.f.title, legal-template.f.status, legal-template.f.owner, legal-template.f.last-updated, legal-template.f.field-list]
 cases: []
 states: []
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-11-28.drafts-made-and-its-activity-line-are-taken-out
 questions: []
 examples: [legal-template.x.adding-drafts-made]
 sources:
+  - pm:answers.md "C: remove both"
   - pm:request-2026-11-26-templates.md "Default columns, in order: **Name** (always first, cannot be hidden) · **Status** · **Version** · **Owner** · **Last updated**."
   - pm:request-2026-11-26-templates.md "Can be added: **Type**, **Jurisdiction**, **Language**, **Fields** (count), **Drafts made**."
   - pm:request-2026-11-26-templates.md "The Columns menu lists shown columns (drag to reorder; × to hide), then"
@@ -1891,9 +1892,10 @@ case: n/a: an always-true rule, not a case
 states: []
 given:
   - Roger sees the five default columns
-when: he adds Drafts made from "Add a column" and drags it after Name
+when: he opens Columns and reads Add a column, then adds Fields and drags it after Name
 then:
-  - the table shows Name, Drafts made, Status, Version, Owner, Last updated, and Reset to default appears
+  - Add a column lists Type, Jurisdiction, Language and Fields, and no Drafts made
+  - the table shows Name, Fields, Status, Version, Owner, Last updated, and Reset to default appears
   - Name has no ×
 proof: none
 ```
@@ -1922,10 +1924,10 @@ rules: [legal-template.r.the-column-choice-is-kept-for-the-person]
 case: n/a: an always-true rule, not a case
 states: []
 given:
-  - Roger added Drafts made yesterday
+  - Roger added Fields yesterday
 when: he opens Templates today
 then:
-  - Drafts made is still shown; Grace's list is unchanged by it
+  - Fields is still shown; Grace's list is unchanged by it
 proof: none
 ```
 
@@ -2244,7 +2246,7 @@ rules: [legal-template.r.every-heading-sorts]
 case: n/a: an always-true rule, not a case
 states: []
 given:
-  - Drafts made is shown, with values 12, 0 and 3
+  - Fields is shown, with counts 12, 0 and 3
 when: Roger clicks its heading twice
 then:
   - the first click shows 12, 3, 0; the second 0, 3, 12
@@ -2772,8 +2774,8 @@ sources:
 ```
 
 The request lists every Activity event and says a Published template is seen by everyone, but not who
-reads its Activity. Its lines name counterparties a draft was made for ("made a draft for
-<counterparty>") and suggestions, which only those who see the draft see
+reads its Activity. Its lines named counterparties a draft was made for ("made a draft for
+<counterparty>", a line taken out on 2026-11-28 by dec.2026-11-28.drafts-made-and-its-activity-line-are-taken-out) and name suggestions, which only those who see the draft see
 (legal-template-suggestion.r.who-sees-the-marks), so who reads it was a privacy door. Hitansh Chandra
 decided it on 2026-11-27 (dec.2026-11-27.only-who-sees-the-draft-sees-activity): only those who see the draft.
 
@@ -2783,12 +2785,12 @@ rules: [legal-template.r.who-sees-activity]
 case: who-may
 states: [legal-template.s.published]
 given:
-  - "Mutual NDA (UK)" is Published; Ben made a draft from it for Acme Ltd, and Matt Rivera, an Editor, has a suggestion waiting
+  - "Mutual NDA (UK)" is Published, and Matt Rivera, an Editor, has a suggestion waiting
   - Priya, Non-legal, is not on its share list; Matt is
 when: Priya and then Matt open the template's side panel
 then:
-  - Priya sees Fields and Details and no Activity tab, so "Ben made a draft for Acme Ltd" is not shown to her
-  - Matt sees the Activity tab with "Ben made a draft for Acme Ltd" and his own "suggested a change"
+  - Priya sees Fields and Details and no Activity tab, so Matt's "suggested a change" line is not shown to her
+  - Matt sees the Activity tab with his own "suggested a change"
 proof: none
 ```
 
@@ -2987,7 +2989,7 @@ are read from the platform when the line is shown, so a person who is gone shows
 | legal-template.history.change-accepted | legal-template-suggestion.accept | one row of kind kind.legal-template-activity.change-accepted: who accepted, when, the suggestion's author's id and where in the template it was ("to Liability") | n/a: ids and the clause's heading only | no: both names are read live | unknown q.legal-template-activity-store-and-keep | pm:request-2026-11-26-templates.md "accepted or rejected <name>'s change" |
 | legal-template.history.change-rejected | legal-template-suggestion.reject | one row of kind kind.legal-template-activity.change-rejected: who rejected, when, the author's id and where | n/a: ids and the clause's heading only | no: both names are read live | unknown q.legal-template-activity-store-and-keep | pm:request-2026-11-26-templates.md "accepted or rejected <name>'s change" |
 | legal-template.history.opened-in-word | legal-template.open-in-editor | one row of kind kind.legal-template-activity.opened-in-word: who and when | n/a: ids only | no: the person's name is read live | unknown q.legal-template-activity-store-and-keep | pm:request-2026-11-26-templates.md "opened in Word" |
-| legal-template.history.draft-made | legal-template.make-a-draft | one row of kind kind.legal-template-activity.draft-made, its writer now Intake's drafting from a template (legal-document.add), since legal-template.make-a-draft was removed on 2026-11-27; whether Intake writes it is q.legal-template-drafts-made-and-its-line-from-intake: who, when, and the counterparty the draft was made for, as typed (legal-template.conflict.the-draft-made-line-keeps-a-counterparty) | n/a: the counterparty is a value typed on Use Template, not a field of the template | no: the person's name is read live; the counterparty is kept as written | unknown q.legal-template-activity-store-and-keep | pm:request-2026-11-26-templates.md "made a draft for <counterparty>" |
+| legal-template.history.draft-made | legal-template.make-a-draft | **removed on 2026-11-28** (dec.2026-11-28.drafts-made-and-its-activity-line-are-taken-out): no row of this kind is written; the id is kept for the record. As it stood before: one row of kind kind.legal-template-activity.draft-made, who, when and the counterparty the draft was made for | n/a: the counterparty is a value typed on Use Template, not a field of the template | no: the person's name is read live; the counterparty is kept as written | n/a: removed, nothing is written | pm:answers.md "C: remove both" · pm:request-2026-11-26-templates.md "made a draft for <counterparty>" |
 | legal-template.history.cloned | legal-template.clone | one row on the copy, of kind kind.legal-template-activity.cloned: who and when, and the original's id. The original's name is read live, so a deleted original shows the deleted state | n/a: ids only | no: the original's name is read live | unknown q.legal-template-activity-store-and-keep | pm:request-2026-11-26-templates.md "cloned this from <name>" |
 | legal-template.history.commented | legal-template-comment.add | one row of kind kind.legal-template-activity.commented: who and when, and the thread's id; never the comment's words. It stays when the thread is deleted, shown with a deleted mark (legal-template-comment.delete.r.the-commented-line-stays) | n/a: ids only | no: the person's name is read live | unknown q.legal-template-activity-store-and-keep | pm:request-2026-11-26-templates.md "made a draft for <counterparty>; cloned this from <name>; commented." |
 | legal-template.history.comment-deleted | legal-template-comment.delete | one row of kind kind.legal-template-activity.comment-deleted: who deleted it and when, and the thread's id; never the comment's words. The thread's commented line is shown with a deleted mark from then on, since its thread is gone | n/a: ids only | no: the person's name is read live | unknown q.legal-template-activity-store-and-keep | pm:answers.md "It stays, also delete comment activity should be logged. Basically in the original comment there can be a delete marker / tag /etc" |
@@ -3007,7 +3009,7 @@ are read from the platform when the line is shown, so a person who is gone shows
 | legal-template.conflict.request-type-is-not-what-picks-one | the code today: the automation that picks a request's template turns the request's type and some words of its ask into a template key with a map written into it, and offers it only if that key is live; the `requestType` column is read by nothing | the request: Clavia works out a request's type, side, jurisdiction and language, whether it comes through Submit with AI or as an uploaded document, offers the Published template that fits, and asks with a card when more than one could fit; the map goes | q.legal-template-request-type-picks-nothing, answered again on 2026-11-27: the request wins and the map goes, carried by dec.2026-11-26.clavia-offers-the-template-that-fits. Decided, not built | be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_49.json "if (pick && live.contains(pick)) { tplIds = [pick]; picked = pick }" · pm:request-2026-11-26-templates.md "Submit with AI, upload both should both be able to understand the type" |
 | legal-template.conflict.editor-shape-reused-on-purpose | `legal-document.f.editor-file` and `legal-template.f.editor-file` are both `editorFile`, the same JSON shape: provider, file id, `openedBy`, opened and synced moments, connector status | the split rule says one JSON shape stored on 2 things is a thing of its own | not a collision: the template's Word session copies the document's on purpose, so Open in Word works as in Intake; no record stores the id of a session, and no screen reads one across both objects. The two `versions` no longer share a shape: a template's versions are its published versions (legal-template.f.versions). Kept until q.legal-template-wording-is-kept-as is answered | pm:request-2026-11-26-templates.md "Works **as in Intake**: through the company's one SharePoint connection" |
 | legal-template.conflict.open-in-word-is-a-download | the request: Open in Word opens the template's one Word file through the company's one SharePoint connection, in Word mode, for the owner, Legal Admins and Editors, and the page follows Word (legal-template.open-in-editor) | the code today: the button downloads a file in the browser for everyone, with no folder, no session and no mode (finding `f.template-open-in-word-is-a-download`) | n/a: the request decides it; not built | fe:clavia/templates/TemplatePage.tsx "onClick={toWord}>" · pm:request-2026-11-26-templates.md "Works **as in Intake**: through the company's one SharePoint connection, the template's Word file is made once and reused" |
-| legal-template.conflict.the-draft-made-line-keeps-a-counterparty | the request: the Activity line of a draft made reads "<person> made a draft for <counterparty>" | the book: a history row keeps ids only and no personal value in plain words; a counterparty may be a person (a sole trader) | q.legal-template-activity-store-and-keep | pm:request-2026-11-26-templates.md "made a draft for <counterparty>" |
+| legal-template.conflict.the-draft-made-line-keeps-a-counterparty | the request: the Activity line of a draft made reads "<person> made a draft for <counterparty>" | the book: a history row keeps ids only and no personal value in plain words; a counterparty may be a person (a sole trader) | n/a: settled on 2026-11-28, the line was taken out of Templates (dec.2026-11-28.drafts-made-and-its-activity-line-are-taken-out), so no row keeps a counterparty | pm:request-2026-11-26-templates.md "made a draft for <counterparty>" |
 
 ## 14. Open questions
 
@@ -3027,10 +3029,10 @@ answer: none
 
 ```question
 id: q.legal-template-activity-store-and-keep
-blocks: [legal-template.history.created, legal-template.history.published, legal-template.history.archived, legal-template.history.restored, legal-template.history.version-restored, legal-template.history.detail-changed, legal-template.history.field-added, legal-template.history.field-renamed, legal-template.history.field-deleted, legal-template.history.placeholder-style-changed, legal-template.history.change-suggested, legal-template.history.change-accepted, legal-template.history.change-rejected, legal-template.history.opened-in-word, legal-template.history.draft-made, legal-template.history.cloned, legal-template.history.commented, legal-template.conflict.the-draft-made-line-keeps-a-counterparty, legal-template.history.comment-deleted, legal-template.history.comment-replied, legal-template.history.comment-resolved, legal-template.history.comment-reopened]
-ask: Where are a template's Activity lines kept, what may each copy, and how long do they stay? The draft-made line names a counterparty, which may be a person.
-options: [ids and the event only, plus the detail value, the field and style names and the draft-made counterparty as typed; kept as long as the template and erased with it | the same, but the draft-made line keeps no counterparty and reads "made a draft" | the same as the first, and a counterparty that is a person is masked after 2 years]
-recommended: ids and the event only, plus the detail value, the field and style names and the draft-made counterparty as typed; kept as long as the template and erased with it
+blocks: [legal-template.history.created, legal-template.history.published, legal-template.history.archived, legal-template.history.restored, legal-template.history.version-restored, legal-template.history.detail-changed, legal-template.history.field-added, legal-template.history.field-renamed, legal-template.history.field-deleted, legal-template.history.placeholder-style-changed, legal-template.history.change-suggested, legal-template.history.change-accepted, legal-template.history.change-rejected, legal-template.history.opened-in-word, legal-template.history.cloned, legal-template.history.commented, legal-template.history.comment-deleted, legal-template.history.comment-replied, legal-template.history.comment-resolved, legal-template.history.comment-reopened]
+ask: Where are a template's Activity lines kept, what may each copy, and how long do they stay?
+options: [ids and the event only, plus the detail value and the field and style names; kept as long as the template and erased with it | ids and the event only, with every name and value read live, so a line of a deleted field reads deleted; kept as long as the template | the same as the first, but kept for a set time after the template is deleted]
+recommended: ids and the event only, plus the detail value and the field and style names; kept as long as the template and erased with it
 default_if_no_answer: wait
 door: one-way
 level: main
@@ -3072,16 +3074,16 @@ that was taken back at once tells a reader nothing.
 
 ```question
 id: q.legal-template-drafts-made-and-its-line-from-intake
-blocks: [legal-template.f.drafts-made, legal-template.history.draft-made, kind.legal-template-activity.draft-made]
+blocks: [legal-template.history.draft-made, kind.legal-template-activity.draft-made]
 ask: For the Intake owners. Drafts made counts the documents drafted from a template, and Activity has a "made a draft for <counterparty>" line, but Use Template left the Templates part on 2026-11-27, so nothing writes them now. Should Intake's draft from a template (Legal Document Add, on a request's first draft) add one to the template's Drafts made and write that Activity line?
 options: [yes: Intake's draft-from-a-template action adds one to Drafts made and writes the line, naming the request's counterparty | it adds one to Drafts made and writes no line | neither: Drafts made and the line are taken out of Templates]
 recommended: yes: Intake's draft-from-a-template action adds one to Drafts made and writes the line, naming the request's counterparty
 default_if_no_answer: yes: Intake's draft-from-a-template action adds one to Drafts made and writes the line, naming the request's counterparty
-door: two-way
+door: one-way
 level: edge
 who: [product]
-status: open
-answer: none
+status: answered
+answer: not the recommended option: neither, Drafts made and the line are taken out of Templates (dec.2026-11-28.drafts-made-and-its-activity-line-are-taken-out), Hitansh Chandra on 2026-11-28 - pm:answers.md "C: remove both (Drafts made and the made a draft for <counterparty> Activity line are taken out of Templates)"
 ```
 
 Recommended because the request keeps both the Drafts made column and the line, and Intake's drafting

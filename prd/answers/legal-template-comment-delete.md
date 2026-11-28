@@ -114,7 +114,7 @@ History types it writes, and the triggers that listen to them:
 
 ## 10. Open questions on the way
 
-- [q.legal-template-activity-store-and-keep](../part-3-templates/legal-template/00-about.md) (one-way door, open): Where are a template's Activity lines kept, what may each copy, and how long do they stay? The draft-made line names a counterparty, which may be a person. If no answer: wait.
+- [q.legal-template-activity-store-and-keep](../part-3-templates/legal-template/00-about.md) (one-way door, open): Where are a template's Activity lines kept, what may each copy, and how long do they stay? If no answer: wait.
 - [q.legal-template-comment-delete-and-its-activity-line](../part-3-templates/legal-template-comment/delete.md) (one-way door, answered): A thread is deleted, and its Undo is gone. The template's Activity has a line saying who commented and when (ids only, never the words). Does that line stay? If no answer: wait.
 - [q.legal-template-comment-delete-asks-first](../part-3-templates/legal-template-comment/delete.md) (two-way door, answered): Does Delete thread ask before it deletes a thread and its replies? If no answer: no: it deletes at once, and Undo shows for 10 seconds.
 

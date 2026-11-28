@@ -9,7 +9,7 @@ who_may: [actor.legal-admin, actor.lawyer]
 started_from: [screen.template-clone-dialog.clone]
 started_by: []
 touches: [legal-template.l.owner, legal-template.l.shared-with, legal-template.l.conversation, legal-template.l.editor-session-users, legal-template-field.l.template, legal-template-version.l.template, legal-template-suggestion.l.template, legal-template-comment.l.template]
-writes_fields: [legal-template.f.key, legal-template.f.title, legal-template.f.status, legal-template.f.type, legal-template.f.language, legal-template.f.jurisdiction, legal-template.f.placeholder-style, legal-template.f.field-list, legal-template.f.blocks, legal-template.f.description, legal-template.f.owner, legal-template.f.created-on, legal-template.f.last-updated, legal-template.f.drafts-made]
+writes_fields: [legal-template.f.key, legal-template.f.title, legal-template.f.status, legal-template.f.type, legal-template.f.language, legal-template.f.jurisdiction, legal-template.f.placeholder-style, legal-template.f.field-list, legal-template.f.blocks, legal-template.f.description, legal-template.f.owner, legal-template.f.created-on, legal-template.f.last-updated]
 writes_history: [kind.legal-template-activity.cloned]
 edits_kinds: []
 reads: [legal-template-version]
@@ -83,12 +83,12 @@ spaces at the ends ignored; a draft may hold any name, so the copy is never refu
 (legal-template.r.two-published-templates-never-share-a-name).
 
 #### legal-template.clone.r.the-copy-is-a-draft-v1-owned-by-the-cloner · The copy is a Draft at v1, owned by the person cloning
-**When** a Legal role presses Clone, **the system shall** make a new template with the name given, as a Draft at v1, owned by the person cloning, with Drafts made 0, Created and Last updated set to now, and with the wording, fields (names and examples), type, language, jurisdiction, description and placeholder style it copies.
+**When** a Legal role presses Clone, **the system shall** make a new template with the name given, as a Draft at v1, owned by the person cloning, with Created and Last updated set to now, and with the wording, fields (names and examples), type, language, jurisdiction, description and placeholder style it copies.
 
 ```rule
 id: legal-template.clone.r.the-copy-is-a-draft-v1-owned-by-the-cloner
 ears: event
-uses: [legal-template.f.owner, legal-template.f.status, legal-template.f.drafts-made, legal-template.f.created-on, legal-template.f.last-updated, legal-template.f.field-list, legal-template.f.placeholder-style]
+uses: [legal-template.f.owner, legal-template.f.status, legal-template.f.created-on, legal-template.f.last-updated, legal-template.f.field-list, legal-template.f.placeholder-style]
 cases: [copy]
 states: [legal-template.s.draft]
 status: decided
@@ -228,12 +228,12 @@ rules: [legal-template.clone.r.who-may, legal-template.clone.r.the-name-starts-a
 case: copy
 states: [legal-template.s.published]
 given:
-  - "Vendor MSA" is Published at v4, owned by Roger Bennett, shared with Matt Rivera as Editor, with 2 threads, 18 Activity lines, Drafts made 12, and unpublished changes to clause 6 in its draft
+  - "Vendor MSA" is Published at v4, owned by Roger Bennett, shared with Matt Rivera as Editor, with 2 threads, 18 Activity lines and unpublished changes to clause 6 in its draft
   - Nora is a Legal Junior
 when: Nora picks Clone in its row ⋯, keeps the name "Vendor MSA (copy)" and presses Enter
 then:
   - "Vendor MSA (copy)" sits under "Vendor MSA", highlighted, and the message says "Cloned as “Vendor MSA (copy)”"; Nora is still on the list
-  - read back: Nora opens the copy; it is a Draft at v1, owned by Nora, with v4's clause 6, v4's fields and examples, type MSA and the same placeholder style; Drafts made 0; no threads; Activity has one line, "You cloned this from Vendor MSA"; Share lists Nora only; Versions ▸ lists only the draft
+  - read back: Nora opens the copy; it is a Draft at v1, owned by Nora, with v4's clause 6, v4's fields and examples, type MSA and the same placeholder style; no threads; Activity has one line, "You cloned this from Vendor MSA"; Share lists Nora only; Versions ▸ lists only the draft
 proof: none
 ```
 

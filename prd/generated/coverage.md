@@ -9,7 +9,7 @@ status: generated
 
 Made by `build.py`. Do not edit by hand.
 
-Things: 31. Actions: 223. Rules: 2329 (conflict 6, decided 1697, removed 225, today 219, unknown 182). Ripple rows: 196. Part-way rows: 45. Questions: 1335.
+Things: 31. Actions: 223. Rules: 2330 (conflict 6, decided 1702, removed 225, today 219, unknown 178). Ripple rows: 196. Part-way rows: 45. Questions: 1335.
 
 ## Per part
 
@@ -18,7 +18,7 @@ Things: 31. Actions: 223. Rules: 2329 (conflict 6, decided 1697, removed 225, to
 | part-0-front | 0 | 0 | 31 |
 | part-1-chat | 264 | 56 | 181 |
 | part-2-playbooks | 195 | 7 | 96 |
-| part-3-templates | 509 | 6 | 132 |
+| part-3-templates | 510 | 2 | 132 |
 | part-4-requests | 821 | 59 | 611 |
 | part-6-vault | 236 | 15 | 144 |
 | part-7-contracts | 57 | 15 | 45 |
@@ -141,17 +141,17 @@ Things: 31. Actions: 223. Rules: 2329 (conflict 6, decided 1697, removed 225, to
 | part-3-templates/legal-template/rework-with-chat.md | 20 | 0 | 1 |
 | part-3-templates/legal-template/set-detail.md | 9 | 0 | 1 |
 | part-3-templates/legal-template/set-placeholder-style.md | 6 | 0 | 1 |
-| part-3-templates/legal-template/share.md | 13 | 2 | 6 |
+| part-3-templates/legal-template/share.md | 13 | 1 | 6 |
 | part-3-templates/legal-template/take-a-new-version-from-a-file.md | 10 | 0 | 3 |
 | part-3-templates/legal-template/update.md | 18 | 0 | 7 |
-| part-3-templates/legal-template/upload.md | 34 | 2 | 2 |
+| part-3-templates/legal-template/upload.md | 34 | 0 | 2 |
 | part-3-templates/legal-template-comment/00-about.md | 7 | 0 | 3 |
 | part-3-templates/legal-template-comment/add.md | 10 | 0 | 6 |
 | part-3-templates/legal-template-comment/delete.md | 4 | 0 | 2 |
 | part-3-templates/legal-template-comment/reopen.md | 1 | 0 | 0 |
 | part-3-templates/legal-template-comment/reply.md | 4 | 0 | 3 |
 | part-3-templates/legal-template-comment/resolve.md | 2 | 0 | 1 |
-| part-3-templates/legal-template-field/00-about.md | 12 | 0 | 5 |
+| part-3-templates/legal-template-field/00-about.md | 13 | 0 | 5 |
 | part-3-templates/legal-template-field/add.md | 8 | 0 | 1 |
 | part-3-templates/legal-template-field/delete-placeholder.md | 6 | 0 | 0 |
 | part-3-templates/legal-template-field/delete.md | 5 | 0 | 0 |
@@ -160,7 +160,7 @@ Things: 31. Actions: 223. Rules: 2329 (conflict 6, decided 1697, removed 225, to
 | part-3-templates/legal-template-suggestion/accept.md | 9 | 0 | 5 |
 | part-3-templates/legal-template-suggestion/create.md | 10 | 0 | 2 |
 | part-3-templates/legal-template-suggestion/reject.md | 2 | 0 | 0 |
-| part-3-templates/legal-template-version/00-about.md | 11 | 1 | 7 |
+| part-3-templates/legal-template-version/00-about.md | 11 | 0 | 7 |
 | part-3-templates/legal-template-version/publish.md | 18 | 1 | 6 |
 | part-4-requests/feature-intake-channels.md | 0 | 0 | 29 |
 | part-4-requests/feature-intake-list.md | 0 | 0 | 3 |

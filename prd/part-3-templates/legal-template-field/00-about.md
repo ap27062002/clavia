@@ -38,7 +38,7 @@ Intake's drafting still reads (legal-template-field.f.from).
 | legal-template-field.f.key | key | `key`, in an item of `fieldList` (q.legal-template-field-stays-in-the-row) | text | yes | no | n/a: the field's own handle inside its template, not a pointer | the field's own handle, written once when the field is made (legal-template-field.add, or Clavia's flows) and never changed: a rename changes the name and keeps the key, so every placeholder still names the same field. Not shown | be:entities/ENTITY_TYPE/legal_template_12.json "fieldList" |
 | legal-template-field.f.name | name | `name`, in an item of `fieldList` (q.legal-template-field-stays-in-the-row) | text | yes | no | n/a: words, not an id | the field's name, shown in every placeholder, in the Fields tab and as the box's label where someone fills the template in (that screen is the Intake part's, as it already stands: Use Template left this part on 2026-11-27). Set when the field is made: the words typed in brackets, the words after "Create" in the field list, or the name Clavia gives (conv.template-drafting.r.placeholder-names). Changed after by legal-template-field.rename, which renames every placeholder. A template's fields never share a name (legal-template-field.r.one-field-per-name). The old item's `label` | pm:request-2026-11-26-templates.md "A field is a named blank." · pm:request-2026-11-26-templates.md "Renames every placeholder." |
 | legal-template-field.f.example | example | `example`, in an item of `fieldList` (q.legal-template-field-stays-in-the-row) | text | no | no | n/a: words, not an id | an example value, kept in the field's item and shown as a hint when someone fills the template in ("e.g. Northwind Ltd"), on the Intake part's screen as it already stands, since Use Template left this part on 2026-11-27; no screen of this part draws that box. Written only when Clavia makes the field; a field made by typing or from the field list has none. No screen changes it after: a rename keeps it, and the Fields tab offers only Rename and Delete. Clavia makes it up, of the same kind, and never takes it from a person's file, a signed contract or a description (legal-template-field.r.an-example-is-never-a-deal-value, dec.2026-11-27.a-field-example-is-made-up), so it is marked not personal | pm:request-2026-11-26-templates.md "an **example value** shown as a hint when someone fills the template in" · pm:request-2026-11-26-templates.md "and the example as a hint" · pm:answers.md "a made-up example of the same kind; never a value read from a person's file, a signed contract or a description" |
-| legal-template-field.f.from | filled from | `from`, in an item of `fieldList` | text | no | no | n/a: it names a property of the request by name, not a record | the request property that fills this blank when Intake drafts a document from the template: Intake's drafting as it stands (legal-document.add, `Legal Document \| Add`) reads it, and falls back to the values it is given when it is empty. It stays, since section 12 of the request is the Intake part's (pm:request-2026-11-26-templates.md "Lets ignore section 12 of Part A, because that part specifically belongs to Intake part of the PRD"). No Templates screen and no Clavia flow writes it: a field made in this part has a name and an example (legal-template-field.r.a-field-is-a-name-and-an-example-only), so its `from` is empty; what Intake does with an empty `from` is q.legal-template-field-from-for-intake, for the Intake owners | be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_42.json "value: str(at(r, str(f.from))) ?: str(given[k])" · pm:request-2026-11-26-templates.md "A drafted document's blanks are filled from the request's details where a field means the same thing" |
+| legal-template-field.f.from | filled from | `from`, in an item of `fieldList` | text | no | no | n/a: it names a property of the request by name, not a record | the request property that fills this blank when Intake drafts a document from the template: Intake's drafting as it stands (legal-document.add, `Legal Document \| Add`) reads it, and falls back to the values it is given when it is empty. It stays, since section 12 of the request is the Intake part's (pm:request-2026-11-26-templates.md "Lets ignore section 12 of Part A, because that part specifically belongs to Intake part of the PRD"). No Templates screen and no Clavia flow writes it: a field made in this part has a name and an example (legal-template-field.r.a-field-is-a-name-and-an-example-only), so its `from` is empty. What Intake does with a field is legal-template-field.r.what-intake-does-with-a-field: Intake's document type has its own fields, and the compulsory ones the requester fills give the template's matching blanks their values; the filling is the Intake part's | be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_42.json "value: str(at(r, str(f.from))) ?: str(given[k])" · pm:request-2026-11-26-templates.md "A drafted document's blanks are filled from the request's details where a field means the same thing" |
 
 ## 3. States
 None: a field has no status. It exists while its template's list holds it, and goes when it is
@@ -134,6 +134,43 @@ then:
   - Counterparty holds an example; Notice address holds none
   - neither item holds a field type, a required flag or a default, and neither holds a `from`
   - read back: the template's stored field list, read again after a reload, holds exactly those two items as above
+proof: none
+```
+
+#### legal-template-field.r.what-intake-does-with-a-field · What Intake does with a template's field: its document type's values fill the matching blanks
+**When** Intake drafts a document from a template, **the system shall** fill the template's blanks from the fields of the request's document type: each document type in Intake has its own fields, some compulsory and some optional, the requester must fill the compulsory ones, and those values fill the template's matching blanks; a blank no value matches stays as its bracketed name (legal-template-field.r.an-empty-field-stays-as-its-bracketed-name). The filling is Intake's, not this part's: Templates adds no screen, setting or stored value for it, and a field made here stays a name and an example (legal-template-field.r.a-field-is-a-name-and-an-example-only).
+
+```rule
+id: legal-template-field.r.what-intake-does-with-a-field
+ears: event
+uses: [legal-template-field.f.name, legal-template-field.f.from, legal-template-field.r.an-empty-field-stays-as-its-bracketed-name]
+cases: []
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: [q.legal-template-field-from-for-intake]
+examples: [legal-template-field.x.an-nda-request-fills-counterparty]
+sources:
+  - pm:answers.md "Intake's document type defines its fields, some compulsory and some optional; the requester must fill the compulsory ones, and those values fill the template's matching blanks when Intake drafts"
+```
+
+No rule of the Intake part holds a document type's fields yet (part-4 has none on document-type fields,
+compulsory or optional); how a value is matched to a blank, and the form that asks for the compulsory
+fields, are the Intake part's to write. This page says only what Intake does with a template's field.
+
+```example
+id: legal-template-field.x.an-nda-request-fills-counterparty
+rules: [legal-template-field.r.what-intake-does-with-a-field]
+case: n/a: a plain behaviour, not a case
+states: []
+given:
+  - "Mutual NDA (UK)" is Published with the fields Counterparty and Notice address
+  - in Intake, the NDA document type has Counterparty as a compulsory field and Notice address as an optional one
+when: Priya raises an NDA request, fills Counterparty with Northwind Ltd and leaves Notice address empty, and Intake drafts the first document from the template
+then:
+  - Intake does not let her send the request until Counterparty is filled
+  - the draft reads Northwind Ltd where the template has [Counterparty], and [Notice address] where she gave nothing
+  - read back: the template's stored field list is unchanged, and no Templates screen shows the values Priya typed
 proof: none
 ```
 
@@ -528,8 +565,8 @@ default_if_no_answer: Intake keeps reading `from` for the blanks it can fill, an
 door: two-way
 level: edge
 who: [product]
-status: open
-answer: none
+status: answered
+answer: not one of the options, in the PM's own words: Intake's document type has its fields, some compulsory and some optional; the requester must fill the compulsory ones, and those values fill the template's matching blanks when Intake drafts (legal-template-field.r.what-intake-does-with-a-field), Hitansh Chandra on 2026-11-28 - pm:answers.md "Intake's document type defines its fields, some compulsory and some optional; the requester must fill the compulsory ones, and those values fill the template's matching blanks when Intake drafts"
 ```
 
 Recommended because it is Intake's drafting as it stands (section 12 is the Intake part's, Hitansh

@@ -96,7 +96,7 @@ History types it writes, and the triggers that listen to them:
 
 ## 10. Open questions on the way
 
-- [q.legal-template-activity-store-and-keep](../part-3-templates/legal-template/00-about.md) (one-way door, open): Where are a template's Activity lines kept, what may each copy, and how long do they stay? The draft-made line names a counterparty, which may be a person. If no answer: wait.
+- [q.legal-template-activity-store-and-keep](../part-3-templates/legal-template/00-about.md) (one-way door, open): Where are a template's Activity lines kept, what may each copy, and how long do they stay? If no answer: wait.
 - [q.legal-template-comment-who-resolves](../part-3-templates/legal-template-comment/resolve.md) (two-way door, answered): The request says who may delete a comment thread (its author, the owner or a Legal Admin) but not who may resolve or reopen one. Who may? If no answer: everyone who may comment: the owner, Legal Admins, Editors and Commenters, on any thread.
 
 See also: [the legal-template-comment page](../part-3-templates/legal-template-comment/00-about.md), [points at me](../generated/points-at-me.md), [all answer pages](index.md).

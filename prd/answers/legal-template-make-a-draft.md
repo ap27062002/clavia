@@ -13,7 +13,7 @@ Each line names where its words come from. The action's own page is [part-3-temp
 ## In short
 
 - **Who may:** Legal admin (`actor.legal-admin`), Lawyer (`actor.lawyer`), Requester (`actor.requester`).
-- **Started from:** the made a draft for <counterparty> kind on Template activity events.
+- **Started from:** the made a draft for <counterparty> (removed on 2026-11-28, dec.2026-11-28.drafts-made-and-its-activity-line-are-taken-out) kind on Template activity events.
 - **Where the code starts it:** `screen.template-page.create-draft`.
 - **Its own rules:** 8 (8 removed).
 - **Linked things it reaches:** 0 rows. **People part way through:** 0 rows.
@@ -102,16 +102,16 @@ None: no part-way state reaches this action.
 
 Kinds that run this action:
 
-- made a draft for <counterparty> (kind.legal-template-activity.draft-made): the made a draft for <counterparty> kind on Template activity events. Home: [kind.legal-template-activity.draft-made](../part-3-templates/kinds-legal-template-activity.md).
+- made a draft for <counterparty> (removed on 2026-11-28, dec.2026-11-28.drafts-made-and-its-activity-line-are-taken-out) (kind.legal-template-activity.draft-made): the made a draft for <counterparty> (removed on 2026-11-28, dec.2026-11-28.drafts-made-and-its-activity-line-are-taken-out) kind on Template activity events. Home: [kind.legal-template-activity.draft-made](../part-3-templates/kinds-legal-template-activity.md).
 
 History types it writes, and the triggers that listen to them:
 
-- made a draft for <counterparty> (kind.legal-template-activity.draft-made). Triggers that listen: none.
+- made a draft for <counterparty> (removed on 2026-11-28, dec.2026-11-28.drafts-made-and-its-activity-line-are-taken-out) (kind.legal-template-activity.draft-made). Triggers that listen: none.
 
 ## 6. History rows it writes
 
-- [legal-template.history.draft-made](../part-3-templates/legal-template/00-about.md): one row of kind kind.legal-template-activity.draft-made, its writer now Intake's drafting from a template (legal-document.add), since legal-template.make-a-draft was removed on 2026-11-27; whether Intake writes it is q.legal-template-drafts-made-and-its-line-from-intake: who, when, and the counterparty the draft was made for, as typed (legal-template.conflict.the-draft-made-line-keeps-a-counterparty). Copies: n/a: the counterparty is a value typed on Use Template, not a field of the template. Name readable after the target is deleted: no: the person's name is read live; the counterparty is kept as written. Kept for: unknown q.legal-template-activity-store-and-keep.
-- A person's history row of type made a draft for <counterparty> (kind.legal-template-activity.draft-made); see [kind.legal-template-activity.draft-made](../part-3-templates/kinds-legal-template-activity.md).
+- [legal-template.history.draft-made](../part-3-templates/legal-template/00-about.md): **removed on 2026-11-28** (dec.2026-11-28.drafts-made-and-its-activity-line-are-taken-out): no row of this kind is written; the id is kept for the record. As it stood before: one row of kind kind.legal-template-activity.draft-made, who, when and the counterparty the draft was made for. Copies: n/a: the counterparty is a value typed on Use Template, not a field of the template. Name readable after the target is deleted: no: the person's name is read live; the counterparty is kept as written. Kept for: n/a: removed, nothing is written.
+- A person's history row of type made a draft for <counterparty> (removed on 2026-11-28, dec.2026-11-28.drafts-made-and-its-activity-line-are-taken-out) (kind.legal-template-activity.draft-made); see [kind.legal-template-activity.draft-made](../part-3-templates/kinds-legal-template-activity.md).
 
 ## 7. Other cases
 
@@ -141,8 +141,6 @@ History types it writes, and the triggers that listen to them:
 
 ## 10. Open questions on the way
 
-- [q.legal-template-activity-store-and-keep](../part-3-templates/legal-template/00-about.md) (one-way door, open): Where are a template's Activity lines kept, what may each copy, and how long do they stay? The draft-made line names a counterparty, which may be a person. If no answer: wait.
-- [q.legal-template-drafts-made-and-its-line-from-intake](../part-3-templates/legal-template/00-about.md) (two-way door, open): For the Intake owners. Drafts made counts the documents drafted from a template, and Activity has a "made a draft for <counterparty>" line, but Use Template left the Templates part on 2026-11-27, so nothing writes them now. Should Intake's draft from a template (Legal Document Add, on a request's first draft) add one to the template's Drafts made and write that Activity line? If no answer: yes: Intake's draft-from-a-template action adds one to Drafts made and writes the line, naming the request's counterparty.
 - [q.legal-template-make-a-draft-after-it-is-archived](../part-3-templates/legal-template/make-a-draft.md) (two-way door, answered): The template is archived or deleted while its Use Template page is open. What does Create Draft do? If no answer: Create Draft is refused with This template is no longer available., no document is made, and the values stay on the page.
 - [q.legal-template-make-a-draft-open-points](../part-3-templates/legal-template/make-a-draft.md) (two-way door, answered): Three things the request does not say about Create Draft. A new version is published while Use Template is open; the chat or the request's document cannot be made; the template has no Counterparty field, or it is empty. What happens? If no answer: the draft is made from the version the page shows; a draft that fails adds nothing to Drafts made and keeps the values; the line reads made a draft with no name.
 

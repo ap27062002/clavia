@@ -300,7 +300,7 @@ sources:
 ```
 
 #### legal-template.share.r.the-warning-words-on-the-chats-share-and-for-a-removal · The warning's words on the chat's own share, and for a removal or a role change
-**While** one chat is the conversation of several templates, **when** the chat itself is shared, or someone is removed or their role changed on one of its templates, **the system shall** show the warning in the words q.legal-template-share-the-chat-share-and-removal-warning-words decides (recommended: "Sharing this chat also shares <names>, made in it." on the chat's own share, and "This also changes access to <other names>, made in the same chat." for a removal or a role change), with Share and Cancel.
+**While** one chat is the conversation of several templates, **when** the chat itself is shared, or someone is removed or their role changed on one of its templates, **the system shall** show the warning "Sharing this chat also shares <names>, made in it." on the chat's own share, and "This also changes access to <other names>, made in the same chat." for a removal or a role change, with Share and Cancel.
 
 ```rule
 id: legal-template.share.r.the-warning-words-on-the-chats-share-and-for-a-removal
@@ -309,18 +309,18 @@ uses: [legal-template.f.shared-with, legal-template.f.conversation, legal-templa
 cases: [who-may]
 states: []
 level: edge
-status: unknown
-decision: none
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
 questions: [q.legal-template-share-the-chat-share-and-removal-warning-words]
 examples: [legal-template.share.x.roger-shares-the-upload-chat-itself]
 sources:
+  - pm:answers.md "for a removal or role change"
   - pm:answers.md "and even when sharing chat, we should tell that all templates within the chat would be shared as a warning"
   - pm:answers.md "the same warning, with Share and Cancel, and on Share the change applies to every template of that chat"
 ```
 
 Hitansh Chandra asked for the warning on the chat's own share too, and for the same warning on a
-removal or a role change; the words he gave start "Sharing <name>", which names one template being
-shared, so the words for those two cases are still ours.
+removal or a role change; on 28 Nov he picked the words for those two cases.
 
 #### legal-template.share.r.two-changes-at-once-and-no-message · Two changes at once, and nobody is told
 **When** two people change the same template's list at the same moment, **the system shall** keep both changes when they are about different people and the later one when they are about the same person, and a person added, changed or removed is sent no message: they see the template in their list.
@@ -638,8 +638,8 @@ default_if_no_answer: on the chat's share "Sharing this chat also shares <names>
 door: two-way
 level: edge
 who: [product]
-status: open
-answer: none
+status: answered
+answer: the recommended option, Hitansh Chandra on 2026-11-28 - pm:answers.md "for a removal or role change"
 ```
 
 Recommended because each reads true for what the person did: the chat names no one template, and a

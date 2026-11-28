@@ -230,7 +230,7 @@ History types it writes, and the triggers that listen to them:
 
 ## 10. Open questions on the way
 
-- [q.legal-template-activity-store-and-keep](../part-3-templates/legal-template/00-about.md) (one-way door, open): Where are a template's Activity lines kept, what may each copy, and how long do they stay? The draft-made line names a counterparty, which may be a person. If no answer: wait.
+- [q.legal-template-activity-store-and-keep](../part-3-templates/legal-template/00-about.md) (one-way door, open): Where are a template's Activity lines kept, what may each copy, and how long do they stay? If no answer: wait.
 - [q.legal-template-version-is-its-own-row](../part-3-templates/legal-template-version/00-about.md) (one-way door, open): How are a template's published versions kept: one row per version, or a list inside the template's row? If no answer: wait.
 - [q.legal-template-version-publish-after-changes-by-hand](../part-3-templates/legal-template-version/publish.md) (one-way door, answered): Clavia saved v6 on a change it made, and then someone typed in the draft by hand or edited it in Word. What does Publish do? If no answer: make the next number, v7, from the draft as it stands, and put v7 in use; v6 stays in Versions ▸, never in use.
 - [q.legal-template-publish-a-restored-draft-words](../part-3-templates/legal-template-version/publish.md) (two-way door, answered): A template published up to v3 is archived and restored, so it is a Draft that is in use nowhere. Its button reads Publish. Which hover and box words does it show? If no answer: the never-published hover and the first-time box with the next number: "Publish v4", "Once v4 is published, everyone can use it in Intake and Use Template.".

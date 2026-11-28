@@ -9,7 +9,7 @@ who_may: [actor.legal-admin, actor.lawyer]
 started_from: [screen.create-template-page.send, screen.composer.send, screen.bot-turn.follow-up]
 started_by: []
 touches: [legal-template.l.owner, legal-template.l.conversation]
-writes_fields: [legal-template.f.key, legal-template.f.title, legal-template.f.status, legal-template.f.owner, legal-template.f.type, legal-template.f.language, legal-template.f.jurisdiction, legal-template.f.placeholder-style, legal-template.f.blocks, legal-template.f.field-list, legal-template.f.description, legal-template.f.conversation, legal-template.f.created-on, legal-template.f.last-updated, legal-template.f.drafts-made, legal-template-version.f.template, legal-template-version.f.number, legal-template-version.f.made-by, legal-template-version.f.made-on, legal-template-version.f.wording, legal-template-version.f.fields, legal-template-version.f.details]
+writes_fields: [legal-template.f.key, legal-template.f.title, legal-template.f.status, legal-template.f.owner, legal-template.f.type, legal-template.f.language, legal-template.f.jurisdiction, legal-template.f.placeholder-style, legal-template.f.blocks, legal-template.f.field-list, legal-template.f.description, legal-template.f.conversation, legal-template.f.created-on, legal-template.f.last-updated, legal-template-version.f.template, legal-template-version.f.number, legal-template-version.f.made-by, legal-template-version.f.made-on, legal-template-version.f.wording, legal-template-version.f.fields, legal-template-version.f.details]
 writes_history: [kind.legal-template-activity.created, kind.legal-template-activity.clavia-saved-a-version]
 edits_kinds: []
 reads: [legal-template-version, legal-repository-document, chat-thread]
@@ -1078,12 +1078,12 @@ sources:
 ### What it writes
 
 #### legal-template.describe.r.makes-one-draft-template · Describe makes one Draft template from the run
-**When** the check (conv.template-drafting.r.checks-the-draft-and-lists-please-check) is done, **the system shall** store one template as legal-template.r.a-template-clavia-makes-starts-as-a-draft-v1 says (Draft, v1, Drafts made 0, Created and Last updated now), with its name, type, language, jurisdiction and placeholder style set by conv.template-drafting.r.how-the-name-is-set and the rules beside it, its wording and fields, a one-line description, and this chat as its conversation (legal-template.r.the-chat-a-template-was-made-in-is-its-conversation); and write one Activity line "created the template" of the kind described (legal-template.history.created). When the chat loses its connection while it builds, the chat, on reconnecting, reads the conversation again for up to one minute and shows the card of any template that was made; only if none was made does the step show as failed with Try again, and Try again goes on from the failed step and never makes a second template.
+**When** the check (conv.template-drafting.r.checks-the-draft-and-lists-please-check) is done, **the system shall** store one template as legal-template.r.a-template-clavia-makes-starts-as-a-draft-v1 says (Draft, v1, Created and Last updated now), with its name, type, language, jurisdiction and placeholder style set by conv.template-drafting.r.how-the-name-is-set and the rules beside it, its wording and fields, a one-line description, and this chat as its conversation (legal-template.r.the-chat-a-template-was-made-in-is-its-conversation); and write one Activity line "created the template" of the kind described (legal-template.history.created). When the chat loses its connection while it builds, the chat, on reconnecting, reads the conversation again for up to one minute and shows the card of any template that was made; only if none was made does the step show as failed with Try again, and Try again goes on from the failed step and never makes a second template.
 
 ```rule
 id: legal-template.describe.r.makes-one-draft-template
 ears: event
-uses: [legal-template.f.key, legal-template.f.title, legal-template.f.status, legal-template.f.type, legal-template.f.language, legal-template.f.jurisdiction, legal-template.f.placeholder-style, legal-template.f.blocks, legal-template.f.field-list, legal-template.f.description, legal-template.f.conversation, legal-template.f.created-on, legal-template.f.last-updated, legal-template.f.drafts-made, legal-template-version.f.template, legal-template-version.f.number, legal-template-version.f.made-by, legal-template-version.f.made-on, legal-template-version.f.wording, legal-template-version.f.fields, legal-template-version.f.details]
+uses: [legal-template.f.key, legal-template.f.title, legal-template.f.status, legal-template.f.type, legal-template.f.language, legal-template.f.jurisdiction, legal-template.f.placeholder-style, legal-template.f.blocks, legal-template.f.field-list, legal-template.f.description, legal-template.f.conversation, legal-template.f.created-on, legal-template.f.last-updated, legal-template-version.f.template, legal-template-version.f.number, legal-template-version.f.made-by, legal-template-version.f.made-on, legal-template-version.f.wording, legal-template-version.f.fields, legal-template-version.f.details]
 cases: [lands-where, numeric-range]
 states: [legal-template.s.draft]
 status: decided
@@ -1128,7 +1128,7 @@ then:
   - Grace keeps Balanced, answers Governing law "England and Wales" and skips Confidentiality; the steps read "Drafted 11 sections", "Marked 6 fields to fill in"
   - the reply reads "Drafted Mutual NDA: 11 sections and 6 fields." with governing law written in and the rest fields, and "Based on market standard."; then What I used (the 12 signed NDAs and the 3 market samples), Decided (governing law England and Wales; balanced), Left out (the non-compete) and Please check, each as conv.template-drafting.r.the-reply-after-drafting says; then "It is a draft. Tell me what to change, and publish it when it reads right."
   - "Mutual NDA" is a Draft, v1, owned by Grace, shared with no one, open beside the chat
-  - read back: after Grace reloads the Templates list, "Mutual NDA" is at the top, Draft, v1, owner Grace, Drafts made 0, and its Activity reads "Grace created the template (described)"
+  - read back: after Grace reloads the Templates list, "Mutual NDA" is at the top, Draft, v1, owner Grace, and its Activity reads "Grace created the template (described)"
 proof: none
 ```
 

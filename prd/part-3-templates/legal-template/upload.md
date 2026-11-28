@@ -9,7 +9,7 @@ who_may: [actor.legal-admin, actor.lawyer]
 started_from: [screen.upload-templates-dialog.upload]
 started_by: []
 touches: [legal-template.l.owner, legal-template.l.conversation]
-writes_fields: [legal-template.f.key, legal-template.f.title, legal-template.f.status, legal-template.f.owner, legal-template.f.type, legal-template.f.language, legal-template.f.jurisdiction, legal-template.f.placeholder-style, legal-template.f.blocks, legal-template.f.field-list, legal-template.f.description, legal-template.f.conversation, legal-template.f.created-on, legal-template.f.last-updated, legal-template.f.drafts-made, legal-template-version.f.template, legal-template-version.f.number, legal-template-version.f.made-by, legal-template-version.f.made-on, legal-template-version.f.wording, legal-template-version.f.fields, legal-template-version.f.details]
+writes_fields: [legal-template.f.key, legal-template.f.title, legal-template.f.status, legal-template.f.owner, legal-template.f.type, legal-template.f.language, legal-template.f.jurisdiction, legal-template.f.placeholder-style, legal-template.f.blocks, legal-template.f.field-list, legal-template.f.description, legal-template.f.conversation, legal-template.f.created-on, legal-template.f.last-updated, legal-template-version.f.template, legal-template-version.f.number, legal-template-version.f.made-by, legal-template-version.f.made-on, legal-template-version.f.wording, legal-template-version.f.fields, legal-template-version.f.details]
 writes_history: [kind.legal-template-activity.created, kind.legal-template-activity.clavia-saved-a-version]
 edits_kinds: []
 reads: [legal-template-version, chat-thread]
@@ -265,25 +265,26 @@ sources:
 ```
 
 #### legal-template.upload.r.the-wording-question-in-upload · The options of the wording question in Upload
-**When** Upload asks which wording to keep where grouped files differ, **the system shall** offer the options q.legal-template-upload-which-wording-options decides (recommended: What most of them say (Recommended) · The newest file · Market standard, each with its wording and basis, as Extract's card shows them; skipped means what most of them say, a tie the newest file).
+**When** Upload asks which wording to keep where grouped files differ, **the system shall** offer What most of them say (Recommended) · The newest file · Market standard, each with its wording and basis, as Extract's card shows them, and last Something else, where the person writes their own, followed where Clavia can and otherwise asked once more, as in Extract (legal-template.extract.r.something-else-is-followed-or-asked-once); skipped means what most of them say, a tie the newest file.
 
 ```rule
 id: legal-template.upload.r.the-wording-question-in-upload
 ears: event
-uses: [kind.template-card.which-wording, legal-template.extract.r.the-wording-options-show-wording-and-basis]
+uses: [kind.template-card.which-wording, legal-template.extract.r.the-wording-options-show-wording-and-basis, legal-template.extract.r.something-else-is-followed-or-asked-once]
 cases: []
 states: []
 level: edge
-status: unknown
-decision: none
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
 questions: [q.legal-template-upload-which-wording-options]
 examples: [legal-template.upload.x.two-versions-of-one-msa]
 sources:
+  - pm:answers.md "and a last option where the person writes their own"
   - pm:request-2026-11-26-templates.md "files of the same contract type, language, jurisdiction and side are offered as one template on the grouping card (the person can split them there); where their wording differs, Clavia asks which to keep, as Extract does."
 ```
 
 Extract's options name signed contracts ("The most recently signed"); uploaded files are often
-unsigned, so the words for Upload are asked.
+unsigned, so Upload has its own words, which Hitansh Chandra picked on 28 Nov with Something else last.
 
 #### legal-template.upload.r.a-note-that-needs-research-asks-how-to-go-on · A note or ask that needs research: Clavia researches, then asks how to go on
 **When** the Context note or the ask needs research to be followed (for example "make sure the data clauses meet GDPR"), **the system shall** research what was asked, in the order of kind.template-source, then, before building, ask with one needed question card how to go on (kind.template-card.how-to-go-on-after-research), offering: keep the original template's structure and wording as uploaded, with Clavia's suggestions only listed; apply Clavia's suggested changes; the person makes the changes themselves, from the list Clavia gives; or only replace the placeholders; and every suggested change it lists shall be exhaustive, crisp and easy to understand, one change per line, saying what changes, where, and why. A note that needs no research asks nothing about the content.
@@ -308,7 +309,7 @@ The card's exact words are legal-template.upload.r.the-how-to-go-on-card-words. 
 says what changes, where and why is how this book reads "crisp and easy to understand".
 
 #### legal-template.upload.r.the-how-to-go-on-card-words · The words of the how-to-go-on card
-**When** Upload asks how to go on after research, **the system shall** show the card in the words q.legal-template-upload-how-to-go-on-card-words decides (recommended: "I checked <what was asked> and found N changes to suggest. How should I go on?" with Keep the file as it is, list my suggestions · Apply my suggestions (Recommended) · I'll make the changes myself · Only replace the placeholders).
+**When** Upload asks how to go on after research, **the system shall** show the card "I checked <what was asked> and found N changes to suggest. How should I go on?" with Keep the file as it is, list my suggestions · Apply my suggestions (Recommended) · I'll make the changes myself · Only replace the placeholders, and Clavia also proposes next steps of its own, from what it found, as more choices the person can pick; which ones and how many Clavia decides.
 
 ```rule
 id: legal-template.upload.r.the-how-to-go-on-card-words
@@ -317,11 +318,12 @@ uses: [kind.template-card.how-to-go-on-after-research]
 cases: []
 states: []
 level: edge
-status: unknown
-decision: none
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
 questions: [q.legal-template-upload-how-to-go-on-card-words]
 examples: [legal-template.upload.x.a-gdpr-note-asks-how-to-go-on]
 sources:
+  - pm:answers.md "and Clavia also proposes the next steps itself as choices the person can pick"
   - pm:request-2026-11-26-templates.md "Clavia researches what was asked, then asks with a card how to go on"
 ```
 
@@ -625,7 +627,7 @@ sources:
 ```rule
 id: legal-template.upload.r.makes-one-draft-per-template
 ears: event
-uses: [legal-template.f.key, legal-template.f.title, legal-template.f.status, legal-template.f.type, legal-template.f.language, legal-template.f.jurisdiction, legal-template.f.placeholder-style, legal-template.f.blocks, legal-template.f.field-list, legal-template.f.description, legal-template.f.conversation, legal-template.f.created-on, legal-template.f.last-updated, legal-template.f.drafts-made, legal-template-version.f.template, legal-template-version.f.number, legal-template-version.f.made-by, legal-template-version.f.made-on, legal-template-version.f.wording, legal-template-version.f.fields, legal-template-version.f.details]
+uses: [legal-template.f.key, legal-template.f.title, legal-template.f.status, legal-template.f.type, legal-template.f.language, legal-template.f.jurisdiction, legal-template.f.placeholder-style, legal-template.f.blocks, legal-template.f.field-list, legal-template.f.description, legal-template.f.conversation, legal-template.f.created-on, legal-template.f.last-updated, legal-template-version.f.template, legal-template-version.f.number, legal-template-version.f.made-by, legal-template-version.f.made-on, legal-template-version.f.wording, legal-template-version.f.fields, legal-template-version.f.details]
 cases: [lands-where, numeric-range]
 states: [legal-template.s.draft]
 status: decided
@@ -798,7 +800,7 @@ given:
   - Grace uploads "Vendor DPA.docx" with the note "make sure the data clauses meet GDPR"
 when: Clavia reads it
 then:
-  - the steps show what it read for GDPR, and a needed card asks how to go on, with keep it as uploaded and list the suggestions, apply the suggestions, make the changes herself, or only replace the placeholders
+  - the steps show what it read for GDPR, and a needed card asks "I checked the data clauses against GDPR and found 3 changes to suggest. How should I go on?", with Keep the file as it is, list my suggestions · Apply my suggestions (Recommended) · I'll make the changes myself · Only replace the placeholders, and after them the next steps Clavia proposes itself, such as Add a transfer clause
   - each suggested change is one line saying what changes, where and why, for example "Clause 9: name the 2021 transfer clauses in place of the 2010 ones, since the 2010 ones were replaced"
   - Grace picks keep it as uploaded; the template keeps the file's wording, and the suggestions are listed in the reply
   - read back: after a reload, the template's wording is the file's, clause 9 unchanged
@@ -815,7 +817,7 @@ given:
 when: Grace uploads the three
 then:
   - the grouping card proposes one template from the three, and says "MSA copy.docx is the same as MSA v3.docx"
-  - where v2 and v3 word the liability cap differently, Clavia asks which wording to keep, as Extract does
+  - where v2 and v3 word the liability cap differently, Clavia asks which wording to keep: What most of them say (Recommended) · The newest file · Market standard · Something else
   - read back: after Build these, the wording answer and Apply, the Templates list after a reload shows one new template
 proof: none
 ```
@@ -991,8 +993,8 @@ default_if_no_answer: What most of them say (Recommended) · The newest file · 
 door: two-way
 level: edge
 who: [product]
-status: open
-answer: none
+status: answered
+answer: the recommended option plus a last option, Something else, where the person writes their own, Hitansh Chandra on 2026-11-28 - pm:answers.md "What most of them say (Recommended), The newest file, or Market standard, each with its wording and basis, and a last option where the person writes their own"
 ```
 
 Recommended because it keeps Extract's card and rule, with words that fit files that are not signed.
@@ -1007,8 +1009,8 @@ default_if_no_answer: I checked <what was asked> and found N changes to suggest.
 door: two-way
 level: edge
 who: [product]
-status: open
-answer: none
+status: answered
+answer: the recommended option, and Clavia also proposes next steps itself as choices, Hitansh Chandra on 2026-11-28 - pm:answers.md "A and suggest the next steps yourself from which the user can select"
 ```
 
 Recommended because the person asked for the research, so applying it is the likely wish, and the

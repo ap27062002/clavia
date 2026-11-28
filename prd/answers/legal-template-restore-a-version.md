@@ -135,7 +135,7 @@ History types it writes, and the triggers that listen to them:
 
 ## 10. Open questions on the way
 
-- [q.legal-template-activity-store-and-keep](../part-3-templates/legal-template/00-about.md) (one-way door, open): Where are a template's Activity lines kept, what may each copy, and how long do they stay? The draft-made line names a counterparty, which may be a person. If no answer: wait.
+- [q.legal-template-activity-store-and-keep](../part-3-templates/legal-template/00-about.md) (one-way door, open): Where are a template's Activity lines kept, what may each copy, and how long do they stay? If no answer: wait.
 - [q.legal-template-restore-a-version-while-others-work](../part-3-templates/legal-template/restore-a-version.md) (two-way door, answered): A version is restored into the draft while someone else is typing in it or has it open in Word. What happens to their work? If no answer: an open Word session's changes come into the draft first, then the version replaces the draft, and everyone sees the restored draft at once.
 
 See also: [the legal-template page](../part-3-templates/legal-template/00-about.md), [points at me](../generated/points-at-me.md), [all answer pages](index.md).

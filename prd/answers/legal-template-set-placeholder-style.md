@@ -130,7 +130,7 @@ History types it writes, and the triggers that listen to them:
 
 ## 10. Open questions on the way
 
-- [q.legal-template-activity-store-and-keep](../part-3-templates/legal-template/00-about.md) (one-way door, open): Where are a template's Activity lines kept, what may each copy, and how long do they stay? The draft-made line names a counterparty, which may be a person. If no answer: wait.
+- [q.legal-template-activity-store-and-keep](../part-3-templates/legal-template/00-about.md) (one-way door, open): Where are a template's Activity lines kept, what may each copy, and how long do they stay? If no answer: wait.
 - [q.legal-template-placeholder-style-open-points](../part-3-templates/legal-template/set-placeholder-style.md) (two-way door, answered): The request says who picks a placeholder style and what it restyles. It does not say whether an Editor may pick one, what an open Word file shows, or what two picks at once give. If no answer: an Editor's pick is a suggestion, as every Editor change is; an open Word file keeps the old look until its session closes; the later of two picks is kept.
 
 See also: [the legal-template page](../part-3-templates/legal-template/00-about.md), [points at me](../generated/points-at-me.md), [all answer pages](index.md).

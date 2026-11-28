@@ -113,7 +113,7 @@ History types it writes, and the triggers that listen to them:
 
 ## 10. Open questions on the way
 
-- [q.legal-template-activity-store-and-keep](../part-3-templates/legal-template/00-about.md) (one-way door, open): Where are a template's Activity lines kept, what may each copy, and how long do they stay? The draft-made line names a counterparty, which may be a person. If no answer: wait.
+- [q.legal-template-activity-store-and-keep](../part-3-templates/legal-template/00-about.md) (one-way door, open): Where are a template's Activity lines kept, what may each copy, and how long do they stay? If no answer: wait.
 - [q.legal-template-comment-pane-shows-others-live](../part-3-templates/legal-template-comment/reply.md) (two-way door, answered): While a person has the Comments pane open, others add threads, reply, resolve or delete. When does the open pane show those changes? If no answer: when the pane is next opened or the page reloaded; a reply being typed is never lost.
 - [q.legal-template-comment-reply-on-a-resolved-thread](../part-3-templates/legal-template-comment/reply.md) (two-way door, answered): May people reply to a Resolved thread? If no answer: no: a resolved thread shows no Reply box until it is reopened.
 - [q.legal-template-comment-two-people-at-once](../part-3-templates/legal-template-comment/reply.md) (two-way door, answered): Two people act on the same thread a moment apart: one resolves as the other reopens, or one deletes as the other replies. What happens? If no answer: each call acts on the thread as it stands when it arrives; a resolve or reopen sets the state it names; a call on a deleted thread changes nothing and the thread leaves that person's pane.

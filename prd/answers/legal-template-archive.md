@@ -69,7 +69,7 @@ Admins and the people it is shared with (legal-template.c.may-see, dec.2026-11-2
 #### legal-template.archive.r.drafted-documents-are-untouched · Documents already drafted from it are untouched
 **When** a template is archived, **the system shall** leave every document already drafted from it as it is, in its request or its chat.
 - Status: decided.
-- Example legal-template.archive.x.northwinds-nda-stays: Given Priya made a draft for Northwind Ltd from "Mutual NDA (UK)" v4; it is the document of her request LR-0412. When Roger archives "Mutual NDA (UK)". Then the document in LR-0412 is unchanged; read back: Priya opens LR-0412; its document reads as before, and the template's Drafts made still counts it.
+- Example legal-template.archive.x.northwinds-nda-stays: Given Priya made a draft for Northwind Ltd from "Mutual NDA (UK)" v4; it is the document of her request LR-0412. When Roger archives "Mutual NDA (UK)". Then the document in LR-0412 is unchanged; read back: Priya opens LR-0412; its document reads as before.
 
 #### legal-template.archive.r.a-change-that-arrives-after-the-archive-is-refused · A change that arrives after the archive is refused
 **If** a change to an Archived template arrives from a page still open on it (typing, a field change, a detail, a suggestion, an accept), **then the system shall** refuse it, keep nothing of it, and the page shall show the template Archived and read only.
@@ -169,7 +169,7 @@ Step kinds, content kinds and filters that store a link it reaches (section 3 sa
 
 ## 10. Open questions on the way
 
-- [q.legal-template-activity-store-and-keep](../part-3-templates/legal-template/00-about.md) (one-way door, open): Where are a template's Activity lines kept, what may each copy, and how long do they stay? The draft-made line names a counterparty, which may be a person. If no answer: wait.
+- [q.legal-template-activity-store-and-keep](../part-3-templates/legal-template/00-about.md) (one-way door, open): Where are a template's Activity lines kept, what may each copy, and how long do they stay? If no answer: wait.
 - [q.legal-template-archive-while-open-in-word](../part-3-templates/legal-template/archive.md) (two-way door, answered): Someone has the template open in Word when it is archived. What happens to their changes not yet back? If no answer: the session's changes go into the draft first (as suggestions for an Editor), then it is read only.
 
 See also: [the legal-template page](../part-3-templates/legal-template/00-about.md), [points at me](../generated/points-at-me.md), [all answer pages](index.md).

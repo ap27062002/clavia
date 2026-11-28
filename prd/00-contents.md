@@ -183,17 +183,17 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Rework a template in its conversation when the change is one of scope](part-3-templates/legal-template/rework-with-chat.md) | legal-template.rework-with-chat | action | draft | 20 | 0 | 1 |
 | [Change a template's type, jurisdiction or language in Details](part-3-templates/legal-template/set-detail.md) | legal-template.set-detail | action | draft | 9 | 0 | 1 |
 | [Choose how a template's placeholders look](part-3-templates/legal-template/set-placeholder-style.md) | legal-template.set-placeholder-style | action | draft | 6 | 0 | 1 |
-| [Share a template as Editor or Commenter](part-3-templates/legal-template/share.md) | legal-template.share | action | draft | 13 | 2 | 6 |
+| [Share a template as Editor or Commenter](part-3-templates/legal-template/share.md) | legal-template.share | action | draft | 13 | 1 | 6 |
 | [Take a new version of a kept template from an uploaded file or signed contracts](part-3-templates/legal-template/take-a-new-version-from-a-file.md) | legal-template.take-a-new-version-from-a-file | action | draft | 10 | 0 | 3 |
 | [Type into a template's wording, or rename it](part-3-templates/legal-template/update.md) | legal-template.update | action | draft | 18 | 0 | 7 |
-| [Upload existing templates and keep them as they are](part-3-templates/legal-template/upload.md) | legal-template.upload | action | draft | 34 | 2 | 2 |
+| [Upload existing templates and keep them as they are](part-3-templates/legal-template/upload.md) | legal-template.upload | action | draft | 34 | 0 | 2 |
 | [Template comment thread](part-3-templates/legal-template-comment/00-about.md) | legal-template-comment | thing | draft | 7 | 0 | 3 |
 | [Start a comment thread on a template, on selected words or on the whole template](part-3-templates/legal-template-comment/add.md) | legal-template-comment.add | action | draft | 10 | 0 | 6 |
 | [Delete a comment thread on a template](part-3-templates/legal-template-comment/delete.md) | legal-template-comment.delete | action | draft | 4 | 0 | 2 |
 | [Reopen a resolved comment thread on a template](part-3-templates/legal-template-comment/reopen.md) | legal-template-comment.reopen | action | draft | 1 | 0 | 0 |
 | [Reply in a template's comment thread](part-3-templates/legal-template-comment/reply.md) | legal-template-comment.reply | action | draft | 4 | 0 | 3 |
 | [Resolve a template's comment thread](part-3-templates/legal-template-comment/resolve.md) | legal-template-comment.resolve | action | draft | 2 | 0 | 1 |
-| [Template field](part-3-templates/legal-template-field/00-about.md) | legal-template-field | thing | draft | 12 | 0 | 5 |
+| [Template field](part-3-templates/legal-template-field/00-about.md) | legal-template-field | thing | draft | 13 | 0 | 5 |
 | [Add a field by typing a placeholder](part-3-templates/legal-template-field/add.md) | legal-template-field.add | action | draft | 8 | 0 | 1 |
 | [Delete one placeholder, and its field when it was the last](part-3-templates/legal-template-field/delete-placeholder.md) | legal-template-field.delete-placeholder | action | draft | 6 | 0 | 0 |
 | [Delete a field, turning its placeholders back into words](part-3-templates/legal-template-field/delete.md) | legal-template-field.delete | action | draft | 5 | 0 | 0 |
@@ -202,7 +202,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Accept a suggested change into the template's draft](part-3-templates/legal-template-suggestion/accept.md) | legal-template-suggestion.accept | action | draft | 9 | 0 | 5 |
 | [Keep a tracked change to a template as a suggested change](part-3-templates/legal-template-suggestion/create.md) | legal-template-suggestion.create | action | draft | 10 | 0 | 2 |
 | [Reject a suggested change](part-3-templates/legal-template-suggestion/reject.md) | legal-template-suggestion.reject | action | draft | 2 | 0 | 0 |
-| [Template version](part-3-templates/legal-template-version/00-about.md) | legal-template-version | thing | draft | 11 | 1 | 7 |
+| [Template version](part-3-templates/legal-template-version/00-about.md) | legal-template-version | thing | draft | 11 | 0 | 7 |
 | [Publish a template, putting its latest version in use](part-3-templates/legal-template-version/publish.md) | legal-template-version.publish | action | draft | 18 | 1 | 6 |
 
 ## part-4-requests
@@ -856,6 +856,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Word mode needs the SharePoint connection; without it templates are edited in Clavia](decisions/dec.2026-11-27.word-mode-needs-sharepoint.md) | dec.2026-11-27.word-mode-needs-sharepoint | decision | agreed | 0 | 0 | 0 |
 | [A move back to New or Intake is posted in the Slack thread, and a reason given with a move goes on the same line](decisions/dec.2026-11-28.a-move-back-to-the-queue-is-posted-with-its-reason.md) | dec.2026-11-28.a-move-back-to-the-queue-is-posted-with-its-reason | decision | agreed | 0 | 0 | 0 |
 | [Anybody who asks for an update in a request's thread gets the same one status line](decisions/dec.2026-11-28.anybody-in-the-thread-gets-the-status-line.md) | dec.2026-11-28.anybody-in-the-thread-gets-the-status-line | decision | agreed | 0 | 0 | 0 |
+| [Drafts made and the "made a draft for <counterparty>" Activity line are taken out of Templates](decisions/dec.2026-11-28.drafts-made-and-its-activity-line-are-taken-out.md) | dec.2026-11-28.drafts-made-and-its-activity-line-are-taken-out | decision | agreed | 0 | 0 | 0 |
 | [A file on legal's message goes with it on every source, Slack, Teams and the Outlook or Gmail reply](decisions/dec.2026-11-28.legals-file-goes-on-every-source.md) | dec.2026-11-28.legals-file-goes-on-every-source | decision | agreed | 0 | 0 | 0 |
 | [A file legal attaches to its message stays on that Activity line, is shown on the requester view, and is not a document of the request](decisions/dec.2026-11-28.legals-file-stays-on-its-activity-line.md) | dec.2026-11-28.legals-file-stays-on-its-activity-line | decision | agreed | 0 | 0 | 0 |
 | [Legal's message to the requester carries a file again, posted with it under "Message from <name>"](decisions/dec.2026-11-28.legals-message-carries-its-file.md) | dec.2026-11-28.legals-message-carries-its-file | decision | agreed | 0 | 0 | 0 |

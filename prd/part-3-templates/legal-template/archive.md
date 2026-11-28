@@ -139,7 +139,7 @@ cannot be accepted while the template is Archived (legal-template-suggestion.s.w
 ```rule
 id: legal-template.archive.r.drafted-documents-are-untouched
 ears: event
-uses: [legal-template.f.drafts-made]
+uses: []
 cases: [link]
 states: [legal-template.s.archived]
 status: decided
@@ -289,7 +289,7 @@ given:
 when: Roger archives "Mutual NDA (UK)"
 then:
   - the document in LR-0412 is unchanged
-  - read back: Priya opens LR-0412; its document reads as before, and the template's Drafts made still counts it
+  - read back: Priya opens LR-0412; its document reads as before
 proof: none
 ```
 

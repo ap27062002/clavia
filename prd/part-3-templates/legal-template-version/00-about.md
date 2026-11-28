@@ -315,7 +315,7 @@ proof: none
 ```
 
 #### legal-template-version.r.the-words-for-a-clavia-version · How Versions ▸ and the band show a version Clavia saved
-**The system shall** show a version saved by Clavia in Versions ▸ and on the band when it is on show in the words q.legal-template-version-words-for-a-clavia-version decides (recommended: "v6 · 27 Nov 2026 · by Clavia" in Versions ▸, with "in use" after the version in use, and the band "Viewing v6 · 27 Nov 2026 · saved by Clavia, not published" while no Publish has put it in use).
+**The system shall** show a version saved by Clavia in Versions ▸ as "v6 · 27 Nov 2026 · by Clavia", with "in use" after the version in use, and, when it is on show, the band "Viewing v6 · 27 Nov 2026 · saved by Clavia, not published" while no Publish has put it in use.
 
 ```rule
 id: legal-template-version.r.the-words-for-a-clavia-version
@@ -324,11 +324,12 @@ uses: [legal-template-version.f.made-by, legal-template-version.f.made-on, legal
 cases: [figures]
 states: []
 level: edge
-status: unknown
-decision: none
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
 questions: [q.legal-template-version-words-for-a-clavia-version]
 examples: [legal-template-version.x.versions-list-with-a-clavia-version]
 sources:
+  - pm:answers.md "in Versions ▸, with"
   - pm:request-2026-11-26-templates.md "each change Clavia makes saves a new numbered version (v5, v6…) in Versions, marked as made by Clavia; Intake keeps using the published version until Publish, which puts the latest version in use; typing by hand and Word edits stay in the draft with no new number."
   - pm:request-2026-11-26-templates.md "lists every published version and the draft:"
 ```
@@ -631,8 +632,8 @@ default_if_no_answer: "v6 · 27 Nov 2026 · by Clavia" in Versions ▸, with "in
 door: two-way
 level: edge
 who: [product]
-status: open
-answer: none
+status: answered
+answer: the recommended option, Hitansh Chandra on 2026-11-28 - pm:answers.md "after the version in use; the band"
 ```
 
 Recommended because it keeps the published line's shape, and a person can tell at a glance which

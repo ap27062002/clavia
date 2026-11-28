@@ -148,7 +148,7 @@ History types it writes, and the triggers that listen to them:
 
 ## 10. Open questions on the way
 
-- [q.legal-template-activity-store-and-keep](../part-3-templates/legal-template/00-about.md) (one-way door, open): Where are a template's Activity lines kept, what may each copy, and how long do they stay? The draft-made line names a counterparty, which may be a person. If no answer: wait.
+- [q.legal-template-activity-store-and-keep](../part-3-templates/legal-template/00-about.md) (one-way door, open): Where are a template's Activity lines kept, what may each copy, and how long do they stay? If no answer: wait.
 - [q.legal-template-set-detail-open-points](../part-3-templates/legal-template/set-detail.md) (two-way door, answered): Two people change one detail at the same moment; and a person wants to clear Jurisdiction or Language back to blank. What happens? If no answer: the later change is kept and both Activity lines are written; Jurisdiction and Language can be cleared, Type cannot.
 
 See also: [the legal-template page](../part-3-templates/legal-template/00-about.md), [points at me](../generated/points-at-me.md), [all answer pages](index.md).
