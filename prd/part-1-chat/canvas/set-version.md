@@ -57,7 +57,7 @@ sources:
   - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "setVersion(owner && i === last ? null : i)"
   - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "const latest = owner && current === last"
   - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "data-readonly={String(!latest)}"
-  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "says nothing more, as there."
+  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "says nothing more, as there"
 ```
 
 **The latest is written as "no version" rather than as the last position, but only for the owner.**
@@ -108,7 +108,7 @@ questions: []
 examples: [canvas.set-version.x.back-to-latest-and-a-restore-both-clear-it]
 proofs: []
 sources:
-  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "says nothing more, as there."
+  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "says nothing more, as there"
 ```
 
 **This is not what the canvas does now.** The playbook parity pass of 2026-10-31
@@ -132,7 +132,7 @@ questions: []
 examples: [canvas.set-version.x.a-restore-that-fails-leaves-the-older-version-on-screen]
 proofs: []
 sources:
-  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "says nothing more, as there."
+  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "says nothing more, as there"
 ```
 
 **There is no restore on the canvas any more**, so it cannot fail there. The control went on

@@ -188,7 +188,7 @@ questions: []
 examples: [skill.create-skill.x.an-empty-name]
 proofs: []
 sources:
-  - fe:clavia/settings/SkillsTab.tsx "setFailed(failureMessage(e, 'The skill was not saved. Try again.'))"
+  - fe:clavia/settings/SkillsTab.tsx "setFailed(skillFailure(e, 'The skill was not saved. Try again.'))"
 ```
 
 ## 3. Examples

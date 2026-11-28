@@ -322,7 +322,7 @@ DELETE, Share SHARE and the Comments box COMMENT
 (`fe:data/chatShare.ts "return { canSend: may('CREATE'), canComment: may('COMMENT'), canEdit: may('EDIT'), canDelete: may('DELETE'), canShare: may('SHARE') }"`),
 so a Commenter reads and comments and does nothing else. A link to a chat the platform will not show
 the person opens a new chat, with no message
-(`fe:clavia/chat/CaseChatHeader.tsx "if (denied) navigate('/', { replace: true })"`). The header's
+(`fe:clavia/chat/CaseChatHeader.tsx "else if (denied && !waiting) navigate('/', { replace: true })"`). The header's
 presence element is still empty (q.chat-presence-is-empty).
 
 **A template's conversation is read by others the starter never shared it with.** The Templates

@@ -88,7 +88,7 @@ examples: [skill.edit-skill.x.deleted-in-another-tab]
 proofs: []
 sources:
   - be:entities/WORKFLOW_DEFINITION/6afb046bd2aaf318a5db7891_5.json "That skill is gone. It may have been deleted."
-  - fe:clavia/settings/SkillsTab.tsx "setFailed(failureMessage(e, 'The skill was not saved. Try again.'))"
+  - fe:clavia/settings/SkillsTab.tsx "setFailed(skillFailure(e, 'The skill was not saved. Try again.'))"
 ```
 
 ## 3. Examples
