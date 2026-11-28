@@ -10,3 +10,10 @@ export function leadButton(open: Pick<OpenArtifact, 'page' | 'fromList'>): LeadB
   if (open.page) return open.fromList ? { label: 'Back', icon: 'back' } : { label: 'Home', icon: 'home' }
   return open.fromList ? { label: 'Back to Playbooks', icon: 'back' } : null
 }
+
+/** Where closing a playbook goes, as its header's Close does (canvas.close.r.a-canvas-opened-from-a-list-closes-back-to-the-list):
+ *  the list that opened it, the start for a link page opened by its link, nowhere for one beside a chat. */
+export function closeTo(open: Pick<OpenArtifact, 'page' | 'fromList'>): string | null {
+  if (open.page) return open.fromList ? '/playbooks' : '/'
+  return open.fromList ? '/playbooks' : null
+}

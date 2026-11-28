@@ -789,19 +789,19 @@ export default function PlaybookArtifactLive({ entityId: playbookKey }: { entity
   // nothing of the playbook shows until it is known whether this person may see it: drawn
   // while their chat rights load, a playbook they may not see flashed before the block
   if (playbook && (me.loading || (row && chat.loading))) {
-    return <PlaybookOpening>Opening the playbook…</PlaybookOpening>
+    return <PlaybookOpening closable>Opening the playbook…</PlaybookOpening>
   }
   if (playbook && row && !canSee(row, { userId: me.userId, admin: isLegalAdmin(me), chat: chat.rights })) {
     return <ArtifactBlocked kind="access" />
   }
   if (playbook && me.loading) {
-    return <PlaybookOpening>Opening the playbook…</PlaybookOpening>
+    return <PlaybookOpening closable>Opening the playbook…</PlaybookOpening>
   }
   if (playbook) {
     return <PlaybookArtifact key={playbookKey} pb={playbook} editor={editor} />
   }
   if (!playbookIsGone({ loading, row })) {
-    return <PlaybookOpening>Opening the playbook…</PlaybookOpening>
+    return <PlaybookOpening closable>Opening the playbook…</PlaybookOpening>
   }
   return <div className="pbv-gone">This playbook no longer exists.</div>
 }

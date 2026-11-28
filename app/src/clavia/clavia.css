@@ -6272,6 +6272,8 @@ button.pbp-scope:hover { background: var(--cv-hover); }
    fade-in, which replayed at each hand-over and blinked (Slack, 20 Nov: "flickering") */
 .deck-view.pbv-opening, .deck-view[data-in="none"] { animation: none; }
 .pbv-opening .deck-top { min-height: 51px; }
+/* its Close (LB-1167) sits at the header's end, where the loaded header's Close is */
+.pbv-opening .deck-top-actions { margin-left: auto; }
 .pbv-sk-mark { flex: none; width: 22px; height: 22px; border-radius: 6px; }
 .pbv-sk-name { width: 220px; max-width: 40%; height: 12px; }
 .pbv-sk-head { width: 38%; margin: 4px 0 18px 10px; height: 8px; }

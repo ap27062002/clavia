@@ -1,0 +1,20 @@
+[
+ {
+  "id": "rule-differs:canvas.close.k.input-while-busy.opening-frame-close",
+  "kind": "rule-differs",
+  "book_id": "canvas.close.k.input-while-busy",
+  "part": "part-1-chat",
+  "target_says": "nothing blocks the close while one runs and nothing needs to",
+  "code_does": "while a playbook opened from the Playbooks list still reads, the canvas draws only its opening frame, whose header holds two grey bars and no button, so it cannot be closed until the read ends (over 15 s on a slow line) (Atlas LB-1167, QA run 2026-11-28)",
+  "source": "fe:clavia/playbooks/PlaybookOpening.tsx \"export default function PlaybookOpening({ children\"",
+  "severity": "normal",
+  "slice": "slice.playbook-opening-close",
+  "feature": "feat.chat-canvas.scope.the-frame",
+  "level": "",
+  "status": "confirmed",
+  "reason": "read on origin/main 2026-11-28: PlaybookOpening draws a header of span.pbv-sk-mark and span.pbv-sk-name only; the Close and Back to Playbooks buttons are drawn by PlaybookArtifact once the playbook is read",
+  "found_by": "lb-qa-run 2026-11-28 (qa.access.chat-canvas.close-works-during-a-slow-read)",
+  "hint": "",
+  "keep_near": ""
+ }
+]
