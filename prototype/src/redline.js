@@ -126,7 +126,12 @@ function rdTurn(prompt, ask) {
     thread.messages.push(m);
     paintThread();
 
-    const P = (typeof PACE !== 'undefined' && PACE) || { lead: 420, working: 900, settle: 240, answer: 420 };
+    /* Its own pace, not the house one. PACE puts twenty seconds between
+       the ask and the answer, which reads as considered when you are
+       watching one turn and as a hang when you are walking somebody
+       through six. Each step still lands on its own, long enough to
+       read; the whole thing is about seven seconds. */
+    const P = { lead: 460, working: 1150, settle: 330, answer: 620 };
     const steps = [
       { source: 'internal', query: `Read ${doc}`, count: n ? `${n.clauses} clauses` : 'read' },
       { source: 'think', query: `Matched its clauses to the ${pb.name} playbook`,

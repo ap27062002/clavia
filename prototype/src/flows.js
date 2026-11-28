@@ -134,11 +134,13 @@ function flowsMenu(anchor) {
      lives and there is never room below it */
   const r = anchor.getBoundingClientRect();
   /* tall enough to read, never the whole window: a menu that runs edge
-     to edge stops looking like a menu */
+     to edge stops looking like a menu. It hangs down from the control,
+     which sits at the top of the rail, and is pinned to a place that
+     fits if the window is short. */
   const h2 = Math.min(menu.offsetHeight, innerHeight - 28, 560);
   menu.style.maxHeight = h2 + 'px';
   menu.style.left = Math.round(r.left) + 'px';
-  menu.style.top = Math.round(Math.max(14, r.top - h2 - 8)) + 'px';
+  menu.style.top = Math.round(Math.min(r.bottom + 6, innerHeight - 14 - h2)) + 'px';
 
   menu.addEventListener('click', (e) => e.stopPropagation());
   setTimeout(() => {

@@ -642,21 +642,26 @@
 @media (prefers-reduced-motion: reduce) { .rb { animation: none; } }
 
 /* ── every flow, in one list ─────────────────────────────────────
-   A demo aid above your own name in the rail. It is the one thing in
-   the rail that is not the product, so it is drawn quieter than
-   anything that is: no fill, the rail's own faint text, and a mark
-   that reads as a map rather than as a feature. */
+   At the top of the rail, above everything it navigates to. It was
+   drawn to recede — down by the account row, in the rail's faintest
+   grey — and the result was a control nobody could find, which is the
+   one thing a way-in to every flow must not be. So: outlined, full
+   strength, and first. The dashes say it is scaffolding rather than
+   product, without making it quiet. */
 .flows-btn {
-  width: 100%; appearance: none; background: 0; border: 0; cursor: pointer;
+  width: 100%; appearance: none; cursor: pointer;
   display: flex; align-items: center; gap: 9px;
-  padding: 7px 10px; margin: 0 0 2px; border-radius: 9px;
-  font: inherit; font-size: 12.6px; color: var(--rail-text-faint, rgba(255,255,255,.44));
-  transition: background .14s var(--ease), color .14s var(--ease);
+  padding: 8px 10px; margin: 0 0 10px; border-radius: 10px;
+  border: 1px dashed rgba(255,255,255,.28);
+  background: rgba(255,255,255,.06);
+  font: inherit; font-size: 13px; font-weight: 500;
+  color: rgba(255,255,255,.9);
+  transition: background .14s var(--ease), border-color .14s var(--ease);
 }
-.flows-btn:hover { background: rgba(255,255,255,.06); color: rgba(255,255,255,.78); }
-.flows-ic { width: 16px; height: 16px; flex: none; }
+.flows-btn:hover { background: rgba(255,255,255,.13); border-color: rgba(255,255,255,.46); }
+.flows-ic { width: 17px; height: 17px; flex: none; opacity: .9; }
 .flows-t { flex: 1; text-align: left; }
-.flows-btn .caret { opacity: .55; }
+.flows-btn .caret { opacity: .7; }
 
 .flows-menu {
   position: fixed; z-index: 90; width: 310px; padding: 6px;
