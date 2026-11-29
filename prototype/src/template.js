@@ -339,6 +339,71 @@ function tpGuesses(f, who) {
   return out.slice(0, 3);
 }
 
+/* ── the draft, against our own ladder ───────────────────────────
+   The last thing a junior does before handing a draft over is read
+   it against what we said we wanted. It costs nothing: the ladder
+   already holds, for every clause, where we open and what we will
+   not sign.
+
+   And it is where the values that came from outside get caught. A
+   number from the deal desk's spreadsheet or a sales person's
+   email is not a position we took — nobody checked it against the
+   playbook when they typed it, and by the time it is in the draft
+   it looks exactly like one we chose. So each one is read against
+   the rung it belongs to, and anything short of our position is
+   said before the document is handed over rather than discovered
+   in the negotiation.
+
+   What it must not do is change anything. It is a reading of our
+   own draft, not a second draft.
+------------------------------------------------------------------ */
+const TP_RUNG = {
+  term_years: 'term of confidentiality',
+  term: 'term and renewal',
+  annual_fee: 'fees and payment',
+  governing_law: 'governing law',
+  purpose: 'use restrictions',
+};
+
+function tpCheck(tpl, vals, srcs) {
+  const pbs = typeof rdPlaybooks === 'function' ? rdPlaybooks() : [];
+  /* the ladder written for this kind of paper */
+  const want = String(tpl.kind || '') + ' ' + String(tpl.name || '');
+  const pb = pbs.find(b => new RegExp(b.name.split(/\s+/)[0], 'i').test(want))
+    || pbs.find(b => /nda/i.test(want) && b.id === 'nda')
+    || pbs[0];
+  if (!pb) return null;
+  const out = { pb, below: [], checked: 0, outside: [] };
+  for (const f of (tpl.fields || [])) {
+    const topic = TP_RUNG[f.key];
+    if (!topic || !vals[f.key]) continue;
+    const rung = (pb.clauses || []).find(c => String(c.topic || '').toLowerCase() === topic);
+    if (!rung || !rung.preferred) continue;
+    out.checked += 1;
+    /* a number we can read is compared; anything else is reported
+       as a value the ladder has a view on rather than judged */
+    /* contracts write their numbers in words as often as in
+       digits, and a check that only reads digits passes "two
+       years" against a three-year position without a murmur */
+    const WORDS = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7,
+      eight: 8, nine: 9, ten: 10, twelve: 12, eighteen: 18, twenty: 20, thirty: 30,
+      forty: 40, sixty: 60, ninety: 90 };
+    const n = (t) => {
+      const str = String(t).toLowerCase();
+      const d = str.match(/\b(\d+(?:\.\d+)?)\b/);
+      if (d) return +d[1];
+      const w = Object.keys(WORDS).find(k => new RegExp('\\b' + k + '\\b').test(str));
+      return w ? WORDS[w] : null;
+    };
+    const got = n(vals[f.key]), ours = n(rung.preferred);
+    if (got != null && ours != null && got < ours) {
+      out.below.push({ f, got: vals[f.key], ours: rung.preferred, topic: rung.topic,
+        src: srcs?.[f.key] || null });
+    }
+  }
+  return out;
+}
+
 function tpMakeDoc(ask, tpl, vals) {
   /* the counterparty can arrive in the sentence or in the values
      file; either way the document is named after them rather than
@@ -385,6 +450,20 @@ function tpMakeDoc(ask, tpl, vals) {
       : `Drafted from ${tpl.name}, with every field answered. Nothing is sent, and nothing `
         + 'is signed.';
     m.text += note;
+    /* read against our own ladder before it is handed over */
+    const chk = tpCheck(tpl, vals, ask.srcs);
+    if (chk && chk.checked) {
+      m.text += chk.below.length
+        ? ` Read against the ${chk.pb.name} playbook: `
+          /* the ladder's wording is a paragraph; what belongs in a
+             sentence is the part that differs */
+          + chk.below.map(b => `${b.topic.toLowerCase()} is ${b.got} and our position is `
+            + `${String(b.ours).split(/[,.]/)[0].toLowerCase().trim()}`
+            + (b.src ? `, which came from ${b.src} rather than from us` : '')).join('; ')
+          + '. The draft is left as it is \u2014 moving it is your call.'
+        : ` Read against the ${chk.pb.name} playbook: nothing in the draft sits below our `
+          + 'position.';
+    }
     m.artifact = id;
     /* the same offer the redline journey makes, for the same reason */
     if (who) m.fileTo = { doc: `${who} — ${tpl.name}`, pb: null };
@@ -642,14 +721,43 @@ const TP_VALUE_FILES = {
     ['Opportunity ID', 'OPP-44817'],
   ],
 };
-const tpValuesOf = (name) => TP_VALUE_FILES[name]
+/* ── and the ones that arrive in a sentence ──────────────────────
+   More often than a spreadsheet: sales writes the details in the
+   body of an email. The job is the same with one difference that
+   matters — a spreadsheet's cell is a value, and a sentence is a
+   value somebody wrote in passing. "Should be about 24 months" is
+   not 24 months.
+
+   So each value read out of prose carries the sentence it came
+   from, and the pairing shows it. The lawyer is not checking the
+   reading; they are checking whether the sales person meant it.
+------------------------------------------------------------------ */
+const TP_EMAILS = {
+  'Re: Northwind — details for the NDA': [
+    ['Customer', 'Northwind Traders', 'Deal is with Northwind Traders (the Seattle one, not Northwind Ltd).'],
+    ['Registered office', '200 Lakeside Drive, Seattle WA, United States',
+      'Their office is 200 Lakeside Drive, Seattle WA.'],
+    ['Start date', '1 January 2027', 'They want it to start 1 Jan.'],
+    ['Purpose', 'evaluating a data analytics partnership',
+      'It is for the data analytics partnership we talked about.'],
+    ['Confidentiality', 'two years', 'Two years on confidentiality should be fine.'],
+    ['Term', '24 months', 'Term should be about 24 months I think.'],
+    ['Signed by', 'their VP Legal, Dana Whitfield', 'Dana Whitfield (VP Legal) signs on their side.'],
+  ],
+};
+const tpIsEmail = (n) => /^(re|fwd):/i.test(String(n));
+const tpValuesOf = (name) => TP_EMAILS[name] || TP_VALUE_FILES[name]
   || TP_VALUE_FILES['Northwind — deal sheet.xlsx'];
 
 const TP_VALUE_FILE = /\.(xlsx?|csv|numbers|docx?|pdf)$/i;
 /* a file of values is not a template: a sheet never is, and a
    document is only one when the ask says so */
 const tpLooksLikeValues = (n) => /\.(xlsx?|csv|numbers)$/i.test(String(n))
-  || /deal sheet|term sheet|values|fields|intake form|filled|completed form/i.test(String(n));
+  || /deal sheet|term sheet|values|fields|intake form|filled|completed form/i.test(String(n))
+  /* an email carries the details far more often than it carries a
+     template, so that is the reading unless the subject says
+     otherwise */
+  || (tpIsEmail(n) && !/template|precedent|\bform\b|standard/i.test(String(n)));
 
 /* The deal desk's words for our fields. This is a word list, and
    the skill is explicit about what a word list may do: raise a
@@ -684,7 +792,7 @@ function tpSynScore(label, f) {
 function tpPairValues(tpl, rows) {
   const fields = (tpl.fields || []);
   const used = new Set();
-  const pairs = rows.map(([label, value]) => {
+  const pairs = rows.map(([label, value, quote]) => {
     let best = null, score = 0;
     for (const f of fields) {
       if (used.has(f.key)) continue;
@@ -695,7 +803,7 @@ function tpPairValues(tpl, rows) {
       if (s > score) { score = s; best = f; }
     }
     if (best && score >= .6) used.add(best.key);
-    return { label, value, f: score >= .6 ? best : null, sure: score };
+    return { label, value, quote, f: score >= .6 ? best : null, sure: score };
   });
   const missing = fields.filter(f => !used.has(f.key));
   return { pairs, missing };
@@ -741,7 +849,12 @@ function renderVals(a) {
       return h('div', { class: 'rd-map-row mp-wide' + (p.f ? '' : ' is-none')
           + (p.fixed ? ' is-fixed' : '') },
         h('span', { class: 'rd-map-rung mp-sent' }, p.label,
-          h('span', { class: 'mp-why mp-why-q' }, '“' + p.value + '”')),
+          h('span', { class: 'mp-why mp-why-q' }, '“' + p.value + '”'),
+          /* where it came from, when it came out of a sentence: the
+             lawyer is not checking my reading, they are checking
+             whether the sales person meant it */
+          p.quote ? h('span', { class: 'mp-why' + (p.hedged ? '' : ' mp-why-q') },
+            (p.hedged ? 'hedged — they wrote: “' : 'they wrote: “') + p.quote + '”') : null),
         h('span', { class: 'rd-map-arrow', 'aria-hidden': 'true' }, '→'),
         pick);
     })));
@@ -779,6 +892,14 @@ function renderVals(a) {
 function tpFromValues(ask, tpl, file) {
   const rows = tpValuesOf(file);
   const { pairs, missing } = tpPairValues(tpl, rows);
+  /* "should be about 24 months" is not 24 months. A hedge in the
+     sentence it came from makes it a proposal, and a proposal is
+     shown as one rather than typed into a contract. */
+  for (const p of pairs) {
+    if (p.quote && /\b(about|around|roughly|i think|probably|should be|maybe|ish)\b/i.test(p.quote)) {
+      p.hedged = true;
+    }
+  }
   rdSteps([
     { source: 'internal', query: `Read ${file}`, count: `${rows.length} values` },
     { source: 'think', query: `Matched them to the ${tpl.name} fields`,
@@ -796,8 +917,9 @@ function tpFromValues(ask, tpl, file) {
       sub: `${rows.length} values · ${tpl.name}`,
       file, tplName: tpl.name, fields: tpl.fields || [], pairs, missing,
       onSettle: (out) => {
-        const vals = {};
-        for (const p of out) if (p.f) vals[p.f.key] = p.value;
+        const vals = {}; const srcs = {};
+        for (const p of out) if (p.f) { vals[p.f.key] = p.value; srcs[p.f.key] = file; }
+        ask = { ...ask, srcs };
         const known = tpKnown(tpl, tpWho(ask.prompt) || vals.counterparty);
         for (const k of Object.keys(known.out)) if (!vals[k]) vals[k] = known.out[k];
         const left = (tpl.fields || []).filter(f => !vals[f.key]);
