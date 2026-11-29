@@ -338,6 +338,25 @@ function emCiteCard(c) {
       h('p', { class: 'rd-hov-x' }, c.x.what + ' \u2014 so ' + c.x.use),
       h('p', { class: 'rd-hov-c rd-hov-gap' }, 'None of this is said to them.'));
   }
+  /* a drafted field: what went in, and what put it there */
+  if (c.kind === 'prov') {
+    return h('div', {},
+      h('p', { class: 'rd-hov-t' }, c.f.label),
+      h('p', { class: 'rd-hov-c' },
+        h('span', { class: 'rd-hov-k' }, 'Filled with'), String(c.v)),
+      c.p?.quote ? h('div', { class: 'rd-hov-p' },
+        h('span', { class: 'rd-hov-h' }, c.p.file || 'they wrote'),
+        h('span', { class: 'rd-hov-v' }, c.p.quote)) : null,
+      c.p?.how === 'you' ? h('p', { class: 'rd-hov-x' }, 'You chose this when I asked.')
+        : c.why ? h('p', { class: 'rd-hov-x' }, c.why) : null);
+  }
+  if (c.kind === 'tpl') {
+    return h('div', {},
+      h('p', { class: 'rd-hov-t' }, c.tpl.name),
+      c.tpl.description ? h('p', { class: 'rd-hov-x' }, c.tpl.description) : null,
+      h('p', { class: 'rd-hov-c rd-hov-gap' },
+        `${(c.tpl.fields || []).length} fields \u00b7 ${c.tpl.status || 'live'}`));
+  }
   if (c.kind === 'req') {
     return h('div', {},
       h('p', { class: 'rd-hov-t' }, `${c.r.id} \u00b7 ${c.r.title}`),

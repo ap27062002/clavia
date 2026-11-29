@@ -245,6 +245,106 @@ function rdInferColumns(name) {
   });
 }
 
+/* ── the answer as points, not as a paragraph ────────────────────
+   The account had grown into six sentences of counts, holds,
+   doubts and knock-ons, and a lawyer reads the first two and
+   skims the rest \u2014 which is where the knock-on was. A paragraph
+   is the wrong shape for findings: findings are a list, and a
+   list is read.
+
+   Four headings, in the order a lawyer would want them:
+
+     Changed      what moved, and to which position
+     Red flags    what we do not sign, called that
+     Left alone   what we deliberately did not touch, so it reads
+                  as a decision rather than an omission
+     Worth knowing  knock-ons and doubts, where they cannot be
+                  mistaken for findings
+
+   Every line names its clause and its rung, and both carry their
+   citation: the one question a marked clause raises is "says
+   who", and the answer is one hover away.
+------------------------------------------------------------------ */
+function rdSayPoints(doc, pb, F, skip) {
+  if (!F) return { text: rdSay(doc, pb, F, skip), cites: [] };
+  const cites = [];
+  const cite = (c) => { cites.push(c); return `[${cites.length}]`; };
+  const rungOf = (c) => (pb.clauses || []).find(r =>
+    rdNorm(r.topic) === rdNorm(c.topic || c.heading || ''));
+  /* the clause's name without its number: the number is in the
+     chip beside it, and "5. Termination §5" is the same thing
+     said twice */
+  const nm = (c) => String(c.heading || 'Clause ' + c.n).replace(/^\d+\.\s*/, '');
+  const cl = (c) => nm(c) + cite({ kind: 'clause', c,
+    title: c.heading || 'Clause ' + c.n,
+    label: (String(c.heading || '').match(/^(\d+)\./) || [])[1]
+      ? '\u00a7' + (String(c.heading).match(/^(\d+)\./) || [])[1] : 'clause',
+    source: 'internal' });
+  const rg = (c) => {
+    const r = rungOf(c);
+    if (!r) return '';
+    return cite({ kind: 'rung', pbId: pb.id, topic: r.topic,
+      title: `${pb.name} \u00b7 ${r.topic}`, label: 'rung', source: 'playbook' });
+  };
+
+  const must = (F.must || []).filter(c => !skip?.has(c.n));
+  const hard = must.filter(c => c.status === 'unacceptable');
+  const soft = must.filter(c => c.status !== 'unacceptable');
+  const could = F.could || [];
+  const won = (F.held || []).filter(x => x.won);
+  const atPos = (F.held || []).filter(x => x.why === RD_HELD.preferred);
+  const off = (F.held || []).filter(x => x.why === RD_HELD.none);
+  const push = F.push === 'preferred' ? 'our starting position'
+    : F.push === 'walkaway' ? 'the least that clears our red line' : 'our fallback';
+
+  const out = [];
+  out.push(`Marked up against the ${pb.name}${cite({ kind: 'pb', pbId: pb.id,
+    title: pb.name, label: 'playbook', source: 'playbook' })}, drafted to ${push}. `
+    + `${must.length} ${must.length === 1 ? 'clause' : 'clauses'} changed`
+    + (hard.length ? `, ${hard.length} of them things we do not sign` : '') + '.');
+
+  if (soft.length || hard.length) {
+    out.push('**Changed**');
+    out.push((hard.length ? hard : []).concat(soft).slice(0, 6).map(c => {
+      const r = rungOf(c);
+      return `- ${cl(c)} \u2014 ${c.status === 'unacceptable' ? 'past what we accept'
+        : 'below where we open'}; drafted to our position${rg(c)}`;
+    }).join('\n'));
+  }
+  if (hard.length) {
+    out.push('**Red flags**');
+    out.push(hard.slice(0, 4).map(c => {
+      const r = rungOf(c);
+      return `- ${cl(c)} \u2014 ${r?.walkaway
+        ? String(r.walkaway).replace(/\.$/, '').toLowerCase() : 'we do not sign this'}`
+        + `${rg(c)}`;
+    }).join('\n'));
+  }
+  const left = [];
+  for (const x of won) left.push(`- ${cl(x.c)} \u2014 better than our position, left exactly as it is`);
+  for (const x of atPos.slice(0, 3)) left.push(`- ${cl(x.c)} \u2014 already where we would have it`);
+  if (could.length) left.push(`- ${could.length} within what we would accept, noted rather than changed`);
+  if (off.length) left.push(`- ${off.length} the playbook has no view on`);
+  if (left.length) { out.push('**Left as it is**'); out.push(left.join('\n')); }
+
+  const know = [];
+  for (const r of (F.ripples || []).slice(0, 3)) {
+    know.push(`- ${r.heading || 'clause ' + r.n} moves with ${r.onHeading} \u2014 flagged, `
+      + 'not touched');
+  }
+  for (const u of (F.unsure || []).slice(0, 3)) {
+    know.push(`- ${u.heading || u.c?.heading || 'one clause'} \u2014 ${u.why
+      || 'I could not place it with confidence'}`);
+  }
+  for (const c of (F.cuts || []).slice(0, 2)) {
+    know.push(`- ${cl(c.c)} \u2014 they struck something out of it; the words are back in, `
+      + `as a proposal${rg(c.c)}`);
+  }
+  if (know.length) { out.push('**Worth knowing**'); out.push(know.join('\n')); }
+
+  return { text: out.join('\n\n'), cites };
+}
+
 /* ── saying where each claim comes from ──────────────────────────
    The account names clauses and rungs in the middle of sentences:
    "6 clauses sit below our starting position", "10. Indemnification
@@ -5005,7 +5105,8 @@ function rdTurn(prompt, ask) {
         : '';
       const kept = skip ? skip.size : 0;
       if (F) F.cuts = rdCuts(F, pb);
-      const said = rdSay(doc, pb, F, skip) + gapSay
+      const pts = rdSayPoints(doc, pb, F, skip);
+      const said = pts.text + '\n\n' + gapSay.trim()
         + (kept ? ` ${kept === 1 ? 'One clause is' : kept + ' clauses are'} left as the `
             + 'earlier pass settled it, as you asked.' : '')
         + (rules.length ? ` It sets ${rules.length === 1
@@ -5016,9 +5117,15 @@ function rdTurn(prompt, ask) {
            an offer in words and a button, not a quiet write */
         + (pb.adhoc ? ` This ladder came out of \u201c${pb.file}\u201d \u2014 it is not one of your `
             + 'playbooks yet.' : '');
-      /* every clause and rung it names, sourced where it is named */
-      const cited = rdCiteUp(said, pb, F);
-      m.text = cited.text; m.cites = cited.cites;
+      /* the points already carry their own citations; anything the
+         tail sentences name is sourced on top of them */
+      const tail = rdCiteUp(said.slice(pts.text.length), pb, F);
+      m.text = pts.text + tail.text;
+      m.cites = [...pts.cites, ...tail.cites.map(c => c)];
+      /* the tail's [n] are numbered from 1, so they are shifted to
+         sit after the points' own */
+      let k = pts.cites.length;
+      m.text = pts.text + tail.text.replace(/\[(\d+)\]/g, (_, d) => `[${+d + k}]`);
       if (pb.adhoc) m.keepPb = pb;
       /* and the offer to put it where the rest of the work is. An
          offer, in words, after the work \u2014 never a quiet write (D4) */

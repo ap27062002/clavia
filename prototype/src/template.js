@@ -116,6 +116,9 @@ const TP_OURS = {
 };
 
 function tpKnown(tpl, who) {
+  /* provenance travels with the value from here on: a filled field
+     with no source is a field somebody has to check by hand, and
+     checking it by hand is the thing this was meant to save */
   const out = {}, why = {};
   const facts = who ? rdFacts(who) : null;
   for (const f of (tpl.fields || [])) {
@@ -296,7 +299,11 @@ function tpAsk(ask, tpl, vals, unknown, n) {
     note: (i) => i < guesses.length ? `${f.label}: ${guesses[i].v}.`
       : `${f.label} left blank, and marked.`,
     onPick: (i) => {
-      if (i < guesses.length) vals[f.key] = guesses[i].v;
+      if (i < guesses.length) {
+        vals[f.key] = guesses[i].v;
+        ask.prov = { ...(ask.prov || {}),
+          [f.key]: { how: 'you', why: guesses[i].why } };
+      }
       tpAsk(ask, tpl, vals, unknown, n + 1);
     },
   });
@@ -469,14 +476,49 @@ function tpMakeDoc(ask, tpl, vals) {
     const note = raise.length
       ? ' What I would put in front of you: ' + raise.join('; ') + '.'
       : '';
-    m.text = blanks.length
-      ? `Drafted from ${tpl.name}. ${blanks.length} ${blanks.length === 1 ? 'field is' : 'fields are'} `
-        + `still blank — ${blanks.map(b => b.label.toLowerCase()).join(', ')} — and `
-        + `${blanks.length === 1 ? 'it is' : 'they are'} marked in the text rather than `
-        + 'filled with something plausible. Nothing is sent, and nothing is signed.'
-      : `Drafted from ${tpl.name}, with every field answered. Nothing is sent, and nothing `
-        + 'is signed.';
-    m.text += note;
+    /* ── the answer as points ──────────────────────────────────
+       What was filled, with what, and from where. A paragraph of
+       that is unreadable and unauditable at once, and the source
+       is the half that matters: "Counterparty: Northwind Traders"
+       is a fact, and "from the deal sheet" is the reason anybody
+       should believe it. */
+    const cites = [];
+    const cite = (c) => { cites.push(c); return `[${cites.length}]`; };
+    const prov = ask.prov || {};
+    /* why each of the record-filled ones was filled that way: the
+       same reading tpDraft did, which is cheap and keeps the two
+       from ever disagreeing */
+    const { why } = tpKnown(tpl, who);
+    const SRC = {
+      file: (pr) => `from ${pr.file}`,
+      you: () => 'you said so',
+    };
+    const filled = (tpl.fields || []).filter(f => vals[f.key]);
+    const out = [];
+    out.push(`Drafted from ${tpl.name}${cite({ kind: 'tpl', tpl, title: tpl.name,
+      label: 'template', source: 'internal' })}. `
+      + `${filled.length} of ${(tpl.fields || []).length} fields filled`
+      + (blanks.length ? `, ${blanks.length} left open` : '') + '.');
+    if (filled.length) {
+      out.push('**Filled**');
+      out.push(filled.slice(0, 7).map(f => {
+        const pr = prov[f.key] || {};
+        const how = (SRC[pr.how] ? SRC[pr.how](pr) : (why[f.key] || 'from the record'));
+        return `- ${f.label}: ${vals[f.key]} \u2014 ${how}`
+          + cite({ kind: 'prov', f, v: vals[f.key], p: pr, why: why[f.key],
+              title: `${f.label} \u00b7 ${how}`,
+              label: pr.how === 'file' ? 'file' : pr.how === 'you' ? 'you' : 'record',
+              source: pr.how === 'file' ? 'outlook' : 'internal' });
+      }).join('\n'));
+    }
+    if (blanks.length) {
+      out.push('**Left open**');
+      out.push(blanks.map(b2 => `- ${b2.label} \u2014 nothing in the record answers it, and `
+        + 'a plausible value here is worse than an obvious gap').join('\n'));
+    }
+    m.cites = cites;
+    m.text = out.join('\n\n') + '\n\n'
+      + ('Nothing is sent, and nothing is signed.' + note).trim();
     /* read against our own ladder before it is handed over */
     const chk = tpCheck(tpl, vals, ask.srcs);
     if (chk && chk.checked) {
@@ -1043,9 +1085,12 @@ function tpFromValues(ask, tpl, file) {
       sub: `${rows.length} values · ${tpl.name}`,
       file, tplName: tpl.name, fields: tpl.fields || [], pairs, missing,
       onSettle: (out) => {
-        const vals = {}; const srcs = {};
-        for (const p of out) if (p.f) { vals[p.f.key] = p.value; srcs[p.f.key] = file; }
-        ask = { ...ask, srcs };
+        const vals = {}; const srcs = {}; const prov = {};
+        for (const p of out) if (p.f) {
+          vals[p.f.key] = p.value; srcs[p.f.key] = file;
+          prov[p.f.key] = { how: 'file', file, quote: p.quote, label: p.label };
+        }
+        ask = { ...ask, srcs, prov };
         const known = tpKnown(tpl, tpWho(ask.prompt) || vals.counterparty);
         for (const k of Object.keys(known.out)) if (!vals[k]) vals[k] = known.out[k];
         const left = (tpl.fields || []).filter(f => !vals[f.key]);
