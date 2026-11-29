@@ -311,16 +311,46 @@ function wkToday(ask) {
     { source: 'think', query: 'Sorted them by what goes wrong if nobody touches it today',
       count: `${mine.filter(r => days(r) <= 0).length} cannot wait` },
   ], (m) => {
-    const late = mine.filter(r => days(r) < 0).length;
-    m.text = late
-      ? `${late} ${late === 1 ? 'request is' : 'requests are'} already past the date they `
-        + 'were promised. Those are first; the rest is in the order it will become that.'
-      : 'Nothing is overdue. The page is in the order things will become urgent, which is '
-        + 'not the order they arrived.';
-    m.artifact = wkTodayArtifact(rows, mine, days);
+    /* ── your own queue is an answer ──────────────────────────
+       A page of my own day is a page I read once and never open
+       again, and by tomorrow it is wrong. The list goes in the
+       chat; the dashboard is offered for the case somebody else
+       is reading it, or it is being kept open. */
+    const late = mine.filter(r => days(r) < 0);
+    const now = mine.filter(r => days(r) === 0);
+    const wait = mine.filter(r => r.status === 'waiting' && days(r) > 0);
+    const soon = mine.filter(r => days(r) > 0 && r.status !== 'waiting')
+      .sort((a, b) => days(a) - days(b));
+    const cites = [];
+    const cite = (r) => { cites.push({ kind: 'req', r, title: `${r.id} \u00b7 ${r.title}`,
+      label: r.id, source: 'internal' }); return `[${cites.length}]`; };
+    const line = (r) => `${r.title}${cite(r)}`
+      + ` \u00b7 ${r.counterparty || 'no counterparty'}`
+      + (days(r) < 0 ? ` \u00b7 ${-days(r)}d late`
+        : days(r) === 0 ? ' \u00b7 today' : ` \u00b7 ${days(r)}d`)
+      + (r.urgent ? ' \u00b7 urgent' : '');
+    const out = [];
+    out.push(late.length
+      ? `${late.length} ${late.length === 1 ? 'request is' : 'requests are'} already past `
+        + 'the date they were promised. Those first; the rest in the order it will become '
+        + 'that.'
+      : 'Nothing is overdue. In the order things will become urgent, which is not the '
+        + 'order they arrived.');
+    const sec = (label, list) => {
+      if (!list.length) return;
+      out.push(`**${label}**`);
+      out.push(list.slice(0, 5).map(r => '- ' + line(r)).join('\n'));
+    };
+    sec('Past the date', late);
+    sec('Due today', now);
+    sec('Waiting on somebody else', wait);
+    sec('Coming', soon);
+    out.push('Only as complete as the intake is \u2014 what goes wrong is usually the thing '
+      + 'nobody filed.');
+    m.text = out.join('\n\n');
+    m.cites = cites;
+    m.asBoard = { rows, mine, days };
     renderBot(m); paintThread();
-    const a = ARTIFACTS[m.artifact];
-    if (a && typeof openArtifact === 'function') setTimeout(() => openArtifact(a), 320);
   });
 }
 

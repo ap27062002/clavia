@@ -3868,6 +3868,24 @@ function renderBot(m) {
     /* a template read out of somebody's file is used for this draft
        and kept only if asked */
     /* the note our own draft goes out with */
+    /* the day, as a page, for the case somebody is keeping it open */
+    if (m.asBoard) {
+      el.append(h('div', { class: 'rd-keep' },
+        h('button', {
+          class: 'btn btn--ghost', type: 'button',
+          onclick: (e) => {
+            const f = m.asBoard; m.asBoard = null;
+            e.currentTarget.closest('.rd-keep').remove();
+            const id = wkTodayArtifact(f.rows, f.mine, f.days);
+            const n = { role: 'bot', steps: [], text: 'The same day, as a page you can '
+              + 'keep open. It will be wrong tomorrow, which is the nature of it.',
+              thinking: false };
+            n.artifact = id;
+            thread.messages.push(n); paintThread();
+            setTimeout(() => openArtifact(ARTIFACTS[id]), 320);
+          },
+        }, 'As a dashboard')));
+    }
     /* an answer somebody else has to read becomes a page, and that
        is the person's call: offered in one line, never made */
     if (m.asDoc) {
