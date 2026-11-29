@@ -454,13 +454,47 @@ const RD_CONNECTORS = {
     blurb: 'Open and read files in your Dropbox.' },
   outlook: { id: 'outlook', name: 'Microsoft Outlook',
     blurb: 'Search, send, and manage emails and contacts.' },
+  slack: { id: 'slack', name: 'Slack',
+    blurb: 'Read messages and the files shared in your channels.' },
+  teams: { id: 'teams', name: 'Microsoft Teams',
+    blurb: 'Read messages and the files shared in your teams and channels.' },
 };
+
+/* ── a document somebody posted in a channel ─────────────────────
+   The most casual way a contract arrives and the one most worth
+   being careful about. A channel is not a folder: it holds six
+   versions of the same agreement, two of them from the other side,
+   one of them a draft somebody was asking a question about, and
+   they all look alike in a file list.
+
+   And the ask that brings us here is usually the vaguest one
+   anybody types \u2014 "redline the one in #contracts". So this is the
+   one place the agent confirms twice: the channel, and then the
+   document in it. Not because confirming is polite, but because
+   the cost of the wrong file here is a redline of a draft that was
+   superseded a week ago, which looks exactly like a right answer.
+------------------------------------------------------------------ */
+const RD_CHANNELS = {
+  '#contracts (Slack)': { app: 'slack', channel: '#contracts', files: [
+    { name: 'Alpen Bank — MSA (their markup).docx', who: 'Priya Raman',
+      when: 'yesterday, 16:41', text: 'Alpen came back on the MSA \u2014 can legal look?' },
+    { name: 'Alpen Bank — MSA (our draft).docx', who: 'Roger Bennett',
+      when: 'last Tuesday', text: 'Sent this over to Alpen this morning.' },
+  ] },
+  '#deal-desk (Teams)': { app: 'teams', channel: '#deal-desk', files: [
+    { name: 'Mutual NDA — firm precedent.docx', who: 'Dana Whitfield',
+      when: '2 days ago', text: 'Outside counsel\u2019s NDA form, for the Birch pilot.' },
+  ] },
+};
+const rdChannelOf = (label) => RD_CHANNELS[String(label)] || null;
 const RD_HOSTS = [
   [/sharepoint\.com|\/sites\//i, 'sharepoint'],
   [/drive\.google\.com|docs\.google\.com/i, 'gdrive'],
   [/1drv\.ms|onedrive\.live\.com|onedrive\./i, 'onedrive'],
   [/dropbox\.com/i, 'dropbox'],
   [/outlook\.(office|live)\.com|mail\.google\.com|^re:|^fwd:/i, 'outlook'],
+  [/slack\.com\/archives|\(slack\)/i, 'slack'],
+  [/teams\.microsoft\.com|\(teams\)/i, 'teams'],
 ];
 
 /* what is connected today. Seeded so the prototype shows both
@@ -470,7 +504,7 @@ function rdConnState() {
     if (typeof state === 'undefined' || !state) return {};
     if (!state.rdConn) {
       state.rdConn = { sharepoint: true, gdrive: false, onedrive: false,
-        dropbox: false, outlook: false };
+        dropbox: false, outlook: false, slack: false, teams: false };
       if (typeof save === 'function') save();
     }
     return state.rdConn;
@@ -487,6 +521,7 @@ function rdConnect(id) {
 /* is this a link rather than a file, and whose */
 function rdLinkOf(label) {
   const n = String(label || '');
+  if (rdChannelOf(n)) return RD_CONNECTORS[rdChannelOf(n).app];
   if (!/^https?:\/\//i.test(n) && !/^(re|fwd):/i.test(n)) return null;
   for (const [re, id] of RD_HOSTS) if (re.test(n)) return RD_CONNECTORS[id];
   return null;
@@ -1096,6 +1131,58 @@ function rdYardAlso(prompt, ask, then) {
   });
 }
 
+/* Two cards, in this order: the channel, then the document in it.
+   Each one carries what a person would check \u2014 who posted it, when,
+   and what they said \u2014 because "Alpen Bank — MSA.docx" is the name
+   of four files in that channel and three of them are wrong. */
+function rdConfirmChannel(ask, label, then) {
+  const ch = rdChannelOf(label);
+  if (!ch) return then({ ...ask, chanSeen: true });
+  const rest = (ask.docs || []).filter(d => d !== label);
+  const pick = (file) => then({ ...ask, chanSeen: true,
+    docs: [file.name, ...rest], doc: file.name });
+
+  const askFile = () => {
+    if (ch.files.length === 1) {
+      const f = ch.files[0];
+      return rdPick({
+        title: `Use \u201c${f.name}\u201d from ${ch.channel}?`,
+        body: `${f.who} posted it ${f.when}: \u201c${f.text}\u201d. It is the only document `
+          + 'in that channel I can see, which is not the same as it being the right one.',
+        options: [
+          { label: 'Yes, that one', note: 'Everything after this is about that document.' },
+          { label: 'No \u2014 I will attach it', note: 'Nothing is read, and nothing is assumed.' },
+        ],
+        note: (i) => i === 0 ? `Using ${f.name}.` : 'Waiting for the document.',
+        onPick: (i) => i === 0 ? pick(f) : null,
+      });
+    }
+    rdPick({
+      title: `Which document in ${ch.channel}?`,
+      body: 'More than one, and their names do not tell them apart. Who posted each and '
+        + 'what they said does.',
+      options: ch.files.map(f => ({ label: f.name,
+        note: `${f.who}, ${f.when}: \u201c${f.text}\u201d` })),
+      note: (i) => `Using ${ch.files[i].name}.`,
+      onPick: (i) => pick(ch.files[i]),
+    });
+  };
+
+  rdPick({
+    title: `Is ${ch.channel} the right place to look?`,
+    body: `${ch.app === 'slack' ? 'Slack' : 'Teams'} \u00b7 ${ch.files.length} `
+      + `document${ch.files.length === 1 ? '' : 's'} I can see there. A channel is not a `
+      + 'folder: it holds the draft, the markup and the one somebody was asking a question '
+      + 'about, and they look alike in a list.',
+    options: [
+      { label: `Yes, ${ch.channel}`, note: 'Then I will ask which document in it.' },
+      { label: 'No, somewhere else', note: 'Attach it or name the channel, and I will start there.' },
+    ],
+    note: (i) => i === 0 ? `Looking in ${ch.channel}.` : 'Waiting for where to look.',
+    onPick: (i) => i === 0 ? askFile() : null,
+  });
+}
+
 /* the yardstick's own reading, agreed before anything is compared */
 function rdShowYard(ask, then) {
   const pb = ask.pb;
@@ -1640,6 +1727,7 @@ function rdFindings(review, push) {
   out.push = push || 'fallback';
   out.missing = A.missing || [];
   out.unsure = rdUnsure(A);
+  out.cuts = [];
   out.ripples = rdRipples(out);
   out.rules = A.playbook_rules
     || ((typeof rdPlaybooks === 'function' ? rdPlaybooks() : [])
@@ -1672,6 +1760,43 @@ function rdNarrow(F, pb, fix) {
   F.noRung = M.pairs.filter(p => !p.clauses.length).map(p => p.topic);
   F.ripples = rdRipples(F);
   return F;
+}
+
+/* ── what they took out ──────────────────────────────────────────
+   The hardest change to see is the one that is not there. A clause
+   they rewrote is in front of you in a different colour; a sentence
+   they struck out of a clause we are otherwise content with reads,
+   at a glance, as a clause we are content with.
+
+   Two shapes, and both are findings:
+
+     · A whole clause gone. On our paper that is a deletion, and the
+       playbook still wants it \u2014 it goes back in, in our hand.
+     · A sentence gone from a clause that still stands. The clause
+       keeps its heading, its status is unchanged, and the thing the
+       ladder cared about has quietly left.
+
+   The second is the one tools miss, because every mechanism they
+   have is built around clauses that are present. It is reported at
+   the same weight as a rewrite, and where the ladder has a view on
+   that clause the words go back in as a proposal \u2014 never silently,
+   and never where the ladder has nothing to say.
+------------------------------------------------------------------ */
+function rdCuts(F, pb) {
+  const A = F?.A;
+  if (!A) return [];
+  const must = new Set((F.must || []).map(c => c.n));
+  const out = [];
+  for (const c of (A.clauses || [])) {
+    if (must.has(c.n)) continue;               /* already being rewritten */
+    const cut = (c.segments || []).filter(x => x[0] === 'del').map(x => x[1]).join(' ').trim();
+    if (!cut || cut.length < 12) continue;     /* a word or two is drafting, not a position */
+    const rung = (pb?.clauses || []).find(r =>
+      rdNorm(r.topic) === rdNorm(c.topic || c.heading || ''));
+    if (!rung) continue;                       /* the ladder has no view: not ours to restore */
+    out.push({ c, cut, rung });
+  }
+  return out;
 }
 
 /* ── a question, asked in the thread ─────────────────────────────
@@ -3784,7 +3909,8 @@ function rdBatch(prompt, ask) {
             + 'starting position. This came from a scan, so they are listed in a memo with '
             + 'what we would ask for, rather than marked up — and anything the scan lost '
             + 'is missing from that list rather than reported as fine.'
-          : rdSay(doc, pb, F, it.skipN)) + gap
+          : (() => { if (F) F.cuts = rdCuts(F, pb); return rdSay(doc, pb, F, it.skipN); })())
+          + gap
           + (kept ? ` ${kept === 1 ? 'One clause is' : kept + ' clauses are'} left `
               + 'where another ladder has it, as you asked.' : '');
         m.artifact = scan ? rdMemo(doc, pb, review, push, .86)
@@ -3856,6 +3982,12 @@ function rdTurn(prompt, ask) {
   if (!ask.yardAsked && (ask.docs || []).length > 1 && (ask.pbs || []).length
       && RD_YARDWORDS.test(prompt)) {
     return rdYardAlso(prompt, ask, (next) => rdTurn(prompt, next));
+  }
+  /* a channel holds more than one document, and the ask that
+     brought us here named none of them */
+  if (!ask.chanSeen) {
+    const ch = (ask.docs || []).find(d => rdChannelOf(d));
+    if (ch) return rdConfirmChannel(ask, ch, (next) => rdTurn(prompt, next));
   }
   if (ask.needs && (!ask.doc || !ask.pb)) return rdGather(prompt, ask);
   /* however it arrived, a ladder read out of a file is agreed before
@@ -4183,6 +4315,7 @@ function rdTurn(prompt, ask) {
               + 'restoration rather than a new ask.')
         : '';
       const kept = skip ? skip.size : 0;
+      if (F) F.cuts = rdCuts(F, pb);
       m.text = rdSay(doc, pb, F, skip) + gapSay
         + (kept ? ` ${kept === 1 ? 'One clause is' : kept + ' clauses are'} left as the `
             + 'earlier pass settled it, as you asked.' : '')
@@ -4361,13 +4494,49 @@ function rdDoc(doc, pb, review, push, skip) {
   const twoHands = (A?.clauses || []).some(c => (c.segments || []).some(x => x[0] !== 't'));
   const blocks = [{ t: 'meta', v: `Marked up against the ${esc(pb.name)} playbook`
     + (twoHands ? ' \u00b7 their changes in red, ours in green' : '') }];
+  /* their own changes to clauses we are replacing, so the loss can
+     be named rather than discovered */
+  const carried = [];
   for (const c of (A?.clauses || [])) {
     if (c.heading) blocks.push({ t: 'h2', v: esc(c.heading) });
-    blocks.push({ t: 'p', v: must.has(c.n) ? line(c) : esc(c.text || '') });
+    blocks.push({ t: 'p', v: must.has(c.n) ? line(c) : theirs(c) });
+    /* their own change to a clause we are replacing: said under it,
+       because our wording does not carry it and nothing else in the
+       document would tell you that */
+    if (!must.has(c.n)) continue;
+    const put = (c.segments || []).filter(x => x[0] === 'ins')
+      .map(x => x[1]).join(' ').trim();
+    if (!put) continue;
+    carried.push({ c, put });
+    blocks.push({ t: 'meta', v: `They had put \u201c${esc(put)}\u201d here. Our wording does `
+      + 'not carry it \u2014 if you want it kept, it goes back by hand.' });
   }
+  /* ── their changes survive ours ──────────────────────────────
+     The document that goes back is their document with our marks
+     on it, not our template re-imposed. Everywhere we are not
+     rewriting, their changes stand exactly as they made them.
+
+     Where we do rewrite a clause, their change to it is struck
+     along with the rest \u2014 unavoidable, because a replacement
+     replaces \u2014 and that is the one place their work can be lost
+     without anyone noticing. So it is named under the clause: what
+     they had put there, still legible, and the fact that our
+     wording does not carry it. */
+  /* a sentence struck out of a clause we are otherwise leaving
+     alone: put back as a proposal, in our hand, where the ladder
+     has a view on that clause */
+  const cuts = rdCuts(F, pb);
+  const byN = new Map(cuts.map(x => [x.c.n, x]));
+  for (const x of cuts) {
+    const at = blocks.findIndex(b => b.t === 'h2' && b.v === esc(x.c.heading));
+    if (at < 0 || !blocks[at + 1]) continue;
+    blocks[at + 1] = { t: 'p',
+      v: blocks[at + 1].v + ` <ins class="ours">${esc(x.cut)}</ins>` };
+  }
+  /* a clause they took out whole: the playbook still wants it */
   for (const m of (A?.missing || [])) {
     blocks.push({ t: 'h2', v: esc(m.heading) });
-    blocks.push({ t: 'p', v: `<ins>${esc(m.need || '')}</ins>` });
+    blocks.push({ t: 'p', v: `<ins class="ours">${esc(m.need || '')}</ins>` });
   }
   if (blocks.length === 1) blocks.push({ t: 'p', v: esc(doc) });
 
@@ -4448,6 +4617,21 @@ function rdSay(doc, pb, n, skip) {
     ? ' Drafted to our starting position, as asked.'
     : n.push === 'walkaway' ? ' Drafted only as far as clears our red line, as asked.'
     : ' Drafted to our fallback, as asked.';
+  /* the change that is not there. Said in its own sentence, never
+     folded into a count, because a deletion added to a total stops
+     being a deletion */
+  const cuts = n.cuts || [];
+  const s3b = cuts.length
+    ? ` ${cuts.length === 1 ? 'One clause I am otherwise leaving alone has had something'
+        : cuts.length + ' clauses I am otherwise leaving alone have had something'} struck `
+      + `out of ${cuts.length === 1 ? 'it' : 'them'} \u2014 `
+      + cuts.map(x => `${x.c.heading || 'clause ' + x.c.n}: \u201c`
+        + String(x.cut).slice(0, 60) + (String(x.cut).length > 60 ? '\u2026' : '') + '\u201d')
+        .join('; ')
+      + `. The ladder has a view on ${cuts.length === 1 ? 'that clause' : 'those clauses'}, `
+      + `so I have put the words back as a proposal.`
+    : '';
+
   /* what a lawyer would say last and mean most: what else moved */
   const rp = n.ripples || [];
   const s4 = rp.length
@@ -4457,5 +4641,5 @@ function rdSay(doc, pb, n, skip) {
       + `${[...new Set(rp.map(r => r.onHeading))].join('; ')}. `
       + 'I have not touched them; they are flagged where they sit.'
     : '';
-  return s1 + how + s2a + s2 + s3 + s4;
+  return s1 + how + s2a + s2 + s3 + s3b + s4;
 }

@@ -44,6 +44,17 @@ const PK_MARKS = {
   onedrive: '<svg viewBox="0 0 24 24" aria-hidden="true">'
     + '<path d="M7.9 8.4a4.6 4.6 0 0 1 8.4-1.3 3.7 3.7 0 0 1 4.3 2.6 3.3 3.3 0 0 1-.9 6.5H7.2A4.2 4.2 0 0 1 7.9 8.4z" fill="#0364B8"/>'
     + '<path d="M7.2 16.2h11.5a3.3 3.3 0 0 0 2.6-5.3 10 10 0 0 0-6.6 1.1 9 9 0 0 0-5.4-1.4 4.2 4.2 0 0 0-2.1 5.6z" fill="#28A8EA"/></svg>',
+  /* the places a document gets posted rather than sent */
+  slack: '<svg viewBox="0 0 24 24" aria-hidden="true">'
+    + '<rect x="9.4" y="2.6" width="4.1" height="11.4" rx="2" fill="#36C5F0"/>'
+    + '<rect x="2.6" y="9.9" width="11.4" height="4.1" rx="2" fill="#2EB67D"/>'
+    + '<rect x="10.5" y="10" width="4.1" height="11.4" rx="2" fill="#ECB22E"/>'
+    + '<rect x="10" y="10" width="11.4" height="4.1" rx="2" fill="#E01E5A"/></svg>',
+  teams: '<svg viewBox="0 0 24 24" aria-hidden="true">'
+    + '<rect x="2.4" y="5.4" width="13" height="13.2" rx="2" fill="#5059C9"/>'
+    + '<path d="M4.6 8.6h8.6v1.7H10v6.1H7.8v-6.1H4.6z" fill="#fff"/>'
+    + '<circle cx="18.4" cy="7.4" r="2.6" fill="#7B83EB"/>'
+    + '<path d="M15.6 11.2h5.8v5.2a2.9 2.9 0 0 1-2.9 2.9h0a2.9 2.9 0 0 1-2.9-2.9z" fill="#7B83EB"/></svg>',
   /* mail, for a document that arrives as an attachment */
   outlook: '<svg viewBox="0 0 24 24" aria-hidden="true">'
     + '<rect x="9.6" y="4.6" width="12" height="14.8" rx="1.1" fill="#0F6CBD"/>'
