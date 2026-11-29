@@ -2644,11 +2644,16 @@ function rdTriage(res) {
     const hard = (A?.clauses || []).filter(c => c.status === 'unacceptable').length;
     return { hard, must: (r.F?.must || []).length };
   };
-  const rows = res.map(r => ({ ...score(r), doc: r.doc, scan: r.scan }))
+  const rows = res.map(r => ({ ...score(r), doc: r.doc, scan: r.scan,
+    one: !!r.pb?.oneRung }))
     .sort((a, b) => (b.hard - a.hard) || (b.must - a.must));
+  /* against a signed agreement there is no "cannot sign": we signed
+     it. There is only how far this draft has moved from it. */
   const say = (x) => `${String(x.doc).replace(/\.\w+$/, '')} — `
-    + (x.hard ? `${x.hard} we cannot sign` : 'nothing we cannot sign')
-    + (x.must ? `, ${x.must} below our position` : '')
+    + (x.one
+      ? `${x.must || 'no'} ${x.must === 1 ? 'clause differs' : 'clauses differ'} from what we signed`
+      : (x.hard ? `${x.hard} we cannot sign` : 'nothing we cannot sign')
+        + (x.must ? `, ${x.must} below our position` : ''))
     + (x.scan ? ', from a scan' : '');
   return ' Worst first: ' + rows.map(say).join('; ') + '.';
 }
