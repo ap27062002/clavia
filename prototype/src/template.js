@@ -842,9 +842,11 @@ function renderVals(a) {
               run: () => { p.f = f; p.sure = 1; p.fixed = true; paint(); } })),
           ]);
         },
+      /* no "read as the same thing" chip: the row already shows
+         their word on the left and ours on the right, so saying it
+         was a reading is saying what the arrow says. The count at
+         the top still carries how many were paired on meaning. */
       }, h('span', { class: 'mp-con' }, p.f ? p.f.label : 'no field for this'),
-        p.f && p.sure < 1 && !p.fixed
-          ? h('span', { class: 'rd-map-near' }, 'read as the same thing') : null,
         h('span', { class: 'caret', 'aria-hidden': 'true' }));
       return h('div', { class: 'rd-map-row mp-wide' + (p.f ? '' : ' is-none')
           + (p.fixed ? ' is-fixed' : '') },
