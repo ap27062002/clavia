@@ -2308,6 +2308,27 @@
    "keep_near": ""
   },
   {
+   "id": "missing-action:chat-thread.attach-context",
+   "kind": "missing-action",
+   "book_id": "chat-thread.attach-context",
+   "part": "part-1-chat",
+   "target_says": "Attach files and sources to an ask from the Add menu. Pressing Add and bringing a file or source into the box from any origin: a disk, the Repository, SharePoint, Google Drive, OneDrive or Dropbox. It also holds the two rules about the bar and its menus as a whole, the order of the bar's controls and how every menu opens and takes the keyboard, because Add is the bar's first control and its menu is the first one a person opens. Started from: screen.composer.add.",
+   "code_does": "The + menu of the chat box offers only Add photos & files, Upload folder and Add from SharePoint (plus the agent's tools). There is no Repository row or Repository picker (search, tabs, group headings with a dash, counted confirm), and no Google Drive, OneDrive or Dropbox row, so a file can be brought in from a disk or SharePoint only.",
+   "source": "fe:clavia/chat/Composer.tsx \"row('attach', 'Add photos & files', null\"",
+   "severity": "normal",
+   "slice": "slice.chat-thread-attach-context",
+   "feature": "feat.chat-composer.scope.one-chip",
+   "level": "",
+   "status": "confirmed",
+   "reason": "",
+   "found_by": "find.py",
+   "hint": "",
+   "keep_near": [
+    "fe:clavia/chat/Composer.tsx \"disabled={cp && files.isUploading}\"",
+    "fe:clavia/chat/Composer.tsx \"disabled: files.slotsLeft <= 0,\""
+   ]
+  },
+  {
    "id": "missing-action:chat-thread.build-a-deal-review-pack",
    "kind": "missing-action",
    "book_id": "chat-thread.build-a-deal-review-pack",
@@ -2398,6 +2419,24 @@
    "keep_near": ""
   },
   {
+   "id": "missing-action:chat-thread.improve-an-ask",
+   "kind": "missing-action",
+   "book_id": "chat-thread.improve-an-ask",
+   "part": "part-1-chat",
+   "target_says": "Improve a half-written ask into the five-part shape. Pressing Improve Prompt, or Cmd+J, to have a half-written question rewritten into the five-part shape, and what the control says when it can do nothing. Started from: screen.composer.improve.",
+   "code_does": "The chat box's bar holds +, the tool pills, the model picker, the mic and Send; there is no Improve Prompt control and no Cmd+J handler anywhere in app/src, so a half-written ask cannot be rewritten into the five-part shape.",
+   "source": "fe:clavia/chat/Composer.tsx \"@ for an agent and / for a skill, and the model picker\"",
+   "severity": "normal",
+   "slice": "slice.chat-thread-improve-an-ask",
+   "feature": "feat.chat-composer.scope.improve-prompt",
+   "level": "",
+   "status": "confirmed",
+   "reason": "",
+   "found_by": "find.py",
+   "hint": "",
+   "keep_near": ""
+  },
+  {
    "id": "missing-action:chat-thread.playbook-thread",
    "kind": "missing-action",
    "book_id": "chat-thread.playbook-thread",
@@ -2484,6 +2523,62 @@
    "status": "confirmed",
    "reason": "",
    "found_by": "gap-confirmer-part-1-chat-flows",
+   "hint": "",
+   "keep_near": ""
+  },
+  {
+   "id": "missing-action:chat-thread.tag-in-an-ask",
+   "kind": "missing-action",
+   "book_id": "chat-thread.tag-in-an-ask",
+   "part": "part-1-chat",
+   "target_says": "Tag a person or a resource at the cursor in an ask. Typing @, or pressing Tag, to tag a person in the thread or a resource at the cursor as the ask is written. Started from: screen.composer.tag.",
+   "code_does": "There is no Tag control, and typing @ opens nothing: the trigger scan only listens for / (skills) because AGENTS_IN_CHAT is false, and when on, @ lists agents, not the people in the thread or resources. No @ menu of people and resources, no mirrored search line, no View all.",
+   "source": "fe:clavia/chat/Composer.tsx \"const AGENTS_IN_CHAT = false\"",
+   "severity": "normal",
+   "slice": "slice.chat-thread-tag-in-an-ask",
+   "feature": "feat.chat-composer.scope.inline-tagging",
+   "level": "",
+   "status": "confirmed",
+   "reason": "",
+   "found_by": "find.py",
+   "hint": "",
+   "keep_near": [
+    "fe:clavia/chat/Composer.tsx \"Adding an agent in the chat is not in the first version (LB-361)\""
+   ]
+  },
+  {
+   "id": "missing-action:chat-thread.use-the-prompt-library",
+   "kind": "missing-action",
+   "book_id": "chat-thread.use-the-prompt-library",
+   "part": "part-1-chat",
+   "target_says": "Use, keep, share or delete a prompt in the prompt library. Opening Prompts to reuse a prompt, and keeping, editing, sharing or deleting one, including the offer to keep a sent message as a prompt. Started from: screen.composer.prompts.",
+   "code_does": "No prompt library exists: no Prompts control in the chat box, no saved-prompt store in app/src or backend/entities, no share scopes, no delete card and no save offer after a sent message. The + menu lists sources, apps, Skills, Projects and Create only.",
+   "source": "fe:clavia/chat/Composer.tsx \"+ menu (sources that stay ticked, apps, Skills / Agents / Projects that\"",
+   "severity": "normal",
+   "slice": "slice.chat-thread-use-the-prompt-library",
+   "feature": "feat.chat-composer.scope.prompt-library",
+   "level": "",
+   "status": "confirmed",
+   "reason": "",
+   "found_by": "find.py",
+   "hint": "",
+   "keep_near": ""
+  },
+  {
+   "id": "missing-action:chat-thread.use-the-prompt-library.r.editing-a-house-prompt-makes-the-persons-own-copy",
+   "kind": "missing-action",
+   "book_id": "chat-thread.use-the-prompt-library.r.editing-a-house-prompt-makes-the-persons-own-copy",
+   "part": "part-1-chat",
+   "target_says": "[decided] Editing one of the firm's prompts saves the person's own copy in its place: When a person edits a house prompt — one the firm ships rather than one they wrote — the system shall save their edit as their own copy and show it in that prompt's place for them, leaving the firm's prompt as it is for everybody else. A prompt saved with a blank name shall be named after its first sentence.",
+   "code_does": "No house prompts and no prompt edit exist, so editing a firm prompt into the person's own copy, and naming a blank-named prompt after its first sentence, are not built.",
+   "source": "fe:clavia/chat/Composer.tsx \"+ menu (sources that stay ticked, apps, Skills / Agents / Projects that\"",
+   "severity": "normal",
+   "slice": "slice.chat-thread-use-the-prompt-library",
+   "feature": "feat.chat-composer.scope.prompt-library",
+   "level": "edge",
+   "status": "confirmed",
+   "reason": "",
+   "found_by": "find.py",
    "hint": "",
    "keep_near": ""
   },
@@ -3116,6 +3211,47 @@
    "found_by": "lb-qa-run 2026-11-28 (qa.access.chat-canvas.wide-window-limits-hold)",
    "hint": "",
    "keep_near": ""
+  },
+  {
+   "id": "rule-differs:chat-thread.attach-context.r.every-menu-opens-downward-and-every-list-takes-the-keyboard",
+   "kind": "rule-differs",
+   "book_id": "chat-thread.attach-context.r.every-menu-opens-downward-and-every-list-takes-the-keyboard",
+   "part": "part-1-chat",
+   "target_says": "[decided] When a menu or a picker in this feature opens, the system shall open it downward, and shall, where the window is too short, pin it to a place that fits and scroll inside itself rather than flipping upward; step back on Escape before it closes anything.",
+   "code_does": "In the chat thread (an agent answers) the + menu always opens upward above +, and elsewhere it flips up when the window is short. Escape closes whatever is open at once rather than stepping back, and the + menu rows take no arrow keys (only the / list does).",
+   "source": "fe:clavia/chat/Composer.tsx \"menu always opens above +; ours below unless the window runs out\"",
+   "severity": "normal",
+   "slice": "slice.chat-thread-attach-context",
+   "feature": "feat.chat-composer.scope.one-chip",
+   "level": "",
+   "status": "confirmed",
+   "reason": "",
+   "found_by": "gap-confirmer-part-1-chat-composer",
+   "hint": "",
+   "keep_near": [
+    "fe:clavia/chat/Composer.tsx \"const esc = (e: KeyboardEvent) => e.key === 'Escape' && close()\""
+   ]
+  },
+  {
+   "id": "rule-differs:chat-thread.attach-context.r.the-bar-keeps-its-order-and-send-never-moves",
+   "kind": "rule-differs",
+   "book_id": "chat-thread.attach-context.r.the-bar-keeps-its-order-and-send-never-moves",
+   "part": "part-1-chat",
+   "target_says": "[decided] put its controls in one order — Add, Tag, Improve Prompt, a flexible gap, Dictate, Send — with no labels and a tooltip on each, shall keep Send at the far right, and shall not move any control while the person types.",
+   "code_does": "The thread's chat box still draws the model picker in the bar (ThreadScreen passes no noModel), has no Tag and no Improve Prompt control, and the mic is switched off (DICTATION = false), so the bar is +, pills, model picker, Send rather than the six decided controls. In the agent's chat box Send is drawn only once there is text (or a kept send), so Send appears and disappears as the person types, against Send staying fixed at the far right.",
+   "source": "fe:clavia/chat/Composer.tsx \"{!noModel && <div className=\"",
+   "severity": "normal",
+   "slice": "slice.chat-thread-attach-context",
+   "feature": "feat.chat-composer.scope.one-chip",
+   "level": "",
+   "status": "confirmed",
+   "reason": "",
+   "found_by": "gap-confirmer-part-1-chat-composer",
+   "hint": "",
+   "keep_near": [
+    "fe:clavia/chat/Composer.tsx \"const DICTATION = false\"",
+    "fe:clavia/chat/Composer.tsx \"(!cp || ((keepSend || canSend) && !dictation.listening))\""
+   ]
   },
   {
    "id": "rule-differs:chat-thread.playbook-thread.r.a-new-chat-greets",
@@ -18864,6 +19000,42 @@
    "keep_near": [
     "fe:clavia/chat/PopMenu.tsx \"m.classList.add('opening')\""
    ]
+  },
+  {
+   "id": "seed:f-2026-11-28-the-composer",
+   "kind": "missing-action",
+   "book_id": "",
+   "part": "unplaced",
+   "target_says": "unknown: the confirm agent finds the target book row",
+   "code_does": "f.2026-11-28-the-composer-owes-full-depth · The PM chose full depth for feat.chat-composer on 2026-11-28 (q.chat-composer-depth) and the page is written at medium, the same debt Ask, Threads and Canvas carry. What full depth adds here: what each picker does when its read fails or returns nothing; two people sharing one prompt at the same moment, now that a prompt is one record rather than a copy each; a prompt that names a document which has since been deleted; and what the Repository picker does when a group is larger than one read returns.",
+   "source": "",
+   "severity": "normal",
+   "slice": "",
+   "feature": "",
+   "level": "",
+   "status": "dropped",
+   "reason": "the target row is a book question, not a code gap: feature-chat-composer.md says it is written at medium and owes full depth (picker read fails or empty, two people sharing one prompt at once, a prompt naming a deleted document, a Repository group larger than one read), so those cases have no rule yet; the composer's actions themselves are same as missing-action:chat-thread.attach-context, missing-action:chat-thread.tag-in-an-ask, missing-action:chat-thread.improve-an-ask and missing-action:chat-thread.use-the-prompt-library",
+   "found_by": "seed",
+   "hint": "/Users/harshalkotti/Desktop/Legal brain/wt-main-latest/prd-work/findings/part-1-chat.md:151 · section: From the Chat PRD's own prototype run (2026-11-18, the PM) · word: gap · also names: q.chat-composer-depth",
+   "keep_near": ""
+  },
+  {
+   "id": "seed:f-2026-11-28-the-prompt",
+   "kind": "missing-action",
+   "book_id": "",
+   "part": "unplaced",
+   "target_says": "unknown: the confirm agent finds the target book row",
+   "code_does": "f.2026-11-28-the-prompt-thing-page-is-owed · dec.2026-11-28.a-prompt-is-one-record-with-an-audience makes a saved prompt its own stored thing — one record with an owner, a scope, a people list for Restricted, a pinned mark per person, and a mark telling the firm's house prompts from a person's own. None of it has a store: the prototype the PRD describes keeps nothing, so no field could be given a stored name without inventing one, and feat.chat-composer therefore has a feature page and an action page but no thing page. That page is owed, and with it the create, update, delete, share and pin actions a prompt needs. Until it exists no slice of the library, the pinning or the sharing can be built past its screens.",
+   "source": "",
+   "severity": "normal",
+   "slice": "",
+   "feature": "",
+   "level": "",
+   "status": "dropped",
+   "reason": "the target row is a book question, not a code gap: the book has no prompt thing page and no create, update, delete, share or pin action for a prompt (prd/part-1-chat has no prompt thing page), so there is no target row to compare code against; the code part of it, that no prompt library is built, is same as missing-action:chat-thread.use-the-prompt-library",
+   "found_by": "seed",
+   "hint": "/Users/harshalkotti/Desktop/Legal brain/wt-main-latest/prd-work/findings/part-1-chat.md:150 · section: From the Chat PRD's own prototype run (2026-11-18, the PM) · word: gap · also names: dec.2026-11-28.a-prompt-is-one-record-with-an-audience",
+   "keep_near": ""
   },
   {
    "id": "rule-differs:screen.playbook-picker.run.not-ok-answer",

@@ -128,3 +128,7 @@ slice: gaps
 | write-prd | K03 | todo.463643 |
 | write-prd | K42 | todo.931646 |
 | write-prd | K65 | todo.665283 |
+| scan-gaps | step 3 join (scoped) | todo.846329 |
+| lead-loop | N1/stage 1 code reader | todo.280148 |
+| dev-loop | sync_atlas plan-feature | todo.386768 |
+| dev-loop | sync_atlas plan-feature | todo.647337 |
