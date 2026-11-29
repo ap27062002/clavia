@@ -59,6 +59,12 @@ const RD_FLOWS = [
     say: 'Run Apex against the NDA playbook, Harbor Retail against the DPA one, '
        + 'and leave Orion for now',
     note: 'The direction in the message wins' },
+  { n: '6c · Several documents, one playbook',
+    /* no pairing to settle: one ladder over all of them, and the
+       question that is left is which to pick up first */
+    docs: ['Apex Analytics Mutual NDA', 'Birch Labs — NDA.docx',
+           'Meridian — NDA.docx'],
+    pbs: ['nda'], note: 'No question — one ladder, then worst first' },
   { n: '7 · A folder, an archive, a locked file',
     docs: ['Q4 counterparty pack.zip', 'Birch Labs — NDA (scan).pdf',
            'Alpen Bank — MSA (locked).pdf'],
@@ -69,7 +75,8 @@ const RD_FLOWS = [
     then: ['dpa', 'nda'], note: 'Cumulative — each pass builds on the accepted one' },
   { n: '9 · One document against several playbooks at once',
     doc: 'Alpen Bank Master Services Agreement', from: 'repository',
-    pbs: ['saas', 'dpa'], note: 'One redline per playbook' },
+    pbs: ['saas', 'dpa'],
+    note: 'One redline per playbook, and where they collide' },
   { n: '10 · A document out of an email',
     doc: 'Re: Birch Labs pilot — NDA attached', from: 'email', pb: 'nda',
     todo: 'Email as the eighth source' },

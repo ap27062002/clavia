@@ -2131,6 +2131,87 @@ function rdPairsArtifact(rows, pbs, onSettle) {
   return id;
 }
 
+/* ── where to start, when there are several ──────────────────────
+   A batch answers the question "is it done" and leaves the one that
+   matters: which of these do I pick up first. The chat is the right
+   place for that — the documents are already one message each, and
+   all that is missing is the order.
+
+   Worst first, and worst means the clauses we cannot sign rather
+   than the number of marks: a document with twelve small departures
+   is a morning's work, one with a single red line is a phone call.
+------------------------------------------------------------------ */
+function rdTriage(res) {
+  if (!res || res.length < 2) return '';
+  const docs = new Set(res.map(r => r.doc));
+  if (docs.size < 2) return '';
+  const score = (r) => {
+    const A = r.F?.A;
+    const hard = (A?.clauses || []).filter(c => c.status === 'unacceptable').length;
+    return { hard, must: (r.F?.must || []).length };
+  };
+  const rows = res.map(r => ({ ...score(r), doc: r.doc, scan: r.scan }))
+    .sort((a, b) => (b.hard - a.hard) || (b.must - a.must));
+  const say = (x) => `${String(x.doc).replace(/\.\w+$/, '')} — `
+    + (x.hard ? `${x.hard} we cannot sign` : 'nothing we cannot sign')
+    + (x.must ? `, ${x.must} below our position` : '')
+    + (x.scan ? ', from a scan' : '');
+  return ' Worst first: ' + rows.map(say).join('; ') + '.';
+}
+
+/* ── one document, two ladders ───────────────────────────────────
+   The reason a document against several playbooks gives several
+   redlines (D2) and not one merged document is that the ladders do
+   not agree, and merging them would hide which ladder asked for
+   what. Having kept them apart, the one thing left to say is where
+   they collide: a clause both playbooks have a view on cannot take
+   both redlines, and accepting one of them is what decides what the
+   other is reading (D5).
+------------------------------------------------------------------ */
+function rdClash(res) {
+  if (!res || res.length < 2) return '';
+  const docs = new Set(res.map(r => r.doc));
+  if (docs.size !== 1) return '';
+  /* which clauses each ladder claims, and what it would do to them */
+  const seen = new Map();
+  for (const r of res) {
+    for (const c of (r.F?.A?.clauses || [])) {
+      if (c.status === 'none') continue;
+      const changed = (r.F?.must || []).some(x => x.n === c.n);
+      /* keyed by what the clause is called, never by its number. Two
+         readings of one document number their clauses independently,
+         and comparing n to n pairs the third clause of one with the
+         third of the other and reports the coincidence as a finding */
+      const k = rdNorm(c.topic || c.heading || '') || 'c' + c.n;
+      if (!seen.has(k)) seen.set(k, []);
+      seen.get(k).push({ pb: r.pb.name, changed, head: c.heading || 'clause ' + c.n });
+    }
+  }
+  const both = [...seen.values()].filter(v => v.length > 1);
+  if (!both.length) {
+    return ' The two ladders claim different clauses, so nothing is changed twice '
+      + 'and neither redline stands in the other’s way.';
+  }
+  const clash = both.filter(v => v.some(x => x.changed) && v.some(x => !x.changed));
+  const same = both.filter(v => v.every(x => x.changed));
+  const bits = [];
+  bits.push(` Both ladders have a view on ${both.length} of the clauses.`);
+  if (same.length) {
+    bits.push(` ${same.length === 1 ? 'One' : same.length} ${same.length === 1 ? 'is' : 'are'} `
+      + 'changed by both — the wording differs, so you cannot take both: '
+      + same.slice(0, 3).map(v => v[0].head).join(', ') + '.');
+  }
+  if (clash.length) {
+    bits.push(` On ${clash.length === 1 ? 'one' : clash.length} they disagree outright: `
+      + clash.slice(0, 3).map(v => `${v[0].head} — `
+        + v.map(x => `${x.pb} ${x.changed ? 'would change it' : 'is content with it'}`).join(', '))
+        .join('; ') + '.');
+  }
+  bits.push(' Apply one at a time: accepting a change is what makes the document the '
+    + 'next playbook reads.');
+  return bits.join('');
+}
+
 /* ── the batch itself ──────────────────────────────────────────── */
 function rdBatch(prompt, ask) {
   const docs = ask.docs || [];
@@ -2280,6 +2361,7 @@ function rdBatch(prompt, ask) {
 
   /* one at a time, each with its own line and its own document, so the
      triage happens in the chat and the work happens in the editor */
+  const RESULTS = [];
   function run(pairs, n) {
     if (n >= pairs.length) return done(pairs);
     const { doc, pb } = pairs[n];
@@ -2306,6 +2388,7 @@ function rdBatch(prompt, ask) {
           : rdSay(doc, pb, F);
         m.artifact = scan ? rdMemo(doc, pb, review, push, .86)
           : rdDoc(doc, pb, review, push);
+        RESULTS.push({ doc, pb, F, scan });
         m.standIn = review.pb !== (pb.standInFor?.id || pb.id);
         renderBot(m); paintThread();
         setTimeout(() => run(pairs, n + 1), 420);
@@ -2322,7 +2405,8 @@ function rdBatch(prompt, ask) {
       ? [reds ? n(reds, 'redline', 'redlines') : null, n(memos, 'memo', 'memos')]
           .filter(Boolean).join(' and ') + ', one per row. '
       : `${pairs.length} redlines, one per row. `)
-      + 'Nothing is saved, filed or sent — open any of them to work on it.';
+      + 'Nothing is saved, filed or sent — open any of them to work on it.'
+      + rdTriage(RESULTS) + rdClash(RESULTS);
     renderBot(m); paintThread();
   }
 }
