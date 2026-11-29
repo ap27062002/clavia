@@ -13,7 +13,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
 LOOPS = {'legal-brain-build-loop': 'build', 'legal-brain-triage-loop': 'triage', 'legal-brain-sweep-loop': 'sweep',
-         'legal-brain-research-loop': 'research'}
+         'legal-brain-research-loop': 'research', 'legal-brain-pr-verify-loop': 'pr-verify'}
 REF = re.compile(r'\{\{\s*([^}]+?)\s*\}\}')
 FACT = re.compile(r'^\s*(?:READ:\s*)?(?:-\s*)?([A-Za-z][\w ,/()\'-]{0,40}):\s*(.*\{\{.*)$')
 POINTER = 'Loop {loop}, step "{step}". Open {path} in this checkout and do exactly what it says, in order. ' \

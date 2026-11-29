@@ -21,6 +21,7 @@ fixed facts, the rules that never bend (from `CLAUDE.md`), the verdict table, th
 | `lb-test-loop` | `/lb-test-loop <LB-n \| feat.x \| ids \| owed> [--tenant qa\|orbit] [--qa-run]` | runs the book's agreed proof rows on the tenant by hand in a browser, then makes and runs the Test Studio cases, writes each row's last run in a PR; failures are fixed (dev) or filed (`--qa-run`) | a sign-in, the create loop's one-time run contract |
 | `lb-improve-loop` | `/lb-improve-loop <LB-n \| this \| --since N> [--dry-run]` | reads finished runs, finds each miss's root cause, fixes the rule in its one home, proves it, logs it | an upstream product-book change (drafted, filed on a yes) |
 | `lb-build-loop` | `/lb-build-loop LB-n "<what to change>" [--worker \| --finish <PR>]` | the one build engine the others call: worktree, slice first, change, checks, browser, review, merge | a one-way door found while building |
+| `lb-pr-verify-loop` | `/lb-pr-verify-loop <LB-n> [--pr <n>] [--dry-run]` | a ticket that already has a PR: reproduce on main, prove the PR fixes it, regression and review, then merge and In QA, or write what is left on the ticket |
 | `lb-research-loop` | `/lb-research-loop <LB-n \| feature words> [--feature <slug>] [--competitors "Harvey, Legora"] [--no-pr]` | before the book decides a feature: our side first, then what Harvey and Legora show in public, our own way, the libraries with a pick, as one `prd-work/research` file and PM questions in a PR linked on the ticket | never; the PM answers its questions later |
 
 ```mermaid
