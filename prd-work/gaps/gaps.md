@@ -7,7 +7,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 - Inventory: `prd-work/inventory.json`
 - Made: 2026-11-02T21:26:38Z
 
-**736 confirmed, 0 still to check, 568 dropped.**
+**737 confirmed, 0 still to check, 568 dropped.**
 
 ## Counts
 
@@ -16,14 +16,14 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | one-way-door | 1 |
 | privacy | 12 |
 | part-way | 2 |
-| normal | 721 |
+| normal | 722 |
 
 | kind | rows |
 |---|---|
 | missing-action | 246 |
 | marked-not-built | 14 |
 | missing-screen-control | 63 |
-| rule-differs | 365 |
+| rule-differs | 366 |
 | privacy | 1 |
 | access | 27 |
 | stale-code | 9 |
@@ -136,6 +136,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | slice.lb-1283-playbooks-tabs-fill-and-start-at-top | 3 |
 | slice.lb-1299-link-name-rides-on-publish | 2 |
 | slice.lb-1316-upload-md-no-description | 1 |
+| slice.lb-1348-cancelled-request-hides-tracker | 1 |
 | slice.lb-1354-back-lists-the-new-draft | 1 |
 | slice.lb-1367-view-count-keeps-its-room | 1 |
 | slice.lb-1368-submit-stays-off-until-closed | 1 |
@@ -468,7 +469,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | part-1-chat | 90 |
 | part-2-playbooks | 93 |
 | part-3-templates | 154 |
-| part-4-requests | 212 |
+| part-4-requests | 213 |
 | part-6-vault | 101 |
 | part-9-settings | 31 |
 | screens | 54 |
@@ -504,7 +505,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | rule-differs:legal-request.r.a-fully-signed-request-moves-itself | rule-differs | legal-request.r.a-fully-signed-request-moves-itself | [decided] When every document is signed, the request moves itself to Signed and leaves the dashboard: When the last document on a request that needs signing is signed, the system shall move the request to Signed itself, with nobody pressing anything. | The highest saved signing run (Signing v18) never moves the status to done: on the last signature it keeps the S-30 branch (status picks only signature, waiting or negotiation) and writes the Activity line 'everything on this request is signed: mark it completed when you are ready'. LB-838 says the live tenant already moves it; if so, the repo export of that version is missing and is owed in the slice's PR. | be:entities/WORKFLOW_DEFINITION/6addd56ffabd1f57db884308_18.json "String k = outN == n ? 'signature'" | slice.legal-request-signed-moves-itself |
 | missing-action:legal-intake-settings.set-template-edit-mode.r.someone-is-editing-when-it-is-switched | missing-action | legal-intake-settings.set-template-edit-mode.r.someone-is-editing-when-it-is-switched | [decided] Someone is typing in Clavia, or has a template open in Word, when the mode is switched: While someone has a template open in Word, or is typing in its wording in Clavia, when a Legal Admin switches the mode, the system shall keep in the draft what was already saved; let an open Word session go on until it closes, its changes coming back into the draft as ever, while Open in Word becomes Download for every new press; and let someone typing in Clavia keep what has saved, turning the wording read only for them when their page next reads the mode, with a line that it is now edited in Word. Every new edit follows the new mode. Until the sessions opened before the switch close, a person in Word and a person typing in Clavia may change one template at once (legal-template.update.r.two-people-in-one-paragraph). | The template page never reads an edit mode: its wording is always typed in place and Open in Word always downloads a .doc, so nothing turns the wording read only after a switch or changes Open in Word to Download for new presses. | fe:clavia/templates/TemplatePage.tsx "contentEditable: 'plaintext-only' as const," | slice.legal-intake-settings-set-template-edit-mode |
 
-## Confirmed: normal (721)
+## Confirmed: normal (722)
 
 | id | kind | book id | target says | code does | source | slice |
 |---|---|---|---|---|---|---|
@@ -987,6 +988,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | rule-differs:legal-request.delete.t.menu-item.dialog-words | rule-differs | legal-request.delete.t.menu-item | the Delete Request dialog matches the prototype: title "Delete {key}?" and "“{title}”, its documents and its history are deleted. {first name} is not told." | the dialog was titled "Delete Request" and used a longer sentence about the thread, the requester's replies and every version, plus a document count | proto:src/modules-work.js "its documents and its history are deleted" | slice.legal-request-delete-dialog-words |
 | rule-differs:legal-request.f.assignee.unassigned-misses-empty-name | rule-differs | legal-request.f.assignee | the platform user key of the lawyer it sits with; empty means nobody has it | the Unassigned view and the Assigned to filter's Unassigned choice sent assigneeName MISSING, but Route Request stores assigneeName '' when no rule fits; those requests say Unassigned on the row yet fitted neither Unassigned nor any person, so on UAT 93 of 157 open requests were left out of the Unassigned view and the Assigned to counts (Atlas LB-900, QA follow-up) | fe:data/intakeRecords.ts "export const NOBODY_HAS_IT: LeafFilter = { property: 'properties.assigneeName', filter: { operator: 'NOT_REGEX', value: '.+' } }" | slice.lb-900-intake-unassigned-empty-name |
 | rule-differs:legal-request.f.summary.summary-points-not-guarded | rule-differs | legal-request.f.summary | the request page shows the AI summary the automation sends | an answer with an intro but no points array makes the AI Summary box throw while rendering (found by the LB-841 hunt) | fe:clavia/intake/RequestPage.tsx "summary.points.map(" | slice.lb-841-request-summary-no-points |
+| rule-differs:legal-request.r.a-cancelled-request-shows-one-line.lb-1348 | rule-differs | legal-request.r.a-cancelled-request-shows-one-line | A cancelled request shows one line where the tracker and the who-has-it line were: While a request's status is Cancelled, the system shall show its requester view one line, "This request was cancelled.", in place of the progress tracker and the line naming who has the request, and shall draw neither the tracker nor that line; the request number, its title, its documents and its messages are drawn as they are on any other request. | the requester view draws the five-step tracker and the who-has-it line on a cancelled request, and never says the request was cancelled (Atlas LB-1348) | fe:clavia/intake/RequesterPortal.tsx "typeof r.stage_index === 'number' && (" | slice.lb-1348-cancelled-request-hides-tracker |
 | rule-differs:legal-request.r.a-send-shows-the-working-card | rule-differs | legal-request.r.a-send-shows-the-working-card | a send for signature shows the working card in the dialog, red with Try again on a failure | the Send button said Sending…, and a failure was one line in the dialog's footer | fe:clavia/intake/SendForSignatureDialog.tsx "onRetry={() => void send(close, run)}" | slice.legal-request-working-card-every-wait |
 | rule-differs:legal-request.r.every-wait-shows-the-working-card | rule-differs | legal-request.r.every-wait-shows-the-working-card | every wait shows one working card, Still working after 8 s, a red step with Try again on a failure, and goes once the answer comes | only Compare used the working card, with no Still working line and no Try again | fe:clavia/shared/WorkingCard.tsx "export function RunCard({" | slice.legal-request-working-card-every-wait |
 | rule-differs:legal-request.r.signing-writes-every-activity-line.send-line-drops-signers | rule-differs | legal-request.r.signing-writes-every-activity-line | every envelope event writes an activity line, the send first; the signing surface the book points at reads "sent v<n> of <document> for signature to <signers>" | the signing run stores "sent v2 of Northwind NDA for signature to Asha and Bo" with a version ref; the Activity tab's tidier reads everything after " of " as the document title, so the line reads only "sent" beside the chip (similar miss of LB-630, sm.10) | fe:clavia/intake/activityLine.ts "(?: of (?:(?!: ).)+)?" | slice.activity-signing-sent-line-names-signers |

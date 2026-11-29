@@ -1,0 +1,29 @@
+{
+ "slice": "slice.lb-1348-cancelled-request-hides-tracker",
+ "book": "prd",
+ "inventory": "prd-work/inventory.json",
+ "made_at": "2026-11-29T18:14:15Z",
+ "seeds": [
+  "legal-request.r.a-cancelled-request-shows-one-line"
+ ],
+ "rows": [
+  {
+   "id": "legal-request",
+   "kind": "thing",
+   "page": "part-4-requests/legal-request/00-about.md",
+   "why": [
+    "thing of legal-request.r.a-cancelled-request-shows-one-line"
+   ]
+  },
+  {
+   "id": "legal-request.r.a-cancelled-request-shows-one-line",
+   "kind": "rule",
+   "page": "part-4-requests/legal-request/00-about.md",
+   "why": [
+    "seed"
+   ]
+  }
+ ],
+ "code": [],
+ "json_paths": []
+}

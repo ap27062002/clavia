@@ -59,6 +59,7 @@ import { reachesNonLegal } from './commentWays'
 import { commentRights } from './commentWriting'
 import { groupAnswers, linesReachBack, oneFeed, signedInAs } from './requesterFeed'
 import { whoHasIt } from './whoHasIt'
+import { CANCELLED_LINE, isCancelledRequest } from './cancelledRequest'
 import { Face } from '@/clavia/shared/Face'
 import EmptyState from '@/clavia/shared/EmptyState'
 import PageLoader from '@/clavia/shared/PageLoader'
@@ -252,7 +253,6 @@ export default function RequesterPortal() {
     return refused
   }
 
-  const submitter = r.submitter_name ?? null
   // who has it: the assignee, or Clavia when a rule handed it over (LB-343)
   const holder = whoHasIt(r)
   // the entries meant for this person: the replies marked for the requester, the notes that name
@@ -275,6 +275,9 @@ export default function RequesterPortal() {
   const lastFromLegal = [...said].reverse().find((a) => !isRequester(a) && !byViewer(a) && !a.reply_to)
   const waiting = r.waiting_on === 'requester' && r.status !== 'done'
   const signingSaid = requesterSigning(r.legal_status, r.envelopes)
+  // a cancelled ask is nobody's work: one line stands where the tracker and the who-has-it line
+  // were (LB-1348, legal-request.r.a-cancelled-request-shows-one-line)
+  const cancelled = isCancelledRequest(r)
 
   const send = () => gate.run(sendOnce)
 
@@ -484,23 +487,30 @@ export default function RequesterPortal() {
             <span className="mt-sep">·</span>Due {day(r.due)}
           </div>
           <h1 className="rqo-title">{r.title ?? 'Your request'}</h1>
-          <div className="rqo-who">
-            {holder?.kind === 'person' ? (
-              <>
-                <Face name={holder.name} className="pb-av" />
-                <span>{holder.name} has this</span>
-              </>
-            ) : holder?.kind === 'clavia' ? (
-              <>
-                <ClaviaQuill tone="paper" size={24} />
-                <span>Clavia has this</span>
-              </>
-            ) : (
-              <span className="rqo-faint">Waiting to be picked up by legal</span>
-            )}
-            <span className="mt-sep">·</span>
-            {waiting ? <b>Waiting on you</b> : <span>With legal</span>}
-          </div>
+          {/* A CANCELLED REQUEST HAS NO PATH AND NOBODY HOLDING IT (LB-1348,
+              legal-request.r.a-cancelled-request-shows-one-line): one line stands where the
+              who-has-it line and the tracker below it were. */}
+          {cancelled ? (
+            <div className="rqo-who rqo-faint">{CANCELLED_LINE}</div>
+          ) : (
+            <div className="rqo-who">
+              {holder?.kind === 'person' ? (
+                <>
+                  <Face name={holder.name} className="pb-av" />
+                  <span>{holder.name} has this</span>
+                </>
+              ) : holder?.kind === 'clavia' ? (
+                <>
+                  <ClaviaQuill tone="paper" size={24} />
+                  <span>Clavia has this</span>
+                </>
+              ) : (
+                <span className="rqo-faint">Waiting to be picked up by legal</span>
+              )}
+              <span className="mt-sep">·</span>
+              {waiting ? <b>Waiting on you</b> : <span>With legal</span>}
+            </div>
+          )}
           {/* SIGNING, as the requester sees it: a chip and who it waits on, and no more (S-26) */}
           {signingSaid && (
             <div className="rqo-sign">
@@ -510,8 +520,10 @@ export default function RequesterPortal() {
           )}
           {/* The request's own path with where it is marked
               (feat.intake-requester-view.scope.progress-tracker). Drawn only while a stage is
-              stored: with none, marking a step would be a guess about where the work is. */}
-          {typeof r.stage_index === 'number' && (
+              stored: with none, marking a step would be a guess about where the work is. A
+              cancelled request has no path left to walk, so it draws neither this nor the line
+              above it (LB-1348). */}
+          {!cancelled && typeof r.stage_index === 'number' && (
             <ol className="rqo-steps" aria-label="Progress">
               {stagePath(r.pipeline).map((name, i) => (
                 <li

@@ -296,7 +296,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Draft and hand a document email to Outlook](part-4-requests/legal-email/create.md) | legal-email.create | action | draft | 15 | 0 | 12 |
 | [Log a counterparty's reply on the request's thread](part-4-requests/legal-email/log-reply.md) | legal-email.log-reply | action | draft | 3 | 0 | 3 |
 | [Mark an email sent once Outlook's own Sent Items shows it went](part-4-requests/legal-email/mark-sent.md) | legal-email.mark-sent | action | draft | 3 | 0 | 3 |
-| [Legal request](part-4-requests/legal-request/00-about.md) | legal-request | thing | draft | 65 | 1 | 84 |
+| [Legal request](part-4-requests/legal-request/00-about.md) | legal-request | thing | draft | 66 | 1 | 84 |
 | [Answer an edit of the Teams post or Slack message that raised a request with a private note, and change nothing](part-4-requests/legal-request/answer-an-edited-post.md) | legal-request.answer-an-edited-post | action | draft | 7 | 1 | 3 |
 | [Answer a general ask in the thread, and ask whether it did](part-4-requests/legal-request/answer-channel-ask.md) | legal-request.answer-channel-ask | action | draft | 9 | 0 | 4 |
 | [Answer an ask for an update in the joined thread with who has the request and its status](part-4-requests/legal-request/answer-update-ask.md) | legal-request.answer-update-ask | action | draft | 14 | 0 | 8 |
@@ -904,6 +904,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [The new composer replaces the old ask box, and the model picker and the Apps menu come out with it](decisions/dec.2026-11-28.the-new-composer-replaces-the-old-one.md) | dec.2026-11-28.the-new-composer-replaces-the-old-one | decision | agreed | 0 | 0 | 0 |
 | [In Slack, the person confirms by typing yes or no in the thread, with no Raise request or Not now button](decisions/dec.2026-11-28.the-slack-confirm-is-a-typed-yes-or-no.md) | dec.2026-11-28.the-slack-confirm-is-a-typed-yes-or-no | decision | agreed | 0 | 0 | 0 |
 | [A box whose reply is still running keeps the words and says why it refused](decisions/dec.2026-11-29.a-busy-box-keeps-the-words-and-says-why.md) | dec.2026-11-29.a-busy-box-keeps-the-words-and-says-why | decision | agreed | 0 | 0 | 0 |
+| [A cancelled request's requester view shows one line and no tracker](decisions/dec.2026-11-29.a-cancelled-request-hides-the-tracker.md) | dec.2026-11-29.a-cancelled-request-hides-the-tracker | decision | agreed | 0 | 0 | 0 |
 | [A menu opened from the docked line is pinned with its foot just above that line, and scrolls inside itself](decisions/dec.2026-11-29.a-docked-menu-sits-just-above-its-line.md) | dec.2026-11-29.a-docked-menu-sits-just-above-its-line | decision | agreed | 0 | 0 | 0 |
 | [A publish whose second write fails is undone](decisions/dec.2026-11-29.a-half-done-publish-is-undone.md) | dec.2026-11-29.a-half-done-publish-is-undone | decision | agreed | 0 | 0 | 0 |
 | [A paste or a drop that would take the document over the 4 MB limit is refused before it lands](decisions/dec.2026-11-29.a-paste-over-the-limit-is-refused.md) | dec.2026-11-29.a-paste-over-the-limit-is-refused | decision | agreed | 0 | 0 | 0 |

@@ -1,0 +1,20 @@
+[
+ {
+  "id": "rule-differs:legal-request.r.a-cancelled-request-shows-one-line.lb-1348",
+  "kind": "rule-differs",
+  "book_id": "legal-request.r.a-cancelled-request-shows-one-line",
+  "part": "part-4-requests",
+  "target_says": "A cancelled request shows one line where the tracker and the who-has-it line were: While a request's status is Cancelled, the system shall show its requester view one line, \"This request was cancelled.\", in place of the progress tracker and the line naming who has the request, and shall draw neither the tracker nor that line; the request number, its title, its documents and its messages are drawn as they are on any other request.",
+  "code_does": "the requester view draws the five-step tracker and the who-has-it line on a cancelled request, and never says the request was cancelled (Atlas LB-1348)",
+  "source": "fe:clavia/intake/RequesterPortal.tsx \"typeof r.stage_index === 'number' && (\"",
+  "severity": "normal",
+  "slice": "slice.lb-1348-cancelled-request-hides-tracker",
+  "feature": "feat.intake-requester-view.scope.progress-tracker",
+  "level": "",
+  "status": "confirmed",
+  "reason": "LB-1348: read on origin/main 9f4621e8a; a code error found by the build loop from the ticket. Severity normal.",
+  "found_by": "build-loop LB-1348",
+  "hint": "",
+  "keep_near": ""
+ }
+]

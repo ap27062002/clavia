@@ -1192,6 +1192,41 @@ then:
 proof: none
 ```
 
+#### legal-request.r.a-cancelled-request-shows-one-line · A cancelled request shows one line where the tracker and the who-has-it line were
+**While** a request's status is Cancelled, **the system shall** show its requester view one line, "This request was cancelled.", in place of the progress tracker and the line naming who has the request, and **shall** draw neither the tracker nor that line; the request number, its title, its documents and its messages are drawn as they are on any other request.
+
+```rule
+id: legal-request.r.a-cancelled-request-shows-one-line
+ears: state
+feature: feat.intake-requester-view.scope.progress-tracker
+uses: [legal-request.f.status]
+cases: []
+states: [legal-request.s.cancelled]
+status: decided
+decision: dec.2026-11-29.a-cancelled-request-hides-the-tracker
+questions: []
+examples: [legal-request.x.a-cancelled-request-shows-the-line]
+proofs: [proof.a-cancelled-request-shows-one-line]
+sources:
+  - pm:engineering-2026-11-29-lb-1348.md "once a request is cancelled, the requester's view hides the five-step tracker"
+  - fe:clavia/intake/cancelledRequest.ts "export const CANCELLED_LINE = 'This request was cancelled.'"
+  - fe:clavia/intake/RequesterPortal.tsx "{!cancelled && typeof r.stage_index === 'number' && ("
+```
+
+```example
+id: legal-request.x.a-cancelled-request-shows-the-line
+rules: [legal-request.r.a-cancelled-request-shows-one-line]
+case: state
+states: [legal-request.s.cancelled]
+given:
+  - RQ-1052 was cancelled while legal had it, and Roger asked for it
+when: Roger opens the requester view of RQ-1052
+then:
+  - one line says This request was cancelled.
+  - the five-step tracker is not drawn, and no line says who has the request or that legal has it
+proof: none
+```
+
 #### legal-request.r.every-wait-shows-the-working-card · Every wait shows one working card where its result will appear, red with Try again when it fails
 **While** Clavia does something on a request that takes more than a moment, **the system shall** show the one working card in the space where the result will appear: the quill, what Clavia is doing with real names, the inputs under it, and the wait's steps in order, each pending, then turning, then ticked with its result after a middle dot; **when** one step has run 8 s, **the system shall** add "Still working." and the wait's own line under it; **if** the call fails, **then the system shall** turn the step that was running red with the reason under it, and offer Try again, which runs the same call again from that step with the ticks before it kept, and Close; and **when** the answer comes it **shall** tick every step for a moment and then take the card away. No card outlives its call or the screen it stands on.
 

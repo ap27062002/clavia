@@ -9,7 +9,7 @@ status: generated
 
 Made by `build.py`. Do not edit by hand.
 
-Things: 31. Actions: 252. Rules: 2349 (conflict 6, decided 1728, removed 227, today 215, unknown 173). Ripple rows: 196. Part-way rows: 49. Questions: 1357.
+Things: 31. Actions: 252. Rules: 2350 (conflict 6, decided 1729, removed 227, today 215, unknown 173). Ripple rows: 196. Part-way rows: 49. Questions: 1357.
 
 ## Per part
 
@@ -19,7 +19,7 @@ Things: 31. Actions: 252. Rules: 2349 (conflict 6, decided 1728, removed 227, to
 | part-1-chat | 278 | 55 | 192 |
 | part-2-playbooks | 195 | 7 | 96 |
 | part-3-templates | 510 | 1 | 135 |
-| part-4-requests | 826 | 60 | 618 |
+| part-4-requests | 827 | 60 | 618 |
 | part-6-vault | 236 | 14 | 144 |
 | part-7-contracts | 57 | 15 | 45 |
 | part-9-settings | 110 | 28 | 70 |
@@ -224,7 +224,7 @@ Things: 31. Actions: 252. Rules: 2349 (conflict 6, decided 1728, removed 227, to
 | part-4-requests/legal-email/create.md | 15 | 0 | 12 |
 | part-4-requests/legal-email/log-reply.md | 3 | 0 | 3 |
 | part-4-requests/legal-email/mark-sent.md | 3 | 0 | 3 |
-| part-4-requests/legal-request/00-about.md | 65 | 1 | 84 |
+| part-4-requests/legal-request/00-about.md | 66 | 1 | 84 |
 | part-4-requests/legal-request/answer-an-edited-post.md | 7 | 1 | 3 |
 | part-4-requests/legal-request/answer-channel-ask.md | 9 | 0 | 4 |
 | part-4-requests/legal-request/answer-update-ask.md | 14 | 0 | 8 |
