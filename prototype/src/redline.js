@@ -3507,8 +3507,9 @@ function rdGather(prompt, ask) {
    line at a time and then settles into the answer — used by the
    single-document journey and by the batch, so they move the same
    way. */
-function rdSteps(list, done) {
+function rdSteps(list, done, back) {
   const m = { role: 'bot', steps: [], text: '', thinking: true };
+  if (back) { m.back = back; back.used = true; }
   thread.messages.push(m); paintThread();
   const P = { lead: 380, working: 900, settle: 260 };
   let t = P.lead;
@@ -4667,12 +4668,18 @@ function rdTurn(prompt, ask) {
 
   /* the job, read back. A line, not a dialog: being wrong here is
      cheap to fix and expensive to discover four steps later. */
-  const back = say('readback', '', { doc, pbId: pb.id, pbName: pb.name, more: ask.docs.length - 1 });
-  paintThread();
+  /* The read-back used to be a card of its own under the ask, which
+     made two bubbles say one thing: the sentence, and the sentence
+     again with the file names in it. It is the same information, so
+     it is one line now \u2014 the header of the turn that does the work,
+     where the playbook is still a dropdown and still the one thing
+     on it that can be wrong. */
+  const back = { doc, pbId: pb.id, pbName: pb.name, more: ask.docs.length - 1 };
   back.rerun = (next) => { pb = next; back.pbId = next.id; back.pbName = next.name; paintThread(); };
 
   const card = (c) => rdAsk(c);
-  const steps = rdSteps;
+  /* the first working message carries the read-back; the rest do not */
+  let steps = (list, done) => rdSteps(list, done, back);
 
   /* ── gate 1 · is this the right playbook ── */
   setTimeout(() => {
@@ -4685,8 +4692,20 @@ function rdTurn(prompt, ask) {
     const file = rdFile(doc);
     /* where it came from, said once: a document we wrote in an
        earlier chat is not a document somebody sent us */
+    /* ── the working, as reasoning rather than as progress ──────
+       "Read the agreement · 14 clauses" is a progress bar with a
+       noun in it. What a lawyer wants from somebody else's working
+       is the decisions: what I read first and why, what I matched
+       on, what I found that I did not expect. The counts stay,
+       because they are the evidence \u2014 but they are evidence for a
+       sentence that says something.
+    ------------------------------------------------------------ */
     const mine = rdArtifactOf(doc);
-    const first = [{ source: 'internal', query: `Read ${doc}`,
+    const defs = (A?.clauses || []).find(c => /definition/i.test(c.heading || ''));
+    const first = [{ source: 'internal',
+                     query: defs
+                       ? `Read ${doc}, definitions first \u2014 the later clauses turn on them`
+                       : `Read ${doc}`,
                      count: A ? `${(A.clauses || []).length} clauses` : 'read',
                      rows: mine ? [{ source: 'internal', title: mine.name,
                        meta: `You made this here \u00b7 ${(mine.versions || []).length || 1} `
@@ -4716,6 +4735,9 @@ function rdTurn(prompt, ask) {
       count: 'nothing to match on',
     });
     steps(first, () => {
+      /* carried once: the second turn of a conversation does not
+         need telling what the conversation is about */
+      steps = rdSteps;
       /* the playbook is checked against what the document actually is,
          before a single clause is placed — the wrong ladder makes every
          answer after it confidently wrong */
@@ -4861,8 +4883,9 @@ function rdTurn(prompt, ask) {
     if (F && pb.builtFrom) F.rules = (pb.clauses || []).length;
     steps([
       { source: 'think', query: pb.builtFrom
-          ? `Matched its clauses to the positions in \u201c${pb.file}\u201d`
-          : `Matched its clauses to the ${pb.name} playbook`,
+          ? `Matched each position in \u201c${pb.file}\u201d to the clause that answers it`
+          : 'Matched each position to the clause that answers it, on what the clause '
+            + 'does rather than on its heading',
         count: F ? `${F.rules} positions` : '' },
     ], (m) => {
       /* it opens beside the chat, because approving a reading you have
@@ -4939,15 +4962,25 @@ function rdTurn(prompt, ask) {
   }
 
   function draftOn(F, review, skip) {
+    const won = (F?.held || []).filter(x => x.won).length;
+    const held = (F?.held || []).length;
     steps([
-      { source: 'think', query: 'Placed each one on the ladder',
-        count: F ? `${F.must.length} below the line` : '' },
-      { source: 'skill', query: 'Drafted changes for the ones that cannot be signed',
+      { source: 'think',
+        query: 'Put each one where it sits: at our position, within what we accept, '
+          + 'or below it',
+        count: F ? `${F.must.length} below`
+          + (won ? `, ${won} above` : '') + `, ${held} left alone` : '' },
+      { source: 'skill',
+        query: 'Drafted only what cannot be signed \u2014 nothing at or above our position '
+          + 'is touched',
         count: F ? `${F.must.length + F.missing.length} clauses` : 'applied' },
       /* the clauses that move because something else moved */
-      { source: 'think', query: 'Checked what those changes touch elsewhere',
+      { source: 'think',
+        query: 'Read the changed clauses back against the rest, for anything written '
+          + 'subject to them',
         count: F ? (F.ripples.length
-          ? `${F.ripples.length} knock-on${F.ripples.length === 1 ? '' : 's'}` : 'nothing else') : '' },
+          ? `${F.ripples.length} knock-on${F.ripples.length === 1 ? '' : 's'}`
+          : 'nothing else moves') : '' },
     ], (m) => {
       /* the sentences in the guide that were never positions. They
          have been carried this whole way to be said once, here: they

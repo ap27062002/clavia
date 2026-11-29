@@ -272,19 +272,32 @@ function emTone(ask, r, how) {
     { source: 'think', query: 'Read them for habits rather than for content',
       count: `${EM_TRAITS.length} habits` },
   ], (m) => {
+    /* ── every claim in this paragraph is about something I read ──
+       "You name how many points there are" is a claim about five
+       emails. "They come back on liability every time" is a claim
+       about four rounds. Both are checkable and neither is checkable
+       from the sentence, so both carry their source. */
+    const cites = [];
+    const cite = (c) => { cites.push(c); return `[${cites.length}]`; };
     const fixed = emTakeFix(ask.prompt);
     const traits = emMemory();
     const them = emThem(r.counterparty);
     const on = traits.filter(t => t.on);
-    m.text = (how ? `Going on ${how}. ` : '')
+    m.text = (how ? `Going on ${how}${r.id ? cite({ kind: 'req', r,
+        title: r.id, label: r.id, source: 'internal' })
+      : cite({ kind: 'none', party: r.counterparty, title: 'The open requests',
+        label: 'requests', source: 'internal' })}. ` : '')
       + 'From the five notes I have of yours I am carrying: '
-      + on.map(t => t.label.toLowerCase()).join('; ')
+      + on.map(t => t.label.toLowerCase() + cite({ kind: 'habit', t,
+          title: `${t.seen} \u00b7 ${t.label}`, label: t.seen.replace(' notes', ''),
+          source: 'outlook' })).join('; ')
       + '. '
       /* their side of it, said here and never in the letter */
       + (them
         ? `And ${them.seen === 1 ? 'the one round' : them.seen + ' rounds'} we have with `
-          + `${them.firm}: ` + them.says.map(x => `${x.what} (${x.from}) \u2014 so `
-            + x.use).join('; ')
+          + `${them.firm}: ` + them.says.map(x => `${x.what}${cite({ kind: 'trait', x,
+              them, title: `${them.firm} \u00b7 ${x.from}`, label: x.from.split(',')[0],
+              source: 'outlook' })} \u2014 so ` + x.use).join('; ')
           + '. None of that goes in the note: telling them what they always do costs more '
           + 'than it buys. '
         : '')
@@ -295,6 +308,7 @@ function emTone(ask, r, how) {
         : '')
       + 'Say if any of it is not you and I will keep that for next time rather than '
       + 'asking again.';
+    m.cites = cites;
     renderBot(m); paintThread();
     setTimeout(() => emDraft(ask, r, traits, EM_SHAPE.map(x => ({ ...x, on: true })),
       them), 420);
@@ -303,6 +317,46 @@ function emTone(ask, r, how) {
 
 /* no artifact here: the tone is remembered, and what the agent
    remembers is said in the thread where it can be argued with. */
+
+/* what is behind a citation in this journey: the notes themselves,
+   the rounds themselves, the list that was empty */
+function emCiteCard(c) {
+  if (c.kind === 'habit') {
+    return h('div', {},
+      h('p', { class: 'rd-hov-t' }, c.t.label),
+      h('p', { class: 'rd-hov-c' },
+        h('span', { class: 'rd-hov-k' }, 'Seen in'), c.t.seen + ' \u2014 ' + c.t.say),
+      ...EM_SENT.slice(0, 3).map(x => h('div', { class: 'rd-hov-p' },
+        h('span', { class: 'rd-hov-h' }, `To ${x.to} \u00b7 ${x.when}`),
+        h('span', { class: 'rd-hov-v' }, x.line))));
+  }
+  if (c.kind === 'trait') {
+    return h('div', {},
+      h('p', { class: 'rd-hov-t' }, c.them.firm),
+      h('p', { class: 'rd-hov-c' },
+        h('span', { class: 'rd-hov-k' }, 'Seen in'), c.x.from),
+      h('p', { class: 'rd-hov-x' }, c.x.what + ' \u2014 so ' + c.x.use),
+      h('p', { class: 'rd-hov-c rd-hov-gap' }, 'None of this is said to them.'));
+  }
+  if (c.kind === 'req') {
+    return h('div', {},
+      h('p', { class: 'rd-hov-t' }, `${c.r.id} \u00b7 ${c.r.title}`),
+      h('p', { class: 'rd-hov-x' }, `${c.r.counterparty} \u00b7 ${c.r.type}`
+        + (c.r.attorney ? ` \u00b7 ${c.r.attorney}` : '')));
+  }
+  if (c.kind === 'none') {
+    const rows = (typeof rdIntakeRows === 'function' ? rdIntakeRows() : [])
+      .filter(x => x.counterparty).slice(0, 4);
+    return h('div', {},
+      h('p', { class: 'rd-hov-t' }, `Nothing open with ${c.party}`),
+      h('p', { class: 'rd-hov-c' },
+        h('span', { class: 'rd-hov-k' }, 'What is open'),
+        rows.map(x => `${x.id} ${x.counterparty}`).join(' \u00b7 ')),
+      h('p', { class: 'rd-hov-x' }, 'So the note is written from the file: what we have '
+        + 'signed with them, and the correspondence.'));
+  }
+  return null;
+}
 
 /* ── the note ────────────────────────────────────────────────── */
 function emDraft(ask, r, traits, shape, them) {

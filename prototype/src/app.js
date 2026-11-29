@@ -3230,6 +3230,10 @@ function inlineCites(text, cites, m) {
         rdHover(btn, () => rdClauseCard(c.c));
       } else if (c.kind === 'pb' && typeof rdHover === 'function') {
         rdHover(btn, () => rdPbCard(rdLadderById(c.pbId)));
+      } else if (c.kind && typeof emCiteCard === 'function' && typeof rdHover === 'function') {
+        /* the email journey's own sources: the notes, the rounds,
+           the list that turned out to be empty */
+        rdHover(btn, () => emCiteCard(c));
       }
       out.push(btn);
     }
@@ -3721,9 +3725,44 @@ const costChip = (m) => {
   }, costRing(total, 'This turn'), h('span', { class: 'cost-chip-v' }, usd(total)));
 };
 
+/* the read-back, as the header of the turn that acts on it */
+function botBack(m) {
+  const b = m.back;
+  if (!b) return null;
+  const pb = (typeof rdPlaybooks === 'function' ? rdPlaybooks() : []).find(x => x.id === b.pbId)
+    || (b.pbName ? { name: b.pbName } : null);
+  return h('div', { class: 'rb rb--head' },
+    h('span', { class: 'rb-ic', 'aria-hidden': 'true',
+      html: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" '
+          + 'stroke-linecap="round" stroke-linejoin="round">'
+          + '<path d="M6.5 3.6h7.3l4.2 4.2v12.6H6.5z"/><path d="M13.6 3.6v4.4h4.4"/>'
+          + '<path d="M9.2 12.4h5.6M9.2 16h3.4"/></svg>' }),
+    h('span', { class: 'rb-t' },
+      h('b', {}, b.doc),
+      b.more > 0 ? h('span', { class: 'rb-more' }, ` and ${b.more} more`) : null,
+      /^(our|my|the)\b/i.test(pb?.name || '') ? ' against ' : ' against the ',
+      h('button', {
+        class: 'rb-pb', type: 'button',
+        onclick: (e) => {
+          e.stopPropagation();
+          if (typeof menu !== 'function') return;
+          menu(e.currentTarget, (typeof rdPlaybooks === 'function' ? rdPlaybooks() : []).map(x => ({
+            label: x.name, run: () => b.rerun && b.rerun(x),
+          })));
+        },
+      }, pb ? pb.name : 'playbook', h('span', { class: 'caret', 'aria-hidden': 'true' })),
+      /^(our|my|the)\b/i.test(pb?.name || '') ? '.' : ' playbook.'));
+}
+
 function renderBot(m) {
   const el = m.el;
   if (!el) return;
+
+  /* what this turn is about, above its working */
+  if (m.back && !m.backEl) {
+    m.backEl = botBack(m);
+    if (m.backEl) el.prepend(m.backEl);
+  }
 
   if (m.steps.length) {
     if (!m.traceHost) {

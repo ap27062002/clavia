@@ -624,6 +624,12 @@
   font-size: 13.4px; color: var(--text-soft); line-height: 1.5;
   animation: rbIn 260ms var(--ease-out) backwards;
 }
+/* as the header of a working turn rather than a card of its own:
+   no fill, no border, just the line and the rule under it */
+.rb--head {
+  background: 0; border: 0; border-bottom: 1px solid var(--line-soft);
+  border-radius: 0; padding: 0 0 9px; margin: 0 0 10px;
+}
 .rb-ic { width: 17px; height: 17px; flex: none; color: var(--text-faint); }
 .rb-t b { font-weight: 550; color: var(--text); }
 .rb-more { color: var(--text-faint); }
