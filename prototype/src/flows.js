@@ -75,7 +75,7 @@ const RD_FLOWS = [
     then: ['dpa', 'nda'], note: 'Cumulative — each pass builds on the accepted one' },
   { n: '9 · One document against several playbooks at once',
     doc: 'Alpen Bank Master Services Agreement', from: 'repository',
-    pbs: ['saas', 'dpa'],
+    pbs: ['saas', 'services'],
     note: 'One redline per playbook, and where they collide' },
   { n: '10 · A document out of an email',
     doc: 'Re: Birch Labs pilot — NDA attached', from: 'email', pb: 'nda',

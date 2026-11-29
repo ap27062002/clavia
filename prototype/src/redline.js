@@ -1369,6 +1369,13 @@ function renderMapping(a) {
   const groups = a.groups || [{ doc: a.doc, pbId: a.pbId, pbName: a.pbName,
     F: a.F, fromFile: a.fromFile, fix: a.fix }];
   const many = groups.length > 1;
+  /* One document against three ladders is also “many”, and naming its
+     tabs after the document would print the same name three times.
+     What differs between the groups is what the tab is for: the
+     document when there are several, the ladder when there is one
+     document read several ways. */
+  const oneDoc = many && new Set(groups.map(g => g.doc)).size === 1;
+  const tabName = (g) => oneDoc ? g.pbName : String(g.doc).replace(/\.\w+$/, '');
 
   const paint = () => {
     el.replaceChildren();
@@ -1377,9 +1384,13 @@ function renderMapping(a) {
     el.append(h('div', { class: 'mp-head' },
       h('h2', { class: 'mp-t' }, many ? 'How I have read them' : 'How I have read it'),
       h('p', { class: 'mp-s' }, many
-        ? `${groups.length} documents, each against its own ladder — one tab each. `
-          + 'The line below counts everything worth a look across all of them, and each tab '
-          + 'carries its own, so nothing hides behind a tab you did not open.'
+        ? (oneDoc
+            ? `${groups[0].doc} against ${groups.length} ladders — one tab each, because `
+              + 'each ladder asks a different question of the same text. The line below '
+              + 'counts everything worth a look across all of them.'
+            : `${groups.length} documents, each against its own ladder — one tab each. `
+              + 'The line below counts everything worth a look across all of them, and each '
+              + 'tab carries its own, so nothing hides behind a tab you did not open.')
         : groups[0].fromFile
           ? `${groups[0].doc} against the positions I read out of \u201c${groups[0].fromFile}\u201d. `
             + 'Where the file and the agreement use different names for the same clause I '
@@ -1422,7 +1433,7 @@ function renderMapping(a) {
           class: 'mp-tab' + (gi === (a.tab || 0) ? ' on' : ''), type: 'button', role: 'tab',
           'aria-selected': gi === (a.tab || 0) ? 'true' : 'false',
           onclick: () => { a.tab = gi; paint(); },
-        }, h('span', { class: 'mp-tab-n' }, String(g.doc).replace(/\.\w+$/, '')),
+        }, h('span', { class: 'mp-tab-n' }, tabName(g)),
           n ? h('span', { class: 'mp-tab-c' }, String(n)) : null));
       });
       el.append(bar);
@@ -1440,9 +1451,11 @@ function renderMapping(a) {
          against */
       if (many) {
         el.append(h('div', { class: 'mp-doc' },
-          h('span', { class: 'mp-doc-x' }, 'Read against'),
-          rdHover(h('span', { class: 'mp-doc-pb' }, g.pbName),
-            () => rdPbCard(rdLadderById(g.pbId)))));
+          h('span', { class: 'mp-doc-x' }, oneDoc ? 'In' : 'Read against'),
+          oneDoc
+            ? h('span', { class: 'mp-doc-n' }, String(g.doc).replace(/\.\w+$/, ''))
+            : rdHover(h('span', { class: 'mp-doc-pb' }, g.pbName),
+                () => rdPbCard(rdLadderById(g.pbId)))));
       }
 
       el.append(h('p', { class: 'mp-sec' }, g.fromFile
@@ -1510,7 +1523,7 @@ function renderMapping(a) {
       const fixed = groups.reduce((n, g) => n + Object.keys(g.fix).length, 0);
       foot.append(
         h('span', { class: 'mp-note' },
-          (many ? `All ${groups.length} documents. ` : '')
+          (many ? `All ${groups.length} ${oneDoc ? 'ladders' : 'documents'}. ` : '')
           + (fixed
             ? `${fixed} pairing${fixed === 1 ? '' : 's'} changed. Nothing is drafted until this is agreed.`
             : 'Nothing is drafted until this is agreed.')),
@@ -1530,8 +1543,11 @@ function rdMappingBatch(items, onSettle) {
   const id = 'rd-map-all-' + items.length + '-' + items.map(i => i.pb.id).join('+');
   ARTIFACTS[id] = {
     id, kind: 'mapping', ext: '',
-    name: `How I have read ${items.length} documents`,
-    sub: `${items.length} documents \u00b7 ${new Set(items.map(i => i.pb.id)).size} ladders`,
+    name: new Set(items.map(i => i.doc)).size === 1
+      ? `How I have read ${String(items[0].doc).replace(/\.\w+$/, '')}`
+      : `How I have read ${items.length} documents`,
+    sub: `${new Set(items.map(i => i.doc)).size} documents \u00b7 `
+      + `${new Set(items.map(i => i.pb.id)).size} ladders`,
     groups: items.map(it => ({
       doc: it.doc, pbId: it.pb.id, pbName: it.pb.name, F: it.F,
       fromFile: it.pb.builtFrom ? it.pb.file : null, fix: {},
@@ -2207,6 +2223,92 @@ function rdPairsArtifact(rows, pbs, onSettle) {
   return id;
 }
 
+/* ── two ladders, one clause ─────────────────────────────────────
+   Reading a document against several playbooks is not several
+   independent jobs. They are reading the same sentences, and where
+   both of them want a clause changed there is only one clause: two
+   redlines of it cannot both be sent, and a person who accepts each
+   redline in its own editor will discover that only at the end.
+
+   Naming it afterwards is not enough, which is what it did at first
+   — a sentence under the last document saying four clauses collide
+   is a report on a problem the person now has to go and solve.
+   So it is a question, asked once per collision, before anything is
+   drafted, and the answer is applied: the ladder that lost leaves
+   that clause alone, and its redline says so.
+------------------------------------------------------------------ */
+function rdCollisions(items) {
+  const by = new Map();
+  items.forEach((it) => (it.F?.A?.clauses || []).forEach((c) => {
+    if (c.status === 'none') return;
+    const k = rdNorm(c.topic || c.heading || '') || 'c' + c.n;
+    const changed = (it.F?.must || []).some(x => x.n === c.n);
+    if (!by.has(k)) by.set(k, []);
+    by.get(k).push({ it, c, changed });
+  }));
+  /* A collision is between ladders, never within one. A document can
+     hold two clauses on the same topic — "Fees and payment" in §3 and
+     a most-favoured-customer clause that also prices — and one ladder
+     wanting both changed is ordinary work, not a conflict. So each
+     ladder gets one entry, and the entry that would change the clause
+     is the one kept. */
+  return [...by.values()]
+    .map(v => v.filter((x, i) =>
+      v.findIndex(y => y.it === x.it && y.changed === x.changed) === i)
+      .filter((x, i, arr) => x.changed || !arr.some(y => y.it === x.it && y.changed)))
+    .filter(v => v.length > 1 && v.some(x => x.changed)
+      /* two ladders that both leave it alone are not in conflict,
+         and two that both change it are — as are one of each */
+      && (v.filter(x => x.changed).length > 1 || v.some(x => !x.changed)));
+}
+
+/* one card per collision, in the order the clauses appear */
+function rdAskCollisions(items, then) {
+  const clashes = rdCollisions(items);
+  if (!clashes.length) return then();
+  items.forEach(it => { it.skipN = it.skipN || new Set(); });
+
+  const ask = (n) => {
+    const v = clashes[n];
+    if (!v) return then();
+    const head = v[0].c.heading || 'Clause ' + v[0].c.n;
+    const movers = v.filter(x => x.changed);
+    const keepers = v.filter(x => !x.changed);
+    rdPick({
+      title: movers.length > 1
+        ? `Two ladders would rewrite ${head}. Which wording goes in?`
+        : `${movers[0].it.pb.name} would rewrite ${head}. ${keepers[0].it.pb.name} is content `
+          + 'with it as drafted.',
+      body: movers.length > 1
+        ? 'Only one of them can be sent, so whichever you pick, the other leaves this clause '
+          + 'alone and says so.'
+        : 'The two ladders read the same sentence differently. There is one clause, so this '
+          + 'is yours to settle — and it is settled before anything is drafted, not after '
+          + 'you have two documents that disagree.',
+      options: [
+        ...movers.map(x => ({
+          label: movers.length > 1 ? x.it.pb.name : `Change it \u2014 ${x.it.pb.name}`,
+          note: movers.length > 1
+            ? 'Its wording goes in; the others leave this clause as it is.'
+            : 'Its wording goes in. The other ladder notes the clause rather than changing it.',
+        })),
+        { label: keepers.length ? `Leave it \u2014 ${keepers[0].it.pb.name}` : 'Leave it as it is',
+          note: keepers.length
+            ? 'No change drafted here. It is noted in both, with why they differ.'
+            : 'Neither change is drafted. The clause is noted in both, and you decide later.' },
+      ],
+      note: (i) => i < movers.length
+        ? `${head} drafted to the ${movers[i].it.pb.name} position.`
+        : `${head} left as it is.`,
+      onPick: (i) => {
+        movers.forEach((x, j) => { if (i >= movers.length || j !== i) x.it.skipN.add(x.c.n); });
+        ask(n + 1);
+      },
+    });
+  };
+  ask(0);
+}
+
 /* ── where to start, when there are several ──────────────────────
    A batch answers the question "is it done" and leaves the one that
    matters: which of these do I pick up first. The chat is the right
@@ -2263,7 +2365,12 @@ function rdClash(res) {
       seen.get(k).push({ pb: r.pb.name, changed, head: c.heading || 'clause ' + c.n });
     }
   }
-  const both = [...seen.values()].filter(v => v.length > 1);
+  /* one entry per ladder, for the same reason the collision question
+     keeps one: a document with two clauses on one topic is not two
+     ladders disagreeing with each other */
+  const both = [...seen.values()]
+    .map(v => v.filter((x, i) => v.findIndex(y => y.pb === x.pb) === i))
+    .filter(v => v.length > 1);
   if (!both.length) {
     return ' The two ladders claim different clauses, so nothing is changed twice '
       + 'and neither redline stands in the other’s way.';
@@ -2488,7 +2595,8 @@ function rdBatch(prompt, ask) {
         items.forEach((it, i) => {
           if (it.pb.builtFrom) rdNarrow(it.F, it.pb, fixes[i] || {});
         });
-        runAll(items, 0);
+        /* one clause, two ladders: settled before anything is drafted */
+        rdAskCollisions(items, () => runAll(items, 0));
       });
       renderBot(m); paintThread();
       const art = ARTIFACTS[m.artifact];
@@ -2511,7 +2619,10 @@ function rdBatch(prompt, ask) {
         m.artifact = rdMappingArtifact(it.doc, it.pb, it.F, (ok, fix) => {
           if (!ok) return;
           if (it.pb.builtFrom) rdNarrow(it.F, it.pb, fix);
-          draftOne(it, () => oneByOne(items, n + 1));
+          /* a collision is only visible against what came before, so
+             it is asked as soon as the pass that reveals it is read */
+          rdAskCollisions(items.slice(0, n + 1), () =>
+            draftOne(it, () => oneByOne(items, n + 1)));
         });
         renderBot(m); paintThread();
         const art = ARTIFACTS[m.artifact];
@@ -2535,16 +2646,19 @@ function rdBatch(prompt, ask) {
            borrow the redline's sentence. Saying "those are marked up"
            about a document nothing was marked up in is the kind of
            small lie that costs the whole account its credit. */
-        const below = (F?.must || []).length;
-        m.text = scan
+        const kept = it.skipN ? it.skipN.size : 0;
+        const below = (F?.must || []).filter(c => !it.skipN?.has(c.n)).length;
+        m.text = (scan
           ? `${below || 'No'} ${below === 1 ? 'clause sits' : 'clauses sit'} below our `
             + 'starting position. This came from a scan, so they are listed in a memo with '
             + 'what we would ask for, rather than marked up — and anything the scan lost '
             + 'is missing from that list rather than reported as fine.'
-          : rdSay(doc, pb, F);
+          : rdSay(doc, pb, F, it.skipN))
+          + (kept ? ` ${kept === 1 ? 'One clause is' : kept + ' clauses are'} left `
+              + 'where another ladder has it, as you asked.' : '');
         m.artifact = scan ? rdMemo(doc, pb, review, push, .86)
-          : rdDoc(doc, pb, review, push);
-        RESULTS.push({ doc, pb, F, scan });
+          : rdDoc(doc, pb, review, push, it.skipN);
+        RESULTS.push({ doc, pb, F, scan, skipN: it.skipN });
         m.standIn = review.pb !== (pb.standInFor?.id || pb.id);
         renderBot(m); paintThread();
         setTimeout(next, 420);
@@ -2961,9 +3075,14 @@ function rdMapping(F, pb, fix) {
    replaced the turn took this with it. The answer still read
    correctly, which is why nobody noticed.)
 ------------------------------------------------------------------ */
-function rdDoc(doc, pb, review, push) {
+function rdDoc(doc, pb, review, push, skip) {
   const A = (typeof JV_REVIEWS !== 'undefined' && JV_REVIEWS[review.id]) || null;
-  const id = 'rd-' + review.id + '-' + pb.id + '-' + (push || 'fallback');
+  /* a clause another ladder won, or one the person kept as it was:
+     the mark is not drafted here, and the artifact's own id carries
+     that, or the first version of it would be served back */
+  const off = [...(skip || [])].sort().join('.');
+  const id = 'rd-' + review.id + '-' + pb.id + '-' + (push || 'fallback')
+    + (off ? '-x' + off : '');
   if (typeof ARTIFACTS === 'undefined') return null;
   if (ARTIFACTS[id]) return id;
 
@@ -2978,7 +3097,7 @@ function rdDoc(doc, pb, review, push) {
   };
 
   const F = rdFindings(review, push);
-  const must = new Set((F?.must || []).map(c => c.n));
+  const must = new Set((F?.must || []).map(c => c.n).filter(n => !skip || !skip.has(n)));
 
   /* The document is the document. It had a note under every clause —
      left alone, within fallback, not sure, moves with another change —
@@ -3009,8 +3128,10 @@ function rdDoc(doc, pb, review, push) {
   return id;
 }
 
-function rdSay(doc, pb, n) {
+function rdSay(doc, pb, n, skip) {
   if (!n) return `Marked up ${doc} against the ${pb.name} playbook.`;
+  /* a clause another ladder won is not one of ours to count */
+  if (skip && skip.size) n = { ...n, must: n.must.filter(c => !skip.has(c.n)) };
   /* at the landing zone a marked-up clause is one we cannot sign; at
      our starting position it is merely one we would rather improve.
      Saying the first about the second overstates the position, which
