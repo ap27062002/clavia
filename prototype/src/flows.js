@@ -37,8 +37,11 @@ const RD_FLOWS = [
        a door we have no key to */
     doc: 'https://drive.google.com/file/d/1aZ/Vantage%20%E2%80%94%20Reseller%20Agreement.docx',
     pb: 'services', note: 'Not connected — it asks before it reads' },
-  { n: '4 · Playbook + a document already in the chat',
-    doc: 'Kestrel Renewal — Position Brief', from: 'artifact', pb: 'services' },
+  { n: '4 · Playbook + something you made in an earlier chat',
+    /* a real artifact from the gallery, not a name that looks like
+       one: it is read as ours, and said to be ours */
+    doc: 'Kestrel Renewal — Position Brief', from: 'artifact', pb: 'services',
+    note: 'Read as our own draft, because it is' },
   { n: '5 · A playbook that is itself a spreadsheet',
     doc: 'Harbor Retail — DPA.docx', from: 'device',
     pbFile: 'Our DPA positions.xlsx',

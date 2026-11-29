@@ -404,6 +404,28 @@ function rdFileNew(name) {
   paintThread();
 }
 
+/* ── something you made in an earlier chat ───────────────────────
+   An artifact is a document like any other once it is attached, and
+   nearly everything here already treats it as one. Two things it
+   must not lose:
+
+     · Where it came from. "Read Kestrel Renewal — Position Brief"
+       reads as a file somebody sent us. It is not: we wrote it,
+       and a lawyer checking the work needs to know which.
+     · Whose paper it is. A draft that came out of this product is
+       ours, so a clause the ladder wants and the draft lacks was
+       taken out rather than never offered \u2014 the same distinction
+       the batch makes per document, reached a different way.
+------------------------------------------------------------------ */
+function rdArtifactOf(label) {
+  if (typeof ARTIFACTS === 'undefined') return null;
+  const n = String(label || '').replace(/\.\w+$/, '').trim().toLowerCase();
+  if (!n) return null;
+  return Object.values(ARTIFACTS).find(a => a && a.name
+    && ['doc', 'sheet', 'deck', 'mail'].includes(a.kind)
+    && String(a.name).replace(/\.\w+$/, '').trim().toLowerCase() === n) || null;
+}
+
 /* ── a document that is only a link ──────────────────────────────
    "Redline this" with a SharePoint URL in it is not the same ask as
    one with a file attached. Nothing has arrived: there is an address
@@ -1342,6 +1364,12 @@ function rdParts(pills) {
          and it keeps its address so the connector can be worked out
          from it later */
       if (rdLinkOf(p.label)) { docs.push(p.label); continue; }
+      /* something we made here is not a guess: we know what it is.
+         Asking whether "Kestrel Renewal — Position Brief" is a
+         playbook, because the word position is in its title, is the
+         agent failing to recognise its own work. */
+      const mine = rdArtifactOf(p.label);
+      if (mine && mine.kind === 'doc') { docs.push(p.label); continue; }
       /* a file can be either half of this job */
       const look = rdLooksLikePlaybook(p.label);
       if (look === 'sheet') pbs.push(rdReadLadder(p.label));
@@ -2972,6 +3000,12 @@ const RD_THEIRS = /their paper|their own|their draft|customer redline|counterpar
 const RD_OURS = /our (template|paper|form|standard)|\(ours\)|our draft|template/i;
 function rdPaperOf(doc) {
   const n = String(doc || '');
+  /* we made it here, so it is our paper and there is nothing to
+     infer: the strongest evidence this product can have */
+  if (rdArtifactOf(n)) {
+    return { theirs: false, sure: 1,
+      why: 'you made it in a chat here, so it is our own draft' };
+  }
   if (RD_OURS.test(n)) {
     return { theirs: false, sure: .9,
       why: 'the name says it is our template, come back marked up' };
@@ -3851,8 +3885,14 @@ function rdTurn(prompt, ask) {
     const looksLike = reads && all.find(b => b.id === reads.id);
 
     const file = rdFile(doc);
+    /* where it came from, said once: a document we wrote in an
+       earlier chat is not a document somebody sent us */
+    const mine = rdArtifactOf(doc);
     const first = [{ source: 'internal', query: `Read ${doc}`,
-                     count: A ? `${(A.clauses || []).length} clauses` : 'read' }];
+                     count: A ? `${(A.clauses || []).length} clauses` : 'read',
+                     rows: mine ? [{ source: 'internal', title: mine.name,
+                       meta: `You made this here \u00b7 ${(mine.versions || []).length || 1} `
+                         + `version${((mine.versions || []).length || 1) === 1 ? '' : 's'}` }] : [] }];
     /* Before asking anything: the repository, for what we have
        already signed with these people. It is a lookup, so it is
        always done and always shown \u2014 including when it finds

@@ -3811,6 +3811,25 @@ function renderBot(m) {
       }
       el.append(row);
     }
+    /* a template made in a chat is a draft until a person publishes
+       it: the press is the whole point (D4) */
+    if (m.publishTpl) {
+      const row = h('div', { class: 'rd-keep' },
+        h('button', {
+          class: 'btn btn--ghost', type: 'button',
+          onclick: (e) => {
+            const t = m.publishTpl; m.publishTpl = null;
+            t.status = 'live';
+            try { save(); } catch {}
+            e.currentTarget.closest('.rd-keep').replaceChildren(
+              h('span', { class: 'rd-keep-done' }, `“${t.name}” is live for everyone.`));
+            toast(`“${t.name}” is on the Templates shelf.`);
+          },
+        }, 'Publish for everyone'),
+        h('button', { class: 'btn btn--ghost', type: 'button',
+          onclick: () => go('templates') }, 'Open Templates'));
+      el.append(row);
+    }
     if (m.keepPb) {
       const row = h('div', { class: 'rd-keep' },
         h('button', {
@@ -3970,6 +3989,11 @@ let peerRunning = false;
 function answer(prompt, pills) {
   /* a document and a playbook together is a redline, whatever else the
      sentence says — see redline.js */
+  /* our own paper: making a template, or drafting from one */
+  if (typeof tpIsAsk === 'function') {
+    const t = tpIsAsk(prompt, pills || []);
+    if (t) return tpTurn(t);
+  }
   if (typeof rdIsAsk === 'function') {
     const ask = rdIsAsk(prompt, pills || []);
     if (ask) return rdTurn(prompt, ask);
