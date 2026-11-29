@@ -130,11 +130,12 @@ export function AuthButton({
   )
 }
 
-/** While the page waits on the platform before it can draw a form. */
+/** While the page waits on the platform before it can draw a form: one spinner named Loading for a
+ *  screen reader, with the visible words left as they are (screen.login.k.before-first-answer). */
 export function AuthLoading() {
   return (
     <div className="lg-spin">
-      <RingWords size="md" label="Loading…" />
+      <RingWords size="md" label="Loading…" ariaLabel="Loading" />
     </div>
   )
 }

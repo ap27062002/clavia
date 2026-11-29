@@ -14,10 +14,16 @@ export default function Ring({ size = 'sm', label, className }: { size?: 'sm' | 
 }
 
 /** A page, a list, a table, a menu or Settings waiting for its answer: the ring with its words beside
- *  it, on screen ("Loading the list…"; PM, LB-571 question 5, answer C). */
-export function RingWords({ label, size = 'sm', className }: { label: string; size?: 'sm' | 'md'; className?: string }) {
+ *  it, on screen ("Loading the list…"; PM, LB-571 question 5, answer C). `ariaLabel` names the wait
+ *  for a screen reader when the words beside the ring are not that name: a status takes its
+ *  accessible name from aria-label, never from its own text. */
+export function RingWords({ label, ariaLabel, size = 'sm', className }: { label: string; ariaLabel?: string; size?: 'sm' | 'md'; className?: string }) {
   return (
-    <span className={`cv-ring-words cv-ring-words--${size}${className ? ` ${className}` : ''}`} role="status">
+    <span
+      className={`cv-ring-words cv-ring-words--${size}${className ? ` ${className}` : ''}`}
+      role="status"
+      aria-label={ariaLabel}
+    >
       <Ring size={size} />
       <span>{label}</span>
     </span>
