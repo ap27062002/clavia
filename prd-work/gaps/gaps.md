@@ -7,7 +7,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 - Inventory: `prd-work/inventory.json`
 - Made: 2026-11-02T21:26:38Z
 
-**730 confirmed, 0 still to check, 568 dropped.**
+**733 confirmed, 0 still to check, 568 dropped.**
 
 ## Counts
 
@@ -16,14 +16,14 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | one-way-door | 1 |
 | privacy | 12 |
 | part-way | 2 |
-| normal | 715 |
+| normal | 718 |
 
 | kind | rows |
 |---|---|
 | missing-action | 246 |
 | marked-not-built | 14 |
 | missing-screen-control | 63 |
-| rule-differs | 359 |
+| rule-differs | 362 |
 | privacy | 1 |
 | access | 27 |
 | stale-code | 9 |
@@ -126,6 +126,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | slice.lb-1205-clear-filters-goes-to-the-top | 1 |
 | slice.lb-1237-a-carried-clause-lands-before | 1 |
 | slice.lb-1241-skill-call-fails-says-our-words | 2 |
+| slice.lb-1261-url-copy-failure-words | 3 |
 | slice.lb-1275-row-copy-link-plain | 1 |
 | slice.lb-1276-playbook-download-docx | 2 |
 | slice.lb-1278-sort-by-the-shown-name | 1 |
@@ -463,7 +464,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | part | rows |
 |---|---|
 | part-1-chat | 89 |
-| part-2-playbooks | 90 |
+| part-2-playbooks | 93 |
 | part-3-templates | 154 |
 | part-4-requests | 210 |
 | part-6-vault | 101 |
@@ -501,7 +502,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | rule-differs:legal-request.r.a-fully-signed-request-moves-itself | rule-differs | legal-request.r.a-fully-signed-request-moves-itself | [decided] When every document is signed, the request moves itself to Signed and leaves the dashboard: When the last document on a request that needs signing is signed, the system shall move the request to Signed itself, with nobody pressing anything. | The highest saved signing run (Signing v18) never moves the status to done: on the last signature it keeps the S-30 branch (status picks only signature, waiting or negotiation) and writes the Activity line 'everything on this request is signed: mark it completed when you are ready'. LB-838 says the live tenant already moves it; if so, the repo export of that version is missing and is owed in the slice's PR. | be:entities/WORKFLOW_DEFINITION/6addd56ffabd1f57db884308_18.json "String k = outN == n ? 'signature'" | slice.legal-request-signed-moves-itself |
 | missing-action:legal-intake-settings.set-template-edit-mode.r.someone-is-editing-when-it-is-switched | missing-action | legal-intake-settings.set-template-edit-mode.r.someone-is-editing-when-it-is-switched | [decided] Someone is typing in Clavia, or has a template open in Word, when the mode is switched: While someone has a template open in Word, or is typing in its wording in Clavia, when a Legal Admin switches the mode, the system shall keep in the draft what was already saved; let an open Word session go on until it closes, its changes coming back into the draft as ever, while Open in Word becomes Download for every new press; and let someone typing in Clavia keep what has saved, turning the wording read only for them when their page next reads the mode, with a line that it is now edited in Word. Every new edit follows the new mode. Until the sessions opened before the switch close, a person in Word and a person typing in Clavia may change one template at once (legal-template.update.r.two-people-in-one-paragraph). | The template page never reads an edit mode: its wording is always typed in place and Open in Word always downloads a .doc, so nothing turns the wording read only after a switch or changes Open in Word to Download for new presses. | fe:clavia/templates/TemplatePage.tsx "contentEditable: 'plaintext-only' as const," | slice.legal-intake-settings-set-template-edit-mode |
 
-## Confirmed: normal (715)
+## Confirmed: normal (718)
 
 | id | kind | book id | target says | code does | source | slice |
 |---|---|---|---|---|---|---|
@@ -612,6 +613,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | rule-differs:feat.playbooks-list.scope.tabs.lb-1283 | rule-differs | feat.playbooks-list.scope.tabs | the book row feat.playbooks-list.scope.tabs | Switching a Playbooks tab sets the tab but never scrolls the list back to its first row, so a new tab shows rows wherever the last one was scrolled to (Atlas LB-1283) | fe:clavia/playbooks/PlaybooksListScreen.tsx "onTabChange={setTab}" | slice.lb-1283-playbooks-tabs-fill-and-start-at-top |
 | rule-differs:feat.playbooks-list.step.download.lb-1276 | rule-differs | feat.playbooks-list.step.download | the book row feat.playbooks-list.step.download | the Playbooks row Download builds an HTML string, names the file .doc and saves it as application/msword, not a Word .docx (Atlas LB-1276) | fe:clavia/playbooks/downloadPlaybook.tsx "'application/msword'" | slice.lb-1276-playbook-download-docx |
 | rule-differs:feat.playbooks-list.step.tab.lb-1283 | rule-differs | feat.playbooks-list.step.tab | the book row feat.playbooks-list.step.tab | Switching a Playbooks tab sets the tab but never scrolls the list back to its first row, so a new tab shows rows wherever the last one was scrolled to (Atlas LB-1283) | fe:clavia/playbooks/PlaybooksListScreen.tsx "onTabChange={setTab}" | slice.lb-1283-playbooks-tabs-fill-and-start-at-top |
+| rule-differs:feat.playbooks-publish.step.copy-link.lb-1261 | rule-differs | feat.playbooks-publish.step.copy-link | the book row feat.playbooks-publish.step.copy-link | the URL row's copy passes an empty say, so a refused clipboard write says nothing; the icon just stays on Copy link (Atlas LB-1261) | fe:clavia/playbooks/PublishPlaybookDialog.tsx "if (await copyPlaybookLink(copyName, () => {})) setCopied(true)" | slice.lb-1261-url-copy-failure-words |
 | rule-differs:obj-lb-playbook-clause.r.any-number-of-fallbacks | rule-differs | obj-lb-playbook-clause.r.any-number-of-fallbacks | [decided] A clause carries any number of fallbacks, in order: The system shall let a clause carry any number of fallbacks, ordered Fallback 1, 2, 3 and on, with no product ceiling: the sheet offers Add Fallback however many fallbacks a clause holds, and an import writes every fallback the agent's copy holds as its own fallback, in order, folding nothing. | A clause still stops at four fallbacks. The sheet hides Add Fallback at four, LB \| playbook.edit refuses fallback_5 and up, and the import joins every fallback past the third into fallback_4. | fe:clavia/playbooks/PlaybookView.tsx "{c.fallbacks.length < MAX_FALLBACKS && (" | slice.obj-lb-playbook-clause-fallbacks |
 | rule-differs:obj-lb-playbook-clause.remove.r.a-clause-delete-asks-first | rule-differs | obj-lb-playbook-clause.remove.r.a-clause-delete-asks-first | Deleting a clause asks first, as a section delete does (decided). | The bin on a clause deletes it at once and offers Undo; only a section delete asks first. | fe:clavia/playbooks/PlaybookView.tsx "const deleteClause = (c: Clause) => {" | slice.obj-lb-playbook-clause-remove |
 | rule-differs:obj-lb-playbook-clause.reorder.r.a-carried-clause-lands-where-it-is-put-down.lands-after-on-lower-half | rule-differs | obj-lb-playbook-clause.reorder.r.a-carried-clause-lands-where-it-is-put-down | a carried clause put down lands just before the clause under the pointer, in that clause's section | the sheet picks the slot by each row's middle (the first row whose middle is below the pointer), so a clause put down on the lower half of a clause, or after the sheet moved under the hand, lands after that clause (Atlas LB-1237, QA run 2026-11-28) | fe:clavia/playbooks/PlaybookView.tsx "return d.y < r.top + r.height / 2" | slice.lb-1237-a-carried-clause-lands-before |
@@ -665,6 +667,8 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | rule-differs:screen.playbooks-list-screen.sort.name-sorts-the-stored-name | rule-differs | screen.playbooks-list-screen.sort | the Name heading sorts the Playbooks list by its Name column, and a playbook with no name shows as "Untitled playbook" (obj-lb-playbook.f.name) | the Name column shows "Untitled playbook" for a playbook with no name but sorts by the stored name, '' for such a playbook, so Name ascending puts every untitled row first (Atlas LB-1278, QA run 2026-11-28) | fe:clavia/playbooks/PlaybooksListScreen.tsx "label: 'Name'," | slice.lb-1278-sort-by-the-shown-name |
 | rule-differs:screen.playbooks-list-screen.tab-all.lb-1283 | rule-differs | screen.playbooks-list-screen.tab-all | control (words shown): All, with its count; where: the tabs above the table; hidden while sharing is off; action: no action: shows every playbook of the read, in the browser; who sees it: actor.lawyer, actor.legal-admin, actor.requester; source: fe:clavia/shared/ListPage.tsx "allLabel = 'All'," | Switching a Playbooks tab sets the tab but never scrolls the list back to its first row, so a new tab shows rows wherever the last one was scrolled to (Atlas LB-1283) | fe:clavia/playbooks/PlaybooksListScreen.tsx "onTabChange={setTab}" | slice.lb-1283-playbooks-tabs-fill-and-start-at-top |
 | rule-differs:screen.publish-playbook-dialog.not-ok-answer | rule-differs | screen.publish-playbook-dialog | for every call this screen makes (6ae185a10b29da15b96fce87), the screen tells the truth when the answer is not a plain success. refused: what the screen shows when a call is refused (the reason, never an empty list, a 0 or a blank). failed: what it shows when a call fails or times out (an error, never old or zero values as if true). no status: what it does with an answer that has no status (not taken as success). new scope: for a screen that reads in a scope (a workspace, a project, a filter): what shows while a new scope loads (never the old scope's values with live controls). dialog input: for a dialog with typed input: it stays open with the input after a failed or unclear answer. | refused: a refused publish shows its own words and lists the clauses it named, and the dialog stays open. failed: the link-name check ignores the read's error, so a failed lookup shows the name as free until Publish reads again. no status: an answer with no success field is taken as success, and the Published banner shows. new scope: n/a, one playbook. dialog input: the dialog stays open with the name and audience after a failure. | fe:clavia/playbooks/PublishPlaybookDialog.tsx "const { playbook: holder, loading: lookingUp, reread: rereadHolders }" | slice.obj-lb-playbook-set-link-name |
+| rule-differs:screen.url-field.copied-copy-link.lb-1261 | rule-differs | screen.url-field.copied-copy-link | control (words shown): the copy icon, held back until the first publish; tipped Copy link, then Copied once pressed; where: the end of the Playbook URL row; action: no action: puts the playbook's link on the clipboard and writes nothing; who sees it: actor.lawyer, actor.legal-admin; source: fe:clavia/playbooks/PublishPlaybookDialog.tsx "aria-label={copied ? 'Copied' : 'Copy link'} data-copied={copied \|\| undefined} disabled={!copyName} onClick={() => void copy()}>" | the URL row's copy passes an empty say, so a refused clipboard write says nothing; the icon just stays on Copy link (Atlas LB-1261) | fe:clavia/playbooks/PublishPlaybookDialog.tsx "if (await copyPlaybookLink(copyName, () => {})) setCopied(true)" | slice.lb-1261-url-copy-failure-words |
+| rule-differs:screen.url-field.lb-1261 | rule-differs | screen.url-field | the book row screen.url-field | the URL row's copy passes an empty say, so a refused clipboard write says nothing; the icon just stays on Copy link (Atlas LB-1261) | fe:clavia/playbooks/PublishPlaybookDialog.tsx "if (await copyPlaybookLink(copyName, () => {})) setCopied(true)" | slice.lb-1261-url-copy-failure-words |
 | seed:obj-lb-playbook-a-later-import | rule-differs | obj-lb-playbook.lb-playbook-import-from-eb.r.a-taken-live-name-is-not-brought-in | A name another published playbook holds is not brought in. | Import v3 writes the agent name on a later import with no check against the names of other published playbooks. | live:playbook.import_from_eb.v3.ts "Reuse the key of an earlier import" | slice.obj-lb-playbook-lb-playbook-import-from-eb |
 | seed:obj-lb-playbook-a-person-the | rule-differs | conv.deleted-link.r.a-person-with-no-name-reads-unknown-user | A person who is gone reads as a plain deleted state, "Deleted user", on every part-2 screen. | userLabel answers "Unknown user" for any id the platform does not name, and the owner cell in the dialogs does the same, so a gone person reads "Unknown user". | fe:data/users.ts "export const UNKNOWN_USER = 'Unknown user'" | slice.conv-deleted-link-gone-person |
 | seed:obj-lb-playbook-a-second-tab | rule-differs | obj-lb-playbook.r.a-write-changes-only-what-was-edited | A playbook write changes only the fields the person edited, on the row as stored now, so a stale screen never puts back a status, version, audience or link name. | The sheet save writes the whole playbook row from the row the screen last read (status, version, published version, audience, link name), changing only name and description. A tab open since before a publish puts the old values back. | fe:clavia/playbooks/usePlaybookEditor.ts "const current = rowRef.current" | slice.obj-lb-playbook-autosave |

@@ -30,6 +30,7 @@ import {
   LINK_PATH_BEFORE,
   LINK_STATUS_WORDS,
   linkHost,
+  CLIPBOARD_FAILED,
   audienceChanged,
   copyPlaybookLink,
   defaultAudience,
@@ -561,9 +562,12 @@ function UrlField({
   }, [copied])
   const copy = async () => {
     if (!copyName) return
-    // the tick is the feedback; a failure says nothing either (the enterprise chat's
-    // useCopyUrl suppresses its snackbar)
-    if (await copyPlaybookLink(copyName, () => {})) setCopied(true)
+    // the tick is the success feedback; a refused write says so in the Share dialog's own
+    // words (dec.2026-11-29.the-url-copy-says-when-it-cannot-reach-the-clipboard)
+    const say = (words: string) => {
+      if (words === CLIPBOARD_FAILED) toast(words)
+    }
+    if (await copyPlaybookLink(copyName, say)) setCopied(true)
   }
   const bad = status === 'empty' || status === 'taken'
   return (

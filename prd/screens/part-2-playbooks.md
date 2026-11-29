@@ -614,7 +614,10 @@ broken" and "The artifact may have been deleted, or the link is invalid."
 - **Empty:** a first publish offers a link name made from the title; Publish waits while the name is
   blank ("Enter a name for the link") or taken ("This URL is already taken. Try another slug").
 - **Error:** a refused publish keeps the dialog open with the failure's words
-  (obj-lb-playbook-version.lb-playbook-publish.r.the-dialog-waits-while-it-publishes).
+  (obj-lb-playbook-version.lb-playbook-publish.r.the-dialog-waits-while-it-publishes); a copy in the
+  URL row whose clipboard write is refused says "Could not reach the clipboard.", as the Share
+  dialog's own Copy Link does (screen.url-field.copied-copy-link,
+  dec.2026-11-29.the-url-copy-says-when-it-cannot-reach-the-clipboard).
 - **Deleted linked item:** a playbook deleted while the dialog is open is refused by the publish
   (obj-lb-playbook-version.lb-playbook-publish.r.an-unknown-playbook-is-refused); a person picked whom
   the users lookup gives no name reads as conv.deleted-link.r.a-person-with-no-name-reads-unknown-user.
@@ -627,7 +630,7 @@ broken" and "The artifact may have been deleted, or the link is invalid."
 | screen.publish-playbook-dialog.publish-changes-publish | Publish, Publish Changes, Publishing… while it runs; held back with a reason in its tooltip, left out when the line under the URL already gives the same reason | the foot of the dialog | obj-lb-playbook.set-link-name, obj-lb-playbook.set-audience, obj-lb-playbook-version.lb-playbook-publish | actor.lawyer, actor.legal-admin | fe:clavia/playbooks/PublishPlaybookDialog.tsx "onClick={canPublish ? () => void run() : undefined" · fe:clavia/playbooks/PublishPlaybookDialog.tsx "why Publish is held back, in its tooltip — unless the line under the URL already says it" |
 | screen.publish-playbook-dialog.back | Back (the aria-label), an arrow | the head of the Who can view this? and Restricted panels | no action: steps back one panel and throws away the panel's picks | actor.lawyer, actor.legal-admin | fe:clavia/playbooks/PublishPlaybookDialog.tsx "<PanelHeader onBack={() => setView('main')} onClose={close} autoFocusBack />" |
 | screen.publish-playbook-dialog.close | Close (the aria-label), an ×; held while a publish runs | the dialog's head, on every panel | no action: closes the dialog; nothing not yet published is written | actor.lawyer, actor.legal-admin | fe:clavia/playbooks/PublishPlaybookDialog.tsx "locked={busy} onClick={close}>" |
-| screen.url-field.copied-copy-link | the copy icon, held back until the first publish; tipped Copy link, then Copied once pressed | the end of the Playbook URL row | no action: puts the playbook's link on the clipboard and writes nothing | actor.lawyer, actor.legal-admin | fe:clavia/playbooks/PublishPlaybookDialog.tsx "aria-label={copied ? 'Copied' : 'Copy link'} data-copied={copied \|\| undefined} disabled={!copyName} onClick={() => void copy()}>" |
+| screen.url-field.copied-copy-link | the copy icon, held back until the first publish; tipped Copy link, then Copied once pressed | the end of the Playbook URL row | no action: puts the playbook's link on the clipboard and writes nothing; a refused write says "Could not reach the clipboard." and leaves the icon on Copy link (dec.2026-11-29.the-url-copy-says-when-it-cannot-reach-the-clipboard) | actor.lawyer, actor.legal-admin | fe:clavia/playbooks/PublishPlaybookDialog.tsx "aria-label={copied ? 'Copied' : 'Copy link'} data-copied={copied \|\| undefined} disabled={!copyName} onClick={() => void copy()}>" |
 
 Publish saves the typing first. Then it writes the link name and who can view it. Then it
 publishes. When only who can view it changed, it skips the publish and writes no version
