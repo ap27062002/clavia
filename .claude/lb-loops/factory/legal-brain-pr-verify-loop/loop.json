@@ -186,7 +186,7 @@
           "limits": {
             "timeoutMillis": 180000
           },
-          "command": "mkdir -p .loop\nN=\"{{steps.pr_find.output.pr}}\"\nJ=$(gh pr view \"$N\" --json number,title,state,isDraft,headRefName,baseRefName,mergeable,url,files,statusCheckRollup 2>/dev/null) || J=''\nif [ -z \"$J\" ]; then printf '{\"state\": \"UNKNOWN\", \"failed\": \"gh pr view %s could not read the PR\"}\\n' \"$N\" > .loop/pr-info.json; cat .loop/pr-info.json; exit 0; fi\nprintf '%s' \"$J\" | node -e '\nlet d=\"\";process.stdin.on(\"data\",c=>d+=c).on(\"end\",()=>{const j=JSON.parse(d);const rs=j.statusCheckRollup||[];const st=r=>(r.conclusion||r.state||r.status||\"\").toUpperCase();\nconst pending=rs.filter(r=>[\"\",\"PENDING\",\"QUEUED\",\"IN_PROGRESS\",\"EXPECTED\",\"WAITING\"].includes(st(r))).map(r=>r.name||r.context);\nconst failed=rs.filter(r=>[\"FAILURE\",\"ERROR\",\"CANCELLED\",\"TIMED_OUT\",\"ACTION_REQUIRED\",\"STARTUP_FAILURE\"].includes(st(r))).map(r=>r.name||r.context);\nconsole.log(JSON.stringify({number:j.number,title:j.title,url:j.url,state:j.state,draft:j.isDraft,head:j.headRefName,base:j.baseRefName,mergeable:j.mergeable,files:(j.files||[]).map(f=>f.path),checksGreen:!pending.length&&!failed.length,pending,failed}))})' > .loop/pr-info.json\ncat .loop/pr-info.json"
+          "command": "mkdir -p .loop\nN=\"{{steps.pr_find.output.pr}}\"\nJ=$(gh pr view \"$N\" --repo unify-apps/legal-brain --json number,title,state,isDraft,headRefName,baseRefName,mergeable,url,files,statusCheckRollup 2>.loop/pr-info.err) || J=''\nif [ -z \"$J\" ]; then E=$(head -c 300 .loop/pr-info.err 2>/dev/null | tr -d '\"\\\\' | tr '\\n\\t' '  '); printf '{\"state\": \"UNKNOWN\", \"toolFailed\": true, \"failed\": \"gh pr view %s could not read the PR: %s\"}\\n' \"$N\" \"$E\" > .loop/pr-info.json; cat .loop/pr-info.json; exit 0; fi\nprintf '%s' \"$J\" | node -e '\nlet d=\"\";process.stdin.on(\"data\",c=>d+=c).on(\"end\",()=>{const j=JSON.parse(d);const rs=j.statusCheckRollup||[];const st=r=>(r.conclusion||r.state||r.status||\"\").toUpperCase();\nconst pending=rs.filter(r=>[\"\",\"PENDING\",\"QUEUED\",\"IN_PROGRESS\",\"EXPECTED\",\"WAITING\"].includes(st(r))).map(r=>r.name||r.context);\nconst failed=rs.filter(r=>[\"FAILURE\",\"ERROR\",\"CANCELLED\",\"TIMED_OUT\",\"ACTION_REQUIRED\",\"STARTUP_FAILURE\"].includes(st(r))).map(r=>r.name||r.context);\nconsole.log(JSON.stringify({number:j.number,title:j.title,url:j.url,state:j.state,draft:j.isDraft,head:j.headRefName,base:j.baseRefName,mergeable:j.mergeable,files:(j.files||[]).map(f=>f.path),checksGreen:!pending.length&&!failed.length,pending,failed}))})' > .loop/pr-info.json\ncat .loop/pr-info.json"
         },
         {
           "type": "STAGE",
@@ -395,7 +395,7 @@
           "name": "judge",
           "run": "judge",
           "retries": 1,
-          "when": "pr_find.pr != null && pr_find.pr != ''",
+          "when": "pr_find.pr != null && pr_find.pr != '' && pr_info.toolFailed != true",
           "outputSchema": {
             "required": [
               "merge",
@@ -418,7 +418,7 @@
           "limits": {
             "timeoutMillis": 300000
           },
-          "command": "mkdir -p .loop\nN=\"{{steps.pr_find.output.pr}}\"\ngh pr ready \"$N\" > .loop/merge.log 2>&1 || true\nif gh pr merge \"$N\" --squash >> .loop/merge.log 2>&1; then :; fi\nsleep 5\nS=$(gh pr view \"$N\" --json state,mergeCommit -q '.state+\" \"+(.mergeCommit.oid // \"\")' 2>/dev/null)\nST=${S%% *}; SHA=${S#* }\nE=$(tail -3 .loop/merge.log | tr '\\n\"' '  ' | cut -c1-300)\nif [ \"$ST\" = MERGED ]; then printf '{\"merged\": true, \"sha\": \"%s\"}\\n' \"$SHA\"; else printf '{\"merged\": false, \"state\": \"%s\", \"error\": \"%s\"}\\n' \"$ST\" \"$E\"; fi > .loop/merge.json\ncat .loop/merge.json"
+          "command": "mkdir -p .loop\nN=\"{{steps.pr_find.output.pr}}\"\ngh pr ready \"$N\" --repo unify-apps/legal-brain > .loop/merge.log 2>&1 || true\nif gh pr merge \"$N\" --repo unify-apps/legal-brain --squash >> .loop/merge.log 2>&1; then :; fi\nsleep 5\nS=$(gh pr view \"$N\" --repo unify-apps/legal-brain --json state,mergeCommit -q '.state+\" \"+(.mergeCommit.oid // \"\")' 2>/dev/null)\nST=${S%% *}; SHA=${S#* }\nE=$(tail -3 .loop/merge.log | tr '\\n\"' '  ' | cut -c1-300)\nif [ \"$ST\" = MERGED ]; then printf '{\"merged\": true, \"sha\": \"%s\"}\\n' \"$SHA\"; else printf '{\"merged\": false, \"state\": \"%s\", \"error\": \"%s\"}\\n' \"$ST\" \"$E\"; fi > .loop/merge.json\ncat .loop/merge.json"
         },
         {
           "type": "AGENT_TURN",

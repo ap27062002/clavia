@@ -257,7 +257,7 @@
           "limits": {
             "timeoutMillis": 120000
           },
-          "command": "mkdir -p .loop\nK=\"{{input.key}}\"\nJ=$(gh pr list --state all --search \"$K in:title\" --json number,title,state,headRefName,baseRefName,url --limit 20 2>/dev/null) || J='[]'\n[ -n \"$J\" ] || J='[]'\nprintf '{\"prs\": %s}\\n' \"$J\" > .loop/prior-prs.json\ncat .loop/prior-prs.json"
+          "command": "mkdir -p .loop\nK=\"{{input.key}}\"\nJ=$(gh pr list --repo unify-apps/legal-brain --state all --search \"$K in:title\" --json number,title,state,headRefName,baseRefName,url --limit 20 2>/dev/null) || J='[]'\n[ -n \"$J\" ] || J='[]'\nprintf '{\"prs\": %s}\\n' \"$J\" > .loop/prior-prs.json\ncat .loop/prior-prs.json"
         },
         {
           "type": "AGENT_TURN",

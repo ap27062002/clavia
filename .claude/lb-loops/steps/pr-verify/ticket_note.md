@@ -7,6 +7,9 @@ GOAL: Write what goes on the Atlas ticket. Read-only. Run no commands.
 READ: FACTS (this run's values).
 
 DO:
+00. PR info from FACTS has toolFailed true (the loop could not read a PR it did find): case TOOLFAIL.
+   - status "". updateDescription false. comment "". Write nothing on the ticket: the fault is the loop's, not the ticket's.
+     The report says the failed line from PR info, as given.
 0. The Ticket's pr from FACTS is "" (no PR was found): case NOPR.
    - status "". updateDescription true. description = the ticket's description from FACTS, EXACTLY as given, with one block added at the very end:
      ---
