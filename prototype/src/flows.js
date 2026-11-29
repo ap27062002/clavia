@@ -213,6 +213,18 @@ const FLOWS = [
       n: f.n, note: f.note, run: () => flowSay(f),
     })) },
 
+];
+
+/* ── parked ──────────────────────────────────────────────────────
+   Addresses into the rest of the app: the chat, the seeded reviews,
+   the shelves, the work, the agents. They are reachable from the
+   rail itself, so in a menu about the journeys they were a second
+   navigation competing with the first — and the journeys are what
+   this control is for. Kept whole rather than deleted: the day
+   somebody wants to demo the empty-playbook case again, it is one
+   line to put them back.
+------------------------------------------------------------------ */
+const FLOWS_PARKED = [
   { group: 'The chat', items: [
     { n: 'New chat', go: () => go('home') },
     { n: 'A finished conversation', go: () => (location.hash = '#chat/ses-red') },
