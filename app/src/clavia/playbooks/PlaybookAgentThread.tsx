@@ -394,6 +394,14 @@ function PlaybookCopilot({
           onCanSend={setCanSend}
           onGone={onGone}
           onHide={setHiding}
+          // the header's quick link (LB-1152): Open <the playbook's name>, the same control the
+          // main chat's header draws, bringing the playbook back beside the chat at its latest
+          // version once it has one. Build with AI's chat names Clavia's playbook, the one the
+          // agent has built, and the link brings that in first, as the reply card does
+          quickLink={{
+            name: isNew ? "Clavia's playbook" : playbook?.name || 'Untitled playbook',
+            open: () => openCard.current?.(),
+          }}
           // "Outputs and files" (LB-229): the playbook this chat works on, opened beside it; Build
           // with AI's, the one Clavia has built, brought in first
           outputs={[

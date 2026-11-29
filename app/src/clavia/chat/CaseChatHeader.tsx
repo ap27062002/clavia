@@ -23,6 +23,13 @@ export interface ChatOutput {
   open: () => void
 }
 
+/** The header's quick link to the one thing this chat is about: its name, and how to open it
+ *  beside the conversation. The same control the main chat's header draws (LB-1152). */
+export interface ChatQuickLink {
+  name: string
+  open: () => void
+}
+
 export default function CaseChatHeader({
   onCanSend,
   onGone,
@@ -31,6 +38,7 @@ export default function CaseChatHeader({
   onHide,
   resumeId,
   grant,
+  quickLink,
 }: {
   /** what the app lets the person do in this chat on top of its sharing (a Legal Admin in a playbook's chat, LB-997) */
   grant?: ChatCapabilities
@@ -43,6 +51,8 @@ export default function CaseChatHeader({
   onGone?: () => void
   /** what the chat has made, when it has a header button for them (LB-229); none, no button */
   outputs?: ChatOutput[]
+  /** the one thing this chat is about, when it has a header shortcut to it (LB-1152); none, none */
+  quickLink?: ChatQuickLink
   /** the way back to what the chat is about, before its title (LB-604); none, nothing */
   back?: ReactNode
   /** whether the conversation beside this header should stay off screen right now — its access
@@ -114,6 +124,17 @@ export default function CaseChatHeader({
         <div className="thread-share">
           <ShareButton key={chatCase.caseId} caseId={chatCase.caseId} />
         </div>
+        {quickLink ? (
+          <button
+            className="icon-btn icon-btn-canvas"
+            type="button"
+            aria-label={`Open ${quickLink.name}`}
+            title={quickLink.name}
+            onClick={quickLink.open}
+          >
+            <MI g="files" />
+          </button>
+        ) : null}
         {outputs ? (
           <button
             className="icon-btn icon-btn-canvas"
