@@ -66,7 +66,7 @@ Seeds given to find_touched.py: every row the book change changes (screen.login.
 |---|---|---|---|---|
 | t.01 | The sign-in reason is worked out by platformReason from the failed sign-in call. | screen.login.error | fe:routes/Login.tsx "platformReason(login.error) ?? dialogError" | yes |
 | t.02 | platformReason first takes the reason the platform sent with the error, its errorMessage or message. | screen.login.error | fe:routes/platformReason.ts "const said = payload?.errorMessage ?? payload?.message" | yes |
-| t.03 | Otherwise it cuts the reason out of the SDK's message, dropping [UAFetchError], the address of the call and its id. | screen.login.error | fe:routes/platformReason.ts "return wrapped ? wrapped[1]" | yes |
+| t.03 | Otherwise it cuts the reason out of the SDK's message, dropping [UAFetchError], the address of the call and its id. | screen.login.error | fe:routes/platformReason.ts "const reason = wrapped ? wrapped[1] : message" | yes |
 | t.04 | Send Reset Link's refusal shows the platform's reason through the same helper, or Couldn’t send reset link. | screen.forgot-password.send | fe:routes/ForgotPassword.tsx "platformReason(send.error, 'Couldn’t send reset link')" | yes |
 | t.05 | Submit's refusal on Update password shows the platform's reason through the same helper, or Couldn’t update password. | screen.update-password.update | fe:routes/UpdatePassword.tsx "platformReason(update.error, 'Couldn’t update password')" | yes |
 | t.06 | Nothing is listed under the boxes of Update password. | screen.update-password.new-password | fe:routes/UpdatePassword.tsx "no checklist under the boxes (LB-868)" | yes |

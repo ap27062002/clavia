@@ -35,6 +35,29 @@ describe('platformReason', () => {
     expect(platformReason({}, 'Couldn’t send reset link')).toBe('Couldn’t send reset link')
   })
 
+  // LB-1250: with a 500 and an empty body the SDK fills the reason with its own 'Failed to fetch',
+  // and a call that never reached the platform fails with the browser's own words. Neither is the
+  // platform's reason, so the caller's fallback is shown instead.
+  it('falls back on the SDK’s own filler and a bare fetch failure', () => {
+    const url =
+      'https://app-7d0745e1e831-qa.tensor-qa.unifyapps.com/auth/workflow/execute/node?name=emailAndPassLoginRequest'
+    // The SDK writes "[UAFetchError] <reason>[ <requestId>] <url> : [<errorId>]".
+    const filler = `[UAFetchError] Failed to fetch ${url} : []`
+    expect(platformReason({ message: filler }, 'Couldn’t send reset link')).toBe('Couldn’t send reset link')
+    expect(platformReason({ message: `[UAFetchError] Failed to fetch req_c1OWr ${url} : []` }, 'fallback')).toBe(
+      'fallback',
+    )
+    expect(platformReason(new TypeError('Failed to fetch'), 'Couldn’t send reset link')).toBe('Couldn’t send reset link')
+    expect(platformReason(new Error('NetworkError when attempting to fetch resource.'), 'fallback')).toBe('fallback')
+    expect(platformReason(new Error('Load failed'), 'fallback')).toBe('fallback')
+  })
+
+  it('shows a real reason that only opens with those words', () => {
+    expect(platformReason(new Error('Failed to fetch the document from the vault'))).toBe(
+      'Failed to fetch the document from the vault',
+    )
+  })
+
   it('says nothing when there is no error', () => {
     expect(platformReason(null, 'fallback')).toBeUndefined()
   })
