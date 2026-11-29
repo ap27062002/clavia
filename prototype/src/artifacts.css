@@ -1855,3 +1855,56 @@
 /* what the guide never says, inside the hover for the rung it is
    missing from */
 .rd-hov-gap { margin-top: 7px; }
+
+/* ── the negotiation map ─────────────────────────────────────────
+   A hub and four branches. Not a radial mind map: a lawyer reads
+   this on a laptop half an hour before a call, and four readable
+   columns beat a pretty star every time. The hub is what the map
+   is about; the branches are what you do about it, coloured only
+   where the colour means something — hold is ours, ask is the
+   push, trade is the money, watch is the doubt. */
+.nm { padding: 22px 22px 60px; max-width: 900px; margin: 0 auto; }
+.nm-wrap { position: relative; margin-top: 18px; }
+.nm-hub {
+  display: inline-flex; flex-direction: column; gap: 2px;
+  padding: 10px 14px; margin: 0 auto 18px; border-radius: 12px;
+  background: var(--bg-sunk); border: 1px solid var(--line);
+  text-align: center;
+}
+.nm-wrap { display: flex; flex-direction: column; align-items: center; }
+.nm-hub-n { font-size: 14.5px; font-weight: 550; color: var(--text); }
+.nm-hub-s { font-size: 11.8px; color: var(--text-faint); }
+.nm-grid {
+  display: grid; gap: 12px; width: 100%;
+  grid-template-columns: 1fr;
+}
+@media (min-width: 680px) { .nm-grid { grid-template-columns: 1fr 1fr; } }
+.nm-br {
+  position: relative; padding: 13px 14px 14px;
+  border: 1px solid var(--line-soft); border-radius: 12px; background: var(--surface);
+}
+/* the one line of colour each branch gets, and it carries the
+   meaning rather than decorating it */
+.nm-br::before {
+  content: ''; position: absolute; left: 14px; right: 14px; top: 0; height: 2px;
+  border-radius: 2px; background: var(--line-strong);
+}
+.nm-br[data-k="hold"]::before { background: var(--accent); }
+.nm-br[data-k="ask"]::before { background: var(--danger); }
+.nm-br[data-k="trade"]::before { background: var(--gold-tint); }
+.nm-br[data-k="watch"]::before { background: var(--line-strong); }
+.nm-br-h { display: flex; align-items: baseline; gap: 7px; }
+.nm-br-n { font-size: 13.6px; font-weight: 600; color: var(--text); }
+.nm-br-c {
+  font-size: 10.5px; color: var(--text-faint); border: 1px solid var(--line-strong);
+  border-radius: 999px; padding: 0 5px; font-variant-numeric: tabular-nums;
+}
+.nm-br-s { margin: 2px 0 9px; font-size: 11.8px; line-height: 1.45; color: var(--text-faint); }
+.nm-list { display: flex; flex-direction: column; }
+.nm-i {
+  display: flex; flex-direction: column; gap: 1px;
+  padding: 7px 0; border-top: 1px solid var(--line-soft);
+}
+.nm-i-n { font-size: 13px; color: var(--text); }
+.nm-i-s { font-size: 11.6px; line-height: 1.45; color: var(--text-soft); }
+.nm-none { margin: 0; font-size: 12.2px; color: var(--text-faint); font-style: italic; }

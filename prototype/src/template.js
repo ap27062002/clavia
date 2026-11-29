@@ -497,8 +497,60 @@ function tpMakeDoc(ask, tpl, vals) {
     /* and, where the template came out of a file, the offer to keep
        it \u2014 pressed, never assumed (D4) */
     if (tpl.fromFile) m.keepTpl = tpl;
+    /* and the note it goes out with, offered rather than written */
+    m.mailFor = { tpl, vals, who, blanks };
     renderBot(m); paintThread();
   });
+}
+
+/* ── the note that sends our draft ───────────────────────────────
+   The mirror of the redline's covering note, and it differs in the
+   one way that matters: this document is ours, so the email is the
+   first thing the other side reads about it.
+
+   Three rules, the same shape as the other one:
+     · A draft, with nobody on it. Never sent (D4), and an address
+       is the one field a plausible guess cannot be taken back from.
+     · Never our ladder. "Our standard form" is a sentence; "our
+       fallback is forty-five days" is a negotiating position, and
+       the difference is the whole value of writing this here
+       rather than in a blank compose window.
+     · A blank in the draft is said, not hidden. A document sent
+       with [Initial term] still in it is embarrassing; a document
+       sent with a date somebody invented is worse. The note names
+       what is open and asks for it.
+------------------------------------------------------------------ */
+function tpDraftMail(tpl, vals, who, blanks) {
+  const id = 'tp-mail-' + tpl.id + '-' + String(who || 'draft').toLowerCase().replace(/\W+/g, '-');
+  const esc = (t) => String(t == null ? '' : t)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const name = `${who || 'Draft'} — ${tpl.name}`;
+  const open = (blanks || []).map(b => b.label.toLowerCase());
+  ARTIFACTS[id] = {
+    id, kind: 'mail', ext: '',
+    name: `${name} — covering note`,
+    sub: who ? `Draft · to ${who}` : 'Draft · no recipient yet',
+    to: [], cc: [],
+    subject: `${who ? who + ' — ' : ''}${tpl.name}`,
+    blocks: [
+      { t: 'p', v: 'Hello,' },
+      { t: 'p', v: `Attached is our ${esc(tpl.name.toLowerCase())}`
+        + (vals.purpose ? `, for ${esc(vals.purpose)}` : '') + '. '
+        + 'It is our usual form, so the quickest route is usually comments on it rather '
+        + 'than a redraft.' },
+      open.length
+        ? { t: 'p', v: 'We have left '
+            + esc(open.length > 1
+              ? open.slice(0, -1).join(', ') + ' and ' + open[open.length - 1]
+              : open[0])
+            + ` open — could you confirm ${open.length === 1 ? 'it' : 'those'} and we will `
+            + 'fill it in on signature?' }
+        : null,
+      { t: 'p', v: 'Any questions, happy to talk them through.' },
+      { t: 'p', v: 'Best regards,' },
+    ].filter(Boolean),
+  };
+  return id;
 }
 
 /* ── making a template ───────────────────────────────────────── */

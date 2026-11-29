@@ -378,6 +378,203 @@ function rdIssuesDeck(doc, pb, F) {
   return id;
 }
 
+/* ── the note that goes with it ──────────────────────────────────
+   The last mile, and the one most often done badly in a hurry: the
+   email the redline is attached to. Three rules, and the middle one
+   is the whole reason this is worth building rather than leaving to
+   a blank compose window.
+
+     · It is a draft. It is never sent, and it says draft on its
+       face (D4).
+     · It must not leak the ladder. The memo is for us: it says our
+       fallback is forty-five days and what we will not sign. An
+       email that quotes any of that has handed the other side our
+       negotiating position, and copying the summary across is the
+       easiest possible way to do it.
+     · It says what changed at the level the reader can act on, not
+       all ten. A covering note that lists every clause is a note
+       nobody reads, and the document itself is the list.
+------------------------------------------------------------------ */
+function rdIssuesMail(doc, pb, F, review) {
+  const must = (F?.must || []);
+  const id = 'rd-mail-' + (F?.A?.id || 'x') + '-' + pb.id;
+  const name = String(doc).replace(/\.\w+$/, '');
+  const file = rdFile(doc);
+  const party = file?.party || null;
+  /* the two or three a reader can act on, named as subjects rather
+     than as clause numbers — their numbering is not ours */
+  const themes = must.slice(0, 3).map(c =>
+    String(c.topic || c.heading || '').replace(/^\d+\.\s*/, '').toLowerCase());
+  const esc = (t) => String(t == null ? '' : t)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  ARTIFACTS[id] = {
+    id, kind: 'mail', ext: '',
+    name: `${name} — covering note`,
+    sub: party ? `Draft · to ${party}` : 'Draft · no recipient yet',
+    /* no recipient invented: an address is the one field where a
+       plausible guess cannot be taken back */
+    to: [], cc: [],
+    subject: `${name} — our comments`,
+    blocks: [
+      { t: 'p', v: 'Hello,' },
+      { t: 'p', v: `Thank you for sending ${esc(name)}. Our comments are attached as a `
+        + 'marked-up version — our changes are tracked alongside yours, so nothing of '
+        + 'yours has been accepted or removed.' },
+      must.length
+        ? { t: 'p', v: 'The substantive points are '
+            + esc(themes.length > 1
+              ? themes.slice(0, -1).join(', ') + ' and ' + themes[themes.length - 1]
+              : themes[0] || 'set out in the document')
+            + (must.length > themes.length
+              ? `, with the remaining ${must.length - themes.length} smaller points marked `
+                + 'in the text.' : '.') }
+        : { t: 'p', v: 'We have no substantive comments; the marks are drafting only.' },
+      { t: 'p', v: 'Happy to talk any of it through if that is quicker than another pass.' },
+      { t: 'p', v: 'Best regards,' },
+    ],
+  };
+  return id;
+}
+
+/* ── the map you negotiate from ──────────────────────────────────
+   Every other output here answers "what does the document say".
+   This one answers the question a lawyer actually walks into the
+   call with: what do I hold, what can I trade, and what am I
+   asking for.
+
+   It is a different cut of the same findings, and the thing that
+   makes it a map rather than another list is that it puts a price
+   on the giving. A fallback in the playbook is a concession we
+   have already agreed we can make — which means it is the only
+   currency in the room, and spending it without getting anything
+   is the most common way a good position is lost by a good lawyer
+   in a hurry.
+
+   Four branches, and the one that earns its place is Watch: a
+   clause that moves because another clause moved is invisible in
+   a list and obvious on a map.
+------------------------------------------------------------------ */
+function rdMapData(doc, pb, F) {
+  const rung = (c) => (pb.clauses || []).find(x =>
+    rdNorm(x.topic) === rdNorm(c.topic || c.heading || ''));
+  const nm = (c) => (c.heading || 'Clause ' + c.n).replace(/^\d+\.\s*/, '');
+
+  /* what we are asking to move, and to what */
+  const ask = (F?.must || []).map(c => ({ n: nm(c),
+    say: (rung(c)?.preferred || '').slice(0, 90) }));
+  /* what we can give, and what the ladder says it is worth */
+  const trade = (F?.could || []).map(c => ({ n: nm(c),
+    say: (rung(c)?.fallback || '').slice(0, 90) }));
+  /* what does not move at all */
+  const hold = (F?.held || []).filter(x => x.won || x.why === RD_HELD.preferred)
+    .map(x => ({ n: nm(x.c), say: x.won ? 'better than our position already'
+      : 'already where we would have it' }));
+  /* a red line is only worth listing under Hold for a clause that
+     is not already being asked about or given away. Printing "Fees
+     and Payment \u2014 nothing to gain by moving these" beside "Fees
+     and Payment \u2014 where we are asking them to move" is the map
+     contradicting itself in two columns. */
+  const spoken = new Set([...ask, ...trade].map(x => x.n));
+  for (const c of (F?.A?.clauses || [])) {
+    const r = rung(c);
+    if (!r?.walkaway || spoken.has(nm(c)) || hold.some(h => h.n === nm(c))) continue;
+    hold.push({ n: nm(c), say: 'red line: ' + String(r.walkaway).slice(0, 70) });
+  }
+  /* what moves when something else does, and what we could not place */
+  const watch = [
+    ...(F?.ripples || []).map(r => ({ n: (r.heading || 'clause ' + r.n).replace(/^\d+\.\s*/, ''),
+      say: 'moves with ' + String(r.onHeading || 'another clause').replace(/^\d+\.\s*/, '') })),
+    ...(F?.unsure || []).map(u => ({ n: (u.heading || u.c?.heading || 'a clause')
+      .replace(/^\d+\.\s*/, ''), say: 'not placed with confidence' })),
+  ];
+  return { doc: String(doc).replace(/\.\w+$/, ''), pb: pb.name,
+    branches: [
+      { k: 'hold', label: 'Hold', say: 'Nothing to gain by moving these', items: hold.slice(0, 5) },
+      { k: 'ask', label: 'Ask', say: 'Where we are asking them to move', items: ask.slice(0, 6) },
+      { k: 'trade', label: 'Trade', say: 'Already agreed we can give — so get something for it',
+        items: trade.slice(0, 5) },
+      { k: 'watch', label: 'Watch', say: 'Moves when something else does', items: watch.slice(0, 5) },
+    ] };
+}
+
+function renderNmap(a) {
+  const el = h('div', { class: 'nm' });
+  el.append(h('div', { class: 'mp-head' },
+    h('h2', { class: 'mp-t' }, 'What to hold, what to trade'),
+    h('p', { class: 'mp-s' }, `${a.doc}, against the ${a.pb} playbook. The same findings, `
+      + 'arranged the way a negotiation runs rather than the way the document does. '
+      + 'A fallback is a concession we have already agreed we can make — which makes it '
+      + 'the only currency in the room.')));
+
+  const grid = h('div', { class: 'nm-grid' });
+  const hub = h('div', { class: 'nm-hub' },
+    h('span', { class: 'nm-hub-n' }, a.doc),
+    h('span', { class: 'nm-hub-s' }, a.pb));
+  for (const b of a.branches) {
+    grid.append(h('div', { class: 'nm-br', 'data-k': b.k },
+      h('div', { class: 'nm-br-h' },
+        h('span', { class: 'nm-br-n' }, b.label),
+        h('span', { class: 'nm-br-c' }, String(b.items.length))),
+      h('p', { class: 'nm-br-s' }, b.say),
+      b.items.length
+        ? h('div', { class: 'nm-list' }, ...b.items.map(i =>
+            h('div', { class: 'nm-i' },
+              h('span', { class: 'nm-i-n' }, i.n),
+              i.say ? h('span', { class: 'nm-i-s' }, i.say) : null)))
+        : h('p', { class: 'nm-none' }, 'nothing here')));
+  }
+  el.append(h('div', { class: 'nm-wrap' }, hub, grid));
+  el.append(h('p', { class: 'mp-gap' },
+    h('span', { class: 'mp-gap-k' }, 'What this is not'),
+    'An order of play. Which of these to spend first is a judgement about them, not about '
+    + 'the document, and nothing in the record tells me that.'));
+  return el;
+}
+
+function rdNmapArtifact(doc, pb, F) {
+  const data = rdMapData(doc, pb, F);
+  const id = 'rd-map-neg-' + (F?.A?.id || 'x') + '-' + pb.id;
+  ARTIFACTS[id] = { id, kind: 'nmap', ext: '',
+    name: data.doc + ' — what to hold, what to trade',
+    sub: `${data.branches.reduce((n, b) => n + b.items.length, 0)} positions · ${pb.name}`,
+    ...data };
+  return id;
+}
+
+/* and the note that sends it — inward, to the deal team, which is
+   why this one may say what the other may not */
+function rdNmapMail(doc, pb, F) {
+  const d = rdMapData(doc, pb, F);
+  const id = 'rd-mail-neg-' + (F?.A?.id || 'x') + '-' + pb.id;
+  const by = (k) => d.branches.find(b => b.k === k)?.items || [];
+  const list = (xs) => xs.map(x => x.n.toLowerCase()).join(', ').replace(/, ([^,]*)$/, ' and $1');
+  const esc = (t) => String(t == null ? '' : t)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  ARTIFACTS[id] = {
+    id, kind: 'mail', ext: '',
+    name: d.doc + ' — before the call',
+    /* internal: this one carries our positions on purpose, and it
+       says who it is for so it is never sent outward by accident */
+    sub: 'Draft · internal, to the deal team',
+    to: [], cc: [],
+    subject: `${d.doc} — where we push and where we can give`,
+    blocks: [
+      { t: 'p', v: 'Before the call — this is internal, not for them.' },
+      by('ask').length ? { t: 'p', v: '<b>Asking them to move on</b> ' + esc(list(by('ask'))) + '.' } : null,
+      by('trade').length ? { t: 'p', v: '<b>We can give</b> ' + esc(list(by('trade')))
+        + ' — all already agreed in the playbook, so none of it needs a decision on the '
+        + 'call. Worth getting something for each.' } : null,
+      by('hold').length ? { t: 'p', v: '<b>Not moving on</b> ' + esc(list(by('hold'))) + '.' } : null,
+      by('watch').length ? { t: 'p', v: '<b>Watch:</b> ' + esc(list(by('watch')))
+        + ' move if something else does.' } : null,
+      { t: 'p', v: 'The map is attached, and the marked-up document with it. What order to '
+        + 'spend the concessions in is a judgement about them rather than about the '
+        + 'document, so that part is yours.' },
+    ].filter(Boolean),
+  };
+  return id;
+}
+
 /* the offer, after the work and never before it */
 function rdMoreMenu(anchor, m) {
   const { doc, pb, F, review } = m.makeMore;
@@ -388,6 +585,13 @@ function rdMoreMenu(anchor, m) {
       'one page, for whoever has to approve something') },
     { label: 'A deck', run: () => rdMoreOut(m, rdIssuesDeck(doc, pb, F),
       'for the call where nobody will open the contract') },
+    { label: 'A negotiation map', run: () => rdMoreOut(m, rdNmapArtifact(doc, pb, F),
+      'what to hold, what to trade, and what moves with what') },
+    { rule: true },
+    { label: 'An email to send it with', run: () => rdMoreOut(m,
+      rdIssuesMail(doc, pb, F, review), 'the covering note, with the redline attached') },
+    { label: 'An email to the deal team', run: () => rdMoreOut(m, rdNmapMail(doc, pb, F),
+      'the map in words, internal') },
   ]);
 }
 
@@ -396,7 +600,13 @@ function rdMoreOut(src, artId, why) {
   thread.messages.push(m);
   const a = ARTIFACTS[artId];
   m.text = `${a.name} — ${why}. It is the same reading you have already agreed, in `
-    + 'another shape: nothing is re-decided, and what it leaves out is written on it.';
+    + 'another shape: nothing is re-decided, and what it leaves out is written on it.'
+    /* the one that leaves the building says so twice */
+    + (a.kind === 'mail'
+      ? ' It is a draft with nobody on it, and it says nothing about where our fallback '
+        + 'sits or what we will not sign — that is in the memo, which is ours. Nothing '
+        + 'is sent.'
+      : '');
   m.artifact = artId;
   m.makeMore = src.makeMore;
   paintThread();

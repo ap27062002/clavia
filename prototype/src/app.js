@@ -3815,6 +3815,25 @@ function renderBot(m) {
        it: the press is the whole point (D4) */
     /* a template read out of somebody's file is used for this draft
        and kept only if asked */
+    /* the note our own draft goes out with */
+    if (m.mailFor) {
+      el.append(h('div', { class: 'rd-keep' },
+        h('button', {
+          class: 'btn btn--ghost', type: 'button',
+          onclick: (e) => {
+            const f = m.mailFor; m.mailFor = null;
+            e.currentTarget.closest('.rd-keep').remove();
+            const id = tpDraftMail(f.tpl, f.vals, f.who, f.blanks);
+            const n = { role: 'bot', steps: [], text: '', thinking: false };
+            thread.messages.push(n);
+            n.text = `${ARTIFACTS[id].name} — a draft with nobody on it. It says what is `
+              + 'still open and nothing about what we would concede. Nothing is sent.';
+            n.artifact = id;
+            paintThread();
+            setTimeout(() => openArtifact(ARTIFACTS[id]), 320);
+          },
+        }, 'An email to send it with')));
+    }
     if (m.keepTpl) {
       const row = h('div', { class: 'rd-keep' },
         h('button', {

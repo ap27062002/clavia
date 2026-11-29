@@ -179,6 +179,9 @@ const TP_FLOWS = [
     say: 'Draft this for Birch Labs Inc.',
     docs: ['#deal-desk (Teams)'],
     note: 'Teams first, then which document' },
+  { n: 'An email to send the drafted document with',
+    say: 'Draft a mutual NDA for Northwind Ltd',
+    note: 'Says what is open, and none of our ladder' },
   { n: 'Make a template from our signed agreements',
     say: 'Make a template for subscription agreements',
     docs: ['Acme Corporation Master Services Agreement',
@@ -214,6 +217,12 @@ const RD_MORE_FLOWS = [
     note: 'One page, for whoever has to approve something' },
   { n: 'A deck from the analysis', kind: 'deck',
     note: 'For the call where nobody will open the contract' },
+  { n: 'An email to send the redline with', kind: 'mail',
+    note: 'A draft, with none of our ladder in it' },
+  { n: 'A negotiation map from the analysis', kind: 'nmap',
+    note: 'What to hold, what to trade, what moves with what' },
+  { n: 'The map as an email to the deal team', kind: 'nmail',
+    note: 'Internal, so this one may say our positions' },
 ];
 
 /* run the journey, then make the other thing out of it */
@@ -228,9 +237,15 @@ function flowMore(kind) {
     const { doc, pb, F, review } = m.makeMore;
     const id = kind === 'sheet' ? rdIssuesSheet(doc, pb, F)
       : kind === 'deck' ? rdIssuesDeck(doc, pb, F)
+      : kind === 'mail' ? rdIssuesMail(doc, pb, F, review)
+      : kind === 'nmap' ? rdNmapArtifact(doc, pb, F)
+      : kind === 'nmail' ? rdNmapMail(doc, pb, F)
       : rdIssuesMemo(doc, pb, F, review);
     rdMoreOut(m, id, kind === 'sheet' ? 'the table a deal lead reads instead of the contract'
       : kind === 'deck' ? 'for the call where nobody will open the contract'
+      : kind === 'mail' ? 'the covering note, with the redline attached'
+      : kind === 'nmap' ? 'what to hold, what to trade, and what moves with what'
+      : kind === 'nmail' ? 'the map in words, internal'
       : 'one page, for whoever has to approve something');
   };
   setTimeout(tick, 2000);
