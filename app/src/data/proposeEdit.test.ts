@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import sample from './__fixtures__/propose-edit-message.json'
-import { latestProposal, proposalKey, proposalOf, proposalsIn, requestDocumentHref, type ChatMessage } from './proposeEdit'
+import { documentOnRequest, latestProposal, proposalKey, proposalOf, proposalsIn, requestDocumentHref, type ChatMessage } from './proposeEdit'
 
 // the real message propose_edit posted on RQ-1971 (fetchConversation, 2026-11-06)
 const real = sample.message as ChatMessage
@@ -68,5 +68,20 @@ describe('proposalsIn', () => {
 describe('requestDocumentHref', () => {
   it('opens the request with the document on show', () => {
     expect(requestDocumentHref('RQ-1971', 'e_1')).toBe('/intake/RQ-1971?doc=e_1')
+  })
+})
+
+describe('documentOnRequest (q.legal-document-chat-edits-panel-document-gone, LB-1255)', () => {
+  const read = { loading: false, error: null, requestFound: true, docIds: ['d1', 'd2'] }
+  it('opens the panel only once the read lists the document', () => {
+    expect(documentOnRequest({ ...read, loading: true, docIds: undefined }, 'd1')).toBeUndefined()
+    expect(documentOnRequest(read, 'd1')).toBe(true)
+  })
+  it('opens no panel for a document deleted from the request, or a request that is gone', () => {
+    expect(documentOnRequest(read, 'gone')).toBe(false)
+    expect(documentOnRequest({ ...read, requestFound: false, docIds: undefined }, 'd1')).toBe(false)
+  })
+  it('a read that failed still opens the panel, which says why', () => {
+    expect(documentOnRequest({ ...read, error: new Error('x'), docIds: undefined }, 'd1')).toBe(true)
   })
 })

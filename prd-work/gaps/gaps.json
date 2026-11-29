@@ -13680,6 +13680,24 @@
    "keep_near": ""
   },
   {
+   "id": "rule-differs:legal-document.propose-edits-by-chat.r.a-gone-document-in-the-panel.no-panel-opens",
+   "kind": "rule-differs",
+   "book_id": "legal-document.propose-edits-by-chat.r.a-gone-document-in-the-panel",
+   "part": "part-4-requests",
+   "target_says": "a proposal whose document is no longer on the request opens no panel at all (q.legal-document-chat-edits-panel-document-gone, answered 2026-11-19)",
+   "code_does": "reopening the chat opens the side panel, which says This document is no longer on the request, and the chat keeps a narrow column (Atlas LB-1255, QA run 2026-11-28)",
+   "source": "fe:clavia/artifact/viewers/RequestDocumentArtifact.tsx \"built as the recommended option\"",
+   "severity": "normal",
+   "slice": "slice.chat-doc-gone-no-panel",
+   "feature": "feat.intake-documents.scope.chat-edits",
+   "level": "",
+   "status": "confirmed",
+   "reason": "read on origin/main: ProposedEditPanel.tsx opens the newest proposal's document on reopen without reading the request's documents; RequestDocumentArtifact.tsx draws the gone state 'built as the recommended option'",
+   "found_by": "lb-qa-run 2026-11-28 (qa.ui.part-4-requests-screens.deleted-item-gone-document-opens-no-panel)",
+   "hint": "",
+   "keep_near": ""
+  },
+  {
    "id": "rule-differs:legal-document.propose-edits-by-chat.r.the-request-editor-opens-beside-the-chat",
    "kind": "rule-differs",
    "book_id": "legal-document.propose-edits-by-chat.r.the-request-editor-opens-beside-the-chat",

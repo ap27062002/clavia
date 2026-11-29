@@ -12,13 +12,18 @@
 // LB-513: a document or comparison Clavia adds from the chat (the same canvas, `action: "added"`)
 // opens the same way. It is new, so the request's documents are read again before the panel opens:
 // a read made before it was added would say it is no longer on the request.
+//
+// A proposal whose document is no longer on the request (a chat reopened after it was deleted)
+// opens no panel at all, and the chat keeps the whole main area
+// (q.legal-document-chat-edits-panel-document-gone, LB-1255): the request's documents are read
+// first (OpenIfOnRequest), and the panel opens only once they list it.
 import { useEffect, useRef, useState } from 'react'
 import { useCopilotStatus } from '@unifyapps/app-builder-sdk/copilot'
 import { useArtifactStore } from '@/clavia/artifact/artifactStore'
 import { requestDocumentArtifact } from '@/clavia/artifact/getArtifactState'
-import { ENTITY, useRefreshCached } from '@/data'
+import { ENTITY, useRefreshCached, useRequest, useRequestDocuments } from '@/data'
 import { useReadConversation } from '@/data/copilotCase'
-import { proposalKey, proposalsIn, type ProposalInChat } from '@/data/proposeEdit'
+import { documentOnRequest, proposalKey, proposalsIn, type ProposalInChat } from '@/data/proposeEdit'
 
 const real = (id: string | undefined) => (id && id !== 'new' ? id : undefined)
 
@@ -26,6 +31,26 @@ const real = (id: string | undefined) => (id && id !== 'new' ? id : undefined)
 function openDocument(p: ProposalInChat) {
   const { documentId, requestNumber } = p.doc
   useArtifactStore.getState().openArtifact(requestDocumentArtifact(documentId, requestNumber, proposalKey(p)), { route: window.location.pathname })
+}
+
+/** Reads the proposal's request and its documents, and opens the panel only if the document is still on it. */
+function OpenIfOnRequest({ p, open, done }: { p: ProposalInChat; open: () => boolean; done: () => void }) {
+  const { documentId, requestNumber } = p.doc
+  const { data: found, loading, error } = useRequest(requestNumber)
+  const r = found?.[0]
+  const { data: docRows, loading: docsLoading, error: docsError } = useRequestDocuments(r?.id)
+  const on = documentOnRequest(
+    { loading: loading || docsLoading, error: error ?? docsError, requestFound: found ? !!r : undefined, docIds: docRows?.map((d) => d.id) },
+    documentId,
+  )
+  useEffect(() => {
+    if (on === undefined) return
+    if (on && open()) openDocument(p)
+    done()
+    // one answer per proposal
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [on])
+  return null
 }
 
 export default function ProposedEditPanel() {
@@ -42,6 +67,8 @@ export default function ProposedEditPanel() {
   // the copilot can say it stopped answering while the conversation is still going: read again
   // until the conversation itself says it is done (the platform's fast poll, 3s)
   const [again, setAgain] = useState(0)
+  // the proposal whose document is being looked for on its request, before its panel opens
+  const [toOpen, setToOpen] = useState<{ p: ProposalInChat; chatId: string } | null>(null)
 
   useEffect(() => {
     const id = real(chatId)
@@ -61,7 +88,7 @@ export default function ProposedEditPanel() {
         s.read = true
         if (first && reopened === id) {
           const last = all.at(-1)
-          if (last) openDocument(last)
+          if (last) setToOpen({ p: last, chatId: id })
           return
         }
         const newest = fresh.at(-1)
@@ -71,7 +98,7 @@ export default function ProposedEditPanel() {
           .catch(() => undefined)
           .then(() => {
             // only while this chat is still the one on show
-            if (real(onShow.current) === id) openDocument(newest)
+            if (real(onShow.current) === id) setToOpen({ p: newest, chatId: id })
           })
       })
       .catch(() => undefined)
@@ -80,5 +107,14 @@ export default function ProposedEditPanel() {
       clearTimeout(run.timer)
     }
   }, [chatId, isGenerating, read, refresh, reopened, again])
-  return null
+  if (!toOpen) return null
+  return (
+    <OpenIfOnRequest
+      key={proposalKey(toOpen.p)}
+      p={toOpen.p}
+      // only while that chat is still the one on show
+      open={() => real(onShow.current) === toOpen.chatId}
+      done={() => setToOpen((now) => (now === toOpen ? null : now))}
+    />
+  )
 }

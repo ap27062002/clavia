@@ -7,7 +7,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 - Inventory: `prd-work/inventory.json`
 - Made: 2026-11-02T21:26:38Z
 
-**700 confirmed, 0 still to check, 542 dropped.**
+**701 confirmed, 0 still to check, 542 dropped.**
 
 ## Counts
 
@@ -15,14 +15,14 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 |---|---|
 | privacy | 11 |
 | part-way | 2 |
-| normal | 687 |
+| normal | 688 |
 
 | kind | rows |
 |---|---|
 | missing-action | 226 |
 | marked-not-built | 14 |
 | missing-screen-control | 63 |
-| rule-differs | 349 |
+| rule-differs | 350 |
 | privacy | 1 |
 | access | 27 |
 | stale-code | 9 |
@@ -63,6 +63,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | slice.canvas-width-default | 1 |
 | slice.chat-ask-composer-control-places | 1 |
 | slice.chat-canvas-narrow-widths | 2 |
+| slice.chat-doc-gone-no-panel | 1 |
 | slice.chat-flows-two-prefixes-are-not-flows-control-places | 1 |
 | slice.chat-link-needs-a-grant | 1 |
 | slice.chat-row-menu-follows-the-grant | 1 |
@@ -440,7 +441,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | part-1-chat | 87 |
 | part-2-playbooks | 86 |
 | part-3-templates | 134 |
-| part-4-requests | 209 |
+| part-4-requests | 210 |
 | part-6-vault | 101 |
 | part-9-settings | 28 |
 | screens | 54 |
@@ -469,7 +470,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | rule-differs:legal-request.r.a-fully-signed-request-moves-itself | rule-differs | legal-request.r.a-fully-signed-request-moves-itself | [decided] When every document is signed, the request moves itself to Signed and leaves the dashboard: When the last document on a request that needs signing is signed, the system shall move the request to Signed itself, with nobody pressing anything. | The highest saved signing run (Signing v18) never moves the status to done: on the last signature it keeps the S-30 branch (status picks only signature, waiting or negotiation) and writes the Activity line 'everything on this request is signed: mark it completed when you are ready'. LB-838 says the live tenant already moves it; if so, the repo export of that version is missing and is owed in the slice's PR. | be:entities/WORKFLOW_DEFINITION/6addd56ffabd1f57db884308_18.json "String k = outN == n ? 'signature'" | slice.legal-request-signed-moves-itself |
 | missing-action:legal-intake-settings.set-template-edit-mode.r.someone-is-editing-when-it-is-switched | missing-action | legal-intake-settings.set-template-edit-mode.r.someone-is-editing-when-it-is-switched | [decided] Someone is typing in Clavia, or has a template open in Word, when the mode is switched: While someone has a template open in Word, or is typing in its wording in Clavia, when a Legal Admin switches the mode, the system shall keep in the draft what was already saved; let an open Word session go on until it closes, its changes coming back into the draft as ever, while Open in Word becomes Download for every new press; and let someone typing in Clavia keep what has saved, turning the wording read only for them when their page next reads the mode, with a line that it is now edited in Word. Every new edit follows the new mode. Until the sessions opened before the switch close, a person in Word and a person typing in Clavia may change one template at once (legal-template.update.r.two-people-in-one-paragraph). | The template page never reads an edit mode: its wording is always typed in place and Open in Word always downloads a .doc, so nothing turns the wording read only after a switch or changes Open in Word to Download for new presses. | fe:clavia/templates/TemplatePage.tsx "contentEditable: 'plaintext-only' as const," | slice.legal-intake-settings-set-template-edit-mode |
 
-## Confirmed: normal (687)
+## Confirmed: normal (688)
 
 | id | kind | book id | target says | code does | source | slice |
 |---|---|---|---|---|---|---|
@@ -894,6 +895,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | rule-differs:legal-document.open-in-editor.r.the-page-says-word-gets-its-changes-later.no-band | rule-differs | legal-document.open-in-editor.r.the-page-says-word-gets-its-changes-later | while somebody is in Word and the Word file lacks the page's newest words, the request page shows no note about it; the rebuild at the next open after everyone closes it stays (Atlas LB-598, under LB-270: "Remove the upper band which says that. everyone needs to close it") | the request page showed "Changes made here reach Word after everyone closes it." above the latest version while the Word file was behind | fe:clavia/intake/RequestPage.tsx "const { download, openWord, busy: wordBusy } = useDocumentFiles()" | slice.legal-document-open-in-editor-no-word-behind-band |
 | rule-differs:legal-document.propose-edits-by-chat.malformed-proposal-silent | rule-differs | legal-document.propose-edits-by-chat | the book has no case for a posted proposal whose document id or request number is empty or malformed | such a proposal is read as if Clavia posted none, and the chat says nothing (found by the LB-841 hunt) | fe:data/proposeEdit.ts "return null" | slice.lb-841-malformed-chat-proposal |
 | rule-differs:legal-document.propose-edits-by-chat.r.a-document-clavia-adds-opens-beside-the-chat | rule-differs | legal-document.propose-edits-by-chat.r.a-document-clavia-adds-opens-beside-the-chat | when Clavia, asked in New Chat or a request's Ask chat to draft, fill a template or compare versions, adds a document or a comparison to the request, that document's newest version opens beside the chat in the request page's editor and toolbar, as a proposed edit does, read after the add so the new document is there; when nothing was added (Not now, or a refusal) nothing opens | Legal Document \| Add posts the same legal_document canvas with action "added" when called from a chat, but the app read only action "proposed" (proposalOf returned null for any other action), so an added document or comparison opened nothing beside the chat; and the request's documents were not read again before the panel opened, so a document added after the last read would show as no longer on the request (Apoorva Ankit, LB-513) | fe:data/proposeEdit.ts "export const PROPOSED = 'proposed'" | slice.legal-document-chat-adds-open-beside |
+| rule-differs:legal-document.propose-edits-by-chat.r.a-gone-document-in-the-panel.no-panel-opens | rule-differs | legal-document.propose-edits-by-chat.r.a-gone-document-in-the-panel | a proposal whose document is no longer on the request opens no panel at all (q.legal-document-chat-edits-panel-document-gone, answered 2026-11-19) | reopening the chat opens the side panel, which says This document is no longer on the request, and the chat keeps a narrow column (Atlas LB-1255, QA run 2026-11-28) | fe:clavia/artifact/viewers/RequestDocumentArtifact.tsx "built as the recommended option" | slice.chat-doc-gone-no-panel |
 | rule-differs:legal-document.propose-edits-by-chat.r.the-request-editor-opens-beside-the-chat | rule-differs | legal-document.propose-edits-by-chat.r.the-request-editor-opens-beside-the-chat | when Clavia's proposal from New Chat or a request's Ask chat writes changes, the request's own document opens beside the chat in the request page's editor with Show changes, Download, Email with Outlook, Open in Word and Open <request number>; a refusal opens nothing and shows the tool's message | nothing reads the propose_edit answer: the canvas has no viewer for a request's document (its kinds are Playbook, RequestDraft and ChatRequest), so after Clavia proposes, no panel opens beside the chat; before propose_edit, edit_doc's generic doc card opened the platform's own viewer (Apoorva Ankit, LB-512) | fe:clavia/artifact/types.ts "ChatRequest: 'ChatRequest'," | slice.legal-document-propose-edits-by-chat |
 | rule-differs:legal-document.r.a-signed-document-shows-a-card-not-a-preview.card-in-the-middle | rule-differs | legal-document.r.a-signed-document-shows-a-card-not-a-preview | the card shows in the document panel in place of the preview, drawn as the design handoff draws it: in the middle of the panel (proto:handoff/signed-state/SignedDocumentState.html ".rbody{display:grid;place-items:center") | the card is in the middle across but not down: a 48px gap above it and the rest of the panel below, so it sits in the top half of the panel (Atlas LB-1045) | fe:clavia/clavia.css ".rqp-signed-card { width: min(100%, 420px); margin: 48px auto;" | slice.lb-1045-signed-card-middle |
 | rule-differs:legal-document.r.a-signed-document-shows-a-card-not-a-preview.filing-card-hides-the-copy | rule-differs | legal-document.r.a-signed-document-shows-a-card-not-a-preview | while the signed copy is being filed, the card shows at once with the file, the envelope and Download PDF, and says Filing in the Repository… as a status line in it, until the filing ends filed or not filed (pm:answers.md "Filing as a status, not a blocker") | while the filing answer says in-process, the panel puts the full working card in front of the signed copy; it gives up after two minutes from when the page opened and then shows the plain card with no word, so every visit to a filing that never ends shows the working card again for two minutes (Atlas LB-1047, RQ-1823) | fe:clavia/intake/SignedDocumentCard.tsx "title={`Filing the signed ${title}`}" | slice.lb-1047-signed-card-filing-line |
