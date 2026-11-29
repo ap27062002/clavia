@@ -523,16 +523,16 @@ function rdIsAsk(prompt, pills) {
     new RegExp('\\b' + b.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').split(/\s+/)[0] + '\\b', 'i').test(prompt));
 
   /* attached and named: nothing to ask, go */
-  if (docs.length && named && !maybe?.length) return { doc: docs[0], docs, pb: named };
+  if (docs.length && named && !maybe?.length) return { doc: docs[0], docs, pb: named, pbs };
   /* a file whose name could mean either: that is a question, not a
      coin toss, and it comes before anything is read */
-  if (maybe?.length) return { doc: docs[0] || null, docs, pb: named || null, maybe, needs: true };
+  if (maybe?.length) return { doc: docs[0] || null, docs, pb: named || null, pbs, maybe, needs: true };
 
   /* otherwise the words have to mean it, and mean it about a playbook
      — "redline this" alone could be a hundred things */
   const says = RD_WORDS.test(prompt) && /playbook|position|our paper|our terms/i.test(prompt);
   if (!says) return null;
-  return { doc: docs[0] || null, docs, pb: named || null, maybe, needs: true };
+  return { doc: docs[0] || null, docs, pb: named || null, pbs, maybe, needs: true };
 }
 
 /* ── which of the five this stands in for ────────────────────────
@@ -1732,6 +1732,324 @@ function rdGather(prompt, ask) {
   })));
 }
 
+/* The working-out, shown while it happens. One message that grows a
+   line at a time and then settles into the answer — used by the
+   single-document journey and by the batch, so they move the same
+   way. */
+function rdSteps(list, done) {
+  const m = { role: 'bot', steps: [], text: '', thinking: true };
+  thread.messages.push(m); paintThread();
+  const P = { lead: 380, working: 900, settle: 260 };
+  let t = P.lead;
+  list.forEach((step, i) => {
+    setTimeout(() => { m.steps.push({ ...step, rows: [], running: true }); renderBot(m); }, t);
+    t += P.working;
+    setTimeout(() => { Object.assign(m.steps[i], step, { running: false }); renderBot(m); }, t);
+    t += P.settle;
+  });
+  setTimeout(() => { m.thinking = false; renderBot(m); done(m); }, t + 260);
+}
+
+/* ── several documents, several playbooks ────────────────────────
+   Every case in the brief is N documents x M playbooks, and the only
+   thing that changes between them is how the two sides pair up:
+
+     N x 1   one ladder over everything. No question worth asking.
+     1 x N   one redline per playbook (D2) — a decision, not a guess,
+             so it is stated rather than asked.
+     N x M   the pairing is the whole question, and getting it wrong
+             means three confident redlines about the wrong things.
+
+   Only the third earns a surface, and it is the same contract as the
+   other two readings: proposed, with the reason in words, changeable,
+   and agreed before anything is drafted.
+
+   What a batch must not become is the single-document journey run
+   three times. Three documents means three sets of clarifying cards,
+   and nobody answers fifteen questions to get four redlines. The
+   questions that are about the negotiation rather than the document
+   — whose paper, which position to draft to — are asked once and
+   applied to all of them. Anything a single document could not settle
+   on its own is reported in that document's own line instead of
+   stopping the batch.
+------------------------------------------------------------------ */
+/* What kind of paper this is, read from its name. A name is weak
+   evidence and the skill says so: this raises candidates, it never
+   settles one. Where two candidates are close the row is unsure, and
+   unsure means asked rather than resolved by the higher number. */
+const RD_KINDS = [
+  [/\bdpa\b|data processing|data protection addendum|privacy addendum/i, 'dpa',
+    'it is a data processing addendum'],
+  [/\bnda\b|non-?disclosure|confidentiality agreement/i, 'nda',
+    'it is a non-disclosure agreement'],
+  [/\bsow\b|statement of work|implementation|professional services/i, 'services',
+    'it reads as a statement of work'],
+  [/supplier|vendor|reseller|purchase (order|agreement)/i, 'supplier',
+    'it is on a supplier’s paper, so we are the buyer'],
+  [/\bmsa\b|master service|master subscription|subscription agreement/i, 'saas',
+    'it is a master agreement for our hosted software'],
+];
+function rdKindOf(doc) {
+  const n = String(doc || '');
+  return RD_KINDS.filter(([re]) => re.test(n))
+    .map(([, id, why]) => ({ id, why }));
+}
+
+/* The proposal: one row per document, the playbook it reads as, and
+   why — in the document's terms and the playbook's own description,
+   never in the terms of how the guess was made. */
+function rdPairUp(docs, pbs) {
+  const all = typeof rdPlaybooks === 'function' ? rdPlaybooks() : [];
+  const idOf = (b) => b.standInFor?.id || b.id;
+  return docs.map((doc) => {
+    const cands = rdKindOf(doc);
+    const mine = cands.map(c => ({ ...c, pb: pbs.find(b => idOf(b) === c.id) }))
+      .filter(c => c.pb);
+    if (!mine.length) {
+      /* the honest answer is that none of them is for this, not the
+         closest of the three */
+      const near = all.find(b => cands.some(c => c.id === b.id));
+      return { doc, pb: null, sure: 0, cands,
+        why: near
+          ? `None of the playbooks you attached is written for this. It reads as `
+            + `${near.name.toLowerCase()}, which you have but did not attach.`
+          : 'None of the playbooks you attached is written for this, and I cannot tell '
+            + 'from the name what it is.' };
+    }
+    if (mine.length > 1) {
+      return { doc, pb: mine[0].pb, sure: .5, cands,
+        why: `The name reads two ways: ${mine.map(c => c.pb.name.toLowerCase()).join(' and ')}. `
+          + 'They produce different redlines, so this one is yours to settle.' };
+    }
+    const c = mine[0];
+    /* the reason is about the document. What the playbook is for is
+       one hover away, and saying both in one line produces "it is a
+       data processing addendum, and Data processing addendum is the
+       ladder for that", which reads as a machine agreeing with
+       itself. */
+    return { doc, pb: c.pb, sure: .9, cands,
+      why: `Because ${c.why}.` };
+  });
+}
+
+/* ── the pairing, as something you read ──────────────────────────
+   One row per document. The playbook is a control, because the
+   person who recognised these files knows better than the name does.
+------------------------------------------------------------------ */
+function renderPairs(a) {
+  const el = h('div', { class: 'mp' });
+  const all = typeof rdPlaybooks === 'function' ? rdPlaybooks() : [];
+
+  const paint = () => {
+    const rows = a.rows;
+    const open = rows.filter(r => r.sure < .7).length;
+    const out = rows.filter(r => !r.pb).length;
+    el.replaceChildren();
+
+    el.append(h('div', { class: 'mp-head' },
+      h('h2', { class: 'mp-t' }, 'Which ladder for which document'),
+      h('p', { class: 'mp-s' }, `${rows.length} documents and ${a.pbs.length} playbooks. `
+        + 'One redline per document, against the playbook on its row. Hover a playbook to '
+        + 'see what it is written for; change any of them before this runs.')));
+
+    if (open || out) {
+      el.append(h('p', { class: 'mp-flag' },
+        [open ? `${open} I am not sure about` : null,
+         out ? `${out} with no playbook attached that fits` : null].filter(Boolean).join(' · ')
+        + '. Nothing runs until this is agreed.'));
+    }
+
+    el.append(h('div', { class: 'mp-list' }, ...rows.map((r) => {
+      const pick = h('button', {
+        class: 'mp-pick' + (r.pb ? '' : ' is-none'), type: 'button', 'aria-haspopup': 'menu',
+        onclick: (e) => {
+          e.stopPropagation();
+          menu(e.currentTarget, [
+            { label: 'Leave this one out', run: () => { r.pb = null; r.sure = 1; r.fixed = true;
+              r.why = 'You left it out.'; paint(); } },
+            { rule: true },
+            ...all.map(b => ({
+              label: b.name,
+              hover: () => rdPbCard(b),
+              run: () => { r.pb = b; r.sure = 1; r.fixed = true;
+                r.why = `You paired it with ${b.name}.`; paint(); },
+            })),
+          ]);
+        },
+      }, h('span', { class: 'mp-con' }, r.pb ? r.pb.name : 'no playbook'),
+        r.sure < .7 ? h('span', { class: 'rd-map-two' }, 'unsure') : null,
+        h('span', { class: 'caret', 'aria-hidden': 'true' }));
+      if (r.pb) rdHover(pick, () => rdPbCard(r.pb));
+      return h('div', { class: 'rd-map-row mp-wide' + (r.pb ? '' : ' is-none')
+          + (r.fixed ? ' is-fixed' : '') },
+        h('span', { class: 'rd-map-rung mp-sent' }, r.doc,
+          h('span', { class: 'mp-why' }, r.why)),
+        h('span', { class: 'rd-map-arrow', 'aria-hidden': 'true' }, '→'),
+        pick);
+    })));
+
+    /* a playbook nobody is using. Not an error — but attaching three
+       and using two is usually a mistake, and it costs one line */
+    const used = new Set(rows.map(r => r.pb?.id).filter(Boolean));
+    const idle = a.pbs.filter(b => !used.has(b.id));
+    if (idle.length) {
+      el.append(h('p', { class: 'mp-gap' },
+        h('span', { class: 'mp-gap-k' }, idle.length === 1
+          ? 'One playbook is not being used' : `${idle.length} playbooks are not being used`),
+        idle.map(b => b.name).join(', ') + ' — nothing you attached reads as '
+        + (idle.length === 1 ? 'that.' : 'those.')));
+    }
+
+    const foot = h('div', { class: 'mp-foot' });
+    const settle = (ok) => {
+      foot.replaceChildren(h('span', { class: 'mp-done' },
+        h('span', { class: 'rd-tick', 'aria-hidden': 'true',
+          html: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" '
+              + 'stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>' }),
+        ok ? 'Agreed' : 'Left for now'));
+      a.settled = ok;
+      a.onSettle?.(ok, rows);
+    };
+    if (a.settled != null) settle(a.settled);
+    else {
+      foot.append(
+        h('span', { class: 'mp-note' }, 'Nothing is drafted until this is agreed.'),
+        h('button', { class: 'btn btn--ghost', type: 'button', onclick: () => settle(false) }, 'Leave it for now'),
+        h('button', { class: 'btn btn--primary', type: 'button', onclick: () => settle(true) }, 'That is right'));
+    }
+    el.append(foot);
+  };
+
+  paint();
+  return el;
+}
+
+/* what a playbook is for, in its own words — the thing that makes a
+   pairing checkable without opening it */
+function rdPbCard(pb) {
+  if (!pb) return null;
+  return h('div', {},
+    h('p', { class: 'rd-hov-t' }, pb.name),
+    pb.description ? h('p', { class: 'rd-hov-x' }, pb.description) : null,
+    h('p', { class: 'rd-hov-c rd-hov-gap' },
+      `${(pb.clauses || []).length} positions`));
+}
+
+function rdPairsArtifact(rows, pbs, onSettle) {
+  const id = 'rd-pairs-' + rows.length + 'x' + pbs.length;
+  ARTIFACTS[id] = {
+    id, kind: 'pairs', ext: '',
+    name: 'Which ladder for which document',
+    sub: `${rows.length} documents · ${pbs.length} playbooks`,
+    rows, pbs, onSettle,
+  };
+  return id;
+}
+
+/* ── the batch itself ──────────────────────────────────────────── */
+function rdBatch(prompt, ask) {
+  const docs = ask.docs || [];
+  const pbs = (ask.pbs && ask.pbs.length ? ask.pbs : [ask.pb]).filter(Boolean);
+  const SET = { paper: 0, push: 0 };
+
+  say('readback', '', { doc: docs[0], pbId: pbs[0]?.id, pbName: pbs[0]?.name,
+    more: docs.length - 1 });
+  paintThread();
+
+  rdSteps([{ source: 'internal', query: `Read ${docs.length} documents`,
+            count: `${docs.length} read` },
+           { source: 'think', query: 'Worked out which ladder each one is about',
+             count: `${pbs.length} playbook${pbs.length === 1 ? '' : 's'} to choose from` }],
+    (m) => {
+      /* one ladder over everything, or one document against each
+         ladder: both are settled rules, so they are said rather than
+         asked. Only a pairing is a question. */
+      if (pbs.length === 1) {
+        m.text = `One ladder over all ${docs.length}: the ${pbs[0].name} playbook, `
+          + 'one redline per document.';
+        renderBot(m); paintThread();
+        return gather(docs.map(d => ({ doc: d, pb: pbs[0] })));
+      }
+      if (docs.length === 1) {
+        m.text = `One document against ${pbs.length} playbooks, so ${pbs.length} redlines `
+          + '— one per playbook, each read clause by clause. They are separate on '
+          + 'purpose: merging them would hide which ladder asked for what.';
+        renderBot(m); paintThread();
+        return gather(pbs.map(b => ({ doc: docs[0], pb: b })));
+      }
+
+      const rows = rdPairUp(docs, pbs);
+      m.text = 'Here is how I have paired them. Everything after this runs once per row, '
+        + 'so a wrong pairing here is a confident redline about the wrong thing.';
+      m.artifact = rdPairsArtifact(rows, pbs, (ok, out) => {
+        if (!ok) return;
+        gather(out.filter(r => r.pb));
+      });
+      renderBot(m); paintThread();
+      const art = ARTIFACTS[m.artifact];
+      if (art && typeof openArtifact === 'function') setTimeout(() => openArtifact(art), 320);
+    });
+
+  /* the two questions that are about the negotiation rather than
+     about any one document, asked once for the whole batch */
+  function gather(pairs) {
+    if (!pairs.length) {
+      const m = { role: 'bot', steps: [], text: 'Nothing left to run — every document was '
+        + 'left out. Attach a playbook that fits, or pair them differently.', thinking: false };
+      thread.messages.push(m); renderBot(m); paintThread();
+      return;
+    }
+    rdPick({
+      title: 'Whose paper are these on?',
+      body: `Asked once for all ${pairs.length}. It changes what a gap means: on their draft `
+        + 'a missing clause was never offered; on ours it was taken out.',
+      options: RD_SETUP.paper.options,
+      note: (i) => `${RD_SETUP.paper.options[i].word} paper, for all of them.`,
+      onPick: (i) => {
+        SET.paper = i;
+        rdPick({
+          title: 'Which position should I draft to?',
+          body: 'The same posture across the batch. Different documents can be worth '
+            + 'different fights, but that is a decision per document and this is one ask.',
+          options: RD_SETUP.push.options,
+          note: (j) => `Drafting all of them to ${RD_SETUP.push.options[j].label.toLowerCase()}.`,
+          onPick: (j) => { SET.push = j; run(pairs, 0); },
+        });
+      },
+    });
+  }
+
+  /* one at a time, each with its own line and its own document, so the
+     triage happens in the chat and the work happens in the editor */
+  function run(pairs, n) {
+    if (n >= pairs.length) return done(pairs);
+    const { doc, pb } = pairs[n];
+    const push = RD_SETUP.push.options[SET.push].k;
+    const review = rdReviewFor(doc, pb);
+    const F = rdFindings(review, push);
+    if (pb.builtFrom) rdNarrow(F, pb, {});
+    rdSteps([{ source: 'internal', query: `Read ${doc}`,
+              count: F ? `${F.clauses} clauses` : 'read' },
+             { source: 'think', query: `Placed each one on the ${pb.name} ladder`,
+               count: F ? `${F.must.length} below the line` : '' }],
+      (m) => {
+        m.text = rdSay(doc, pb, F);
+        m.artifact = rdDoc(doc, pb, review, push);
+        m.standIn = review.pb !== (pb.standInFor?.id || pb.id);
+        renderBot(m); paintThread();
+        setTimeout(() => run(pairs, n + 1), 420);
+      });
+  }
+
+  function done(pairs) {
+    const m = { role: 'bot', steps: [], text: '', thinking: false };
+    thread.messages.push(m);
+    m.text = `${pairs.length} redlines, one per row. `
+      + 'Nothing is saved, filed or sent — open any of them to work on it.';
+    renderBot(m); paintThread();
+  }
+}
+
 function rdTurn(prompt, ask) {
   /* ── what it was not given ──────────────────────────────────
      Asked before anything else, because there is nothing to read
@@ -1739,6 +2057,11 @@ function rdTurn(prompt, ask) {
      chosen for an unknown document is a guess, and the document is
      what tells it which playbook to suggest. */
   if (ask.needs && (!ask.doc || !ask.pb)) return rdGather(prompt, ask);
+  /* more than one of either: the pairing comes first, and it is its
+     own journey rather than this one run several times */
+  if (!ask.paired && ((ask.docs || []).length > 1 || (ask.pbs || []).length > 1)) {
+    return rdBatch(prompt, ask);
+  }
   /* however it arrived, a ladder read out of a file is agreed before
      anything is read against it */
   if (ask.pb?.adhoc && !ask.pbSeen) {
@@ -1755,19 +2078,7 @@ function rdTurn(prompt, ask) {
   back.rerun = (next) => { pb = next; back.pbId = next.id; back.pbName = next.name; paintThread(); };
 
   const card = (c) => rdAsk(c);
-  const steps = (list, done) => {
-    const m = { role: 'bot', steps: [], text: '', thinking: true };
-    thread.messages.push(m); paintThread();
-    const P = { lead: 380, working: 900, settle: 260 };
-    let t = P.lead;
-    list.forEach((step, i) => {
-      setTimeout(() => { m.steps.push({ ...step, rows: [], running: true }); renderBot(m); }, t);
-      t += P.working;
-      setTimeout(() => { Object.assign(m.steps[i], step, { running: false }); renderBot(m); }, t);
-      t += P.settle;
-    });
-    setTimeout(() => { m.thinking = false; renderBot(m); done(m); }, t + 260);
-  };
+  const steps = rdSteps;
 
   /* ── gate 1 · is this the right playbook ── */
   setTimeout(() => {

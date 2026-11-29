@@ -1628,8 +1628,26 @@
   font-family: var(--mono); font-size: 10px; font-weight: 500;
   letter-spacing: .085em; text-transform: uppercase; color: var(--text-faint);
 }
-.mp-list { display: flex; flex-direction: column; gap: 1px; }
-.mp-list .rd-map-row { padding: 8px 10px; font-size: 13.2px; }
+/* ── a list of readings ──────────────────────────────────────────
+   The striping came from the tray card, where the list is 230px tall
+   and scrolls; at full width it turns a quiet reading into a table of
+   results and every row shouts as loudly as the next. Here the rows
+   are separated by the thinnest line the system has, and nothing is
+   filled in until the pointer is on it. */
+.mp-list { display: flex; flex-direction: column; }
+.mp-list .rd-map-row {
+  padding: 11px 10px; font-size: 13.2px;
+  background: none; border-radius: 8px;
+  border-top: 1px solid var(--line-soft);
+  transition: background .13s var(--ease);
+}
+.mp-list .rd-map-row:first-child { border-top: 0; }
+.mp-list .rd-map-row:hover { background: var(--bg-sunk); }
+/* the arrow is punctuation, not content */
+.mp-list .rd-map-arrow { opacity: .5; }
+/* a row the person set themselves keeps its mark, but as a line in
+   the margin rather than a filled band */
+.mp-list .rd-map-row.is-fixed { box-shadow: inset 2px 0 0 var(--accent); }
 /* the approval stays in view as the list scrolls; on a narrow panel
    the note steps onto its own line rather than squeezing the buttons
    into two words apiece */
