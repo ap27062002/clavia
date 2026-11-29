@@ -3010,7 +3010,9 @@ const RENDER = { deck: renderDeck, sheet: renderSheet, doc: renderDoc, app: rend
   /* a file of values, against the fields it is meant to fill */
   get vals() { return typeof renderVals === 'function' ? renderVals : renderDoc; },
   /* what to hold, what to trade: the findings as a negotiation */
-  get nmap() { return typeof renderNmap === 'function' ? renderNmap : renderDoc; } };
+  get nmap() { return typeof renderNmap === 'function' ? renderNmap : renderDoc; },
+  /* the route from here to a signature */
+  get path() { return typeof renderPath === 'function' ? renderPath : renderDoc; } };
 
 let openKeyHandler = null;
 /* Closing empties the panel on a delay so the slide-out has something to
@@ -3475,10 +3477,10 @@ const KIND_ICON = {
 };
 
 const KIND_LABEL = { deck: 'Presentation', sheet: 'Spreadsheet', doc: 'Document', app: 'Interactive HTML', mail: 'Email',
-  mapping: 'Clause mapping', concepts: 'How I read it', rules: 'How I read it', pairs: 'Pairing', yard: 'The yardstick', diff: 'What changed', fields: 'The template', vals: 'The values', nmap: 'Negotiation map' };
+  mapping: 'Clause mapping', concepts: 'How I read it', rules: 'How I read it', pairs: 'Pairing', yard: 'The yardstick', diff: 'What changed', fields: 'The template', vals: 'The values', nmap: 'Negotiation map', path: 'What happens next' };
 
 /* the short form the library uses — a card has no room for a sentence */
-const KIND_SHORT = { deck: 'PPT', sheet: 'XLS', doc: 'DOC', app: 'HTML', mail: 'MAIL', mapping: 'MAP', concepts: 'READ', rules: 'READ', pairs: 'PAIR', yard: 'BASE', diff: 'DIFF', fields: 'TPL', vals: 'VALS', nmap: 'MAP' };
+const KIND_SHORT = { deck: 'PPT', sheet: 'XLS', doc: 'DOC', app: 'HTML', mail: 'MAIL', mapping: 'MAP', concepts: 'READ', rules: 'READ', pairs: 'PAIR', yard: 'BASE', diff: 'DIFF', fields: 'TPL', vals: 'VALS', nmap: 'MAP', path: 'NEXT' };
 
 /* The Office kinds carry the real product artwork. These render through
    <img>, which keeps each file its own document — the gradient ids in the

@@ -1927,3 +1927,33 @@
   background: var(--accent); opacity: .5;
 }
 .doc-cite:hover { border-color: var(--line-strong); color: var(--text-soft); }
+
+/* ── the route to a signature ────────────────────────────────────
+   A chain, not a Gantt: the steps are ordered and nothing claims
+   to know how long any of them takes. Who owns each one sits on
+   its label, because that is the half a deal lead is reading for. */
+.pw { display: flex; flex-direction: column; margin: 16px 0 6px; }
+.pw-step { display: grid; grid-template-columns: 18px 1fr; gap: 12px; padding: 0 0 18px; position: relative; }
+.pw-step:last-child { padding-bottom: 2px; }
+.pw-step::before {
+  content: ''; position: absolute; left: 8px; top: 16px; bottom: 0; width: 1px;
+  background: var(--line);
+}
+.pw-step:last-child::before { display: none; }
+.pw-dot {
+  width: 17px; height: 17px; border-radius: 50%; margin-top: 2px;
+  border: 2px solid var(--line-strong); background: var(--surface); z-index: 1;
+}
+.pw-step[data-k="signoff"] .pw-dot { border-color: var(--danger); }
+.pw-step[data-k="sign"] .pw-dot { border-color: var(--accent); background: var(--accent); }
+.pw-b { display: flex; flex-direction: column; gap: 2px; }
+.pw-l { font-size: 13.6px; font-weight: 550; color: var(--text); display: flex; gap: 8px; align-items: baseline; }
+.pw-who {
+  font-family: var(--mono); font-size: 9.5px; letter-spacing: .06em; text-transform: uppercase;
+  color: var(--text-faint);
+}
+.pw-s { font-size: 12.6px; line-height: 1.5; color: var(--text-soft); }
+.doc-pre {
+  margin: 0; white-space: pre-wrap; font-family: var(--mono); font-size: 11.6px;
+  line-height: 1.55; color: var(--text-soft);
+}

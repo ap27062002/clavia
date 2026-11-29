@@ -225,6 +225,12 @@ const RD_MORE_FLOWS = [
     note: 'What they signed before, used without reciting it' },
   { n: 'The map as an email to the deal team', kind: 'nmail',
     note: 'Internal, so this one may say our positions' },
+  { n: 'What has to happen next', kind: 'path',
+    note: 'The route to a signature, and who has to say yes' },
+  { n: 'The findings as JSON', kind: 'json',
+    note: 'For a system rather than a person' },
+  { n: 'The memo as a PDF', kind: 'pdf', note: 'Same words, another file' },
+  { n: 'The memo as Markdown', kind: 'md', note: 'Same words, another file' },
 ];
 
 /* run the journey, then make the other thing out of it */
@@ -243,6 +249,10 @@ function flowMore(kind) {
       : kind === 'nmap' ? rdNmapArtifact(doc, pb, F)
       : kind === 'nmail' ? rdNmapMail(doc, pb, F)
       : kind === 'pmail' ? rdPatternMail(doc, pb, F)
+      : kind === 'path' ? rdPathArtifact(doc, pb, F)
+      : kind === 'json' ? rdJsonArtifact(doc, pb, F)
+      : kind === 'pdf' ? rdAsFile(doc, pb, F, review, 'pdf')
+      : kind === 'md' ? rdAsFile(doc, pb, F, review, 'md')
       : rdIssuesMemo(doc, pb, F, review);
     rdMoreOut(m, id, kind === 'sheet' ? 'the table a deal lead reads instead of the contract'
       : kind === 'deck' ? 'for the call where nobody will open the contract'
@@ -250,6 +260,9 @@ function flowMore(kind) {
       : kind === 'nmap' ? 'what to hold, what to trade, and what moves with what'
       : kind === 'nmail' ? 'the map in words, internal'
       : kind === 'pmail' ? 'the covering note, written from what happened last time'
+      : kind === 'path' ? 'the route to a signature, and who has to say yes'
+      : kind === 'json' ? 'the same findings, for a system rather than a person'
+      : (kind === 'pdf' || kind === 'md') ? 'the same memo, as a file'
       : 'one page, for whoever has to approve something',
       kind === 'pmail' ? rdPatternSay(doc) : null);
   };

@@ -860,6 +860,126 @@ function rdAsFile(doc, pb, F, review, ext) {
   return id;
 }
 
+/* ── the route from here to a signature ──────────────────────────
+   Every other output answers something about the document. This
+   one answers the question the deal lead asks in the same breath:
+   how long, and who has to say yes.
+
+   It is drawn from the findings rather than from a project plan,
+   so it says only what the findings support: a red line is a
+   sign-off, a clause within fallback is not, and the rounds are
+   however many the open points need. Where it does not know \u2014 and
+   it never knows dates \u2014 it says so instead of inventing a
+   Gantt chart.
+------------------------------------------------------------------ */
+function rdPathData(doc, pb, F) {
+  const hard = (F?.must || []).filter(c => c.status === 'unacceptable');
+  const soft = (F?.must || []).filter(c => c.status !== 'unacceptable');
+  const steps = [
+    { k: 'now', label: 'Redline out', say: `${(F?.must || []).length} clauses marked`,
+      who: 'you' },
+    { k: 'them', label: 'Their reply', say: hard.length
+        ? `expect them to push on ${hard.slice(0, 2).map(c =>
+            String(c.topic || c.heading).replace(/^\d+\.\s*/, '').toLowerCase()).join(' and ')}`
+        : 'nothing here they usually fight', who: 'them' },
+  ];
+  if (hard.length) {
+    steps.push({ k: 'signoff', label: 'Sign-off needed', who: 'the GC',
+      say: `${hard.length} ${hard.length === 1 ? 'clause is' : 'clauses are'} past what we `
+        + 'accept \u2014 conceding any of them is not a drafting decision' });
+  }
+  if (soft.length) {
+    steps.push({ k: 'trade', label: 'The round where it lands', who: 'you',
+      say: `${soft.length} below our position, all within what the playbook already allows` });
+  }
+  steps.push({ k: 'sign', label: 'Signature', who: 'both',
+    say: 'when nothing above is open' });
+  return { doc: String(doc).replace(/\.\w+$/, ''), pb: pb.name, steps };
+}
+
+function renderPath(a) {
+  const el = h('div', { class: 'mp' });
+  el.append(h('div', { class: 'mp-head' },
+    h('h2', { class: 'mp-t' }, 'What has to happen next'),
+    h('p', { class: 'mp-s' }, `${a.doc}, from where the redline leaves it. Drawn from the `
+      + 'findings and nothing else: a red line is a sign-off, a clause within fallback is '
+      + 'not, and there are no dates on it because nothing in the record tells me any.')));
+  const chain = h('div', { class: 'pw' });
+  a.steps.forEach((st, i) => {
+    chain.append(h('div', { class: 'pw-step', 'data-k': st.k },
+      h('span', { class: 'pw-dot', 'aria-hidden': 'true' }),
+      h('div', { class: 'pw-b' },
+        h('span', { class: 'pw-l' }, st.label,
+          h('span', { class: 'pw-who' }, st.who)),
+        h('span', { class: 'pw-s' }, st.say))));
+  });
+  el.append(chain);
+  el.append(h('p', { class: 'mp-gap' },
+    h('span', { class: 'mp-gap-k' }, 'No dates'),
+    'How long each of these takes is a fact about them and about your week, and nothing '
+    + 'in the record tells me either.'));
+  return el;
+}
+
+function rdPathArtifact(doc, pb, F) {
+  const d = rdPathData(doc, pb, F);
+  const id = 'rd-path-' + (F?.A?.id || 'x') + '-' + pb.id;
+  ARTIFACTS[id] = { id, kind: 'path', ext: '',
+    name: d.doc + ' \u2014 what has to happen next',
+    sub: `${d.steps.length} steps \u00b7 ${pb.name}`, ...d };
+  return id;
+}
+
+/* ── the findings as data ────────────────────────────────────────
+   For the systems that are not a person: a deal desk's tracker, a
+   spreadsheet somebody maintains, a report nobody has asked for
+   yet. It is the same findings and it says so in the file, with
+   the reading it came from named \u2014 data that cannot be traced
+   back to the document it describes is data nobody can defend.
+------------------------------------------------------------------ */
+function rdJsonArtifact(doc, pb, F) {
+  const rung = (c) => (pb.clauses || []).find(r =>
+    rdNorm(r.topic) === rdNorm(c.topic || c.heading || ''));
+  const row = (c, state) => ({
+    clause: c.heading || 'Clause ' + c.n,
+    topic: c.topic || null,
+    state,
+    position: rung(c)?.preferred || null,
+    walkaway: rung(c)?.walkaway || null,
+  });
+  const data = {
+    document: String(doc),
+    playbook: { id: pb.id, name: pb.name, positions: (pb.clauses || []).length },
+    posture: F?.push || 'fallback',
+    read_at: new Date().toISOString().slice(0, 10),
+    findings: [
+      ...(F?.must || []).map(c => row(c, c.status === 'unacceptable'
+        ? 'past_walkaway' : 'below_preferred')),
+      ...(F?.could || []).map(c => row(c, 'within_fallback')),
+      ...(F?.held || []).map(x => row(x.c, x.won ? 'better_than_preferred' : 'held')),
+    ],
+    unplaced: (F?.unsure || []).map(u => ({
+      clause: u.heading || u.c?.heading || null, why: u.why || null })),
+    knock_ons: (F?.ripples || []).map(r => ({
+      clause: r.heading || null, moves_with: r.onHeading || null })),
+    note: 'Produced from a reading that was shown and agreed in Clavia. Nothing here was '
+      + 'sent, signed or filed.',
+  };
+  const id = 'rd-json-' + (F?.A?.id || 'x') + '-' + pb.id;
+  const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  ARTIFACTS[id] = {
+    id, kind: 'doc', ext: 'json',
+    name: String(doc).replace(/\.\w+$/, '') + ' \u2014 findings.json',
+    sub: `${data.findings.length} findings \u00b7 ${pb.name}`,
+    versions: [{ name: 'Findings', when: 'Just now', by: 'Clavia', blocks: [
+      { t: 'meta', v: 'The same findings, as data. Every row names the clause, where it '
+        + 'sits and the position it was read against.' },
+      { t: 'p', v: `<pre class="doc-pre">${esc(JSON.stringify(data, null, 2))}</pre>` },
+    ] }],
+  };
+  return id;
+}
+
 /* the offer, after the work and never before it */
 function rdMoreMenu(anchor, m) {
   const { doc, pb, F, review } = m.makeMore;
@@ -885,6 +1005,11 @@ function rdMoreMenu(anchor, m) {
        views above because choosing a format is not choosing an
        answer, and a menu that mixes the two invites reading it as
        six different analyses. */
+    { label: 'What has to happen next', run: () => rdMoreOut(m,
+      rdPathArtifact(doc, pb, F), 'the route to a signature, and who has to say yes') },
+    { label: 'The findings as JSON', run: () => rdMoreOut(m,
+      rdJsonArtifact(doc, pb, F), 'the same findings, for a system rather than a person') },
+    { rule: true },
     { label: 'The memo as a PDF', run: () => rdMoreOut(m,
       rdAsFile(doc, pb, F, review, 'pdf'), 'the same memo, as a file') },
     { label: 'The memo as Markdown', run: () => rdMoreOut(m,
