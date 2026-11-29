@@ -33,7 +33,7 @@ declare -A RES
 failed=""; flaky=""
 for c in "$@"; do
   C=$(cmd_for "$c") || { echo "unknown check $c"; RES[$c]=false; continue; }
-  log=".loop/check-$c.log"
+  log=".loop/check-$c.log"; failfiles=""
   ( bash -c "$C"; echo "exit=$?" ) > "$log" 2>&1 &
   pid=$! t=0
   while kill -0 "$pid" 2>/dev/null; do
@@ -45,7 +45,8 @@ for c in "$@"; do
   # tests: a timing test can fail on a busy sandbox. Run only the failed files once more; when they pass
   # alone, the check passes and the files are named in "flaky" for the PR, not hidden.
   if [ "$c" = tests ] && ! tail -1 "$log" | grep -qx 'exit=0'; then
-    files=$(sed 's/\x1b\[[0-9;]*m//g' "$log" | grep -oE '^ *FAIL +src/[^ >]+' | awk '{print $2}' | sort -u | tr '\n' ' ')
+    files=$(sed 's/\x1b\[[0-9;]*m//g' "$log" | grep -oE 'FAIL +(\|[^|]*\| +)?src/[^ >]+' | grep -oE 'src/[^ >]+' | sort -u | tr '\n' ' ')
+    failfiles="$files"
     if [ -n "$files" ]; then
       echo "[tests] again, only the failed files: $files"
       ( cd app && vitest run $files; echo "exit=$?" ) > ".loop/check-tests-again.log" 2>&1
@@ -55,7 +56,9 @@ for c in "$@"; do
   if tail -1 "$log" | grep -qx 'exit=0'; then RES[$c]=true; echo "[$c] pass"
   else
     RES[$c]=false; echo "[$c] FAIL"; tail -25 "$log"
-    [ -z "$failed" ] && failed="$c: $(tail -12 "$log" | sed 's/\x1b\[[0-9;]*m//g' | tr '\n' ' ' | tail -c 1200)"
+    # name the failing test files first: the summary tail alone does not say which file broke
+    named=""; [ "$c" = tests ] && [ -n "${failfiles:-}" ] && named="failing files: $failfiles; "
+    [ -z "$failed" ] && failed="$c: $named$(tail -12 "$log" | sed 's/\x1b\[[0-9;]*m//g' | tr '\n' ' ' | tail -c 1200)"
   fi
 done
 
