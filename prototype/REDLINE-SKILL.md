@@ -305,6 +305,37 @@ reasonable for different reasons: documents you recognise go faster
 in one pass, and documents you do not are better read one at a time,
 because the second reading is better for having seen the first.
 
+### A document standing in for the ladder
+
+"Mark their draft up against the one we signed last year" is the same
+job with a different kind of ladder, and the difference changes what
+the agent is allowed to say.
+
+A playbook has three rungs. **A signed agreement has one:** what we
+actually agreed. There is no fallback in it, because nobody wrote down
+what else we would have taken, and no red line, because the thing in
+front of you is the line. Three rules fall out of that:
+
+- **Every rung is a starting position and nothing else.** A departure
+  is reported as a departure. The agent cannot grade it as acceptable,
+  because nothing in the yardstick says what would be.
+- **The posture question is not asked.** Draft to our position, our
+  fallback or our red line are three answers that mean the same thing
+  when there is one rung, and asking is worse than not asking: it
+  implies a choice that does not exist.
+- **It is a comparison, not a standard.** Treating last year's
+  agreement as a red line marks up every sensible change the other
+  side has made. What it produces is *here is where this differs from
+  what you signed*, with our wording offered.
+
+Two more things it must do. **Which document is the yardstick is
+asked, never guessed** — both are agreements, and the wrong way round
+reports every change they made as if it were ours. And **not every
+clause in a signed agreement is a position worth holding**: the
+notices clause is furniture, the liability cap is the deal. Carrying
+all of them in means marking up a draft for changing an address, so
+the agent proposes which to hold and the person turns the rest off.
+
 ### And one that is not ours at all
 
 A folder holds what a folder holds. Something in it may not be an
@@ -488,6 +519,7 @@ the gap between the two columns is the real backlog.
 | **One clause, two ladders** | **Built.** A card per collision before anything is drafted, covering both shapes — both would rewrite it, or one would rewrite what the other accepts. The losing ladder leaves the clause alone and says so |
 | **A pass over a marked-up document** | **Built.** Each clause the new ladder would redo is asked about against what the last pass settled: keep, take, or leave |
 | **A batch's questions** | **Built.** The negotiation asked once, the pairing only when unsettled, the reading per document — all at once or one at a time, the person's choice |
+| **A document as the yardstick** | **Built.** One rung per clause, the yardstick asked for rather than guessed, furniture turned off before anything is compared, no posture question, and every account phrased as a difference from what we signed |
 | **Nothing is matched, everything is read** | **Not built, and it cannot be built here.** The prototype decides with word lists; what it does honestly is show every reading before it is used and let the person change it. The rule above is what the real skill must do instead |
 | **Defined terms move the meaning** | **Flagged, not read.** It raises the doubt once, at the definitions clause, naming what leans on it. It does not read the definition |
 | **Order of precedence** | **Flagged, not read.** It spots a clause deferring to an Order Form and says so. It does not fetch it |

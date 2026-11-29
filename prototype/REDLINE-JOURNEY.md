@@ -243,8 +243,27 @@ piece of work with progress and a notification. Question 9.
 | 8 | One document, then another playbook, then another | — | `rerun()` reached from the chat |
 | 9 | One document × several playbooks at once | C | **Built.** One redline per playbook, then where the two ladders collide: the clauses both claim, the ones both would change to different wording, and the rule that accepting one is what decides what the other reads |
 | 10 | A document out of an email | — | Email as the eighth source |
+| 11 | **One agreement against another** — not in the original ten, and the same journey. The older document is the ladder: one rung per clause, no posture to choose, and every finding phrased as a difference from what we signed. The batch runs over it unchanged | A | **Built** |
 
 Six of the ten need no new flow at all. The work is in the forks.
+
+---
+
+## What the ten cases left out
+
+**A document measured against another document.** It came up after the
+ten, and it is the same journey with a different kind of ladder rather
+than an eleventh case — which is the clearest evidence the four-fork
+shape is right. Fork A already asks *is this a document or a
+playbook?*; this adds a third answer: *a document being used as a
+playbook*.
+
+It brings one new decision, and it is a real one: **a signed agreement
+has one rung, not three.** Everything about how the result is phrased
+follows from that, and getting it wrong in either direction is
+expensive — treat it as a red line and every sensible change the other
+side made is marked up; treat it as a starting position with an
+implied fallback and the agent invents concessions nobody agreed to.
 
 ---
 
