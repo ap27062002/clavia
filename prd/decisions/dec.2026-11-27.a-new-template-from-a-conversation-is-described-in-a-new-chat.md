@@ -22,7 +22,7 @@ door: one-way
 decided_by: Hitansh Chandra
 date: 2026-11-27
 answers: [q.legal-template-rework-makes-a-new-template]
-changes: [legal-template.rework-with-chat.r.a-new-template-from-the-conversation, legal-template.rework-with-chat.t.new-or-change-for-a-country, legal-template.rework-with-chat.t.new-or-change-for-a-language]
+changes: [legal-template.start-reworking-with-chat.r.a-new-template-from-the-conversation, legal-template.start-reworking-with-chat.t.new-or-change-for-a-country, legal-template.start-reworking-with-chat.t.new-or-change-for-a-language]
 may_change_if: the PM lets a Non-legal Editor ask for a new template
 ```
 

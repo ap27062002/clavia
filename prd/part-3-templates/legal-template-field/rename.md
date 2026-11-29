@@ -7,7 +7,7 @@ title: Rename a field everywhere it is used
 feature: feat.template-page.scope.fields
 who_may: [actor.legal-admin, actor.lawyer, actor.requester]
 started_from: [screen.template-page.field-rename, screen.template-page.field-menu-rename, screen.template-page.placeholder-rename]
-started_by: [legal-template.edit-with-chat]
+started_by: [legal-template.start-editing-with-chat]
 touches: [legal-template-suggestion.l.field]
 writes_fields: [legal-template-field.f.name, legal-template.f.field-list, legal-template.f.last-updated]
 writes_history: [kind.legal-template-activity.field-renamed]
@@ -30,7 +30,7 @@ that opens when a placeholder is clicked in the wording. The rename is inline: E
 Escape puts the old one back. It renames every placeholder of the field at once; the field keeps its key
 and its example (legal-template-field.f.key). The owner, Legal Admins and Editors rename straight in
 the draft, an Editor as the owner does (dec.2026-11-27.editors-edit-the-draft-directly). Asked in the
-template's conversation, Clavia renames one as well (legal-template.edit-with-chat). Nothing of it is
+template's conversation, Clavia renames one as well (legal-template.start-editing-with-chat). Nothing of it is
 built (`ours: no-code-yet`).
 
 **Word mode:** the template page offers no rename; where a field is renamed then is
@@ -118,12 +118,12 @@ suggests: rename [Customer] to [Client]. Hitansh Chandra ended that on 27 Nov
 (dec.2026-11-27.editors-edit-the-draft-directly), and the line is no longer shown.
 
 #### legal-template-field.rename.r.in-word-mode-no-rename-in-clavia · In Word mode a field is renamed in Word or by asking Clavia
-**While** Word is the company's edit mode (legal-template.c.wording-is-edited-in-word), **the system shall** offer no pencil and no ⋯ → Rename on a field's row and show the name in a placeholder's box read only, for everyone, the owner and Legal Admins too, and refuse on the server a rename sent from the page; a field is renamed by changing its placeholders in Word, which come into the draft when the change syncs (legal-template.reclaim-into-the-draft.r.placeholders-typed-in-word), or by asking Clavia in the chat, whose rename syncs into an open Word file live (legal-template.edit-with-chat.r.while-someone-has-it-open-in-word).
+**While** Word is the company's edit mode (legal-template.c.wording-is-edited-in-word), **the system shall** offer no pencil and no ⋯ → Rename on a field's row and show the name in a placeholder's box read only, for everyone, the owner and Legal Admins too, and refuse on the server a rename sent from the page; a field is renamed by changing its placeholders in Word, which come into the draft when the change syncs (legal-template.reclaim-into-the-draft.r.placeholders-typed-in-word), or by asking Clavia in the chat, whose rename syncs into an open Word file live (legal-template.edit-with-chat-land-the-change.r.while-someone-has-it-open-in-word).
 
 ```rule
 id: legal-template-field.rename.r.in-word-mode-no-rename-in-clavia
 ears: state
-uses: [legal-template.c.wording-is-edited-in-word, legal-template.r.in-word-mode-the-content-is-read-only-in-clavia, legal-template-field.f.name, legal-template.reclaim-into-the-draft.r.placeholders-typed-in-word, legal-template.edit-with-chat.r.while-someone-has-it-open-in-word]
+uses: [legal-template.c.wording-is-edited-in-word, legal-template.r.in-word-mode-the-content-is-read-only-in-clavia, legal-template-field.f.name, legal-template.reclaim-into-the-draft.r.placeholders-typed-in-word, legal-template.edit-with-chat-land-the-change.r.while-someone-has-it-open-in-word]
 cases: [locked, server-check]
 states: [legal-template.s.draft, legal-template.s.published, legal-template.s.open-in-word]
 level: edge

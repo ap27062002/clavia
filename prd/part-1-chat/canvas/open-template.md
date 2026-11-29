@@ -7,7 +7,7 @@ title: Open a template beside the conversation
 feature: feat.template-page.scope.beside-the-chat
 who_may: [actor.legal-admin, actor.lawyer, actor.requester]
 started_from: [screen.bot-turn.artifact-card]
-started_by: [chat-thread.template-thread, legal-template.describe, legal-template.upload, legal-template.extract]
+started_by: [chat-thread.template-thread, legal-template.start-describing, legal-template.upload-build-and-reply, legal-template.extract-build-and-reply]
 touches: [canvas.l.template]
 writes_fields: [canvas.f.kind, canvas.f.id, canvas.f.vi, canvas.f.route, canvas.f.from-list, canvas.f.expanded]
 writes_history: []
@@ -290,7 +290,7 @@ Word, belongs to the template page drawn inside the frame (legal-template.s.open
 | canvas.open-template.k.empty-input | empty-input | n/a: the action takes no typed input; a card or a flow names the one template to open |
 | canvas.open-template.k.deleted-link | deleted-link | canvas.open-template.r.a-gone-template-keeps-the-frame-open |
 | canvas.open-template.k.read-cap | read-cap | n/a: the template page reads one template by its key, never a list, so no cap is reached |
-| canvas.open-template.k.changed-while-open | changed-while-open | n/a: the frame keeps a handle and never a record (canvas.r.the-frame-never-checks-what-it-points-at), so another writer's change to the template reaches none of the values this action writes; the template page beside the chat shows Clavia's and other people's changes as its own page does (legal-template.edit-with-chat.r.the-template-beside-shows-the-change) |
+| canvas.open-template.k.changed-while-open | changed-while-open | n/a: the frame keeps a handle and never a record (canvas.r.the-frame-never-checks-what-it-points-at), so another writer's change to the template reaches none of the values this action writes; the template page beside the chat shows Clavia's and other people's changes as its own page does (legal-template.edit-with-chat-land-the-change.r.the-template-beside-shows-the-change) |
 | canvas.open-template.k.input-while-busy | input-while-busy | n/a: the open writes one browser store and calls nothing of its own; pressing a second card while the template page is still reading replaces the frame at once (canvas.r.one-at-a-time) |
 | canvas.open-template.k.numeric-range | numeric-range | canvas.open-template.r.it-opens-on-the-latest-draft-or-the-published-version |
 

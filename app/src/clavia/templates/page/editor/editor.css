@@ -1,0 +1,97 @@
+/* Area C — the wording editor, its placeholders, the field list, the Fields tab and Placeholder Style.
+   Ported from the prototype (prototype/src/modules.css, template-chat.css, artifacts.css .doc-pop). */
+
+/* a placeholder: the field's name in the template's own marks */
+.mx-doc .mx-chip { white-space: pre-wrap; border-bottom-color: transparent; color: var(--text); background: #F4F2EE; }
+.mx-doc .mx-chip.is-hover { background: #F1EFEA; }
+.mx-doc .mx-chip.is-lit { background: #FBEFC4; }
+.mx-doc .mx-chip.is-on { background: #E9E6DF; box-shadow: 0 0 0 1px var(--line-strong); }
+.mx-doc .mx-chip.is-cur { background: #FFE08A; color: var(--text); box-shadow: 0 0 0 1px rgba(20, 20, 19, .55); }
+
+/* the boxes that open over the wording */
+.tpl-pop, .cv-app.tpl-pop {
+  position: fixed; z-index: 140;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
+  box-shadow: 0 2px 6px rgba(70, 66, 58, .08), 0 18px 36px -20px rgba(70, 66, 58, .35);
+  padding: 6px; min-width: 60px; max-width: 320px;
+}
+.tpl-pop-field {
+  display: block; width: 220px; border: 0; outline: 0; background: none;
+  font: inherit; font-size: 13px; line-height: 1.5; color: var(--text); padding: 5px 8px;
+}
+.tpl-pop-field[readonly] { color: var(--text-soft); cursor: default; }
+.mx-cp { display: flex; align-items: center; gap: 2px; padding: 3px 4px 3px 3px; }
+.mx-cp .mx-cp-del:hover { color: #B4432F; background: var(--cv-hover); }
+.mx-cp .mx-cp-del svg { width: 15px; height: 15px; }
+.mx-rename-box { display: flex; align-items: center; padding: 3px; }
+.mx-rename-box .tpl-pop-field { width: 300px; }
+
+/* the field list a bracket opens */
+.tpl-ac { position: fixed; z-index: 150; min-width: 220px; max-width: 300px; max-height: 260px; overflow-y: auto; }
+.tpl-ac .menu-item { gap: 9px; width: 100%; }
+.tpl-ac .menu-item.is-at { background: var(--cv-hover); }
+.tpl-ac .tpl-ac-ic { flex: none; }
+.tpl-ac .is-make .tpl-ac-ic { display: grid; place-items: center; width: 26px; height: 22px; color: var(--text-soft); }
+.tpl-ac .is-make .tpl-ac-ic svg { width: 13px; height: 13px; }
+.tpl-ac .menu-label b { font-weight: 500; color: var(--text); }
+
+/* the strip above the sheet: the tip, or a chosen field's way through its places */
+.mx-doc-hint { display: flex; align-items: center; flex-wrap: wrap; gap: 0 4px; box-sizing: border-box; max-width: 754px; min-height: 32px; margin: 0 auto;
+  padding: 4px 40px 4px 56px; position: relative; background: #FAF9F6; border: 1px solid var(--line); border-bottom: 0; border-radius: 14px 14px 0 0;
+  font-size: 12.5px; line-height: 20px; color: var(--text-faint); }
+.mx-doc-hint + .mx-doc { border-top-left-radius: 0; border-top-right-radius: 0; }
+.mx-hint-chip { padding: 0; line-height: 18px; background: none; color: var(--text); font-weight: 500; overflow-wrap: anywhere; }
+.mx-hint-x { appearance: none; border: 0; background: none; cursor: pointer; position: absolute; right: 10px; top: 5px; width: 22px; height: 22px; border-radius: 6px;
+  display: grid; place-items: center; color: var(--text-faint); }
+.mx-hint-x svg { width: 10px; height: 10px; display: block; }
+.mx-hint-x:hover, .mx-hint-x:focus-visible { background: var(--cv-hover); color: var(--text); outline: 0; }
+.mx-doc-hint.is-nav { position: sticky; top: -4px; z-index: 3; padding-right: 10px; color: var(--text-soft); }
+.mx-nav-r { display: inline-flex; align-items: center; gap: 2px; margin-left: auto; padding-left: 10px; }
+.mx-nav-n { margin-right: 6px; font-size: 12px; color: var(--text-faint); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.mx-nav-btn { width: 22px; height: 22px; color: var(--text-soft); }
+.mx-nav-btn svg { width: 13px; height: 13px; }
+@media (max-width: 640px) { .mx-doc-hint { padding-left: 16px; } }
+
+/* the Fields tab: an outline of the fields, rename and the menu on hover */
+.mx-fi {
+  position: relative; display: flex; align-items: center; gap: 10px; min-height: 32px; margin: 0 -8px; padding: 0 8px;
+  border-radius: 7px; font-size: 13px; color: var(--text-soft); cursor: pointer; outline: 0;
+}
+.mx-fi:hover, .mx-fi:focus-visible { background: #F1EFEB; color: var(--text); }
+.mx-fi.is-on { color: var(--text); font-weight: 500; }
+.mx-fi-ic { flex: none; box-sizing: border-box; display: flex; align-items: center; justify-content: center; gap: 3px; min-width: 26px; height: 22px; padding: 0 3px;
+  border: 1px solid var(--line); border-radius: 6px; background: var(--surface); box-shadow: 0 1px 1.5px rgba(26, 26, 24, .035);
+  font-size: 11px; font-weight: 500; line-height: 1; color: var(--text-soft); }
+.mx-fi.is-on .mx-fi-ic, .mx-fi:hover .mx-fi-ic { color: var(--text); border-color: var(--line-strong); }
+.mx-fi-t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mx-fi-in { flex: 1; min-width: 0; font: inherit; font-size: 13px; color: var(--text); border: 0; outline: 0; border-radius: 4px;
+  box-shadow: 0 0 0 1px var(--line-strong); background: var(--surface); padding: 1px 4px; margin: -1px -4px; }
+.mx-fi-n { flex: none; min-width: 16px; text-align: right; font-size: 11.5px; font-weight: 500; color: var(--text-faint); font-variant-numeric: tabular-nums; }
+.mx-fi.is-on .mx-fi-n { color: var(--text-soft); }
+.mx-fi-acts { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); display: none; align-items: center; gap: 2px; padding-left: 10px; background: #F1EFEB; }
+.mx-fi-acts .pbv-icon { width: 24px; height: 24px; }
+.mx-fi-acts .pbv-icon svg { width: 14px; height: 14px; }
+.mx-fi:hover .mx-fi-acts, .mx-fi:focus-visible .mx-fi-acts, .mx-fi:has(:focus-visible) .mx-fi-acts, .mx-fi.is-menu .mx-fi-acts { display: flex; }
+.mx-fi:has(.mx-fi-in) .mx-fi-acts { display: none; }
+.mx-fs-none { margin: 4px 0 0; font-size: 12.5px; line-height: 1.55; color: var(--text-faint); }
+.mx-fs-none b { font-weight: 500; color: var(--text-soft); }
+
+/* Placeholder Style, under the Fields list */
+.mx-blank-row { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line); }
+.mx-blank-lab { display: block; margin: 0 0 6px 2px; font-size: 12px; color: var(--text-soft); }
+.mx-bk-dd { width: 100%; height: 32px; display: flex; align-items: center; gap: 10px; padding: 0 10px 0 13px; border: 1px solid var(--line); border-radius: 8px;
+  background: var(--surface); font: inherit; font-size: 13px; color: var(--text); text-align: left; box-sizing: border-box; }
+button.mx-bk-dd { cursor: pointer; }
+button.mx-bk-dd:hover, button.mx-bk-dd[aria-expanded="true"] { border-color: var(--line-strong); }
+div.mx-bk-dd { background: transparent; color: var(--text-soft); }
+.mx-bk-g { display: inline-block; min-width: 26px; font-size: 12.5px; color: var(--text-soft); white-space: nowrap; }
+.mx-bk-n { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mx-bk-chev { width: 14px; height: 14px; flex: none; color: var(--text-faint); }
+
+/* the editor's toolbar over the sheet: Track changes, pressed while on (legal-template.update.r.tracked-changes-in-the-clavia-editor) */
+.mx-doc-tools { display: flex; justify-content: flex-end; gap: 4px; box-sizing: border-box; max-width: 754px; margin: 0 auto 6px; }
+.mx-tool { appearance: none; display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border: 1px solid var(--line); border-radius: 8px;
+  background: var(--surface); font: inherit; font-size: 12.5px; color: var(--text-soft); cursor: pointer; }
+.mx-tool svg { width: 14px; height: 14px; flex: none; }
+.mx-tool:hover, .mx-tool:focus-visible { border-color: var(--line-strong); color: var(--text); outline: 0; }
+.mx-tool.is-on { background: #FBEFC4; border-color: #E8D27A; color: var(--text); font-weight: 500; }

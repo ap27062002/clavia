@@ -76,6 +76,8 @@ export interface BotMessage {
   text: string
   cites?: Cite[]
   artifact?: ChatArtifact
+  /** more cards after the first, one per further thing the turn made (Templates: one card per template) */
+  more?: ChatArtifact[]
   suggest?: string[]
   /** True while the turn is still running. */
   thinking?: boolean

@@ -1,0 +1,165 @@
+/* The Templates list's own pieces the shared clavia.css does not have yet, ported from the prototype's
+   modules.css (the Templates list of 19-20 Nov): + Add, the right-hand tools (Group By, Columns), grouped
+   headings, the Columns card, the Group By card and the custom range calendar. Area A (feat.templates-list). */
+.mx-dd-add { gap: 5px; padding: 0 10px 0 8px; color: var(--text-faint); }
+.mx-dd-add svg { width: 14px; height: 14px; }
+.mx-dd-add:hover, .mx-dd-add[aria-expanded="true"] { color: var(--text); }
+.mx-dd.is-new { animation: mxDdIn 220ms cubic-bezier(.2,0,0,1) backwards; }
+@keyframes mxDdIn { from { opacity: 0; transform: translateX(-6px); } }
+
+/* the right end of the bar (19 Nov): Group by, Columns and Search as three quiet icons, no borders;
+   search opens into a field when clicked and folds back when left empty */
+.pb-bar-list.has-cols .mx-bartools { order: 3; display: flex; align-items: center; gap: 2px; margin-left: 2px; }
+.pb-card .pb-bar-list.has-cols .pb-find.pb-list-find { order: 2; margin: 0 0 0 auto; width: 32px; height: 32px; border-color: transparent; background: none; }
+.pb-card .pb-bar-list.has-cols .pb-find.pb-list-find.is-open { width: 240px; border-color: var(--line); background: var(--surface); }
+.pb-card .pb-bar-list.has-cols .pb-find.pb-list-find:not(.is-open) input { opacity: 0; pointer-events: none; }
+.mx-barbtn {
+  appearance: none; flex: none; display: grid; place-items: center; width: 32px; height: 32px; padding: 0; cursor: pointer;
+  border: 0; border-radius: 8px; background: none; color: var(--text-faint);
+  transition: color var(--fast) var(--ease), background var(--fast) var(--ease);
+}
+.mx-barbtn svg { width: 18px; height: 18px; display: block; }
+.mx-barbtn:hover, .mx-barbtn[aria-expanded="true"] { color: var(--text); background: #F1EEE9; }
+.mx-barbtn:active { background: #EAE6DF; }
+/* search, closed, is the same 32px button with the same 18px glyph and hover (20 Nov) */
+.pb-card .pb-bar-list.has-cols .pb-list-find .pb-find-btn { width: 32px; height: 32px; border-radius: 8px; color: var(--text-faint); transition: color var(--fast) var(--ease), background var(--fast) var(--ease); }
+.pb-card .pb-bar-list.has-cols .pb-list-find .pb-find-btn svg { width: 18px; height: 18px; }
+.pb-card .pb-bar-list.has-cols .pb-list-find:not(.is-open) .pb-find-btn:hover { color: var(--text); background: #F1EEE9; }
+.pb-card .pb-bar-list.has-cols .pb-list-find.is-open .pb-find-btn { width: 34px; height: 34px; }
+.pb-card .pb-bar-list.has-cols .pb-list-find.is-open .pb-find-btn svg { width: 15px; height: 15px; }
+.mx-barbtn.is-on { color: var(--text); }
+.mx-barbtn.is-on::after { content: ''; position: absolute; }
+.mx-grpbtn { position: relative; }
+.mx-grpbtn.is-on::after { top: 7px; right: 6px; width: 5px; height: 5px; border-radius: 50%; background: var(--text); box-shadow: 0 0 0 1.5px var(--surface); }
+/* grouped rows: a heading per value, then its rows; the chevron folds it */
+.pb-grp {
+  appearance: none; display: flex; align-items: center; gap: 8px; width: calc(100% + 24px); height: 34px; margin: 0 -12px; padding: 0 12px;
+  border: 0; border-radius: 8px; background: none; font: inherit; font-size: 13px; font-weight: 500; color: var(--text); text-align: left; cursor: pointer;
+  transition: background var(--fast) var(--ease);
+}
+.pb-tbody.is-grouped > .pb-grp:not(:first-child) { margin-top: 12px; }
+.pb-grp:hover { background: #F7F5F2; }
+.pb-grp-c { display: grid; width: 12px; height: 12px; color: var(--text-faint); transform: rotate(90deg); transition: transform 200ms cubic-bezier(.2,0,0,1); }
+.pb-grp-c svg { width: 12px; height: 12px; }
+.pb-grp.is-shut .pb-grp-c { transform: none; }
+.pb-grp .pb-st { gap: 0; }
+.pb-grp .pb-st-ic svg { width: 14px; height: 14px; display: block; }
+.pb-grp .pb-av { width: 18px; height: 18px; }
+.pb-grp-t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pb-grp-n { font-size: 12px; font-weight: 400; color: var(--text-faint); font-variant-numeric: tabular-nums; }
+
+.mx-cols {
+  position: fixed; z-index: 160; width: 248px; padding: 6px; user-select: none;
+  background: var(--surface); border-radius: 12px; box-shadow: 0 0 0 1px var(--line), 0 16px 40px -14px rgba(20,20,19,.28);
+  animation: pbDlgIn 200ms var(--pb-open) backwards;
+}
+.mx-cols-list { display: flex; flex-direction: column; gap: 2px; }
+.mx-cols-row, .mx-cols-add {
+  position: relative; display: flex; align-items: center; gap: 9px; width: 100%; height: 32px; padding: 0 6px 0 6px;
+  border: 0; border-radius: 8px; background: var(--surface); font: inherit; font-size: 13px; color: var(--text); text-align: left;
+  cursor: grab; outline: 0; transition: background var(--fast) var(--ease), opacity 140ms var(--ease);
+}
+.mx-cols-row:hover, .mx-cols-row:focus-visible { background: var(--tint); }
+.mx-cols-row:focus-visible { box-shadow: inset 0 0 0 1.5px var(--line-strong); }
+.mx-cols-row.is-lock { cursor: default; }
+.mx-cols-row.is-lock:hover { background: var(--surface); }
+.mx-cols-grip { flex: none; display: grid; place-items: center; width: 16px; height: 16px; color: var(--text-faint); transition: color var(--fast) var(--ease); }
+.mx-cols-grip svg { width: 14px; height: 14px; display: block; }
+.mx-cols-row:not(.is-lock):hover .mx-cols-grip { color: var(--text-soft); }
+.mx-cols-row.is-lock .mx-cols-grip svg { width: 12px; height: 12px; }
+.mx-cols-t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mx-cols-x {
+  appearance: none; flex: none; display: grid; place-items: center; width: 22px; height: 22px; padding: 0; border: 0; border-radius: 6px;
+  background: none; color: var(--text-faint); cursor: pointer; opacity: 0; transition: opacity var(--fast) var(--ease), color var(--fast) var(--ease), background var(--fast) var(--ease);
+}
+.mx-cols-x svg { width: 12px; height: 12px; display: block; }
+.mx-cols-row:hover .mx-cols-x, .mx-cols-row:focus-within .mx-cols-x { opacity: 1; }
+.mx-cols-x:hover { color: var(--text); background: var(--line-soft); }
+/* the drag: the row lifts, the others slide to make room, it settles into its slot */
+.mx-cols.is-dragging .mx-cols-row { transition: transform 180ms cubic-bezier(.2,0,0,1); }
+.mx-cols.is-dragging .mx-cols-row:hover { background: var(--surface); }
+.mx-cols.is-dragging .mx-cols-x { opacity: 0; }
+.mx-cols-row.is-lift, .mx-cols.is-dragging .mx-cols-row.is-lift {
+  z-index: 2; cursor: grabbing; scale: 1.02; transition: scale 140ms cubic-bezier(.2,0,0,1), box-shadow 140ms;
+  box-shadow: 0 0 0 1px var(--line), 0 10px 24px -10px rgba(20,20,19,.32);
+}
+.mx-cols-row.is-lift .mx-cols-grip { color: var(--text); }
+.mx-cols-row.is-lift.is-settle { scale: 1; box-shadow: 0 0 0 1px transparent; transition: transform 170ms cubic-bezier(.2,0,0,1), scale 170ms, box-shadow 170ms; }
+.mx-cols-row.is-landed { animation: mxColsLand 600ms var(--ease) ; }
+@keyframes mxColsLand { from { background: #FFF3C9; } }
+.mx-cols-row.is-new { animation: mxColsNew 420ms cubic-bezier(.2,0,0,1); }
+@keyframes mxColsNew { 0% { opacity: 0; transform: translateY(-4px); background: #FFF3C9; } 40% { opacity: 1; transform: none; background: #FFF3C9; } }
+.mx-cols-row.is-going { opacity: 0; }
+.mx-cols-rest { margin: 6px -6px 0; padding: 4px 6px 0; border-top: 1px solid var(--line); }
+.mx-cols-rest[hidden], .mx-cols-foot[hidden] { display: none; }
+.mx-cols-h { padding: 8px 6px 4px; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--text-faint); }
+.mx-cols-add { cursor: pointer; color: var(--text-soft); }
+.mx-cols-add:hover { background: var(--tint); color: var(--text); }
+.mx-cols-add:hover .mx-cols-grip { color: var(--text); }
+.mx-cols-foot { display: flex; align-items: center; height: 38px; margin: 6px -6px -6px; padding: 0 12px; border-top: 1px solid var(--line); }
+.mx-cols-foot .mx-fclear { margin: 0; }
+.mx-fpop-opt.is-at { background: var(--tint); }
+.mx-grp-pop { width: 208px; padding: 6px; }
+.mx-grp-list { position: relative; display: flex; flex-direction: column; }
+.mx-grp-glide { position: absolute; left: 0; right: 0; top: 0; z-index: 0; border-radius: 8px; background: #F3F1ED; pointer-events: none;
+  transition: transform 220ms cubic-bezier(.2,0,0,1), height 220ms cubic-bezier(.2,0,0,1), background 160ms var(--ease); }
+.mx-grp-glide.is-still { transition: none; }
+.mx-grp-r { position: relative; z-index: 1; display: flex; align-items: center; gap: 10px; width: 100%; height: 34px; padding: 0 10px; border: 0; border-radius: 8px; background: none;
+  font: inherit; font-size: 13px; color: var(--text-soft); text-align: left; cursor: pointer; outline: 0; transition: color var(--fast) var(--ease); }
+.mx-grp-r:hover, .mx-grp-r:focus-visible { color: var(--text); }
+.mx-grp-r.is-on { color: var(--text); font-weight: 500; }
+.mx-grp-l { flex: 1; min-width: 0; }
+.mx-grp-tick { flex: none; display: none; width: 14px; color: var(--text); }
+.mx-grp-tick svg { width: 14px; height: 14px; }
+.mx-grp-dot { display: none; }
+.mx-grp-rule { height: 1px; margin: 4px 8px; background: #F0EDE8; }
+/* 1: a tick at the end of the chosen row */
+.mx-grp-pop.is-v1 .mx-grp-tick { display: grid; }
+.mx-fpop-cal-ic { display: grid; place-items: center; width: 16px; height: 16px; color: var(--text-faint); }
+.mx-fpop-cal-ic svg { width: 15px; height: 15px; }
+.mx-fpop-cal-go .mx-fpop-n { display: grid; color: var(--text-faint); }
+.mx-fpop.is-cal { width: 272px; }
+.mx-cal { padding: 12px 12px 10px; }
+.mx-cal-h { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.mx-cal-m { font-size: 13.5px; font-weight: 500; color: var(--text); }
+.mx-cal-nav { display: grid; place-items: center; width: 26px; height: 26px; padding: 0; border: 0; border-radius: 7px; background: none; color: var(--text-soft); cursor: pointer; }
+.mx-cal-nav svg { width: 14px; height: 14px; }
+.mx-cal-nav:hover { background: var(--bg-sunk); color: var(--text); }
+.mx-cal-g { display: grid; grid-template-columns: repeat(7, 1fr); row-gap: 2px; }
+.mx-cal-dow { height: 24px; display: grid; place-items: center; font-size: 11.5px; color: var(--text-faint); }
+.mx-cal-d { position: relative; height: 32px; padding: 0; border: 0; background: none; font: inherit; font-size: 13px; color: var(--text); cursor: pointer; font-variant-numeric: tabular-nums; }
+.mx-cal-d span { position: relative; z-index: 1; display: grid; place-items: center; width: 30px; height: 30px; margin: 0 auto; border-radius: 50%; transition: background var(--fast) var(--ease); }
+.mx-cal-d:hover span { background: var(--bg-sunk); }
+.mx-cal-d.is-out { color: var(--text-faint); }
+.mx-cal-d.is-today span { box-shadow: inset 0 0 0 1px var(--line-strong); }
+.mx-cal-d.is-mid::before, .mx-cal-d.is-lo::before, .mx-cal-d.is-hi::before { content: ''; position: absolute; top: 1px; bottom: 1px; left: 0; right: 0; background: var(--bg-sunk); }
+.mx-cal-d.is-lo::before { left: 50%; }
+.mx-cal-d.is-hi::before { right: 50%; }
+.mx-cal-d.is-edge span { background: var(--primary); color: #FFF; }
+.mx-cal-f { display: flex; align-items: center; gap: 8px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line-soft); }
+.mx-cal-say { margin-right: auto; font-size: 12.5px; color: var(--text-soft); }
+.mx-cal-ok.pb-btn { height: 28px; padding: 0 12px; font-size: 13px; }
+
+/* port: the bar's right end, the highlight, the drop target and the Status cell's button */
+.tl-bar-r { display: flex; align-items: center; gap: 2px; margin-left: auto; }
+.tl-bar-r .pb-find.pb-list-find { margin: 0; }
+.pb-card .pb-bar-list.has-cols .tl-bar-r .pb-find.pb-list-find { width: 32px; }
+.pb-card .pb-bar-list.has-cols .tl-bar-r .pb-find.pb-list-find.is-open { width: 240px; }
+.tl-drop .pb-card { box-shadow: 0 0 0 2px var(--cv-primary); border-radius: 12px; }
+.tl-st-btn { appearance: none; border: 0; padding: 2px 6px; margin: -2px -6px; border-radius: 7px; background: none; font: inherit; color: inherit; cursor: pointer; }
+.tl-st-btn:hover, .tl-st-btn[aria-expanded="true"] { background: #F1EEE9; }
+.tl-cut { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mx-fpop-opt:focus-visible { background: var(--tint); outline: 0; }
+.mx-cal-d:focus-visible span { box-shadow: inset 0 0 0 1.5px var(--text); }
+.tl-flag { flex: none; font-size: 13px; line-height: 1; }
+.tl-juris { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
+
+/* New Template's three ways (modules.css, 20 Nov): the list's paper tiles, a small round mark at the corner */
+.pb-ways.tl-new .pb-way-ic, .pb-ways.tl-new .pb-way:hover .pb-way-ic, .pb-ways.tl-new .pb-way:focus-visible .pb-way-ic { width: 28px; height: 32px; border: 0; background: none; border-radius: 0; }
+.mx-way-tile { position: relative; display: grid; place-items: center; width: 28px; height: 32px; }
+.mx-way-tile .mx-tile { width: 22px; height: 27px; }
+.mx-way-badge { position: absolute; right: -1px; bottom: 0; display: grid; place-items: center; width: 14px; height: 14px; border-radius: 50%; background: var(--surface); box-shadow: 0 0 0 1px var(--line); color: var(--text); }
+.mx-way-badge svg { width: 8px; height: 8px; display: block; }
+.mx-way-badge .pb-way-quill, .pb-way-ic .mx-way-badge .pb-way-quill svg { width: 9px; height: 9px; }
+.pb-way:hover .mx-way-tile .mx-tile, .pb-way:focus-visible .mx-way-tile .mx-tile { border-color: var(--line-strong); transform: translateY(-1px); }
+.pb-way:hover .mx-way-badge { box-shadow: 0 0 0 1px var(--line-strong); }

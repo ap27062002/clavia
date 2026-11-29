@@ -530,7 +530,7 @@ Nothing a card holds is sent before then: Back, a pick, Something else and Skip 
 but the last change only the card on screen. So an answered card is in the conversation as plain
 words a reader can scroll back to, and a card abandoned part way leaves nothing in it. Who may post
 the answers is who may send in that conversation; in a template's conversation that is
-legal-template.edit-with-chat.r.who-may-send.
+legal-template.start-editing-with-chat.r.who-may-send.
 
 #### chat-turn.r.question-card-typing-answers-the-current-question · Typing in the chat box while a card is up answers the question on show
 **While** the card is up, **when** the person types in the chat box and sends, **the system shall** take the words as the Something else answer of the question on show and move on as the main button would, except for the skip words of chat-turn.r.question-card-typed-skip-skips-only-skippable and a fixed-choice question (chat-turn.r.question-card-fixed-choice-typed-words).

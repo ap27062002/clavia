@@ -1,529 +1,439 @@
-// Templates, generated from src/modules-data.js (MX_SEED.templates) in the Clavia
-// reference app. Our paper, with its blanks named: a body of headings and
-// paragraphs where {{key}} is a blank, and the fields that name each blank.
+// Templates: the data model the Templates front end is built on, in the book's own names
+// (prd/part-3-templates/: legal-template, legal-template-version, legal-template-field,
+// legal-template-comment, legal-template-suggestion, kinds-legal-template-*).
+//
+// There is no backend for templates yet. These types are what the in-memory API in
+// `clavia/templates/api/` reads and writes, so the real automations can be swapped in behind
+// it later. A book column is named in each comment as `stored as` when our name differs.
+//
+// Placeholders: the stored wording names a blank as `{{key}}` — the field's key, never its
+// name — so a rename or a style change never rewrites the wording. How a placeholder is DRAWN
+// (square, parentheses, curly, double, merge) is the template's `placeholderStyle`
+// (kinds-legal-template-placeholder-style.md); see `drawPlaceholder`.
+import { SEED_ROWS } from '@/clavia/data/templateSeed'
 
-export interface TemplateField {
-  key: string
-  label: string
-  hint: string
+/* ------------------------------------------------------------------ closed lists (kinds) */
+
+/** legal-template.f.status: the three states (legal-template.r.three-statuses). */
+export type TemplateStatus = 'draft' | 'published' | 'archived'
+
+/** legal-template.f.type: the Repository's seven contract types plus Other (kind.legal-repository-type). */
+export type ContractType = 'mutual_nda' | 'one_way_nda' | 'msa' | 'dpa' | 'sow' | 'order_form' | 'notice_of_non_renewal' | 'other'
+export const CONTRACT_TYPES: { value: ContractType; label: string }[] = [
+  { value: 'mutual_nda', label: 'Mutual NDA' },
+  { value: 'one_way_nda', label: 'One-way NDA' },
+  { value: 'msa', label: 'MSA' },
+  { value: 'dpa', label: 'DPA' },
+  { value: 'sow', label: 'SOW' },
+  { value: 'order_form', label: 'Order Form' },
+  { value: 'notice_of_non_renewal', label: 'Notice of Non-renewal' },
+  { value: 'other', label: 'Other' },
+]
+export const typeLabel = (t: ContractType) => CONTRACT_TYPES.find((x) => x.value === t)?.label ?? 'Other'
+
+/** legal-template.f.placeholder-style (kinds-legal-template-placeholder-style.md). Square is the default. */
+export type PlaceholderStyle = 'square' | 'parentheses' | 'curly' | 'double' | 'merge'
+export const PLACEHOLDER_STYLES: { value: PlaceholderStyle; label: string; open: string; close: string }[] = [
+  { value: 'square', label: 'Square brackets', open: '[', close: ']' },
+  { value: 'parentheses', label: 'Parentheses', open: '(', close: ')' },
+  { value: 'curly', label: 'Curly braces', open: '{', close: '}' },
+  { value: 'double', label: 'Double braces', open: '{{', close: '}}' },
+  { value: 'merge', label: 'Merge fields', open: '«', close: '»' },
+]
+/** A field's name drawn in a template's style: square → [Counterparty]. */
+export function drawPlaceholder(style: PlaceholderStyle, name: string): string {
+  const s = PLACEHOLDER_STYLES.find((x) => x.value === style) ?? PLACEHOLDER_STYLES[0]!
+  return `${s.open}${name}${s.close}`
 }
 
-export type TemplateBlock = { h: string } | { p: string }
+/** legal-intake-settings.f.template-edit-mode: the company's one setting. Empty counts as Clavia. */
+export type TemplateEditMode = 'word' | 'clavia' | ''
 
-export interface Template {
+/** The book's actors for who_may: actor.legal-admin, actor.lawyer (Legal Senior or Junior), actor.requester (Non-legal). */
+export type TemplateActor = 'legal-admin' | 'lawyer' | 'requester'
+/** A person's side and level, as the six teams give them (dec.2026-11-19.side-and-level-roles-given-by-six-teams). */
+export type TemplateLevel = 'Legal Admin' | 'Legal Senior' | 'Legal Junior' | 'Non-Legal Senior' | 'Non-Legal Junior'
+
+/** legal-template.f.shared-with roles. In chat share an Editor is Admin or Contributor. */
+export type ShareRole = 'editor' | 'commenter'
+
+/** kinds-legal-template-activity.md: one Activity line's kind. */
+export type TemplateActivityKind =
+  | 'created'
+  | 'published'
+  | 'clavia-saved-a-version'
+  | 'archived'
+  | 'restored'
+  | 'version-restored'
+  | 'detail-changed'
+  | 'field-added'
+  | 'field-renamed'
+  | 'field-deleted'
+  | 'placeholder-style-changed'
+  | 'change-suggested'
+  | 'change-accepted'
+  | 'change-rejected'
+  | 'opened-in-word'
+  | 'cloned'
+  | 'commented'
+  | 'comment-deleted'
+  | 'comment-replied'
+  | 'comment-resolved'
+  | 'comment-reopened'
+
+/* ------------------------------------------------------------------ people */
+
+export interface TemplatePerson {
   id: string
   name: string
-  kind: 'Agreement' | 'Addendum' | 'Order form' | 'Letter'
-  status: 'live' | 'draft'
-  owner: string
-  updated: string
-  used: number
-  version: number
-  description: string
-  fields: TemplateField[]
-  body: TemplateBlock[]
+  email: string
+  level: TemplateLevel
+  actor: TemplateActor
 }
 
-export const SEED_TEMPLATES: Template[] = [
-  {
-    "id": "mutual-nda",
-    "name": "Mutual NDA",
-    "kind": "Agreement",
-    "status": "live",
-    "owner": "Roger Bennett",
-    "updated": "2026-09-24T12:10:00Z",
-    "used": 48,
-    "version": 4,
-    "description": "Two-way confidentiality for early commercial talks.",
-    "fields": [
-      {
-        "key": "counterparty",
-        "label": "Counterparty",
-        "hint": "Northwind Ltd"
-      },
-      {
-        "key": "counterparty_address",
-        "label": "Counterparty address",
-        "hint": "14 Calder Street, Leeds"
-      },
-      {
-        "key": "effective_date",
-        "label": "Effective date",
-        "hint": "6 October 2026"
-      },
-      {
-        "key": "purpose",
-        "label": "Purpose",
-        "hint": "evaluating a commercial partnership"
-      },
-      {
-        "key": "term_years",
-        "label": "Confidentiality period",
-        "hint": "three years"
-      },
-      {
-        "key": "governing_law",
-        "label": "Governing law",
-        "hint": "England and Wales"
-      },
-      {
-        "key": "signatory",
-        "label": "Our signatory",
-        "hint": "Roger Bennett, General Counsel"
-      }
-    ],
-    "body": [
-      {
-        "p": "This Mutual Non-Disclosure Agreement is made on {{effective_date}} between us and {{counterparty}}, of {{counterparty_address}} (each a “party”)."
-      },
-      {
-        "h": "Purpose"
-      },
-      {
-        "p": "The parties wish to share confidential information with each other for the purpose of {{purpose}} (the “Purpose”), and agree to protect it on the terms below."
-      },
-      {
-        "h": "Confidential Information"
-      },
-      {
-        "p": "Confidential Information means any information disclosed by one party to the other, in any form, that is marked confidential or that a reasonable person would understand to be confidential."
-      },
-      {
-        "p": "It does not include information that is public, was already known to the recipient, is independently developed, or is lawfully received from a third party without restriction."
-      },
-      {
-        "h": "Obligations"
-      },
-      {
-        "p": "Each party will use the other’s Confidential Information only for the Purpose, and will disclose it only to employees and advisers who need to know it and are bound by obligations at least as protective as these."
-      },
-      {
-        "h": "Term"
-      },
-      {
-        "p": "This Agreement applies to information disclosed during the twelve months after the Effective date. The obligations of confidentiality continue for {{term_years}} from each disclosure."
-      },
-      {
-        "h": "Return of Information"
-      },
-      {
-        "p": "On request, each party will return or destroy the other’s Confidential Information, and may keep one copy where the law requires it."
-      },
-      {
-        "h": "Governing Law"
-      },
-      {
-        "p": "This Agreement is governed by the laws of {{governing_law}}, and the courts there have exclusive jurisdiction."
-      },
-      {
-        "p": "Signed for us by {{signatory}}, and for {{counterparty}} by its authorised signatory."
-      }
-    ]
-  },
-  {
-    "id": "one-way-nda",
-    "name": "One-way NDA",
-    "kind": "Agreement",
-    "status": "live",
-    "owner": "Roger Bennett",
-    "updated": "2026-09-02T09:45:00Z",
-    "used": 21,
-    "version": 2,
-    "description": "For when only we are disclosing: demos, diligence, product previews.",
-    "fields": [
-      {
-        "key": "counterparty",
-        "label": "Recipient",
-        "hint": "Harbor Retail plc"
-      },
-      {
-        "key": "effective_date",
-        "label": "Effective date",
-        "hint": "6 October 2026"
-      },
-      {
-        "key": "purpose",
-        "label": "Purpose",
-        "hint": "assessing our platform for a pilot"
-      },
-      {
-        "key": "term_years",
-        "label": "Confidentiality period",
-        "hint": "five years"
-      },
-      {
-        "key": "governing_law",
-        "label": "Governing law",
-        "hint": "Delaware"
-      }
-    ],
-    "body": [
-      {
-        "p": "This Non-Disclosure Agreement is made on {{effective_date}} between us (the “Discloser”) and {{counterparty}} (the “Recipient”)."
-      },
-      {
-        "h": "Purpose"
-      },
-      {
-        "p": "We will share confidential information with the Recipient for the purpose of {{purpose}}."
-      },
-      {
-        "h": "Obligations"
-      },
-      {
-        "p": "The Recipient will keep our Confidential Information secret, use it only for the Purpose, and protect it with at least the care it gives its own."
-      },
-      {
-        "p": "The Recipient may share it with employees and professional advisers who need to know, and is responsible for what they do with it."
-      },
-      {
-        "h": "Term"
-      },
-      {
-        "p": "The Recipient’s obligations continue for {{term_years}} from the Effective date, and for as long as the information remains a trade secret."
-      },
-      {
-        "h": "No Licence"
-      },
-      {
-        "p": "Nothing here grants the Recipient any right to our intellectual property, or obliges either party to enter into a further agreement."
-      },
-      {
-        "h": "Governing Law"
-      },
-      {
-        "p": "This Agreement is governed by the laws of {{governing_law}}."
-      }
-    ]
-  },
-  {
-    "id": "msa-short",
-    "name": "Master Services Agreement — short form",
-    "kind": "Agreement",
-    "status": "live",
-    "owner": "Roger Bennett",
-    "updated": "2026-09-17T15:30:00Z",
-    "used": 34,
-    "version": 3,
-    "description": "Our paper for deals under £250k a year. Pairs with the Order Form.",
-    "fields": [
-      {
-        "key": "counterparty",
-        "label": "Customer",
-        "hint": "Acme Corp"
-      },
-      {
-        "key": "effective_date",
-        "label": "Effective date",
-        "hint": "1 November 2026"
-      },
-      {
-        "key": "initial_term",
-        "label": "Initial term",
-        "hint": "36 months"
-      },
-      {
-        "key": "payment_days",
-        "label": "Payment days",
-        "hint": "30"
-      },
-      {
-        "key": "cap_months",
-        "label": "Liability cap (months of fees)",
-        "hint": "12"
-      },
-      {
-        "key": "governing_law",
-        "label": "Governing law",
-        "hint": "Delaware"
-      }
-    ],
-    "body": [
-      {
-        "p": "This Master Services Agreement is made on {{effective_date}} between us and {{counterparty}} (“Customer”)."
-      },
-      {
-        "h": "Services"
-      },
-      {
-        "p": "We will provide the services described in each Order Form. Each Order Form forms part of this Agreement."
-      },
-      {
-        "h": "Fees and Payment"
-      },
-      {
-        "p": "Customer will pay the fees set out in each Order Form within {{payment_days}} days of invoice. Fees are invoiced annually in advance."
-      },
-      {
-        "h": "Term and Renewal"
-      },
-      {
-        "p": "This Agreement starts on the Effective date and continues for {{initial_term}}. It then renews for periods of twelve months unless either party gives 30 days’ notice of non-renewal."
-      },
-      {
-        "h": "Termination"
-      },
-      {
-        "p": "Either party may terminate for the other’s material breach that is not cured within 30 days of notice."
-      },
-      {
-        "h": "Limitation of Liability"
-      },
-      {
-        "p": "Each party’s total liability is limited to the fees paid in the {{cap_months}} months before the claim. Neither party is liable for indirect or consequential loss."
-      },
-      {
-        "h": "Governing Law"
-      },
-      {
-        "p": "This Agreement is governed by the laws of {{governing_law}}."
-      }
-    ]
-  },
-  {
-    "id": "dpa",
-    "name": "Data Processing Addendum",
-    "kind": "Addendum",
-    "status": "live",
-    "owner": "Roger Bennett",
-    "updated": "2026-08-29T11:20:00Z",
-    "used": 27,
-    "version": 2,
-    "description": "Attaches to the MSA whenever we process personal data for a customer.",
-    "fields": [
-      {
-        "key": "counterparty",
-        "label": "Customer",
-        "hint": "Acme Corp"
-      },
-      {
-        "key": "agreement_date",
-        "label": "Date of main agreement",
-        "hint": "1 November 2026"
-      },
-      {
-        "key": "hosting_region",
-        "label": "Hosting region",
-        "hint": "the European Union"
-      },
-      {
-        "key": "dpo_contact",
-        "label": "Our privacy contact",
-        "hint": "privacy@clavia.app"
-      }
-    ],
-    "body": [
-      {
-        "p": "This Data Processing Addendum forms part of the agreement between us and {{counterparty}} dated {{agreement_date}}."
-      },
-      {
-        "h": "Roles"
-      },
-      {
-        "p": "Customer is the controller of Customer Personal Data and we are its processor. We process it only on Customer’s documented instructions."
-      },
-      {
-        "h": "Security"
-      },
-      {
-        "p": "We maintain the technical and organisational measures in our Security Annex, and may update them provided the overall level of protection does not go down."
-      },
-      {
-        "h": "Subprocessors"
-      },
-      {
-        "p": "Customer authorises our subprocessors as listed on our website. We give 30 days’ notice of a new one, and Customer may object on reasonable data protection grounds."
-      },
-      {
-        "h": "Location and Transfers"
-      },
-      {
-        "p": "Customer Personal Data is hosted in {{hosting_region}}. Transfers outside it are made under the Standard Contractual Clauses."
-      },
-      {
-        "h": "Personal Data Breach"
-      },
-      {
-        "p": "We notify Customer without undue delay after becoming aware of a personal data breach. Notices and questions go to {{dpo_contact}}."
-      }
-    ]
-  },
-  {
-    "id": "order-form",
-    "name": "Order Form",
-    "kind": "Order form",
-    "status": "live",
-    "owner": "Grace Coleman",
-    "updated": "2026-09-11T10:05:00Z",
-    "used": 63,
-    "version": 5,
-    "description": "The commercial terms for one purchase under the MSA.",
-    "fields": [
-      {
-        "key": "counterparty",
-        "label": "Customer",
-        "hint": "Acme Corp"
-      },
-      {
-        "key": "start_date",
-        "label": "Start date",
-        "hint": "1 November 2026"
-      },
-      {
-        "key": "seats",
-        "label": "Seats",
-        "hint": "450"
-      },
-      {
-        "key": "annual_fee",
-        "label": "Annual fee",
-        "hint": "£324,000"
-      },
-      {
-        "key": "term",
-        "label": "Subscription term",
-        "hint": "36 months"
-      }
-    ],
-    "body": [
-      {
-        "p": "This Order Form is made under the Master Services Agreement between us and {{counterparty}}."
-      },
-      {
-        "h": "Subscription"
-      },
-      {
-        "p": "Platform subscription for {{seats}} seats, starting on {{start_date}} for a term of {{term}}."
-      },
-      {
-        "h": "Fees"
-      },
-      {
-        "p": "The annual fee is {{annual_fee}}, invoiced annually in advance. Additional seats are charged at the same rate, pro rata."
-      },
-      {
-        "h": "Order of Precedence"
-      },
-      {
-        "p": "If this Order Form conflicts with the Master Services Agreement, this Order Form prevails for this purchase only."
-      }
-    ]
-  },
-  {
-    "id": "non-renewal",
-    "name": "Notice of Non-renewal",
-    "kind": "Letter",
-    "status": "live",
-    "owner": "Matt Rivera",
-    "updated": "2026-08-14T16:00:00Z",
-    "used": 9,
-    "version": 1,
-    "description": "Stops a supplier contract renewing automatically.",
-    "fields": [
-      {
-        "key": "counterparty",
-        "label": "Supplier",
-        "hint": "Brightline Hosting Ltd"
-      },
-      {
-        "key": "agreement_name",
-        "label": "Agreement",
-        "hint": "Master Agreement dated 14 January 2024"
-      },
-      {
-        "key": "notice_clause",
-        "label": "Notice clause",
-        "hint": "clause 12.2"
-      },
-      {
-        "key": "end_date",
-        "label": "Last day of term",
-        "hint": "14 January 2027"
-      },
-      {
-        "key": "signatory",
-        "label": "Signed by",
-        "hint": "Matt Rivera, Head of Procurement"
-      }
-    ],
-    "body": [
-      {
-        "p": "To {{counterparty}}"
-      },
-      {
-        "h": "Notice of Non-renewal"
-      },
-      {
-        "p": "We refer to the {{agreement_name}} between us (the “Agreement”)."
-      },
-      {
-        "p": "Under {{notice_clause}} of the Agreement, we give notice that we do not wish the Agreement to renew. It will end on {{end_date}}."
-      },
-      {
-        "p": "Please confirm receipt of this notice, and tell us how you will return or delete our data when the Agreement ends."
-      },
-      {
-        "p": "Yours faithfully,"
-      },
-      {
-        "p": "{{signatory}}"
-      }
-    ]
-  },
-  {
-    "id": "reseller",
-    "name": "Reseller Agreement",
-    "kind": "Agreement",
-    "status": "draft",
-    "owner": "Matt Rivera",
-    "updated": "2026-09-27T17:25:00Z",
-    "used": 0,
-    "version": 1,
-    "description": "In progress: our paper for channel partners in new regions.",
-    "fields": [
-      {
-        "key": "counterparty",
-        "label": "Reseller",
-        "hint": "Gulf Systems LLC"
-      },
-      {
-        "key": "territory",
-        "label": "Territory",
-        "hint": "the United Arab Emirates and Saudi Arabia"
-      },
-      {
-        "key": "term",
-        "label": "Term",
-        "hint": "24 months"
-      },
-      {
-        "key": "discount",
-        "label": "Reseller discount",
-        "hint": "25%"
-      }
-    ],
-    "body": [
-      {
-        "p": "This Reseller Agreement is made between us and {{counterparty}} (“Reseller”)."
-      },
-      {
-        "h": "Appointment"
-      },
-      {
-        "p": "We appoint Reseller as a non-exclusive reseller of our platform in {{territory}} for a term of {{term}}."
-      },
-      {
-        "h": "Pricing"
-      },
-      {
-        "p": "Reseller buys at a discount of {{discount}} from our list price, and sets its own prices to end customers."
-      },
-      {
-        "h": "End Customer Terms"
-      },
-      {
-        "p": "Reseller will make sure each end customer accepts our standard terms before it is given access."
-      }
-    ]
-  }
+/* ------------------------------------------------------------------ the template */
+
+/** legal-template-field: a named blank, kept inside the template row (`fieldList`). */
+export interface TemplateField {
+  /** written once, never changed; the wording's `{{key}}` names it */
+  key: string
+  /** the field's name, shown in every placeholder and the Fields tab */
+  name: string
+  /** an example value ("e.g. Northwind Ltd"); empty when none */
+  example: string
+  /** legal-template-field.f.from: a request property Intake fills it from */
+  from?: string
+}
+
+/** One paragraph or heading of the wording (`blocks`). `id` is the paragraph's own handle (comments and suggestions anchor on it). */
+export type TemplateBlock = ({ h: string } | { p: string }) & { id?: string }
+
+/** The template's name, type, language, jurisdiction and placeholder style, as a version keeps them (dec.2026-11-27.a-version-holds-the-details-too). */
+export interface TemplateDetails {
+  name: string
+  type: ContractType
+  language: string
+  jurisdiction: string
+  placeholderStyle: PlaceholderStyle
+}
+
+/** legal-template-version: v1, v2… published, or saved by Clavia and not yet in use. */
+export interface TemplateVersion {
+  number: number
+  madeBy: 'clavia' | 'publish'
+  madeOn: string
+  /** for a `clavia` version: whose ask it was */
+  askedBy?: string
+  blocks: TemplateBlock[]
+  fields: TemplateField[]
+  details: TemplateDetails
+  /** set when a Publish put this version in use; empty for a Clavia version no Publish has used */
+  publishedBy?: string
+  publishedOn?: string
+}
+
+/** legal-template.f.editor-file: the Word file and its open session (kind.legal-template-editor). */
+export interface TemplateEditorFile {
+  provider: 'sharepoint'
+  fileId: string
+  /** user ids with the file open in Word now (legal-template.s.open-in-word) */
+  openedBy: string[]
+  openedOn?: string
+  lastSynced?: string
+  live: boolean
+}
+
+export interface Template {
+  /** legal-template.f.key — the record's own key, never shown or changed */
+  id: string
+  /** legal-template.f.title (Name) */
+  name: string
+  status: TemplateStatus
+  type: ContractType
+  /** blank when Clavia is unsure */
+  language: string
+  /** blank when unclear or left as a field */
+  jurisdiction: string
+  placeholderStyle: PlaceholderStyle
+  /** `fieldList` */
+  fields: TemplateField[]
+  /** the DRAFT's wording; every change goes here, never into a version */
+  blocks: TemplateBlock[]
+  /** one line; read by search only */
+  description: string
+  /** user id; never changes */
+  owner: string
+  createdOn: string
+  lastUpdated: string
+  /** legal-template.f.conversation (`chatId`) */
+  chatId?: string
+  /** legal-template.f.shared-with — the conversation's chat share is the one list; kept here in memory. The owner is not an item. */
+  sharedWith: { userId: string; role: ShareRole }[]
+  /** newest LAST here (v1 first); screens show newest first */
+  versions: TemplateVersion[]
+  editorFile?: TemplateEditorFile
+  /** soft delete while the Undo message shows (legal-template.r.undo-messages-stay-ten-seconds); a deleted row is hidden everywhere */
+  deleted?: { at: string; by: string; statusBefore: TemplateStatus }
+}
+
+/* ------------------------------------------------------------------ rows that hang off a template */
+
+/** legal-template-comment: one thread, on selected words or the whole template. */
+export interface TemplateCommentThread {
+  id: string
+  templateId: string
+  /** the words it is on and where; absent for + Comment on the whole template */
+  quote?: { blockId: string; text: string; start?: number }
+  text: string
+  authorId: string
+  at: string
+  replies: { id: string; authorId: string; text: string; at: string }[]
+  status: 'open' | 'resolved'
+}
+
+/** legal-template-suggestion: a tracked change that waits (kinds-template-suggestion.md). */
+export interface TemplateSuggestion {
+  id: string
+  templateId: string
+  /** since 27 Nov always `wording` */
+  kind: 'wording' | 'field' | 'detail'
+  authorId: string
+  viaClavia: boolean
+  madeOn: string
+  /** the words it inserts and deletes, at a paragraph and place */
+  change: { blockId: string; insert?: string; delete?: string; at?: number; wordChangeId?: string }
+  textChangedSince: boolean
+  state: 'waiting' | 'accepted' | 'rejected'
+}
+
+/** One Activity line (kinds-legal-template-activity.md). Never holds a comment's words. */
+export interface TemplateActivity {
+  id: string
+  templateId: string
+  kind: TemplateActivityKind
+  /** a user id, or 'clavia' */
+  who: string
+  at: string
+  version?: number
+  /** detail-changed: which detail and its new value; placeholder-style-changed: the style */
+  detail?: string
+  value?: string
+  /** created: the file name; cloned: the original's name */
+  from?: string
+  /** change-accepted / change-rejected: whose change */
+  aboutUserId?: string
+  /** comment-*: the thread */
+  threadId?: string
+}
+
+/** The company settings Templates reads. */
+export interface TemplateSettings {
+  templateEditMode: TemplateEditMode
+  /** the company's one SharePoint connection is live */
+  sharePointConnected: boolean
+}
+
+/* ------------------------------------------------------------------ worked out, never stored */
+
+export const textOf = (b: TemplateBlock) => ('h' in b ? b.h : b.p)
+export const isPublished = (t: Template) => t.status === 'published'
+/** the version in use: the newest one a Publish put in use */
+export const publishedVersion = (t: Template): TemplateVersion | undefined => [...t.versions].reverse().find((v) => v.publishedOn)
+export const latestVersion = (t: Template): TemplateVersion | undefined => t.versions[t.versions.length - 1]
+/** legal-template.c.has-unpublished-changes */
+export function hasUnpublishedChanges(t: Template): boolean {
+  const pub = publishedVersion(t)
+  if (!pub) return false
+  const latest = latestVersion(t)!
+  return latest.number > pub.number || t.lastUpdated > (pub.publishedOn ?? '')
+}
+/** legal-template.r.the-version-cell: the number the list shows. */
+export function versionNumber(t: Template): number {
+  const latest = latestVersion(t)
+  if (!latest) return 1
+  return hasUnpublishedChanges(t) && latest.publishedOn ? latest.number + 1 : latest.number
+}
+/** what Use Template and Intake draft from: the last published version, else nothing */
+export function wordingInUse(t: Template): { blocks: TemplateBlock[]; fields: TemplateField[]; details: TemplateDetails } | undefined {
+  const v = publishedVersion(t)
+  return v ? { blocks: v.blocks, fields: v.fields, details: v.details } : undefined
+}
+export const detailsOf = (t: Template): TemplateDetails => ({ name: t.name, type: t.type, language: t.language, jurisdiction: t.jurisdiction, placeholderStyle: t.placeholderStyle })
+/** how many places of the wording use a field */
+export const placesOf = (t: Pick<Template, 'blocks'>, key: string) => t.blocks.reduce((n, b) => n + textOf(b).split(`{{${key}}}`).length - 1, 0)
+
+/* ------------------------------------------------------------------ seed */
+
+/** The shape templateSeed.ts holds: a Template without its versions and sharing, plus how many versions to build. */
+export type SeedRow = Omit<Template, 'versions' | 'sharedWith' | 'editorFile' | 'deleted' | 'chatId'> & { _published: number }
+
+export const SEED_PEOPLE: TemplatePerson[] = [
+  { id: 'u-roger', name: 'Roger Bennett', email: 'roger@clavia.example', level: 'Legal Admin', actor: 'legal-admin' },
+  { id: 'u-lena', name: 'Lena Park', email: 'lena@clavia.example', level: 'Legal Admin', actor: 'legal-admin' },
+  { id: 'u-grace', name: 'Grace Coleman', email: 'grace@clavia.example', level: 'Legal Senior', actor: 'lawyer' },
+  { id: 'u-matt', name: 'Matt Rivera', email: 'matt@clavia.example', level: 'Legal Senior', actor: 'lawyer' },
+  { id: 'u-ben', name: 'Ben Okafor', email: 'ben@clavia.example', level: 'Legal Junior', actor: 'lawyer' },
+  { id: 'u-priya', name: 'Priya Nair', email: 'priya@clavia.example', level: 'Non-Legal Senior', actor: 'requester' },
+  { id: 'u-sana', name: 'Sana Malik', email: 'sana@clavia.example', level: 'Non-Legal Junior', actor: 'requester' },
 ]
+/** who the app is signed in as until there is a real session (Roger, a Legal Admin) */
+export const SEED_ME = 'u-roger'
+
+const day = (iso: string, plusDays: number) => new Date(Date.parse(iso) + plusDays * 86_400_000).toISOString()
+
+function build(row: SeedRow): Template {
+  const { _published, ...t } = row
+  const versions: TemplateVersion[] = []
+  for (let n = 1; n <= _published; n++) {
+    const on = n === _published ? t.lastUpdated : day(t.createdOn, n * 9)
+    versions.push({
+      number: n,
+      madeBy: 'publish',
+      madeOn: on,
+      blocks: structuredClone(t.blocks),
+      fields: structuredClone(t.fields),
+      details: detailsOf(t as Template),
+      publishedBy: t.owner,
+      publishedOn: on,
+    })
+  }
+  return { ...t, versions, sharedWith: [] }
+}
+
+const built = SEED_ROWS.map(build)
+const byId = (id: string) => built.find((t) => t.id === id)!
+
+// Mutual NDA: Grace is an Editor and Sana a Commenter; Clavia saved v5 on Grace's ask, not yet in use.
+{
+  const nda = byId('mutual-nda')
+  nda.sharedWith = [
+    { userId: 'u-grace', role: 'editor' },
+    { userId: 'u-sana', role: 'commenter' },
+  ]
+  const v5Blocks = structuredClone(nda.blocks)
+  const term = v5Blocks.find((b) => 'p' in b && b.p.startsWith('This Agreement applies')) as { p: string } | undefined
+  if (term) term.p = term.p.replace('twelve months', 'eighteen months')
+  nda.versions.push({ number: 5, madeBy: 'clavia', madeOn: '2026-09-26T10:00:00Z', askedBy: 'u-grace', blocks: v5Blocks, fields: structuredClone(nda.fields), details: detailsOf(nda) })
+  nda.blocks = structuredClone(v5Blocks)
+  nda.lastUpdated = '2026-09-26T10:00:00Z'
+  nda.editorFile = { provider: 'sharepoint', fileId: 'sp-file-mutual-nda', openedBy: [], lastSynced: '2026-09-25T15:00:00Z', live: true }
+  nda.chatId = 'tpl-chat-mutual-nda'
+}
+// Reseller Agreement (draft): Priya, a Non-legal person, is an Editor.
+byId('reseller').sharedWith = [{ userId: 'u-priya', role: 'editor' }]
+
+// An archived template: kept for the record, read only, offered nowhere.
+built.push({
+  id: 'supplier-nda-2024',
+  name: 'Supplier NDA (2024)',
+  status: 'archived',
+  type: 'one_way_nda',
+  language: 'English',
+  jurisdiction: 'United Kingdom — England and Wales',
+  placeholderStyle: 'merge',
+  owner: 'u-matt',
+  createdOn: '2024-02-12T09:00:00Z',
+  lastUpdated: '2026-07-01T12:00:00Z',
+  description: 'The old supplier NDA, replaced by the One-way NDA.',
+  fields: [
+    { key: 'counterparty', name: 'Supplier', example: 'Brightline Hosting Ltd' },
+    { key: 'effective_date', name: 'Effective date', example: '1 March 2024' },
+  ],
+  blocks: [
+    { id: 'b1', p: 'This Agreement is made on {{effective_date}} between us and {{counterparty}}.' },
+    { id: 'b2', h: 'Confidentiality' },
+    { id: 'b3', p: 'The Supplier keeps our information confidential for five years.' },
+  ],
+  sharedWith: [],
+  versions: [
+    {
+      number: 1,
+      madeBy: 'publish',
+      madeOn: '2024-02-20T09:00:00Z',
+      blocks: [
+        { id: 'b1', p: 'This Agreement is made on {{effective_date}} between us and {{counterparty}}.' },
+        { id: 'b2', h: 'Confidentiality' },
+        { id: 'b3', p: 'The Supplier keeps our information confidential for five years.' },
+      ],
+      fields: [
+        { key: 'counterparty', name: 'Supplier', example: 'Brightline Hosting Ltd' },
+        { key: 'effective_date', name: 'Effective date', example: '1 March 2024' },
+      ],
+      details: { name: 'Supplier NDA (2024)', type: 'one_way_nda', language: 'English', jurisdiction: 'United Kingdom — England and Wales', placeholderStyle: 'merge' },
+      publishedBy: 'u-matt',
+      publishedOn: '2024-02-20T09:00:00Z',
+    },
+  ],
+})
+
+export const SEED_TEMPLATES: Template[] = built
+
+export const SEED_COMMENTS: TemplateCommentThread[] = [
+  {
+    id: 'c-nda-1',
+    templateId: 'mutual-nda',
+    quote: { blockId: 'b10', text: 'twelve months' },
+    text: 'Should this be eighteen months for longer talks?',
+    authorId: 'u-grace',
+    at: '2026-09-25T09:10:00Z',
+    replies: [{ id: 'c-nda-1-r1', authorId: 'u-roger', text: 'Asked Clavia for a version with eighteen.', at: '2026-09-25T09:40:00Z' }],
+    status: 'open',
+  },
+  {
+    id: 'c-nda-2',
+    templateId: 'mutual-nda',
+    text: 'Sales would like a plainer title.',
+    authorId: 'u-sana',
+    at: '2026-09-20T14:00:00Z',
+    replies: [],
+    status: 'resolved',
+  },
+  {
+    id: 'c-res-1',
+    templateId: 'reseller',
+    quote: { blockId: 'b5', text: 'sets its own prices' },
+    text: 'Do we need a price floor here?',
+    authorId: 'u-priya',
+    at: '2026-09-27T16:00:00Z',
+    replies: [],
+    status: 'open',
+  },
+]
+
+export const SEED_SUGGESTIONS: TemplateSuggestion[] = [
+  {
+    id: 's-nda-1',
+    templateId: 'mutual-nda',
+    kind: 'wording',
+    authorId: 'u-grace',
+    viaClavia: false,
+    madeOn: '2026-09-25T15:00:00Z',
+    change: { blockId: 'b14', delete: 'exclusive', insert: 'non-exclusive', wordChangeId: 'w-1' },
+    textChangedSince: false,
+    state: 'waiting',
+  },
+]
+
+const act = (templateId: string, kind: TemplateActivityKind, who: string, at: string, more: Partial<TemplateActivity> = {}): TemplateActivity => ({
+  id: `a-${templateId}-${kind}-${at}`,
+  templateId,
+  kind,
+  who,
+  at,
+  ...more,
+})
+
+export const SEED_ACTIVITY: TemplateActivity[] = [
+  ...built.map((t) => act(t.id, 'created', t.owner, t.createdOn)),
+  ...built.flatMap((t) => t.versions.filter((v) => v.publishedOn).map((v) => act(t.id, 'published', v.publishedBy!, v.publishedOn!, { version: v.number }))),
+  act('mutual-nda', 'clavia-saved-a-version', 'clavia', '2026-09-26T10:00:00Z', { version: 5, aboutUserId: 'u-grace' }),
+  act('mutual-nda', 'commented', 'u-grace', '2026-09-25T09:10:00Z', { threadId: 'c-nda-1' }),
+  act('mutual-nda', 'comment-replied', 'u-roger', '2026-09-25T09:40:00Z', { threadId: 'c-nda-1' }),
+  act('mutual-nda', 'commented', 'u-sana', '2026-09-20T14:00:00Z', { threadId: 'c-nda-2' }),
+  act('mutual-nda', 'comment-resolved', 'u-roger', '2026-09-21T08:00:00Z', { threadId: 'c-nda-2' }),
+  act('mutual-nda', 'change-suggested', 'u-grace', '2026-09-25T15:00:00Z'),
+  act('reseller', 'commented', 'u-priya', '2026-09-27T16:00:00Z', { threadId: 'c-res-1' }),
+  act('supplier-nda-2024', 'archived', 'u-matt', '2026-07-01T12:00:00Z'),
+]
+
+export const SEED_SETTINGS: TemplateSettings = { templateEditMode: 'clavia', sharePointConnected: true }

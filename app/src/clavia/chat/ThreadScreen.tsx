@@ -34,6 +34,7 @@ import word from '@/clavia/icons/brand/word.svg'
 // A playbook's chat is the Clavia agent, lazy for the same reason as /assistant.
 const PlaybookAgentThread = lazyWithReload(() => import('@/clavia/playbooks/PlaybookAgentThread'))
 const PlaybookChatGate = lazyWithReload(() => import('@/clavia/playbooks/PlaybookChatGate'))
+const TemplateChatThread = lazyWithReload(() => import('@/clavia/templates/chat/TemplateChatThread'))
 
 /** The cost dial: a ring filled toward the $5 a chat gets, coloured by band. */
 /* an artifact a viewer can show opens beside the conversation; anything else goes to its page */
@@ -112,6 +113,7 @@ function BotTurn({ m, onAsk, openMenu, agent }: { m: BotMessage; onAsk: (t: stri
         <>
           <Prose text={m.text} cites={m.cites} onCite={onCite} />
           {m.artifact && <ArtifactCard a={m.artifact} />}
+          {m.more?.map((a) => <ArtifactCard key={a.href} a={a} />)}
           {/* not while the reply is still coming, as the block holds its footer back */}
           {!m.thinking && <div className="msg-acts">
             <button className="cost-chip" type="button" data-band={costBand(costOf(m))} title="What this turn cost">
@@ -412,6 +414,13 @@ export default function ThreadScreen() {
         <PlaybookChatGate playbookKey={pbId}>
           <PlaybookAgentThread key={pbId} playbookKey={pbId} />
         </PlaybookChatGate>
+      </Suspense>
+    )
+  // a Templates flow's chat (Describe, Upload, Extract, Edit with Chat): area F answers it
+  if (threadId?.startsWith('tpl-chat-'))
+    return (
+      <Suspense fallback={<PageLoader label="Opening this chat…" />}>
+        <TemplateChatThread key={threadId} threadId={threadId} />
       </Suspense>
     )
   return <StoreThread key={threadId} threadId={threadId} />

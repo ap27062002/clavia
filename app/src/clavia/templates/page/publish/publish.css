@@ -1,0 +1,26 @@
+/* Area B — the Publish button and its small box (legal-template-version.open-publish-box), and the band over an
+   older version on show (legal-template-version.r.every-published-version-is-kept-and-opens-read-only). */
+.tpl-pub-btn.is-done { color: var(--text-soft); }
+.tpl-pub-btn.is-done svg { width: 14px; height: 14px; color: #2F6A47; }
+
+.tpl-pub {
+  position: fixed; z-index: 180; width: 340px; padding: 16px 16px 14px; border-radius: 12px; background: var(--surface);
+  box-shadow: 0 0 0 1px var(--line), 0 18px 44px -16px rgba(20,20,19,.3); animation: pbDlgIn 180ms var(--pb-open) backwards;
+}
+.tpl-pub-t { margin: 0 0 6px; font-size: 14px; font-weight: 600; color: var(--text); }
+.tpl-pub-l { margin: 0 0 6px; font-size: 13px; line-height: 1.5; color: var(--text-soft); }
+.tpl-pub-l.is-warn { padding: 8px 10px; border-radius: 8px; background: #FBF4E6; color: #7A5A1E; }
+.tpl-pub-err { margin: 8px 0 0; font-size: 13px; line-height: 1.5; color: var(--cv-danger); }
+.tpl-pub-foot { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
+.tpl-pub-foot .btn { padding: 6px 12px; }
+
+.tpl-band { flex: none; display: flex; align-items: center; gap: 10px; margin: 0 26px 8px 30px; padding: 8px 10px 8px 14px; border-radius: 10px; background: #EFEBE4; font-size: 13px; color: var(--text); }
+.tpl-band-t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tpl-band-t b { font-weight: 600; }
+.tpl-band .btn { padding: 5px 11px; flex: none; }
+
+.tpl-vers { min-width: 240px; }
+.tpl-vers .pb-mi { display: flex; align-items: center; gap: 8px; width: 100%; }
+.tpl-vers-faint { color: var(--text-faint); }
+.tpl-vers-tick { margin-left: auto; display: grid; color: var(--text); }
+.tpl-vers-tick svg { width: 14px; height: 14px; }

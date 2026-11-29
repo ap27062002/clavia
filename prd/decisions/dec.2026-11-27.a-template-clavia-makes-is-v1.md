@@ -22,7 +22,7 @@ door: one-way
 decided_by: Hitansh Chandra
 date: 2026-11-27
 answers: []
-changes: [legal-template-version.r.a-new-template-is-v1-and-the-first-change-after-starts-the-next, legal-template-version.r.each-clavia-change-saves-a-version, legal-template.r.a-template-clavia-makes-starts-as-a-draft-v1, legal-template.edit-with-chat~legal-template-version.l.template, legal-template.rework-with-chat~legal-template-version.l.template, legal-template.take-a-new-version-from-a-file~legal-template-version.l.template, legal-template.c.has-unpublished-changes]
+changes: [legal-template-version.r.a-new-template-is-v1-and-the-first-change-after-starts-the-next, legal-template-version.r.each-clavia-change-saves-a-version, legal-template.r.a-template-clavia-makes-starts-as-a-draft-v1, legal-template.edit-with-chat-land-the-change~legal-template-version.l.template, legal-template.start-reworking-with-chat~legal-template-version.l.template, legal-template.take-a-new-version-from-a-file~legal-template-version.l.template, legal-template.c.has-unpublished-changes]
 may_change_if: people lose track of which version Intake uses before a template is first published
 ```
 

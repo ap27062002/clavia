@@ -31,7 +31,7 @@ When the company has signed the same kind of contract many times but keeps no te
 |---|---|---|---|
 | feat.template-extract.step.open | pick Extract from signed contracts from New Template | screen.templates-list.new-extract | n/a: it opens screen.extract-contracts-dialog and writes nothing |
 | feat.template-extract.step.add-from | add signed envelopes from DocuSign | screen.extract-contracts-dialog.add-from-item | n/a: it opens that source's own picker |
-| feat.template-extract.step.continue | continue in the chat | screen.extract-contracts-dialog.continue-in-chat | legal-template.extract |
+| feat.template-extract.step.continue | continue in the chat | screen.extract-contracts-dialog.continue-in-chat | legal-template.start-extracting |
 | feat.template-extract.step.use-it-anyway | bring back a contract not signed by every party | screen.template-grouping-card.use-it-anyway | n/a: the person's answer brings that contract back into the grouping |
 | feat.template-extract.step.choose-contract | say which contract an amendment changes | screen.template-grouping-card.choose-contract | n/a: the person's answer, which the grouping follows |
 | feat.template-extract.step.wording | answer the Wording question | screen.question-card.next | chat-thread.ask |
@@ -40,8 +40,8 @@ When the company has signed the same kind of contract many times but keeps no te
 ## 4. Work with no screen
 | id | what | actor | action |
 |---|---|---|---|
-| feat.template-extract.work.signatures | each contract not from the Repository is checked for every party's signature | actor.signature-check | legal-template.extract |
-| feat.template-extract.work.scan | a scanned contract is read with text recognition before the checks | actor.ocr | legal-template.extract |
+| feat.template-extract.work.signatures | each contract not from the Repository is checked for every party's signature | actor.signature-check | legal-template.start-extracting |
+| feat.template-extract.work.scan | a scanned contract is read with text recognition before the checks | actor.ocr | legal-template.start-extracting |
 | feat.template-extract.work.new-version | a template the person makes a new version of goes into that template's draft | actor.clavia | legal-template.take-a-new-version-from-a-file |
 
 ## 5. Targets

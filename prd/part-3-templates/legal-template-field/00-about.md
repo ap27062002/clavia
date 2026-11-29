@@ -90,12 +90,12 @@ Made by the script into [generated/points-at-me.md](../../generated/points-at-me
 |---|---|---|
 | the added a field kind on Template activity events (`kind.legal-template-activity.field-added`) | legal-template-field.add | [open](../../answers/legal-template-field-add.md) |
 | the action Type into a template's wording, or rename it (`legal-template.update`) | legal-template-field.add | [open](../../answers/legal-template-field-add.md) |
-| the action Change a template by asking Clavia in its conversation (`legal-template.edit-with-chat`) | legal-template-field.add | [open](../../answers/legal-template-field-add.md) |
+| the action Send a change to a template in its conversation (`legal-template.start-editing-with-chat`) | legal-template-field.add | [open](../../answers/legal-template-field-add.md) |
 | the deleted a field (also when Delete Placeholder took the last place) kind on Template activity events (`kind.legal-template-activity.field-deleted`) | legal-template-field.delete | [open](../../answers/legal-template-field-delete.md) |
-| the action Change a template by asking Clavia in its conversation (`legal-template.edit-with-chat`) | legal-template-field.delete | [open](../../answers/legal-template-field-delete.md) |
+| the action Send a change to a template in its conversation (`legal-template.start-editing-with-chat`) | legal-template-field.delete | [open](../../answers/legal-template-field-delete.md) |
 | the deleted a field (also when Delete Placeholder took the last place) kind on Template activity events (`kind.legal-template-activity.field-deleted`) | legal-template-field.delete-placeholder | [open](../../answers/legal-template-field-delete-placeholder.md) |
 | the renamed a field kind on Template activity events (`kind.legal-template-activity.field-renamed`) | legal-template-field.rename | [open](../../answers/legal-template-field-rename.md) |
-| the action Change a template by asking Clavia in its conversation (`legal-template.edit-with-chat`) | legal-template-field.rename | [open](../../answers/legal-template-field-rename.md) |
+| the action Send a change to a template in its conversation (`legal-template.start-editing-with-chat`) | legal-template-field.rename | [open](../../answers/legal-template-field-rename.md) |
 
 <!-- made by build.py: end -->
 

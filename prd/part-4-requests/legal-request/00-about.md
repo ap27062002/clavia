@@ -963,9 +963,9 @@ sources:
   - fe:clavia/intake/RequestForm.tsx "approved, ready to fill"
 ```
 
-**What runs today.** The form filters the browser's own template list on a `live` status
-(`fe:clavia/intake/RequestForm.tsx "const templates = useMemo(() => all.filter((t) => t.status === 'live'), [all])"`),
-and that list is a seed built into the app (`fe:clavia/data/templateStore.ts "templates: SEED_TEMPLATES,"`), so
+**What runs today.** The form filters the browser's own template list on a `published` status
+(`fe:clavia/intake/RequestForm.tsx "const templates = useMemo(() => offeredTemplates(all), [all])"`),
+and that list is a seed built into the app (`fe:clavia/data/templateStore.ts "templates: structuredClone(SEED_TEMPLATES),"`), so
 the form draws at once and a template published on the Templates page is not counted until the form reads the
 stored library. The words on the row stay as today's. What the form shows before that read answers is
 legal-request.r.the-request-form-before-its-templates-are-read.

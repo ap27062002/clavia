@@ -122,9 +122,9 @@ Made by the script into [generated/points-at-me.md](../../generated/points-at-me
 | the a template, opened beside the conversation kind on What a card under a reply leads to (`kind.chat-artifact.template`) | canvas.open-template | [open](../../answers/canvas-open-template.md) |
 | Clavia (agent) (`actor.clavia`) | canvas.open-template | [open](../../answers/canvas-open-template.md) |
 | the action Open the conversation a template is changed in (`chat-thread.template-thread`) | canvas.open-template | [open](../../answers/canvas-open-template.md) |
-| the action Describe a template and let Clavia draft it (`legal-template.describe`) | canvas.open-template | [open](../../answers/canvas-open-template.md) |
-| the action Upload existing templates and keep them as they are (`legal-template.upload`) | canvas.open-template | [open](../../answers/canvas-open-template.md) |
-| the action Extract a template from signed contracts (`legal-template.extract`) | canvas.open-template | [open](../../answers/canvas-open-template.md) |
+| the action Start describing a template, and get one Draft back (`legal-template.start-describing`) | canvas.open-template | [open](../../answers/canvas-open-template.md) |
+| the action Build the uploaded templates, and reply (`legal-template.upload-build-and-reply`) | canvas.open-template | [open](../../answers/canvas-open-template.md) |
+| the action Build the extracted templates, and reply (`legal-template.extract-build-and-reply`) | canvas.open-template | [open](../../answers/canvas-open-template.md) |
 | the action Send a message in a conversation, and get the turn it runs (`chat-thread.ask`) | canvas.set-version | [open](../../answers/canvas-set-version.md) |
 
 <!-- made by build.py: end -->
@@ -265,8 +265,8 @@ request wins, Hitansh Chandra answered for the PM team that the request wins
 (pm:request-2026-11-26-templates.md "part-1's canvas rule that a template from precedents follows the newest one"):
 the chat job "template from precedents" runs Extract, and a skipped wording question keeps what most
 of the precedents agreed, with a tie going to the most recently signed. That rule has one home,
-legal-template.extract.r.skipped-is-majority-and-a-tie-is-the-newest, and the job's row,
-kind.chat-job.template-from-precedents, now calls legal-template.extract. Blanking the deal's own
+legal-template.extract-group-and-ask.r.skipped-is-majority-and-a-tie-is-the-newest, and the job's row,
+kind.chat-job.template-from-precedents, now calls legal-template.start-extracting. Blanking the deal's own
 values and saying where each section came from are the Templates rules too
 (conv.template-drafting), so nothing of this rule is kept here.
 

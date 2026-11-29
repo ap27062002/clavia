@@ -46,7 +46,7 @@ When a template needs other eyes before it is published, I want to share its dra
 | id | what | actor | action |
 |---|---|---|---|
 | feat.template-review.work.word-review | a change made in Word with Track changes on, by whoever made it, comes back as their suggested change, live or when the session closes | actor.editor-connector | legal-template-suggestion.create |
-| feat.template-review.work.clavia-for-an-editor | a change an Editor asks of Clavia goes into the draft and saves a version, as anyone's ask does, and is never a suggestion | actor.clavia | legal-template.edit-with-chat |
+| feat.template-review.work.clavia-for-an-editor | a change an Editor asks of Clavia goes into the draft and saves a version, as anyone's ask does, and is never a suggestion | actor.clavia | legal-template.start-editing-with-chat |
 
 ## 5. Targets
 | target | why it matters here |

@@ -22,7 +22,7 @@ door: one-way
 decided_by: Hitansh Chandra
 date: 2026-11-27
 answers: [q.legal-template-who-reads-a-deleted-templates-conversation]
-changes: [legal-template.edit-with-chat.r.a-deleted-templates-chat-takes-no-change, legal-template.edit-with-chat.x.the-nda-is-deleted-while-matt-types, chat-thread.r.a-templates-conversation-is-read-by-its-templates-people, legal-template.delete~legal-template.l.conversation, legal-template.keep.until-deleted]
+changes: [legal-template.start-editing-with-chat.r.a-deleted-templates-chat-takes-no-change, legal-template.start-editing-with-chat.x.the-nda-is-deleted-while-matt-types, chat-thread.r.a-templates-conversation-is-read-by-its-templates-people, legal-template.delete~legal-template.l.conversation, legal-template.keep.until-deleted]
 may_change_if: the PM wants a deleted template's conversation to go back to its starter only, or to be read only
 ```
 

@@ -13,7 +13,7 @@ Each line names where its words come from. The action's own page is [part-1-chat
 ## In short
 
 - **Who may:** Legal admin (`actor.legal-admin`), Lawyer (`actor.lawyer`), Requester (`actor.requester`).
-- **Started from:** "the carded thing's name, with a line under it" on One reply (at most one per reply, under the words, except in a template flow, where a reply carries one card for each template made (conv.template-drafting.r.one-card-per-template-and-the-first-opens-beside); a template card reads the template's name, Template · Draft and Open (ours: the template card is not built)); the Template kind on Canvas kinds; the a template, opened beside the conversation kind on What a card under a reply leads to; Clavia (agent); the action Open the conversation a template is changed in; the action Describe a template and let Clavia draft it; the action Upload existing templates and keep them as they are; the action Extract a template from signed contracts.
+- **Started from:** "the carded thing's name, with a line under it" on One reply (at most one per reply, under the words, except in a template flow, where a reply carries one card for each template made (conv.template-drafting.r.one-card-per-template-and-the-first-opens-beside); a template card reads the template's name, Template · Draft and Open (ours: the template card is not built)); the Template kind on Canvas kinds; the a template, opened beside the conversation kind on What a card under a reply leads to; Clavia (agent); the action Open the conversation a template is changed in; the action Start describing a template, and get one Draft back; the action Build the uploaded templates, and reply; the action Build the extracted templates, and reply.
 - **Where the code starts it:** `screen.bot-turn.artifact-card`.
 - **Its own rules:** 6 (6 decided).
 - **Linked things it reaches:** 1 rows. **People part way through:** 0 rows.
@@ -109,7 +109,7 @@ Step kinds, content kinds and filters that store a link it reaches (section 3 sa
 
 ## 7. Other cases
 
-- **changed-while-open**: n/a, the frame keeps a handle and never a record (canvas.r.the-frame-never-checks-what-it-points-at), so another writer's change to the template reaches none of the values this action writes; the template page beside the chat shows Clavia's and other people's changes as its own page does (legal-template.edit-with-chat.r.the-template-beside-shows-the-change).
+- **changed-while-open**: n/a, the frame keeps a handle and never a record (canvas.r.the-frame-never-checks-what-it-points-at), so another writer's change to the template reaches none of the values this action writes; the template page beside the chat shows Clavia's and other people's changes as its own page does (legal-template.edit-with-chat-land-the-change.r.the-template-beside-shows-the-change).
 - **copy**: n/a, a canvas is never copied; opening a second thing replaces the first, and there is no second canvas to copy into.
 - **deleted-link**: [canvas.open-template.r.a-gone-template-keeps-the-frame-open](../part-1-chat/canvas/open-template.md) · A template deleted before or while it is beside the chat keeps the frame open and says so (decided).
 - **empty-input**: n/a, the action takes no typed input; a card or a flow names the one template to open.
@@ -129,7 +129,7 @@ None: no row on its page says the screen and the system disagree.
 ## 9. Rules on other pages that decide part of this
 
 - [canvas.r.the-frame-never-checks-what-it-points-at](../part-1-chat/canvas/00-about.md) · The frame keeps a handle, not a record (today).
-- [legal-template.edit-with-chat.r.the-template-beside-shows-the-change](../part-3-templates/legal-template/edit-with-chat.md) · The template beside the chat shows the change, saved as a new version (decided).
+- [legal-template.edit-with-chat-land-the-change.r.the-template-beside-shows-the-change](../part-3-templates/legal-template/edit-with-chat-land-the-change.md) · The template beside the chat shows the change, saved as a new version (decided).
 - [canvas.r.one-at-a-time](../part-1-chat/canvas/00-about.md) · One thing in the canvas, and opening another replaces it (today).
 - [legal-template.r.the-server-checks-every-action](../part-3-templates/legal-template/00-about.md) · The server checks every action (decided).
 

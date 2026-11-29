@@ -1,0 +1,98 @@
+// Area A — the Clone dialog: title "Clone template", Name "<name> (copy)", Cancel and Clone
+// (feat.templates-list.scope.clone, legal-template.clone.r.the-name-starts-as-a-copy,
+// legal-template.clone.r.the-copy-sits-under-the-original-highlighted, legal-template.r.a-dialog-while-its-call-runs).
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { toast } from 'sonner'
+import ClaviaDialog from '@/clavia/shared/ClaviaDialog'
+import Ring from '@/clavia/shared/Ring'
+import { cloneNameFor, cloneTemplate } from '@/clavia/templates/api/list'
+import { isTemplateError } from '@/clavia/templates/api/_shared'
+import { flashTemplate, placeCopyUnder } from '@/clavia/templates/list/listUi'
+
+export default function CloneDialog({ templateId, onClose }: { templateId: string; onClose: () => void }) {
+  const [name, setName] = useState(() => {
+    try {
+      return cloneNameFor(templateId)
+    } catch {
+      return ''
+    }
+  })
+  const [busy, setBusy] = useState(false)
+  const [refused, setRefused] = useState<string | null>(null)
+  const sent = useRef(false)
+  const [opener] = useState(() => document.activeElement as HTMLElement | null)
+  useEffect(() => () => void (opener?.isConnected && opener.focus()), [opener])
+  const typed = name.trim()
+
+  const run = async (close: () => void) => {
+    // off while Name is empty: Enter then does nothing and the dialog stays open
+    if (!typed || sent.current) return
+    sent.current = true
+    setBusy(true)
+    setRefused(null)
+    try {
+      const copy = await cloneTemplate(templateId, typed)
+      setBusy(false)
+      close()
+      // under the original, highlighted once; the page stays on the list
+      placeCopyUnder(copy.id, templateId)
+      flashTemplate(copy.id)
+      toast(`Cloned as “${copy.name}”`)
+    } catch (e) {
+      sent.current = false
+      setBusy(false)
+      setRefused(isTemplateError(e) ? e.message : 'That did not go through. Try again.')
+    }
+  }
+
+  // the name selected on opening, so typing replaces it (as Rename Playbook does)
+  const input = useRef<HTMLInputElement | null>(null)
+  const selectOnOpen = useCallback((el: HTMLInputElement | null) => {
+    if (el && !input.current) requestAnimationFrame(() => (el.focus(), el.select()))
+    input.current = el
+  }, [])
+
+  return (
+    <ClaviaDialog label="Clone template" className="pb-confirm pb-rename" onClose={onClose} busy={busy}>
+      {(close) => (
+        <>
+          <h2 className="pb-dlg-t">Clone template</h2>
+          <label className="pb-confirm-lead" htmlFor="tl-clone-name">
+            Name
+          </label>
+          <input
+            id="tl-clone-name"
+            ref={selectOnOpen}
+            className="pb-rename-in"
+            type="text"
+            value={name}
+            aria-label="Name"
+            spellCheck={false}
+            disabled={busy}
+            onChange={(e) => setName(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                e.preventDefault()
+                void run(close)
+              }
+            }}
+          />
+          {refused && (
+            <p className="pb-confirm-lead" role="alert" style={{ color: 'var(--danger, #B4472F)' }}>
+              {refused}
+            </p>
+          )}
+          <footer className="pb-confirm-foot">
+            <button className="pb-btn" type="button" onClick={close} disabled={busy}>
+              Cancel
+            </button>
+            <button className="pb-btn pb-btn--primary" type="button" disabled={!typed || busy} aria-busy={busy} onClick={() => void run(close)}>
+              {busy && <Ring label="Cloning…" />}
+              Clone
+            </button>
+          </footer>
+        </>
+      )}
+    </ClaviaDialog>
+  )
+}

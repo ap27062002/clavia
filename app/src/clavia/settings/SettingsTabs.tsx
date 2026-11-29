@@ -18,6 +18,7 @@ import { useOrganizationConnections } from '@/data/organizationConnections'
 import { OUTLOOK_APP_NAME } from '@/data/ownConnection'
 import { useOwnConnection } from '@/clavia/shared/useOwnConnection'
 import { useSettingsModal } from '@/clavia/settings/settingsStore'
+import TemplateEditModeSection from '@/clavia/templates/settings/TemplateEditModeSection'
 
 const CDN = 'https://assets.unifyapps.com/images'
 
@@ -186,6 +187,9 @@ export function GeneralTab({ name }: { name: string }) {
           )}
         </div>
       </section>
+
+      {/* where templates are edited (legal-intake-settings.set-template-edit-mode) */}
+      <TemplateEditModeSection />
     </div>
   )
 }

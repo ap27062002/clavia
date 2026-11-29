@@ -7,7 +7,7 @@ title: Change a template's type, jurisdiction or language in Details
 feature: feat.template-page.scope.details
 who_may: [actor.legal-admin, actor.lawyer, actor.requester]
 started_from: [screen.template-page.detail-type-option, screen.template-page.detail-jurisdiction-option, screen.template-page.detail-language-option]
-started_by: [legal-template.edit-with-chat]
+started_by: [legal-template.start-editing-with-chat]
 touches: []
 writes_fields: [legal-template.f.type, legal-template.f.jurisdiction, legal-template.f.language, legal-template.f.last-updated]
 writes_history: [kind.legal-template-activity.detail-changed]
@@ -132,7 +132,7 @@ sources:
 ```
 
 Picking another language than the wording is in changes only the detail here. The asks that translate,
-make a bilingual template or only change the label belong to Edit with Chat (legal-template.edit-with-chat).
+make a bilingual template or only change the label belong to Edit with Chat (legal-template.start-editing-with-chat).
 
 #### legal-template.set-detail.r.a-detail-saves-at-once-and-writes-activity · A detail saves at once and writes an Activity line
 **When** the owner, a Legal Admin or an Editor picks a value in the Type, Jurisdiction or Language row, **the system shall** save it at once, with no Save button, write the Activity line "changed <detail> to <value>", move Last updated, and leave the owner, the status, the share list and the conversation as they were.

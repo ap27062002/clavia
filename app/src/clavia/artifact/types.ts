@@ -10,6 +10,7 @@ export const CanvasType = {
   ChatRequest: 'ChatRequest',
   RequestDocument: 'RequestDocument',
   PlaybookIncoming: 'PlaybookIncoming',
+  Template: 'Template',
 } as const
 export type CanvasType = (typeof CanvasType)[keyof typeof CanvasType]
 
@@ -25,3 +26,5 @@ export type ArtifactState =
   | { type: typeof CanvasType.RequestDocument; props: { documentId: string; requestNumber: string; stamp: string } }
   /** the playbook Clavia has just built in a chat, while it is brought into ours (LB-633) */
   | { type: typeof CanvasType.PlaybookIncoming; props: Record<string, never> }
+  /** a template, opened from its card in a chat reply, on its draft (Templates area F) */
+  | { type: typeof CanvasType.Template; props: { templateId: string } }

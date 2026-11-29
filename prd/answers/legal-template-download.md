@@ -13,7 +13,7 @@ Each line names where its words come from. The action's own page is [part-3-temp
 ## In short
 
 - **Who may:** Legal admin (`actor.legal-admin`), Lawyer (`actor.lawyer`), Requester (`actor.requester`).
-- **Started from:** "Open in Word, or Download while the company edits templates in Clavia (legal-template.open-in-editor.r.open-in-word-follows-the-edit-mode)" on One template's page (the header, on the right, after Comments; today a button on the template's own screen that only downloads the file in the browser (legal-template.conflict.open-in-word-is-a-download)); "Download" on Templates list (ours: the row menu, fifth, before the divider); the Edit in Clavia kind on Where templates are edited; the action Open a template in Word.
+- **Started from:** "Open in Word, or Download while the company edits templates in Clavia (legal-template.open-in-editor.r.open-in-word-follows-the-edit-mode)" on One template's page (the header, on the right, after Comments; today a button on the template's own screen that downloads the file in the browser in Clavia mode, and in Word mode only records a made-up session in the browser's memory and opens no real Word file (legal-template.conflict.open-in-word-is-a-download)); "Download" on Templates list (ours: the row menu, fifth, before the divider); the Edit in Clavia kind on Where templates are edited; the action Open a template in Word.
 - **Where the code starts it:** `screen.templates-list.row-download`, `screen.template-page.open-in-word`.
 - **Its own rules:** 6 (6 decided).
 - **Linked things it reaches:** 0 rows. **People part way through:** 0 rows.

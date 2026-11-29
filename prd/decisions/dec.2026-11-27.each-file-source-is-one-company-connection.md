@@ -22,7 +22,7 @@ door: one-way
 decided_by: Hitansh Chandra
 date: 2026-11-27
 answers: [q.legal-template-which-file-sources-are-connected]
-changes: [legal-template.describe.r.each-file-source-is-one-company-connection]
+changes: [legal-template.describe-name-and-use-files.r.each-file-source-is-one-company-connection]
 may_change_if: a person needs their own connection to a source
 ```
 

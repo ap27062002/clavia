@@ -22,7 +22,7 @@ door: one-way
 decided_by: Hitansh Chandra
 date: 2026-11-27
 answers: [q.legal-template-describe-in-a-shared-chat]
-changes: [legal-template.describe.r.a-template-made-in-a-shared-chat]
+changes: [legal-template.start-describing.r.a-template-made-in-a-shared-chat]
 may_change_if: the PM wants a new template to start shared with no one
 ```
 

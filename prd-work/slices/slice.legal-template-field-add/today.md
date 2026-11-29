@@ -1,0 +1,94 @@
+---
+slice: slice.legal-template-field-add
+kind: today
+from: gaps
+book: prd
+as_built: same as book
+inventory: prd-work/inventory.json
+reader: agent-templates-editor-slices (Opus 5.5, 2026-11-30)
+made_at: 2026-11-30T00:00:00Z
+status: draft
+slice_kind: feature
+book_change: chg.2026-11-26.templates-feature
+---
+
+# Today: Add a field by typing a name in brackets, or Create in the field list
+
+Written after the build: the front end was built first on this branch with an in-memory backend (Harshal, 2026-11-29); this records what it does.
+
+Ticket LB-1468. Built on branch `templates-fe` (PR #971), area C of `app/src/clavia/templates/OWNERS.md`. There is no backend: `api/editor.ts` writes the zustand store `data/templateStore.ts` in the browser, and nothing is saved past a reload. Every api function below is owed as a real automation.
+
+## 1. The ask
+| gap id | kind | book id | code does |
+|---|---|---|---|
+| missing-action:legal-template-field.add | missing-action | legal-template-field.add | built in memory on templates-fe; see section 4 |
+
+Seeds given to find_touched.py: legal-template-field.add (not run: the slice was written after the build).
+
+## 2. Rows it touches
+| id | page | role | why | claims |
+|---|---|---|---|---|
+| legal-template-field.add.r.who-may | part-3-templates/legal-template-field/add.md | changes | Who adds a field, and how | t.01 |
+| legal-template-field.add.r.a-closing-bracket-makes-the-placeholder | part-3-templates/legal-template-field/add.md | changes | The closing bracket makes the placeholder, and the field when it is new | t.02, t.03 |
+| legal-template-field.add.r.the-field-list-opens-on-a-bracket | part-3-templates/legal-template-field/add.md | changes | The field list opens on a bracket | t.04 |
+| legal-template-field.add.r.clavia-and-the-blanks-card-add-fields | part-3-templates/legal-template-field/add.md | changes | Clavia and the blanks card add fields too | t.06 |
+| legal-template-field.add.r.an-editors-field-goes-into-the-draft | part-3-templates/legal-template-field/add.md | changes | A field an Editor types goes into the draft | n/a: no code line of its own; covered by the shared checks |
+| legal-template.r.the-server-checks-every-action | part-3-templates/legal-template/00-about.md | reads | every api call checks who may | t.07, t.08, t.09, t.10, t.11, t.12 |
+
+## 3. Code read
+| file | version read | highest on disk | read | what it does here |
+|---|---|---|---|---|
+| fe:clavia/templates/api/_shared.ts | n/a | n/a | yes | who may |
+| fe:clavia/templates/api/editor.ts | n/a | n/a | yes | the api function |
+| fe:clavia/templates/page/editor/WordingEditor.tsx | n/a | n/a | yes | the screen |
+| fe:clavia/templates/page/placeholders/chips.ts | n/a | n/a | yes | the screen |
+| fe:clavia/templates/who.ts | n/a | n/a | yes | who may |
+
+## 4. What the code does now
+| id | claim | book id | source | agree |
+|---|---|---|---|---|
+| t.01 | the api refuses a field add unless can(field-add) holds | legal-template-field.add.r.who-may | fe:clavia/templates/api/editor.ts "allow('field-add', t)" | yes |
+| t.02 | "added a field" is written only when a field is made | legal-template-field.add.r.a-closing-bracket-makes-the-placeholder | fe:clavia/templates/api/editor.ts "if (!same) logActivity(id, 'field-added', { value: name })" | yes |
+| t.03 | the editor sends the add as the closing bracket makes a new placeholder | legal-template-field.add.r.a-closing-bracket-makes-the-placeholder | fe:clavia/templates/page/editor/WordingEditor.tsx "if (placed?.made) await addField(t.id, { key: placed.key, name: placed.name }, { index, text })" | yes |
+| t.04 | Enter or Tab inserts the row picked in the field list | legal-template-field.add.r.the-field-list-opens-on-a-bracket | fe:clavia/templates/page/editor/WordingEditor.tsx "if (e.key === 'Enter' || e.key === 'Tab') {" | yes |
+| t.05 | a typed field name longer than 120 characters is not taken as a field (the book sets no longest name) | none | fe:clavia/templates/page/placeholders/chips.ts "const MAX_NAME = 120" | not-in-book |
+| t.06 | a field typed in the editor has no example; an example is set only by Clavia's own flows | legal-template-field.add.r.clavia-and-the-blanks-card-add-fields | fe:clavia/templates/api/editor.ts "Not offered on the template page: the book names no action that edits an example after" | yes |
+| t.07 | the server half: every api function calls allow(), which refuses with a reason when can() is false | legal-template.r.the-server-checks-every-action | fe:clavia/templates/api/_shared.ts "if (t && isReadOnly(t)) throw new TemplateError('read-only'" | yes |
+| t.08 | content actions are refused in Word mode for everyone; the refusal words name Word and the chat | legal-template.r.the-server-checks-every-action | fe:clavia/templates/who.ts "return change && !word" | yes |
+| t.09 | the Word-mode refusal says where the change can be made instead | legal-template.r.the-server-checks-every-action | fe:clavia/templates/api/_shared.ts "Templates are edited in Word. Open it in Word, or ask Clavia in the chat." | yes |
+| t.10 | read only is an Archived template or an older version on show | legal-template.r.the-server-checks-every-action | fe:clavia/templates/who.ts "t.status === 'archived' || viewingOlder" | yes |
+| t.11 | may change is the owner, a Legal Admin or an Editor; a Commenter is not | legal-template.r.the-server-checks-every-action | fe:clavia/templates/who.ts "isOwner(t, p) || isLegalAdmin(p) || shareRoleOf(t, p) === 'editor'" | yes |
+| t.12 | every change moves Last updated | legal-template.r.the-server-checks-every-action | fe:clavia/templates/api/_shared.ts "export const touch = (id: string) => store().update(id, { lastUpdated: nowIso() })" | yes |
+
+`bunx vitest run src/clavia/templates/api/editor.test.ts src/clavia/templates/page/editor/trackChanges.dom.test.ts` ran on 2026-11-30 in this worktree: 2 files, 41 tests passed. That is the in-memory backend only; no proof row is agreed as proven by it.
+
+## 5. Hidden links
+
+### Searched
+| kind | how I searched | found |
+|---|---|---|
+| json | the stored wording holds blanks as `{{key}}` inside paragraph text (data/templates.ts) | 1 |
+| used-by | grep for the api function's name under app/src/clavia | 0 |
+| history | logActivity calls in api/editor.ts | 0 |
+| timer | SAVE_AFTER_MS, UNDO_FOR_MS in editorUi.ts | 0 |
+| shared-code | who.ts, api/_shared.ts | 0 |
+| copy | clone copies fields with the template (api/list.ts) | 0 |
+
+### Found
+| id | kind | from | to | stored at | what breaks | book id | source |
+|---|---|---|---|---|---|---|---|
+| h.01 | json | legal-template.f.blocks | legal-template-field.f.key | `blocks[].p` text `{{key}}` | a field gone from the list leaves `{{key}}` in a paragraph unless every paragraph is rewritten in the same save | legal-template.f.field-list | fe:clavia/templates/api/editor.ts "The stored wording names a blank as `{{key}}` (see data/templates.ts); a rename or a style change never" |
+
+## 6. Book and code disagree
+| id | claim | book id | book says | code does | kind |
+|---|---|---|---|---|---|
+| d.01 | t.05 | none | nothing | a typed field name longer than 120 characters is not taken as a field (the book sets no longest name) | missing-in-book |
+
+## 7. Already true?
+Answer: part
+- The front end does every rule of this slice in memory (t.01, t.02, t.03, t.04, t.06, t.07, t.08, t.09, t.10, t.11, t.12). No backend automation exists, so nothing is saved for real.
+
+## 8. Open points for decide-cases
+| id | point | one-way door | claims |
+|---|---|---|---|
+| o.01 | The real backend automation for this action: one save of the template row (fields and paragraphs together), the server check of who may, Word mode and read only. | yes: stored data shape | t.01, t.02 |

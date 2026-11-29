@@ -22,7 +22,7 @@ Each line names where its words come from. The action's own page is [part-3-temp
 
 **Removed on 2026-11-26.** A template is no longer made with a New Template dialog that names a title,
 a kind and a request type. New Template opens a menu of three ways, each with Clavia:
-legal-template.describe, legal-template.upload and legal-template.extract, and any Legal role may use
+legal-template.start-describing, legal-template.start-uploading and legal-template.start-extracting, and any Legal role may use
 them (legal-template.c.may-create). The four kinds are replaced by the contract types
 (dec.2026-11-26.templates-use-the-contract-types), the live switch by the statuses
 (dec.2026-11-26.owner-or-legal-admin-publishes), and a key is still made once for each new template

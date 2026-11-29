@@ -9,7 +9,7 @@ status: generated
 
 Made by `build.py`. Do not edit by hand.
 
-Things: 31. Actions: 229. Rules: 2348 (conflict 6, decided 1723, removed 227, today 217, unknown 175). Ripple rows: 196. Part-way rows: 49. Questions: 1357.
+Things: 31. Actions: 252. Rules: 2348 (conflict 6, decided 1723, removed 227, today 217, unknown 175). Ripple rows: 196. Part-way rows: 49. Questions: 1357.
 
 ## Per part
 
@@ -132,24 +132,42 @@ Things: 31. Actions: 229. Rules: 2348 (conflict 6, decided 1723, removed 227, to
 | part-3-templates/legal-template/clone.md | 8 | 0 | 1 |
 | part-3-templates/legal-template/create.md | 3 | 0 | 1 |
 | part-3-templates/legal-template/delete.md | 8 | 0 | 4 |
-| part-3-templates/legal-template/describe.md | 57 | 0 | 7 |
+| part-3-templates/legal-template/describe-ask-the-questions.md | 6 | 0 | 0 |
+| part-3-templates/legal-template/describe-base-and-draft.md | 10 | 0 | 1 |
+| part-3-templates/legal-template/describe-name-and-use-files.md | 10 | 0 | 1 |
+| part-3-templates/legal-template/describe-read-the-ask.md | 9 | 0 | 1 |
+| part-3-templates/legal-template/describe-run-the-steps.md | 7 | 0 | 1 |
+| part-3-templates/legal-template/describe-use-the-question-sets.md | 7 | 0 | 0 |
 | part-3-templates/legal-template/download-filled.md | 3 | 0 | 1 |
 | part-3-templates/legal-template/download.md | 6 | 0 | 1 |
-| part-3-templates/legal-template/edit-with-chat.md | 34 | 0 | 6 |
-| part-3-templates/legal-template/extract.md | 32 | 0 | 2 |
+| part-3-templates/legal-template/edit-with-chat-answer-other-asks.md | 10 | 0 | 1 |
+| part-3-templates/legal-template/edit-with-chat-change-wording-and-fields.md | 10 | 0 | 0 |
+| part-3-templates/legal-template/edit-with-chat-land-the-change.md | 11 | 0 | 3 |
+| part-3-templates/legal-template/extract-build-and-reply.md | 7 | 0 | 0 |
+| part-3-templates/legal-template/extract-check-the-contracts.md | 10 | 0 | 1 |
+| part-3-templates/legal-template/extract-group-and-ask.md | 8 | 0 | 0 |
 | part-3-templates/legal-template/fill-with-clavia.md | 10 | 0 | 2 |
 | part-3-templates/legal-template/make-a-draft.md | 8 | 0 | 2 |
 | part-3-templates/legal-template/open-in-editor.md | 13 | 0 | 4 |
 | part-3-templates/legal-template/reclaim-into-the-draft.md | 6 | 0 | 2 |
 | part-3-templates/legal-template/restore-a-version.md | 5 | 0 | 1 |
 | part-3-templates/legal-template/restore.md | 3 | 0 | 0 |
-| part-3-templates/legal-template/rework-with-chat.md | 20 | 0 | 1 |
+| part-3-templates/legal-template/rework-change-what-it-says.md | 6 | 0 | 0 |
+| part-3-templates/legal-template/rework-make-variants-and-versions.md | 5 | 0 | 0 |
 | part-3-templates/legal-template/set-detail.md | 9 | 0 | 1 |
 | part-3-templates/legal-template/set-placeholder-style.md | 6 | 0 | 1 |
 | part-3-templates/legal-template/share.md | 13 | 0 | 6 |
+| part-3-templates/legal-template/start-describing.md | 8 | 0 | 3 |
+| part-3-templates/legal-template/start-editing-with-chat.md | 3 | 0 | 2 |
+| part-3-templates/legal-template/start-extracting.md | 7 | 0 | 1 |
+| part-3-templates/legal-template/start-reworking-with-chat.md | 9 | 0 | 1 |
+| part-3-templates/legal-template/start-uploading.md | 9 | 0 | 0 |
 | part-3-templates/legal-template/take-a-new-version-from-a-file.md | 10 | 0 | 3 |
 | part-3-templates/legal-template/update.md | 18 | 0 | 7 |
-| part-3-templates/legal-template/upload.md | 34 | 0 | 2 |
+| part-3-templates/legal-template/upload-build-and-reply.md | 6 | 0 | 0 |
+| part-3-templates/legal-template/upload-group-and-name.md | 8 | 0 | 2 |
+| part-3-templates/legal-template/upload-read-template-files.md | 6 | 0 | 0 |
+| part-3-templates/legal-template/upload-sort-out-other-files.md | 5 | 0 | 0 |
 | part-3-templates/legal-template-comment/00-about.md | 7 | 0 | 3 |
 | part-3-templates/legal-template-comment/add.md | 10 | 0 | 6 |
 | part-3-templates/legal-template-comment/delete.md | 4 | 0 | 2 |

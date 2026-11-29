@@ -7,7 +7,7 @@ title: Choose how a template's placeholders look
 feature: feat.template-page.scope.placeholder-style
 who_may: [actor.legal-admin, actor.lawyer, actor.requester]
 started_from: [screen.template-page.placeholder-style-option]
-started_by: [legal-template.edit-with-chat]
+started_by: [legal-template.start-editing-with-chat]
 touches: []
 writes_fields: [legal-template.f.placeholder-style, legal-template.f.last-updated]
 writes_history: [kind.legal-template-activity.placeholder-style-changed]
@@ -150,7 +150,7 @@ sources:
 ```
 
 #### legal-template.set-placeholder-style.r.an-open-word-file-and-two-picks · An open Word file, and two picks at once
-**When** the style changes while someone has the template open in Word, which in Word mode is only when Clavia sets it on an ask and, just after a switch to Clavia mode, may be a person's pick, **the system shall** sync the new style into the open Word file at once (legal-template.edit-with-chat.r.while-someone-has-it-open-in-word); **when** two people pick a style at once, **the system shall** keep the later pick.
+**When** the style changes while someone has the template open in Word, which in Word mode is only when Clavia sets it on an ask and, just after a switch to Clavia mode, may be a person's pick, **the system shall** sync the new style into the open Word file at once (legal-template.edit-with-chat-land-the-change.r.while-someone-has-it-open-in-word); **when** two people pick a style at once, **the system shall** keep the later pick.
 
 ```rule
 id: legal-template.set-placeholder-style.r.an-open-word-file-and-two-picks

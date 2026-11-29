@@ -34,8 +34,10 @@ const ALL_NAV: NavItem[] = [
  * addresses: one typed, bookmarked or returned to after sign-in opens New Chat (App.tsx). A
  * request's form still reads the templates' data. A section comes back by leaving this list.
  * The Vault is not here: it is gone, and its old addresses open the Repository instead.
+ * Templates came back on 2026-11-26, shown to everyone signed in, between Playbooks and Intake
+ * (feat.templates-list.scope.menu-item, dec.2026-11-26.templates-is-in-the-menu-now).
  */
-export const HIDDEN_THIS_PHASE: ReadonlySet<string> = new Set(['/templates', '/agents', '/requests', '/projects'])
+export const HIDDEN_THIS_PHASE: ReadonlySet<string> = new Set(['/agents', '/requests', '/projects'])
 
 /** Whether an address is in a section out of this phase: the section's own page or any under it. */
 export function inHiddenSection(pathname: string): boolean {

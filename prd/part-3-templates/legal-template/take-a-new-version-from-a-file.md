@@ -7,7 +7,7 @@ title: Take a new version of a kept template from an uploaded file or signed con
 feature: feat.template-upload.scope.new-version
 who_may: [actor.legal-admin, actor.lawyer]
 started_from: []
-started_by: [legal-template.upload, legal-template.extract]
+started_by: [legal-template.upload-group-and-name, legal-template.extract-group-and-ask]
 touches: [legal-template-version.l.template]
 writes_fields: [legal-template.f.blocks, legal-template.f.field-list, legal-template.f.last-updated, legal-template-version.f.template, legal-template-version.f.number, legal-template-version.f.made-by, legal-template-version.f.made-on, legal-template-version.f.wording, legal-template-version.f.fields, legal-template-version.f.details]
 writes_history: [kind.legal-template-activity.clavia-saved-a-version]
@@ -78,7 +78,7 @@ sources:
 ```
 
 #### legal-template.take-a-new-version-from-a-file.r.a-new-version-goes-into-the-draft · A new version goes into the kept template's draft
-**When** the person picks "A new version of <name>" and may change <name> directly (legal-template.c.may-change), **the system shall** put the file's wording and fields, after its blanks card, into <name>'s draft, move its Last updated, and save the draft as a new numbered version marked as made by Clavia (legal-template-version.r.each-clavia-change-saves-a-version): the published version stays the one Intake and Use Template use until the owner or a Legal Admin publishes, and Publish puts the latest version in use (legal-template-version.publish); Upload's building step names it (legal-template.upload.r.the-building-steps).
+**When** the person picks "A new version of <name>" and may change <name> directly (legal-template.c.may-change), **the system shall** put the file's wording and fields, after its blanks card, into <name>'s draft, move its Last updated, and save the draft as a new numbered version marked as made by Clavia (legal-template-version.r.each-clavia-change-saves-a-version): the published version stays the one Intake and Use Template use until the owner or a Legal Admin publishes, and Publish puts the latest version in use (legal-template-version.publish); Upload's building step names it (legal-template.upload-build-and-reply.r.the-building-steps).
 
 ```rule
 id: legal-template.take-a-new-version-from-a-file.r.a-new-version-goes-into-the-draft
@@ -216,7 +216,7 @@ sources:
 ```
 
 #### legal-template.take-a-new-version-from-a-file.r.while-the-kept-template-is-open-in-word · Someone has the kept template open in Word
-**While** someone has the kept template open in Word (legal-template.s.open-in-word), **when** a new version goes into its draft, **the system shall** put it into the draft at once and sync it into the open Word file, as Clavia does in Edit with Chat (legal-template.edit-with-chat.r.while-someone-has-it-open-in-word), and keeps the Word user's own words where they are changing the same paragraph, as that rule says.
+**While** someone has the kept template open in Word (legal-template.s.open-in-word), **when** a new version goes into its draft, **the system shall** put it into the draft at once and sync it into the open Word file, as Clavia does in Edit with Chat (legal-template.edit-with-chat-land-the-change.r.while-someone-has-it-open-in-word), and keeps the Word user's own words where they are changing the same paragraph, as that rule says.
 
 ```rule
 id: legal-template.take-a-new-version-from-a-file.r.while-the-kept-template-is-open-in-word
@@ -361,7 +361,7 @@ it holds. It makes no suggestions, an Editor's new version included
 |---|---|---|
 | legal-template.take-a-new-version-from-a-file.k.same-time | same-time | legal-template.take-a-new-version-from-a-file.r.a-draft-with-unpublished-changes |
 | legal-template.take-a-new-version-from-a-file.k.copy | copy | n/a: the action changes a kept template's draft; nothing is copied, and "A new template, alongside it" makes a new template through the flow |
-| legal-template.take-a-new-version-from-a-file.k.outside | outside | n/a: the files were read by legal-template.upload or legal-template.extract; this action only writes the kept template's draft |
+| legal-template.take-a-new-version-from-a-file.k.outside | outside | n/a: the files were read by legal-template.start-uploading or legal-template.start-extracting; this action only writes the kept template's draft |
 | legal-template.take-a-new-version-from-a-file.k.who-may | who-may | legal-template.take-a-new-version-from-a-file.r.the-permission-check |
 | legal-template.take-a-new-version-from-a-file.k.server-check | server-check | legal-template.take-a-new-version-from-a-file.r.the-permission-check |
 | legal-template.take-a-new-version-from-a-file.k.time | time | n/a: the draft changes when the blanks card is applied; nothing waits on a clock |

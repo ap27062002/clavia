@@ -219,7 +219,7 @@ until then is legal-template.update.r.renaming-a-published-template. A key never
 ```rule
 id: legal-template.update.r.when-a-new-name-is-checked
 ears: event
-uses: [legal-template.f.title, legal-template.c.name-is-free, legal-template.r.two-published-templates-never-share-a-name, legal-template-version.publish.r.a-taken-name-is-refused, legal-template.edit-with-chat.r.ask-rename-the-template]
+uses: [legal-template.f.title, legal-template.c.name-is-free, legal-template.r.two-published-templates-never-share-a-name, legal-template-version.publish.r.a-taken-name-is-refused, legal-template.edit-with-chat-change-wording-and-fields.r.ask-rename-the-template]
 cases: [bad-input]
 states: [legal-template.s.draft, legal-template.s.published]
 level: edge
@@ -724,7 +724,7 @@ answer: the recommended option — pm:answers.md "acceptable, for the same reaso
 
 ```question
 id: q.legal-template-when-a-new-name-is-checked
-blocks: [legal-template.update.r.when-a-new-name-is-checked, legal-template.edit-with-chat.r.ask-rename-the-template]
+blocks: [legal-template.update.r.when-a-new-name-is-checked, legal-template.edit-with-chat-change-wording-and-fields.r.ask-rename-the-template]
 ask: The request leaves the check that two Published templates never share a name to Publish for a rename on the template page (2.7, 10.7), but says a rename asked of Clavia in Edit with Chat refuses a clash at once ("<name> is already a published template's name. Pick another."). Which holds?
 options: [the check at Publish, for both: a rename on the page and one asked in Edit with Chat are kept, and Publish refuses a taken name (recommended) | a clash is refused at once, for both, with the Edit with Chat words on the page too | each as the request says: at Publish on the page, at once in Edit with Chat]
 recommended: the check at Publish, for both: a rename on the page and one asked in Edit with Chat are kept, and Publish refuses a taken name

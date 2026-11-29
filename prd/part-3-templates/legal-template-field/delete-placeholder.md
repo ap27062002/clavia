@@ -120,12 +120,12 @@ sources:
 The request made an Editor's Delete Placeholder a suggestion (pm:request-2026-11-26-templates.md "Suggestions to fields and details are suggestions too"); that ended on 27 Nov.
 
 #### legal-template-field.delete-placeholder.r.in-word-mode-none-in-clavia · In Word mode a placeholder is taken out in Word or by asking Clavia
-**While** the company edits templates in Word (legal-template.c.wording-is-edited-in-word), **the system shall** show a clicked placeholder's name read only with no Delete Placeholder, for everyone, the owner and Legal Admins too, and refuse on the server a delete sent from the page; a place is taken out in Word, coming into the draft when the change syncs, or by asking Clavia in the chat, which syncs into an open Word file live (legal-template.edit-with-chat.r.while-someone-has-it-open-in-word).
+**While** the company edits templates in Word (legal-template.c.wording-is-edited-in-word), **the system shall** show a clicked placeholder's name read only with no Delete Placeholder, for everyone, the owner and Legal Admins too, and refuse on the server a delete sent from the page; a place is taken out in Word, coming into the draft when the change syncs, or by asking Clavia in the chat, which syncs into an open Word file live (legal-template.edit-with-chat-land-the-change.r.while-someone-has-it-open-in-word).
 
 ```rule
 id: legal-template-field.delete-placeholder.r.in-word-mode-none-in-clavia
 ears: state
-uses: [legal-template.c.wording-is-edited-in-word, legal-template.r.in-word-mode-the-content-is-read-only-in-clavia, legal-template.f.blocks, legal-template.edit-with-chat.r.while-someone-has-it-open-in-word]
+uses: [legal-template.c.wording-is-edited-in-word, legal-template.r.in-word-mode-the-content-is-read-only-in-clavia, legal-template.f.blocks, legal-template.edit-with-chat-land-the-change.r.while-someone-has-it-open-in-word]
 cases: [locked, server-check]
 states: [legal-template.s.draft, legal-template.s.published]
 level: edge

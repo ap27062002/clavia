@@ -146,7 +146,7 @@ proofs: []
 sources:
   - fe:clavia/chat/chatStore.ts "const turn = planTurn(prompt)"
   - fe:clavia/projects/ProjectPage.tsx "id: `proj-ses-${p.id}-${c.id}`,"
-  - fe:clavia/templates/TemplatePage.tsx "id: `tpl-ses-${pbUid('draft')}`,"
+  - fe:clavia/templates/use/UseTemplatePage.tsx "id: `tpl-ses-${pbUid('draft')}`,"
 ```
 
 Both conversations arrive with an opening exchange their own screen wrote, which reads as though

@@ -7,7 +7,7 @@ title: Add a field by typing a placeholder
 feature: feat.template-page.scope.placeholders
 who_may: [actor.legal-admin, actor.lawyer, actor.requester]
 started_from: [screen.template-page.field-list-create]
-started_by: [legal-template.update, legal-template.edit-with-chat]
+started_by: [legal-template.update, legal-template.start-editing-with-chat]
 touches: []
 writes_fields: [legal-template-field.f.key, legal-template-field.f.name, legal-template.f.field-list, legal-template.f.blocks, legal-template.f.last-updated]
 writes_history: [kind.legal-template-activity.field-added]
@@ -161,10 +161,10 @@ sources:
   - pm:request-2026-11-26-templates.md "an **example value** shown as a hint when someone fills the template in"
 ```
 
-What Clavia replies when it adds one is legal-template.edit-with-chat's; what the blanks card offers is
+What Clavia replies when it adds one is legal-template.start-editing-with-chat's; what the blanks card offers is
 conv.template-drafting.r.a-blanks-card-row. An Editor's ask adds the field to the draft and saves a
 version, as anyone's ask does (legal-template-version.r.each-clavia-change-saves-a-version), in either
-edit mode (legal-template.edit-with-chat.r.works-in-both-edit-modes).
+edit mode (legal-template.edit-with-chat-land-the-change.r.works-in-both-edit-modes).
 
 #### legal-template-field.add.r.an-editors-field-goes-into-the-draft · A field an Editor types goes into the draft
 **When** an Editor types a name in brackets, or picks Create in the field list, **the system shall** make the placeholder, and the field when it is new, straight in the draft, as the owner's typing does (legal-template-field.add.r.a-closing-bracket-makes-the-placeholder), list it in Fields at once, write the Activity line "added a field" for a new one, and make no suggestion of it.
@@ -190,12 +190,12 @@ while Word's own tracked changes are on comes back inside a tracked change, whic
 suggestion (legal-template-suggestion.r.only-wording-is-suggested).
 
 #### legal-template-field.add.r.in-word-mode-a-field-comes-from-word-or-the-chat · In Word mode a field is made in Word or by asking Clavia, never from Clavia's wording or field list
-**While** the edit mode is Word (legal-template.c.wording-is-edited-in-word), **the system shall** take no typing in the wording in Clavia, open no field list and offer no "Create “<words>”", for everyone, the owner and Legal Admins too, and refuse on the server a field add sent from the page; in Word itself the owner, a Legal Admin or an Editor adds a field by bracketing its name, which becomes the placeholder, and the field when it is new, once the change reaches the draft (legal-template.reclaim-into-the-draft.r.placeholders-typed-in-word), and a field asked of Clavia in the chat is added to the draft and reaches a file open in Word at once (legal-template.edit-with-chat.r.while-someone-has-it-open-in-word).
+**While** the edit mode is Word (legal-template.c.wording-is-edited-in-word), **the system shall** take no typing in the wording in Clavia, open no field list and offer no "Create “<words>”", for everyone, the owner and Legal Admins too, and refuse on the server a field add sent from the page; in Word itself the owner, a Legal Admin or an Editor adds a field by bracketing its name, which becomes the placeholder, and the field when it is new, once the change reaches the draft (legal-template.reclaim-into-the-draft.r.placeholders-typed-in-word), and a field asked of Clavia in the chat is added to the draft and reaches a file open in Word at once (legal-template.edit-with-chat-land-the-change.r.while-someone-has-it-open-in-word).
 
 ```rule
 id: legal-template-field.add.r.in-word-mode-a-field-comes-from-word-or-the-chat
 ears: state
-uses: [legal-template.c.wording-is-edited-in-word, legal-template.r.in-word-mode-the-content-is-read-only-in-clavia, legal-template.c.may-change, legal-template.f.field-list, legal-template.reclaim-into-the-draft.r.placeholders-typed-in-word, legal-template.edit-with-chat.r.while-someone-has-it-open-in-word]
+uses: [legal-template.c.wording-is-edited-in-word, legal-template.r.in-word-mode-the-content-is-read-only-in-clavia, legal-template.c.may-change, legal-template.f.field-list, legal-template.reclaim-into-the-draft.r.placeholders-typed-in-word, legal-template.edit-with-chat-land-the-change.r.while-someone-has-it-open-in-word]
 cases: [locked, server-check]
 states: [legal-template.s.draft, legal-template.s.published, legal-template.s.open-in-word]
 level: edge

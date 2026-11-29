@@ -1,0 +1,2967 @@
+{
+ "fetched_at": "2026-11-29T10:38:26Z",
+ "issues": [
+  {
+   "key": "LB-1431",
+   "title": "Long date range is cut on the menu row with no full text",
+   "status": "In QA",
+   "updatedAt": "2026-11-28T15:34:26.356Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "legal-repository-document.r.a-custom-range-includes-both-ends; legal-repository-document.r.dates-read-d-mon-yyyy"
+   }
+  },
+  {
+   "key": "LB-1419",
+   "title": "The Playbooks list draws 50 rows first, not 25",
+   "status": "In QA",
+   "updatedAt": "2026-11-28T14:46:36.058Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "obj-lb-playbook.r.the-list-reads-200-and-shows-25-at-a-time"
+   }
+  },
+  {
+   "key": "LB-1417",
+   "title": "A long name with no spaces runs out of the Delete question",
+   "status": "In QA",
+   "updatedAt": "2026-11-28T14:49:14.717Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "proof.playbook-delete-confirm-dialog-words"
+   }
+  },
+  {
+   "key": "LB-1416",
+   "title": "Side view title runs under its header buttons",
+   "status": "In QA",
+   "updatedAt": "2026-11-28T15:06:08.894Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "canvas.r.on-a-narrow-window-it-covers-the-conversation"
+   }
+  },
+  {
+   "key": "LB-1412",
+   "title": "Long document title runs out of its row over the version tag",
+   "status": "In QA",
+   "updatedAt": "2026-11-28T15:01:19.765Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "proof.a-long-nda-in-the-view-and-the-panel"
+   }
+  },
+  {
+   "key": "LB-1410",
+   "title": "Side view leaves an empty column at 768 px, and chat is thin at 1024",
+   "status": "In QA",
+   "updatedAt": "2026-11-28T14:52:17.131Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "canvas.r.on-a-narrow-window-it-covers-the-conversation; canvas.set-width.r.neither-side-may-be-squeezed-away"
+   }
+  },
+  {
+   "key": "LB-1407",
+   "title": "Escape in the skills search closes all of Settings",
+   "status": "In QA",
+   "updatedAt": "2026-11-28T13:41:32.119Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "screen.settings.skills-search"
+   }
+  },
+  {
+   "key": "LB-1406",
+   "title": "Ask PM: Repository search box shows no focus mark",
+   "status": "In QA",
+   "updatedAt": "2026-11-28T16:08:27.006Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "legal-repository-document.r.the-keyboard-way"
+   }
+  },
+  {
+   "key": "LB-1405",
+   "title": "Row menu on Repository cannot be moved through with keys",
+   "status": "In QA",
+   "updatedAt": "2026-11-28T13:44:42.526Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "legal-repository-document.r.the-keys-the-request-does-not-give"
+   }
+  },
+  {
+   "key": "LB-1404",
+   "title": "End date filter menu cannot be moved through with keys",
+   "status": "In QA",
+   "updatedAt": "2026-11-28T14:15:16.299Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "legal-repository-document.r.the-keys-the-request-does-not-give"
+   }
+  },
+  {
+   "key": "LB-1403",
+   "title": "Ask PM: Group menu on Repository cannot be moved through with keys",
+   "status": "In QA",
+   "updatedAt": "2026-11-28T16:06:00.643Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "legal-repository-document.r.the-keyboard-way; legal-repository-document.r.the-keys-the-request-does-not-give"
+   }
+  },
+  {
+   "key": "LB-1401",
+   "title": "Upload menu on Repository cannot be moved through with keys",
+   "status": "In QA",
+   "updatedAt": "2026-11-28T14:10:40.181Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "legal-repository-document.r.the-keys-the-request-does-not-give"
+   }
+  },
+  {
+   "key": "LB-1400",
+   "title": "Show progress on the upload card has no focus ring",
+   "status": "In QA",
+   "updatedAt": "2026-11-28T15:08:51.252Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "dec.2026-11-19.focus-after-the-card-hides; legal-repository-import.r.hiding-the-card"
+   }
+  },
+  {
+   "key": "LB-1398",
+   "title": "Download ZIP message does not say how many documents",
+   "status": "In QA",
+   "updatedAt": "2026-11-28T15:43:43.041Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "qa.flow.repository-download-and-delete.collapsed-group-zip-equals-open-group-zip"
+   }
+  },
+  {
+   "key": "LB-1394",
+   "title": "Ask PM: A failed ZIP download leaves the Downloading message up",
+   "status": "In QA",
+   "updatedAt": "2026-11-28T16:09:03.590Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "qa.ui.repository-download-and-delete.failed-download-or-zip-call-says-why-and-keeps-the-list"
+   }
+  },
+  {
+   "key": "LB-1375",
+   "title": "A chat editor cannot reach Restore version on screen",
+   "status": "In QA",
+   "updatedAt": "2026-11-28T16:01:23.562Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "obj-lb-playbook.lb-playbook-restore-version.r.restore-writes-the-old-clauses-into-the-draft"
+   }
+  },
+  {
+   "key": "LB-1369",
+   "title": "Sign-in loading spinner has no 'Loading' name for screen readers",
+   "status": "In QA",
+   "updatedAt": "2026-11-29T08:06:15.843Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "qa.ui.part-1-chat-screens.login-loading-providers-held"
+   }
+  },
+  {
+   "key": "LB-1368",
+   "title": "Submit Request turns back on just before the form closes",
+   "status": "In QA",
+   "updatedAt": "2026-11-28T15:47:26.871Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "qa.ui.intake-submit.submit-button-says-uploading-then-submitting"
+   }
+  },
+  {
+   "key": "LB-1367",
+   "title": "Request list filter bar moves right when the counts arrive",
+   "status": "In QA",
+   "updatedAt": "2026-11-28T15:47:26.856Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "legal-request.r.the-intake-list-counts-what-the-server-counts"
+   }
+  },
+  {
+   "key": "LB-1354",
+   "title": "Going back after building a Playbook by hand does not list it",
+   "status": "In QA",
+   "updatedAt": "2026-11-28T13:41:32.137Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "obj-lb-playbook.create.x.ana-builds-by-hand"
+   }
+  },
+  {
+   "key": "LB-1333",
+   "title": "History row's more button stays hidden when the row has focus",
+   "status": "In QA",
+   "updatedAt": "2026-11-29T07:12:12.864Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "screen.history-screen.row; screen.history-screen.row-more"
+   }
+  },
+  {
+   "key": "LB-1307",
+   "title": "Request Overview shows an uploaded document's name with _ signs",
+   "status": "In QA",
+   "updatedAt": "2026-11-28T14:55:13.413Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "legal-document.add"
+   }
+  },
+  {
+   "key": "LB-1305",
+   "title": "Document names show _ signs where the file name had spaces",
+   "status": "In QA",
+   "updatedAt": "2026-11-28T14:55:13.397Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "legal-document.propose-edits-by-chat"
+   }
+  },
+  {
+   "key": "LB-1298",
+   "title": "Pressing Publish on a Playbook of over 500 clauses shows nothing",
+   "status": "In QA",
+   "updatedAt": "2026-11-28T15:36:58.544Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "obj-lb-playbook-version.lb-playbook-publish.r.more-than-500-clauses-is-refused"
+   }
+  },
+  {
+   "key": "LB-1297",
+   "title": "Pressing Publish on a Playbook with no clauses shows no message",
+   "status": "In QA",
+   "updatedAt": "2026-11-28T15:36:58.527Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "obj-lb-playbook-version.lb-playbook-publish.r.a-playbook-with-no-clauses-is-refused"
+   }
+  },
+  {
+   "key": "LB-1285",
+   "title": "Ask Clavia box hint reads Ask, or tell Clavia what to do",
+   "status": "In QA",
+   "updatedAt": "2026-11-28T15:31:47.438Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "screen.request-doc-ask.send"
+   }
+  },
+  {
+   "key": "LB-1279",
+   "title": "Pressing Publish on a Playbook deleted elsewhere shows no message",
+   "status": "In QA",
+   "updatedAt": "2026-11-28T15:36:58.510Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "obj-lb-playbook-version.lb-playbook-publish.r.an-unknown-playbook-is-refused"
+   }
+  },
+  {
+   "key": "LB-1278",
+   "title": "Sort by Name puts rows with no name first",
+   "status": "In QA",
+   "updatedAt": "2026-11-28T15:17:27.704Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "qa.flow.playbooks-list.sort-by-name"
+   }
+  },
+  {
+   "key": "LB-1275",
+   "title": "Ask PM: Copy Link adds an extra part to the link",
+   "status": "In QA",
+   "updatedAt": "2026-11-28T16:11:47.201Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "obj-lb-playbook.r.a-row-copy-link-copies-the-link-page-once-published"
+   }
+  },
+  {
+   "key": "LB-1274",
+   "title": "Emptying a Playbook title sends a name change with no name",
+   "status": "In QA",
+   "updatedAt": "2026-11-29T09:19:31.993Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "obj-lb-playbook.rename.r.a-blank-name"
+   }
+  },
+  {
+   "key": "LB-1243",
+   "title": "A Playbook that could not be loaded gives no way to close it",
+   "status": "In QA",
+   "updatedAt": "2026-11-28T15:40:31.127Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "canvas.r.the-frame-never-checks-what-it-points-at"
+   }
+  },
+  {
+   "key": "LB-1242",
+   "title": "Ask PM: A failed skill save shows the browser's error words",
+   "status": "In QA",
+   "updatedAt": "2026-11-28T15:56:08.435Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "qa.flow.settings-app.edit-save-fails-half-way-keeps-the-text"
+   }
+  },
+  {
+   "key": "LB-1241",
+   "title": "Ask PM: A failed skill delete shows the browser's words, not in red",
+   "status": "In QA",
+   "updatedAt": "2026-11-28T15:56:08.418Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "qa.flow.settings-app.delete-fails-half-way-keeps-the-skill"
+   }
+  },
+  {
+   "key": "LB-1237",
+   "title": "A clause carried onto another section lands after, not before, it",
+   "status": "In QA",
+   "updatedAt": "2026-11-28T15:14:38.686Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "obj-lb-playbook-clause.reorder.r.a-carried-clause-lands-where-it-is-put-down"
+   }
+  },
+  {
+   "key": "LB-1224",
+   "title": "Edit with chat button has no hint text",
+   "status": "In QA",
+   "updatedAt": "2026-11-28T15:28:54.490Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "chat-thread.playbook-thread.t.edit-with-chat"
+   }
+  },
+  {
+   "key": "LB-1223",
+   "title": "An older version shows a read-only band and Back to latest",
+   "status": "In QA",
+   "updatedAt": "2026-11-28T15:26:09.792Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "canvas.set-version.r.an-older-version-is-read-only"
+   }
+  },
+  {
+   "key": "LB-1219",
+   "title": "A picked skill chip has no Remove button with its own name",
+   "status": "In QA",
+   "updatedAt": "2026-11-28T15:19:52.070Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "screen.composer.pill-remove; screen.composer.backspace-eats-pill"
+   }
+  },
+  {
+   "key": "LB-1212",
+   "title": "A document added after a failed upload loses the spaces in its name",
+   "status": "In QA",
+   "updatedAt": "2026-11-28T15:03:21.766Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "legal-document.add"
+   }
+  },
+  {
+   "key": "LB-1206",
+   "title": "A file picked at submit is listed with _ marks for spaces",
+   "status": "In QA",
+   "updatedAt": "2026-11-28T15:03:21.750Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "legal-document.add.r.refuses-a-file-that-is-not-a-docx"
+   }
+  },
+  {
+   "key": "LB-1205",
+   "title": "Clear filters does not take the request list back to the top",
+   "status": "In QA",
+   "updatedAt": "2026-11-28T15:22:40.003Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "legal-request.r.the-intake-list-loads-in-three-reads"
+   }
+  },
+  {
+   "key": "LB-1203",
+   "title": "The request's Version line names the file with _ marks",
+   "status": "In QA",
+   "updatedAt": "2026-11-28T15:03:21.733Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "legal-document.add"
+   }
+  },
+  {
+   "key": "LB-1202",
+   "title": "An uploaded document's title has _ marks for spaces",
+   "status": "In QA",
+   "updatedAt": "2026-11-28T15:03:21.718Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "legal-document.add"
+   }
+  },
+  {
+   "key": "LB-1201",
+   "title": "A downloaded document's file name has _ marks for spaces",
+   "status": "In QA",
+   "updatedAt": "2026-11-28T15:03:21.702Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "legal-document.download"
+   }
+  },
+  {
+   "key": "LB-1200",
+   "title": "The Slack key check shows one message, under the wrong box",
+   "status": "In QA",
+   "updatedAt": "2026-11-28T15:50:27.345Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "qa.flow.intake-channels.token-prefix-is-checked"
+   }
+  },
+  {
+   "key": "LB-1170",
+   "title": "Dragging the split line leaves the chat 7 px too narrow",
+   "status": "In QA",
+   "updatedAt": "2026-11-28T14:52:17.149Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "canvas.set-width.r.neither-side-may-be-squeezed-away"
+   }
+  },
+  {
+   "key": "LB-1167",
+   "title": "A Playbook that is still opening has no Close button",
+   "status": "In QA",
+   "updatedAt": "2026-11-28T14:58:12.318Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "qa.access.chat-canvas.close-works-during-a-slow-read"
+   }
+  },
+  {
+   "key": "LB-1151",
+   "title": "A Playbook page for a key that never existed has no way back",
+   "status": "In QA",
+   "updatedAt": "2026-11-28T15:40:31.109Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "canvas.r.the-frame-never-checks-what-it-points-at"
+   }
+  },
+  {
+   "key": "LB-1096",
+   "title": "Enhancement : Request created card and status message.",
+   "status": "In QA",
+   "updatedAt": "2026-11-28T12:41:01.391Z",
+   "assignees": [
+    "Naman Kumar",
+    "Pranshu Lakhotia"
+   ],
+   "customFields": {}
+  },
+  {
+   "key": "LB-1095",
+   "title": "Requests raised from the Slack form show the requester as \"nishtha.sharma\" instead of their name",
+   "status": "In QA",
+   "updatedAt": "2026-11-28T06:40:20.367Z",
+   "assignees": [
+    "Pranshu Lakhotia",
+    "Naman Kumar"
+   ],
+   "customFields": {}
+  },
+  {
+   "key": "LB-1094",
+   "title": "Slack: file-drop reply says \"Added this to RQ-…\" before asking, and non-Word files get no question",
+   "status": "In QA",
+   "updatedAt": "2026-11-28T18:24:36.290Z",
+   "assignees": [
+    "Pranshu Lakhotia",
+    "Naman Kumar"
+   ],
+   "customFields": {}
+  },
+  {
+   "key": "LB-1092",
+   "title": "Slack: \"Signed\" update says \"<name> is working on it\"",
+   "status": "In QA",
+   "updatedAt": "2026-11-28T05:30:50.747Z",
+   "assignees": [
+    "Pranshu Lakhotia",
+    "Naman Kumar"
+   ],
+   "customFields": {}
+  },
+  {
+   "key": "LB-1091",
+   "title": "Slack: Clavia can't look up a request (\"sign-in issue on my end\") and links to /intake/1953",
+   "status": "In QA",
+   "updatedAt": "2026-11-28T05:36:27.665Z",
+   "assignees": [
+    "Pranshu Lakhotia",
+    "Naman Kumar"
+   ],
+   "customFields": {}
+  },
+  {
+   "key": "LB-1090",
+   "title": "Slack: no update in the thread when legal shares a document",
+   "status": "In QA",
+   "updatedAt": "2026-11-28T05:30:18.742Z",
+   "assignees": [
+    "Pranshu Lakhotia",
+    "Naman Kumar"
+   ],
+   "customFields": {}
+  },
+  {
+   "key": "LB-1089",
+   "title": "Slack: \"Raise request\" takes about a minute with no sign it's working",
+   "status": "In QA",
+   "updatedAt": "2026-11-28T15:28:56.230Z",
+   "assignees": [
+    "Laksh Sachdeva",
+    "Pranshu Lakhotia",
+    "Naman Kumar"
+   ],
+   "customFields": {}
+  },
+  {
+   "key": "LB-1088",
+   "title": "Activity: requester's Slack reply reads \"You wrote to Nishtha\"",
+   "status": "In QA",
+   "updatedAt": "2026-11-28T05:54:30.426Z",
+   "assignees": [
+    "Pranshu Lakhotia",
+    "Naman Kumar"
+   ],
+   "customFields": {}
+  },
+  {
+   "key": "LB-1087",
+   "title": "Slack: confirm card title says \"UnifyApps paper\" when the requester said their paper",
+   "status": "In QA",
+   "updatedAt": "2026-11-27T19:18:51.927Z",
+   "assignees": [
+    "Pranshu Lakhotia",
+    "Naman Kumar"
+   ],
+   "customFields": {}
+  },
+  {
+   "key": "LB-1084",
+   "title": "Gmail | A reply that names a date fills the missing due date",
+   "status": "In QA",
+   "updatedAt": "2026-11-27T15:26:53.780Z",
+   "assignees": [
+    "Laksh Sachdeva"
+   ],
+   "customFields": {
+    "Book id": "legal-activity.take-channel-reply.r.a-reply-fills-in-what-was-missing"
+   }
+  },
+  {
+   "key": "LB-1083",
+   "title": "Gmail | A no raises the request, and a mail with no ask gets one",
+   "status": "In QA",
+   "updatedAt": "2026-11-27T15:25:16.335Z",
+   "assignees": [
+    "Laksh Sachdeva"
+   ],
+   "customFields": {
+    "Book id": "legal-request.reply-to-mail-ask.r.the-sender-confirms-by-reply; legal-request.ask-for-mail-details.r.asks-for-the-details"
+   }
+  },
+  {
+   "key": "LB-1081",
+   "title": "Gmail | Clavia's replies stay in the person's mail thread",
+   "status": "In QA",
+   "updatedAt": "2026-11-27T12:15:21.444Z",
+   "assignees": [
+    "Laksh Sachdeva"
+   ],
+   "customFields": {
+    "Book id": "legal-request.post-request-created-message.r.by-mail-in-the-same-thread; legal-request.post-request-created-message.r.the-subject-holds-the-number"
+   }
+  },
+  {
+   "key": "LB-1078",
+   "title": "[Router test] Legal Brain router pickup smoke test, no code change needed",
+   "status": "Canceled",
+   "updatedAt": "2026-11-26T16:09:10.556Z",
+   "assignees": [],
+   "customFields": {}
+  },
+  {
+   "key": "LB-1050",
+   "title": "Intake channels | The confirm shows what will be raised | Clavia's confirm shows the title, type and details it read, and a no raises nothing",
+   "status": "In QA",
+   "updatedAt": "2026-11-25T17:16:55.062Z",
+   "assignees": [
+    "Naman Kumar",
+    "Pranshu Lakhotia"
+   ],
+   "customFields": {}
+  },
+  {
+   "key": "LB-1049",
+   "title": "Intake channels | What Clavia shares in Slack | About a request, Clavia says only what its requester view shows, and links to Clavia for the rest",
+   "status": "In QA",
+   "updatedAt": "2026-11-25T17:16:55.046Z",
+   "assignees": [
+    "Naman Kumar",
+    "Pranshu Lakhotia"
+   ],
+   "customFields": {}
+  },
+  {
+   "key": "LB-1048",
+   "title": "Settings | Account menu | Hide the channel setup item unless turned on",
+   "status": "In QA",
+   "updatedAt": "2026-11-24T14:30:15.029Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "screen.deployments"
+   }
+  },
+  {
+   "key": "LB-1043",
+   "title": "Due date from a Slack ask is saved one day early (asked 12 Dec, saved 11 Dec)",
+   "status": "In QA",
+   "updatedAt": "2026-11-26T11:54:48.857Z",
+   "assignees": [
+    "Pranshu Lakhotia",
+    "Apoorva Ankit",
+    "Naman Kumar"
+   ],
+   "customFields": {}
+  },
+  {
+   "key": "LB-1041",
+   "title": "Clavia ends a Slack answer with two different prompts that ask opposite things",
+   "status": "In QA",
+   "updatedAt": "2026-11-25T09:47:21.401Z",
+   "assignees": [
+    "UnifyApps Agent",
+    "Pranshu Lakhotia",
+    "Naman Kumar"
+   ],
+   "customFields": {
+    "Book id": "legal-request.answer-channel-ask.r.when-nothing-covers-the-ask; legal-request.read-channel-ask.r.what-a-reply-must-not-hold"
+   }
+  },
+  {
+   "key": "LB-1040",
+   "title": "\"Came in on\" shows a raw Slack id (Slack · C0CL8P7CJFL) instead of the channel name or \"Direct message\"",
+   "status": "In QA",
+   "updatedAt": "2026-11-25T09:59:17.199Z",
+   "assignees": [
+    "Pranshu Lakhotia",
+    "Naman Kumar"
+   ],
+   "customFields": {
+    "Book id": "legal-request.raise-from-channel.r.says-where-it-came-from"
+   }
+  },
+  {
+   "key": "LB-1033",
+   "title": "Saying \"yes\" or \"no\" in Slack doesn't raise the request: Clavia asks for a document, a date, a company match or another confirm first",
+   "status": "In QA",
+   "updatedAt": "2026-11-26T11:54:48.873Z",
+   "assignees": [
+    "Pranshu Lakhotia",
+    "Naman Kumar"
+   ],
+   "customFields": {
+    "Book id": "legal-request.raise-from-channel.r.raises-once-the-person-lets-it-stand; legal-request.raise-from-channel.r.what-the-request-holds; legal-request.answer-channel-ask.r.what-counts-as-a-no"
+   }
+  },
+  {
+   "key": "LB-1031",
+   "title": "After the asker corrects Clavia, it answers from a different playbook and says \"we have no governing-law position\"",
+   "status": "In QA",
+   "updatedAt": "2026-11-25T17:09:39.843Z",
+   "assignees": [
+    "Pranshu Lakhotia",
+    "Naman Kumar"
+   ],
+   "customFields": {
+    "Book id": "legal-request.answer-channel-ask.r.answers-only-from-the-companys-own-papers; legal-request.read-channel-ask.r.a-changed-reading-goes-on-as-the-new-kind"
+   }
+  },
+  {
+   "key": "LB-1030",
+   "title": "Clavia can't answer from signed contracts in the Repository (\"I can't look up the terms of a specific signed contract\")",
+   "status": "In QA",
+   "updatedAt": "2026-11-26T09:49:04.036Z",
+   "assignees": [
+    "Pranshu Lakhotia",
+    "Naman Kumar"
+   ],
+   "customFields": {
+    "Book id": "legal-request.answer-channel-ask.r.answers-only-from-the-companys-own-papers"
+   }
+  },
+  {
+   "key": "LB-1028",
+   "title": "Slack sender is never matched to their app user, so requests show a bare handle (\"hitansh.chandra\")",
+   "status": "In QA",
+   "updatedAt": "2026-11-25T09:48:24.015Z",
+   "assignees": [
+    "UnifyApps Agent",
+    "Pranshu Lakhotia",
+    "Naman Kumar"
+   ],
+   "customFields": {
+    "Book id": "legal-request.match-channel-sender.r.the-asker-is-matched-by-address; legal-request.match-channel-sender.r.how-the-address-is-found"
+   }
+  },
+  {
+   "key": "LB-1027",
+   "title": "Slack DM: the asker's reply in a joined thread never reaches the request, and Clavia blames a \"sign-in issue\"",
+   "status": "In QA",
+   "updatedAt": "2026-11-24T15:03:22.769Z",
+   "assignees": [
+    "Pranshu Lakhotia",
+    "Naman Kumar"
+   ],
+   "customFields": {
+    "Book id": "legal-activity.take-channel-reply.r.the-askers-answer-comes-in; legal-activity.take-channel-reply.r.clavia-confirms-it-was-passed-on"
+   }
+  },
+  {
+   "key": "LB-1023",
+   "title": "Requests | Read | People read only the requests they are on",
+   "status": "In QA",
+   "updatedAt": "2026-11-23T20:59:44.830Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "legal-request.r.who-may-read-a-request; legal-request.r.roles-widen-who-may-read; legal-activity.legal-intake-change-deal-team.r.a-removal-takes-the-request-away"
+   }
+  },
+  {
+   "key": "LB-1022",
+   "title": "Request page | Delete | The person it is given to may delete it",
+   "status": "In QA",
+   "updatedAt": "2026-11-23T20:59:44.813Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "legal-request.delete.r.only-a-legal-admin-may-delete"
+   }
+  },
+  {
+   "key": "LB-1021",
+   "title": "Request page | Deal Team | The person it is given to may change it",
+   "status": "In QA",
+   "updatedAt": "2026-11-23T20:59:44.799Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "legal-activity.legal-intake-change-deal-team.r.only-legal-and-the-assignee-may-change-it"
+   }
+  },
+  {
+   "key": "LB-1020",
+   "title": "Request page | Documents › Delete | Deleted file stays till reload",
+   "status": "In QA",
+   "updatedAt": "2026-11-23T20:59:44.783Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "legal-document.delete.k.changed-while-open"
+   }
+  },
+  {
+   "key": "LB-1018",
+   "title": "Intake channels | The slack form | Submitting a question on the Slack form makes a request for legal",
+   "status": "In QA",
+   "updatedAt": "2026-11-25T17:16:55.000Z",
+   "assignees": [
+    "Pranshu Lakhotia",
+    "Naman Kumar"
+   ],
+   "customFields": {
+    "Book id": "slice.legal-request-submit-slack-question"
+   }
+  },
+  {
+   "key": "LB-1017",
+   "title": "Intake channels | The slack form | Submitting a contract on the Slack form makes a request with its files",
+   "status": "In QA",
+   "updatedAt": "2026-11-25T17:16:54.985Z",
+   "assignees": [
+    "Pranshu Lakhotia",
+    "Naman Kumar"
+   ],
+   "customFields": {
+    "Book id": "slice.legal-request-submit-slack-contract-form"
+   }
+  },
+  {
+   "key": "LB-1015",
+   "title": "Intake channels | What goes back | Every thread joined to a request is kept, not just the first",
+   "status": "In QA",
+   "updatedAt": "2026-11-25T17:16:54.969Z",
+   "assignees": [
+    "Pranshu Lakhotia",
+    "Naman Kumar"
+   ],
+   "customFields": {
+    "Book id": "slice.legal-request-save-channel-thread-edge"
+   }
+  },
+  {
+   "key": "LB-1013",
+   "title": "Intake channels | What goes back | Every update on a request posts into its joined Slack thread",
+   "status": "In QA",
+   "updatedAt": "2026-11-25T17:16:54.954Z",
+   "assignees": [
+    "Pranshu Lakhotia",
+    "Naman Kumar"
+   ],
+   "customFields": {
+    "Book id": "slice.legal-activity-post-update-to-channel"
+   }
+  },
+  {
+   "key": "LB-1011",
+   "title": "Intake channels | The slack form | The Slack form offers every template the New Request form does",
+   "status": "In QA",
+   "updatedAt": "2026-11-26T06:33:09.898Z",
+   "assignees": [
+    "Pranshu Lakhotia",
+    "Naman Kumar"
+   ],
+   "customFields": {
+    "Book id": "slice.legal-request-open-slack-form-edge"
+   }
+  },
+  {
+   "key": "LB-1010",
+   "title": "Intake channels | The slack form | Clavia's Slack form opens from its own key or its own offer",
+   "status": "In QA",
+   "updatedAt": "2026-11-25T17:16:54.939Z",
+   "assignees": [
+    "Pranshu Lakhotia",
+    "Naman Kumar"
+   ],
+   "customFields": {
+    "Book id": "slice.legal-request-open-slack-form"
+   }
+  },
+  {
+   "key": "LB-1009",
+   "title": "Intake channels | The same ask twice | Request page › Lift out into its own request | Lifting a joined line out makes its own request, once",
+   "status": "In QA",
+   "updatedAt": "2026-11-24T10:35:35.081Z",
+   "assignees": [
+    "Naman Kumar",
+    "Vinay Khatri"
+   ],
+   "customFields": {
+    "Book id": "slice.legal-request-lift-out-joined-ask-edge"
+   }
+  },
+  {
+   "key": "LB-1007",
+   "title": "Intake channels | The request created message | A request made from Slack gets one standard created message",
+   "status": "In QA",
+   "updatedAt": "2026-11-25T17:16:54.923Z",
+   "assignees": [
+    "Pranshu Lakhotia",
+    "Naman Kumar"
+   ],
+   "customFields": {
+    "Book id": "slice.legal-request-post-request-created-message"
+   }
+  },
+  {
+   "key": "LB-1006",
+   "title": "Intake channels | An ask with no subject gets two ways | Picking the Slack form or typing details sets who is asking",
+   "status": "In QA",
+   "updatedAt": "2026-11-25T17:16:54.900Z",
+   "assignees": [
+    "Pranshu Lakhotia",
+    "Naman Kumar"
+   ],
+   "customFields": {
+    "Book id": "slice.legal-request-offer-two-ways-to-ask-edge"
+   }
+  },
+  {
+   "key": "LB-1005",
+   "title": "Intake channels | An ask with no subject gets two ways | An open-ended Slack ask offers typing details or the form",
+   "status": "In QA",
+   "updatedAt": "2026-11-25T17:16:54.886Z",
+   "assignees": [
+    "Pranshu Lakhotia",
+    "Naman Kumar"
+   ],
+   "customFields": {
+    "Book id": "slice.legal-request-offer-two-ways-to-ask"
+   }
+  },
+  {
+   "key": "LB-1004",
+   "title": "Intake channels | An ask for an update | Only the asker and deal team get a status reply in Slack",
+   "status": "In QA",
+   "updatedAt": "2026-11-25T17:16:54.871Z",
+   "assignees": [
+    "Pranshu Lakhotia",
+    "Naman Kumar"
+   ],
+   "customFields": {
+    "Book id": "slice.legal-request-answer-update-ask-edge"
+   }
+  },
+  {
+   "key": "LB-1003",
+   "title": "Intake channels | An ask for an update | Asking for a status update in the thread gets a quick reply",
+   "status": "In QA",
+   "updatedAt": "2026-11-25T17:16:54.857Z",
+   "assignees": [
+    "UnifyApps Agent",
+    "Pranshu Lakhotia",
+    "Naman Kumar"
+   ],
+   "customFields": {
+    "Book id": "slice.legal-request-answer-update-ask"
+   }
+  },
+  {
+   "key": "LB-1002",
+   "title": "Intake channels | A tag is read before anything is raised | A Slack reply never carries another request's own words",
+   "status": "In QA",
+   "updatedAt": "2026-11-25T17:16:55.015Z",
+   "assignees": [
+    "Pranshu Lakhotia",
+    "Naman Kumar"
+   ],
+   "customFields": {
+    "Book id": "slice.legal-request-read-channel-ask-edge"
+   }
+  },
+  {
+   "key": "LB-1001",
+   "title": "Intake channels | A general ask is answered first | Clavia never answers from an archived playbook or deleted file",
+   "status": "In QA",
+   "updatedAt": "2026-11-26T06:59:11.507Z",
+   "assignees": [
+    "Pranshu Lakhotia",
+    "Naman Kumar"
+   ],
+   "customFields": {
+    "Book id": "slice.legal-request-answer-channel-ask-edge"
+   }
+  },
+  {
+   "key": "LB-995",
+   "title": "Only Legal people can be given a request",
+   "status": "In QA",
+   "updatedAt": "2026-11-23T15:01:34.279Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "obj-lb-request.assign.r.only-the-legal-side-may-be-picked; legal-activity.legal-intake-change-deal-team.r.removing-the-assignee-unassigns"
+   }
+  },
+  {
+   "key": "LB-954",
+   "title": "Intake channels | Who the asker is | The sender of a channel ask is matched to an app user by email",
+   "status": "In QA",
+   "updatedAt": "2026-11-23T10:49:45.659Z",
+   "assignees": [
+    "Naman Kumar",
+    "Pranshu Lakhotia"
+   ],
+   "customFields": {
+    "Book id": "slice.legal-request-match-channel-sender"
+   }
+  },
+  {
+   "key": "LB-952",
+   "title": "Intake channels | What makes an ask | Only Slack, Teams or mail messages sent to legal are passed on as asks",
+   "status": "In QA",
+   "updatedAt": "2026-11-23T12:35:50.784Z",
+   "assignees": [
+    "Naman Kumar",
+    "Pranshu Lakhotia"
+   ],
+   "customFields": {
+    "Book id": "slice.legal-request-notice-channel-ask"
+   }
+  },
+  {
+   "key": "LB-951",
+   "title": "Intake channels | What makes an ask | Each new Teams message is fetched and checked for an ask to legal",
+   "status": "In QA",
+   "updatedAt": "2026-11-23T10:48:36.289Z",
+   "assignees": [
+    "Naman Kumar",
+    "Pranshu Lakhotia"
+   ],
+   "customFields": {
+    "Book id": "slice.legal-request-listen-to-teams"
+   }
+  },
+  {
+   "key": "LB-950",
+   "title": "Intake channels | What makes an ask | Each new Slack message is checked for an ask to legal",
+   "status": "In QA",
+   "updatedAt": "2026-11-23T10:48:28.743Z",
+   "assignees": [
+    "Naman Kumar",
+    "Pranshu Lakhotia"
+   ],
+   "customFields": {
+    "Book id": "slice.legal-request-listen-to-slack"
+   }
+  },
+  {
+   "key": "LB-949",
+   "title": "Intake channels | What makes an ask | Each new mail in legal's Outlook mailbox is checked for an ask",
+   "status": "In QA",
+   "updatedAt": "2026-11-23T10:48:17.993Z",
+   "assignees": [
+    "Naman Kumar",
+    "Pranshu Lakhotia"
+   ],
+   "customFields": {
+    "Book id": "slice.legal-request-listen-to-outlook"
+   }
+  },
+  {
+   "key": "LB-948",
+   "title": "Intake channels | What makes an ask | Each new mail in legal's Gmail mailbox is checked for an ask",
+   "status": "In QA",
+   "updatedAt": "2026-11-23T10:48:12.511Z",
+   "assignees": [
+    "Naman Kumar",
+    "Pranshu Lakhotia"
+   ],
+   "customFields": {
+    "Book id": "slice.legal-request-listen-to-gmail"
+   }
+  },
+  {
+   "key": "LB-947",
+   "title": "Intake channels | What goes back | The request keeps its channel thread so replies reach the asker",
+   "status": "In QA",
+   "updatedAt": "2026-11-23T12:35:50.764Z",
+   "assignees": [
+    "Naman Kumar",
+    "Pranshu Lakhotia"
+   ],
+   "customFields": {
+    "Book id": "slice.legal-request-save-channel-thread"
+   }
+  },
+  {
+   "key": "LB-946",
+   "title": "Intake channels | What goes back | The asker's answer in a Slack, Teams or mail thread joins the request",
+   "status": "In QA",
+   "updatedAt": "2026-11-23T12:35:50.735Z",
+   "assignees": [
+    "Naman Kumar",
+    "Pranshu Lakhotia"
+   ],
+   "customFields": {
+    "Book id": "slice.legal-activity-take-channel-reply"
+   }
+  },
+  {
+   "key": "LB-945",
+   "title": "Intake channels | The same ask twice | Request page › Lift out into its own request | Legal can lift a wrongly joined ask out into a request of its own",
+   "status": "In QA",
+   "updatedAt": "2026-11-23T18:23:39.457Z",
+   "assignees": [
+    "Vinay Khatri",
+    "Naman Kumar",
+    "Pranshu Lakhotia"
+   ],
+   "customFields": {
+    "Book id": "slice.legal-request-lift-out-joined-ask"
+   }
+  },
+  {
+   "key": "LB-944",
+   "title": "Intake channels | The same ask twice | A second ask from the same person on the same thing joins the first",
+   "status": "In QA",
+   "updatedAt": "2026-11-23T18:23:39.443Z",
+   "assignees": [
+    "Vinay Khatri",
+    "Naman Kumar",
+    "Pranshu Lakhotia"
+   ],
+   "customFields": {
+    "Book id": "slice.legal-request-join-channel-ask"
+   }
+  },
+  {
+   "key": "LB-943",
+   "title": "Intake channels | Mail replies before it raises | A mail ask gets a reply first and is raised once the sender confirms",
+   "status": "In QA",
+   "updatedAt": "2026-11-23T12:35:50.702Z",
+   "assignees": [
+    "Naman Kumar",
+    "Pranshu Lakhotia"
+   ],
+   "customFields": {
+    "Book id": "slice.legal-request-reply-to-mail-ask"
+   }
+  },
+  {
+   "key": "LB-938",
+   "title": "Intake channels | An ordinary request | A channel ask becomes a request and its number is posted in the thread",
+   "status": "In QA",
+   "updatedAt": "2026-11-23T12:35:50.663Z",
+   "assignees": [
+    "Naman Kumar",
+    "Pranshu Lakhotia",
+    "Sujal Aggarwal"
+   ],
+   "customFields": {
+    "Book id": "slice.legal-request-raise-from-channel"
+   }
+  },
+  {
+   "key": "LB-937",
+   "title": "Intake channels | A tag is read before anything is raised | Each ask from a channel starts one run of the channel agent",
+   "status": "In QA",
+   "updatedAt": "2026-11-23T10:50:11.848Z",
+   "assignees": [
+    "Naman Kumar",
+    "Pranshu Lakhotia"
+   ],
+   "customFields": {
+    "Book id": "slice.legal-request-start-channel-agent"
+   }
+  },
+  {
+   "key": "LB-936",
+   "title": "Intake channels | A tag is read before anything is raised | Clavia says in the thread what kind of ask it read, then waits",
+   "status": "In QA",
+   "updatedAt": "2026-11-23T12:35:50.647Z",
+   "assignees": [
+    "Naman Kumar",
+    "Pranshu Lakhotia",
+    "Sujal Aggarwal"
+   ],
+   "customFields": {
+    "Book id": "slice.legal-request-read-channel-ask"
+   }
+  },
+  {
+   "key": "LB-931",
+   "title": "AI summary updation",
+   "status": "In QA",
+   "updatedAt": "2026-11-23T08:16:40.262Z",
+   "assignees": [
+    "Harshal Baban Kotti",
+    "Naman Kumar"
+   ],
+   "customFields": {}
+  },
+  {
+   "key": "LB-920",
+   "title": "Chat boxes grow to six lines then scroll; long menus stay on screen",
+   "status": "In QA",
+   "updatedAt": "2026-11-18T23:37:58.833Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "slice.lb-920-chat-boxes-grow; screen.composer.box; screen.request-page.ask-clavia; screen.request-page.tab-comments"
+   }
+  },
+  {
+   "key": "LB-917",
+   "title": "Test how documents show when a request has many documents",
+   "status": "In QA",
+   "updatedAt": "2026-11-28T04:20:17.982Z",
+   "assignees": [
+    "Vinay Khatri"
+   ],
+   "customFields": {
+    "Book id": "screen.request-page.tab-documents; screen.request-page.doc-row; screen.request-page.doc-switcher; screen.request-page.doc-menu-item; feat.intake-documents.step.read-draft"
+   }
+  },
+  {
+   "key": "LB-913",
+   "title": "A chat link opens a chat that was never shared with you",
+   "status": "In QA",
+   "updatedAt": "2026-11-17T15:37:19.489Z",
+   "assignees": [
+    "Sujal Aggarwal"
+   ],
+   "customFields": {
+    "Book id": "chat-thread.r.only-the-starter-may-read-it"
+   }
+  },
+  {
+   "key": "LB-912",
+   "title": "Admin & chat-editor rights missing on the playbook link page and list menu",
+   "status": "In QA",
+   "updatedAt": "2026-11-17T15:37:19.473Z",
+   "assignees": [
+    "Sujal Aggarwal"
+   ],
+   "customFields": {
+    "Book id": "obj-lb-playbook.r.who-may-see-a-playbook; obj-lb-playbook.r.an-admin-reads-drafts-too; obj-lb-playbook.c.may-see; obj-lb-playbook.c.may-edit; obj-lb-playbook.r.the-list-row-menu-holds-copy-link-and-download"
+   }
+  },
+  {
+   "key": "LB-911",
+   "title": "Chat › Rate a reply | No field border, reason list off to the left",
+   "status": "In QA",
+   "updatedAt": "2026-11-17T11:17:19.839Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "chat-turn.f.text"
+   }
+  },
+  {
+   "key": "LB-910",
+   "title": "Request document | Word view: strong text shows plain on Windows",
+   "status": "In QA",
+   "updatedAt": "2026-11-17T10:35:06.135Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "legal-document.edit-in-place.r.every-version-is-shown-as-its-word-file"
+   }
+  },
+  {
+   "key": "LB-870",
+   "title": "New Chat: typing / opens the skill library",
+   "status": "In QA",
+   "updatedAt": "2026-11-17T07:40:09.640Z",
+   "assignees": [
+    "Apoorva Ankit",
+    "Sujal Aggarwal"
+   ],
+   "customFields": {
+    "Book id": "chat-thread.ask.r.slash-opens-the-skill-library; chat-thread.ask.r.a-picked-skill-is-loaded"
+   }
+  },
+  {
+   "key": "LB-840",
+   "title": "Ask Clavia in Word: typing / opens the skill library",
+   "status": "In QA",
+   "updatedAt": "2026-11-17T07:39:56.015Z",
+   "assignees": [
+    "Apoorva Ankit",
+    "Sujal Aggarwal"
+   ],
+   "customFields": {
+    "Book id": "legal-document.ask-in-pane.r.slash-opens-the-skill-library; legal-document.ask-in-pane.r.a-picked-skill-is-loaded"
+   }
+  },
+  {
+   "key": "LB-809",
+   "title": "The 7-year erase runs every 6 hours, but the book says once a night",
+   "status": "In QA",
+   "updatedAt": "2026-11-14T20:24:49.648Z",
+   "assignees": [
+    "Pranshu Lakhotia"
+   ],
+   "customFields": {
+    "Book id": "legal-repository-document.erase-after-retention"
+   }
+  },
+  {
+   "key": "LB-808",
+   "title": "Two people saving the same document at once can both get through",
+   "status": "In QA",
+   "updatedAt": "2026-11-14T20:24:49.632Z",
+   "assignees": [
+    "Pranshu Lakhotia"
+   ],
+   "customFields": {
+    "Book id": "legal-repository-document"
+   }
+  },
+  {
+   "key": "LB-807",
+   "title": "A failed file delete still deletes the document and leaves its file",
+   "status": "In QA",
+   "updatedAt": "2026-11-14T20:24:49.617Z",
+   "assignees": [
+    "Pranshu Lakhotia"
+   ],
+   "customFields": {
+    "Book id": "legal-repository-document.delete"
+   }
+  },
+  {
+   "key": "LB-805",
+   "title": "A deleted document disappears for other Legal users before Undo ends",
+   "status": "In QA",
+   "updatedAt": "2026-11-14T20:24:49.601Z",
+   "assignees": [
+    "Pranshu Lakhotia"
+   ],
+   "customFields": {
+    "Book id": "legal-repository-document.delete"
+   }
+  },
+  {
+   "key": "LB-804",
+   "title": "Upload progress card with the summary of files not added",
+   "status": "In QA",
+   "updatedAt": "2026-11-14T20:02:14.205Z",
+   "assignees": [
+    "Sujal Aggarwal"
+   ],
+   "customFields": {
+    "Book id": "legal-repository-import"
+   }
+  },
+  {
+   "key": "LB-802",
+   "title": "Bring the Intake hooks that feed the Repository to UAT",
+   "status": "Canceled",
+   "updatedAt": "2026-11-14T20:59:50.118Z",
+   "assignees": [
+    "Pranshu Lakhotia"
+   ],
+   "customFields": {
+    "Book id": "legal-repository-import.add-signed-in-clavia"
+   }
+  },
+  {
+   "key": "LB-801",
+   "title": "Set who counts as Legal in UAT settings for the Repository",
+   "status": "Canceled",
+   "updatedAt": "2026-11-15T18:59:43.638Z",
+   "assignees": [
+    "Pranshu Lakhotia"
+   ],
+   "customFields": {
+    "Book id": "legal-repository-document"
+   }
+  },
+  {
+   "key": "LB-778",
+   "title": "Repository counterparty names are written into OBJ_lb_counterparty, which the book says stays unwritten",
+   "status": "In QA",
+   "updatedAt": "2026-11-14T20:24:49.587Z",
+   "assignees": [
+    "Pranshu Lakhotia"
+   ],
+   "customFields": {}
+  },
+  {
+   "key": "LB-777",
+   "title": "Long files are read only in part by the Repository check, so later pages are missed",
+   "status": "In QA",
+   "updatedAt": "2026-11-14T20:24:49.571Z",
+   "assignees": [
+    "Pranshu Lakhotia"
+   ],
+   "customFields": {}
+  },
+  {
+   "key": "LB-776",
+   "title": "A large Repository upload starts every file's check at once, with no limit",
+   "status": "In QA",
+   "updatedAt": "2026-11-14T20:24:49.555Z",
+   "assignees": [
+    "Pranshu Lakhotia"
+   ],
+   "customFields": {}
+  },
+  {
+   "key": "LB-768",
+   "title": "Playbooks publish | Server enforces | The agent reads only the playbooks the person could open on screen",
+   "status": "In QA",
+   "updatedAt": "2026-11-14T21:13:45.527Z",
+   "assignees": [
+    "Pranshu Lakhotia",
+    "Sujal Aggarwal"
+   ],
+   "customFields": {
+    "Book id": "slice.obj-lb-playbook-agent-tools"
+   }
+  },
+  {
+   "key": "LB-767",
+   "title": "Playbooks publish | Publish | An archived playbook cannot be published, and names stay unique",
+   "status": "In QA",
+   "updatedAt": "2026-11-14T21:43:02.165Z",
+   "assignees": [
+    "Sujal Aggarwal"
+   ],
+   "customFields": {
+    "Book id": "slice.obj-lb-playbook-publish-rules"
+   }
+  },
+  {
+   "key": "LB-766",
+   "title": "Playbooks list | Who sees what | A Legal Admin sees every playbook, drafts and archived ones too",
+   "status": "In QA",
+   "updatedAt": "2026-11-14T23:26:43.820Z",
+   "assignees": [
+    "Sujal Aggarwal"
+   ],
+   "customFields": {
+    "Book id": "slice.obj-lb-playbook-admin-sees"
+   }
+  },
+  {
+   "key": "LB-765",
+   "title": "Playbooks build | Server checks the editor | Anyone who may open a playbook's chat may edit the playbook too",
+   "status": "In QA",
+   "updatedAt": "2026-11-17T09:31:27.643Z",
+   "assignees": [
+    "Sujal Aggarwal"
+   ],
+   "customFields": {
+    "Book id": "slice.obj-lb-playbook-rules"
+   }
+  },
+  {
+   "key": "LB-764",
+   "title": "Playbooks build | On clause change | A clause change on a deleted playbook ends quietly with no error",
+   "status": "Canceled",
+   "updatedAt": "2026-11-14T21:43:02.196Z",
+   "assignees": [
+    "Sujal Aggarwal"
+   ],
+   "customFields": {
+    "Book id": "slice.obj-lb-playbook-lb-playbook-on-clause-change"
+   }
+  },
+  {
+   "key": "LB-763",
+   "title": "Playbooks build | Create | New Playbook menu › New Playbook menu | A new playbook opens only after the server says it was made",
+   "status": "In QA",
+   "updatedAt": "2026-11-14T21:43:02.149Z",
+   "assignees": [
+    "Sujal Aggarwal"
+   ],
+   "customFields": {
+    "Book id": "slice.obj-lb-playbook-lb-playbook-create"
+   }
+  },
+  {
+   "key": "LB-760",
+   "title": "Ask Clavia (Word add-in) | Raw system error shown to the user ('Your account credit balance is too low...') with no plain message or retry",
+   "status": "Canceled",
+   "updatedAt": "2026-11-13T14:51:33.809Z",
+   "assignees": [
+    "Naman Kumar"
+   ],
+   "customFields": {}
+  },
+  {
+   "key": "LB-759",
+   "title": "Ask Clavia (Word add-in) | Chat from the previous document carries over - answers are about the wrong contract",
+   "status": "In QA",
+   "updatedAt": "2026-11-13T17:43:53.893Z",
+   "assignees": [
+    "Sujal Aggarwal",
+    "Naman Kumar"
+   ],
+   "customFields": {
+    "Book id": "legal-document.ask-in-pane.r.where-the-chat-is-kept; f.2026-11-13-word-ask-tab-has-no-book-page"
+   }
+  },
+  {
+   "key": "LB-758",
+   "title": "Repository details | Viewer | Document details page › the signed file | Legal users can read every page of the signed file on its details",
+   "status": "In QA",
+   "updatedAt": "2026-11-14T20:02:14.471Z",
+   "assignees": [
+    "Pranshu Lakhotia",
+    "Sujal Aggarwal"
+   ],
+   "customFields": {
+    "Book id": "slice.legal-repository-details-viewer"
+   }
+  },
+  {
+   "key": "LB-757",
+   "title": "Repository details | Switcher | Document details page › Search documents | Legal users can switch to another document from its details page",
+   "status": "In QA",
+   "updatedAt": "2026-11-14T20:02:14.449Z",
+   "assignees": [
+    "Pranshu Lakhotia",
+    "Sujal Aggarwal"
+   ],
+   "customFields": {
+    "Book id": "slice.legal-repository-details-switcher"
+   }
+  },
+  {
+   "key": "LB-756",
+   "title": "Repository details | Status | Document details page | Legal users can mark a Repository document terminated, or undo it",
+   "status": "In QA",
+   "updatedAt": "2026-11-14T20:02:14.433Z",
+   "assignees": [
+    "Pranshu Lakhotia",
+    "Sujal Aggarwal"
+   ],
+   "customFields": {
+    "Book id": "slice.legal-repository-document-set-terminated"
+   }
+  },
+  {
+   "key": "LB-755",
+   "title": "Repository details | Layout | Document details page › ← Repository | Legal users can close a document's details and get the list back",
+   "status": "In QA",
+   "updatedAt": "2026-11-14T20:02:14.416Z",
+   "assignees": [
+    "Pranshu Lakhotia",
+    "Sujal Aggarwal"
+   ],
+   "customFields": {
+    "Book id": "slice.legal-repository-details-layout"
+   }
+  },
+  {
+   "key": "LB-754",
+   "title": "Repository details | Highlight | Document details page › a custom field's label and value | Clicking a custom field shows where its value was read in the file",
+   "status": "In QA",
+   "updatedAt": "2026-11-14T20:02:14.397Z",
+   "assignees": [
+    "Pranshu Lakhotia",
+    "Sujal Aggarwal"
+   ],
+   "customFields": {
+    "Book id": "slice.legal-repository-field-highlight"
+   }
+  },
+  {
+   "key": "LB-753",
+   "title": "Repository details | Document fields | Document details page › the Type value with a chevron | Legal users can change a Repository document's type",
+   "status": "In QA",
+   "updatedAt": "2026-11-14T20:02:14.381Z",
+   "assignees": [
+    "Pranshu Lakhotia",
+    "Sujal Aggarwal"
+   ],
+   "customFields": {
+    "Book id": "slice.legal-repository-document-set-type"
+   }
+  },
+  {
+   "key": "LB-752",
+   "title": "Repository details | Document fields | Document details page › the Renewal value with a chevron | Legal users can set a Repository document's renewal to Auto or Manual",
+   "status": "In QA",
+   "updatedAt": "2026-11-14T20:02:14.364Z",
+   "assignees": [
+    "Pranshu Lakhotia",
+    "Sujal Aggarwal"
+   ],
+   "customFields": {
+    "Book id": "slice.legal-repository-document-set-renewal"
+   }
+  },
+  {
+   "key": "LB-751",
+   "title": "Repository details | Document fields | Document details page › Today | A changed end date counts the 7 years of keeping from the new date",
+   "status": "In QA",
+   "updatedAt": "2026-11-14T20:02:14.348Z",
+   "assignees": [
+    "Pranshu Lakhotia",
+    "Sujal Aggarwal"
+   ],
+   "customFields": {
+    "Book id": "slice.legal-repository-document-set-end-date-edge"
+   }
+  },
+  {
+   "key": "LB-750",
+   "title": "Repository details | Document fields | Document details page › the End date | Legal users can change or clear a Repository document's end date",
+   "status": "In QA",
+   "updatedAt": "2026-11-14T20:02:14.320Z",
+   "assignees": [
+    "Pranshu Lakhotia",
+    "Sujal Aggarwal"
+   ],
+   "customFields": {
+    "Book id": "slice.legal-repository-document-set-end-date"
+   }
+  },
+  {
+   "key": "LB-749",
+   "title": "Repository details | Document fields | Document details page › the Counterparty value with a chevron | Legal users can change a Repository document's counterparty",
+   "status": "In QA",
+   "updatedAt": "2026-11-14T20:02:14.304Z",
+   "assignees": [
+    "Pranshu Lakhotia",
+    "Sujal Aggarwal"
+   ],
+   "customFields": {
+    "Book id": "slice.legal-repository-document-set-counterparty"
+   }
+  },
+  {
+   "key": "LB-748",
+   "title": "Repository details | Document fields | A chat draft's counterparty name joins the list only on submit",
+   "status": "In QA",
+   "updatedAt": "2026-11-14T20:02:14.288Z",
+   "assignees": [
+    "Pranshu Lakhotia",
+    "Sujal Aggarwal"
+   ],
+   "customFields": {
+    "Book id": "slice.legal-counterparty-name-add-edge"
+   }
+  },
+  {
+   "key": "LB-747",
+   "title": "Repository details | Document fields | A new counterparty name saved anywhere joins the company list",
+   "status": "In QA",
+   "updatedAt": "2026-11-14T20:02:14.273Z",
+   "assignees": [
+    "Pranshu Lakhotia",
+    "Sujal Aggarwal"
+   ],
+   "customFields": {
+    "Book id": "slice.legal-counterparty-name-add"
+   }
+  },
+  {
+   "key": "LB-746",
+   "title": "Repository details | Custom fields | Document details page › Save | A custom field save on a deleted document is refused",
+   "status": "In QA",
+   "updatedAt": "2026-11-14T20:02:14.257Z",
+   "assignees": [
+    "Pranshu Lakhotia",
+    "Sujal Aggarwal"
+   ],
+   "customFields": {
+    "Book id": "slice.legal-repository-field-edit-edge"
+   }
+  },
+  {
+   "key": "LB-745",
+   "title": "Repository details | Custom fields | Document details page › a date value | Legal users can correct a document's custom field values",
+   "status": "In QA",
+   "updatedAt": "2026-11-14T20:02:14.240Z",
+   "assignees": [
+    "Pranshu Lakhotia",
+    "Sujal Aggarwal"
+   ],
+   "customFields": {
+    "Book id": "slice.legal-repository-field-edit"
+   }
+  },
+  {
+   "key": "LB-743",
+   "title": "Repository download and delete | Download zip | Repository list › Download ZIP | Files in a downloaded .zip never share a name",
+   "status": "In QA",
+   "updatedAt": "2026-11-15T01:42:48.819Z",
+   "assignees": [
+    "Pranshu Lakhotia",
+    "Sujal Aggarwal"
+   ],
+   "customFields": {
+    "Book id": "slice.legal-repository-document-download-group-edge"
+   }
+  },
+  {
+   "key": "LB-742",
+   "title": "Repository download and delete | Download zip | Repository list › ⋯ | Legal users can download a whole group of documents as one .zip",
+   "status": "In QA",
+   "updatedAt": "2026-11-15T01:42:48.802Z",
+   "assignees": [
+    "Pranshu Lakhotia",
+    "Sujal Aggarwal"
+   ],
+   "customFields": {
+    "Book id": "slice.legal-repository-document-download-group"
+   }
+  },
+  {
+   "key": "LB-741",
+   "title": "Repository download and delete | Download | Repository list › Download | Legal users can download a Repository document in its stored format",
+   "status": "In QA",
+   "updatedAt": "2026-11-15T01:42:48.787Z",
+   "assignees": [
+    "Pranshu Lakhotia",
+    "Sujal Aggarwal"
+   ],
+   "customFields": {
+    "Book id": "slice.legal-repository-document-download"
+   }
+  },
+  {
+   "key": "LB-740",
+   "title": "Repository download and delete | Delete | Delete dialog › Delete | A Repository document still being imported cannot be deleted",
+   "status": "In QA",
+   "updatedAt": "2026-11-15T01:42:48.771Z",
+   "assignees": [
+    "Pranshu Lakhotia",
+    "Sujal Aggarwal"
+   ],
+   "customFields": {
+    "Book id": "slice.legal-repository-document-delete-edge"
+   }
+  },
+  {
+   "key": "LB-739",
+   "title": "Repository download and delete | Delete | The deleted message with Undo › Undo | Legal users can delete a Repository document, with Undo",
+   "status": "In QA",
+   "updatedAt": "2026-11-15T01:42:48.750Z",
+   "assignees": [
+    "Pranshu Lakhotia",
+    "Sujal Aggarwal"
+   ],
+   "customFields": {
+    "Book id": "slice.legal-repository-document-delete"
+   }
+  },
+  {
+   "key": "LB-738",
+   "title": "Repository add | Upload files | Upload menu › Upload Files | A second upload while one is running becomes a batch of its own",
+   "status": "In QA",
+   "updatedAt": "2026-11-14T20:02:14.188Z",
+   "assignees": [
+    "Pranshu Lakhotia",
+    "Sujal Aggarwal"
+   ],
+   "customFields": {
+    "Book id": "slice.legal-repository-import-add-from-device-edge"
+   }
+  },
+  {
+   "key": "LB-737",
+   "title": "Repository add | Upload files | Repository list › Upload | Legal users can upload signed files from their computer",
+   "status": "In QA",
+   "updatedAt": "2026-11-14T20:02:14.173Z",
+   "assignees": [
+    "Pranshu Lakhotia",
+    "Sujal Aggarwal"
+   ],
+   "customFields": {
+    "Book id": "slice.legal-repository-import-add-from-device"
+   }
+  },
+  {
+   "key": "LB-736",
+   "title": "Repository add | Signed in clavia | A document signed by all in DocuSign lands in the Repository once",
+   "status": "In QA",
+   "updatedAt": "2026-11-17T09:29:16.299Z",
+   "assignees": [
+    "Sujal Aggarwal"
+   ],
+   "customFields": {
+    "Book id": "slice.legal-repository-import-add-signed-in-clavia"
+   }
+  },
+  {
+   "key": "LB-735",
+   "title": "Repository add | Progress | Upload progress card › Close | Legal users can hide the upload card while imports go on",
+   "status": "In QA",
+   "updatedAt": "2026-11-14T20:02:14.157Z",
+   "assignees": [
+    "Pranshu Lakhotia",
+    "Sujal Aggarwal"
+   ],
+   "customFields": {
+    "Book id": "slice.repository-upload-progress-close"
+   }
+  },
+  {
+   "key": "LB-734",
+   "title": "Repository add | Extraction | A duplicate document gets its number once and keeps it",
+   "status": "In QA",
+   "updatedAt": "2026-11-14T20:24:49.693Z",
+   "assignees": [
+    "Pranshu Lakhotia",
+    "Sujal Aggarwal"
+   ],
+   "customFields": {
+    "Book id": "slice.legal-repository-document-add-edge"
+   }
+  },
+  {
+   "key": "LB-733",
+   "title": "Repository add | Extraction | A file that passes every check becomes one Repository document",
+   "status": "In QA",
+   "updatedAt": "2026-11-14T20:24:49.714Z",
+   "assignees": [
+    "Pranshu Lakhotia",
+    "Sujal Aggarwal"
+   ],
+   "customFields": {
+    "Book id": "slice.legal-repository-document-add"
+   }
+  },
+  {
+   "key": "LB-732",
+   "title": "Repository add | Checks | Only files signed by all that can be read join the Repository",
+   "status": "In QA",
+   "updatedAt": "2026-11-15T18:58:24.254Z",
+   "assignees": [
+    "Pranshu Lakhotia",
+    "Sujal Aggarwal"
+   ],
+   "customFields": {
+    "Book id": "slice.legal-repository-import-check"
+   }
+  },
+  {
+   "key": "LB-731",
+   "title": "Repository add | Add from drive | Microsoft's SharePoint picker › the picker's own confirm button | A picked file that cannot be copied in shows as Not added",
+   "status": "In QA",
+   "updatedAt": "2026-11-16T16:22:14.321Z",
+   "assignees": [
+    "Pranshu Lakhotia",
+    "Sujal Aggarwal"
+   ],
+   "customFields": {
+    "Book id": "slice.legal-repository-import-add-from-connection-edge"
+   }
+  },
+  {
+   "key": "LB-729",
+   "title": "Repository download and delete",
+   "status": "In QA",
+   "updatedAt": "2026-11-15T01:42:48.835Z",
+   "assignees": [
+    "Pranshu Lakhotia",
+    "Sujal Aggarwal"
+   ],
+   "customFields": {
+    "Book id": "feat.repository-download-and-delete"
+   }
+  },
+  {
+   "key": "LB-728",
+   "title": "Repository details",
+   "status": "In QA",
+   "updatedAt": "2026-11-14T20:02:14.223Z",
+   "assignees": [
+    "Pranshu Lakhotia",
+    "Sujal Aggarwal"
+   ],
+   "customFields": {
+    "Book id": "feat.repository-details"
+   }
+  },
+  {
+   "key": "LB-726",
+   "title": "Repository list | Table | Repository list › Repository list | Legal users see Repository documents in a table and open their details",
+   "status": "In QA",
+   "updatedAt": "2026-11-14T20:24:49.678Z",
+   "assignees": [
+    "Pranshu Lakhotia",
+    "Sujal Aggarwal"
+   ],
+   "customFields": {
+    "Book id": "slice.legal-repository-list-table"
+   }
+  },
+  {
+   "key": "LB-725",
+   "title": "Repository list | Sort | Repository list › a column heading: Name | Legal users can sort Repository documents by any column",
+   "status": "In QA",
+   "updatedAt": "2026-11-14T06:32:40.995Z",
+   "assignees": [
+    "Pranshu Lakhotia",
+    "Sujal Aggarwal"
+   ],
+   "customFields": {
+    "Book id": "slice.repository-list-column-sort"
+   }
+  },
+  {
+   "key": "LB-724",
+   "title": "Repository list | Search | Repository list › Search documents | Legal users can search Repository documents by name or counterparty",
+   "status": "In QA",
+   "updatedAt": "2026-11-14T06:32:40.640Z",
+   "assignees": [
+    "Pranshu Lakhotia",
+    "Sujal Aggarwal"
+   ],
+   "customFields": {
+    "Book id": "slice.repository-list-search"
+   }
+  },
+  {
+   "key": "LB-723",
+   "title": "Repository list | Same as intake | Repository list | The Repository list loads more documents as Legal users scroll",
+   "status": "In QA",
+   "updatedAt": "2026-11-14T06:32:40.306Z",
+   "assignees": [
+    "Pranshu Lakhotia",
+    "Sujal Aggarwal"
+   ],
+   "customFields": {
+    "Book id": "slice.repository-list-list-end"
+   }
+  },
+  {
+   "key": "LB-722",
+   "title": "Repository list | Group | Repository list › Counterparty | Legal users can group Repository documents by counterparty or type",
+   "status": "In QA",
+   "updatedAt": "2026-11-14T06:32:39.989Z",
+   "assignees": [
+    "Pranshu Lakhotia",
+    "Sujal Aggarwal"
+   ],
+   "customFields": {
+    "Book id": "slice.legal-repository-list-group"
+   }
+  },
+  {
+   "key": "LB-721",
+   "title": "Repository list | Filters | Repository list › Clear filters | Legal users can filter Repository documents by counterparty or type",
+   "status": "In QA",
+   "updatedAt": "2026-11-14T06:32:39.704Z",
+   "assignees": [
+    "Pranshu Lakhotia",
+    "Sujal Aggarwal"
+   ],
+   "customFields": {
+    "Book id": "slice.repository-list-filters"
+   }
+  },
+  {
+   "key": "LB-720",
+   "title": "Repository list | End date range | End date custom range calendar › a day of the month | Legal users can filter Repository documents by end date range",
+   "status": "In QA",
+   "updatedAt": "2026-11-14T06:32:39.334Z",
+   "assignees": [
+    "Pranshu Lakhotia",
+    "Sujal Aggarwal"
+   ],
+   "customFields": {
+    "Book id": "slice.legal-repository-list-end-date-range"
+   }
+  },
+  {
+   "key": "LB-719",
+   "title": "Repository list | Empty states | Repository list › Clear filters | When no Repository document matches, Legal users can clear filters",
+   "status": "In QA",
+   "updatedAt": "2026-11-14T06:32:39.016Z",
+   "assignees": [
+    "Pranshu Lakhotia",
+    "Sujal Aggarwal"
+   ],
+   "customFields": {
+    "Book id": "slice.repository-list-empty-clear-filters"
+   }
+  },
+  {
+   "key": "LB-718",
+   "title": "Repository list | Count | Repository list › All N | Legal users can clear every Repository filter with the All N count",
+   "status": "In QA",
+   "updatedAt": "2026-11-14T06:32:38.664Z",
+   "assignees": [
+    "Pranshu Lakhotia",
+    "Sujal Aggarwal"
+   ],
+   "customFields": {
+    "Book id": "slice.legal-repository-list-count"
+   }
+  },
+  {
+   "key": "LB-717",
+   "title": "Repository list",
+   "status": "In QA",
+   "updatedAt": "2026-11-14T20:24:49.663Z",
+   "assignees": [
+    "Pranshu Lakhotia",
+    "Sujal Aggarwal"
+   ],
+   "customFields": {
+    "Book id": "feat.repository-list"
+   }
+  },
+  {
+   "key": "LB-704",
+   "title": "Where is a not added file's line kept, and for how long?",
+   "status": "In QA",
+   "updatedAt": "2026-11-14T20:24:49.539Z",
+   "assignees": [
+    "Pranshu Lakhotia"
+   ],
+   "customFields": {
+    "Book id": "q.legal-repository-import-where-a-not-added-line-is-held"
+   }
+  },
+  {
+   "key": "LB-703",
+   "title": "Which AI service may read signed contracts, and may it keep them?",
+   "status": "In QA",
+   "updatedAt": "2026-11-14T20:24:49.523Z",
+   "assignees": [
+    "Pranshu Lakhotia"
+   ],
+   "customFields": {
+    "Book id": "q.legal-repository-import-what-the-ai-keeps"
+   }
+  },
+  {
+   "key": "LB-702",
+   "title": "Is a new file its own record until it passes the checks?",
+   "status": "In QA",
+   "updatedAt": "2026-11-14T20:24:49.507Z",
+   "assignees": [
+    "Pranshu Lakhotia"
+   ],
+   "customFields": {
+    "Book id": "q.legal-repository-import-is-its-own-record"
+   }
+  },
+  {
+   "key": "LB-701",
+   "title": "How do we stop papers for a deleted request from arriving?",
+   "status": "In QA",
+   "updatedAt": "2026-11-14T20:24:49.492Z",
+   "assignees": [
+    "Pranshu Lakhotia"
+   ],
+   "customFields": {
+    "Book id": "q.legal-repository-import-clavia-request-gone"
+   }
+  },
+  {
+   "key": "LB-700",
+   "title": "How do we know a signed document was already brought in?",
+   "status": "In QA",
+   "updatedAt": "2026-11-14T20:24:49.475Z",
+   "assignees": [
+    "Pranshu Lakhotia"
+   ],
+   "customFields": {
+    "Book id": "q.legal-repository-import-clavia-repeat-fetch"
+   }
+  },
+  {
+   "key": "LB-699",
+   "title": "How do we prove a signing message really came from DocuSign?",
+   "status": "In QA",
+   "updatedAt": "2026-11-14T20:24:49.456Z",
+   "assignees": [
+    "Pranshu Lakhotia"
+   ],
+   "customFields": {
+    "Book id": "q.legal-repository-import-clavia-event-is-proven"
+   }
+  },
+  {
+   "key": "LB-698",
+   "title": "What do we keep after a signed document is deleted or erased?",
+   "status": "In QA",
+   "updatedAt": "2026-11-14T20:24:49.441Z",
+   "assignees": [
+    "Pranshu Lakhotia"
+   ],
+   "customFields": {
+    "Book id": "q.legal-repository-import-clavia-after-delete"
+   }
+  },
+  {
+   "key": "LB-697",
+   "title": "What happens to a file when one of its checks fails?",
+   "status": "In QA",
+   "updatedAt": "2026-11-14T20:24:49.423Z",
+   "assignees": [
+    "Pranshu Lakhotia"
+   ],
+   "customFields": {
+    "Book id": "q.legal-repository-import-a-step-fails"
+   }
+  },
+  {
+   "key": "LB-695",
+   "title": "How close must an edited field stay to keep its highlight?",
+   "status": "In QA",
+   "updatedAt": "2026-11-14T20:24:49.408Z",
+   "assignees": [
+    "Pranshu Lakhotia"
+   ],
+   "customFields": {
+    "Book id": "q.legal-repository-field-how-close-an-edit-is"
+   }
+  },
+  {
+   "key": "LB-694",
+   "title": "Can a field value be saved without Last updated changing?",
+   "status": "In QA",
+   "updatedAt": "2026-11-14T20:24:49.392Z",
+   "assignees": [
+    "Pranshu Lakhotia"
+   ],
+   "customFields": {
+    "Book id": "q.legal-repository-field-edit-half-saved"
+   }
+  },
+  {
+   "key": "LB-693",
+   "title": "How does Download ZIP handle a group with hundreds of documents?",
+   "status": "In QA",
+   "updatedAt": "2026-11-14T20:24:49.376Z",
+   "assignees": [
+    "Pranshu Lakhotia"
+   ],
+   "customFields": {
+    "Book id": "q.legal-repository-document-zip-reads-the-whole-group"
+   }
+  },
+  {
+   "key": "LB-692",
+   "title": "Where are the Repository's signed files stored?",
+   "status": "In QA",
+   "updatedAt": "2026-11-14T20:24:49.357Z",
+   "assignees": [
+    "Pranshu Lakhotia"
+   ],
+   "customFields": {
+    "Book id": "q.legal-repository-document-where-files-are-stored"
+   }
+  },
+  {
+   "key": "LB-691",
+   "title": "How do we save the start of the 24-hour wait before the erase?",
+   "status": "In QA",
+   "updatedAt": "2026-11-14T20:24:49.341Z",
+   "assignees": [
+    "Pranshu Lakhotia"
+   ],
+   "customFields": {
+    "Book id": "q.legal-repository-document-when-the-24-hours-start"
+   }
+  },
+  {
+   "key": "LB-690",
+   "title": "How do two copies added at once never get the same name?",
+   "status": "In QA",
+   "updatedAt": "2026-11-14T20:24:49.325Z",
+   "assignees": [
+    "Pranshu Lakhotia"
+   ],
+   "customFields": {
+    "Book id": "q.legal-repository-document-two-duplicates-at-the-same-moment"
+   }
+  },
+  {
+   "key": "LB-689",
+   "title": "How does the server keep documents to Legal roles only?",
+   "status": "In QA",
+   "updatedAt": "2026-11-17T06:05:57.461Z",
+   "assignees": [
+    "Pranshu Lakhotia"
+   ],
+   "customFields": {
+    "Book id": "q.legal-repository-document-reads-are-gated"
+   }
+  },
+  {
+   "key": "LB-688",
+   "title": "Does each Repository document have its own web address?",
+   "status": "In QA",
+   "updatedAt": "2026-11-14T20:24:49.310Z",
+   "assignees": [
+    "Pranshu Lakhotia"
+   ],
+   "customFields": {
+    "Book id": "q.legal-repository-document-its-own-address"
+   }
+  },
+  {
+   "key": "LB-687",
+   "title": "What happens when the 7-year erase stops part way?",
+   "status": "In QA",
+   "updatedAt": "2026-11-14T20:24:49.296Z",
+   "assignees": [
+    "Pranshu Lakhotia"
+   ],
+   "customFields": {
+    "Book id": "q.legal-repository-document-erase-stops-part-way"
+   }
+  },
+  {
+   "key": "LB-686",
+   "title": "How often does the 7-year erase run?",
+   "status": "In QA",
+   "updatedAt": "2026-11-14T20:24:49.281Z",
+   "assignees": [
+    "Pranshu Lakhotia"
+   ],
+   "customFields": {
+    "Book id": "q.legal-repository-document-erase-how-often"
+   }
+  },
+  {
+   "key": "LB-685",
+   "title": "What happens to a download when the 7-year erase removes its document?",
+   "status": "In QA",
+   "updatedAt": "2026-11-14T20:24:49.265Z",
+   "assignees": [
+    "Pranshu Lakhotia"
+   ],
+   "customFields": {
+    "Book id": "q.legal-repository-document-erase-during-a-download"
+   }
+  },
+  {
+   "key": "LB-684",
+   "title": "When is a deleted document really removed if the browser crashes?",
+   "status": "In QA",
+   "updatedAt": "2026-11-14T20:24:49.250Z",
+   "assignees": [
+    "Pranshu Lakhotia"
+   ],
+   "customFields": {
+    "Book id": "q.legal-repository-document-delete-when-the-browser-is-cut-off"
+   }
+  },
+  {
+   "key": "LB-683",
+   "title": "What is left when deleting a document fails half way?",
+   "status": "In QA",
+   "updatedAt": "2026-11-14T20:24:49.232Z",
+   "assignees": [
+    "Pranshu Lakhotia"
+   ],
+   "customFields": {
+    "Book id": "q.legal-repository-document-delete-stops-part-way"
+   }
+  },
+  {
+   "key": "LB-682",
+   "title": "How close must two company names be to count as one?",
+   "status": "In QA",
+   "updatedAt": "2026-11-14T20:24:49.216Z",
+   "assignees": [
+    "Pranshu Lakhotia"
+   ],
+   "customFields": {
+    "Book id": "q.legal-repository-document-counterparty-fuzzy-score"
+   }
+  },
+  {
+   "key": "LB-681",
+   "title": "How many names does the Counterparty list load at once?",
+   "status": "In QA",
+   "updatedAt": "2026-11-14T20:24:49.202Z",
+   "assignees": [
+    "Pranshu Lakhotia"
+   ],
+   "customFields": {
+    "Book id": "q.legal-repository-document-counterparty-dropdown-read-cap"
+   }
+  },
+  {
+   "key": "LB-680",
+   "title": "What is left when adding a document fails half way?",
+   "status": "In QA",
+   "updatedAt": "2026-11-14T20:24:49.186Z",
+   "assignees": [
+    "Pranshu Lakhotia"
+   ],
+   "customFields": {
+    "Book id": "q.legal-repository-document-add-is-all-or-nothing"
+   }
+  },
+  {
+   "key": "LB-679",
+   "title": "What is the Signed date of a document signed in Clavia?",
+   "status": "In QA",
+   "updatedAt": "2026-11-14T20:24:49.171Z",
+   "assignees": [
+    "Pranshu Lakhotia"
+   ],
+   "customFields": {
+    "Book id": "q.legal-repository-document-a-clavia-documents-signed-date"
+   }
+  },
+  {
+   "key": "LB-667",
+   "title": "Two near-same company names saved at once: how many are kept?",
+   "status": "In QA",
+   "updatedAt": "2026-11-14T20:24:49.155Z",
+   "assignees": [
+    "Pranshu Lakhotia"
+   ],
+   "customFields": {
+    "Book id": "q.legal-counterparty-name-add-two-at-once"
+   }
+  },
+  {
+   "key": "LB-666",
+   "title": "What happens when saving a new company name to the list fails?",
+   "status": "In QA",
+   "updatedAt": "2026-11-14T20:24:49.138Z",
+   "assignees": [
+    "Pranshu Lakhotia"
+   ],
+   "customFields": {
+    "Book id": "q.legal-counterparty-name-add-fails"
+   }
+  },
+  {
+   "key": "LB-605",
+   "title": "Document review runs on the default AI model, not the chosen one",
+   "status": "In QA",
+   "updatedAt": "2026-11-14T20:24:49.734Z",
+   "assignees": [
+    "Pranshu Lakhotia",
+    "Naman Kumar",
+    "Sujal Aggarwal"
+   ],
+   "customFields": {
+    "Book id": "legal-document.run-playbook"
+   }
+  },
+  {
+   "key": "LB-461",
+   "title": "Ask Clavia in the chat to edit a document",
+   "status": "In QA",
+   "updatedAt": "2026-11-10T05:00:03.698Z",
+   "assignees": [
+    "Vinay Khatri"
+   ],
+   "customFields": {
+    "Book id": "legal-document.propose-edits-by-chat"
+   }
+  },
+  {
+   "key": "LB-451",
+   "title": "Intake | Document Inline Edit handle",
+   "status": "In QA",
+   "updatedAt": "2026-11-17T14:43:29.837Z",
+   "assignees": [
+    "Vinay Khatri"
+   ],
+   "customFields": {}
+  },
+  {
+   "key": "LB-344",
+   "title": "The requester view shows errors, not an empty list",
+   "status": "In QA",
+   "updatedAt": "2026-11-03T06:35:38.454Z",
+   "assignees": [
+    "Vinay Khatri"
+   ],
+   "customFields": {
+    "Book id": "legal-request"
+   }
+  },
+  {
+   "key": "LB-343",
+   "title": "The requester view says who is working on a request, Clavia too",
+   "status": "In QA",
+   "updatedAt": "2026-11-03T07:00:02.064Z",
+   "assignees": [
+    "Vinay Khatri"
+   ],
+   "customFields": {
+    "Book id": "legal-request"
+   }
+  },
+  {
+   "key": "LB-342",
+   "title": "The request page shows errors, not an empty documents tab",
+   "status": "In QA",
+   "updatedAt": "2026-11-03T06:35:38.440Z",
+   "assignees": [
+    "Vinay Khatri"
+   ],
+   "customFields": {
+    "Book id": "legal-document.add; legal-request"
+   }
+  },
+  {
+   "key": "LB-341",
+   "title": "Comments on a Playbook show an error on a failed read, not old threads",
+   "status": "In QA",
+   "updatedAt": "2026-11-10T08:48:37.945Z",
+   "assignees": [
+    "Sujal Aggarwal"
+   ],
+   "customFields": {
+    "Book id": "legal-comment"
+   }
+  },
+  {
+   "key": "LB-338",
+   "title": "Submit with AI saves only real fields, and its agent is saved",
+   "status": "In QA",
+   "updatedAt": "2026-11-11T06:24:48.596Z",
+   "assignees": [
+    "Vinay Khatri"
+   ],
+   "customFields": {
+    "Book id": "legal-request.legal-intake-update-draft"
+   }
+  },
+  {
+   "key": "LB-337",
+   "title": "A request keeps one list of the people who follow it",
+   "status": "In QA",
+   "updatedAt": "2026-11-10T19:26:32.123Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "legal-request.r.a-follower-is-a-stakeholder-and-one-list-carries-both"
+   }
+  },
+  {
+   "key": "LB-336",
+   "title": "Settle how a request is deleted, and who may do it",
+   "status": "In QA",
+   "updatedAt": "2026-11-18T07:15:00.362Z",
+   "assignees": [
+    "Vinay Khatri"
+   ],
+   "customFields": {
+    "Book id": "legal-request.delete"
+   }
+  },
+  {
+   "key": "LB-332",
+   "title": "A document that stopped syncing with Word says so, with Reconnect",
+   "status": "In QA",
+   "updatedAt": "2026-11-23T14:31:41.026Z",
+   "assignees": [
+    "Pranshu Lakhotia",
+    "Harshal Baban Kotti",
+    "Naman Kumar"
+   ],
+   "customFields": {
+    "Book id": "legal-document.reconnect-editor"
+   }
+  },
+  {
+   "key": "LB-331",
+   "title": "A Word edit brought back records who last edited it",
+   "status": "In QA",
+   "updatedAt": "2026-11-11T08:45:26.860Z",
+   "assignees": [
+    "Harshal Baban Kotti",
+    "Naman Kumar"
+   ],
+   "customFields": {
+    "Book id": "legal-document.reclaim-as-version; legal-document"
+   }
+  },
+  {
+   "key": "LB-330",
+   "title": "A Word download holds only comments the person may read",
+   "status": "In QA",
+   "updatedAt": "2026-11-03T20:11:30.554Z",
+   "assignees": [
+    "Naman Kumar"
+   ],
+   "customFields": {
+    "Book id": "legal-document.download.r.the-copy-holds-only-threads-the-person-may-read"
+   }
+  },
+  {
+   "key": "LB-329",
+   "title": "Deleting a document asks first, then removes it and its versions",
+   "status": "In QA",
+   "updatedAt": "2026-11-04T09:57:08.755Z",
+   "assignees": [
+    "Vinay Khatri",
+    "Harshal Baban Kotti",
+    "Naman Kumar"
+   ],
+   "customFields": {
+    "Book id": "legal-document.delete.r.the-decided-rule-is-permanent-not-this"
+   }
+  },
+  {
+   "key": "LB-328",
+   "title": "The contract page shows the whole request thread, not only 50 lines",
+   "status": "In QA",
+   "updatedAt": "2026-11-03T07:00:02.048Z",
+   "assignees": [
+    "Vinay Khatri"
+   ],
+   "customFields": {
+    "Book id": "legal-activity.r.the-thread-must-page-to-its-end"
+   }
+  },
+  {
+   "key": "LB-327",
+   "title": "The person who asked sees when their request changes status",
+   "status": "In QA",
+   "updatedAt": "2026-11-04T10:10:15.729Z",
+   "assignees": [
+    "Pranshu Lakhotia",
+    "Naman Kumar"
+   ],
+   "customFields": {
+    "Book id": "legal-activity.r.a-status-row-reaches-the-requester-and-a-note-does-not"
+   }
+  },
+  {
+   "key": "LB-326",
+   "title": "A person named on a request sees that line, and can reply to it",
+   "status": "In QA",
+   "updatedAt": "2026-11-10T20:39:38.170Z",
+   "assignees": [
+    "Harshal Baban Kotti",
+    "Pranshu Lakhotia",
+    "Naman Kumar"
+   ],
+   "customFields": {
+    "Book id": "legal-activity.r.the-messages-column-shows-a-non-legal-reader-their-tags"
+   }
+  },
+  {
+   "key": "LB-325",
+   "title": "People named in a note are stored as people, and as personal data",
+   "status": "In QA",
+   "updatedAt": "2026-11-25T06:47:41.295Z",
+   "assignees": [
+    "Vinay Khatri"
+   ],
+   "customFields": {
+    "Book id": "legal-activity"
+   }
+  },
+  {
+   "key": "LB-324",
+   "title": "Mark as Completed uses the right word, and every change shows",
+   "status": "In QA",
+   "updatedAt": "2026-11-03T07:00:02.079Z",
+   "assignees": [
+    "Vinay Khatri"
+   ],
+   "customFields": {
+    "Book id": "legal-activity.legal-intake-update-field.r.most-changes-write-their-own-activity-line; legal-activity.legal-intake-update-field"
+   }
+  },
+  {
+   "key": "LB-323",
+   "title": "Decide what to do with the old run that wipes words from done requests",
+   "status": "Canceled",
+   "updatedAt": "2026-11-20T09:43:14.124Z",
+   "assignees": [
+    "Vinay Khatri"
+   ],
+   "customFields": {
+    "Book id": "legal-activity"
+   }
+  },
+  {
+   "key": "LB-322",
+   "title": "Decide what to do with the DocuSign run nothing starts",
+   "status": "In QA",
+   "updatedAt": "2026-11-10T16:25:07.921Z",
+   "assignees": [
+    "Harshal Baban Kotti"
+   ],
+   "customFields": {
+    "Book id": "legal-activity"
+   }
+  },
+  {
+   "key": "LB-321",
+   "title": "Adding to the deal team keeps the role, and works for every lawyer",
+   "status": "In QA",
+   "updatedAt": "2026-11-23T15:02:17.880Z",
+   "assignees": [
+    "Vinay Khatri",
+    "Naman Kumar"
+   ],
+   "customFields": {
+    "Book id": "legal-activity.legal-intake-change-deal-team.r.records-the-person-their-title-and-side; legal-activity.legal-intake-change-deal-team.r.add-a-known-user-once"
+   }
+  },
+  {
+   "key": "LB-320",
+   "title": "Only people on a request can post on it, and the reply message is true",
+   "status": "In QA",
+   "updatedAt": "2026-11-03T07:02:14.680Z",
+   "assignees": [
+    "Vinay Khatri"
+   ],
+   "customFields": {
+    "Book id": "legal-activity.legal-intake-add-note.r.only-people-on-the-request-may-post"
+   }
+  },
+  {
+   "key": "LB-311",
+   "title": "Every editor finds the same Playbook chat, on any device",
+   "status": "In QA",
+   "updatedAt": "2026-11-03T05:04:22.985Z",
+   "assignees": [
+    "Sujal Aggarwal"
+   ],
+   "customFields": {
+    "Book id": "obj-lb-playbook.save-chat-id"
+   }
+  },
+  {
+   "key": "LB-310",
+   "title": "A Playbook name saves on the server, and an empty name is not saved",
+   "status": "In QA",
+   "updatedAt": "2026-11-03T05:04:22.916Z",
+   "assignees": [
+    "Sujal Aggarwal"
+   ],
+   "customFields": {
+    "Book id": "obj-lb-playbook.rename; obj-lb-playbook.rename.r.a-blank-name"
+   }
+  },
+  {
+   "key": "LB-309",
+   "title": "The list row menu holds only Copy Link and Download",
+   "status": "In QA",
+   "updatedAt": "2026-11-03T05:04:22.859Z",
+   "assignees": [
+    "Sujal Aggarwal"
+   ],
+   "customFields": {
+    "Book id": "obj-lb-playbook.r.the-list-row-menu-holds-copy-link-and-download"
+   }
+  },
+  {
+   "key": "LB-308",
+   "title": "The Playbooks list shows the real error and true clause counts",
+   "status": "In QA",
+   "updatedAt": "2026-11-03T05:04:22.758Z",
+   "assignees": [
+    "Sujal Aggarwal"
+   ],
+   "customFields": {
+    "Book id": "obj-lb-playbook.r.the-list-figures"
+   }
+  },
+  {
+   "key": "LB-307",
+   "title": "Add Restore version to the title menu, with the decided checks",
+   "status": "In QA",
+   "updatedAt": "2026-11-03T05:04:22.638Z",
+   "assignees": [
+    "Sujal Aggarwal"
+   ],
+   "customFields": {
+    "Book id": "obj-lb-playbook.lb-playbook-restore-version.r.owners-and-editors-restore; obj-lb-playbook.lb-playbook-restore-version; obj-lb-playbook.lb-playbook-restore-version.r.a-clause-a-review-cites-is-removed-too; obj-lb-playbook.lb-playbook-restore-version.r.an-archived-playbook-is-not-restored"
+   }
+  },
+  {
+   "key": "LB-306",
+   "title": "Any editor can bring agent changes into a Playbook, with the checks",
+   "status": "In QA",
+   "updatedAt": "2026-11-03T05:04:22.467Z",
+   "assignees": [
+    "Sujal Aggarwal"
+   ],
+   "customFields": {
+    "Book id": "obj-lb-playbook.lb-playbook-import-from-eb.r.any-editor-imports-into-the-playbook; obj-lb-playbook.lb-playbook-import-from-eb.r.a-taken-live-name-is-not-brought-in; obj-lb-playbook.lb-playbook-import-from-eb.r.an-archived-playbook-takes-no-import; obj-lb-playbook.lb-playbook-import-from-eb.r.clauses-the-agent-dropped-are-removed"
+   }
+  },
+  {
+   "key": "LB-304",
+   "title": "A restored Playbook goes to drafts, and the page tells the truth",
+   "status": "In QA",
+   "updatedAt": "2026-11-03T05:04:22.381Z",
+   "assignees": [
+    "Sujal Aggarwal"
+   ],
+   "customFields": {
+    "Book id": "obj-lb-playbook.lb-playbook-archive-unarchive.r.a-restored-playbook-comes-back-as-a-draft; obj-lb-playbook.lb-playbook-archive-unarchive.r.the-screen-reads-it-again-and-says-so"
+   }
+  },
+  {
+   "key": "LB-303",
+   "title": "Add Archive to the title menu, so reviews stop using a Playbook",
+   "status": "In QA",
+   "updatedAt": "2026-11-03T05:04:22.291Z",
+   "assignees": [
+    "Sujal Aggarwal"
+   ],
+   "customFields": {
+    "Book id": "obj-lb-playbook.lb-playbook-archive-archive; obj-lb-playbook.lb-playbook-archive-archive.r.archiving-an-archived-playbook"
+   }
+  },
+  {
+   "key": "LB-302",
+   "title": "The Playbook description saves on the server, for editors only",
+   "status": "In QA",
+   "updatedAt": "2026-11-03T05:04:22.253Z",
+   "assignees": [
+    "Sujal Aggarwal"
+   ],
+   "customFields": {
+    "Book id": "obj-lb-playbook.edit-description"
+   }
+  },
+  {
+   "key": "LB-301",
+   "title": "A real delete removes every clause and version, and keeps a record",
+   "status": "In QA",
+   "updatedAt": "2026-11-03T05:04:22.237Z",
+   "assignees": [
+    "Sujal Aggarwal"
+   ],
+   "customFields": {
+    "Book id": "obj-lb-playbook.lb-playbook-archive-delete.r.a-real-delete-writes-one-history-row; obj-lb-playbook.lb-playbook-archive-delete.r.a-real-delete-takes-clauses-and-versions"
+   }
+  },
+  {
+   "key": "LB-300",
+   "title": "Only the Legal team can create a Playbook, checked on the server",
+   "status": "In QA",
+   "updatedAt": "2026-11-03T05:04:22.219Z",
+   "assignees": [
+    "Sujal Aggarwal"
+   ],
+   "customFields": {
+    "Book id": "obj-lb-playbook.create"
+   }
+  },
+  {
+   "key": "LB-299",
+   "title": "Moving clauses is checked on the server: only editors may move",
+   "status": "In QA",
+   "updatedAt": "2026-11-03T05:04:22.201Z",
+   "assignees": [
+    "Sujal Aggarwal"
+   ],
+   "customFields": {
+    "Book id": "obj-lb-playbook-clause.reorder"
+   }
+  },
+  {
+   "key": "LB-298",
+   "title": "Section names save on the server, and a bad name goes back",
+   "status": "In QA",
+   "updatedAt": "2026-11-03T05:04:22.184Z",
+   "assignees": [
+    "Sujal Aggarwal"
+   ],
+   "customFields": {
+    "Book id": "obj-lb-playbook-clause.rename-section; obj-lb-playbook-clause.rename-section.r.a-blank-or-taken-name-is-not-saved"
+   }
+  },
+  {
+   "key": "LB-297",
+   "title": "Deleting a clause asks first and is checked on the server",
+   "status": "In QA",
+   "updatedAt": "2026-11-03T05:04:22.165Z",
+   "assignees": [
+    "Sujal Aggarwal"
+   ],
+   "customFields": {
+    "Book id": "obj-lb-playbook-clause.remove; obj-lb-playbook-clause.remove.r.a-clause-delete-asks-first"
+   }
+  },
+  {
+   "key": "LB-296",
+   "title": "Clause edits are checked on the server: only editors may save",
+   "status": "In QA",
+   "updatedAt": "2026-11-03T05:04:22.142Z",
+   "assignees": [
+    "Sujal Aggarwal"
+   ],
+   "customFields": {
+    "Book id": "obj-lb-playbook-clause.edit"
+   }
+  },
+  {
+   "key": "LB-295",
+   "title": "Adding a clause is checked on the server: only editors may add",
+   "status": "In QA",
+   "updatedAt": "2026-11-03T05:04:22.124Z",
+   "assignees": [
+    "Sujal Aggarwal"
+   ],
+   "customFields": {
+    "Book id": "obj-lb-playbook-clause.add"
+   }
+  },
+  {
+   "key": "LB-294",
+   "title": "The owner or a Legal Admin can hand a Playbook to a new owner",
+   "status": "Canceled",
+   "updatedAt": "2026-11-04T17:47:53.021Z",
+   "assignees": [
+    "Sujal Aggarwal"
+   ],
+   "customFields": {
+    "Book id": "obj-lb-playbook.change-owner"
+   }
+  },
+  {
+   "key": "LB-293",
+   "title": "Saving the sheet changes only what the person edited",
+   "status": "In QA",
+   "updatedAt": "2026-11-03T05:04:22.108Z",
+   "assignees": [
+    "Sujal Aggarwal"
+   ],
+   "customFields": {
+    "Book id": "obj-lb-playbook.r.a-write-changes-only-what-was-edited"
+   }
+  },
+  {
+   "key": "LB-291",
+   "title": "A person with no name reads Unknown user on Playbooks; blank while loading, never a raw id",
+   "status": "In QA",
+   "updatedAt": "2026-11-03T06:11:35.391Z",
+   "assignees": [
+    "Sujal Aggarwal"
+   ],
+   "customFields": {
+    "Book id": "conv.deleted-link.r.a-gone-person-reads-deleted-user"
+   }
+  },
+  {
+   "key": "LB-227",
+   "title": "PM decisions needed before Word comment sync can finish: timing, SharePoint library access, Google Docs, download cleanup",
+   "status": "In QA",
+   "updatedAt": "2026-11-02T08:50:04.279Z",
+   "assignees": [
+    "Apoorva Ankit"
+   ],
+   "customFields": {
+    "Book id": "legal-comment.sync-comment; legal-document.open-in-editor"
+   }
+  },
+  {
+   "key": "LB-226",
+   "title": "Word comment sync tags lawyers as External, never pushes Clavia comments, skips permission checks and lets a document be signed while open in Word",
+   "status": "In QA",
+   "updatedAt": "2026-11-01T13:31:41.980Z",
+   "assignees": [
+    "Vinay Khatri"
+   ],
+   "customFields": {
+    "Book id": "legal-comment.sync-comment; legal-document.reclaim-as-version"
+   }
+  }
+ ]
+}

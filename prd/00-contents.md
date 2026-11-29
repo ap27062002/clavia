@@ -175,24 +175,47 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Clone a template into a new draft](part-3-templates/legal-template/clone.md) | legal-template.clone | action | draft | 8 | 0 | 1 |
 | [Add a template to the library](part-3-templates/legal-template/create.md) | legal-template.create | action | removed | 3 | 0 | 1 |
 | [Delete a template, after a dialog, with Undo](part-3-templates/legal-template/delete.md) | legal-template.delete | action | draft | 8 | 0 | 4 |
-| [Describe a template and let Clavia draft it](part-3-templates/legal-template/describe.md) | legal-template.describe | action | draft | 57 | 0 | 7 |
+| [Ask the questions a described template needs](part-3-templates/legal-template/describe-ask-the-questions.md) | legal-template.describe-ask-the-questions | action | draft | 6 | 0 | 0 |
+| [Choose what a described template is based on, and draft it](part-3-templates/legal-template/describe-base-and-draft.md) | legal-template.describe-base-and-draft | action | draft | 10 | 0 | 1 |
+| [Name a described template, and use the files attached to it](part-3-templates/legal-template/describe-name-and-use-files.md) | legal-template.describe-name-and-use-files | action | draft | 10 | 0 | 1 |
+| [Read a Describe ask: its kind, its language and its files](part-3-templates/legal-template/describe-read-the-ask.md) | legal-template.describe-read-the-ask | action | draft | 9 | 0 | 1 |
+| [Run Describe's six steps, and work out its case](part-3-templates/legal-template/describe-run-the-steps.md) | legal-template.describe-run-the-steps | action | draft | 7 | 0 | 1 |
+| [Use Describe's question sets, and what their answers set](part-3-templates/legal-template/describe-use-the-question-sets.md) | legal-template.describe-use-the-question-sets | action | draft | 7 | 0 | 0 |
+| [Describe a template and let Clavia draft it](part-3-templates/legal-template/describe.md) | legal-template.describe | action | removed | 0 | 0 | 0 |
 | [Download the filled document from Use Template](part-3-templates/legal-template/download-filled.md) | legal-template.download-filled | action | removed | 3 | 0 | 1 |
 | [Download a template as a .docx](part-3-templates/legal-template/download.md) | legal-template.download | action | draft | 6 | 0 | 1 |
-| [Change a template by asking Clavia in its conversation](part-3-templates/legal-template/edit-with-chat.md) | legal-template.edit-with-chat | action | draft | 34 | 0 | 6 |
-| [Extract a template from signed contracts](part-3-templates/legal-template/extract.md) | legal-template.extract | action | draft | 32 | 0 | 2 |
+| [Answer the other asks in a template's conversation](part-3-templates/legal-template/edit-with-chat-answer-other-asks.md) | legal-template.edit-with-chat-answer-other-asks | action | draft | 10 | 0 | 1 |
+| [Change a template's wording, fields or name by asking Clavia](part-3-templates/legal-template/edit-with-chat-change-wording-and-fields.md) | legal-template.edit-with-chat-change-wording-and-fields | action | draft | 10 | 0 | 0 |
+| [Land Clavia's change in the template beside the chat](part-3-templates/legal-template/edit-with-chat-land-the-change.md) | legal-template.edit-with-chat-land-the-change | action | draft | 11 | 0 | 3 |
+| [Change a template by asking Clavia in its conversation](part-3-templates/legal-template/edit-with-chat.md) | legal-template.edit-with-chat | action | removed | 0 | 0 | 0 |
+| [Build the extracted templates, and reply](part-3-templates/legal-template/extract-build-and-reply.md) | legal-template.extract-build-and-reply | action | draft | 7 | 0 | 0 |
+| [Check each signed contract before a template is built from it](part-3-templates/legal-template/extract-check-the-contracts.md) | legal-template.extract-check-the-contracts | action | draft | 10 | 0 | 1 |
+| [Group the contracts, and ask which wording to keep](part-3-templates/legal-template/extract-group-and-ask.md) | legal-template.extract-group-and-ask | action | draft | 8 | 0 | 0 |
+| [Extract a template from signed contracts](part-3-templates/legal-template/extract.md) | legal-template.extract | action | removed | 0 | 0 | 0 |
 | [Fill a template's fields with Clavia on Use Template](part-3-templates/legal-template/fill-with-clavia.md) | legal-template.fill-with-clavia | action | removed | 10 | 0 | 2 |
 | [Create a draft document from a template](part-3-templates/legal-template/make-a-draft.md) | legal-template.make-a-draft | action | removed | 8 | 0 | 2 |
 | [Open a template in Word](part-3-templates/legal-template/open-in-editor.md) | legal-template.open-in-editor | action | draft | 13 | 0 | 4 |
 | [Bring a closed Word session's changes into the draft](part-3-templates/legal-template/reclaim-into-the-draft.md) | legal-template.reclaim-into-the-draft | action | draft | 6 | 0 | 2 |
 | [Restore an older version into the draft](part-3-templates/legal-template/restore-a-version.md) | legal-template.restore-a-version | action | draft | 5 | 0 | 1 |
 | [Restore an archived template as a draft](part-3-templates/legal-template/restore.md) | legal-template.restore | action | draft | 3 | 0 | 0 |
-| [Rework a template in its conversation when the change is one of scope](part-3-templates/legal-template/rework-with-chat.md) | legal-template.rework-with-chat | action | draft | 20 | 0 | 1 |
+| [Rework what a kept template says: its clauses, its law, its side or its form](part-3-templates/legal-template/rework-change-what-it-says.md) | legal-template.rework-change-what-it-says | action | draft | 6 | 0 | 0 |
+| [Rework a kept template into variants, a companion, another country or another language](part-3-templates/legal-template/rework-make-variants-and-versions.md) | legal-template.rework-make-variants-and-versions | action | draft | 5 | 0 | 0 |
+| [Rework a template in its conversation when the change is one of scope](part-3-templates/legal-template/rework-with-chat.md) | legal-template.rework-with-chat | action | removed | 0 | 0 | 0 |
 | [Change a template's type, jurisdiction or language in Details](part-3-templates/legal-template/set-detail.md) | legal-template.set-detail | action | draft | 9 | 0 | 1 |
 | [Choose how a template's placeholders look](part-3-templates/legal-template/set-placeholder-style.md) | legal-template.set-placeholder-style | action | draft | 6 | 0 | 1 |
 | [Share a template as Editor or Commenter](part-3-templates/legal-template/share.md) | legal-template.share | action | draft | 13 | 0 | 6 |
+| [Start describing a template, and get one Draft back](part-3-templates/legal-template/start-describing.md) | legal-template.start-describing | action | draft | 8 | 0 | 3 |
+| [Send a change to a template in its conversation](part-3-templates/legal-template/start-editing-with-chat.md) | legal-template.start-editing-with-chat | action | draft | 3 | 0 | 2 |
+| [Start extracting a template from signed contracts](part-3-templates/legal-template/start-extracting.md) | legal-template.start-extracting | action | draft | 7 | 0 | 1 |
+| [Start a change of scope in a template's conversation](part-3-templates/legal-template/start-reworking-with-chat.md) | legal-template.start-reworking-with-chat | action | draft | 9 | 0 | 1 |
+| [Start uploading existing templates, kept as they are](part-3-templates/legal-template/start-uploading.md) | legal-template.start-uploading | action | draft | 9 | 0 | 0 |
 | [Take a new version of a kept template from an uploaded file or signed contracts](part-3-templates/legal-template/take-a-new-version-from-a-file.md) | legal-template.take-a-new-version-from-a-file | action | draft | 10 | 0 | 3 |
 | [Type into a template's wording, or rename it](part-3-templates/legal-template/update.md) | legal-template.update | action | draft | 18 | 0 | 7 |
-| [Upload existing templates and keep them as they are](part-3-templates/legal-template/upload.md) | legal-template.upload | action | draft | 34 | 0 | 2 |
+| [Build the uploaded templates, and reply](part-3-templates/legal-template/upload-build-and-reply.md) | legal-template.upload-build-and-reply | action | draft | 6 | 0 | 0 |
+| [Group uploaded files, name their templates, and follow the context note](part-3-templates/legal-template/upload-group-and-name.md) | legal-template.upload-group-and-name | action | draft | 8 | 0 | 2 |
+| [Read each uploaded template file as the kind of file it is](part-3-templates/legal-template/upload-read-template-files.md) | legal-template.upload-read-template-files | action | draft | 6 | 0 | 0 |
+| [Leave out, join or keep apart the uploaded files that are not one plain template](part-3-templates/legal-template/upload-sort-out-other-files.md) | legal-template.upload-sort-out-other-files | action | draft | 5 | 0 | 0 |
+| [Upload existing templates and keep them as they are](part-3-templates/legal-template/upload.md) | legal-template.upload | action | removed | 0 | 0 | 0 |
 | [Template comment thread](part-3-templates/legal-template-comment/00-about.md) | legal-template-comment | thing | draft | 7 | 0 | 3 |
 | [Start a comment thread on a template, on selected words or on the whole template](part-3-templates/legal-template-comment/add.md) | legal-template-comment.add | action | draft | 10 | 0 | 6 |
 | [Delete a comment thread on a template](part-3-templates/legal-template-comment/delete.md) | legal-template-comment.delete | action | draft | 4 | 0 | 2 |

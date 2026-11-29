@@ -8,6 +8,7 @@
 // the composer's place; while the card is up the dock marks the box `data-lb-asking`, the panel
 // shows again with the card in it, and the dock steps aside, as the composer would.
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { useCopilotActions, useCopilotStatus } from '@unifyapps/app-builder-sdk/copilot'
 import { CLAVIA_AGENT_ID } from '@/clavia/assistant/agent'
 import { ClaviaQuill } from '@/clavia/Quill'
@@ -15,6 +16,7 @@ import Composer from '@/clavia/chat/Composer'
 import { FILES_ONLY_TEXT, hasNoWords } from '@/data/composerAttachments'
 import { dockInsets } from '@/clavia/chat/dockInsets'
 import { CONVERSATION_PLACEHOLDER, dockPlaceholder, hasStarted, showsOpening } from '@/clavia/chat/chatStart'
+import { describeFromNewChat } from '@/clavia/templates/chat/templateChat'
 
 /** The copilot's message column (760px at most): Clavia's replies first, else any message. */
 const COLUMN = '[class*="max-w-[var(--copilot-chat-message-max-width)]"]'
@@ -147,6 +149,7 @@ export default function CopilotDock({
 }) {
   const { sendMessage, stopResponse } = useCopilotActions()
   const { isGenerating, chatId } = useCopilotStatus()
+  const navigate = useNavigate()
   const dock = useRef<HTMLDivElement>(null)
   // the copilot's clarification card takes the composer's place
   const [asked, setAsked] = useState(false)
@@ -192,6 +195,8 @@ export default function CopilotDock({
         onSend={(text, extra) => {
           if (isGenerating) return false
           const files = extra?.attachments
+          // a template ask as New Chat's first message runs Templates' Describe (area F, legal-template.start-describing)
+          if (opening && describeFromNewChat(text, files?.map((f) => f.name) ?? [], navigate)) return
           // the start screen goes now, not when the copilot's thread catches up; only once the
           // copilot has drawn its input panel, as its sendMessage does nothing before it mounts
           if (chatOf(dock.current)?.querySelector(PANEL)) setStarted(true)

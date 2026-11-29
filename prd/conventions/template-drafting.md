@@ -10,9 +10,9 @@ old_ids: [conv.template-drafting.r.drafts-the-person-can-see-are-read -> conv.te
 
 ## 1. What it covers
 Every Clavia flow that makes or changes a template shares these rules: Describe a template, Upload
-templates, Extract from signed contracts, and Edit with Chat (legal-template.describe,
-legal-template.upload, legal-template.extract, legal-template.edit-with-chat and
-legal-template.rework-with-chat). They are what Clavia never does, how it thinks before it drafts (its
+templates, Extract from signed contracts, and Edit with Chat (legal-template.start-describing,
+legal-template.start-uploading, legal-template.start-extracting, legal-template.start-editing-with-chat and
+legal-template.start-reworking-with-chat). They are what Clavia never does, how it thinks before it drafts (its
 steps, its cases, the points it settles, where its knowledge comes from, never making things up), the
 plan message, how it asks, how it drafts and checks, its reply, its card, the suggestions under a reply,
 how it decides what becomes a field, and how it sets a template's details.
@@ -63,12 +63,12 @@ sources:
   - pm:request-2026-11-26-templates.md "Status changes are made from the template's status, not in this chat."
 ```
 
-Edit with Chat shows these replies; its `.t.` rows (legal-template.edit-with-chat.t.publish-owner,
+Edit with Chat shows these replies; its `.t.` rows (legal-template.start-editing-with-chat.t.publish-owner,
 .t.publish-anyone-else, .t.archive-or-delete, .t.share, .t.change-owner, .t.status) name this rule.
 Section B11.5 gives no words for restore, clone or send for approval: that is the next rule.
 
 #### conv.template-drafting.r.asked-to-restore-clone-or-send-for-approval · What Clavia replies when asked to restore, clone or send for approval
-**If** a person asks Clavia to restore a template, clone it or send it for approval, **then the system shall** do nothing and have Clavia reply who can and where: to restore, "Only <owner> or a Legal Admin can do that, from the template's menu." (the archive and delete words, legal-template.edit-with-chat.t.archive-or-delete); to clone, "Use Clone in the template's menu."; to send for approval, "Templates have no approval step yet."
+**If** a person asks Clavia to restore a template, clone it or send it for approval, **then the system shall** do nothing and have Clavia reply who can and where: to restore, "Only <owner> or a Legal Admin can do that, from the template's menu." (the archive and delete words, legal-template.start-editing-with-chat.t.archive-or-delete); to clone, "Use Clone in the template's menu."; to send for approval, "Templates have no approval step yet."
 
 ```rule
 id: conv.template-drafting.r.asked-to-restore-clone-or-send-for-approval
@@ -220,7 +220,7 @@ sources:
 ```
 
 #### conv.template-drafting.r.clavia-acts-with-the-askers-rights · Clavia acts with the rights of the person asking
-**When** Clavia is asked for a change in a template's conversation, **the system shall** make it with the rights of the person who asked: the owner's, a Legal Admin's and an Editor's ask all change the draft directly (legal-template.c.may-change), an Editor's as the owner's does, and each saves a version as anyone's does (legal-template-version.r.each-clavia-change-saves-a-version); no ask lands as suggested changes (legal-template-suggestion.create.r.a-change-asked-of-clavia-is-no-suggestion); a Commenter cannot send (legal-template.edit-with-chat.r.a-commenter-reads-and-cannot-send); and nobody's ask publishes or manages the template (conv.template-drafting.r.never-publishes-or-manages-a-template).
+**When** Clavia is asked for a change in a template's conversation, **the system shall** make it with the rights of the person who asked: the owner's, a Legal Admin's and an Editor's ask all change the draft directly (legal-template.c.may-change), an Editor's as the owner's does, and each saves a version as anyone's does (legal-template-version.r.each-clavia-change-saves-a-version); no ask lands as suggested changes (legal-template-suggestion.create.r.a-change-asked-of-clavia-is-no-suggestion); a Commenter cannot send (legal-template.start-editing-with-chat.r.a-commenter-reads-and-cannot-send); and nobody's ask publishes or manages the template (conv.template-drafting.r.never-publishes-or-manages-a-template).
 
 ```rule
 id: conv.template-drafting.r.clavia-acts-with-the-askers-rights
@@ -262,7 +262,7 @@ sources:
 ```
 
 #### conv.template-drafting.r.upload-and-extract-build-only-after-the-grouping-is-confirmed · Upload and Extract build nothing before the grouping is confirmed
-**While** an Upload or Extract chat holds more than one file, or one file holding more than one agreement, **the system shall** show the grouping card (kind.template-card.grouping) before anything is built, build nothing until the person confirms it (conv.template-drafting.r.build-these-or-yes-confirms), and then make every template of the confirmed grouping in that one chat; with one file holding one agreement in Upload there is no card, and Clavia says what it read. Extract shows the card always (legal-template.extract.r.the-grouping-card-is-always-shown).
+**While** an Upload or Extract chat holds more than one file, or one file holding more than one agreement, **the system shall** show the grouping card (kind.template-card.grouping) before anything is built, build nothing until the person confirms it (conv.template-drafting.r.build-these-or-yes-confirms), and then make every template of the confirmed grouping in that one chat; with one file holding one agreement in Upload there is no card, and Clavia says what it read. Extract shows the card always (legal-template.extract-group-and-ask.r.the-grouping-card-is-always-shown).
 
 ```rule
 id: conv.template-drafting.r.upload-and-extract-build-only-after-the-grouping-is-confirmed
@@ -331,7 +331,7 @@ sources:
   - pm:request-2026-11-26-templates.md "the person's words win in the paragraph both touched, and the reply says"
 ```
 
-The reply's words are Edit with Chat's text row legal-template.edit-with-chat.t.left-as-the-person-wrote-it.
+The reply's words are Edit with Chat's text row legal-template.start-editing-with-chat.t.left-as-the-person-wrote-it.
 
 ### How Clavia thinks before it drafts
 
@@ -353,7 +353,7 @@ sources:
 ```
 
 #### conv.template-drafting.r.every-flow-runs-its-steps · Every flow that makes or changes wording runs its steps, shown as they happen
-**When** a template flow makes or changes wording, **the system shall** run the steps of kind.template-step that its flow runs (the "calls actions" cell of each step names the flows, and each flow's own rule says which: legal-template.describe.r.runs-all-six-steps, legal-template.upload.r.runs-four-steps-and-asks-nothing-about-content, legal-template.extract.r.runs-all-six-steps-with-contract-counts, legal-template.edit-with-chat.r.a-small-change-runs-three-steps, legal-template.rework-with-chat.r.a-change-of-scope-runs-all-six), in their order, and show each one in the working steps as it happens.
+**When** a template flow makes or changes wording, **the system shall** run the steps of kind.template-step that its flow runs (the "calls actions" cell of each step names the flows, and each flow's own rule says which: legal-template.describe-run-the-steps.r.runs-all-six-steps, legal-template.start-uploading.r.runs-four-steps-and-asks-nothing-about-content, legal-template.start-extracting.r.runs-all-six-steps-with-contract-counts, legal-template.edit-with-chat-land-the-change.r.a-small-change-runs-three-steps, legal-template.start-reworking-with-chat.r.a-change-of-scope-runs-all-six), in their order, and show each one in the working steps as it happens.
 
 ```rule
 id: conv.template-drafting.r.every-flow-runs-its-steps
@@ -407,7 +407,7 @@ sources:
 ```
 
 An ask that is not about templates at all ("review this contract") is Describe's
-legal-template.describe.r.not-a-template-ask.
+legal-template.describe-read-the-ask.r.not-a-template-ask.
 
 #### conv.template-drafting.r.edge-one-like-it-exists · A template like it already exists
 **If** the company already keeps a template like the one asked for, **then the system shall** have Clavia ask "You already have <name>. Change it, make a variant, or start a new one?" before drafting; in Upload and Extract this is asked with the New or version card (kind.template-card.new-or-version).
@@ -1085,7 +1085,7 @@ states: []
 status: decided
 decision: dec.2026-10-27.pm-is-the-reference
 questions: []
-examples: [conv.template-drafting.x.the-plan-message-for-a-mutual-nda, legal-template.describe.x.an-msa-for-germany]
+examples: [conv.template-drafting.x.the-plan-message-for-a-mutual-nda, legal-template.describe-read-the-ask.x.an-msa-for-germany]
 sources:
   - pm:request-2026-11-26-templates.md "Labels used, only when they have items: **Kept from your templates** · **Standard for <type>** · **Required in <jurisdiction>** · **Changed for <jurisdiction or variant>** · **Added for <jurisdiction or variant>** · **To decide (asked next)** · **Leaving out**."
 ```
@@ -1376,7 +1376,7 @@ sources:
 ```rule
 id: conv.template-drafting.r.problems-with-no-decision-are-warnings
 ears: unwanted
-uses: [legal-template.upload.r.file-pdf, legal-template.upload.r.file-scan, legal-template.upload.r.file-with-tracked-changes]
+uses: [legal-template.upload-read-template-files.r.file-pdf, legal-template.upload-read-template-files.r.file-scan, legal-template.upload-read-template-files.r.file-with-tracked-changes]
 cases: []
 states: []
 status: decided
@@ -1388,7 +1388,7 @@ sources:
   - pm:request-2026-11-26-templates.md "### B11.3 Warnings (in the reply, one per file)"
 ```
 
-The words of each warning are Upload's text rows (legal-template.upload.t.warning-pdf, .t.warning-scan,
+The words of each warning are Upload's text rows (legal-template.upload-read-template-files.t.warning-pdf, .t.warning-scan,
 .t.warning-filled-in, .t.warning-tracked-changes).
 
 #### conv.template-drafting.r.shape-is-asked-only-when-clavia-cannot-tell · The template's shape is asked only when Clavia cannot tell
@@ -1426,12 +1426,12 @@ sources:
 ```
 
 #### conv.template-drafting.r.upload-asks-nothing-about-content · Upload asks nothing about the content unless the note or the ask needs it
-**While** the flow is Upload, **the system shall** ask nothing about the content unless the note or the ask needs research: its cards are the grouping card, the wording question when grouped files differ (kind.template-card.which-wording), New or version with its permission check, the blanks card, and, after research the note or ask needed, the how-to-go-on card (kind.template-card.how-to-go-on-after-research, legal-template.upload.r.a-note-that-needs-research-asks-how-to-go-on); the file is kept as it is unless that card says otherwise.
+**While** the flow is Upload, **the system shall** ask nothing about the content unless the note or the ask needs research: its cards are the grouping card, the wording question when grouped files differ (kind.template-card.which-wording), New or version with its permission check, the blanks card, and, after research the note or ask needed, the how-to-go-on card (kind.template-card.how-to-go-on-after-research, legal-template.upload-group-and-name.r.a-note-that-needs-research-asks-how-to-go-on); the file is kept as it is unless that card says otherwise.
 
 ```rule
 id: conv.template-drafting.r.upload-asks-nothing-about-content
 ears: state
-uses: [kind.template-card.how-to-go-on-after-research, kind.template-card.which-wording, kind.template-card.grouping, kind.template-card.new-or-version, kind.template-card.permission, kind.template-card.blanks, legal-template.upload.r.the-file-is-kept-as-it-is]
+uses: [kind.template-card.how-to-go-on-after-research, kind.template-card.which-wording, kind.template-card.grouping, kind.template-card.new-or-version, kind.template-card.permission, kind.template-card.blanks, legal-template.start-uploading.r.the-file-is-kept-as-it-is]
 cases: []
 states: []
 status: decided
@@ -1482,12 +1482,12 @@ sources:
 ```
 
 #### conv.template-drafting.r.checks-the-draft-and-lists-please-check · Clavia checks its draft, fixes what it can, and lists the rest under Please check
-**When** Clavia has drafted or changed wording, **the system shall** check the result against the seven checks of kind.template-check (plan and decisions, drafting, deal values, fields, jurisdiction, language, sources), fix what it can, and list the rest under Please check in its reply; in Upload the findings are Things to look at and nothing is changed (legal-template.upload.r.things-to-look-at).
+**When** Clavia has drafted or changed wording, **the system shall** check the result against the seven checks of kind.template-check (plan and decisions, drafting, deal values, fields, jurisdiction, language, sources), fix what it can, and list the rest under Please check in its reply; in Upload the findings are Things to look at and nothing is changed (legal-template.upload-build-and-reply.r.things-to-look-at).
 
 ```rule
 id: conv.template-drafting.r.checks-the-draft-and-lists-please-check
 ears: event
-uses: [kind.template-check, kind.template-step.check, legal-template.upload.r.things-to-look-at]
+uses: [kind.template-check, kind.template-step.check, legal-template.upload-build-and-reply.r.things-to-look-at]
 cases: []
 states: []
 status: decided
@@ -1500,7 +1500,7 @@ sources:
 ```
 
 #### conv.template-drafting.r.the-reply-after-drafting · The reply after drafting
-**When** Clavia has drafted a template through all six steps, **the system shall** reply, in this order: what it made and its counts ("Drafted <name>: N sections and M fields.", which in Describe goes on to say what was written in and that the rest are fields, as legal-template.describe.r.the-reply-says-what-it-was-based-on says); What I used; Decided; Left out; Please check; the ending of conv.template-drafting.r.the-reply-ends-with-the-next-step; then the card and the suggestions.
+**When** Clavia has drafted a template through all six steps, **the system shall** reply, in this order: what it made and its counts ("Drafted <name>: N sections and M fields.", which in Describe goes on to say what was written in and that the rest are fields, as legal-template.start-describing.r.the-reply-says-what-it-was-based-on says); What I used; Decided; Left out; Please check; the ending of conv.template-drafting.r.the-reply-ends-with-the-next-step; then the card and the suggestions.
 
 ```rule
 id: conv.template-drafting.r.the-reply-after-drafting
@@ -1511,7 +1511,7 @@ states: []
 status: decided
 decision: dec.2026-10-27.pm-is-the-reference
 questions: []
-examples: [conv.template-drafting.x.the-reply-after-drafting-an-msa-for-germany, legal-template.describe.x.a-mutual-nda-from-the-create-page]
+examples: [conv.template-drafting.x.the-reply-after-drafting-an-msa-for-germany, legal-template.start-describing.x.a-mutual-nda-from-the-create-page]
 sources:
   - pm:request-2026-11-26-templates.md "Drafted **MSA (Germany)**: 14 sections and 11 fields."
   - pm:request-2026-11-26-templates.md "Then the card and the suggestions."
@@ -1576,7 +1576,7 @@ sources:
 ```
 
 #### conv.template-drafting.r.the-reply-ends-with-the-next-step · The reply ends with the next step
-**When** Clavia's reply makes a template, **the system shall** end it with the next step: "It is a draft. Tell me what to change, and publish it when it reads right." (Upload ends "Tell me what to change, and publish it when it reads right.", and each flow page holds its own ending); how a reply to an Editor in Edit with Chat ends is legal-template.edit-with-chat.r.the-ending-of-an-editors-reply.
+**When** Clavia's reply makes a template, **the system shall** end it with the next step: "It is a draft. Tell me what to change, and publish it when it reads right." (Upload ends "Tell me what to change, and publish it when it reads right.", and each flow page holds its own ending); how a reply to an Editor in Edit with Chat ends is legal-template.edit-with-chat-land-the-change.r.the-ending-of-an-editors-reply.
 
 ```rule
 id: conv.template-drafting.r.the-reply-ends-with-the-next-step
@@ -2092,7 +2092,7 @@ The prototype's "suggested field" marks and its Keep All are not written (plan �
 ### How details are set
 
 #### conv.template-drafting.r.how-the-name-is-set · How Clavia names a new template
-**When** Clavia makes a template, **the system shall** name it by its flow: in Describe from the description (legal-template.describe.r.the-name-from-the-description); in Upload from the file's name, cleaned (legal-template.upload.r.how-upload-names-a-template); in Extract from the type, or the type plus the other party's role ("Supplier MSA") (legal-template.extract.r.how-extract-names-a-template); a name already taken is numbered by conv.template-drafting.r.a-taken-name-gets-a-number.
+**When** Clavia makes a template, **the system shall** name it by its flow: in Describe from the description (legal-template.describe-name-and-use-files.r.the-name-from-the-description); in Upload from the file's name, cleaned (legal-template.upload-group-and-name.r.how-upload-names-a-template); in Extract from the type, or the type plus the other party's role ("Supplier MSA") (legal-template.extract-build-and-reply.r.how-extract-names-a-template); a name already taken is numbered by conv.template-drafting.r.a-taken-name-gets-a-number.
 
 ```rule
 id: conv.template-drafting.r.how-the-name-is-set
@@ -2246,7 +2246,7 @@ sources:
 ### Grouping files into templates (Upload and Extract)
 
 #### conv.template-drafting.r.what-makes-separate-templates · What makes separate templates
-**When** Clavia groups files in Upload or Extract, **the system shall** never put in one template files that differ in contract type, language, jurisdiction or the side we are on (customer or supplier); files that share all four may make one template, by each flow's own rule (legal-template.upload.r.files-are-grouped-as-extract-groups, legal-template.extract.r.same-four-make-one-template).
+**When** Clavia groups files in Upload or Extract, **the system shall** never put in one template files that differ in contract type, language, jurisdiction or the side we are on (customer or supplier); files that share all four may make one template, by each flow's own rule (legal-template.upload-group-and-name.r.files-are-grouped-as-extract-groups, legal-template.extract-group-and-ask.r.same-four-make-one-template).
 
 ```rule
 id: conv.template-drafting.r.what-makes-separate-templates
@@ -2338,7 +2338,7 @@ sources:
 ```
 
 #### conv.template-drafting.r.build-these-or-yes-confirms · Build these, or a typed yes, confirms the grouping
-**When** the person presses Build these on the grouping card, or types "yes", "build" or "go ahead", **the system shall** take the grouping as confirmed and go on, per template, to the questions (legal-template.take-a-new-version-from-a-file.r.asked-when-a-close-template-exists, legal-template.extract.r.the-wording-question) and then the blanks card.
+**When** the person presses Build these on the grouping card, or types "yes", "build" or "go ahead", **the system shall** take the grouping as confirmed and go on, per template, to the questions (legal-template.take-a-new-version-from-a-file.r.asked-when-a-close-template-exists, legal-template.extract-group-and-ask.r.the-wording-question) and then the blanks card.
 
 ```rule
 id: conv.template-drafting.r.build-these-or-yes-confirms
@@ -3354,7 +3354,7 @@ proof: none
 
 ```example
 id: conv.template-drafting.x.the-reply-ending-for-an-editor
-rules: [legal-template.edit-with-chat.r.the-ending-of-an-editors-reply]
+rules: [legal-template.edit-with-chat-land-the-change.r.the-ending-of-an-editors-reply]
 case: who-may
 states: [legal-template.s.draft]
 given:

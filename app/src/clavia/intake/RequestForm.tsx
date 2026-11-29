@@ -26,6 +26,8 @@ import {
 } from '@/data'
 import { DOCX_ACCEPT, splitDocx } from '@/data/docxOnly'
 import { useTemplateStore } from '@/clavia/data/templateStore'
+import { typeLabel } from '@/clavia/data/templates'
+import { choicesOnAForm, goneLine, offeredTemplates } from '@/clavia/templates/api/use'
 import ClaviaDialog from '@/clavia/shared/ClaviaDialog'
 import { Tile, extOf } from '@/clavia/shared/cells'
 import { AddMenu } from '@/clavia/shared/Menus'
@@ -66,7 +68,7 @@ const TICK = (
 /** The template picker: find one by name, tick as many as the work needs, Done. */
 function TemplatePicker({ anchor, chosen, onToggle, onClose }: { anchor: HTMLElement; chosen: string[]; onToggle: (id: string) => void; onClose: () => void }) {
   const all = useTemplateStore((s) => s.templates)
-  const templates = useMemo(() => all.filter((t) => t.status === 'live'), [all])
+  const templates = useMemo(() => offeredTemplates(all), [all])
   const [q, setQ] = useState('')
   const el = useRef<HTMLDivElement>(null)
   // Measured once, as it opens. Ticking the first template swaps the control it hangs from for
@@ -86,7 +88,7 @@ function TemplatePicker({ anchor, chosen, onToggle, onClose }: { anchor: HTMLEle
     addEventListener('mousedown', out, true)
     return () => removeEventListener('mousedown', out, true)
   }, [anchor, onClose])
-  const shown = templates.filter((t) => !q.trim() || `${t.name} ${t.kind}`.toLowerCase().includes(q.trim().toLowerCase()))
+  const shown = templates.filter((t) => !q.trim() || `${t.name} ${typeLabel(t.type)}`.toLowerCase().includes(q.trim().toLowerCase()))
   return createPortal(
     <div className="cv-app mx-tpk mx-tpk--multi" ref={el} style={{ position: 'fixed', width: at.width, left: at.left, top, zIndex: 300 }}>
       <div className="mx-tpk-head">
@@ -126,7 +128,7 @@ function TemplatePicker({ anchor, chosen, onToggle, onClose }: { anchor: HTMLEle
 
 export default function RequestForm({ onClose }: { onClose: () => void }) {
   const all = useTemplateStore((s) => s.templates)
-  const templates = useMemo(() => all.filter((t) => t.status === 'live'), [all])
+  const templates = useMemo(() => offeredTemplates(all), [all])
   const { createRequest, isPending: creating } = useCreateRequest()
   const { addDocument, isPending: adding } = useAddLegalDocument()
   const upload = useIntakeUpload('intake-request-form-their-paper')
@@ -134,6 +136,8 @@ export default function RequestForm({ onClose }: { onClose: () => void }) {
   const navigate = useNavigate()
   const [title, setTitle] = useState('')
   const [tpls, setTpls] = useState<string[]>([])
+  // each chosen template's name as it was picked, so one deleted since can still be named (feat.use-template.scope.intake)
+  const [tplNames, setTplNames] = useState<Record<string, string>>({})
   // their paper, as finished uploads — an upload that failed is never listed here
   const [files, setFiles] = useState<UploadedFile[]>([])
   // one submission at a time (dec.2026-10-29.one-call-at-a-time-per-control): the gate is set
@@ -162,7 +166,9 @@ export default function RequestForm({ onClose }: { onClose: () => void }) {
   )
   // the live templates behind the chosen ids. One resolved list, so the rows the screen
   // lists and the paper Submit sends are counted from the same thing.
-  const picked = useMemo(() => tpls.map((id) => templates.find((t) => t.id === id)!).filter(Boolean), [tpls, templates])
+  // `gone`: chosen, then archived or deleted; the form says each is no longer available and raises nothing
+  // until it is taken off (legal-request.r.a-picked-template-that-is-gone)
+  const { live: picked, gone } = useMemo(() => choicesOnAForm(tpls, all, tplNames), [tpls, all, tplNames])
   // GATES ON `picked`, NOT `tpls`. `picked` is the chosen ids that still resolve to a live
   // template; `tpls` is the raw ids. If one leaves the store between choosing and submitting,
   // the two disagree — Submit would enable while `paperOf` and the add-documents loop, which
@@ -170,7 +176,7 @@ export default function RequestForm({ onClose }: { onClose: () => void }) {
   // paper. Reading the same list everywhere makes that disagreement impossible rather than
   // unlikely.
   const can =
-    !!title.trim() && (picked.length > 0 || files.length > 0) && !upload.isUploading
+    !!title.trim() && (picked.length > 0 || gone.length > 0 || files.length > 0) && !upload.isUploading
 
   /**
    * Submit the request: create it (the server numbers and routes it), then add its documents.
@@ -184,6 +190,10 @@ export default function RequestForm({ onClose }: { onClose: () => void }) {
 
   const submitOnce = async (close: () => void) => {
     if (!can || creating || adding) return
+    if (gone.length) {
+      toast.error(goneLine(gone))
+      return
+    }
     // our type CODE; the legal object gets its label
     const type = !picked.length
       ? 'contract_review'
@@ -255,6 +265,7 @@ export default function RequestForm({ onClose }: { onClose: () => void }) {
   // values, so the list shows which route it came down and not only what it is called.
   const items = [
     ...picked.map((t) => ({ key: t.id, tile: <Tile kind="tpl" />, n: t.name, s: PAPER_LABEL.ours, x: () => setTpls((x) => x.filter((y) => y !== t.id)) })),
+    ...gone.map((g) => ({ key: g.id, tile: <Tile kind="tpl" />, n: g.name, s: 'No longer available', x: () => setTpls((x) => x.filter((y) => y !== g.id)) })),
     ...files.map((f) => ({ key: f.id, tile: <Tile kind="file" ext={extOf(f.name)} />, n: f.name, s: `${PAPER_LABEL.theirs} · Uploaded, ready to send`, x: () => (upload.removeFile(f.id), setFiles((x) => x.filter((y) => y.id !== f.id))) })),
   ]
 
@@ -383,7 +394,11 @@ export default function RequestForm({ onClose }: { onClose: () => void }) {
               onClose={() => setAddMenu(null)}
             />
           )}
-          {picker && <TemplatePicker anchor={picker} chosen={tpls} onToggle={(id) => setTpls((x) => (x.includes(id) ? x.filter((y) => y !== id) : [...x, id]))} onClose={() => setPicker(null)} />}
+          {picker && <TemplatePicker anchor={picker} chosen={tpls} onToggle={(id) => {
+                const name = templates.find((t) => t.id === id)?.name
+                if (name) setTplNames((n) => ({ ...n, [id]: name }))
+                setTpls((x) => (x.includes(id) ? x.filter((y) => y !== id) : [...x, id]))
+              }} onClose={() => setPicker(null)} />}
         </>
       )}
     </ClaviaDialog>

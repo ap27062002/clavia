@@ -9,7 +9,7 @@ status: generated
 
 Made by `build.py`. Do not edit by hand.
 
-Required pairs: 245. Full grid (every action x every link of its thing, in or out): 1525 pairs, 1350 not answered anywhere. The full grid is only counted.
+Required pairs: 245. Full grid (every action x every link of its thing, in or out): 1755 pairs, 1580 not answered anywhere. The full grid is only counted.
 
 | action | link, state or kind | why required | answer |
 |---|---|---|---|
@@ -157,11 +157,9 @@ Required pairs: 245. Full grid (every action x every link of its thing, in or ou
 | legal-template.clone | legal-template-suggestion.l.template | touches | keep legal-template.clone.r.the-copy-carries-no-comments-activity-versions-or-sharing |
 | legal-template.clone | legal-template-version.l.template | touches | keep legal-template.clone.r.the-copy-carries-no-comments-activity-versions-or-sharing |
 | legal-template.delete | legal-template.l.conversation | touches | keep legal-template.delete.r.what-a-delete-takes |
-| legal-template.describe | legal-template.l.conversation | touches | keep legal-template.describe.r.makes-one-draft-template |
-| legal-template.describe | legal-template.l.owner | touches | keep legal-template.describe.r.the-owner-is-the-person-and-clavia-shares-it-with-no-one |
-| legal-template.edit-with-chat | legal-template-version.l.template | touches | keep legal-template-version.r.each-clavia-change-saves-a-version |
-| legal-template.extract | legal-template.l.conversation | touches | keep legal-template.extract.r.makes-one-draft-per-group |
-| legal-template.extract | legal-template.l.owner | touches | keep legal-template.extract.r.the-person-owns-what-extract-builds |
+| legal-template.edit-with-chat-land-the-change | legal-template-version.l.template | touches | keep legal-template-version.r.each-clavia-change-saves-a-version |
+| legal-template.extract-build-and-reply | legal-template.l.conversation | touches | keep legal-template.extract-build-and-reply.r.makes-one-draft-per-group |
+| legal-template.extract-build-and-reply | legal-template.l.owner | touches | keep legal-template.extract-build-and-reply.r.the-person-owns-what-extract-builds |
 | legal-template.open-in-editor | legal-template.l.editor-session-users | touches | keep legal-template.open-in-editor.r.as-in-intake-through-the-one-sharepoint-connection |
 | legal-template.reclaim-into-the-draft | legal-template-comment.l.template | touches | keep legal-template-comment.r.a-thread-outlives-its-words |
 | legal-template.reclaim-into-the-draft | legal-template-suggestion.l.template | touches | keep legal-template-suggestion.r.a-suggestion-survives-a-change-to-its-text |
@@ -171,13 +169,15 @@ Required pairs: 245. Full grid (every action x every link of its thing, in or ou
 | legal-template.restore-a-version | legal-template-version.l.template | touches | keep legal-template-version.r.a-version-never-changes |
 | legal-template.restore | legal-template-comment.l.template | touches | keep legal-template.restore.r.restore-always-comes-back-as-a-draft |
 | legal-template.restore | legal-template-suggestion.l.template | touches | keep legal-template.restore.r.restore-always-comes-back-as-a-draft |
-| legal-template.rework-with-chat | legal-template-version.l.template | touches | keep legal-template-version.r.each-clavia-change-saves-a-version |
 | legal-template.share | legal-template.l.shared-with | touches | keep legal-template.share.r.a-removal-takes-access-at-once |
+| legal-template.start-describing | legal-template.l.conversation | touches | keep legal-template.start-describing.r.makes-one-draft-template |
+| legal-template.start-describing | legal-template.l.owner | touches | keep legal-template.start-describing.r.the-owner-is-the-person-and-clavia-shares-it-with-no-one |
+| legal-template.start-reworking-with-chat | legal-template-version.l.template | touches | keep legal-template-version.r.each-clavia-change-saves-a-version |
 | legal-template.take-a-new-version-from-a-file | legal-template-version.l.template | touches | keep legal-template-version.r.each-clavia-change-saves-a-version |
 | legal-template.update | legal-template-comment.l.template | touches | keep legal-template-comment.r.a-thread-outlives-its-words |
 | legal-template.update | legal-template-suggestion.l.template | touches | keep legal-template-suggestion.r.a-suggestion-survives-a-change-to-its-text |
-| legal-template.upload | legal-template.l.conversation | touches | keep legal-template.upload.r.makes-one-draft-per-template |
-| legal-template.upload | legal-template.l.owner | touches | keep legal-template.upload.r.the-person-owns-each-template-and-no-one-else-is-added |
+| legal-template.upload-build-and-reply | legal-template.l.conversation | touches | keep legal-template.upload-build-and-reply.r.makes-one-draft-per-template |
+| legal-template.upload-build-and-reply | legal-template.l.owner | touches | keep legal-template.upload-build-and-reply.r.the-person-owns-each-template-and-no-one-else-is-added |
 | obj-lb-document-version.finish-review | obj-lb-document-version.l.document | touches | unknown q.obj-lb-contract-review-clause-where-redline-work-is-saved |
 | obj-lb-playbook-clause.add | obj-lb-playbook-clause.l.playbook | touches | keep obj-lb-playbook-clause.add.r.a-new-clause-lands-where-asked |
 | obj-lb-playbook-version.lb-playbook-publish | obj-lb-playbook-version.l.author | touches | keep obj-lb-playbook-version.r.the-author-is-the-platform-stamp |
@@ -247,13 +247,13 @@ Required pairs: 245. Full grid (every action x every link of its thing, in or ou
 | legal-template-version.publish | legal-template.s.open-in-word | part-way | block legal-template-version.publish.r.word-changes-not-yet-back-stay-in-the-draft |
 | legal-template.archive | legal-template.s.open-in-word | part-way | clear legal-template.archive.r.an-open-word-session-goes-into-the-draft-first |
 | legal-template.delete | legal-template.s.open-in-word | part-way | clear legal-template.delete.r.what-a-delete-takes |
-| legal-template.edit-with-chat | legal-template.s.open-in-word | part-way | keep legal-template.edit-with-chat.r.while-someone-has-it-open-in-word |
+| legal-template.edit-with-chat-land-the-change | legal-template.s.open-in-word | part-way | keep legal-template.edit-with-chat-land-the-change.r.while-someone-has-it-open-in-word |
 | legal-template.open-in-editor | kind.legal-template-editor.sharepoint | part-way | keep legal-template.open-in-editor.r.a-templates-file-is-made-once |
 | legal-template.reclaim-into-the-draft | legal-template.s.open-in-word | part-way | clear legal-template.reclaim-into-the-draft.r.a-closed-session-goes-into-the-draft |
 | legal-template.restore-a-version | legal-template.s.open-in-word | part-way | keep legal-template.restore-a-version.r.others-at-work-on-the-draft |
-| legal-template.rework-with-chat | legal-template.s.open-in-word | part-way | keep legal-template.rework-with-chat.r.while-someone-has-it-open-in-word |
 | legal-template.set-placeholder-style | legal-template.s.open-in-word | part-way | keep legal-template.set-placeholder-style.r.an-open-word-file-and-two-picks |
 | legal-template.share | legal-template.s.open-in-word | part-way | keep legal-template.share.r.a-removed-editors-work-in-progress |
+| legal-template.start-reworking-with-chat | legal-template.s.open-in-word | part-way | keep legal-template.start-reworking-with-chat.r.while-someone-has-it-open-in-word |
 | legal-template.take-a-new-version-from-a-file | legal-template.s.open-in-word | part-way | keep legal-template.take-a-new-version-from-a-file.r.while-the-kept-template-is-open-in-word |
 | legal-template.update | legal-template.s.open-in-word | part-way | keep legal-template.update.r.two-people-in-one-paragraph |
 | obj-lb-request.lb-intake-change-status | obj-lb-request.s.waiting-for-legal | part-way | clear obj-lb-request.lb-intake-change-status.r.sets-and-clears-the-waiting-side |

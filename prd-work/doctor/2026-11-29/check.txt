@@ -8,9 +8,9 @@ K65 block 0
 K05 block 0
 K06 block 0
 K08 block 0
-K24 warn 16 part-2-playbooks/obj-lb-playbook/00-about.md part-4-requests/legal-activity/legal-intake-change-deal-team.md part-4-requests/legal-activity/legal-intake-update-field.md part-2-playbooks/obj-lb-playbook/00-about.md:130 part-9-settings/legal-intake-settings/00-about.md:54
-K24 listed in known-faults.json at 16: it warns until it reaches 0, and blocks on any item above 16 (it fails 16 now)
-R50 report 857 feat.chat-flows.scope.four-stored-things-unused actor.clavia actor.clavia actor.docusign-connect actor.docusign-connect
+K24 warn 15 part-2-playbooks/obj-lb-playbook/00-about.md part-4-requests/legal-activity/legal-intake-change-deal-team.md part-4-requests/legal-activity/legal-intake-update-field.md part-2-playbooks/obj-lb-playbook/00-about.md:130 part-9-settings/legal-intake-settings/00-about.md:54
+K24 listed in known-faults.json at 16: it warns until it reaches 0, and blocks on any item above 16 (it fails 15 now)
+R50 report 857 feat.chat-flows.scope.four-stored-things-unused legal-document.propose-edits-by-chat.r.clavia-proposes-from-both-chats legal-document.propose-edits-by-chat.r.who-may-ask legal-document.propose-edits-by-chat.r.words-inside-a-pending-change kind.legal-activity-ev.assign
 K07 block 0
 K73 block 0
 K93 block 0
@@ -100,7 +100,7 @@ K72 block 0
 K89 block 0
 K90 block 0
 K56 block 0
-R29 report 94 canvas.open-template.t.card canvas.open-template.t.deleted canvas.open-template.t.no-access chat-thread.compose-an-ask.t.house-delete chat-thread.compose-an-ask.t.nobody-yet
+R29 report 94 canvas.open-template.t.card canvas.open-template.t.deleted canvas.open-template.t.no-access chat-thread.template-thread.t.edit-with-chat chat-thread.use-the-prompt-library.t.house-delete
 K57 block 0
 K68 block 0
 K58 block 0
@@ -123,11 +123,11 @@ INV2 block 0 skipped: no --inventory given
 INV3 block 0 skipped: no --inventory given
 INV4 block 0 skipped: no --inventory given
 INV5 block 0 skipped: no --inventory given
-R01 report 1225 ai-agent-user-setting.set-digest-time.r.each-person-picks-their-time ai-agent-user-setting.set-digest-time.r.the-time-before-they-pick ai-agent-user-setting.set-digest-time.r.the-times-offered ai-agent-user-setting.set-digest-time.r.where-it-is-picked ai-agent-user-setting.set-digest-time.r.which-notifications-a-person-sets
+R01 report 1229 ai-agent-user-setting.set-digest-time.r.each-person-picks-their-time ai-agent-user-setting.set-digest-time.r.the-time-before-they-pick ai-agent-user-setting.set-digest-time.r.the-times-offered ai-agent-user-setting.set-digest-time.r.where-it-is-picked ai-agent-user-setting.set-digest-time.r.which-notifications-a-person-sets
 R03 report 2 obj-lb-playbook.lb-playbook-import-from-eb~obj-lb-contract-review-clause.l.playbook-clause chat-thread.build-a-deal-review-pack~chat-turn.s.running
 R04 report 1595 conv.deleted-link.r.a-deleted-link-reads-as-deleted conv.deleted-link.r.a-person-with-no-name-reads-unknown-user conv.deleted-link.r.a-name-still-loading-shows-no-name conv.messages.r.every-message-uses-the-one-message-area conv.messages.r.repository-messages-copy-intakes
-R05 report 5 conflict=6 decided=1719 removed=227 today=217 unknown=179
-R06 report 90 q.legal-template-which-research-service q.legal-template-the-model-sees-what q.chat-composer-load-in-numbers q.chat-composer-cost-in-numbers q.canvas-what-a-reload-keeps
+R05 report 5 conflict=6 decided=1723 removed=227 today=217 unknown=175
+R06 report 84 q.legal-template-which-service-is-the-research-service q.chat-composer-load-in-numbers q.chat-composer-cost-in-numbers q.canvas-what-a-reload-keeps q.canvas-citation-chips-on-export
 R07 report 0
 R08 report 0
 R09 report 0
@@ -139,24 +139,24 @@ R43 report 3 changes/done/chg.2026-10-30.one-empty-state.md changes/done/chg.202
 R45 report 6 q.canvas-track-changes-starts-on-for-which-documents q.chat-thread-which-playbook-a-summary-memo-or-list-uses q.legal-activity-mail-a-shared-document-is-emailed-with-its-file q.legal-request-mail-a-mail-that-is-not-for-legal q.legal-request-mail-a-thread-with-two-requests
 R41 report 0
 R16 report 19 dec.2026-10-29.only-the-legal-side-may-be-given-a-request dec.2026-10-30.delete-is-reversible-for-now dec.2026-10-31.comment-word-sync-in-full dec.2026-10-31.legal-request-where-the-read-boundary-sits dec.2026-10-31.playbook-sharing-follows-the-enterprise-chat
-R17 report 251 dec.2026-10-28.delete-is-a-hard-delete dec.2026-10-28.history-keeps-a-name-until-erasure dec.2026-10-28.history-keeps-a-name-until-erasure dec.2026-10-28.history-keeps-a-name-until-erasure dec.2026-10-28.history-keeps-a-name-until-erasure
-R18 report 33 dec.2026-10-29.nothing-is-masked-access-is-the-protection dec.2026-10-31.intake-people-are-platform-users dec.2026-10-31.legal-request-where-the-read-boundary-sits dec.2026-10-31.playbook-sharing-follows-the-enterprise-chat dec.2026-10-31.simple-request-accessibility
+R17 report 260 dec.2026-10-28.delete-is-a-hard-delete dec.2026-10-28.history-keeps-a-name-until-erasure dec.2026-10-28.history-keeps-a-name-until-erasure dec.2026-10-28.history-keeps-a-name-until-erasure dec.2026-10-28.history-keeps-a-name-until-erasure
+R18 report 35 dec.2026-10-29.nothing-is-masked-access-is-the-protection dec.2026-10-31.intake-people-are-platform-users dec.2026-10-31.legal-request-where-the-read-boundary-sits dec.2026-10-31.playbook-sharing-follows-the-enterprise-chat dec.2026-10-31.simple-request-accessibility
 R19 report 1 dec.2026-10-29.a-stale-write-is-refused
 K84 warn 3 dec.2026-10-31.a-mention-is-an-id-and-a-name dec.2026-11-02.download-copies-are-swept-after-a-day dec.2026-11-02.editor-sync-runs-for-the-timer-or-a-caller-who-may-act
 K84 listed in known-faults.json at 3: it warns until it reaches 0, and blocks on any item above 3 (it fails 3 now)
 R38 report 133 duty.intake-keep-request legal-activity.history.thread legal-activity.keep.with-request legal-activity.r.a-thread-row-is-kept-whole-and-for-ever legal-comment.keep.with-request
-R20 report 190 ai-agent-user-setting.r.the-chat-reads-the-profile ai-agent-user-setting.save-profile-field.r.names-trimmed-instructions-as-typed ai-agent-user-setting.set-digest-time.r.where-it-is-kept canvas.export-a-document.r.a-chip-is-kept-as-a-footnote-when-the-work-leaves canvas.open-request.r.a-request-conversation-opens-its-own-draft
+R20 report 186 ai-agent-user-setting.r.the-chat-reads-the-profile ai-agent-user-setting.save-profile-field.r.names-trimmed-instructions-as-typed ai-agent-user-setting.set-digest-time.r.where-it-is-kept canvas.export-a-document.r.a-chip-is-kept-as-a-footnote-when-the-work-leaves canvas.open-request.r.a-request-conversation-opens-its-own-draft
 R21 report 5 legal-activity.post-update-to-channel.r.an-update-that-cannot-be-posted legal-email.r.never-sends-only-drafts legal-repository-document.set-terminated.r.the-dropdown-has-three-choices legal-template.fill-with-clavia.r.one-fill-at-a-time-and-unreadable-files legal-template.r.a-dialog-while-its-call-runs
-R22 report 101 ai-agent-user-setting.set-digest-time.r.each-person-picks-their-time canvas.open-template.r.the-frame-draws-the-template-page chat-thread.compose-an-ask.r.improve-prompt-is-never-dead-and-says-why chat-thread.r.chat-does-what-the-ai-flows-do conv.template-drafting.r.the-plan-labels
+R22 report 101 ai-agent-user-setting.set-digest-time.r.each-person-picks-their-time canvas.open-template.r.the-frame-draws-the-template-page chat-thread.improve-an-ask.r.improve-prompt-is-never-dead-and-says-why chat-thread.r.chat-does-what-the-ai-flows-do conv.template-drafting.r.the-plan-labels
 R24 report 5 legal-document.delete~legal-comment.l.document legal-repository-document.erase-after-retention~legal-repository-import.l.document legal-request.delete~legal-activity.l.request legal-request.delete~legal-comment.l.request legal-request.delete~legal-document.l.request
 R25 report 0
 R26 report 26 chat-turn.show-proposals-on-a-document.r.a-document-opened-to-edit-is-untouched google-docs-add-on.r.the-pane-fits-the-sidebar legal-intake-settings.legal-intake-create-request.r.routing-sets-an-owner-and-not-the-status legal-repository-document.r.an-older-clavia-document-has-no-request legal-repository-document.r.the-keys-the-request-does-not-give
 R27 report 1 dec.2026-11-21.another-writer-is-offered-to-the-deal-team
 R28 report 5 legal-document legal-email legal-template-version obj-lb-document-version skill
 R30 report 7 chat-thread.remove~legal-template.l.conversation chat-thread.remove~obj-lb-playbook.l.chat legal-document.delete~legal-document.l.artifact legal-request.delete~legal-activity.l.request legal-request.delete~legal-comment.l.request
-R32 report 176 decisions/dec.2026-10-29.kept-for-ever-and-only-free-text-masked.md:21 decisions/dec.2026-10-29.masked-text-reads-masked-once-done.md:14 decisions/dec.2026-11-05.a-draft-declares-no-deal-and-draft-files.md:36 decisions/dec.2026-11-10.an-edit-clears-a-versions-approval.md:57 decisions/dec.2026-11-11.a-request-delete-is-refused-until-every-copy-can-be-erased.md:59
+R32 report 180 decisions/dec.2026-10-29.kept-for-ever-and-only-free-text-masked.md:21 decisions/dec.2026-10-29.masked-text-reads-masked-once-done.md:14 decisions/dec.2026-10-29.only-people-on-the-request-may-post.md:26 decisions/dec.2026-11-05.a-draft-declares-no-deal-and-draft-files.md:36 decisions/dec.2026-11-10.an-edit-clears-a-versions-approval.md:57
 R34 report 1 check-crashed
-R39 report 30 chat-thread.ask chat-thread.compose-an-ask legal-activity.legal-intake-add-note legal-activity.legal-intake-update-field legal-activity.post-update-to-channel
+R39 report 29 chat-thread.ask legal-activity.legal-intake-add-note legal-activity.legal-intake-update-field legal-activity.post-update-to-channel legal-activity.send-reply-to-channel
 J1 block 0
 J2 block 0
 J3 block 0

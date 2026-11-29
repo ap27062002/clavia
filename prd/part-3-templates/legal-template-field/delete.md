@@ -7,7 +7,7 @@ title: Delete a field, turning its placeholders back into words
 feature: feat.template-page.scope.fields
 who_may: [actor.legal-admin, actor.lawyer, actor.requester]
 started_from: [screen.template-page.field-menu-delete]
-started_by: [legal-template.edit-with-chat]
+started_by: [legal-template.start-editing-with-chat]
 touches: [legal-template-suggestion.l.field]
 writes_fields: [legal-template.f.field-list, legal-template.f.blocks, legal-template.f.last-updated]
 writes_history: [kind.legal-template-activity.field-deleted]
@@ -31,7 +31,7 @@ seconds (legal-template.r.undo-messages-stay-ten-seconds, legal-template.r.what-
 owner, Legal Admins and Editors delete straight in the draft, an Editor as the owner does
 (dec.2026-11-27.editors-edit-the-draft-directly). Deleting one place only is Delete Placeholder
 (legal-template-field.delete-placeholder); Clavia's "remove a field" in the template's conversation asks
-first what should stand instead (legal-template.edit-with-chat). A published version keeps its own copy
+first what should stand instead (legal-template.start-editing-with-chat). A published version keeps its own copy
 of the field (legal-template-version.f.fields). Nothing of it is built (`ours: no-code-yet`).
 
 
@@ -99,12 +99,12 @@ sources:
 The request made an Editor's delete a suggestion (pm:request-2026-11-26-templates.md "For Editors, renames and deletes are suggestions (9.9)."); that ended on 27 Nov.
 
 #### legal-template-field.delete.r.in-word-mode-no-delete-in-clavia · In Word mode a field is deleted in Word or by asking Clavia
-**While** the company edits templates in Word (legal-template.c.wording-is-edited-in-word), **the system shall** offer no ⋯ → Delete on a field's row, for everyone, the owner and Legal Admins too, and refuse on the server a delete sent from the page; a field goes when its last placeholder is taken out in Word and the change syncs, or when Clavia removes it on an ask in the chat, which syncs into an open Word file live (legal-template.edit-with-chat.r.while-someone-has-it-open-in-word).
+**While** the company edits templates in Word (legal-template.c.wording-is-edited-in-word), **the system shall** offer no ⋯ → Delete on a field's row, for everyone, the owner and Legal Admins too, and refuse on the server a delete sent from the page; a field goes when its last placeholder is taken out in Word and the change syncs, or when Clavia removes it on an ask in the chat, which syncs into an open Word file live (legal-template.edit-with-chat-land-the-change.r.while-someone-has-it-open-in-word).
 
 ```rule
 id: legal-template-field.delete.r.in-word-mode-no-delete-in-clavia
 ears: state
-uses: [legal-template.c.wording-is-edited-in-word, legal-template.r.in-word-mode-the-content-is-read-only-in-clavia, legal-template.f.field-list, legal-template.edit-with-chat.r.while-someone-has-it-open-in-word]
+uses: [legal-template.c.wording-is-edited-in-word, legal-template.r.in-word-mode-the-content-is-read-only-in-clavia, legal-template.f.field-list, legal-template.edit-with-chat-land-the-change.r.while-someone-has-it-open-in-word]
 cases: [locked, server-check]
 states: [legal-template.s.draft, legal-template.s.published]
 level: edge

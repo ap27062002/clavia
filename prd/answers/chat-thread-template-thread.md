@@ -32,8 +32,8 @@ deleted from History, gets a new one the way a playbook does: "Opening this chat
 then an empty "Ask Clavia" chat with the template beside it, with no opening line; the first message
 sent in it links it to the template. An archived template offers no Edit with Chat.
 
-What Clavia does with a message there is legal-template.edit-with-chat, and with a change of scope
-legal-template.rework-with-chat. Which chat a template made in a chat keeps is
+What Clavia does with a message there is legal-template.start-editing-with-chat, and with a change of scope
+legal-template.start-reworking-with-chat. Which chat a template made in a chat keeps is
 legal-template.r.the-chat-a-template-was-made-in-is-its-conversation.
 
 (from [part-1-chat/chat-thread/template-thread.md](../part-1-chat/chat-thread/template-thread.md))
@@ -61,14 +61,14 @@ legal-template.r.the-chat-a-template-was-made-in-is-its-conversation.
 - Example chat-thread.template-thread.x.a-stored-chat-that-cannot-be-read-opens-anyway: Given Supplier NDA keeps the id of the chat it was made in. When its owner presses Edit with Chat and the read of that chat fails. Then that stored chat is opened anyway, and no new chat is started in its place; read back: after a reload the same chat opens with its messages, and History holds one chat about Supplier NDA.
 
 #### chat-thread.template-thread.r.an-archived-template-offers-no-edit-with-chat · An archived template offers no Edit with Chat
-**While** a template is archived, **the system shall** not offer Edit with Chat on it, on its page or beside a chat, and so open no conversation for it from there; its conversation, if it has one, is still reached from History and takes no change (legal-template.edit-with-chat.r.an-archived-template-takes-no-change).
+**While** a template is archived, **the system shall** not offer Edit with Chat on it, on its page or beside a chat, and so open no conversation for it from there; its conversation, if it has one, is still reached from History and takes no change (legal-template.edit-with-chat-land-the-change.r.an-archived-template-takes-no-change).
 - Status: decided.
 - Uses the test [legal-template.c.is-read-only](../part-3-templates/legal-template/00-about.md) (is read only): the template is Archived, or the template page shows an older version (legal-template-version.r.every-published-version-is-kept-and-opens-read-only). Then no one changes its wording, fields or details, nor suggests a change; with an older version on show, Fields, Details and Activity are read only too
 - Example chat-thread.template-thread.x.an-archived-template-has-no-edit-with-chat: Given Lena owns the Old MSA template, which is archived and keeps a conversation. When Lena opens the Old MSA's page. Then no Edit with Chat is shown on the page; Lena opens the conversation from History instead, reads it, and its box says This template is archived. Restore it to a draft to change it..
 - Example chat-thread.template-thread.x.restored-it-offers-edit-with-chat-again: Given Lena restores the Old MSA, so it is a Draft again. When Lena opens its page. Then Edit with Chat is shown, and pressing it opens the Old MSA's conversation with it beside; read back: a message Lena sends there changes the Old MSA's draft.
 
 #### chat-thread.template-thread.r.who-may · Edit with Chat is offered to the people who may read the template's conversation
-**If** the person is not the template's owner, a Legal Admin, or shared on it as Editor or Commenter, **then the system shall** not offer Edit with Chat to them and open no conversation for them; a call made without the screen is refused at the server (legal-template.r.the-server-checks-every-action). A Commenter it opens for reads and cannot send (legal-template.edit-with-chat.r.a-commenter-reads-and-cannot-send).
+**If** the person is not the template's owner, a Legal Admin, or shared on it as Editor or Commenter, **then the system shall** not offer Edit with Chat to them and open no conversation for them; a call made without the screen is refused at the server (legal-template.r.the-server-checks-every-action). A Commenter it opens for reads and cannot send (legal-template.start-editing-with-chat.r.a-commenter-reads-and-cannot-send).
 - Status: decided.
 - Uses the test [legal-template.c.may-comment](../part-3-templates/legal-template/00-about.md) (may comment): the person owns the template, is a Legal Admin, or is on its share list as Editor or Commenter. Comments are made in Clavia only. Whether anyone comments on an Archived template is legal-template-comment.r.an-archived-templates-threads-are-read-only
 - Example chat-thread.template-thread.x.someone-not-shared-gets-no-edit-with-chat: Given the Mutual NDA is published; Ben, a Legal Junior, is not its owner and not shared on it. When Ben opens the Mutual NDA's page, then calls the open directly without the screen. Then no Edit with Chat is shown to him; the direct call is refused at the server, and no chat is opened or started.

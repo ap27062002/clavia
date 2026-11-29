@@ -16,7 +16,7 @@ closed: Hitansh Chandra named two modes on 2026-11-27, and both can never be on 
 (dec.2026-11-27.templates-are-edited-in-word-or-in-clavia). A Legal Admin sets it in Settings ›
 Templates (legal-intake-settings.set-template-edit-mode). In either mode the changes Clavia makes on
 an ask still land, with live sync into an open Word file
-(legal-template.edit-with-chat.r.while-someone-has-it-open-in-word). Nothing of it is built
+(legal-template.edit-with-chat-land-the-change.r.while-someone-has-it-open-in-word). Nothing of it is built
 (`ours: no-code-yet`).
 
 ## 2. Kinds

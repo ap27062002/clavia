@@ -36,8 +36,8 @@ deleted from History, gets a new one the way a playbook does: "Opening this chat
 then an empty "Ask Clavia" chat with the template beside it, with no opening line; the first message
 sent in it links it to the template. An archived template offers no Edit with Chat.
 
-What Clavia does with a message there is legal-template.edit-with-chat, and with a change of scope
-legal-template.rework-with-chat. Which chat a template made in a chat keeps is
+What Clavia does with a message there is legal-template.start-editing-with-chat, and with a change of scope
+legal-template.start-reworking-with-chat. Which chat a template made in a chat keeps is
 legal-template.r.the-chat-a-template-was-made-in-is-its-conversation.
 
 ## 2. Rules
@@ -66,7 +66,7 @@ The Playbook way is the decided one, chat-thread.playbook-thread.r.the-playbooks
 the thing keeps its chat's id, so no browser finds a chat for itself. Who reads and who sends in it
 is the template's one share list (legal-template.r.list-share-and-chat-share-are-one-list), and
 pressing it opens the chat for everyone who may read it; whether they may send is
-legal-template.edit-with-chat.r.who-may-send. Who reads the chat is that one list, as the Templates
+legal-template.start-editing-with-chat.r.who-may-send. Who reads the chat is that one list, as the Templates
 request says; that it is not the chat's own starter alone (chat-thread.r.only-the-starter-may-read-it)
 is open, chat-thread.conflict.who-reads-a-templates-conversation. A chat that is the conversation of
 several templates is chat-thread.template-thread.r.one-chat-for-templates-shared-with-different-people.
@@ -124,7 +124,7 @@ replaces the request's two opening turns (B10.1): no "Let's work on the <name> t
 opening reply are written.
 
 #### chat-thread.template-thread.r.an-archived-template-offers-no-edit-with-chat · An archived template offers no Edit with Chat
-**While** a template is archived, **the system shall** not offer Edit with Chat on it, on its page or beside a chat, and so open no conversation for it from there; its conversation, if it has one, is still reached from History and takes no change (legal-template.edit-with-chat.r.an-archived-template-takes-no-change).
+**While** a template is archived, **the system shall** not offer Edit with Chat on it, on its page or beside a chat, and so open no conversation for it from there; its conversation, if it has one, is still reached from History and takes no change (legal-template.edit-with-chat-land-the-change.r.an-archived-template-takes-no-change).
 
 ```rule
 id: chat-thread.template-thread.r.an-archived-template-offers-no-edit-with-chat
@@ -142,7 +142,7 @@ sources:
 ```
 
 #### chat-thread.template-thread.r.who-may · Edit with Chat is offered to the people who may read the template's conversation
-**If** the person is not the template's owner, a Legal Admin, or shared on it as Editor or Commenter, **then the system shall** not offer Edit with Chat to them and open no conversation for them; a call made without the screen is refused at the server (legal-template.r.the-server-checks-every-action). A Commenter it opens for reads and cannot send (legal-template.edit-with-chat.r.a-commenter-reads-and-cannot-send).
+**If** the person is not the template's owner, a Legal Admin, or shared on it as Editor or Commenter, **then the system shall** not offer Edit with Chat to them and open no conversation for them; a call made without the screen is refused at the server (legal-template.r.the-server-checks-every-action). A Commenter it opens for reads and cannot send (legal-template.start-editing-with-chat.r.a-commenter-reads-and-cannot-send).
 
 ```rule
 id: chat-thread.template-thread.r.who-may

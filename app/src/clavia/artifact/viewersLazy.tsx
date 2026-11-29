@@ -6,4 +6,5 @@ export const PlaybookArtifactLazy = lazyWithReload(() => import('@/clavia/artifa
 export const RequestDraftArtifactLazy = lazyWithReload(() => import('@/clavia/artifact/viewers/RequestDraftArtifact'))
 export const ChatRequestArtifactLazy = lazyWithReload(() => import('@/clavia/artifact/viewers/ChatRequestArtifact'))
 export const PlaybookIncomingArtifactLazy = lazyWithReload(() => import('@/clavia/artifact/viewers/PlaybookIncomingArtifact'))
+export const TemplateArtifactLazy = lazyWithReload(() => import('@/clavia/templates/chat/EditWithChatPanel'))
 export const RequestDocumentArtifactLazy = lazyWithReload(() => import('@/clavia/artifact/viewers/RequestDocumentArtifact'))

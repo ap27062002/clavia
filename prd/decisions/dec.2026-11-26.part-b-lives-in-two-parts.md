@@ -22,7 +22,7 @@ door: two-way
 decided_by: Hitansh Chandra
 date: 2026-11-26
 answers: []
-changes: [chat-turn.r.a-failed-step-offers-try-again, chat-turn.r.question-card-answers-post-as-one-message, chat-turn.r.question-card-at-most-four-at-a-time, chat-turn.r.question-card-back-keeps-the-answer, chat-turn.r.question-card-fixed-choice-typed-words, chat-turn.r.question-card-footer, chat-turn.r.question-card-keys, chat-turn.r.question-card-one-question-at-a-time, chat-turn.r.question-card-option-rows, chat-turn.r.question-card-something-else, chat-turn.r.question-card-something-else-keeps-the-words, chat-turn.r.question-card-top-row, chat-turn.r.question-card-typed-skip-skips-only-skippable, chat-turn.r.question-card-typing-answers-the-current-question, kind.canvas.template, kind.chat-artifact.template, legal-template.describe.t.i-need-this-one]
+changes: [chat-turn.r.a-failed-step-offers-try-again, chat-turn.r.question-card-answers-post-as-one-message, chat-turn.r.question-card-at-most-four-at-a-time, chat-turn.r.question-card-back-keeps-the-answer, chat-turn.r.question-card-fixed-choice-typed-words, chat-turn.r.question-card-footer, chat-turn.r.question-card-keys, chat-turn.r.question-card-one-question-at-a-time, chat-turn.r.question-card-option-rows, chat-turn.r.question-card-something-else, chat-turn.r.question-card-something-else-keeps-the-words, chat-turn.r.question-card-top-row, chat-turn.r.question-card-typed-skip-skips-only-skippable, chat-turn.r.question-card-typing-answers-the-current-question, kind.canvas.template, kind.chat-artifact.template, legal-template.start-describing.t.i-need-this-one]
 may_change_if: another part needs the question card with words of its own, which would move the template words off part 1
 ```
 

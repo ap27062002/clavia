@@ -6,7 +6,7 @@ import PlaybookOpening from '@/clavia/playbooks/PlaybookOpening'
 import PageLoader from '@/clavia/shared/PageLoader'
 import { getArtifactRemountKey } from '@/clavia/artifact/getArtifactState'
 import { CanvasType, type ArtifactState } from '@/clavia/artifact/types'
-import { ChatRequestArtifactLazy, PlaybookArtifactLazy, PlaybookIncomingArtifactLazy, RequestDocumentArtifactLazy, RequestDraftArtifactLazy } from '@/clavia/artifact/viewersLazy'
+import { ChatRequestArtifactLazy, PlaybookArtifactLazy, PlaybookIncomingArtifactLazy, RequestDocumentArtifactLazy, RequestDraftArtifactLazy, TemplateArtifactLazy } from '@/clavia/artifact/viewersLazy'
 
 function Viewer({ artifact }: { artifact: ArtifactState }) {
   const key = getArtifactRemountKey(artifact)
@@ -21,6 +21,8 @@ function Viewer({ artifact }: { artifact: ArtifactState }) {
       return <RequestDocumentArtifactLazy key={key} documentId={artifact.props.documentId} requestNumber={artifact.props.requestNumber} />
     case CanvasType.PlaybookIncoming:
       return <PlaybookIncomingArtifactLazy key={key} />
+    case CanvasType.Template:
+      return <TemplateArtifactLazy key={key} templateId={artifact.props.templateId} />
     default:
       return null
   }

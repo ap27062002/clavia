@@ -50,7 +50,7 @@ sources:
 ```
 
 #### chat-turn.press-a-suggestion.r.in-a-templates-conversation-whoever-may-send-may-press · In a template's conversation, whoever may send there may press a suggestion
-**While** a reply sits in a template's conversation, **when** someone who may send there presses one of its suggestions (the template's owner, a Legal Admin, or a person shared on it as Editor, a Non-legal Editor included: legal-template.edit-with-chat.r.who-may-send), **the system shall** send it as that person's message, so it does what their typed ask would do: an Editor's, like the owner's, changes the draft and saves a version (legal-template.edit-with-chat.r.an-editors-ask-changes-the-draft); a Commenter, who may not send, sends nothing by a press (legal-template.edit-with-chat.r.a-commenter-reads-and-cannot-send).
+**While** a reply sits in a template's conversation, **when** someone who may send there presses one of its suggestions (the template's owner, a Legal Admin, or a person shared on it as Editor, a Non-legal Editor included: legal-template.start-editing-with-chat.r.who-may-send), **the system shall** send it as that person's message, so it does what their typed ask would do: an Editor's, like the owner's, changes the draft and saves a version (legal-template.edit-with-chat-land-the-change.r.an-editors-ask-changes-the-draft); a Commenter, who may not send, sends nothing by a press (legal-template.start-editing-with-chat.r.a-commenter-reads-and-cannot-send).
 
 ```rule
 id: chat-turn.press-a-suggestion.r.in-a-templates-conversation-whoever-may-send-may-press

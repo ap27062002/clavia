@@ -392,7 +392,7 @@
  {
   "id": "missing-action:legal-template.extract.r.a-repository-contract-deleted-after-it-was-picked",
   "kind": "missing-action",
-  "book_id": "legal-template.extract.r.a-repository-contract-deleted-after-it-was-picked",
+  "book_id": "legal-template.extract-check-the-contracts.r.a-repository-contract-deleted-after-it-was-picked",
   "part": "part-3-templates",
   "target_says": "[decided] A Repository contract deleted after it was picked: If a contract picked from the Repository in the Extract dialog is deleted from the Repository before Clavia reads it, then the system shall leave it out on the grouping card with the reason \"it is no longer in the Repository\" and no button to bring it back, never read, count or quote its words, and go on with the rest; Clavia never reads what the person could not open (conv.template-drafting.r.never-reads-what-the-person-cannot-open), and a deleted document is one nobody can open.",
   "code_does": "No backend automation writes legal_template (the saved automations only search it), and the Templates screens are a browser-only list from a seed, which the address /templates does not even open today (it is in HIDDEN_THIS_PHASE). From a document only shows a toast that it is not available yet; there is no Extract dialog, no Repository pick and no grouping card. There is no Repository pick to leave out.",

@@ -1,0 +1,458 @@
+// Area D — the Comments pane on the right: + Comment, the Comment button on selected words, All / Open /
+// Resolved tabs with counts, threads with replies, Resolve / Reopen / Delete thread (feat.template-review.scope.comments).
+// Book: legal-template-comment/ (00-about, add, reply, resolve, reopen, delete). API: api/review.ts.
+// The words selected in the wording come from area C's editor through usePage().selection.
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { toast } from 'sonner'
+import PopMenu, { type MenuEntry } from '@/clavia/chat/PopMenu'
+import { personName, useTemplateStore } from '@/clavia/data/templateStore'
+import type { TemplateCommentThread } from '@/clavia/data/templates'
+import { MoreDots } from '@/clavia/icons'
+import ClaviaConfirm from '@/clavia/shared/ClaviaConfirm'
+import { Face } from '@/clavia/shared/Face'
+import {
+  addComment,
+  deleteCommentThread,
+  mayDeleteThread,
+  mayReadThreads,
+  mayResolveThread,
+  newClientId,
+  orderThreads,
+  reopenComment,
+  replyToComment,
+  resolveComment,
+  THREAD_CHANGED_WORDS,
+  undoDeleteThread,
+  undoStateChange,
+} from '@/clavia/templates/api/review'
+import { usePage } from '@/clavia/templates/page/context'
+import { COMMENT_IC } from '@/clavia/templates/page/review/CommentsButton'
+import { blockEl, light, rangeIn, sayError, undoToast, useCommentsToggle, whenFull, whenShort } from '@/clavia/templates/page/review/reviewUi'
+import '@/clavia/templates/page/review/review.css'
+
+type Filter = 'all' | 'open' | 'resolved'
+type Quote = NonNullable<TemplateCommentThread['quote']>
+
+const ICO = (d: string, w = 14) => (
+  <svg viewBox="0 0 24 24" width={w} height={w} fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d={d} />
+  </svg>
+)
+const SEND_IC = ICO('M12 19V5M5.5 11.5 12 5l6.5 6.5')
+const X_IC = ICO('M6 6l12 12M18 6 6 18', 13)
+const PLUS_IC = ICO('M12 6v12M6 12h12', 13)
+
+/**
+ * A box that sends on Enter and starts a line on Shift+Enter; its send is off while it holds only spaces
+ * (legal-template-comment.add.r.an-empty-comment-is-not-sent). The words stay in it until the server
+ * says they were saved (r.a-lost-answer: a failed send keeps them).
+ */
+function Composer({
+  placeholder,
+  value,
+  onValue,
+  onSend,
+  onEscape,
+  autoFocus,
+  label,
+}: {
+  placeholder: string
+  value: string
+  onValue: (v: string) => void
+  onSend: (text: string) => Promise<boolean>
+  onEscape?: () => void
+  autoFocus?: boolean
+  label: string
+}) {
+  const [busy, setBusy] = useState(false)
+  const box = useRef<HTMLTextAreaElement>(null)
+  useEffect(() => {
+    if (autoFocus) box.current?.focus()
+  }, [autoFocus])
+  const send = async () => {
+    if (!value.trim() || busy) return
+    setBusy(true)
+    const ok = await onSend(value)
+    setBusy(false)
+    if (ok) onValue('')
+  }
+  return (
+    <div className="wd-reply-box" onClick={(e) => e.target === e.currentTarget && box.current?.focus()}>
+      <textarea
+        ref={box}
+        className="wd-in"
+        rows={1}
+        placeholder={placeholder}
+        aria-label={label}
+        value={value}
+        onChange={(e) => onValue(e.target.value)}
+        onKeyDown={(e) => {
+          e.stopPropagation()
+          if (e.key === 'Enter' && !e.shiftKey) {
+            e.preventDefault()
+            void send()
+          } else if (e.key === 'Escape') onEscape?.()
+        }}
+      />
+      <div className="wd-reply-bar">
+        <button className="wd-send" type="button" aria-label="Send" title="Send" disabled={!value.trim() || busy} onClick={() => void send()}>
+          {SEND_IC}
+        </button>
+      </div>
+    </div>
+  )
+}
+
+/** The Comment button over words selected in the wording (legal-template-comment.add.r.a-comment-on-selected-words). */
+function SelectionComment({ onComment }: { onComment: (q: Quote) => void }) {
+  const { selection, can, viewer, t, viewing } = usePage()
+  const [at, setAt] = useState<{ top: number; left: number } | null>(null)
+  // no Comment on an older version's words (legal-template-comment.add.r.comments-on-an-older-version)
+  const offered = !!selection?.text.trim() && can('comment') && mayReadThreads(t, viewer) && !viewing
+  useLayoutEffect(() => {
+    if (!offered) return setAt(null)
+    const s = getSelection()
+    const r = s?.rangeCount ? s.getRangeAt(0).getBoundingClientRect() : null
+    if (!r || (!r.width && !r.height)) return setAt(null)
+    setAt({ top: Math.max(8, r.top - 38), left: Math.min(innerWidth - 120, Math.max(8, r.left + r.width / 2 - 48)) })
+  }, [offered, selection])
+  if (!offered || !at || !selection) return null
+  return (
+    <button
+      className="rqp-selc is-tpl"
+      type="button"
+      style={{ top: at.top, left: at.left }}
+      onMouseDown={(e) => e.preventDefault()}
+      onClick={() => {
+        onComment({ blockId: selection.blockId, text: selection.text.replace(/\s+/g, ' ').trim(), start: selection.start })
+        getSelection()?.removeAllRanges()
+      }}
+    >
+      <span>{COMMENT_IC}</span>
+      Comment
+    </button>
+  )
+}
+
+export default function CommentsPane() {
+  const { t, viewer, can, commentsOpen, sheet } = usePage()
+  const toggle = useCommentsToggle()
+  const all = useTemplateStore((s) => s.comments)
+  const people = useTemplateStore((s) => s.people)
+  const me = useTemplateStore((s) => s.me)
+  const reads = mayReadThreads(t, viewer)
+  const mayWrite = reads && can('comment')
+  const threads = useMemo(
+    () =>
+      reads
+        ? orderThreads(
+            all.filter((c) => c.templateId === t.id),
+            t.blocks,
+          )
+        : [],
+    [all, t.id, t.blocks, reads],
+  )
+  const [filter, setFilter] = useState<Filter>('all')
+  const [focus, setFocus] = useState<string | null>(null)
+  const [draft, setDraft] = useState<{ quote?: Quote; text: string } | null>(null)
+  const [replies, setReplies] = useState<Record<string, string>>({})
+  const [menu, setMenu] = useState<{ anchor: HTMLElement; c: TemplateCommentThread } | null>(null)
+  const [deleting, setDeleting] = useState<TemplateCommentThread | null>(null)
+  const name = (id: string) => (id === me ? 'You' : personName({ people }, id))
+
+  /* the focused thread's words are lit and brought into view (r.a-thread-highlights-its-words);
+     words changed away light nothing (r.a-thread-outlives-its-words) */
+  const focused = threads.find((c) => c.id === focus)
+  const lastScrolled = useRef<string | null>(null)
+  useEffect(() => {
+    if (!commentsOpen || !focused?.quote) {
+      light('rqp-wc', [])
+      return
+    }
+    const el = blockEl(sheet.current, focused.quote.blockId)
+    const r = el ? rangeIn(el, focused.quote.text, focused.quote.start) : null
+    light('rqp-wc', r ? [r] : [])
+    if (r && lastScrolled.current !== focused.id) {
+      lastScrolled.current = focused.id
+      ;(el as HTMLElement).scrollIntoView({ block: 'center', behavior: 'smooth' })
+    }
+  })
+  useEffect(() => {
+    if (!commentsOpen || !draft?.quote) {
+      light('rqp-draft', [])
+      return
+    }
+    const el = blockEl(sheet.current, draft.quote.blockId)
+    const r = el ? rangeIn(el, draft.quote.text, draft.quote.start) : null
+    light('rqp-draft', r ? [r] : [])
+  })
+  useEffect(
+    () => () => {
+      light('rqp-wc', [])
+      light('rqp-draft', [])
+    },
+    [],
+  )
+
+  const open = (id: string) => {
+    setFocus((f) => (f === id ? null : id))
+    lastScrolled.current = null
+  }
+  const startComment = (quote?: Quote) => {
+    setDraft({ quote, text: '' })
+    setFilter('all')
+    toggle(true)
+  }
+
+  /* one client id per words sent, kept after "not sent" so a second press of the same words makes no copy
+     (legal-template-comment.add.r.a-lost-answer) */
+  const pendingIds = useRef(new Map<string, { text: string; id: string }>())
+  const clientIdFor = (key: string, text: string) => {
+    const was = pendingIds.current.get(key)
+    if (was && was.text === text) return was.id
+    const id = newClientId()
+    pendingIds.current.set(key, { text, id })
+    return id
+  }
+  const send = async (text: string) => {
+    try {
+      const c = await addComment(t.id, text, draft?.quote, clientIdFor('new', text))
+      pendingIds.current.delete('new')
+      setDraft(null)
+      setFocus(c.id)
+      toast('Comment added')
+      return true
+    } catch (e) {
+      sayError(e, 'The comment was not sent. Try again.')
+      return false
+    }
+  }
+  const reply = async (c: TemplateCommentThread, text: string) => {
+    try {
+      await replyToComment(c.id, text, clientIdFor(c.id, text))
+      pendingIds.current.delete(c.id)
+      return true
+    } catch (e) {
+      sayError(e, 'The reply was not sent. Try again.')
+      return false
+    }
+  }
+  const setStatus = async (c: TemplateCommentThread, to: 'open' | 'resolved') => {
+    try {
+      const ch = to === 'resolved' ? await resolveComment(c.id) : await reopenComment(c.id)
+      // PM: the words for "someone changed this thread a moment before" (legal-template-comment.reply.r.two-people-on-one-thread)
+      if (!ch.changed) return void toast(THREAD_CHANGED_WORDS)
+      if (to === 'resolved' && focus === c.id) setFocus(null)
+      undoToast(to === 'resolved' ? 'Thread resolved' : 'Thread reopened', () => undoStateChange(c.id, c.status, ch))
+    } catch (e) {
+      sayError(e)
+    }
+  }
+  const remove = async (c: TemplateCommentThread) => {
+    try {
+      await deleteCommentThread(c.id)
+      if (focus === c.id) setFocus(null)
+      undoToast('Thread deleted', () => undoDeleteThread(c.id))
+    } catch (e) {
+      sayError(e)
+    }
+  }
+
+  const menuItems = (c: TemplateCommentThread): MenuEntry[] => {
+    const items: MenuEntry[] = []
+    if (mayResolveThread(t, c.authorId, viewer))
+      items.push(c.status === 'resolved' ? { label: 'Reopen thread', icon: 'retry', run: () => void setStatus(c, 'open') } : { label: 'Resolve thread', icon: 'use', run: () => void setStatus(c, 'resolved') })
+    if (mayDeleteThread(t, c.authorId, viewer)) items.push({ label: 'Delete thread', icon: 'trash', danger: true, run: () => setDeleting(c) })
+    return items
+  }
+
+  const quoteLine = (q: Quote | undefined) => {
+    if (!q) return null
+    const gone = !t.blocks.some((b) => b.id === q.blockId && ('h' in b ? b.h : b.p).includes(q.text))
+    return (
+      <div className={`tpl-cp-quote${gone ? ' is-gone' : ''}`} title={q.text}>
+        {q.text}
+      </div>
+    )
+  }
+
+  const card = (c: TemplateCommentThread) => {
+    const on = c.id === focus
+    const items = menuItems(c)
+    const head = (
+      <div className="wd-top">
+        <Face name={personName({ people }, c.authorId)} className="pb-av wd-av" />
+        <div className="wd-mh">
+          <b>{name(c.authorId)}</b>
+          <span className="wd-when" title={whenFull(c.at)}>
+            {whenShort(c.at)}
+          </span>
+        </div>
+        <span className="pb-grow" />
+        {c.status === 'resolved' ? <span className="wd-st">Resolved</span> : null}
+        {items.length ? (
+          <button
+            className="wd-dots"
+            type="button"
+            aria-label="More actions"
+            title="More Actions"
+            aria-haspopup="menu"
+            onClick={(e) => {
+              e.stopPropagation()
+              setMenu({ anchor: e.currentTarget, c })
+            }}
+          >
+            <MoreDots />
+          </button>
+        ) : null}
+      </div>
+    )
+    if (!on)
+      return (
+        <div
+          key={c.id}
+          className={`wd-card is-${c.status === 'resolved' ? 'closed' : 'open'}`}
+          data-cid={c.id}
+          role="button"
+          tabIndex={0}
+          onClick={() => open(c.id)}
+          onKeyDown={(e) => e.key === 'Enter' && e.target === e.currentTarget && open(c.id)}
+        >
+          {head}
+          {quoteLine(c.quote)}
+          <div className="wd-t">{c.text}</div>
+          {c.replies.length ? <div className="wd-ctx">{c.replies.length === 1 ? '1 reply' : `${c.replies.length} replies`}</div> : null}
+        </div>
+      )
+    // r.a-resolved-thread-takes-no-reply: no Reply box until it is reopened
+    const mayReply = mayWrite && c.status === 'open'
+    return (
+      <div key={c.id} className={`wd-card is-on is-${c.status === 'resolved' ? 'closed' : 'open'}`} data-cid={c.id} onClick={(e) => e.target === e.currentTarget && open(c.id)}>
+        {head}
+        {quoteLine(c.quote)}
+        <div className="wd-t">{c.text}</div>
+        <div className="wd-thread">
+          {c.replies.map((r) => (
+            <div key={r.id} className="wd-msg is-reply">
+              <Face name={personName({ people }, r.authorId)} className="pb-av wd-av" />
+              <div className="wd-mb">
+                <div className="wd-mh">
+                  <b>{name(r.authorId)}</b>
+                  <span className="wd-when" title={whenFull(r.at)}>
+                    {whenShort(r.at)}
+                  </span>
+                </div>
+                <div className="wd-mt">{r.text}</div>
+              </div>
+            </div>
+          ))}
+          {mayReply ? (
+            <div className="wd-msg is-reply wd-reply">
+              <Face name={personName({ people }, me)} className="pb-av wd-av" />
+              <div className="wd-reply-col">
+                <Composer
+                  label="Reply"
+                  placeholder="Reply"
+                  value={replies[c.id] ?? ''}
+                  onValue={(v) => setReplies((m) => ({ ...m, [c.id]: v }))}
+                  onSend={(text) => reply(c, text)}
+                  onEscape={() => setFocus(null)}
+                />
+              </div>
+            </div>
+          ) : null}
+        </div>
+      </div>
+    )
+  }
+
+  const draftCard = draft ? (
+    <div className="wd-card is-on is-draft">
+      <div className="wd-top">
+        <Face name={personName({ people }, me)} className="pb-av wd-av" />
+        <div className="wd-mh">
+          <b>You</b>
+        </div>
+        <span className="pb-grow" />
+        <button className="wd-dots wd-draft-x" type="button" aria-label="Discard" title="Discard" onClick={() => setDraft(null)}>
+          {X_IC}
+        </button>
+      </div>
+      {quoteLine(draft.quote)}
+      <div className="wd-draft-box">
+        <Composer label="Comment" placeholder="Comment" value={draft.text} onValue={(v) => setDraft((d) => (d ? { ...d, text: v } : d))} onSend={send} onEscape={() => setDraft(null)} autoFocus />
+      </div>
+    </div>
+  ) : null
+
+  const counts = { all: threads.length, open: threads.filter((c) => c.status === 'open').length, resolved: threads.filter((c) => c.status === 'resolved').length }
+  const shown = threads.filter((c) => filter === 'all' || c.status === filter)
+  const TABS: [Filter, string][] = [
+    ['all', 'All'],
+    ['open', 'Open'],
+    ['resolved', 'Resolved'],
+  ]
+
+  return (
+    <>
+      {mayWrite && <SelectionComment onComment={startComment} />}
+      {commentsOpen && (
+        <aside className="rqp-cpanel mx-tpl-comments" aria-label="Comments">
+          <div className="rqp-cp-head">
+            <b>Comments</b>
+            <span className="pb-grow" />
+            {mayWrite && (
+              <button className="rqp-cp-add" type="button" onClick={() => startComment()}>
+                {PLUS_IC}
+                Comment
+              </button>
+            )}
+            <button className="pbv-icon tpl-cp-x" type="button" aria-label="Close Comments" title="Close" onClick={() => toggle(false)}>
+              {X_IC}
+            </button>
+          </div>
+          {threads.length ? (
+            <div className="rqp-cp-tools">
+              <div className="pb-tabs rqp-cp-stabs" role="tablist">
+                {TABS.map(([k, label]) => (
+                  <button key={k} className="pb-tab" type="button" role="tab" aria-selected={filter === k} onClick={() => setFilter(k)}>
+                    {label}
+                    <span className="pb-tab-n">{counts[k]}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          ) : null}
+          <div className="rqp-cp-list">
+            {draft?.quote ? draftCard : null}
+            {shown.map(card)}
+            {draft && !draft.quote ? draftCard : null}
+            {!threads.length && !draft ? (
+              <div className="rqp-cp-empty">
+                <span className="rqp-cp-empty-ic">{COMMENT_IC}</span>
+                <b>No comments yet</b>
+                {/* PM: what someone who may not comment sees in the empty pane (the hint asks them to comment) */}
+                {mayWrite ? <p>Select any words in the template and choose Comment.</p> : null}
+              </div>
+            ) : null}
+            {threads.length && !shown.length ? <p className="rqp-cp-none">{filter === 'open' ? 'No open threads.' : 'No resolved threads.'}</p> : null}
+          </div>
+        </aside>
+      )}
+      {menu && <PopMenu anchor={menu.anchor} items={menuItems(menu.c)} onClose={() => setMenu(null)} />}
+      {deleting && (
+        <ClaviaConfirm
+          title="Delete this thread?"
+          lead={null}
+          action="Delete"
+          onClose={() => setDeleting(null)}
+          onConfirm={() => {
+            const c = deleting
+            setDeleting(null)
+            void remove(c)
+          }}
+        />
+      )}
+    </>
+  )
+}

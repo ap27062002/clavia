@@ -57,7 +57,7 @@ Both opening exchanges are written by the screen that hands them over, and both 
 person's own bubble that the person never said: a project's chat opens with the project's stored
 question, and a template's draft opens with a sentence asking for that template to be drafted
 (`fe:clavia/projects/ProjectPage.tsx "{ role: 'user', text: c.q },"`,
-`fe:clavia/templates/TemplatePage.tsx "{ role: 'user', text: `Draft ${/^[aeiou]/i.test(t.name) ? 'an' : 'a'} ${t.name}${who ? ` for ${who}` : ''}.` },"`).
+`fe:clavia/templates/use/UseTemplatePage.tsx "{ role: 'user', text: `Draft ${/^[aeiou]/i.test(name) ? 'an' : 'a'} ${name}${who ? ` for ${who}` : ''}.` },"`).
 The same thing is done by chat-thread.playbook-thread, and what it costs a reader is set out there.
 
 #### chat-thread.seed.r.a-handle-already-in-the-list-is-left-alone · A conversation already there is returned untouched
@@ -100,7 +100,7 @@ questions: [q.chat-thread-seed-waits-for-templates-and-projects]
 examples: [chat-thread.seed.x.a-template-draft-is-a-new-conversation-every-time]
 proofs: []
 sources:
-  - fe:clavia/templates/TemplatePage.tsx "id: `tpl-ses-${pbUid('draft')}`,"
+  - fe:clavia/templates/use/UseTemplatePage.tsx "id: `tpl-ses-${pbUid('draft')}`,"
   - fe:clavia/data/pbFormat.ts "export const pbUid = (pre: string) => `${pre}-${Math.random().toString(36).slice(2, 7)}`"
 ```
 

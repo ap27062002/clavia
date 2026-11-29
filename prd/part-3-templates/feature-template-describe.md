@@ -35,15 +35,15 @@ How Clavia thinks in every flow (the six steps, the cases, the sources, the plan
 |---|---|---|---|
 | feat.template-describe.step.open | pick Describe a template from New Template | screen.templates-list.new-describe | n/a: it opens screen.create-template-page and writes nothing |
 | feat.template-describe.step.add-files | add files to the ask box from the computer | screen.create-template-page.upload-files | n/a: the files become chips in the box; nothing is sent yet |
-| feat.template-describe.step.send | send the description | screen.create-template-page.send | legal-template.describe |
-| feat.template-describe.step.from-new-chat | ask for a template in New Chat | screen.composer.send | legal-template.describe |
+| feat.template-describe.step.send | send the description | screen.create-template-page.send | legal-template.start-describing |
+| feat.template-describe.step.from-new-chat | ask for a template in New Chat | screen.composer.send | legal-template.start-describing |
 | feat.template-describe.step.answer | answer a question card and go on | screen.question-card.next | chat-thread.ask |
 | feat.template-describe.step.open-beside | open the template's card beside the chat | screen.bot-turn.artifact-card | canvas.open-template |
 
 ## 4. Work with no screen
 | id | what | actor | action |
 |---|---|---|---|
-| feat.template-describe.work.research | Clavia reads the company's published templates, signed contracts, the law and market samples, as the person chose, before it plans | actor.clavia | legal-template.describe |
+| feat.template-describe.work.research | Clavia reads the company's published templates, signed contracts, the law and market samples, as the person chose, before it plans | actor.clavia | legal-template.start-describing |
 
 ## 5. Targets
 | target | why it matters here |
