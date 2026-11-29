@@ -284,6 +284,29 @@ asking.** So: what the last pass did, what this one would do
 instead, and three ways out — keep what we have, take the new
 wording, or leave the clause as the counterparty drafted it.
 
+### Whose paper is a fact about the document, not about the batch
+
+Asked once for several documents, this is simply wrong. A folder
+holds their MSA, our own NDA template come back marked up, and their
+DPA, and the answer differs for each one. It belongs **on the row
+with the document**, read from what the document is, with the reason
+visible and one tap to correct it.
+
+It is not bookkeeping. It decides what an absent clause means:
+
+| The ladder wants a clause and the document has none | What that is | What to say |
+|---|---|---|
+| On their paper | It was never offered | An ask. There is no text to mark up |
+| On our template | They took it out | A restoration. Putting it back is not a new ask |
+
+Same finding, two different sentences, and a lawyer can tell which
+one you meant. An agent that asks the question and then writes the
+same sentence either way has asked for nothing.
+
+Where it cannot be read from the document, say what was assumed and
+why — *most first drafts are theirs* is a reasonable default and a
+dishonest certainty.
+
 ### A batch is not the single journey run several times
 
 Three documents would mean three sets of clarifying questions and
@@ -519,6 +542,7 @@ the gap between the two columns is the real backlog.
 | **One clause, two ladders** | **Built.** A card per collision before anything is drafted, covering both shapes — both would rewrite it, or one would rewrite what the other accepts. The losing ladder leaves the clause alone and says so |
 | **A pass over a marked-up document** | **Built.** Each clause the new ladder would redo is asked about against what the last pass settled: keep, take, or leave |
 | **A batch's questions** | **Built.** The negotiation asked once, the pairing only when unsettled, the reading per document — all at once or one at a time, the person's choice |
+| **Whose paper, per document** | **Built.** On the row, with its reason, one tap to flip, and it changes how an absent clause is reported |
 | **A document as the yardstick** | **Built.** One rung per clause, the yardstick asked for rather than guessed, furniture turned off before anything is compared, no posture question, and every account phrased as a difference from what we signed |
 | **Nothing is matched, everything is read** | **Not built, and it cannot be built here.** The prototype decides with word lists; what it does honestly is show every reading before it is used and let the person change it. The rule above is what the real skill must do instead |
 | **Defined terms move the meaning** | **Flagged, not read.** It raises the doubt once, at the definitions clause, naming what leans on it. It does not read the definition |
@@ -538,6 +562,27 @@ pairing labels, not reading text.**
 
 ---
 
+
+## What the yardstick case still does not do
+
+Honest list, because the rest of it carries over and these two do
+not:
+
+- **Several yardsticks.** "Against the last two we signed" picks one.
+  Everything downstream would handle two — they would be two ladders
+  and the collision questions already know what to do with that — but
+  the question that chooses is single-answer.
+- **A yardstick out of an email.** Same gap as case 10, and the same
+  cause: email is not a source yet.
+
+Everything else does carry: any source, an archive or a scan among
+the documents, a locked file named and handed back, something in the
+folder that is not ours, a batch of drafts against one yardstick, a
+yardstick **and** a playbook together as two ladders over one draft,
+the clause mapping with its tabs, the collision questions, and a
+later pass asking before it redoes a settled clause.
+
+---
 
 ## Questions
 
