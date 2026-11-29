@@ -104,6 +104,54 @@ Each card says what the field is, what it usually says, and offers
 only thing standing between the draft and an invented number. A
 blank is marked in the document; a guess is not.
 
+### Act as the junior, not the form
+
+A form asks you to supply a value. **A junior brings one, says where
+it came from, and tells you what it would cost to be wrong** — and
+then does what you say. The whole difference is in the reasons
+attached, which is why they are never dropped to save a line.
+
+Three sources, in the order a junior would reach for them:
+
+1. **What we agreed with these people before.** The strongest,
+   because it has already survived a negotiation. *"Three years —
+   the period in the Northwind MNDA, which they have signed before."*
+2. **What the ladder says.** Our starting position on that clause,
+   named as that.
+3. **What the field usually says.** The weakest, and labelled so.
+
+And at the hand-over, the thing a junior says that an assistant does
+not: **what I would put in front of you.** Not what it did — you can
+see that — but what it would want a senior to look at: what is still
+open, the agreement worth being consistent with, and where the
+numbers came from. Three lines at most. A junior who flags
+everything has flagged nothing.
+
+### A file full of values
+
+"Here are the numbers, draft it." A spreadsheet from the deal desk,
+a filled-in form from sales, a term sheet as a PDF, any of them as
+an email attachment. The values exist; what does not exist is the
+certainty that **their word for a thing is our word for it.**
+
+Their *Contract value* could be our annual fee or the whole
+committed term. Their *Term* could be the initial term or the total
+including renewals. Read either wrong and the contract is wrong by a
+factor of three and reads perfectly — so the pairing is shown and
+agreed exactly like the clause mapping, and for exactly the same
+reason.
+
+Three things it has to say, and only the first is obvious:
+
+- **What paired, and to which field** — with anything matched on
+  meaning rather than on the word marked as read that way
+- **What the file holds that we have no field for** — the deal
+  owner, the opportunity id, and sometimes the sign that we are
+  drafting the wrong document
+- **What the template needs and the file does not answer** — which
+  goes on to be asked one card at a time, as it would have been
+  anyway
+
 ### What the document says about itself
 
 Every draft says what is still open, in words, before anyone opens
@@ -180,5 +228,8 @@ document somebody signs.
 | A template from a file, a link or an email | **Built**, through the same connector gate as the redline journey |
 | Template saved as a draft; live only when a person publishes | **Built** |
 | Offer to file the draft on a request | **Built** — the same offer the redline journey makes |
+| Draft from a file of values, paired and agreed first | **Built**, including from an email attachment |
+| Field cards that carry where the recommendation came from | **Built** |
+| The hand-over note: what I would put in front of you | **Built** |
 | Reading the real fields out of a real Word file | **Not built.** The prototype stands in with the nearest template on the shelf, and says which |
 | Checking a finished draft against the playbook before it goes out | **Not built.** It is the obvious next thing: the ladder already knows what each clause should say |
