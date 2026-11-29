@@ -34,7 +34,7 @@ list's row menu no longer offers it (fe:clavia/artifact/viewers/PlaybookArtifact
 
 The PM decided a restored playbook always comes back as a draft, so reviews use it again only after
 someone publishes it. Since version 4 of the automation (LB-304) the server does this, and it
-refuses a playbook that is not archived (be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_21.json "Put the playbook back to draft").
+refuses a playbook that is not archived (be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_29.json "Put the playbook back to draft").
 **The screen's words have not caught up**: for a playbook that was ever published, the toast still
 says "Restored. It is published again." (obj-lb-playbook.lb-playbook-archive-unarchive.t.toast).
 
@@ -56,8 +56,8 @@ examples: [obj-lb-playbook.lb-playbook-archive-unarchive.x.a-published-one-comes
 proofs: [tests/automations/6ae182ccf0959a6e5a711f6f.json#lb304-restoring-a-published-playbook-sets-status-draft-never-live, tests/automations/6ae182ccf0959a6e5a711f6f.json#lb304-still-works-restoring-a-never-published-playbook-sets-draft]
 sources:
   - pm:answers.md "a restored archived playbook always comes back as a draft; reviews use it again only after someone publishes it"
-  - be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_21.json "Put the playbook back to draft"
-  - be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_21.json "was unarchived and restored to drafts."
+  - be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_29.json "Put the playbook back to draft"
+  - be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_29.json "was unarchived and restored to drafts."
 ```
 
 A draft is seen only by its owner, its editors and an Admin (obj-lb-playbook.r.who-may-see-a-playbook). So the other people it was
@@ -80,11 +80,11 @@ questions: []
 examples: [obj-lb-playbook.lb-playbook-archive-unarchive.x.today-it-goes-live]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_21.json "was unarchived and restored to drafts"
+  - be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_29.json "was unarchived and restored to drafts"
 ```
 
 This was the code until version 4 of the automation. The branch that sent a published playbook back
-to published is gone (be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_21.json "Record the draft outcome"); every restore now follows
+to published is gone (be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_29.json "Record the draft outcome"); every restore now follows
 obj-lb-playbook.lb-playbook-archive-unarchive.r.a-restored-playbook-comes-back-as-a-draft. The rule
 is kept as the record.
 
@@ -106,8 +106,8 @@ sources:
   - pm:answers.md "a restored archived playbook always comes back as a draft"
   - pm:answers.md "one Publish dialog that also decides who can view, and no Unpublish"
   - fe:clavia/playbooks/playbookTitleMenu.ts "const archiveOrRestore = s.archived"
-  - be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_21.json "Refuse an unarchive of a playbook that is not archived"
-  - be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_21.json "is not archived, so there is nothing to unarchive. Nothing was written."
+  - be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_29.json "Refuse an unarchive of a playbook that is not archived"
+  - be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_29.json "is not archived, so there is nothing to unarchive. Nothing was written."
 ```
 
 The screen offers the item only on archived playbooks, and since version 4 the automation checks

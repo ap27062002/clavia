@@ -32,7 +32,7 @@ no-code-yet`: the new name is to reach the clause rows through an editor-checked
 (obj-lb-playbook.r.every-write-checks-the-editor). Today the browser renames them with no check
 (obj-lb-playbook-clause.r.the-browser-writes-clause-rows-itself).
 Op `rename_section` of the edit automation now does the rename on the server, refusing a blank or
-taken name (be:entities/WORKFLOW_DEFINITION/6ae9162c9be7ac5b0797fb4b_29.json "No section named "). The app has not moved onto it, so `ours: no-code-yet` stays here.
+taken name (be:entities/WORKFLOW_DEFINITION/6ae9162c9be7ac5b0797fb4b_37.json "No section named "). The app has not moved onto it, so `ours: no-code-yet` stays here.
 
 Each clause write starts obj-lb-playbook.lb-playbook-on-clause-change, which stamps the playbook's
 last updated time.
@@ -59,7 +59,7 @@ sources:
   - fe:clavia/playbooks/PlaybookView.tsx "change((p) => p.clauses.forEach((c) => c.section === from && (c.section = next)))"
   - fe:clavia/playbooks/PlaybookView.tsx "if (keep !== name) rename(name, keep, true)"
   - fe:clavia/playbooks/usePlaybookEditor.ts "const SAVE_AFTER_MS = 700"
-  - be:entities/WORKFLOW_DEFINITION/6ae9162c9be7ac5b0797fb4b_29.json "if (c.section == from) updates << [recordId: c.id, clause_key: c.key, updateFields: [set('section', to)]]"
+  - be:entities/WORKFLOW_DEFINITION/6ae9162c9be7ac5b0797fb4b_37.json "if (c.section == from) updates << [recordId: c.id, clause_key: c.key, updateFields: [set('section', to)]]"
 ```
 
 Two names are the same only when every letter matches, upper and lower case too: "payment" may stand
@@ -86,7 +86,7 @@ sources:
   - fe:clavia/playbooks/PlaybookView.tsx "if (keep.taken) rename(name, text)"
   - fe:clavia/playbooks/playbookModel.ts "if (next !== current && sections.includes(next)) return { name: was, taken: true }"
   - fe:clavia/playbooks/PlaybookView.tsx "setText(name)"
-  - be:entities/WORKFLOW_DEFINITION/6ae9162c9be7ac5b0797fb4b_29.json "A section with that name already exists. Nothing was written."
+  - be:entities/WORKFLOW_DEFINITION/6ae9162c9be7ac5b0797fb4b_37.json "A section with that name already exists. Nothing was written."
 ```
 
 The moment the typed name is blank or taken, the clauses go back to the old name, so the save

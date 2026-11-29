@@ -31,7 +31,7 @@ no-code-yet`, for one gap: the delete is to run in an automation that checks the
 (obj-lb-playbook-clause.r.the-browser-writes-clause-rows-itself). A clause delete asks first, as a
 section delete does.
 For the first gap, op `remove_clauses` of the edit automation now deletes only clauses of this
-playbook (be:entities/WORKFLOW_DEFINITION/6ae9162c9be7ac5b0797fb4b_29.json "ks.each { k -> deleted << [clause_key: k, id: byKey[k].id] }"). The browser does not use it yet,
+playbook (be:entities/WORKFLOW_DEFINITION/6ae9162c9be7ac5b0797fb4b_37.json "ks.each { k -> deleted << [clause_key: k, id: byKey[k].id] }"). The browser does not use it yet,
 so this page keeps `ours: no-code-yet`.
 
 The clauses after it are numbered again (obj-lb-playbook-clause.r.order-is-worked-out-on-each-save),
@@ -129,7 +129,7 @@ sources:
   - fe:clavia/playbooks/PlaybookView.tsx "change((p) => void (p.clauses = p.clauses.filter((c) => c.section !== name)))"
   - fe:clavia/playbooks/playbookEdits.ts "if (gone.length) return { op: 'remove_clauses', clauseKeys: gone }"
   - fe:clavia/playbooks/PlaybookView.tsx "toast(`Deleted “${c.topic || 'Untitled clause'}”`, { action: { label: 'Undo', onClick: () => change((p) => void (p.clauses = before)) } })"
-  - be:entities/WORKFLOW_DEFINITION/6ae9162c9be7ac5b0797fb4b_29.json "List list2 = L.findAll { !(it.key in ks) }"
+  - be:entities/WORKFLOW_DEFINITION/6ae9162c9be7ac5b0797fb4b_37.json "List list2 = L.findAll { !(it.key in ks) }"
 ```
 
 A section's clauses are deleted one by one. If one delete fails, the ones before it are gone and the
@@ -151,8 +151,8 @@ examples: [obj-lb-playbook-clause.remove.x.v1-still-holds-liability]
 proofs: []
 sources:
   - pm:answers.md "a version is saved only on publish and on duplicate"
-  - be:entities/WORKFLOW_DEFINITION/6ae185a8dd4a2e2af451e16b_23.json "upserts the snapshot's clause rows"
-  - be:entities/WORKFLOW_DEFINITION/6ae185a8dd4a2e2af451e16b_23.json "def ck = key + '-' + id"
+  - be:entities/WORKFLOW_DEFINITION/6ae185a8dd4a2e2af451e16b_31.json "upserts the snapshot's clause rows"
+  - be:entities/WORKFLOW_DEFINITION/6ae185a8dd4a2e2af451e16b_31.json "def ck = key + '-' + id"
 ```
 
 A delete writes no version, so the published version is not changed either. Reviews keep reading

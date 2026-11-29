@@ -35,7 +35,7 @@ newest. The toast says "Restored v<n> into the draft. Publish to make it live.",
 the automation kept because a review cites it (fe:clavia/playbooks/playbookTitleMenu.ts "Kept because a review cites"). A refusal
 shows the automation's own words. v5 of the automation is deployed and is the export quoted here
 (LB-307). Since v5 it refuses an anonymous caller first
-(be:entities/WORKFLOW_DEFINITION/6ae185a8dd4a2e2af451e16b_23.json "Sign in to restore a playbook version. Nothing was written."),
+(be:entities/WORKFLOW_DEFINITION/6ae185a8dd4a2e2af451e16b_31.json "Sign in to restore a playbook version. Nothing was written."),
 then anyone but the owner, then an archived playbook, and it never writes the status. Today the
 automation lets only the owner restore and writes no
 history row (be:docs/automations/lb-playbook-restore-version.md "A restore writes no history row"),
@@ -125,7 +125,7 @@ History types it writes, and the triggers that listen to them:
 
 ## 6. History rows it writes
 
-- [obj-lb-playbook.history.playbook-events](../part-2-playbooks/obj-lb-playbook/00-about.md): one playbook history row each (decided), of a kind from kinds-playbook-history.md: kind.playbook-history.deleted, kind.playbook-history.restored, kind.playbook-history.owner-changed. Each carries who acted, as a platform user id, and when. Where the row is stored is the developers' call. **Today none is written**. Copies: obj-lb-playbook.f.playbook-key · obj-lb-playbook.f.owner-user-id · obj-lb-playbook-version.f.number. Name readable after the target is deleted: no: the row keeps ids only, never a name or an email, so after a delete the screen shows the plain deleted state (conv.deleted-link.r.a-deleted-link-reads-as-deleted). Kept for: for ever, ids only; a person who is erased keeps their id and the screen shows Deleted user (q.obj-lb-playbook-history-kept-for).
+- [obj-lb-playbook.history.playbook-events](../part-2-playbooks/obj-lb-playbook/00-about.md): one playbook history row each (decided), of a kind from kinds-playbook-history.md: kind.playbook-history.deleted, kind.playbook-history.restored, kind.playbook-history.owner-changed. Each carries who acted, as a platform user id, and when. They are kept in OBJ_lb_playbook_history (dec.2026-11-30.playbook-history-rows-live-in-their-own-object): a real delete and a restore write theirs; a change of owner is not built, so none of that kind is written yet. Copies: obj-lb-playbook.f.playbook-key · obj-lb-playbook.f.owner-user-id · obj-lb-playbook-version.f.number. Name readable after the target is deleted: no: the row keeps ids only, never a name or an email, so after a delete the screen shows the plain deleted state (conv.deleted-link.r.a-deleted-link-reads-as-deleted). Kept for: for ever, ids only; a person who is erased keeps their id and the screen shows Deleted user (q.obj-lb-playbook-history-kept-for).
 - A person's history row of type Version restored (kind.playbook-history.restored); see [kind.playbook-history.restored](../part-2-playbooks/kinds-playbook-history.md).
 
 ## 7. Other cases

@@ -51,14 +51,14 @@ None: this thing has no part-way state.
 ## 6. Links it stores
 | id | to | stored at | how many | enforced by | depends on | if target deleted | if target archived | if target merged | if holder copied | source |
 |---|---|---|---|---|---|---|---|---|---|---|
-| obj-lb-playbook-version.l.playbook | obj-lb-playbook | `playbook` (the playbook's `playbook_key`) | one | nothing | id only | cascade obj-lb-playbook.lb-playbook-archive-delete.r.a-real-delete-takes-clauses-and-versions | keep obj-lb-playbook.lb-playbook-archive-archive.r.archive-keeps-clauses-and-versions | n/a: playbooks are never merged; no automation folds two into one | n/a: a version is never copied; a playbook copy writes its own version 1 for the new playbook (obj-lb-playbook.lb-playbook-duplicate) | be:entities/ENTITY_TYPE/OBJ_lb_playbook_version_10.json "ENTITY_ID:OBJ_lb_playbook" · be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_21.json "Remove a page of its version rows" |
+| obj-lb-playbook-version.l.playbook | obj-lb-playbook | `playbook` (the playbook's `playbook_key`) | one | nothing | id only | cascade obj-lb-playbook.lb-playbook-archive-delete.r.a-real-delete-takes-clauses-and-versions | keep obj-lb-playbook.lb-playbook-archive-archive.r.archive-keeps-clauses-and-versions | n/a: playbooks are never merged; no automation folds two into one | n/a: a version is never copied; a playbook copy writes its own version 1 for the new playbook (obj-lb-playbook.lb-playbook-duplicate) | be:entities/ENTITY_TYPE/OBJ_lb_playbook_version_10.json "ENTITY_ID:OBJ_lb_playbook" · be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_29.json "Remove a page of its version rows" |
 | obj-lb-playbook-version.l.by | n/a: a platform user, not a record of this app, since dec.2026-11-02.no-member-records; the stored field still declares a foreign key into `OBJ_lb_member`, which nothing reads any more | `by` | one | nothing | id only | n/a: no action in this book deletes a member, and nothing reads this field | n/a: no action in this book archives a member | n/a: members are never merged | n/a: a version is never copied | be:entities/ENTITY_TYPE/OBJ_lb_playbook_version_10.json "ENTITY_ID:OBJ_lb_member" |
 | obj-lb-playbook-version.l.author | n/a: a platform user of the tenant, which is not a record of this app and has no page | `ownerUserId` | one | nothing | id only | keep conv.deleted-link.r.a-deleted-link-reads-as-deleted | n/a: a platform user has no archived state in this app | n/a: platform users are never merged by this app | n/a: a version is never copied | fe:data/playbooks.ts "Stamped by the platform." · fe:data/users.ts "export function personLabel(" |
-| obj-lb-playbook-version.l.snapshot-clauses | obj-lb-playbook-clause | `snapshot.clauses[].id` (the clause key without the playbook key and the dash) | many | nothing | id only | keep obj-lb-playbook-clause.remove.r.versions-keep-a-removed-clause | n/a: a clause has no archived state | n/a: clauses are never merged | n/a: a version is never copied | live:playbook.publish.v3.ts "def id = (ck.startsWith(key + '-')" · be:entities/WORKFLOW_DEFINITION/6ae185a8dd4a2e2af451e16b_23.json "def ck = key + '-' + id" |
+| obj-lb-playbook-version.l.snapshot-clauses | obj-lb-playbook-clause | `snapshot.clauses[].id` (the clause key without the playbook key and the dash) | many | nothing | id only | keep obj-lb-playbook-clause.remove.r.versions-keep-a-removed-clause | n/a: a clause has no archived state | n/a: clauses are never merged | n/a: a version is never copied | live:playbook.publish.v3.ts "def id = (ck.startsWith(key + '-')" · be:entities/WORKFLOW_DEFINITION/6ae185a8dd4a2e2af451e16b_31.json "def ck = key + '-' + id" |
 
 A snapshot keeps the clause's wording, not only its id. So when a clause is deleted, its version
 still reads as it was, and restoring that version writes the clause again under the same key
-(be:entities/WORKFLOW_DEFINITION/6ae185a8dd4a2e2af451e16b_23.json "upserts the snapshot's clause rows").
+(be:entities/WORKFLOW_DEFINITION/6ae185a8dd4a2e2af451e16b_31.json "upserts the snapshot's clause rows").
 
 ## 7. Points at me
 Made by the script into [generated/points-at-me.md](../../generated/points-at-me.md). Not written here.
@@ -185,8 +185,8 @@ questions: []
 examples: [obj-lb-playbook-version.x.restore-leaves-v2-alone]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6ae185a8dd4a2e2af451e16b_23.json "and leaves version and published_version untouched."
-  - be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_21.json "Remove a page of its version rows"
+  - be:entities/WORKFLOW_DEFINITION/6ae185a8dd4a2e2af451e16b_31.json "and leaves version and published_version untouched."
+  - be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_29.json "Remove a page of its version rows"
 ```
 
 ```example
@@ -350,10 +350,10 @@ proof: none
 | verb | action | source |
 |---|---|---|
 | create | n/a: a version is written by publish, the domain row below, and as version 1 by obj-lb-playbook.lb-playbook-duplicate, whose page sits on the playbook because it makes a playbook | live:playbook.duplicate.v2.ts "Record the starting version" |
-| update | n/a: a version is never changed (obj-lb-playbook-version.r.a-version-never-changes) | be:entities/WORKFLOW_DEFINITION/6ae185a8dd4a2e2af451e16b_23.json "and leaves version and published_version untouched." |
-| delete | n/a: a version is deleted only with its playbook, by obj-lb-playbook.lb-playbook-archive-delete | be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_21.json "Remove a page of its version rows" |
+| update | n/a: a version is never changed (obj-lb-playbook-version.r.a-version-never-changes) | be:entities/WORKFLOW_DEFINITION/6ae185a8dd4a2e2af451e16b_31.json "and leaves version and published_version untouched." |
+| delete | n/a: a version is deleted only with its playbook, by obj-lb-playbook.lb-playbook-archive-delete | be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_29.json "Remove a page of its version rows" |
 | archive | n/a: a version has no archived state; archiving puts away the playbook, not its versions | be:entities/ENTITY_TYPE/OBJ_lb_playbook_version_10.json "One saved version of a playbook (v1, v2 ...)" |
-| restore | n/a: restoring a version writes the playbook's clause rows, not a version; it is obj-lb-playbook.lb-playbook-restore-version | be:entities/WORKFLOW_DEFINITION/6ae185a8dd4a2e2af451e16b_23.json "upserts the snapshot's clause rows" |
+| restore | n/a: restoring a version writes the playbook's clause rows, not a version; it is obj-lb-playbook.lb-playbook-restore-version | be:entities/WORKFLOW_DEFINITION/6ae185a8dd4a2e2af451e16b_31.json "upserts the snapshot's clause rows" |
 | move | n/a: a version belongs to one playbook for good | be:entities/ENTITY_TYPE/OBJ_lb_playbook_version_10.json "<playbook>-v<n>, e.g. saas-v4." |
 | copy | n/a: a version is never copied; a playbook copy writes a new version 1 | live:playbook.duplicate.v2.ts "Record the starting version" |
 | merge | n/a: versions are never merged | be:entities/ENTITY_TYPE/OBJ_lb_playbook_version_10.json "One saved version of a playbook (v1, v2 ...)" |
@@ -362,7 +362,7 @@ proof: none
 ## 11. History rule
 | id | action | record written | copies fields | name readable after target delete | kept for | source |
 |---|---|---|---|---|---|---|
-| obj-lb-playbook-version.history.published | obj-lb-playbook-version.lb-playbook-publish | one playbook history row per publish (decided), of kind kind.playbook-history.published from kinds-playbook-history.md: the person's platform user id, the playbook, the version and the time. Where the row is stored is the developers' call. **Today none is written**: the version row is the only trace | obj-lb-playbook-version.f.author · obj-lb-playbook-version.f.number · obj-lb-playbook-version.f.created-at · obj-lb-playbook-version.f.playbook | no: the row keeps ids only, never a name or an email, so a screen that shows it shows the plain deleted state for anything gone (conv.deleted-link.r.a-deleted-link-reads-as-deleted) | for ever, ids only: when a person is erased their id stays, and the screen shows Deleted user (pm:answers.md "forever, ids only: playbook history rows are kept as long as the app runs") | pm:answers.md "each publish writes one history row with the person's id, the version and the time, and copies no names or emails" |
+| obj-lb-playbook-version.history.published | obj-lb-playbook-version.lb-playbook-publish | one playbook history row per publish (decided), of kind kind.playbook-history.published from kinds-playbook-history.md: the person's platform user id, the playbook, the version and the time. It is kept in OBJ_lb_playbook_history (dec.2026-11-30.playbook-history-rows-live-in-their-own-object), written right after the playbook is set live | obj-lb-playbook-version.f.author · obj-lb-playbook-version.f.number · obj-lb-playbook-version.f.created-at · obj-lb-playbook-version.f.playbook | no: the row keeps ids only, never a name or an email, so a screen that shows it shows the plain deleted state for anything gone (conv.deleted-link.r.a-deleted-link-reads-as-deleted) | for ever, ids only: when a person is erased their id stays, and the screen shows Deleted user (pm:answers.md "forever, ids only: playbook history rows are kept as long as the app runs") | pm:answers.md "each publish writes one history row with the person's id, the version and the time, and copies no names or emails" · be:entities/WORKFLOW_DEFINITION/6ae185a10b29da15b96fce87_33.json "Write one published history row of ids (LB-1361)" |
 
 A copy writes version 1 and no history row. The version row itself copies `by_label`, which is marked
 personal, but it holds "Unknown user" and is not a history row. The gap is
@@ -371,7 +371,7 @@ f.playbook-publish-writes-no-history-and-allows-empty.
 ## 12. Keep and erase rule
 | id | rule | duty | source |
 |---|---|---|---|
-| obj-lb-playbook-version.keep.with-the-playbook | A version is kept as long as its playbook. Archiving the playbook keeps every version. A real delete of the playbook erases every version with it. Nothing removes a version on a timer. The two personal fields are old: `by` holds a member key that nothing writes now, and `by_label` holds "Unknown user" on every new row. Both go with obj-lb-playbook.r.old-member-fields-go-after-the-move, and a real delete of the playbook erases them with the row | n/a: no duty in part-0-front/goals-duties-cost.md names playbook versions | pm:answers.md "a real delete erases the playbook, its clause rows and its version rows" · be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_21.json "Remove a page of its version rows" |
+| obj-lb-playbook-version.keep.with-the-playbook | A version is kept as long as its playbook. Archiving the playbook keeps every version. A real delete of the playbook erases every version with it. Nothing removes a version on a timer. The two personal fields are old: `by` holds a member key that nothing writes now, and `by_label` holds "Unknown user" on every new row. Both go with obj-lb-playbook.r.old-member-fields-go-after-the-move, and a real delete of the playbook erases them with the row | n/a: no duty in part-0-front/goals-duties-cost.md names playbook versions | pm:answers.md "a real delete erases the playbook, its clause rows and its version rows" · be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_29.json "Remove a page of its version rows" |
 
 ## 13. Conflicts
 None: the doubt about which import runs is a findings row, f.playbook-import-deployed-version-unknown,

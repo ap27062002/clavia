@@ -43,8 +43,8 @@ that confirmation, so what LB-642 built is half right: the guard is gone for goo
 has to be refused rather than let in.
 
 The PM kept the Undo on 2026-11-02; on 2026-11-14 (Atlas LB-599) Harshal Kotti took it out: the
-dialog is the one check, and a confirmed delete goes out at once. The PM asked for one history row of ids. The history row is
-the gap: today none is written (f.playbook-delete-writes-no-history). Delete left the list's row
+dialog is the one check, and a confirmed delete goes out at once. The PM asked for one history row of ids. Since 2026-11-30 a
+real delete writes it to OBJ_lb_playbook_history (obj-lb-playbook.lb-playbook-archive-delete.r.a-real-delete-writes-one-history-row). Delete left the list's row
 menu in LB-309; LB-212 put it back. Today the row shows it to the owner only, while the decided
 rule adds a Legal Admin (obj-lb-playbook.r.the-list-row-menu-holds-copy-link-and-download). The
 list's Delete and the title menu's Delete open the same dialog
@@ -52,9 +52,9 @@ list's Delete and the title menu's Delete open the same dialog
 
 Two facts about the code, which are not rules. Since version 4 of the automation (LB-301), and still in version 5 (LB-642), the clause
 delete and the version delete each take 500 rows a page and go round until none is left
-(be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_21.json "While clause rows are left"). If rows are still left when the rounds run out, the playbook row
+(be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_29.json "While clause rows are left"). If rows are still left when the rounds run out, the playbook row
 is not removed and the answer says to delete again
-(be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_21.json "some of its clause or version rows are still left. Delete again to finish."). And the steps
+(be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_29.json "some of its clause or version rows are still left. Delete again to finish."). And the steps
 are not one transaction, so a failure part way leaves some rows gone (obj-lb-playbook.lb-playbook-archive-delete.r.a-failed-step-stops-the-run).
 
 ## 2. Rules
@@ -225,10 +225,10 @@ examples: [obj-lb-playbook.lb-playbook-archive-delete.x.a-never-used-draft-goes]
 proofs: []
 sources:
   - pm:answers.md "a real delete erases the playbook, its clause rows and its version rows"
-  - be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_21.json "Remove a page of its clause rows"
-  - be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_21.json "Remove a page of its version rows"
-  - be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_21.json "Refuse to remove the playbook row while rows still name it"
-  - be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_21.json "Remove the playbook row"
+  - be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_29.json "Remove a page of its clause rows"
+  - be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_29.json "Remove a page of its version rows"
+  - be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_29.json "Refuse to remove the playbook row while rows still name it"
+  - be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_29.json "Remove the playbook row"
 ```
 
 #### obj-lb-playbook.lb-playbook-archive-delete.r.a-used-or-published-playbook-is-archived-instead · A playbook that was published, or that any contract names, is archived instead of deleted
@@ -400,7 +400,7 @@ questions: []
 examples: [obj-lb-playbook.lb-playbook-archive-delete.x.two-tabs-delete-at-once]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_21.json "No playbook found with key"
+  - be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_29.json "No playbook found with key"
   - fe:clavia/playbooks/deletePlaybook.ts "could not be deleted."
 ```
 
@@ -417,15 +417,18 @@ uses: [obj-lb-playbook.f.playbook-key]
 cases: [history]
 states: []
 status: decided
-decision: dec.2026-11-02.playbook-delete-and-archive
+decision: dec.2026-11-30.playbook-history-rows-live-in-their-own-object
 questions: [q.obj-lb-playbook-what-delete-erases]
 examples: [obj-lb-playbook.lb-playbook-archive-delete.x.a-never-used-draft-goes]
 proofs: []
 sources:
   - pm:answers.md "writes one history row of who deleted which playbook and when, keeping ids and not personal values"
+  - be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_29.json "Write one deleted history row of ids (LB-1358)"
 ```
 
-Today none is written (be:docs/automations/lb-playbook-archive.md "It then removes clause rows, version rows and the playbook row"). A
+On a real delete, once the playbook row is gone, `LB | playbook.archive` adds a deleted row to
+OBJ_lb_playbook_history (built 2026-11-30); the delete still succeeds when that one write fails
+(dec.2026-11-30.playbook-history-rows-live-in-their-own-object). A
 delete that became an archive writes no history row. How long the row is kept is
 obj-lb-playbook.history.playbook-events.
 
@@ -445,8 +448,8 @@ examples: [obj-lb-playbook.lb-playbook-archive-delete.x.the-version-step-fails]
 proofs: []
 sources:
   - pm:answers.md "a retry finishes it: the playbook row comes back, and pressing Delete again finishes the job"
-  - be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_21.json "Remove a page of its clause rows"
-  - be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_21.json "Delete again to finish."
+  - be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_29.json "Remove a page of its clause rows"
+  - be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_29.json "Delete again to finish."
   - fe:clavia/playbooks/deletePlaybook.ts "showPlaybook(key)"
 ```
 

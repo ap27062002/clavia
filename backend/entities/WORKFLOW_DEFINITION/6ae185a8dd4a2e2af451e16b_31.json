@@ -3,9 +3,9 @@
   "key": "WORKFLOW_DEFINITION:6ae185a8dd4a2e2af451e16b",
   "entityType": "WORKFLOW_DEFINITION",
   "id": "6ae185a8dd4a2e2af451e16b",
-  "version": 23,
-  "cachedAt": "2026-11-23T16:45:44.706Z",
-  "source": "solution-refresh",
+  "version": 31,
+  "cachedAt": "2026-11-29T21:11:02.000Z",
+  "source": "read",
   "ref": {
     "id": "6ae185a8dd4a2e2af451e16b",
     "type": "WORKFLOW_DEFINITION",
@@ -15,17 +15,17 @@
     "appsUsed": [],
     "createdTime": 1794322908902,
     "deleted": false,
-    "deployedVersion": 11,
+    "deployedVersion": 16,
     "deploymentState": {
-      "deployedAt": 1795136450487,
+      "deployedAt": 1795985993921,
       "deployedBy": 19752,
-      "deployedDefinitionId": "6aff9bc29e61322df8d1ebdf",
-      "deploymentNotes": "Side-and-level access (dec.2026-11-19.side-and-level-roles-given-by-six-teams): gates read legalAccess side+level roles; no team/role ids in code.",
+      "deployedDefinitionId": "6b0c9249a101da58109cfd7d",
+      "deploymentNotes": "LB-1362: a restore writes one restored row (kind, user id, playbook key, version, time; ids only) to OBJ_lb_playbook_history. Nothing else changed.",
       "status": "DEPLOYED",
-      "version": 11,
-      "workflowVersion": 23
+      "version": 16,
+      "workflowVersion": 31
     },
-    "description": "Restores an earlier playbook version in place, for the playbook's owner, an Admin or Contributor on the playbook's own chat (LB-637), or a Legal Admin (PM 17 Nov): upserts the snapshot's clause rows, deletes the clause rows the snapshot does not hold unless a contract review cites them, and leaves version and published_version untouched.",
+    "description": "Restores an earlier playbook version in place, for the playbook's owner or an Admin or Contributor on the playbook's own chat (LB-637): upserts the snapshot's clause rows, deletes the clause rows the snapshot does not hold unless a contract review cites them, and leaves version and published_version untouched.",
     "edges": [
       {
         "fromNodeId": "n_rftnc",
@@ -215,6 +215,13 @@
         "fromNodeId": "n_gjlkx",
         "priority": 0,
         "skip": false,
+        "toNodeId": "n_88wxb",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_88wxb",
+        "priority": 0,
+        "skip": false,
         "toNodeId": "n_bb8zl",
         "type": "next"
       }
@@ -234,9 +241,9 @@
     "id": "6ae185a8dd4a2e2af451e16b",
     "lastModifiedBy": 19752,
     "lastPlatformUpdateBy": 19752,
-    "lastPlatformUpdateOn": 1795136450488,
+    "lastPlatformUpdateOn": 1795985993922,
     "lcName": "lb | playbook.restore_version",
-    "modifiedTime": 1795136450488,
+    "modifiedTime": 1795985993922,
     "name": "LB | playbook.restore_version",
     "nodes": [
       {
@@ -1386,6 +1393,45 @@
       },
       {
         "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_create_record",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "nlfd7-1",
+        "id": "n_88wxb",
+        "index": 22,
+        "inputs": {
+          "useRawPayload": false,
+          "writeThroughSessionVariables": false,
+          "inlineRefresh": false,
+          "object_type": "OBJ_lb_playbook_history",
+          "skipIfBlank": true,
+          "record": {
+            "kind": "restored",
+            "playbook_key": "{{ n_9umat.outputs.result.playbook_key }}",
+            "time": "{{ n_q7fo7.outputs.result.now }}",
+            "user_id": "{{ __RUN__.outputs.userId }}",
+            "version": "{{ n_rftnc.outputs.number }}"
+          },
+          "skipSchemaValidation": false,
+          "useUuid": false,
+          "batching": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Write one restored history row of ids (LB-1362)",
+        "title": "Create record",
+        "type": "ACTION"
+      },
+      {
+        "context": {
           "appName": "callables",
           "resourceName": "callables_return_to_automation",
           "type": "APPLICATION"
@@ -1395,7 +1441,7 @@
         "fallbackMode": "STOP",
         "groupId": "nlfd7-1",
         "id": "n_bb8zl",
-        "index": 22,
+        "index": 23,
         "inputs": {
           "result": {
             "clauses_created": "{{ n_q7fo7.outputs.result.clauses_created }}",
@@ -1433,13 +1479,11 @@
         "tierName": "global"
       }
     },
-    "standard": false,
+    "standard": true,
     "tags": [
       "AI Generated",
-      "Nebula",
-      "Clavia-legal"
+      "Nebula"
     ],
-    "version": 23,
-    "entityType": "WORKFLOW_DEFINITION"
+    "version": 31
   }
 }

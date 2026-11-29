@@ -71,12 +71,13 @@ ears: unwanted
 uses: [obj-lb-playbook.f.owner-user-id, obj-lb-playbook.f.audience, obj-lb-playbook.f.unique-name]
 cases: [who-may]
 states: []
-status: today
-decision: dec.2026-11-23.who-sets-a-playbooks-audience-stays-the-owners
+status: decided
+decision: dec.2026-11-30.the-server-refuses-a-legal-admin-on-who-can-view
 questions: [q.obj-lb-playbook-who-sets-the-audience]
 examples: [obj-lb-playbook.set-audience.x.ben-cannot-set-who-can-view]
 proofs: []
 sources:
+  - be:entities/WORKFLOW_DEFINITION/6ae9162c9be7ac5b0797fb4b_37.json "Refused: Only the owner of this playbook can change who can view it or its link name. Nothing was written."
   - pm:answers.md "owner only: editors change the draft, and only the owner presses Publish"
   - pm:answers.md "leave it as it is today: the owner alone sets who can view a playbook and its link name, and a legal admin who is not the owner does not, though that admin may publish it"
   - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "{publisher && sharingOn(sharing) && !archived && !viewingOld && ("
@@ -126,7 +127,7 @@ sources:
 ```
 
 #### obj-lb-playbook.set-audience.r.an-audience-change-alone-takes-no-version · A change of who can view alone writes no new version
-**When** the owner presses Publish Changes having changed only who can view, **the system shall** write the audience and make no new version.
+**When** the owner presses Publish Changes having changed only who can view, **the system shall** write the audience and make no new version; writing who can view or the link name leaves the playbook's last changed time as it was, so the playbook never reads as changed since its newest version and Publish Changes stays held back after a publish and a reload (dec.2026-11-30.who-can-view-and-the-link-name-leave-the-change-time).
 
 ```rule
 id: obj-lb-playbook.set-audience.r.an-audience-change-alone-takes-no-version
@@ -135,13 +136,14 @@ uses: [obj-lb-playbook.f.audience]
 cases: []
 states: [obj-lb-playbook.s.live]
 status: decided
-decision: dec.2026-11-02.who-may-see-and-change-a-playbook
+decision: dec.2026-11-30.who-can-view-and-the-link-name-leave-the-change-time
 questions: [q.obj-lb-playbook-server-keeps-todays-details]
 examples: [obj-lb-playbook.set-audience.x.narrowed-to-the-workspace]
 proofs: []
 sources:
   - pm:answers.md "the server does the same small things the browser does today"
   - fe:clavia/playbooks/PublishPlaybookDialog.tsx "A change of audience alone"
+  - be:entities/WORKFLOW_DEFINITION/6ae9162c9be7ac5b0797fb4b_37.json "A real change of the source EB id stamps updated_at; who can view and the link name never do"
 ```
 
 #### obj-lb-playbook.set-audience.r.a-failed-publish-takes-the-audience-back · A publish that fails never changes who can view it
@@ -166,7 +168,7 @@ sources:
 
 Until LB-765 the audience was written before the publish, and a failed publish took it back with
 a second browser write that could itself fail; the order is now reversed, so there is nothing to
-take back (fe:clavia/playbooks/PublishPlaybookDialog.tsx "a playbook that never goes live never claims a").
+take back (fe:clavia/playbooks/PublishPlaybookDialog.tsx "a playbook that never goes live never").
 
 ## 3. Examples
 

@@ -43,7 +43,7 @@ publishes nothing, and a viewer who is not the owner sends no name at all
 ## 2. Rules it follows
 
 #### obj-lb-playbook.set-link-name.r.the-link-name-is-set-once · The link name is set at the first publish and never changed
-**When** a playbook is published for the first time, **the system shall** write its link name, and shall never change it after that: the field is locked in the dialog and a later publish keeps the stored one.
+**When** a playbook is published for the first time, **the system shall** write its link name, and shall never change it after that: the field is locked in the dialog and a later publish keeps the stored one; once a name is stored the server refuses a different one and writes nothing, and answers the same name sent again (in any case) as done (dec.2026-11-30.the-server-shapes-claims-and-keeps-the-link-name).
 - Status: decided; answered: q.obj-lb-playbook-server-keeps-todays-details.
 - Example obj-lb-playbook.set-link-name.x.ana-picks-vendor-msa: Given Ana's draft "Vendor MSA!" has the key playbook-a1b2c3, and no artifact holds vendor-msa. When Ana opens Publish, types "Vendor  MSA!" in the link field, and presses Publish. Then the link name is vendor-msa, with no dash at the end; on her next open of Publish the field is locked; read back: Ben opens `/playbooks/vendor-msa/details` and sees the published "Vendor MSA!".
 
@@ -54,7 +54,7 @@ publishes nothing, and a viewer who is not the owner sends no name at all
 - Example obj-lb-playbook.set-link-name.x.two-pick-one-name: Given Ana's draft and Ben's draft both offer the free name nda-mutual. When both press Publish in the same second. Then one of them is published with nda-mutual; the other is refused with "This URL is already taken. Try another slug" and stays a draft.
 
 #### obj-lb-playbook.set-link-name.r.the-link-name-shape · A link name is lower case letters, numbers and single dashes, at most 40
-**When** the owner types a link name, **the system shall** keep it lower case, turn every run of other characters into one dash, drop dashes at the start and, when it is set, at the end, and cut it at 40; an emptied name goes back to the offered one, which is the title cut to fit, a dash and the last six characters of the key.
+**When** the owner types a link name, **the system shall** keep it lower case, turn every run of other characters into one dash, drop dashes at the start and, when it is set, at the end, and cut it at 40; an emptied name goes back to the offered one, which is the title cut to fit, a dash and the last six characters of the key. The server shapes a name it is sent the same way before it stores it, so a direct call with capitals or spaces stores the shaped name (dec.2026-11-30.the-server-shapes-claims-and-keeps-the-link-name).
 - Status: decided; answered: q.obj-lb-playbook-server-keeps-todays-details.
 - Example obj-lb-playbook.set-link-name.x.ana-picks-vendor-msa: Given Ana's draft "Vendor MSA!" has the key playbook-a1b2c3, and no artifact holds vendor-msa. When Ana opens Publish, types "Vendor  MSA!" in the link field, and presses Publish. Then the link name is vendor-msa, with no dash at the end; on her next open of Publish the field is locked; read back: Ben opens `/playbooks/vendor-msa/details` and sees the published "Vendor MSA!".
 
@@ -92,15 +92,15 @@ None: no history rule names this action.
 - **part-done**: [obj-lb-playbook.set-link-name.r.a-failed-publish-keeps-no-link](../part-2-playbooks/obj-lb-playbook/set-link-name.md) · A publish that does not happen keeps no link name (decided; answered: q.obj-lb-playbook-server-keeps-todays-details).
 - **same-time**: [obj-lb-playbook.set-link-name.x.two-pick-one-name](../part-2-playbooks/obj-lb-playbook/set-link-name.md). Given Ana's draft and Ben's draft both offer the free name nda-mutual. When both press Publish in the same second. Then one of them is published with nda-mutual; the other is refused with "This URL is already taken. Try another slug" and stays a draft.
 - **time**: n/a, the name is written with the publish, once.
-- **who-may**: [obj-lb-playbook.set-audience.r.only-the-owner-sets-who-can-view](../part-2-playbooks/obj-lb-playbook/set-audience.md) · Only the owner sets who can view a playbook and its link name (today; answered: q.obj-lb-playbook-who-sets-the-audience).
+- **who-may**: [obj-lb-playbook.set-audience.r.only-the-owner-sets-who-can-view](../part-2-playbooks/obj-lb-playbook/set-audience.md) · Only the owner sets who can view a playbook and its link name (decided; answered: q.obj-lb-playbook-who-sets-the-audience).
 
 ## 8. Where the screen says something else
 
-- screen.publish-playbook-dialog.link-name shows: This URL is available. What really happens: today only playbooks are checked; a document artifact with the same name is not (rule [obj-lb-playbook.set-link-name.r.unique-across-every-kind-of-artifact](../part-2-playbooks/obj-lb-playbook/set-link-name.md)).
+- screen.publish-playbook-dialog.link-name shows: This URL is available. What really happens: today only playbooks are checked; a document artifact with the same name is not; the server claims the name before a first publish writes its version (dec.2026-11-30.the-server-shapes-claims-and-keeps-the-link-name) (rule [obj-lb-playbook.set-link-name.r.unique-across-every-kind-of-artifact](../part-2-playbooks/obj-lb-playbook/set-link-name.md)).
 
 ## 9. Rules on other pages that decide part of this
 
-- [obj-lb-playbook.set-audience.r.only-the-owner-sets-who-can-view](../part-2-playbooks/obj-lb-playbook/set-audience.md) · Only the owner sets who can view a playbook and its link name (today; answered: q.obj-lb-playbook-who-sets-the-audience).
+- [obj-lb-playbook.set-audience.r.only-the-owner-sets-who-can-view](../part-2-playbooks/obj-lb-playbook/set-audience.md) · Only the owner sets who can view a playbook and its link name (decided; answered: q.obj-lb-playbook-who-sets-the-audience).
 
 ## 10. Open questions on the way
 

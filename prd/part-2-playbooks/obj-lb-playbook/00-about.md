@@ -79,9 +79,9 @@ browser is now history (obj-lb-playbook.r.the-browser-writes-the-row-itself, rem
 ## 3. States
 | id | state | meaning | stored as | enters by | leaves by | final? | source |
 |---|---|---|---|---|---|---|---|
-| obj-lb-playbook.s.draft | Draft | not published yet, or brought back from the archive. Only the owner and its editors see it, and a Legal Admin sees and edits it (obj-lb-playbook.r.who-may-see-a-playbook, obj-lb-playbook.r.a-legal-admin-does-everything-on-every-playbook, under dec.2026-11-02.who-may-see-and-change-a-playbook; a Legal Admin as dec.2026-11-19.side-and-level-roles-given-by-six-teams reads one) | `status = draft` | obj-lb-playbook.create, obj-lb-playbook.lb-playbook-duplicate, obj-lb-playbook.lb-playbook-import-from-eb; obj-lb-playbook.lb-playbook-archive-unarchive, from Archived, always (decided) | obj-lb-playbook-version.lb-playbook-publish; obj-lb-playbook.lb-playbook-archive-archive; obj-lb-playbook.lb-playbook-archive-delete | no | be:entities/ENTITY_TYPE/OBJ_lb_playbook_12.json "default" · be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_21.json "Put the playbook back to draft" |
+| obj-lb-playbook.s.draft | Draft | not published yet, or brought back from the archive. Only the owner and its editors see it, and a Legal Admin sees and edits it (obj-lb-playbook.r.who-may-see-a-playbook, obj-lb-playbook.r.a-legal-admin-does-everything-on-every-playbook, under dec.2026-11-02.who-may-see-and-change-a-playbook; a Legal Admin as dec.2026-11-19.side-and-level-roles-given-by-six-teams reads one) | `status = draft` | obj-lb-playbook.create, obj-lb-playbook.lb-playbook-duplicate, obj-lb-playbook.lb-playbook-import-from-eb; obj-lb-playbook.lb-playbook-archive-unarchive, from Archived, always (decided) | obj-lb-playbook-version.lb-playbook-publish; obj-lb-playbook.lb-playbook-archive-archive; obj-lb-playbook.lb-playbook-archive-delete | no | be:entities/ENTITY_TYPE/OBJ_lb_playbook_12.json "default" · be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_29.json "Put the playbook back to draft" |
 | obj-lb-playbook.s.live | Published | published at least once. Reviews use its published version. Its audience may see it | `status = live` | obj-lb-playbook-version.lb-playbook-publish, from Draft | obj-lb-playbook.lb-playbook-archive-archive; obj-lb-playbook.lb-playbook-archive-delete, which since 2026-11-09 deletes a published playbook completely too | no | live:playbook.publish.v3.ts "sets the playbook live at that version number." |
-| obj-lb-playbook.s.archived | Archived | put away. New reviews cannot pick it. Only the owner and its editors see it, and a Legal Admin sees and edits it (obj-lb-playbook.r.a-legal-admin-does-everything-on-every-playbook, under dec.2026-11-02.who-may-see-and-change-a-playbook; a Legal Admin as dec.2026-11-19.side-and-level-roles-given-by-six-teams reads one). Its clauses are read only (obj-lb-playbook-clause.r.an-archived-playbooks-clauses-are-read-only, under dec.2026-11-02.playbook-delete-and-archive) | `status = archived` | obj-lb-playbook.lb-playbook-archive-archive (until 2026-11-09 a delete that could not be real archived too; the PM removed that guard, obj-lb-playbook.lb-playbook-archive-delete.r.a-delete-is-unconditional) | obj-lb-playbook.lb-playbook-archive-unarchive | no | be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_21.json "Archive the playbook" |
+| obj-lb-playbook.s.archived | Archived | put away. New reviews cannot pick it. Only the owner and its editors see it, and a Legal Admin sees and edits it (obj-lb-playbook.r.a-legal-admin-does-everything-on-every-playbook, under dec.2026-11-02.who-may-see-and-change-a-playbook; a Legal Admin as dec.2026-11-19.side-and-level-roles-given-by-six-teams reads one). Its clauses are read only (obj-lb-playbook-clause.r.an-archived-playbooks-clauses-are-read-only, under dec.2026-11-02.playbook-delete-and-archive) | `status = archived` | obj-lb-playbook.lb-playbook-archive-archive (until 2026-11-09 a delete that could not be real archived too; the PM removed that guard, obj-lb-playbook.lb-playbook-archive-delete.r.a-delete-is-unconditional) | obj-lb-playbook.lb-playbook-archive-unarchive | no | be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_29.json "Archive the playbook" |
 
 A real delete removes the row, so "deleted" is not a state. See obj-lb-playbook.c.delete-is-real.
 
@@ -95,7 +95,7 @@ Publish on an archived playbook. That is the gap f.playbook-publish-ignores-stat
 None: nobody moves through a playbook over time, and nothing about it runs on a clock. Contracts
 under review use a playbook's published version, but where a review stands is stored on the contract
 and its review clauses, which are part-7-contracts' records
-(be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_21.json "Count the open contracts among them").
+(be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_29.json "Count the open contracts among them").
 
 ## 5. Part-way things that reach it
 None: this thing has no part-way state, and the contract review states are not written as part-way
@@ -225,7 +225,7 @@ sources:
   - fe:data/playbooks.ts "return { ...toPayload(stored), ...edits }"
   - fe:clavia/playbooks/usePlaybookEditor.ts "const result = await edit(editOpInput(key, op))"
   - fe:clavia/playbooks/ImportAgentPlaybook.tsx "await edit(setSourceEbInput(playbookKey, agent.entityId))"
-  - be:entities/WORKFLOW_DEFINITION/6ae9162c9be7ac5b0797fb4b_29.json "read for nothing, never written from here"
+  - be:entities/WORKFLOW_DEFINITION/6ae9162c9be7ac5b0797fb4b_37.json "read for nothing, never written from here"
 ```
 
 ```example
@@ -298,7 +298,7 @@ sources:
   - pm:answers.md "every playbook write (clauses, name, audience, link) goes through an automation that checks the person may edit, as publish already does"
   - live:playbook.publish.v3.ts "Only the owner of this playbook can publish it. Nothing was written."
   - pm:answers.md "owner only: editors change the draft, and only the owner presses Publish"
-  - be:entities/WORKFLOW_DEFINITION/6ae9162c9be7ac5b0797fb4b_29.json "Refuses an anonymous caller, a missing playbook, anyone but the owner, an Admin or Contributor on the playbook's own chat or a Legal Admin"
+  - be:entities/WORKFLOW_DEFINITION/6ae9162c9be7ac5b0797fb4b_37.json "PM 17 Nov: a Legal Admin also counts as an editor on every playbook"
   - be:entities/WORKFLOW_DEFINITION/6ae9156156566c7449e7fec5_19.json "Only the Legal team can create a playbook. Nothing was written."
 ```
 
@@ -319,9 +319,9 @@ Two of these automations are deployed now (LB-295 to LB-299, LB-302, LB-310 and 
 rename_section and reorder, and (LB-765, v11 on QA) set_audience, set_link_name and
 set_source_eb. It refuses an anonymous caller, then anyone but the owner, then an
 archived playbook, and writes nothing then
-(be:entities/WORKFLOW_DEFINITION/6ae9162c9be7ac5b0797fb4b_29.json "idOf(hit.ownerUserId) != me").
+(be:entities/WORKFLOW_DEFINITION/6ae9162c9be7ac5b0797fb4b_37.json "idOf(hit.ownerUserId) != me").
 It writes only the fields it lists, and never the status, the version or the published version
-(be:entities/WORKFLOW_DEFINITION/6ae9162c9be7ac5b0797fb4b_29.json "never written from here"); it writes no history row. `LB | playbook.create` still checks role ids kept in its own code
+(be:entities/WORKFLOW_DEFINITION/6ae9162c9be7ac5b0797fb4b_37.json "never written from here"); it writes no history row. `LB | playbook.create` still checks role ids kept in its own code
 (be:entities/WORKFLOW_DEFINITION/6ae9156156566c7449e7fec5_2.json "var isLegal = LEGAL_ROLE_IDS.some(");
 how that differs from the decided Legal-side gate is told once, on obj-lb-playbook.create.r.only-the-legal-team-creates.
 The app now calls `set_audience`, `set_link_name` and `set_source_eb` too (LB-765): the Publish
@@ -1536,10 +1536,10 @@ proof: none
 | create | obj-lb-playbook.create | fe:clavia/playbooks/NewPlaybookDialog.tsx "const created = await create({ playbookKey: newPlaybookKey() })" |
 | create | obj-lb-playbook.lb-playbook-import-from-eb | be:entities/WORKFLOW_DEFINITION/6ae1a3d90b29da15b98ab40e_25.json "LB \| playbook.import_from_eb" |
 | update | obj-lb-playbook.lb-playbook-on-clause-change | be:entities/WORKFLOW_DEFINITION/6ae1882cc683b83e439326f7_14.json "LB \| playbook.on_clause_change" |
-| delete | obj-lb-playbook.lb-playbook-archive-delete | be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_21.json "delete" |
-| archive | obj-lb-playbook.lb-playbook-archive-archive | be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_21.json "archive" |
-| restore | obj-lb-playbook.lb-playbook-archive-unarchive | be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_21.json "unarchive" |
-| restore | obj-lb-playbook.lb-playbook-restore-version | be:entities/WORKFLOW_DEFINITION/6ae185a8dd4a2e2af451e16b_23.json "LB \| playbook.restore_version" |
+| delete | obj-lb-playbook.lb-playbook-archive-delete | be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_29.json "delete" |
+| archive | obj-lb-playbook.lb-playbook-archive-archive | be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_29.json "archive" |
+| restore | obj-lb-playbook.lb-playbook-archive-unarchive | be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_29.json "unarchive" |
+| restore | obj-lb-playbook.lb-playbook-restore-version | be:entities/WORKFLOW_DEFINITION/6ae185a8dd4a2e2af451e16b_31.json "LB \| playbook.restore_version" |
 | move | n/a: a playbook has no field naming a folder, a team or a workspace, so there is nowhere to move it | be:entities/ENTITY_TYPE/OBJ_lb_playbook_12.json "A negotiation playbook: the positions Clavia checks a contract against." |
 | copy | obj-lb-playbook.lb-playbook-duplicate | live:playbook.duplicate.v2.ts "LB \| playbook.duplicate" |
 | merge | n/a: playbooks are never merged; no automation folds two into one | be:entities/ENTITY_TYPE/OBJ_lb_playbook_12.json "A negotiation playbook: the positions Clavia checks a contract against." |
@@ -1556,18 +1556,19 @@ where the inventory puts it: obj-lb-playbook-version.lb-playbook-publish.
 ## 11. History rule
 | id | action | record written | copies fields | name readable after target delete | kept for | source |
 |---|---|---|---|---|---|---|
-| obj-lb-playbook.history.playbook-events | obj-lb-playbook.lb-playbook-archive-delete, obj-lb-playbook.lb-playbook-restore-version, obj-lb-playbook.change-owner | one playbook history row each (decided), of a kind from kinds-playbook-history.md: kind.playbook-history.deleted, kind.playbook-history.restored, kind.playbook-history.owner-changed. Each carries who acted, as a platform user id, and when. Where the row is stored is the developers' call. **Today none is written** | obj-lb-playbook.f.playbook-key · obj-lb-playbook.f.owner-user-id · obj-lb-playbook-version.f.number | no: the row keeps ids only, never a name or an email, so after a delete the screen shows the plain deleted state (conv.deleted-link.r.a-deleted-link-reads-as-deleted) | for ever, ids only; a person who is erased keeps their id and the screen shows Deleted user (q.obj-lb-playbook-history-kept-for) | pm:answers.md "writes one history row of who deleted which playbook and when, keeping ids and not personal values" · pm:answers.md "a history row records who restored which version and when" · pm:answers.md "a history row records it" · be:docs/automations/lb-playbook-restore-version.md "A restore writes no history row, so nothing records who restored" · pm:answers.md "playbook history rows are kept as long as the app runs" |
+| obj-lb-playbook.history.playbook-events | obj-lb-playbook.lb-playbook-archive-delete, obj-lb-playbook.lb-playbook-restore-version, obj-lb-playbook.change-owner | one playbook history row each (decided), of a kind from kinds-playbook-history.md: kind.playbook-history.deleted, kind.playbook-history.restored, kind.playbook-history.owner-changed. Each carries who acted, as a platform user id, and when. They are kept in OBJ_lb_playbook_history (dec.2026-11-30.playbook-history-rows-live-in-their-own-object): a real delete and a restore write theirs; a change of owner is not built, so none of that kind is written yet | obj-lb-playbook.f.playbook-key · obj-lb-playbook.f.owner-user-id · obj-lb-playbook-version.f.number | no: the row keeps ids only, never a name or an email, so after a delete the screen shows the plain deleted state (conv.deleted-link.r.a-deleted-link-reads-as-deleted) | for ever, ids only; a person who is erased keeps their id and the screen shows Deleted user (q.obj-lb-playbook-history-kept-for) | pm:answers.md "writes one history row of who deleted which playbook and when, keeping ids and not personal values" · pm:answers.md "a history row records who restored which version and when" · pm:answers.md "a history row records it" · be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_29.json "Write one deleted history row of ids (LB-1358)" · be:entities/WORKFLOW_DEFINITION/6ae185a8dd4a2e2af451e16b_31.json "Write one restored history row of ids (LB-1362)" · pm:answers.md "playbook history rows are kept as long as the app runs" |
 
 The other playbook actions write no history row: create, rename, the description, who can view, the
 link name, archive, restore to drafts, duplicate, the import and the clause stamp. A publish writes
 one, on obj-lb-playbook-version (obj-lb-playbook-version.history.published). The one personal field,
-the old `owner` member key, is copied by no history row. The gap is f.playbook-delete-writes-no-history
-and f.playbook-history-has-no-store.
+the old `owner` member key, is copied by no history row. Since 2026-11-30 the rows are kept in
+OBJ_lb_playbook_history (dec.2026-11-30.playbook-history-rows-live-in-their-own-object); the
+owner-changed kind waits for obj-lb-playbook.change-owner to be built.
 
 ## 12. Keep and erase rule
 | id | rule | duty | source |
 |---|---|---|---|
-| obj-lb-playbook.keep.until-deleted | A playbook is kept until a real delete takes it. Nothing removes one on a timer. Since 2026-11-09 every delete is real, without any condition (obj-lb-playbook.c.delete-is-real, obj-lb-playbook.lb-playbook-archive-delete.r.a-delete-is-unconditional). It erases the playbook row, all its clause rows and all its version rows at once, and keeps one history row of ids. An archived playbook is kept as it is until someone deletes it. The people in a playbook are platform user ids, not names. The one personal field is the old `owner` member key: nothing writes it now, it goes with obj-lb-playbook.r.old-member-fields-go-after-the-move, and a real delete erases it with the row | n/a: no duty in part-0-front/goals-duties-cost.md names playbooks | pm:answers.md "a real delete erases the playbook, its clause rows and its version rows" · be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_21.json "Remove a page of its clause rows" · be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_21.json "Remove a page of its version rows" |
+| obj-lb-playbook.keep.until-deleted | A playbook is kept until a real delete takes it. Nothing removes one on a timer. Since 2026-11-09 every delete is real, without any condition (obj-lb-playbook.c.delete-is-real, obj-lb-playbook.lb-playbook-archive-delete.r.a-delete-is-unconditional). It erases the playbook row, all its clause rows and all its version rows at once, and keeps one history row of ids. An archived playbook is kept as it is until someone deletes it. The people in a playbook are platform user ids, not names. The one personal field is the old `owner` member key: nothing writes it now, it goes with obj-lb-playbook.r.old-member-fields-go-after-the-move, and a real delete erases it with the row | n/a: no duty in part-0-front/goals-duties-cost.md names playbooks | pm:answers.md "a real delete erases the playbook, its clause rows and its version rows" · be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_29.json "Remove a page of its clause rows" · be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_29.json "Remove a page of its version rows" |
 
 ## 13. Conflicts
 None: where the code and a PM answer differ, the PM answer is the rule and the code is a gap

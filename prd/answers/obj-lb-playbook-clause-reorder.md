@@ -27,7 +27,7 @@ no-code-yet`: the new order is to be written by an automation that checks the ed
 (obj-lb-playbook.r.every-write-checks-the-editor). Today the browser writes it, unchecked
 (obj-lb-playbook-clause.r.the-browser-writes-clause-rows-itself).
 That automation is op `reorder` of the edit automation, deployed now; it refuses a list that does not
-hold every clause once (be:entities/WORKFLOW_DEFINITION/6ae9162c9be7ac5b0797fb4b_29.json "The order must list every clause of this playbook exactly once."). The
+hold every clause once (be:entities/WORKFLOW_DEFINITION/6ae9162c9be7ac5b0797fb4b_37.json "The order must list every clause of this playbook exactly once."). The
 sheet still writes the order itself, so this page stays `ours: no-code-yet`.
 
 The order is not stored as its own record. Each clause's section order and clause order are numbered
